@@ -15,6 +15,7 @@ import {
   startWindowsInstallDirAclRepairIfPoisoned
 } from '../windows-install-permissions/windows-install-dir-acl-recovery'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
+import { recordWindowReadyToShow } from '../diagnostics/startup-time-to-type-recorder'
 import {
   notifyMainWindowBecameVisible,
   notifyMainWindowFocused,
@@ -178,6 +179,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   const createTray = createSystemTrayDeferred(window, () => logStartupMilestone('tray-created'))
   window.once('ready-to-show', () => {
     logStartupMilestone('ready-to-show')
+    recordWindowReadyToShow()
     setImmediate(createTray)
   })
   window.once('show', () => {

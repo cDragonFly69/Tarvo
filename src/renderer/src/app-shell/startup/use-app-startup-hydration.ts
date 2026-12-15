@@ -8,7 +8,6 @@ import { useAppStore } from '../../store/index'
 import { reconcileHydratedWorkspaceTabModels } from './reconcile-hydrated-workspace-tab-models'
 import { useStartupActions } from './use-app-startup-actions'
 import { waitForNativeChatDraftsAtStartup } from '../../components/native-chat/drafts/native-chat-draft-startup'
-import { WORKTREE_REFRESH_CONCURRENCY } from '../../store/slices/worktrees/listing/worktree-slice-constants'
 import { sweepRestoredCodexPanesForStaleAccounts } from '../../lib/agent-session/accounts/codex/codex-stale-pane-sweep'
 import { fetchWorkspaceSessionWithRuntimeHostOwners } from '../../lib/workspace/persistence/workspace-session-host-hydration'
 import {
@@ -36,7 +35,6 @@ import {
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { listRuntimeSessionHostsForStartup } from './startup-runtime-session-hosts'
-import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import { collectWslMovedWorkspaceKeysFromSession } from '../../store/repos/wsl-moved-projects'
 import { wslMovedSessionReadApi } from '../../store/repos/wsl-moved-local-session-rows'
 import { ensureLocalRuntimeCapabilities } from '../../runtime/hosts/capabilities/local-runtime-capabilities'
@@ -44,6 +42,8 @@ import {
   finishStartupWorktreeHydration,
   refreshStartupWorktrees
 } from '../../startup/startup-worktree-refresh'
+import { canHydrateSessionBeforeWorktreeRefresh } from '../../startup/startup-worktree-refresh-deferral'
+import { refreshHydrationWorktreesForRepos } from '../../startup/hydration-worktree-refresh'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 
 /** Hydrate settings/UI/catalog/session, reconnect and restore terminals before unlocking saves. Failure boots in degraded no-save mode to protect disk state. */
@@ -157,14 +157,20 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
               parseExecutionHostId(getRepoExecutionHostId(repo))?.kind !== 'runtime'
           )
           // Git refresh needs shell PATH/WSL CLI readiness, not PTY/hook services. prepare-terminal-startup-restoration fences those later.
-          await timeRendererStartupStep('git-environment-barrier-await', () =>
-            window.api.app.awaitGitEnvironmentStartupBarrier()
-          )
-          await timeRendererStartupStep('fetch-hydration-worktrees', () =>
-            mapWithConcurrency(hydrationRepos, WORKTREE_REFRESH_CONCURRENCY, (repo) =>
-              actions.fetchWorktrees(repo.id, { executionHostId: getRepoExecutionHostId(repo) })
-            )
-          )
+          const refreshHydrationWorktrees = (): Promise<void> =>
+            refreshHydrationWorktreesForRepos({
+              repos: hydrationRepos,
+              actions,
+              isCancelled: () => cancelled
+            })
+          if (canHydrateSessionBeforeWorktreeRefresh(sessionRead.session, useAppStore.getState())) {
+            logRendererStartupDiagnostic('hydration-worktree-refresh-nonblocking')
+            void refreshHydrationWorktrees().catch((error: unknown) => {
+              console.warn('Background hydration worktree refresh failed:', error)
+            })
+          } else {
+            await refreshHydrationWorktrees()
+          }
           return sessionRead
         })
         // Settle hydration writers before recovery so no late writer mutates recovered state.

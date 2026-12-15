@@ -38,20 +38,10 @@ import { createRuntimeAutomationService } from '../automations/runtime-automatio
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
 import { scheduleStalePluginGitTempSweep } from '../plugins/installation/plugin-git-temp-sweep'
-import {
-  collectWorktreeTrashSweepRoots,
-  sweepStaleWorktreeTrash
-} from '../workspaces/removal/worktree-trash'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
-import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { logStartupMilestone } from '../startup/diagnostics/startup-diagnostics'
-import { refreshInstalledOpenCodeStatusPlugins } from '../opencode/status-hooks/opencode-status-plugin-startup-refresh'
-import { pruneDesktopTavrodArtifactCache } from '../tavrod/artifact-slots/tavrod-artifact-cache-retention'
-import { runGatedWslMoveDesktopRewritePass } from '../persistence/moving-wsl-projects/desktop-state/wsl-move-desktop-rewrite'
 import { TAVRO_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
-import { reapLeftoverMacOSPermissionStatusHelpers } from '../computer/macos-permissions/macos-permission-status-leftover-reap'
 import { repairDuplicatePtyPanesOnStart } from '../runtime/terminal/identity/moved-pane-owner-rekey'
-import { WslUsageReporter } from '../telemetry/wsl-usage-reporter'
 import { ALL_RPC_METHODS } from '../runtime/rpc/methods/rpc-method-registry'
 import { startWorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner-startup'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
@@ -64,6 +54,7 @@ import { StatsCollector } from '../stats/collector'
 import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import { scheduleDeferredMaintenance } from './deferred-maintenance'
 
 // Headless serve has no first window; timer fallback must still sweep trash.
 const WORKTREE_TRASH_SWEEP_FALLBACK_MS = 15_000
@@ -186,46 +177,6 @@ function startBrowserAutomation(
   runtime.setEmulatorBridge(core.emulatorBridge)
 }
 
-function scheduleDeferredMaintenance(
-  runtime: TavroRuntimeService,
-  store: Store,
-  { paths, native }: DesktopCoreComposition,
-  releaseProviderMaintenance: () => void
-): void {
-  const afterFirstWindow = (task: () => void): void =>
-    native.afterFirstWindowShown(task, WORKTREE_TRASH_SWEEP_FALLBACK_MS)
-  // Finish recorded deletes and old trash left across crashes; defer disk sweeps so they do not compete with first paint/catalog hydration.
-  afterFirstWindow(() => {
-    releaseProviderMaintenance()
-    void sweepStaleWorktreeTrash(
-      collectWorktreeTrashSweepRoots(store.getRepos(), store.getSettings())
-    ).catch((error) => {
-      console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
-    })
-    worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  })
-  // Defer noncritical plugin-file refresh past first paint.
-  afterFirstWindow(() => {
-    refreshInstalledOpenCodeStatusPlugins(store.getSettings())
-  })
-  afterFirstWindow(() => {
-    new WslUsageReporter(store, paths.userData).start()
-  })
-  // Suspended permission probes left by older builds hold LaunchServices slots until every app launch hangs.
-  afterFirstWindow(() => {
-    void reapLeftoverMacOSPermissionStatusHelpers()
-  })
-  afterFirstWindow(() => {
-    void pruneDesktopTavrodArtifactCache(paths.userData).catch((error) => {
-      console.warn('[tavrod-artifacts] Failed to bound the slot cache:', error)
-    })
-  })
-  // The startup pass ran before browser sessions and any window existed, so `browser-cookies` paused.
-  afterFirstWindow(() => {
-    void runGatedWslMoveDesktopRewritePass({ userDataPath: paths.userData })
-  })
-}
-
 /** Composes the desktop application core into `core`, in startup order, over the opened profile Store. */
 export async function composeDesktopCore(
   core: DesktopCore,
@@ -290,7 +241,13 @@ export async function composeDesktopCore(
   const providerMaintenanceReady = new Promise<void>((resolve) => {
     releaseProviderMaintenance = resolve
   })
-  scheduleDeferredMaintenance(runtime, store, deps, () => releaseProviderMaintenance())
+  scheduleDeferredMaintenance({
+    runtime,
+    store,
+    userDataPath: paths.userData,
+    fallbackMs: WORKTREE_TRASH_SWEEP_FALLBACK_MS,
+    releaseProviderMaintenance: () => releaseProviderMaintenance()
+  })
   native.startThemeAndSpeech(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
   void providerMaintenanceReady.then(() =>
     startCodexStateDbBackfillRecoveryInBackground(getTavroManagedCodexHomePath())

@@ -14,6 +14,7 @@ import {
 } from './background-terminal-worktree-mount'
 import type { StartupTerminalTabHold } from './startup-terminal-tab-hold'
 import type { TerminalPrewarmStage } from '../worktree-prewarm/terminal-worktree-prewarm'
+import { useStartupInputPriorityHold } from './use-startup-input-priority-hold'
 import {
   combineTerminalWorktreeParkIds,
   useManualTerminalWorktreeParking
@@ -27,6 +28,9 @@ export function useTerminalParkingFoundation(controller: TerminalEditorCloseCont
     activeTabType,
     activeView,
     closeDialogDebounceTimersRef,
+    hydrationSucceeded,
+    startupWorktreeRefreshCompleted,
+    workspaceSessionReady,
     measurableBackgroundWorktreeIdsRef,
     mountedWorktreeIdsRef,
     renderedActiveWorktreeId,
@@ -72,6 +76,10 @@ export function useTerminalParkingFoundation(controller: TerminalEditorCloseCont
   const startupTerminalTabHoldRef = useRef<StartupTerminalTabHold | null>(null)
   // Cold activation runs during render; return its count into a ref instead of triggering a render-phase state update.
   const activationDeferralPlanRevisionRef = useRef(0)
+  const startupInputPriorityHold = useStartupInputPriorityHold(
+    workspaceSessionReady && (hydrationSucceeded || startupWorktreeRefreshCompleted),
+    activeTabType
+  )
 
   useEffect(() => {
     const timers = measurableBackgroundWorktreeTimersRef.current
@@ -164,7 +172,8 @@ export function useTerminalParkingFoundation(controller: TerminalEditorCloseCont
     lastActivationWorktreeIdRef,
     prewarmLeasesRef,
     startupTerminalTabHoldRef,
-    activationDeferralPlanRevisionRef
+    activationDeferralPlanRevisionRef,
+    startupInputPriorityHold
   }
 }
 

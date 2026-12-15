@@ -2,6 +2,11 @@ import { createEventLoopStallSummary } from '../../diagnostics/event-loop-delay-
 import { logStartupDiagnostic } from './startup-diagnostics'
 
 const TICK_MS = 25
+
+function mainThreadCpuMs(): number {
+  const { user, system } = process.threadCpuUsage()
+  return (user + system) / 1_000
+}
 const REPORT_EVERY_MS = 2_000
 const STOP_AFTER_MS = 60_000
 
@@ -14,12 +19,14 @@ export function startEventLoopStallProbe(): void {
     (window, now) =>
       logStartupDiagnostic('event-loop-stall', {
         t: Math.round(now),
-        maxGapMs: window.maxGapMs
+        maxGapMs: window.maxGapMs,
+        maxGapCpuMs: window.maxGapCpuMs,
+        cpuMs: window.cpuMs
       })
   )
   const timer = setInterval(() => {
     const now = performance.now()
-    summary.tick(now)
+    summary.tick(now, mainThreadCpuMs())
     if (now - started >= STOP_AFTER_MS) {
       clearInterval(timer)
     }

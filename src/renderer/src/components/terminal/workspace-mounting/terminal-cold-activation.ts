@@ -38,6 +38,7 @@ export function applyTerminalColdActivation(controller: TerminalParkingFoundatio
     pairedRuntimeParkingEnvironmentIds,
     pendingStartupByTabId,
     renderedActiveWorktreeId,
+    startupInputPriorityHold,
     startupTerminalTabHoldRef,
     startupWorktreeRefreshCompleted,
     tabsByWorktree,
@@ -135,14 +136,15 @@ export function applyTerminalColdActivation(controller: TerminalParkingFoundatio
           }
           const tab = tabById.get(tabId)
           return (
-            coldActivationDeferralEnabled &&
-            activationHostSupportsDeferral &&
-            tab !== undefined &&
-            canWatcherCoverParkedTerminalTab(
-              renderedActiveWorktreeId,
-              tab,
-              isColdActivationPtyEligible
-            )
+            (coldActivationDeferralEnabled &&
+              activationHostSupportsDeferral &&
+              tab !== undefined &&
+              canWatcherCoverParkedTerminalTab(
+                renderedActiveWorktreeId,
+                tab,
+                isColdActivationPtyEligible
+              )) ||
+            (startupInputPriorityHold && !immediateTabIds.has(tabId))
           )
         },
         immediateTabIds
@@ -152,6 +154,7 @@ export function applyTerminalColdActivation(controller: TerminalParkingFoundatio
         activationDeferralPlanRevisionRef.current += 1
       }
     } else if (
+      !startupInputPriorityHold &&
       (!coldActivationDeferralEnabled || !activationHostSupportsDeferral) &&
       heldUnboundTabIds.size === 0
     ) {
@@ -160,7 +163,7 @@ export function applyTerminalColdActivation(controller: TerminalParkingFoundatio
     } else {
       const parkingDeferralEnabled = coldActivationDeferralEnabled && activationHostSupportsDeferral
       for (const tab of worktreeTabs) {
-        if (heldUnboundTabIds.has(tab.id)) {
+        if (heldUnboundTabIds.has(tab.id) || startupInputPriorityHold) {
           continue
         }
         if (

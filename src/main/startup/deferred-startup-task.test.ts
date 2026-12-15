@@ -3,11 +3,16 @@ import {
   cancelAllDeferredStartupTasks,
   cancelDeferredStartupTask,
   createDeferredStartupTask,
+  deferUntilComposerTimeToType,
   deferUntilRendererHydrated,
   getDeferredStartupTask,
   resetDeferredStartupRegistryForTests,
   triggerDeferredStartupTaskNow
 } from './deferred-startup-task'
+import {
+  notifyComposerTimeToTypeReached,
+  resetComposerTimeToTypeForTests
+} from './composer-time-to-type'
 import {
   isRendererStartupHydrated,
   notifyRendererStartupHydrated,
@@ -51,6 +56,7 @@ function harness() {
 
 beforeEach(() => {
   resetRendererStartupHydratedForTests()
+  resetComposerTimeToTypeForTests()
   resetDeferredStartupRegistryForTests()
 })
 
@@ -245,5 +251,67 @@ describe('deferred startup tasks wait for renderer hydration or a bounded fallba
     expect(getDeferredStartupTask('pending-on-quit')).toBeUndefined()
     h.flushRuns()
     expect(ran).toEqual([])
+  })
+
+  it('waits for composer time-to-type rather than hydration and runs once off tick', () => {
+    const h = harness()
+    const events: string[] = []
+    deferUntilComposerTimeToType('composer-task', () => events.push('run'), {
+      fallbackMs: 100,
+      onTrigger: (trigger) => events.push(`trigger:${trigger}`),
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    notifyRendererStartupHydrated()
+    expect(events).toEqual([])
+    expect(getDeferredStartupTask('composer-task')?.state()).toBe('pending')
+    notifyComposerTimeToTypeReached()
+    expect(events).toEqual([])
+    expect(h.runs).toHaveLength(1)
+    notifyComposerTimeToTypeReached()
+    h.fireTimers()
+    h.flushRuns()
+    expect(events).toEqual(['trigger:composer', 'run'])
+    expect(getDeferredStartupTask('composer-task')?.state()).toBe('completed')
+  })
+
+  it('falls back when composer time-to-type never arrives', () => {
+    const h = harness()
+    const events: string[] = []
+    deferUntilComposerTimeToType('composer-fallback', () => events.push('run'), {
+      fallbackMs: 100,
+      onTrigger: (trigger) => events.push(`trigger:${trigger}`),
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    h.fireTimers()
+    h.flushRuns()
+    expect(events).toEqual(['trigger:fallback', 'run'])
+    expect(getDeferredStartupTask('composer-fallback')?.state()).toBe('completed')
+  })
+
+  it('re-registering a composer task cancels the pending one and cancelAll clears queued runs', () => {
+    const h = harness()
+    const events: string[] = []
+    deferUntilComposerTimeToType('replaceable', () => events.push('first'), {
+      fallbackMs: 100,
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    deferUntilComposerTimeToType('replaceable', () => events.push('second'), {
+      fallbackMs: 100,
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    notifyComposerTimeToTypeReached()
+    expect(getDeferredStartupTask('replaceable')?.state()).toBe('running')
+    expect(cancelAllDeferredStartupTasks()).toBe(1)
+    h.flushRuns()
+    expect(events).toEqual([])
+    expect(getDeferredStartupTask('replaceable')).toBeUndefined()
   })
 })

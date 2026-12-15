@@ -54,6 +54,7 @@ import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-att
 import { registerDroppedPathPreparation } from './file-drop/dropped-path-preparation-ipc'
 import { isPluginFramePermissionRequest } from './security/host-frame-permission-policy'
 import { installPluginDesktopFrameServices } from '../plugins/panels/desktop-actions/plugin-frame-desktop-services'
+import { logStartupMilestone } from '../startup/diagnostics/startup-diagnostics'
 
 let appReloadHandlerTokenCounter = 0
 let activeAppReloadHandlerToken: number | null = null
@@ -133,7 +134,14 @@ export async function attachMainWindowServices(
   const localPtyProviderStartupReady = options?.awaitLocalPtyProviderStartup?.()
   if (localPtyProviderStartupReady) {
     void localPtyProviderStartupReady
-      .then(() => hydrateLocalPtyRegistryAtBoot(store))
+      .then(() => {
+        const startedAt = performance.now()
+        return hydrateLocalPtyRegistryAtBoot(store).finally(() =>
+          logStartupMilestone('pty-registry-hydration-done', {
+            durationMs: Number((performance.now() - startedAt).toFixed(2))
+          })
+        )
+      })
       .catch((error) => {
         console.warn(
           '[memory] Deferred pty-registry hydration skipped:',
