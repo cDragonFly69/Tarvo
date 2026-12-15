@@ -171,8 +171,10 @@ export type StructuredAgentSessionHostSession = {
 }
 
 export type StructuredAgentSessionHostDeps = {
-  /** Compact Rust projection of the profile's agent-session-domain.db; used for naming snapshots. */
+  /** Cached Rust projection of the profile's agent-session-domain.db; used for naming snapshots. */
   listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
+  /** Async resident projection refresh; subscribes start incremental changes reads after first load. */
+  refreshConversationProjection?: () => Promise<readonly AgentSessionDomainListRow[] | null>
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
   store: AgentSessionRecordStore
   adapter: StructuredAgentSessionAdapter

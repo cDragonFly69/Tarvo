@@ -113,6 +113,12 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   hasOpenDispatch?: StructuredAgentSessionHostDeps['hasOpenDispatch']
   /** See `StructuredAgentSessionHostDeps.queuedAgentMessageOwed`. */
   queuedAgentMessageOwed?: StructuredAgentSessionHostDeps['queuedAgentMessageOwed']
+  /** Cached compact projection rows; never starts a synchronous paging process. */
+  listConversationProjection?: StructuredAgentSessionHostDeps['listConversationProjection']
+  /** Async resident projection refresh: first full sync, then incremental changes cursor. */
+  refreshConversationProjection?: StructuredAgentSessionHostDeps['refreshConversationProjection']
+  /** Stop the resident projection process when the host tears down. */
+  disposeConversationProjection?: () => Promise<void>
   resolveCodexAccountKind?: (home: string) => AgentSessionAccountKind | undefined
   /** Cached Codex quota reading for a `CODEX_HOME`, used to seed quota reserve protection on new sessions. */
   readCodexCachedQuotaSnapshot?: (codexHome: string) => CodexCachedQuotaSnapshot | null

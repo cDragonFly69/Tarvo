@@ -40,8 +40,10 @@ export type StructuredAgentSessionStatusFeedDeps = {
   starting?: (sessionId: string) => boolean
   getConversation: (sessionId: string) => AgentSessionConversationView | null
   listConversations?: () => AgentSessionConversationView[]
-  /** Compact Rust-projected session rows; null falls back only when the profile has no domain DB. */
+  /** Cached Rust-projected rows; null before the async load completes or without a domain DB. */
   listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
+  /** Async resident refresh; reconnect subscribes call this and broadcast updated names. */
+  refreshConversationProjection?: () => Promise<readonly AgentSessionDomainListRow[] | null>
   /** Reading a closed chat reopens it; true keeps its existing row updating but adds no new one. */
   rowRetired?: (sessionId: string) => boolean
   /** Absent means no replaced runtime. */
@@ -165,6 +167,29 @@ export function structuredAgentSessionNamingSnapshot(
     namingActiveSessionIds: deps.namingActiveSessionIds?.() ?? [],
     ...(conversationNames.length ? { conversationNames } : {})
   }
+}
+
+/** Reconnect refresh runs asynchronously and republishes names only when the resident cache answers. */
+export function refreshStructuredConversationProjection(
+  deps: StructuredAgentSessionStatusFeedDeps,
+  broadcast: (event: AgentSessionStatusEvent) => void
+): void {
+  const refresh = deps.refreshConversationProjection
+  if (!refresh) {
+    return
+  }
+  void refresh()
+    .then((rows) => {
+      if (rows !== null) {
+        broadcast(structuredAgentSessionNamingSnapshot(deps))
+      }
+    })
+    .catch((error: unknown) => {
+      deps.logger.error('refreshing conversation projection failed', {
+        scope: 'conversation-projection',
+        error
+      })
+    })
 }
 
 /** Activity observers remain separate from descriptive provider reports. */

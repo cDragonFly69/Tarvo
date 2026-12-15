@@ -29,6 +29,8 @@ struct SessionListCommand {
     limit: Option<i64>,
     #[serde(default)]
     cursor: Option<String>,
+    #[serde(default)]
+    with_removed: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -130,6 +132,12 @@ struct SessionListResponse {
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     scanned_rows: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    removed_session_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    resync_required: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    changes_cursor: Option<String>,
 }
 
 impl SessionListResponse {
@@ -144,8 +152,18 @@ impl SessionListResponse {
             has_more: None,
             limit: None,
             scanned_rows: None,
+            removed_session_ids: None,
+            resync_required: None,
+            changes_cursor: None,
         }
     }
+}
+
+#[derive(Default)]
+struct SessionListTracker {
+    baseline: Option<std::collections::BTreeMap<String, (i64, i64)>>,
+    building: Option<std::collections::BTreeMap<String, (i64, i64)>>,
+    building_max: Option<(i64, i64)>,
 }
 
 struct RawProjectionRow {
@@ -1034,7 +1052,8 @@ fn project_row(
     record_json: Option<&str>,
     record_bytes: i64,
     tabs: &TabContext,
-) -> SessionListRow {
+) -> (SessionListRow, i64) {
+    let mut event_updated_at: i64 = 0;
     let mut row = SessionListRow {
         session_id: session_id.to_string(),
         readable: false,
@@ -1065,6 +1084,11 @@ fn project_row(
         match serde_json::from_str::<Value>(json) {
             Err(_) => Some(Err("unsupported_schema".to_string())),
             Ok(value) => {
+                event_updated_at = value
+                    .get("updatedAt")
+                    .and_then(Value::as_i64)
+                    .filter(|number| (0..=MAX_SAFE_INT).contains(number))
+                    .unwrap_or(0);
                 let shape = validate_observation_record(&value);
                 if shape.is_some() {
                     let record_session_id = value
@@ -1143,7 +1167,7 @@ fn project_row(
     if tabs.recorded {
         row.background = tabs.background.contains(session_id);
     }
-    row
+    (row, event_updated_at)
 }
 
 fn table_exists(conn: &Connection, name: &str) -> Result<bool, HistoryError> {
@@ -1312,9 +1336,62 @@ fn read_text_column(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<O
     }
 }
 
+fn current_session_row_state(
+    conn: &Connection,
+) -> Result<std::collections::BTreeMap<String, (i64, i64)>, HistoryError> {
+    if !table_exists(conn, "agent_session_records")? {
+        return Ok(std::collections::BTreeMap::new());
+    }
+    let mut stmt = conn.prepare(
+        "SELECT rowid,
+                CASE WHEN typeof(session_id)='text' THEN session_id ELSE NULL END,
+                CASE WHEN typeof(record_json)='text'
+                      AND length(CAST(record_json AS BLOB)) <= ?1 THEN
+                  CASE WHEN json_valid(record_json)
+                       AND json_type(record_json, '$.updatedAt') = 'integer' THEN
+                    CASE WHEN json_extract(record_json, '$.updatedAt') BETWEEN 0 AND 9007199254740991
+                         THEN json_extract(record_json, '$.updatedAt') ELSE 0 END
+                  ELSE 0 END
+                ELSE 0 END
+         FROM agent_session_records",
+    )?;
+    let mut rows = stmt.query(params![SESSION_LIST_MAX_RECORD_JSON_BYTES as i64])?;
+    let mut state = std::collections::BTreeMap::new();
+    while let Some(row) = rows.next()? {
+        let row_id: i64 = row.get(0)?;
+        let session_id: Option<String> = row.get(1)?;
+        let event_updated_at: i64 = row.get(2)?;
+        if let Some(session_id) = session_id {
+            state.insert(session_id, (row_id, event_updated_at));
+        }
+    }
+    Ok(state)
+}
+
+fn with_read_snapshot<T>(
+    conn: &Connection,
+    run: impl FnOnce(&Connection) -> Result<T, HistoryError>,
+) -> Result<T, HistoryError> {
+    let transaction = conn.unchecked_transaction()?;
+    let value = run(&transaction)?;
+    transaction.commit()?;
+    Ok(value)
+}
+
 fn handle_request(
     conn: &Connection,
     command: &SessionListCommand,
+    tracker: &mut SessionListTracker,
+) -> Result<SessionListResponse, HistoryError> {
+    with_read_snapshot(conn, |snapshot| {
+        handle_request_in_snapshot(snapshot, command, tracker)
+    })
+}
+
+fn handle_request_in_snapshot(
+    conn: &Connection,
+    command: &SessionListCommand,
+    tracker: &mut SessionListTracker,
 ) -> Result<SessionListResponse, HistoryError> {
     let op = command.op.as_deref().unwrap_or("list");
     if !matches!(op, "list" | "changes") {
@@ -1337,11 +1414,15 @@ fn handle_request(
             has_more: Some(false),
             limit: Some(limit),
             scanned_rows: Some(0),
+            removed_session_ids: None,
+            resync_required: None,
+            changes_cursor: None,
         });
     }
     let tabs = load_tab_context(conn)?;
     let fetch_limit = (limit + 1) as i64;
     let mut rows_with_id: Vec<RawProjectionRow> = Vec::new();
+    let mut requested_changes_cursor: Option<(i64, i64)> = None;
     match op {
         "list" => {
             let after = match parse_list_cursor(command.cursor.as_deref()) {
@@ -1385,6 +1466,7 @@ fn handle_request(
                 Ok(value) => value,
                 Err(error) => return Ok(SessionListResponse::error(command.id, error.to_string())),
             };
+            requested_changes_cursor = Some((after_updated, after_row));
             let mut stmt = conn.prepare(
                 "SELECT row_id, event_updated_at, session_id, record_json, record_bytes FROM (
                    SELECT rowid AS row_id,
@@ -1436,15 +1518,26 @@ fn handle_request(
     let page_source: Vec<_> = rows_with_id.into_iter().take(limit).collect();
     let mut projected = Vec::new();
     let mut last_cursor_anchor: Option<(i64, i64)> = None;
+    let track_removals = command.with_removed == Some(true);
+    let mut page_entries: Vec<(String, i64, i64)> = Vec::new();
     for item in page_source {
         if let Some(session_id) = item.session_id {
-            projected.push(project_row(
+            let (projected_row, projected_event) = project_row(
                 item.row_id,
                 &session_id,
                 item.record_json.as_deref(),
                 item.record_bytes,
                 &tabs,
-            ));
+            );
+            if track_removals {
+                let event_updated_at = if op == "changes" {
+                    item.event_updated_at
+                } else {
+                    projected_event
+                };
+                page_entries.push((session_id.clone(), item.row_id, event_updated_at));
+            }
+            projected.push(projected_row);
         }
         last_cursor_anchor = Some((item.row_id, item.event_updated_at));
     }
@@ -1455,6 +1548,95 @@ fn handle_request(
     } else {
         None
     };
+    let mut removed_session_ids: Option<Vec<String>> = None;
+    let mut resync_required: Option<bool> = None;
+    let mut changes_cursor: Option<String> = None;
+    if track_removals {
+        let request_has_cursor = command.cursor.is_some();
+        if !request_has_cursor {
+            tracker.building = Some(std::collections::BTreeMap::new());
+            tracker.building_max = None;
+        }
+        if tracker.building.is_some() {
+            if let Some(building) = tracker.building.as_mut() {
+                for (session_id, row_id, event_updated_at) in page_entries {
+                    let position = (event_updated_at, row_id);
+                    if tracker.building_max.is_none_or(|current| position > current) {
+                        tracker.building_max = Some(position);
+                    }
+                    building.insert(session_id, (row_id, event_updated_at));
+                }
+            }
+            if op == "list" {
+                changes_cursor = tracker
+                    .building_max
+                    .map(|(event_updated_at, row_id)| format!("chg:{event_updated_at}:{row_id}"));
+            }
+            if !has_more {
+                let walk_max = tracker.building_max.unwrap_or((0, 0));
+                let walking = tracker.building.take().unwrap_or_default();
+                tracker.building_max = None;
+                let current = current_session_row_state(conn)?;
+                let mut removed = Vec::new();
+                for session_id in walking.keys() {
+                    if !current.contains_key(session_id) {
+                        removed.push(session_id.clone());
+                    }
+                }
+                let mut resync = false;
+                for (session_id, position) in &current {
+                    if walking.get(session_id) == Some(position) {
+                        continue;
+                    }
+                    if (position.1, position.0) <= walk_max {
+                        resync = true;
+                        break;
+                    }
+                }
+                if op == "changes" || !removed.is_empty() {
+                    removed_session_ids = Some(removed);
+                }
+                if resync {
+                    resync_required = Some(true);
+                    tracker.baseline = None;
+                } else {
+                    tracker.baseline = Some(current);
+                }
+            }
+        } else if tracker.baseline.is_none() {
+            resync_required = Some(true);
+        } else if op == "changes" {
+            let baseline = tracker.baseline.take().unwrap_or_default();
+            let current = current_session_row_state(conn)?;
+            let cursor_position = requested_changes_cursor.unwrap_or((0, 0));
+            let mut removed = Vec::new();
+            for session_id in baseline.keys() {
+                if !current.contains_key(session_id) {
+                    removed.push(session_id.clone());
+                }
+            }
+            let mut resync = false;
+            for (session_id, position) in &current {
+                if baseline.get(session_id) == Some(position) {
+                    continue;
+                }
+                let ordered = (position.1, position.0);
+                if ordered <= cursor_position {
+                    resync = true;
+                    break;
+                }
+            }
+            removed_session_ids = Some(removed);
+            if resync {
+                resync_required = Some(true);
+                tracker.baseline = None;
+            } else {
+                tracker.baseline = Some(current);
+            }
+        } else {
+            resync_required = Some(true);
+        }
+    }
     Ok(SessionListResponse {
         id: command.id,
         ok: true,
@@ -1465,6 +1647,9 @@ fn handle_request(
         has_more: Some(has_more),
         limit: Some(limit),
         scanned_rows: Some(scanned_rows),
+        removed_session_ids,
+        resync_required,
+        changes_cursor,
     })
 }
 
@@ -1490,6 +1675,7 @@ pub fn serve_session_list<R: BufRead, W: Write>(
     mut output: W,
 ) -> Result<(), HistoryError> {
     let conn = open_read_only(database_path)?;
+    let mut tracker = SessionListTracker::default();
     let mut buffer = Vec::new();
     loop {
         buffer.clear();
@@ -1540,7 +1726,7 @@ pub fn serve_session_list<R: BufRead, W: Write>(
             output.flush()?;
             return Ok(());
         }
-        let response = match handle_request(&conn, &command) {
+        let response = match handle_request(&conn, &command, &mut tracker) {
             Ok(response) => response,
             Err(error) => SessionListResponse::error(command.id, error.to_string()),
         };
@@ -1887,6 +2073,219 @@ mod tests {
         assert_eq!(rows[0]["sessionId"], "session-bbbbbbbb");
         assert_eq!(rows[0]["background"], true);
         assert!(rows[0].get("tabId").is_none());
+    }
+
+    #[test]
+    fn tracks_removals_and_requires_resync_for_cursor_regressions() {
+        let (_dir, path) = create_db(
+            "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let conn = Connection::open(&path).expect("open");
+        for (id, updated) in [
+            ("session-aaaaaaaa", 100_i64),
+            ("session-bbbbbbbb", 200_i64),
+            ("session-cccccccc", 300_i64),
+        ] {
+            conn.execute(
+                "INSERT INTO agent_session_records VALUES (?1, ?2)",
+                params![id, record(id, updated, None).to_string()],
+            )
+            .expect("insert");
+        }
+        let mut tracker = SessionListTracker::default();
+        let parse = |value: Value| -> SessionListCommand {
+            serde_json::from_value(value).expect("command")
+        };
+        let first = handle_request(
+            &conn,
+            &parse(json!({"id": 1, "op": "changes", "limit": 2, "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("first");
+        let first_value = serde_json::to_value(first).expect("json");
+        assert_eq!(first_value["nextCursor"], "chg:200:2");
+        assert!(first_value.get("removedSessionIds").is_none());
+        let second = handle_request(
+            &conn,
+            &parse(json!({"id": 2, "op": "changes", "limit": 2, "cursor": "chg:200:2", "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("second");
+        let second_value = serde_json::to_value(second).expect("json");
+        assert_eq!(second_value["nextCursor"], "chg:300:3");
+
+        conn.execute(
+            "DELETE FROM agent_session_records WHERE session_id='session-aaaaaaaa'",
+            [],
+        )
+        .expect("delete");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-dddddddd', ?1)",
+            params![record("session-dddddddd", 400, None).to_string()],
+        )
+        .expect("insert");
+        conn.execute(
+            "UPDATE agent_session_records SET record_json=?1 WHERE session_id='session-bbbbbbbb'",
+            params![record("session-bbbbbbbb", 450, None).to_string()],
+        )
+        .expect("update");
+
+        let incremental = handle_request(
+            &conn,
+            &parse(json!({"id": 3, "op": "changes", "limit": 10, "cursor": "chg:300:3", "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("incremental");
+        let incremental_value = serde_json::to_value(incremental).expect("json");
+        assert_eq!(incremental_value["ok"], true);
+        assert_eq!(incremental_value["removedSessionIds"], json!(["session-aaaaaaaa"]));
+        assert!(incremental_value.get("resyncRequired").is_none());
+        let ids: Vec<&str> = incremental_value["sessions"]
+            .as_array()
+            .expect("sessions")
+            .iter()
+            .filter_map(|row| row["sessionId"].as_str())
+            .collect();
+        assert!(ids.contains(&"session-bbbbbbbb"));
+        assert!(ids.contains(&"session-dddddddd"));
+
+        conn.execute(
+            "UPDATE agent_session_records SET record_json=?1 WHERE session_id='session-cccccccc'",
+            params![record("session-cccccccc", 10, None).to_string()],
+        )
+        .expect("rollback");
+        let rollback = handle_request(
+            &conn,
+            &parse(json!({"id": 4, "op": "changes", "limit": 10, "cursor": "chg:450:5", "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("rollback");
+        let rollback_value = serde_json::to_value(rollback).expect("json");
+        assert_eq!(rollback_value["resyncRequired"], true);
+
+        let fresh_tracker = SessionListTracker::default();
+        let mut fresh = fresh_tracker;
+        let lost = handle_request(
+            &conn,
+            &parse(json!({"id": 5, "op": "changes", "limit": 10, "cursor": "chg:450:5", "withRemoved": true})),
+            &mut fresh,
+        )
+        .expect("lost baseline");
+        let lost_value = serde_json::to_value(lost).expect("json");
+        assert_eq!(lost_value["resyncRequired"], true);
+
+        let plain = handle_request(
+            &conn,
+            &parse(json!({"id": 6, "op": "changes", "limit": 10})),
+            &mut SessionListTracker::default(),
+        )
+        .expect("plain");
+        let plain_value = serde_json::to_value(plain).expect("json");
+        assert!(plain_value.get("removedSessionIds").is_none());
+        assert!(plain_value.get("resyncRequired").is_none());
+    }
+
+    #[test]
+    fn list_walk_reports_changes_cursor_and_removals() {
+        let (_dir, path) = create_db(
+            "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let conn = Connection::open(&path).expect("open");
+        for (id, updated) in [
+            ("session-aaaaaaaa", 100_i64),
+            ("session-bbbbbbbb", 200_i64),
+            ("session-cccccccc", 300_i64),
+        ] {
+            conn.execute(
+                "INSERT INTO agent_session_records VALUES (?1, ?2)",
+                params![id, record(id, updated, None).to_string()],
+            )
+            .expect("insert");
+        }
+        let parse = |value: Value| -> SessionListCommand {
+            serde_json::from_value(value).expect("command")
+        };
+        let mut tracker = SessionListTracker::default();
+        let page1 = handle_request(
+            &conn,
+            &parse(json!({"id": 1, "op": "list", "limit": 2, "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("page1");
+        let page1_value = serde_json::to_value(page1).expect("json");
+        assert_eq!(page1_value["changesCursor"], "chg:200:2");
+        assert_eq!(page1_value["hasMore"], true);
+        let page2 = handle_request(
+            &conn,
+            &parse(json!({"id": 2, "op": "list", "limit": 2, "cursor": "list:2", "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("page2");
+        let page2_value = serde_json::to_value(page2).expect("json");
+        assert_eq!(page2_value["changesCursor"], "chg:300:3");
+        assert_eq!(page2_value["hasMore"], false);
+        assert!(page2_value.get("resyncRequired").is_none());
+
+        conn.execute(
+            "DELETE FROM agent_session_records WHERE session_id='session-aaaaaaaa'",
+            [],
+        )
+        .expect("delete");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-dddddddd', ?1)",
+            params![record("session-dddddddd", 400, None).to_string()],
+        )
+        .expect("insert");
+        let changes = handle_request(
+            &conn,
+            &parse(json!({"id": 3, "op": "changes", "limit": 10, "cursor": "chg:300:3", "withRemoved": true})),
+            &mut tracker,
+        )
+        .expect("changes");
+        let changes_value = serde_json::to_value(changes).expect("json");
+        assert_eq!(changes_value["removedSessionIds"], json!(["session-aaaaaaaa"]));
+        assert_eq!(
+            changes_value["sessions"][0]["sessionId"],
+            "session-dddddddd"
+        );
+        assert!(changes_value.get("resyncRequired").is_none());
+    }
+
+    #[test]
+    fn read_snapshot_isolates_paging_from_concurrent_commits() {
+        let (_dir, path) = create_db(
+            "PRAGMA journal_mode=WAL;
+             CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let writer = Connection::open(&path).expect("writer");
+        writer
+            .execute(
+                "INSERT INTO agent_session_records VALUES ('session-aaaaaaaa', ?1)",
+                params![record("session-aaaaaaaa", 100, None).to_string()],
+            )
+            .expect("seed");
+        let reader = open_read_only(&path).expect("reader");
+        let seen = with_read_snapshot(&reader, |snapshot| {
+            let before: i64 = snapshot
+                .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))?;
+            writer
+                .execute(
+                    "INSERT INTO agent_session_records VALUES ('session-bbbbbbbb', ?1)",
+                    params![record("session-bbbbbbbb", 200, None).to_string()],
+                )
+                .expect("concurrent commit");
+            let inside: i64 = snapshot
+                .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))?;
+            assert_eq!(before, 1);
+            assert_eq!(inside, 1, "open snapshot must not observe concurrent commit");
+            Ok(inside)
+        })
+        .expect("snapshot");
+        assert_eq!(seen, 1);
+        let visible: i64 = reader
+            .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))
+            .expect("after commit");
+        assert_eq!(visible, 2, "new transaction sees concurrent commit");
     }
 
     #[test]

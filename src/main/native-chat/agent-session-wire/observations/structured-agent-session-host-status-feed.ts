@@ -33,6 +33,7 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
       'getConversation' | 'replacedRuntime' | 'listConversations' | 'isSessionTabRetired'
     >
     listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
+    refreshConversationProjection?: () => Promise<readonly AgentSessionDomainListRow[] | null>
     logger: StructuredAgentSessionLogger
     adapter?: Pick<StructuredAgentSessionAdapter, 'runningPermissionMode'>
     onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
@@ -78,6 +79,8 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     getConversation: (sessionId) => args.deps().store.getConversation(sessionId),
     listConversations: () => args.deps().store.listConversations(),
     listConversationProjection: () => args.deps().listConversationProjection?.() ?? null,
+    refreshConversationProjection: () =>
+      args.deps().refreshConversationProjection?.() ?? Promise.resolve(null),
     replacedRuntime: (sessionId) => args.deps().store.replacedRuntime(sessionId),
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       args.deps().quietTurnEnd?.(sessionId, outcome, usageLimited) === true,

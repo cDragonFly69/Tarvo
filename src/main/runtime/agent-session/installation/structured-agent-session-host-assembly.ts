@@ -95,6 +95,12 @@ export async function installOnJournal(
     },
     ...(deps.onSessionStatusChanged ? { onSessionStatusChanged: deps.onSessionStatusChanged } : {}),
     ...(deps.readWorkerDockPresence ? { readWorkerDockPresence: deps.readWorkerDockPresence } : {}),
+    ...(deps.listConversationProjection
+      ? { listConversationProjection: deps.listConversationProjection }
+      : {}),
+    ...(deps.refreshConversationProjection
+      ? { refreshConversationProjection: deps.refreshConversationProjection }
+      : {}),
     ...(deps.statusSink ? { statusSink: deps.statusSink } : {}),
     ...(deps.conversationNaming
       ? { conversationNaming: withProviderNaming(deps.conversationNaming, nameProvider) }
@@ -209,10 +215,13 @@ export async function installOnJournal(
       turnAttention?.stop()
       stopTurnAttention?.()
       const namingStopped = providerNaming.stop()
+      const projectionStopped = deps.disposeConversationProjection?.() ?? Promise.resolve()
       detachCatalog?.()
       stopCommands?.()
       stopVisualsSweep?.()
-      return Promise.all([namingStopped, deps.projectContext?.flush()]).then(() => undefined)
+      return Promise.all([namingStopped, deps.projectContext?.flush(), projectionStopped]).then(
+        () => undefined
+      )
     }
   }
 }
