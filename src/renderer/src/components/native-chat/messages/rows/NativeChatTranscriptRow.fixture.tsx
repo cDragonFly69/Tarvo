@@ -1,5 +1,8 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatMessageList } from '../../NativeChatMessageList'
+import { useNativeChatAppearanceStyle } from '../../appearance/native-chat-appearance-style'
+import { NativeChatVisualOwnerContext } from '../../media/visuals/native-chat-visual-owner'
+import { useAppStore } from '@/store'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { orchestrationMailFixture } from '../../../../../../shared/agent-session/orchestration-mail.test-fixture'
@@ -82,4 +85,68 @@ export const latestResponseActionsAboveUpdate = defineFixture({
       />
     </div>
   )
+})
+
+const exampleCode = '```ts\nconst visible = entries.filter((entry) => entry.active)\n```'
+const exampleReply = [
+  '## Filter active entries',
+  'Use **filter** to create a new array without changing the original data. It keeps only entries marked as active.',
+  exampleCode,
+  '- Inactive entries are excluded.\n- The original order is preserved.'
+].join('\n\n')
+
+function TranslationExample() {
+  const appearance = useNativeChatAppearanceStyle(useAppStore((state) => state.settings))
+  return (
+    <NativeChatVisualOwnerContext
+      value={{ target: { kind: 'local' }, sessionId: 'fixture', worktreeId: 'example' }}
+    >
+      <div
+        className="native-chat-appearance flex h-[420px] flex-col bg-chat-canvas"
+        style={appearance}
+      >
+        <NativeChatMessageList
+          session={sessionOf([
+            {
+              ...text('question', 'user', '怎样筛选出所有活跃条目？'),
+              timestamp: Date.UTC(2026, 11, 15, 2, 15)
+            },
+            {
+              ...text('answer', 'assistant', exampleReply),
+              journalRevision: 1,
+              timestamp: Date.UTC(2026, 11, 15, 2, 16)
+            }
+          ])}
+          isWorking={false}
+          expandSignal={false}
+        />
+      </div>
+    </NativeChatVisualOwnerContext>
+  )
+}
+
+export const replyTranslation = defineFixture({
+  width: 680,
+  setup() {
+    Reflect.set(window.api, 'nativeChatTranslation', {
+      state: async () => ({
+        incoming: false,
+        outgoing: false,
+        profiles: [],
+        source: null,
+        revision: 1
+      }),
+      onChanged: () => () => {},
+      incoming: async () => ({
+        state: 'translated',
+        text: [
+          '## 筛选活跃条目',
+          '用 **filter** 创建新数组，只保留活跃条目，原始数据保持不变。',
+          exampleCode,
+          '- 排除非活跃条目。\n- 保留原有顺序。'
+        ].join('\n\n')
+      })
+    })
+  },
+  render: () => <TranslationExample />
 })

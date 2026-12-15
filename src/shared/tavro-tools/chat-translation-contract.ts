@@ -67,7 +67,8 @@ export const incomingTranslationRequest = lazyZodSchema(() =>
     id: z.string().uuid(),
     sessionId: journalId,
     itemId: journalId,
-    revision: z.number().int().nonnegative()
+    revision: z.number().int().nonnegative(),
+    manual: z.literal(true).optional()
   })
 )
 

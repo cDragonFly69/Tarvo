@@ -24,7 +24,7 @@ import {
 const TRANSLATION_TIMEOUT_MS = 180_000
 const MAX_ACTIVE_TRANSLATIONS = 3
 type Running = {
-  direction: keyof TranslationFlags
+  automaticDirection?: keyof TranslationFlags
   controller: AbortController
   admitted: boolean
   done: Promise<void>
@@ -32,9 +32,8 @@ type Running = {
 type TranslationRequest = {
   id: string
   text: string
-  direction: keyof TranslationFlags
   progress: (text: string) => void
-}
+} & ({ direction: 'incoming'; manual?: true } | { direction: 'outgoing'; manual?: never })
 
 export class ChatTranslationService {
   private readonly active = new Map<string, Running>()
@@ -72,7 +71,7 @@ export class ChatTranslationService {
     await runKeyedSerializedOperation(this.configuration, 'settings', async () => {
       this.assertRunning()
       for (const task of this.active.values()) {
-        if (task.admitted && !flags[task.direction]) {
+        if (task.admitted && task.automaticDirection && !flags[task.automaticDirection]) {
           task.controller.abort(new Error('翻译已关闭。'))
         }
       }
@@ -84,7 +83,7 @@ export class ChatTranslationService {
     return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
       this.assertRunning()
       for (const task of this.active.values()) {
-        if (task.admitted && task.direction === direction && !enabled) {
+        if (task.admitted && task.automaticDirection === direction && !enabled) {
           task.controller.abort(new Error('翻译已关闭。'))
         }
       }
@@ -115,7 +114,7 @@ export class ChatTranslationService {
     }
     const done = Promise.withResolvers<void>()
     const task: Running = {
-      direction,
+      automaticDirection: request.manual ? undefined : direction,
       controller: new AbortController(),
       admitted: false,
       done: done.promise
@@ -144,7 +143,7 @@ export class ChatTranslationService {
       controller.signal.throwIfAborted()
       const state = await this.storage.state()
       controller.signal.throwIfAborted()
-      if (!state[direction]) {
+      if (task.automaticDirection && !state[task.automaticDirection]) {
         return null
       }
       if (!state.source) {

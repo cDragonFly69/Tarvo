@@ -1,10 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useUsageObservation } from '@/store/slices/usage/use-usage-observation'
 import { getClaudeDailyTotal } from '@/components/stats/usage-overview-daily-series'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { resolveMascotFamily } from './NativeChatAgentPixelMascot'
 
 export type DailyHeatmapPoint = {
   day: string
@@ -20,7 +18,6 @@ type HeatmapCell = {
   day: string
   tokens: number
   level: HeatmapLevel
-  col: number
   isToday: boolean
 }
 
@@ -75,14 +72,13 @@ function buildHeatmapCells(
   }
   const todayTokens = raw.at(-1)?.tokens ?? 0
   const cells = raw.map(({ day, tokens }, index) => {
-    const col = Math.floor(index / 7)
     const isToday = index === raw.length - 1
     if (tokens <= 0 || maxTokens <= 0) {
-      return { day, tokens, level: 0 as const, col, isToday }
+      return { day, tokens, level: 0 as const, isToday }
     }
     const ratio = tokens / maxTokens
     const level: HeatmapLevel = ratio >= 0.75 ? 4 : ratio >= 0.45 ? 3 : ratio >= 0.2 ? 2 : 1
-    return { day, tokens, level, col, isToday }
+    return { day, tokens, level, isToday }
   })
   return { cells, activeDays, todayTokens }
 }
@@ -132,16 +128,12 @@ export function useNativeChatDailyHeatmapPoints(): readonly DailyHeatmapPoint[] 
 
 export function NativeChatDailyHeatmap({
   points,
-  agent,
   anchorDate
 }: {
   points: readonly DailyHeatmapPoint[]
-  agent?: AgentType | null
   anchorDate?: Date
 }): React.JSX.Element {
   const t = useTranslate()
-  const family = resolveMascotFamily(agent)
-  const cardRef = useRef<HTMLDivElement>(null)
   const [hoveredCell, setHoveredCell] = useState<HeatmapCell | null>(null)
   const [selectedCell, setSelectedCell] = useState<HeatmapCell | null>(null)
   const [highlightLevel, setHighlightLevel] = useState<HeatmapLevel | null>(null)
@@ -153,33 +145,19 @@ export function NativeChatDailyHeatmap({
 
   const activeCell = hoveredCell ?? selectedCell
 
-  const handlePointerMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current
-    if (!el) {
-      return
-    }
-    const rect = el.getBoundingClientRect()
-    el.style.setProperty('--hm-x', `${event.clientX - rect.left}px`)
-    el.style.setProperty('--hm-y', `${event.clientY - rect.top}px`)
-  }
-
   return (
     <div
-      ref={cardRef}
       data-empty-daily-heatmap=""
-      data-heatmap-agent={family}
       data-filtering-level={highlightLevel !== null ? String(highlightLevel) : undefined}
-      onMouseMove={handlePointerMove}
       onMouseLeave={() => {
         setHoveredCell(null)
         setHighlightLevel(null)
       }}
-      className="native-chat-empty-heatmap relative w-full overflow-hidden rounded-xl px-3.5 py-2.5 text-left"
+      className="native-chat-empty-heatmap w-full px-1 text-left"
     >
-      <div aria-hidden="true" className="native-chat-heatmap-spotlight" />
-      <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2 text-2xs">
-          <span className="font-medium text-foreground">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+        <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-2 text-2xs">
+          <span className="font-medium text-chat-foreground">
             {t('components.native-chat.state.empty.heatmap.title', 'Daily activity')}
           </span>
           {activeCell ? (
@@ -193,13 +171,13 @@ export function NativeChatDailyHeatmap({
                 aria-hidden="true"
               />
               <span>{activeCell.day}</span>
-              <span className="text-muted-foreground">·</span>
+              <span className="text-chat-foreground-faint">·</span>
               <span>
                 {activeCell.tokens > 0 ? `${formatCompactTokens(activeCell.tokens)} tok` : '0 tok'}
               </span>
             </span>
           ) : (
-            <span className="text-muted-foreground">
+            <span className="text-chat-foreground-faint">
               {activeDays > 0
                 ? t(
                     'components.native-chat.state.empty.heatmap.summary',
@@ -217,7 +195,7 @@ export function NativeChatDailyHeatmap({
           )}
         </div>
         <div
-          className="flex shrink-0 items-center gap-1 text-3xs text-muted-foreground"
+          className="flex shrink-0 items-center gap-1 text-3xs text-chat-foreground-faint"
           onMouseLeave={() => setHighlightLevel(null)}
         >
           <span>{t('components.native-chat.state.empty.heatmap.less', 'Less')}</span>
@@ -239,7 +217,7 @@ export function NativeChatDailyHeatmap({
         </div>
       </div>
       <div
-        className="native-chat-heatmap-grid relative z-10"
+        className="native-chat-heatmap-grid"
         role="group"
         aria-label={t('components.native-chat.state.empty.heatmap.title', 'Daily activity')}
       >
@@ -257,7 +235,6 @@ export function NativeChatDailyHeatmap({
               data-selected={isSelected ? 'true' : undefined}
               data-dimmed={isDimmed ? 'true' : undefined}
               data-matched={isMatched ? 'true' : undefined}
-              style={{ '--hm-col': cell.col } as React.CSSProperties}
               aria-label={
                 cell.tokens > 0
                   ? `${cell.day} · ${formatCompactTokens(cell.tokens)} tok`

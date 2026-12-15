@@ -54,6 +54,20 @@ Playwright 在 1280 × 900 视口核对浅深主题下 40 组状态。对照原 
 
 审查后恢复内联编辑器的高度上限，全文预览期间保持列表展开，短窗关闭预览时先将焦点交给标题再自动折叠。新增消息在首帧前滚到底部，独立托盘补齐底角。Vitest 四个文件共 24 项通过。无头 Chrome 验证单行 34 像素、三行 102 像素，检查了队列逐项减少、折叠、清空、关闭伙伴和三种宠物数量。复核命令、验证范围与截图见[交付报告](../reports/2026-12-15-queued-tray-and-pet-drop.md)。
 
+<a id="empty-session-and-reply-translate-20261215"></a>
+
+## 2026-12-15 新建会话与回复翻译
+
+追溯 [R97](../requirements.md#r97-empty-session-and-reply-translate-20261215)。空会话在 828 和 360 像素宽度下均显示四个快捷操作和全部 252 个热图格。手动翻译只传会话、条目、版本和请求标识，宿主仍在翻译前后检查已完成的回复，手动请求不改自动开关。
+
+两种主题下，扫光与高度过渡均为 900 毫秒。光带宽 48 像素，斜边上下各偏移 18 像素，450 毫秒时距中点不足 1 像素。浅色高光与边缘不透明度为 78% 和 95%，深色为 9% 和 22%。快速切换后临时图层清除，减少动态效果时直接切换。
+
+Node 24 下翻译专项 Vitest 3 个文件共 13 条通过。首次准备 Rust 依赖触及 60 秒，单独准备依赖后重跑通过。`npm run tc:web`、`pnpm exec tsc -p config/tsconfig.node.json --noEmit`、改动文件的 `oxfmt --check` 和 `oxlint` 通过。复现入口和验证边界见[报告](../reports/2026-12-15-empty-session-and-reply-translate.md)。
+
+`TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD` 以 `e992b8b500` 为基线，42 项通过 26 项，改动质量、类型、格式、静态检查与关联单测通过。其余 16 项的失败输出未点名本次改动的源码或新增翻译键。
+
+未通过的检查包括 daemon-blocking-call、focus-read、layout-writer、main-sync-fs、main-sync-spawn、path-literal、main-blocking-api、recurring-timer、render-path-translate、workspace-record-read、main-blocking-helper、react-compiler-compat、import boundaries 和 localization 的 coverage、catalogs、extraction。例如 Rust 移动桥的阻塞调用、GitHub CLI 登录的焦点读取和侧栏更新文案复用。没有修改这些模块。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

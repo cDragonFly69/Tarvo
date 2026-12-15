@@ -1,23 +1,23 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { ChevronRight, Languages } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import type {
   IncomingTranslationRequest,
   TranslationResult
 } from '../../../../../shared/tavro-tools/chat-translation-contract'
-import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
-import { useNativeChatDisclosure } from '../messages/disclosure/native-chat-disclosure-store'
 import {
   nativeChatTranslationError,
   useNativeChatTranslationState
 } from './native-chat-translation-state'
 
-type ReplyTranslation =
-  | TranslationResult
-  | { state: 'pending'; text: string }
+type Reply = Omit<IncomingTranslationRequest, 'id' | 'manual'>
+type ReplyTranslation = { manual: boolean } & (
+  | (TranslationResult & { original?: boolean })
+  | { state: 'pending' }
   | { state: 'failed'; error: string }
+)
 const entries = new Map<string, ReplyTranslation>()
 const listeners = new Set<() => void>()
 const MAX_RECENT_REPLIES = 256
@@ -44,99 +44,121 @@ function publish(key: string, value: ReplyTranslation): void {
   }
 }
 
-function requestTranslation(key: string, request: Omit<IncomingTranslationRequest, 'id'>): void {
+async function requestTranslation(key: string, reply: Reply, manual: boolean): Promise<void> {
   const api = window.api?.nativeChatTranslation
-  const prior = entries.get(key)
-  if (!api || (prior && prior.state !== 'failed')) {
+  if (!api || entries.get(key)?.state === 'pending') {
     return
   }
-  const id = createNonSecureContextUuid()
-  publish(key, { state: 'pending', text: '' })
-  const release = api.onProgress((update) => {
-    if (update.id === id) {
-      publish(key, { state: 'pending', text: update.text })
-    }
-  })
-  void api
-    .incoming({ ...request, id })
-    .then(
-      (result) => publish(key, result),
-      (error: unknown) =>
-        publish(key, { state: 'failed', error: nativeChatTranslationError(error) })
-    )
-    .finally(release)
+  publish(key, { state: 'pending', manual })
+  try {
+    const result = await api.incoming({
+      ...reply,
+      id: createNonSecureContextUuid(),
+      ...(manual ? { manual: true } : {})
+    })
+    publish(key, { ...result, manual })
+  } catch (error) {
+    publish(key, { state: 'failed', error: nativeChatTranslationError(error), manual })
+  }
 }
 
-export function NativeChatReplyTranslation({
-  sessionId,
-  itemId,
-  revision,
-  automatic
-}: Omit<IncomingTranslationRequest, 'id'> & { automatic: boolean }) {
+export function useNativeChatReplyTranslation(reply: Reply | null, latest: boolean) {
   const t = useTranslate()
-  const state = useNativeChatTranslationState()
-  const key = JSON.stringify([sessionId, itemId, revision, state?.revision ?? 0])
-  const result = useSyncExternalStore(
+  const state = useNativeChatTranslationState(!!reply)
+  const key =
+    reply && state
+      ? JSON.stringify([reply.sessionId, reply.itemId, reply.revision, state.revision])
+      : null
+  const entry = useSyncExternalStore(
     subscribe,
-    () => entries.get(key),
+    () => (key ? entries.get(key) : undefined),
     () => undefined
   )
-  const { open, setOpen } = useNativeChatDisclosure(
-    `reply-translation:${sessionId}:${itemId}`,
-    true
-  )
-  const enabled = state?.incoming === true
+  const automatic = state?.incoming === true
+  const result = automatic || entry?.manual ? entry : undefined
 
   useEffect(() => {
-    if (enabled && automatic && !entries.has(key)) {
-      requestTranslation(key, { itemId, sessionId, revision })
+    if (reply && key && automatic && latest && !entries.has(key)) {
+      void requestTranslation(key, reply, false)
     }
-  }, [automatic, enabled, itemId, key, revision, sessionId])
+  }, [automatic, key, latest, reply])
 
-  if (!enabled || result?.state === 'skipped' || result?.state === 'not-completed') {
+  if (!key || !reply) {
     return null
   }
-  if (!result || result.state === 'failed') {
-    if (!result && automatic) {
-      return null
+  const pending = result?.state === 'pending'
+  const translated = result?.state === 'translated' ? result : null
+  const text = translated && !translated.original ? translated.text : undefined
+  const skipped = result?.state === 'skipped' && result.manual
+  const error =
+    result?.state === 'failed'
+      ? result.error
+      : result?.state === 'not-completed' && result.manual
+        ? t('chatTranslation.notCompleted', 'Only complete, successful replies can be translated.')
+        : null
+  const label = pending
+    ? t('chatTranslation.translating', 'Translating…')
+    : error
+      ? t('chatTranslation.retry', 'Retry translation')
+      : translated
+        ? translated.original
+          ? t('chatTranslation.showTranslation', 'Show translation')
+          : t('chatTranslation.showOriginal', 'Show original')
+        : t('chatTranslation.translateReply', 'Translate reply')
+
+  const activate = (): void => {
+    if (translated) {
+      publish(key, { ...translated, manual: true, original: !translated.original })
+    } else {
+      void requestTranslation(key, reply, true)
     }
-    return (
-      <div className="flex flex-wrap items-center gap-1 text-xs text-chat-foreground-faint">
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => requestTranslation(key, { itemId, sessionId, revision })}
-        >
-          <Languages className="size-3.5" aria-hidden />
-          {result
-            ? t('chatTranslation.retry', 'Retry translation')
-            : t('chatTranslation.translateReply', 'Translate reply')}
-        </Button>
-        {result ? <span role="status">{result.error}</span> : null}
-      </div>
-    )
   }
-  return (
-    <div className="mt-1 text-xs text-chat-foreground-faint">
-      <Button variant="ghost" size="xs" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <ChevronRight className={open ? 'size-3.5 rotate-90' : 'size-3.5'} aria-hidden />
-        {result.state === 'pending'
-          ? t('chatTranslation.translating', 'Translating…')
-          : t('chatTranslation.translation', 'Translation')}
+
+  return {
+    text,
+    pending,
+    action: (
+      <Button
+        type="button"
+        size="icon-xs"
+        variant="ghost"
+        aria-label={label}
+        title={label}
+        aria-pressed={translated ? !!translated.original : undefined}
+        aria-busy={pending}
+        disabled={pending || skipped}
+        onClick={activate}
+      >
+        <span
+          className={translated?.original ? 'text-chat-foreground' : 'text-chat-foreground-faint'}
+        >
+          译
+        </span>
       </Button>
-      {open && result.text ? (
-        <div className="border-l border-border pl-2 text-sm text-chat-foreground">
-          {result.state === 'translated' ? (
-            <NativeChatMarkdown
-              rowKey={`translation:${itemId}`}
-              content={result.text}
-              variant="document"
-            />
+    ),
+    status:
+      pending || skipped || error ? (
+        <div
+          data-native-chat-find-skip=""
+          role="status"
+          className={cn(
+            'mt-1 flex flex-wrap items-center gap-1 text-xs text-chat-foreground-faint',
+            error && 'text-destructive'
+          )}
+        >
+          {error ? (
+            <>
+              <span className="min-w-0 break-words">{error}</span>
+              <Button type="button" variant="link" size="xs" onClick={activate}>
+                {label}
+              </Button>
+            </>
+          ) : skipped ? (
+            t('chatTranslation.noTranslationNeeded', 'No translation needed.')
           ) : (
-            <p className="whitespace-pre-wrap break-words">{result.text}</p>
+            <span className="motion-safe:shimmer">{label}</span>
           )}
         </div>
-      ) : null}
-    </div>
-  )
+      ) : null
+  }
 }

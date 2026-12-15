@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-empty-session-and-reply-translate-20261215"></a>
+
+### 2026-12-15 新建会话与回复翻译（R97 补充）
+
+新建空会话需简洁、适配窄窗及明暗主题。桌面 Agent 回复底部提供「译」，单击翻译完整回复，保留 Markdown 与代码，支持加载、原文切换和失败重试。切换动效参照 Muyu，并遵守减少动态效果设置。见[报告](reports/2026-12-15-empty-session-and-reply-translate.md)。
+
 <a id="rust-full-refactor-20261208"></a>
 
 ### 2026-12-08 全功能 Rust 重构清单与逐项执行（RUST-REQ-012，R97 补充）

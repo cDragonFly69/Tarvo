@@ -23,7 +23,8 @@ import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
-import { NativeChatReplyTranslation } from '../../translation/NativeChatReplyTranslation'
+import { useNativeChatReplyTranslation } from '../../translation/NativeChatReplyTranslation'
+import { NativeChatTranslationWipe } from '../../translation/NativeChatTranslationWipe'
 import {
   NativeChatThinkingStyleContext,
   useNativeChatThinkingStyle
@@ -99,6 +100,18 @@ export function NativeChatAssistantMessageRow({
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
 
+  const translation = useNativeChatReplyTranslation(
+    showControls &&
+      message.role === 'assistant' &&
+      shownWords &&
+      !message.shortened &&
+      message.journalRevision !== undefined &&
+      visualOwner?.target.kind === 'local'
+      ? { sessionId: visualOwner.sessionId, itemId: message.id, revision: message.journalRevision }
+      : null,
+    latestResponse
+  )
+  const translated = translation?.text !== undefined
   const body = (
     <>
       <NativeChatImageAttachments
@@ -107,8 +120,10 @@ export function NativeChatAssistantMessageRow({
         enablePreview={runtimeContext !== undefined}
       />
       {shownWords ? (
-        <div
-          data-native-chat-thinking={isIntermediateProcess ? thinkingStyle : undefined}
+        <NativeChatTranslationWipe
+          translated={translated}
+          messageId={message.id}
+          thinkingStyle={isIntermediateProcess ? thinkingStyle : undefined}
           className={cn(
             !isSystem &&
               (isIntermediateProcess
@@ -117,19 +132,20 @@ export function NativeChatAssistantMessageRow({
           )}
         >
           <NativeChatPacedMarkdown
-            rowKey={message.id}
+            key={translated ? 'translation' : 'original'}
+            rowKey={translated ? `translation:${message.id}` : message.id}
             savedRevision={message.journalRevision}
-            content={shownWords}
+            content={translation?.text ?? shownWords}
             variant="document"
             className={isIntermediateProcess ? 'text-xs leading-relaxed' : 'text-sm'}
             renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
             linkifyFilePaths
             {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
-            visualMessageId={message.role === 'assistant' ? message.id : undefined}
+            visualMessageId={message.role === 'assistant' && !translated ? message.id : undefined}
             // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
             streaming={streaming}
           />
-        </div>
+        </NativeChatTranslationWipe>
       ) : null}
       {quiet.nothingToReport ? (
         <p className="text-xs text-chat-foreground-faint">
@@ -160,29 +176,23 @@ export function NativeChatAssistantMessageRow({
       )}
     >
       {body}
-      {showControls &&
-      message.role === 'assistant' &&
-      words &&
-      !message.shortened &&
-      message.journalRevision !== undefined &&
-      visualOwner?.target.kind === 'local' ? (
-        <NativeChatReplyTranslation
-          sessionId={visualOwner.sessionId}
-          itemId={message.id}
-          revision={message.journalRevision}
-          automatic={latestResponse}
-        />
-      ) : null}
+      {translation?.status}
       {showControls ? (
         <NativeChatAgentControls
           message={message}
           markdown={words}
           timestamp={message.timestamp}
           onScrollToTop={scrollToTop}
-          action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+          action={
+            <>
+              {translation?.action}
+              {fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+            </>
+          }
           className={cn(
             'w-fit select-none',
             !latestResponse &&
+              !translation?.pending &&
               fork?.pendingItemId !== message.id &&
               'transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100',
             // They hang into the gap below only above the next turn's opening row. Never in a
