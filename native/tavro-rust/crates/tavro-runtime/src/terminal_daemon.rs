@@ -5,8 +5,8 @@ use crate::endpoint_ownership::{
 use crate::pty_scrollback::{DEFAULT_SCROLLBACK_MAX_BYTES, PtyScrollbackBuffer, ScrollbackSlice};
 use crate::terminal_daemon_pty::{
     ProcessExit, PtySpawnSpec, PtyWriteError, SpawnedPty, decode_utf8_incremental, map_signal_name,
-    normalize_size, reap_child_blocking, resize_pty, resolve_executable, signal_process_group,
-    signal_process_group_only, spawn_pty, spawn_pty_health_probe, write_pty_all,
+    normalize_size, resize_pty, resolve_executable, signal_process_group,
+    signal_process_group_only, spawn_pty, spawn_pty_health_probe, try_reap_child, write_pty_all,
 };
 use chrono::{SecondsFormat, Utc};
 use serde_json::{Map, Value, json};
@@ -14,10 +14,11 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
+use std::os::unix::io::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -31,6 +32,7 @@ const MAX_PENDING_OUTPUT_BYTES: usize = 2 * 1024 * 1024;
 const CLIENT_OUTBOX_HIGH_WATER_BYTES: usize = 1024 * 1024;
 const CLIENT_OUTBOX_LOW_WATER_BYTES: usize = 256 * 1024;
 const PRODUCER_STALL_WATCHDOG: Duration = Duration::from_secs(3);
+const PTY_WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_SEED_TRANSFER_BYTES: usize = 16 * 1024 * 1024;
 const MAX_SEED_CHUNKS: usize = 4096;
 const MAX_SEED_TRANSFERS: usize = 64;
@@ -117,6 +119,20 @@ impl DaemonLog {
 
 fn lock_or_recover<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     match mutex.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    }
+}
+
+fn rw_read_or_recover<T>(lock: &RwLock<T>) -> RwLockReadGuard<'_, T> {
+    match lock.read() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    }
+}
+
+fn rw_write_or_recover<T>(lock: &RwLock<T>) -> RwLockWriteGuard<'_, T> {
+    match lock.write() {
         Ok(guard) => guard,
         Err(poisoned) => poisoned.into_inner(),
     }
@@ -266,17 +282,27 @@ fn pid_record_json(
     Value::Object(record)
 }
 
-fn ensure_private_endpoint_parent(socket_path: &Path) -> Result<(), String> {
-    let Some(parent) = socket_path.parent() else {
-        return Err("Daemon socket path has no parent directory".to_string());
+fn ensure_private_parent(
+    path: &Path,
+    label: &str,
+    create_if_missing: bool,
+) -> Result<PathBuf, String> {
+    let Some(parent) = path.parent() else {
+        return Err(format!("{label} path has no parent directory"));
     };
     if !parent.exists() {
+        if !create_if_missing {
+            return Err(format!(
+                "{label} parent directory {} is missing",
+                parent.display()
+            ));
+        }
         fs::create_dir_all(parent)
-            .map_err(|err| format!("Cannot create daemon socket directory: {err}"))?;
+            .map_err(|err| format!("Cannot create {label} directory: {err}"))?;
         let _ = fs::set_permissions(parent, fs::Permissions::from_mode(0o700));
     }
     let meta = fs::symlink_metadata(parent)
-        .map_err(|err| format!("Cannot inspect daemon socket directory: {err}"))?;
+        .map_err(|err| format!("Cannot inspect {label} directory: {err}"))?;
     if !meta.file_type().is_dir() {
         return Err(format!("{} is not a directory", parent.display()));
     }
@@ -291,6 +317,11 @@ fn ensure_private_endpoint_parent(socket_path: &Path) -> Result<(), String> {
     if (meta.mode() & 0o022) != 0 {
         return Err(format!("{} is not a private directory", parent.display()));
     }
+    Ok(parent.to_path_buf())
+}
+
+fn ensure_private_endpoint_parent(socket_path: &Path) -> Result<(), String> {
+    ensure_private_parent(socket_path, "daemon socket", true)?;
     if let Ok(entry) = fs::symlink_metadata(socket_path)
         && entry.file_type().is_symlink()
     {
@@ -302,37 +333,58 @@ fn ensure_private_endpoint_parent(socket_path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn write_private_file(path: &Path, contents: &str, create_new: bool) -> Result<(), String> {
+fn reject_symlink_target(path: &Path, label: &str) -> Result<(), String> {
     if let Ok(entry) = fs::symlink_metadata(path)
         && entry.file_type().is_symlink()
     {
-        return Err(format!("{} is a symbolic link", path.display()));
+        return Err(format!("{label} {} is a symbolic link", path.display()));
     }
-    let mut options = OpenOptions::new();
-    options
-        .write(true)
-        .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW);
-    if create_new {
-        options.create_new(true);
-    } else {
-        options.create(true).truncate(true);
-    }
-    let mut file = options
-        .open(path)
-        .map_err(|err| format!("Cannot write {}: {err}", path.display()))?;
-    file.write_all(contents.as_bytes())
-        .map_err(|err| format!("Cannot write {}: {err}", path.display()))?;
-    file.flush()
-        .map_err(|err| format!("Cannot flush {}: {err}", path.display()))?;
-    let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
     Ok(())
+}
+
+fn atomic_write_private_file(path: &Path, contents: &str, label: &str) -> Result<(), String> {
+    let parent = ensure_private_parent(path, label, true)?;
+    reject_symlink_target(path, label)?;
+    let file_name = path
+        .file_name()
+        .and_then(|value| value.to_str())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("{label} path has no file name"))?;
+    let temp_path = parent.join(format!(
+        ".{file_name}.tmp-{}-{}",
+        std::process::id(),
+        random_uuid_v4()
+    ));
+    let write_result = (|| -> Result<(), String> {
+        let mut options = OpenOptions::new();
+        options
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW);
+        let mut file = options
+            .open(&temp_path)
+            .map_err(|err| format!("Cannot create temporary {label}: {err}"))?;
+        file.set_permissions(fs::Permissions::from_mode(0o600))
+            .map_err(|err| format!("Cannot chmod temporary {label}: {err}"))?;
+        file.write_all(contents.as_bytes())
+            .map_err(|err| format!("Cannot write temporary {label}: {err}"))?;
+        file.flush()
+            .map_err(|err| format!("Cannot flush temporary {label}: {err}"))?;
+        fs::rename(&temp_path, path)
+            .map_err(|err| format!("Cannot atomically publish {label}: {err}"))?;
+        Ok(())
+    })();
+    if write_result.is_err() {
+        let _ = fs::remove_file(&temp_path);
+    }
+    write_result
 }
 
 fn publish_pid_record(path: &Path, record: &Value) -> Result<(), String> {
     let contents = serde_json::to_string(record)
         .map_err(|err| format!("Cannot serialize PID record: {err}"))?;
-    write_private_file(path, &contents, true)
+    atomic_write_private_file(path, &contents, "PID record")
 }
 
 fn unlink_owned_token(token_path: &Path, owned_token: &str) {
@@ -636,7 +688,10 @@ struct Session {
     id: String,
     incarnation_id: String,
     pid: i32,
-    master_fd: AtomicI32,
+    master_fd: RwLock<Option<OwnedFd>>,
+    process_lock: Mutex<()>,
+    root_reaped: AtomicBool,
+    reader_handle: Mutex<Option<JoinHandle<()>>>,
     cols: AtomicU32,
     rows: AtomicU32,
     cwd: Mutex<Option<String>>,
@@ -683,6 +738,14 @@ impl Session {
     }
 }
 
+fn signal_session_process(session: &Session, signal: i32) -> bool {
+    let _guard = lock_or_recover(&session.process_lock);
+    if session.root_reaped.load(Ordering::SeqCst) {
+        return false;
+    }
+    signal_process_group(session.pid, signal)
+}
+
 #[derive(Debug)]
 struct DaemonState {
     token: String,
@@ -692,7 +755,6 @@ struct DaemonState {
     entry_path: Option<String>,
     app_version: Option<String>,
     spawner_exec_path: Option<String>,
-    provider_spawn: bool,
     pid: u32,
     sessions: Mutex<HashMap<String, Arc<Session>>>,
     clients: Mutex<HashMap<String, ClientPair>>,
@@ -726,9 +788,8 @@ impl DaemonState {
                 Value::String(path.to_string()),
             );
         }
-        if self.provider_spawn {
-            identity.insert("providerSpawn".to_string(), Value::Bool(true));
-        }
+        // probeProviderCwd/spawnProvider are not implemented by this daemon; never advertise them.
+        identity.insert("providerSpawn".to_string(), Value::Bool(false));
         Value::Object(identity)
     }
 
@@ -811,6 +872,11 @@ impl DaemonState {
     fn authenticated_pair_count(&self) -> usize {
         let clients = lock_or_recover(&self.clients);
         clients.values().filter(|pair| pair.is_complete()).count()
+    }
+
+    fn clear_seed_transfers_for_client(&self, client_id: &str) {
+        let mut transfers = lock_or_recover(&self.seed_transfers);
+        transfers.retain(|_, transfer| transfer.owner_client_id != client_id);
     }
 
     fn detach_client_sessions(&self, client_id: &str) {
@@ -1099,7 +1165,12 @@ fn publish_pty_bytes(state: &DaemonState, session: &Session, bytes: &[u8]) {
     }
 }
 
-fn session_reader_loop(state: Arc<DaemonState>, session: Arc<Session>, fd: i32) {
+fn session_reader_loop(state: Arc<DaemonState>, session: Arc<Session>) {
+    let master_guard = rw_read_or_recover(&session.master_fd);
+    let Some(master) = master_guard.as_ref() else {
+        return;
+    };
+    let fd = master.as_raw_fd();
     let mut buffer = vec![0u8; 64 * 1024];
     let mut pending: Vec<u8> = Vec::with_capacity(64 * 1024);
     loop {
@@ -1180,21 +1251,63 @@ fn session_reader_loop(state: Arc<DaemonState>, session: Arc<Session>, fd: i32) 
     }
 }
 
-fn session_reaper_loop(
-    state: Arc<DaemonState>,
-    session: Arc<Session>,
-    reader_handle: JoinHandle<()>,
-) {
-    let exit = reap_child_blocking(session.pid);
-    // Root exited: any remaining group members would otherwise keep the PTY and become orphans.
-    let _ = signal_process_group_only(session.pid, libc::SIGKILL);
+fn take_reader_handle(session: &Session) -> Option<JoinHandle<()>> {
+    let mut guard = lock_or_recover(&session.reader_handle);
+    guard.take()
+}
+
+fn abort_unstarted_session(session: &Session) {
     session.reader_stop.store(true, Ordering::SeqCst);
     session.set_paused(false);
-    let _ = reader_handle.join();
-    let fd = session.master_fd.swap(-1, Ordering::SeqCst);
-    if fd >= 0 {
-        // SAFETY: fd is our owned PTY master and was swapped to -1.
-        unsafe { libc::close(fd) };
+    let _ = signal_session_process(session, libc::SIGKILL);
+    loop {
+        let _guard = lock_or_recover(&session.process_lock);
+        if session.root_reaped.load(Ordering::SeqCst) {
+            break;
+        }
+        if try_reap_child(session.pid).is_some() {
+            session.root_reaped.store(true, Ordering::SeqCst);
+            break;
+        }
+        drop(_guard);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    if let Some(handle) = take_reader_handle(session) {
+        let _ = handle.join();
+    }
+    {
+        let mut master = rw_write_or_recover(&session.master_fd);
+        let _ = master.take();
+    }
+    lock_or_recover(&session.attachments).clear();
+    session.alive.store(false, Ordering::SeqCst);
+    {
+        let mut exited = lock_or_recover(&session.exited);
+        *exited = true;
+        session.exit_condvar.notify_all();
+    }
+}
+
+fn session_reaper_loop(state: Arc<DaemonState>, session: Arc<Session>) {
+    let exit = loop {
+        let _guard = lock_or_recover(&session.process_lock);
+        if let Some(exit) = try_reap_child(session.pid) {
+            session.root_reaped.store(true, Ordering::SeqCst);
+            // Root exited: any remaining group members would otherwise keep the PTY and become orphans.
+            let _ = signal_process_group_only(session.pid, libc::SIGKILL);
+            break exit;
+        }
+        drop(_guard);
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    session.reader_stop.store(true, Ordering::SeqCst);
+    session.set_paused(false);
+    if let Some(reader_handle) = take_reader_handle(&session) {
+        let _ = reader_handle.join();
+    }
+    {
+        let mut master = rw_write_or_recover(&session.master_fd);
+        let _ = master.take();
     }
     let requested = session.termination_requested.load(Ordering::SeqCst);
     let (report_code, cause) = if requested {
@@ -1231,31 +1344,27 @@ fn session_reaper_loop(
     );
 }
 
-fn start_session_threads(
-    state: &Arc<DaemonState>,
-    session: &Arc<Session>,
-    master_fd: i32,
-) -> Result<(), String> {
+fn start_session_threads(state: &Arc<DaemonState>, session: &Arc<Session>) -> Result<(), String> {
     let reader_state = Arc::clone(state);
     let reader_session = Arc::clone(session);
-    let reader_handle = std::thread::Builder::new()
+    let reader_handle = match std::thread::Builder::new()
         .name(format!("tavro-pty-{}", session.id))
-        .spawn(move || session_reader_loop(reader_state, reader_session, master_fd))
-        .map_err(|err| format!("Cannot start PTY reader thread: {err}"))?;
+        .spawn(move || session_reader_loop(reader_state, reader_session))
+    {
+        Ok(handle) => handle,
+        Err(err) => {
+            abort_unstarted_session(session);
+            return Err(format!("Cannot start PTY reader thread: {err}"));
+        }
+    };
+    *lock_or_recover(&session.reader_handle) = Some(reader_handle);
     let reaper_state = Arc::clone(state);
     let reaper_session = Arc::clone(session);
     if let Err(err) = std::thread::Builder::new()
         .name(format!("tavro-reap-{}", session.id))
-        .spawn(move || session_reaper_loop(reaper_state, reaper_session, reader_handle))
+        .spawn(move || session_reaper_loop(reaper_state, reaper_session))
     {
-        session.reader_stop.store(true, Ordering::SeqCst);
-        let _ = signal_process_group(session.pid, libc::SIGKILL);
-        let _ = reap_child_blocking(session.pid);
-        let fd = session.master_fd.swap(-1, Ordering::SeqCst);
-        if fd >= 0 {
-            // SAFETY: fd is our owned master and was swapped to -1.
-            unsafe { libc::close(fd) };
-        }
+        abort_unstarted_session(session);
         return Err(format!("Cannot start PTY reaper thread: {err}"));
     }
     Ok(())
@@ -1553,34 +1662,52 @@ fn send_session_lost_event(state: &DaemonState, client_id: &str, session_id: &st
     }
 }
 
-fn write_session_input(session: &Session, data: &str) -> Result<(), String> {
-    let fd = session.master_fd.load(Ordering::SeqCst);
-    if fd < 0 {
-        return Err(format!("Session input closed: {}", session.id));
-    }
-    match write_pty_all(fd, data.as_bytes()) {
+fn write_session_bytes(
+    session: &Session,
+    state: &DaemonState,
+    bytes: &[u8],
+    timeout: Duration,
+) -> Result<(), PtyWriteError> {
+    let master_guard = rw_read_or_recover(&session.master_fd);
+    let Some(master) = master_guard.as_ref() else {
+        return Err(PtyWriteError::InputClosed);
+    };
+    let fd = master.as_raw_fd();
+    let should_stop = || {
+        state.shutdown.load(Ordering::SeqCst)
+            || !session.alive.load(Ordering::SeqCst)
+            || session.reader_stop.load(Ordering::SeqCst)
+            || session.termination_requested.load(Ordering::SeqCst)
+    };
+    write_pty_all(fd, bytes, timeout, &should_stop)
+}
+
+fn write_session_input(session: &Session, state: &DaemonState, data: &str) -> Result<(), String> {
+    match write_session_bytes(session, state, data.as_bytes(), PTY_WRITE_TIMEOUT) {
         Ok(()) => Ok(()),
         Err(PtyWriteError::InputClosed) => {
-            if !session.input_closed.swap(true, Ordering::SeqCst) {
-                // inputClosed event is emitted by callers that have connection context.
-            }
+            session.input_closed.store(true, Ordering::SeqCst);
             Err(format!("Session input closed: {}", session.id))
         }
+        Err(PtyWriteError::TimedOut) => Err(format!("PTY write timed out: {}", session.id)),
         Err(PtyWriteError::Failed(message)) => Err(format!("PTY write failed: {message}")),
     }
 }
 
 fn kill_session(state: &DaemonState, session: &Arc<Session>, immediate: bool) {
     session.termination_requested.store(true, Ordering::SeqCst);
-    if immediate {
-        let _ = signal_process_group(session.pid, libc::SIGKILL);
-        let _ = session.wait_for_exit(Duration::from_secs(2));
+    if session.root_reaped.load(Ordering::SeqCst) {
         return;
     }
-    let _ = signal_process_group(session.pid, libc::SIGTERM);
-    if !session.wait_for_exit(Duration::from_millis(800)) {
-        let _ = signal_process_group(session.pid, libc::SIGKILL);
+    if immediate {
+        let _ = signal_session_process(session, libc::SIGKILL);
         let _ = session.wait_for_exit(Duration::from_secs(2));
+    } else {
+        let _ = signal_session_process(session, libc::SIGTERM);
+        if !session.wait_for_exit(Duration::from_millis(800)) {
+            let _ = signal_session_process(session, libc::SIGKILL);
+            let _ = session.wait_for_exit(Duration::from_secs(2));
+        }
     }
     state.log_event(
         "session-killed",
@@ -1607,7 +1734,7 @@ fn handle_create_or_attach(
         return Err("agent_session_claim_unavailable".to_string());
     }
     let attach_only = bool_field(payload, "attachOnly");
-    let _create_guard = lock_or_recover(&state.create_lock);
+    let create_guard = lock_or_recover(&state.create_lock);
 
     if let Some(existing) = state.get_session(&session_id)
         && existing.alive.load(Ordering::SeqCst)
@@ -1710,11 +1837,16 @@ fn handle_create_or_attach(
         }
         buffer
     };
+    // SAFETY: spawned.master_fd is a freshly opened PTY master owned exclusively by this path.
+    let owned_master = unsafe { OwnedFd::from_raw_fd(spawned.master_fd) };
     let session = Arc::new(Session {
         id: session_id.clone(),
         incarnation_id: random_uuid_v4(),
         pid: spawned.pid,
-        master_fd: AtomicI32::new(spawned.master_fd),
+        master_fd: RwLock::new(Some(owned_master)),
+        process_lock: Mutex::new(()),
+        root_reaped: AtomicBool::new(false),
+        reader_handle: Mutex::new(None),
         cols: AtomicU32::new(u32::from(cols)),
         rows: AtomicU32::new(u32::from(rows)),
         cwd: Mutex::new(Some(cwd.clone())),
@@ -1742,27 +1874,26 @@ fn handle_create_or_attach(
         let mut sessions = lock_or_recover(&state.sessions);
         sessions.insert(session_id.clone(), Arc::clone(&session));
     }
-    if let Err(err) = start_session_threads(state, &session, spawned.master_fd) {
+    // Subscribe before the reader starts so the first PTY packet cannot race attach.
+    state.attach(&session_id, client_id);
+    if let Err(err) = start_session_threads(state, &session) {
         remove_session_if_same(state, &session);
-        session.termination_requested.store(true, Ordering::SeqCst);
-        let _ = signal_process_group(session.pid, libc::SIGKILL);
-        let _ = reap_child_blocking(session.pid);
-        let fd = session.master_fd.swap(-1, Ordering::SeqCst);
-        if fd >= 0 {
-            // SAFETY: fd is our owned master and was swapped to -1.
-            unsafe { libc::close(fd) };
-        }
         return Err(err);
     }
-    state.attach(&session_id, client_id);
+    drop(create_guard);
     if let Some(command) = command {
         let mut bytes = command.into_bytes();
         if !bytes.ends_with(b"\r") && !bytes.ends_with(b"\n") {
             bytes.push(b'\r');
         }
-        let fd = session.master_fd.load(Ordering::SeqCst);
-        if fd >= 0 {
-            let _ = write_pty_all(fd, &bytes);
+        if let Err(err) = write_session_bytes(&session, state, &bytes, PTY_WRITE_TIMEOUT) {
+            if matches!(err, PtyWriteError::InputClosed) {
+                session.input_closed.store(true, Ordering::SeqCst);
+            }
+            state.log_event(
+                "startup-command-write-failed",
+                json!({ "sessionId": session_id, "error": format!("{err:?}") }),
+            );
         }
     }
     state.log_event(
@@ -1857,7 +1988,7 @@ fn dispatch_request(
                 send_session_lost_event(state, &connection.client_id, &session_id);
                 return DispatchOutcome::error(session_not_found(&session_id));
             };
-            match write_session_input(&session, &data) {
+            match write_session_input(&session, state, &data) {
                 Ok(()) => DispatchOutcome::ok(json!({})),
                 Err(err) => {
                     if err.contains("input closed")
@@ -1888,9 +2019,11 @@ fn dispatch_request(
                 send_session_lost_event(state, &connection.client_id, &session_id);
                 return DispatchOutcome::error(session_not_found(&session_id));
             };
-            let fd = session.master_fd.load(Ordering::SeqCst);
-            if fd >= 0 {
-                let _ = resize_pty(fd, cols, rows);
+            {
+                let master_guard = rw_read_or_recover(&session.master_fd);
+                if let Some(master) = master_guard.as_ref() {
+                    let _ = resize_pty(master.as_raw_fd(), cols, rows);
+                }
             }
             session.cols.store(u32::from(cols), Ordering::SeqCst);
             session.rows.store(u32::from(rows), Ordering::SeqCst);
@@ -1911,7 +2044,7 @@ fn dispatch_request(
             let Some(session) = state.get_session(&session_id) else {
                 return DispatchOutcome::error(session_not_found(&session_id));
             };
-            let _ = signal_process_group(session.pid, signal);
+            let _ = signal_session_process(&session, signal);
             DispatchOutcome::ok(json!({}))
         }
         "kill" => {
@@ -2253,6 +2386,7 @@ fn cleanup_connection(state: &DaemonState, connection: &Arc<Connection>) {
             terminate_connection(&sibling);
         }
         state.detach_client_sessions(&connection.client_id);
+        state.clear_seed_transfers_for_client(&connection.client_id);
     }
 }
 
@@ -2499,7 +2633,7 @@ fn stop_all_sessions(state: &DaemonState) {
     }
     for session in &initial {
         session.termination_requested.store(true, Ordering::SeqCst);
-        let _ = signal_process_group(session.pid, libc::SIGTERM);
+        let _ = signal_session_process(session, libc::SIGTERM);
     }
     let graceful_deadline = Instant::now() + Duration::from_millis(800);
     loop {
@@ -2513,7 +2647,7 @@ fn stop_all_sessions(state: &DaemonState) {
         sessions.values().cloned().collect()
     };
     for session in &remaining {
-        let _ = signal_process_group(session.pid, libc::SIGKILL);
+        let _ = signal_session_process(session, libc::SIGKILL);
     }
     let forced_deadline = Instant::now() + Duration::from_secs(3);
     loop {
@@ -2525,11 +2659,11 @@ fn stop_all_sessions(state: &DaemonState) {
             sessions.values().cloned().collect()
         };
         for session in still_alive {
-            let _ = signal_process_group(session.pid, libc::SIGKILL);
+            let _ = signal_session_process(&session, libc::SIGKILL);
         }
         std::thread::sleep(Duration::from_millis(20));
     }
-    // Close any remaining master fds so reader threads stop even if a kernel refuses signals.
+    // Ask leftover reader threads to stop; never close their fd without joining them.
     let leftover: Vec<Arc<Session>> = {
         let sessions = lock_or_recover(&state.sessions);
         sessions.values().cloned().collect()
@@ -2537,11 +2671,6 @@ fn stop_all_sessions(state: &DaemonState) {
     for session in leftover {
         session.reader_stop.store(true, Ordering::SeqCst);
         session.set_paused(false);
-        let fd = session.master_fd.swap(-1, Ordering::SeqCst);
-        if fd >= 0 {
-            // SAFETY: fd is our owned master and was swapped to -1.
-            unsafe { libc::close(fd) };
-        }
     }
 }
 
@@ -2647,7 +2776,7 @@ pub fn run_terminal_daemon(args: TerminalDaemonArgs) -> Result<(), String> {
             return Err(err);
         }
     }
-    if let Err(err) = write_private_file(&args.token_path, &token, false) {
+    if let Err(err) = atomic_write_private_file(&args.token_path, &token, "daemon token") {
         cleanup_artifacts(&args, &token, &launch_nonce, socket_identity);
         return Err(err);
     }
@@ -2676,7 +2805,6 @@ pub fn run_terminal_daemon(args: TerminalDaemonArgs) -> Result<(), String> {
             .spawner_exec_path
             .clone()
             .filter(|value| !value.is_empty()),
-        provider_spawn: std::env::var("TAVRO_PROVIDER_HOST").ok().as_deref() == Some("1"),
         pid: std::process::id(),
         sessions: Mutex::new(HashMap::new()),
         clients: Mutex::new(HashMap::new()),
@@ -2728,8 +2856,6 @@ pub fn run_terminal_daemon(args: TerminalDaemonArgs) -> Result<(), String> {
     Ok(())
 }
 
-use std::os::unix::io::AsRawFd;
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2765,5 +2891,130 @@ mod tests {
         let meta = std::str::from_utf8(&frame[7..7 + meta_len]).expect("meta utf8");
         assert!(meta.contains("\"event\":\"data\""));
         assert_eq!(&frame[7 + meta_len..], b"hello");
+    }
+
+    fn test_state() -> DaemonState {
+        DaemonState {
+            token: "token".to_string(),
+            protocol_version: TERMINAL_DAEMON_PROTOCOL_VERSION,
+            launch_nonce: "nonce".to_string(),
+            started_at_ms: 1,
+            entry_path: None,
+            app_version: None,
+            spawner_exec_path: None,
+            pid: 1,
+            sessions: Mutex::new(HashMap::new()),
+            clients: Mutex::new(HashMap::new()),
+            active_connections: AtomicUsize::new(0),
+            shutdown: AtomicBool::new(false),
+            log: DaemonLog::open(1, None),
+            seed_transfers: Mutex::new(HashMap::new()),
+            create_lock: Mutex::new(()),
+            max_terminals: AtomicU64::new(DEFAULT_MAX_TERMINALS),
+            next_connection_id: AtomicU64::new(0),
+        }
+    }
+
+    #[test]
+    fn atomic_private_writes_replace_stale_files_and_reject_symlinks() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let dir = tempfile::tempdir().expect("tempdir");
+        let private = dir.path().join("private");
+        fs::create_dir(&private).expect("create private dir");
+        fs::set_permissions(&private, fs::Permissions::from_mode(0o700)).expect("chmod private");
+        let pid_path = private.join("daemon.pid");
+        let token_path = private.join("daemon.token");
+        fs::write(&pid_path, "{\"pid\":999999,\"launchNonce\":\"stale\"}").expect("stale pid");
+        fs::write(&token_path, "stale-token").expect("stale token");
+        let record = json!({ "pid": 42, "launchNonce": "fresh" });
+        publish_pid_record(&pid_path, &record).expect("publish pid");
+        atomic_write_private_file(&token_path, "fresh-token", "daemon token")
+            .expect("publish token");
+        let parsed: Value = serde_json::from_str(&fs::read_to_string(&pid_path).expect("read pid"))
+            .expect("parse pid");
+        assert_eq!(parsed.get("pid").and_then(Value::as_u64), Some(42));
+        assert_eq!(
+            parsed.get("launchNonce").and_then(Value::as_str),
+            Some("fresh")
+        );
+        assert_eq!(
+            fs::read_to_string(&token_path).expect("read token"),
+            "fresh-token"
+        );
+        assert_eq!(
+            fs::metadata(&pid_path)
+                .expect("pid meta")
+                .permissions()
+                .mode()
+                & 0o777,
+            0o600
+        );
+        assert_eq!(
+            fs::metadata(&token_path)
+                .expect("token meta")
+                .permissions()
+                .mode()
+                & 0o777,
+            0o600
+        );
+        let names: Vec<String> = fs::read_dir(&private)
+            .expect("read private")
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names.len(), 2);
+
+        let real_target = private.join("real");
+        fs::write(&real_target, "keep").expect("write target");
+        let link = private.join("link");
+        symlink(&real_target, &link).expect("symlink");
+        let link_error = atomic_write_private_file(&link, "new", "token").expect_err("symlink");
+        assert!(link_error.contains("symbolic link"));
+        assert_eq!(
+            fs::read_to_string(&real_target).expect("target intact"),
+            "keep"
+        );
+
+        let public = dir.path().join("public");
+        fs::create_dir(&public).expect("create public");
+        fs::set_permissions(&public, fs::Permissions::from_mode(0o777)).expect("chmod public");
+        let public_error = atomic_write_private_file(&public.join("token"), "new", "token")
+            .expect_err("public dir");
+        assert!(public_error.contains("not a private directory"));
+    }
+
+    #[test]
+    fn identity_never_advertises_provider_spawn() {
+        let state = test_state();
+        let identity = state.identity_json();
+        assert_eq!(
+            identity.get("providerSpawn").and_then(Value::as_bool),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn disconnect_cleanup_removes_only_that_clients_seed_transfers() {
+        let state = test_state();
+        {
+            let mut transfers = lock_or_recover(&state.seed_transfers);
+            for (id, owner) in [("a", "client-1"), ("b", "client-2"), ("c", "client-1")] {
+                transfers.insert(
+                    id.to_string(),
+                    SeedTransfer {
+                        owner_client_id: owner.to_string(),
+                        chunks: BTreeMap::new(),
+                        total_bytes: 0,
+                        code_units: 0,
+                        chunk_count: 0,
+                        finished: false,
+                    },
+                );
+            }
+        }
+        state.clear_seed_transfers_for_client("client-1");
+        let transfers = lock_or_recover(&state.seed_transfers);
+        assert_eq!(transfers.len(), 1);
+        assert!(transfers.contains_key("b"));
     }
 }

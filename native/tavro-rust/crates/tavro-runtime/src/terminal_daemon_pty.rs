@@ -9,6 +9,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+#[cfg(target_os = "linux")]
+type PtyIoctl = libc::Ioctl;
+#[cfg(not(target_os = "linux"))]
+type PtyIoctl = libc::c_ulong;
+
 #[cfg(not(target_os = "macos"))]
 static PTY_NAME_LOCK: Mutex<()> = Mutex::new(());
 
@@ -34,6 +39,7 @@ pub struct SpawnedPty {
 #[derive(Debug)]
 pub enum PtyWriteError {
     InputClosed,
+    TimedOut,
     Failed(String),
 }
 
@@ -107,9 +113,21 @@ pub fn resize_pty(fd: i32, cols: u16, rows: u16) -> io::Result<()> {
     set_winsize(fd, cols, rows)
 }
 
-pub fn write_pty_all(fd: i32, bytes: &[u8]) -> Result<(), PtyWriteError> {
+pub fn write_pty_all(
+    fd: i32,
+    bytes: &[u8],
+    timeout: Duration,
+    should_stop: &dyn Fn() -> bool,
+) -> Result<(), PtyWriteError> {
+    let deadline = Instant::now() + timeout;
     let mut offset = 0usize;
     while offset < bytes.len() {
+        if should_stop() {
+            return Err(PtyWriteError::InputClosed);
+        }
+        if Instant::now() >= deadline {
+            return Err(PtyWriteError::TimedOut);
+        }
         let remaining = &bytes[offset..];
         // SAFETY: fd is a live PTY master; the pointer and length describe a readable slice.
         let written = unsafe {
@@ -130,8 +148,31 @@ pub fn write_pty_all(fd: i32, bytes: &[u8]) -> Result<(), PtyWriteError> {
         match err.raw_os_error() {
             Some(code) if code == libc::EINTR => continue,
             Some(code) if code == libc::EAGAIN || code == libc::EWOULDBLOCK => {
-                std::thread::sleep(Duration::from_millis(1));
-                continue;
+                let budget = deadline.saturating_duration_since(Instant::now());
+                if budget.is_zero() {
+                    return Err(PtyWriteError::TimedOut);
+                }
+                let slice = budget.min(Duration::from_millis(50));
+                let timeout_ms = i32::try_from(slice.as_millis().max(1)).unwrap_or(50);
+                let mut poll_fd = libc::pollfd {
+                    fd,
+                    events: libc::POLLOUT,
+                    revents: 0,
+                };
+                // SAFETY: poll reads one valid pollfd referencing our open PTY master.
+                let ready = unsafe { libc::poll(&mut poll_fd, 1, timeout_ms) };
+                if ready < 0 {
+                    let poll_err = io::Error::last_os_error();
+                    if poll_err.raw_os_error() == Some(libc::EINTR) {
+                        continue;
+                    }
+                    return Err(PtyWriteError::Failed(poll_err.to_string()));
+                }
+                if ready > 0
+                    && (poll_fd.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL)) != 0
+                {
+                    return Err(PtyWriteError::InputClosed);
+                }
             }
             Some(code) if code == libc::EIO || code == libc::EBADF || code == libc::EPIPE => {
                 return Err(PtyWriteError::InputClosed);
@@ -242,6 +283,15 @@ pub fn reap_child_blocking(pid: i32) -> ProcessExit {
     }
 }
 
+fn set_cloexec(fd: i32) {
+    // SAFETY: fcntl reads/sets descriptor flags on a valid fd.
+    let flags = unsafe { libc::fcntl(fd, libc::F_GETFD) };
+    if flags >= 0 {
+        // SAFETY: fcntl updates descriptor flags on a valid fd.
+        unsafe { libc::fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC) };
+    }
+}
+
 fn set_master_nonblocking(fd: i32) {
     // SAFETY: fcntl reads/updates status flags on a valid PTY master fd.
     let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
@@ -280,13 +330,8 @@ fn open_pty_pair(cols: u16, rows: u16) -> Result<PtyOpen, String> {
     if rc != 0 {
         return Err(format!("openpty failed: {}", io::Error::last_os_error()));
     }
-    // Set close-on-exec on the master so the shell cannot inherit it.
-    // SAFETY: fcntl reads/sets flags on valid fds.
-    let flags = unsafe { libc::fcntl(master, libc::F_GETFD) };
-    if flags >= 0 {
-        // SAFETY: fcntl updates descriptor flags on a valid fd.
-        unsafe { libc::fcntl(master, libc::F_SETFD, flags | libc::FD_CLOEXEC) };
-    }
+    set_cloexec(master);
+    set_cloexec(slave);
     set_master_nonblocking(master);
     Ok(PtyOpen {
         master_fd: master,
@@ -301,8 +346,8 @@ fn open_pty_pair(cols: u16, rows: u16) -> Result<PtyOpen, String> {
         Ok(guard) => guard,
         Err(poisoned) => poisoned.into_inner(),
     };
-    // SAFETY: posix_openpt returns a new fd or -1; O_RDWR|O_NOCTTY are valid flags.
-    let master = unsafe { libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY) };
+    // SAFETY: posix_openpt returns a new fd or -1; O_RDWR|O_NOCTTY|O_CLOEXEC are valid flags.
+    let master = unsafe { libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY | libc::O_CLOEXEC) };
     if master < 0 {
         return Err(format!(
             "posix_openpt failed: {}",
@@ -329,19 +374,35 @@ fn open_pty_pair(cols: u16, rows: u16) -> Result<PtyOpen, String> {
         .to_string_lossy()
         .into_owned();
     let _ = set_winsize(master, cols, rows);
-    // Set close-on-exec on the master so the shell cannot inherit it.
-    // SAFETY: fcntl reads/sets flags on a valid fd.
-    let flags = unsafe { libc::fcntl(master, libc::F_GETFD) };
-    if flags >= 0 {
-        // SAFETY: fcntl updates descriptor flags on a valid fd.
-        unsafe { libc::fcntl(master, libc::F_SETFD, flags | libc::FD_CLOEXEC) };
-    }
+    set_cloexec(master);
     set_master_nonblocking(master);
     Ok(PtyOpen {
         master_fd: master,
         slave_fd: None,
         slave_path: Some(name),
     })
+}
+
+/// Poll the child without blocking; returns Some once reaped so callers can serialize with signaling.
+pub fn try_reap_child(pid: i32) -> Option<ProcessExit> {
+    let mut status = 0i32;
+    loop {
+        // SAFETY: pid is our direct child; status points to a valid stack int; WNOHANG never blocks.
+        let rc = unsafe { libc::waitpid(pid, &mut status, libc::WNOHANG) };
+        if rc == pid {
+            return Some(decode_wait_status(status));
+        }
+        if rc == 0 {
+            return None;
+        }
+        if rc < 0 {
+            let err = io::Error::last_os_error().raw_os_error();
+            if err == Some(libc::EINTR) {
+                continue;
+            }
+            return Some(ProcessExit::Exited(-1));
+        }
+    }
 }
 
 pub fn spawn_pty(spec: &PtySpawnSpec) -> Result<SpawnedPty, String> {
@@ -456,9 +517,13 @@ pub fn spawn_pty(spec: &PtySpawnSpec) -> Result<SpawnedPty, String> {
                 libc::write(2, msg.as_ptr().cast(), msg.len());
                 libc::_exit(126);
             }
-            libc::ioctl(slave, libc::TIOCSCTTY as libc::c_ulong, 0);
+            libc::ioctl(slave, libc::TIOCSCTTY as PtyIoctl, 0);
             if libc::dup2(slave, 0) < 0 || libc::dup2(slave, 1) < 0 || libc::dup2(slave, 2) < 0 {
                 libc::_exit(126);
+            }
+            // dup2(slave, same_fd) preserves FD_CLOEXEC, so clear it on stdio explicitly.
+            for target in 0..=2 {
+                libc::fcntl(target, libc::F_SETFD, 0);
             }
             if slave > 2 {
                 libc::close(slave);
@@ -562,6 +627,58 @@ pub fn spawn_pty_health_probe() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn write_pty_all_times_out_on_blocked_nonblocking_fd() {
+        let mut fds = [-1i32; 2];
+        // SAFETY: pipe writes two valid descriptors into the stack array.
+        assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0);
+        // SAFETY: fds[1] is a valid pipe write end.
+        let flags = unsafe { libc::fcntl(fds[1], libc::F_GETFL) };
+        assert!(flags >= 0);
+        // SAFETY: set O_NONBLOCK on the pipe write end.
+        assert_eq!(
+            unsafe { libc::fcntl(fds[1], libc::F_SETFL, flags | libc::O_NONBLOCK) },
+            0
+        );
+        let filler = [b'x'; 4096];
+        loop {
+            // SAFETY: write reads the filler slice into the valid pipe write end.
+            let written = unsafe { libc::write(fds[1], filler.as_ptr().cast(), filler.len()) };
+            if written <= 0 {
+                break;
+            }
+        }
+        let started = Instant::now();
+        let result = write_pty_all(fds[1], b"blocked", Duration::from_millis(80), &|| false);
+        let elapsed = started.elapsed();
+        assert!(matches!(result, Err(PtyWriteError::TimedOut)));
+        assert!(elapsed < Duration::from_secs(1));
+        let cancelled = write_pty_all(fds[1], b"blocked", Duration::from_secs(5), &|| true);
+        assert!(matches!(cancelled, Err(PtyWriteError::InputClosed)));
+        // SAFETY: close both descriptors opened by the test.
+        unsafe {
+            libc::close(fds[0]);
+            libc::close(fds[1]);
+        }
+    }
+
+    #[test]
+    fn open_pty_pair_sets_cloexec_on_descriptors() {
+        let opened = open_pty_pair(80, 24).expect("open pty pair");
+        // SAFETY: opened.master_fd is a valid PTY descriptor.
+        let master_flags = unsafe { libc::fcntl(opened.master_fd, libc::F_GETFD) };
+        assert_ne!(master_flags & libc::FD_CLOEXEC, 0);
+        if let Some(slave) = opened.slave_fd {
+            // SAFETY: slave is a valid PTY descriptor on macOS.
+            let slave_flags = unsafe { libc::fcntl(slave, libc::F_GETFD) };
+            assert_ne!(slave_flags & libc::FD_CLOEXEC, 0);
+            // SAFETY: close the test slave descriptor.
+            unsafe { libc::close(slave) };
+        }
+        // SAFETY: close the test master descriptor.
+        unsafe { libc::close(opened.master_fd) };
+    }
 
     #[test]
     fn size_normalization_clamps_invalid_dimensions() {

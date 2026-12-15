@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-15T01:34:44.185Z",
+  "generatedAt": "2026-12-15T01:59:00.846Z",
   "host": {
     "platform": "darwin",
     "release": "27.2.0",
     "arch": "arm64",
     "cpuModel": "Apple M4 Max",
     "node": "v26.12.1",
-    "loadavg": [114.07373046875, 95.3876953125, 81.39892578125]
+    "loadavg": [39.83154296875, 53.8623046875, 64.78271484375]
   },
   "binaries": {
     "rust": {
       "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-terminal-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-      "sha256": "d22b6ba67a6c6e6e569a1079b33cf5c177f0c9f029703990d211991489d07cf6",
-      "bytes": 20224304
+      "sha256": "a3c5344626290e97d7cc518f056cbdfd319097dd570693d45c064de686dde6a6",
+      "bytes": 20242480
     },
     "node": {
       "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-terminal-daemon/out/main/daemon-entry.js",
@@ -25,51 +25,51 @@
   "results": {
     "node": {
       "kind": "node",
-      "pid": 65345,
+      "pid": 10611,
       "idleRssKb": {
-        "samples": [68672, 68672, 68672, 68672, 68672, 68672, 68672],
-        "median": 68672
+        "samples": [68896, 68896, 68896, 68896, 68896, 68896, 68896],
+        "median": 68896
       },
       "multiSessionRssKb": {
         "sessions": 8,
-        "samples": [63536, 63136, 63136, 63088, 61600, 61552, 61488],
-        "median": 63088
+        "samples": [75120, 75120, 75120, 75120, 75120, 75120, 75120],
+        "median": 75120
       },
       "flood": {
         "bytes": 67108982,
-        "frames": 3836,
-        "elapsedMs": 10337.596958000002,
-        "throughputMiBPerSec": 6.191004814135386,
-        "peakRssKb": 86304,
-        "p95InterFrameGapMs": 6.119541999999456,
-        "probeCount": 1068,
-        "p50EchoLatencyMs": 0.6399379999993471,
-        "p95EchoLatencyMs": 8.486290999999255
+        "frames": 3370,
+        "elapsedMs": 3060.6058339999995,
+        "throughputMiBPerSec": 20.910929405739786,
+        "peakRssKb": 92064,
+        "p95InterFrameGapMs": 2.2036669999997684,
+        "probeCount": 562,
+        "p50EchoLatencyMs": 0.2580414999997629,
+        "p95EchoLatencyMs": 0.732665999999881
       },
       "completed": true
     },
     "rust": {
       "kind": "rust",
-      "pid": 65831,
+      "pid": 10838,
       "idleRssKb": {
-        "samples": [7632, 7632, 6896, 6592, 5808, 5808, 5808],
-        "median": 6592
+        "samples": [7488, 7488, 7488, 7488, 7488, 7488, 7488],
+        "median": 7488
       },
       "multiSessionRssKb": {
         "sessions": 8,
-        "samples": [8128, 8128, 8128, 8128, 8128, 8128, 8128],
-        "median": 8128
+        "samples": [8896, 8896, 8896, 8896, 8896, 8896, 8896],
+        "median": 8896
       },
       "flood": {
         "bytes": 67108951,
-        "frames": 65356,
-        "elapsedMs": 3184.499,
-        "throughputMiBPerSec": 20.097378887437404,
-        "peakRssKb": 11280,
-        "p95InterFrameGapMs": 0.14975000000049477,
-        "probeCount": 576,
-        "p50EchoLatencyMs": 0.21214600000166683,
-        "p95EchoLatencyMs": 0.7577090000013413
+        "frames": 65506,
+        "elapsedMs": 2609.701709000001,
+        "throughputMiBPerSec": 24.523907368014644,
+        "peakRssKb": 11712,
+        "p95InterFrameGapMs": 0.14112500000010186,
+        "probeCount": 497,
+        "p50EchoLatencyMs": 0.17583399999966787,
+        "p95EchoLatencyMs": 0.23545799999919836
       },
       "completed": true
     }

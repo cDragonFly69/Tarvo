@@ -263,12 +263,6 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             return mcp::serve(database, memory_manifest.as_deref(), workspace.as_deref());
         }
         #[cfg(unix)]
-        Command::TerminalDaemon { .. } => {}
-        _ => {}
-    }
-    let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
-    match arguments.command {
-        #[cfg(unix)]
         Command::TerminalDaemon {
             socket,
             token,
@@ -283,25 +277,35 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             ready_stdout,
             spawn_admission,
         } => {
+            // Dispatch before acquiring the long-lived stdout lock so the daemon never holds it.
             tavro_runtime::run_terminal_daemon(tavro_runtime::TerminalDaemonArgs {
-                socket_path: socket,
-                token_path: token,
-                pid_record,
-                launch_nonce,
-                entry_path,
-                app_version,
-                spawner_exec_path,
-                login_session_watch,
-                fresh_daemon_scope,
-                log_file,
-                ready_stdout,
-                spawn_admission,
+                socket_path: socket.clone(),
+                token_path: token.clone(),
+                pid_record: pid_record.clone(),
+                launch_nonce: launch_nonce.clone(),
+                entry_path: entry_path.clone(),
+                app_version: app_version.clone(),
+                spawner_exec_path: spawner_exec_path.clone(),
+                login_session_watch: *login_session_watch,
+                fresh_daemon_scope: *fresh_daemon_scope,
+                log_file: log_file.clone(),
+                ready_stdout: *ready_stdout,
+                spawn_admission: spawn_admission.clone(),
             })
             .map_err(io::Error::other)?;
             return Ok(());
         }
+        _ => {}
+    }
+    let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
+    match arguments.command {
+        #[cfg(unix)]
+        Command::TerminalDaemon { .. } => {
+            unreachable!("terminal daemon returns before stdout acquisition")
+        }
         Command::Capabilities => {
-            let implemented: &[&str] = &[
+            #[cfg_attr(not(unix), allow(unused_mut))]
+            let mut implemented: Vec<&str> = vec![
                 "usage.aggregate.codex",
                 "usage.parse.codex",
                 "usage.aggregate.opencode",
@@ -354,7 +358,6 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
                 "runtime.daemon-lifecycle",
-                "runtime.terminal-daemon",
                 "runtime.admission",
                 "runtime.process-host",
                 "runtime.codex-startup",
@@ -408,6 +411,14 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 #[cfg(unix)]
                 "workspace.local-read",
             ];
+            #[cfg(unix)]
+            {
+                let position = implemented
+                    .iter()
+                    .position(|capability| *capability == "runtime.daemon-lifecycle")
+                    .map_or(implemented.len(), |index| index + 1);
+                implemented.insert(position, "runtime.terminal-daemon");
+            }
             serde_json::to_writer(
                 &mut stdout,
                 &serde_json::json!({

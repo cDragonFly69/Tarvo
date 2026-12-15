@@ -63,9 +63,10 @@ function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    TAVRO_USER_DATA_PATH: options.userDataPath,
-    TAVRO_PROVIDER_HOST: '1'
+    TAVRO_USER_DATA_PATH: options.userDataPath
   }
+  // The Rust daemon does not implement providerSpawn requests yet, so do not advertise host mode.
+  delete env.TAVRO_PROVIDER_HOST
   // The Rust daemon ignores Node/Electron runtime switches and inherited IPC descriptors.
   delete env.ELECTRON_RUN_AS_NODE
   delete env.NODE_CHANNEL_FD

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
   chmodSync,
@@ -551,6 +551,213 @@ describe.skipIf(process.platform === 'win32')(
       expect(existsSync(launched.socketPath)).toBe(false)
       expect(existsSync(launched.tokenPath)).toBe(false)
       expect(existsSync(launched.pidPath)).toBe(false)
+    })
+
+    it('starts and atomically overwrites residual PID and token files', async () => {
+      const dir = makeTempDir('tavro-rust-residual-')
+      const socketPath = getDaemonSocketPath(dir)
+      const tokenPath = getDaemonTokenPath(dir)
+      const pidPath = getDaemonPidPath(dir)
+      writeFileSync(pidPath, JSON.stringify({ pid: 999999, launchNonce: 'stale-nonce' }), {
+        mode: 0o644
+      })
+      writeFileSync(tokenPath, 'stale-token', { mode: 0o644 })
+      const launchNonce = randomUUID()
+      const child = spawn(
+        resolveRustRuntimePath(),
+        [
+          'terminal-daemon',
+          '--socket',
+          socketPath,
+          '--token',
+          tokenPath,
+          '--pid-record',
+          pidPath,
+          '--launch-nonce',
+          launchNonce,
+          '--ready-stdout'
+        ],
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          env: { ...process.env, TAVRO_DIAGNOSTICS_DISABLED: '1' }
+        }
+      )
+      cleanups.push(async () => {
+        if (child.exitCode === null) {
+          child.kill('SIGTERM')
+          await new Promise((resolveDelay) => setTimeout(resolveDelay, 200))
+        }
+        if (child.exitCode === null) {
+          child.kill('SIGKILL')
+        }
+      })
+      const ready = await new Promise<{ pid: number; launchNonce: string }>(
+        (resolveReady, rejectReady) => {
+          let buffer = ''
+          let stderr = ''
+          const timer = setTimeout(
+            () => rejectReady(new Error(`daemon ready timeout: ${stderr}`)),
+            10_000
+          )
+          child.stderr?.on('data', (chunk: Buffer) => {
+            stderr += chunk.toString('utf8')
+          })
+          child.stdout?.on('data', (chunk: Buffer) => {
+            buffer += chunk.toString('utf8')
+            let index = buffer.indexOf('\n')
+            while (index !== -1) {
+              const line = buffer.slice(0, index).trim()
+              buffer = buffer.slice(index + 1)
+              if (line) {
+                try {
+                  const message = JSON.parse(line) as {
+                    type?: string
+                    pid?: number
+                    launchNonce?: string
+                  }
+                  if (message.type === 'ready' && message.pid && message.launchNonce) {
+                    clearTimeout(timer)
+                    resolveReady({ pid: message.pid, launchNonce: message.launchNonce })
+                  }
+                } catch {
+                  // Ignore non-protocol lines.
+                }
+              }
+              index = buffer.indexOf('\n')
+            }
+          })
+          child.once('exit', (code) => {
+            clearTimeout(timer)
+            rejectReady(new Error(`daemon exited during startup: ${code} ${stderr}`))
+          })
+        }
+      )
+      expect(ready.launchNonce).toBe(launchNonce)
+      const token = readFileSync(tokenPath, 'utf8').trim()
+      expect(token).not.toBe('stale-token')
+      expect(token).toHaveLength(36)
+      const pidRecord = JSON.parse(readFileSync(pidPath, 'utf8')) as {
+        pid: number
+        launchNonce: string
+      }
+      expect(pidRecord.pid).toBe(ready.pid)
+      expect(pidRecord.launchNonce).toBe(launchNonce)
+      expect(statSync(tokenPath).mode & 0o777).toBe(0o600)
+      expect(statSync(pidPath).mode & 0o777).toBe(0o600)
+      const client = new DaemonClient({ socketPath, tokenPath })
+      cleanups.push(async () => client.disconnect())
+      await client.ensureConnected()
+      expect((await client.request<{ pong: boolean }>('ping', undefined)).pong).toBe(true)
+      await client.request('shutdown', { killSessions: true })
+      client.disconnect()
+      await waitFor(() => !isPidAlive(ready.pid), 5_000, 'direct daemon exit')
+    })
+
+    it('never advertises providerSpawn even when TAVRO_PROVIDER_HOST=1', async () => {
+      const previous = process.env.TAVRO_PROVIDER_HOST
+      process.env.TAVRO_PROVIDER_HOST = '1'
+      try {
+        const launched = await launchDaemon()
+        const token = readFileSync(launched.tokenPath, 'utf8').trim()
+        const socket = connect(launched.socketPath)
+        cleanups.push(async () => {
+          socket.destroy()
+        })
+        await new Promise<void>((resolveConnect, rejectConnect) => {
+          socket.once('connect', () => resolveConnect())
+          socket.once('error', rejectConnect)
+        })
+        const hello = await new Promise<{
+          type: string
+          ok: boolean
+          daemonIdentity?: { providerSpawn?: unknown }
+        }>((resolveHello, rejectHello) => {
+          let buffer = ''
+          const onData = (chunk: Buffer): void => {
+            buffer += chunk.toString('utf8')
+            const index = buffer.indexOf('\n')
+            if (index === -1) {
+              return
+            }
+            socket.off('data', onData)
+            try {
+              resolveHello(JSON.parse(buffer.slice(0, index)))
+            } catch (error) {
+              rejectHello(error instanceof Error ? error : new Error(String(error)))
+            }
+          }
+          socket.on('data', onData)
+          socket.write(
+            `${JSON.stringify({ type: 'hello', version: 63, token, clientId: 'provider-check', role: 'control' })}\n`
+          )
+        })
+        expect(hello.ok).toBe(true)
+        expect(hello.type).toBe('hello')
+        expect(hello.daemonIdentity?.providerSpawn).toBe(false)
+      } finally {
+        if (previous === undefined) {
+          delete process.env.TAVRO_PROVIDER_HOST
+        } else {
+          process.env.TAVRO_PROVIDER_HOST = previous
+        }
+      }
+    })
+
+    it('cleans unfinished history seed transfers when a client disconnects', async () => {
+      const launched = await launchDaemon()
+      const client = createClient(launched)
+      await client.ensureConnected()
+      const manifest = { codeUnits: 1, chunkCount: 1, sha256: '0'.repeat(64) }
+      for (let index = 0; index < 64; index += 1) {
+        await client.request('startHistorySeedTransfer', manifest)
+      }
+      await expect(client.request('startHistorySeedTransfer', manifest)).rejects.toThrow(
+        /Too many terminal history seed transfers/
+      )
+      client.disconnect()
+      const next = createClient(launched)
+      await next.ensureConnected()
+      const deadline = Date.now() + 2_000
+      let transferId: string | undefined
+      while (Date.now() < deadline) {
+        try {
+          const started = await next.request<{ transferId: string }>(
+            'startHistorySeedTransfer',
+            manifest
+          )
+          transferId = started.transferId
+          break
+        } catch (error) {
+          if (!String(error).includes('Too many terminal history seed transfers')) {
+            throw error
+          }
+          await new Promise((resolveDelay) => setTimeout(resolveDelay, 25))
+        }
+      }
+      expect(transferId).toHaveLength(36)
+    })
+
+    it('delivers the first PTY packet of a newly created session', async () => {
+      const launched = await launchDaemon()
+      const client = createClient(launched)
+      await client.ensureConnected()
+      const collector = createDataCollector(client)
+      const created = await client.request<{ isNew: boolean; pid: number }>('createOrAttach', {
+        sessionId: 'first-packet',
+        cols: 80,
+        rows: 24,
+        cwd: launched.dir,
+        shellOverride: '/bin/sh',
+        command: 'printf IMMEDIATE_FIRST_PACKET'
+      })
+      expect(created.isNew).toBe(true)
+      await waitFor(
+        () => collector.text().includes('IMMEDIATE_FIRST_PACKET'),
+        5_000,
+        'first PTY packet'
+      )
+      await client.request('kill', { sessionId: 'first-packet', immediate: true })
+      await waitFor(() => !isPidAlive(created.pid), 5_000, 'first packet session exit')
     })
 
     it('fails closed when the Rust daemon binary is missing or not executable', async () => {
