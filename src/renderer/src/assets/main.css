@@ -1761,6 +1761,57 @@ body[data-modal-overlay-open]
   min-height: 18px;
 }
 
+/* Bottom docked status bar: quiet micro-icons on the right sidebar canvas; hover lifts into a soft pill. */
+[data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating]) {
+  border-top: 0;
+  background: transparent;
+}
+
+[data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
+  > div
+  :is(button, [role='button']) {
+  border-radius: 999px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+@layer components {
+  [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
+    > div
+    :is(button, [role='button']):where(:not([disabled]):not([aria-disabled='true'])) {
+    opacity: 0.78;
+  }
+
+  [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
+    > div
+    :is(button, [role='button']):is(
+      :hover,
+      :focus-visible,
+      [aria-expanded='true'],
+      [data-state='open']
+    ) {
+    opacity: 1;
+  }
+
+  @media (prefers-contrast: more) {
+    [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
+      > div
+      :is(button, [role='button']) {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
+    > div
+    :is(button, [role='button']) {
+    transition: none;
+  }
+}
+
 @media (pointer: coarse) {
   :root {
     --workspace-tab-row-height: 48px;

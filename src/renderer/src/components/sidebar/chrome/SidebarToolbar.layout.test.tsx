@@ -38,20 +38,40 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders a minimal single-row footer: account switcher and no update icon when idle', () => {
+  it('renders the minimal account row plus a standalone settings row without a footer border', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
     const row = switcher.parentElement as HTMLElement
     expect(row.getAttribute('data-sidebar-toolbar-row')).not.toBeNull()
-    expect(row.className).toContain('flex items-center gap-1 px-2 py-1.5')
+    expect(row.className).toContain('flex min-h-9 items-center gap-1')
+
+    const toolbar = container.querySelector<HTMLElement>('[data-sidebar-toolbar]')
+    expect(toolbar).not.toBeNull()
+    expect(toolbar?.className).not.toContain('border-t')
+    expect(toolbar?.className).not.toContain('border-worktree-sidebar-border')
 
     // No update exists: the fine icon is not rendered at all and occupies no space.
     expect(container.querySelector('[data-sidebar-update-icon]')).toBeNull()
-    // Redundant footer buttons are removed (moved into Settings quick entries / topbar).
     expect(screen.queryByRole('button', { name: 'Workspace board' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
     expect(container.querySelector('[data-sidebar-update-banner]')).toBeNull()
+
+    const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
+    expect(settings).not.toBeNull()
+    expect(row.contains(settings)).toBe(false)
+    expect(settings?.textContent).toContain('Settings')
+    expect(settings?.textContent).toContain('⌘,')
+    expect(settings?.getAttribute('aria-label')).toBe('Settings (⌘,)')
+    expect(settings?.getAttribute('title')).toBe('Settings (⌘,)')
+
+    const openSettingsPage = vi.fn()
+    const openSettingsTarget = vi.fn()
+    useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
+    act(() => {
+      settings?.click()
+    })
+    expect(openSettingsPage).toHaveBeenCalledTimes(1)
+    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'general', repoId: null })
   })
 
   it('shows only the fine update icon on demand with available, downloading, and restart states', () => {
@@ -87,6 +107,24 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('ready')
     expect(getUpdateBtn()?.querySelector('.lucide-rotate-cw')).not.toBeNull()
+  })
+
+  it('shows the fine failed update icon when an update fails', () => {
+    const { container } = renderToolbar()
+    act(() => {
+      useAppStore.setState({
+        updateStatus: {
+          state: 'error',
+          message: 'network',
+          version: '2.1.0',
+          retryable: true
+        }
+      })
+    })
+    const button = container.querySelector<HTMLElement>('[data-sidebar-update-icon]')
+    expect(button?.getAttribute('data-update-state')).toBe('failed')
+    expect(button?.querySelector('.lucide-circle-alert')).not.toBeNull()
+    expect(button?.className).toContain('text-destructive')
   })
 
   it('uses a generic download-percent tooltip when app version is empty', () => {

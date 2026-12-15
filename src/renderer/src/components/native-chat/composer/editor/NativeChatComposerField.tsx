@@ -197,7 +197,7 @@ export function NativeChatComposerField({
       data-composer-field={launch ? undefined : ''}
       className={launch ? undefined : '@container/composer-field shrink-0 bg-chat-pane'}
     >
-      <div className={launch ? undefined : 'native-chat-composer-gutter pt-2 pb-4'}>
+      <div className={launch ? undefined : 'native-chat-composer-gutter pt-2 pb-3'}>
         <div
           className={cn('relative w-full', !launch && 'mx-auto max-w-(--chat-content-max-width)')}
         >
