@@ -14,7 +14,7 @@
 
 **中栏底部改为默认居中的低视觉重量微指标行。** 输入框继续使用圆角悬浮卡片，底部留白从 16 px 收紧到 12 px，微指标行默认居中排列主机、工作区、分支、缓存读取与命中率、生成速度，统一使用 11 px（`text-2xs`）的浅色文字与 12 px 细图标。窄宽度下按容器宽度依次收起主机名与缓存区块；工作区路径复制和分支切换或复制等既有交互保持不变。落在 `src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx` 和 `src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.tsx`。
 
-**右栏底部去掉灰底条与顶线，保留全部状态项。** 底部状态栏改为透明贴底，文本降至 11.5 px，图标默认 0.78 不透明度，悬停或展开时提亮并显示圆角胶囊；防休眠、资源与终端、端口、远程主机以及插件和更新状态项等原有内容都保留，右键显隐菜单仍可正常打开。落在 `src/renderer/src/components/status-bar/StatusBarSurface.tsx` 和 `src/renderer/src/assets/main.css`。
+**右栏底部去掉灰底条与顶线，保留全部状态项。** 仅停靠的底部状态栏改为透明贴底，文本降至 11.5 px，图标默认 0.78 不透明度，悬停或展开时提亮并显示圆角胶囊；floating 胶囊通过独立属性排除在外，默认态透明度放在 `@layer components` 低于工具类，不会覆盖按钮显式的禁用或半透明状态。防休眠、资源与终端、端口、远程主机以及插件和更新状态项等原有内容都保留，右键显隐菜单仍可正常打开。落在 `src/renderer/src/components/status-bar/StatusBarSurface.tsx` 和 `src/renderer/src/assets/main.css`。
 
 **文案与测试同步补齐。** `en.json` 与 `zh.json` 新增 `sidebar.accountSwitcher.settings` 和 `sidebar.accountSwitcher.settingsWithShortcut` 两个文案键，并让账号菜单复用同一设置文案键。新增或更新了五组 Vitest 测试，覆盖独立设置按钮与快捷键、账号行两种状态、更新失败图标、居中微指标行与复制交互、右栏透明状态栏与右键菜单。
 
@@ -41,14 +41,15 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/renderer/src/components/status-bar/StatusBarSurface.test.tsx
 ```
 
-结果为 5 个测试文件、17 项用例全部通过。`npm run tc:web` 退出码 0；改动文件通过 `oxfmt --check`；`oxlint --deny-warnings` 退出码 0，无告警。
+结果为 5 个测试文件、18 项用例全部通过。`npm run tc:web` 退出码 0；改动文件通过 `oxfmt --check`；`oxlint --deny-warnings` 退出码 0，无告警。只读审查加固后，中栏所有微指标与按钮文字统一恢复为 11 px，中栏与右栏测试改为以角色、可访问名称和点击/右键行为为主。
 
 ### 离屏渲染
 
 截图由无头 Chrome 通过组件夹具渲染，夹具使用真实的 `SidebarToolbar`、`NativeChatComposerWorkspace` 和 `StatusBarSurface` 组件，中栏输入框卡片用静态外壳提供上下文。验证结果包括：
 
 - 宽屏下设置行、微指标行与右栏图标中心分别在 353、352、353 px，共享同一条视觉底线。
-- 左栏工具栏顶边宽度 0 px，右栏状态栏背景透明、顶边 0 px；右栏按钮默认不透明度 0.78，悬停提亮到 1 并出现圆角胶囊。
+- 左栏工具栏顶边宽度 0 px，停靠右栏状态栏背景透明、顶边 0 px；右栏按钮默认不透明度 0.78，悬停提亮到 1 并出现圆角胶囊；显式添加 `opacity-50` 时计算值为 0.5，floating 状态栏保持原有背景、边框与 4 px 圆角。
+- 中栏微指标行内所有文字与按钮标签的计算字号均为 11 px，包含文件夹、分支、复制身份与认证入口。
 - 宽屏居中微指标行容器宽度 558 px，内部组合中心与容器中心一致；窄屏下自动收起主机与缓存区块，保留工作区、分支和速度。
 - 深色与浅色主题、宽屏与窄屏均无页面脚本报错；夹具服务与浏览器进程已关闭，无残留进程。
 

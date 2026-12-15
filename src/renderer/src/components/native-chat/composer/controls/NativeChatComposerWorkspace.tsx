@@ -22,7 +22,7 @@ import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telem
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
-  'min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
+  'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
 
 export function NativeChatComposerWorkspace({
   terminalTabId,

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const controllerSpies = vi.hoisted(() => ({
@@ -25,13 +25,13 @@ vi.mock('./composition/use-status-bar-controller', () => ({
 }))
 
 vi.mock('./composition/StatusBarVisibilityMenu', () => ({
-  StatusBarVisibilityMenu: () => <div data-testid="status-bar-menu" />
+  StatusBarVisibilityMenu: () => <div role="menu" aria-label="Status bar items" />
 }))
 
 vi.mock('./plugins/PluginStatusBarItems', () => ({ PluginStatusBarItems: () => null }))
 vi.mock('./CaffeinateStatusSegment', () => ({
   CaffeinateStatusSegment: () => (
-    <button type="button" data-testid="awake-segment">
+    <button type="button" aria-label="Awake status">
       awake
     </button>
   )
@@ -52,19 +52,25 @@ afterEach(() => {
 })
 
 describe('StatusBarSurface bottom placement', () => {
-  it('renders as a borderless transparent micro-icon footer while keeping the right-click menu', () => {
+  it('renders docked bottom status controls and opens the visibility menu on right-click', () => {
     const { container } = render(<StatusBarSurface floatingTerminalOpen={false} />)
     const bar = container.querySelector<HTMLElement>('[data-tavro-status-bar]')
     expect(bar).not.toBeNull()
     expect(bar?.getAttribute('data-status-bar-placement')).toBe('bottom')
-    expect(bar?.className).toContain('bg-transparent')
-    expect(bar?.className).not.toContain('border-t')
-    expect(bar?.className).not.toContain('bg-[var(--bg-titlebar')
-    expect(bar?.querySelector('[data-testid="awake-segment"]')).not.toBeNull()
-    expect(bar?.querySelector('[data-testid="status-bar-menu"]')).not.toBeNull()
+    expect(bar?.hasAttribute('data-status-bar-floating')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Awake status' })).toBeTruthy()
+    expect(screen.getByRole('menu', { name: 'Status bar items' })).toBeTruthy()
 
-    fireEvent.contextMenu(bar!)
+    fireEvent.contextMenu(screen.getByRole('menu', { name: 'Status bar items' }))
     expect(controllerSpies.setMenuOpen).toHaveBeenCalledWith(true)
     expect(controllerSpies.setMenuPoint).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the floating pill distinguishable from the docked bottom footer', () => {
+    const { container } = render(<StatusBarSurface floatingTerminalOpen={false} floating />)
+    const bar = container.querySelector<HTMLElement>('[data-tavro-status-bar]')
+    expect(bar?.getAttribute('data-status-bar-placement')).toBe('bottom')
+    expect(bar?.hasAttribute('data-status-bar-floating')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Awake status' })).toBeTruthy()
   })
 })

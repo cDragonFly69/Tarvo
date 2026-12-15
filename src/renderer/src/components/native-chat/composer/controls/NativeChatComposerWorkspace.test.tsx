@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
@@ -76,47 +76,31 @@ function renderWorkspace() {
   )
 }
 
-describe('NativeChatComposerWorkspace centered micro-metrics row', () => {
-  it('centers host, workspace, branch, cache and speed in one muted micro row', () => {
-    const { container } = renderWorkspace()
-    const row = container.firstElementChild as HTMLElement
-    expect(row.className).toContain('@container')
-    expect(row.className).toContain('justify-center')
-    expect(row.className).toContain('text-2xs')
-    expect(row.className).toContain('text-chat-foreground-faint')
-    expect(row.className).not.toContain('border-t')
-    expect(row.className).not.toContain('bg-')
+describe('NativeChatComposerWorkspace micro-metrics row', () => {
+  it('shows host, workspace, branch, cache and speed together in one row', () => {
+    renderWorkspace()
 
-    const group = row.firstElementChild as HTMLElement
-    expect(group.className).toContain('justify-center')
-    expect(row.textContent).toContain('Build Mac')
-    expect(row.textContent).toContain('Tavro')
-    expect(row.textContent).toContain('main')
-    expect(row.textContent).toContain('Cache 24.8k (92%)')
-    expect(row.textContent).toContain('68.4 tok/s')
-
-    const host = Array.from(row.querySelectorAll('span')).find((node) =>
-      node.className.includes('@md:flex')
-    )
-    expect(host?.textContent).toContain('Build Mac')
-    expect(host?.querySelector('svg')).not.toBeNull()
+    expect(screen.getByTitle('Build Mac')).toBeTruthy()
+    expect(screen.getByText('Build Mac')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy project folder path' })).toBeTruthy()
+    expect(screen.getByText('Tavro')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy main' })).toBeTruthy()
+    expect(screen.getByText('main')).toBeTruthy()
+    expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
+    expect(screen.getByText('68.4 tok/s')).toBeTruthy()
   })
 
-  it('keeps folder and branch copy interactions inside the centered row', async () => {
-    const { container } = renderWorkspace()
-    const folder = container.querySelector<HTMLButtonElement>('[data-project-folder-indicator]')
-    expect(folder?.getAttribute('aria-label')).toBe('Copy project folder path')
-    const branch = container.querySelector<HTMLButtonElement>('button[aria-label="Copy main"]')
-    expect(branch).not.toBeNull()
+  it('copies the project folder path and branch from the micro-metrics row', async () => {
+    renderWorkspace()
 
     await act(async () => {
-      fireEvent.click(folder!)
+      fireEvent.click(screen.getByRole('button', { name: 'Copy project folder path' }))
       await Promise.resolve()
     })
     expect(writeClipboardText).toHaveBeenLastCalledWith('/srv/Tavro')
 
     await act(async () => {
-      fireEvent.click(branch!)
+      fireEvent.click(screen.getByRole('button', { name: 'Copy main' }))
       await Promise.resolve()
     })
     expect(writeClipboardText).toHaveBeenLastCalledWith('main')

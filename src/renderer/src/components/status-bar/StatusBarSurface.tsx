@@ -77,6 +77,7 @@ export function StatusBarSurface({
     <div
       data-tavro-status-bar=""
       data-status-bar-placement={placement}
+      data-status-bar-floating={floating ? '' : undefined}
       // Why: one line at any width. overflow-clip (not hidden) so focus can't scroll the bar; the clip margin spares focus rings and badge dots.
       className={
         isTop
