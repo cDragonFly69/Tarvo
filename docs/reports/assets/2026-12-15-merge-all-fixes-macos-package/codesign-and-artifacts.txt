@@ -1,0 +1,97 @@
+=== codesign --verify --deep --strict ===
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (GPU).app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+dist/mac-arm64/Tavro.app: valid on disk
+dist/mac-arm64/Tavro.app: satisfies its Designated Requirement
+codesign_exit=0
+
+=== codesign -dv ===
+Executable=/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro
+Identifier=com.stablyai.tavro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=438 flags=0x0(none) hashes=3+7 location=embedded
+Signature size=4780
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=Dec 15, 2026 at 08:36:15
+Info.plist entries=46
+TeamIdentifier=GLW4LC32UW
+Sealed Resources version=2 rules=13 files=17560
+Internal requirements count=1 size=184
+Total signatures=1
+Chosen signature=1
+
+=== hdiutil verify ===
+正在检查“Protective Master Boot Record（MBR：0）”的校验和…
+Protective Master Boot Record（MBR：0）：已验证CRC32 $D3E88117
+正在检查“GPT Header（Primary GPT Header：1）”的校验和…
+    GPT Header（Primary GPT Header：1）：已验证CRC32 $A3774F39
+正在检查“GPT Partition Data（Primary GPT Table：2）”的校验和…
+GPT Partition Data（Primary GPT Table：已验证CRC32 $83CF5510
+正在检查“（Apple_Free：3）”的校验和…
+                      （Apple_Free：3）：已验证CRC32 $00000000
+正在检查“disk image（Apple_HFS：4）”的校验和…
+             disk image（Apple_HFS：4）：已验证CRC32 $850E4E7C
+正在检查“（Apple_Free：5）”的校验和…
+                      （Apple_Free：5）：已验证CRC32 $00000000
+正在检查“GPT Partition Data（Backup GPT Table：6）”的校验和…
+GPT Partition Data（Backup GPT Table：：已验证CRC32 $83CF5510
+正在检查“GPT Header（Backup GPT Header：7）”的校验和…
+     GPT Header（Backup GPT Header：7）：已验证CRC32 $39B6E9C6
+已验证CRC32 $1B5610DE
+hdiutil: verify: checksum of "dist/Tavro-macos-arm64.dmg" is VALID
+hdiutil_exit=0
+
+=== artifacts sizes & sha256 ===
+-rw-r--r--@ 1 dragonfly  staff   515M Dec 15 08:37 dist/Tavro-1.4.217-local.1797294939392.2c51c7b40ec1-arm64-mac.zip
+-rw-r--r--@ 1 dragonfly  staff   507M Dec 15 08:37 dist/Tavro-macos-arm64.dmg
+-rwxr-xr-x@ 1 dragonfly  staff    23M Dec 15 08:36 dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+-rwxr-xr-x@ 1 dragonfly  staff    23M Dec 15 08:24 native/tavro-rust/.build/darwin-arm64/tavro-rust
+848fb4193e9d5f4f8b6b80659bfccb1498fb23925ac60819ce177cdd158d9168  dist/Tavro-macos-arm64.dmg
+8c2f7931a186ebb63364ea6f6b33b549a88130b5592847bbc80c28941dc78fe4  dist/Tavro-1.4.217-local.1797294939392.2c51c7b40ec1-arm64-mac.zip
+6cc34a2729ebce573061e98226a7b734212e0d6f0bde00492590375c2ed6ae66  dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+9096d94bed7ee97c9d769e592157af0f2cb2fcea24522b65c843c90711c47fb8  native/tavro-rust/.build/darwin-arm64/tavro-rust
+
+=== tavro-local-build.json ===
+{
+  "formatVersion": 1,
+  "appId": "com.stablyai.tavro",
+  "stateSchemaVersion": 1,
+  "readableStateSchemaVersions": [
+    1
+  ],
+  "daemonProtocolVersion": 63,
+  "attachableDaemonProtocolVersions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,

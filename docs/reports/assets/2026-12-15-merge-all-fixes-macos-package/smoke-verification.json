@@ -1,0 +1,41 @@
+{
+  "commit": "2c51c7b40ec1",
+  "cdpPortReadyMs": 1233,
+  "rendererReadyMs": 7613,
+  "domState": {
+    "readyState": "complete",
+    "title": "Tavro",
+    "rootChildren": 1,
+    "bodyTextLen": 46,
+    "hasApi": true
+  },
+  "steadyState": {
+    "atMs": 10950,
+    "totalProcessCount": 12,
+    "totalRssMb": 941.9,
+    "rustProcessCount": 2,
+    "rustRssMb": 14.8,
+    "rustSubcommands": [
+      {
+        "subcommand": "serve-multiplex",
+        "rssMb": 7.5
+      },
+      {
+        "subcommand": "workspace-file-watch",
+        "rssMb": 7.3
+      }
+    ],
+    "nodeParcelWatcherCount": 0
+  },
+  "quit": {
+    "code": 0,
+    "signal": null,
+    "atMs": 11327,
+    "quitDurationMs": 377
+  },
+  "afterQuit": {
+    "remainingElectronCount": 0,
+    "remainingRustCount": 0,
+    "remainingDaemonCount": 1
+  }
+}
