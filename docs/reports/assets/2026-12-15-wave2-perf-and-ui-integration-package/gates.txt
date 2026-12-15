@@ -1,0 +1,46 @@
+# Gate results
+cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets -- -D warnings: exit 0, 0 warnings
+cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace: 423 passed, 0 failed (47 test binaries, doc-tests ok)
+build-rust-runtime.mjs: exit 0; SHA-256 54356258c10bc6f1ff220111a74af8c3440ad4b5f3ae716d12986cba1dbbf9a9; capabilities 109 / unique 109
+tsc --noEmit -p config/tsconfig.node.json: exit 0
+npm run tc:web: exit 0
+oxfmt --check (106 changed TS/TSX files): exit 0
+oxlint (106 changed TS/TSX files): exit 0, 0 warnings, 0 errors
+vitest targeted regression: 34 files passed, 126 tests passed, 0 failed (13.14s)
+mobile-web eager bytes: 11561555 / budget 11575296 (budget raised +16 KiB with measurement date)
+
+# Vitest files
+src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-reuse.test.ts
+src/renderer/src/components/native-chat/conversation/projection/native-chat-projection-input-batch.test.ts
+src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.test.ts
+src/shared/native-chat/tools/native-chat-tool-fold.test.ts
+src/shared/native-chat/transcript/folding/native-chat-fold-units.test.ts
+src/shared/native-chat/transcript/streaming/native-chat-update-batcher.test.ts
+src/main/startup/deferred-startup-task.test.ts
+src/main/startup/diagnostics/startup-time-to-type-recorder.test.ts
+src/renderer/src/components/terminal/workspace-mounting/use-startup-input-priority-hold.test.ts
+src/renderer/src/startup/hydration-worktree-refresh.test.ts
+src/renderer/src/startup/startup-time-to-type-readiness.test.ts
+src/renderer/src/startup/startup-worktree-refresh-deferral.test.ts
+src/renderer/src/startup/use-startup-time-to-type-metrics.test.ts
+src/shared/startup/startup-time-to-type-metrics.test.ts
+src/main/plugins/catalog/plugin-marketplace-refresh-policy.test.ts
+src/main/plugins/catalog/plugin-marketplace-source-sync.test.ts
+src/main/startup/plugin-startup/plugin-marketplace-startup.test.ts
+src/main/rust-runtime/agent-session-domain-resident-projection.test.ts
+src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agents.test.tsx
+src/main/native-chat/transcript-history/opencode/rust-opencode-history.test.ts
+src/renderer/src/app-shell/chrome/SidebarModeChrome.test.tsx
+src/renderer/src/components/bots/BotActivityIndicator.test.tsx
+src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx
+src/renderer/src/components/bots/bot-worker-activity.test.tsx
+src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx
+src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.mount.test.tsx
+src/renderer/src/components/sidebar/workspace-card/surface/WorktreeCardStatusSlot.test.tsx
+src/main/codex-accounts/credentials/codex-account-identity-auth-mode.test.ts
+src/renderer/src/components/native-chat/session/options/controls/provider-auth-mode.test.ts
+src/renderer/src/components/native-chat/session/options/controls/model-source-selection-auth.test.ts
+src/renderer/src/components/native-chat/session/options/controls/provider-field-quota-summary.test.ts

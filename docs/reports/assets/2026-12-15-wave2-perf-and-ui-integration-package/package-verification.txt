@@ -1,0 +1,57 @@
+## codesign --verify --deep --strict
+exit=0
+
+## codesign identity
+Identifier=com.stablyai.tavro
+Signature size=4780
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+
+## hdiutil verify
+     GPT Header（Backup GPT Header：7）：已验证CRC32 $2D40907C
+已验证CRC32 $E3E28092
+hdiutil: verify: checksum of "dist/Tavro-macos-arm64.dmg" is VALID
+exit=0
+
+## unzip -t
+exit=0
+
+## hashes and sizes
+0bb5171f5fd59a5f8394ca1ceae60d3739fa24e9d4ed42b08d668bf00ca33f8f  dist/Tavro-macos-arm64.dmg
+623cec27841b1e41692c0b08365aa839db4707332d12cf02e3a18acee138c063  dist/Tavro-1.4.217-local.1797320356391.179ef1a93dad-arm64-mac.zip
+94698c929050a201d8c203e5ef75114ca79090f7106f31b7e2e6e8b8407cea9b  dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+54356258c10bc6f1ff220111a74af8c3440ad4b5f3ae716d12986cba1dbbf9a9  native/tavro-rust/.build/darwin-arm64/tavro-rust
+dist/Tavro-macos-arm64.dmg 532114770 bytes
+dist/Tavro-1.4.217-local.1797320356391.179ef1a93dad-arm64-mac.zip 540416498 bytes
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust 24529888 bytes
+native/tavro-rust/.build/darwin-arm64/tavro-rust 24653440 bytes
+1435428	dist/mac-arm64/Tavro.app
+
+## packaged tavro-rust capabilities
+implemented 109 unique 109
+
+## bundle version
+1.4.217-local.1797320356391.179ef1a93dad
+
+## renderer markers in packaged app
+data-code-mode-slider              1
+data-code-mode-option              1
+data-bot-activity-cluster          1
+data-bot-worker-badge              1
+data-bot-worker-grid               1
+data-sidebar-update-icon           1
+data-sidebar-update-percent        1
+data-sidebar-account-fallback      1
+data-sidebar-toolbar-row           1
+data-sidebar-account-switcher      1
+TCode                              1
+codeMode.conversationMode          1
+codeMode.codeMode                  1
+codeMode.switcher                  1
+titlebar-app-name                  2
+
+## packaged vs build renderer diff
+Only in out/renderer: .vite
+diff exit=1

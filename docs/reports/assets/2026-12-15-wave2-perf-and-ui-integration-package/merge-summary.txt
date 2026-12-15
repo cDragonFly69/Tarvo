@@ -1,0 +1,19 @@
+# Merge summary (base 4d6489715)
+179ef1a93 fix(build): raise mobile web eager bundle budget for wave-2 integration
+cfffa2277 Merge branch 'cDragonFly69/rust-perf2-p1-search-files-sqlite-probe' into integration
+994711585 Merge branch 'cDragonFly69/rust-perf2-hidden-session-render' into integration
+25502fd7d Merge branch 'cDragonFly69/rust-perf2-p1-async-session-recovery' into integration
+a30f5cecd Merge branch 'cDragonFly69/rust-perf2-p1-plugin-throttle' into integration
+9a8c6893a Merge branch 'cDragonFly69/rust-perf2-p1-time-to-type' into integration
+ff1849499 Merge branch 'cDragonFly69/rust-perf2-p0-fold-tools' into integration
+
+# Merged branch tips
+cDragonFly69/rust-perf2-p0-fold-tools bdea612cfdeb38467d604e0e1c2e2bd3bddc2f2f
+cDragonFly69/rust-perf2-p1-time-to-type 662f5013a0b9078ce52199634e8c16bb1fa787f6
+cDragonFly69/rust-perf2-p1-plugin-throttle 847c1f1ab89ee7dabd252255177228e4e0699d78
+cDragonFly69/rust-perf2-p1-async-session-recovery 317a53c9b9b59d11afebefeaee685e01964c991e
+cDragonFly69/rust-perf2-hidden-session-render 045fc9133ce527e868643b15ea2227136a4fc9c3
+cDragonFly69/rust-perf2-p1-search-files-sqlite-probe d80b6e871bede2af0d1873f4fa025397d132328f
+
+# Conflict check
+ort strategy, 0 conflicts across all 6 merges
