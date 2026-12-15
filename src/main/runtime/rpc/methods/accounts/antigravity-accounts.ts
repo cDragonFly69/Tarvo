@@ -100,13 +100,17 @@ function antigravityTavroHomeCatalogFingerprints(): string[] {
 
 /** What agy's own login served: the model lists taken with it, the chats running on it, and the
  *  checks that vouched for it. The catalog of the HOME chats launch with goes once that is known. */
-function forgetAgyLogin(runtime: TavroRuntimeService, alreadyNoted = false): Promise<void> {
+function forgetAgyLogin(
+  runtime: TavroRuntimeService,
+  alreadyNoted = false,
+  incomingId?: string
+): Promise<void> {
   if (!alreadyNoted) {
     noteAgyLoginChanged()
   }
   void runtime
     .getUsageRateLimits()
-    ?.refreshForAntigravityAccountChange()
+    ?.refreshForAntigravityAccountChange(incomingId)
     .catch((error: unknown) =>
       console.warn('[rate-limits] Failed to refresh Antigravity usage after account change:', error)
     )
@@ -176,7 +180,7 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
       })
       // Chats run only on the host's agy; what they listed belongs to the previous account.
       if (target.runtime === 'host' && switched) {
-        await forgetAgyLogin(ctx.runtime, true)
+        await forgetAgyLogin(ctx.runtime, true, accountId)
         // Warm agy's sign-in status asynchronously instead of blocking account switch for up to 1.5s.
         readAgySignInInBackground(ctx.runtime)
         return state

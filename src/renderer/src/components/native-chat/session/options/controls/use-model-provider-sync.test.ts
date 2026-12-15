@@ -6,9 +6,10 @@ import {
   resetAntigravityProviderSourcesCacheForTest,
   useAntigravityProviderSources
 } from './use-antigravity-provider-sources'
+import type { CcSwitchRoute } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import { switchCompatibleModelSource, type ModelRouteBuilder } from './model-source-selection'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
-import { switchCompatibleModelSource, type ModelRouteBuilder } from './model-source-selection'
 import type {
   CcSwitchProvider,
   CcSwitchSelection
@@ -154,6 +155,72 @@ describe('model and provider initial sync without opening picker', () => {
       false
     )
     expect(selection.route?.providerId).toBe(api.id)
+  })
+
+  it('keeps late model replies and failed switches isolated by account', async () => {
+    const accounts = ['a', 'b'].map((id) => ({ id, email: `${id}@example.com` }))
+    const state = (id: string) => ({ accounts, activeAccountId: id, selectedAccountId: id })
+    const listing = (id: string) => ({ origin: 'probe', models: [{ id, label: id, efforts: [] }] })
+    callAntigravityAccountsMock
+      .mockResolvedValueOnce(state('a'))
+      .mockResolvedValueOnce(state('b'))
+      .mockRejectedValueOnce(new Error('denied'))
+    let finish!: (v: unknown) => void
+    readModelMenuCatalogMock
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve
+        })
+      )
+      .mockResolvedValue(listing('b-only'))
+    const { result, unmount } = renderHook(() => useAntigravityProviderSources(true))
+    await waitFor(() => expect(result.current.modelCatalog.loading).toBe(true))
+    await act(async () => result.current.selectAccount('antigravity-account:b'))
+    await waitFor(() => expect(result.current.modelCatalog.models[0]?.id).toBe('b-only'))
+    await act(async () => {
+      finish(listing('a-only'))
+    })
+    expect(result.current.providers.map((p) => p.models.map((m) => m.id))).toEqual([[], ['b-only']])
+    await act(async () => {
+      await expect(result.current.selectAccount('antigravity-account:a')).rejects.toThrow('denied')
+    })
+    expect(result.current.activeProviderId).toBe('antigravity-account:b')
+    expect(result.current.modelCatalog.models[0]?.id).toBe('b-only')
+    unmount()
+  })
+
+  it('keeps a supported model and effort without routing an unsupported selection', async () => {
+    const route = { app: 'codex' as const, providerId: 'account:a', model: 'm', effort: 'high' }
+    const selected: string[] = []
+    const control = {
+      selection: { route, canChange: true },
+      select: async (next: CcSwitchRoute | null) => {
+        if (next) {
+          selected.push([next.providerId, next.model, next.effort].join('/'))
+        }
+      }
+    }
+    const provider = {
+      id: 'account:b',
+      name: 'B',
+      current: false,
+      subscription: true as const,
+      models: [{ id: 'm', label: 'M', reasoningLevels: ['high'] }]
+    }
+    const build: ModelRouteBuilder = (model, p, app, effort) => ({
+      model,
+      providerId: p.id,
+      app,
+      effort
+    })
+    expect(await switchCompatibleModelSource(control, 'codex', provider, 'm', build)).toBe(true)
+    expect(
+      await switchCompatibleModelSource(control, 'codex', provider, 'unavailable', build)
+    ).toBe(false)
+    expect(
+      await switchCompatibleModelSource(control, 'codex', { ...provider, models: [] }, 'm', build)
+    ).toBe(false)
+    expect(selected).toEqual(['account:b/m/high'])
   })
 
   it('refreshes CC Switch providers when switching into another session of the same app', async () => {

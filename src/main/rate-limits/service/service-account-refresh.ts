@@ -108,7 +108,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     return this.getState()
   }
 
-  async refreshForAntigravityAccountChange(): Promise<RateLimitState> {
+  async refreshForAntigravityAccountChange(incomingId?: string): Promise<RateLimitState> {
     this.antigravityFetchGeneration += 1
     this.antigravityUsageAbortController.abort()
     this.antigravityUsageAbortController = new AbortController()
@@ -117,9 +117,14 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     this.antigravityAuthConfigured = false
     this.activeFailureStreakByProvider.antigravity = 0
     this.lastActiveFailureRetryAtByProvider.antigravity = 0
+    this.activeAntigravityAccountId = incomingId ?? null
+    const cached = incomingId && this.antigravityAccountUsageCache.get(incomingId)
     this.updateState({
       ...this.state,
-      antigravity: this.withFetchingStatus(null, 'antigravity')
+      antigravity: this.withFetchingStatus(
+        cached ? { ...cached, status: 'fetching' } : null,
+        'antigravity'
+      )
     })
     await this.fetchAntigravityOnly({ force: true })
     return this.getState()
@@ -158,7 +163,8 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
 
   async refreshForCodexAccountChange(
     outgoingAccountId?: string | null,
-    target?: CodexAccountSelectionTarget
+    target?: CodexAccountSelectionTarget,
+    incomingId?: string
   ): Promise<RateLimitState> {
     const nextTarget = normalizeCodexAccountSelectionTarget(target)
     // Weekly-only and monthly-only plans still need outgoing switcher snapshots.
@@ -170,16 +176,20 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     ) {
       this.inactiveCodexCache.set(outgoingAccountId, this.state.codex)
     }
+    const incoming =
+      incomingId && this.isSameCodexTarget(this.codexFetchTarget, nextTarget)
+        ? this.inactiveCodexCache.get(incomingId)
+        : null
     this.codexFetchTarget = nextTarget
     this.codexFetchGeneration += 1
     this.activeFailureStreakByProvider.codex = 0
     this.inactiveCodexAccountsGeneration += 1
     this.pruneInactiveCodexState()
     // Preserve inactive debounce: probing every live credential home on each switch risks rotating tokens.
-    // Clear active usage immediately so outgoing figures cannot appear under the new account.
+    // Only carry display windows from the selected account. A cached reading cannot authorize a send.
     this.updateState({
       ...this.state,
-      codex: this.withFetchingStatus(null, 'codex')
+      codex: this.withFetchingStatus(incoming ? { ...incoming, status: 'fetching' } : null, 'codex')
     })
     await this.fetchCodexOnly({ force: true })
     return this.getState()
@@ -238,7 +248,8 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
 
   async refreshForClaudeAccountChange(
     outgoingAccountId?: string | null,
-    target?: ClaudeAccountSelectionTarget
+    target?: ClaudeAccountSelectionTarget,
+    incomingId?: string
   ): Promise<RateLimitState> {
     const nextTarget = normalizeClaudeAccountSelectionTarget(target)
     // Seed outgoing switcher data before clearing; a weekly-only kept snapshot still counts.
@@ -250,6 +261,10 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     ) {
       this.inactiveClaudeCache.set(outgoingAccountId, this.state.claude)
     }
+    const incoming =
+      incomingId && this.isSameClaudeTarget(this.claudeFetchTarget, nextTarget)
+        ? this.inactiveClaudeCache.get(incomingId)
+        : null
     this.claudeFetchTarget = nextTarget
     this.inactiveClaudeAccountsGeneration += 1
     this.pruneInactiveClaudeState()
@@ -263,7 +278,10 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     this.lastInactiveClaudeFetchAt = 0
     this.updateState({
       ...this.state,
-      claude: this.withFetchingStatus(null, 'claude')
+      claude: this.withFetchingStatus(
+        incoming ? { ...incoming, status: 'fetching' } : null,
+        'claude'
+      )
     })
     await this.fetchClaudeOnly({ force: true })
     return this.getState()

@@ -27,6 +27,8 @@
     "../src/preload/runtime/runtime-environment-subscriptions.ts",
     "../src/preload/usage/usage-provider-api.ts",
     "../src/main/pi/rpc/options/rpc-model-schema.ts",
+    "../src/main/persistence/loading-store/profile-loading/normalize-loaded-ui-state.ts",
+    "../src/main/persistence/applying-settings/onboarding-normalization.ts",
     "../src/main/pi/rpc/options/rpc-model-options.ts",
     "../src/main/worker-threads/worker-thread-spawn.ts",
     "../src/main/worker-threads/worker-thread-roles.ts",

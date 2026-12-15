@@ -8,7 +8,6 @@ import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCo
 
 import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { useAppStore } from '@/store/index'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { AGENT_SESSION_SEND_USAGE_LIMIT_CONTINUATION_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import { completeNativeChatStructuredUserAction } from '@/components/native-chat/composer/submit/native-chat-structured-user-action'
 import {
@@ -18,7 +17,6 @@ import {
 } from '@/components/native-chat/session/structured/delivery/structured-agent-session-pending-sends'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCardSubmission } from '../../../../../shared/agent-session/requests/agent-session-queued-submission'
 import { latestNativeChatTavroStopCut } from '../../../../../shared/native-chat/transcript/continuation/native-chat-tavro-stop-cut'
@@ -48,7 +46,15 @@ import {
   buildQuotaReserveComposerNotice,
   isWindowAtQuotaReserve
 } from './quota-reserve-composer-notice'
+import {
+  markQuotaReserveSessionTerminated,
+  useQuotaReserveSessionTerminated,
+  useQuotaReserveTerminatedSendTransport
+} from './quota-reserve-terminated-sessions'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
+import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
+import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
+import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 
 export type NativeChatInterruptedContinuation = {
   /** Host identity and continuation availability for the cut’s transcript row. */
@@ -57,13 +63,13 @@ export type NativeChatInterruptedContinuation = {
   continueError: (NativeChatComposerNoticeContent & { onDismiss: () => void }) | null
   /** Show above the composer when the chat is paused due to <= 1% quota protection. */
   quotaReserveNotice: NativeChatComposerNotice | null
+  /** Composer transport wrapped so sending after "Don't continue after reset" opens a new session with memory. */
+  composerTransport: NativeChatStructuredComposerTransport
 }
 
 /** Offer continuation on the latest uncontinued stop cut; older hosts without this operation use ordinary sends. */
 export function useNativeChatInterruptedContinuation(input: {
-  target: RuntimeClientTarget
-  agent: AgentType
-  sessionId: string
+  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'groupId' | 'sessionId' | 'target' | 'agent'>
   journalItems: readonly AgentJournalRenderItem[]
   submissions: readonly AgentJournalCardSubmission[]
   /** Also true while the host may take no turn: Continue starts one. */
@@ -74,10 +80,15 @@ export function useNativeChatInterruptedContinuation(input: {
   focusComposer: () => void
   /** The composer's send; false when the chat took nothing. */
   transport: NativeChatStructuredComposerTransport
+  composerTransport: NativeChatStructuredComposerTransport
+  directory: NativeChatFileLinkContext | null
+  epoch: string | null
+  messages: readonly NativeChatMessage[]
   pending: readonly Pick<StructuredAgentSessionPendingSend, 'phase'>[]
 }): NativeChatInterruptedContinuation {
   const t = useTranslate()
-  const { target, sessionId, reportComposerError, focusComposer, transport, agent } = input
+  const { reportComposerError, focusComposer, transport, pane } = input
+  const { target, sessionId, agent } = pane
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
   const codexRateLimits = useAppStore((s) => (agent === 'codex' ? s.rateLimits.codex : null))
@@ -124,8 +135,15 @@ export function useNativeChatInterruptedContinuation(input: {
     resuming,
     attempt
   })
+  const latestTurn = useMemo(
+    () => latestNativeChatTurnSinceRequest(structureRows, input.submissions),
+    [structureRows, input.submissions]
+  )
+  const quotaReserveTurnKey = usageLimitCut?.turnItemId ?? latestTurn?.turnItem.itemId ?? null
+  const quotaReserveTerminated = useQuotaReserveSessionTerminated(sessionId, quotaReserveTurnKey)
   const usageLimitTurnItemId =
     usageLimitCut &&
+    !quotaReserveTerminated &&
     !input.isWorking &&
     !resuming &&
     !input.pending.some((entry) => entry.phase === 'sending') &&
@@ -242,10 +260,6 @@ export function useNativeChatInterruptedContinuation(input: {
     "Couldn't continue this chat. Try again, or send a message."
   )
   const usageFailedHere = usageFailure !== null && usageFailure === usageLimitCut?.turnItemId
-  const latestTurn = useMemo(
-    () => latestNativeChatTurnSinceRequest(structureRows, input.submissions),
-    [structureRows, input.submissions]
-  )
   const latestTurnInterrupted =
     latestTurn !== null &&
     (readAgentJournalTurn(latestTurn.turnItem.body)?.state === 'interrupted' ||
@@ -257,7 +271,13 @@ export function useNativeChatInterruptedContinuation(input: {
       isWindowAtQuotaReserve(codexRateLimits?.weekly))
   const pausedByQuotaReserve =
     !input.isWorking &&
+    !quotaReserveTerminated &&
     (usageLimitCut?.reserve === true || (latestTurnInterrupted && codexAtReserve))
+  const terminatePausedQuotaReserveTask = useCallback((): void => {
+    if (quotaReserveTurnKey) {
+      markQuotaReserveSessionTerminated(sessionId, quotaReserveTurnKey)
+    }
+  }, [sessionId, quotaReserveTurnKey])
   const reserveResetsAt =
     usageLimitCut?.resetsAt ??
     (isWindowAtQuotaReserve(codexRateLimits?.session)
@@ -278,6 +298,7 @@ export function useNativeChatInterruptedContinuation(input: {
             usageLimitAutoContinue,
             canContinue: usageLimitTurnItemId !== null && usageCapability !== 'unknown',
             onContinue: () => continueUsageLimit(false),
+            onDontContinueAfterReset: terminatePausedQuotaReserveTask,
             t
           })
         : null,
@@ -291,12 +312,21 @@ export function useNativeChatInterruptedContinuation(input: {
       usageLimitAutoContinue,
       usageLimitTurnItemId,
       usageCapability,
-      continueUsageLimit
+      continueUsageLimit,
+      terminatePausedQuotaReserveTask
     ]
+  )
+  const activeComposerTransport = useQuotaReserveTerminatedSendTransport(
+    quotaReserveTerminated,
+    input.composerTransport,
+    input.pane,
+    input.directory,
+    { epoch: input.epoch, messages: input.messages }
   )
   return {
     view,
     quotaReserveNotice,
+    composerTransport: activeComposerTransport,
     continueError: usageFailedHere
       ? { text: failedText, onDismiss: () => setUsageFailure(null) }
       : failedHere

@@ -29,7 +29,9 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
   const revision = useRef(0)
   const refreshCurrent = useRef<() => void>(() => {})
   const providersRef = useRef(catalog.providers)
-  providersRef.current = catalog.providers
+  useEffect(() => {
+    providersRef.current = catalog.providers
+  }, [catalog.providers])
   const refreshCatalog = catalog.refresh
   const refresh = useCallback(() => {
     refreshCurrent.current()
@@ -149,11 +151,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     writing.current = true
     revision.current++
     setBusy(true)
-    let previousSelection: CcSwitchSelection | null = null
-    setSelection((prev) => {
-      previousSelection = prev
-      return prev ? { ...prev, route } : prev
-    })
+    const previousSelection = selection
+    setSelection((prev) => (prev ? { ...prev, route } : prev))
     let succeeded = false
     return Promise.resolve()
       .then(() =>

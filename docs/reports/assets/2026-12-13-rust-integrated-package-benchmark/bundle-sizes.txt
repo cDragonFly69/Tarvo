@@ -1,0 +1,2 @@
+1454656	/Users/dragonfly/tavro/workspaces/Tavro/ballyhoo/dist/mac-arm64/Tavro.app
+1423724	/Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/dist/mac-arm64/Tavro.app

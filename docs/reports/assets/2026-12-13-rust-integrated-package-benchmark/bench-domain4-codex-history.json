@@ -1,0 +1,46 @@
+{
+  "paginated-heavy-noise": {
+    "digest": "47b1e96ba57e8d0856b11e093c7abd0d8967c7c7af07757657c384543837f82b",
+    "baselineMedianMs": 153.28,
+    "rustMedianMs": 128.48,
+    "deltaPct": -16.2,
+    "baselineP95Ms": 162.43,
+    "rustP95Ms": 134.13,
+    "baselineNodeRssMiB": 142,
+    "rustNodeRssMiB": 151.9,
+    "nodeRssDeltaPct": 6.9
+  },
+  "paginated-lineage-3seg": {
+    "digest": "bab009742b145b3b0b6b93a5e5f73d882b001b3e50e4f96e1fc9f0114dde44cd",
+    "baselineMedianMs": 179.81,
+    "rustMedianMs": 162,
+    "deltaPct": -9.9,
+    "baselineP95Ms": 182.89,
+    "rustP95Ms": 173.52,
+    "baselineNodeRssMiB": 150.6,
+    "rustNodeRssMiB": 153.8,
+    "nodeRssDeltaPct": 2.2
+  },
+  "legacy-large-bodies": {
+    "digest": "f6495029255ad025daa9cf6ecd0618ce26ca607205c50a9800e8d8d3f2208bd3",
+    "baselineMedianMs": 80.98,
+    "rustMedianMs": 110.41,
+    "deltaPct": 36.3,
+    "baselineP95Ms": 138.61,
+    "rustP95Ms": 115.29,
+    "baselineNodeRssMiB": 133,
+    "rustNodeRssMiB": 122.7,
+    "nodeRssDeltaPct": -7.7
+  },
+  "paginated-visible-large-bodies": {
+    "digest": "0609a4bdf1a11d5cef5676c8d1dd2aeec2858f5535f7fe363b68be1050ce1cde",
+    "baselineMedianMs": 133.47,
+    "rustMedianMs": 162.27,
+    "deltaPct": 21.6,
+    "baselineP95Ms": 141.3,
+    "rustP95Ms": 184.65,
+    "baselineNodeRssMiB": 217.2,
+    "rustNodeRssMiB": 221.3,
+    "nodeRssDeltaPct": 1.9
+  }
+}

@@ -311,7 +311,12 @@ it('discards a delayed inactive result after that account becomes active', async
       { accountId: 'a', isFetching: false, rateLimits: { buckets: [{ usedPercent: 20 }] } }
     ])
     active = 'a'
-    await service.refreshForAntigravityAccountChange()
+    const refreshing = service.refreshForAntigravityAccountChange('a')
+    expect((await service.getState()).antigravity).toMatchObject({
+      status: 'fetching',
+      buckets: [{ usedPercent: 20 }]
+    })
+    await refreshing
     expect((await service.getState()).inactiveAntigravityAccounts).toMatchObject([
       { accountId: 'b', rateLimits: { buckets: [{ usedPercent: 99 }] } }
     ])

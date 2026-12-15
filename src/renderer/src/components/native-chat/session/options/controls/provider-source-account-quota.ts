@@ -203,17 +203,25 @@ export function resolveProviderSourceRateLimits(args: {
     return null
   }
   if (app === 'antigravity') {
-    if (!provider || provider.current) {
+    if (!provider) {
       return rateLimits.antigravity ?? null
     }
     const accountId = antigravityAccountIdFromProviderId(provider.id)
     if (!accountId) {
-      return null
+      return provider.current ? (rateLimits.antigravity ?? null) : null
     }
-    return (
-      (rateLimits.inactiveAntigravityAccounts ?? []).find((entry) => entry.accountId === accountId)
-        ?.rateLimits ?? null
+    const active = rateLimits.antigravity
+    const provenance = active?.usageMetadata?.authProvenance
+    if (provenance === `antigravity:${accountId}`) {
+      return active ?? null
+    }
+    const saved = rateLimits.inactiveAntigravityAccounts?.find(
+      (entry) => entry.accountId === accountId
     )
+    if (saved) {
+      return saved.rateLimits
+    }
+    return provider.current && !provenance ? (active ?? null) : null
   }
   const activeReading = app === 'claude' ? rateLimits.claude : rateLimits.codex
   if (!provider) {
@@ -225,19 +233,23 @@ export function resolveProviderSourceRateLimits(args: {
       ? (settings?.activeClaudeManagedAccountId ?? null)
       : (settings?.activeCodexManagedAccountId ?? null)
   const readingAccountId = activeReading?.usageMetadata?.readingAccount?.accountId
-  const matchesActive =
-    provider.current ||
-    (accountId === 'system' && activeAccountId === null) ||
-    (accountId !== undefined && accountId === activeAccountId) ||
-    (accountId !== undefined && readingAccountId === accountId)
-  if (matchesActive) {
-    return activeReading
-  }
   if (!accountId) {
-    return null
+    return provider.current ? activeReading : null
   }
   const inactiveList =
     app === 'claude' ? rateLimits.inactiveClaudeAccounts : rateLimits.inactiveCodexAccounts
   const lookupAccountId = accountId === 'system' ? HOST_SYSTEM_DEFAULT_USAGE_IDS[app] : accountId
-  return inactiveList.find((entry) => entry.accountId === lookupAccountId)?.rateLimits ?? null
+  if (readingAccountId === lookupAccountId) {
+    return activeReading
+  }
+  // Selection and usage updates can arrive in either order. A keyed row wins over stale current flags.
+  const saved = inactiveList.find((entry) => entry.accountId === lookupAccountId)
+  if (saved) {
+    return saved.rateLimits
+  }
+  const selected =
+    provider.current ||
+    (accountId === 'system' && activeAccountId === null) ||
+    accountId === activeAccountId
+  return !readingAccountId && selected ? activeReading : null
 }

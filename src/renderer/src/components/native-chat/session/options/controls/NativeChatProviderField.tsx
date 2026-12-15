@@ -23,7 +23,10 @@ import {
   type ProviderFieldQuotaTone
 } from './provider-field-quota-summary'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
-import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import {
+  ANTIGRAVITY_ACCOUNT_PREFIX,
+  type ModelRouteClientApp
+} from './use-antigravity-provider-sources'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 
 const QUOTA_STALE_MS = 60_000
@@ -268,12 +271,15 @@ export function NativeChatOptionProviderControl(props: {
       : effectiveApp === props.currentApp
         ? props.control.selection?.nativeAccount
         : undefined
+  const quotaApp = displayedProvider?.id.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
+    ? 'antigravity'
+    : effectiveApp
   const quota = buildProviderFieldQuotaSummary({
-    app: effectiveApp,
+    app: quotaApp,
     provider: displayedProvider,
     nativeAccount,
     reading: resolveProviderSourceRateLimits({
-      app: effectiveApp,
+      app: quotaApp,
       provider: displayedProvider,
       rateLimits,
       settings

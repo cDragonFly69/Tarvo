@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
-import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type {
+  CcSwitchApi,
+  CcSwitchProvider
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
 
 const sourceId = `ccs-${'a'.repeat(64)}`
 
@@ -36,20 +39,23 @@ function GeminiModelFixture({ split = false }: { split?: boolean }) {
   )
 }
 
+const geminiCatalog = ['gemini-4-neon', 'gemini-2.5-pro', 'gemini-4-carbon'].map((id) => ({
+  id,
+  label: id,
+  reasoningLevels: []
+}))
+
 export const geminiModels = defineFixture({
   width: 680,
   setup: () =>
     Reflect.set(window.api, 'ccSwitch', {
+      models: async () => geminiCatalog,
       officialModels: async () => ({
-        models: ['gemini-4-neon', 'gemini-2.5-pro', 'gemini-4-carbon'].map((id) => ({
-          id,
-          label: id,
-          reasoningLevels: []
-        })),
+        models: geminiCatalog,
         error: null,
         nextCheckAt: Date.now() + 24 * 60 * 60_000
       })
-    }),
+    } satisfies Pick<CcSwitchApi, 'models' | 'officialModels'>),
   render: () => <GeminiModelFixture />
 })
 export const geminiPicker = defineFixture({
@@ -137,11 +143,15 @@ const catalogSetup = () => {
   const requests: unknown[] = []
   Reflect.set(window, '__modelCatalogRequests', requests)
   Reflect.set(window.api, 'ccSwitch', {
-    officialModels: async (request: unknown) => {
+    models: async (request) => {
+      requests.push(request)
+      return recordedModels
+    },
+    officialModels: async (request) => {
       requests.push(request)
       return { models: recordedModels, error: null, nextCheckAt: Date.now() + 24 * 60 * 60_000 }
     }
-  })
+  } satisfies Pick<CcSwitchApi, 'models' | 'officialModels'>)
 }
 
 export const emptyNativeCatalog = defineFixture({

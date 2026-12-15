@@ -29,6 +29,7 @@ export function buildQuotaReserveComposerNotice(args: {
   usageLimitAutoContinue: NativeChatUsageLimitAutoContinueState | null
   canContinue: boolean
   onContinue: () => void
+  onDontContinueAfterReset?: () => void
   t: Translate
 }): NativeChatComposerNotice {
   const {
@@ -39,6 +40,7 @@ export function buildQuotaReserveComposerNotice(args: {
     usageLimitAutoContinue,
     canContinue,
     onContinue,
+    onDontContinueAfterReset,
     t
   } = args
   const agentLabel = formatAgentTypeLabel(agent)
@@ -77,11 +79,12 @@ export function buildQuotaReserveComposerNotice(args: {
     ? `${headline} (${resetLabel}) ${subtext}`
     : `${headline} ${subtext}`
   const canDisableAuto = Boolean(
-    usageLimitAutoContinue &&
-    autoOn &&
-    (usageLimitAutoContinue.setEnabled || usageLimitAutoContinue.kind === 'scheduled')
+    onDontContinueAfterReset ||
+    (usageLimitAutoContinue &&
+      autoOn &&
+      (usageLimitAutoContinue.setEnabled || usageLimitAutoContinue.kind === 'scheduled'))
   )
-  const canEnableAuto = Boolean(autoOff && usageLimitAutoContinue?.setEnabled)
+  const canEnableAuto = Boolean(!canDisableAuto && autoOff && usageLimitAutoContinue?.setEnabled)
   const secondaryAction = canDisableAuto
     ? {
         label: t(
@@ -95,11 +98,17 @@ export function buildQuotaReserveComposerNotice(args: {
           } else if (usageLimitAutoContinue?.kind === 'scheduled') {
             usageLimitAutoContinue.cancel()
           }
+          onDontContinueAfterReset?.()
           toast.info(
-            t(
-              'components.native-chat.usageLimitActions.autoContinueDisabledToast',
-              'Auto-continue is off. This task will not resume automatically after quota resets.'
-            )
+            onDontContinueAfterReset
+              ? t(
+                  'components.native-chat.usageLimitActions.taskTerminatedNextSessionToast',
+                  '已终止当前暂停任务。再次发送消息将自动保留上下文记忆并开启新会话。'
+                )
+              : t(
+                  'components.native-chat.usageLimitActions.autoContinueDisabledToast',
+                  'Auto-continue is off. This task will not resume automatically after quota resets.'
+                )
           )
         }
       }

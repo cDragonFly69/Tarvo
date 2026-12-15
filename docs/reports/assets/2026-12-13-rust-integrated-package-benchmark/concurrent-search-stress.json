@@ -1,0 +1,32 @@
+{
+  "rounds": 5,
+  "concurrency": 8,
+  "legacyTs": {
+    "wallMedianMs": 1998.9,
+    "queryMaxMedianMs": 1997.7,
+    "eventLoopP99MedianMs": 33.6,
+    "eventLoopMaxMedianMs": 73.9,
+    "totalMatchesSum": 3660
+  },
+  "packagedRust": {
+    "wallMedianMs": 1975.8,
+    "queryMaxMedianMs": 1975.7,
+    "eventLoopP99MedianMs": 18.5,
+    "eventLoopMaxMedianMs": 24.5,
+    "totalMatchesSum": 3660
+  },
+  "cancelStorm": {
+    "legacyTs": {
+      "label": "legacy-ts",
+      "cancelStormWallMs": 428.3,
+      "abortedCount": 10,
+      "completedCount": 2
+    },
+    "packagedRust": {
+      "label": "packaged-rust",
+      "cancelStormWallMs": 305.8,
+      "abortedCount": 9,
+      "completedCount": 3
+    }
+  }
+}

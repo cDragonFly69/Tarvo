@@ -49,6 +49,7 @@ export function createWebAppApi(): Partial<PreloadApi> {
       onStructuredAgentSessionsHeldChanged: () => () => undefined,
       recoverLegacyWorkerTerminalsForRendererStartup: () => Promise.resolve(),
       startupDiagnostic: () => Promise.resolve(),
+      rendererStartupHydrated: () => Promise.resolve(),
       getKeyboardInputSourceId: () => Promise.resolve(null),
       // The web client cannot inspect local Mission Control shortcuts.
       getMacCapturedDigitRowChords: () => Promise.resolve([]),

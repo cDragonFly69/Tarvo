@@ -250,7 +250,63 @@ describe('HistoryReader', () => {
       if (detection.status === 'restored') {
         expect(detection.restoreInfo.snapshotAnsi).toContain('complete prefix')
         expect(detection.restoreInfo.snapshotAnsi).not.toContain('unique torn tail')
+        expect(detection.restoreInfo.pendingOutputSeq).toBeUndefined()
         expect(detection.hasUnreadableRecovery).toBe(true)
+      }
+    })
+
+    it.each([9, -1, undefined])('checks batch continuity at byte %s', async (end) => {
+      const sessionId = 'batch-continuity'
+      const sessionDir = join(dir, getHistorySessionDirName(sessionId))
+      mkdirSync(sessionDir, { recursive: true })
+      writeFileSync(join(sessionDir, 'meta.json'), JSON.stringify(makeMeta()))
+      const last = encodeLogBatch(2, [
+        { kind: 'output', data: 'kept frame\r\n' },
+        { kind: 'output', data: 'final frame\r\n' }
+      ])
+      const log = Buffer.concat([
+        encodeLogHeader(0),
+        encodeLogBatch(1, [{ kind: 'output', data: 'base frame\r\n' }]),
+        last.subarray(0, end)
+      ])
+      writeFileSync(join(sessionDir, 'output.log'), log)
+      const detection = await reader.detectColdRestoreState(sessionId)
+      expect(detection.status).toBe('restored')
+      if (detection.status === 'restored') {
+        const { snapshotAnsi, pendingOutputSeq } = detection.restoreInfo
+        expect(snapshotAnsi).toContain('base frame')
+        expect(snapshotAnsi.includes('kept frame')).toBe(end !== 9)
+        expect(snapshotAnsi.includes('final frame')).toBe(end === undefined)
+        expect(detection.hasUnreadableRecovery).toBe(end !== undefined)
+        expect(pendingOutputSeq).toBe(end === undefined ? 2 : undefined)
+      }
+    })
+
+    it('ignores only marked torn first batches from another generation', async () => {
+      const sessionId = 'torn-first-batch'
+      const logPath = join(dir, getHistorySessionDirName(sessionId), 'output.log')
+      const batch = encodeLogBatch(8, [{ kind: 'output', data: 'x' }])
+      const malformed = Buffer.from(batch)
+      malformed.writeUInt32LE(3, 1)
+      for (const [generation, tail, hasUnreadableRecovery] of [
+        [2, batch.subarray(0, 9), false],
+        [undefined, batch.subarray(0, 14), false],
+        [1, batch.subarray(0, 9), true],
+        [2, batch.subarray(0, 8), true],
+        [2, malformed, true]
+      ] as const) {
+        writeSessionWithCheckpoint(
+          dir,
+          sessionId,
+          makeMeta(),
+          makeCheckpoint({ generation, pendingOutputSeq: 7, snapshotAnsi: 'saved checkpoint' })
+        )
+        writeFileSync(logPath, Buffer.concat([encodeLogHeader(1), tail]))
+        expect(await reader.detectColdRestoreState(sessionId)).toMatchObject({
+          status: 'restored',
+          hasUnreadableRecovery,
+          restoreInfo: { pendingOutputSeq: 7, snapshotAnsi: 'saved checkpoint' }
+        })
       }
     })
 

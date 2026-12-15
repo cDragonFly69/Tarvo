@@ -18,6 +18,10 @@ import {
 import { useAppStore } from '@/store/index'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
+import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { useAgentsOfferedForLaunch } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
+import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import {
   launchProjectDirectAgentSession,
   resolveProjectQuickSessionAgents
@@ -236,14 +240,32 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
   const detectedAgentIds = useAppStore((s) => s.detectedAgentIds)
   const disabledTuiAgents = useAppStore((s) => s.settings?.disabledTuiAgents)
   const defaultTuiAgent = useAppStore((s) => s.settings?.defaultTuiAgent)
+  const isGitRepo = isGitRepoKind(repo)
+  const launchWorkspace = React.useMemo<ProspectiveWorkspace>(
+    () => ({
+      kind: isGitRepo ? 'git-worktree' : 'folder',
+      repoId: repo.id,
+      executionHostId: getRepoExecutionHostId(repo)
+    }),
+    [isGitRepo, repo]
+  )
+  const detectedAgentSet = React.useMemo(
+    () => (detectedAgentIds ? new Set(detectedAgentIds.filter(isTuiAgent)) : null),
+    [detectedAgentIds]
+  )
+  const offeredAgentIds = useAgentsOfferedForLaunch(launchWorkspace, detectedAgentSet)
   const quickAgents = React.useMemo(
-    () => resolveProjectQuickSessionAgents(detectedAgentIds, disabledTuiAgents, defaultTuiAgent),
-    [detectedAgentIds, disabledTuiAgents, defaultTuiAgent]
+    () =>
+      resolveProjectQuickSessionAgents(
+        offeredAgentIds ? [...offeredAgentIds] : detectedAgentIds,
+        disabledTuiAgents,
+        defaultTuiAgent
+      ),
+    [offeredAgentIds, detectedAgentIds, disabledTuiAgents, defaultTuiAgent]
   )
   const sshGate = useRepoSshGate(repo)
   const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
   const fallbackLabel = t('sidebar.nav.newSession', 'New session')
-  const isGitRepo = isGitRepoKind(repo)
   if (!createState?.disabled) {
     return (
       <DropdownMenu modal={false}>

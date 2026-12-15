@@ -21,6 +21,8 @@ export type TerminalHistoryLogContents = {
   batches: TerminalHistoryLogBatch[]
   /** A torn final frame leaves the complete prefix safe to replay. */
   truncatedTail: boolean
+  /** A complete first marker survived but none of its records did. */
+  tornFirstBatch?: true
 }
 
 export function encodeLogHeader(generation: number): Buffer {
@@ -148,6 +150,16 @@ export function decodeTerminalHistoryLog(buffer: Buffer): TerminalHistoryLogCont
     }
 
     offset = payloadEnd
+  }
+
+  // Persisted batches always contain a record. EOF just after the batch
+  // marker is a torn append too, not evidence that its sequence was stored.
+  if (current?.records.length === 0) {
+    batches.pop()
+    truncatedTail = true
+    if (batches.length === 0) {
+      return { generation, batches, truncatedTail, tornFirstBatch: true }
+    }
   }
 
   return { generation, batches, truncatedTail }

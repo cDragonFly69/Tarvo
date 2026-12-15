@@ -1,0 +1,4 @@
+repo-real-rg-camel: legacy=58.198ms (p95 69.29ms) -> rust=61.657ms (p95 64.715ms) [+5.95%] hash=bd73515f7170
+repo-real-rg-multi-term: legacy=62.052ms (p95 81.657ms) -> rust=65.402ms (p95 68.637ms) [+5.4%] hash=c84a0b953150
+synthetic-50k-ranker-stream: legacy=61.335ms (p95 89.811ms) -> rust=21.965ms (p95 56.703ms) [-64.19%] hash=5ecde6965fea
+temp-2k-files-real-rg: legacy=8.357ms (p95 9.227ms) -> rust=13.434ms (p95 19.364ms) [+60.74%] hash=a1165d298726

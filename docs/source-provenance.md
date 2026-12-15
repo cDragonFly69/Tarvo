@@ -2166,3 +2166,7 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 
 - `apps/web/src/index.css`（`--font-sans`、`--font-mono`）：将 Tavro 全局默认字体栈与字距（[main.css](../src/renderer/src/assets/main.css)、[app-font-family.ts](../src/renderer/src/app-shell/appearance/app-font-family.ts)）对齐为系统优先的无衬线栈 `-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif` 与 `letter-spacing: normal`。
 - `apps/web/src/components/AppRouteModal.tsx`、`apps/web/src/routes/_chat.settings.tsx`、`SettingsSidebarNav.tsx`、`SettingsGroup.tsx`、`settingsLayout.tsx`：将 Tavro 设置页外壳重构为居中浮层弹窗（模糊背景遮罩、点击外部关闭、保持底层工作区不卸载）、`w-60` 紧凑侧边栏（顶部内嵌搜索框与快捷键提示、去大写追踪分组标题）、面包屑顶栏及轻量圆角分组卡片。交付记录见[报告](reports/2026-12-13-t3code-settings-modal-and-typography.md)。
+
+### 2026-12-14 T3 Code 模型与供应商选择器
+
+参考 [pingdotgg/t3code 的 chat 组件](https://github.com/pingdotgg/t3code/tree/6d4264cdb8f3f19e0e4ca8f1b53cfffc1d3fb53e/apps/web/src/components/chat) 中 ModelListRow、ComposerControl、ComposerModelEffort 的字号、字重与字距。布局与滑动器沿用 Tavro。保持原 [MIT 许可](../resources/licenses/t3-code/LICENSE)，Copyright 2026 T3 Tools Inc. 见[组件验证](reports/2026-12-14-t3-picker.md)。

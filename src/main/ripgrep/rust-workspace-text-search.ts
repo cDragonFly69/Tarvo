@@ -203,6 +203,7 @@ export async function runRustWorkspaceTextSearch(
       parseResponse: (raw) => parseRustTextSearchResponse(raw, params.rootPath, params.signal),
       pipe: {
         hostManaged: params.hostManaged,
+        framedText: true,
         args,
         onTimeoutMs: timeoutMs,
         onStderr: (chunk) => diagnostics.append(chunk),

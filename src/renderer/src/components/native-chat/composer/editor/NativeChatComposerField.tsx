@@ -242,7 +242,7 @@ export function NativeChatComposerField({
               data-native-chat-dock-pinned={launch ? undefined : ''}
               className={cn(
                 // Use a constant container border so focus changes cannot flash it.
-                'group/composer rounded-xl border p-1.5 shadow-xs',
+                'group/composer rounded-2xl border p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl',
                 !launch && 'native-chat-composer-card',
                 launch
                   ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'

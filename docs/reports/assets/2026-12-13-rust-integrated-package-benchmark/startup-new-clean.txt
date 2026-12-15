@@ -1,0 +1,30 @@
+[fixture] reusing /private/tmp/tavro-ab-bench-20261213/fix-clean (2000 files, state=none)
+[bench] iteration 1/5… ok total=1.82s acl=n/a maxStall=n/a
+[bench] iteration 2/5… ok total=3.73s acl=n/a maxStall=219ms
+[bench] iteration 3/5… ok total=6.58s acl=n/a maxStall=110ms
+[bench] iteration 4/5… ok total=5.84s acl=n/a maxStall=126ms
+[bench] iteration 5/5… timeout total=n/a acl=n/a maxStall=151ms
+
+[bench] label=new-rust-clean (medians over 5 runs)
+| phase | median |
+|---|---|
+| startupJsonParseMs | n/a |
+| startupStoreLoadMs | 6ms |
+| spawnToAppReady | 808ms |
+| appReadyToServices | 203ms |
+| servicesToI18n | 116ms |
+| i18nToOpenWindow | -106ms |
+| daemonInitMs | 372ms |
+| aclGrantMs | n/a |
+| windowCreatedToLoadStart | 16ms |
+| windowCreatedToLoaded | 3.60s |
+| totalToWindowCreated | 1.14s |
+| totalToDidFinishLoad | 4.78s |
+| didFinishLoadToWorkspaceReady | n/a |
+| totalToWorkspaceReady | n/a |
+| rendererSshReconnectMs | n/a |
+| rendererStartupBarrierMs | n/a |
+| rendererReconnectTerminalsMs | n/a |
+| maxEventLoopStallMs | 139ms |
+
+[bench] results written to /Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/tests/tools/benchmarks/results/startup-new-rust-clean-2026-12-13T13-29-44-695Z.json

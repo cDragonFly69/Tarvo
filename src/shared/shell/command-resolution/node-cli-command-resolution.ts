@@ -144,6 +144,7 @@ function getBaseVersionManagerDirectories(platform: NodeJS.Platform, homePath: s
     directories.push(join(homePath, 'AppData', 'Local', 'Yarn', 'bin'))
   } else {
     directories.push(join(homePath, '.local', 'bin'))
+    directories.push(join(homePath, '.npm-global', 'bin'))
     // pnpm global bins vary by platform, unlike npm’s ~/.local/bin.
     if (platform === 'darwin') {
       directories.push(join(homePath, 'Library', 'pnpm'))
@@ -153,6 +154,7 @@ function getBaseVersionManagerDirectories(platform: NodeJS.Platform, homePath: s
     directories.push(join(homePath, '.yarn', 'bin'))
   }
 
+  directories.push(join(homePath, '.cargo', 'bin'))
   directories.push(join(homePath, '.bun', 'bin'))
   return directories
 }

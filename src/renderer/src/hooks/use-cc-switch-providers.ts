@@ -24,7 +24,17 @@ export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
     const read = () => {
       const request = ++revision.current
       setLoading(true)
-      void Promise.allSettled([api.accounts(app), api.list(app)])
+      const cached = catalogs.get(app) ?? []
+      const parts = [cached.filter((p) => p.subscription), cached.filter((p) => !p.subscription)]
+      const update = async (load: Promise<CcSwitchProvider[]>, index: number) => {
+        const rows = await load
+        if (!disposed && request === revision.current) {
+          parts[index] = rows
+          setProviders(parts.flat())
+        }
+        return rows
+      }
+      void Promise.allSettled([update(api.accounts(app), 0), update(api.list(app), 1)])
         .then((results) => {
           if (!disposed && request === revision.current) {
             const next = results.flatMap((result) =>

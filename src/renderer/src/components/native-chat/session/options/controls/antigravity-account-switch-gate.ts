@@ -10,7 +10,7 @@ export function trackAntigravityAccountSwitch<T>(operation: Promise<T>): Promise
     }
   })
   pendingSwitch = tracked
-  return operation
+  return tracked
 }
 
 export async function awaitPendingAntigravityAccountSwitch(): Promise<void> {

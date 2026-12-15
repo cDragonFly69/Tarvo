@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { GENERIC_ACP_DIALECT } from '../acp/acp-dialects/acp-dialect'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
+import { deepSeekHarnessInstallDirectories } from '../../shared/agent-launch/installation/bundled-agent-cli-detection'
 import { deliverDshInstructions, dshListingSessionArgs } from './dsh-acp-patches'
 
 /**
@@ -21,32 +22,8 @@ export const DSH_LAUNCH_SPEC: AcpLaunchSpec = {
   dialect: GENERIC_ACP_DIALECT,
   loginCommand: [],
   account: directoryAccountBinding('DSH_HOME', (homePath) => join(homePath, '.dsh')),
-  installDirectories: ({ homePath }) => [
-    join(homePath, '.local', 'bin'),
-    ...(process.platform === 'darwin'
-      ? [
-          join(
-            '/Applications',
-            'DeepSeek Harness.app',
-            'Contents',
-            'Resources',
-            'runtime',
-            'cli',
-            'bin'
-          ),
-          join(
-            homePath,
-            'Applications',
-            'DeepSeek Harness.app',
-            'Contents',
-            'Resources',
-            'runtime',
-            'cli',
-            'bin'
-          )
-        ]
-      : [])
-  ],
+  installDirectories: ({ env, homePath }) =>
+    deepSeekHarnessInstallDirectories(process.platform, homePath, env),
   minimumVersions: ['0.2.2-rc.5'],
   modelDiscovery: {
     kind: 'session',

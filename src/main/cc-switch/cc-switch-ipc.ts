@@ -3,6 +3,10 @@ import { join } from 'node:path'
 import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import { projectSubscriptionProvidersViaRust } from '../rate-limits/rust-account-projection-client'
 import { attachSessionEffectiveRoute } from './cc-switch-effective-route'
+import { subscriptionHomeForAccount } from './cc-switch-subscription-home'
+import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent-model-catalog-store'
+import { agentModelCatalogFingerprint } from '../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
+import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 import { bundledOfficialModelCatalogs } from '../../shared/cc-switch/cc-switch-official-catalog-snapshot'
 import { isAgentSessionId } from '../../shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -77,7 +81,7 @@ export function registerCcSwitchHandlers(
         : 'systemDefaultEmail' in state
           ? (state.systemDefaultEmail ?? null)
           : null
-    return projectSubscriptionProvidersViaRust({
+    const providers = await projectSubscriptionProvidersViaRust({
       app,
       activeAccountId: state.activeAccountId,
       systemDefaultEmail,
@@ -93,6 +97,47 @@ export function registerCcSwitchHandlers(
               : null
       }))
     })
+    const config = settings.getSettings()
+    return Promise.all(
+      providers.map(async (provider) => {
+        const id = subscriptionAccountId(provider.id)
+        if (!id) {
+          return provider
+        }
+        try {
+          const accountHome = await subscriptionHomeForAccount(app, id, config)
+          const entry = agentModelCatalogStore.observation(
+            agentModelCatalogFingerprint({
+              agent: app,
+              accountHome,
+              wslDistro: null
+            })
+          )
+          if (!entry || entry.unverified) {
+            return provider
+          }
+          const latest = [entry.live, entry.discovered]
+            .filter((row) => row !== null)
+            .sort((a, b) => b.at - a.at)[0]
+          if (!latest) {
+            return provider
+          }
+          return {
+            ...provider,
+            models: latest.models.map((model) => ({
+              id: model.id,
+              label: model.label,
+              reasoningLevels: model.efforts.map((level) => level.value)
+            }))
+          }
+        } catch (cause) {
+          return {
+            ...provider,
+            unavailableReason: cause instanceof Error ? cause.message : String(cause)
+          }
+        }
+      })
+    )
   })
   ipcMain.handle('ccSwitch:list', (event, app: unknown) => {
     assertMainFrame(event)

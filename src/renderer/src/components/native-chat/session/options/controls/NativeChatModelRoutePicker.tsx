@@ -99,7 +99,10 @@ export function NativeChatModelRoutePicker(props: {
     currentClient &&
     catalogBrand === 'openai' &&
     providerId === props.currentProvider &&
-    (!providerId || provider?.authentication === 'official')
+    (!providerId ||
+      (provider?.authentication === 'official' &&
+        !provider.models.length &&
+        !antigravityGatewayAccountId(provider.id)))
   const accountChoices = codexAccount ? props.choices.filter((choice) => !choice.unlisted) : []
   const usesNativeCatalog = !app || app === 'dsh' || accountChoices.length > 0
   const isAntigravitySubscription = Boolean(
@@ -107,18 +110,21 @@ export function NativeChatModelRoutePicker(props: {
   )
   const usesAntigravityCatalog =
     (app === 'antigravity' && provider?.authentication !== 'api') || isAntigravitySubscription
-  const antigravityApi = app === 'antigravity' && provider?.authentication === 'api'
+  const providerApi =
+    provider?.authentication === 'api' &&
+    (app === 'antigravity' || !provider.models.length) &&
+    provider.id.startsWith('ccs-')
   const providerCatalog = useCcSwitchModelCatalog(
-    antigravityApi ? 'antigravity' : undefined,
-    antigravityApi ? provider?.id : undefined
+    providerApi && app !== 'dsh' ? app : undefined,
+    providerApi ? provider?.id : undefined
   )
   const ownCatalogApp: CcSwitchApp | undefined =
     usesAntigravityCatalog || app === 'dsh' ? undefined : app
   const ownCatalog = useOfficialModelCatalog(
-    props.catalog || usesAntigravityCatalog || antigravityApi ? undefined : ownCatalogApp,
+    props.catalog || usesAntigravityCatalog || providerApi ? undefined : ownCatalogApp,
     catalogBrand
   )
-  const remoteCatalog = antigravityApi ? providerCatalog : (props.catalog ?? ownCatalog)
+  const remoteCatalog = providerApi ? providerCatalog : (props.catalog ?? ownCatalog)
   const refreshModels = () => {
     props.onRefresh?.()
     if (usesAntigravityCatalog) {
@@ -128,16 +134,18 @@ export function NativeChatModelRoutePicker(props: {
     }
   }
   const antigravityChoices: SessionOptionSelectChoice[] =
-    app === 'antigravity' && props.choices.length > 0
-      ? [...props.choices]
-      : (props.antigravityModels?.models.map((entry) => ({
-          value: entry.id,
-          label: entry.label,
-          description: entry.description
-        })) ?? [])
+    provider?.subscription && !provider.current
+      ? provider.models.map((entry) => ({ value: entry.id, label: entry.label }))
+      : !props.antigravityModels && app === 'antigravity'
+        ? [...props.choices]
+        : (props.antigravityModels?.models.map((entry) => ({
+            value: entry.id,
+            label: entry.label,
+            description: entry.description
+          })) ?? [])
   // 模型与提供商解耦：provider 自带 models 就用它，见 native-chat-model-choices.ts。
   const modelProvider =
-    antigravityApi && provider && remoteCatalog.models.length
+    providerApi && provider && remoteCatalog.models.length
       ? {
           ...provider,
           models: [
@@ -166,7 +174,7 @@ export function NativeChatModelRoutePicker(props: {
     ? (props.antigravityModels?.error ?? null)
     : usesNativeCatalog || providerHasOwnModels
       ? null
-      : antigravityApi
+      : providerApi
         ? providerCatalog.error
           ? 'network'
           : null

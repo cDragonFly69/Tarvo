@@ -1,0 +1,9 @@
+=== RSS snapshot (new-rust, root_pid=55961) ===
+  pid=56064 rss=5.6MiB comm=/Users/dragonfly
+  pid=56112 rss=0.9MiB comm=/Users/dragonfly
+  pid=56114 rss=0.3MiB comm=/Users/dragonfly
+  pid=55961 rss=281.9MiB comm=/Users/dragonfly
+  pid=56068 rss=58.9MiB comm=/Users/dragonfly
+  pid=56069 rss=46.8MiB comm=/Users/dragonfly
+  pid=56099 rss=155.4MiB comm=/Users/dragonfly
+  TOTAL (7 procs): 549.7 MiB

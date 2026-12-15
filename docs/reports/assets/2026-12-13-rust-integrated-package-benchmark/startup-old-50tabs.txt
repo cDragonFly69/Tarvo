@@ -1,0 +1,30 @@
+[fixture] reusing /private/tmp/tavro-ab-bench-20261213/fix-50tabs (2000 files, state=restored-local-tabs)
+[bench] iteration 1/5… timeout total=n/a acl=n/a maxStall=n/a
+[bench] iteration 2/5… ok total=1.43s acl=n/a maxStall=n/a
+[bench] iteration 3/5… ok total=1.31s acl=n/a maxStall=n/a
+[bench] iteration 4/5… ok total=1.73s acl=n/a maxStall=n/a
+[bench] iteration 5/5… ok total=1.27s acl=n/a maxStall=n/a
+
+[bench] label=old-main-50tabs (medians over 5 runs)
+| phase | median |
+|---|---|
+| startupJsonParseMs | n/a |
+| startupStoreLoadMs | 8ms |
+| spawnToAppReady | 757ms |
+| appReadyToServices | 210ms |
+| servicesToI18n | 103ms |
+| i18nToOpenWindow | -96ms |
+| daemonInitMs | 264ms |
+| aclGrantMs | n/a |
+| windowCreatedToLoadStart | 15ms |
+| windowCreatedToLoaded | 374ms |
+| totalToWindowCreated | 1.06s |
+| totalToDidFinishLoad | 1.37s |
+| didFinishLoadToWorkspaceReady | n/a |
+| totalToWorkspaceReady | n/a |
+| rendererSshReconnectMs | n/a |
+| rendererStartupBarrierMs | n/a |
+| rendererReconnectTerminalsMs | n/a |
+| maxEventLoopStallMs | n/a |
+
+[bench] results written to /Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/tests/tools/benchmarks/results/startup-old-main-50tabs-2026-12-13T13-30-25-571Z.json

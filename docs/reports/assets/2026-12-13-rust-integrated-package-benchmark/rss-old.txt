@@ -1,0 +1,9 @@
+=== RSS snapshot (old-main, root_pid=55794) ===
+  pid=55836 rss=5.8MiB comm=/Users/dragonfly
+  pid=55863 rss=0.9MiB comm=/Users/dragonfly
+  pid=55865 rss=0.5MiB comm=/Users/dragonfly
+  pid=55794 rss=288.1MiB comm=/Users/dragonfly
+  pid=55840 rss=59.0MiB comm=/Users/dragonfly
+  pid=55841 rss=46.5MiB comm=/Users/dragonfly
+  pid=55851 rss=145.5MiB comm=/Users/dragonfly
+  TOTAL (7 procs): 546.3 MiB
