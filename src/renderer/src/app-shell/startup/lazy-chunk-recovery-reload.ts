@@ -79,3 +79,50 @@ export async function requestLazyChunkRecoveryReload(
     win.dispatchEvent(new Event(TAVRO_APP_RESTART_ABORTED_EVENT))
   }
 }
+
+type DesktopRelaunchWindow = Window & {
+  __TAVRO_WEB_CLIENT__?: boolean
+  api?: { app?: { relaunch?: () => Promise<void> } }
+}
+
+function desktopRelaunch(win: Window): (() => Promise<void>) | null {
+  const candidate = win as DesktopRelaunchWindow
+  if (candidate.__TAVRO_WEB_CLIENT__ === true) {
+    return null
+  }
+  const relaunch = candidate.api?.app?.relaunch
+  return typeof relaunch === 'function' ? () => relaunch() : null
+}
+
+function isRestartCheckpointRefusal(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /checkpoint|beforeunload|hot.?exit|unsaved/i.test(message)
+}
+
+/**
+ * Recovers a failed lazy chunk by restarting the packaged main process: a replaced app.asar
+ * otherwise leaves the old process serving stale chunk URLs and the renderer reload goes blank.
+ * Falls back to the renderer reload path on hosts without the desktop relaunch bridge.
+ */
+export async function requestLazyChunkRecoveryRestart(
+  win: Window,
+  awaitCheckpoint: () => Promise<void> = () =>
+    window.api?.app?.awaitBeforeUnloadCheckpoint?.() ?? Promise.resolve()
+): Promise<LazyChunkRecoveryReloadOutcome> {
+  const relaunch = desktopRelaunch(win)
+  if (!relaunch) {
+    return requestLazyChunkRecoveryReload(win, awaitCheckpoint)
+  }
+  let cancelRefusalWait = (): void => undefined
+  try {
+    const refused = waitForRefusedNavigation(win)
+    cancelRefusalWait = refused.cancel
+    // The preload relaunch runs restart preparation (hot-exit backup + checkpoint) before IPC.
+    await relaunch()
+    return await refused.outcome
+  } catch (error) {
+    return isRestartCheckpointRefusal(error) ? 'checkpoint-refused' : 'request-failed'
+  } finally {
+    cancelRefusalWait()
+  }
+}

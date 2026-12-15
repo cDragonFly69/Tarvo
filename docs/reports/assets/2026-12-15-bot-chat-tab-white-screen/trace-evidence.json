@@ -1,0 +1,158 @@
+[
+  {
+    "time": "2026-12-15T15:46:32.271000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 185,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:46:32.301000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 186,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:46:32.333000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 187,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:46:36.149000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 188,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:46:36.230000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 190,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:46:36.257000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-foreign-sqlite-reader",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 190,
+        "mainProcessPid": 10235,
+        "mainProcessLaunchId": "89fa3882-a4c4-4f94-b314-a7d1adb41684",
+        "mainProcessStartedAt": "2026-12-14T16:00:44.637Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:58:26.699000",
+    "name": "renderer.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "lazy_chunk_reload",
+      "breadcrumb.data": {
+        "reloadKey": "unknown",
+        "message": "Failed to fetch dynamically imported module: file:///Applications/Tavro.app/Contents/Resources/app.asar/out/renderer/assets/BotConnectorsPanel-DcfRpl1r.js"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:58:41.074000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-bots-db",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 210,
+        "mainProcessPid": 11934,
+        "mainProcessLaunchId": "64a95ba9-2685-4792-ae82-30d727213a0d",
+        "mainProcessStartedAt": "2026-12-15T07:47:04.860Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:58:41.097000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-bots-db",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 210,
+        "mainProcessPid": 11934,
+        "mainProcessLaunchId": "64a95ba9-2685-4792-ae82-30d727213a0d",
+        "mainProcessStartedAt": "2026-12-15T07:47:04.860Z"
+      }
+    }
+  },
+  {
+    "time": "2026-12-15T15:58:41.359000",
+    "name": "crash.breadcrumb",
+    "attributes": {
+      "kind": "crash-breadcrumb",
+      "breadcrumb.name": "worker_thread_failed",
+      "breadcrumb.data": {
+        "role": "tavro-bots-db",
+        "code": "MODULE_NOT_FOUND",
+        "mainHeapMB": 226,
+        "mainProcessPid": 11934,
+        "mainProcessLaunchId": "64a95ba9-2685-4792-ae82-30d727213a0d",
+        "mainProcessStartedAt": "2026-12-15T07:47:04.860Z"
+      }
+    }
+  }
+]

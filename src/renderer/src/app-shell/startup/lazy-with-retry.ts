@@ -9,7 +9,7 @@ import {
 } from 'react'
 
 import {
-  requestLazyChunkRecoveryReload,
+  requestLazyChunkRecoveryRestart,
   type LazyChunkRecoveryReloadOutcome
 } from './lazy-chunk-recovery-reload'
 
@@ -190,7 +190,7 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
     let outcome: LazyChunkRecoveryReloadOutcome = 'request-failed'
     try {
       // A landed reload tears down this document before the promise settles.
-      outcome = await requestLazyChunkRecoveryReload(window)
+      outcome = await requestLazyChunkRecoveryRestart(window)
     } finally {
       reloadRequestInFlight = false
       clearChunkReloadGuard()

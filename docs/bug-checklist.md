@@ -376,3 +376,26 @@
   - 协议桥接在同协议原生透传时，**严禁仅维护静态短白名单而丢弃 `x-codex-*` / `x-openai-*` / `session-id` 等客户端演进头**，也不要在无需转换时重新序列化请求体。
   - 针对上游明确 403 拒绝的短路缓存必须使用有界容器（`BoundedMap`）并绑定 `(pathname, model, thread_id, turn_id)`，既防重试风暴，又不阻塞用户切源或发起新回合。
   - 模型菜单由外部恢复入口预设打开提供商子弹窗（`sourcesOpen = true`）时，禁止搜索框 `onOpenAutoFocus` 抢夺焦点导致子弹窗被关闭。
+
+---
+
+## 七、应用更新与懒加载恢复（App Update & Lazy Chunk Recovery）
+
+### BUG-024：覆盖安装后旧进程未重启时点击 Bot「聊天」等懒加载标签出现白屏
+
+- **状态**：已修复
+- **分类**：懒加载恢复 / 应用覆盖安装 / 旧主进程残留 asar 缓存
+- **现象**：在 Bot 视图顶部标签栏（`主页 | 连接器 | 聊天 | 文件`）点击「聊天」或「连接器」等首次加载的懒加载标签时页面白屏；`~/Library/Application Support/Tavro/logs/main.trace.ndjson` 记录旧主进程（pid 11934，启动于 07:47:04）在 15:58:26 出现 `lazy_chunk_reload`，动态导入失败消息为 `Failed to fetch dynamically imported module: file:///Applications/Tavro.app/Contents/Resources/app.asar/out/renderer/assets/BotConnectorsPanel-DcfRpl1r.js`，随后 15:58:41 `tavro-bots-db` 工作线程连续报 `MODULE_NOT_FOUND`；新进程于 15:59:04 启动后同一 Bot「聊天」标签在隔离复现中正常渲染且无异常。
+- **根因**：
+  1. 15:56 左右 `d55778a8f` 新包被原子覆盖到 `/Applications/Tavro.app` 时，旧主进程仍在运行；旧渲染器持有的 `index.html` 与 chunk 映射指向旧包哈希文件（如 `BotConnectorsPanel-DcfRpl1r.js`、旧版 `BotChatsPanel-*.js`），这些文件已随 `app.asar.unpacked/out/renderer/assets` 替换而不存在。
+  2. 点击 Bot 顶部标签首次触发 `lazyWithRetry` 动态导入时连续重试失败，随后 `requestLazyChunkRecoveryReload` 尝试 `window.location.reload()`；旧主进程无法从新 asar 提供匹配的资源，重载导航留下白屏而不是恢复。
+  3. 修复前 `lazy-with-retry.ts` 对所有宿主统一使用渲染器内 `location.reload()`，没有利用桌面 preload 已有的 `window.api.app.relaunch()` 重启完整主进程来加载新 asar。
+- **修复方案**：
+  - 在 `src/renderer/src/app-shell/startup/lazy-chunk-recovery-reload.ts` 新增 `desktopRelaunch()` 与 `requestLazyChunkRecoveryRestart()`：桌面窗口（非 `__TAVRO_WEB_CLIENT__`）遇到懒加载块失败时改调 `window.api.app.relaunch()` 走完整重启准备（热退出备份 + checkpoint + 主进程清理 + 新进程启动），避免旧主进程继续提供失效 chunk；网页端保留原有 reload 路径。
+  - 在 `src/renderer/src/app-shell/startup/lazy-with-retry.ts` 将恢复调用改为 `requestLazyChunkRecoveryRestart(window)`（第 193 行），checkpoint 拒绝仍回落为 `checkpoint-refused`，不强行刷新覆盖未保存内容。
+- **回归测试**：
+  - `src/renderer/src/app-shell/startup/lazy-with-retry.test.ts`：模拟打包桌面端 Bot chunk `Failed to fetch dynamically imported module`，验证恢复走 `window.api.app.relaunch()`、记录 `checkpoint-refused` 面包屑，并覆盖重试后再重启。
+  - `src/renderer/src/components/bots/BotChatsPanel.test.tsx`：渲染真实 `BotChatsPanel`（含运行中工作者并展开）及真实 `RightSidebar`，依次点击 `主页`/`连接器`/`聊天`/`文件` 再回到 `主页`，断言无渲染异常且搜索框可见。
+- **重构注意事项**：
+  - 打包应用内懒加载 chunk 失败时**不要默认只做渲染器内 `location.reload()`**；应用可能正处于覆盖安装后的旧主进程，必须优先走完整应用 relaunch（或由主进程自检 asar 版本后退出重建），否则会白屏。
+  - 任何覆盖 `/Applications/Tavro.app` 的安装流程必须先提示并退出正在运行的旧进程，避免旧主进程继续持有已替换的 asar/unpacked 文件；恢复逻辑必须保留未保存编辑器内容的 checkpoint 保护，checkpoint 拒绝时不得强制重载。
