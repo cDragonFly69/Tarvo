@@ -89,4 +89,12 @@ describe('worker identity formatting', () => {
     expect(formatWorkerElapsed(3600)).toBe('1h')
     expect(formatWorkerElapsed(Number.NaN)).toBeUndefined()
   })
+
+  it('rejects non-positive timestamps instead of computing a 1970 epoch duration', () => {
+    expect(workerElapsedSeconds({ startedAt: 0, now: 10_000 })).toBeNull()
+    expect(workerElapsedSeconds({ startedAt: -5, settledAt: 10_000 })).toBeNull()
+    expect(workerElapsedSeconds({ startedAt: 10_000, settledAt: 0 })).toBeNull()
+    expect(workerElapsedSeconds({ startedAt: 10_000, settledAt: -1 })).toBeNull()
+    expect(workerElapsedSeconds({ startedAt: 10_000, now: 0 })).toBeNull()
+  })
 })

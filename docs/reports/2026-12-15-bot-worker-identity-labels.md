@@ -14,7 +14,7 @@
 
 **真实运行记录取数。** 主进程从 worker 启动记录 `start_options.launch` 与会话记录 `ccSwitch.route` 提取 `routeProviderId`、`model`、`effort`，并把这些字段贯穿 `OrchestrationSessionWorker`、Worker Dock 快照、Bot Work 记录、事项链接视图与 Chat Tree 工作者；刚启动的 worker 在 launch 元数据落地后即可显示提供商/模型/思考等级，不再等到耗时出现才有信息。
 
-**全部关键入口统一展示。** 主聊天底部的“工作者 N”弹层行现在显示带 agent 图标的完整身份副标题（含运行中计时），hover tooltip 带上完整任务名与工作区；派发会话条与抽屉行展示同一微标，并按当前会话的有效路由补全提供商与思考等级；右侧事项的工作者标签、悬停详情与活动记录、以及聊天右侧工作者行都复用同一微标与详情字段。
+**全部关键入口统一展示。** 主聊天底部的“工作者 N”弹层行现在显示带 agent 图标的完整身份副标题（含运行中计时），hover tooltip 带上完整任务名与身份副标题（工作区可解析时附带对应工作区名）；派发会话条与抽屉行展示同一微标，并按当前会话的有效路由补全提供商与思考等级；右侧事项的工作者标签、悬停详情与活动记录、以及聊天右侧工作者行都复用同一微标与详情字段。
 
 **样式与交互保持不变。** 使用 `main.css` 语义 token（`text-muted-foreground`、`text-2xs`、`border` 等），浅深主题自动适配；长身份文本在各容器内按比例截断并保留 tooltip，不产生横向溢出。既有的打开子会话、停止工作者、清除失败项与展开/折叠列表交互未改动，未触碰左侧边栏、Rust 后端或 `/Applications/Tavro.app`。
 
@@ -34,7 +34,7 @@ npx oxlint <changed files>
 npx vitest run --config config/vitest.config.ts <8 files> --maxWorkers=2
 ```
 
-新增与调整的针对性测试覆盖：刚启动、运行中、已完成工作者的提供商/模型/思考等级/耗时格式化；缺失字段与占位噪音省略；以及 Worker Dock 工作者行中的实际渲染断言（含 agent 图标、aria-label 与 tooltip 信息）。
+新增与调整的针对性测试覆盖：刚启动、运行中、已完成工作者的提供商/模型/思考等级/耗时格式化；非正时间戳拒绝、缺失字段与占位噪音省略（含悬停详情）；派发路由缓存的稳定引用与字段变化刷新；以及 Worker Dock 工作者行中的实际渲染断言（含 agent 图标、aria-label 与 title/tooltip 信息）。
 
 ## 5. 改动文件
 

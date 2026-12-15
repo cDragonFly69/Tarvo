@@ -5,7 +5,7 @@ import { useBotForWorkspace } from '../bot-workspace'
 import { NativeChatWorkerAutoCloseBanner } from '../../native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
 import type { NativeChatStructuredViewProps } from '../../native-chat/native-chat-view-types'
 import type { NativeChatHostOutage } from '../../native-chat/host-access/use-native-chat-host-outage'
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -180,11 +180,10 @@ export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | 
   const drawerKey = getBotDrawerKey(bot)
   const isOpen = useBotDispatchesDrawerOpen(drawerKey)
   const grouped = useBotDispatches(bot)
-  const ordered: BotDispatchEntry[] = [
-    ...grouped.needsYou,
-    ...grouped.running,
-    ...grouped.completed
-  ]
+  const ordered = useMemo<BotDispatchEntry[]>(
+    () => [...grouped.needsYou, ...grouped.running, ...grouped.completed],
+    [grouped]
+  )
   const routes = useDispatchRouteIdentities(ordered)
 
   if (!isOpen) {

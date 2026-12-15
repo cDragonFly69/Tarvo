@@ -46,19 +46,27 @@ export function formatWorkerElapsed(seconds: number | null | undefined): string 
   return `${Math.floor(minutes / 60)}h`
 }
 
-/** Elapsed seconds between a worker's start and its end (or `now` while it runs). */
+function isPositiveTimestamp(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+}
+
+/** Elapsed seconds between a worker's start and its end (or `now` while it runs).
+ *  Non-positive timestamps are missing sentinels, never 1970 epoch starts. */
 export function workerElapsedSeconds(input: {
   startedAt?: number | null
   settledAt?: number | null
   now?: number
 }): number | null {
-  if (typeof input.startedAt !== 'number' || !Number.isFinite(input.startedAt)) {
+  if (!isPositiveTimestamp(input.startedAt)) {
     return null
   }
   const end =
-    typeof input.settledAt === 'number' && Number.isFinite(input.settledAt)
-      ? input.settledAt
-      : (input.now ?? Date.now())
+    input.settledAt === null || input.settledAt === undefined
+      ? (input.now ?? Date.now())
+      : input.settledAt
+  if (!isPositiveTimestamp(end)) {
+    return null
+  }
   return Math.max(0, (end - input.startedAt) / 1000)
 }
 

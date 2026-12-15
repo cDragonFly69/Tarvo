@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight, Folder, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -40,11 +40,10 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
   const t = useTranslate()
   const grouped = useBotDispatches(bot)
   const [expanded, setExpanded] = useState(false)
-  const ordered: BotDispatchEntry[] = [
-    ...grouped.needsYou,
-    ...grouped.running,
-    ...grouped.completed
-  ]
+  const ordered = useMemo<BotDispatchEntry[]>(
+    () => [...grouped.needsYou, ...grouped.running, ...grouped.completed],
+    [grouped]
+  )
   const routes = useDispatchRouteIdentities(ordered)
 
   if (grouped.totalCount === 0) {

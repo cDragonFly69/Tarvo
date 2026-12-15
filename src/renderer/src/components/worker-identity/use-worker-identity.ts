@@ -56,9 +56,15 @@ export function useWorkerIdentityView(source: WorkerIdentitySource): WorkerIdent
       : null
   )
   const now = useNow(1_000, Boolean(source.live) && source.visible !== false)
-  const hasElapsed =
-    source.live === true ||
-    (typeof source.startedAt === 'number' && typeof source.settledAt === 'number')
+  const started =
+    typeof source.startedAt === 'number' &&
+    Number.isFinite(source.startedAt) &&
+    source.startedAt > 0
+  const settled =
+    typeof source.settledAt === 'number' &&
+    Number.isFinite(source.settledAt) &&
+    source.settledAt > 0
+  const hasElapsed = started && (source.live === true || settled)
   const elapsedSeconds = hasElapsed
     ? workerElapsedSeconds({
         startedAt: source.startedAt,

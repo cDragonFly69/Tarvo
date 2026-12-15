@@ -76,9 +76,14 @@ describe('WorkerDockRow identity label', () => {
       )
     })
     expect(container.querySelector('[data-worker-identity-icon] svg')).not.toBeNull()
-    expect(
-      screen.getByRole('button', { name: /Review journal.*xsj-1000 · gpt-6\.3-astra · max · 4m/ })
-    ).toBeTruthy()
+    const openButton = screen.getByRole('button', {
+      name: /Review journal.*xsj-1000 · gpt-6\.3-astra · max · 4m/
+    })
+    expect(openButton.getAttribute('title')).toContain('Review journal')
+    expect(openButton.getAttribute('title')).toContain('xsj-1000 · gpt-6.3-astra · max · 4m')
+    expect(container.querySelector('[data-worker-identity]')?.getAttribute('title')).toContain(
+      'Review journal'
+    )
   })
 
   it('shows launch metadata immediately for a freshly started worker', async () => {
@@ -117,6 +122,23 @@ describe('WorkerDockRow identity label', () => {
     })
     expect(container.textContent).not.toContain('--')
     expect(container.textContent).not.toContain('unknown')
+  })
+
+  it('never renders a huge elapsed time when a link has no started timestamp', async () => {
+    const container = renderRow({
+      ...baseRow,
+      agent: 'codex',
+      routeProviderId: ROUTE_PROVIDER_ID,
+      model: 'gpt-6.3-astra',
+      effort: 'max',
+      startedAt: 0
+    })
+    await waitFor(() => {
+      expect(container.querySelector('[data-worker-identity-text]')?.textContent).toBe(
+        'xsj-1000 · gpt-6.3-astra · max'
+      )
+    })
+    expect(container.querySelector('[data-worker-identity-text]')?.textContent).not.toMatch(/\d+h/)
   })
 
   it('falls back to the agent CLI name when no route resolves', async () => {

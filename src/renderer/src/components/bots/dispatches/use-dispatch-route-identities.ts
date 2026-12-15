@@ -1,6 +1,7 @@
 // Resolves each dispatched chat session's effective route so dispatch rows show provider, model and effort.
 import { useEffect, useState } from 'react'
 import { ccSwitchAppForWorker } from '@/components/worker-identity/worker-provider-name'
+import { workerIdentityField } from '../../../../../shared/workers/worker-identity'
 import type { CcSwitchSelection } from '../../../../../shared/cc-switch/cc-switch-types'
 import type { BotDispatchEntry } from './bot-dispatches-model'
 
@@ -11,8 +12,23 @@ export type DispatchRouteIdentity = {
   effort?: string
 }
 
-const identities = new Map<string, DispatchRouteIdentity>()
-const pending = new Map<string, Promise<DispatchRouteIdentity | null>>()
+type CachedRouteIdentity = { signature: string; identity: DispatchRouteIdentity }
+type PendingRouteIdentity = { signature: string; promise: Promise<DispatchRouteIdentity | null> }
+
+const identities = new Map<string, CachedRouteIdentity>()
+const pending = new Map<string, PendingRouteIdentity>()
+const latestRequest = new Map<string, symbol>()
+
+/** The entry fields whose change makes a cached route read stale. */
+export function dispatchEntrySignature(entry: BotDispatchEntry): string {
+  return [
+    entry.agentType ?? '',
+    entry.model ?? '',
+    entry.effort ?? '',
+    entry.routeProviderId ?? '',
+    entry.updatedAt ?? 0
+  ].join('\u0000')
+}
 
 function routeIdentityFromSelection(selection: CcSwitchSelection): DispatchRouteIdentity {
   const effective = selection.effectiveRoute
@@ -37,30 +53,43 @@ function loadRouteIdentity(
   if (!api || !ccSwitchAppForWorker(entry.agentType, entry.model)) {
     return Promise.resolve(null)
   }
-  const running = pending.get(sessionId)
-  if (running) {
-    return running
+  const signature = dispatchEntrySignature(entry)
+  const cached = identities.get(sessionId)
+  if (cached?.signature === signature) {
+    return Promise.resolve(cached.identity)
   }
+  const running = pending.get(sessionId)
+  if (running?.signature === signature) {
+    return running.promise
+  }
+  const token = Symbol(sessionId)
+  latestRequest.set(sessionId, token)
   const request = api
     .selection(sessionId)
     .then((selection) => {
       const identity = routeIdentityFromSelection(selection)
-      identities.set(sessionId, identity)
+      if (latestRequest.get(sessionId) === token) {
+        identities.set(sessionId, { signature, identity })
+      }
       return identity
     })
     .catch(() => null)
     .finally(() => {
-      pending.delete(sessionId)
+      if (pending.get(sessionId)?.promise === request) {
+        pending.delete(sessionId)
+      }
     })
-  pending.set(sessionId, request)
+  pending.set(sessionId, { signature, promise: request })
   return request
 }
 
 function routeMap(entries: readonly BotDispatchEntry[]): Map<string, DispatchRouteIdentity> {
   return new Map(
     entries.flatMap((entry) => {
-      const identity = entry.sessionId ? identities.get(entry.sessionId) : undefined
-      return identity ? [[entry.id, identity] as const] : []
+      const cached = entry.sessionId ? identities.get(entry.sessionId) : undefined
+      return cached?.signature === dispatchEntrySignature(entry)
+        ? [[entry.id, cached.identity] as const]
+        : []
     })
   )
 }
@@ -88,7 +117,11 @@ export function useDispatchRouteIdentities(
     let cancelled = false
     const reads = entries.flatMap((entry) => {
       const sessionId = entry.sessionId
-      if (!sessionId || identities.has(sessionId)) {
+      if (!sessionId) {
+        return []
+      }
+      const cached = identities.get(sessionId)
+      if (cached?.signature === dispatchEntrySignature(entry)) {
         return []
       }
       return [loadRouteIdentity(sessionId, entry)]
@@ -113,6 +146,13 @@ export function useDispatchRouteIdentities(
   return routes
 }
 
+/** Test hook: clear the module cache between cases. */
+export function resetDispatchRouteIdentitiesForTests(): void {
+  identities.clear()
+  pending.clear()
+  latestRequest.clear()
+}
+
 export function dispatchIdentity(
   entry: BotDispatchEntry,
   routes: ReadonlyMap<string, DispatchRouteIdentity>
@@ -133,8 +173,8 @@ export function dispatchIdentity(
     agent: entry.agentType,
     routeProviderId: route?.routeProviderId ?? entry.routeProviderId ?? null,
     provider: route?.provider ?? entry.providerLabel ?? null,
-    model: route?.model ?? entry.model ?? null,
-    effort: route?.effort ?? entry.effort ?? null,
+    model: workerIdentityField(entry.model) ?? workerIdentityField(route?.model) ?? null,
+    effort: workerIdentityField(entry.effort) ?? workerIdentityField(route?.effort) ?? null,
     startedAt: entry.startedAt ?? null,
     settledAt: entry.settledAt ?? null,
     live: entry.bucket !== 'completed',

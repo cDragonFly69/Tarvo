@@ -216,6 +216,8 @@ function WorkerChip({
       }
     : undefined
   const canStop = botChatTreeWorkerRunning(worker) && Boolean(worker.dispatchId)
+  const startedAt = worker.startedAt > 0 ? worker.startedAt : null
+  const settledAt = worker.settledAt != null && worker.settledAt > 0 ? worker.settledAt : null
   const { stopping, stop } = useWorkerStop(worker.dispatchId ?? '')
   return (
     <HoverCard openDelay={400} closeDelay={100}>
@@ -236,8 +238,8 @@ function WorkerChip({
               routeProviderId={worker.routeProviderId}
               model={worker.model}
               effort={worker.effort}
-              startedAt={worker.startedAt}
-              settledAt={worker.settledAt ?? null}
+              startedAt={startedAt}
+              settledAt={settledAt}
               live={canStop}
               workspaceId={worker.worktreeId ?? null}
               task={worker.title}

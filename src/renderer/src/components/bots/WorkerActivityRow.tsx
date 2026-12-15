@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/class-names'
+import { workerIdentityField } from '../../../../shared/workers/worker-identity'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
@@ -302,16 +303,20 @@ export function WorkerActivityDetails({
     workspaceId,
     task: title
   })
-  const provider =
-    providerLabel || routeProviderId ? (providerLabel ?? identity.provider) : undefined
+  const cleanProvider =
+    workerIdentityField(providerLabel) ?? (routeProviderId ? identity.provider : undefined)
+  const cleanModel = workerIdentityField(model)
+  const cleanEffort = workerIdentityField(effort)
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
       {title ? <dd className="col-span-2 break-words font-medium">{title}</dd> : null}
-      {provider ? (
-        <Detail label={t('bots.activity.provider', 'Provider')} value={provider} />
+      {cleanProvider ? (
+        <Detail label={t('bots.activity.provider', 'Provider')} value={cleanProvider} />
       ) : null}
-      {model ? <Detail label={t('bots.activity.model', 'Model')} value={model} /> : null}
-      {effort ? <Detail label={t('bots.activity.effort', 'Effort')} value={effort} /> : null}
+      {cleanModel ? <Detail label={t('bots.activity.model', 'Model')} value={cleanModel} /> : null}
+      {cleanEffort ? (
+        <Detail label={t('bots.activity.effort', 'Effort')} value={cleanEffort} />
+      ) : null}
       {agent ? <Detail label={t('bots.activity.agent', 'Agent')} value={agent} /> : null}
       {progressNote ? (
         <Detail label={t('bots.activity.progress', 'Progress')} value={progressNote} wrap />
