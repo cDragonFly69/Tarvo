@@ -35,11 +35,14 @@ export function useNativeChatToolRunDisclosure({
   const disclosure = useNativeChatDisclosure(key, Boolean(revealedDiff || expandSignal || live))
   const wasLive = useRef(live)
   const { setOpen } = disclosure
+  const explicitlyOpened = Boolean(revealedDiff || expandSignal)
   useEffect(() => {
-    if (wasLive.current && !live) {
+    const settled = wasLive.current && !live
+    wasLive.current = live
+    // A diff reveal or an explicit expand keeps the run open as it settles.
+    if (settled && !explicitlyOpened) {
       setOpen(false)
     }
-    wasLive.current = live
-  }, [live, setOpen])
+  }, [explicitlyOpened, live, setOpen])
   return disclosure
 }

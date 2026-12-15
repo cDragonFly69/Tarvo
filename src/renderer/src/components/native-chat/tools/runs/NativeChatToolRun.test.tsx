@@ -17,7 +17,7 @@ const blocks: NativeChatBlock[] = [
     callId: 'read-1',
     name: 'Read',
     state: 'completed',
-    input: { file_path: 'src/main.go' },
+    input: { file_path: 'src/main.go', start_line: 10, end_line: 40 },
     durationMs: 20
   },
   { type: 'tool-result', callId: 'read-1', output: 'package main' },
@@ -88,6 +88,9 @@ describe('NativeChatToolRun', () => {
       view.container.querySelector('[data-native-chat-tool-run-failures]')?.textContent
     ).toContain('1 failed')
     expect(view.container.querySelector('[data-file-language="go"]')).not.toBeNull()
+    expect(view.container.querySelector('[data-native-chat-tool-line]')?.textContent).toContain(
+      'src/main.go:10-40'
+    )
 
     view.rerender(
       <Store>
@@ -110,5 +113,56 @@ describe('NativeChatToolRun', () => {
     expect(header().getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(header())
     expect(header().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('binds the active node to the running row when passed rows are collapsed', () => {
+    const passed: NativeChatBlock[] = [0, 1, 2, 3].flatMap((index) => [
+      {
+        type: 'tool-call',
+        callId: `passed-${index}`,
+        name: 'Read',
+        state: 'completed',
+        input: { file_path: `src/passed-${index}.ts` }
+      },
+      { type: 'tool-result', callId: `passed-${index}`, output: 'ok' }
+    ])
+    const liveBlocks: NativeChatBlock[] = [
+      ...passed,
+      {
+        type: 'tool-call',
+        callId: 'failed-1',
+        name: 'bash',
+        state: 'failed',
+        input: { command: 'false' }
+      },
+      { type: 'tool-result', callId: 'failed-1', output: 'failed', isError: true },
+      {
+        type: 'tool-call',
+        callId: 'running-1',
+        name: 'Read',
+        state: 'running',
+        input: { file_path: 'src/running.ts' }
+      }
+    ]
+    const view = render(
+      <Store>
+        <NativeChatToolRun
+          blocks={liveBlocks}
+          expandSignal={false}
+          activeTurnIsWorking
+          trailing
+          disclosureId="run-active"
+          asides={{
+            before: new Map<NativeChatBlock, readonly React.JSX.Element[]>(),
+            after: [<div key="thought-after">after-thought</div>]
+          }}
+        />
+      </Store>
+    )
+    expect(view.container.querySelector('[data-native-chat-tool-run-expand-passed]')).not.toBeNull()
+    const activeRows = view.container.querySelectorAll('[data-native-chat-tool-run-active-row]')
+    expect(activeRows).toHaveLength(1)
+    expect(activeRows[0]?.textContent).toContain('running.ts')
+    expect(activeRows[0]?.textContent).not.toContain('after-thought')
   })
 })

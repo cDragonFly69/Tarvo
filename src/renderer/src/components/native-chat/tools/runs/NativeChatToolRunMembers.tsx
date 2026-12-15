@@ -27,13 +27,13 @@ const WindowRows = memo(function WindowRows({
   rows,
   renderRow,
   measureRow,
-  live
+  activeRowKey
 }: {
   drawn: readonly NativeChatToolRunDrawnRow[]
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measureRow?: (node: HTMLDivElement | null) => void
-  live: boolean
+  activeRowKey?: string
 }): React.ReactNode {
   const children: React.ReactNode[] = []
   let previousEnd = 0
@@ -51,7 +51,7 @@ const WindowRows = memo(function WindowRows({
           ref={measureRow}
           data-index={index}
           data-native-chat-tool-run-row={row.key}
-          data-native-chat-tool-run-active-row={live && index === rows.length - 1 ? '' : undefined}
+          data-native-chat-tool-run-active-row={row.key === activeRowKey ? '' : undefined}
           className="native-chat-tool-run-timeline-row relative"
         >
           <WindowRow row={row} renderRow={renderRow} />
@@ -68,13 +68,15 @@ export function NativeChatToolRunMembers({
   renderRow,
   measurementKey,
   revealRowKey,
-  live = false
+  live = false,
+  activeRowKey
 }: {
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measurementKey?: string
   revealRowKey?: string
   live?: boolean
+  activeRowKey?: string
 }): React.JSX.Element {
   const membersRef = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
@@ -149,7 +151,7 @@ export function NativeChatToolRunMembers({
         rows={rows}
         renderRow={renderRow}
         measureRow={canWindow ? measureRow : undefined}
-        live={live}
+        activeRowKey={activeRowKey}
       />
       {trailing > 0.5 ? <div aria-hidden style={{ height: trailing }} /> : null}
     </div>

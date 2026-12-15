@@ -76,6 +76,15 @@ function ToolLineDetail({
 
 type DiffCounts = { added: number; removed: number }
 
+/** Keep a Read row's basename suffix (for example `:10-40`) when showing the full path. */
+function fileTargetLabel(filePath: string, target: string): string {
+  const baseName = filePath.split(/[\\/]/).findLast((part) => part.length > 0) ?? ''
+  if (baseName && target.startsWith(baseName) && target.length > baseName.length) {
+    return `${filePath}${target.slice(baseName.length)}`
+  }
+  return filePath
+}
+
 function toolLineDiffCounts(
   block: NativeChatBlock,
   body: NativeChatToolResultBlock | undefined
@@ -230,7 +239,7 @@ export function NativeChatToolLine({
         {label?.filePath ? (
           <NativeChatToolFileTarget
             path={label.filePath}
-            label={label.filePath}
+            label={fileTargetLabel(label.filePath, label.target)}
             className="min-w-0 flex-1 truncate font-mono text-xs text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
           />
         ) : (label?.target ?? resultPreview) ? (

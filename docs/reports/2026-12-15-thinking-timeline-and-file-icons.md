@@ -20,6 +20,8 @@
 
 **兼容性与性能保持。** 保留原有工具合并、增量折叠、虚拟窗口、审批与提问行、失败重试、点击打开文件等交互路径；新增的分类汇总为单次线性遍历并按块数组缓存，未在渲染热路径引入重复全量计算。新增文案已同步到中英文目录与英文运行期目录。
 
+**独立审查 P2 加固。** 工具行改用完整文件路径时保留原本的 Read 行号范围后缀；运行从进行中转为结束时，如果存在 diff 定位或显式展开信号，就不强制覆盖已展开状态；折叠通过项时，活跃步骤节点按全量行中真正 running 的工具行匹配，而不是取可见行末行。相关实现位于 `src/renderer/src/components/native-chat/tools/lines/NativeChatToolLine.tsx`、`src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.ts`、`src/renderer/src/components/native-chat/tools/runs/native-chat-tool-run-active-row.ts` 与 `src/renderer/src/components/native-chat/tools/runs/NativeChatToolRunMemberList.tsx`。
+
 ## 3. 范围与边界
 
 任务要求的原生聊天渲染、文件语言图标、定向测试与报告均已完成。按任务红线，没有修改侧边栏、顶栏、Bot 面板结构、Rust 后端和 `/Applications/Tavro.app`；没有 push，也没有重新打包或覆盖本机安装版。
@@ -28,7 +30,7 @@
 
 ### 测试
 
-本轮运行了 4 个新增测试文件与 9 个既有工具运行、推理和增量折叠回归测试文件，共 13 个文件、62 项测试全部通过，耗时约 18 秒。新增用例覆盖工具分类汇总、完成后自动收拢与手动展开切换、文件语言解析（含 `.go`、`.java`、`.rs`、`.ts`、`.py` 与未知扩展名兜底）以及 `NativeChatToolRun` 汇总与手风琴行为。
+本轮运行了 4 个新增测试文件与 9 个既有工具运行、推理和增量折叠回归测试文件，共 13 个文件、64 项测试全部通过。新增用例覆盖工具分类汇总、完成后自动收拢与手动展开切换、显式展开信号与 diff 定位在完成时保持展开、Read 行号范围后缀保留、折叠通过项时的活跃行绑定、文件语言解析（含 `.go`、`.java`、`.rs`、`.ts`、`.py` 与未知扩展名兜底）以及 `NativeChatToolRun` 汇总与手风琴行为。
 
 ```sh
 ./node_modules/.bin/vitest run --config config/vitest.config.ts --maxWorkers=2 \
@@ -100,11 +102,13 @@ npm run tc:web
   src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx
 ```
 
-如需重新查看视觉 fixture，可执行：
+如需重新查看视觉 fixture，可执行（时间轴与收拢态来自 `NativeChatProcessTimeline`，语言图标明细来自 `NativeChatAntigravityPhase1`）：
 
 ```sh
 node config/scripts/component-fixtures/fixtures-shot.mjs \
   'native-chat/messages/rows/NativeChatProcessTimeline:*' --theme both
+node config/scripts/component-fixtures/fixtures-shot.mjs \
+  'native-chat/NativeChatAntigravityPhase1:*' --theme both
 node config/scripts/component-fixtures/fixtures-shot.mjs --stop
 ```
 
