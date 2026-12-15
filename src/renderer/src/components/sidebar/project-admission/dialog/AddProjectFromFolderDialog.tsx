@@ -78,7 +78,11 @@ const AddProjectFromFolderDialog = React.memo(function AddProjectFromFolderDialo
         return
       }
       if (!isGitRepoKind(repo)) {
-        openNonGitConfirmation()
+        if (runtimeEnvironmentId) {
+          openNonGitConfirmation()
+        } else {
+          closeModal()
+        }
         return
       }
       // The repo is already persisted; a non-authoritative refresh must not strand the add dialog.

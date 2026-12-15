@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useAppStore } from '@/store'
 import {
   selectSidebarFilterState,
@@ -17,7 +16,6 @@ import {
   activeWorkspaceRowFilterKeys,
   type WorkspaceRowFilters
 } from '../../../../../../shared/workspace-view/workspace-row-filters'
-import { resolveVisibleWorkspaceHostIds } from '../../../../../../shared/workspace-view/workspace-host-visibility'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import {
@@ -38,6 +36,10 @@ import {
 } from '../../../../../../shared/workspace-view/workspace-creator-visibility'
 import { createSleepingSweepHiddenCheck } from './sleeping-sweep-visibility'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+import {
+  revealHostInWorkspaceFilter,
+  revealRepoInProjectFilter
+} from '../controls/project-filter-reveal'
 
 export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters>
 
@@ -52,18 +54,12 @@ type RevealContext = {
 /** Require every shared filter key to provide a reveal action so new filters cannot omit recovery. */
 const REVEAL_WORKSPACE: Record<keyof WorkspaceRowFilters, (context: RevealContext) => void> = {
   filterRepoIds: ({ state, worktree }) => {
-    if (!worktree.id.startsWith('folder:') && !state.filterRepoIds.includes(worktree.repoId)) {
-      state.setFilterRepoIds([...state.filterRepoIds, worktree.repoId])
+    if (!worktree.id.startsWith('folder:')) {
+      revealRepoInProjectFilter(state, worktree.repoId)
     }
   },
   visibleHostIds: ({ state, targetHostId }) => {
-    const shown = resolveVisibleWorkspaceHostIds(
-      state.visibleWorkspaceHostIds,
-      state.workspaceHostScope
-    )
-    if (shown && !shown.includes(targetHostId)) {
-      state.setVisibleWorkspaceHostIds([...shown, targetHostId])
-    }
+    revealHostInWorkspaceFilter(state, targetHostId)
   },
   hideDefaultBranchWorkspace: ({ state, worktree, repo }) => {
     if (isDefaultBranchWorkspace(worktree, repo)) {
@@ -120,23 +116,23 @@ function getRevealTargetHostId(state: AppState, worktree: Worktree, repo: Repo |
   return getWorktreeExecutionHostId(worktree, repo, defaultHostId)
 }
 
+export function revealWorkspaceFilters(worktree: Worktree): void {
+  const state = useAppStore.getState()
+  const repo = state.repos.find((candidate) => candidate.id === worktree.repoId)
+  const context = {
+    state,
+    statuses: readRuntimeStatuses(),
+    worktree,
+    repo,
+    targetHostId: getRevealTargetHostId(state, worktree, repo)
+  }
+  for (const key of activeWorkspaceRowFilterKeys(sidebarWorkspaceRowFilters(state))) {
+    REVEAL_WORKSPACE[key](context)
+  }
+}
+
 export function useSidebarWorktreeFilters() {
   const filterState = useAppStore(useShallow(selectSidebarFilterState))
-
-  const revealWorkspaceFilters = useCallback((worktree: Worktree) => {
-    const state = useAppStore.getState()
-    const repo = state.repos.find((candidate) => candidate.id === worktree.repoId)
-    const context = {
-      state,
-      statuses: readRuntimeStatuses(),
-      worktree,
-      repo,
-      targetHostId: getRevealTargetHostId(state, worktree, repo)
-    }
-    for (const key of activeWorkspaceRowFilterKeys(sidebarWorkspaceRowFilters(state))) {
-      REVEAL_WORKSPACE[key](context)
-    }
-  }, [])
 
   return {
     filterState,

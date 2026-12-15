@@ -11,9 +11,10 @@ import { markOnboardingProjectAdded } from '@/components/onboarding/onboarding-p
 import { translate } from '@/i18n/i18n'
 import {
   getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
+import { revealAddedProject } from '@/components/sidebar/worktree-list/controls/project-filter-reveal'
+import { finalizeImportedRepoAfterSkip } from '@/components/sidebar/project-admission/completion/add-repo-skip-finalization'
 import type { RepoSlice } from './repo-state'
 import { ERROR_TOAST_DURATION } from './repo-state'
 import { fetchRuntimeAddProjectPathStatus, getRuntimeEnvironmentDisplayName } from './owner-routing'
@@ -121,15 +122,10 @@ export function createRepoAddActions(
         }
         set((s) => {
           const existingIndex = s.repos.findIndex((r) => getRepoHostIdentity(r) === repoIdentity)
-          if (existingIndex !== -1) {
-            const existing = s.repos[existingIndex]!
-            if (existing.hiddenAt === repo.hiddenAt) {
-              return s
-            }
-            const nextRepos = s.repos.map((r, index) => (index === existingIndex ? repo : r))
-            return { repos: nextRepos }
-          }
-          const nextRepos = [...s.repos, repo]
+          const nextRepos =
+            existingIndex === -1
+              ? [...s.repos, repo]
+              : s.repos.map((r, index) => (index === existingIndex ? repo : r))
           const hostId = getRepoExecutionHostId(repo)
           return {
             repos: nextRepos,
@@ -141,11 +137,8 @@ export function createRepoAddActions(
             folderWorkspacePathStatuses: {}
           }
         })
-        if (alreadyAdded) {
-          toast.info(translate('auto.store.slices.repos.a8e4b3af5b', 'Project already added'), {
-            description: repo.displayName
-          })
-        } else {
+        revealAddedProject(get(), repo.id, getRepoExecutionHostId(repo))
+        if (!alreadyAdded) {
           toast.success(
             isGitRepoKind(repo)
               ? translate('auto.store.slices.repos.8bb3ad7935', 'Project added')
@@ -158,6 +151,9 @@ export function createRepoAddActions(
           await warnIfProjectKnownInAnotherProfile(repo, get().activeTavroProfileId)
           // Why after the set(): the project row carrying the runtime override only exists once the repo is in state.
           warnIfProjectCrossesWslFilesystemBoundary(repo, get().projects, get().settings)
+        }
+        if (kind === 'git' && !isGitRepoKind(repo) && target.kind === 'local') {
+          await openAddedFolder(get, repo, reposBeforeAdd.length > 0)
         }
         return repo
       } catch (err) {
@@ -211,38 +207,7 @@ export function createRepoAddActions(
         if (!repo) {
           return null
         }
-        const onboardingBeforeAdd = await markOnboardingProjectAdded('addedFolder')
-        // Why: focus the new folder so the add is visible; lazy-import worktree-activation to avoid a circular module load (it imports the store root).
-        const executionHostId =
-          options?.runtimeEnvironmentId === undefined
-            ? undefined
-            : options.runtimeEnvironmentId
-              ? toRuntimeExecutionHostId(options.runtimeEnvironmentId)
-              : LOCAL_EXECUTION_HOST_ID
-        await get().fetchWorktrees(repo.id, executionHostId ? { executionHostId } : undefined)
-        const folderWorktree = selectWorktreesByRepo(get())[repo.id]?.find(
-          (worktree) => executionHostId === undefined || worktree.hostId === executionHostId
-        )
-        if (folderWorktree) {
-          // Why: lazy-import to avoid a circular module load (the launch graph imports the store root).
-          const {
-            resolveDismissedOnboardingFolderAgentLaunch,
-            revealOnboardingFolderWithAgentLaunch
-          } = await import('@/components/onboarding/onboarding-folder-agent-launch')
-          // Why: adding the first folder from Landing skips onboarding's completeRepo hook; carry the default agent into the first terminal here.
-          const launch = await resolveDismissedOnboardingFolderAgentLaunch({
-            worktreeId: folderWorktree.id,
-            store: get(),
-            onboarding: onboardingBeforeAdd,
-            hasExistingProject: hadProjectBeforeAdd,
-            executionHostId: executionHostId ?? LOCAL_EXECUTION_HOST_ID
-          })
-          await revealOnboardingFolderWithAgentLaunch({
-            worktreeId: folderWorktree.id,
-            executionHostId,
-            launch
-          })
-        }
+        await openAddedFolder(get, repo, hadProjectBeforeAdd)
         return repo
       } catch (err) {
         console.error('Failed to add folder:', err)
@@ -255,4 +220,34 @@ export function createRepoAddActions(
       }
     }
   }
+}
+
+async function openAddedFolder(get: () => AppState, repo: Repo, hasExistingProject: boolean) {
+  const onboarding = await markOnboardingProjectAdded('addedFolder')
+  const executionHostId = getRepoExecutionHostId(repo)
+  await get().fetchWorktrees(repo.id, { executionHostId, requireAuthoritative: true })
+  const root = selectWorktreesByRepo(get())[repo.id]?.find(
+    (row) =>
+      row.isMainWorktree &&
+      !row.isArchived &&
+      (row.hostId ?? LOCAL_EXECUTION_HOST_ID) === executionHostId
+  )
+  if (!root) {
+    finalizeImportedRepoAfterSkip(get(), repo.id)
+    return
+  }
+  // The launch and sidebar modules import the store root.
+  const { revealWorkspaceFilters } =
+    await import('@/components/sidebar/worktree-list/listing/use-filters')
+  const { resolveDismissedOnboardingFolderAgentLaunch, revealOnboardingFolderWithAgentLaunch } =
+    await import('@/components/onboarding/onboarding-folder-agent-launch')
+  revealWorkspaceFilters(root)
+  const launch = await resolveDismissedOnboardingFolderAgentLaunch({
+    worktreeId: root.id,
+    store: get(),
+    onboarding,
+    hasExistingProject,
+    executionHostId
+  })
+  await revealOnboardingFolderWithAgentLaunch({ worktreeId: root.id, executionHostId, launch })
 }

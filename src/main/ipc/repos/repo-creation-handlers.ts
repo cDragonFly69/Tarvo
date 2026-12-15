@@ -27,6 +27,7 @@ import {
 import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
 import { addLocalRepoFromPath } from './local-repo-registration'
+import { restoreProjectOnReopen } from '../../workspaces/catalog/project-reopen-restoration'
 import { getDefaultCreateProjectParent } from '../../runtime/repositories/default-create-project-parent'
 
 const GIT_AVAILABILITY_TIMEOUT_MS = 1500
@@ -59,15 +60,11 @@ export function registerRepoCreationHandlers(
       if ('error' in result) {
         return result
       }
-      let repo = result.repo
-      let alreadyExisted = result.alreadyExisted
-      if (alreadyExisted && repo.hiddenAt !== undefined) {
-        repo = store.updateRepo(repo, { hiddenAt: undefined }) ?? {
-          ...repo,
-          hiddenAt: undefined
-        }
-        alreadyExisted = false
+      const opened = result.alreadyExisted ? restoreProjectOnReopen(store, result.repo) : result
+      if ('error' in opened) {
+        return opened
       }
+      const { repo, alreadyExisted } = opened
       if (result.alreadyExisted) {
         await prepareLocalWorktreeRootForRepo(store, repo)
       }
