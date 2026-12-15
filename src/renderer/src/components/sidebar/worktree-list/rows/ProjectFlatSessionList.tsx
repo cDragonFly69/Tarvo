@@ -29,6 +29,7 @@ import {
 } from '../listing/project-sessions-projection'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
+import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
 
 export function useFlattenedViewportRows(
   rows: readonly HostSectionRow[],
@@ -137,38 +138,40 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
   )
 
   return (
-    <div
-      data-project-flat-session-row={paneKey}
-      data-worktree-id={worktree.id}
-      data-bot-history={isBotHistory ? 'true' : undefined}
-      className="relative min-w-0"
-    >
-      <CompactAgentRow
-        agent={session}
-        showModel={false}
-        now={now}
-        sessionList
-        sessionMeta={sessionMeta}
-        isUnvisited={
-          session.rowSource === 'live' && acknowledgedAt < agentAttentionTurnAt(session.entry)
-        }
-        onActivate={onActivate}
-        isFocusedPane={paneKey === focusedPaneKey || activePaneKey === focusedPaneKey}
-        parentConversationDescription={
-          opensClaudeParentConversation(session)
-            ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')
-            : undefined
-        }
-      />
-      {isBotHistory ? (
-        <span
-          data-bot-history-badge=""
-          className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-        >
-          {t('sidebar.sessions.botHistoryBadge', 'Bot 历史')}
-        </span>
-      ) : null}
-    </div>
+    <WorktreeContextMenu worktree={worktree}>
+      <div
+        data-project-flat-session-row={paneKey}
+        data-worktree-id={worktree.id}
+        data-bot-history={isBotHistory ? 'true' : undefined}
+        className="relative min-w-0"
+      >
+        <CompactAgentRow
+          agent={session}
+          showModel={false}
+          now={now}
+          sessionList
+          sessionMeta={sessionMeta}
+          isUnvisited={
+            session.rowSource === 'live' && acknowledgedAt < agentAttentionTurnAt(session.entry)
+          }
+          onActivate={onActivate}
+          isFocusedPane={paneKey === focusedPaneKey || activePaneKey === focusedPaneKey}
+          parentConversationDescription={
+            opensClaudeParentConversation(session)
+              ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')
+              : undefined
+          }
+        />
+        {isBotHistory ? (
+          <span
+            data-bot-history-badge=""
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+          >
+            {t('sidebar.sessions.botHistoryBadge', 'Bot 历史')}
+          </span>
+        ) : null}
+      </div>
+    </WorktreeContextMenu>
   )
 })
 
