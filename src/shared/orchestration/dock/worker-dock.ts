@@ -38,6 +38,14 @@ export const WorkerDockEntry = z.object({
   name: z.string(),
   title: z.string(),
   model: z.string().nullable(),
+  /** The agent / CLI id the worker runs; absent from older hosts. */
+  agent: z.string().nullable().optional(),
+  /** The CC Switch route provider id the worker's session launched on; absent when none or from older hosts. */
+  routeProviderId: z.string().nullable().optional(),
+  /** The effort level from the launch or session record; absent when unknown or from older hosts. */
+  effort: z.string().nullable().optional(),
+  /** The worker's workspace, for attribution; absent from older hosts. */
+  worktreeId: z.string().nullable().optional(),
   state: WorkerDockState,
   changedAt: z.number().nullable(),
   startedAt: z.number().nullable(),

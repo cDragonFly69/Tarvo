@@ -24,6 +24,7 @@ import {
   WorkerStateIcon
 } from '../BotChatTreeWorkerRow'
 import { useWorkerStop, WorkerActivityDetails } from '../WorkerActivityRow'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 import { openBotItemFile, type BotItemFileContext } from './bot-item-file-open'
 import { BotItemChipButton as ChipButton } from './BotItemChipButton'
 import { BotItemGitHubChip as GitHubChip } from './BotItemGitHubChip'
@@ -215,6 +216,8 @@ function WorkerChip({
       }
     : undefined
   const canStop = botChatTreeWorkerRunning(worker) && Boolean(worker.dispatchId)
+  const startedAt = worker.startedAt > 0 ? worker.startedAt : null
+  const settledAt = worker.settledAt != null && worker.settledAt > 0 ? worker.settledAt : null
   const { stopping, stop } = useWorkerStop(worker.dispatchId ?? '')
   return (
     <HoverCard openDelay={400} closeDelay={100}>
@@ -229,7 +232,20 @@ function WorkerChip({
             <span className="flex size-3.5 shrink-0 items-center justify-center">
               <WorkerStateIcon state={worker.state} />
             </span>
-            <span className="min-w-0 truncate">{worker.title}</span>
+            <span className="min-w-0 flex-1 truncate">{worker.title}</span>
+            <WorkerIdentityLabel
+              agent={worker.agent}
+              routeProviderId={worker.routeProviderId}
+              model={worker.model}
+              effort={worker.effort}
+              startedAt={startedAt}
+              settledAt={settledAt}
+              live={canStop}
+              workspaceId={worker.worktreeId ?? null}
+              task={worker.title}
+              excludeElapsed
+              className="max-w-[55%] shrink-0"
+            />
           </button>
         </HoverCardTrigger>
         {canStop ? (
@@ -255,9 +271,12 @@ function WorkerChip({
         <WorkerActivityDetails
           title={worker.title}
           agent={worker.agent}
+          routeProviderId={worker.routeProviderId}
+          model={worker.model}
+          effort={worker.effort}
           summary={worker.summary}
           chat={chat}
-          workspaceId={worker.worktreeId ?? null}
+          workspaceId={worker.worktreeId ?? link.worktreeId ?? null}
         />
       </HoverCardContent>
     </HoverCard>

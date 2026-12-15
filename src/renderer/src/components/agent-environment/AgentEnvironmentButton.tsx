@@ -32,6 +32,7 @@ function AgentEnvironmentButton({
       variant={chat ? 'chat-tool-inset' : 'outline'}
       size={chat ? 'icon-sm' : 'xs'}
       aria-label={label}
+      data-chat-environment-button={chat ? '' : undefined}
       onClick={(event) => {
         event.stopPropagation()
         setOpen(true)

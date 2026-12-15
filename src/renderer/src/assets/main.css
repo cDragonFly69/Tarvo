@@ -3140,14 +3140,67 @@ html.native-shell .app-layout {
   border-left-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
+/* TCode docks the native workbench inside a narrow card, so its chrome compacts to match the editor. */
+[data-code-conversations] {
+  container: conv-panel / inline-size;
+  --workspace-tab-row-height: 36px;
+  --tab-bar: var(--editor-surface);
+}
+
+[data-code-conversations] .native-chat-appearance {
+  --chat-source-background: var(--editor-surface);
+}
+
+[data-code-conversations] .workspace-sidebar-seam {
+  border-left: 0;
+}
+
+[data-code-conversations] .workspace-tab-drag-strip {
+  display: none;
+}
+
+[data-code-conversations] [data-tab-group-strip-id] {
+  background: transparent;
+  border-bottom-color: color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+[data-code-conversations] [data-pinned-home-slot] {
+  flex-basis: 128px;
+}
+
+[data-code-conversations] [data-tab-strip-slot] {
+  min-width: 112px;
+}
+
+[data-code-conversations] .terminal-tab-strip {
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+[data-code-conversations] [data-tab-group-body-id] {
+  background: transparent;
+}
+
 [data-code-conversations] .native-chat-appearance .pane-title-bar[data-chromeless] {
   position: relative;
   flex-shrink: 0;
-  height: 2rem;
+  height: 2.5rem;
   padding: 0 0.5rem;
   background: var(--chat-canvas);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
   pointer-events: auto;
+}
+
+@container conv-panel (max-width: 520px) {
+  [data-code-conversations] [data-tab-strip-quick-commands] {
+    display: none;
+  }
+}
+
+@container conv-panel (max-width: 330px) {
+  [data-code-conversations] [data-worker-identity-icon] {
+    display: none;
+  }
 }
 
 [data-code-conversations] .native-chat-transcript-inset {

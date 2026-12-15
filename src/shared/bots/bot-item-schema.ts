@@ -77,6 +77,11 @@ const linkSchema: z.ZodType<BotItemLinkView, unknown> = z.discriminatedUnion('ki
     ref: z.string(),
     latest: z.string().nullable(),
     title: z.string().nullable(),
+    agent: salvagedOptional('agent', z.string().nullable()),
+    routeProviderId: salvagedOptional('routeProviderId', z.string().nullable()),
+    model: salvagedOptional('model', z.string().nullable()),
+    effort: salvagedOptional('effort', z.string().nullable()),
+    worktreeId: salvagedOptional('worktreeId', z.string().nullable()),
     // A newer worker state reads as unknown: never claimed as finished.
     state: openEnum(WORKER_STATES, 'unknown'),
     host: z.string().nullable(),

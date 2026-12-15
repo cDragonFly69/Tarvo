@@ -2,7 +2,7 @@ export { workerDockSession } from './worker-dock-source'
 import { workerDockSession } from './worker-dock-source'
 export { acknowledgeWorkerDock } from './worker-dock-acknowledgment'
 import { readWorkerDockSnapshot } from './worker-dock-read-snapshot'
-import { workerLaunchModel } from '../workers/launch/worker-launch-observation'
+import { workerDockIdentity, workerDockLaunchOptions } from './worker-dock-identity'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../db/orchestration-db'
@@ -53,21 +53,6 @@ function epoch(value: unknown): number | null {
   const ms = Date.parse(exposeUtcTimestamp(value) ?? '')
   return Number.isFinite(ms) ? ms : null
 }
-const Launch = lazyZodSchema(() =>
-  z.object({
-    name: z.string().optional(),
-    launch: z.unknown().optional(),
-    agent: z.string().optional()
-  })
-)
-function launchOptions(value: unknown): z.infer<typeof Launch> {
-  try {
-    return Launch.parse(JSON.parse(typeof value === 'string' ? value : '{}'))
-  } catch {
-    return {}
-  }
-}
-
 export function readWorkerDock(
   db: OrchestrationDb,
   request: z.infer<typeof WorkerDockRead>
@@ -160,7 +145,7 @@ export function readWorkerDock(
       workers.length
         ? db.db
             .prepare(`SELECT f.dispatch_id, f.source, f.changed_at, f.report_id, f.reason,
-      w.start_options, w.created_at, w.last_error, w.state,
+      w.start_options, w.created_at, w.last_error, w.state, w.worktree_id, w.agent_terminal_handle,
       EXISTS(SELECT 1 FROM federated_dispatches remote WHERE remote.dispatch_id = f.dispatch_id) AS remote, d.last_failure, d.progress_note, COALESCE(t.task_title, t.spec) AS title, t.display_name
       FROM json_each(?) selected CROSS JOIN worker_dock_facts f ON f.dispatch_id = selected.value
       CROSS JOIN worker_dispatches w ON w.dispatch_id = f.dispatch_id
@@ -174,14 +159,18 @@ export function readWorkerDock(
       if (!row) {
         throw new Error('Worker dock snapshot changed inside its read transaction.')
       }
-      const launch = launchOptions(row.start_options)
+      const dock = workerDockIdentity(db, row)
       const active = row.state === 'starting' || row.state === 'ready'
       return WorkerDockEntry.parse({
         ...identity,
         source,
-        name: row.display_name ?? launch.name ?? launch.agent ?? 'Worker',
+        name: dock.name,
         title: row.title,
-        model: workerLaunchModel(launch.launch),
+        model: dock.model,
+        agent: dock.agent,
+        routeProviderId: dock.routeProviderId,
+        effort: dock.effort,
+        worktreeId: dock.worktreeId,
         changedAt: identity.changedAt,
         startedAt: epoch(row.created_at),
         reason: row.reason ?? null,
@@ -278,8 +267,8 @@ export function readWorkerDockResult(
     dispatchId,
     name:
       row.display_name ??
-      launchOptions(row.start_options).name ??
-      launchOptions(row.start_options).agent ??
+      workerDockLaunchOptions(row.start_options).name ??
+      workerDockLaunchOptions(row.start_options).agent ??
       'Worker',
     title: row.title,
     outcome,

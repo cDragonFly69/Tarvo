@@ -321,6 +321,7 @@ export default function TabGroupPanel({
                     Narrow strips park it invisible at the pane's top-right edge instead of display:none, so the shortcut menu still has an anchor rect. */}
                 <div
                   ref={quickCommandsSlotRef}
+                  data-tab-strip-quick-commands=""
                   className="contents @max-[175px]/tab-strip:invisible @max-[175px]/tab-strip:absolute @max-[175px]/tab-strip:end-0 @max-[175px]/tab-strip:top-0 @max-[175px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:block"
                 >
                   <TabBarQuickCommandsButton

@@ -26,6 +26,12 @@ export type OrchestrationSessionWorker = {
   title: string
   /** The agent the worker runs, e.g. `claude` or `codex`; null when the host never named one. */
   agent: string | null
+  /** The CC Switch route provider id its session was launched on, when it has one. Absent from older hosts. */
+  routeProviderId?: string | null
+  /** The model the launch or session record names. Absent from older hosts. */
+  model?: string | null
+  /** The effort level the launch or session record names. Absent from older hosts. */
+  effort?: string | null
   state: OrchestrationSessionWorkerState
   /** The agent's own reported state while its process is live; `unknown` without a fresh report.
    *  Absent from older hosts. */

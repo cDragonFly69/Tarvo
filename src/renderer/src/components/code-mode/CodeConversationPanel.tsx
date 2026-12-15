@@ -80,23 +80,27 @@ export function CodeConversationPanel({
       data-code-conversations=""
       aria-label={t('codeMode.conversations', 'Agent conversations')}
       inert={!codeModeVisible || !open}
-      className="flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-border/60 bg-background"
+      className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-editor-surface"
       style={style}
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
-        <MessageSquare className="size-4 shrink-0" />
-        <span className="flex-1 truncate text-sm font-medium">
+      <div
+        data-code-conversations-header=""
+        className="flex h-8 shrink-0 items-center gap-1.5 border-b border-border/60 px-2.5"
+      >
+        <MessageSquare className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
           {t('codeMode.conversations', 'Agent conversations')}
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              size="icon-sm"
+              size="xs"
               variant="ghost"
+              className="size-6 px-0 text-muted-foreground"
               aria-label={t('codeMode.hideConversations', 'Hide conversations')}
               onClick={() => useCodeMode.setState({ conversationsOpen: false })}
             >
-              <X className="size-4" />
+              <X className="size-3.5" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>{t('codeMode.hideConversations', 'Hide conversations')}</TooltipContent>
