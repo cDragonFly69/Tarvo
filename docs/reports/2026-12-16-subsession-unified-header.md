@@ -12,7 +12,7 @@
 
 **子会话三层横栏合为一层。** 工作者子会话不再渲染独立的自动关闭横幅和返回条，顶栏位于文档流的 40px 高度内，返回按钮、子会话提示、生命周期胶囊、分隔线和原有工具图标都在同一行。融合后的组件在 `src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.tsx`，子会话识别与旧条抑制逻辑在 `src/renderer/src/components/bots/dispatches/BotStage.tsx`，接通位置在 `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx` 和 `src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx`。
 
-**层次分明的淡彩与三档状态。** 顶栏底色沿用现有语义 token：极淡冷蓝渐变叠在微弱灰底上，深色使用低饱和透亮面；返回胶囊为淡蓝边框与浅蓝底；倒计时状态是淡琥珀胶囊，运行中是淡翠绿呼吸点，点击「保持打开」后切为淡靛蓝「已保持打开」胶囊。状态文案复用既有自动关闭复制逻辑，保持打开与返回回调保留，包括带事项详情时的详情入口；窄窗下隐藏提示与详情图标，并把工具按钮压缩到 28px。样式在 `src/renderer/src/components/bots/dispatches/bot-subsession-header.css` 与 `src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.tsx`，新增中英文文案在 `src/renderer/src/i18n/locales/zh.json` 和 `en.json`。
+**层次分明的淡彩与三档状态。** 顶栏底色沿用现有语义 token：极淡冷蓝渐变叠在微弱灰底上，深色使用低饱和透亮面；返回胶囊使用淡蓝边框、浅蓝底和专用可读蓝字，倒计时状态是淡琥珀胶囊，运行中是淡翠绿呼吸点，点击「保持打开」后切为淡紫「已保持打开」胶囊（不再借用思考色 token），其文字与底色均通过新声明的 subsession 语义 token 保持浅色主题 >= 4.5:1、深色同样清晰。状态文案复用既有自动关闭复制逻辑，保持打开与返回回调保留，包括带事项详情时的详情入口；窄窗下隐藏提示与详情图标，并把工具按钮压缩到 28px，所有字号使用标准 `text-2xs`/`text-xs`，焦点环统一为标准不透明 `ring-ring`。生命周期状态为空时不渲染孤立分隔线。样式在 `src/renderer/src/components/bots/dispatches/bot-subsession-header.css`、`src/renderer/src/assets/main.css` 与 `src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.tsx`，新增中英文文案在 `src/renderer/src/i18n/locales/zh.json` 和 `en.json`。
 
 **普通聊天页不受影响。** 非子会话仍走原 `.pane-title-bar` 工具栏，以及原有的自动关闭横幅和 Bot 首页派发条；仅当识别为 Bot 子会话且不是 Bot 主聊天时，才换成融合顶栏并隐藏独立横幅与返回条。新增夹具在 `src/renderer/src/components/bots/dispatches/BotSubsessionHeader.fixture.tsx`，单测在 `src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx`。
 
@@ -26,7 +26,7 @@
 
 ### 测试
 
-相关 Vitest 4 个文件共 14 项全部通过，其中新增 5 项覆盖融合顶栏渲染、旧横幅抑制、保持打开、返回主聊天与详情入口、普通非子会话工具栏保持原样。Web 类型检查退出码 0，改动文件 `oxfmt --check` 通过、`oxlint --deny-warnings` 通过，新增文件设计系统 lint 退出码 0。完整命令和输出摘要见 `docs/reports/assets/2026-12-16-subsession-unified-header/verification.txt`。
+相关 Vitest 4 个文件共 15 项全部通过，其中新增 6 项覆盖融合顶栏渲染、旧横幅抑制、保持打开、返回主聊天与详情入口、状态为空隐藏分隔线、普通非子会话工具栏保持原样。Web 类型检查退出码 0，改动文件 `oxfmt --check` 通过、`oxlint --deny-warnings` 通过，新增文件设计系统 lint 退出码 0。完整命令和输出摘要见 `docs/reports/assets/2026-12-16-subsession-unified-header/verification.txt`。
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin:$PATH"
@@ -40,7 +40,7 @@ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parall
 
 ### 无头浏览器布局断言
 
-组件夹具在 1280px、560px、480px 和浅色/深色、关闭倒计时/运行中/保持打开状态下生成了 14 张截图，夹具内断言全部通过。实测顶栏高度均为 40px，顶栏底边与首条消息顶边重合（均为 57px，即 0 遮挡），返回按钮、提示、胶囊、分隔线与 5 个工具图标均未重叠，场景和顶栏均无横向溢出。逐项测量数据在 `docs/reports/assets/2026-12-16-subsession-unified-header/layout-measurements.json`。
+组件夹具在 1280px、560px、480px 和浅色/深色、关闭倒计时/运行中/保持打开状态下生成了 14 张截图，夹具内断言全部通过。实测顶栏高度均为 40px，顶栏底边与首条消息顶边重合（均为 57px，即 0 遮挡），返回按钮、提示、胶囊、分隔线与 5 个工具图标均未重叠，场景和顶栏均无横向溢出。渲染后的文字对比度实测显示，浅色主题返回胶囊 5.58:1、已保持打开胶囊 5.77:1，深色主题两者分别为 5.77:1 与 6.40:1，均高于 4.5:1。逐项测量数据在 `docs/reports/assets/2026-12-16-subsession-unified-header/layout-measurements.json` 和 `contrast-check.json`。
 
 浅色宽窗 1280px：
 

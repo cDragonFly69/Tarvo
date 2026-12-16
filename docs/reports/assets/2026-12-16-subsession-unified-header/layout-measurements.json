@@ -35,7 +35,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 121,
-    "pillWidth": 184,
+    "pillWidth": 185,
     "backgroundImage": "linear-gradient(to right, oklab(0.539907 -0.0412925 -0.186042 / 0.05) 0%, oklab(0.539907 -0.0412925 -0.186042 / 0.02) 50%, rgba(0, 0, 0, 0) 100%)"
   },
   {
@@ -48,7 +48,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 121,
-    "pillWidth": 184,
+    "pillWidth": 185,
     "backgroundImage": "linear-gradient(to right, oklab(0.663163 -0.0411386 -0.164077 / 0.08) 0%, oklab(0.663163 -0.0411386 -0.164077 / 0.03) 50%, rgba(0, 0, 0, 0) 100%)"
   },
   {
@@ -61,7 +61,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 117,
-    "pillWidth": 180,
+    "pillWidth": 181,
     "backgroundImage": "linear-gradient(to right, oklab(0.539907 -0.0412925 -0.186042 / 0.05) 0%, oklab(0.539907 -0.0412925 -0.186042 / 0.02) 50%, rgba(0, 0, 0, 0) 100%)"
   },
   {
@@ -74,7 +74,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 117,
-    "pillWidth": 180,
+    "pillWidth": 181,
     "backgroundImage": "linear-gradient(to right, oklab(0.663163 -0.0411386 -0.164077 / 0.08) 0%, oklab(0.663163 -0.0411386 -0.164077 / 0.03) 50%, rgba(0, 0, 0, 0) 100%)"
   },
   {
@@ -165,7 +165,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 117,
-    "pillWidth": 83,
+    "pillWidth": 81,
     "backgroundImage": "linear-gradient(to right, oklab(0.539907 -0.0412925 -0.186042 / 0.05) 0%, oklab(0.539907 -0.0412925 -0.186042 / 0.02) 50%, rgba(0, 0, 0, 0) 100%)"
   },
   {
@@ -178,7 +178,7 @@
     "hintVisibility": "hidden",
     "actionButtonWidth": 28,
     "backWidth": 117,
-    "pillWidth": 83,
+    "pillWidth": 81,
     "backgroundImage": "linear-gradient(to right, oklab(0.663163 -0.0411386 -0.164077 / 0.08) 0%, oklab(0.663163 -0.0411386 -0.164077 / 0.03) 50%, rgba(0, 0, 0, 0) 100%)"
   }
 ]

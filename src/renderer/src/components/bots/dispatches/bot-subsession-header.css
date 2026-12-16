@@ -21,7 +21,6 @@
   }
 
   [data-bot-subsession-header] [data-bot-subsession-lifecycle] {
-    font-size: 10.5px;
-    padding-inline: 0.375rem;
+    padding-inline: 0.25rem;
   }
 }

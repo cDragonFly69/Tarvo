@@ -238,8 +238,8 @@ function scene(width: number, initial: HeaderState) {
           actions={<FixtureActions />}
         />
         <div data-fixture-first-message="" className="px-6 py-4">
-          <div className="flex min-w-0 items-center gap-2 text-[13px]">
-            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-callout-note text-[11px] text-background">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
+            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-callout-note text-2xs text-background">
               R
             </span>
             <strong className="shrink-0">任务 Rust 迁移</strong>
@@ -247,7 +247,7 @@ function scene(width: number, initial: HeaderState) {
               桌面 UI 四项细节打磨（底部更新按钮移位、顶栏模式切换统一对齐）
             </span>
           </div>
-          <p className="mt-2 text-[13px] leading-5 text-foreground/90">
+          <p className="mt-2 text-xs leading-5 text-foreground/90">
             已确认基线正确、工作区干净。正在按要求完成 4 项桌面 UI 细节打磨并验证首条消息完整可见。
           </p>
         </div>

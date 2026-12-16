@@ -42,7 +42,8 @@ export function NativeChatPaneHeader({
   focused,
   colorScheme,
   handOff,
-  subsession
+  subsession,
+  isVisible = true
 }: {
   tabId: string
   worktreeId: string
@@ -52,6 +53,7 @@ export function NativeChatPaneHeader({
   colorScheme: React.CSSProperties['colorScheme']
   handOff?: NativeChatHeaderHandOff
   subsession?: NativeChatPaneHeaderSubsession
+  isVisible?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const actions = useStructuredChatPaneActions(tabId, worktreeId, groupId)
@@ -168,7 +170,7 @@ export function NativeChatPaneHeader({
           tabId,
           sessionId: nativeChat.sessionId,
           target: subsession.target,
-          isVisible: true
+          isVisible
         }}
         actions={paneActions}
       />
@@ -215,6 +217,7 @@ export function nativeChatPaneHeader(
       focused={view.isFocusedGroup}
       colorScheme={colorScheme}
       subsession={subsession}
+      isVisible={view.isVisible}
       handOff={
         handOff?.available
           ? { open: handOff.open, disabled: handOff.preparing || handOff.dialog !== null }

@@ -143,13 +143,21 @@ describe('BotSubsessionUnifiedHeader', () => {
     const back = container.querySelector<HTMLButtonElement>('[data-bot-subsession-return-button]')!
     expect(back.getAttribute('aria-label')).toBe('Back to Rust 迁移 home chat')
     expect(back.textContent).toBe('Back to Rust 迁移')
-    expect(container.querySelector('[data-bot-subsession-hint]')?.textContent).toBe(
-      'Subsession · 修复四项桌面 UI 细节'
-    )
+    expect(back.className).toContain('text-subsession-accent-text')
+    expect(back.className).toContain('focus-visible:ring-ring')
+    expect(back.className).not.toContain('/40')
+    const hint = container.querySelector<HTMLElement>('[data-bot-subsession-hint]')!
+    expect(hint.textContent).toBe('Subsession · 修复四项桌面 UI 细节')
+    expect(hint.className).toContain('text-xs')
+    expect(hint.className).not.toContain('text-[')
     const pill = container.querySelector<HTMLElement>('[data-bot-subsession-lifecycle]')!
     expect(pill.getAttribute('data-bot-subsession-lifecycle')).toBe('closing')
     expect(pill.className).toContain('bg-status-warning-background')
+    expect(pill.className).toContain('text-2xs')
     expect(pill.textContent).toContain('1:42')
+    const keepButton = screen.getByRole('button', { name: 'Keep open' })
+    expect(keepButton.className).toContain('focus-visible:ring-ring')
+    expect(keepButton.className).not.toContain('/40')
     expect(container.querySelectorAll('[data-bot-subsession-separator]')).toHaveLength(1)
     expect(screen.getByTestId('pane-actions')).toBeTruthy()
     expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(5)
@@ -166,6 +174,8 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(running.className).toContain('bg-status-success-background')
     expect(running.querySelector('[class*="animate-pulse"]')).not.toBeNull()
     const keepButton = screen.getByRole('button', { name: 'Keep open' })
+    expect(keepButton.className).toContain('focus-visible:ring-ring')
+    expect(keepButton.className).not.toContain('/40')
     fireEvent.click(keepButton)
     expect(onKeepOpen).toHaveBeenCalledTimes(1)
 
@@ -182,7 +192,9 @@ describe('BotSubsessionUnifiedHeader', () => {
     )
     const kept = container.querySelector<HTMLElement>('[data-bot-subsession-lifecycle]')!
     expect(kept.getAttribute('data-bot-subsession-lifecycle')).toBe('kept')
-    expect(kept.className).toContain('bg-chat-thinking-deepseek/10')
+    expect(kept.className).toContain('bg-callout-important/10')
+    expect(kept.className).toContain('text-subsession-kept-text')
+    expect(kept.className).not.toContain('text-chat-thinking-deepseek')
     expect(kept.textContent).toBe('Kept open')
     expect(screen.queryByRole('button', { name: 'Keep open' })).toBeNull()
     expect(container.querySelector('[data-bot-subsession-hint]')?.textContent).toBe(
@@ -212,7 +224,10 @@ describe('BotSubsessionUnifiedHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep open' }))
     expect(mocks.autoClose.keepOpen).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(container.querySelector<HTMLButtonElement>('[data-bot-subsession-detail]')!)
+    const detail = container.querySelector<HTMLButtonElement>('[data-bot-subsession-detail]')!
+    expect(detail.className).toContain('focus-visible:ring-ring')
+    expect(detail.className).not.toContain('/40')
+    fireEvent.click(detail)
     expect(mocks.openBotHomeTab).toHaveBeenCalledWith(BOT)
     expect(mocks.openBotHomePanelFromSidebar).toHaveBeenCalledWith(BOT, expect.any(Function))
     expect(mocks.openBotDispatchItemDetail).toHaveBeenCalledWith(BOT, ORIGIN.itemUid)
@@ -224,6 +239,13 @@ describe('BotSubsessionUnifiedHeader', () => {
     )
     expect(mocks.openBotHomeTab).toHaveBeenCalledTimes(2)
     expect(mocks.openBotHomePanelFromSidebar).toHaveBeenCalledTimes(2)
+  })
+
+  it('hides the separator with the lifecycle pill when state is null', () => {
+    const { container } = renderView({ state: null })
+    expect(container.querySelector('[data-bot-subsession-lifecycle]')).toBeNull()
+    expect(container.querySelector('[data-bot-subsession-separator]')).toBeNull()
+    expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(5)
   })
 
   it('suppresses the legacy auto-close banner and return bar only for subsessions', () => {

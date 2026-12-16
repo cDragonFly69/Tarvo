@@ -17,7 +17,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts --maxWorkers=2
 Result:
 Test Files  4 passed (4)
-Tests       14 passed (14)
+Tests       15 passed (15)
 
 2. Typecheck
 Command:
@@ -66,9 +66,22 @@ Layout measurements recorded in layout-measurements.json:
 6. Full check:changed note
 Command:
 node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD
-Result: unit tests passed (14 related + full selected suite), but 12 of 33 checks failed on pre-existing branch issues in unrelated files
+Result: unit tests passed (full selected suite), but 12 of 33 checks failed on pre-existing branch issues in unrelated files
 (focus-read, layout-writer, recurring-timer, render-path-translate, main-blocking-api, workspace-record-read,
 localization coverage/catalogs/extraction, react-compiler-compat, import boundaries, changed-code quality).
 After replacing raw palette classes with existing semantic tokens and removing Button restyling in the new header,
 our changed files report 0 findings in the design-system lint and 0 type assertions; the remaining failures
 reference unrelated files and were not introduced by this task.
+
+7. Review hardening (second commit)
+- Contrast: added --subsession-accent-text and --subsession-kept-text tokens in main.css (light and dark),
+  derived with color-mix toward foreground; kept pill now uses callout-important tint instead of
+  text-chat-thinking-deepseek. Measured with Playwright + pngjs in contrast-check.json:
+  light back 5.58:1, light kept 5.77:1, dark back 5.77:1, dark kept 6.40:1; running/closing pills also >= 4.5:1.
+- Focus rings: all subsession header focus-visible rings use opaque ring-ring (no /40 alpha).
+- Separator: rendered only when lifecycle state exists; unit test asserts no separator when state is null.
+- Text scale: arbitrary 11px/11.5px sizes replaced with text-2xs/text-xs; compact CSS font-size override removed.
+- isVisible: NativeChatPaneHeader now accepts isVisible (default true) and nativeChatPaneHeader passes view.isVisible
+  into the subsession header pane instead of hardcoding true.
+- Related Vitest after hardening: 4 files, 15 tests passed. Web typecheck exit 0; oxfmt and oxlint --deny-warnings passed.
+- Fixture screenshots and layout assertions re-run after hardening: 14 shots, all assertions passed.
