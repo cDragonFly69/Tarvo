@@ -1,0 +1,23 @@
+Wave 2 integration gates — final code commit 8a66e1896
+
+TypeScript:
+- node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json -> exit 0
+- node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json -> exit 0
+- node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.cli.json -> exit 0
+
+Format and lint:
+- node_modules/.bin/oxfmt --check <165 changed files> -> All matched files use the correct format.
+- node_modules/.bin/oxlint --deny-warnings <155 changed code files> -> exit 0
+
+Vitest changed regression tests:
+- run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 <30 changed test files>
+- Test Files 30 passed (30); Tests 157 passed (157)
+
+Vitest related existing tests:
+- run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 <17 related test files>
+- Test Files 17 passed (17); Tests 124 passed (124)
+
+Rust quick verification:
+- native/tavro-rust/.build/darwin-arm64/tavro-rust exists, 25,771,472 bytes, Mach-O arm64
+- capabilities: 109 implemented, 109 unique
+- No Rust source changes in this wave; no rebuild required.

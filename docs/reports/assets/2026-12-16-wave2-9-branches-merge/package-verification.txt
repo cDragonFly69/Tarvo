@@ -1,0 +1,25 @@
+macOS arm64 package verification
+
+Version: 1.4.217-local.1797400331431.8a66e189628b
+Build commit: 8a66e1896
+Base version: 1.4.217
+
+Package build:
+- node config/scripts/desktop-distribution/macos/build-mac-local.mjs --publish never -> exit 0
+- Codesign dist/mac-arm64/Tavro.app: codesign --verify --deep --strict -> exit 0
+- Info.plist CFBundleShortVersionString/CFBundleVersion: 1.4.217-local.1797400331431.8a66e189628b
+- Contents/MacOS/Tavro: Mach-O 64-bit executable arm64
+- Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+- tavro-rust capabilities: 109 implemented, 109 unique
+
+Atomic install:
+- ditto dist/mac-arm64/Tavro.app /Applications/Tavro.app.new
+- codesign --verify --deep --strict /Applications/Tavro.app.new -> exit 0
+- Atomic swap: /Applications/Tavro.app -> /Applications/Tavro.app.old; new -> /Applications/Tavro.app; old removed
+- codesign --verify --deep --strict /Applications/Tavro.app -> exit 0
+- Installed version: 1.4.217-local.1797400331431.8a66e189628b
+- tavro-rust capabilities from installed app: 109 implemented, 109 unique
+
+Cleanup:
+- dist/ removed (including DMG, ZIP, blockmaps, mac-arm64 unpacked app)
+- Only /Applications/Tavro.app remains as installed app bundle
