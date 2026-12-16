@@ -8,8 +8,9 @@ import { selectProviderQuotaRingPair } from '@/components/status-bar/usage/Provi
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { resolveQuotaVisualTier } from '@/components/status-bar/usage/quota-visual-spec'
 import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
+import { isWeeklyQuotaMetric, LOW_QUOTA_THRESHOLD_PERCENT } from './sidebar-account-weekly-quota'
 
-export const LOW_QUOTA_THRESHOLD_PERCENT = 5
+export { LOW_QUOTA_THRESHOLD_PERCENT }
 export const ACCOUNT_LIST_VISIBLE_CARDS = 4
 export const ACCOUNT_LIST_GAP_PX = 6
 export const ACCOUNT_CARD_FALLBACK_HEIGHT_PX = 96
@@ -128,21 +129,44 @@ export function AccountQuotaBars({
             ? null
             : Math.max(0, Math.min(100, Math.round(metric.remainingPercent)))
         const resetCaption = formatResetsInCaption(metric.resetsAt, now, locale, t)
+        const isWeekly = isWeeklyQuotaMetric(metric)
+        const weeklyExhausted = isWeekly && pct !== null && pct <= 0
+        const weeklyLow = isWeekly && pct !== null && pct > 0 && pct <= LOW_QUOTA_THRESHOLD_PERCENT
+        const valueClass = weeklyExhausted
+          ? 'font-semibold text-destructive'
+          : weeklyLow
+            ? 'font-semibold text-status-warning-text'
+            : ''
+        const barClass = weeklyExhausted
+          ? 'bg-destructive/45'
+          : weeklyLow
+            ? 'bg-status-warning'
+            : tierBarClass(pct)
+        const barWidth = weeklyExhausted
+          ? 100
+          : weeklyLow && pct !== null
+            ? Math.max(2, pct)
+            : (pct ?? 0)
         return (
-          <div key={metric.key} className="flex flex-col gap-0.5">
+          <div
+            key={metric.key}
+            data-quota-metric={isWeekly ? 'weekly' : undefined}
+            data-weekly-quota-tone={weeklyExhausted ? 'exhausted' : weeklyLow ? 'low' : undefined}
+            className="flex flex-col gap-0.5"
+          >
             <div className="flex items-center justify-between gap-2 text-[11px] leading-4 text-muted-foreground">
               <span className="min-w-0 truncate" title={metric.rawLabel}>
                 {metric.label}
               </span>
-              <span className="shrink-0 tabular-nums">
+              <span className={cn('shrink-0 tabular-nums', valueClass)}>
                 {pct !== null ? `${pct}%` : '—'}
                 {resetCaption ? ` · ${resetCaption}` : ''}
               </span>
             </div>
             <div className="h-[3px] w-full overflow-hidden rounded-full bg-foreground/10 dark:bg-white/10">
               <div
-                className={cn('h-full rounded-full transition-all', tierBarClass(pct))}
-                style={{ width: `${pct ?? 0}%` }}
+                className={cn('h-full rounded-full transition-all', barClass)}
+                style={{ width: `${barWidth}%` }}
               />
             </div>
           </div>

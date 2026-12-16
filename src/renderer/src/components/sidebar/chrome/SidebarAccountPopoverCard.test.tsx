@@ -218,3 +218,138 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     expect(updateSettings).toHaveBeenCalledWith({ nativeChatPixelCompanion: false })
   })
 })
+
+function weeklyAccount(
+  id: string,
+  weeklyUsedPercent: number | null,
+  isActive = false
+): ProviderQuotaAccountEntry {
+  const limits: ProviderRateLimits = {
+    provider: 'codex',
+    status: weeklyUsedPercent === null ? 'idle' : 'ok',
+    session:
+      weeklyUsedPercent === null
+        ? null
+        : { usedPercent: 10, windowMinutes: 300, resetsAt: null, resetDescription: null },
+    weekly:
+      weeklyUsedPercent === null
+        ? null
+        : {
+            usedPercent: weeklyUsedPercent,
+            windowMinutes: 10080,
+            resetsAt: null,
+            resetDescription: null
+          },
+    updatedAt: weeklyUsedPercent === null ? 0 : 1,
+    error: null
+  }
+  return {
+    id,
+    label: `${id}@example.com`,
+    isActive,
+    canSwitch: !isActive,
+    rateLimits: limits
+  }
+}
+
+function openSwitchView(accounts: ProviderQuotaAccountEntry[]) {
+  renderCard(accounts)
+  fireEvent.click(document.querySelector('[data-account-menu-switch-trigger]')!)
+}
+
+describe('sidebar account switch view weekly quota ordering', () => {
+  it('pins the active account, sorts available accounts by weekly remaining, and sinks exhausted ones below a red group divider', () => {
+    openSwitchView([
+      weeklyAccount('zero', 100),
+      weeklyAccount('low', 99),
+      weeklyAccount('active', 60, true),
+      weeklyAccount('high', 10)
+    ])
+
+    const list = document.querySelector('[data-sidebar-account-list]')!
+    expect(
+      Array.from(list.children).map(
+        (child) =>
+          child.getAttribute('data-sidebar-account-card') ??
+          (child.hasAttribute('data-weekly-exhausted-divider') ? 'divider' : 'unknown')
+      )
+    ).toEqual(['active', 'high', 'low', 'divider', 'zero'])
+
+    const divider = document.querySelector('[data-weekly-exhausted-divider]')!
+    expect(divider.getAttribute('data-weekly-exhausted-count')).toBe('1')
+    expect(divider.textContent).toMatch(/每周额度已耗尽（1）|Weekly quota exhausted \(1\)/)
+
+    const zero = document.querySelector('[data-sidebar-account-card="zero"]')!
+    expect(zero.getAttribute('data-weekly-quota-status')).toBe('exhausted')
+    expect(zero.querySelector('[data-weekly-exhausted-badge]')?.textContent).toMatch(
+      /每周已耗尽|Weekly exhausted/
+    )
+    expect(zero.querySelector('[data-weekly-exhausted-badge] .bg-current')).not.toBeNull()
+    expect(zero.querySelector('[data-weekly-quota-tone="exhausted"]')).not.toBeNull()
+
+    const low = document.querySelector('[data-sidebar-account-card="low"]')!
+    expect(low.getAttribute('data-weekly-quota-status')).toBe('low')
+    expect(low.querySelector('[data-weekly-low-badge]')?.textContent).toMatch(/余量低|Low quota/)
+    expect(low.querySelector('[data-weekly-quota-tone="low"]')).not.toBeNull()
+
+    const high = document.querySelector('[data-sidebar-account-card="high"]')!
+    expect(high.getAttribute('data-weekly-quota-status')).toBe('normal')
+    expect(high.querySelector('[data-weekly-exhausted-badge]')).toBeNull()
+    expect(high.querySelector('[data-weekly-low-badge]')).toBeNull()
+  })
+
+  it('keeps the exhausted badge and active check on an exhausted active account below the divider', () => {
+    openSwitchView([weeklyAccount('active-zero', 100, true), weeklyAccount('available', 10)])
+
+    const list = document.querySelector('[data-sidebar-account-list]')!
+    expect(
+      Array.from(list.children).map(
+        (child) =>
+          child.getAttribute('data-sidebar-account-card') ??
+          (child.hasAttribute('data-weekly-exhausted-divider') ? 'divider' : 'unknown')
+      )
+    ).toEqual(['available', 'divider', 'active-zero'])
+    const activeZero = document.querySelector('[data-sidebar-account-card="active-zero"]')!
+    expect(activeZero.getAttribute('data-weekly-quota-status')).toBe('exhausted')
+    expect(activeZero.querySelector('[data-weekly-exhausted-badge]')).not.toBeNull()
+    expect(activeZero.querySelector('svg')).not.toBeNull()
+    expect(activeZero.className).toContain('border-destructive/30')
+  })
+
+  it('never marks accounts without quota data as exhausted', () => {
+    openSwitchView([weeklyAccount('unknown', null, true), weeklyAccount('other', null)])
+
+    expect(document.querySelector('[data-weekly-exhausted-divider]')).toBeNull()
+    expect(document.querySelector('[data-weekly-exhausted-badge]')).toBeNull()
+    const cards = document.querySelectorAll('[data-sidebar-account-card]')
+    expect(Array.from(cards).map((card) => card.getAttribute('data-weekly-quota-status'))).toEqual([
+      'normal',
+      'normal'
+    ])
+  })
+
+  it('handles all-exhausted and all-available account lists', () => {
+    openSwitchView([weeklyAccount('a', 100, true), weeklyAccount('b', 100)])
+    let list = document.querySelector('[data-sidebar-account-list]')!
+    expect(
+      Array.from(list.children).map(
+        (child) =>
+          child.getAttribute('data-sidebar-account-card') ??
+          (child.hasAttribute('data-weekly-exhausted-divider') ? 'divider' : 'unknown')
+      )
+    ).toEqual(['divider', 'a', 'b'])
+    expect(
+      document
+        .querySelector('[data-weekly-exhausted-divider]')
+        ?.getAttribute('data-weekly-exhausted-count')
+    ).toBe('2')
+
+    cleanup()
+    openSwitchView([weeklyAccount('a', 10, true), weeklyAccount('b', 40)])
+    list = document.querySelector('[data-sidebar-account-list]')!
+    expect(document.querySelector('[data-weekly-exhausted-divider]')).toBeNull()
+    expect(
+      Array.from(list.children).map((child) => child.getAttribute('data-sidebar-account-card'))
+    ).toEqual(['a', 'b'])
+  })
+})

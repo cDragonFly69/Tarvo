@@ -25234,6 +25234,9 @@
       "title": "切换账号",
       "active": "当前使用",
       "addAccount": "添加 {{provider}} 账号",
+      "weeklyExhausted": "每周已耗尽",
+      "weeklyExhaustedGroup": "每周额度已耗尽（{{count}}）",
+      "lowQuotaBadge": "余量低",
       "settings": "设置",
       "settingsWithShortcut": "设置 ({{shortcut}})"
     },
