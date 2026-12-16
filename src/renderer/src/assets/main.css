@@ -408,142 +408,93 @@
   }
 }
 
-/* Native chat tool timeline: quiet process motion, step nodes, and optional shimmer. */
-[data-native-chat-thinking='claude'] {
-  --chat-timeline-accent: var(--chat-thinking-claude);
-}
-
-[data-native-chat-thinking='gpt'] {
-  --chat-timeline-accent: var(--chat-thinking-gpt);
-}
-
-[data-native-chat-thinking='deepseek'] {
-  --chat-timeline-accent: var(--chat-thinking-deepseek);
-}
-
-[data-native-chat-thinking='grok'],
-[data-native-chat-thinking='default'] {
-  --chat-timeline-accent: var(--chat-foreground-faint);
-}
-
-/* A reasoning disclosure can carry a different model from its enclosing tool run. */
-[data-native-chat-thinking='gemini'] {
-  --chat-timeline-accent: initial;
-  --chat-timeline-rail: initial;
-}
-
-[data-native-chat-thinking]:not([data-native-chat-thinking='gemini']) {
-  --chat-timeline-rail: color-mix(in srgb, var(--chat-timeline-accent) 28%, transparent);
-}
-
-.native-chat-commentary,
-.native-chat-tool-run-timeline {
-  border-left-color: var(--chat-timeline-rail, var(--chat-code-border));
-}
-
-/* Classic Gemini / Antigravity activity motion, paired with the Sparkles glyph and shimmer label. */
-.native-chat-thinking-pulse {
-  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes native-chat-thinking-pulse {
-  50% {
-    opacity: 0.5;
+/* T3 Code live activity text (MIT). */
+@keyframes live-activity-focus {
+  from {
+    transform: translateX(0);
   }
-}
-
-.native-chat-tool-run-sparkle {
-  transform-origin: center;
-  animation: native-chat-tool-run-sparkle 7s linear infinite;
-}
-
-@keyframes native-chat-tool-run-sparkle {
   to {
-    transform: rotate(360deg);
+    transform: translateX(100%);
   }
 }
 
-.native-chat-tool-run-shimmer {
-  background: linear-gradient(
-    105deg,
-    var(--chat-foreground-faint) 30%,
-    var(--chat-timeline-accent, var(--chat-foreground-strong)) 50%,
-    var(--chat-foreground-faint) 70%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: native-chat-tool-run-shimmer 3.4s ease-in-out infinite;
-}
-
-@keyframes native-chat-tool-run-shimmer {
-  0% {
-    background-position: 180% 0;
+@keyframes live-activity-focus-counter {
+  from {
+    transform: translateX(0);
   }
-  100% {
-    background-position: -80% 0;
+  to {
+    transform: translateX(-100%);
   }
 }
 
-.native-chat-commentary::before,
-.native-chat-tool-run-timeline-row::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 9999px;
-  border: 1.5px solid var(--chat-timeline-rail, var(--chat-code-border));
-  background: var(--chat-canvas);
-}
+@utility live-activity-focus {
+  --live-activity-focus-width: 4.5rem;
 
-.native-chat-commentary::before {
-  left: calc(-1 * var(--spacing) * 0.875);
-  top: calc(var(--spacing) * 1.15);
-}
-
-.native-chat-tool-run-timeline-row::before {
-  left: calc(-1 * var(--spacing) * 4.125);
-  top: calc(var(--spacing) * 1.85);
-}
-
-.native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
-  border-color: var(--chat-timeline-accent, var(--chat-tool-read));
-  background: color-mix(
-    in srgb,
-    var(--chat-timeline-accent, var(--chat-tool-read)) 32%,
-    var(--chat-canvas)
-  );
-  animation: native-chat-tool-run-node-pulse 1.8s ease-in-out infinite;
-}
-
-@keyframes native-chat-tool-run-node-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0
-      color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-read)) 28%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 3px transparent;
-  }
-}
-
-.native-chat-tool-run-active-line {
-  position: absolute;
-  left: -1.5px;
-  top: 0;
-  bottom: 0;
-  width: 1.5px;
-  pointer-events: none;
-  opacity: 0.7;
-  background: linear-gradient(
-    180deg,
-    var(--chat-timeline-rail, var(--chat-tool-read)) 0%,
-    color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-edit)) 18%, transparent) 72%,
+  right: auto;
+  left: calc(-1 * var(--live-activity-focus-width));
+  width: calc(100% + var(--live-activity-focus-width) + var(--live-activity-focus-width));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    rgb(0 0 0 / 12%) 0.675rem,
+    rgb(0 0 0 / 55%) 1.575rem,
+    black 2.25rem,
+    rgb(0 0 0 / 55%) 2.925rem,
+    rgb(0 0 0 / 12%) 3.825rem,
+    transparent var(--live-activity-focus-width),
     transparent 100%
   );
+  -webkit-mask-repeat: no-repeat;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    rgb(0 0 0 / 12%) 0.675rem,
+    rgb(0 0 0 / 55%) 1.575rem,
+    black 2.25rem,
+    rgb(0 0 0 / 55%) 2.925rem,
+    rgb(0 0 0 / 12%) 3.825rem,
+    transparent var(--live-activity-focus-width),
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+  animation: live-activity-focus 2.2s steps(30) infinite;
+  animation-play-state: var(--visible-animation-state, running);
+  will-change: var(--visible-animation-will-change, auto);
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    animation: none;
+    opacity: 0;
+    will-change: auto;
+  }
+}
+
+@utility live-activity-focus-counter {
+  width: 100%;
+  animation: live-activity-focus-counter 2.2s steps(30) infinite;
+  animation-play-state: var(--visible-animation-state, running);
+  will-change: var(--visible-animation-will-change, auto);
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@utility live-activity-focus-aligned {
+  width: calc(100% - var(--live-activity-focus-width) - var(--live-activity-focus-width));
+  margin-inline-start: var(--live-activity-focus-width);
+}
+.work-log-scroll-fade {
+  max-height: 20rem;
+  overflow-y: auto;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 0.75rem,
+    black calc(100% - 0.75rem),
+    transparent
+  );
+  padding-block: 0.75rem;
 }
 
 [data-model-trigger-status] {
@@ -3438,11 +3389,8 @@ html.native-shell .app-layout {
 [data-row-offscreen] .animate-spin,
 [data-row-offscreen] .animate-pulse,
 [data-row-offscreen] .shimmer:not(.shimmer-once),
-[data-row-offscreen] .native-chat-tool-run-sparkle,
-[data-row-offscreen] .native-chat-thinking-pulse,
-[data-row-offscreen] .native-chat-tool-run-shimmer,
-[data-row-offscreen]
-  .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
+[data-row-offscreen] .live-activity-focus,
+[data-row-offscreen] .live-activity-focus-counter {
   animation-play-state: paused;
 }
 
@@ -3453,18 +3401,8 @@ html.native-shell .app-layout {
   .animate-spin,
   .animate-pulse,
   .worker-dock-dot-grid > *,
-  .native-chat-activity-dots > *,
-  .native-chat-tool-run-sparkle,
-  .native-chat-thinking-pulse,
-  .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
+  .native-chat-activity-dots > * {
     animation: none;
-  }
-
-  .native-chat-tool-run-shimmer {
-    animation: none;
-    background: none;
-    color: var(--chat-foreground-strong);
-    -webkit-text-fill-color: currentColor;
   }
 }
 

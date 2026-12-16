@@ -84,14 +84,14 @@ export function NativeChatReasoningRow({
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
             {streaming && thinkingStyle !== 'gemini' ? (
-              <NativeChatThinkingMotion label={headline} style={thinkingStyle} />
+              <NativeChatThinkingMotion label={headline} />
             ) : (
               <>
                 <span
                   className={
                     thinkingStyle === 'gemini'
                       ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
-                      : 'flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]'
+                      : 'flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint'
                   }
                 >
                   <NativeChatThinkingGlyph

@@ -22847,6 +22847,7 @@
         "runCompletedTitle": "Finished thinking and executing",
         "stepCount": "Step {{value0}}",
         "stepsCount_one": "{{count}} step",
+        "expandPassed": "Show {{count}} passed steps",
         "stepsCount_other": "{{count}} steps"
       },
       "providerFrame": {

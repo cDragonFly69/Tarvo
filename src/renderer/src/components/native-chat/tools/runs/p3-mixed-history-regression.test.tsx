@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { buildNativeChatTranscriptSlots } from '../../conversation/slots/native-chat-transcript-slots'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
@@ -7,10 +8,8 @@ import {
   type AgentRuntimeId
 } from '../../../../../../shared/native-chat/agent-runtime'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import { runtimeActivities } from '../../../../../../shared/native-chat/tools/runtime-activity'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatToolRun } from './NativeChatToolRun'
-import { runtimeTimelines } from './runtime-timelines'
 
 afterEach(cleanup)
 
@@ -48,11 +47,10 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
     for (const runtimeId of agentRuntimeIds) {
       const slot = container.querySelector(`[data-mixed-slot="${runtimeId}"]`)
       expect(slot?.querySelector(`[data-agent-runtime="${runtimeId}"]`)).not.toBeNull()
-      if (runtimeId === 'generic') {
-        expect(slot?.querySelector('[data-native-timeline]')).toBeNull()
-      } else {
-        expect(slot?.querySelector(`[data-native-timeline="${runtimeId}"]`)).not.toBeNull()
-      }
+      expect(Boolean(slot?.querySelector('[data-work-log]'))).toBe(runtimeId !== 'antigravity')
+      expect(Boolean(slot?.querySelector('[data-antigravity-tool-run]'))).toBe(
+        runtimeId === 'antigravity'
+      )
     }
   })
 
@@ -84,8 +82,19 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
     for (const [legacyAgent, expectedRuntime] of legacyCases) {
       const resolved = agentRuntimeId(legacyAgent)
       expect(resolved).toBe(expectedRuntime)
-      const replayed = runtimeActivities(runtimeTimelines[resolved].adapter, orphanedBlocks, false)
-      expect(replayed.every((row) => row.state !== 'running')).toBe(true)
+      const view = render(
+        <NativeChatAgentContext value={legacyAgent}>
+          <NativeChatToolRun
+            blocks={orphanedBlocks}
+            activeTurnIsWorking={false}
+            expandSignal={false}
+          />
+        </NativeChatAgentContext>
+      )
+      expect(
+        view.container.querySelector('[data-native-chat-tool-run-state="settled"]')
+      ).not.toBeNull()
+      view.unmount()
     }
   })
 
@@ -119,8 +128,50 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
       for (let i = 1; i < 40; i += 1) {
         rerender(makeView(i))
       }
-      expect(container.querySelector(`[data-native-timeline="${runtime}"]`)).not.toBeNull()
+      expect(container.querySelector(`[data-agent-runtime="${runtime}"]`)).not.toBeNull()
       unmount()
     }
   })
+})
+
+it('groups 52 thoughts by turn without changing classic sessions or losing mixed calls', () => {
+  const messages = Array.from({ length: 52 }, (_, i) => ({
+    id: String(i),
+    role: 'reasoning' as const,
+    source: 'transcript' as const,
+    timestamp: i * 1000,
+    completedAt: (i + 1) * 1000,
+    state: 'completed' as const,
+    blocks: [{ type: 'text' as const, text: `Inspect ${i}` }]
+  }))
+  const input = {
+    messages,
+    turnKeys: messages.map((_, i) => (i < 50 ? 'first' : 'second')),
+    liveTurnKey: undefined,
+    receipts: new Map(),
+    turnStatuses: { active: null, completedByTurn: {} },
+    turnDiffs: new Map(),
+    expandedTurnKeys: new Set<string>(),
+    isWorking: false,
+    lifecycleWorking: false
+  }
+  const sizes = (groupThoughts: boolean) =>
+    buildNativeChatTranscriptSlots({ ...input, groupThoughts }).map((s) =>
+      s.kind === 'message' ? s.workRun?.length : undefined
+    )
+  expect(sizes(true)).toEqual([50, 2])
+  expect(sizes(false)).toHaveLength(52)
+  const mixed = buildNativeChatTranscriptSlots({
+    ...input,
+    messages: messages.map((message, i) =>
+      i === 20
+        ? {
+            ...message,
+            role: 'assistant',
+            blocks: [{ type: 'tool-call', name: 'Read', state: 'completed', input: { path: 'a' } }]
+          }
+        : message
+    )
+  })
+  expect(mixed[0]?.kind === 'message' && mixed[0].workRun?.[20]?.role).toBe('assistant')
 })

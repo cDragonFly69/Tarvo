@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-16 工作日志与经典时间线
+
+对应 [R97](../requirements.md)。按本次要求更新原生聊天的活动呈现，Antigravity 恢复 Wave 4 折叠条与星光，其余 Agent 使用 T3 工作日志，取代下方历史记录中的 Canvas 动画。见[报告与证据](../reports/2026-12-16-timeline-t3code-orca-and-antigravity-classic.md)。
+
 ## 2026-12-16 会话思考动画
 
 对应 [R97](../requirements.md)。普通与 Bot 会话按模型显示四种 Canvas 动画，后台、离屏及减少动态效果时取消帧请求。见[实测与截图](../reports/2026-12-16-xhs-120fps-ai-thinking-animations.md)。

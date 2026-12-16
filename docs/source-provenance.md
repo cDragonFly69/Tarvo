@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-16 聊天工作日志
+
+T3 Code 92101d640217c40f0f7f32e76836700deb173ac5 的 WorkLog、TimelineRowParts 和 index.css 适配至 Tavro 工作日志行与文字微光。Orca 7803a6c4e23f815aa872e7a849497baf8b45993c 的流式槽位判定和补丁解析复用至对应文件。两者均为 MIT，原许可、文件和修改范围见[报告](reports/2026-12-16-timeline-t3code-orca-and-antigravity-classic.md)。
+
 ## 2026-12-16 会话思考动画
 
 按用户提供的 Tavro-Motion-Code.html（SHA-256 为 `2224c3fa6a2ccab2840e7350e72f736598856fab209bbc74d924b7bd61d01469`）移植四组 Canvas 绘制公式，接入现有会话状态和模型品牌解析。未引入外部依赖、视频或帧素材。见[报告](reports/2026-12-16-xhs-120fps-ai-thinking-animations.md)。

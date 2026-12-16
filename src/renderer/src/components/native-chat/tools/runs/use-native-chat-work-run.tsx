@@ -1,3 +1,5 @@
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { NativeChatReasoningBody } from '../../messages/reasoning/NativeChatReasoningDisclosure'
 import { createContext, useContext, useMemo } from 'react'
 import type {
   NativeChatBlock,
@@ -38,12 +40,12 @@ function NativeChatWorkRunThought({
   turnIsWorking: boolean | undefined
 }): React.JSX.Element | null {
   const current = useContext(NativeChatWorkRunStreamedContext)?.get(message.id) ?? message
+  const markdown = deriveNativeChatRowContent(current.blocks).markdown
+  if (!useIsAntigravityNativeChat()) {
+    return markdown.trim() ? <NativeChatReasoningBody markdown={markdown} /> : null
+  }
   return (
-    <NativeChatReasoningRow
-      message={current}
-      markdown={deriveNativeChatRowContent(current.blocks).markdown}
-      turnIsWorking={turnIsWorking}
-    />
+    <NativeChatReasoningRow message={current} markdown={markdown} turnIsWorking={turnIsWorking} />
   )
 }
 
@@ -110,9 +112,15 @@ export function useNativeChatWorkRun(
     for (const [block, thoughts] of thoughtsBefore) {
       before.set(block, thoughts.map(thought))
     }
+    const start = members[0]?.timestamp
+    const end = members.at(-1)?.completedAt
+    const thoughtDurationMs =
+      blocks.length === 0 && typeof start === 'number' && end !== undefined && end > start
+        ? end - start
+        : undefined
     return {
       blocks,
-      asides: { before, after: thoughtsAfter.map(thought) }
+      asides: { before, after: thoughtsAfter.map(thought), thoughtDurationMs }
     }
   }, [members, activeTurnIsWorking])
   const runReveal = useMemo(() => {

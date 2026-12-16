@@ -21549,6 +21549,7 @@
         "runLiveTitle": "正在思考并执行",
         "runCompletedTitle": "已完成思考与执行",
         "stepCount": "第 {{value0}} 步",
+        "expandPassed": "展开 {{count}} 个已通过的步骤",
         "stepsCount_other": "{{count}} 步"
       },
       "status": {

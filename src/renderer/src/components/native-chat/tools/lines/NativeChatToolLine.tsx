@@ -30,7 +30,7 @@ import {
   nativeChatToolCategoryIconName,
   nativeChatToolCategory
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import { nativeChatToolCategoryColor } from './native-chat-tool-category-style'
+
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolCategoryBucket } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
@@ -200,7 +200,7 @@ export function NativeChatToolLine({
   const categoryBucket = nativeChatToolCategoryBucket(category)
   // A call opens to its output; its arguments are the row's own words, bar a shortened command.
   const fullCommand = label?.commandDetail ?? null
-  const iconColor = failed ? 'text-destructive' : nativeChatToolCategoryColor(category)
+  const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
 
   if (isGemini) {
     return (
@@ -264,7 +264,7 @@ export function NativeChatToolLine({
             (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name)}
         </span>
         {label?.filePath ? (
-          <FileLanguageIcon filePath={label.filePath} className="size-3.5" />
+          <FileLanguageIcon filePath={label.filePath} className="size-3.5 grayscale" />
         ) : null}
         {label?.filePath ? (
           <NativeChatToolFileTarget

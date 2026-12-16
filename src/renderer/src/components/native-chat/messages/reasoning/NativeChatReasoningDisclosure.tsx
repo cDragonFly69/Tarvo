@@ -36,9 +36,7 @@ export function NativeChatReasoningBody({
       data-antigravity-thought-body={isGemini ? 'true' : undefined}
       className={cn(
         'scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto pl-3.5 text-chat-foreground-faint',
-        isGemini
-          ? 'border-l-2 border-[var(--ag-thought-border)]'
-          : 'border-l-[1.5px] border-[var(--chat-timeline-rail,var(--chat-thought-border))] text-sm leading-relaxed'
+        isGemini ? 'border-l-2 border-[var(--ag-thought-border)]' : 'text-sm leading-relaxed'
       )}
     >
       {/* Reasoning steps on the reveal clock, so a slow-to-draw block backs off as replies do; it

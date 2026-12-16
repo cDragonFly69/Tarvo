@@ -11,7 +11,6 @@ export function resolveNativeChatThinkingStyle({ agent }: ThinkingSource): Nativ
       return 'gpt'
     case 'claude-code':
       return 'claude'
-    case 'gemini-cli':
     case 'antigravity':
       return 'gemini'
     case 'deepseek-harness':

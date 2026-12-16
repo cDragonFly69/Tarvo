@@ -1,3 +1,4 @@
+import { agentRuntimeId } from '../../../../shared/native-chat/agent-runtime'
 import { createContext, useContext } from 'react'
 
 /** Active agent id for the enclosing native-chat surface (e.g. 'antigravity', 'claude', 'codex'). */
@@ -8,5 +9,5 @@ export function useNativeChatAgent(): string | undefined {
 }
 
 export function useIsAntigravityNativeChat(): boolean {
-  return useContext(NativeChatAgentContext) === 'antigravity'
+  return agentRuntimeId(useNativeChatAgent()) === 'antigravity'
 }

@@ -26,16 +26,12 @@ const WindowRows = memo(function WindowRows({
   drawn,
   rows,
   renderRow,
-  measureRow,
-  activeRowKey,
-  classic = false
+  measureRow
 }: {
   drawn: readonly NativeChatToolRunDrawnRow[]
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measureRow?: (node: HTMLDivElement | null) => void
-  activeRowKey?: string
-  classic?: boolean
 }): React.ReactNode {
   const children: React.ReactNode[] = []
   let previousEnd = 0
@@ -49,15 +45,7 @@ const WindowRows = memo(function WindowRows({
         {start > previousEnd + 0.5 ? (
           <div aria-hidden style={{ height: start - previousEnd }} />
         ) : null}
-        <div
-          ref={measureRow}
-          data-index={index}
-          data-native-chat-tool-run-row={row.key}
-          data-native-chat-tool-run-active-row={
-            !classic && row.key === activeRowKey ? '' : undefined
-          }
-          className={classic ? undefined : 'native-chat-tool-run-timeline-row relative'}
-        >
+        <div ref={measureRow} data-index={index} data-native-chat-tool-run-row={row.key}>
           <WindowRow row={row} renderRow={renderRow} />
         </div>
       </Fragment>
@@ -72,16 +60,12 @@ export function NativeChatToolRunMembers({
   renderRow,
   measurementKey,
   revealRowKey,
-  live = false,
-  activeRowKey,
   classic = false
 }: {
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measurementKey?: string
   revealRowKey?: string
-  live?: boolean
-  activeRowKey?: string
   classic?: boolean
 }): React.JSX.Element {
   const membersRef = useRef<HTMLDivElement | null>(null)
@@ -113,14 +97,17 @@ export function NativeChatToolRunMembers({
     rows,
     // The transcript DOM is already available when a run opens on the same commit.
     getScrollElement: () =>
-      membersRef.current?.closest<HTMLDivElement>('[data-native-chat-scroll]') ?? null,
-    transcript: transcriptScroll
-      ? {
-          ...transcriptScroll,
-          observeOffset: (instance, onOffset) =>
-            observeNativeChatToolRunOffset(membersRef.current, instance, onOffset)
-        }
-      : undefined,
+      membersRef.current?.closest<HTMLDivElement>(
+        classic ? '[data-native-chat-scroll]' : '.work-log-scroll-fade'
+      ) ?? null,
+    transcript:
+      classic && transcriptScroll
+        ? {
+            ...transcriptScroll,
+            observeOffset: (instance, onOffset) =>
+              observeNativeChatToolRunOffset(membersRef.current, instance, onOffset)
+          }
+        : undefined,
     initialMeasurementsCache,
     isVisible,
     drawsEveryRow,
@@ -144,25 +131,19 @@ export function NativeChatToolRunMembers({
     <div
       ref={membersRef}
       className={
-        classic
-          ? 'relative ml-1.75 mt-0.5 border-l border-chat-code-border pl-3.25'
-          : 'native-chat-tool-run-timeline relative ml-1.75 mt-0.5 border-l-[1.5px] border-chat-code-border pl-3.25'
+        classic ? 'relative ml-1.75 mt-0.5 border-l border-chat-code-border pl-3.25' : 'relative'
       }
       data-native-chat-tool-run-members
-      data-native-chat-tool-run-live={!classic && live ? 'true' : undefined}
       onClickCapture={retainInteractedRow}
       onKeyDownCapture={retainInteractedRow}
       onFocusCapture={onFocusCapture}
       onBlurCapture={onBlurCapture}
     >
-      {!classic && live ? <span aria-hidden className="native-chat-tool-run-active-line" /> : null}
       <WindowRows
         drawn={drawn}
         rows={rows}
         renderRow={renderRow}
         measureRow={canWindow ? measureRow : undefined}
-        activeRowKey={activeRowKey}
-        classic={classic}
       />
       {trailing > 0.5 ? <div aria-hidden style={{ height: trailing }} /> : null}
     </div>
