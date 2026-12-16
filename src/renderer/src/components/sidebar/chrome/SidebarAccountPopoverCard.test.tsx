@@ -222,7 +222,8 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
 function weeklyAccount(
   id: string,
   weeklyUsedPercent: number | null,
-  isActive = false
+  isActive = false,
+  sessionUsedPercent = 10
 ): ProviderQuotaAccountEntry {
   const limits: ProviderRateLimits = {
     provider: 'codex',
@@ -230,7 +231,12 @@ function weeklyAccount(
     session:
       weeklyUsedPercent === null
         ? null
-        : { usedPercent: 10, windowMinutes: 300, resetsAt: null, resetDescription: null },
+        : {
+            usedPercent: sessionUsedPercent,
+            windowMinutes: 300,
+            resetsAt: null,
+            resetDescription: null
+          },
     weekly:
       weeklyUsedPercent === null
         ? null
@@ -286,6 +292,11 @@ describe('sidebar account switch view weekly quota ordering', () => {
     )
     expect(zero.querySelector('[data-weekly-exhausted-badge] .bg-current')).not.toBeNull()
     expect(zero.querySelector('[data-weekly-quota-tone="exhausted"]')).not.toBeNull()
+    expect(zero.querySelector('[data-weekly-quota-track="exhausted"]')).not.toBeNull()
+    const zeroWeeklyFill = zero.querySelector<HTMLElement>(
+      '[data-weekly-quota-track="exhausted"] > div'
+    )!
+    expect(zeroWeeklyFill.style.width).toBe('0%')
 
     const low = document.querySelector('[data-sidebar-account-card="low"]')!
     expect(low.getAttribute('data-weekly-quota-status')).toBe('low')
@@ -351,5 +362,13 @@ describe('sidebar account switch view weekly quota ordering', () => {
     expect(
       Array.from(list.children).map((child) => child.getAttribute('data-sidebar-account-card'))
     ).toEqual(['a', 'b'])
+  })
+
+  it('does not stack low-quota styling or badge onto a 0% exhausted account', () => {
+    openSwitchView([weeklyAccount('zero', 100, true, 100)])
+    const zero = document.querySelector('[data-sidebar-account-card="zero"]')!
+    expect(zero.getAttribute('data-weekly-quota-status')).toBe('exhausted')
+    expect(zero.querySelector('[data-low-quota-badge]')).toBeNull()
+    expect(zero.className).not.toContain('opacity-65')
   })
 })

@@ -55,12 +55,25 @@ export function SidebarAccountSwitchView(props: {
     if (!list) {
       return
     }
-    const cards = Array.from(
-      list.querySelectorAll<HTMLElement>('[data-sidebar-account-card]')
-    ).slice(0, 4)
+    const visibleChildren: HTMLElement[] = []
+    let cardCount = 0
+    for (const child of Array.from(list.children) as HTMLElement[]) {
+      visibleChildren.push(child)
+      if (child.hasAttribute('data-sidebar-account-card')) {
+        cardCount += 1
+        if (cardCount >= 4) {
+          break
+        }
+      }
+    }
     const gap = Number.parseFloat(getComputedStyle(list).rowGap) || ACCOUNT_LIST_GAP_PX
-    const cardHeight = cards.reduce((sum, card) => sum + card.getBoundingClientRect().height, 0)
-    setMeasuredHeight(cardHeight > 0 ? cardHeight + gap * 3 : null)
+    const visibleHeight = visibleChildren.reduce(
+      (sum, child) => sum + child.getBoundingClientRect().height,
+      0
+    )
+    setMeasuredHeight(
+      visibleHeight > 0 ? visibleHeight + gap * Math.max(0, visibleChildren.length - 1) : null
+    )
   }, [scrollable, props.providerAccounts, props.now])
 
   const renderAccountCard = ({
@@ -73,7 +86,9 @@ export function SidebarAccountSwitchView(props: {
     const secondaryLine = email ?? entry.planType ?? null
     const primaryRemainingPercent = resolvePrimaryRemainingPercent(entry.rateLimits)
     const isLowQuota =
-      primaryRemainingPercent !== null && primaryRemainingPercent <= LOW_QUOTA_THRESHOLD_PERCENT
+      primaryRemainingPercent !== null &&
+      primaryRemainingPercent > 0 &&
+      primaryRemainingPercent <= LOW_QUOTA_THRESHOLD_PERCENT
     const isWeeklyExhausted = weekly.status === 'exhausted'
     const isWeeklyLow = weekly.status === 'low'
     return (

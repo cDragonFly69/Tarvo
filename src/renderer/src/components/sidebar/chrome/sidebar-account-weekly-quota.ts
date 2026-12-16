@@ -35,8 +35,14 @@ export function isWeeklyQuotaLabel(label: string): boolean {
   return lower.includes('weekly') || lower.includes('7d') || label.includes('每周')
 }
 
+const WEEKLY_WINDOW_UPPER_BOUND_MINUTES = WEEKLY_WINDOW_MINUTES * 2
+
+function isWeeklyWindowMinutes(windowMinutes: number): boolean {
+  return windowMinutes >= WEEKLY_WINDOW_MINUTES && windowMinutes < WEEKLY_WINDOW_UPPER_BOUND_MINUTES
+}
+
 function isWeeklyBucket(bucket: RateLimitBucket): boolean {
-  return bucket.windowMinutes >= WEEKLY_WINDOW_MINUTES || isWeeklyQuotaLabel(bucket.name)
+  return isWeeklyWindowMinutes(bucket.windowMinutes) || isWeeklyQuotaLabel(bucket.name)
 }
 
 export function isWeeklyQuotaMetric(metric: {
@@ -45,7 +51,7 @@ export function isWeeklyQuotaMetric(metric: {
   rawLabel: string
 }): boolean {
   return (
-    metric.windowMinutes >= WEEKLY_WINDOW_MINUTES ||
+    isWeeklyWindowMinutes(metric.windowMinutes) ||
     isWeeklyQuotaLabel(metric.label) ||
     isWeeklyQuotaLabel(metric.rawLabel)
   )
@@ -90,8 +96,8 @@ export function classifyWeeklyQuota(limits: ProviderRateLimits): AccountWeeklyQu
 }
 
 /**
- * Available accounts first (active pinned on top, then weekly remaining descending with input
- * order as tiebreaker); weekly-exhausted accounts sink below, preserving input order.
+ * Available accounts first: active pinned on top, known weekly remaining descending, accounts
+ * without weekly data after them; weekly-exhausted accounts sink below, preserving input order.
  */
 export function groupAccountsByWeeklyQuota(
   accounts: readonly ProviderQuotaAccountEntry[]
@@ -107,9 +113,15 @@ export function groupAccountsByWeeklyQuota(
       if (a.account.isActive !== b.account.isActive) {
         return a.account.isActive ? -1 : 1
       }
-      const aPercent = a.weekly.weeklyRemainingPercent ?? 100
-      const bPercent = b.weekly.weeklyRemainingPercent ?? 100
-      if (aPercent !== bPercent) {
+      const aPercent = a.weekly.weeklyRemainingPercent
+      const bPercent = b.weekly.weeklyRemainingPercent
+      if (aPercent === null && bPercent !== null) {
+        return 1
+      }
+      if (aPercent !== null && bPercent === null) {
+        return -1
+      }
+      if (aPercent !== null && bPercent !== null && aPercent !== bPercent) {
         return bPercent - aPercent
       }
       return a.index - b.index

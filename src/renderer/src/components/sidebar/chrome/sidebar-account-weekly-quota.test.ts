@@ -7,7 +7,8 @@ import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/pr
 import {
   classifyWeeklyQuota,
   extractWeeklyRemainingPercent,
-  groupAccountsByWeeklyQuota
+  groupAccountsByWeeklyQuota,
+  isWeeklyQuotaMetric
 } from './sidebar-account-weekly-quota'
 
 function windowWithUsed(
@@ -133,6 +134,54 @@ describe('extractWeeklyRemainingPercent and classifyWeeklyQuota', () => {
     }
     expect(classifyWeeklyQuota(limits)).toEqual({ weeklyRemainingPercent: 1, status: 'low' })
   })
+
+  it('does not misclassify 30-day monthly windows as weekly for sorting or card styling', () => {
+    const monthlyOnly = reading({
+      weekly: null,
+      monthly: windowWithUsed(100, 43_200)
+    })
+    expect(extractWeeklyRemainingPercent(monthlyOnly)).toBeNull()
+    expect(classifyWeeklyQuota(monthlyOnly)).toEqual({
+      weeklyRemainingPercent: null,
+      status: 'normal'
+    })
+
+    const monthlyBucket: ProviderRateLimits = {
+      provider: 'antigravity',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      updatedAt: 1,
+      error: null,
+      buckets: [{ ...windowWithUsed(100, 43_200), name: 'Gemini Models · monthly' }]
+    }
+    expect(classifyWeeklyQuota(monthlyBucket)).toEqual({
+      weeklyRemainingPercent: null,
+      status: 'normal'
+    })
+
+    expect(
+      isWeeklyQuotaMetric({
+        windowMinutes: 43_200,
+        label: 'Monthly',
+        rawLabel: 'Gemini Models · monthly'
+      })
+    ).toBe(false)
+    expect(
+      isWeeklyQuotaMetric({
+        windowMinutes: 20_160,
+        label: 'Monthly',
+        rawLabel: 'Gemini Models · monthly'
+      })
+    ).toBe(false)
+    expect(
+      isWeeklyQuotaMetric({
+        windowMinutes: 10_080,
+        label: 'Weekly',
+        rawLabel: 'Gemini Models · weekly'
+      })
+    ).toBe(true)
+  })
 })
 
 describe('groupAccountsByWeeklyQuota', () => {
@@ -169,14 +218,23 @@ describe('groupAccountsByWeeklyQuota', () => {
     ])
   })
 
-  it('keeps accounts without weekly data available and handles all-available and all-exhausted lists', () => {
-    const unknown = account('unknown', { weeklyUsed: null })
-    const availableOnly = groupAccountsByWeeklyQuota([unknown, account('ok', { weeklyUsed: 40 })])
-    expect(availableOnly.exhausted).toEqual([])
-    expect(availableOnly.available.map((item) => [item.account.id, item.weekly.status])).toEqual([
-      ['unknown', 'normal'],
-      ['ok', 'normal']
+  it('keeps accounts without weekly data available after known weekly accounts and handles all-available and all-exhausted lists', () => {
+    const groups = groupAccountsByWeeklyQuota([
+      account('unknown-a', { weeklyUsed: null }),
+      account('high', { weeklyUsed: 10 }),
+      account('mid', { weeklyUsed: 40 }),
+      account('unknown-b', { weeklyUsed: null })
     ])
+    expect(groups.exhausted).toEqual([])
+    expect(groups.available.map((item) => [item.account.id, item.weekly.status])).toEqual([
+      ['high', 'normal'],
+      ['mid', 'normal'],
+      ['unknown-a', 'normal'],
+      ['unknown-b', 'normal']
+    ])
+
+    const availableOnly = groupAccountsByWeeklyQuota([account('ok', { weeklyUsed: 40 })])
+    expect(availableOnly.exhausted).toEqual([])
 
     const allExhausted = groupAccountsByWeeklyQuota([
       account('a', { weeklyUsed: 100 }),

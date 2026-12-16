@@ -142,11 +142,7 @@ export function AccountQuotaBars({
           : weeklyLow
             ? 'bg-status-warning'
             : tierBarClass(pct)
-        const barWidth = weeklyExhausted
-          ? 100
-          : weeklyLow && pct !== null
-            ? Math.max(2, pct)
-            : (pct ?? 0)
+        const barWidth = weeklyLow && pct !== null ? Math.max(2, pct) : (pct ?? 0)
         return (
           <div
             key={metric.key}
@@ -163,7 +159,15 @@ export function AccountQuotaBars({
                 {resetCaption ? ` · ${resetCaption}` : ''}
               </span>
             </div>
-            <div className="h-[3px] w-full overflow-hidden rounded-full bg-foreground/10 dark:bg-white/10">
+            <div
+              data-weekly-quota-track={weeklyExhausted ? 'exhausted' : undefined}
+              className={cn(
+                'h-[3px] w-full overflow-hidden rounded-full',
+                weeklyExhausted
+                  ? 'bg-destructive/15 dark:bg-destructive/20'
+                  : 'bg-foreground/10 dark:bg-white/10'
+              )}
+            >
               <div
                 className={cn('h-full rounded-full transition-all', barClass)}
                 style={{ width: `${barWidth}%` }}
