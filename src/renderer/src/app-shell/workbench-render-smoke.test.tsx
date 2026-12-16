@@ -297,11 +297,18 @@ function seedWorkspaceState(): void {
       ({
         ...state,
         repos: [
-          { id: 'repo-1', path: '/tmp/repo-1', displayName: 'Repo', kind: 'git', hostId: 'local' }
+          {
+            id: 'repo-1',
+            path: '/tmp/repo-1',
+            displayName: 'Repo',
+            badgeColor: '#000000',
+            addedAt: 1000,
+            kind: 'git'
+          }
         ],
         worktreesByRepo: { 'repo-1': [WORKTREE] },
         folderWorkspaces: [BOT_HOME, FOLDER]
-      }) as typeof state
+      }) as unknown as typeof state
   )
 }
 
