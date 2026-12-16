@@ -8,6 +8,7 @@ import { AGY_MANAGED_CLI } from '../antigravity/agy-managed-runtime'
 import type { AgentCliUpdateProgressStage } from './agent-cli-update-progress'
 
 const DOWNLOAD_TIMEOUT_MS = 8 * 60_000
+const DOWNLOAD_STALL_TIMEOUT_MS = 2 * 60_000
 const EXTRACT_TIMEOUT_MS = 2 * 60_000
 const MAX_DOWNLOAD_ATTEMPTS = 2
 const RETRY_DELAY_MS = 800
@@ -30,9 +31,25 @@ async function downloadArchiveOnce(
   fallbackTotalBytes: number,
   onProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
 ): Promise<{ ok: true; digest: string } | { ok: false; retryable: boolean; output: string }> {
+  const controller = new AbortController()
+  let stalled = false
+  let timedOut = false
+  let stallTimer: ReturnType<typeof setTimeout> | undefined
+  const armStallTimer = (): void => {
+    clearTimeout(stallTimer)
+    stallTimer = setTimeout(() => {
+      stalled = true
+      controller.abort()
+    }, DOWNLOAD_STALL_TIMEOUT_MS)
+  }
+  const totalTimer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, DOWNLOAD_TIMEOUT_MS)
+  armStallTimer()
   try {
     const response = await getMainHttpClient().fetch(url, {
-      signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)
+      signal: controller.signal
     })
     if (!response.ok || !response.body) {
       await response.body?.cancel().catch(() => undefined)
@@ -42,6 +59,7 @@ async function downloadArchiveOnce(
         output: `Antigravity CLI download failed (HTTP ${response.status}).`
       }
     }
+    armStallTimer()
     const headerLength = Number(response.headers.get('content-length') ?? 0)
     const totalBytes =
       Number.isFinite(headerLength) && headerLength > 0 ? headerLength : fallbackTotalBytes
@@ -59,6 +77,7 @@ async function downloadArchiveOnce(
         if (!value || value.byteLength === 0) {
           continue
         }
+        armStallTimer()
         hash.update(value)
         if (!writer.write(value)) {
           await new Promise<void>((resolve, reject) => {
@@ -79,16 +98,29 @@ async function downloadArchiveOnce(
         writer.once('error', reject)
         writer.end(() => resolve())
       })
+    } catch (error: unknown) {
+      writer.destroy()
+      throw error
     } finally {
       reader.releaseLock()
     }
     return { ok: true, digest: hash.digest('hex').toLowerCase() }
   } catch (error: unknown) {
+    const output = stalled
+      ? 'Antigravity CLI download stopped receiving data.'
+      : timedOut
+        ? 'Antigravity CLI download timed out.'
+        : error instanceof Error
+          ? error.message
+          : String(error)
     return {
       ok: false,
-      retryable: isRetryableDownloadError(error),
-      output: error instanceof Error ? error.message : String(error)
+      retryable: isRetryableDownloadError(error) || stalled || timedOut,
+      output
     }
+  } finally {
+    clearTimeout(stallTimer)
+    clearTimeout(totalTimer)
   }
 }
 
@@ -165,6 +197,7 @@ export async function updateAntigravityOwnCli(
         program: 'tar',
         args: ['-xzf', archivePath, '-C', tempDir],
         cwd: tempDir,
+        stdio: ['ignore', 'pipe', 'pipe'],
         timeoutMs: EXTRACT_TIMEOUT_MS
       },
       'tail'

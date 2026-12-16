@@ -93,7 +93,11 @@ describe('runAgentCliUpdate', () => {
     async () => {
       const { result, seconds, updater, child } = await runFakeUpdater('wait')
       expect(result.ok).toBe(false)
-      expect(result.ok ? '' : result.output).toContain('Stopped after 3 minutes without any output')
+      expect(result.ok ? '' : result.output).toContain(
+        'Stopped after 3 minutes without any output or download progress.'
+      )
+      expect(result.ok ? '' : result.output).toContain('Check your network or proxy settings')
+      expect(result.ok ? '' : result.command).toBe('claude update')
       expect(seconds).toBeLessThan(4 * 60)
       expect(alive(updater)).toBe(false)
       expect(alive(child)).toBe(false)
