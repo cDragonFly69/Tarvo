@@ -20,11 +20,11 @@ export type NetworkConnectionDraft = (prompt: string) => boolean
 export function NetworkConnectionRow({
   entry,
   onAskAI,
-  showAskAI = false
+  sidebar = false
 }: {
   entry: NetworkEntry
   onAskAI?: NetworkConnectionDraft
-  showAskAI?: boolean
+  sidebar?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
@@ -42,13 +42,13 @@ export function NetworkConnectionRow({
   const time = new Date(entry.startedAt).toLocaleTimeString(locale, { hour12: false })
   const sent = entry.bytesSent === null ? unknown : formatBytes(entry.bytesSent)
   const received = entry.bytesReceived === null ? unknown : formatBytes(entry.bytesReceived)
-  const metadata = [
-    process,
+  const metrics = [
     time,
     ...(entry.bytesSent === null ? [] : [`↑ ${sent}`]),
     ...(entry.bytesReceived === null ? [] : [`↓ ${received}`]),
     ...(entry.state === 'failed' ? [t('settings.managedNetwork.failed', 'Failed')] : [])
-  ].join(' · ')
+  ]
+  const metadata = [process, ...metrics].join(' · ')
   const evidence = entry.fromCache
     ? t('settings.managedNetwork.cacheEvidence', 'Served from cache; no network route observed.')
     : entry.routeEvidence === 'connection'
@@ -139,11 +139,11 @@ export function NetworkConnectionRow({
     <li data-network-entry={entry.id}>
       <Collapsible open={open} onOpenChange={setOpen} variant="network">
         <div className="flex items-center">
-          <CollapsibleTrigger variant="network">
+          <CollapsibleTrigger variant={sidebar ? 'network-sidebar' : 'network'}>
             <span
               aria-hidden
               className={cn(
-                'size-1.5 shrink-0 rounded-full',
+                'row-span-2 size-1.5 shrink-0 rounded-full',
                 entry.state === 'failed' || entry.state === 'blocked'
                   ? 'bg-destructive'
                   : entry.state === 'open' && !entry.fromCache
@@ -151,15 +151,35 @@ export function NetworkConnectionRow({
                     : 'bg-muted-foreground/50'
               )}
             />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-mono text-xs leading-4" title={destination}>
+            <span className={sidebar ? 'contents' : 'min-w-0 flex-1'}>
+              <span
+                className={cn(
+                  'block font-mono text-xs leading-4',
+                  sidebar ? 'wrap-anywhere' : 'truncate'
+                )}
+                title={destination}
+              >
                 {destination}
               </span>
               <span
-                className="block truncate text-2xs leading-4 text-muted-foreground"
+                className={cn(
+                  'block text-2xs leading-4 text-muted-foreground',
+                  sidebar ? 'col-start-2 -col-end-1 row-start-2 wrap-anywhere' : 'truncate'
+                )}
                 title={metadata}
               >
-                {metadata}
+                {sidebar ? (
+                  <>
+                    {process}
+                    {metrics.map((metric) => (
+                      <span key={metric} className="inline-block whitespace-nowrap">
+                        {`\u00a0· ${metric}`}
+                      </span>
+                    ))}
+                  </>
+                ) : (
+                  metadata
+                )}
               </span>
             </span>
             <Badge variant={badgeVariant} size="network">
@@ -201,7 +221,7 @@ export function NetworkConnectionRow({
               <p className="wrap-anywhere text-destructive">{entry.routeError}</p>
             )}
             {entry.error && <p className="wrap-anywhere text-destructive">{entry.error}</p>}
-            {showAskAI && (
+            {sidebar && (
               <div className="space-y-1.5 pt-1">
                 <Button
                   variant="outline"

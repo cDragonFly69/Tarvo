@@ -1,6 +1,7 @@
 import type { NetworkEntry, NetworkScope } from '../../../../../shared/network/managed-network'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
+import { stubBots } from '../../../component-fixtures/fixture-bots'
 import { useAppStore } from '@/store'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import {
@@ -9,6 +10,8 @@ import {
 } from '@/components/native-chat/drafts/native-chat-draft-views'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { ManagedNetworkConnections } from '@/components/settings/advanced/network/ManagedNetworkConnections'
+import { StatusBarSurface } from '@/components/status-bar/StatusBarSurface'
+import RightSidebar from '../RightSidebar'
 import { NetworkPanelContent } from './NetworkPanel'
 import { useNetworkConnectionDraft } from './use-network-connection-draft'
 
@@ -188,10 +191,13 @@ function FixturePanel({ first = 'proxy' }: { first?: string }): React.JSX.Elemen
   )
 }
 
-async function ready(frame: HTMLElement): Promise<void> {
+async function ready(frame: HTMLElement, docked = false): Promise<void> {
   await setRendererUiLanguage('zh')
   const deadline = performance.now() + 5_000
-  while (frame.querySelectorAll('[data-network-entry]').length !== ENTRIES.length) {
+  while (
+    frame.querySelectorAll('[data-network-entry]').length !== ENTRIES.length ||
+    (docked && frame.querySelectorAll('[data-tavro-status-bar] button[aria-label]').length !== 4)
+  ) {
     if (performance.now() > deadline) {
       throw new Error('Network fixture did not load')
     }
@@ -281,6 +287,30 @@ async function settingsConnections(scope: NetworkScope) {
       : ENTRIES
   return { scope, entries, totalEntries: entries.length }
 }
+
+export const docked = defineFixture({
+  store: {
+    rightSidebarOpen: true,
+    rightSidebarTab: 'network',
+    rightSidebarWidth: 728,
+    activityBarPosition: 'top',
+    statusBarVisible: true,
+    statusBarItems: ['resource-usage', 'ports', 'ssh'],
+    sshTargetLabels: new Map([['fixture-host', 'Build Mac']]),
+    ensureDetectedAgents: async () => []
+  },
+  setup: () => {
+    setupChat()
+    stubBots([])
+    Object.assign(window.api.settings, { managedNetwork: { connections: settingsConnections } })
+  },
+  render: () => (
+    <div className="-m-4 flex h-[560px]">
+      <RightSidebar footer={<StatusBarSurface floatingTerminalOpen={false} />} />
+    </div>
+  ),
+  interact: (frame) => ready(frame, true)
+})
 
 export const settings = defineFixture({
   width: 640,

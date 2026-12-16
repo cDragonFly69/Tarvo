@@ -248,7 +248,7 @@ function ConnectionList({
             <NetworkConnectionRow
               key={entry.id}
               entry={entry}
-              showAskAI={sidebar}
+              sidebar={sidebar}
               onAskAI={onAskAI}
             />
           ))}

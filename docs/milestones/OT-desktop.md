@@ -1,5 +1,11 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="network-sidebar-20261216"></a>
+
+## 2026-12-16 网络面板宽度与停靠状态栏
+
+对应 [R97](../requirements.md)。网络页初始宽度为 300 至 360 像素，手动拖拽独立于其他标签。无头组件实测最小宽度下四个常用入口仍靠左可见，右键显隐正常。见[报告与截图](../reports/2026-12-16-network-pane-width-and-statusbar-align.md)。
+
 <a id="codex-provider-label-20261215"></a>
 
 ## 2026-12-15 Codex API 会话的提供商副标题

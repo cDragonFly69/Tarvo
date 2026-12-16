@@ -6,6 +6,18 @@ export const RIGHT_SIDEBAR_ABSOLUTE_FALLBACK_MAX_WIDTH = 2000
 /** The activity bar beside the panel when it sits on the side. */
 export const RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH = 40
 const APP_RAIL_WIDTH = 52
+const NETWORK_PANEL_DEFAULT_WIDTH = 360
+
+export function getDefaultNetworkPanelWidth(
+  windowWidth: number | null,
+  renderedExtraWidth: number
+): number {
+  if (windowWidth === null) {
+    return NETWORK_PANEL_DEFAULT_WIDTH
+  }
+  const available = Math.floor(windowWidth / 3) - renderedExtraWidth
+  return Math.max(RIGHT_SIDEBAR_MIN_WIDTH, Math.min(NETWORK_PANEL_DEFAULT_WIDTH, available))
+}
 
 export function computeMaxRightSidebarPanelWidth(
   windowWidth: number | null | undefined,
