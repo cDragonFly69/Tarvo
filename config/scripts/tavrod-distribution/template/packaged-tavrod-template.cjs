@@ -55,6 +55,30 @@ function isReleaseChannelEnv(env) {
   )
 }
 
+function packagedTemplateVerifyTargets(env = process.env) {
+  if (isReleaseChannelEnv(env)) {
+    return null
+  }
+  const configured = env.TAVRO_TAVROD_TEMPLATE_VERIFY_TARGETS?.trim()
+  if (!configured) {
+    return null
+  }
+  const targets = configured
+    .split(',')
+    .map((target) => target.trim())
+    .filter(Boolean)
+  return targets.length > 0 ? targets : null
+}
+
+function verifyPackagedTavrodTemplateForEnv(resourcesDir, env = process.env) {
+  const targets = packagedTemplateVerifyTargets(env)
+  if (targets) {
+    verifyTavrodTemplateTargets(resourcesDir, targets)
+    return
+  }
+  verifyPackagedTavrodTemplate(resourcesDir)
+}
+
 function localTemplateVerifyTargets(outDir, env) {
   if (isReleaseChannelEnv(env)) {
     return null
@@ -174,8 +198,9 @@ async function finalizePackagedTavrodTemplate(resourcesDir, options) {
     }
     resealTavrodTemplateManifest(templateDir, machO)
   }
-  compactPackagedTavrodRipgrep(resourcesDir)
-  referencePackagedTavrodBrowser(resourcesDir)
+  const verify = (dir) => verifyPackagedTavrodTemplateForEnv(dir, env)
+  compactPackagedTavrodRipgrep(resourcesDir, verify)
+  referencePackagedTavrodBrowser(resourcesDir, verify)
 }
 
 /** `inner-signing-list.txt` lines are app-relative Windows paths; keep the template's. */

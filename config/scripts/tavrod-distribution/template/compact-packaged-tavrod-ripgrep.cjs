@@ -14,10 +14,13 @@ function sha256(path) {
 }
 
 /** Only compact the desktop's copy; the qualified template artifact remains self-contained. */
-function compactPackagedTavrodRipgrep(resourcesDir) {
+function compactPackagedTavrodRipgrep(
+  resourcesDir,
+  verify = (dir) => verifyPackagedTavrodTemplate(dir)
+) {
   const templateDir = join(resourcesDir, 'tavrod-template')
   const manifestPath = join(templateDir, TAVROD_TEMPLATE_MANIFEST_FILENAME)
-  verifyPackagedTavrodTemplate(resourcesDir)
+  verify(resourcesDir)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   let removedBytes = 0
   for (const [target, entry] of Object.entries(manifest.targets)) {
@@ -47,7 +50,7 @@ function compactPackagedTavrodRipgrep(resourcesDir) {
     manifest.schemaVersion = 4
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   }
-  verifyPackagedTavrodTemplate(resourcesDir)
+  verify(resourcesDir)
   return removedBytes
 }
 
