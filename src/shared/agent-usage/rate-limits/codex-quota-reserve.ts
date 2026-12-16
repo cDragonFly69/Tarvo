@@ -1,1 +1,3 @@
-export const CODEX_QUOTA_RESERVE_PERCENT = 1
+import { DEFAULT_QUOTA_RESERVE_PERCENT } from './quota-reserve-threshold'
+
+export const CODEX_QUOTA_RESERVE_PERCENT = DEFAULT_QUOTA_RESERVE_PERCENT

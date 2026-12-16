@@ -53,10 +53,10 @@ async function cancelCodexConversation(
   input: Parameters<typeof cancelCodexStructuredTurn>[0],
   session: CodexSession
 ): Promise<AgentSessionCancelOutcome> {
-  const { request, sessions, requestTimeoutMs } = input
+  const { request, sessions, requestTimeoutMs, graceMs } = input
   const stoppedAt = request.stoppedAt ?? Date.now()
   const generation = session.acquisitionGeneration
-  const liveTurnId = (await request.resolveLiveTurnId?.()) ?? null
+  const liveTurnId = request.resolveLiveTurnId ? await request.resolveLiveTurnId() : null
   // A command's journal turn can exist before its interruptible provider turn.
   const target = liveTurnId === null ? codexStopTarget(session) : { turnId: liveTurnId }
   // Opening waits can outlive their session; recheck ownership after awaiting.
@@ -79,7 +79,14 @@ async function cancelCodexConversation(
     return { cancelled: false }
   }
   const interrupt = () =>
-    interruptCodexTurn({ session, threadId: session.threadId, turnId, requestTimeoutMs, stoppedAt })
+    interruptCodexTurn({
+      session,
+      threadId: session.threadId,
+      turnId,
+      requestTimeoutMs,
+      stoppedAt,
+      ...(graceMs !== undefined ? { graceMs } : {})
+    })
   if (!('opening' in target)) {
     return stoppedTurn(await interrupt(), journalTurnId)
   }
@@ -89,7 +96,7 @@ async function cancelCodexConversation(
       turnId,
       interrupt,
       current,
-      stoppedAt + CODEX_STOP_GRACE_MS
+      stoppedAt + (graceMs ?? CODEX_STOP_GRACE_MS)
     ),
     journalTurnId
   )
@@ -99,8 +106,9 @@ export async function cancelCodexStructuredTurn(input: {
   request: CancelInput
   sessions: Map<string, CodexSession>
   requestTimeoutMs?: number
+  graceMs?: number
 }): Promise<AgentSessionCancelOutcome> {
-  const { request, sessions, requestTimeoutMs } = input
+  const { request, sessions, requestTimeoutMs, graceMs } = input
   const session = requireLiveCodexSession(sessions, request.sessionId)
   if (request.stoppedAt !== undefined && !request.prompt) {
     const generation = session.acquisitionGeneration
@@ -108,6 +116,7 @@ export async function cancelCodexStructuredTurn(input: {
       session,
       stoppedAt: request.stoppedAt,
       timeoutMs: requestTimeoutMs,
+      ...(graceMs !== undefined ? { graceMs } : {}),
       current: () =>
         sessions.get(request.sessionId) === session &&
         !session.ended &&
@@ -132,7 +141,8 @@ export async function cancelCodexStructuredTurn(input: {
         threadId: session.threadId,
         turnId,
         requestTimeoutMs,
-        stoppedAt: request.stoppedAt ?? Date.now()
+        stoppedAt: request.stoppedAt ?? Date.now(),
+        ...(graceMs !== undefined ? { graceMs } : {})
       }),
       requestedTurnId
     )

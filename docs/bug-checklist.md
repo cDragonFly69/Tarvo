@@ -162,6 +162,7 @@
   - 会话级显式订阅路由与全局默认账号是两个事实源：同步时只允许修改确实使用该供应商账号路由的会话，必须保留模型/思考等级，严禁把 API-key 或其他供应商会话强行切走。
   - 运行中/草稿会话不得绕过 `canChange` 约束热切换底层进程来源，只能排队等待空闲或发布后应用；同步事件回调中禁止再次触发账号切换，防止双向死循环。
   - `ccSwitch.select` 清空路由时必须同时考虑 `nativeModel` 与 `nativeEffort` 的恢复；本地 CC Switch 路由 API 只服务本机 local 会话，远端 host / 多端会话需走对应 host RPC，不得向本地接口传入远端 sessionId。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
@@ -662,3 +663,30 @@
 - **重构注意事项**：
   - 主进程以后新增任何 Electron HTTP 请求必须使用 `fetchWithSessionProxyLogin` 或 `createProxyLoginRequest`，不得直接调用裸 `net.fetch`／`net.request`；静态回归测试会阻止遗漏。
   - 本地捕获凭据属于每个会话的代理登录凭据，必须继续通过 `getElectronProxyCredentialsForChallenge` 提供，禁止把 token 直接拼进 Electron `proxyRules`、日志或面板。
+
+---
+
+## 十、账号额度保护与用量（Quota Protection & Usage）
+
+### BUG-040：Codex 1% 额度保护停止过慢且未确认暂停后兜底关闭过慢，额度被继续消耗至 0%
+
+- **状态**：已修复
+- **分类**：结构化会话 / 账号额度保护 / 停止与进程兜底
+- **现象**：Codex 官方订阅账号开启 1% 额度保护后，实机在额度触及剩余 1% 时虽然写入了 `usageReserveReached` 暂停行，但停止回合耗时约 1.5 秒，日志记录 `Codex did not confirm quota-protection pause.`，随后进程又经过约 4 秒才退出；用户看到停止发生时额度已经跌至 0%。同期仓库内 Antigravity 与 Claude 会话只有供应商额度耗尽后的 continuation 处理，没有 1% 预留拦截实现，因此问题定位在 Codex 官方订阅保护链路。
+- **根因**：
+  1. `stopCodexGoal` 串行先调用 `thread/goal/get` 与 `thread/goal/set` 再发送 `turn/interrupt`，且共用 `CODEX_STOP_GRACE_MS`（1,500ms）总预算；目标 RPC 慢或超时会把停止预算耗尽并推迟打断当前回合，期间 Codex 可以继续发起下一轮模型请求。
+  2. `stopCodexGoal` 用 `facts.errors.length === 0` 决定 `pause: 'acknowledged'`，一次瞬时的首轮 goal 探测错误会永久把暂停标记为 `unconfirmed`，即使后续重试成功也会误触发强杀。
+  3. 额度保护兜底关闭走完整优雅退出链（stdin 结束 + SIGTERM 宽限，约 4 秒），未使用已有的 `grace: 'brief'` 快速关闭路径。
+  4. 额度快照读取有 180 秒缓存有效期，且只在发送前或 `account/rateLimits/updated` 通知到达时更新；长任务多步工具调用期间没有主动刷新，通知缺失或延迟时会错过 1% 阈值。
+  5. 阈值比较在渲染层与共享层各自写死 `>= 99` / `< 100 - 1`，缺少统一浮点边界处理。
+- **修复方案**：
+  - 将额度阈值判断收敛到共享 `quotaReserveReached()`（`quota-reserve-threshold.ts`）：对 usedPercent 做有限值与 0–100 归一化，按 `100 - used <= reserve + epsilon` 判断；主进程 Codex 预留状态机、共享 continuation/账号持有逻辑与渲染层提示统一使用它，同时保留 5 小时与每周双窗口检查。
+  - 重写 `stopCodexGoal`：立即并行发起 `turn/interrupt` 与目标暂停协调，立即打断当前回合优先；暂停状态只由目标协调结果决定，瞬时的首轮错误不再阻止重试成功；为额度保护传入更短的 `graceMs`（600ms）。
+  - 将额度保护未确认暂停后的兜底关闭改为 `forceCloseUnexpected(..., { brief: true })`，透传到连接层 `close({ grace: 'brief' })`，以更快 SIGTERM/SIGUSR2 回收进程组。
+  - 新增 `CodexQuotaTurnWatcher`：活动回合期间按 3 秒间隔并在 `item/started` / `item/completed` 工具调用边界强制刷新最新额度快照（最小间隔 2 秒），没有通知也能在阈值命中后暂停；将发送前快照有效期从 180 秒收紧到 15 秒。
+- **回归测试**：`src/main/codex/structured/catalog/codex-quota-reserve.test.ts`、`src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts`（18 项全部通过），覆盖剩余恰为 1%、低于/高于 1%、5 小时与每周窗口、发送前拦截、运行中无通知刷新暂停、目标探测阻塞时立即中断以及优雅暂停未确认后的 brief 强杀。
+- **重构注意事项**：
+  - 任何额度保护停止路径都必须先保证立即打断当前回合，再并行处理目标/后台任务；不可让辅助 RPC 占用打断预算。
+  - 额度阈值不得再在渲染层或主进程复制 `>= 99` 等字面量，统一使用 `src/shared/agent-usage/rate-limits/quota-reserve-threshold.ts` 并同时检查所有受保护窗口。
+  - 活动回合必须在通知缺失时也持续刷新额度快照；未确认暂停的兜底关闭必须使用短宽限快速回收进程，避免继续消耗账号额度。
+  - 1% 预留保护当前仅针对 Codex 官方订阅；若后续扩展到 Antigravity 或 Claude，需先接入同一阈值 helper 与执行前守卫，不得把 API 来源计入订阅预留。

@@ -247,8 +247,8 @@ export async function openCodexStructuredSession(
       start.subagentExecutions,
       codexChildWorkSink(sessionId, deps, input.events)
     ),
-    forceCloseUnexpected: (reason) =>
-      start.forceCloseUnexpected(sessionId, input.fence, generation, reason),
+    forceCloseUnexpected: (reason, closeOptions) =>
+      start.forceCloseUnexpected(sessionId, input.fence, generation, reason, closeOptions),
     ...(start.unbindReadingControl ? { unbindReadingControl: start.unbindReadingControl } : {})
   }
   current()

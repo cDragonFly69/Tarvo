@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CodexQuotaReserve, codexQuotaReserveLimit } from './codex-quota-reserve'
+import { quotaReserveReached } from '../../../../shared/agent-usage/rate-limits/quota-reserve-threshold'
 import { checkDispatchAuthority } from '../turns/codex-structured-dispatch-authority'
 import { createCodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
 import type { CodexTurnHost } from '../turns/codex-structured-turn-contract'
@@ -44,13 +45,27 @@ function harness() {
 }
 
 describe('Codex subscription reserve', () => {
-  it('protects either 5-hour or weekly window at exactly 1%, including swapped windows', () => {
+  it('protects either 5-hour or weekly window at remaining 1% or less, including swapped windows', () => {
+    expect(quotaReserveReached(98.99)).toBe(false)
+    expect(quotaReserveReached(99)).toBe(true)
+    expect(quotaReserveReached(99.5)).toBe(true)
+    expect(quotaReserveReached(100)).toBe(true)
+    expect(quotaReserveReached(101)).toBe(true)
+    expect(quotaReserveReached(Number.NaN)).toBe(false)
     expect(codexQuotaReserveLimit(report(98.99, 98).rateLimits, NOW)).toBeNull()
     expect(codexQuotaReserveLimit(report(99, 98).rateLimits, NOW)).toEqual({
       window: 'session',
       resetsAt: NOW + 60000
     })
+    expect(codexQuotaReserveLimit(report(99.5, 0).rateLimits, NOW)).toEqual({
+      window: 'session',
+      resetsAt: NOW + 60000
+    })
     expect(codexQuotaReserveLimit(report(0, 99).rateLimits, NOW)).toEqual({
+      window: 'weekly',
+      resetsAt: NOW + 60000
+    })
+    expect(codexQuotaReserveLimit(report(0, 100).rateLimits, NOW)).toEqual({
       window: 'weekly',
       resetsAt: NOW + 60000
     })
@@ -103,6 +118,19 @@ describe('Codex subscription reserve', () => {
     }))
     await reserve.prepare()
     expect(reserve.failure()).toBeNull()
+  })
+
+  it('re-reads fresh quota during an active turn without waiting for a notification', async () => {
+    const { reserve, state } = harness()
+    await reserve.prepare()
+    expect(reserve.failure()).toBeNull()
+    state.report = report(99, 0)
+    state.now += 1_000
+    await reserve.checkNow(2_000)
+    expect(reserve.failure()).toBeNull()
+    state.now += 1_000
+    await reserve.checkNow(2_000)
+    expect(reserve.failure()?.kind).toBe('usageReserveReached')
   })
 
   it('a newer low notification beats an older in-flight account read', async () => {

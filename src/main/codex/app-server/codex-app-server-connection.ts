@@ -198,14 +198,14 @@ async function connectCodexAppServer(
     }
   }
 
-  function close(): Promise<boolean> {
+  function close(options?: { grace?: 'brief' }): Promise<boolean> {
     if (!closing) {
       handlers.onClose?.(terminalError ?? new Error('codex app-server connection closed'))
     }
     closing ||= managed.rootVerdict !== 'exited'
     closesInFlight += 1
     return managed
-      .close(tree)
+      .close(tree, options)
       .then((result) => {
         if (result.root === 'exited' && !exitReported) {
           exitReported = true

@@ -209,7 +209,7 @@ export type CodexSession = Pick<CodexBotLaunchOptions, 'readOnly'> & {
   skillReport?: CodexSkillReport
   unbindReadingControl?: () => void
   /** Terminates this exact child as an unexpected death and enters host recovery. */
-  forceCloseUnexpected?: (reason: Error) => Promise<boolean>
+  forceCloseUnexpected?: (reason: Error, options?: { brief?: boolean }) => Promise<boolean>
 }
 
 export function mintCodexAcquisitionGeneration(deps: CodexStructuredSessionAdapterDeps): string {
