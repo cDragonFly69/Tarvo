@@ -6,8 +6,8 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { buildFlatQuotaMetrics } from '@/components/status-bar/usage/provider-quota-flat-metrics'
 import { selectProviderQuotaRingPair } from '@/components/status-bar/usage/ProviderQuotaRing'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
-import { resolveQuotaVisualTier } from '@/components/status-bar/usage/quota-visual-spec'
-import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
+import { quotaFillClass } from './SidebarAccountQuotaBars'
+import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
 import { isWeeklyQuotaMetric, LOW_QUOTA_THRESHOLD_PERCENT } from './sidebar-account-weekly-quota'
 
 export { LOW_QUOTA_THRESHOLD_PERCENT }
@@ -38,20 +38,6 @@ export function resolvePrimaryRemainingPercent(rateLimits: ProviderRateLimits): 
     return null
   }
   return Math.max(0, Math.min(100, Math.round(100 - primaryUsed)))
-}
-
-export function tierBarClass(remainingPercent: number | null): string {
-  const tier = resolveQuotaVisualTier(remainingPercent)
-  if (tier === 'green') {
-    return 'bg-status-success'
-  }
-  if (tier === 'amber') {
-    return 'bg-amber-500'
-  }
-  if (tier === 'low' || tier === 'critical-dashed') {
-    return 'bg-destructive'
-  }
-  return 'bg-muted-foreground/40'
 }
 
 /** With 4 or fewer accounts expand naturally; above 4 cap the list at exactly four cards. */
@@ -128,7 +114,7 @@ export function AccountQuotaBars({
           metric.remainingPercent === null
             ? null
             : Math.max(0, Math.min(100, Math.round(metric.remainingPercent)))
-        const resetCaption = formatResetsInCaption(metric.resetsAt, now, locale, t)
+        const resetCaption = formatLocalizedResetDuration(metric.resetsAt, now, locale)
         const isWeekly = isWeeklyQuotaMetric(metric)
         const weeklyExhausted = isWeekly && pct !== null && pct <= 0
         const weeklyLow = isWeekly && pct !== null && pct > 0 && pct <= LOW_QUOTA_THRESHOLD_PERCENT
@@ -137,12 +123,6 @@ export function AccountQuotaBars({
           : weeklyLow
             ? 'font-semibold text-status-warning-text'
             : ''
-        const barClass = weeklyExhausted
-          ? 'bg-destructive/45'
-          : weeklyLow
-            ? 'bg-status-warning'
-            : tierBarClass(pct)
-        const barWidth = weeklyLow && pct !== null ? Math.max(2, pct) : (pct ?? 0)
         return (
           <div
             key={metric.key}
@@ -150,8 +130,12 @@ export function AccountQuotaBars({
             data-weekly-quota-tone={weeklyExhausted ? 'exhausted' : weeklyLow ? 'low' : undefined}
             className="flex flex-col gap-0.5"
           >
-            <div className="flex items-center justify-between gap-2 text-[11px] leading-4 text-muted-foreground">
-              <span className="min-w-0 truncate" title={metric.rawLabel}>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 text-[11px] leading-4 text-muted-foreground">
+              <span
+                data-account-quota-label=""
+                className="min-w-0 [overflow-wrap:anywhere]"
+                title={metric.rawLabel}
+              >
                 {metric.label}
               </span>
               <span className={cn('shrink-0 tabular-nums', valueClass)}>
@@ -162,15 +146,15 @@ export function AccountQuotaBars({
             <div
               data-weekly-quota-track={weeklyExhausted ? 'exhausted' : undefined}
               className={cn(
-                'h-[3px] w-full overflow-hidden rounded-full',
-                weeklyExhausted
+                'h-[4.5px] w-full overflow-hidden rounded-full',
+                pct === 0
                   ? 'bg-destructive/15 dark:bg-destructive/20'
                   : 'bg-foreground/10 dark:bg-white/10'
               )}
             >
               <div
-                className={cn('h-full rounded-full transition-all', barClass)}
-                style={{ width: `${barWidth}%` }}
+                className={cn('h-full rounded-full transition-[width]', quotaFillClass(pct))}
+                style={{ width: `${pct ?? 0}%` }}
               />
             </div>
           </div>

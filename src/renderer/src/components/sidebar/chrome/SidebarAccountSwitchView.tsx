@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { Check, Plus, RefreshCw } from 'lucide-react'
+import { Check, ChevronDown, Plus, RefreshCw } from 'lucide-react'
+import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -21,28 +22,155 @@ import {
   type SidebarAccountListEntry
 } from './sidebar-account-weekly-quota'
 
-export function SidebarAccountSwitchView(props: {
+type Provider = ProviderRateLimits['provider']
+type SwitchProps = {
   providers: readonly ProviderRateLimits[]
   activeProvider: ProviderRateLimits['provider']
-  providerAccounts: readonly ProviderQuotaAccountEntry[]
+  accountsByProvider: Partial<Record<Provider, readonly ProviderQuotaAccountEntry[]>>
   now: number
   isRefreshing: boolean
   isSwitching: boolean
-  onSelectProvider: (provider: ProviderRateLimits['provider']) => void
   onRefresh: () => void
   onSwitchAccount: (provider: ProviderRateLimits['provider'], accountId: string) => void
   onAddAccount: (provider: ProviderRateLimits['provider']) => void
-}): React.JSX.Element {
+}
+
+export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element {
+  const t = useTranslate()
+  const [expanded, setExpanded] = useState<Provider | null | undefined>()
+  const selected =
+    expanded === null || props.providers.some((p) => p.provider === expanded)
+      ? expanded
+      : props.activeProvider
+  const addProvider = selected ?? props.activeProvider
+  const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
+    provider: getProviderDisplayName(addProvider)
+  })
+  const refreshLabel = t('t3Usage.source.refresh', 'Refresh usage')
+  return (
+    <div data-sidebar-account-switch-view="" className="p-3">
+      <div className="flex items-center justify-between gap-2 pb-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-[14px] font-semibold text-foreground">
+            {t('sidebar.accountSwitcher.title', 'Switch Account')}
+          </span>
+        </div>
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                aria-label={addAccountLabel}
+                onClick={() => props.onAddAccount(addProvider)}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                {t('components.native-chat.usageLimitActions.addAccount', 'Add account…')}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {addAccountLabel}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                aria-label={refreshLabel}
+                disabled={props.isRefreshing}
+                onClick={props.onRefresh}
+              >
+                <RefreshCw
+                  className={cn('size-3.5', props.isRefreshing && 'animate-spin')}
+                  aria-hidden
+                />
+                {refreshLabel}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {refreshLabel}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+
+      <div className="max-h-[min(65vh,calc(var(--radix-popover-content-available-height)-4.5rem))] overflow-y-auto scrollbar-sleek">
+        {props.providers.length === 0 && <EmptyAccounts />}
+        {props.providers.map(({ provider }) => {
+          const accounts = props.accountsByProvider[provider]
+          const current = accounts?.find((entry) => entry.isActive)
+          const remaining = current ? resolvePrimaryRemainingPercent(current.rateLimits) : null
+          const open = selected === provider
+          return (
+            <section key={provider} className="border-t border-border/60">
+              <button
+                type="button"
+                data-account-provider={provider}
+                aria-expanded={open}
+                onClick={() => setExpanded(open ? null : provider)}
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs hover:bg-accent"
+              >
+                <ProviderIcon provider={provider} size={16} />
+                <span className="font-medium">{getProviderDisplayName(provider)}</span>
+                <span className="rounded-full bg-muted px-1.5 text-2xs tabular-nums text-muted-foreground">
+                  {accounts?.length ?? 0}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-right text-2xs text-muted-foreground">
+                  {current && splitAccountDisplay(current.label).primary}
+                </span>
+                {remaining !== null && <span className="tabular-nums text-2xs">{remaining}%</span>}
+                <ChevronDown
+                  aria-hidden
+                  className={cn('size-3.5 shrink-0 text-muted-foreground', open && 'rotate-180')}
+                />
+              </button>
+              {open &&
+                (accounts?.length ? (
+                  <AccountList
+                    provider={provider}
+                    providerAccounts={accounts}
+                    now={props.now}
+                    isSwitching={props.isSwitching}
+                    onSwitchAccount={props.onSwitchAccount}
+                  />
+                ) : (
+                  <EmptyAccounts />
+                ))}
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function EmptyAccounts(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      data-sidebar-account-empty=""
+      className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
+    >
+      {t('sidebar.accountSwitcher.empty', '暂无可用账号，请在设置中添加或登录账号。')}
+    </div>
+  )
+}
+
+function AccountList(
+  props: Pick<SwitchProps, 'now' | 'isSwitching' | 'onSwitchAccount'> & {
+    provider: Provider
+    providerAccounts: readonly ProviderQuotaAccountEntry[]
+  }
+): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
   const listRef = useRef<HTMLDivElement>(null)
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null)
   const scrollable = props.providerAccounts.length > 4
   const maxHeight = resolveAccountListMaxHeight(props.providerAccounts.length, measuredHeight)
-  const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
-    provider: getProviderDisplayName(props.activeProvider)
-  })
-  const refreshLabel = t('common.refresh', 'Refresh')
   const { available, exhausted } = groupAccountsByWeeklyQuota(props.providerAccounts)
 
   useLayoutEffect(() => {
@@ -80,7 +208,7 @@ export function SidebarAccountSwitchView(props: {
     weekly
   }: SidebarAccountListEntry): React.JSX.Element => {
     const clickable = !entry.isActive && entry.canSwitch !== false && !props.isSwitching
-    const fullLabel = entry.label || getProviderDisplayName(props.activeProvider)
+    const fullLabel = entry.label || getProviderDisplayName(props.provider)
     const { primary, email } = splitAccountDisplay(fullLabel)
     const secondaryLine = email ?? entry.planType ?? null
     const primaryRemainingPercent = resolvePrimaryRemainingPercent(entry.rateLimits)
@@ -99,19 +227,19 @@ export function SidebarAccountSwitchView(props: {
         data-weekly-quota-status={weekly.status}
         onClick={() => {
           if (clickable) {
-            props.onSwitchAccount(props.activeProvider, entry.id)
+            props.onSwitchAccount(props.provider, entry.id)
           }
         }}
         onKeyDown={(event) => {
           if (clickable && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault()
-            props.onSwitchAccount(props.activeProvider, entry.id)
+            props.onSwitchAccount(props.provider, entry.id)
           }
         }}
         className={cn(
           'flex flex-col gap-2 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,opacity]',
           entry.isActive
-            ? 'border-foreground/[0.12] bg-foreground/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.14] dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+            ? 'border-foreground/15 bg-foreground/[0.04]'
             : clickable
               ? 'cursor-pointer border-transparent hover:border-border/80 hover:bg-accent/60'
               : 'border-transparent',
@@ -129,9 +257,9 @@ export function SidebarAccountSwitchView(props: {
             <div className="flex min-w-0 items-center gap-1.5">
               <span
                 className="truncate text-[13px] font-semibold leading-tight text-foreground"
-                title={primary || getProviderDisplayName(props.activeProvider)}
+                title={primary || getProviderDisplayName(props.provider)}
               >
-                {primary || getProviderDisplayName(props.activeProvider)}
+                {primary || getProviderDisplayName(props.provider)}
               </span>
               {isWeeklyExhausted ? (
                 <span
@@ -171,130 +299,51 @@ export function SidebarAccountSwitchView(props: {
             ) : null}
             {entry.isActive ? (
               <Check
-                className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                className="size-4 shrink-0 text-foreground/70"
                 strokeWidth={2.25}
                 aria-hidden
               />
             ) : null}
           </div>
         </div>
-        <AccountQuotaBars rateLimits={entry.rateLimits} now={props.now} className="pl-[42px]" />
+        <AccountQuotaBars rateLimits={entry.rateLimits} now={props.now} />
       </div>
     )
   }
 
   return (
-    <div data-sidebar-account-switch-view="">
-      <div className="flex items-center justify-between gap-2 pb-2">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[14px] font-semibold text-foreground">
-            {t('sidebar.accountSwitcher.title', 'Switch Account')}
-          </span>
-        </div>
-        <div className="flex items-center gap-0.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                aria-label={addAccountLabel}
-                onClick={() => props.onAddAccount(props.activeProvider)}
-              >
-                <Plus className="size-3.5" aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {addAccountLabel}
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                aria-label={refreshLabel}
-                disabled={props.isRefreshing}
-                onClick={props.onRefresh}
-              >
-                <RefreshCw
-                  className={cn('size-3.5', props.isRefreshing && 'animate-spin')}
-                  aria-hidden
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {refreshLabel}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-
-      {props.providers.length > 1 ? (
-        <div className="mb-2.5 flex items-center gap-1 rounded-lg bg-muted/70 p-0.5">
-          {props.providers.map((provider) => {
-            const active = provider.provider === props.activeProvider
-            return (
-              <button
-                key={provider.provider}
-                type="button"
-                onClick={() => props.onSelectProvider(provider.provider)}
-                className={cn(
-                  'flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors',
-                  active
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {getProviderDisplayName(provider.provider)}
-              </button>
-            )
-          })}
-        </div>
+    <div
+      ref={listRef}
+      data-sidebar-account-list=""
+      data-account-list-count={props.providerAccounts.length}
+      data-account-list-scrollable={scrollable ? 'true' : 'false'}
+      className={cn(
+        'flex flex-col gap-1.5',
+        scrollable && 'overflow-y-auto scrollbar-sleek pr-0.5'
+      )}
+      style={{ maxHeight: maxHeight ?? undefined }}
+    >
+      {available.map(renderAccountCard)}
+      {exhausted.length > 0 ? (
+        <>
+          <div
+            data-weekly-exhausted-divider=""
+            data-weekly-exhausted-count={exhausted.length}
+            className="flex items-center gap-2 px-0.5 pt-1 text-[11px] leading-4 font-semibold text-destructive"
+          >
+            <span aria-hidden className="h-px flex-1 bg-destructive/25" />
+            <span>
+              {t(
+                'sidebar.accountSwitcher.weeklyExhaustedGroup',
+                'Weekly quota exhausted ({{count}})',
+                { count: exhausted.length }
+              )}
+            </span>
+            <span aria-hidden className="h-px flex-1 bg-destructive/25" />
+          </div>
+          {exhausted.map(renderAccountCard)}
+        </>
       ) : null}
-
-      {props.providerAccounts.length === 0 ? (
-        <div
-          data-sidebar-account-empty=""
-          className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
-        >
-          {t('sidebar.accountSwitcher.empty', '暂无可用账号，请在设置中添加或登录账号。')}
-        </div>
-      ) : null}
-      <div
-        ref={listRef}
-        data-sidebar-account-list=""
-        data-account-list-count={props.providerAccounts.length}
-        data-account-list-scrollable={scrollable ? 'true' : 'false'}
-        className={cn(
-          'flex flex-col gap-1.5',
-          scrollable && 'overflow-y-auto scrollbar-sleek pr-0.5'
-        )}
-        style={{ maxHeight: maxHeight ?? undefined }}
-      >
-        {available.map(renderAccountCard)}
-        {exhausted.length > 0 ? (
-          <>
-            <div
-              data-weekly-exhausted-divider=""
-              data-weekly-exhausted-count={exhausted.length}
-              className="flex items-center gap-2 px-0.5 pt-1 text-[11px] leading-4 font-semibold text-destructive"
-            >
-              <span aria-hidden className="h-px flex-1 bg-destructive/25" />
-              <span>
-                {t(
-                  'sidebar.accountSwitcher.weeklyExhaustedGroup',
-                  'Weekly quota exhausted ({{count}})',
-                  { count: exhausted.length }
-                )}
-              </span>
-              <span aria-hidden className="h-px flex-1 bg-destructive/25" />
-            </div>
-            {exhausted.map(renderAccountCard)}
-          </>
-        ) : null}
-      </div>
     </div>
   )
 }

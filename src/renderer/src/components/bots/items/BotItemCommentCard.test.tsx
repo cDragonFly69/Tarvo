@@ -12,6 +12,7 @@ import {
 } from '../../../../../shared/bots/bot-item-held-answers'
 import { botItemQuestionShape } from '../../../../../shared/bots/bot-item-ask'
 import { writeNativeChatDraftCache } from '../../native-chat/drafts/native-chat-draft-views'
+import { BotItemCommentBox } from './BotItemCommentBox'
 import { BotItemActivityList } from './BotItemActivityList'
 import { botItemHeldAnswersScope } from './bot-item-held-answers'
 import { useBotItemQuestionSteps } from './use-bot-item-question-steps'
@@ -217,4 +218,19 @@ it('words sent from the box with picks on several questions show once, as a comm
   expect(own.textContent).not.toMatch(/Build B\?|Also later\?/)
   expect(screen.queryAllByRole('button', { name: /^Replying to/ })).toHaveLength(0)
   expect(screen.getAllByText(/Build B\?/)).toHaveLength(1)
+})
+
+it('lets the docked status row supply the comment bottom gap', () => {
+  const { container } = render(
+    <TooltipProvider>
+      <BotItemCommentBox
+        bot={fixtureCos}
+        item={makeTestBotItem(7)}
+        attachTo={null}
+        onSend={() => null}
+      />
+    </TooltipProvider>
+  )
+  const box = container.querySelector('[data-native-chat-composer-scope]')
+  expect(box?.className).toContain('mb-[var(--comment-bottom-gap,0.75rem)]')
 })

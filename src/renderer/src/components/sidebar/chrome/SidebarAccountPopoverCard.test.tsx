@@ -35,7 +35,6 @@ const shared = {
   now: 1_700_000_000_000,
   isRefreshing: false,
   isSwitching: false,
-  onSelectProvider: () => {},
   onRefresh: () => {},
   onSwitchAccount: () => {},
   onAddAccount: () => {}
@@ -62,7 +61,7 @@ function renderCard(
           onOpenUpdates={onOpenUpdates}
         />
       ) : (
-        <SidebarAccountPopoverCard {...shared} providerAccounts={accounts} />
+        <SidebarAccountPopoverCard {...shared} accountsByProvider={{ codex: accounts }} />
       )}
     </TooltipProvider>
   )
@@ -70,6 +69,34 @@ function renderCard(
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
+  it('expands the session group, collapses it and routes switches to the displayed provider', () => {
+    const onSwitchAccount = vi.fn()
+    const providers = (['antigravity', 'codex', 'claude', 'kimi'] as const).map((provider) => ({
+      ...reading,
+      provider
+    }))
+    render(
+      <TooltipProvider>
+        <SidebarAccountPopoverCard
+          {...shared}
+          providers={providers}
+          accountsByProvider={{
+            codex: [entry('me', 'me', true)],
+            claude: [entry('other', 'other')]
+          }}
+          onSwitchAccount={onSwitchAccount}
+        />
+      </TooltipProvider>
+    )
+    const headers = document.querySelectorAll('[data-account-provider]')
+    expect(headers).toHaveLength(4)
+    expect(headers[1].getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(headers[1])
+    expect(document.querySelector('[data-sidebar-account-card]')).toBeNull()
+    fireEvent.click(headers[2])
+    fireEvent.click(screen.getByText('other'))
+    expect(onSwitchAccount).toHaveBeenCalledWith('claude', 'other')
+  })
   it('renders the signed-out prompt plus Preferences first, then pet, environment, updates, and about entries', () => {
     const accounts = [entry('system', 'me@example.com', true)]
     const onOpenSettings = renderCard(accounts, vi.fn(), vi.fn(), true)
@@ -189,7 +216,7 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
   it('shows an empty notice in the account switch view when no accounts are available', () => {
     render(
       <TooltipProvider>
-        <SidebarAccountPopoverCard {...shared} providers={[]} providerAccounts={[]} />
+        <SidebarAccountPopoverCard {...shared} providers={[]} accountsByProvider={{}} />
       </TooltipProvider>
     )
     expect(document.querySelector('[data-sidebar-account-empty]')?.textContent).toContain(

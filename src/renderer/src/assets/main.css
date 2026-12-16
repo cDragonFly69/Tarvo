@@ -13,6 +13,21 @@
 @import '../components/stats/t3-code/usage-surfaces.css';
 @import '../components/native-chat/composer/controls/native-chat-composer-mascot.css';
 
+@utility workspace-bottom-row {
+  --bottom-row-height: calc(var(--spacing) * 6);
+  margin-top: var(--spacing);
+  height: var(--bottom-row-height);
+  min-height: var(--bottom-row-height);
+
+  @media (pointer: coarse) {
+    --bottom-row-height: 44px;
+  }
+}
+
+.right-sidebar-column:has(> [data-tavro-status-bar]) {
+  --comment-bottom-gap: 0px;
+}
+
 @font-face {
   font-family: 'DM Sans';
   src: url('./fonts/DMSans-Variable-LatinExt.woff2') format('woff2');
@@ -1773,7 +1788,7 @@ body[data-modal-overlay-open]
 
 /* Status segments share a full-height click target; popovers render outside this bar. */
 [data-tavro-status-bar] :is(button, [role='button']) {
-  min-height: 36px;
+  min-height: var(--bottom-row-height, 36px);
   min-width: 36px;
 }
 
@@ -1791,6 +1806,7 @@ body[data-modal-overlay-open]
 [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating])
   > div
   :is(button, [role='button']) {
+  max-height: var(--bottom-row-height);
   border-radius: 999px;
   transition:
     background-color 140ms ease,

@@ -19,7 +19,7 @@ const fallbackReading: ProviderRateLimits = {
 }
 
 vi.mock('./use-sidebar-account-switcher', () => ({
-  useSidebarAccountSwitcher: (_open: boolean, setOpen: (open: boolean) => void) => ({
+  useSidebarAccountSwitcher: (setOpen: (open: boolean) => void) => ({
     ...mockState.current,
     handleOpenChange: setOpen
   })
@@ -35,10 +35,8 @@ function baseState(): Record<string, unknown> {
     controller: null,
     providers: [],
     hasRoster: false,
-    hasAntigravity: false,
     activeProvider: 'codex',
-    activeProviderRateLimits: fallbackReading,
-    providerAccounts: [],
+    accountsByProvider: {},
     currentAccount: {
       id: 'tavro',
       label: 'Tavro',
@@ -46,12 +44,8 @@ function baseState(): Record<string, unknown> {
       canSwitch: false,
       rateLimits: fallbackReading
     },
-    activeRingPair: { outerUsedPercent: null, innerUsedPercent: null, hasReading: false },
-    activeRingFailed: false,
-    remainingPercent: null,
     isRefreshing: false,
     isSwitching: false,
-    setSelectedProvider: vi.fn(),
     handleOpenChange: vi.fn(),
     handleSwitchAccount: vi.fn(),
     handleRefresh: vi.fn()
@@ -79,12 +73,8 @@ function rosterState(): Record<string, unknown> {
     hasRoster: true,
     providers: [reading],
     activeProvider: 'codex',
-    activeProviderRateLimits: reading,
-    providerAccounts: [currentAccount],
-    currentAccount,
-    activeRingPair: { outerUsedPercent: 24, innerUsedPercent: 57, hasReading: true },
-    activeRingFailed: false,
-    remainingPercent: 76
+    accountsByProvider: { codex: [currentAccount] },
+    currentAccount
   }
 }
 
@@ -230,8 +220,7 @@ function rosterStateWith(
   return {
     ...rosterState(),
     providers: [reading],
-    activeProviderRateLimits: reading,
-    providerAccounts: [currentAccount],
+    accountsByProvider: { codex: [currentAccount] },
     currentAccount
   }
 }
@@ -279,7 +268,11 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     expect(trigger.textContent).toContain('林舟')
     expect(trigger.textContent).not.toContain('lin@example.com')
     expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()
-    expect(trigger.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+    const arrow = trigger.querySelector('[data-sidebar-account-switch-indicator]')!
+    expect(arrow.parentElement).toBe(
+      trigger.querySelector('[data-sidebar-quota-bars]')?.parentElement
+    )
+    expect(arrow.parentElement?.className).toContain('flex items-center gap-2')
     // The provider avatar keeps its existing official styling.
     const avatar = trigger.querySelector('[aria-hidden].bg-sky-500\\/15')
     expect(avatar).not.toBeNull()

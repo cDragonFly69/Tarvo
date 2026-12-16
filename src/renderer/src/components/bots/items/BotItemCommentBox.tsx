@@ -340,7 +340,7 @@ function BotItemCommentField({
         data-native-chat-composer-scope={scopeKey}
         onClick={focusAtEnd}
         className={cn(
-          'mx-4 mb-3 mt-2 flex shrink-0 cursor-text flex-col rounded-xl border border-chat-composer-border bg-chat-composer-surface p-3 shadow-xs focus-within:border-ring',
+          'mx-4 mb-[var(--comment-bottom-gap,0.75rem)] mt-2 flex shrink-0 cursor-text flex-col rounded-xl border border-chat-composer-border bg-chat-composer-surface p-3 shadow-xs focus-within:border-ring',
           reply.glowing && 'native-chat-composer-glow'
         )}
       >

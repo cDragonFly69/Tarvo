@@ -1,0 +1,62 @@
+{
+  "viewport": {
+    "width": 1320,
+    "height": 760
+  },
+  "results": [
+    {
+      "theme": "light",
+      "arrow": 626.25,
+      "bars": 626.25,
+      "chat": 674,
+      "comment": 674,
+      "statusHeight": 24,
+      "labels": [
+        {
+          "text": "Gemini 5h",
+          "overflow": false
+        },
+        {
+          "text": "Gemini 周",
+          "overflow": false
+        },
+        {
+          "text": "Claude / GPT 5h",
+          "overflow": false
+        }
+      ],
+      "narrow": {
+        "comment": 674,
+        "statusHeight": 24,
+        "clipped": false
+      }
+    },
+    {
+      "theme": "dark",
+      "arrow": 626.25,
+      "bars": 626.25,
+      "chat": 674,
+      "comment": 674,
+      "statusHeight": 24,
+      "labels": [
+        {
+          "text": "Gemini 5h",
+          "overflow": false
+        },
+        {
+          "text": "Gemini 周",
+          "overflow": false
+        },
+        {
+          "text": "Claude / GPT 5h",
+          "overflow": false
+        }
+      ],
+      "narrow": {
+        "comment": 674,
+        "statusHeight": 24,
+        "clipped": false
+      }
+    }
+  ]
+}
