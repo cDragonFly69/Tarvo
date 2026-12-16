@@ -667,6 +667,29 @@
 
 ---
 
+### BUG-049：连接远端 SSH 主机报「此 Tavro 构建不包含该服务器」，悬浮布局按钮升级后仍停在半空
+
+- **状态**：已修复
+- **分类**：远端主机 / 本地打包与模板分发；悬浮工作区 / 本地持久化迁移
+- **现象**：新装的本地 macOS 构建点击连接 `chlos@192.168.0.103` 等 Linux SSH 主机时提示「此 Tavro 构建不包含该服务器」；同时右侧悬浮布局切换按钮升级后仍停在右侧偏上的半空位置，没有贴到最右下角。
+- **根因**：
+  1. 文案来自 `auto.components.settings.sshHostServer.cause.artifactsUnavailable`，主进程在 `hasTavrodTemplate()` 为假时返回 `artifacts_unavailable`。已安装应用的 `Contents/Resources/tavrod-template` 不存在：本地 `build-mac-local.mjs` 既不构建也不要求模板，`electron-builder` 对缺失的 `extraResources` 源目录只警告；`package.json` 的 `build:mac` 也没有构建模板步骤，于是本地包静默缺少所有 SSH 主机需要的服务端组件。
+  2. 悬浮按钮仍使用 `tavro-floating-terminal-trigger-position-v2` 存储键，旧版本留下的任意半空锚点或绝对坐标都会被读取；上一轮只清理了 `(24, 72)` 这一窄范围，实机旧值如 `offsetY: 120~200`、顶边锚点或绝对 `left/top` 没有被迁移。
+- **修复方案**：
+  - 新增 `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.mjs`，打包前校验 `out/tavrod-template` 覆盖全部目标的清单与哈希，支持 `TAVRO_TAVROD_TEMPLATE_SOURCE` 导入、复用已有模板或在全部 node-pty 预构建槽位齐备时本地构建，缺失或损坏时失败关闭。
+  - `build-mac-local.mjs` 与 `build-linux-local.mjs` 在启动 `electron-builder` 前准备模板并强制 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`；`build:unpack`、`build:win`、`build:mac:release` 同步接线或要求模板；`assertTavrodTemplateBuilt` 要求模板时调用 `verifyPackagedTavrodTemplate` 校验完整性；`hasTavrodTemplate` 与模板目录解析要求存在 `tavrod-template.json` 清单。
+  - 悬浮按钮存储键升级为 `tavro-floating-terminal-trigger-position-v3`，读取、写入和重置时忽略并清理 `v2`/`v1` 旧键，删除窄范围半空坐标猜测，旧版持久化用户无条件落位到默认右下角（距右 8 像素、距下 6 像素）。
+- **回归测试**：
+  - `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.test.mjs`：模板源复制与完整校验、缺模板且预构建不全时拒绝打包、不完整模板被拒绝、构建器保护要求完整且未篡改的模板。
+  - `config/scripts/desktop-distribution/macos/build-mac-local.test.mjs`：本地 macOS 打包先准备模板并强制携带 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，准备失败时不启动 `electron-builder`。
+  - `src/main/tavrod/artifact-slots/tavrod-artifact-materializer.test.ts`：安装包缺少 `Resources/tavrod-template` 或只有空目录时判定为无可用模板。
+  - `src/renderer/src/components/floating-terminal/trigger/floating-terminal-trigger-position.test.ts` 与 `FloatingTerminalToggleButton.test.tsx`：多组旧版半空坐标被丢弃并渲染到右下角，当前版本拖拽坐标保留。定向 5 个文件 30 项全部通过，Web/Node 类型检查与改动文件 `oxfmt`、`oxlint --deny-warnings` 通过。详见[交付报告](reports/2026-12-16-fix-remote-server-bundle-and-floating-btn-persist.md)。
+- **重构注意事项**：
+  - 任何本地桌面打包入口都必须在 `electron-builder` 前校验完整 `tavrod-template` 并传递 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，不能依赖 `electron-builder` 对缺失 `extraResources` 的警告；模板校验必须覆盖清单全部目标与文件哈希，不能只判断目录存在。
+  - 本地持久化布局迁移必须通过存储键版本号或显式 schema 版本丢弃旧数据，不能只按某个旧默认坐标做范围猜测；用户拖拽的新版本坐标仍要保留。
+
+---
+
 ## 九、网络面板与请求捕获（Network Monitor & Capture）
 
 ### BUG-036：Tavro 网络面板漏报 Google / DeepSeek / Agent 与主进程出站请求

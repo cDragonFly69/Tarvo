@@ -38,7 +38,10 @@ import {
   type ArtifactSource,
   type ExpectedSha256
 } from './tavrod-artifact-source-verification'
-import { TavrodTemplateManifestSchema, type TavrodTemplateManifest } from './tavrod-template-manifest'
+import {
+  TavrodTemplateManifestSchema,
+  type TavrodTemplateManifest
+} from './tavrod-template-manifest'
 import {
   TavrodArtifactsUnavailableError,
   TavrodHostUnsupportedError
@@ -301,12 +304,17 @@ export function getTavrodTemplateCandidates(): string[] {
   return [...new Set(candidates)]
 }
 
+// A directory without its manifest is an empty or interrupted copy, not a usable server template.
+function isTavrodTemplateDir(candidate: string): boolean {
+  return existsSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME))
+}
+
 export function hasTavrodTemplate(): boolean {
-  return getTavrodTemplateCandidates().some((candidate) => existsSync(candidate))
+  return getTavrodTemplateCandidates().some(isTavrodTemplateDir)
 }
 
 function resolveTavrodTemplateDir(): string {
-  const found = getTavrodTemplateCandidates().find((candidate) => existsSync(candidate))
+  const found = getTavrodTemplateCandidates().find(isTavrodTemplateDir)
   if (!found) {
     throw new TavrodArtifactsUnavailableError('The packaged tavrod deployment template is missing')
   }

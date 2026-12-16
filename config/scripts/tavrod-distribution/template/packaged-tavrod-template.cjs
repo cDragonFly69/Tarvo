@@ -26,7 +26,10 @@ const {
 } = require('./packaged-tavrod-browser.cjs')
 
 const TAVROD_TEMPLATE_RESOURCE_DIR = 'tavrod-template'
-const tavrodTemplateExtraResource = { from: 'out/tavrod-template', to: TAVROD_TEMPLATE_RESOURCE_DIR }
+const tavrodTemplateExtraResource = {
+  from: 'out/tavrod-template',
+  to: TAVROD_TEMPLATE_RESOURCE_DIR
+}
 // Why a second entry: electron-builder's copy filter always drops a source's root node_modules.
 const tavrodTemplateNodeModulesExtraResource = {
   from: `${tavrodTemplateExtraResource.from}/node_modules`,
@@ -38,7 +41,7 @@ const tavrodTemplateMacSignIgnore = ['/tavrod-template/']
 // Mach-O thin (both byte orders, 32/64-bit) and fat headers.
 const MACH_O_MAGICS = new Set(['feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', 'cafebabe'])
 
-/** Release packaging sets it; dev and local builds may ship without the template. */
+/** Local packaging scripts and release packaging set it; only explicit legacy/test jobs may opt out. */
 function isTavrodTemplateRequired(env = process.env) {
   return env.TAVRO_REQUIRE_TAVROD_TEMPLATE === '1'
 }
@@ -48,17 +51,23 @@ function assertTavrodTemplateBuilt(
   projectDir = join(__dirname, '../../..', '..'),
   env = process.env
 ) {
+  const outDir = join(projectDir, 'out')
   const manifest = join(
     projectDir,
     tavrodTemplateExtraResource.from,
     TAVROD_TEMPLATE_MANIFEST_FILENAME
   )
-  if (isTavrodTemplateRequired(env) && !existsSync(manifest)) {
+  if (!isTavrodTemplateRequired(env)) {
+    return
+  }
+  if (!existsSync(manifest)) {
     throw new Error(
       `TAVRO_REQUIRE_TAVROD_TEMPLATE=1 but ${manifest} is missing; download the merged template ` +
         'from the release template job, or build it with `pnpm build:tavrod-template`.'
     )
   }
+  // Verify hashes and every target so a partial or corrupt template cannot ship as an SSH-capable build.
+  verifyPackagedTavrodTemplate(outDir)
 }
 
 function sha256(path) {

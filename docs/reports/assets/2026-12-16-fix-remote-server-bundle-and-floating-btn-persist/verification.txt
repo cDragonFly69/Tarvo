@@ -1,0 +1,24 @@
+== Targeted Vitest ==
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-remote-server-bundle-and-floating-btn
+
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  20:03:18
+   Duration  699ms (tests 58%, import 18%, environment 10%, transform 9%, setup 4%, worker 1%)
+
+
+== Web typecheck ==
+web typecheck: exit 0
+
+== Node typecheck ==
+node typecheck: exit 0
+
+== oxfmt / oxlint ==
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 8ms on 12 files using 14 threads.
+oxfmt: exit 0
+oxlint: exit 0

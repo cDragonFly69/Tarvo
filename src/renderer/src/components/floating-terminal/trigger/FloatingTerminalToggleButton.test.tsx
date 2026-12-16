@@ -35,6 +35,7 @@ vi.mock('@/store/index', () => {
 import { FloatingTerminalToggleButton } from './FloatingTerminalToggleButton'
 import {
   FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY,
+  LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS,
   persistFloatingTerminalTriggerPosition
 } from './floating-terminal-trigger-position'
 import { resetFloatingTerminalPanelLayout } from '../geometry/floating-terminal-panel-layout-reset'
@@ -84,14 +85,25 @@ describe('FloatingTerminalToggleButton docking', () => {
     expect(button?.className).toContain('size-10')
   })
 
-  it('resets a legacy mid-air saved position to the bottom-right corner', () => {
-    window.localStorage.setItem(
-      FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY,
-      JSON.stringify({ anchorX: 'right', anchorY: 'bottom', offsetX: 24, offsetY: 72 })
-    )
-    renderButton()
-    expect(launcherWrapper().style.left).toBe('1232px')
-    expect(launcherWrapper().style.top).toBe('854px')
+  it('drops any pre-v3 persisted position and docks to the bottom-right corner', () => {
+    const legacyPositions = [
+      { anchorX: 'right', anchorY: 'bottom', offsetX: 24, offsetY: 72 },
+      { anchorX: 'right', anchorY: 'bottom', offsetX: 12, offsetY: 140 },
+      { left: 1220, top: 760 }
+    ]
+    for (const legacy of legacyPositions) {
+      window.localStorage.setItem(
+        LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS[0],
+        JSON.stringify(legacy)
+      )
+      renderButton()
+      expect(launcherWrapper().style.left).toBe('1232px')
+      expect(launcherWrapper().style.top).toBe('854px')
+      expect(
+        window.localStorage.getItem(LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS[0])
+      ).toBeNull()
+      cleanup()
+    }
   })
 
   it('resets a previously dragged spot back to the tight bottom-right corner', () => {

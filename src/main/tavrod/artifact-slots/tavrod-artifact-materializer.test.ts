@@ -37,6 +37,7 @@ import {
 import {
   assembleTavrodArtifact,
   getTavrodTemplateCandidates,
+  hasTavrodTemplate,
   materializeTavrodArtifact,
   resetTavrodArtifactMaterializationsForTests
 } from './tavrod-artifact-materializer'
@@ -405,5 +406,19 @@ describe('packaged template lookup', () => {
     const artifact = await materializeTavrodArtifact(TARGET)
     expect(dirname(dirname(artifact))).toBe(join(userData, 'tavrod-artifacts'))
     expect(readFileSync(join(artifact, 'tavrod.js'), 'utf8')).toBe('tavrod-entry')
+  })
+
+  it('reports a packaged build without Resources/tavrod-template as lacking a server template', () => {
+    const { resourcesDir } = installPackagedApp()
+    const templateDir = join(resourcesDir, 'tavrod-template')
+    const stashedDir = join(dirname(resourcesDir), 'stashed-template')
+    renameSync(templateDir, stashedDir)
+
+    expect(hasTavrodTemplate()).toBe(false)
+    mkdirSync(templateDir)
+    expect(hasTavrodTemplate()).toBe(false)
+    rmSync(templateDir, { recursive: true })
+    renameSync(stashedDir, templateDir)
+    expect(hasTavrodTemplate()).toBe(true)
   })
 })

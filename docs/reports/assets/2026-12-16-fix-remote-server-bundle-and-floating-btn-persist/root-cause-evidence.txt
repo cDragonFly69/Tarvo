@@ -1,0 +1,27 @@
+== Installed app template check (read-only) ==
+2026-12-16T12:03:14Z
+ls: /Applications/Tavro.app/Contents/Resources/tavrod-template: No such file or directory
+
+== Version ==
+1.4.217-local.1797420751571.609b9d18cf54
+
+== Source references ==
+src/renderer/src/ssh/ssh-host-server-status-copy.ts:169:    case 'artifacts_unavailable':
+src/renderer/src/ssh/ssh-host-server-status-copy.ts:171:        'auto.components.settings.sshHostServer.cause.artifactsUnavailable',
+src/main/ssh/host-server/ssh-host-server-on-connect.ts:181:    return { route: 'unserved', reason: 'tavrod_unavailable', detail: 'artifacts_unavailable' }
+src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts:71:  const templateDir = options.templateDir ?? resolveTavrodTemplateDir()
+src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts:312:export function hasTavrodTemplate(): boolean {
+src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts:316:function resolveTavrodTemplateDir(): string {
+
+== Storage key references ==
+4:const EDGE_GAP_X = 8
+5:const EDGE_GAP_Y = 6
+6:const DRAG_MARGIN_X = EDGE_GAP_X
+7:const DRAG_MARGIN_BOTTOM = EDGE_GAP_Y
+12:  'tavro-floating-terminal-trigger-position-v3'
+13:export const LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS = [
+14:  'tavro-floating-terminal-trigger-position-v2',
+15:  'tavro-floating-terminal-trigger-position-v1'
+83:    offsetX: EDGE_GAP_X,
+84:    offsetY: EDGE_GAP_Y
+241:  for (const key of LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS) {
