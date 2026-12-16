@@ -435,3 +435,40 @@ test('main-process global fetch capture routes authenticated non-loopback HTTP t
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('capture upstream policies expose configured proxy and unsupported system policy', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'tavro-network-policies-'))
+  const configured = new NetworkService(join(directory, 'configured.json'), {
+    proxySettings: () => ({
+      httpProxyUrl: 'http://proxy.example:3128',
+      httpProxyBypassRules: ''
+    }),
+    env: {},
+    systemProxy: async () => ({ kind: 'none' }),
+    attributeOwners: false
+  })
+  const pac = new NetworkService(join(directory, 'pac.json'), {
+    proxySettings: () => null,
+    env: {},
+    systemProxy: async () => ({ kind: 'unsupported', reason: 'pac' }),
+    attributeOwners: false
+  })
+  try {
+    await configured.start()
+    expect(await configured.captureRoutingSupported()).toBe(true)
+    expect(await configured.captureUpstreamPolicies()).toEqual({
+      http: { kind: 'http', proxyUrl: 'http://proxy.example:3128', bypassRules: '' },
+      https: { kind: 'http', proxyUrl: 'http://proxy.example:3128', bypassRules: '' }
+    })
+    await pac.start()
+    expect(await pac.captureRoutingSupported()).toBe(false)
+    expect(await pac.captureUpstreamPolicies()).toEqual({
+      http: { kind: 'unsupported', reason: 'system-proxy-pac' },
+      https: { kind: 'unsupported', reason: 'system-proxy-pac' }
+    })
+  } finally {
+    await configured.close()
+    await pac.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+})

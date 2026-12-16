@@ -1,21 +1,30 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as waitForProcess } from 'node:timers/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+type FakePolicy =
+  | { kind: 'none' }
+  | { kind: 'http'; proxyUrl: string; bypassRules: string }
+  | { kind: 'unsupported'; reason: string }
+
+type FakeNetwork = {
+  protectionActive: boolean
+  captureRoutingSupported: () => Promise<boolean>
+  captureUpstreamPolicies: () => Promise<{ http: FakePolicy; https: FakePolicy }>
+  ownsEndpoint: (value: string) => boolean
+  start: () => Promise<void>
+  withExecutorDownload: <T>(
+    onDownload: () => void,
+    run: (endpoint: string) => Promise<T>
+  ) => Promise<T>
+}
+
+const NO_POLICY = { http: { kind: 'none' as const }, https: { kind: 'none' as const } }
+
 const state = vi.hoisted(() => ({
-  network: undefined as
-    | {
-        protectionActive: boolean
-        capturePolicySupportedSync: () => boolean
-        start: () => Promise<void>
-        withExecutorDownload: <T>(
-          onDownload: () => void,
-          run: (endpoint: string) => Promise<T>
-        ) => Promise<T>
-      }
-    | undefined
+  network: undefined as FakeNetwork | undefined
 }))
 
 vi.mock('../network/managed/network-desktop', () => ({
@@ -40,6 +49,21 @@ function writeUpdater(body: string): string {
   writeFileSync(program, ['#!/bin/sh', body].join('\n'))
   chmodSync(program, 0o755)
   return program
+}
+
+function fakeNetwork(overrides: Partial<FakeNetwork> = {}): FakeNetwork {
+  return {
+    protectionActive: false,
+    captureRoutingSupported: async () => true,
+    captureUpstreamPolicies: async () => NO_POLICY,
+    ownsEndpoint: () => false,
+    start: async () => {},
+    withExecutorDownload: async <T>(
+      _onDownload: () => void,
+      run: (endpoint: string) => Promise<T>
+    ) => run('http://127.0.0.1:59999'),
+    ...overrides
+  }
 }
 
 describe('runAgentCliUpdater', () => {
@@ -135,9 +159,19 @@ describe('runAgentCliUpdater', () => {
       const endpoint = 'http://127.0.0.1:59999'
       let startCalls = 0
       let downloadCalls = 0
-      state.network = {
-        protectionActive: false,
-        capturePolicySupportedSync: () => true,
+      state.network = fakeNetwork({
+        captureUpstreamPolicies: async () => ({
+          http: {
+            kind: 'http',
+            proxyUrl: 'http://main-policy.invalid:8080',
+            bypassRules: ''
+          },
+          https: {
+            kind: 'http',
+            proxyUrl: 'http://main-policy.invalid:8080',
+            bypassRules: ''
+          }
+        }),
         start: async () => {
           startCalls += 1
         },
@@ -153,7 +187,7 @@ describe('runAgentCliUpdater', () => {
             clearInterval(timer)
           }
         }
-      }
+      })
       const program = writeUpdater(
         [
           'printf "HTTPS_PROXY=%s\\n" "${HTTPS_PROXY-}"',
@@ -161,6 +195,7 @@ describe('runAgentCliUpdater', () => {
           'printf "ALL_PROXY=%s\\n" "${ALL_PROXY-}"',
           'printf "NO_PROXY=%s\\n" "${NO_PROXY-}"',
           'printf "CLAUDE_CODE_HTTPS_PROXY=%s\\n" "${CLAUDE_CODE_HTTPS_PROXY-}"',
+          'printf "CLAUDE_CODE_HTTP_PROXY=%s\\n" "${CLAUDE_CODE_HTTP_PROXY-}"',
           'printf "ANTHROPIC_BASE_URL=%s\\n" "${ANTHROPIC_BASE_URL-}"',
           'while [ ! -f "$STOP_FILE" ]; do sleep 0.03; done'
         ].join('\n')
@@ -175,6 +210,8 @@ describe('runAgentCliUpdater', () => {
         cwd: dir,
         env: {
           PATH: process.env.PATH ?? '',
+          HTTPS_PROXY: 'http://main-policy.invalid:8080',
+          claude_code_https_proxy: 'http://main-policy.invalid:8080',
           ANTHROPIC_BASE_URL: 'https://relay.invalid',
           STOP_FILE: stopFile
         },
@@ -208,6 +245,7 @@ describe('runAgentCliUpdater', () => {
           `ALL_PROXY=${endpoint}`,
           'NO_PROXY=localhost,127.0.0.1,::1',
           `CLAUDE_CODE_HTTPS_PROXY=${endpoint}`,
+          `CLAUDE_CODE_HTTP_PROXY=${endpoint}`,
           'ANTHROPIC_BASE_URL=',
           ''
         ].join('\n')
@@ -215,6 +253,221 @@ describe('runAgentCliUpdater', () => {
       expect(progress[0]).toBe(10)
     },
     20_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'keeps the original proxy environment when capture routing is unsupported',
+    async () => {
+      let startCalls = 0
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        captureRoutingSupported: async () => false,
+        start: async () => {
+          startCalls += 1
+        },
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          run: (url: string) => Promise<T>
+        ) => {
+          downloadCalls += 1
+          return run('http://127.0.0.1:59999')
+        }
+      })
+      const program = writeUpdater(
+        [
+          'printf "HTTPS_PROXY=%s\\n" "${HTTPS_PROXY-}"',
+          'printf "claude_code_https_proxy=%s\\n" "${claude_code_https_proxy-}"'
+        ].join('\n')
+      )
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: {
+          PATH: process.env.PATH ?? '',
+          HTTPS_PROXY: 'http://child-only.invalid:9000',
+          claude_code_https_proxy: 'http://child-claude.invalid:9001'
+        }
+      })
+
+      expect(startCalls).toBe(1)
+      expect(downloadCalls).toBe(0)
+      expect(result.code).toBe(0)
+      expect(result.stdout).toBe(
+        [
+          'HTTPS_PROXY=http://child-only.invalid:9000',
+          'claude_code_https_proxy=http://child-claude.invalid:9001',
+          ''
+        ].join('\n')
+      )
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'keeps the original proxy environment when a child-only proxy is outside the capture policy',
+    async () => {
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        captureUpstreamPolicies: async () => ({
+          http: { kind: 'http', proxyUrl: 'http://main-policy.invalid:8080', bypassRules: '' },
+          https: { kind: 'http', proxyUrl: 'http://main-policy.invalid:8080', bypassRules: '' }
+        }),
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          run: (url: string) => Promise<T>
+        ) => {
+          downloadCalls += 1
+          return run('http://127.0.0.1:59999')
+        }
+      })
+      const program = writeUpdater(
+        [
+          'printf "HTTPS_PROXY=%s\\n" "${HTTPS_PROXY-}"',
+          'printf "CLAUDE_CODE_HTTP_PROXY=%s\\n" "${CLAUDE_CODE_HTTP_PROXY-}"'
+        ].join('\n')
+      )
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: {
+          PATH: process.env.PATH ?? '',
+          HTTPS_PROXY: 'http://child-only.invalid:9000',
+          CLAUDE_CODE_HTTP_PROXY: 'http://child-http.invalid:9002'
+        }
+      })
+
+      expect(downloadCalls).toBe(0)
+      expect(result.code).toBe(0)
+      expect(result.stdout).toBe(
+        [
+          'HTTPS_PROXY=http://child-only.invalid:9000',
+          'CLAUDE_CODE_HTTP_PROXY=http://child-http.invalid:9002',
+          ''
+        ].join('\n')
+      )
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'recognizes a managed capture proxy in the updater env as covered',
+    async () => {
+      const endpoint = 'http://127.0.0.1:59999'
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        ownsEndpoint: (value) => value.includes('127.0.0.1:43111'),
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          run: (url: string) => Promise<T>
+        ) => {
+          downloadCalls += 1
+          return run(endpoint)
+        }
+      })
+      const program = writeUpdater('printf "HTTPS_PROXY=%s\\n" "${HTTPS_PROXY-}"')
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: {
+          PATH: process.env.PATH ?? '',
+          HTTPS_PROXY: 'http://tavro-claude:secret@127.0.0.1:43111'
+        }
+      })
+
+      expect(downloadCalls).toBe(1)
+      expect(result.code).toBe(0)
+      expect(result.stdout).toBe(`HTTPS_PROXY=${endpoint}\n`)
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'falls back to the original environment when the temporary listener fails',
+    async () => {
+      let startCalls = 0
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        start: async () => {
+          startCalls += 1
+        },
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          _run: (url: string) => Promise<T>
+        ) => {
+          downloadCalls += 1
+          throw new Error('listen EADDRINUSE')
+        }
+      })
+      const program = writeUpdater(
+        [
+          'printf "HTTPS_PROXY=%s\\n" "${HTTPS_PROXY-}"',
+          'printf "KEEP_ME=%s\\n" "${KEEP_ME-}"'
+        ].join('\n')
+      )
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: { PATH: process.env.PATH ?? '', KEEP_ME: 'yes' }
+      })
+
+      expect(startCalls).toBe(1)
+      expect(downloadCalls).toBe(1)
+      expect(result.code).toBe(0)
+      expect(result.stdout).toBe('HTTPS_PROXY=\nKEEP_ME=yes\n')
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'stays fail-closed when the temporary listener fails under strict protection',
+    async () => {
+      state.network = fakeNetwork({
+        protectionActive: true,
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          _run: (url: string) => Promise<T>
+        ) => {
+          throw new Error('listen EADDRINUSE')
+        }
+      })
+      const program = writeUpdater('touch "$MARKER"')
+      const marker = join(dir, 'marker')
+
+      await expect(
+        runAgentCliUpdater({
+          program,
+          args: ['update'],
+          cwd: dir,
+          env: { PATH: process.env.PATH ?? '', MARKER: marker }
+        })
+      ).rejects.toThrow('listen EADDRINUSE')
+      expect(existsSync(marker)).toBe(false)
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'does not split a percentage across stdout and stderr',
+    async () => {
+      const program = writeUpdater(
+        ['printf "stdout 4"', 'sleep 0.1', 'printf "8%%" >&2', 'sleep 0.1'].join('\n')
+      )
+      const progress: number[] = []
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: { PATH: process.env.PATH ?? '' },
+        onProgress: (percent) => progress.push(percent)
+      })
+
+      expect(result.code).toBe(0)
+      expect(progress).not.toContain(48)
+    }
   )
 
   it.skipIf(process.platform === 'win32')(

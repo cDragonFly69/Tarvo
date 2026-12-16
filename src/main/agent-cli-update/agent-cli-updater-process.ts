@@ -3,10 +3,13 @@
 import { runProcess, spawnProcess } from '@tavro/process-host'
 import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
 import {
-  extractProgressPercent,
+  createProgressPercentReader,
   type AgentCliUpdateProgressStage
 } from './agent-cli-update-progress'
-import { sanitizeAgentCliUpdaterEnvironment } from './agent-cli-updater-environment'
+import {
+  hasUncoveredUpdaterProxy,
+  sanitizeAgentCliUpdaterEnvironment
+} from './agent-cli-updater-environment'
 
 // One waiting on a prompt goes quiet; npm can also stay quiet while it installs, so this is generous.
 export const UPDATER_IDLE_MS = 3 * 60_000
@@ -39,27 +42,69 @@ type UpdaterSpec = {
 }
 
 export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun> {
+  const runDirect = (): Promise<UpdaterRun> =>
+    runUpdater({ ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env) })
   const network = getManagedNetworkIfConfigured()
-  if (!network || (!network.protectionActive && !network.capturePolicySupportedSync())) {
-    return runUpdater({ ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env) })
+  if (!network) {
+    return runDirect()
   }
   if (!network.protectionActive) {
     try {
       await network.start()
     } catch (error) {
       console.warn('[agent-cli-update] Managed proxy unavailable; running updater directly:', error)
-      return runUpdater({ ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env) })
+      return runDirect()
+    }
+    const routingSupported = await network.captureRoutingSupported().catch((error: unknown) => {
+      console.warn(
+        '[agent-cli-update] Capture routing check failed; running updater directly:',
+        error
+      )
+      return false
+    })
+    if (!routingSupported) {
+      return runDirect()
+    }
+    try {
+      const policies = await network.captureUpstreamPolicies()
+      if (hasUncoveredUpdaterProxy(spec.env, (value) => network.ownsEndpoint(value), policies)) {
+        return runDirect()
+      }
+    } catch (error) {
+      console.warn(
+        '[agent-cli-update] Capture routing policy unavailable; running updater directly:',
+        error
+      )
+      return runDirect()
     }
   }
   const activity: UpdaterDownloadActivity = { lastDownloadAt: -Infinity }
-  return network.withExecutorDownload(
-    () => {
-      activity.lastDownloadAt = performance.now()
-      activity.onDownload?.()
-    },
-    (endpoint) =>
-      runUpdater({ ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env, endpoint) }, activity)
-  )
+  let updaterStarted = false
+  try {
+    return await network.withExecutorDownload(
+      () => {
+        activity.lastDownloadAt = performance.now()
+        activity.onDownload?.()
+      },
+      (endpoint) => {
+        updaterStarted = true
+        return runUpdater(
+          { ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env, endpoint) },
+          activity
+        )
+      }
+    )
+  } catch (error) {
+    if (updaterStarted || network.protectionActive) {
+      // Strict protection stays fail-closed instead of falling back to a direct child.
+      throw error
+    }
+    console.warn(
+      '[agent-cli-update] Temporary proxy listener unavailable; running updater directly:',
+      error
+    )
+    return runDirect()
+  }
 }
 
 async function runUpdater(
@@ -71,7 +116,10 @@ async function runUpdater(
   let idle: ReturnType<typeof setTimeout> | undefined
   let afterExit: ReturnType<typeof setTimeout> | undefined
   let reportedPercent = 10
-  let progressTail = ''
+  const progressReaders = {
+    stdout: createProgressPercentReader(),
+    stderr: createProgressPercentReader()
+  }
   let lastDownloadReportAt = -Infinity
   const reportDownloadHeartbeat = (): void => {
     const now = performance.now()
@@ -106,16 +154,13 @@ async function runUpdater(
     clearTimeout(idle)
     idle = setTimeout(checkIdle, UPDATER_IDLE_MS)
   }
-  const handleChunk = (chunk: Buffer | string): void => {
+  const handleChunk = (stream: 'stdout' | 'stderr', chunk: Buffer | string): void => {
     quiet()
     if (!spec.onProgress) {
       return
     }
     const text = typeof chunk === 'string' ? chunk : chunk.toString('utf8')
-    const parsed = extractProgressPercent(progressTail + text)
-    // Carry only a trailing number so a percentage split across chunks still parses.
-    const trailingNumber = /(?:^|\D)(\d{1,3}(?:\.\d{1,3})?)\s*$/.exec(text)
-    progressTail = parsed === null ? (trailingNumber?.[1] ?? '') : ''
+    const parsed = progressReaders[stream].read(text)
     if (parsed !== null) {
       const next = Math.min(92, Math.max(reportedPercent, parsed))
       if (next > reportedPercent) {
@@ -144,8 +189,8 @@ async function runUpdater(
         // Spawned here, as runProcess would, so its output and exit can be watched as they happen.
         launch: (launchSpec) => {
           const child = spawnProcess(launchSpec)
-          child.stdout?.on('data', handleChunk)
-          child.stderr?.on('data', handleChunk)
+          child.stdout?.on('data', (chunk) => handleChunk('stdout', chunk))
+          child.stderr?.on('data', (chunk) => handleChunk('stderr', chunk))
           child.once('exit', () => {
             clearTimeout(idle)
             afterExit = setTimeout(

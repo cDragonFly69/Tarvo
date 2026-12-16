@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeAgentCliUpdaterEnvironment } from './agent-cli-updater-environment'
+import {
+  hasUncoveredUpdaterProxy,
+  sanitizeAgentCliUpdaterEnvironment
+} from './agent-cli-updater-environment'
+
+const noPolicy = {
+  http: { kind: 'none' as const },
+  https: { kind: 'none' as const }
+}
 
 describe('sanitizeAgentCliUpdaterEnvironment', () => {
   it('keeps proxy aliases and strips relay credentials and update-disable switches', () => {
@@ -15,7 +23,8 @@ describe('sanitizeAgentCliUpdaterEnvironment', () => {
       ANTHROPIC_MODEL: 'relay-model',
       CLAUDE_CODE_USE_BEDROCK: '1',
       CLAUDE_CODE_OAUTH_TOKEN: 'secret',
-      CLAUDE_CODE_HTTPS_PROXY: 'http://stale.invalid:9',
+      claude_code_https_proxy: 'http://stale.invalid:9',
+      CLAUDE_CODE_HTTP_PROXY: 'http://stale-http.invalid:10',
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
       DISABLE_AUTOUPDATER: '1',
       DISABLE_UPDATES: '1',
@@ -39,7 +48,8 @@ describe('sanitizeAgentCliUpdaterEnvironment', () => {
       ALL_PROXY: 'http://all.local:8082',
       NO_PROXY: 'registry.npmjs.org',
       no_proxy: 'registry.npmjs.org',
-      CLAUDE_CODE_HTTPS_PROXY: 'http://stale.invalid:9',
+      claude_code_https_proxy: 'http://stale.invalid:9',
+      CLAUDE_CODE_HTTP_PROXY: 'http://stale-http.invalid:10',
       CLAUDE_CONFIG_DIR: '/tmp/claude-config'
     })
   })
@@ -54,7 +64,10 @@ describe('sanitizeAgentCliUpdaterEnvironment', () => {
         NO_PROXY: '*',
         ANTHROPIC_BASE_URL: 'https://relay.invalid',
         DISABLE_AUTOUPDATER: '1',
-        CLAUDE_CODE_HTTPS_PROXY: 'http://stale.invalid:9',
+        claude_code_https_proxy: 'http://stale.invalid:9',
+        Claude_Code_Http_Proxy: 'http://stale-http.invalid:10',
+        CLAUDE_CODE_ALL_PROXY: 'socks5://stale-all.invalid:11',
+        CLAUDE_CODE_NO_PROXY: 'stale.invalid',
         KEEP_ME: 'yes'
       },
       'http://127.0.0.1:59999'
@@ -71,7 +84,64 @@ describe('sanitizeAgentCliUpdaterEnvironment', () => {
       all_proxy: 'http://127.0.0.1:59999',
       NO_PROXY: 'localhost,127.0.0.1,::1',
       no_proxy: 'localhost,127.0.0.1,::1',
-      CLAUDE_CODE_HTTPS_PROXY: 'http://127.0.0.1:59999'
+      CLAUDE_CODE_HTTPS_PROXY: 'http://127.0.0.1:59999',
+      CLAUDE_CODE_HTTP_PROXY: 'http://127.0.0.1:59999',
+      CLAUDE_CODE_ALL_PROXY: 'http://127.0.0.1:59999',
+      CLAUDE_CODE_NO_PROXY: 'localhost,127.0.0.1,::1'
     })
+  })
+})
+
+describe('hasUncoveredUpdaterProxy', () => {
+  it('reports a child-only proxy the capture policy does not use', () => {
+    expect(
+      hasUncoveredUpdaterProxy(
+        {
+          HTTPS_PROXY: 'http://child-only.invalid:9000',
+          claude_code_https_proxy: 'http://child-claude.invalid:9001'
+        },
+        () => false,
+        noPolicy
+      )
+    ).toBe(true)
+  })
+
+  it('accepts a proxy matching the capture policy or pointing at a managed endpoint', () => {
+    const policies = {
+      http: { kind: 'http' as const, proxyUrl: 'http://main.invalid:8080', bypassRules: '' },
+      https: { kind: 'http' as const, proxyUrl: 'http://main.invalid:8080', bypassRules: '' }
+    }
+    expect(
+      hasUncoveredUpdaterProxy(
+        {
+          HTTP_PROXY: 'http://main.invalid:8080/',
+          https_proxy: 'http://main.invalid:8080',
+          NO_PROXY: '*'
+        },
+        () => false,
+        policies
+      )
+    ).toBe(false)
+    expect(
+      hasUncoveredUpdaterProxy(
+        { HTTPS_PROXY: 'http://tavro-claude:secret@127.0.0.1:43111' },
+        (value) => value.includes('127.0.0.1:43111'),
+        noPolicy
+      )
+    ).toBe(false)
+    expect(
+      hasUncoveredUpdaterProxy(
+        { CLAUDE_CODE_NO_PROXY: 'localhost,127.0.0.1', claude_code_no_proxy: '*' },
+        () => false,
+        noPolicy
+      )
+    ).toBe(false)
+  })
+
+  it('treats invalid or unsupported proxy values as uncovered', () => {
+    expect(hasUncoveredUpdaterProxy({ HTTPS_PROXY: 'not a url' }, () => false, noPolicy)).toBe(true)
+    expect(
+      hasUncoveredUpdaterProxy({ ALL_PROXY: 'socks5://socks.invalid:1080' }, () => false, noPolicy)
+    ).toBe(true)
   })
 })

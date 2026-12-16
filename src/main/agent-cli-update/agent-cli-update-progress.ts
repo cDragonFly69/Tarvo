@@ -37,6 +37,7 @@ export function onAgentCliUpdateProgress(
 }
 
 const PERCENT_PATTERN = /(\d{1,3}(?:\.\d+)?)\s*%/g
+const TRAILING_PERCENT_PREFIX = /(?:^|\D)(\d{1,3}(?:\.\d{0,3})?)\s*$/
 
 /** Extract the latest 0..99 percentage printed by a CLI updater chunk, or null when absent. */
 export function extractProgressPercent(text: string): number | null {
@@ -48,6 +49,18 @@ export function extractProgressPercent(text: string): number | null {
     }
   }
   return latest
+}
+
+/** Incremental percentage reader for one output stream; its carry never leaks into another stream. */
+export function createProgressPercentReader(): { read(text: string): number | null } {
+  let carry = ''
+  return {
+    read(text: string): number | null {
+      const parsed = extractProgressPercent(carry + text)
+      carry = TRAILING_PERCENT_PREFIX.exec(text)?.[1] ?? ''
+      return parsed
+    }
+  }
 }
 
 export function detectAgentCliInstallSource(realPath: string): AgentCliInstallSource {

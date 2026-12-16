@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { once } from 'node:events'
 import { createWriteStream } from 'node:fs'
 import { chmod, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -47,6 +48,7 @@ async function downloadArchiveOnce(
     controller.abort()
   }, DOWNLOAD_TIMEOUT_MS)
   armStallTimer()
+  let responseBody: ReadableStream<Uint8Array> | null = null
   try {
     const response = await getMainHttpClient().fetch(url, {
       signal: controller.signal
@@ -59,16 +61,27 @@ async function downloadArchiveOnce(
         output: `Antigravity CLI download failed (HTTP ${response.status}).`
       }
     }
+    responseBody = response.body
     armStallTimer()
     const headerLength = Number(response.headers.get('content-length') ?? 0)
     const totalBytes =
       Number.isFinite(headerLength) && headerLength > 0 ? headerLength : fallbackTotalBytes
     const hash = createHash('sha512')
-    const writer = createWriteStream(archivePath)
-    let received = 0
-    let lastReported = 8
-    const reader = response.body.getReader()
+    const reader = responseBody.getReader()
+    let writer: ReturnType<typeof createWriteStream> | undefined
+    let removeWriterErrorListener: (() => void) | undefined
+    let writerError: Error | undefined
     try {
+      const stream = createWriteStream(archivePath)
+      writer = stream
+      const recordWriterError = (error: Error): void => {
+        writerError ??= error
+        controller.abort()
+      }
+      stream.on('error', recordWriterError)
+      removeWriterErrorListener = () => stream.off('error', recordWriterError)
+      let received = 0
+      let lastReported = 8
       while (true) {
         const { done, value } = await reader.read()
         if (done) {
@@ -78,12 +91,15 @@ async function downloadArchiveOnce(
           continue
         }
         armStallTimer()
+        if (writerError) {
+          throw writerError
+        }
         hash.update(value)
-        if (!writer.write(value)) {
-          await new Promise<void>((resolve, reject) => {
-            writer.once('drain', resolve)
-            writer.once('error', reject)
-          })
+        if (!stream.write(value)) {
+          await once(stream, 'drain', { signal: controller.signal })
+        }
+        if (writerError) {
+          throw writerError
         }
         received += value.byteLength
         if (totalBytes > 0) {
@@ -94,18 +110,25 @@ async function downloadArchiveOnce(
           }
         }
       }
-      await new Promise<void>((resolve, reject) => {
-        writer.once('error', reject)
-        writer.end(() => resolve())
-      })
+      if (writerError) {
+        throw writerError
+      }
+      const finished = once(stream, 'finish', { signal: controller.signal })
+      stream.end()
+      await finished
     } catch (error: unknown) {
-      writer.destroy()
-      throw error
+      writer?.destroy()
+      await reader.cancel().catch(() => undefined)
+      throw writerError ?? error
     } finally {
+      removeWriterErrorListener?.()
       reader.releaseLock()
     }
     return { ok: true, digest: hash.digest('hex').toLowerCase() }
   } catch (error: unknown) {
+    if (responseBody && !responseBody.locked) {
+      await responseBody.cancel().catch(() => undefined)
+    }
     const output = stalled
       ? 'Antigravity CLI download stopped receiving data.'
       : timedOut

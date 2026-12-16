@@ -1,5 +1,27 @@
+import { normalizeProxyUrl } from '../../shared/network/network-proxy'
 import { STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV } from '../../shared/agent-launch/startup/agent-startup-update-prompt'
-import { managedProxyEnvironment } from '../network/managed/proxy-environment'
+import { isNetworkProxyEnvKey, managedProxyEnvironment } from '../network/managed/proxy-environment'
+import type { CaptureUpstreamPolicy } from '../network/managed/capture-route'
+
+const CLAUDE_CODE_PROXY_KEYS = [
+  'CLAUDE_CODE_HTTPS_PROXY',
+  'CLAUDE_CODE_HTTP_PROXY',
+  'CLAUDE_CODE_ALL_PROXY',
+  'CLAUDE_CODE_NO_PROXY'
+] as const
+const claudeCodeProxyKeys = new Set<string>(CLAUDE_CODE_PROXY_KEYS)
+
+export function isClaudeCodeProxyEnvKey(key: string): boolean {
+  return claudeCodeProxyKeys.has(key.toUpperCase())
+}
+
+function isProxyUrlEnvKey(key: string): boolean {
+  const normalized = key.toUpperCase()
+  if (normalized === 'NO_PROXY' || normalized === 'CLAUDE_CODE_NO_PROXY') {
+    return false
+  }
+  return isNetworkProxyEnvKey(key) || claudeCodeProxyKeys.has(normalized)
+}
 
 // Launch-time switches keep update screens quiet, but an explicit update must be allowed to run.
 const UPDATE_DISABLING_KEYS = new Set(
@@ -49,9 +71,46 @@ export function sanitizeAgentCliUpdaterEnvironment(
   if (!managedProxyEndpoint) {
     return sanitized
   }
-  // Claude's own proxy override would otherwise bypass the managed listener and its progress tracking.
+  const withoutClaudeProxy = Object.fromEntries(
+    Object.entries(sanitized).filter(([key]) => !isClaudeCodeProxyEnvKey(key))
+  )
+  // Claude's own proxy overrides would otherwise bypass the managed listener and its progress tracking.
+  const managed = managedProxyEnvironment(withoutClaudeProxy, managedProxyEndpoint)
   return {
-    ...managedProxyEnvironment(sanitized, managedProxyEndpoint),
-    CLAUDE_CODE_HTTPS_PROXY: managedProxyEndpoint
+    ...managed,
+    CLAUDE_CODE_HTTPS_PROXY: managedProxyEndpoint,
+    CLAUDE_CODE_HTTP_PROXY: managedProxyEndpoint,
+    CLAUDE_CODE_ALL_PROXY: managedProxyEndpoint,
+    CLAUDE_CODE_NO_PROXY: managed.NO_PROXY ?? ''
   }
+}
+
+/** True when the updater env names a proxy the managed capture route does not use. */
+export function hasUncoveredUpdaterProxy(
+  env: Readonly<Record<string, string>>,
+  ownsEndpoint: (value: string) => boolean,
+  policies: { http: CaptureUpstreamPolicy; https: CaptureUpstreamPolicy }
+): boolean {
+  const managedProxyUrls = new Set<string>()
+  for (const policy of [policies.http, policies.https]) {
+    if (policy.kind === 'http') {
+      managedProxyUrls.add(policy.proxyUrl)
+    }
+  }
+  for (const [key, raw] of Object.entries(env)) {
+    if (!isProxyUrlEnvKey(key) || !raw.trim()) {
+      continue
+    }
+    const normalized = normalizeProxyUrl(raw)
+    if (!normalized.ok || !normalized.value) {
+      return true
+    }
+    if (ownsEndpoint(raw) || ownsEndpoint(normalized.value)) {
+      continue
+    }
+    if (!managedProxyUrls.has(normalized.value)) {
+      return true
+    }
+  }
+  return false
 }
