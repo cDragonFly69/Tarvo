@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
-
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { NativeChatMessageList } from '../../NativeChatMessageList'
+import {
+  NativeChatThinkingMotion,
+  ThinkingVisibleContext,
+  nextThinkingIndex
+} from './NativeChatThinkingMotion'
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
@@ -26,6 +32,8 @@ describe('native chat thinking style', () => {
     [{ agent: 'codex' }, 'gpt'],
     [{ model: ' GPT-5.4 ' }, 'gpt'],
     [{ provider: 'OpenAI' }, 'gpt'],
+    [{ provider: 'xAI' }, 'grok'],
+    [{ model: 'x-ai/grok-4' }, 'grok'],
     [{ agent: 'dsh' }, 'deepseek'],
     [{ agent: 'claude', provider: 'DeepSeek' }, 'deepseek'],
     [{ agent: 'claude', provider: 'Anthropic', model: 'deepseek-flash' }, 'deepseek'],
@@ -81,20 +89,13 @@ describe('native chat thinking presentation', () => {
   )
 
   it.each([
-    ['claude', 'sonnet', 'claude', 'Thinking', 'Thought', 'native-chat-thinking-pulse'],
-    ['codex', 'gpt-5', 'gpt', 'Working', 'Worked', 'native-chat-tool-run-sparkle'],
-    ['claude', 'deepseek-flash', 'deepseek', 'Reasoning', 'Reasoned', 'native-chat-thinking-pulse'],
-    [
-      'other',
-      'custom',
-      'default',
-      'Thinking and executing',
-      'Finished thinking and executing',
-      'native-chat-thinking-pulse'
-    ]
+    ['claude', 'sonnet', 'claude', 'Thinking', 'Thought'],
+    ['codex', 'gpt-5', 'gpt', 'Working', 'Worked'],
+    ['claude', 'deepseek-flash', 'deepseek', 'Reasoning', 'Reasoned'],
+    ['other', 'custom', 'default', 'Thinking and executing', 'Finished thinking and executing']
   ] as const)(
     'keeps the %s / %s timeline with readable text-sm and stops motion on completion',
-    (agent, model, style, active, settled, motion) => {
+    (agent, model, style, active, settled) => {
       const view = (live: boolean) => (
         <NativeChatAgentContext value={agent}>
           <NativeChatThinkingStyleContext value={resolveNativeChatThinkingStyle({ agent, model })}>
@@ -116,7 +117,7 @@ describe('native chat thinking presentation', () => {
           .querySelector('[data-native-chat-thinking]')
           ?.getAttribute('data-native-chat-thinking')
       ).toBe(style)
-      expect(container.querySelector(`svg.${motion}`)).not.toBeNull()
+      expect(container.querySelector(`canvas[data-thinking-motion="${style}"]`)).not.toBeNull()
       expect(container.querySelector('.native-chat-tool-run-timeline')).not.toBeNull()
       expect(container.querySelector('.native-chat-tool-run-timeline-row')).not.toBeNull()
       expect(container.querySelector('[data-native-chat-tool-run-chip="read"]')?.textContent).toBe(
@@ -124,11 +125,7 @@ describe('native chat thinking presentation', () => {
       )
       rerender(view(false))
       expect(titleEl()?.textContent).toBe(settled)
-      expect(
-        container.querySelector(
-          '.native-chat-thinking-pulse, .native-chat-tool-run-sparkle, .native-chat-tool-run-shimmer'
-        )
-      ).toBeNull()
+      expect(container.querySelector('canvas[data-thinking-motion]')).toBeNull()
     }
   )
 
@@ -195,4 +192,154 @@ describe('native chat thinking presentation', () => {
     rerender(line('Editing files', true))
     expect(getByText('Stopping…')).toBeDefined()
   })
+})
+
+it.each([false, true])('mounts the live transcript and settles with bot identity %s', (bot) => {
+  const view = (working: boolean) => (
+    <TooltipProvider>
+      <NativeChatAgentContext value="codex">
+        <NativeChatMessageList
+          session={{
+            messages: [
+              {
+                id: 'user',
+                role: 'user',
+                source: 'transcript',
+                timestamp: 1,
+                blocks: [{ type: 'text', text: 'Hi' }]
+              }
+            ],
+            agent: 'codex',
+            sessionId: 'motion',
+            status: 'ready',
+            readPhase: 'ready',
+            hasMore: false,
+            loadingEarlier: false,
+            olderHistoryGeneration: 0,
+            loadEarlier: async () => 'exhausted'
+          }}
+          isWorking={working}
+          turnBot={bot ? { name: 'Bot', src: null, fallback: 'B' } : null}
+          expandSignal={false}
+        />
+      </NativeChatAgentContext>
+    </TooltipProvider>
+  )
+  const { container, rerender } = render(view(true))
+  expect(container.querySelector('[data-thinking-motion="gpt"]')).not.toBeNull()
+  rerender(view(false))
+  expect(container.querySelector('[data-thinking-motion]')).toBeNull()
+})
+
+it('rotates without repeating a label', () => {
+  for (let i = 0; i < 4; i++) {
+    const index = nextThinkingIndex(i, 4)
+    expect(index).not.toBe(i)
+    expect(index).toBeGreaterThanOrEqual(0)
+    expect(index).toBeLessThan(4)
+  }
+})
+
+it('cancels the shared frame on every visibility boundary', () => {
+  let intersect: (value: boolean) => void = () => {}
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const pending = new Set<number>()
+  let id = 0
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        intersect = (value) => callback([{ isIntersecting: value }])
+      }
+      observe(canvas: HTMLCanvasElement) {
+        Object.defineProperty(canvas, 'getContext', {
+          value: () => ({
+            canvas,
+            setTransform: vi.fn(),
+            clearRect: vi.fn(),
+            measureText: () => ({ width: 0 })
+          }),
+          configurable: true
+        })
+      }
+      disconnect() {}
+    }
+  )
+  vi.stubGlobal('requestAnimationFrame', () => {
+    pending.add(++id)
+    return id
+  })
+  vi.stubGlobal('cancelAnimationFrame', (token: number) => pending.delete(token))
+  vi.spyOn(window, 'matchMedia').mockReturnValue(motion)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(28)
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const reduced = vi.spyOn(motion, 'matches', 'get').mockReturnValue(false)
+  try {
+    const view = (visible: boolean) => (
+      <ThinkingVisibleContext value={visible}>
+        <NativeChatThinkingMotion style="gpt" label="Thinking" />
+      </ThinkingVisibleContext>
+    )
+    const { rerender, unmount } = render(view(true))
+    intersect(true)
+    expect(pending.size).toBe(1)
+    intersect(false)
+    expect(pending.size).toBe(0)
+    intersect(true)
+    visibility.mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(pending.size).toBe(0)
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(pending.size).toBe(1)
+    reduced.mockReturnValue(true)
+    motion.dispatchEvent(new Event('change'))
+    expect(pending.size).toBe(0)
+    reduced.mockReturnValue(false)
+    motion.dispatchEvent(new Event('change'))
+    expect(pending.size).toBe(1)
+    rerender(view(false))
+    expect(pending.size).toBe(0)
+    rerender(view(true))
+    intersect(true)
+    expect(pending.size).toBe(1)
+    unmount()
+    expect(pending.size).toBe(0)
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('uses the live SSE model until stopping, even under a different session provider', () => {
+  const view = (stopping: boolean) => (
+    <NativeChatAgentContext value="codex">
+      <NativeChatTurnActivityLine
+        line={{
+          thinking: true,
+          stopping,
+          activityText: null,
+          reasoning: stopping
+            ? null
+            : {
+                message: {
+                  id: 'stream',
+                  role: 'reasoning',
+                  source: 'transcript',
+                  blocks: [],
+                  state: 'running',
+                  timestamp: 1,
+                  model: 'grok-4'
+                },
+                markdown: 'A partial thought'
+              }
+        }}
+      />
+    </NativeChatAgentContext>
+  )
+  const { container, rerender } = render(view(false))
+  expect(container.querySelector('[data-thinking-motion="grok"]')).not.toBeNull()
+  rerender(view(true))
+  expect(container.querySelector('[data-thinking-motion]')).toBeNull()
 })

@@ -415,6 +415,7 @@
   --chat-timeline-accent: var(--chat-thinking-deepseek);
 }
 
+[data-native-chat-thinking='grok'],
 [data-native-chat-thinking='default'] {
   --chat-timeline-accent: var(--chat-foreground-faint);
 }
@@ -432,50 +433,6 @@
 .native-chat-commentary,
 .native-chat-tool-run-timeline {
   border-left-color: var(--chat-timeline-rail, var(--chat-code-border));
-}
-
-.native-chat-thinking-pulse {
-  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes native-chat-thinking-pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.native-chat-tool-run-sparkle {
-  transform-origin: center;
-  animation: native-chat-tool-run-sparkle 7s linear infinite;
-}
-
-@keyframes native-chat-tool-run-sparkle {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.native-chat-tool-run-shimmer {
-  background: linear-gradient(
-    105deg,
-    var(--chat-foreground-faint) 30%,
-    var(--chat-timeline-accent, var(--chat-foreground-strong)) 50%,
-    var(--chat-foreground-faint) 70%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: native-chat-tool-run-shimmer 3.4s ease-in-out infinite;
-}
-
-@keyframes native-chat-tool-run-shimmer {
-  0% {
-    background-position: 180% 0;
-  }
-  100% {
-    background-position: -80% 0;
-  }
 }
 
 .native-chat-commentary::before,
@@ -3430,9 +3387,6 @@ html.native-shell .app-layout {
 [data-row-offscreen] .animate-spin,
 [data-row-offscreen] .animate-pulse,
 [data-row-offscreen] .shimmer:not(.shimmer-once),
-[data-row-offscreen] .native-chat-tool-run-sparkle,
-[data-row-offscreen] .native-chat-thinking-pulse,
-[data-row-offscreen] .native-chat-tool-run-shimmer,
 [data-row-offscreen]
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
   animation-play-state: paused;
@@ -3446,17 +3400,8 @@ html.native-shell .app-layout {
   .animate-pulse,
   .worker-dock-dot-grid > *,
   .native-chat-activity-dots > *,
-  .native-chat-tool-run-sparkle,
-  .native-chat-thinking-pulse,
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
     animation: none;
-  }
-
-  .native-chat-tool-run-shimmer {
-    animation: none;
-    background: none;
-    color: var(--chat-foreground-strong);
-    -webkit-text-fill-color: currentColor;
   }
 }
 

@@ -6,7 +6,7 @@ import {
   nativeChatModelBrand
 } from '../../session/options/controls/native-chat-model-brand'
 
-export type NativeChatThinkingStyle = 'gemini' | 'claude' | 'gpt' | 'deepseek' | 'default'
+export type NativeChatThinkingStyle = 'gemini' | 'claude' | 'gpt' | 'grok' | 'deepseek' | 'default'
 type ThinkingSource = { agent?: string; model?: string; provider?: string }
 
 export function resolveNativeChatThinkingStyle(
@@ -34,6 +34,7 @@ export function resolveNativeChatThinkingStyle(
     case 'deepseek':
       return 'deepseek'
     case 'xai':
+      return 'grok'
     case 'zhipu':
     case 'qwen':
     case 'kimi':
@@ -99,6 +100,7 @@ export function nativeChatThinkingLabel(
         ? t('components.native-chat.status.reasoning', 'Reasoning')
         : t('components.native-chat.status.reasoned', 'Reasoned')
     case 'gemini':
+    case 'grok':
     case 'default':
       return undefined
   }

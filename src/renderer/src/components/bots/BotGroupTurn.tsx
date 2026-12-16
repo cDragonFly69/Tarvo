@@ -1,3 +1,9 @@
+import { ThinkingVisibleContext } from '../native-chat/messages/reasoning/NativeChatThinkingMotion'
+import {
+  NativeChatThinkingStyleContext,
+  resolveNativeChatThinkingStyle
+} from '../native-chat/messages/reasoning/native-chat-thinking-style'
+import { NativeChatTurnActivityLine } from '../native-chat/messages/reasoning/NativeChatTurnActivityLine'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
@@ -151,6 +157,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   })
   const subagentOpen = scope.agentId !== null
   const scopeMessages = scope.messages
+  const latestModel = scopeMessages.findLast((message) => message.model || message.provider)
   const subagentHeads = scope.heads
   const expandedKeys = useMemo(
     () => (expanded ? new Set([turn.operationId]) : new Set<string>()),
@@ -290,9 +297,24 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           ) : null}
           {scope.bar}
           {scope.lead}
-          <NativeChatBotAnswerContext value>
-            <NativeChatTranscriptRowStack slots={rows} context={context} />
-          </NativeChatBotAnswerContext>
+          <ThinkingVisibleContext value={isVisible}>
+            <NativeChatThinkingStyleContext
+              value={resolveNativeChatThinkingStyle({
+                agent: turn.agent,
+                model: latestModel?.model,
+                provider: latestModel?.provider
+              })}
+            >
+              <NativeChatBotAnswerContext value>
+                <NativeChatTranscriptRowStack slots={rows} context={context} />
+              </NativeChatBotAnswerContext>
+              {scope.working && scopeMessages.at(-1)?.role !== 'reasoning' ? (
+                <NativeChatTurnActivityLine
+                  line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
+                />
+              ) : null}
+            </NativeChatThinkingStyleContext>
+          </ThinkingVisibleContext>
         </section>
       </NativeChatLinkClickContext>
     </BotGroupTranscriptOwner>
