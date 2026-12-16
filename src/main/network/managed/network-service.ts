@@ -43,7 +43,7 @@ export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
   private activeSettings: ManagedNetworkSettings
-  private readonly capture: NetworkCaptureController
+  readonly capture: NetworkCaptureController
   private readonly routing: ManagedNetworkRouting
   private readonly listeners = new Map<ManagedListenerKey, Server>()
   private readonly directory = new CaptureEndpointDirectory()
@@ -131,15 +131,15 @@ export class NetworkService {
     return this.directory.ownsEndpoint(value)
   }
 
-  capturePolicySupportedSync(): boolean {
-    return this.capture.policySupportedSync()
-  }
-
   async captureRoutingSupported(): Promise<boolean> {
     if (!this.ready || this.closed) {
       return false
     }
     return this.capture.routingSupported()
+  }
+
+  captureUpstreamPolicies() {
+    return this.capture.upstreamPolicies()
   }
 
   async resolveRouteForSource(source: NetworkSource, url: string): Promise<ResolvedHttpRoute> {

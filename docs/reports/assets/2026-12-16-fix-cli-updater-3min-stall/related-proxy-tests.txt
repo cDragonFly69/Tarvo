@@ -1,0 +1,11 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/main/network/managed/capture-proxy-environment.test.ts src/main/network/managed/network-protection.test.ts src/main/network/managed/network-capture.test.ts src/main/network/configured-proxy-child-env.test.ts src/main/agent-cli-update
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-cli-updater-3min-stall
+
+
+ Test Files  11 passed (11)
+      Tests  61 passed (61)
+   Start at  15:29:38
+   Duration  7.63s (tests 96%, transform 2%, import 1%)
+
+EXIT=0

@@ -100,7 +100,7 @@ export function getManagedNetworkIfConfigured(): NetworkService | undefined {
 
 export function captureProxyEndpoint(channel: CaptureChannelKey = 'app'): string | undefined {
   const network = desktopNetwork
-  if (!network || !network.capturePolicySupportedSync()) {
+  if (!network || !network.capture.policySupportedSync()) {
     return undefined
   }
   return network.channelProxyUrl(channel)

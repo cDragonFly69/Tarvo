@@ -9,7 +9,8 @@ import type { CaptureChannelKey } from './capture-channels'
 import {
   resolveCaptureRoute,
   selectCaptureUpstreamPolicy,
-  type CaptureRoute
+  type CaptureRoute,
+  type CaptureUpstreamPolicy
 } from './capture-route'
 import { ProcessOwnerLookup } from './connection-process-owner'
 import { normalizeHost } from './network-policy'
@@ -55,6 +56,18 @@ export class NetworkCaptureController {
         env: this.env
       }).kind !== 'unsupported'
     )
+  }
+
+  async upstreamPolicies(): Promise<{
+    http: CaptureUpstreamPolicy
+    https: CaptureUpstreamPolicy
+  }> {
+    const systemProxy = await this.readSystemProxy()
+    const base = { proxySettings: this.proxySettings(), env: this.env, systemProxy }
+    return {
+      http: selectCaptureUpstreamPolicy({ ...base, targetProtocol: 'http' }),
+      https: selectCaptureUpstreamPolicy({ ...base, targetProtocol: 'https' })
+    }
   }
 
   async routingSupported(): Promise<boolean> {

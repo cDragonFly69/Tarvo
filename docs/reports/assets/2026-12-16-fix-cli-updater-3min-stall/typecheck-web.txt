@@ -1,0 +1,6 @@
+$ npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+EXIT=0

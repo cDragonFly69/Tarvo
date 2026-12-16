@@ -608,6 +608,31 @@
 - **回归测试**：`network-protection.test.ts` 验证并发流量隔离以及成功、失败任务的端口回收；`agent-cli-update-timeout.test.ts` 验证静默进程仍会中止。
 - **重构注意事项**：其他进程的下载不能延长当前任务的等待时间；保留三分钟无活动超时和十分钟总上限。
 
+### BUG-044：CLI 更新停在「Updating to …」三分钟后被看门狗误杀
+
+- **状态**：已修复（`ebfe09473`、`ac5e519f3`）
+- **分类**：CLI 升级器 / 子进程环境 / 下载活动跟踪
+- **现象**：在 Tavro 里更新用户自己的 CLI（如 Claude Code `2.1.346` 到 `2.1.348`）时，界面停在 `Updating to 2.1.348…` 三分钟没有任何输出或进度，随后报 `Stopped after 3 minutes without any output or download progress.`。实际网络可能正在下载，或更新器因环境变量和 stdin 挂起。
+- **根因**：
+  1. 之前的受管执行器下载跟踪只在严格代理模式开启时生效（见 BUG-035）。默认的捕获模式或普通代理模式下，更新器子进程使用捕获代理或配置代理下载，但看门狗只监听 stdout/stderr，下载字节不会刷新活动时间，大文件在慢速链路上超过三分钟就被误判为卡死。
+  2. 捕获模式注入给子进程的是带随机凭据的本地代理地址，部分原生更新器不发送代理认证而阻塞；同时未忽略 stdin，也未清洗启动期注入的 `DISABLE_AUTOUPDATER`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等更新禁用变量，以及 CC Switch 的 `ANTHROPIC_*` / `OPENAI_*` 中转环境，可能让官方更新器访问错误域名或静默等待。
+  3. 进度解析只按单块数据匹配百分号，stdout/stderr 共用尾部缓冲会跨流拼出虚假百分比，遇到 `
+     ` 刷新、跨 chunk 拆分或小数点拆分时也可能丢进度；下载期间也没有心跳推进界面百分比。
+  4. 受管捕获路由可能在 macOS PAC/SOCKS5 系统代理或子进程独有代理下静默退回直连，而更新器独有代理被改写到受管端口后丢失；非严格模式的临时监听失败也缺少安全回退。
+  5. Antigravity 直连下载只有整体八分钟超时，没有无数据停顿超时；反压等待每次重新挂 error 监听器会累积，异常/超时退出时也没有显式取消 response.body；失败提示没有网络、代理或手动运行命令指引。
+- **修复方案**：
+  - `src/main/agent-cli-update/agent-cli-updater-process.ts`：非严格模式先启动受管网络并检查 `await network.captureRoutingSupported()`，再读取 `captureUpstreamPolicies()` 与 `hasUncoveredUpdaterProxy()`；发现子进程独有代理或主策略未覆盖代理时保留原始代理环境直接运行。受管路由可用时把更新器挂到 `withExecutorDownload` 临时执行器端口，代理转发字节刷新空闲计时和进度心跳；临时监听创建失败时非严格模式回退原始环境，严格模式保持失败关闭。子进程使用 `stdio: ['ignore', 'pipe', 'pipe']`，stdout/stderr 各自维护独立百分比读取器，超时信息补充网络、代理与手动命令提示。
+  - `src/main/agent-cli-update/agent-cli-updater-environment.ts`：复用 `STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV` 汇总各 CLI 的更新禁用变量，清除 `ANTHROPIC_*`、CC Switch/中转路由、第三方 API 密钥和 `DISABLE_AUTOUPDATER`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等；保留标准 HTTP/HTTPS/ALL/NO_PROXY 大小写变体；大小写不敏感地清理并改写 `CLAUDE_CODE_HTTPS_PROXY`、`CLAUDE_CODE_HTTP_PROXY`、`CLAUDE_CODE_ALL_PROXY`、`CLAUDE_CODE_NO_PROXY`；受管端点判断覆盖匹配主策略或指向受管捕获端口的环境。
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.ts`：直连下载增加两分钟无数据停顿超时并区分停顿/总超时错误；反压等待改用 `events.once('drain')` 并配合单个错误监听器，错误时中止并取消响应流，异常/超时退出统一调用 `cancel()` 并释放 reader；解压 `tar` 同样忽略 stdin。
+  - `src/main/network/managed/network-capture-controller.ts`、`network-service.ts`：提供 `captureUpstreamPolicies()` 复用捕获路由的主进程 HTTP/HTTPS 策略判断，`captureRoutingSupported()` 继续覆盖 PAC/SOCKS5 等不支持的系统代理。
+- **回归测试**：新增 `src/main/agent-cli-update/agent-cli-updater-environment.test.ts`、`agent-cli-updater-process.test.ts`、`agent-cli-antigravity-update.test.ts`，扩展 `agent-cli-update-progress.test.ts` 与 `src/main/network/managed/network-capture.test.ts`。覆盖 stdin 忽略、环境清洗与大小写不敏感 Claude 代理变量、stdout/stderr 独立分块与跨块百分比、捕获路由不支持 / 独有代理 / 受管端点识别 / 临时监听回退 / 严格模式失败关闭、Antigravity 超时取消响应体与反压监听器不累积，以及静默下载跨过三分钟虚拟时间。定向 7 个文件 34 项、关联代理与更新器 11 个文件 61 项通过；Node/Web 类型检查、Oxfmt 与 Oxlint 通过。详见[交付报告](reports/2026-12-16-fix-cli-updater-3min-stall.md)。
+- **重构注意事项**：
+  - 任何用户 CLI 更新器都必须经过统一的受管执行器路由和下载活动跟踪，不能只在严格代理模式启用；重写子进程代理前必须确认捕获路由支持且子进程独有代理已被主策略覆盖，否则保留原代理环境；严格模式在临时监听失败时必须保持失败关闭。
+  - 更新器子进程必须忽略 stdin，环境必须清洗中转/账号路由与更新禁用变量，但保留标准代理变量及其大小写别名；`CLAUDE_*_PROXY` 变量也要按大小写不敏感方式整体清理，不能残留旧拼写绕过受管端口。
+  - 解析更新器进度时 stdout 与 stderr 必须各用独立缓冲，兼容 `
+    `、跨块拆分和小数拆分，并在代理层有字节进展时推进心跳；节点流反压只能用一次性/自动清理的监听器，异常退出要取消响应体并释放 reader。
+  - Rust 侧当前没有对应的用户 CLI 子进程更新链路；若以后迁移这部分，需保持相同的空闲/总超时、受管代理跟踪、环境清洗和流取消边界。
+
 ---
 
 ## 九、网络面板与请求捕获（Network Monitor & Capture）
