@@ -8,6 +8,8 @@ import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/workt
 import type { Repo } from '../../../shared/repository/repo-types'
 import { restoreProjectOnReopen } from '../../workspaces/catalog/project-reopen-restoration'
 import { addLocalRepoFromPath } from './local-repo-registration'
+import { mergeFolderWorkspace } from '../worktrees/folder-workspace-model'
+import { mergeRuntimeFolderWorkspace } from '../../runtime/workspaces/catalog/runtime-folder-workspace'
 
 vi.mock('../../repository-icons/repo-icon-autodetect', () => ({
   detectRepoLocalMetadata: async () => {
@@ -61,9 +63,102 @@ it('adds a symlink into a registered checkout as its own folder and reuses both 
       alreadyExisted: true
     })
     expect(repos).toHaveLength(2)
+    repos.length = 0
+    await runProcess(
+      { program: 'git', args: ['init', join(child, 'nested')], cwd: dir, timeoutMs: 5000 },
+      'tail'
+    )
+    const sibling = join(root, 'plugins', 'app-old')
+    await mkdir(sibling)
+    repos.push(createLocalProjectRecord({ path: sibling, kind: 'folder', displayName: 'app-old' }))
+    expect(await addLocalRepoFromPath(store, alias, 'auto')).toMatchObject({
+      selectedPath: alias,
+      repo: { path: alias, kind: 'folder', displayName: 'shortcut' },
+      alreadyExisted: false
+    })
+    expect(await addLocalRepoFromPath(store, child)).toEqual({
+      repo: repos[1],
+      alreadyExisted: true
+    })
+    expect(await addLocalRepoFromPath(store, child, 'auto')).toMatchObject({
+      selectedPath: alias,
+      alreadyExisted: true
+    })
+    expect(repos).toHaveLength(2)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+it('opens the selected linked checkout even when its main project was saved via an alias', async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'tavro-linked-')))
+  try {
+    const root = join(dir, 'repo')
+    const alias = join(dir, 'shortcut')
+    const linked = join(dir, 'linked')
+    for (const args of [
+      ['init', root],
+      [
+        '-C',
+        root,
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.invalid',
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '--allow-empty',
+        '-m',
+        'initial'
+      ],
+      ['-C', root, 'worktree', 'add', '--detach', linked]
+    ]) {
+      await runProcess({ program: 'git', args, cwd: dir, timeoutMs: 5000 }, 'tail')
+    }
+    await symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir')
+    const parent = createLocalProjectRecord({ path: alias, displayName: 'shortcut', kind: 'git' })
+    const result = await addLocalRepoFromPath(
+      {
+        getRepos: () => [parent],
+        addRepo: () => {
+          throw new Error('Duplicate linked repository')
+        },
+        getSettings: () => {
+          throw new Error('Unexpected checkout creation')
+        }
+      },
+      linked,
+      'auto'
+    )
+    expect(result).toEqual({ repo: parent, alreadyExisted: true, selectedPath: linked })
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+it('uses the project name for old default roots without changing explicit names or sessions', () => {
+  const repo = {
+    ...createLocalProjectRecord({
+      path: '/parent/application',
+      displayName: 'shortcut',
+      kind: 'folder'
+    }),
+    id: 'app'
+  }
+  const root = 'app::/parent/application'
+  const meta = mergeWorktreeMetaForWrite(undefined, { displayName: 'application' })
+  for (const merge of [mergeFolderWorkspace, mergeRuntimeFolderWorkspace]) {
+    expect(merge(repo, root, meta).displayName).toBe('shortcut')
+    expect(merge(repo, root, { ...meta, displayNameIsPinned: true }).displayName).toBe(
+      'application'
+    )
+    expect(merge(repo, root, { ...meta, displayName: 'custom' }).displayName).toBe('custom')
+    expect(merge(repo, 'app::/parent/application::workspace:other', meta).displayName).toBe(
+      'application'
+    )
+  }
+  expect(meta.displayName).toBe('application')
 })
 
 it('registers one project for concurrent symlink alias and real folder adds', async () => {

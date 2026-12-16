@@ -45,7 +45,7 @@ export type RepositoryApi = {
     path: string
     kind?: 'git' | 'folder' | 'auto'
     displayName?: string
-  }) => Promise<{ repo: Repo } | { error: string }>
+  }) => Promise<{ repo: Repo; alreadyExisted?: boolean; selectedPath?: string } | { error: string }>
   removeForHost: (args: { repoId: string; hostId: string }) => Promise<void>
   reorder: (args: { orderedIds: string[] }) => Promise<{ status: 'applied' | 'rejected' }>
   reorderForHost: (args: {
@@ -90,7 +90,7 @@ export type RepositoryApi = {
       browserProfileId?: string | null
     }
   }) => Promise<Repo>
-  pickFolder: () => Promise<string | null>
+  pickFolder: (defaultPath?: string) => Promise<string | null>
   pickFolders: () => Promise<string[]>
   pickDirectory: () => Promise<string | null>
   clone: (args: CloneTargetArgs) => Promise<Repo>

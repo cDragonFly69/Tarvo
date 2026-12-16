@@ -30,7 +30,7 @@ export const reposApi = {
 
   update: (args) => ipcRenderer.invoke('repos:update', args),
 
-  pickFolder: () => ipcRenderer.invoke('repos:pickFolder'),
+  pickFolder: (defaultPath) => ipcRenderer.invoke('repos:pickFolder', defaultPath),
 
   pickFolders: () => ipcRenderer.invoke('repos:pickFolders'),
 

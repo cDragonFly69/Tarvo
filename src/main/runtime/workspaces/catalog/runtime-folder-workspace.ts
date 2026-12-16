@@ -1,4 +1,5 @@
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../../shared/workspace/status/workspace-statuses'
+import { folderWorkspaceDisplayName } from '../../../workspaces/catalog/folder-workspace-display-name'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -45,7 +46,7 @@ export function mergeRuntimeFolderWorkspace(
     branch: '',
     isBare: false,
     isMainWorktree: worktreeId === getRuntimeFolderWorkspaceRootId(repo),
-    displayName: meta.displayName || repo.displayName,
+    displayName: folderWorkspaceDisplayName(repo, worktreeId, meta),
     comment: meta.comment || '',
     linkedIssue: meta.linkedIssue ?? null,
     linkedPR: meta.linkedPR ?? null,

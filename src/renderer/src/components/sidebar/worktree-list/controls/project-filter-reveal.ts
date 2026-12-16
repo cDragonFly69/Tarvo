@@ -27,10 +27,18 @@ export function revealHostInWorkspaceFilter(
 
 /** A project with no loaded workspace still needs its placeholder to pass both filters. */
 export function revealAddedProject(
-  state: ProjectFilterRevealState & HostFilterRevealState,
+  state: ProjectFilterRevealState &
+    HostFilterRevealState &
+    Pick<AppState, 'sidebarBody' | 'setSidebarBody' | 'sidebarOpen' | 'setSidebarOpen'>,
   repoId: string,
   hostId: ExecutionHostId
 ): void {
+  if (!state.sidebarOpen) {
+    state.setSidebarOpen(true)
+  }
+  if (state.sidebarBody !== 'workspaces') {
+    state.setSidebarBody('workspaces')
+  }
   revealRepoInProjectFilter(state, repoId)
   revealHostInWorkspaceFilter(state, hostId)
 }

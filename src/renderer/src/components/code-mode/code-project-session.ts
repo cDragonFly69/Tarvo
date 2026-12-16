@@ -20,6 +20,9 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { showCodeDraftWarning } from './code-draft-feedback'
+import { selectCodeFolderWorktree } from './code-folder-worktree'
+import { revealAddedProject } from '../sidebar/worktree-list/controls/project-filter-reveal'
+import { revealWorkspaceFilters } from '../sidebar/worktree-list/listing/use-filters'
 
 export type CodeProjectSession = {
   id: string
@@ -126,12 +129,11 @@ export async function openCodeFolder(pathFromWorkbench?: string): Promise<void> 
     const session = useCodeMode.getState().session
     const path =
       pathFromWorkbench ??
-      (await window.api.shell.pickDirectory({
-        defaultPath:
-          session?.context.target.kind === 'local' && !session.context.connectionId
-            ? session.root
-            : undefined
-      }))
+      (await window.api.repos.pickFolder(
+        session?.context.target.kind === 'local' && !session.context.connectionId
+          ? session.root
+          : undefined
+      ))
     if (!path || !canReplaceCodeProject()) {
       return
     }
@@ -140,27 +142,36 @@ export async function openCodeFolder(pathFromWorkbench?: string): Promise<void> 
       throw new Error(result.error)
     }
     await useAppStore.getState().fetchRepos({ runtimeEnvironmentId: null, throwOnError: true })
-    const loaded = await useAppStore
-      .getState()
-      .fetchWorktrees(result.repo.id, { executionHostId: 'local' })
-    if (!loaded) {
+    const loaded = await useAppStore.getState().fetchWorktrees(result.repo.id, {
+      executionHostId: 'local',
+      forceFresh: true,
+      requireAuthoritative: true
+    })
+    if (!loaded || !result.selectedPath) {
       throw new Error(
         translate('codeMode.folderUnavailable', 'The selected folder could not be loaded.')
       )
     }
     const state = useAppStore.getState()
-    const worktree = [
-      ...(selectWorktreesByRepo(state)[result.repo.id] ?? []),
-      ...(selectDetectedWorktreesByRepo(state)[result.repo.id]?.worktrees ?? [])
-    ]
-      .filter((row) => row.hostId === 'local' && relativePathInsideRoot(row.path, path) !== null)
-      .sort((left, right) => right.path.length - left.path.length)[0]
+    const worktree = selectCodeFolderWorktree(
+      [
+        ...(selectWorktreesByRepo(state)[result.repo.id] ?? []),
+        ...(selectDetectedWorktreesByRepo(state)[result.repo.id]?.worktrees ?? [])
+      ],
+      result.selectedPath,
+      result.repo.kind === 'folder'
+    )
     if (!worktree) {
       throw new Error(
         translate('codeMode.folderUnavailable', 'The selected folder could not be loaded.')
       )
     }
-    await openCodeProject(worktree.id, path, 'folder', 'local')
+    revealAddedProject(state, result.repo.id, 'local')
+    revealWorkspaceFilters(worktree)
+    await openCodeProject(worktree.id, worktree.path, 'folder', 'local')
+    if (useCodeMode.getState().session?.worktreeId === worktree.id) {
+      state.revealWorktreeInSidebar(worktree.id, { executionHostId: 'local', behavior: 'auto' })
+    }
   } catch (error) {
     toast.error(error instanceof Error ? error.message : String(error))
   } finally {
@@ -239,7 +250,10 @@ async function openCodeProject(
     useCodeMode.setState({
       session: {
         id: createNonSecureContextUuid(),
-        name: getRuntimePathBasename(root),
+        name:
+          source === 'folder' && worktree.isMainWorktree && worktree.displayName
+            ? worktree.displayName
+            : getRuntimePathBasename(root),
         root,
         worktreeId: worktree.id,
         executionHostId: provenance.generation.route.executionHostId!,

@@ -32,9 +32,11 @@ export function registerRepoFolderPickerHandlers(
     properties: OpenDialogOptions['properties']
   ): OpenDialogOptions => ({ defaultPath: newestLocalProjectParent(store), properties })
 
-  ipcMain.handle('repos:pickFolder', async () => {
+  const folderProperties: NonNullable<OpenDialogOptions['properties']> =
+    process.platform === 'darwin' ? ['openDirectory', 'noResolveAliases'] : ['openDirectory']
+  ipcMain.handle('repos:pickFolder', async (_event, defaultPath?: string) => {
     const result = await showSingleFlightOpenDialog(
-      projectPickerOptions(['openDirectory']),
+      { ...projectPickerOptions(folderProperties), ...(defaultPath ? { defaultPath } : {}) },
       mainWindow
     )
     if (result.canceled || result.filePaths.length === 0) {
@@ -45,7 +47,7 @@ export function registerRepoFolderPickerHandlers(
 
   ipcMain.handle('repos:pickFolders', async () => {
     const result = await showSingleFlightOpenDialog(
-      projectPickerOptions(['openDirectory', 'multiSelections']),
+      projectPickerOptions([...folderProperties, 'multiSelections']),
       mainWindow
     )
     if (result.canceled || result.filePaths.length === 0) {

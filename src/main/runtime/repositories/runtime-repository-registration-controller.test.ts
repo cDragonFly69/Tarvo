@@ -64,6 +64,11 @@ it('registers a subfolder inside a tracked checkout as its own folder on runtime
     expect(await controller.add(child)).toEqual(added)
     expect(await controller.add(rootAlias)).toEqual(parent)
     expect(repos).toHaveLength(2)
+    repos.length = 0
+    const reopened = await controller.add(child)
+    expect(reopened).toMatchObject({ path: child, kind: 'folder' })
+    expect(await controller.add(alias)).toEqual(reopened)
+    expect(repos).toHaveLength(1)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
