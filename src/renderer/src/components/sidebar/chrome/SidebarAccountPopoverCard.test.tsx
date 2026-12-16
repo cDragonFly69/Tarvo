@@ -79,6 +79,12 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     expect(screen.getByText('环境检测')).toBeTruthy()
     expect(screen.getByText('检查更新')).toBeTruthy()
     expect(screen.getByText('关于 Tavro')).toBeTruthy()
+    expect(document.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
+      'Settings'
+    )
+    expect(
+      document.querySelector('[data-account-menu-item="settings"]')?.textContent
+    ).not.toContain('偏好设置')
     expect(document.querySelector('[data-account-menu-hint="settings"]')?.textContent).toContain(
       ','
     )

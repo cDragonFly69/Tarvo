@@ -14,15 +14,15 @@
 
 **顶栏模式切换统一。** 抽出了共享的 `SidebarModeBrand` 组件，Tavro 侧边栏与 TCode 工具栏都渲染同一个品牌与滑块。滑块放大到 76×36 像素、图标 18 像素，同时把 TCode 的品牌行从窗口第一行拆到独立的 `CodeModeToolbar`，两种模式下切换时位置、字号、字重与尺寸逐项一致。改动在 `SidebarModeBrand.tsx`、`CodeModeToolbar.tsx`、`SidebarModeSlider.tsx`、`TitlebarLeftControls.tsx`、`SidebarNav.tsx`。
 
-**账号与设置弹层分离。** 点击左下角账号行直接打开订阅账号切换页面，只展示账号列表、额度与添加账号，不再混入宠物、环境检测、检查更新、关于或设置入口。点击底部「设置」行打开应用工具菜单，承接宠物开关、环境检测、检查更新（保留角标与更新中心弹窗行为）、关于与偏好设置。改动在 `SidebarAccountSwitcher.tsx`、`SidebarAccountMenuContent.tsx`、`SidebarToolbar.tsx`。
+**账号与设置弹层分离。** 点击左下角账号行直接打开订阅账号切换页面，只展示账号列表、额度与添加账号，不再混入宠物、环境检测、检查更新、关于或设置入口。点击底部「设置」行打开应用工具菜单，承接宠物开关、环境检测、检查更新（保留角标与更新中心弹窗行为）、关于与设置入口；设置入口复用既有翻译键，英文界面显示 Settings 而不是中文回退文案。改动在 `SidebarAccountSwitcher.tsx`、`SidebarAccountMenuContent.tsx`、`SidebarToolbar.tsx`。
 
-**上下文圆环下移。** 上下文占用进度圆环从输入框控制栏移除，移到输入框正下方的 `NativeChatComposerWorkspace` 微指标行中，样式改为与同行指标一致的轻量尺寸，悬停与点击查看详情功能保留。输入框内圆环与麦克风之间的竖线已删除。改动在 `NativeChatComposerWorkspace.tsx`、`NativeChatComposerActions.tsx`、`NativeChatContextUsageRing.tsx`、`bot-home-banner.css`。
+**上下文圆环下移。** 上下文占用进度圆环从输入框控制栏移除，移到输入框正下方的 `NativeChatComposerWorkspace` 微指标行中，样式改为与同行指标一致的轻量尺寸，悬停与点击查看详情功能保留；在编辑排队消息与启动提示这两种只保留精简页脚的场景下，若有上下文用量则单独保留圆环。输入框内圆环与麦克风之间的竖线已删除。改动在 `NativeChatComposerWorkspace.tsx`、`NativeChatComposerPane.tsx`、`NativeChatComposerActions.tsx`、`NativeChatContextUsageRing.tsx`、`bot-home-banner.css`。
 
 ## 3. 证据
 
 ### 测试
 
-相关 5 个 Vitest 测试文件共 24 项全部通过，耗时约 6 秒，覆盖更新按钮位置与不冒泡、账号行直开订阅视图、设置行承接系统菜单、模式切换几何一致以及圆环落在微指标行。
+相关 5 个 Vitest 测试文件共 25 项全部通过，耗时约 9 秒，覆盖更新按钮位置与不冒泡、账号行直开订阅视图、设置行承接系统菜单、英文默认文案、模式切换几何一致、圆环落在微指标行以及精简页脚模式下的圆环可见性。
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \

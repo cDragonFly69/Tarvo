@@ -26,19 +26,33 @@ import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telem
 const FOOTER_TEXT =
   'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
 
-export function NativeChatComposerWorkspace({
-  terminalTabId,
-  structuredTransport,
-  pendingCreationId,
-  contextUsage,
-  isWorking = false
-}: {
+type NativeChatComposerWorkspaceProps = {
   contextUsage?: NativeChatContextUsageSummary | null
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
-}): React.JSX.Element {
+  /** Render only the context ring in the footer (edit and launch prompt modes). */
+  ring?: boolean
+}
+
+export function NativeChatComposerWorkspace(
+  props: NativeChatComposerWorkspaceProps
+): React.JSX.Element | null {
+  return props.ring ? (
+    <NativeChatComposerContextUsageFooter contextUsage={props.contextUsage} />
+  ) : (
+    <NativeChatComposerWorkspaceMetrics {...props} />
+  )
+}
+
+function NativeChatComposerWorkspaceMetrics({
+  terminalTabId,
+  structuredTransport,
+  pendingCreationId,
+  contextUsage,
+  isWorking = false
+}: NativeChatComposerWorkspaceProps): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
   const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
@@ -205,6 +219,24 @@ export function NativeChatComposerWorkspace({
           <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
         </span>
       </div>
+    </div>
+  )
+}
+
+export function NativeChatComposerContextUsageFooter({
+  contextUsage
+}: {
+  contextUsage?: NativeChatContextUsageSummary | null
+}): React.JSX.Element | null {
+  if (!contextUsage) {
+    return null
+  }
+  return (
+    <div
+      data-composer-context-footer=""
+      className="mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 leading-none text-chat-foreground-faint"
+    >
+      <NativeChatContextUsageRing usage={contextUsage} />
     </div>
   )
 }

@@ -357,11 +357,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
-    const workspace = { terminalTabId, structuredTransport, isWorking }
-    const workspaceFooter =
-      editSession || launchPrompt ? undefined : (
-        <NativeChatComposerWorkspace {...workspace} contextUsage={contextUsageSummary} />
-      )
+    const ws = { terminalTabId, structuredTransport, isWorking }
+    const ring = Boolean(editSession || launchPrompt)
+    const workspaceFooter = (
+      <NativeChatComposerWorkspace {...ws} contextUsage={contextUsageSummary} ring={ring} />
+    )
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>
         <NativeChatComposerRoomProvider mentions={mentions}>

@@ -127,7 +127,7 @@ export function SidebarAccountMenuContent({
         <MenuRow
           item="settings"
           icon={<Settings className="size-3.5" aria-hidden />}
-          label={t('sidebar.settings.preferences', '偏好设置')}
+          label={t('sidebar.accountSwitcher.settings', 'Settings')}
           hint={settingsShortcut ?? '⌘,'}
           onClick={onOpenSettings}
         />
