@@ -15,12 +15,15 @@ export function ToolButton({
   children,
   active,
   disabled,
+  showLabel,
   onClick
 }: {
   label: string
   children: React.ReactNode
   active?: boolean
   disabled?: boolean
+  /** Windows TCode action bar shows the action name beside the icon. */
+  showLabel?: boolean
   onClick: () => void
 }): React.JSX.Element {
   return (
@@ -28,17 +31,19 @@ export function ToolButton({
       <TooltipTrigger asChild>
         <Button
           variant="ghost-inset"
-          size="icon-sm"
+          size={showLabel ? 'sm' : 'icon-sm'}
           aria-label={label}
           aria-pressed={active}
           className={cn(
             'shrink-0 text-muted-foreground',
+            showLabel && 'gap-1.5',
             active && 'bg-accent text-accent-foreground'
           )}
           disabled={disabled}
           onClick={onClick}
         >
           {children}
+          {showLabel ? <span className="text-xs">{label}</span> : null}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

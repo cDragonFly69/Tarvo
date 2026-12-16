@@ -19,13 +19,17 @@ import { AppBackgroundServices } from './app-shell/AppBackgroundServices'
 import { AppRootSurfaces } from './app-shell/AppRootSurfaces'
 import { AppWorkspaceShell } from './app-shell/AppWorkspaceShell'
 import { WindowControls } from './app-shell/chrome/WindowControls'
+import { WindowsTitleBar } from './app-shell/chrome/WindowsTitleBar'
 import {
   MAC_TRAFFIC_LIGHTS_WIDTH,
   WINDOW_CONTROLS_HEIGHT,
   WINDOW_CONTROLS_WIDTH,
   hasCustomTitleBar,
+  hasWindowsNativeTitleBar,
+  shortcutPlatform,
   supportsLinuxTilingWindowMode
 } from './app-shell/chrome/app-window-chrome'
+import { WINDOWS_APP_ACTION_BAR_HEIGHT } from '../../shared/app-lifecycle/windows/windows-titlebar-metrics'
 import { useAppChromeLayout } from './app-shell/chrome/use-app-chrome-layout'
 import { useAppSessionPersistence } from './app-shell/storage/use-app-session-persistence'
 import { useAppShellServices } from './app-shell/use-app-shell-services'
@@ -61,7 +65,10 @@ function App(): React.JSX.Element {
     : WINDOW_CONTROLS_HEIGHT
   const layoutStyle: React.CSSProperties & Record<`--${string}`, string> = {
     '--left-titlebar-overhang': `${layout.leftTitlebarOverhang}px`,
-    ...(compactWorkspaceChrome && { '--app-header-height': windowControlsHeight })
+    ...(compactWorkspaceChrome && { '--app-header-height': windowControlsHeight }),
+    ...(hasWindowsNativeTitleBar && {
+      '--app-header-height': `${WINDOWS_APP_ACTION_BAR_HEIGHT}px`
+    })
   }
   const floatingWorkspace = useFloatingWorkspacePanel()
   const onboardingGate = useOnboardingAndFeatureTips()
@@ -108,10 +115,13 @@ function App(): React.JSX.Element {
     <div
       ref={setAppRootNode}
       className="app-layout"
+      data-platform={shortcutPlatform}
+      data-windows-native-titlebar={hasWindowsNativeTitleBar || undefined}
       data-linux-tiling-window-mode={tilingWindowMode || undefined}
       style={layoutStyle}
     >
       <TooltipProvider>
+        {hasWindowsNativeTitleBar && <WindowsTitleBar />}
         <ConfirmationDialogProvider>
           <BrowserPagePrompts />
           <AddToChatPointMenuHost />
@@ -148,7 +158,9 @@ function App(): React.JSX.Element {
       <PinnedTabCloseDialog />
       <RunningTerminalCloseDialog />
       {/* Electron drag hit-testing follows DOM order, ignoring z-index; render controls last to keep them clickable. */}
-      {hasCustomTitleBar && <WindowControls closeOnly={tilingWindowMode} />}
+      {hasCustomTitleBar && !hasWindowsNativeTitleBar && (
+        <WindowControls closeOnly={tilingWindowMode} />
+      )}
     </div>
   )
 }

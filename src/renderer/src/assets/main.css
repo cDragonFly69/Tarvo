@@ -2414,6 +2414,107 @@ html.native-shell .app-layout {
   width: var(--window-controls-width, 0px);
 }
 
+/* Windows only: dedicated 34px native titlebar above the 44px app action bar. macOS/Linux never match. */
+.windows-titlebar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  background: var(--bg-titlebar, var(--worktree-sidebar));
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.windows-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding-left: 8px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.windows-titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.windows-titlebar-btn:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.windows-titlebar-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.windows-titlebar-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.windows-titlebar-drag {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  -webkit-app-region: drag;
+}
+
+.windows-titlebar-captions {
+  height: 100%;
+  flex-shrink: 0;
+  width: max(138px, calc(100vw - env(titlebar-area-width, calc(100vw - 138px))));
+  -webkit-app-region: no-drag;
+}
+
+.app-layout[data-windows-native-titlebar] {
+  --app-header-height: 44px;
+}
+
+/* The Windows action bar owns brand + slider + search; hide the duplicate in-sidebar brand row. */
+.app-layout[data-windows-native-titlebar] [data-sidebar-brand-row] {
+  display: none;
+}
+
+.app-layout[data-windows-native-titlebar] [data-windows-brand-bar] {
+  padding: 0 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-layout[data-windows-native-titlebar] .titlebar-left-floating [data-windows-brand-bar] {
+    animation: windows-brand-row-in 160ms ease-out;
+  }
+}
+
+@keyframes windows-brand-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .right-sidebar-header-drag {
   -webkit-app-region: drag;
   user-select: none;

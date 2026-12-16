@@ -226,8 +226,8 @@ export const uiClipboardAndWindowControlsApi = {
   requestClose: (): void => {
     ipcRenderer.send('window:request-close')
   },
-  popupMenu: (): void => {
-    ipcRenderer.send('menu:popup')
+  popupMenu: (section?: string): void => {
+    ipcRenderer.send('menu:popup', section ? { section } : undefined)
   },
   onWindowCloseRequested: (callback: (data: { isQuitting: boolean }) => void): (() => void) => {
     const listener = (

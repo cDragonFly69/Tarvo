@@ -15,7 +15,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
+import { hasWindowsNativeTitleBar } from '@/app-shell/chrome/app-window-chrome'
 import type { AppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
+import { CODE_PROJECT_SIDEBAR_TOGGLE_EVENT } from './code-project-sidebar-toggle'
 import { useAppStore } from '@/store'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { branchRefLabel } from '../../../../shared/git/refs/branch-ref-label'
@@ -113,6 +115,11 @@ function CodeProject({
   }, [visible, refresh])
   const actions = useCodeActions({ session, documents, visible, active, setTool })
   const toggle = (id: Tool) => setTool((old) => (old === id ? null : id))
+  useEffect(() => {
+    const onToggleProject = (): void => setTool((old) => (old === 'project' ? null : 'project'))
+    window.addEventListener(CODE_PROJECT_SIDEBAR_TOGGLE_EVENT, onToggleProject)
+    return () => window.removeEventListener(CODE_PROJECT_SIDEBAR_TOGGLE_EVENT, onToggleProject)
+  }, [])
   const tools = { open: documents.open, files, revision }
   return (
     <section
@@ -124,7 +131,10 @@ function CodeProject({
       className="absolute inset-0 z-20 flex min-h-0 flex-col overflow-hidden bg-background"
       style={{ display: visible ? undefined : 'none' }}
     >
-      <header className="titlebar shrink-0 gap-2 border-b border-border pr-(--window-controls-width)">
+      <header
+        data-code-titlebar=""
+        className="titlebar shrink-0 gap-2 border-b border-border pr-(--window-controls-width)"
+      >
         <TitlebarLeftControls
           layout={layout}
           codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
@@ -196,12 +206,17 @@ function CodeProject({
           >
             <SaveAll />
           </ToolButton>
-          <ToolButton label={t('codeMode.refresh', 'Refresh')} onClick={refresh}>
+          <ToolButton
+            label={t('codeMode.refresh', 'Refresh')}
+            showLabel={hasWindowsNativeTitleBar}
+            onClick={refresh}
+          >
             <RefreshCw />
           </ToolButton>
           <ToolButton
             label={t('codeMode.conversations', 'Agent conversations')}
             active={conversations}
+            showLabel={hasWindowsNativeTitleBar}
             onClick={() => useCodeMode.setState({ conversationsOpen: !conversations })}
           >
             <MessageSquare />

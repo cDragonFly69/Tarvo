@@ -1,6 +1,6 @@
 import { ipcMain, Menu, Notification, type BrowserWindow } from 'electron'
-import { QUIT_RENDERER_ACK_TIMEOUT_MS } from '../../../shared/app-lifecycle/shutdown/quit-teardown-deadline'
 import { translateMain } from '../../i18n/main-i18n'
+import { QUIT_RENDERER_ACK_TIMEOUT_MS } from '../../../shared/app-lifecycle/shutdown/quit-teardown-deadline'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
 import { resolveWindowCloseAction } from './window-close-decision'
 import type { CreateMainWindowOptions } from './main-window-contracts'
@@ -262,8 +262,29 @@ export function installMainWindowCloseLifecycle(args: {
   }
   // Custom titlebar menu replaces Alt reveal of the hidden Windows/Linux menu.
   const popupMenuChannel = 'menu:popup'
-  const onPopupMenu = (): void => {
-    Menu.getApplicationMenu()?.popup({ window: mainWindow })
+  const menuSectionLabel = (section: string): string | null => {
+    switch (section) {
+      case 'file':
+        return translateMain('menu.file', 'File')
+      case 'edit':
+        return translateMain('menu.edit', 'Edit')
+      case 'view':
+        return translateMain('menu.view', 'View')
+      case 'help':
+        return translateMain('menu.help', 'Help')
+      default:
+        return null
+    }
+  }
+  const onPopupMenu = (_event: Electron.IpcMainEvent, request?: { section?: unknown }): void => {
+    const menu = Menu.getApplicationMenu()
+    if (!menu) {
+      return
+    }
+    const label = typeof request?.section === 'string' ? menuSectionLabel(request.section) : null
+    const submenu = label ? menu.items.find((item) => item.label === label)?.submenu : undefined
+    const targetMenu = submenu ?? menu
+    targetMenu.popup({ window: mainWindow })
   }
   // Controls mount after the first maximize event; expose current state for their initial icon.
   const isMaximizedChannel = 'window:isMaximized'
