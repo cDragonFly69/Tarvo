@@ -3,8 +3,7 @@ import { Loader2, LogIn, LogOut, Settings, TriangleAlert, UserRound } from 'luci
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
-import type { TavroProfileCloudSummary } from '../../../../shared/tavro-profiles/tavro-profiles'
-import { normalizeProfileAvatarUrl } from '../../../../shared/tavro-profiles/profile-avatar-url'
+import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
 import { nativeChatShowsPixelCompanion } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -25,24 +24,14 @@ import { AppRailButton } from './AppRailButton'
 
 const LOCAL_ENVIRONMENT_TARGET = { kind: 'local' } as const
 
-export type AppRailAccount = {
-  name: string
-  email: string | undefined
-  initial: string
-  avatarUrl?: string
-}
+export type AppRailAccount = ReturnType<typeof resolveTavroAccountIdentity>
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
 export function appRailAccount(
-  cloud: TavroProfileCloudSummary | undefined,
+  cloud: Parameters<typeof resolveTavroAccountIdentity>[0],
   fallbackName: string
 ): AppRailAccount {
-  const email = cloud?.email.trim() || undefined
-  const name = cloud?.displayName?.trim() || email || fallbackName
-  // Array.from so an initial outside the BMP (an emoji, CJK extension) stays one whole character.
-  const initial = (Array.from(name)[0] ?? '?').toLocaleUpperCase()
-  const avatarUrl = normalizeProfileAvatarUrl(cloud?.avatarUrl)
-  return { name, email, initial, ...(avatarUrl ? { avatarUrl } : {}) }
+  return resolveTavroAccountIdentity(cloud, fallbackName)
 }
 
 function AccountAvatar({

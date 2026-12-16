@@ -6,3 +6,10 @@ export function openSettingsFromAccountMenu(): void {
   store.openSettingsPage()
   store.openSettingsTarget({ pane: 'general', repoId: null })
 }
+
+/** Opens Settings on the Tavro account pane for sign-in and account management. */
+export function openTavroAccountSettings(): void {
+  const store = useAppStore.getState()
+  store.openSettingsPage()
+  store.openSettingsTarget({ pane: 'tavro-account', repoId: null })
+}

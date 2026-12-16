@@ -1,10 +1,23 @@
-import React from 'react'
-import { Info, RefreshCw, Settings, ShieldCheck, Sparkles } from 'lucide-react'
+import React, { useMemo } from 'react'
+import {
+  ChevronRight,
+  Info,
+  LogIn,
+  LogOut,
+  RefreshCw,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  UserRound
+} from 'lucide-react'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
+import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { nativeChatShowsPixelCompanion } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
+import { openTavroAccountSettings } from './sidebar-account-navigation'
 
 function MenuRow({
   icon,
@@ -44,17 +57,28 @@ export function SidebarAccountMenuContent({
   onOpenSettings,
   onOpenEnvironment,
   onOpenAbout,
-  onOpenUpdates
+  onOpenUpdates,
+  onOpenTavroAccount,
+  onSignOut
 }: {
   onOpenSettings: () => void
   onOpenEnvironment: () => void
   onOpenAbout: () => void
   onOpenUpdates: () => void
+  onOpenTavroAccount?: () => void
+  onSignOut?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
   const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
   const updateSettings = useAppStore((state) => state.updateSettings)
+  const signedIn = useAppStore((state) => state.tavroProfileAuthStatus?.state === 'connected')
+  const cloud = useAppStore((state) => state.tavroProfileAuthStatus?.cloud)
+  const fallbackName = t('auto.components.settings.tavroAccount.account', 'Tavro account')
+  const account = useMemo(
+    () => (signedIn ? resolveTavroAccountIdentity(cloud, fallbackName) : null),
+    [signedIn, cloud, fallbackName]
+  )
   const updateState = useAgentCliUpdateCenterState(false)
   const updateStatus = updateState.updateStatus
   const appUpdateVersion =
@@ -70,10 +94,94 @@ export function SidebarAccountMenuContent({
   const togglePet = (): void => {
     void updateSettings({ nativeChatPixelCompanion: !showPet }).catch(() => {})
   }
+  const openAccount = onOpenTavroAccount ?? openTavroAccountSettings
 
   return (
     <div data-sidebar-settings-menu="" className="flex flex-col">
-      <div className="flex flex-col gap-0.5">
+      {account ? (
+        <div
+          data-sidebar-tavro-account-card=""
+          className="mb-1 rounded-xl border border-border/70 bg-muted/35 px-2.5 py-2"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TavroProfileAvatar
+              name={account.name}
+              avatarUrl={account.avatarUrl}
+              className="size-8 text-xs"
+            />
+            <div className="min-w-0 flex-1">
+              <div
+                data-sidebar-tavro-account-card-name=""
+                className="truncate text-[13px] font-medium leading-tight"
+                title={account.name}
+              >
+                {account.name}
+              </div>
+              {account.email && account.email !== account.name ? (
+                <div
+                  data-sidebar-tavro-account-card-email=""
+                  className="truncate text-2xs text-muted-foreground"
+                  title={account.email}
+                >
+                  {account.email}
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <button
+            type="button"
+            data-account-menu-manage=""
+            onClick={() => openAccount()}
+            className="mt-2 flex w-full items-center justify-between gap-2 rounded-md px-1 py-1 text-left text-2xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <span>{t('sidebar.accountMenu.manageAccount', 'Manage account')}</span>
+            <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+          </button>
+        </div>
+      ) : (
+        <div
+          data-sidebar-tavro-account-signed-out=""
+          className="mb-1 rounded-xl border border-dashed border-border/70 px-2.5 py-2"
+        >
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground"
+            >
+              <UserRound className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] font-medium leading-tight">
+                {t('sidebar.accountMenu.notSignedInTitle', 'Not signed in to Tavro')}
+              </div>
+              <div className="mt-0.5 text-2xs leading-snug text-muted-foreground">
+                {t(
+                  'sidebar.accountMenu.notSignedInDescription',
+                  'Sign in to use Artifacts, Tavro Relay, and other cloud features.'
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-account-menu-sign-in=""
+            onClick={() => openAccount()}
+            className="mt-2 flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background text-2xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            <LogIn className="size-3.5" aria-hidden />
+            {t('sidebar.accountMenu.goToSignIn', 'Sign in')}
+          </button>
+        </div>
+      )}
+      <MenuRow
+        item="settings"
+        icon={<Settings className="size-3.5" aria-hidden />}
+        label={t('sidebar.accountMenu.preferences', 'Preferences')}
+        hint={settingsShortcut ?? '⌘,'}
+        onClick={onOpenSettings}
+      />
+
+      <div className="mt-1.5 flex flex-col gap-0.5 border-t border-border/70 pt-1.5">
         <MenuRow
           item="pet"
           icon={
@@ -85,21 +193,21 @@ export function SidebarAccountMenuContent({
           }
           label={
             showPet
-              ? t('appRail.pet.hide', '隐藏 Tavro 宠物')
-              : t('appRail.pet.show', '显示 Tavro 宠物')
+              ? t('appRail.pet.hide', 'Hide Tavro Pet')
+              : t('appRail.pet.show', 'Show Tavro Pet')
           }
           onClick={togglePet}
         />
         <MenuRow
           item="environment"
           icon={<ShieldCheck className="size-3.5" aria-hidden />}
-          label={t('agentEnvironment.open', '环境检测')}
+          label={t('agentEnvironment.open', 'Environment check')}
           onClick={onOpenEnvironment}
         />
         <MenuRow
           item="updates"
           icon={<RefreshCw className="size-3.5" aria-hidden />}
-          label={t('sidebar.accountMenu.checkUpdates', '检查更新')}
+          label={t('sidebar.accountMenu.checkUpdates', 'Check for updates')}
           hint={
             updateHint ? (
               <span className="inline-flex items-center gap-1">
@@ -115,7 +223,7 @@ export function SidebarAccountMenuContent({
         <MenuRow
           item="about"
           icon={<Info className="size-3.5" aria-hidden />}
-          label={t('sidebar.accountMenu.about', '关于 Tavro')}
+          label={t('sidebar.accountMenu.about', 'About Tavro')}
           hint={
             updateState.appVersion ? `v${updateState.appVersion.split('-local.')[0]}` : undefined
           }
@@ -123,15 +231,16 @@ export function SidebarAccountMenuContent({
         />
       </div>
 
-      <div className="mt-1.5 border-t border-border/70 pt-1.5">
-        <MenuRow
-          item="settings"
-          icon={<Settings className="size-3.5" aria-hidden />}
-          label={t('sidebar.accountSwitcher.settings', 'Settings')}
-          hint={settingsShortcut ?? '⌘,'}
-          onClick={onOpenSettings}
-        />
-      </div>
+      {account ? (
+        <div className="mt-1.5 border-t border-border/70 pt-1.5">
+          <MenuRow
+            item="sign-out"
+            icon={<LogOut className="size-3.5" aria-hidden />}
+            label={t('auto.components.settings.tavroAccount.signOut', 'Sign out')}
+            onClick={() => onSignOut?.()}
+          />
+        </div>
+      ) : null}
       <span className="sr-only" aria-live="polite" data-account-update-status="">
         {updateStatus.state}
       </span>

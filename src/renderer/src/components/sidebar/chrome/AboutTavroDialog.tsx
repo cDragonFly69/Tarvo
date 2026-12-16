@@ -41,11 +41,11 @@ export function AboutTavroDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[380px]">
         <DialogHeader>
-          <DialogTitle>{t('sidebar.accountMenu.aboutTitle', '关于 Tavro')}</DialogTitle>
+          <DialogTitle>{t('sidebar.accountMenu.aboutTitle', 'About Tavro')}</DialogTitle>
           <DialogDescription>
             {t(
               'sidebar.accountMenu.aboutDescription',
-              '多智能体工作台：整合本地与远程工作区、智能体会话与账号额度。'
+              'Multi-agent workbench: local and remote workspaces, agent sessions, and account quotas.'
             )}
           </DialogDescription>
         </DialogHeader>

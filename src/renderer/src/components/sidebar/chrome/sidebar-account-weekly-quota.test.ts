@@ -6,9 +6,12 @@ import type {
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import {
   classifyWeeklyQuota,
+  extractMonthlyRemainingPercent,
+  extractShortRemainingPercent,
   extractWeeklyRemainingPercent,
   groupAccountsByWeeklyQuota,
-  isWeeklyQuotaMetric
+  isWeeklyQuotaMetric,
+  selectSidebarQuotaBars
 } from './sidebar-account-weekly-quota'
 
 function windowWithUsed(
@@ -242,5 +245,82 @@ describe('groupAccountsByWeeklyQuota', () => {
     ])
     expect(allExhausted.available).toEqual([])
     expect(allExhausted.exhausted.map((item) => item.account.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('selectSidebarQuotaBars', () => {
+  it('selects 5h and weekly bars with normal, low, and exhausted statuses', () => {
+    expect(
+      selectSidebarQuotaBars(
+        reading({ session: windowWithUsed(24, 300), weekly: windowWithUsed(57) })
+      )
+    ).toEqual([
+      { window: 'short', remainingPercent: 76, status: 'normal' },
+      { window: 'weekly', remainingPercent: 43, status: 'normal' }
+    ])
+    expect(
+      selectSidebarQuotaBars(
+        reading({ session: windowWithUsed(97, 300), weekly: windowWithUsed(95) })
+      )
+    ).toEqual([
+      { window: 'short', remainingPercent: 3, status: 'low' },
+      { window: 'weekly', remainingPercent: 5, status: 'low' }
+    ])
+    expect(
+      selectSidebarQuotaBars(
+        reading({ session: windowWithUsed(100, 300), weekly: windowWithUsed(100) })
+      )
+    ).toEqual([
+      { window: 'short', remainingPercent: 0, status: 'exhausted' },
+      { window: 'weekly', remainingPercent: 0, status: 'exhausted' }
+    ])
+  })
+
+  it('omits missing windows and falls back to monthly only when weekly is absent', () => {
+    expect(
+      extractShortRemainingPercent(reading({ session: windowWithUsed(30, 300), weekly: null }))
+    ).toBe(70)
+    expect(
+      extractShortRemainingPercent(reading({ session: null, weekly: windowWithUsed(20) }))
+    ).toBeNull()
+    expect(
+      extractMonthlyRemainingPercent(reading({ weekly: null, monthly: windowWithUsed(80, 43_200) }))
+    ).toBe(20)
+    expect(
+      selectSidebarQuotaBars(
+        reading({ session: null, weekly: null, monthly: windowWithUsed(80, 43_200) })
+      )
+    ).toEqual([{ window: 'monthly', remainingPercent: 20, status: 'normal' }])
+    expect(
+      selectSidebarQuotaBars(
+        reading({
+          status: 'idle',
+          session: null,
+          weekly: null,
+          updatedAt: 0
+        })
+      )
+    ).toEqual([])
+  })
+
+  it('prefers the Antigravity Gemini pool for both bars', () => {
+    const limits: ProviderRateLimits = {
+      provider: 'antigravity',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      updatedAt: 1,
+      error: null,
+      buckets: [
+        { ...windowWithUsed(0, 300), name: 'Claude and GPT models · 5h' },
+        { ...windowWithUsed(100), name: 'Claude and GPT models · weekly' },
+        { ...windowWithUsed(20, 300), name: 'Gemini Models · 5h' },
+        { ...windowWithUsed(40), name: 'Gemini Models · weekly' }
+      ]
+    }
+    expect(selectSidebarQuotaBars(limits)).toEqual([
+      { window: 'short', remainingPercent: 80, status: 'normal' },
+      { window: 'weekly', remainingPercent: 60, status: 'normal' }
+    ])
   })
 })
