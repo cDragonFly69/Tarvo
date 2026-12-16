@@ -1,0 +1,24 @@
+macOS arm64 package verification
+
+Build:
+- Source HEAD at build: d8c004ba1353 (10 merges + render smoke test)
+- node config/scripts/desktop-distribution/macos/build-mac-local.mjs --publish never -> exit 0
+- Dist app: dist/mac-arm64/Tavro.app
+- CFBundleShortVersionString: 1.4.217-local.1797410489105.d8c004ba1353
+- CFBundleVersion: 1.4.217-local.1797410489105.d8c004ba1353
+- Contents/MacOS/Tavro: Mach-O 64-bit executable arm64
+- Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+- Installed Codesign: codesign --verify --deep --strict /Applications/Tavro.app -> exit 0
+- Installed tavro-rust capabilities: 109 implemented, 109 unique
+- Packaged renderer matches out/renderer: diff -qr --exclude=.vite -> exit 0
+
+Atomic install:
+- ditto dist/mac-arm64/Tavro.app /Applications/Tavro.app.new
+- codesign --verify --deep --strict /Applications/Tavro.app.new -> exit 0
+- Atomic swap: /Applications/Tavro.app -> /Applications/Tavro.app.old; new -> /Applications/Tavro.app; old removed
+- codesign --verify --deep --strict /Applications/Tavro.app -> exit 0
+
+Cleanup:
+- dist/ removed (DMG, ZIP, blockmaps, mac-arm64 unpacked app)
+- Only /Applications/Tavro.app remains as installed app bundle (/Users/dragonfly/Desktop/Tavro.app is a symlink to it)
+- Workspace Rust release binary: native/tavro-rust/.build/darwin-arm64/tavro-rust, 109 implemented, 109 unique

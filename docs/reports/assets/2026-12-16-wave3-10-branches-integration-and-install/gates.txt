@@ -1,0 +1,51 @@
+Wave 3 integration gates — HEAD 60b28d358968
+Node v24.22.3, pnpm 12.18.0
+
+TypeScript:
+tc.web -> exit 0
+node -> exit 0
+tc.cli -> exit 0
+
+Format and lint:
+
+All matched files use the correct format.
+Finished in 35ms on 159 files using 14 threads.
+oxlint --deny-warnings 139 files -> exit 0
+
+Vitest:
+$ src/main/tavro-tools/translation/translation-stream.test.ts src/main/tavro-tools/translation/translation-transport.test.ts src/main/tavro-tools/translation/translation-cc-switch-protocol.test.ts src/main/tavro-tools/translation/chat-translation-service.test.ts
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+$ src/main/agent-cli-update src/main/network/managed/capture-proxy-environment.test.ts src/main/network/managed/network-protection.test.ts src/main/network/managed/network-capture.test.ts src/main/network/configured-proxy-child-env.test.ts
+ Test Files  11 passed (11)
+      Tests  61 passed (61)
+$ src/main/ipc/repos/local-repo-registration.test.ts src/main/runtime/repositories/runtime-repository-registration-controller.test.ts src/renderer/src/components/sidebar/worktree-list/controls/project-filter-reveal.test.ts src/renderer/src/components/code-mode/code-folder-worktree.test.ts src/main/git/repositories/discovery/repo-detection.test.ts
+ Test Files  5 passed (5)
+      Tests  12 passed (12)
+$ src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts src/renderer/src/components/sidebar/worktree-list/listing/handover-project-visibility.test.ts src/renderer/src/components/sidebar/worktree-list/listing/handover-visible-worktrees.test.ts src/renderer/src/components/sidebar/worktree-list/listing/sidebar-activity-focus-filter.test.ts src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.context-menu.test.tsx src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.selection.test.tsx src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.mount.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx src/renderer/src/components/bots/bot-worker-activity.test.tsx src/renderer/src/components/bots/use-worktree-bot.test.tsx src/renderer/src/components/sidebar/worktree-list/listing/lineage-row-projection.active-family-roots.test.ts src/renderer/src/components/sidebar/worktree-list/listing/lineage-row-projection.guides.test.ts
+ Test Files  12 passed (12)
+      Tests  31 passed (31)
+$ mobile vitest
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+$ src/renderer/src/components/native-chat/session/options/controls
+ Test Files  16 passed (16)
+      Tests  69 passed (69)
+$ src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.test.ts src/renderer/src/components/app-rail/AppRailAccountMenu.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx src/renderer/src/components/sidebar/chrome/sidebar-account-weekly-quota.test.ts
+ Test Files  7 passed (7)
+      Tests  48 passed (48)
+$ src/renderer/src/components/floating-terminal/trigger/FloatingTerminalToggleButton.test.tsx src/renderer/src/components/floating-terminal/trigger/floating-terminal-trigger-position.test.ts src/renderer/src/components/status-bar/StatusBarSurface.test.tsx
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+$ src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+$ src/renderer/src/components/native-chat/composer/controls/NativeChatComposerActions.test.tsx src/renderer/src/components/native-chat/translation/NativeChatTranslationToggle.test.tsx src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx src/renderer/src/components/native-chat/composer/controls/NativeChatComposerField.layout.test.tsx src/renderer/src/components/native-chat/session/options/controls/NativeChatPickerTrigger.test.tsx
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+$ src/renderer/src/components/native-chat/messages/reasoning/native-chat-thinking-style.test.tsx src/renderer/src/components/native-chat/messages/reasoning/NativeChatReasoningRow.performance.test.tsx src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+$ src/renderer/src/app-shell/workbench-render-smoke.test.tsx
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
