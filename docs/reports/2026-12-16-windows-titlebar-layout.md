@@ -2,7 +2,7 @@
 
 日期：2026-12-16
 范围：Windows 桌面端顶部 34px 标题栏与 44px 应用操作栏，Tavro 与 TCode 两种模式，浅色与深色主题
-结论：Windows 端已按确认草图完成顶栏分层适配，macOS 与 Linux 布局保持原样；类型检查、格式检查、lint 与 22 项相关单元测试全部通过，但本机为 macOS，尚未在真机 Windows 上截取窗口画面。
+结论：Windows 端已按确认草图完成顶栏分层适配，macOS 与 Linux 布局保持原样；类型检查、格式检查、lint 与 23 项相关单元测试全部通过，但本机为 macOS，尚未在真机 Windows 上截取窗口画面。
 
 ## 1. 一句话结论
 
@@ -16,7 +16,7 @@ Windows 端现在有一层独立的 34px 顶部标题栏，左侧放侧栏开关
 
 **Windows 44px 应用操作栏（TCode 模式）。** TCode 顶栏同样位于 34px 标题栏正下方，高度 44px。左侧复用与 Tavro 相同的品牌组件，显示 TCode 品牌与模式切换滑块，左内边距同为 12px，因此与 Tavro 模式的品牌起点对齐；标题栏第一行的侧栏开关在 TCode 模式下会切换代码项目侧栏。中间保留项目路径与分支信息，右侧的刷新和智能体会话按钮在 Windows 上显示文字标签。相关代码在 `src/renderer/src/components/code-mode/CodeModeHost.tsx`、`src/renderer/src/components/code-mode/EditorTabs.tsx` 和 `src/renderer/src/components/code-mode/code-project-sidebar-toggle.ts`。
 
-**macOS 与 Linux 边界。** 新增能力由 `resolveDesktopWindowChromeMetrics` 根据平台返回的 `windowsNativeTitleBar` 单独控制，只有 Windows 本地桌面窗口为真，配对网页客户端不会触发；新增 CSS 全部限定在 `.app-layout[data-windows-native-titlebar]` 下。macOS 继续使用原有的红绿灯占位、侧栏折叠与历史按钮结构，Linux 继续使用原有 138px 窗口控制按钮与 36px 顶栏偏移。相关代码在 `src/renderer/src/app-shell/chrome/desktop-window-chrome.ts` 和 `src/renderer/src/app-shell/chrome/app-window-chrome.ts`。
+**macOS 与 Linux 边界。** 新增能力由 `resolveDesktopWindowChromeMetrics` 根据平台返回的 `windowsNativeTitleBar` 单独控制，只有 Windows 本地桌面窗口为真，配对网页客户端不会触发。`.windows-titlebar`、`.windows-titlebar-left`、`.windows-titlebar-btn`、`.windows-titlebar-sep`、`.windows-titlebar-drag` 与 `.windows-titlebar-captions` 这些专属类只由仅 Windows 挂载的 `WindowsTitleBar` 组件使用；其余针对既有壳层的 CSS 覆盖全部限定在 `.app-layout[data-windows-native-titlebar]` 下。macOS 继续使用原有的红绿灯占位、侧栏折叠与历史按钮结构，Linux 继续使用原有 138px 窗口控制按钮与 36px 顶栏偏移。相关代码在 `src/renderer/src/app-shell/chrome/desktop-window-chrome.ts` 和 `src/renderer/src/app-shell/chrome/app-window-chrome.ts`。
 
 ## 3. 没做完什么
 
@@ -28,7 +28,7 @@ Windows 端现在有一层独立的 34px 顶部标题栏，左侧放侧栏开关
 
 ### 测试
 
-相关 Vitest 测试共 7 个文件、22 项全部通过，覆盖主进程 `titleBarOverlay` 的 34px 高度与浅深色对比度、真实平台模块在 win32 与 darwin 下的分支差异、Windows 标题栏左侧按钮与菜单调用、右侧避让区与下层操作栏的无头几何关系、Tavro 与 TCode 品牌栏结构，以及 macOS 原有顶栏控件回归。**这组测试证明平台隔离与 DOM 结构，不证明真实 Windows 窗口的像素渲染。**
+相关 Vitest 测试共 7 个文件、23 项全部通过，覆盖主进程 `titleBarOverlay` 的 34px 高度与浅深色对比度、真实平台模块在 win32 与 darwin 下的分支差异、Windows 标题栏左侧按钮与菜单调用、右侧避让区与下层操作栏的无头几何关系、Tavro 与 TCode 品牌栏结构，以及 macOS 原有顶栏控件回归。**这组测试证明平台隔离与 DOM 结构，不证明真实 Windows 窗口的像素渲染。**
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 \
@@ -41,7 +41,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/renderer/src/components/sidebar/chrome/sidebar-nav-header-layout.test.tsx
 ```
 
-结果为 `Test Files 7 passed (7)`，`Tests 22 passed (22)`，耗时约 8 秒。
+结果为 `Test Files 7 passed (7)`，`Tests 23 passed (23)`，耗时约 6 秒。
 
 ### 类型、格式与 lint
 

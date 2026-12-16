@@ -131,6 +131,7 @@ describe('Windows 44px app action bar', () => {
     expect(screen.queryByRole('button', { name: 'Toggle sidebar' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
     expect(container.querySelector('.titlebar-logo')).toBeNull()
+    expect(search.classList.contains('[-webkit-app-region:no-drag]')).toBe(true)
 
     fireEvent.click(search)
     expect(mockState.openModal).toHaveBeenCalledWith('worktree-palette')

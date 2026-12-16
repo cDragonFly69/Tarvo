@@ -58,6 +58,7 @@ vi.mock('@/components/code-mode/code-project-session', async () => {
 import { useCodeMode } from '@/components/code-mode/code-project-session'
 import { CODE_PROJECT_SIDEBAR_TOGGLE_EVENT } from '@/components/code-mode/code-project-sidebar-toggle'
 import { WindowsTitleBar } from './WindowsTitleBar'
+import { getTitlebarSidebarToggle } from './titlebar-sidebar-toggle-ref'
 
 const popupMenu = vi.fn()
 
@@ -155,6 +156,14 @@ describe('WindowsTitleBar (win32 dedicated 34px row)', () => {
     expect(actionBarTop).toBeGreaterThanOrEqual(titlebarBottom)
     expect(actionBarBottom - actionBarTop).toBe(44)
     expect(WINDOWS_CAPTION_CONTROLS_WIDTH).toBe(138)
+  })
+
+  it('registers its sidebar toggle for AppRail focus fallback and unregisters on unmount', () => {
+    const { unmount } = renderTitleBar()
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    expect(getTitlebarSidebarToggle()).toBe(toggle)
+    unmount()
+    expect(getTitlebarSidebarToggle()).toBeNull()
   })
 
   it('toggles the side panel and in TCode forwards the sidebar toggle to the code project', () => {

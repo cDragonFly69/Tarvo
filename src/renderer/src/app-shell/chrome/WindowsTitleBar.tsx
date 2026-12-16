@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -13,6 +14,10 @@ import {
 import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
 import { useCodeMode } from '@/components/code-mode/code-project-session'
 import { requestCodeProjectSidebarToggle } from '@/components/code-mode/code-project-sidebar-toggle'
+import {
+  registerTitlebarSidebarToggle,
+  unregisterTitlebarSidebarToggle
+} from './titlebar-sidebar-toggle-ref'
 import {
   WINDOWS_CAPTION_CONTROLS_WIDTH,
   WINDOWS_TITLEBAR_HEIGHT
@@ -36,6 +41,16 @@ export function WindowsTitleBar(): React.JSX.Element {
   const sidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
   const backShortcutLabel = useShortcutLabel('worktree.history.back')
   const forwardShortcutLabel = useShortcutLabel('worktree.history.forward')
+  const registeredToggleRef = useRef<HTMLButtonElement | null>(null)
+  const sidebarToggleRef = useCallback((node: HTMLButtonElement | null) => {
+    if (node) {
+      registeredToggleRef.current = node
+      registerTitlebarSidebarToggle(node)
+    } else if (registeredToggleRef.current) {
+      unregisterTitlebarSidebarToggle(registeredToggleRef.current)
+      registeredToggleRef.current = null
+    }
+  }, [])
 
   const handleToggleSidebar = (): void => {
     if (useCodeMode.getState().visible) {
@@ -59,6 +74,7 @@ export function WindowsTitleBar(): React.JSX.Element {
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              ref={sidebarToggleRef}
               type="button"
               variant="titlebar"
               size="icon-sm"

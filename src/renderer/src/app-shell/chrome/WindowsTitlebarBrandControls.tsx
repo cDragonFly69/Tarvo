@@ -32,7 +32,7 @@ export function WindowsTitlebarBrandControls({
             <button
               type="button"
               data-windows-brand-search=""
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors [-webkit-app-region:no-drag] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
               onClick={() => openModal('worktree-palette')}
             >
