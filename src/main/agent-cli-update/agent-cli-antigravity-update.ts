@@ -1,150 +1,42 @@
-import { createHash } from 'node:crypto'
-import { once } from 'node:events'
-import { createWriteStream } from 'node:fs'
 import { chmod, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { runProcess } from '@tavro/process-host'
-import { getMainHttpClient } from '../network/http-client'
 import { AGY_MANAGED_CLI } from '../antigravity/agy-managed-runtime'
-import type { AgentCliUpdateProgressStage } from './agent-cli-update-progress'
+import {
+  ANTIGRAVITY_DIRECT_DOWNLOAD_BUDGET_MS,
+  ANTIGRAVITY_MAX_DOWNLOAD_ATTEMPTS,
+  ANTIGRAVITY_RETRY_DELAY_MS,
+  ANTIGRAVITY_UPDATE_RETRY_HINT,
+  downloadAntigravityArchive,
+  type AntigravityDownloadResult,
+  type AntigravityUpdateProgress
+} from './agent-cli-antigravity-download'
+import {
+  AgentCliUpdateTimeoutError,
+  boundedStepTimeoutMs,
+  remainingBudgetMs,
+  withStepDeadline
+} from './agent-cli-update-deadline'
+import { formatAgentCliUpdateDuration } from './agent-cli-update-progress'
+import { redactAgentCliUpdateCredentials } from './agent-cli-update-redaction'
 
-const DOWNLOAD_TIMEOUT_MS = 8 * 60_000
-const DOWNLOAD_STALL_TIMEOUT_MS = 2 * 60_000
-const EXTRACT_TIMEOUT_MS = 2 * 60_000
-const MAX_DOWNLOAD_ATTEMPTS = 2
-const RETRY_DELAY_MS = 800
+/** Overall Antigravity update budget, kept below the renderer's 12-minute safety timeout. */
+export const ANTIGRAVITY_UPDATE_BUDGET_MS = 9 * 60_000
+const EXTRACT_TIMEOUT_MS = 60_000
+const INSTALL_STEP_TIMEOUT_MS = 30_000
 
-function isRetryableDownloadError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return true
-  }
-  if (error.name === 'AbortError' || error.name === 'TimeoutError') {
-    return true
-  }
-  return /aborted|timeout|timed out|econnreset|etimedout|enotfound|econnrefused|fetch failed|net::err_|socket|network/i.test(
-    error.message
-  )
+/** Result of a successful direct install, matching the child updater's finished shape. */
+export const DIRECT_ANTIGRAVITY_UPDATER_RUN = {
+  code: 0,
+  signal: null,
+  stdout: '',
+  stderr: '',
+  timedOut: false,
+  stoppedBecause: null
 }
 
-async function downloadArchiveOnce(
-  url: string,
-  archivePath: string,
-  fallbackTotalBytes: number,
-  onProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
-): Promise<{ ok: true; digest: string } | { ok: false; retryable: boolean; output: string }> {
-  const controller = new AbortController()
-  let stalled = false
-  let timedOut = false
-  let stallTimer: ReturnType<typeof setTimeout> | undefined
-  const armStallTimer = (): void => {
-    clearTimeout(stallTimer)
-    stallTimer = setTimeout(() => {
-      stalled = true
-      controller.abort()
-    }, DOWNLOAD_STALL_TIMEOUT_MS)
-  }
-  const totalTimer = setTimeout(() => {
-    timedOut = true
-    controller.abort()
-  }, DOWNLOAD_TIMEOUT_MS)
-  armStallTimer()
-  let responseBody: ReadableStream<Uint8Array> | null = null
-  try {
-    const response = await getMainHttpClient().fetch(url, {
-      signal: controller.signal
-    })
-    if (!response.ok || !response.body) {
-      await response.body?.cancel().catch(() => undefined)
-      return {
-        ok: false,
-        retryable: response.status >= 500 || response.status === 429 || response.status === 408,
-        output: `Antigravity CLI download failed (HTTP ${response.status}).`
-      }
-    }
-    responseBody = response.body
-    armStallTimer()
-    const headerLength = Number(response.headers.get('content-length') ?? 0)
-    const totalBytes =
-      Number.isFinite(headerLength) && headerLength > 0 ? headerLength : fallbackTotalBytes
-    const hash = createHash('sha512')
-    const reader = responseBody.getReader()
-    let writer: ReturnType<typeof createWriteStream> | undefined
-    let removeWriterErrorListener: (() => void) | undefined
-    let writerError: Error | undefined
-    try {
-      const stream = createWriteStream(archivePath)
-      writer = stream
-      const recordWriterError = (error: Error): void => {
-        writerError ??= error
-        controller.abort()
-      }
-      stream.on('error', recordWriterError)
-      removeWriterErrorListener = () => stream.off('error', recordWriterError)
-      let received = 0
-      let lastReported = 8
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) {
-          break
-        }
-        if (!value || value.byteLength === 0) {
-          continue
-        }
-        armStallTimer()
-        if (writerError) {
-          throw writerError
-        }
-        hash.update(value)
-        if (!stream.write(value)) {
-          await once(stream, 'drain', { signal: controller.signal })
-        }
-        if (writerError) {
-          throw writerError
-        }
-        received += value.byteLength
-        if (totalBytes > 0) {
-          const nextPercent = Math.min(86, 8 + Math.round((received / totalBytes) * 78))
-          if (nextPercent > lastReported) {
-            lastReported = nextPercent
-            onProgress(nextPercent, 'downloading')
-          }
-        }
-      }
-      if (writerError) {
-        throw writerError
-      }
-      const finished = once(stream, 'finish', { signal: controller.signal })
-      stream.end()
-      await finished
-    } catch (error: unknown) {
-      writer?.destroy()
-      await reader.cancel().catch(() => undefined)
-      throw writerError ?? error
-    } finally {
-      removeWriterErrorListener?.()
-      reader.releaseLock()
-    }
-    return { ok: true, digest: hash.digest('hex').toLowerCase() }
-  } catch (error: unknown) {
-    if (responseBody && !responseBody.locked) {
-      await responseBody.cancel().catch(() => undefined)
-    }
-    const output = stalled
-      ? 'Antigravity CLI download stopped receiving data.'
-      : timedOut
-        ? 'Antigravity CLI download timed out.'
-        : error instanceof Error
-          ? error.message
-          : String(error)
-    return {
-      ok: false,
-      retryable: isRetryableDownloadError(error) || stalled || timedOut,
-      output
-    }
-  } finally {
-    clearTimeout(stallTimer)
-    clearTimeout(totalTimer)
-  }
+function budgetExpiredOutput(): string {
+  return `Antigravity CLI update timed out before finishing. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
 }
 
 async function fileExists(path: string): Promise<boolean> {
@@ -157,39 +49,76 @@ async function fileExists(path: string): Promise<boolean> {
 /**
  * Updates a user-installed macOS/Linux `agy` binary directly from Google's signed manifest via
  * Tavro's proxy-aware HTTP client with byte-level progress, SHA-512 verification, and atomic rename.
- * Returns null when direct install is inapplicable or hits a transient download abort so the caller
- * falls back to `agy update`.
+ * Returns null only when direct install is inapplicable so the caller falls back to `agy update`.
  */
 export async function updateAntigravityOwnCli(
   realPath: string,
-  onProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
+  onProgress: AntigravityUpdateProgress,
+  options: { deadlineMs?: number } = {}
 ): Promise<{ ok: true } | { ok: false; output: string } | null> {
+  const { deadlineMs } = options
   if (process.platform === 'win32' || !AGY_MANAGED_CLI.available()) {
     return null
   }
+  const initialBudget = remainingBudgetMs(deadlineMs)
+  if (initialBudget <= 0) {
+    return { ok: false, output: budgetExpiredOutput() }
+  }
   onProgress(5, 'checking')
-  await AGY_MANAGED_CLI.runtime.refreshPin?.(AbortSignal.timeout(15_000)).catch(() => undefined)
+  const lookupTimeoutMs = Math.max(1, Math.min(15_000, initialBudget))
+  await withStepDeadline(
+    AGY_MANAGED_CLI.runtime.refreshPin?.(AbortSignal.timeout(lookupTimeoutMs)) ?? Promise.resolve(),
+    15_000,
+    deadlineMs,
+    'Antigravity release lookup'
+  ).catch(() => undefined)
+  if (remainingBudgetMs(deadlineMs) <= 0) {
+    return { ok: false, output: budgetExpiredOutput() }
+  }
   const pin = AGY_MANAGED_CLI.runtime.pin()
   if (!pin || pin.format !== 'tar.gz' || !('archiveSha512' in pin)) {
     return null
   }
   const targetDir = dirname(realPath)
-  const tempDir = await mkdtemp(join(targetDir, '.agy-update-'))
-  const archivePath = join(tempDir, 'agy.tar.gz')
+  let tempDir: string | undefined
   try {
-    let downloadResult:
-      | { ok: true; digest: string }
-      | { ok: false; retryable: boolean; output: string } = {
+    tempDir = await withStepDeadline(
+      mkdtemp(join(targetDir, '.agy-update-')),
+      INSTALL_STEP_TIMEOUT_MS,
+      deadlineMs,
+      'Antigravity temp directory'
+    )
+    const archivePath = join(tempDir, 'agy.tar.gz')
+    const directBudgetMs = Math.min(
+      ANTIGRAVITY_DIRECT_DOWNLOAD_BUDGET_MS,
+      remainingBudgetMs(deadlineMs)
+    )
+    const directDeadline = Date.now() + directBudgetMs
+    const fallbackTotalBytes = pin.archiveBytes ?? 0
+    let downloadResult: AntigravityDownloadResult = {
       ok: false,
       retryable: true,
-      output: 'Antigravity CLI download did not start.'
+      output: `Antigravity CLI download did not start. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
     }
-    for (let attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt += 1) {
-      onProgress(8, 'downloading')
-      downloadResult = await downloadArchiveOnce(
+    for (let attempt = 1; attempt <= ANTIGRAVITY_MAX_DOWNLOAD_ATTEMPTS; attempt += 1) {
+      const remainingMs = Math.min(directDeadline - Date.now(), remainingBudgetMs(deadlineMs))
+      if (remainingMs <= 0) {
+        downloadResult = {
+          ok: false,
+          retryable: false,
+          output: `Antigravity CLI download timed out after ${formatAgentCliUpdateDuration(directBudgetMs)}. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+        }
+        break
+      }
+      onProgress(8, 'downloading', {
+        downloadedBytes: 0,
+        ...(fallbackTotalBytes > 0 ? { totalBytes: fallbackTotalBytes } : {})
+      })
+      downloadResult = await downloadAntigravityArchive(
         pin.url,
         archivePath,
-        pin.archiveBytes ?? 0,
+        fallbackTotalBytes,
+        remainingMs,
         onProgress
       )
       if (downloadResult.ok) {
@@ -199,13 +128,19 @@ export async function updateAntigravityOwnCli(
       if (!downloadResult.retryable) {
         return { ok: false, output: downloadResult.output }
       }
-      if (attempt < MAX_DOWNLOAD_ATTEMPTS) {
-        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+      if (attempt < ANTIGRAVITY_MAX_DOWNLOAD_ATTEMPTS) {
+        const retryDelayMs = Math.min(
+          ANTIGRAVITY_RETRY_DELAY_MS,
+          Math.max(0, directDeadline - Date.now()),
+          remainingBudgetMs(deadlineMs)
+        )
+        if (retryDelayMs > 0) {
+          await new Promise<void>((resolve) => setTimeout(resolve, retryDelayMs))
+        }
       }
     }
     if (!downloadResult.ok) {
-      // Transient Electron fetch abort/network failure: let `agy update` run its own updater instead.
-      return null
+      return { ok: false, output: downloadResult.output }
     }
     onProgress(88, 'verifying')
     if (downloadResult.digest !== pin.archiveSha512) {
@@ -214,54 +149,110 @@ export async function updateAntigravityOwnCli(
         output: 'Antigravity CLI download failed SHA-512 integrity verification.'
       }
     }
+    if (remainingBudgetMs(deadlineMs) <= 0) {
+      return { ok: false, output: budgetExpiredOutput() }
+    }
     onProgress(92, 'installing')
-    const extract = await runProcess(
-      {
-        program: 'tar',
-        args: ['-xzf', archivePath, '-C', tempDir],
-        cwd: tempDir,
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeoutMs: EXTRACT_TIMEOUT_MS
-      },
-      'tail'
+    const extractTimeoutMs = boundedStepTimeoutMs(EXTRACT_TIMEOUT_MS, deadlineMs)
+    if (extractTimeoutMs <= 0) {
+      return { ok: false, output: budgetExpiredOutput() }
+    }
+    const extract = await withStepDeadline(
+      runProcess(
+        {
+          program: 'tar',
+          args: ['-xzf', archivePath, '-C', tempDir],
+          cwd: tempDir,
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeoutMs: extractTimeoutMs
+        },
+        'tail'
+      ),
+      extractTimeoutMs,
+      deadlineMs,
+      'Antigravity archive extraction'
     )
     if (extract.code !== 0) {
       return {
         ok: false,
-        output:
-          extract.stderr.trim() || extract.stdout.trim() || 'Failed to extract Antigravity archive.'
+        output: extract.timedOut
+          ? `Antigravity CLI archive extraction timed out. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+          : extract.stderr.trim() ||
+            extract.stdout.trim() ||
+            'Failed to extract Antigravity archive.'
       }
     }
-    const extracted = (await fileExists(join(tempDir, 'antigravity')))
-      ? join(tempDir, 'antigravity')
-      : (await fileExists(join(tempDir, 'agy')))
-        ? join(tempDir, 'agy')
+    const extractionName = (await withStepDeadline(
+      fileExists(join(tempDir, 'antigravity')),
+      INSTALL_STEP_TIMEOUT_MS,
+      deadlineMs,
+      'Antigravity binary check'
+    ))
+      ? 'antigravity'
+      : (await withStepDeadline(
+            fileExists(join(tempDir, 'agy')),
+            INSTALL_STEP_TIMEOUT_MS,
+            deadlineMs,
+            'Antigravity binary check'
+          ))
+        ? 'agy'
         : null
-    if (!extracted) {
+    if (!extractionName) {
       return {
         ok: false,
         output: 'The Antigravity release archive did not contain an executable binary.'
       }
     }
-    await chmod(extracted, 0o755)
+    const extracted = join(tempDir, extractionName)
+    await withStepDeadline(
+      chmod(extracted, 0o755),
+      INSTALL_STEP_TIMEOUT_MS,
+      deadlineMs,
+      'Antigravity binary permissions'
+    )
+    if (remainingBudgetMs(deadlineMs) <= 0) {
+      return { ok: false, output: budgetExpiredOutput() }
+    }
     onProgress(96, 'installing')
-    await rename(extracted, realPath)
+    await withStepDeadline(
+      rename(extracted, realPath),
+      INSTALL_STEP_TIMEOUT_MS,
+      deadlineMs,
+      'Antigravity binary install'
+    )
     return { ok: true }
   } catch (error: unknown) {
+    const message = redactAgentCliUpdateCredentials(error)
     return {
       ok: false,
-      output: error instanceof Error ? error.message : String(error)
+      output:
+        error instanceof AgentCliUpdateTimeoutError
+          ? `${message} ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+          : message
     }
   } finally {
-    await rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+    if (tempDir) {
+      const cleanupTimeoutMs = boundedStepTimeoutMs(INSTALL_STEP_TIMEOUT_MS, deadlineMs)
+      if (cleanupTimeoutMs <= 0) {
+        void rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+      } else {
+        await withStepDeadline(
+          rm(tempDir, { recursive: true, force: true }),
+          cleanupTimeoutMs,
+          undefined,
+          'Antigravity temp cleanup'
+        ).catch(() => undefined)
+      }
+    }
   }
 }
 
 export async function runDirectAntigravityUpdate(
   realPath: string,
-  reportProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
+  reportProgress: AntigravityUpdateProgress,
+  options: { deadlineMs?: number } = {}
 ): Promise<{ kind: 'ok' } | { kind: 'failed'; output: string } | { kind: 'fallback' }> {
-  const direct = await updateAntigravityOwnCli(realPath, reportProgress)
+  const direct = await updateAntigravityOwnCli(realPath, reportProgress, options)
   if (!direct) {
     return { kind: 'fallback' }
   }

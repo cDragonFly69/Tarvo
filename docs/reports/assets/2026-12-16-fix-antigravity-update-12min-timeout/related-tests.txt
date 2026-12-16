@@ -1,0 +1,10 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-antigravity-update-12min-timeout
+
+
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Start at  18:45:03
+   Duration  3.57s (transform 74%, import 21%, tests 3%, environment 1%)
+
+EXIT=0

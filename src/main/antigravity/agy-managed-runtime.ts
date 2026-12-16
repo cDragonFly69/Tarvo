@@ -4,7 +4,7 @@
 import { rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { getMainHttpClient } from '../network/http-client'
+import { fetchMainHttpClientProxied } from '../network/http-client'
 import type { ManagedAgentCli, ManagedRuntimePin } from '../node-runtime/managed-runtime-release'
 import { followLatestRelease } from '../node-runtime/managed-runtime-latest-release'
 import { requireRuntimeAnswersVersion } from '../node-runtime/managed-runtime-version-check'
@@ -54,7 +54,7 @@ async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin |
   if (!platform) {
     return null
   }
-  const response = await getMainHttpClient().fetch(`${MANIFESTS}/${platform}.json`, {
+  const response = await fetchMainHttpClientProxied(`${MANIFESTS}/${platform}.json`, {
     headers: { Accept: 'application/json' },
     signal
   })
@@ -76,7 +76,7 @@ async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin |
     version,
     url,
     archiveSha512: sha512,
-    archiveBytes: await runtimeDownloadBytes(url, LABEL, signal),
+    archiveBytes: await runtimeDownloadBytes(url, LABEL, signal, { proxy: true }),
     format,
     executables: [agyCommand()]
   }

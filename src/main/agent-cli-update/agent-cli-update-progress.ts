@@ -5,20 +5,37 @@ import type {
 
 export type AgentCliUpdateProgressStage = 'checking' | 'downloading' | 'verifying' | 'installing'
 
+export type AgentCliUpdateProgressDetails = {
+  downloadedBytes?: number
+  totalBytes?: number
+}
+
 export type AgentCliUpdateProgressEvent = {
   agent: AgentCliUpdateAgent
   percent: number
   stage?: AgentCliUpdateProgressStage
-}
+} & AgentCliUpdateProgressDetails
 
 const progressListeners = new Set<(event: AgentCliUpdateProgressEvent) => void>()
 
 export function emitAgentCliUpdateProgress(event: AgentCliUpdateProgressEvent): void {
   const clamped = Math.max(0, Math.min(100, Math.round(event.percent)))
+  const downloadedBytes =
+    typeof event.downloadedBytes === 'number' && Number.isFinite(event.downloadedBytes)
+      ? Math.max(0, Math.round(event.downloadedBytes))
+      : undefined
+  const totalBytes =
+    typeof event.totalBytes === 'number' &&
+    Number.isFinite(event.totalBytes) &&
+    event.totalBytes > 0
+      ? Math.round(event.totalBytes)
+      : undefined
   const payload: AgentCliUpdateProgressEvent = {
     agent: event.agent,
     percent: clamped,
-    ...(event.stage ? { stage: event.stage } : {})
+    ...(event.stage ? { stage: event.stage } : {}),
+    ...(downloadedBytes !== undefined ? { downloadedBytes } : {}),
+    ...(totalBytes !== undefined ? { totalBytes } : {})
   }
   for (const listener of progressListeners) {
     try {
@@ -34,6 +51,15 @@ export function onAgentCliUpdateProgress(
 ): () => void {
   progressListeners.add(listener)
   return () => progressListeners.delete(listener)
+}
+
+export function formatAgentCliUpdateDuration(ms: number): string {
+  if (ms >= 60_000) {
+    const minutes = Math.max(1, Math.round(ms / 60_000))
+    return `${minutes} minute${minutes === 1 ? '' : 's'}`
+  }
+  const seconds = Math.max(1, Math.round(ms / 1000))
+  return `${seconds} second${seconds === 1 ? '' : 's'}`
 }
 
 const PERCENT_PATTERN = /(\d{1,3}(?:\.\d+)?)\s*%/g

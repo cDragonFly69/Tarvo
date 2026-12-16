@@ -24,11 +24,18 @@ import { agentCliUpdateDefinition, type AgentCliUpdatePlan } from './agent-cli-u
 import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
 import { evaluateAgentCliUpdateOutcome } from './agent-cli-update-outcome'
-import { runDirectAntigravityUpdate } from './agent-cli-antigravity-update'
+import {
+  ANTIGRAVITY_UPDATE_BUDGET_MS,
+  DIRECT_ANTIGRAVITY_UPDATER_RUN,
+  runDirectAntigravityUpdate
+} from './agent-cli-antigravity-update'
 import {
   detectAgentCliInstallSource,
-  emitAgentCliUpdateProgress
+  emitAgentCliUpdateProgress,
+  formatAgentCliUpdateDuration,
+  type AgentCliUpdateProgressDetails
 } from './agent-cli-update-progress'
+import { redactAgentCliUpdateCredentials as redact } from './agent-cli-update-redaction'
 import {
   invalidateCachedAgentCliVersion,
   readCachedAgentCliVersion
@@ -211,24 +218,30 @@ async function updateAgentCli(
   const command = planCommand(cli, plan)
   const reportProgress = (
     percent: number,
-    stage?: 'checking' | 'downloading' | 'verifying' | 'installing'
-  ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}) })
+    stage?: 'checking' | 'downloading' | 'verifying' | 'installing',
+    details?: AgentCliUpdateProgressDetails
+  ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}), ...details })
   reportProgress(5, 'checking')
   let result: UpdaterRun | null = null
+  let updaterDeadlineMs: number | undefined
   if (agent === 'antigravity') {
-    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress)
+    const deadlineMs = Date.now() + ANTIGRAVITY_UPDATE_BUDGET_MS
+    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress, { deadlineMs })
     if (direct.kind === 'failed') {
-      return { ok: false, output: direct.output, command }
+      return { ok: false, output: redact(direct.output), command }
     }
     if (direct.kind === 'ok') {
-      result = {
-        code: 0,
-        signal: null,
-        stdout: '',
-        stderr: '',
-        timedOut: false,
-        stoppedBecause: null
+      result = { ...DIRECT_ANTIGRAVITY_UPDATER_RUN }
+    } else {
+      const remainingMs = deadlineMs - Date.now()
+      if (remainingMs < 15_000) {
+        return {
+          ok: false,
+          output: `Antigravity CLI update did not finish within ${formatAgentCliUpdateDuration(ANTIGRAVITY_UPDATE_BUDGET_MS)}. Check your network or proxy settings, then try again.`,
+          command
+        }
       }
+      updaterDeadlineMs = deadlineMs
     }
   }
   if (!result) {
@@ -238,10 +251,11 @@ async function updateAgentCli(
         args: plan.args,
         cwd: homedir(),
         env: cli.env,
+        ...(updaterDeadlineMs !== undefined ? { deadlineMs: updaterDeadlineMs } : {}),
         onProgress: reportProgress
       })
     } catch (error) {
-      return { ok: false, output: error instanceof Error ? error.message : String(error), command }
+      return { ok: false, output: redact(error), command }
     }
   }
   reportProgress(98, 'verifying')
@@ -253,7 +267,7 @@ async function updateAgentCli(
   invalidateCachedAgentCliVersion(updated.program)
   const after = await readCachedAgentCliVersion(agent, updated)
   const output = [result.stdout, result.stderr, result.stoppedBecause ?? '']
-    .map((text) => text.trim())
+    .map((text) => redact(text.trim()))
     .filter(Boolean)
     .join('\n')
   const latest = after ? await latestRelease(agent, after) : null

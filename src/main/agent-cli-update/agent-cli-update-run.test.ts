@@ -143,6 +143,41 @@ describe('runAgentCliUpdate', () => {
     })
   })
 
+  it('redacts credentials with bare @ from updater failure output', async () => {
+    onDisk = new Map([['/bin/claude', '1.0.0']])
+    found = '/bin/claude'
+    runProcess.mockRejectedValue(
+      new Error(
+        'spawn failed via http://user:p@ss@proxy.local:8080 and http://user:secret@other.local:9000'
+      )
+    )
+
+    const result = await runAgentCliUpdate('claude', {})
+    const output = result.ok ? '' : result.output
+    expect(output).toContain('http://***@proxy.local:8080')
+    expect(output).toContain('http://***@other.local:9000')
+    expect(output).not.toContain('p@ss')
+    expect(output).not.toContain('ss@proxy.local')
+    expect(output).not.toContain('secret@')
+  })
+
+  it('redacts credentials from updater command output', async () => {
+    onDisk = new Map([['/bin/claude', '1.0.0']])
+    found = '/bin/claude'
+    runProcess.mockResolvedValue({
+      code: 1,
+      stdout: '',
+      stderr: 'download failed via http://user:p@ss@proxy.local:8080',
+      timedOut: false
+    })
+
+    const result = await runAgentCliUpdate('claude', {})
+    const output = result.ok ? '' : result.output
+    expect(output).toContain('http://***@proxy.local:8080')
+    expect(output).not.toContain('p@ss')
+    expect(output).not.toContain('ss@proxy.local')
+  })
+
   it('still fails when a clean exit neither upgrades nor confirms success while behind latest', async () => {
     onDisk = new Map([['/bin/codex', '0.175.0']])
     found = '/bin/codex'

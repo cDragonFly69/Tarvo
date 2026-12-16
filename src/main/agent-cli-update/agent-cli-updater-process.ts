@@ -3,7 +3,14 @@
 import { runProcess, spawnProcess } from '@tavro/process-host'
 import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
 import {
+  AgentCliUpdateTimeoutError,
+  boundedStepTimeoutMs,
+  remainingBudgetMs,
+  withStepDeadline
+} from './agent-cli-update-deadline'
+import {
   createProgressPercentReader,
+  formatAgentCliUpdateDuration,
   type AgentCliUpdateProgressStage
 } from './agent-cli-update-progress'
 import {
@@ -38,35 +45,76 @@ type UpdaterSpec = {
   args: readonly string[]
   cwd: string
   env: Record<string, string>
+  /** Absolute total deadline shared with the caller's update lifecycle. */
+  deadlineMs?: number
   onProgress?: (percent: number, stage?: AgentCliUpdateProgressStage) => void
 }
 
+function budgetStoppedMessage(budgetMs: number): string {
+  return `Stopped after ${formatAgentCliUpdateDuration(budgetMs)} without finishing. ${RETRY_HINT}`
+}
+
+function budgetExpiredRun(budgetMs: number): UpdaterRun {
+  return {
+    code: null,
+    signal: null,
+    stdout: '',
+    stderr: '',
+    timedOut: true,
+    stoppedBecause: budgetStoppedMessage(budgetMs)
+  }
+}
+
 export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun> {
+  const startedAt = Date.now()
+  const deadlineMs = Math.min(
+    spec.deadlineMs ?? startedAt + UPDATER_MAX_MS,
+    startedAt + UPDATER_MAX_MS
+  )
+  const budgetMs = Math.max(0, deadlineMs - startedAt)
+  const budgetExhausted = (): boolean => remainingBudgetMs(deadlineMs) <= 0
+  const runBudgeted = <T>(promise: Promise<T>, label: string): Promise<T> =>
+    withStepDeadline(promise, Number.POSITIVE_INFINITY, deadlineMs, label)
   const runDirect = (): Promise<UpdaterRun> =>
-    runUpdater({ ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env) })
+    budgetExhausted()
+      ? Promise.resolve(budgetExpiredRun(budgetMs))
+      : runUpdater(
+          { ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env) },
+          deadlineMs,
+          budgetMs
+        )
   const network = getManagedNetworkIfConfigured()
-  if (!network) {
+  if (!network || budgetExhausted()) {
     return runDirect()
   }
   if (!network.protectionActive) {
     try {
-      await network.start()
+      await runBudgeted(network.start(), 'Managed proxy startup')
     } catch (error) {
       console.warn('[agent-cli-update] Managed proxy unavailable; running updater directly:', error)
       return runDirect()
     }
-    const routingSupported = await network.captureRoutingSupported().catch((error: unknown) => {
+    if (budgetExhausted()) {
+      return runDirect()
+    }
+    const routingSupported = await runBudgeted(
+      network.captureRoutingSupported(),
+      'Capture routing check'
+    ).catch((error: unknown) => {
       console.warn(
         '[agent-cli-update] Capture routing check failed; running updater directly:',
         error
       )
       return false
     })
-    if (!routingSupported) {
+    if (!routingSupported || budgetExhausted()) {
       return runDirect()
     }
     try {
-      const policies = await network.captureUpstreamPolicies()
+      const policies = await runBudgeted(
+        network.captureUpstreamPolicies(),
+        'Capture routing policy'
+      )
       if (hasUncoveredUpdaterProxy(spec.env, (value) => network.ownsEndpoint(value), policies)) {
         return runDirect()
       }
@@ -81,20 +129,31 @@ export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun>
   const activity: UpdaterDownloadActivity = { lastDownloadAt: -Infinity }
   let updaterStarted = false
   try {
-    return await network.withExecutorDownload(
-      () => {
-        activity.lastDownloadAt = performance.now()
-        activity.onDownload?.()
-      },
-      (endpoint) => {
-        updaterStarted = true
-        return runUpdater(
-          { ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env, endpoint) },
-          activity
-        )
-      }
+    return await runBudgeted(
+      network.withExecutorDownload(
+        () => {
+          activity.lastDownloadAt = performance.now()
+          activity.onDownload?.()
+        },
+        (endpoint) => {
+          updaterStarted = true
+          if (budgetExhausted()) {
+            return Promise.resolve(budgetExpiredRun(budgetMs))
+          }
+          return runUpdater(
+            { ...spec, env: sanitizeAgentCliUpdaterEnvironment(spec.env, endpoint) },
+            deadlineMs,
+            budgetMs,
+            activity
+          )
+        }
+      ),
+      'Managed proxy download'
     )
   } catch (error) {
+    if (budgetExhausted()) {
+      return budgetExpiredRun(budgetMs)
+    }
     if (updaterStarted || network.protectionActive) {
       // Strict protection stays fail-closed instead of falling back to a direct child.
       throw error
@@ -109,8 +168,14 @@ export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun>
 
 async function runUpdater(
   spec: UpdaterSpec,
+  deadlineMs: number,
+  budgetMs: number,
   activity?: UpdaterDownloadActivity
 ): Promise<UpdaterRun> {
+  if (remainingBudgetMs(deadlineMs) <= 0) {
+    return budgetExpiredRun(budgetMs)
+  }
+  const timeoutMs = Math.max(1, boundedStepTimeoutMs(UPDATER_MAX_MS, deadlineMs))
   const stop = new AbortController()
   let stoppedBecause: string | null = null
   let idle: ReturnType<typeof setTimeout> | undefined
@@ -140,22 +205,36 @@ async function runUpdater(
     stoppedBecause ??= reason
     stop.abort()
   }
+  const idleMessage = (): string =>
+    `Stopped after ${UPDATER_IDLE_MS / 60_000} minutes without any output or download progress. ${RETRY_HINT}`
   const checkIdle = (): void => {
-    const downloadAge = activity ? performance.now() - activity.lastDownloadAt : Infinity
-    if (downloadAge < UPDATER_IDLE_MS) {
-      idle = setTimeout(checkIdle, UPDATER_IDLE_MS - downloadAge)
+    const remaining = remainingBudgetMs(deadlineMs)
+    if (remaining <= 0) {
+      stopFor(budgetStoppedMessage(budgetMs))
       return
     }
-    stopFor(
-      `Stopped after ${UPDATER_IDLE_MS / 60_000} minutes without any output or download progress. ${RETRY_HINT}`
-    )
+    const downloadAge = activity ? performance.now() - activity.lastDownloadAt : Infinity
+    if (downloadAge < UPDATER_IDLE_MS) {
+      idle = setTimeout(checkIdle, Math.min(UPDATER_IDLE_MS - downloadAge, remaining))
+      return
+    }
+    stopFor(idleMessage())
   }
-  const quiet = (): void => {
+  const scheduleIdle = (): void => {
     clearTimeout(idle)
+    const remaining = remainingBudgetMs(deadlineMs)
+    if (remaining <= 0) {
+      stopFor(budgetStoppedMessage(budgetMs))
+      return
+    }
+    if (remaining <= UPDATER_IDLE_MS) {
+      idle = setTimeout(() => stopFor(budgetStoppedMessage(budgetMs)), remaining)
+      return
+    }
     idle = setTimeout(checkIdle, UPDATER_IDLE_MS)
   }
   const handleChunk = (stream: 'stdout' | 'stderr', chunk: Buffer | string): void => {
-    quiet()
+    scheduleIdle()
     if (!spec.onProgress) {
       return
     }
@@ -176,40 +255,59 @@ async function runUpdater(
   }
   spec.onProgress?.(reportedPercent, 'downloading')
   try {
-    const result = await runProcess(
-      {
-        ...spec,
-        args: [...spec.args],
-        // Updaters that probe stdin must see EOF instead of waiting on an open pipe.
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeoutMs: UPDATER_MAX_MS,
-        maxOutputBytes: OUTPUT_BYTES,
-        terminationBarrier: true,
-        signal: stop.signal,
-        // Spawned here, as runProcess would, so its output and exit can be watched as they happen.
-        launch: (launchSpec) => {
-          const child = spawnProcess(launchSpec)
-          child.stdout?.on('data', (chunk) => handleChunk('stdout', chunk))
-          child.stderr?.on('data', (chunk) => handleChunk('stderr', chunk))
-          child.once('exit', () => {
-            clearTimeout(idle)
-            afterExit = setTimeout(
-              () => stopFor('The updater exited but left a process holding its output.'),
-              AFTER_EXIT_MS
-            )
-          })
-          quiet()
-          return { child, withdrawPendingLaunch: () => {} }
-        }
-      },
-      'tail'
+    const result = await withStepDeadline(
+      runProcess(
+        {
+          ...spec,
+          args: [...spec.args],
+          // Updaters that probe stdin must see EOF instead of waiting on an open pipe.
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeoutMs,
+          maxOutputBytes: OUTPUT_BYTES,
+          terminationBarrier: true,
+          signal: stop.signal,
+          // Spawned here, as runProcess would, so its output and exit can be watched as they happen.
+          launch: (launchSpec) => {
+            const child = spawnProcess(launchSpec)
+            child.stdout?.on('data', (chunk) => handleChunk('stdout', chunk))
+            child.stderr?.on('data', (chunk) => handleChunk('stderr', chunk))
+            child.once('exit', () => {
+              clearTimeout(idle)
+              const exitBudgetMs = remainingBudgetMs(deadlineMs)
+              const exitCapped = exitBudgetMs <= AFTER_EXIT_MS
+              afterExit = setTimeout(
+                () =>
+                  stopFor(
+                    exitCapped
+                      ? budgetStoppedMessage(budgetMs)
+                      : 'The updater exited but left a process holding its output.'
+                  ),
+                Math.max(0, Math.min(AFTER_EXIT_MS, exitBudgetMs))
+              )
+            })
+            scheduleIdle()
+            return { child, withdrawPendingLaunch: () => {} }
+          }
+        },
+        'tail'
+      ),
+      timeoutMs,
+      deadlineMs,
+      'Updater process'
     )
+    const budgetStopped = stoppedBecause === budgetStoppedMessage(budgetMs)
     return {
       ...result,
-      stoppedBecause: result.timedOut
-        ? `Stopped after ${UPDATER_MAX_MS / 60_000} minutes without finishing. ${RETRY_HINT}`
-        : stoppedBecause
+      timedOut: result.timedOut || budgetStopped,
+      stoppedBecause:
+        result.timedOut || budgetStopped ? budgetStoppedMessage(budgetMs) : stoppedBecause
     }
+  } catch (error: unknown) {
+    if (error instanceof AgentCliUpdateTimeoutError) {
+      stop.abort()
+      return budgetExpiredRun(budgetMs)
+    }
+    throw error
   } finally {
     if (activity) {
       activity.onDownload = undefined
