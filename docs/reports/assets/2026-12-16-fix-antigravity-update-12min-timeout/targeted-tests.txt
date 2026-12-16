@@ -4,7 +4,7 @@
 
  Test Files  10 passed (10)
       Tests  54 passed (54)
-   Start at  18:40:42
-   Duration  8.79s (tests 97%, transform 1%, import 1%, setup 1%)
+   Start at  18:44:50
+   Duration  9.08s (tests 96%, import 2%, transform 1%, setup 1%)
 
 EXIT=0

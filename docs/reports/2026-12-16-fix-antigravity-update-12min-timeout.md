@@ -6,11 +6,11 @@
 
 ## 1. 一句话结论
 
-报错 `The update did not finish within 12 minutes.` 来自渲染层 `agent-cli-updates.ts` 的固定 12 分钟兜底，而主机端 Antigravity 更新链路原先没有共享截止时间，连接卡死、响应提前结束、取消不返回或代理绕行都可能让界面长时间停在低进度。修复与审查加固已落在本地分支 `cDragonFly69/fix-antigravity-update-12min-timeout` 的提交 `8e1bf5a69` 与 `b5cc44f5e`；现在 9 分钟绝对 `deadlineMs` 贯穿代理准备、下载、解压、安装与 `agy update` 回退，30 秒连接超时、60 秒无数据停顿超时、1 秒有界取消和迟到响应取消都有测试覆盖，更新目标请求使用每请求独立 Node 代理 Agent 而不再修改全局 dispatcher，下载实时上报字节数，所有错误输出都会脱敏包括裸 `@` 密码在内的 URL 凭据。
+报错 `The update did not finish within 12 minutes.` 来自渲染层 `agent-cli-updates.ts` 的固定 12 分钟兜底，而主机端 Antigravity 更新链路原先没有共享截止时间，连接卡死、响应提前结束、取消不返回或代理绕行都可能让界面长时间停在低进度。修复与审查加固已落在本地分支 `cDragonFly69/fix-antigravity-update-12min-timeout` 的提交 `8e1bf5a69`、`b5cc44f5e` 与 `be8450bd8`；现在 9 分钟绝对 `deadlineMs` 贯穿代理准备、下载、解压、安装与 `agy update` 回退，30 秒连接超时、60 秒无数据停顿超时、1 秒有界取消和迟到响应取消都有测试覆盖，更新目标请求使用每请求独立 Node 代理 Agent 而不再修改全局 dispatcher，下载实时上报字节数，所有错误输出都会脱敏包括裸 `@` 密码在内的 URL 凭据。
 
 ## 2. 做完了什么
 
-**把 9 分钟总截止时间贯穿整个更新生命周期。** `updateAntigravityOwnCli` 现在接收绝对 `deadlineMs`，刷新 pin、创建临时目录、直连下载及重试间隔、解压、检查与赋权、原子重命名每一步的超时都取 `Math.min(stepTimeout, remainingBudgetMs)`，解压进程即使挂起或忽略自身超时也会被外层截止时间结束。直连下载 8 分钟预算只是总预算的子集，回退 `agy update` 时 `agent-cli-update-service.ts` 传递同一个 `deadlineMs`，剩余不足 15 秒直接报超时；`agent-cli-updater-process.ts` 把受管代理启动、捕获路由检查、策略读取、`withExecutorDownload` 包装、子进程执行、空闲计时与退出后等待全部放进剩余预算内，预算到期会中止子进程并返回合成的超时结果。改动在 `agent-cli-update-deadline.ts`、`agent-cli-antigravity-update.ts`、`agent-cli-update-service.ts` 与 `agent-cli-updater-process.ts`。
+**把 9 分钟总截止时间贯穿整个更新生命周期。** `updateAntigravityOwnCli` 现在接收绝对 `deadlineMs`，刷新 pin、创建临时目录、直连下载及重试间隔、解压、检查与赋权、原子重命名以及临时目录清理每一步的超时都取 `Math.min(stepTimeout, remainingBudgetMs)`，解压进程即使挂起或忽略自身超时也会被外层截止时间结束。直连下载 8 分钟预算只是总预算的子集，回退 `agy update` 时 `agent-cli-update-service.ts` 传递同一个 `deadlineMs`，剩余不足 15 秒直接报超时；`agent-cli-updater-process.ts` 把受管代理启动、捕获路由检查、策略读取、`withExecutorDownload` 包装、子进程执行、空闲计时与退出后等待全部放进剩余预算内，预算到期会中止子进程并返回合成的超时结果。改动在 `agent-cli-update-deadline.ts`、`agent-cli-antigravity-update.ts`、`agent-cli-update-service.ts` 与 `agent-cli-updater-process.ts`。
 
 **让流中断、取消挂起和迟到响应都能快速收口。** `agent-cli-antigravity-download.ts` 识别 `terminated`、`other side closed`、`premature close`、错误 `cause` 与错误码等流重置并按可重试处理，真实 HTTP 响应未收满 `Content-Length` 同样重试；`reader.cancel()` 与响应体 `cancel()` 统一用 1 秒有界超时，取消方法永不返回也不会挂住更新；`fetch` 在超时之后迟到返回的 response 会在 `.then` 分支中立即在有界时间内取消其响应体。下载落盘改用顺序 `FileHandle` 写入，避免流销毁与排队写入竞争带来的未捕获异常。改动在 `agent-cli-antigravity-download.ts` 与 `agent-cli-antigravity-update.ts`。
 
@@ -32,7 +32,7 @@
 
 ### 测试
 
-定向更新器与代理客户端测试 10 个文件 54 项在标准测试入口（Bun 运行时）与直接 Node 运行时下均全部通过，耗时分别约 8.79 秒与 17.65 秒；关联的渲染层 store、更新列表组件、代理子进程环境与 macOS 系统代理测试 4 个文件 23 项全部通过，耗时约 3.50 秒。新增覆盖包括：真实本地 HTTP 服务器截断断连后的自动重试安装、`TypeError('terminated')` 可重试、读取器取消永不返回时有界退出、迟到 fetch 响应被取消、共享截止时间耗尽不启动请求、5 秒剩余预算封顶下载、解压挂起按剩余预算超时、代理准备与 `withExecutorDownload` 包装按截止时间结束、裸 `@` 密码与普通凭据在下载器/服务层异常与命令输出中的脱敏、真实本地代理下的 `HTTP_PROXY` / `ALL_PROXY` 路由、Node 运行时无关直连请求不受全局 dispatcher 影响，以及进度事件字节取整。
+定向更新器与代理客户端测试 10 个文件 54 项在标准测试入口（Bun 运行时）与直接 Node 运行时下均全部通过，耗时分别约 9.08 秒与 16.90 秒；关联的渲染层 store、更新列表组件、代理子进程环境与 macOS 系统代理测试 4 个文件 23 项全部通过，耗时约 3.57 秒。新增覆盖包括：真实本地 HTTP 服务器截断断连后的自动重试安装、`TypeError('terminated')` 可重试、读取器取消永不返回时有界退出、迟到 fetch 响应被取消、共享截止时间耗尽不启动请求、5 秒剩余预算封顶下载、解压挂起按剩余预算超时、代理准备与 `withExecutorDownload` 包装按截止时间结束、裸 `@` 密码与普通凭据在下载器/服务层异常与命令输出中的脱敏、真实本地代理下的 `HTTP_PROXY` / `ALL_PROXY` 路由、Node 运行时无关直连请求不受全局 dispatcher 影响，以及进度事件字节取整。
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/main/agent-cli-update src/main/network/http-client.test.ts
@@ -55,7 +55,7 @@ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parall
 
 ### 提交
 
-代码与测试提交为 `8e1bf5a69` 与审查加固提交 `b5cc44f5e`，位于 `cDragonFly69/fix-antigravity-update-12min-timeout`，未 push。问题登记 BUG-048、本报告与证据随后提交在同一分支。
+代码与测试提交为 `8e1bf5a69`、审查加固提交 `b5cc44f5e` 与收尾提交 `be8450bd8`，位于 `cDragonFly69/fix-antigravity-update-12min-timeout`，未 push。问题登记 BUG-048、本报告与证据随后提交在同一分支。
 
 ## 5. 怎么自己复核
 
@@ -64,7 +64,7 @@ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parall
 ```sh
 cd /Users/dragonfly/tavro/workspaces/Tavro/fix-antigravity-update-12min-timeout
 git status --short
-git show --stat 8e1bf5a69 b5cc44f5e
+git show --stat 8e1bf5a69 b5cc44f5e be8450bd8
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/main/agent-cli-update src/main/network/http-client.test.ts
 ```
 

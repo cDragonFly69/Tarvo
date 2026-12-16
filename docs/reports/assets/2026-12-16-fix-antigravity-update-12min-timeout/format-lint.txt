@@ -2,7 +2,7 @@ $ oxfmt --check
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 9ms on 21 files using 14 threads.
+Finished in 8ms on 21 files using 14 threads.
 OXFMT_EXIT=0
 $ oxlint --deny-warnings
 OXLINT_EXIT=0
