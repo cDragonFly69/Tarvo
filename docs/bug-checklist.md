@@ -904,12 +904,14 @@
   - `src/main/host/electron-http-client.ts`：显式实现 `fetchProxied`，桌面下载始终走 Chromium 默认会话网络栈（原生解析系统代理、PAC、SOCKS 与配置代理，并保留 407 登录凭据包装）。
   - `src/main/agent-cli-update/agent-cli-antigravity-download.ts`、`agent-cli-antigravity-update.ts`、新增下载辅助模块：下载请求发送 `Accept-Encoding: identity`，重试时携带 `Range: bytes=<已提交字节>-` 与上一次的 SHA-512 状态从断点续传；校验 `Content-Range` 起点与总长度，服务器忽略 Range 返回 200 时自动清空重来；每个分块落盘后再提交检查点，重试前按检查点截断文件并定位写入；重试失败不再删除已下载归档。单次总超时在重试场景按“整段下载已耗时”格式化，避免把剩余 1 分钟误报成整段只给了 1 分钟。
   - 保留 BUG-048 的全部防线：9 分钟总预算与 8 分钟直连预算、30 秒连接超时、60 秒停顿超时、1 秒有界取消、迟到响应取消、提前结束/流中断可重试、裸 `@` 凭据脱敏、按请求代理 Agent、不触碰全局 dispatcher。
+  - 独立审查加固：跨源重定向剥离 `Authorization`、`Proxy-Authorization`、`Cookie`、`Host`，同源重定向也清理旧 `Host`，`redirect: 'error'` 收到 3xx 直接抛错；带 Range 的请求收到 416 时清空半截文件、重置检查点与偏移并在同一预算内从头重新下载；206 强制校验 `Content-Range` 起点与 `total`，子分片或提前 EOF 判为不完整并继续续传/重试；续传请求基于首段 `ETag`/`Last-Modified` 发送 `If-Range`，远端变化返回 200 时清空重下；续传进度与百分比单调不回退，仅 200 全量重下时重置。macOS 仅开启 SOCKS 时返回 `ALL_PROXY=socks5://host:port` 并让捕获路由保持 unsupported（Electron 继续走原生系统代理），登录 shell 保留 `socks5h://` 并合并进程 `NO_PROXY`；SOCKS5 凭据解码遇到非法 `%` 回退原文不抛 `URIError`，IPv4-mapped IPv6 目标正确编码为 16 字节地址，TLS 握手期间底层 socket 提前关闭立即 reject。
 - **回归测试**：
-  - `src/main/network/node-proxy-fetch.test.ts`（4 项）：HTTP 代理跨域名 302 重定向每一跳走代理、带认证 SOCKS5 隧道访问目标、SOCKS5 下 `NO_PROXY` 直连、SOCKS5 握手无响应时可被 AbortSignal 及时取消。
-  - `src/main/network/http-client.test.ts`（7 项）：无环境变量的 macOS 系统代理发现并路由、系统代理缺失时回退登录 shell 代理、自动发现的代理不劫持回环请求、显式环境变量优先于系统代理、主客户端优先使用 `fetchProxied`，以及 `ALL_PROXY` 的 SOCKS5 归一化。
-  - `src/main/agent-cli-update/agent-cli-antigravity-update.test.ts`（14 项）：新增中断后带 `Range` 续传并通过完整 SHA-512 校验安装、重试总超时按整段已耗时报告“8 minutes”而非“1 minute”；既有停顿、取消、脱敏、提前结束、`terminated`、预算截止测试全部保持通过。
+  - `src/main/network/node-proxy-fetch.test.ts`（9 项）：HTTP 代理跨域名 302 重定向每一跳走代理、跨源剥离敏感头与同源清理 Host、`redirect: 'error'` 拒绝重定向、带认证 SOCKS5 与 `socks5h://` 隧道、SOCKS5 下 `NO_PROXY` 直连、SOCKS5 握手可取消、IPv4-mapped IPv6 编码与非法百分号凭据容错、TLS 底层 socket 提前关闭及时 reject。
+  - `src/main/network/http-client.test.ts`（9 项）：无环境变量的 macOS 系统代理发现并路由、纯 SOCKS 系统代理发现、系统代理缺失时回退登录 shell 代理并保留 `socks5h://` 与合并进程 `NO_PROXY`、自动发现的代理不劫持回环请求、显式环境变量优先于系统代理、主客户端优先使用 `fetchProxied`，以及 `ALL_PROXY` 的 SOCKS5 归一化。
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.test.ts`（14 项）与 `agent-cli-antigravity-resume.test.ts`（3 项）：新增中断后带 `Range` 与 `If-Range` 续传并通过完整 SHA-512 校验安装、续传进度单调不回退、416 清空半截文件从头重下、206 子分片未达 total 判不完整并续传、Last-Modified `If-Range` 遇 200 全量重下、重试总超时按整段已耗时报告“8 minutes”而非“1 minute”；既有停顿、取消、脱敏、提前结束、`terminated`、预算截止测试全部保持通过。
   - `src/main/agent-cli-update/agent-cli-antigravity-http.test.ts`（3 项）：新增经真实本地 HTTP 代理跨域名 302 下载并安装、真实连接中途断开后发 `Range` 续传；既有响应截断自动重试通过。
-  - 定向 13 个测试文件 75 项在 Bun 与 Node 运行时均全部通过；Node 类型检查、Web 类型检查（`--composite false`）、14 个改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。详见[交付报告](reports/2026-12-16-fix-antigravity-download-1min-timeout.md)。
+  - `src/main/network/macos-system-proxy-environment.test.ts`、`src/main/network/managed/capture-route.test.ts` 与 `src/shared/network/network-proxy.test.ts` 补充纯 SOCKS 系统代理解析、捕获路由不将其误判直连与 `socks5h://` URL 校验。
+  - 定向 16 个测试文件 98 项在 Bun 与 Node 运行时均全部通过；Node 类型检查、Web 类型检查（`--composite false`）、22 个改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。详见[交付报告](reports/2026-12-16-fix-antigravity-download-1min-timeout.md)。
 - **重构注意事项**：
   - 任何新增或调整的用户 CLI 更新下载必须继续走 `fetchMainHttpClientProxied`；Node 主机代理发现必须保留“显式设置/环境变量优先、系统代理其次、登录 shell 兜底”的顺序，并保持回环地址直连。
   - Node 侧必须显式支持或拒绝 SOCKS5，不能把 `socks5://` 交给 Node 内置 `proxyEnv` 后静默直连；HTTPS 目标经 SOCKS5 时必须完成 TLS 握手，重定向每一跳都要重新解析并应用代理，`NO_PROXY` 规则必须真正生效。

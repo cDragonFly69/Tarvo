@@ -109,25 +109,42 @@ export function parseMacosSystemProxyEnvironment(output: string): MacosSystemPro
   if (fields.has('ExceptionsList') && fields.get('ExceptionsList') !== '<array> {') {
     return invalid
   }
+  const authority = (key: string): string | null => {
+    const host = fields.get(`${key}Proxy`)
+    const port = fields.get(`${key}Port`)
+    if (!host || !port || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+      return null
+    }
+    if (!isIP(host) && !/^[A-Za-z0-9.-]+$/.test(host)) {
+      return null
+    }
+    return `${isIP(host) === 6 ? `[${host}]` : host}:${port}`
+  }
   const env: Record<string, string> = {}
   for (const key of ['HTTP', 'HTTPS']) {
     if (fields.get(`${key}Enable`) !== '1') {
       continue
     }
-    const host = fields.get(`${key}Proxy`)
-    const port = fields.get(`${key}Port`)
-    if (!host || !port || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+    const target = authority(key)
+    if (!target) {
       return invalid
     }
-    const hostname = isIP(host) === 6 ? `[${host}]` : host
-    if (!isIP(host) && !/^[A-Za-z0-9.-]+$/.test(host)) {
-      return invalid
-    }
-    env[`${key}_PROXY`] = `http://${hostname}:${port}`
+    env[`${key}_PROXY`] = `http://${target}`
     env[`${key.toLowerCase()}_proxy`] = env[`${key}_PROXY`]
   }
-  if (fields.get('SOCKSEnable') === '1' && (!env.HTTP_PROXY || !env.HTTPS_PROXY)) {
-    return { kind: 'unsupported', reason: 'socks' }
+  if (fields.get('SOCKSEnable') === '1') {
+    const hasHttp = Boolean(env.HTTP_PROXY)
+    const hasHttps = Boolean(env.HTTPS_PROXY)
+    if (!hasHttp && !hasHttps) {
+      const target = authority('SOCKS')
+      if (!target) {
+        return invalid
+      }
+      env.ALL_PROXY = `socks5://${target}`
+      env.all_proxy = env.ALL_PROXY
+    } else if (!hasHttp || !hasHttps) {
+      return { kind: 'unsupported', reason: 'socks' }
+    }
   }
   if (!Object.keys(env).length) {
     return { kind: 'none' }

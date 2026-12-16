@@ -621,12 +621,17 @@ describe('updateAntigravityOwnCli', () => {
       const { realPath, bytes, sha512 } = buildArchiveFixture(dir)
       state.pin = makePin({ archiveSha512: sha512, archiveBytes: bytes.byteLength })
       const split = Math.floor(bytes.byteLength / 2)
-      const requests: { range: string | null; acceptEncoding: string | null }[] = []
+      const requests: {
+        range: string | null
+        acceptEncoding: string | null
+        ifRange: string | null
+      }[] = []
       state.fetch = async (_url, init) => {
         const headers = new Headers(init?.headers)
         requests.push({
           range: headers.get('range'),
-          acceptEncoding: headers.get('accept-encoding')
+          acceptEncoding: headers.get('accept-encoding'),
+          ifRange: headers.get('if-range')
         })
         if (requests.length === 1) {
           let sent = false
@@ -642,7 +647,10 @@ describe('updateAntigravityOwnCli', () => {
           })
           return new Response(stream, {
             status: 200,
-            headers: { 'content-length': String(bytes.byteLength) }
+            headers: {
+              'content-length': String(bytes.byteLength),
+              etag: '"archive-v1"'
+            }
           })
         }
         const remainder = bytes.subarray(split)
@@ -650,18 +658,32 @@ describe('updateAntigravityOwnCli', () => {
           status: 206,
           headers: {
             'content-length': String(remainder.byteLength),
-            'content-range': `bytes ${split}-${bytes.byteLength - 1}/${bytes.byteLength}`
+            'content-range': `bytes ${split}-${bytes.byteLength - 1}/${bytes.byteLength}`,
+            etag: '"archive-v1"'
           }
         })
       }
+      const entries: ProgressEntry[] = []
 
-      const result = await updateAntigravityOwnCli(realPath, () => {})
+      const result = await updateAntigravityOwnCli(realPath, progressRecorder(entries))
 
       expect(result).toEqual({ ok: true })
       expect(requests).toEqual([
-        { range: null, acceptEncoding: 'identity' },
-        { range: `bytes=${split}-`, acceptEncoding: 'identity' }
+        { range: null, acceptEncoding: 'identity', ifRange: null },
+        { range: `bytes=${split}-`, acceptEncoding: 'identity', ifRange: '"archive-v1"' }
       ])
+      const downloading = entries.filter((entry) => entry.stage === 'downloading')
+      expect(
+        downloading.some((entry) => entry.downloadedBytes === split && (entry.percent ?? 0) > 8)
+      ).toBe(true)
+      for (let index = 1; index < downloading.length; index += 1) {
+        expect(downloading[index]!.downloadedBytes).toBeGreaterThanOrEqual(
+          downloading[index - 1]!.downloadedBytes ?? 0
+        )
+        expect(downloading[index]!.percent).toBeGreaterThanOrEqual(
+          downloading[index - 1]!.percent ?? 0
+        )
+      }
       expect(readFileSync(realPath, 'utf8')).toBe('#!/bin/sh\necho "1.0.0"\n')
     },
     15_000

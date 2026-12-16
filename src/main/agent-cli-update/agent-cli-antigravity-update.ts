@@ -113,10 +113,21 @@ export async function updateAntigravityOwnCli(
         }
         break
       }
-      onProgress(8, 'downloading', {
-        downloadedBytes: 0,
-        ...(fallbackTotalBytes > 0 ? { totalBytes: fallbackTotalBytes } : {})
-      })
+      if (checkpoint.bytes === 0) {
+        onProgress(8, 'downloading', {
+          downloadedBytes: 0,
+          ...(fallbackTotalBytes > 0 ? { totalBytes: fallbackTotalBytes } : {})
+        })
+      } else if (fallbackTotalBytes > 0) {
+        const resumedPercent = Math.min(
+          86,
+          8 + Math.round((checkpoint.bytes / fallbackTotalBytes) * 78)
+        )
+        onProgress(resumedPercent, 'downloading', {
+          downloadedBytes: checkpoint.bytes,
+          totalBytes: fallbackTotalBytes
+        })
+      }
       downloadResult = await downloadAntigravityArchive(
         pin.url,
         archivePath,

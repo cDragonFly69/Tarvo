@@ -86,6 +86,19 @@ function withLoopbackBypass(proxyEnv: nodeHttp.ProxyEnv): nodeHttp.ProxyEnv {
   return { ...proxyEnv, NO_PROXY: noProxy, no_proxy: noProxy }
 }
 
+function mergeNoProxyRules(...values: readonly (string | undefined)[]): string | undefined {
+  const rules: string[] = []
+  for (const value of values) {
+    for (const rule of (value ?? '').split(/[;,\n]/)) {
+      const trimmed = rule.trim()
+      if (trimmed && !rules.includes(trimmed)) {
+        rules.push(trimmed)
+      }
+    }
+  }
+  return rules.length > 0 ? rules.join(',') : undefined
+}
+
 function isLoopbackHostname(hostname: string): boolean {
   const value = hostname.replace(/^\[|\]$/g, '').toLowerCase()
   return (
@@ -166,11 +179,15 @@ export async function resolveNodeProxyEnvironmentForUrl(
   const platform = options.platform ?? process.platform
   if (platform === 'darwin') {
     const system = await readSystemProxyEnvironment(options.readSystemProxy)
-    if (system.kind === 'environment' && (system.env.HTTP_PROXY || system.env.HTTPS_PROXY)) {
+    const systemEnv = system.kind === 'environment' ? system.env : null
+    if (
+      systemEnv &&
+      (systemEnv.HTTP_PROXY || systemEnv.HTTPS_PROXY || systemEnv.ALL_PROXY || systemEnv.all_proxy)
+    ) {
       const bypass =
         firstProxyValue(env.NO_PROXY, env.no_proxy) ??
-        firstProxyValue(system.env.NO_PROXY, system.env.no_proxy)
-      const merged: NodeJS.ProcessEnv = { ...env, ...system.env }
+        firstProxyValue(systemEnv.NO_PROXY, systemEnv.no_proxy)
+      const merged: NodeJS.ProcessEnv = { ...env, ...systemEnv }
       if (bypass !== undefined) {
         merged.NO_PROXY = bypass
         merged.no_proxy = bypass
@@ -198,11 +215,14 @@ export async function resolveNodeProxyEnvironmentForUrl(
         HTTPS_PROXY: shellProxy.value,
         https_proxy: shellProxy.value
       }
-      const bypass = getProxyBypassRulesFromEnvironment(shellEnv)
-      if (bypass.trim()) {
-        const rules = bypass.replaceAll(';', ',')
-        discoveryEnv.NO_PROXY = rules
-        discoveryEnv.no_proxy = rules
+      const bypass = mergeNoProxyRules(
+        env.NO_PROXY,
+        env.no_proxy,
+        getProxyBypassRulesFromEnvironment(shellEnv)
+      )
+      if (bypass !== undefined) {
+        discoveryEnv.NO_PROXY = bypass
+        discoveryEnv.no_proxy = bypass
       }
       const discovered = resolveNodeProxyEnvironment(discoveryEnv, null)
       if (discovered.HTTP_PROXY || discovered.HTTPS_PROXY) {

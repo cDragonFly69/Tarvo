@@ -6,7 +6,10 @@ import {
   type Socket
 } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nodeProxyFetch } from './node-proxy-fetch'
+import { connectTlsOverSocket } from './node-proxy-request'
+import { encodeSocks5Target } from './node-socks5-address'
+import { parseSocks5ProxyUrl } from './node-socks5-proxy'
+import { nodeProxyFetch, stripRedirectHeaders } from './node-proxy-fetch'
 
 type SocksTarget = { host: string; port: number }
 
@@ -192,7 +195,17 @@ describe('nodeProxyFetch', () => {
     )
 
     expect(await response.text()).toBe('origin-via-socks')
-    expect(targets).toEqual([{ host: '127.0.0.1', port: originPort }])
+    const socks5hUrl = `socks5h://tavro:p%40ss@127.0.0.1:${socksPort}`
+    const viaSocks5h = await nodeProxyFetch(
+      `http://127.0.0.1:${originPort}/archive.tar.gz`,
+      undefined,
+      { HTTP_PROXY: socks5hUrl, http_proxy: socks5hUrl }
+    )
+    expect(await viaSocks5h.text()).toBe('origin-via-socks')
+    expect(targets).toEqual([
+      { host: '127.0.0.1', port: originPort },
+      { host: '127.0.0.1', port: originPort }
+    ])
   })
 
   it('honors NO_PROXY for SOCKS5 routes', async () => {
@@ -210,6 +223,162 @@ describe('nodeProxyFetch', () => {
     })
 
     expect(await response.text()).toBe('direct-origin')
+  })
+
+  it('strips sensitive headers on cross-origin redirects and old Host headers on same-origin jumps', async () => {
+    const seen: { url: string; headers: Record<string, string | string[] | undefined> }[] = []
+    const proxy = createServer((request, response) => {
+      seen.push({ url: request.url ?? '', headers: { ...request.headers } })
+      if (request.url === 'http://same.test/same-start') {
+        response.writeHead(302, { location: 'http://same.test/same-next' })
+      } else if (request.url === 'http://same.test/same-next') {
+        response.writeHead(200)
+        response.end('same-ok')
+        return
+      } else if (request.url === 'http://cross.test/cross-start') {
+        response.writeHead(302, { location: 'http://other.test/cross-next' })
+      } else if (request.url === 'http://other.test/cross-next') {
+        response.writeHead(200)
+        response.end('cross-ok')
+        return
+      } else {
+        response.writeHead(404)
+      }
+      response.end()
+    })
+    const proxyPort = await listen(proxy)
+    servers = [proxy]
+    const proxyEnv = {
+      HTTP_PROXY: `http://127.0.0.1:${proxyPort}`,
+      http_proxy: `http://127.0.0.1:${proxyPort}`
+    }
+    const sameHeaders = {
+      authorization: 'Bearer secret',
+      cookie: 'sid=1',
+      'proxy-authorization': 'Basic x',
+      host: 'same.test',
+      'x-keep': 'yes'
+    }
+
+    const sameOrigin = await nodeProxyFetch(
+      'http://same.test/same-start',
+      { headers: sameHeaders },
+      proxyEnv
+    )
+    expect(await sameOrigin.text()).toBe('same-ok')
+    expect(seen[1]!.headers).toMatchObject({
+      authorization: 'Bearer secret',
+      cookie: 'sid=1',
+      'proxy-authorization': 'Basic x',
+      'x-keep': 'yes',
+      host: 'same.test'
+    })
+
+    seen.length = 0
+    const crossOrigin = await nodeProxyFetch(
+      'http://cross.test/cross-start',
+      {
+        headers: {
+          ...sameHeaders,
+          host: 'cross.test'
+        }
+      },
+      proxyEnv
+    )
+    expect(await crossOrigin.text()).toBe('cross-ok')
+    expect(seen[1]!.headers).toMatchObject({ 'x-keep': 'yes', host: 'other.test' })
+    expect(seen[1]!.headers.authorization).toBeUndefined()
+    expect(seen[1]!.headers.cookie).toBeUndefined()
+    expect(seen[1]!.headers['proxy-authorization']).toBeUndefined()
+  })
+
+  it('clears Host on same-origin redirects and strips credentials when the origin changes', () => {
+    const headers = new Headers({
+      authorization: 'Bearer secret',
+      cookie: 'sid=1',
+      'proxy-authorization': 'Basic x',
+      host: 'old-host.test',
+      'x-keep': 'yes'
+    })
+    stripRedirectHeaders(headers, new URL('http://same.test/a'), new URL('http://same.test/b'))
+    expect(headers.get('host')).toBeNull()
+    expect(headers.get('authorization')).toBe('Bearer secret')
+    expect(headers.get('cookie')).toBe('sid=1')
+    expect(headers.get('proxy-authorization')).toBe('Basic x')
+    expect(headers.get('x-keep')).toBe('yes')
+
+    stripRedirectHeaders(
+      headers,
+      new URL('http://same.test/b'),
+      new URL('https://cdn.other.test/c')
+    )
+    expect(headers.get('host')).toBeNull()
+    expect(headers.get('authorization')).toBeNull()
+    expect(headers.get('cookie')).toBeNull()
+    expect(headers.get('proxy-authorization')).toBeNull()
+    expect(headers.get('x-keep')).toBe('yes')
+  })
+
+  it('rejects redirects when redirect mode is error', async () => {
+    let requests = 0
+    const proxy = createServer((_request, response) => {
+      requests += 1
+      response.writeHead(302, { location: 'http://other.test/next' })
+      response.end()
+    })
+    const proxyPort = await listen(proxy)
+    servers = [proxy]
+    const proxyUrl = `http://127.0.0.1:${proxyPort}`
+
+    await expect(
+      nodeProxyFetch(
+        'http://antigravity.test/start',
+        { redirect: 'error' },
+        { HTTP_PROXY: proxyUrl, http_proxy: proxyUrl }
+      )
+    ).rejects.toThrow(/redirect/i)
+    expect(requests).toBe(1)
+  })
+
+  it('encodes IPv4-mapped IPv6 SOCKS5 targets and tolerates malformed credential escapes', () => {
+    const expected = Buffer.concat([
+      Buffer.from([0x04]),
+      Buffer.from('00000000000000000000ffff7f000001', 'hex'),
+      Buffer.from([0x1f, 0x90])
+    ])
+    expect(encodeSocks5Target('::ffff:127.0.0.1', 8080)).toEqual(expected)
+    expect(encodeSocks5Target('::ffff:7f00:1', 8080)).toEqual(expected)
+    expect(parseSocks5ProxyUrl('socks5://user:pa%ss@127.0.0.1:1080')).toEqual({
+      host: '127.0.0.1',
+      port: 1080,
+      username: 'user',
+      password: 'pa%ss'
+    })
+    expect(parseSocks5ProxyUrl('socks5h://us%65r:p%40ss@127.0.0.1:1080')).toEqual({
+      host: '127.0.0.1',
+      port: 1080,
+      username: 'user',
+      password: 'p@ss'
+    })
+  })
+
+  it('rejects a TLS handshake when the underlying socket closes first', async () => {
+    const server = createTcpServer((socket) => {
+      socket.destroy()
+    })
+    const port = await listen(server)
+    servers = [server]
+    const raw = netConnect({ host: '127.0.0.1', port })
+    raw.on('error', () => undefined)
+
+    await expect(
+      Promise.race([
+        connectTlsOverSocket(raw, 'localhost'),
+        new Promise<never>((_resolve, reject) => {
+          setTimeout(() => reject(new Error('TLS handshake did not settle on close.')), 1000)
+        })
+      ])
+    ).rejects.toThrow(/closed|handshake|socket|reset|hang up/i)
   })
 
   it('rejects promptly when a SOCKS5 proxy never answers the handshake', async () => {

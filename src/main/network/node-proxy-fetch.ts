@@ -9,6 +9,15 @@ import { openSocks5Tunnel, parseSocks5ProxyUrl } from './node-socks5-proxy'
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const MAX_REDIRECTS = 5
 
+export function stripRedirectHeaders(headers: Headers, previousUrl: URL, nextUrl: URL): void {
+  headers.delete('host')
+  if (nextUrl.origin !== previousUrl.origin) {
+    headers.delete('authorization')
+    headers.delete('proxy-authorization')
+    headers.delete('cookie')
+  }
+}
+
 async function requestOnce(
   url: URL,
   method: string,
@@ -79,14 +88,21 @@ export async function nodeProxyFetch(
       throw new TypeError(`Unsupported URL protocol: ${currentUrl.protocol}`)
     }
     const response = await requestOnce(currentUrl, method, headers, payload, signal, proxyEnv)
+    if (!REDIRECT_STATUSES.has(response.status)) {
+      return response
+    }
+    if (init?.redirect === 'error') {
+      await response.body?.cancel().catch(() => undefined)
+      throw new TypeError('Request redirect mode is error.')
+    }
     const location = response.headers.get('location')
-    const redirectable =
-      REDIRECT_STATUSES.has(response.status) && location && init?.redirect !== 'manual'
-    if (!redirectable || redirects >= MAX_REDIRECTS) {
+    if (init?.redirect === 'manual' || !location || redirects >= MAX_REDIRECTS) {
       return response
     }
     await response.body?.cancel().catch(() => undefined)
-    currentUrl = new URL(location, currentUrl)
+    const nextUrl = new URL(location, currentUrl)
+    stripRedirectHeaders(headers, currentUrl, nextUrl)
+    currentUrl = nextUrl
     if (
       response.status === 303 ||
       ((response.status === 301 || response.status === 302) && method === 'POST')

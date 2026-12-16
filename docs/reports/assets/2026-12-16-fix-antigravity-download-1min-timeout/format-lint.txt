@@ -1,9 +1,9 @@
-$ npx oxfmt --check <14 changed files>
+$ npx oxfmt --check <22 changed files>
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 8ms on 14 files using 14 threads.
+Finished in 9ms on 22 files using 14 threads.
 exit code: 0
 
-$ npx oxlint --deny-warnings <14 changed files>
+$ npx oxlint --deny-warnings <22 changed files>
 exit code: 0

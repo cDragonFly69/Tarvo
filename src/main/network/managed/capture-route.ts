@@ -173,8 +173,8 @@ export function selectCaptureUpstreamPolicy(input: {
   if (system?.kind === 'environment') {
     const key =
       input.targetProtocol === 'http'
-        ? ['HTTP_PROXY', 'HTTPS_PROXY']
-        : ['HTTPS_PROXY', 'HTTP_PROXY']
+        ? ['HTTP_PROXY', 'http_proxy', 'HTTPS_PROXY', 'https_proxy', 'ALL_PROXY', 'all_proxy']
+        : ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy']
     const raw = key.map((name) => system.env[name]).find(Boolean)
     if (raw) {
       const policy = parseProxySetting(raw)

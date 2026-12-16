@@ -190,6 +190,58 @@ describe('node HTTP client proxy routing', () => {
     expect(proxied).toEqual(['http://antigravity.example.test/manifests/darwin_arm64.json'])
   })
 
+  it('discovers a pure SOCKS macOS system proxy for Node requests', async () => {
+    const resolved = await resolveNodeProxyEnvironmentForUrl(
+      'https://storage.googleapis.com/antigravity-cli/archive.tar.gz',
+      {},
+      {
+        settings: null,
+        platform: 'darwin',
+        readSystemProxy: async () => ({
+          kind: 'environment',
+          omittedBypassRules: 0,
+          env: {
+            ALL_PROXY: 'socks5://127.0.0.1:1080',
+            all_proxy: 'socks5://127.0.0.1:1080',
+            NO_PROXY: '',
+            no_proxy: ''
+          }
+        }),
+        readLoginShellEnv: async () => {
+          throw new Error('Login shell must not be probed when the system proxy answers.')
+        }
+      }
+    )
+
+    expect(resolved).toMatchObject({
+      HTTP_PROXY: 'socks5://127.0.0.1:1080',
+      HTTPS_PROXY: 'socks5://127.0.0.1:1080'
+    })
+    expect(resolved.NO_PROXY).toContain('127.0.0.1')
+  })
+
+  it('preserves socks5h and merges process NO_PROXY in login shell discovery', async () => {
+    const resolved = await resolveNodeProxyEnvironmentForUrl(
+      'https://storage.googleapis.com/antigravity-cli/archive.tar.gz',
+      { NO_PROXY: 'process.internal' },
+      {
+        settings: null,
+        platform: 'darwin',
+        readSystemProxy: async () => ({ kind: 'none' }),
+        readLoginShellEnv: async () => ({
+          ALL_PROXY: 'socks5h://user:pass@127.0.0.1:1080',
+          NO_PROXY: 'shell.internal'
+        })
+      }
+    )
+
+    expect(resolved.HTTP_PROXY).toBe('socks5h://user:pass@127.0.0.1:1080')
+    expect(resolved.HTTPS_PROXY).toBe('socks5h://user:pass@127.0.0.1:1080')
+    expect(resolved.NO_PROXY).toContain('process.internal')
+    expect(resolved.NO_PROXY).toContain('shell.internal')
+    expect(resolved.NO_PROXY).toContain('127.0.0.1')
+  })
+
   it('falls back to the login shell proxy when macOS system proxy is absent', async () => {
     const proxied: string[] = []
     const proxy = createServer((request, response) => {

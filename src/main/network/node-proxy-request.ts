@@ -174,6 +174,10 @@ export function connectTlsOverSocket(
       reject(abortReason(signal))
       return
     }
+    if (socket.destroyed) {
+      reject(new Error('TLS connection closed before handshake completed.'))
+      return
+    }
     const tlsSocket = tls.connect({
       socket,
       ...(isIP(host) ? {} : { servername: host })
@@ -183,6 +187,8 @@ export function connectTlsOverSocket(
       signal?.removeEventListener('abort', onAbort)
       tlsSocket.off('secureConnect', onSecure)
       tlsSocket.off('error', onError)
+      tlsSocket.off('close', onClose)
+      socket.off('close', onClose)
     }
     const onAbort = (): void => {
       if (settled) {
@@ -210,8 +216,18 @@ export function connectTlsOverSocket(
       cleanup()
       reject(error)
     }
+    const onClose = (): void => {
+      if (settled) {
+        return
+      }
+      settled = true
+      cleanup()
+      reject(new Error('TLS connection closed before handshake completed.'))
+    }
     signal?.addEventListener('abort', onAbort, { once: true })
     tlsSocket.once('secureConnect', onSecure)
     tlsSocket.once('error', onError)
+    tlsSocket.once('close', onClose)
+    socket.once('close', onClose)
   })
 }

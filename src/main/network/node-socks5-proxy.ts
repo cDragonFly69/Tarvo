@@ -1,6 +1,7 @@
 // Minimal SOCKS5 CONNECT client for Node-side update traffic; Node's proxyEnv support ignores SOCKS URLs.
 
-import { connect, isIP, type Socket } from 'node:net'
+import { connect, type Socket } from 'node:net'
+import { encodeSocks5Target } from './node-socks5-address'
 
 const SOCKS_VERSION = 5
 const AUTH_VERSION = 1
@@ -17,6 +18,14 @@ export type Socks5ProxyConfig = {
 }
 
 const SOCKS_PROTOCOLS = new Set(['socks:', 'socks5:', 'socks5h:'])
+
+function decodeCredential(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 export function parseSocks5ProxyUrl(value: string): Socks5ProxyConfig | null {
   let parsed: URL
@@ -39,50 +48,9 @@ export function parseSocks5ProxyUrl(value: string): Socks5ProxyConfig | null {
   return {
     host,
     port,
-    username: decodeURIComponent(parsed.username || ''),
-    password: decodeURIComponent(parsed.password || '')
+    username: decodeCredential(parsed.username || ''),
+    password: decodeCredential(parsed.password || '')
   }
-}
-
-function ipv4Bytes(host: string): Buffer {
-  return Buffer.from(host.split('.').map((part) => Number(part) & 0xff))
-}
-
-function ipv6Bytes(host: string): Buffer {
-  const literal = host.replace(/^\[|\]$/g, '')
-  const [head = '', tail] = literal.split('::')
-  const headParts = head ? head.split(':') : []
-  const tailParts = tail ? tail.split(':') : []
-  const missing = 8 - headParts.length - tailParts.length
-  const groups = [
-    ...headParts,
-    ...Array.from({ length: Math.max(0, missing) }, () => '0'),
-    ...tailParts
-  ]
-  const bytes = Buffer.alloc(16)
-  groups.slice(0, 8).forEach((group, index) => {
-    bytes.writeUInt16BE(Number.parseInt(group || '0', 16) & 0xffff, index * 2)
-  })
-  return bytes
-}
-
-function encodeTarget(host: string, port: number): Buffer {
-  const family = isIP(host)
-  let address: Buffer
-  if (family === 4) {
-    address = Buffer.concat([Buffer.from([0x01]), ipv4Bytes(host)])
-  } else if (family === 6) {
-    address = Buffer.concat([Buffer.from([0x04]), ipv6Bytes(host)])
-  } else {
-    const name = Buffer.from(host, 'utf8')
-    if (name.length === 0 || name.length > 255) {
-      throw new Error('SOCKS5 target hostname is invalid.')
-    }
-    address = Buffer.concat([Buffer.from([0x03, name.length]), name])
-  }
-  const portBytes = Buffer.alloc(2)
-  portBytes.writeUInt16BE(port, 0)
-  return Buffer.concat([address, portBytes])
 }
 
 function authPacket(proxy: Socks5ProxyConfig): Buffer {
@@ -102,7 +70,7 @@ function authPacket(proxy: Socks5ProxyConfig): Buffer {
 function connectPacket(host: string, port: number): Buffer {
   return Buffer.concat([
     Buffer.from([SOCKS_VERSION, COMMAND_CONNECT, 0x00]),
-    encodeTarget(host, port)
+    encodeSocks5Target(host, port)
   ])
 }
 
