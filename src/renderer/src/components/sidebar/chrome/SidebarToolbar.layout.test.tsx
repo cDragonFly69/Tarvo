@@ -44,10 +44,11 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     const switcher = screen.getByTestId('account-switcher')
     const row = switcher.parentElement as HTMLElement
     expect(row.getAttribute('data-sidebar-toolbar-row')).not.toBeNull()
-    expect(row.className).toContain('flex min-h-9 items-center gap-1')
+    expect(row.className).toContain('flex items-center gap-1')
 
     const toolbar = container.querySelector<HTMLElement>('[data-sidebar-toolbar]')
     expect(toolbar).not.toBeNull()
+    expect(toolbar?.className).toContain('gap-2')
     expect(toolbar?.className).not.toContain('border-t')
     expect(toolbar?.className).not.toContain('border-worktree-sidebar-border')
 

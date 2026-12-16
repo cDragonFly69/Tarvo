@@ -275,7 +275,7 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     expect(trigger).not.toBeNull()
     expect(trigger.getAttribute('data-sidebar-account-fallback')).toBeNull()
     expect(trigger.getAttribute('title')).toBe('林舟 (lin@example.com)')
-    expect(trigger.className).toContain('min-h-9')
+    expect(trigger.className).toContain('px-2.5 py-2')
     expect(trigger.textContent).toContain('林舟')
     expect(trigger.textContent).not.toContain('lin@example.com')
     expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()

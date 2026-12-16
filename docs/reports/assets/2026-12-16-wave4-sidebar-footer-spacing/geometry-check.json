@@ -1,0 +1,2569 @@
+{
+  "viewport": {
+    "width": 520,
+    "height": 640
+  },
+  "fixtures": [
+    "footerDefault",
+    "footerNormalSignedIn",
+    "footerLowSignedOut",
+    "footerExhaustedSignedIn",
+    "footerUpdateSignedIn",
+    "footerNormalSignedInMenu",
+    "footerEnglishLowSignedOut"
+  ],
+  "results": [
+    {
+      "theme": "light",
+      "fixture": "footerDefault",
+      "error": null,
+      "hasQuota": false,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 92,
+          "width": 256,
+          "height": 104,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 98,
+          "width": 240,
+          "height": 44,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 106,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 134
+        },
+        "name": {
+          "x": 96,
+          "y": 113.5,
+          "width": 158,
+          "height": 13,
+          "right": 254,
+          "bottom": 126.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "13px",
+        "nameClipped": false,
+        "bars": null,
+        "nameToBarsGap": null,
+        "columnGap": "10px",
+        "barsGap": "10px",
+        "barGapPx": null,
+        "trackHeight": null,
+        "quotaFontSize": null,
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": []
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerNormalSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerLowSignedOut",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerExhaustedSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerUpdateSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": true,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 202,
+          "height": 40,
+          "right": 250,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": {
+          "x": 256,
+          "y": 154,
+          "width": 32,
+          "height": 32,
+          "right": 288,
+          "bottom": 186
+        },
+        "updateCentered": true,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerNormalSignedInMenu",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": true,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": true,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "light",
+      "fixture": "footerEnglishLowSignedOut",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerDefault",
+      "error": null,
+      "hasQuota": false,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 92,
+          "width": 256,
+          "height": 104,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 98,
+          "width": 240,
+          "height": 44,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 106,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 134
+        },
+        "name": {
+          "x": 96,
+          "y": 113.5,
+          "width": 158,
+          "height": 13,
+          "right": 254,
+          "bottom": 126.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "13px",
+        "nameClipped": false,
+        "bars": null,
+        "nameToBarsGap": null,
+        "columnGap": "10px",
+        "barsGap": "10px",
+        "barGapPx": null,
+        "trackHeight": null,
+        "quotaFontSize": null,
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": []
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerNormalSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerLowSignedOut",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerExhaustedSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerUpdateSignedIn",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": true,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 202,
+          "height": 40,
+          "right": 250,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": {
+          "x": 256,
+          "y": 154,
+          "width": 32,
+          "height": 32,
+          "right": 288,
+          "bottom": 186
+        },
+        "updateCentered": true,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerNormalSignedInMenu",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": true,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": true,
+      "bodyOverflow": false
+    },
+    {
+      "theme": "dark",
+      "fixture": "footerEnglishLowSignedOut",
+      "error": null,
+      "hasQuota": true,
+      "hasUpdate": false,
+      "openMenu": false,
+      "shell": {
+        "x": 40,
+        "y": 16,
+        "width": 256,
+        "height": 180,
+        "right": 296,
+        "bottom": 196
+      },
+      "toolbar": {
+        "box": {
+          "x": 40,
+          "y": 64.25,
+          "width": 256,
+          "height": 131.75,
+          "right": 296,
+          "bottom": 196
+        },
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "horizontalOverflow": false
+      },
+      "account": {
+        "box": {
+          "x": 48,
+          "y": 70.25,
+          "width": 240,
+          "height": 71.75,
+          "right": 288,
+          "bottom": 142
+        },
+        "paddingLeft": 10,
+        "paddingTop": 8,
+        "paddingBottom": 8,
+        "avatar": {
+          "x": 58,
+          "y": 92.13,
+          "width": 28,
+          "height": 28,
+          "right": 86,
+          "bottom": 120.13
+        },
+        "name": {
+          "x": 96,
+          "y": 78.25,
+          "width": 158,
+          "height": 16.25,
+          "right": 254,
+          "bottom": 94.5
+        },
+        "nameFontSize": "13px",
+        "nameLineHeight": "16.25px",
+        "nameClipped": false,
+        "bars": {
+          "x": 96,
+          "y": 100.5,
+          "width": 158,
+          "height": 33.5,
+          "right": 254,
+          "bottom": 134
+        },
+        "nameToBarsGap": 6,
+        "columnGap": "6px",
+        "barsGap": "6px",
+        "barGapPx": 6,
+        "trackHeight": 5,
+        "quotaFontSize": "11px",
+        "barClipped": false,
+        "horizontalOverflow": false,
+        "barDetails": [
+          {
+            "window": "short",
+            "row": {
+              "x": 96,
+              "y": 100.5,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "track": {
+              "x": 118,
+              "y": 104.88,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 109.88
+            },
+            "label": {
+              "x": 96,
+              "y": 100.5,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 114.25
+            },
+            "percent": {
+              "x": 222,
+              "y": 100.5,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 114.25
+            },
+            "fontSize": "11px",
+            "clipped": false
+          },
+          {
+            "window": "weekly",
+            "row": {
+              "x": 96,
+              "y": 120.25,
+              "width": 158,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "track": {
+              "x": 118,
+              "y": 124.63,
+              "width": 98,
+              "height": 5,
+              "right": 216,
+              "bottom": 129.63
+            },
+            "label": {
+              "x": 96,
+              "y": 120.25,
+              "width": 16,
+              "height": 13.75,
+              "right": 112,
+              "bottom": 134
+            },
+            "percent": {
+              "x": 222,
+              "y": 120.25,
+              "width": 32,
+              "height": 13.75,
+              "right": 254,
+              "bottom": 134
+            },
+            "fontSize": "11px",
+            "clipped": false
+          }
+        ]
+      },
+      "settings": {
+        "rowBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "buttonBox": {
+          "x": 48,
+          "y": 150,
+          "width": 240,
+          "height": 40,
+          "right": 288,
+          "bottom": 190
+        },
+        "rowGap": "6px",
+        "paddingLeft": 10,
+        "paddingTop": 6,
+        "paddingBottom": 6,
+        "avatar": {
+          "x": 58,
+          "y": 157,
+          "width": 26,
+          "height": 26,
+          "right": 84,
+          "bottom": 183
+        },
+        "labelFontSize": "13px",
+        "labelClipped": false,
+        "update": null,
+        "updateCentered": null,
+        "horizontalOverflow": false
+      },
+      "blockGap": 8,
+      "shellHorizontalOverflow": false,
+      "footerWithinShell": true,
+      "popoverWithinViewport": null,
+      "bodyOverflow": false
+    }
+  ]
+}

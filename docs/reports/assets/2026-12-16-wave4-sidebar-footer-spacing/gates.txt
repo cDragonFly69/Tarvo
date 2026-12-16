@@ -1,0 +1,35 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <5 sidebar test files> --maxWorkers=2
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/ui-polish-wave4-sidebar-footer-spacing
+
+
+ Test Files  5 passed (5)
+      Tests  44 passed (44)
+   Start at  17:21:55
+   Duration  6.02s (transform 53%, import 40%, tests 3%, environment 2%, setup 1%)
+
+     Import  |bun| 2651 modules were evaluated 10381 times · 4.73s total, 40% of tracked time
+             ~1.16s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+exit=0
+
+$ npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+exit=0
+
+$ oxfmt --check <10 changed files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 9ms on 10 files using 14 threads.
+exit=0
+
+$ oxlint --deny-warnings <10 changed files>
+exit=0
+
+$ node config/scripts/component-fixtures/verify-sidebar-footer-spacing.mjs
+14 theme/fixture geometry checks passed
+exit=0

@@ -190,5 +190,19 @@ export const footerLowSignedOutMenu = footerFixture(reading(97, 95), signedOutAu
 export const footerExhaustedSignedIn = footerFixture(reading(100, 100), signedInAuth)
 export const footerExhaustedSignedOut = footerFixture(reading(100, 100), signedOutAuth)
 
+export const footerUpdateSignedIn = defineFixture({
+  width: 420,
+  store: {
+    ...toolbarStore(reading(24, 57), signedInAuth),
+    updateStatus: { state: 'available', version: '2.1.0', changelog: null }
+  } as never,
+  setup: () => {
+    if (window.api && !window.api.preflight) {
+      ;(window.api as { preflight?: unknown }).preflight = {}
+    }
+  },
+  render: () => <SidebarFooter width={256} />
+})
+
 export const footerEnglishSignedInMenu = footerFixture(reading(24, 57), signedInAuth, true, 'en')
 export const footerEnglishLowSignedOut = footerFixture(reading(97, 95), signedOutAuth, false, 'en')

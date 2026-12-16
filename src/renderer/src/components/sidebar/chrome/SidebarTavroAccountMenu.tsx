@@ -51,7 +51,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
 
   return (
     <>
-      <div data-sidebar-settings-row="" className="flex min-h-9 items-center gap-1">
+      <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button
@@ -62,26 +62,26 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
               aria-label={triggerLabel}
               title={triggerLabel}
-              className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {account ? (
                 <TavroProfileAvatar
                   name={account.name}
                   avatarUrl={account.avatarUrl}
-                  className="size-6 text-[11px]"
+                  className="size-[26px] text-[11px]"
                 />
               ) : (
                 <span
                   aria-hidden
                   data-sidebar-tavro-account-dashed-avatar=""
-                  className="grid size-6 shrink-0 place-items-center rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground"
+                  className="grid size-[26px] shrink-0 place-items-center rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground"
                 >
                   <UserRound className="size-3.5" />
                 </span>
               )}
               <span
                 data-sidebar-tavro-account-label=""
-                className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none"
+                className="min-w-0 flex-1 truncate text-[13px] font-medium leading-tight"
               >
                 {triggerLabel}
               </span>

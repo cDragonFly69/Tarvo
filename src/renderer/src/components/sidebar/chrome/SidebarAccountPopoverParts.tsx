@@ -77,7 +77,7 @@ export function AccountAvatar({
   entry: Pick<ProviderQuotaAccountEntry, 'label' | 'avatarUrl'>
   size?: 'sm' | 'md'
 }): React.JSX.Element {
-  const sizeClass = size === 'sm' ? 'size-6 text-[11px]' : 'size-8 text-xs'
+  const sizeClass = size === 'sm' ? 'size-7 text-xs' : 'size-8 text-xs'
   if (entry.avatarUrl) {
     return (
       <img

@@ -82,17 +82,17 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
             title={fullAccountLabel}
             className={cn(
-              'flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
             {hasRoster ? (
               <>
                 <AccountAvatar entry={currentAccount} size="sm" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span
                     data-sidebar-account-name=""
-                    className="min-w-0 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
+                    className="min-w-0 truncate text-[13px] font-medium leading-tight text-worktree-sidebar-foreground"
                   >
                     {primaryAccountName}
                   </span>
@@ -100,7 +100,7 @@ function SidebarAccountSwitcherInner({
                 </span>
                 <ChevronsUpDown
                   data-sidebar-account-switch-indicator=""
-                  className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
+                  className="size-3.5 shrink-0 self-center text-worktree-sidebar-foreground/45"
                   aria-hidden
                 />
               </>
@@ -108,9 +108,9 @@ function SidebarAccountSwitcherInner({
               <>
                 <span
                   aria-hidden
-                  className="inline-grid size-6 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border/60"
+                  className="inline-grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border/60"
                 >
-                  <UserRound className="size-3.5" />
+                  <UserRound className="size-4" />
                 </span>
                 <span
                   data-sidebar-account-name=""
@@ -120,7 +120,7 @@ function SidebarAccountSwitcherInner({
                 </span>
                 <ChevronsUpDown
                   data-sidebar-account-switch-indicator=""
-                  className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
+                  className="size-3.5 shrink-0 self-center text-worktree-sidebar-foreground/45"
                   aria-hidden
                 />
               </>
