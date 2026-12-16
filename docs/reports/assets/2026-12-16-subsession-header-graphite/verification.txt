@@ -1,0 +1,65 @@
+Date: 2026-12-16
+Worktree: /Users/dragonfly/tavro/workspaces/Tavro/ui-subsession-header-graphite-palette
+Branch: cDragonFly69/ui-subsession-header-graphite-palette
+Base commit: e8ccb75b6
+
+Environment:
+- Node v24.22.3 (toolchain node)
+- pnpm 12.18.0 (toolchain pnpm)
+- dependencies installed offline: pnpm install --frozen-lockfile --offline --ignore-scripts
+- workspace packages built by config/scripts/workspace-package-build/build-workspace-packages.mjs
+
+1. Vitest (related tests)
+Command:
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx \
+  src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.test.tsx \
+  src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx \
+  src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts --maxWorkers=2
+Result: Test Files 4 passed (4), Tests 15 passed (15)
+
+2. Web typecheck
+Command: npm run tc:web
+Result: exit code 0
+
+3. Format and lint on changed files
+Command:
+npx oxfmt --check src/renderer/src/assets/main.css \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionHeader.fixture.tsx \
+  config/scripts/component-fixtures/verify-subsession-header-graphite.mjs
+Result: All matched files use the correct format (exit 0)
+
+Command: npx oxlint --deny-warnings <same 5 files>
+Result: exit code 0
+
+Command: npx oxlint --config config/oxlint-design-system.json \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionHeader.fixture.tsx
+Result: exit code 0
+
+4. Headless Chromium fixture screenshots and palette/contrast assertions
+Command:
+node config/scripts/component-fixtures/fixtures-shot.mjs 'bots/dispatches/BotSubsessionHeader:*' \
+  --theme both --out docs/reports/assets/2026-12-16-subsession-header-graphite
+Result: 14 shot(s) generated (7 fixtures x light/dark); every fixture interact assertion passed:
+- header height 40px, in-flow, bottom border 1px
+- flat header background: light rgb(250, 250, 250), dark rgb(25, 28, 35); no gradient
+- back button: light bg rgb(255, 255, 255) / border rgb(228, 228, 231) / text rgb(39, 39, 42);
+  dark bg rgb(34, 38, 47) / border rgb(50, 55, 68) / text rgb(228, 228, 231)
+- lifecycle pill: light bg rgb(244, 244, 245) / border rgb(228, 228, 231) / text rgb(82, 82, 91);
+  dark bg rgb(32, 35, 43) / border rgb(46, 51, 64) / text rgb(161, 161, 170)
+- status dot 6x6px, running/closing/kept match palette hues per theme
+- all header text pairs >= 4.5:1 WCAG contrast
+
+Command:
+node config/scripts/component-fixtures/verify-subsession-header-graphite.mjs \
+  --out=docs/reports/assets/2026-12-16-subsession-header-graphite
+Result: 14 fixture renders passed; 44 contrast pairs >= 4.5:1
+- light minimum 5.26:1 (hint text)
+- dark minimum 6.13:1 (pill status text)
+- full data in contrast-check.json and layout-measurements.json
+
+Fixture server stopped afterwards with fixtures-shot.mjs --stop.

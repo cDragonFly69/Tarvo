@@ -714,8 +714,21 @@
   --color-status-warning-foreground: var(--status-warning-foreground);
   --color-callout-note: var(--callout-note);
   --color-callout-important: var(--callout-important);
-  --color-subsession-accent-text: var(--subsession-accent-text);
-  --color-subsession-kept-text: var(--subsession-kept-text);
+  --color-subsession-header-background: var(--subsession-header-background);
+  --color-subsession-header-border: var(--subsession-header-border);
+  --color-subsession-control-background: var(--subsession-control-background);
+  --color-subsession-control-border: var(--subsession-control-border);
+  --color-subsession-control-foreground: var(--subsession-control-foreground);
+  --color-subsession-control-hover-background: var(--subsession-control-hover-background);
+  --color-subsession-control-hover-border: var(--subsession-control-hover-border);
+  --color-subsession-pill-background: var(--subsession-pill-background);
+  --color-subsession-pill-border: var(--subsession-pill-border);
+  --color-subsession-pill-foreground: var(--subsession-pill-foreground);
+  --color-subsession-pill-action-foreground: var(--subsession-pill-action-foreground);
+  --color-subsession-pill-action-hover-background: var(--subsession-pill-action-hover-background);
+  --color-subsession-status-running: var(--subsession-status-running);
+  --color-subsession-status-closing: var(--subsession-status-closing);
+  --color-subsession-status-kept: var(--subsession-status-kept);
   --color-workspace-status-done: var(--workspace-status-done);
   --color-workspace-status-review: var(--workspace-status-review);
   --color-workspace-status-progress: var(--workspace-status-progress);
@@ -1149,9 +1162,22 @@
   /* Keep in step with accentInkHex (src/shared/color/accent-ink.ts): white reads better on this accent. */
   --theme-accent-foreground: #fafafa;
   --callout-important: #8250df;
-  /* Subsession header chips stay pale while their labels mix toward ink for 4.5:1 contrast. */
-  --subsession-accent-text: color-mix(in srgb, var(--callout-note) 80%, var(--foreground));
-  --subsession-kept-text: color-mix(in srgb, var(--callout-important) 80%, var(--foreground));
+  /* Subsession header: monochrome graphite chrome; only the 6px status dot carries state hue. */
+  --subsession-header-background: #fafafa;
+  --subsession-header-border: #e4e4e7;
+  --subsession-control-background: #ffffff;
+  --subsession-control-border: #e4e4e7;
+  --subsession-control-foreground: #27272a;
+  --subsession-control-hover-background: #f4f4f5;
+  --subsession-control-hover-border: #d4d4d8;
+  --subsession-pill-background: #f4f4f5;
+  --subsession-pill-border: #e4e4e7;
+  --subsession-pill-foreground: #52525b;
+  --subsession-pill-action-foreground: #18181b;
+  --subsession-pill-action-hover-background: #e4e4e7;
+  --subsession-status-running: #16a34a;
+  --subsession-status-closing: #d97706;
+  --subsession-status-kept: #71717a;
   --git-decoration-added: #587c0c;
   --git-decoration-modified: #895503;
   --git-decoration-deleted: #ad0707;
@@ -1227,8 +1253,21 @@
   /* Keep in step with accentInkHex (src/shared/color/accent-ink.ts): near-black reads better on this accent. */
   --theme-accent-foreground: #171717;
   --callout-important: #ab7df8;
-  --subsession-accent-text: color-mix(in srgb, var(--callout-note) 80%, var(--foreground));
-  --subsession-kept-text: color-mix(in srgb, var(--callout-important) 80%, var(--foreground));
+  --subsession-header-background: #191c23;
+  --subsession-header-border: #2a2e39;
+  --subsession-control-background: #22262f;
+  --subsession-control-border: #323744;
+  --subsession-control-foreground: #e4e4e7;
+  --subsession-control-hover-background: #282d38;
+  --subsession-control-hover-border: #3d4352;
+  --subsession-pill-background: #20232b;
+  --subsession-pill-border: #2e3340;
+  --subsession-pill-foreground: #a1a1aa;
+  --subsession-pill-action-foreground: #f4f4f5;
+  --subsession-pill-action-hover-background: #2e3340;
+  --subsession-status-running: #4ade80;
+  --subsession-status-closing: #fbbf24;
+  --subsession-status-kept: #a1a1aa;
   --git-decoration-added: #81b88b;
   --git-decoration-modified: #e2c08d;
   --git-decoration-deleted: #c74e39;
