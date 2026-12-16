@@ -111,7 +111,7 @@ afterEach(() => {
 })
 
 describe('NativeChatComposerActions toolbar layout', () => {
-  it('keeps model in the trailing group, then permissions, translation and dictation', async () => {
+  it('places the model selector beside + and keeps permissions, translation and dictation trailing', async () => {
     useAppStore.setState({
       settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'en' }
     })
@@ -126,27 +126,36 @@ describe('NativeChatComposerActions toolbar layout', () => {
     )!
     const dictation = container.querySelector<HTMLElement>('[data-composer-control="dictation"]')!
     const leading = attach.parentElement!
-    const trailing = model.parentElement!
+    const trailing = permissions.parentElement!
 
     expect(trailing).not.toBe(leading)
-    expect(leading.contains(model)).toBe(false)
-    expect(trailing.contains(model)).toBe(true)
+    expect(leading.contains(model)).toBe(true)
+    expect(trailing.contains(model)).toBe(false)
+    expect(
+      [...leading.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
+        (node) => node.dataset.composerControl
+      )
+    ).toEqual(['attach', 'model'])
     expect(
       [...trailing.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
         (node) => node.dataset.composerControl
       )
-    ).toEqual(['model', 'permissions', 'translation', 'dictation'])
+    ).toEqual(['permissions', 'translation', 'dictation'])
     expect(permissions.contains(translation)).toBe(false)
     expect(translation.nextElementSibling).toBe(dictation)
     expect(container.querySelector('[data-native-chat-context-usage]')).toBeNull()
 
     const permissionButton = permissions.querySelector<HTMLButtonElement>('button')!
-    expect(permissionButton.textContent).toContain('Ask for approval')
-    expect(permissionButton.querySelectorAll('svg')).toHaveLength(2)
+    expect(permissionButton.textContent).toBe('')
+    expect(permissionButton.querySelectorAll('svg')).toHaveLength(1)
+    expect(permissionButton.querySelector('svg')?.classList.contains('lucide-hand')).toBe(true)
     expect(permissionButton.getAttribute('aria-label')).toContain('Permissions')
-    expect(permissionButton.classList.contains('h-7.5')).toBe(true)
+    expect(permissionButton.getAttribute('aria-label')).toContain('Ask for approval')
+    expect(permissionButton.dataset.variant).toBe('composer-permission')
+    expect(permissionButton.classList.contains('size-7.5')).toBe(true)
 
-    fireEvent.keyDown(permissionButton, { key: 'ArrowDown' })
+    fireEvent.pointerDown(permissionButton, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(permissionButton)
     const fullAccess = await screen.findByRole('menuitemradio', { name: /Full access/ })
     fireEvent.keyDown(fullAccess, { key: 'Enter' })
     await waitFor(() => expect(setOption).toHaveBeenCalledWith('permissionMode', 'full-access'))

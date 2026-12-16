@@ -1,0 +1,272 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "results": [
+    {
+      "theme": "light",
+      "surface": "zhClosed",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 796,
+        "clientWidth": 796
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "false",
+        "color": "oklab(0.520803 0.0000237823 0.000010401 / 0.6)",
+        "active": null
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 828,
+        "hostClientWidth": 828,
+        "compact": false
+      }
+    },
+    {
+      "theme": "light",
+      "surface": "zhOpen",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 796,
+        "clientWidth": 796
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "true",
+        "color": "rgb(10, 10, 10)",
+        "active": "true"
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 828,
+        "hostClientWidth": 828,
+        "compact": false
+      }
+    },
+    {
+      "theme": "light",
+      "surface": "zhNarrow",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 312,
+        "clientWidth": 312
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "false",
+        "color": "oklab(0.520803 0.0000237823 0.000010401 / 0.6)",
+        "active": null
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 328,
+        "hostClientWidth": 328,
+        "compact": true
+      }
+    },
+    {
+      "theme": "dark",
+      "surface": "zhClosed",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 796,
+        "clientWidth": 796
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "false",
+        "color": "oklab(0.71181 0.00361261 -0.0124171 / 0.6)",
+        "active": null
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 828,
+        "hostClientWidth": 828,
+        "compact": false
+      }
+    },
+    {
+      "theme": "dark",
+      "surface": "zhOpen",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 796,
+        "clientWidth": 796
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "true",
+        "color": "rgb(242, 242, 247)",
+        "active": "true"
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 828,
+        "hostClientWidth": 828,
+        "compact": false
+      }
+    },
+    {
+      "theme": "dark",
+      "surface": "zhNarrow",
+      "error": null,
+      "footer": {
+        "topGapFromCard": 4,
+        "height": 40,
+        "paddingTop": 6,
+        "paddingBottom": 8,
+        "bottomGapToGutter": 6,
+        "bottomWithinGutter": true,
+        "bottomWithinFrame": true,
+        "bottomWithinViewport": true,
+        "overflowY": "visible",
+        "ancestorClip": null,
+        "scrollWidth": 312,
+        "clientWidth": 312
+      },
+      "translation": {
+        "width": 30,
+        "text": "",
+        "pressed": "false",
+        "color": "oklab(0.71181 0.00361261 -0.0124171 / 0.6)",
+        "active": null
+      },
+      "permission": {
+        "width": 30,
+        "height": 30,
+        "text": "",
+        "svgCount": 1,
+        "background": "rgba(0, 0, 0, 0)",
+        "borderTopWidth": "0px"
+      },
+      "modelPlacement": {
+        "immediatelyAfterAttach": true,
+        "leadingGroup": true,
+        "inTrailingGroup": false
+      },
+      "overflow": {
+        "hostScrollWidth": 328,
+        "hostClientWidth": 328,
+        "compact": true
+      }
+    }
+  ]
+}

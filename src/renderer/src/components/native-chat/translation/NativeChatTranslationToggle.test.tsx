@@ -55,19 +55,28 @@ function renderToggle() {
 }
 
 describe('NativeChatTranslationToggle', () => {
-  it('switches between the quiet off icon and the tinted pair pill', async () => {
+  it('stays a fixed 30px pure icon that shifts from light gray to full foreground when on', async () => {
     renderToggle()
     const toggle = await screen.findByRole('button', { name: 'Translation off' })
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
     expect(toggle.hasAttribute('data-active')).toBe(false)
     expect(toggle.textContent).toBe('')
+    expect(toggle.dataset.variant).toBe('composer-translation')
+    expect(toggle.classList.contains('size-7.5')).toBe(true)
+    expect(toggle.classList.contains('text-muted-foreground/60')).toBe(true)
+    expect(toggle.className).not.toContain('data-[active=true]:w-auto')
+    expect(toggle.className).not.toContain('bg-chat-translation-surface')
+    expect(toggle.querySelector('svg')?.getAttribute('stroke-width')).toBe('1.65')
 
     fireEvent.click(toggle)
     await waitFor(() => expect(setFlag).toHaveBeenCalledWith('outgoing', true))
     await waitFor(() => expect(toggle.getAttribute('aria-label')).toBe('Translation on'))
     expect(toggle.getAttribute('aria-pressed')).toBe('true')
     expect(toggle.getAttribute('data-active')).toBe('true')
-    expect(toggle.textContent).toBe('ZH → EN')
+    expect(toggle.textContent).toBe('')
+    expect(toggle.className).toContain('data-[active=true]:text-foreground')
+    expect(toggle.className).not.toContain('rounded-full')
+    expect(toggle.querySelector('svg')?.getAttribute('stroke-width')).toBe('1.95')
 
     fireEvent.click(toggle)
     await waitFor(() => expect(setFlag).toHaveBeenLastCalledWith('outgoing', false))
@@ -77,12 +86,21 @@ describe('NativeChatTranslationToggle', () => {
     expect(toggle.textContent).toBe('')
   })
 
-  it('names the off state in the tooltip', async () => {
+  it('names the off state in the tooltip and includes the direction when on', async () => {
     renderToggle()
     const toggle = await screen.findByRole('button', { name: 'Translation off' })
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
     toggle.focus()
-    const tooltip = await screen.findByRole('tooltip')
+    let tooltip = await screen.findByRole('tooltip')
     expect(tooltip.textContent).toContain('Translation off')
+
+    fireEvent.click(toggle)
+    await waitFor(() => expect(toggle.getAttribute('aria-label')).toBe('Translation on'))
+    toggle.blur()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    toggle.focus()
+    tooltip = await screen.findByRole('tooltip')
+    expect(tooltip.textContent).toContain('Translation on')
+    expect(tooltip.textContent).toContain('ZH → EN')
   })
 })

@@ -106,14 +106,14 @@ const buttonVariants = cva(
         // Stop keeps the primary circle so the running-state control stays the same size and weight as Send.
         'composer-stop':
           'bg-primary text-primary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-primary/90 active:scale-95 disabled:bg-primary disabled:text-primary-foreground disabled:shadow-none disabled:opacity-60 disabled:hover:bg-primary focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:transform-none',
-        // Translation off is an icon quiet at rest; on grows into a tinted pill with its language pair.
+        // Translation is a fixed 30px pure icon: quiet when off, full foreground when on, no fill or border.
         'composer-translation':
-          'text-chat-foreground-faint transition-[background-color,color,box-shadow,padding,border-radius] duration-150 hover:bg-accent hover:text-chat-foreground data-[active=true]:w-auto data-[active=true]:gap-1 data-[active=true]:rounded-full data-[active=true]:bg-chat-translation-surface data-[active=true]:px-2 data-[active=true]:text-chat-translation-foreground data-[active=true]:shadow-[inset_0_0_0_1px_var(--chat-translation-border)] data-[active=true]:hover:bg-chat-translation-surface data-[active=true]:hover:text-chat-translation-foreground focus-visible:ring-2 focus-visible:ring-ring',
-        // The composer permission badge names the mode; only Full access carries a resting warning tint.
+          'text-muted-foreground/60 transition-colors duration-150 hover:bg-accent hover:text-foreground data-[active=true]:text-foreground aria-pressed:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        // The composer permission control is a pure icon; hover or open only adds a faint neutral fill.
         'composer-permission':
-          'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground data-[state=open]:bg-accent data-[state=open]:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring',
+          'text-chat-foreground-faint transition-colors hover:bg-accent hover:text-chat-foreground data-[state=open]:bg-accent data-[state=open]:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring',
         'composer-permission-warning':
-          'bg-status-warning-background text-status-warning-text hover:bg-status-warning-background hover:text-status-warning-text data-[state=open]:bg-status-warning-background data-[state=open]:text-status-warning-text focus-visible:ring-2 focus-visible:ring-ring',
+          'text-status-warning transition-colors hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
         // A small red failure chip the user can open, e.g. a failed rebase.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'

@@ -14,11 +14,11 @@ import { NativeChatTranslationToggle } from '../../translation/NativeChatTransla
 import { observeNativeChatTranslationState } from '../../translation/native-chat-translation-state'
 import { NativeChatComposerActions } from './NativeChatComposerActions'
 import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
+import { assertComposerLayout } from './native-chat-composer-layout-check'
 
 const noop = (): void => {}
 const paint = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 const snapshot: SessionOptionDescriptor[] = [
   {
@@ -262,89 +262,7 @@ function layoutFixture({
     interact: async (frame) => {
       await setRendererUiLanguage('zh')
       await paint()
-      const card = frame.querySelector<HTMLElement>('[data-native-chat-dock-pinned]')!
-      const gutter = frame.querySelector<HTMLElement>('.native-chat-composer-gutter')!
-      const footer = frame.querySelector<HTMLElement>('[data-composer-workspace-footer]')!
-      const cardBox = card.getBoundingClientRect()
-      const footerBox = footer.getBoundingClientRect()
-      const gutterBox = gutter.getBoundingClientRect()
-      const topGap = footerBox.top - cardBox.bottom
-      const bottomGap = gutterBox.bottom - footerBox.bottom
-      if (Math.abs(topGap - 4) > 0.6) {
-        throw new Error(`Expected a 4px gap above the metrics row, got ${topGap}px`)
-      }
-      if (Math.abs(footerBox.height - 26) > 0.6) {
-        throw new Error(`Expected a 26px metrics row, got ${footerBox.height}px`)
-      }
-      if (Math.abs(bottomGap - 6) > 0.6) {
-        throw new Error(`Expected a 6px gap below the metrics row, got ${bottomGap}px`)
-      }
-      const send = frame.querySelector<HTMLElement>('[data-composer-action-state="send"]')!
-      const sendBox = send.getBoundingClientRect()
-      if (Math.abs(sendBox.width - 30) > 0.6 || Math.abs(sendBox.height - 30) > 0.6) {
-        throw new Error(`Expected a 30px send button, got ${sendBox.width}x${sendBox.height}`)
-      }
-      const permission = frame.querySelector<HTMLElement>(
-        '[data-composer-control="permissions"] button'
-      )!
-      if (Math.abs(permission.getBoundingClientRect().height - 30) > 0.6) {
-        throw new Error('Expected a 30px permission badge')
-      }
-      const mic = frame.querySelector<HTMLElement>('[data-composer-control="dictation"] button')!
-      if (Math.abs(mic.getBoundingClientRect().height - 30) > 0.6) {
-        throw new Error('Expected a 30px dictation button')
-      }
-      const model = frame.querySelector<HTMLElement>('[data-composer-control="model"] button')!
-      if (Math.abs(model.getBoundingClientRect().height - 30) > 0.6) {
-        throw new Error('Expected a 30px model trigger')
-      }
-      const contextRing = frame.querySelector<HTMLElement>('[data-native-chat-context-usage]')
-      if (!contextRing?.hasAttribute('data-native-chat-context-usage-compact')) {
-        throw new Error('The context ring must render inside the metrics row')
-      }
-      if (!footer.contains(contextRing)) {
-        throw new Error('The context ring must stay in the footer, not the toolbar')
-      }
-      const translation = frame.querySelector<HTMLButtonElement>(
-        '[data-composer-control="translation"] button'
-      )!
-      const closedWidth = translation.getBoundingClientRect().width
-      if (Math.abs(closedWidth - 30) > 0.6) {
-        throw new Error(`Expected a 30px closed translation button, got ${closedWidth}px`)
-      }
-      if (openTranslation) {
-        translation.click()
-        await wait(260)
-        if (translation.getAttribute('aria-pressed') !== 'true') {
-          throw new Error('Clicking translation must switch it on')
-        }
-        if (!translation.textContent?.includes('中→英')) {
-          throw new Error('The open translation pill must name its language pair')
-        }
-        if (translation.getBoundingClientRect().width <= closedWidth + 20) {
-          throw new Error('The open translation pill must grow to fit its label')
-        }
-      }
-      const host = frame.querySelector<HTMLElement>('[data-composer-field]')!
-      if (host.scrollWidth > host.clientWidth + 1) {
-        throw new Error('The composer must not overflow horizontally')
-      }
-      const cardRect = card.getBoundingClientRect()
-      for (const selector of [
-        '[data-composer-action-state="send"]',
-        '[data-composer-control="attach"] button',
-        '[data-composer-control="permissions"] button'
-      ]) {
-        const box = host.querySelector<HTMLElement>(selector)?.getBoundingClientRect()
-        if (box && (box.left < cardRect.left - 1 || box.right > cardRect.right + 1)) {
-          throw new Error(`${selector} must stay inside the composer card`)
-        }
-      }
-      if (narrow) {
-        if (!host.querySelector('[data-compact="true"]')) {
-          throw new Error('The narrow composer must use compact toolbar mode')
-        }
-      }
+      await assertComposerLayout(frame, { narrow, openTranslation })
     }
   })
 }

@@ -207,7 +207,7 @@ function NativeChatPermissionModePickerInner({
               variant={
                 appearance === 'form'
                   ? 'outline'
-                  : badge
+                  : iconOnly || badge
                     ? shown === 'full-access'
                       ? 'composer-permission-warning'
                       : 'composer-permission'
@@ -215,7 +215,7 @@ function NativeChatPermissionModePickerInner({
                       ? 'ghost-warning'
                       : 'ghost'
               }
-              size={iconOnly ? 'icon' : badge ? 'composer-badge' : 'toolbar'}
+              size={iconOnly ? 'icon-composer' : badge ? 'composer-badge' : 'toolbar'}
               aria-label={
                 // An unrecognized value falls back to the title, which must not be said twice.
                 described === title
@@ -238,7 +238,7 @@ function NativeChatPermissionModePickerInner({
               }
             >
               {iconOnly ? (
-                <TriggerIcon className="size-4 shrink-0" aria-hidden />
+                <TriggerIcon className="size-4 shrink-0" strokeWidth={1.65} aria-hidden />
               ) : isAgentChatPermissionMode(shown) ? (
                 <NativeChatPermissionModeName
                   mode={shown}
@@ -344,7 +344,7 @@ export function NativeChatComposerPermissionPicker({
     <NativeChatPermissionModePicker
       current={current}
       reported={descriptor.kind.reportedValue}
-      appearance="badge"
+      appearance="icon"
       modes={modes}
       activeValue={descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined}
       agent={agent ?? descriptor.kind.settingsAgent ?? null}
