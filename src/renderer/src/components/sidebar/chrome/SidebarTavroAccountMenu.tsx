@@ -1,0 +1,146 @@
+import React, { useMemo, useRef, useState } from 'react'
+import { UserRound } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
+import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
+import { SettingsUpdateCenterDialog } from '@/components/settings/general/SettingsUpdateCenterDialog'
+import { AboutTavroDialog } from './AboutTavroDialog'
+import { openSettingsFromAccountMenu, openTavroAccountSettings } from './sidebar-account-navigation'
+import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
+import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
+
+/** Bottom-row identity trigger for the signed-in Tavro account (or signed-out sign-in entry). */
+export function SidebarTavroAccountMenu(): React.JSX.Element {
+  const t = useTranslate()
+  const [open, setOpen] = useState(false)
+  const [surface, setSurface] = useState<'environment' | 'about' | 'updates' | null>(null)
+  const [signOutOpen, setSignOutOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const signedIn = useAppStore((state) => state.tavroProfileAuthStatus?.state === 'connected')
+  const cloud = useAppStore((state) => state.tavroProfileAuthStatus?.cloud)
+  const fallbackName = t('auto.components.settings.tavroAccount.account', 'Tavro account')
+  const account = useMemo(
+    () => (signedIn ? resolveTavroAccountIdentity(cloud, fallbackName) : null),
+    [signedIn, cloud, fallbackName]
+  )
+  const triggerLabel = account
+    ? account.name
+    : t('sidebar.accountMenu.signInToTavro', 'Sign in to Tavro')
+  const show = (next: typeof surface): void => {
+    setOpen(false)
+    setSurface(next)
+  }
+  const confirmSignOut = async (): Promise<void> => {
+    if (signingOut) {
+      return
+    }
+    setSigningOut(true)
+    const result = await useAppStore.getState().signOutCurrentTavroProfile()
+    setSigningOut(false)
+    if (result) {
+      setSignOutOpen(false)
+    }
+  }
+  const returnFocusTo = (): HTMLElement | null =>
+    triggerRef.current?.isConnected ? triggerRef.current : null
+
+  return (
+    <>
+      <div data-sidebar-settings-row="" className="flex min-h-9 items-center gap-1">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              ref={triggerRef}
+              type="button"
+              data-sidebar-settings-button=""
+              data-sidebar-tavro-account-button=""
+              data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
+              aria-label={triggerLabel}
+              title={triggerLabel}
+              className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {account ? (
+                <TavroProfileAvatar
+                  name={account.name}
+                  avatarUrl={account.avatarUrl}
+                  className="size-6 text-[11px]"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  data-sidebar-tavro-account-dashed-avatar=""
+                  className="grid size-6 shrink-0 place-items-center rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground"
+                >
+                  <UserRound className="size-3.5" />
+                </span>
+              )}
+              <span
+                data-sidebar-tavro-account-label=""
+                className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none"
+              >
+                {triggerLabel}
+              </span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent side="top" align="start" sideOffset={8} className="w-72">
+            <SidebarAccountMenuContent
+              onOpenSettings={() => {
+                setOpen(false)
+                openSettingsFromAccountMenu()
+              }}
+              onOpenEnvironment={() => show('environment')}
+              onOpenAbout={() => show('about')}
+              onOpenUpdates={() => show('updates')}
+              onOpenTavroAccount={() => {
+                setOpen(false)
+                openTavroAccountSettings()
+              }}
+              onSignOut={() => {
+                setOpen(false)
+                setSignOutOpen(true)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <SidebarUpdateIconButton />
+      </div>
+      {surface === 'environment' ? (
+        <AgentEnvironmentSheet
+          agent="claude"
+          target={{ kind: 'local' }}
+          allowAgentSelection
+          onClose={() => setSurface(null)}
+        />
+      ) : null}
+      <AboutTavroDialog
+        open={surface === 'about'}
+        onOpenChange={(value) => {
+          if (!value) {
+            setSurface(null)
+          }
+        }}
+      />
+      <SettingsUpdateCenterDialog
+        open={surface === 'updates'}
+        onOpenChange={(value) => {
+          if (!value) {
+            setSurface(null)
+          }
+        }}
+        forceCheckOnOpen
+      />
+      <TavroProfileSignOutConfirmDialog
+        open={signOutOpen}
+        onOpenChange={setSignOutOpen}
+        onConfirm={() => void confirmSignOut()}
+        signingOut={signingOut}
+        returnFocusTo={returnFocusTo}
+      />
+    </>
+  )
+}

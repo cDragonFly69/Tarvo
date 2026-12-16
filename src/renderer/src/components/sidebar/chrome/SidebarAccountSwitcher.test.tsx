@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { setRendererUiLanguage } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -92,9 +93,10 @@ beforeEach(() => {
   mockState.current = baseState()
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
   mockState.current = null
+  await setRendererUiLanguage('en')
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
@@ -213,26 +215,102 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
   })
 })
 
-describe('SidebarAccountSwitcher minimal account row', () => {
-  it('renders the roster row with avatar, name, quota ring, percent and switch indicator without the email line', () => {
-    mockState.current = rosterState()
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarAccountSwitcher />
-      </TooltipProvider>
-    )
-    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(trigger).not.toBeNull()
-    expect(trigger?.getAttribute('data-sidebar-account-fallback')).toBeNull()
-    expect(trigger?.getAttribute('title')).toBe('林舟 (lin@example.com)')
-    expect(trigger?.className).toContain('h-9')
-    expect(trigger?.textContent).toContain('林舟')
-    expect(trigger?.textContent).not.toContain('lin@example.com')
-    expect(trigger?.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('76%')
-    expect(trigger?.querySelector('[data-quota-ring-state]')).not.toBeNull()
-    expect(trigger?.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+function rosterStateWith(
+  reading: ProviderRateLimits,
+  accountOverrides: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const currentAccount = {
+    id: 'codex-primary',
+    label: '林舟 (lin@example.com)',
+    isActive: true,
+    canSwitch: true,
+    rateLimits: reading,
+    ...accountOverrides
+  }
+  return {
+    ...rosterState(),
+    providers: [reading],
+    activeProviderRateLimits: reading,
+    providerAccounts: [currentAccount],
+    currentAccount
+  }
+}
 
-    fireEvent.click(trigger!)
+function quotaWindow(usedPercent: number, windowMinutes: number) {
+  return { usedPercent, windowMinutes, resetsAt: null, resetDescription: null }
+}
+
+function codexReading(
+  sessionUsed: number | null,
+  weeklyUsed: number | null,
+  extra: Partial<ProviderRateLimits> = {}
+): ProviderRateLimits {
+  return {
+    provider: 'codex',
+    status: 'ok',
+    session: sessionUsed === null ? null : quotaWindow(sessionUsed, 300),
+    weekly: weeklyUsed === null ? null : quotaWindow(weeklyUsed, 10_080),
+    updatedAt: 1,
+    error: null,
+    ...extra
+  }
+}
+
+function renderSwitcher() {
+  const utils = render(
+    <TooltipProvider>
+      <SidebarAccountSwitcher />
+    </TooltipProvider>
+  )
+  const trigger = utils.container.querySelector<HTMLButtonElement>(
+    '[data-sidebar-account-switcher]'
+  )!
+  return { ...utils, trigger }
+}
+
+describe('SidebarAccountSwitcher minimal account row', () => {
+  it('renders the roster row with original avatar, name, dual quota bars and switch indicator without the ring or email line', () => {
+    mockState.current = rosterState()
+    const { trigger } = renderSwitcher()
+    expect(trigger).not.toBeNull()
+    expect(trigger.getAttribute('data-sidebar-account-fallback')).toBeNull()
+    expect(trigger.getAttribute('title')).toBe('林舟 (lin@example.com)')
+    expect(trigger.className).toContain('min-h-9')
+    expect(trigger.textContent).toContain('林舟')
+    expect(trigger.textContent).not.toContain('lin@example.com')
+    expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()
+    expect(trigger.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+    // The provider avatar keeps its existing official styling.
+    const avatar = trigger.querySelector('[aria-hidden].bg-sky-500\\/15')
+    expect(avatar).not.toBeNull()
+    expect(avatar?.textContent).toBe('林')
+    expect(avatar?.className).not.toContain('rounded-lg')
+
+    const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
+    expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual([
+      'short',
+      'weekly'
+    ])
+    expect(bars.map((bar) => bar.querySelector('[data-sidebar-quota-label]')?.textContent)).toEqual(
+      ['5h', 'Wk']
+    )
+    expect(
+      bars.map((bar) => bar.querySelector('[data-sidebar-quota-percent]')?.textContent)
+    ).toEqual(['76%', '43%'])
+    expect(trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('76%')
+    expect(bars[0]?.getAttribute('data-sidebar-quota-tone')).toBe('normal')
+    expect(bars[0]?.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
+      'bg-foreground'
+    )
+    expect(bars[1]?.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
+      'bg-muted-foreground'
+    )
+    const fillClasses = bars
+      .map((bar) => bar.querySelector('[data-sidebar-quota-fill]')?.className ?? '')
+      .join(' ')
+    expect(fillClasses).not.toMatch(/emerald|green|sky|blue/)
+
+    fireEvent.click(trigger)
     expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
     expect(document.querySelector('[data-account-menu-item="pet"]')).toBeNull()
     expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()
@@ -241,22 +319,125 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
   })
 
-  it('renders a clean single-line fallback trigger without quota ring and still opens the full menu', () => {
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarAccountSwitcher />
-      </TooltipProvider>
-    )
-    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(trigger).not.toBeNull()
-    expect(trigger?.getAttribute('data-sidebar-account-fallback')).toBe('true')
-    expect(trigger?.textContent).toContain('Tavro')
-    expect(trigger?.textContent).not.toContain('账号菜单')
-    expect(trigger?.querySelector('[data-sidebar-quota-percent]')).toBeNull()
-    expect(trigger?.querySelector('[data-quota-ring-state]')).toBeNull()
-    expect(trigger?.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+  it('turns low (1-5%) bars and percentages amber, and exhausted (0%) bars red with an empty pale track', () => {
+    mockState.current = rosterStateWith(codexReading(97, 95))
+    const low = renderSwitcher()
+    const lowBars = Array.from(low.trigger.querySelectorAll('[data-sidebar-quota-bar]'))
+    expect(lowBars.map((bar) => bar.getAttribute('data-sidebar-quota-tone'))).toEqual([
+      'low',
+      'low'
+    ])
+    expect(
+      lowBars.map((bar) => bar.querySelector('[data-sidebar-quota-percent]')?.textContent)
+    ).toEqual(['3%', '5%'])
+    for (const bar of lowBars) {
+      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
+        'bg-status-warning'
+      )
+      expect(bar.querySelector('[data-sidebar-quota-percent]')?.className).toContain(
+        'text-status-warning-text'
+      )
+    }
+    cleanup()
 
-    fireEvent.click(trigger!)
+    mockState.current = rosterStateWith(codexReading(100, 100))
+    const exhausted = renderSwitcher()
+    const exhaustedBars = Array.from(exhausted.trigger.querySelectorAll('[data-sidebar-quota-bar]'))
+    expect(exhaustedBars.map((bar) => bar.getAttribute('data-sidebar-quota-tone'))).toEqual([
+      'exhausted',
+      'exhausted'
+    ])
+    for (const bar of exhaustedBars) {
+      expect(bar.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('0%')
+      expect(bar.querySelector('[data-sidebar-quota-percent]')?.className).toContain(
+        'text-destructive'
+      )
+      expect(bar.querySelector<HTMLElement>('[data-sidebar-quota-fill]')?.style.width).toBe('0%')
+      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).toContain('bg-destructive')
+      expect(bar.querySelector('[data-sidebar-quota-track]')?.className).toContain(
+        'bg-destructive/15'
+      )
+      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).not.toContain(
+        'bg-status-warning'
+      )
+    }
+  })
+
+  it('shows only the available window for single-window accounts and omits bars when there is no quota data', () => {
+    mockState.current = rosterStateWith(codexReading(30, null))
+    const sessionOnly = renderSwitcher()
+    expect(
+      Array.from(sessionOnly.trigger.querySelectorAll('[data-sidebar-quota-bar]')).map((bar) =>
+        bar.getAttribute('data-sidebar-quota-bar')
+      )
+    ).toEqual(['short'])
+    expect(sessionOnly.trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe(
+      '70%'
+    )
+    cleanup()
+
+    mockState.current = rosterStateWith(codexReading(null, 40))
+    const weeklyOnly = renderSwitcher()
+    expect(
+      Array.from(weeklyOnly.trigger.querySelectorAll('[data-sidebar-quota-bar]')).map((bar) =>
+        bar.getAttribute('data-sidebar-quota-bar')
+      )
+    ).toEqual(['weekly'])
+    expect(weeklyOnly.trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe(
+      '60%'
+    )
+    cleanup()
+
+    mockState.current = rosterStateWith(codexReading(null, null, { status: 'idle' }))
+    const noData = renderSwitcher()
+    expect(noData.trigger.querySelector('[data-sidebar-quota-bars]')).toBeNull()
+    expect(noData.trigger.querySelector('[data-sidebar-quota-percent]')).toBeNull()
+  })
+
+  it('renders a monthly lower bar when an account only reports a monthly window', () => {
+    const monthlyOnly: ProviderRateLimits = {
+      provider: 'grok',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      monthly: quotaWindow(80, 43_200),
+      updatedAt: 1,
+      error: null
+    }
+    mockState.current = rosterStateWith(monthlyOnly)
+    const { trigger } = renderSwitcher()
+    const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
+    expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual(['monthly'])
+    expect(bars[0]?.querySelector('[data-sidebar-quota-label]')?.textContent).toBe('Mo')
+    expect(bars[0]?.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('20%')
+  })
+
+  it('uses the 周 short label in the Chinese locale for the weekly bar', async () => {
+    await setRendererUiLanguage('zh')
+    mockState.current = rosterState()
+    const { trigger } = renderSwitcher()
+    expect(
+      trigger.querySelector('[data-sidebar-quota-bar="short"] [data-sidebar-quota-label]')
+        ?.textContent
+    ).toBe('5h')
+    expect(
+      trigger.querySelector('[data-sidebar-quota-bar="weekly"] [data-sidebar-quota-label]')
+        ?.textContent
+    ).toBe('周')
+  })
+
+  it('renders a clean single-line fallback trigger without quota bars and still opens the full menu', () => {
+    const { trigger } = renderSwitcher()
+    expect(trigger).not.toBeNull()
+    expect(trigger.getAttribute('data-sidebar-account-fallback')).toBe('true')
+    expect(trigger.textContent).toContain('Tavro')
+    expect(trigger.textContent).not.toContain('account menu')
+    expect(trigger.querySelector('[data-sidebar-quota-percent]')).toBeNull()
+    expect(trigger.querySelector('[data-sidebar-quota-bars]')).toBeNull()
+    expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()
+    expect(trigger.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+
+    fireEvent.click(trigger)
     expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
     expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
     expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()

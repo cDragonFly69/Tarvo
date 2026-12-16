@@ -70,17 +70,21 @@ function renderCard(
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
-  it('renders the top account block plus pet, environment, updates, about, and settings entries', () => {
+  it('renders the signed-out prompt plus Preferences first, then pet, environment, updates, and about entries', () => {
     const accounts = [entry('system', 'me@example.com', true)]
     const onOpenSettings = renderCard(accounts, vi.fn(), vi.fn(), true)
 
     expect(document.querySelector('[data-account-menu-switch-trigger]')).toBeNull()
-    expect(screen.getByText('隐藏 Tavro 宠物')).toBeTruthy()
-    expect(screen.getByText('环境检测')).toBeTruthy()
-    expect(screen.getByText('检查更新')).toBeTruthy()
-    expect(screen.getByText('关于 Tavro')).toBeTruthy()
+    expect(
+      document.querySelector('[data-sidebar-tavro-account-signed-out]')?.textContent
+    ).toContain('Not signed in to Tavro')
+    expect(document.querySelector('[data-account-menu-sign-in]')).not.toBeNull()
+    expect(screen.getByText('Hide Tavro Pet')).toBeTruthy()
+    expect(screen.getByText('Environment check')).toBeTruthy()
+    expect(screen.getByText('Check for updates')).toBeTruthy()
+    expect(screen.getByText('About Tavro')).toBeTruthy()
     expect(document.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
-      'Settings'
+      'Preferences'
     )
     expect(
       document.querySelector('[data-account-menu-item="settings"]')?.textContent
@@ -88,6 +92,12 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     expect(document.querySelector('[data-account-menu-hint="settings"]')?.textContent).toContain(
       ','
     )
+    expect(document.querySelector('[data-account-menu-item="sign-out"]')).toBeNull()
+    expect(
+      Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
+        item.getAttribute('data-account-menu-item')
+      )
+    ).toEqual(['settings', 'pet', 'environment', 'updates', 'about'])
 
     fireEvent.click(document.querySelector('[data-account-menu-item="settings"]')!)
     expect(onOpenSettings).toHaveBeenCalledTimes(1)

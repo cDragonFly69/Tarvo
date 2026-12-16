@@ -567,6 +567,7 @@
     "modelCount": "{{count}} 个模型",
     "quotaFiveHour": "5小时",
     "quotaWeekly": "每周",
+    "quotaWeeklyShort": "周",
     "quotaRemainingShort": "剩 {{percent}}%",
     "quotaLowShort": "仅剩 {{percent}}%",
     "quotaResetsIn": "{{duration}}重置",
@@ -25248,6 +25249,26 @@
       "lowQuotaBadge": "余量低",
       "settings": "设置",
       "settingsWithShortcut": "设置 ({{shortcut}})"
+    },
+    "accountQuota": {
+      "shortLabel": "5h",
+      "weeklyLabel": "周",
+      "monthlyLabel": "月"
+    },
+    "accountMenu": {
+      "fallbackLabel": "Tavro 账号菜单",
+      "fallbackName": "Tavro",
+      "checkUpdates": "检查更新",
+      "about": "关于 Tavro",
+      "aboutTitle": "关于 Tavro",
+      "aboutDescription": "多智能体工作台：整合本地与远程工作区、智能体会话与账号额度。",
+      "settingsAccountTitle": "Tavro 账号登录",
+      "preferences": "偏好设置",
+      "signInToTavro": "登录 Tavro",
+      "notSignedInTitle": "未登录 Tavro",
+      "notSignedInDescription": "登录后可使用 Artifacts、Tavro Relay 等云端功能。",
+      "goToSignIn": "去登录",
+      "manageAccount": "管理账号"
     },
     "projectPicker": {
       "triggerLabel": "按项目筛选",

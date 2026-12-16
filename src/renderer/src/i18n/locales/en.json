@@ -592,7 +592,7 @@
     "failedAccountsHeading": "需处理 / 异常账号",
     "antigravityClient": "Gemini · Antigravity",
     "ccSwitchGeminiGroup": "CC Switch · Gemini",
-    "quotaWeeklyShort": "周",
+    "quotaWeeklyShort": "Wk",
     "quotaDepletedReset": "{{tag}} 5h 已耗尽 · {{reset}}",
     "quotaResetHint": "5h 重置 {{reset}}",
     "failureNeedsAuth": "登录凭证已失效，需重新认证",
@@ -1026,6 +1026,26 @@
       "lowQuotaBadge": "Low quota",
       "settings": "Settings",
       "settingsWithShortcut": "Settings ({{shortcut}})"
+    },
+    "accountQuota": {
+      "shortLabel": "5h",
+      "weeklyLabel": "Wk",
+      "monthlyLabel": "Mo"
+    },
+    "accountMenu": {
+      "fallbackLabel": "Tavro account menu",
+      "fallbackName": "Tavro",
+      "checkUpdates": "Check for updates",
+      "about": "About Tavro",
+      "aboutTitle": "About Tavro",
+      "aboutDescription": "Multi-agent workbench: local and remote workspaces, agent sessions, and account quotas.",
+      "settingsAccountTitle": "Tavro account sign-in",
+      "preferences": "Preferences",
+      "signInToTavro": "Sign in to Tavro",
+      "notSignedInTitle": "Not signed in to Tavro",
+      "notSignedInDescription": "Sign in to use Artifacts, Tavro Relay, and other cloud features.",
+      "goToSignIn": "Sign in",
+      "manageAccount": "Manage account"
     },
     "projectPicker": {
       "triggerLabel": "Filter by project",

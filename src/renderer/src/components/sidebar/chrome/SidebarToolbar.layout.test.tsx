@@ -38,7 +38,7 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders the minimal account row plus a standalone settings row without a footer border', () => {
+  it('renders the minimal account row plus a standalone Tavro account menu row without a footer border', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
@@ -59,9 +59,11 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
     expect(settings).not.toBeNull()
     expect(row.contains(settings)).toBe(false)
-    expect(settings?.textContent).toContain('Settings')
+    expect(settings?.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-out')
+    expect(settings?.textContent).toContain('Sign in to Tavro')
+    expect(settings?.textContent).not.toContain('Preferences')
     expect(settings?.textContent).not.toContain('⌘,')
-    expect(settings?.getAttribute('aria-label')).toBe('Settings')
+    expect(settings?.getAttribute('aria-label')).toBe('Sign in to Tavro')
 
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
@@ -71,6 +73,9 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     })
     expect(document.querySelector('[data-sidebar-settings-menu]')).not.toBeNull()
     expect(document.querySelector('[data-sidebar-account-switch-view]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
+      'Preferences'
+    )
     act(() => {
       document.querySelector<HTMLButtonElement>('[data-account-menu-item="settings"]')?.click()
     })

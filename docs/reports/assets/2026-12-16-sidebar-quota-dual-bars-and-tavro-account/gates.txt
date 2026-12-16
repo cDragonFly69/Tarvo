@@ -1,0 +1,36 @@
+Date: 2026-12-16T07:02:31Z
+Branch: cDragonFly69/ui-sidebar-quota-dual-bars-and-tavro-account
+Base HEAD: e8ccb75b6
+
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <7 affected test files> --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/ui-sidebar-quota-dual-bars-and-tavro-account
+
+
+ Test Files  7 passed (7)
+      Tests  48 passed (48)
+   Start at  15:02:38
+   Duration  7.83s (transform 63%, import 32%, tests 3%, environment 2%, setup 1%)
+
+     Import  |bun| 2651 modules were evaluated 10381 times · 3.28s total, 34% of tracked time
+             ~806ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+exit=0
+
+$ npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+exit=0
+
+$ ./node_modules/.bin/oxfmt --check <changed files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 20ms on 20 files using 14 threads.
+exit=0
+
+$ ./node_modules/.bin/oxlint --deny-warnings <changed ts/tsx files>
+exit=0

@@ -81,18 +81,160 @@ export function extractWeeklyRemainingPercent(limits: ProviderRateLimits): numbe
     : null
 }
 
+export function classifyRemainingQuota(remainingPercent: number | null): WeeklyQuotaStatus {
+  if (remainingPercent === null) {
+    return 'normal'
+  }
+  if (remainingPercent <= 0) {
+    return 'exhausted'
+  }
+  if (remainingPercent <= LOW_QUOTA_THRESHOLD_PERCENT) {
+    return 'low'
+  }
+  return 'normal'
+}
+
 export function classifyWeeklyQuota(limits: ProviderRateLimits): AccountWeeklyQuotaStatus {
   const weeklyRemainingPercent = extractWeeklyRemainingPercent(limits)
-  if (weeklyRemainingPercent === null) {
-    return { weeklyRemainingPercent: null, status: 'normal' }
+  return {
+    weeklyRemainingPercent,
+    status: classifyRemainingQuota(weeklyRemainingPercent)
   }
-  if (weeklyRemainingPercent <= 0) {
-    return { weeklyRemainingPercent, status: 'exhausted' }
+}
+
+const FIVE_HOUR_WINDOW_MINUTES = 300
+const MONTHLY_WINDOW_MIN_MINUTES = WEEKLY_WINDOW_UPPER_BOUND_MINUTES * 2
+
+function isFiveHourLabel(label: string): boolean {
+  const lower = label.toLowerCase()
+  return (
+    lower.includes('5h') ||
+    lower.includes('5-hour') ||
+    lower.includes('five hour') ||
+    label.includes('5小时')
+  )
+}
+
+function isFiveHourBucket(bucket: RateLimitBucket): boolean {
+  return bucket.windowMinutes === FIVE_HOUR_WINDOW_MINUTES || isFiveHourLabel(bucket.name)
+}
+
+function isShortDurationWindow(windowMinutes: number): boolean {
+  return windowMinutes > 0 && windowMinutes < WEEKLY_WINDOW_MINUTES
+}
+
+function isMonthlyLabel(label: string): boolean {
+  const lower = label.toLowerCase()
+  return (
+    lower.includes('monthly') ||
+    lower.includes('30d') ||
+    label.includes('每月') ||
+    label.includes('月度')
+  )
+}
+
+function isMonthlyBucket(bucket: RateLimitBucket): boolean {
+  return (
+    isMonthlyLabel(bucket.name) ||
+    (bucket.windowMinutes >= MONTHLY_WINDOW_MIN_MINUTES &&
+      !isWeeklyWindowMinutes(bucket.windowMinutes))
+  )
+}
+
+function pooledBuckets(limits: ProviderRateLimits): readonly RateLimitBucket[] {
+  const buckets = limits.buckets ?? []
+  if (limits.provider !== 'antigravity') {
+    return buckets
   }
-  if (weeklyRemainingPercent <= LOW_QUOTA_THRESHOLD_PERCENT) {
-    return { weeklyRemainingPercent, status: 'low' }
+  const gemini = buckets.filter((bucket) => bucket.name.toLowerCase().includes('gemini'))
+  return gemini.length > 0 ? gemini : buckets
+}
+
+function remainingPercentFromUsed(usedPercent: number): number {
+  return getDisplayedUsagePercentage(usedPercent, 'remaining')
+}
+
+/** Short-term (5h) remaining percent; null when the account has no short window. */
+export function extractShortRemainingPercent(limits: ProviderRateLimits): number | null {
+  if (limits.status === 'unavailable' || !hasUsageData(limits)) {
+    return null
   }
-  return { weeklyRemainingPercent, status: 'normal' }
+  const pool = pooledBuckets(limits)
+  if (limits.provider === 'antigravity' && pool.length > 0) {
+    const fiveHour =
+      pool.find(isFiveHourBucket) ??
+      pool.find((bucket) => isShortDurationWindow(bucket.windowMinutes))
+    if (fiveHour) {
+      return remainingPercentFromUsed(fiveHour.usedPercent)
+    }
+  }
+  if (limits.session) {
+    return remainingPercentFromUsed(limits.session.usedPercent)
+  }
+  const shortBucket =
+    pool.find(isFiveHourBucket) ??
+    pool.find((bucket) => isShortDurationWindow(bucket.windowMinutes))
+  return shortBucket ? remainingPercentFromUsed(shortBucket.usedPercent) : null
+}
+
+/** Monthly remaining percent, used as the lower bar when an account has no weekly window. */
+export function extractMonthlyRemainingPercent(limits: ProviderRateLimits): number | null {
+  if (limits.status === 'unavailable' || !hasUsageData(limits)) {
+    return null
+  }
+  if (limits.provider === 'antigravity' && limits.buckets && limits.buckets.length > 0) {
+    const monthlyBucket = pooledBuckets(limits).find(isMonthlyBucket)
+    if (monthlyBucket) {
+      return remainingPercentFromUsed(monthlyBucket.usedPercent)
+    }
+  }
+  const monthlySection = getUsageWindowSections(limits).find(
+    (section) => (section.kind === 'monthly' || section.kind === 'plan') && section.window !== null
+  )
+  if (monthlySection?.window) {
+    return remainingPercentFromUsed(monthlySection.window.usedPercent)
+  }
+  const monthlyBucket = pooledBuckets(limits).find(isMonthlyBucket)
+  return monthlyBucket ? remainingPercentFromUsed(monthlyBucket.usedPercent) : null
+}
+
+export type SidebarQuotaBarWindow = 'short' | 'weekly' | 'monthly'
+
+export type SidebarQuotaBar = {
+  window: SidebarQuotaBarWindow
+  remainingPercent: number
+  status: WeeklyQuotaStatus
+}
+
+export const EMPTY_SIDEBAR_QUOTA_BARS: readonly SidebarQuotaBar[] = Object.freeze([])
+
+/**
+ * Trigger-row dual bars: short (5h) on top, weekly below, or monthly when the account has no
+ * weekly window. Missing windows are omitted rather than rendered empty.
+ */
+export function selectSidebarQuotaBars(limits: ProviderRateLimits): readonly SidebarQuotaBar[] {
+  const shortPercent = extractShortRemainingPercent(limits)
+  const weeklyPercent = extractWeeklyRemainingPercent(limits)
+  const lowerPercent =
+    weeklyPercent !== null ? weeklyPercent : extractMonthlyRemainingPercent(limits)
+  const lowerWindow: SidebarQuotaBarWindow | null =
+    weeklyPercent !== null ? 'weekly' : lowerPercent !== null ? 'monthly' : null
+  const bars: SidebarQuotaBar[] = []
+  if (shortPercent !== null) {
+    bars.push({
+      window: 'short',
+      remainingPercent: shortPercent,
+      status: classifyRemainingQuota(shortPercent)
+    })
+  }
+  if (lowerWindow !== null && lowerPercent !== null) {
+    bars.push({
+      window: lowerWindow,
+      remainingPercent: lowerPercent,
+      status: classifyRemainingQuota(lowerPercent)
+    })
+  }
+  return bars.length > 0 ? bars : EMPTY_SIDEBAR_QUOTA_BARS
 }
 
 /**

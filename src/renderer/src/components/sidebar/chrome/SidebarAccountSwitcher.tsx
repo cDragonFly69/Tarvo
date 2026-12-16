@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { ChevronsUpDown, UserRound } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
@@ -6,13 +6,14 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { ProviderQuotaRing } from '@/components/status-bar/usage/ProviderQuotaRing'
 import {
   AccountAvatar,
   SidebarAccountPopoverCard,
   splitAccountDisplay
 } from './SidebarAccountPopoverCard'
+import { SidebarAccountQuotaBars } from './SidebarAccountQuotaBars'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
+import { EMPTY_SIDEBAR_QUOTA_BARS, selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
 
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
@@ -44,9 +45,6 @@ function SidebarAccountSwitcherInner({
     activeProvider,
     providerAccounts,
     currentAccount,
-    activeRingPair,
-    activeRingFailed,
-    remainingPercent,
     isRefreshing,
     isSwitching,
     setSelectedProvider,
@@ -56,8 +54,13 @@ function SidebarAccountSwitcherInner({
   } = state
   const fullAccountLabel = hasRoster
     ? currentAccount.label || getProviderDisplayName(activeProvider)
-    : t('sidebar.accountMenu.fallbackLabel', 'Tavro 账号菜单')
+    : t('sidebar.accountMenu.fallbackLabel', 'Tavro account menu')
   const { primary: primaryAccountName } = splitAccountDisplay(fullAccountLabel)
+  const quotaBars = useMemo(
+    () =>
+      hasRoster ? selectSidebarQuotaBars(currentAccount.rateLimits) : EMPTY_SIDEBAR_QUOTA_BARS,
+    [hasRoster, currentAccount.rateLimits]
+  )
   const openProviderAccounts = (provider: ProviderRateLimits['provider']): void => {
     setOpen(false)
     if (controller) {
@@ -79,36 +82,21 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
             title={fullAccountLabel}
             className={cn(
-              'flex h-9 min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
             {hasRoster ? (
               <>
                 <AccountAvatar entry={currentAccount} size="sm" />
-                <span
-                  data-sidebar-account-name=""
-                  className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
-                >
-                  {primaryAccountName}
-                </span>
-                <span className="flex shrink-0 items-center gap-1">
-                  <ProviderQuotaRing
-                    provider={activeProvider}
-                    outerUsedPercent={activeRingPair.outerUsedPercent}
-                    innerUsedPercent={activeRingPair.innerUsedPercent}
-                    hasReading={activeRingPair.hasReading}
-                    isFailed={activeRingFailed}
-                    size={20}
-                    strokeScale={1.25}
-                    showSecondary={false}
-                  />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span
-                    data-sidebar-quota-percent=""
-                    className="min-w-6 text-right text-[11px] font-normal tabular-nums text-worktree-sidebar-foreground/75"
+                    data-sidebar-account-name=""
+                    className="min-w-0 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
                   >
-                    {remainingPercent !== null ? `${remainingPercent}%` : '--'}
+                    {primaryAccountName}
                   </span>
+                  <SidebarAccountQuotaBars bars={quotaBars} />
                 </span>
                 <ChevronsUpDown
                   data-sidebar-account-switch-indicator=""

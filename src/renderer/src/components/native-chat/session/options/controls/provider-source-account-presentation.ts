@@ -158,7 +158,7 @@ export function buildProviderSourceQuotaRings(
     if (reading.weekly) {
       rings.push(
         makeRing(
-          t('modelRoute.quotaWeeklyShort', '周'),
+          t('modelRoute.quotaWeeklyShort', 'Wk'),
           t('modelRoute.quotaWeekly', 'Weekly'),
           remainingPercentOf(reading.weekly)
         )

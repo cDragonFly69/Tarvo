@@ -19,7 +19,7 @@ export function SettingsHomeTop(): React.JSX.Element {
       {showAccount ? (
         <section data-settings-home-account="">
           <SettingsGroup
-            title={t('sidebar.accountMenu.settingsAccountTitle', 'Tavro 账号登录')}
+            title={t('sidebar.accountMenu.settingsAccountTitle', 'Tavro account sign-in')}
             description={t(
               'settings.home.accountDescription',
               '登录、查看账号状态，或同步与退出 Tavro 账号。'
