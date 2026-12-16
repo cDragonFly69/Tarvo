@@ -6,6 +6,7 @@ import { TranslationTransportError } from './translation-transport-error'
 
 const MAX_EVENT_CHARACTERS = 512_000,
   MAX_RESPONSE_BYTES = 4_000_000,
+  MAX_JSON_RESPONSE_CHARACTERS = 1_000_000,
   MAX_TEXT_CHARACTERS = 32_000
 
 function sanitizeDetail(value: string, key: string): string {
@@ -75,11 +76,16 @@ export async function readTranslationResponse(input: {
     cancellation: Promise<void> | undefined
   let mode: 'pending' | 'sse' | 'json' = 'pending'
   let prefix = '',
-    raw = ''
+    rawLength = 0
+  const rawParts: string[] = []
   let parser: ReturnType<typeof createParser> | undefined
   const abort = () => {
-    cancellation ??= reader.cancel(signal.reason)
-    void cancellation.catch(() => {})
+    try {
+      cancellation ??= reader.cancel(signal.reason)
+      void cancellation.catch(() => {})
+    } catch {
+      // Cancellation failures must not surface over the translation error.
+    }
   }
   signal.addEventListener('abort', abort, { once: true })
 
@@ -144,28 +150,43 @@ export async function readTranslationResponse(input: {
       }
     })
 
+  const appendJson = (text: string) => {
+    if (rawLength + text.length > MAX_JSON_RESPONSE_CHARACTERS) {
+      throw new TranslationTransportError('翻译 API 响应超过上限。')
+    }
+    rawParts.push(text)
+    rawLength += text.length
+  }
+
   const feedText = (text: string) => {
     if (mode === 'pending') {
-      prefix += text
-      const trimmed = prefix.replace(/^﻿/, '').trimStart()
+      const next = prefix + text
+      const trimmed = next.replace(/^﻿/, '').trimStart()
       if (!trimmed) {
+        if (next.length > MAX_RESPONSE_BYTES) {
+          throw new TranslationTransportError('翻译 API 响应超过上限。')
+        }
+        prefix = next
         return
       }
       if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        if (next.length > MAX_JSON_RESPONSE_CHARACTERS) {
+          throw new TranslationTransportError('翻译 API 响应超过上限。')
+        }
         mode = 'json'
-        raw = prefix
+        appendJson(next)
         prefix = ''
         return
       }
       mode = 'sse'
       parser = createSseParser()
-      const initial = prefix
+      const initial = next
       prefix = ''
       parser.feed(initial)
       return
     }
     if (mode === 'json') {
-      raw += text
+      appendJson(text)
       return
     }
     parser!.feed(text)
@@ -190,7 +211,8 @@ export async function readTranslationResponse(input: {
       throw new TranslationTransportError('翻译 API 未返回响应内容，原文已保留。')
     }
     if (mode === 'json') {
-      const text = parseJsonTranslation(raw, key)
+      const text = parseJsonTranslation(rawParts.join(''), key)
+      rawParts.length = 0
       if (!text.trim()) {
         throw new TranslationTransportError('翻译 API 未返回译文正文，原文已保留。')
       }
@@ -231,8 +253,13 @@ export async function readTranslationResponse(input: {
     signal.removeEventListener('abort', abort)
     try {
       await (cancellation ?? reader.cancel())
-    } finally {
+    } catch {
+      // Reader cancellation must not mask the primary translation error.
+    }
+    try {
       reader.releaseLock()
+    } catch {
+      // The reader may already be released or errored.
     }
   }
 }

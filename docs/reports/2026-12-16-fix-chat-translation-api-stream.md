@@ -30,7 +30,7 @@
 
 ### 测试
 
-定向 Vitest 4 个文件共 20 项全部通过（`translation-transport.test.ts` 6 项、`translation-stream.test.ts` 4 项、`translation-cc-switch-protocol.test.ts` 3 项、`chat-translation-service.test.ts` 5 项），覆盖 OpenAI 兼容 SSE（含 `reasoning_content` 跳过、UTF-8 跨 chunk、`\r\n`、`data:` 无空格、末尾无换行 `[DONE]`）、Anthropic SSE、Responses SSE、非流式 JSON 兜底、非法/空响应与密钥脱敏、以及发送前翻译与已完成回复翻译两条链路。以下命令均实际执行并通过（退出码 0）：
+定向 Vitest 4 个文件共 24 项全部通过（`translation-transport.test.ts` 10 项、`translation-stream.test.ts` 6 项、`translation-cc-switch-protocol.test.ts` 3 项、`chat-translation-service.test.ts` 5 项），覆盖 OpenAI 兼容 SSE（含 `reasoning_content` 跳过、UTF-8 跨 chunk、`\r\n`、`data:` 无空格、末尾无换行 `[DONE]`、可空中转字段）、Anthropic SSE、Responses SSE、非流式 JSON 兜底、超大 JSON 响应上限拦截、reader 取消失败不掩盖主错误、非法/空响应与密钥脱敏、以及发送前翻译与已完成回复翻译两条链路。以下命令均实际执行并通过（退出码 0）：
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run \
@@ -72,7 +72,8 @@ npx oxlint --deny-warnings src/main/tavro-tools/translation
 - Bug 登记：`docs/bug-checklist.md` 的 BUG-044
 - 呈现规范：`docs/reporting.md`
 - 传输与解析源码：`src/main/tavro-tools/translation/translation-transport.ts`、`src/main/tavro-tools/translation/translation-response-reader.ts`、`src/main/tavro-tools/translation/translation-stream.ts`、`src/main/tavro-tools/translation/translation-json-text.ts`
-- 回归测试：`src/main/tavro-tools/translation/translation-transport.test.ts`、`src/main/tavro-tools/translation/chat-translation-service.test.ts`
+- 回归测试：`src/main/tavro-tools/translation/translation-transport.test.ts`、`src/main/tavro-tools/translation/translation-stream.test.ts`、`src/main/tavro-tools/translation/translation-cc-switch-protocol.test.ts`、`src/main/tavro-tools/translation/chat-translation-service.test.ts`
+- 解析 schema：`src/main/tavro-tools/translation/translation-stream-schemas.ts`
 
 ---
 

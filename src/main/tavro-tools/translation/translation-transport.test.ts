@@ -262,6 +262,148 @@ test('non-streaming JSON fallback supports OpenAI and Anthropic payloads even wh
     )
   )
   expect(mislabelled.result).toBe('Mislabelled SSE header.')
+
+  const nullable = await run('openai-compatible', async () =>
+    streamResponse(
+      JSON.stringify({
+        choices: [
+          {
+            index: null,
+            message: {
+              role: 'assistant',
+              content: 'Nullable JSON.',
+              reasoning_content: null,
+              refusal: null,
+              tool_calls: null
+            },
+            finish_reason: null
+          }
+        ]
+      }),
+      'application/json'
+    )
+  )
+  expect(nullable.result).toBe('Nullable JSON.')
+})
+
+test('tolerates nullable OpenAI relay fields and usage chunks from DeepSeek / Kernex', async () => {
+  const sse = [
+    `data: ${JSON.stringify({ choices: null })}\n\n`,
+    `data: ${JSON.stringify({
+      choices: [
+        {
+          index: null,
+          delta: {
+            role: 'assistant',
+            content: null,
+            reasoning_content: null,
+            reasoning: null,
+            refusal: null,
+            tool_calls: null
+          },
+          finish_reason: null
+        }
+      ]
+    })}\n\n`,
+    `data: ${JSON.stringify({
+      choices: [{ index: 0, delta: null, message: null, finish_reason: null }]
+    })}\n\n`,
+    `data: ${JSON.stringify({
+      choices: [
+        {
+          index: 0,
+          message: {
+            role: 'assistant',
+            content: null,
+            reasoning_content: 'hidden',
+            refusal: null,
+            tool_calls: null
+          },
+          delta: null,
+          finish_reason: null
+        }
+      ]
+    })}\n\n`,
+    `data: ${JSON.stringify({
+      choices: [
+        {
+          index: 0,
+          delta: {
+            content: 'Nullable relay ok.',
+            reasoning_content: null,
+            tool_calls: null,
+            refusal: null
+          },
+          finish_reason: null
+        }
+      ]
+    })}\n\n`,
+    `data: ${JSON.stringify({
+      choices: [{ index: 0, delta: { content: null }, finish_reason: 'stop' }]
+    })}\n\n`,
+    'data: [DONE]\n\n'
+  ].join('')
+  const { result } = await run('openai-compatible', async () => streamResponse(byteChunks(sse)))
+  expect(result).toBe('Nullable relay ok.')
+})
+
+test('tolerates nullable Anthropic relay fields', async () => {
+  const sse = [
+    { type: 'message_start', message: null },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: null } },
+    { type: 'content_block_delta', index: 0, delta: null },
+    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: null } },
+    {
+      type: 'content_block_delta',
+      index: 0,
+      delta: { type: 'text_delta', text: 'Anthropic relay ok.' }
+    },
+    { type: 'content_block_stop', index: 0 },
+    { type: 'message_delta', delta: null },
+    { type: 'message_delta', delta: { stop_reason: null } },
+    { type: 'message_stop' }
+  ]
+    .map(anthropicEvent)
+    .join('')
+  const { result } = await run('anthropic', async () => streamResponse(byteChunks(sse)))
+  expect(result).toBe('Anthropic relay ok.')
+})
+
+test('rejects oversized non-streaming JSON before parsing it', async () => {
+  const chunkSize = 200_000
+  let remaining = 6
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (remaining === 0) {
+        controller.close()
+        return
+      }
+      const piece = remaining === 6 ? `{${'a'.repeat(chunkSize - 1)}` : 'a'.repeat(chunkSize)
+      controller.enqueue(ENCODER.encode(piece))
+      remaining--
+    }
+  })
+  const response = new Response(stream, {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  })
+  await expect(run('openai-compatible', async () => response)).rejects.toThrow('响应超过上限')
+})
+
+test('reader cancel failures do not mask the primary translation error', async () => {
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(ENCODER.encode('data: {not-json}\n\n'))
+    },
+    cancel() {
+      return Promise.reject(new Error('cancel failed'))
+    }
+  })
+  const response = new Response(stream, {
+    status: 200,
+    headers: { 'Content-Type': 'text/event-stream' }
+  })
+  await expect(run('openai-compatible', async () => response)).rejects.toThrow('无法解析的流事件')
 })
 
 test('invalid responses fall back with a diagnostic error and never expose the API key', async () => {

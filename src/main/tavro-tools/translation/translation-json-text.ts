@@ -32,23 +32,29 @@ export function translationJsonText(raw: unknown): string | undefined {
     return undefined
   }
   const value = raw as Record<string, unknown>
-  if (Array.isArray(value.choices)) {
-    const choice = value.choices[0]
-    if (!choice || typeof choice !== 'object') {
+  if ('choices' in value) {
+    if (value.choices == null) {
       return ''
     }
-    const record = choice as Record<string, unknown>
-    const body =
-      record.message && typeof record.message === 'object'
-        ? (record.message as Record<string, unknown>)
-        : record.delta && typeof record.delta === 'object'
-          ? (record.delta as Record<string, unknown>)
-          : record
-    const content = textFromContent(body.content)
-    if (content !== undefined) {
-      return content
+    if (Array.isArray(value.choices)) {
+      const choice = value.choices[0]
+      if (!choice || typeof choice !== 'object') {
+        return ''
+      }
+      const record = choice as Record<string, unknown>
+      const body =
+        record.message && typeof record.message === 'object'
+          ? (record.message as Record<string, unknown>)
+          : record.delta && typeof record.delta === 'object'
+            ? (record.delta as Record<string, unknown>)
+            : record
+      const content = textFromContent(body.content)
+      if (content !== undefined) {
+        return content
+      }
+      return typeof record.text === 'string' ? record.text : ''
     }
-    return typeof record.text === 'string' ? record.text : ''
+    return undefined
   }
   if (typeof value.output_text === 'string') {
     return value.output_text
@@ -70,11 +76,13 @@ export function translationJsonText(raw: unknown): string | undefined {
     }
     return text
   }
-  if (
-    typeof value.content === 'string' &&
-    (value.type === 'message' || typeof value.role === 'string')
-  ) {
-    return value.content
+  if (value.type === 'message' || typeof value.role === 'string') {
+    if (typeof value.content === 'string') {
+      return value.content
+    }
+    if (value.content == null) {
+      return ''
+    }
   }
   if (Array.isArray(value.content)) {
     const content = textFromContent(value.content)
