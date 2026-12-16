@@ -608,6 +608,27 @@
 - **回归测试**：`network-protection.test.ts` 验证并发流量隔离以及成功、失败任务的端口回收；`agent-cli-update-timeout.test.ts` 验证静默进程仍会中止。
 - **重构注意事项**：其他进程的下载不能延长当前任务的等待时间；保留三分钟无活动超时和十分钟总上限。
 
+### BUG-044：CLI 更新停在「Updating to …」三分钟后被看门狗误杀
+
+- **状态**：已修复（`ebfe09473`）
+- **分类**：CLI 升级器 / 子进程环境 / 下载活动跟踪
+- **现象**：在 Tavro 里更新用户自己的 CLI（如 Claude Code `2.1.346` 到 `2.1.348`）时，界面停在 `Updating to 2.1.348…` 三分钟没有任何输出或进度，随后报 `Stopped after 3 minutes without any output or download progress.`。实际网络可能正在下载，或更新器因环境变量和 stdin 挂起。
+- **根因**：
+  1. 之前的受管执行器下载跟踪只在严格代理模式开启时生效（见 BUG-035）。默认的捕获模式或普通代理模式下，更新器子进程使用捕获代理或配置代理下载，但看门狗只监听 stdout/stderr，下载字节不会刷新活动时间，大文件在慢速链路上超过三分钟就被误判为卡死。
+  2. 捕获模式注入给子进程的是带随机凭据的本地代理地址，部分原生更新器不发送代理认证而阻塞；同时未忽略 stdin，也未清洗启动期注入的 `DISABLE_AUTOUPDATER`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等更新禁用变量，以及 CC Switch 的 `ANTHROPIC_*` / `OPENAI_*` 中转环境，可能让官方更新器访问错误域名或静默等待。
+  3. 进度解析只按单块数据匹配百分号，遇到 stderr 上的 `\r` 刷新或跨 chunk 拆分的百分比时可能丢失进度；下载期间也没有心跳推进界面百分比。
+  4. Antigravity 直连下载只有整体八分钟超时，没有无数据停顿超时；失败提示也没有给出网络、代理或手动运行命令的指引。
+- **修复方案**：
+  - `src/main/agent-cli-update/agent-cli-updater-process.ts`：只要受管网络已配置且捕获路由可用，就把更新器统一挂到 `withExecutorDownload` 的临时执行器端口上，所有代理别名改为无认证本地端点，代理转发收到的数据同时刷新空闲计时和进度心跳；捕获代理启动失败时记录日志并回退直接运行。子进程改用 `stdio: ['ignore', 'pipe', 'pipe']` 明确关闭 stdin，stdout/stderr 原始块都喂给看门狗，保留跨 chunk 的百分比前缀解析，超时信息补充可操作的网络、代理与手动命令提示。
+  - `src/main/agent-cli-update/agent-cli-updater-environment.ts`：复用 `STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV` 汇总各 CLI 的更新禁用变量，清除 `ANTHROPIC_*`、CC Switch/中转路由、第三方 API 密钥和 `DISABLE_AUTOUPDATER`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等；无条件保留 HTTP/HTTPS/ALL/NO_PROXY 大小写变体，受管路由下覆盖 `CLAUDE_CODE_HTTPS_PROXY` 为受管端点。
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.ts`：直连下载增加两分钟无数据停顿超时并区分停顿/总超时错误，失败时重试或回退 `agy update`；解压 `tar` 同样忽略 stdin。
+- **回归测试**：新增 `src/main/agent-cli-update/agent-cli-updater-environment.test.ts`（环境清洗、代理保留与受管端点覆盖）和 `src/main/agent-cli-update/agent-cli-updater-process.test.ts`（stdin 忽略、stderr `\r` 与拆分百分比、捕获模式受管路由与下载心跳、静默下载跨过三分钟空闲上限）；更新 `agent-cli-update-timeout.test.ts` 断言超时提示与手动命令。定向 6 个文件 20 项及关联代理 9 个文件 39 项通过；Node/Web 类型检查、Oxfmt 与 Oxlint 通过。详见[交付报告](reports/2026-12-16-fix-cli-updater-3min-stall.md)。
+- **重构注意事项**：
+  - 任何用户 CLI 更新器都必须经过统一的受管执行器路由和下载活动跟踪，不能只在严格代理模式启用；捕获代理、系统代理和配置代理下的下载字节都要能刷新看门狗。
+  - 更新器子进程必须忽略 stdin，环境必须清洗中转/账号路由与更新禁用变量，但保留标准代理变量及其大小写别名；不要把用户聊天会话的鉴权环境传给更新命令。
+  - 解析更新器进度时要同时监听 stdout 与 stderr 的原始数据块，兼容 `\r` 刷新和跨块拆分，并在代理层有字节进展时推进心跳，避免界面停在检查阶段。
+  - Rust 侧当前没有对应的用户 CLI 子进程更新链路；若以后迁移这部分，需保持相同的空闲/总超时、受管代理跟踪和环境清洗边界。
+
 ---
 
 ## 九、网络面板与请求捕获（Network Monitor & Capture）

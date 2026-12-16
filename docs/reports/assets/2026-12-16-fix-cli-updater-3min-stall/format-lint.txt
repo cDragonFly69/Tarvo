@@ -1,0 +1,6 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 7ms on 6 files using 14 threads.
+OXFMT_EXIT=0
+OXLINT_EXIT=0

@@ -1,0 +1,2 @@
+$ npx tsc -p config/tsconfig.node.json --noEmit
+EXIT=0
