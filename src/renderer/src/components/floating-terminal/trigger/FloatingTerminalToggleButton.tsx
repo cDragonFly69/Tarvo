@@ -4,6 +4,7 @@ import { PanelsTopLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { FloatingTerminalIconContextMenu } from './FloatingTerminalIconContextMenu'
+import { RESET_FLOATING_TERMINAL_PANEL_LAYOUT_EVENT } from '../geometry/floating-terminal-panel-layout-reset'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStore } from '@/store/index'
 import { selectFloatingWorkspaceHasUnread } from '@/store/workspaces/floating/floating-workspace-unread-selector'
@@ -142,6 +143,20 @@ export function FloatingTerminalToggleButton({
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [reconcilePosition])
+
+  useEffect(() => {
+    const handleReset = (): void => {
+      dragRef.current = null
+      stagedPositionRef.current = null
+      suppressClickRef.current = false
+      setDragging(false)
+      committedPositionRef.current = getDefaultFloatingTerminalTriggerCommittedPosition()
+      positionSourceRef.current = 'default'
+      setPosition(getDefaultFloatingTerminalTriggerPosition())
+    }
+    window.addEventListener(RESET_FLOATING_TERMINAL_PANEL_LAYOUT_EVENT, handleReset)
+    return () => window.removeEventListener(RESET_FLOATING_TERMINAL_PANEL_LAYOUT_EVENT, handleReset)
+  }, [])
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>): void => {
     if (event.button !== 0) {
