@@ -28,7 +28,7 @@
 
 **Antigravity 下载支持断点续传并准确报告超时。** 下载请求带 `Accept-Encoding: identity`，重试携带 `Range: bytes=<已提交字节>-` 并延续 SHA-512 哈希状态；校验 `Content-Range` 起点与总长度，服务器忽略 Range 返回 200 时从零重置文件与哈希；每块成功写入后才提交检查点，重试前按检查点截断并以显式文件位置写入，重试失败不再删除归档。重试场景的总超时文案按整段下载已耗时格式化。原有 30 秒连接超时、60 秒停顿超时、1 秒有界取消、迟到响应取消、流中断重试、凭据脱敏与总预算约束全部保留。
 
-**登记问题与回归测试。** `docs/bug-checklist.md` 追加 `BUG-049`，记录现象、四项根因、修复方案、测试与重构注意事项。
+**登记问题与回归测试。** `docs/bug-checklist.md` 追加 `BUG-050`，记录现象、四项根因、修复方案、测试与重构注意事项。
 
 ## 3.1 独立审查加固（3 P1 + 6 P2）
 
@@ -80,7 +80,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
 
 ## 7. 参考
 
-- 问题登记：`docs/bug-checklist.md` 的「BUG-049」
+- 问题登记：`docs/bug-checklist.md` 的「BUG-050」
 - 相关旧问题：`docs/bug-checklist.md` 的「BUG-048」「BUG-045」「BUG-038」
 - 源码：`src/main/network/http-client.ts`、`node-proxy-fetch.ts`、`node-proxy-request.ts`、`node-proxy-bypass-rules.ts`、`node-socks5-proxy.ts`、`node-socks5-address.ts`、`macos-system-proxy-environment.ts`、`managed/capture-route.ts`、`src/shared/network/network-proxy.ts`、`src/main/host/electron-http-client.ts`、`src/main/agent-cli-update/agent-cli-antigravity-download.ts`、`agent-cli-antigravity-download-state.ts`、`agent-cli-antigravity-download-cancel.ts`、`agent-cli-antigravity-download-errors.ts`、`agent-cli-antigravity-update.ts`
 - 回归测试：`src/main/network/node-proxy-fetch.test.ts`、`src/main/network/http-client.test.ts`、`src/main/agent-cli-update/agent-cli-antigravity-update.test.ts`、`src/main/agent-cli-update/agent-cli-antigravity-resume.test.ts`、`src/main/agent-cli-update/agent-cli-antigravity-http.test.ts`、`src/main/agent-cli-update/agent-cli-antigravity-deadline.test.ts`、`src/main/host/electron-proxy-login-fetch.test.ts`、`src/main/network/macos-system-proxy-environment.test.ts`、`src/main/network/managed/capture-route.test.ts`、`src/shared/network/network-proxy.test.ts`

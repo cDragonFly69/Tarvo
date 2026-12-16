@@ -911,7 +911,7 @@
 
 ## 十六、Agent CLI 更新下载与代理
 
-### BUG-049：更新 Antigravity CLI 报「download timed out after 1 minute」
+### BUG-050：更新 Antigravity CLI 报「download timed out after 1 minute」
 
 - **状态**：已修复
 - **分类**：Agent CLI 更新器 / Antigravity 下载 / 系统代理与 SOCKS5 / 重试与超时归因
