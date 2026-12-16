@@ -631,6 +631,35 @@
   - 解析更新器进度时 stdout 与 stderr 必须各用独立缓冲，兼容 `\r`、跨块拆分和小数拆分，并在代理层有字节进展时推进心跳；节点流反压只能用一次性/自动清理的监听器，异常退出要取消响应体并释放 reader。
   - Rust 侧当前没有对应的用户 CLI 子进程更新链路；若以后迁移这部分，需保持相同的空闲/总超时、受管代理跟踪、环境清洗和流取消边界。
 
+
+### BUG-048：更新 Antigravity CLI 静默挂起并在 12 分钟后报错
+
+- **状态**：已修复
+- **分类**：Agent CLI 更新器 / Antigravity 直连下载 / 网络代理与超时预算
+- **现象**：在 Tavro 内触发更新 Antigravity CLI 时长时间停在下载阶段，没有字节进度，最终失败并提示 `The update did not finish within 12 minutes.`。慢速或半开连接、代理环境变量下更容易出现。
+- **根因**：
+  1. 超时预算叠加超过渲染层 12 分钟兜底：`agent-cli-antigravity-update.ts` 每次下载限 8 分钟并重试 2 次（理论上 16 分钟），下载失败回退 `runAgentCliUpdater` 运行 `agy update` 又给 10 分钟总上限；两段预算没有共享截止时间，第二次重试也没有扣除已耗时，渲染层 `RUN_TIMEOUT_MS = 12 * 60_000` 会先触发。
+  2. 连接卡死与半开流检测不完整：下载只有 2 分钟无数据停顿超时，没有连接/响应头超时；`fetch` 与 `reader.read()` 若未及时响应 AbortSignal 没有外层兜底；响应体提前结束（实际字节少于 `Content-Length`）会进入 SHA-512 校验并按不可重试的完整性错误返回；两次重试失败后下载错误被丢弃并继续回退 `agy update`，既延长等待又丢失可诊断原因。
+  3. 代理路由缺口：桌面端主进程 `getMainHttpClient()` 走 Electron 默认会话代理，但 Node 主机（`tavrod` / headless）的 `nodeHttpClient` 直接调用 `globalThis.fetch`，既不读取 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY`，也不接入 Tavro 已配置的代理设置；另外 Node 内置 `setGlobalProxyFromEnv` 本身不识别 `ALL_PROXY`。失败错误直接透出，可能暴露带凭据的代理 URL。
+  4. 进度反馈不完整：进度事件只上报阶段与百分比，没有下载字节数；服务器未返回 `Content-Length` 时百分比一直停在 8%，界面无法反映真实传输进展。
+- **修复方案**：
+  - 新增 `src/main/agent-cli-update/agent-cli-antigravity-download.ts`：下载建立连接/响应头超时 30 秒、无数据停顿超时 60 秒、单次尝试总超时取调用方剩余额度；所有 `fetch` 与 `reader.read()` 都用 AbortSignal 竞速兜底，即使底层流忽略中止也能按时退出；校验 `Content-Length` 未收满按可重试错误处理；下载过程按百分比、1 MiB 字节增量或 1 秒间隔上报 `downloadedBytes` / `totalBytes`，结束时补报最终字节数；错误信息脱敏 URL 中的用户名和密码，并附带网络/代理与手动更新提示。
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.ts`：直连下载共享 8 分钟连续预算，最多 2 次尝试并从剩余额度中扣减耗时，预算耗尽后不再重试；下载类失败直接返回明确失败结果，不再静默回退到耗时更长的 `agy update`；仅在直连不适用（平台不支持、无可用 pin 等）时返回 null 回退；解压 `tar` 保留忽略 stdin 与 60 秒超时；导出直连成功结果常量供服务层复用。
+  - `src/main/agent-cli-update/agent-cli-update-service.ts`、`agent-cli-updater-process.ts`：Antigravity 更新总预算 9 分钟，低于渲染层 12 分钟兜底；直连回退 `agy update` 时只授予剩余预算，剩余不足 15 秒直接给出明确超时错误；更新器子进程支持调用方传入 `maxMs` 并按实际预算格式化超时提示。
+  - `src/main/network/http-client.ts`：Node HTTP 客户端在每次请求前把 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`（含大小写变体）与 Tavro 配置的代理设置归一化为 Node 可识别环境，通过 `http.setGlobalProxyFromEnv` 应用到全局 fetch/http，并在配置变化时恢复旧 dispatcher；运行时不支持时给出不含代理地址/凭据的警告。
+  - `src/main/agent-cli-update/agent-cli-update-progress.ts`、`src/renderer/src/store/slices/runtime-host-updates/`、`AgentCliUpdateList.tsx`：进度事件扩展 `downloadedBytes` 与 `totalBytes`；渲染层解析并保存字节进度，更新列表在阶段和百分比后显示已下载 MB / 总 MB。
+- **回归测试**：
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.test.ts`：停顿一分钟检测、重试后成功解压安装并验证实时字节/百分比进度、首次尝试正常完成、连接无响应且忽略 abort 的快速失败与重试、半关闭响应提前结束按可重试错误上报、代理凭据脱敏、持续慢速流达到 8 分钟直连预算后不重试、超时取消响应体、反压不累积 error 监听器。
+  - `src/main/network/http-client.test.ts`：真实本地代理验证 `HTTP_PROXY` 与 `ALL_PROXY` 路由生效，并校验 Tavro 配置代理设置与大小写环境变量归一化。
+  - `src/main/agent-cli-updater-process.test.ts`、`agent-cli-update-progress.test.ts`：调用方传入总预算时按实际时长中止，进度事件透传并取整字节数。
+  - 定向 8 个文件 44 项、关联 4 个文件 23 项全部通过；Node/Web 类型检查、`oxfmt --check`、`oxlint --deny-warnings` 均退出 0。详见[交付报告](reports/2026-12-16-fix-antigravity-update-12min-timeout.md)。
+- **重构注意事项**：
+  - Antigravity 与其它用户 CLI 更新的总预算必须低于渲染层 12 分钟兜底；直连下载和 `agy update` 回退必须共享截止时间，直连已因网络失败耗尽等待后禁止再启动另一段长超时回退。
+  - 任何网络流读取都要对 AbortSignal 做外层竞速，不能假设底层 fetch/stream 会及时响应中止；异常、超时与提前结束路径都要取消并释放响应体，同时校验已声明长度的完整性。
+  - 下载错误必须保留可诊断原因并脱敏代理凭据；只有直连方式确实不适用时才回退到 CLI 自身更新器，不要把网络超时吞掉变成更长的静默等待。
+  - Node 主机代理归一化必须显式处理 `ALL_PROXY`（Node 内置代理支持不识别它），并在运行时切换配置时恢复 dispatcher；桌面端继续保持 Electron 会话代理，不要绕开主 HTTP 客户端另起直连。
+  - 进度上报除阶段和百分比外必须携带字节数，未知 `Content-Length` 时也要能推进字节进度；渲染层解析新增字段时保持对旧事件缺省字段的兼容。
+
 ---
 
 ## 九、网络面板与请求捕获（Network Monitor & Capture）

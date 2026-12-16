@@ -1,0 +1,8 @@
+$ oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 6ms on 13 files using 14 threads.
+OXFMT_EXIT=0
+$ oxlint --deny-warnings
+OXLINT_EXIT=0
