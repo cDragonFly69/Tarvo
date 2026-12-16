@@ -16,10 +16,19 @@ import type {
   CcSwitchSelection
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+import type { Bot } from '../../../../../../../shared/bot-types'
 
-const { callAntigravityAccountsMock, readModelMenuCatalogMock } = vi.hoisted(() => ({
-  callAntigravityAccountsMock: vi.fn(),
-  readModelMenuCatalogMock: vi.fn()
+const { callAntigravityAccountsMock, readModelMenuCatalogMock, readHostBotsMock, updateBotMock } =
+  vi.hoisted(() => ({
+    callAntigravityAccountsMock: vi.fn(),
+    readModelMenuCatalogMock: vi.fn(),
+    readHostBotsMock: vi.fn(),
+    updateBotMock: vi.fn()
+  }))
+
+vi.mock('@/lib/bot-catalog', () => ({
+  readHostBots: (...args: unknown[]) => readHostBotsMock(...args),
+  updateBot: (...args: unknown[]) => updateBotMock(...args)
 }))
 
 vi.mock('@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client', () => ({
@@ -48,6 +57,8 @@ describe('model and provider initial sync without opening picker', () => {
     resetAntigravityProviderSourcesCacheForTest()
     callAntigravityAccountsMock.mockReset()
     readModelMenuCatalogMock.mockReset()
+    readHostBotsMock.mockReset()
+    updateBotMock.mockReset()
   })
 
   afterEach(() => {
@@ -425,5 +436,59 @@ describe('model and provider initial sync without opening picker', () => {
       expect(result.current.selection?.route?.providerId).toBe(providerB.id)
       expect(result.current.providers.some((entry) => entry.id === providerB.id)).toBe(true)
     })
+  })
+  it('normalizes native default effort when writing a Home Chat pick back to its bot', async () => {
+    const selectMock = vi.fn(async () => ({
+      route: null,
+      canChange: true,
+      canChangeOptions: true
+    }))
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      writable: true,
+      value: {
+        ccSwitch: {
+          list: vi.fn().mockResolvedValue([]),
+          accounts: vi.fn().mockResolvedValue([]),
+          selection: vi.fn().mockResolvedValue({
+            route: null,
+            canChange: true,
+            canChangeOptions: true
+          }),
+          select: selectMock
+        }
+      }
+    })
+    const home = {
+      id: 'bot-home',
+      hostId: 'local',
+      agent: 'codex',
+      chatSessionId: 'bot-home-session',
+      launch: { model: 'old-model', options: { effort: 'high' } }
+    } as unknown as Bot
+    readHostBotsMock.mockReturnValue([home])
+    updateBotMock.mockResolvedValue(home)
+    const { result, unmount } = renderHook(() => useNativeChatCcSwitch('bot-home-session', 'codex'))
+    await waitFor(() => expect(result.current.selection).not.toBeNull())
+    await act(async () => {
+      await result.current.select(null, 'gpt-6.1-sol', true, 'default')
+    })
+    expect(selectMock).toHaveBeenLastCalledWith({
+      sessionId: 'bot-home-session',
+      route: null,
+      nativeModel: 'gpt-6.1-sol',
+      nativeEffort: 'default',
+      modelPicked: true
+    })
+    expect(updateBotMock).toHaveBeenLastCalledWith(home, {
+      launch: { model: 'gpt-6.1-sol' }
+    })
+    await act(async () => {
+      await result.current.select(null, 'gpt-6.1-sol', true, 'high')
+    })
+    expect(updateBotMock).toHaveBeenLastCalledWith(home, {
+      launch: { model: 'gpt-6.1-sol', options: { effort: 'high' } }
+    })
+    unmount()
   })
 })

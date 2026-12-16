@@ -176,9 +176,9 @@
   4. 浮层固定 `w-[min(34rem,...)]` 且内部固定 `h-[min(28rem,60vh)]`，没有可用高度约束；中间列 `w-1/3` 且名称 `truncate`，长账号名被状态与模型数徽标挤到 0 宽。
 - **修复方案**：
   - `NativeChatModelRoutePicker.chooseSource` 无条件选中目标来源并选择该来源首个已配置/可用模型；`BotApiModelPicker` 合并 Antigravity 账号源与模型目录，统一用 `botLaunchForModel` 生成 launch；`BotAgentLaunchPicker` 在保留 ccSwitch 路由时仍采用新的模型与思考等级。
-  - 新增 `botHomeModelSelection`、`bot-home-model-sync.ts`：Bot 设置保存后调用 `ccSwitch.select` 并发布 selection 事件刷新主聊天；`useNativeChatCcSwitch.select` 成功后将选择回写所属 Bot 的默认 launch；`ccSwitch:select` 与 `applySessionCcSwitchRoute` 支持带 `modelPicked` 的默认 effort 重置。
+  - 新增 `botHomeModelSelection`、`bot-home-model-sync.ts`：Bot 设置保存后调用 `ccSwitch.select` 并发布 selection 事件刷新主聊天；`useNativeChatCcSwitch.select` 成功后将选择回写所属 Bot 的默认 launch；原生未路由路径（`route == null`）在 Home Chat 改模型或思考等级也会回写 Bot 默认 launch，`default` effort 统一归一为未设置；`ccSwitch:select` 与 `applySessionCcSwitchRoute` 支持带 `modelPicked` 的默认 effort 重置。
   - 浮层改为 `align="end"`、`collisionPadding={12}`、可用宽高限制（`--radix-popover-content-available-width/height`）与内部滚动；中间列 40%/`max-w-72`，窄视口改为纵向布局并恢复单行弹性源列表；紧凑源列表名称换行完整显示。
-- **回归测试**：`src/shared/bots/bot-launch-route.test.ts`、`src/main/cc-switch/cc-switch-session-policy.test.ts`、`src/renderer/src/components/bots/bot-home-model-sync.test.ts`；无头验证 `docs/reports/assets/2026-12-16-sse-jitter-and-bot-settings-model-sync/verify.mjs`（浅/深色与窄视口浮层 0 越界、名称宽度与换行、点击来源/模型后状态立即更新）；详见[交付报告](reports/2026-12-16-sse-jitter-and-bot-settings-model-sync.md)。
+- **回归测试**：`src/shared/bots/bot-launch-route.test.ts`、`src/main/cc-switch/cc-switch-session-policy.test.ts`、`src/renderer/src/components/bots/bot-home-model-sync.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/native-chat-option-bot-launch-sync.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.native-sync.test.tsx`；无头验证 `docs/reports/assets/2026-12-16-sse-jitter-and-bot-settings-model-sync/verify.mjs`（浅/深色与窄视口浮层 0 越界、名称宽度与换行、点击来源/模型后状态立即更新）；详见[交付报告](reports/2026-12-16-sse-jitter-and-bot-settings-model-sync.md)。
 - **重构注意事项**：
   - Bot 默认模型与 Home Chat 会话路由必须通过同一 `botLaunchForModel`/`botHomeModelSelection` 映射双向同步，不能再由两个入口各自维护选择状态。
   - 模型弹窗在窄栏与窄视口必须同时满足可用宽高约束、内部滚动、来源名称可读；新增提供商来源时不得绕过 `NativeChatModelSourceList` 的紧凑可换行约束。

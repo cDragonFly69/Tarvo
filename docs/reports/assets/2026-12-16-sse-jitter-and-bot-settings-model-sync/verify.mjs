@@ -81,11 +81,14 @@ try {
         count: chunkCount,
         start: frames[0],
         end: frames.at(-1),
-        span: Math.max(...frames.map((frame) => frame.y)) - Math.min(...frames.map((frame) => frame.y)),
+        span:
+          Math.max(...frames.map((frame) => frame.y)) - Math.min(...frames.map((frame) => frame.y)),
         maxGap: Math.max(...frames.map((frame) => frame.gap)),
         reversals: frames.filter((frame, index) => index > 0 && frame.y < frames[index - 1].y - 1),
         viewTops: [...new Set(frames.map((frame) => frame.top))],
-        monotonic: frames.every((frame, index) => index === 0 || frame.y >= frames[index - 1].y - 0.5)
+        monotonic: frames.every(
+          (frame, index) => index === 0 || frame.y >= frames[index - 1].y - 0.5
+        )
       }
     }, count)
 
@@ -136,108 +139,109 @@ try {
     name: '团队订阅账号 · Google Workspace 企业版（长名称换行验证）'
   }
   const measurePicker = (expectedName) =>
-    page.evaluate(
-      (providerName) => {
-        const dialog = document.querySelector('[role="dialog"]')
-        if (!dialog) {
-          throw new Error('Popover dialog missing')
-        }
-        const dialogRect = dialog.getBoundingClientRect()
-        const scrollableAncestor = (element) => {
-          let node = element.parentElement
-          while (node && node !== dialog) {
-            const style = getComputedStyle(node)
-            if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
-              return node
-            }
-            node = node.parentElement
+    page.evaluate((providerName) => {
+      const dialog = document.querySelector('[role="dialog"]')
+      if (!dialog) {
+        throw new Error('Popover dialog missing')
+      }
+      const dialogRect = dialog.getBoundingClientRect()
+      const scrollableAncestor = (element) => {
+        let node = element.parentElement
+        while (node && node !== dialog) {
+          const style = getComputedStyle(node)
+          if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+            return node
           }
-          return null
+          node = node.parentElement
         }
-        const sourceRow = [...dialog.querySelectorAll('button')].find((button) =>
-          button.textContent?.includes(providerName)
-        )
-        if (!sourceRow) {
-          throw new Error(`Source row missing: ${providerName}`)
-        }
-        const sourceColumn = scrollableAncestor(sourceRow)
-        const sourceRect = sourceRow.getBoundingClientRect()
-        const columnRect = sourceColumn?.getBoundingClientRect()
-        const nameElement = [...sourceRow.querySelectorAll('span')]
-          .filter((span) => span.textContent?.trim() === providerName)
-          .sort(
-            (left, right) =>
-              left.getBoundingClientRect().width * left.getBoundingClientRect().height -
-              right.getBoundingClientRect().width * right.getBoundingClientRect().height
-          )[0]
-        if (!nameElement) {
-          throw new Error('Provider name element missing')
-        }
-        const nameRect = nameElement.getBoundingClientRect()
-        const nameStyle = getComputedStyle(nameElement)
-        const command = dialog.querySelector('[data-slot="command"]')
-        const modelColumnWidth = command?.getBoundingClientRect().width ?? 0
-        const sourceHeading =
-          sourceColumn?.querySelector('[role="group"]')?.getAttribute('aria-label') ?? ''
-        return {
-          dialog: {
-            left: dialogRect.left,
-            top: dialogRect.top,
-            right: dialogRect.right,
-            bottom: dialogRect.bottom,
-            width: dialogRect.width,
-            height: dialogRect.height
-          },
-          viewport: { width: innerWidth, height: innerHeight },
-          overflow: {
-            left: Math.max(0, -dialogRect.left),
-            top: Math.max(0, -dialogRect.top),
-            right: Math.max(0, dialogRect.right - innerWidth),
-            bottom: Math.max(0, dialogRect.bottom - innerHeight)
-          },
-          margins: {
-            left: dialogRect.left,
-            top: dialogRect.top,
-            right: innerWidth - dialogRect.right,
-            bottom: innerHeight - dialogRect.bottom
-          },
-          sourceName: {
-            width: nameRect.width,
-            height: nameRect.height,
-            whiteSpace: nameStyle.whiteSpace,
-            textOverflow: nameStyle.textOverflow,
-            scrollWidth: nameElement.scrollWidth,
-            clientWidth: nameElement.clientWidth,
-            insideColumn: columnRect
-              ? nameRect.left >= columnRect.left - 1 &&
-                nameRect.right <= columnRect.right + 1 &&
-                nameRect.top >= columnRect.top - 1 &&
-                nameRect.bottom <= columnRect.bottom + 1
-              : true,
-            text: nameElement.textContent
-          },
-          sourceColumn: columnRect
-            ? {
-                width: columnRect.width,
-                scrollable: sourceColumn.scrollHeight > sourceColumn.clientHeight,
-                overflowY: getComputedStyle(sourceColumn).overflowY,
-                heading: sourceHeading
-              }
-            : null,
-          sourceRowWidth: sourceRect.width,
-          modelColumnWidth,
-          noHorizontalOverflow: dialog.scrollWidth <= dialog.clientWidth + 1,
-          modelOptions: [...dialog.querySelectorAll('[role="option"]')].map((row) =>
-            row.textContent?.trim()
-          ),
-          rowText: sourceRow.textContent?.trim()
-        }
-      },
-      expectedName
-    )
+        return null
+      }
+      const sourceRow = [...dialog.querySelectorAll('button')].find((button) =>
+        button.textContent?.includes(providerName)
+      )
+      if (!sourceRow) {
+        throw new Error(`Source row missing: ${providerName}`)
+      }
+      const sourceColumn = scrollableAncestor(sourceRow)
+      const sourceRect = sourceRow.getBoundingClientRect()
+      const columnRect = sourceColumn?.getBoundingClientRect()
+      const nameElement = [...sourceRow.querySelectorAll('span')]
+        .filter((span) => span.textContent?.trim() === providerName)
+        .sort(
+          (left, right) =>
+            left.getBoundingClientRect().width * left.getBoundingClientRect().height -
+            right.getBoundingClientRect().width * right.getBoundingClientRect().height
+        )[0]
+      if (!nameElement) {
+        throw new Error('Provider name element missing')
+      }
+      const nameRect = nameElement.getBoundingClientRect()
+      const nameStyle = getComputedStyle(nameElement)
+      const command = dialog.querySelector('[data-slot="command"]')
+      const modelColumnWidth = command?.getBoundingClientRect().width ?? 0
+      const sourceHeading =
+        sourceColumn?.querySelector('[role="group"]')?.getAttribute('aria-label') ?? ''
+      return {
+        dialog: {
+          left: dialogRect.left,
+          top: dialogRect.top,
+          right: dialogRect.right,
+          bottom: dialogRect.bottom,
+          width: dialogRect.width,
+          height: dialogRect.height
+        },
+        viewport: { width: innerWidth, height: innerHeight },
+        overflow: {
+          left: Math.max(0, -dialogRect.left),
+          top: Math.max(0, -dialogRect.top),
+          right: Math.max(0, dialogRect.right - innerWidth),
+          bottom: Math.max(0, dialogRect.bottom - innerHeight)
+        },
+        margins: {
+          left: dialogRect.left,
+          top: dialogRect.top,
+          right: innerWidth - dialogRect.right,
+          bottom: innerHeight - dialogRect.bottom
+        },
+        sourceName: {
+          width: nameRect.width,
+          height: nameRect.height,
+          whiteSpace: nameStyle.whiteSpace,
+          textOverflow: nameStyle.textOverflow,
+          scrollWidth: nameElement.scrollWidth,
+          clientWidth: nameElement.clientWidth,
+          insideColumn: columnRect
+            ? nameRect.left >= columnRect.left - 1 &&
+              nameRect.right <= columnRect.right + 1 &&
+              nameRect.top >= columnRect.top - 1 &&
+              nameRect.bottom <= columnRect.bottom + 1
+            : true,
+          text: nameElement.textContent
+        },
+        sourceColumn: columnRect
+          ? {
+              width: columnRect.width,
+              scrollable: sourceColumn.scrollHeight > sourceColumn.clientHeight,
+              overflowY: getComputedStyle(sourceColumn).overflowY,
+              heading: sourceHeading
+            }
+          : null,
+        sourceRowWidth: sourceRect.width,
+        modelColumnWidth,
+        noHorizontalOverflow: dialog.scrollWidth <= dialog.clientWidth + 1,
+        modelOptions: [...dialog.querySelectorAll('[role="option"]')].map((row) =>
+          row.textContent?.trim()
+        ),
+        rowText: sourceRow.textContent?.trim()
+      }
+    }, expectedName)
 
   const checkGeometry = (measurement, label) => {
-    assert.deepEqual(measurement.overflow, { left: 0, top: 0, right: 0, bottom: 0 }, `${label} overflow`)
+    assert.deepEqual(
+      measurement.overflow,
+      { left: 0, top: 0, right: 0, bottom: 0 },
+      `${label} overflow`
+    )
     assert.ok(measurement.dialog.width > 200 && measurement.dialog.height > 200, `${label} size`)
     assert.ok(measurement.noHorizontalOverflow, `${label} horizontal overflow`)
     assert.ok(measurement.sourceName.width >= 80, `${label} source name width`)

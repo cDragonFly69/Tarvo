@@ -12,7 +12,7 @@
 
 **流式输出保持跟底且不抖动。** 流式追加时由最终布局的 ResizeObserver 统一把视图钉在底部，虚拟列表基于估算高度产生的中间滚动修正不再与它竞争，因此逐字输出期间滚动位置只向前推进、不会反向回弹。用户主动向上离开底部后，内容收拢触发浏览器被动夹紧到尾部也不会被误判为回到底部，后续新输出不会把正在看历史的视图拉回去。改动落在 `src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts`、`src/renderer/src/components/native-chat/viewport/scroll/native-chat-autoscroll.ts` 与 `src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts`。
 
-**Bot 设置里的模型选择立即生效并双向同步。** 以前在「API 提供商与模型」浮层点来源不触发保存，或者在已有 API 路由时模型选择被旧 launch 覆盖；现在选中任意提供商、账号、模型与思考等级都会立即更新顶部摘要并持久化。Bot 设置保存后会同步该 Bot 的 Home Chat 路由，主聊天底部选择器改模型也会回写 Bot 的默认模型。原生模型重置为默认思考等级时主进程校验允许并清除旧配置。相关逻辑在 `src/shared/bots/bot-launch.ts`、`src/renderer/src/components/bots/bot-home-model-sync.ts`、`src/renderer/src/components/bots/BotApiModelPicker.tsx`、`src/renderer/src/components/bots/BotAgentLaunchPicker.tsx`、`src/renderer/src/components/settings/bots/BotGeneralSettings.tsx`、`src/main/cc-switch/cc-switch-session-policy.ts` 与 `src/main/cc-switch/cc-switch-ipc.ts`。
+**Bot 设置里的模型选择立即生效并双向同步。** 以前在「API 提供商与模型」浮层点来源不触发保存，或者在已有 API 路由时模型选择被旧 launch 覆盖；现在选中任意提供商、账号、模型与思考等级都会立即更新顶部摘要并持久化。Bot 设置保存后会同步该 Bot 的 Home Chat 路由，主聊天底部选择器改模型也会回写 Bot 的默认模型；原生未路由模式（客户端当前配置或 Antigravity 原生订阅账号）下在 Home Chat 改模型或思考等级，同样会回写 Bot 默认 launch。原生模型重置为默认思考等级时主进程校验允许并清除旧配置，回写路径把 `default` 归一为未设置。相关逻辑在 `src/shared/bots/bot-launch.ts`、`src/renderer/src/components/bots/bot-home-model-sync.ts`、`src/renderer/src/components/bots/BotApiModelPicker.tsx`、`src/renderer/src/components/bots/BotAgentLaunchPicker.tsx`、`src/renderer/src/components/settings/bots/BotGeneralSettings.tsx`、`src/renderer/src/components/native-chat/session/options/controls/native-chat-option-bot-launch-sync.ts`、`src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx`、`src/main/cc-switch/cc-switch-session-policy.ts` 与 `src/main/cc-switch/cc-switch-ipc.ts`。
 
 **模型弹窗适配窄栏与窄窗口。** 浮层改为按可用宽高约束并向右对齐，底部与左右边界保留 12 像素间距；中间来源列从三分之一扩大到 40%，紧凑模式下来源名称换行完整显示，不再被状态和模型数量徽标挤成零宽。窄视口下三列改为上下布局，来源列按内容高度展开，名称与状态在单行内保持可读。改动在 `src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.tsx`、`src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx` 与 `src/renderer/src/components/bots/BotApiModelPicker.tsx`。
 
@@ -24,7 +24,7 @@
 
 ### 测试
 
-定向 Vitest 共运行 6 个文件 40 项测试全部通过，覆盖 `botLaunchForModel`/`botHomeModelSelection` 映射、ccSwitch 会话路由的默认 effort 重置、Bot 默认模型与 Home Chat 的双向同步，以及原生聊天滚动稳定性；其中新增用例 8 项，包括 120 次高频流式追加下滚动位置严格单调、零反向写入、零 `scrollTo` 循环。另运行会话选项与滚动目录测试（13 个文件 67 项）与相关 Bot、cc-switch 测试（4 个文件 35 项）也全部通过。
+定向 Vitest 共运行 9 个文件 48 项测试全部通过，覆盖 `botLaunchForModel`/`botHomeModelSelection` 映射、ccSwitch 会话路由的默认 effort 重置、Bot 默认模型与 Home Chat 的双向同步（含原生 route 为空时改模型与改思考等级回写、以及默认 effort 边界归一），以及原生聊天滚动稳定性；此前新增的滚动用例包含 120 次高频流式追加下滚动位置严格单调、零反向写入、零 `scrollTo` 循环。另运行会话选项与滚动目录测试及相关 Bot、cc-switch 测试全部通过。
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \

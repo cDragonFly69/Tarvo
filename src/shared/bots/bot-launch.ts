@@ -43,6 +43,11 @@ export const BotLaunchSchema = z
 
 export type BotLaunch = z.infer<typeof BotLaunchSchema>
 
+/** The native effort picker's "default" option means no stored effort override. */
+export function botNativeEffort(effort: string | undefined): string | undefined {
+  return effort && effort !== 'default' ? effort : undefined
+}
+
 /** Native Antigravity owns its account. Only other clients bind it through the gateway. */
 export function botLaunchForModel(
   previous: BotLaunch | undefined,
@@ -54,8 +59,9 @@ export function botLaunchForModel(
   const options = previous?.model === model ? { ...previous.options } : {}
   delete options.effort
   const routed = providerId && !(app === 'antigravity' && antigravityGatewayAccountId(providerId))
-  if (!routed && effort) {
-    options.effort = effort
+  const nativeEffort = botNativeEffort(effort)
+  if (!routed && nativeEffort) {
+    options.effort = nativeEffort
   }
   return BotLaunchSchema.parse({
     model,

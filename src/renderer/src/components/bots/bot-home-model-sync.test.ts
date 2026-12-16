@@ -83,11 +83,22 @@ describe('bot Home Chat model sync', () => {
       nativeEffort: 'default',
       modelPicked: true
     })
+    await applyBotLaunchToHomeChat('session-bot', {
+      model: 'gpt-6.1-sol',
+      options: { effort: 'medium' }
+    })
+    expect(select).toHaveBeenLastCalledWith({
+      sessionId: 'session-bot',
+      route: null,
+      nativeModel: 'gpt-6.1-sol',
+      nativeEffort: 'medium',
+      modelPicked: true
+    })
     select.mockRejectedValueOnce(new Error('chat is busy'))
     await expect(applyBotLaunchToHomeChat('session-bot', { model: 'gpt-6.1-sol' })).rejects.toThrow(
       'chat is busy'
     )
-    expect(selections).toHaveLength(1)
+    expect(selections).toHaveLength(2)
   })
 
   it('writes a Home Chat model pick back to the bot that owns the session', async () => {
@@ -97,7 +108,7 @@ describe('bot Home Chat model sync', () => {
       agent: 'codex',
       chatSessionId: 'session-bot',
       launch: { model: route.model, ccSwitch: route }
-    } as Bot
+    } as unknown as Bot
     mocks.readHostBots.mockReturnValue([home])
     mocks.updateBot.mockResolvedValue(home)
     await syncHomeBotLaunchFromSession({

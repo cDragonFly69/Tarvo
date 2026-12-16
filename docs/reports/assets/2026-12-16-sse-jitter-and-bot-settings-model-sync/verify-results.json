@@ -11,17 +11,15 @@
       },
       "end": {
         "i": 111,
-        "y": 525877,
-        "h": 526409,
+        "y": 525831,
+        "h": 526363,
         "gap": 0,
         "top": 76.96875
       },
-      "span": 4417,
+      "span": 4371,
       "maxGap": 1,
       "reversals": [],
-      "viewTops": [
-        76.96875
-      ],
+      "viewTops": [76.96875],
       "monotonic": true
     },
     "expanded": {
@@ -47,9 +45,7 @@
       "span": 0,
       "maxGap": 496,
       "reversals": [],
-      "viewTops": [
-        76.96875
-      ],
+      "viewTops": [76.96875],
       "monotonic": true
     },
     "collapsed": {
@@ -68,16 +64,14 @@
       "end": {
         "i": 39,
         "y": 525923,
-        "h": 527536,
-        "gap": 1081,
+        "h": 527513,
+        "gap": 1058,
         "top": 76.96875
       },
       "span": 0,
-      "maxGap": 1081,
+      "maxGap": 1058,
       "reversals": [],
-      "viewTops": [
-        76.96875
-      ],
+      "viewTops": [76.96875],
       "monotonic": true
     }
   },
@@ -254,13 +248,7 @@
       "sourceRowWidth": 251,
       "modelColumnWidth": 325,
       "noHorizontalOverflow": true,
-      "modelOptions": [
-        "GPT-5.5",
-        "GPT-5.6 Sol",
-        "GPT-5.6 Terra",
-        "GPT-5.6 Luna",
-        "GPT-5.2 Codex"
-      ],
+      "modelOptions": ["GPT-5.5", "GPT-5.6 Sol", "GPT-5.6 Terra", "GPT-5.6 Luna", "GPT-5.2 Codex"],
       "rowText": "团队订阅账号 · Google Workspace 企业版（长名称换行验证）可用2 个模型"
     },
     "narrow": {
@@ -307,13 +295,7 @@
       "sourceRowWidth": 478,
       "modelColumnWidth": 494,
       "noHorizontalOverflow": true,
-      "modelOptions": [
-        "GPT-5.5",
-        "GPT-5.6 Sol",
-        "GPT-5.6 Terra",
-        "GPT-5.6 Luna",
-        "GPT-5.2 Codex"
-      ],
+      "modelOptions": ["GPT-5.5", "GPT-5.6 Sol", "GPT-5.6 Terra", "GPT-5.6 Luna", "GPT-5.2 Codex"],
       "rowText": "Development API可用2 个模型"
     }
   }

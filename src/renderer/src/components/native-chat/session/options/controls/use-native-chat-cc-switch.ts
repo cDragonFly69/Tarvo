@@ -22,6 +22,7 @@ import {
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
 import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
+import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
 
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
@@ -228,7 +229,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
             app,
             model,
             providerId: next.route?.providerId,
-            effort: next.route?.effort ?? nativeEffort
+            effort: next.route?.effort ?? botNativeEffort(nativeEffort)
           })
         }
       })
