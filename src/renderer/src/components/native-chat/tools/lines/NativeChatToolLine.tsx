@@ -32,7 +32,9 @@ import {
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
 import { nativeChatToolCategoryColor } from './native-chat-tool-category-style'
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
+import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolCategoryBucket } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
+import { NativeChatClassicToolLine } from './NativeChatClassicToolLine'
 
 /** Mount detail separately so collapsed rows do no diff work. */
 function ToolLineDetail({
@@ -127,7 +129,7 @@ function ToolLineMeta({
     return null
   }
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 font-mono text-2xs tabular-nums text-chat-foreground-faint">
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 font-mono text-xs tabular-nums text-chat-foreground-faint">
       {diffCounts ? (
         <>
           <span className="text-chat-diff-added">+{diffCounts.added}</span>
@@ -164,6 +166,7 @@ export function NativeChatToolLine({
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const isGemini = useNativeChatThinkingStyle() === 'gemini'
   const view = useMemo(
     () =>
       isToolCallBlock(block) || isToolResultBlock(block)
@@ -199,13 +202,40 @@ export function NativeChatToolLine({
   const fullCommand = label?.commandDetail ?? null
   const iconColor = failed ? 'text-destructive' : nativeChatToolCategoryColor(category)
 
+  if (isGemini) {
+    return (
+      <NativeChatClassicToolLine
+        block={block}
+        isCall={isCall}
+        name={name}
+        label={label}
+        body={body}
+        resultPreview={resultPreview}
+        failed={failed}
+        hasDetail={hasDetail}
+        expanded={expanded}
+        onToggle={() => hasDetail && setExpanded(!expanded)}
+        categoryBucket={categoryBucket}
+        detail={
+          <ToolLineDetail
+            block={block}
+            body={body}
+            fullCommand={fullCommand}
+            commandLanguage={label?.commandLanguage ?? null}
+            results={results}
+          />
+        }
+      />
+    )
+  }
+
   return (
     <div>
       <button
         type="button"
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
-          'group/tool-line flex min-h-6.5 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          'group/tool-line flex min-h-6.5 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           hasDetail ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default'
         )}
         data-native-chat-tool-line=""
@@ -225,7 +255,7 @@ export function NativeChatToolLine({
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
-            'shrink-0 text-2xs font-medium',
+            'shrink-0 text-xs font-medium',
             failed ? 'text-destructive' : 'text-chat-foreground-faint',
             'transition-colors group-hover/tool-line:text-chat-foreground'
           )}
@@ -240,11 +270,11 @@ export function NativeChatToolLine({
           <NativeChatToolFileTarget
             path={label.filePath}
             label={fileTargetLabel(label.filePath, label.target)}
-            className="min-w-0 flex-1 truncate font-mono text-xs text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
+            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
           />
         ) : (label?.target ?? resultPreview) ? (
           <span
-            className="min-w-0 flex-1 truncate font-mono text-xs text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
+            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
             title={label?.title ?? resultPreview}
           >
             {label?.target ?? resultPreview}

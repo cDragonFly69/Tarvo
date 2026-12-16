@@ -8,6 +8,7 @@ import { antigravityGatewayAccountId } from '../../../../shared/cc-switch/cc-swi
 import type { CcSwitchProvider } from '../../../../shared/cc-switch/cc-switch-types'
 import { botMentionChatsMatching } from '../../../../shared/bots/bot-mention-context'
 import {
+  dedupeWorkerMentionsByRoute,
   workerMentionName,
   workerMentionToken,
   type BotWorkerMention
@@ -19,11 +20,14 @@ import {
 } from '../native-chat/session/options/controls/provider-source-account-quota'
 import { isProviderAccountAuth } from '../native-chat/session/options/controls/provider-auth-mode'
 
-export function workerMentionDetail(
+function workerMentionRemainingPercent(
   worker: BotWorkerMention,
   providers: readonly CcSwitchProvider[],
   usage: Pick<Parameters<typeof resolveProviderSourceRateLimits>[0], 'rateLimits' | 'settings'>
-): string {
+): {
+  provider: CcSwitchProvider | { id: string; name: string } | undefined
+  remainingPercent: number | undefined
+} {
   const id = worker.providerId
   const gateway = id && antigravityGatewayAccountId(id)
   const provider =
@@ -44,15 +48,66 @@ export function workerMentionDetail(
         ...usage
       })
     : null
-  const remainingPercent = formatProviderSourceQuotaNumbers(reading)[0]?.remainingPercent
+  return {
+    provider,
+    remainingPercent: formatProviderSourceQuotaNumbers(reading)[0]?.remainingPercent
+  }
+}
+
+export function workerMentionDetail(
+  worker: BotWorkerMention,
+  providers: readonly CcSwitchProvider[],
+  usage: Pick<Parameters<typeof resolveProviderSourceRateLimits>[0], 'rateLimits' | 'settings'>
+): string {
+  const { provider, remainingPercent } = workerMentionRemainingPercent(worker, providers, usage)
   return [
-    worker.providerLabel ?? provider?.name ?? id,
+    worker.providerLabel ?? provider?.name ?? worker.providerId,
     worker.model,
     worker.effort,
     remainingPercent === undefined ? undefined : `${remainingPercent}%`
   ]
     .filter(Boolean)
     .join(' · ')
+}
+
+export function buildBotWorkerMentionOptions(
+  rows: readonly BotWorkerMention[],
+  providersByApp: Partial<Record<BotWorkerMention['agent'], readonly CcSwitchProvider[]>>,
+  usage: Pick<Parameters<typeof resolveProviderSourceRateLimits>[0], 'rateLimits' | 'settings'>
+) {
+  return dedupeWorkerMentionsByRoute(rows).map((worker) => {
+    const providers = providersByApp[worker.agent] ?? []
+    const name = workerMentionName(worker)
+    const { remainingPercent } = workerMentionRemainingPercent(worker, providers, usage)
+    const note = [
+      remainingPercent === undefined ? undefined : `${remainingPercent}%`,
+      worker.title.trim() || undefined
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const detail = workerMentionDetail(worker, providers, usage)
+    return {
+      key: workerMentionToken(worker),
+      name,
+      icon: null,
+      ...(worker.status ? { status: worker.status } : {}),
+      note: note || undefined,
+      detail: [detail, worker.title.trim() || undefined].filter(Boolean).join(' · '),
+      search: [
+        name,
+        worker.providerLabel,
+        worker.model,
+        worker.effort,
+        worker.title,
+        worker.agent,
+        worker.dispatchId,
+        worker.status,
+        note
+      ]
+        .filter(Boolean)
+        .join(' ')
+    }
+  })
 }
 
 export function useBotWorkerMentions(owner: BotRef | undefined, query: string | null) {
@@ -97,20 +152,11 @@ export function useBotWorkerMentions(owner: BotRef | undefined, query: string | 
     if (!hostId || query === null) {
       return []
     }
-    const mentions = rows.map((worker) => {
-      const app = worker.agent
-      const providers = app === 'claude' ? claude.providers : app === 'codex' ? codex.providers : []
-      const name = workerMentionName(worker)
-      const note = workerMentionDetail(worker, providers, { rateLimits, settings })
-      return {
-        key: workerMentionToken(worker),
-        name,
-        icon: null,
-        note,
-        detail: worker.title,
-        search: [worker.dispatchId, worker.title, app, note].join(' ')
-      }
-    })
+    const mentions = buildBotWorkerMentionOptions(
+      rows,
+      { claude: claude.providers, codex: codex.providers },
+      { rateLimits, settings }
+    )
     return botMentionChatsMatching(mentions, query)
   }, [hostId, query, rows, claude.providers, codex.providers, rateLimits, settings])
 }

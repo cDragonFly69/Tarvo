@@ -8,6 +8,8 @@ import { readBotOwnChatPanes } from '../../../bots/bot-own-chat-panes'
 import { runtimeBotChatSearchHost, searchBotChats } from '../../../bots/bot-chat-search-host'
 import { defineMethod } from '../core'
 import { readBotWorkerRoutes } from '../../../bots/bot-worker-routes'
+import { workerMentionStatus } from '../../../../shared/bots/bot-worker-mention'
+import { readDispatchWorkers } from './orchestration/worker/session-workers-method'
 
 export const BOT_CHAT_TREE_METHODS = [
   defineMethod({
@@ -23,14 +25,26 @@ export const BOT_CHAT_TREE_METHODS = [
         throw new Error('bot_not_found')
       }
       await runtime.ensureStructuredAgentSessionHost()
+      const workers = await readBotWorkerRoutes(
+        runtime.botChatTreeIndex,
+        bot,
+        runtime.requireStore().getSettings()
+      )
+      const states = workers.length
+        ? await readDispatchWorkers(
+            runtime,
+            workers.map((worker) => worker.dispatchId),
+            { lostTerminalsEnded: true }
+          ).catch(() => [])
+        : []
+      const stateById = new Map(states.map((worker) => [worker.dispatchId, worker]))
       return {
         chats: [],
         workspaceChats: {},
-        workerMentions: await readBotWorkerRoutes(
-          runtime.botChatTreeIndex,
-          bot,
-          runtime.requireStore().getSettings()
-        )
+        workerMentions: workers.map((worker) => {
+          const state = stateById.get(worker.dispatchId)
+          return state ? { ...worker, status: workerMentionStatus(state) } : worker
+        })
       }
     }
   }),

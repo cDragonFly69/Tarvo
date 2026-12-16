@@ -1,8 +1,10 @@
 import { ChevronRight } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatPacedMarkdown } from '../../markdown/NativeChatPacedMarkdown'
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 /** Bound reasoning height so expanded streaming output cannot grow the transcript indefinitely. */
 export function NativeChatReasoningBody({
@@ -20,17 +22,24 @@ export function NativeChatReasoningBody({
   savedRevision?: number
 }): React.JSX.Element {
   const isAntigravity = useIsAntigravityNativeChat()
+  const thinkingStyle = useNativeChatThinkingStyle()
+  const isGemini = isAntigravity || thinkingStyle === 'gemini'
   const markdownProps = {
     variant: 'document' as const,
-    className: 'text-xs leading-relaxed',
+    className: 'text-sm',
     renderCodeBlock: NativeChatCodeBlock,
     linkifyFilePaths: true
   }
   return (
     <div
       data-native-chat-message-tone="faint"
-      data-antigravity-thought-body={isAntigravity ? 'true' : undefined}
-      className="scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto border-l-[1.5px] border-[var(--chat-timeline-rail,var(--chat-thought-border))] pl-3.5 text-xs leading-relaxed text-chat-foreground-faint"
+      data-antigravity-thought-body={isGemini ? 'true' : undefined}
+      className={cn(
+        'scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto pl-3.5 text-chat-foreground-faint',
+        isGemini
+          ? 'border-l-2 border-[var(--ag-thought-border)]'
+          : 'border-l-[1.5px] border-[var(--chat-timeline-rail,var(--chat-thought-border))] text-sm leading-relaxed'
+      )}
     >
       {/* Reasoning steps on the reveal clock, so a slow-to-draw block backs off as replies do; it
           stays mounted as it ends, keeping a reader's selection. */}

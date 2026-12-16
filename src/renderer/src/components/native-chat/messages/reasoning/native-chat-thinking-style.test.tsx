@@ -44,22 +44,43 @@ const calls: NativeChatBlock[] = [
 
 describe('native chat thinking presentation', () => {
   it.each([
-    [
-      'antigravity',
-      'claude-opus',
-      'gemini',
-      'Thinking and executing',
-      'Finished thinking and executing',
-      'native-chat-tool-run-sparkle'
-    ],
-    [
-      'gemini',
-      'gemini-pro',
-      'gemini',
-      'Thinking and executing',
-      'Finished thinking and executing',
-      'native-chat-tool-run-sparkle'
-    ],
+    ['antigravity', 'claude-opus'],
+    ['gemini', 'gemini-pro']
+  ] as const)(
+    'restores the classic non-timeline style and text-sm sizing for %s / %s',
+    (agent, model) => {
+      const view = (live: boolean) => (
+        <NativeChatAgentContext value={agent}>
+          <NativeChatThinkingStyleContext value={resolveNativeChatThinkingStyle({ agent, model })}>
+            <NativeChatToolRun
+              blocks={calls}
+              activeTurnIsWorking={live}
+              trailing={live}
+              expandSignal={false}
+            />
+          </NativeChatThinkingStyleContext>
+        </NativeChatAgentContext>
+      )
+      const { container, rerender } = render(view(true))
+      const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
+      expect(
+        container
+          .querySelector('[data-native-chat-thinking]')
+          ?.getAttribute('data-native-chat-thinking')
+      ).toBe('gemini')
+      expect(titleEl()?.textContent).not.toBe('Thinking and executing')
+      expect(titleEl()?.className).toContain('text-sm')
+      expect(container.querySelector('.native-chat-tool-run-timeline')).toBeNull()
+      expect(container.querySelector('.native-chat-tool-run-timeline-row')).toBeNull()
+      expect(container.querySelector('[data-native-chat-tool-run-chips]')).toBeNull()
+      expect(container.querySelector('[data-native-chat-tool-run-steps]')).toBeNull()
+      rerender(view(false))
+      expect(titleEl()?.textContent).not.toBe('Finished thinking and executing')
+      expect(container.querySelector('.lucide-check')).not.toBeNull()
+    }
+  )
+
+  it.each([
     ['claude', 'sonnet', 'claude', 'Thinking', 'Thought', 'native-chat-thinking-pulse'],
     ['codex', 'gpt-5', 'gpt', 'Working', 'Worked', 'native-chat-tool-run-sparkle'],
     ['claude', 'deepseek-flash', 'deepseek', 'Reasoning', 'Reasoned', 'native-chat-thinking-pulse'],
@@ -72,7 +93,7 @@ describe('native chat thinking presentation', () => {
       'native-chat-thinking-pulse'
     ]
   ] as const)(
-    'keeps the %s / %s timeline and stops motion on completion',
+    'keeps the %s / %s timeline with readable text-sm and stops motion on completion',
     (agent, model, style, active, settled, motion) => {
       const view = (live: boolean) => (
         <NativeChatAgentContext value={agent}>
@@ -87,32 +108,27 @@ describe('native chat thinking presentation', () => {
         </NativeChatAgentContext>
       )
       const { container, rerender } = render(view(true))
-      const title = () => container.querySelector('[data-native-chat-tool-run-title]')?.textContent
-      expect(title()).toBe(active)
+      const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
+      expect(titleEl()?.textContent).toBe(active)
+      expect(titleEl()?.className).toContain('text-sm')
       expect(
         container
           .querySelector('[data-native-chat-thinking]')
           ?.getAttribute('data-native-chat-thinking')
       ).toBe(style)
       expect(container.querySelector(`svg.${motion}`)).not.toBeNull()
+      expect(container.querySelector('.native-chat-tool-run-timeline')).not.toBeNull()
+      expect(container.querySelector('.native-chat-tool-run-timeline-row')).not.toBeNull()
       expect(container.querySelector('[data-native-chat-tool-run-chip="read"]')?.textContent).toBe(
         '1'
       )
-      if (style === 'gemini') {
-        expect(
-          container.querySelector('svg.native-chat-tool-run-sparkle')?.getAttribute('fill')
-        ).toBe('currentColor')
-      }
       rerender(view(false))
-      expect(title()).toBe(settled)
+      expect(titleEl()?.textContent).toBe(settled)
       expect(
         container.querySelector(
           '.native-chat-thinking-pulse, .native-chat-tool-run-sparkle, .native-chat-tool-run-shimmer'
         )
       ).toBeNull()
-      if (style === 'gemini') {
-        expect(container.querySelector('.lucide-circle-check')).not.toBeNull()
-      }
     }
   )
 

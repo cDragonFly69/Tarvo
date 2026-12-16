@@ -6,7 +6,7 @@ import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { nativeChatMentionValue } from '../native-chat-composer-types'
 import { crewAgentMentions } from '../../../orchestration-crew/native-chat-crew-mentions'
 import { NativeChatMentionMenu } from './NativeChatAutocompleteMenus'
-import { workerMentionDetail } from '../../../bots/use-bot-worker-mentions'
+import { buildBotWorkerMentionOptions } from '../../../bots/use-bot-worker-mentions'
 import { createEmptyRateLimitState } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 
 const { mentions: agents } = crewAgentMentions(
@@ -66,37 +66,87 @@ const bots = [
 
 const room = { replies: null, mentions: bots, withFiles: true, unavailable: [], agents }
 
-const workers = [
-  { name: 'a21c59', providerLabel: 'Kernex', model: 'deepseek-v4-flash', effort: 'high' },
-  { name: 'b59fe2', providerLabel: 'xsj-1000', model: 'gpt-6.3-astra', effort: 'max' },
-  {
-    name: 'cb3341',
-    providerLabel: 'dev@example.com',
-    model: 'gpt-6.3-astra',
-    effort: 'high',
-    providerId: 'account:system'
-  }
-].map((row) => ({
-  name: row.name,
-  icon: null,
-  note: workerMentionDetail(
-    { ...row, dispatchId: `ctx_${row.name}`, sessionId: row.name, title: 'Review', agent: 'codex' },
-    [],
+const workers = buildBotWorkerMentionOptions(
+  [
     {
-      rateLimits: {
-        ...createEmptyRateLimitState(),
-        codex: {
-          provider: 'codex',
-          status: 'ok',
-          weekly: null,
-          updatedAt: 1,
-          error: null,
-          session: { usedPercent: 25, windowMinutes: 300, resetsAt: null, resetDescription: null }
-        }
-      }
+      dispatchId: 'ctx_a21c59ff',
+      sessionId: 'w-kernex-new',
+      title: 'Inspect mention menu dedup',
+      agent: 'claude',
+      providerId: 'ccs-kernex',
+      providerLabel: 'Kernex',
+      model: 'deepseek-v4-flash',
+      effort: 'high',
+      status: 'working'
+    },
+    {
+      dispatchId: 'ctx_be90a1cc',
+      sessionId: 'w-kernex-old',
+      title: 'Older duplicate route (deduped away)',
+      agent: 'claude',
+      providerId: 'ccs-kernex',
+      providerLabel: 'Kernex',
+      model: 'deepseek-v4-flash',
+      effort: 'high',
+      status: 'closed'
+    },
+    {
+      dispatchId: 'ctx_b59fe2aa',
+      sessionId: 'w-codex',
+      title: 'Review release checklist',
+      agent: 'codex',
+      providerId: 'account:example',
+      providerLabel: 'xsj-1000',
+      model: 'gpt-6.3-astra',
+      effort: 'max',
+      status: 'idle'
+    },
+    {
+      dispatchId: 'ctx_cb3341dd',
+      sessionId: 'w-gemini',
+      title: 'Verify Gemini thinking style',
+      agent: 'antigravity',
+      providerId: 'antigravity-account:main',
+      providerLabel: 'dragonfly04512@gmail.com',
+      model: 'gemini-4-neon',
+      status: 'closed'
     }
-  )
-}))
+  ],
+  {},
+  {
+    rateLimits: {
+      ...createEmptyRateLimitState(),
+      codex: {
+        provider: 'codex',
+        status: 'ok',
+        weekly: null,
+        updatedAt: 1,
+        error: null,
+        session: { usedPercent: 25, windowMinutes: 300, resetsAt: null, resetDescription: null }
+      },
+      inactiveCodexAccounts: [
+        {
+          accountId: 'example',
+          rateLimits: {
+            provider: 'codex',
+            status: 'ok',
+            weekly: null,
+            updatedAt: 1,
+            error: null,
+            session: {
+              usedPercent: 25,
+              windowMinutes: 300,
+              resetsAt: null,
+              resetDescription: null
+            }
+          },
+          updatedAt: 1,
+          isFetching: false
+        }
+      ]
+    }
+  }
+)
 
 const workerRoom = { ...room, workers, agents: [] }
 export const workerRoutes = defineFixture({

@@ -7,7 +7,7 @@ export function NativeChatWorkerMentionPill({ node, selected }: NodeViewProps): 
   const t = useTranslate()
   const name = String(node.attrs.name)
   const id = String(node.attrs.id)
-  const label = t('components.native-chat.composer.workerMentionPill', 'Worker {{name}}', { name })
+  const label = `@${name}`
   return (
     <NodeViewWrapper as="span" className="inline" contentEditable={false}>
       <NativeChatPromptPill

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   mentionedWorkerIds,
   splitWorkerMentions,
+  workerMentionStatus,
   workerMentionToken,
   type BotWorkerMention
 } from '../../shared/bots/bot-worker-mention'
@@ -43,10 +44,20 @@ describe('bot-scoped worker reuse', () => {
     const token = workerMentionToken(worker)
     expect(splitWorkerMentions(`before ${token} after`)).toEqual([
       'before ',
-      { name: 'abc123', id: 'ctx_abc123def456' },
+      { name: 'demo · gpt-6.3-astra (max)', id: 'ctx_abc123def456' },
       ' after'
     ])
     expect(mentionedWorkerIds(`${token} ${token}`)).toEqual(['ctx_abc123def456'])
+    // Legacy 6-character hash tokens still parse cleanly.
+    expect(splitWorkerMentions('[Worker: abc123](worker:ctx_abc123def456)')).toEqual([
+      { name: 'abc123', id: 'ctx_abc123def456' }
+    ])
+  })
+  it('maps live worker lifecycle to working, idle, and closed mention badges', () => {
+    expect(workerMentionStatus({ state: 'working', activity: 'working' })).toBe('working')
+    expect(workerMentionStatus({ state: 'working', activity: 'done' })).toBe('idle')
+    expect(workerMentionStatus({ state: 'completed' })).toBe('closed')
+    expect(workerMentionStatus({ state: 'stopped' })).toBe('closed')
   })
   it('round-trips a reference once, using the current session selection at send time', async () => {
     const token = workerMentionToken(worker)
