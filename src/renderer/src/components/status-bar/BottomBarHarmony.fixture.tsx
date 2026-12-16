@@ -8,6 +8,8 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import SidebarToolbar from '../sidebar/chrome/SidebarToolbar'
 import { NativeChatComposerWorkspace } from '../native-chat/composer/controls/NativeChatComposerWorkspace'
 import { StatusBarSurface } from './StatusBarSurface'
+import { FloatingTerminalToggleButton } from '../floating-terminal/trigger/FloatingTerminalToggleButton'
+import { FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY } from '../floating-terminal/trigger/floating-terminal-trigger-position'
 
 const accountReading: ProviderRateLimits = {
   provider: 'codex',
@@ -53,7 +55,7 @@ const worktree: Worktree = {
 function ComposerShell({ children }: { children: ReactNode }): React.JSX.Element {
   return (
     <div className="native-chat-appearance flex min-h-0 flex-1 flex-col justify-end bg-chat-pane">
-      <div className="native-chat-composer-gutter pt-2 pb-1.5">
+      <div className="native-chat-composer-gutter pt-2 pb-1">
         <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
           <div className="rounded-2xl border border-chat-composer-border bg-chat-composer-surface p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
             <div className="px-2 py-1 text-sm text-chat-foreground-faint">
@@ -188,4 +190,26 @@ export const compact = defineFixture({
   store: store as never,
   interact: settleBoard,
   render: () => <HarmonyBoard compact />
+})
+
+function FloatingDockBoard(): React.JSX.Element {
+  return (
+    <div className="relative h-[860px] w-full overflow-hidden bg-background">
+      <div className="p-4 text-sm text-muted-foreground">
+        Right sidebar footer and the floating workspace launcher share the bottom-right corner
+        without overlap.
+      </div>
+      <div className="fixed right-0 bottom-0 w-[360px] border-t border-border bg-background">
+        <StatusBarSurface floatingTerminalOpen={false} placement="bottom" />
+      </div>
+      <FloatingTerminalToggleButton open={false} onToggle={() => {}} />
+    </div>
+  )
+}
+
+export const floatingDock = defineFixture({
+  width: 1272,
+  store: store as never,
+  setup: () => window.localStorage.removeItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY),
+  render: () => <FloatingDockBoard />
 })

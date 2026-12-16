@@ -87,7 +87,7 @@ export function NativeChatReasoningRow({
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            {streaming ? (
+            {streaming && thinkingStyle !== 'gemini' ? (
               <NativeChatThinkingMotion label={headline} style={thinkingStyle} />
             ) : (
               <>
@@ -98,7 +98,11 @@ export function NativeChatReasoningRow({
                       : 'flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]'
                   }
                 >
-                  <NativeChatThinkingGlyph style={thinkingStyle} sparkleClassName="size-3.5" />
+                  <NativeChatThinkingGlyph
+                    style={thinkingStyle}
+                    live={streaming}
+                    sparkleClassName="size-3.5"
+                  />
                 </span>
                 <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
                   {headline}

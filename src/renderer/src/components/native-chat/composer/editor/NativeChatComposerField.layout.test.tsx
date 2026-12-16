@@ -70,16 +70,17 @@ afterEach(() => {
 })
 
 describe('NativeChatComposerField gutter', () => {
-  it('uses 6px bottom padding with the workspace footer and keeps 12px without it', () => {
+  it('uses 4px bottom padding with the workspace footer and keeps 12px without it', () => {
     const { container, rerender } = render(
       <NativeChatComposerField {...fieldProps({ workspaceFooter: <div /> })} />
     )
     const gutter = container.querySelector<HTMLElement>('.native-chat-composer-gutter')!
-    expect(gutter.classList.contains('pb-1.5')).toBe(true)
+    expect(gutter.classList.contains('pb-1')).toBe(true)
+    expect(gutter.classList.contains('pb-1.5')).toBe(false)
     expect(gutter.classList.contains('pb-3')).toBe(false)
 
     rerender(<NativeChatComposerField {...fieldProps()} />)
     expect(gutter.classList.contains('pb-3')).toBe(true)
-    expect(gutter.classList.contains('pb-1.5')).toBe(false)
+    expect(gutter.classList.contains('pb-1')).toBe(false)
   })
 })

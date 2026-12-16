@@ -1,10 +1,15 @@
 // Matches Button size="icon" (2.5rem).
 const TRIGGER_SIZE = 40
-// Tight to the bottom-right viewport corner, matching the drag clamp's edge margin.
-const EDGE_GAP = 8
-const DRAG_MARGIN = EDGE_GAP
+// Tight to the bottom-right viewport corner, matching the drag clamp's edge margins.
+const EDGE_GAP_X = 8
+const EDGE_GAP_Y = 6
+const DRAG_MARGIN_X = EDGE_GAP_X
+const DRAG_MARGIN_BOTTOM = EDGE_GAP_Y
 const TITLEBAR_SAFE_TOP = 36
 const KEEP_CLEAR_GAP = 8
+// Older builds defaulted the launcher 24px from the right and 72/76px above the bottom edge.
+const LEGACY_DEFAULT_RIGHT_GAP = 24
+const LEGACY_DEFAULT_BOTTOM_GAP = 72
 
 export const FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY =
   'tavro-floating-terminal-trigger-position-v2'
@@ -74,8 +79,8 @@ export function getDefaultFloatingTerminalTriggerCommittedPosition(): FloatingTe
   return {
     anchorX: 'right',
     anchorY: 'bottom',
-    offsetX: EDGE_GAP,
-    offsetY: EDGE_GAP
+    offsetX: EDGE_GAP_X,
+    offsetY: EDGE_GAP_Y
   }
 }
 
@@ -91,10 +96,10 @@ export function clampFloatingTerminalTriggerPosition(
   position: FloatingTerminalTriggerPosition
 ): FloatingTerminalTriggerPosition {
   const viewport = getViewport()
-  const maxLeft = Math.max(DRAG_MARGIN, viewport.width - TRIGGER_SIZE - DRAG_MARGIN)
-  const maxTop = Math.max(TITLEBAR_SAFE_TOP, viewport.height - TRIGGER_SIZE - DRAG_MARGIN)
+  const maxLeft = Math.max(DRAG_MARGIN_X, viewport.width - TRIGGER_SIZE - DRAG_MARGIN_X)
+  const maxTop = Math.max(TITLEBAR_SAFE_TOP, viewport.height - TRIGGER_SIZE - DRAG_MARGIN_BOTTOM)
   return {
-    left: Math.min(Math.max(DRAG_MARGIN, position.left), maxLeft),
+    left: Math.min(Math.max(DRAG_MARGIN_X, position.left), maxLeft),
     top: Math.min(Math.max(TITLEBAR_SAFE_TOP, position.top), maxTop)
   }
 }
@@ -118,12 +123,12 @@ export function keepFloatingTerminalTriggerClear(
     (rect) => {
       const below = rect.bottom + KEEP_CLEAR_GAP
       // The pane may run past the window, which the button must stay inside too.
-      const floor = Math.min(rect.paneBottom, getViewport().height) - DRAG_MARGIN
+      const floor = Math.min(rect.paneBottom, getViewport().height) - DRAG_MARGIN_BOTTOM
       const above = rect.top - KEEP_CLEAR_GAP - TRIGGER_SIZE
       return below + TRIGGER_SIZE <= floor ? [below, above] : [above]
     }
   )
-  const lowest = getViewport().height - TRIGGER_SIZE - DRAG_MARGIN
+  const lowest = getViewport().height - TRIGGER_SIZE - DRAG_MARGIN_BOTTOM
   // A spot the window clamp would move could land back on a box, so only spots it keeps count.
   const clear = spots.find(
     (top) =>
@@ -135,8 +140,8 @@ export function keepFloatingTerminalTriggerClear(
 export function hasUsableFloatingTerminalTriggerViewport(): boolean {
   const viewport = getViewport()
   return (
-    viewport.width >= TRIGGER_SIZE + DRAG_MARGIN * 2 &&
-    viewport.height >= TRIGGER_SIZE + TITLEBAR_SAFE_TOP + DRAG_MARGIN
+    viewport.width >= TRIGGER_SIZE + DRAG_MARGIN_X * 2 &&
+    viewport.height >= TRIGGER_SIZE + TITLEBAR_SAFE_TOP + DRAG_MARGIN_BOTTOM
   )
 }
 
@@ -196,6 +201,20 @@ export function resolveFloatingTerminalTriggerPosition(
   )
 }
 
+function isLegacyMidAirPosition(position: FloatingTerminalTriggerCommittedPosition): boolean {
+  if (isAnchoredTriggerPosition(position)) {
+    return (
+      position.anchorX === 'right' &&
+      Math.abs(position.offsetX - LEGACY_DEFAULT_RIGHT_GAP) <= 1 &&
+      Math.abs(position.offsetY - LEGACY_DEFAULT_BOTTOM_GAP) <= 1
+    )
+  }
+  const viewport = getViewport()
+  const rightGap = viewport.width - position.left - TRIGGER_SIZE
+  const bottomGap = viewport.height - position.top - TRIGGER_SIZE
+  return rightGap >= 16 && rightGap <= 30 && bottomGap >= 60 && bottomGap <= 80
+}
+
 export function parseFloatingTerminalTriggerPosition(
   serialized: string | null
 ): FloatingTerminalTriggerCommittedPosition | null {
@@ -214,17 +233,20 @@ export function parseFloatingTerminalTriggerPosition(
       isFiniteCoordinate(record.offsetX) &&
       isFiniteCoordinate(record.offsetY)
     ) {
-      return {
+      const anchored: FloatingTerminalAnchoredTriggerPosition = {
         anchorX: record.anchorX,
         anchorY: record.anchorY,
         offsetX: record.offsetX,
         offsetY: record.offsetY
       }
+      // Reset legacy mid-air defaults so upgraded launchers sit tight to the bottom-right corner.
+      return isLegacyMidAirPosition(anchored) ? null : anchored
     }
     if (!isFiniteCoordinate(record.left) || !isFiniteCoordinate(record.top)) {
       return null
     }
-    return { left: record.left, top: record.top }
+    const absolute = { left: record.left, top: record.top }
+    return isLegacyMidAirPosition(absolute) ? null : absolute
   } catch {
     return null
   }

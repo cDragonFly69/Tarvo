@@ -237,10 +237,30 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       focusComposer={focusComposer}
     />
   )
-  // The model selector sits beside "+" on the left; the trailing group holds permissions and send controls.
+  // Left holds "+", permissions and translation; right holds the model selector, dictation and send.
   const left: NativeChatComposerControl[] = [
     { id: 'attach', priority: 6, content: attach },
-    { id: 'model', content: modelPicker },
+    {
+      id: 'permissions',
+      priority: 5,
+      content: (
+        <NativeChatComposerPermissionPicker
+          surface={sessionOptionsSurface}
+          snapshot={sessionOptionsSnapshot}
+          {...(agent ? { agent } : {})}
+        />
+      )
+    },
+    ...(translationControl
+      ? [
+          {
+            id: 'translation',
+            priority: 4,
+            content: translationControl,
+            overflow: () => translationControl
+          }
+        ]
+      : []),
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
     ...(agent === 'claude'
       ? [
@@ -264,27 +284,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       : [])
   ]
   const right: NativeChatComposerControl[] = [
-    {
-      id: 'permissions',
-      priority: 5,
-      content: (
-        <NativeChatComposerPermissionPicker
-          surface={sessionOptionsSurface}
-          snapshot={sessionOptionsSnapshot}
-          {...(agent ? { agent } : {})}
-        />
-      )
-    },
-    ...(translationControl
-      ? [
-          {
-            id: 'translation',
-            priority: 4,
-            content: translationControl,
-            overflow: () => translationControl
-          }
-        ]
-      : []),
+    { id: 'model', content: modelPicker },
     ...(mode
       ? [
           {

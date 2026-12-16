@@ -119,7 +119,7 @@ function NativeChatComposerWorkspaceMetrics({
             type="button"
             variant="ghost"
             size="xs"
-            className="h-6.5 min-w-0 max-w-full shrink justify-start"
+            className="h-6 min-w-0 max-w-full shrink justify-start"
             aria-label={t(
               'components.native-chat.composerWorkspace.copyIdentity',
               'Copy {{value0}}',
@@ -145,11 +145,11 @@ function NativeChatComposerWorkspaceMetrics({
     <div
       data-composer-workspace=""
       data-composer-workspace-footer=""
-      className="@container mt-1 flex min-h-7 shrink-0 min-w-0 items-center justify-center px-3 pt-1.5 pb-2 text-2xs leading-4 text-chat-foreground-faint"
+      className="@container mt-1 flex h-6 min-h-6 shrink-0 min-w-0 items-center justify-center px-3 py-0 text-2xs leading-4 text-chat-foreground-faint"
     >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
         {hostId && (
-          <span className="hidden h-6.5 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 @md:flex">
+          <span className="hidden h-6 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 @md:flex">
             <Server className="size-3 shrink-0 opacity-70" aria-hidden />
             {hostId === 'local' ? (
               <LocalMachineName name={machine ?? ''} />
@@ -168,7 +168,7 @@ function NativeChatComposerWorkspaceMetrics({
                 variant="ghost"
                 data-project-folder-indicator=""
                 size="xs"
-                className={`h-6.5 min-w-0 max-w-64 justify-start ${projectFolderName.length > 16 ? 'shrink' : 'shrink-0'}`}
+                className={`h-6 min-w-0 max-w-64 justify-start ${projectFolderName.length > 16 ? 'shrink' : 'shrink-0'}`}
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
@@ -291,7 +291,7 @@ function TurnTelemetryFooter({
       <TooltipTrigger asChild>
         <span
           data-composer-turn-telemetry=""
-          className="inline-flex h-6.5 shrink-0 items-center gap-1.5 rounded-md px-1.5 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
+          className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-1.5 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
         >
           {showCache ? (
             <span className="hidden items-center gap-1 @sm:inline-flex">

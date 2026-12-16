@@ -82,11 +82,75 @@ describe('native chat thinking presentation', () => {
       expect(container.querySelector('.native-chat-tool-run-timeline-row')).toBeNull()
       expect(container.querySelector('[data-native-chat-tool-run-chips]')).toBeNull()
       expect(container.querySelector('[data-native-chat-tool-run-steps]')).toBeNull()
+      expect(container.querySelector('canvas[data-thinking-motion]')).toBeNull()
+      expect(titleEl()?.className).toContain('animate-pulse')
       rerender(view(false))
       expect(titleEl()?.textContent).not.toBe('Finished thinking and executing')
       expect(container.querySelector('.lucide-check')).not.toBeNull()
+      expect(titleEl()?.className).not.toContain('animate-pulse')
     }
   )
+
+  it('keeps classic Gemini activity motion and canvas motion for ChatGPT, Grok and Claude', () => {
+    const view = (agent: string) => (
+      <NativeChatAgentContext value={agent}>
+        <NativeChatTurnActivityLine
+          line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
+        />
+      </NativeChatAgentContext>
+    )
+    const gemini = render(view('gemini'))
+    expect(gemini.container.querySelector('canvas[data-thinking-motion]')).toBeNull()
+    expect(gemini.container.querySelector('.lucide-sparkles')).not.toBeNull()
+    expect(gemini.container.querySelector('[data-task-working-shimmer]')).not.toBeNull()
+    expect(
+      gemini.container
+        .querySelector('[data-native-chat-thinking]')
+        ?.getAttribute('data-native-chat-thinking')
+    ).toBe('gemini')
+    gemini.unmount()
+
+    for (const [agent, style] of [
+      ['codex', 'gpt'],
+      ['grok', 'grok'],
+      ['claude', 'claude']
+    ] as const) {
+      const rendered = render(view(agent))
+      expect(
+        rendered.container.querySelector(`canvas[data-thinking-motion="${style}"]`)
+      ).not.toBeNull()
+      expect(rendered.container.querySelector('.lucide-sparkles')).toBeNull()
+      expect(rendered.container.querySelector('[data-task-working-shimmer]')).toBeNull()
+      rendered.unmount()
+    }
+  })
+
+  it('keeps Gemini reasoning rows on the classic sparkle instead of a canvas', () => {
+    const row = (agent: string) => (
+      <NativeChatAgentContext value={agent}>
+        <NativeChatReasoningRow
+          message={{
+            id: 'r',
+            role: 'reasoning',
+            timestamp: 0,
+            provider: agent === 'gemini' ? 'google' : 'anthropic',
+            state: 'running'
+          }}
+          turnIsWorking
+          markdown="Summary"
+        />
+      </NativeChatAgentContext>
+    )
+    const gemini = render(row('gemini'))
+    expect(gemini.container.querySelector('canvas[data-thinking-motion]')).toBeNull()
+    expect(gemini.container.querySelector('svg')).not.toBeNull()
+    expect(gemini.container.querySelector('[data-native-chat-thinking="gemini"]')).not.toBeNull()
+    gemini.unmount()
+
+    const claude = render(row('claude'))
+    expect(claude.container.querySelector('canvas[data-thinking-motion="claude"]')).not.toBeNull()
+    claude.unmount()
+  })
 
   it.each([
     ['claude', 'sonnet', 'claude', 'Thinking', 'Thought'],

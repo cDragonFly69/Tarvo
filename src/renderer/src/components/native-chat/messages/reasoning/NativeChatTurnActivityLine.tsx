@@ -6,6 +6,7 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useId } from 'react'
+import { Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -130,6 +131,7 @@ export function NativeChatTurnActivityLine({
   const labelId = useId()
   // The body unmounts when collapsed; this line outlives it, so its reveal resumes on reopening.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
+  const isGemini = thinkingStyle === 'gemini'
 
   return (
     <Collapsible
@@ -148,18 +150,33 @@ export function NativeChatTurnActivityLine({
         aria-live="polite"
         aria-atomic="true"
       >
-        <span id={labelId} className="min-w-0 truncate text-sm font-medium">
-          {line.stopping ? (
-            label
-          ) : (
-            <NativeChatThinkingMotion
-              style={thinkingStyle}
-              label={label}
-              chevron={!reasoning}
-              rotate={resolved.source === 'status'}
-            />
-          )}
-        </span>
+        {isGemini ? (
+          <>
+            <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
+              <Sparkles aria-hidden className="size-3.5 animate-pulse motion-reduce:animate-none" />
+            </span>
+            <span
+              id={labelId}
+              data-task-working-shimmer=""
+              className="min-w-0 truncate text-sm font-medium text-[var(--ag-accent)]"
+            >
+              {label}
+            </span>
+          </>
+        ) : (
+          <span id={labelId} className="min-w-0 truncate text-sm font-medium">
+            {line.stopping ? (
+              label
+            ) : (
+              <NativeChatThinkingMotion
+                style={thinkingStyle}
+                label={label}
+                chevron={!reasoning}
+                rotate={resolved.source === 'status'}
+              />
+            )}
+          </span>
+        )}
         {reasoning ? (
           <>
             <NativeChatReasoningChevron />

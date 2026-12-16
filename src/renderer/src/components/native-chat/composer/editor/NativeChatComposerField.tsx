@@ -200,7 +200,7 @@ export function NativeChatComposerField({
         className={
           launch
             ? undefined
-            : cn('native-chat-composer-gutter pt-2', workspaceFooter ? 'pb-1.5' : 'pb-3')
+            : cn('native-chat-composer-gutter pt-2', workspaceFooter ? 'pb-1' : 'pb-3')
         }
       >
         <div

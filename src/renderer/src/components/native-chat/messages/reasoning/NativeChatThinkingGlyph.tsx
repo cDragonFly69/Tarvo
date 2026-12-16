@@ -1,18 +1,24 @@
 import { CircleDashed } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
 
 export function NativeChatThinkingGlyph({
   style,
+  live = false,
   sparkleClassName
 }: {
   style: NativeChatThinkingStyle
+  live?: boolean
   sparkleClassName: string
 }): React.JSX.Element {
   if (style === 'gemini') {
     return <NativeChatSparkleGlyph className={sparkleClassName} />
   }
-  const className = 'size-3.5 shrink-0 text-[var(--chat-timeline-accent)]'
+  const className = cn(
+    'size-3.5 shrink-0 text-[var(--chat-timeline-accent)]',
+    live && (style === 'gpt' ? 'native-chat-tool-run-sparkle' : 'native-chat-thinking-pulse')
+  )
   if (style === 'default' || style === 'grok') {
     return <CircleDashed aria-hidden className={className} />
   }

@@ -76,12 +76,22 @@ describe('FloatingTerminalToggleButton docking', () => {
     expect(screen.getByRole('button', { name: 'Show floating workspace' })).toBeTruthy()
     const wrapper = launcherWrapper()
     expect(wrapper.style.left).toBe('1232px')
-    expect(wrapper.style.top).toBe('852px')
+    expect(wrapper.style.top).toBe('854px')
     const button = wrapper.querySelector('button')
     expect(button?.className).toContain('rounded-lg')
     expect(button?.className).toContain('bg-card')
     expect(button?.className).toContain('dark:bg-accent')
     expect(button?.className).toContain('size-10')
+  })
+
+  it('resets a legacy mid-air saved position to the bottom-right corner', () => {
+    window.localStorage.setItem(
+      FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY,
+      JSON.stringify({ anchorX: 'right', anchorY: 'bottom', offsetX: 24, offsetY: 72 })
+    )
+    renderButton()
+    expect(launcherWrapper().style.left).toBe('1232px')
+    expect(launcherWrapper().style.top).toBe('854px')
   })
 
   it('resets a previously dragged spot back to the tight bottom-right corner', () => {
@@ -100,7 +110,7 @@ describe('FloatingTerminalToggleButton docking', () => {
     })
 
     expect(launcherWrapper().style.left).toBe('1232px')
-    expect(launcherWrapper().style.top).toBe('852px')
+    expect(launcherWrapper().style.top).toBe('854px')
     expect(window.localStorage.getItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)).toBeNull()
   })
 })

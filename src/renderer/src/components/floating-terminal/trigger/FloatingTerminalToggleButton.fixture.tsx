@@ -13,7 +13,7 @@ function WorkspaceCanvas({ open }: { open: boolean }): React.JSX.Element {
           Right-side workspace content keeps the bottom-right corner free for the floating launcher.
         </p>
         <p className="text-muted-foreground">
-          The launcher stays 8px from the right and bottom edges.
+          The launcher stays 8px from the right edge and 6px from the bottom edge.
         </p>
       </div>
       <FloatingTerminalToggleButton open={open} onToggle={() => {}} />
