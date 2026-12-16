@@ -4,6 +4,7 @@ import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatPacedMarkdown } from '../../markdown/NativeChatPacedMarkdown'
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { useInWorkLogList } from '../../tools/runs/WorkLog'
 import { useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 /** Bound reasoning height so expanded streaming output cannot grow the transcript indefinitely. */
@@ -22,6 +23,7 @@ export function NativeChatReasoningBody({
   savedRevision?: number
 }): React.JSX.Element {
   const isAntigravity = useIsAntigravityNativeChat()
+  const inWorkLog = useInWorkLogList()
   const thinkingStyle = useNativeChatThinkingStyle()
   const isGemini = isAntigravity || thinkingStyle === 'gemini'
   const markdownProps = {
@@ -35,7 +37,8 @@ export function NativeChatReasoningBody({
       data-native-chat-message-tone="faint"
       data-antigravity-thought-body={isGemini ? 'true' : undefined}
       className={cn(
-        'scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto pl-3.5 text-chat-foreground-faint',
+        'ml-1.5 mt-1.5 pl-3.5 text-chat-foreground-faint',
+        !inWorkLog && 'scrollbar-sleek max-h-80 overflow-y-auto',
         isGemini ? 'border-l-2 border-[var(--ag-thought-border)]' : 'text-sm leading-relaxed'
       )}
     >

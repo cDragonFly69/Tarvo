@@ -21168,6 +21168,7 @@
         "dshPurgeDesktopOnly": "只在桌面端可用。"
       },
       "tool": {
+        "expandPassed": "展開 {{count}} 個已通過的步驟",
         "exitCode": "結束碼 {{value0}}",
         "milliseconds": "{{value0}} ms",
         "result": "結果",

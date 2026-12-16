@@ -1,5 +1,9 @@
 {
   "accounts": {
+    "antigravity": {
+      "addAccount": "Add account",
+      "addAccountInApp": "Sign in to another Google account. Both stay saved here to switch between."
+    },
     "claude": {
       "switchSessions": {
         "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
@@ -64,6 +68,11 @@
       "wslTranscriptFsCapacity": "WSL transcript discovery is temporarily unavailable because too many filesystem requests are already waiting. Try again shortly or restart Tavro if the issue continues.",
       "wslTranscriptFsProcessFailed": "WSL transcript files are temporarily unavailable because the filesystem helper process failed ({{detail}}). Try again shortly or restart Tavro if the issue continues.",
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Tavro if the issue continues."
+    }
+  },
+  "appRail": {
+    "updates": {
+      "availableHint": "点击下载并自动安装重启"
     }
   },
   "auto": {
@@ -753,6 +762,9 @@
           "9abb9be3bc": "Set Up",
           "e1578cd4bc": "Workflows"
         },
+        "SettingsSidebar": {
+          "60f8a673a7": "Back to app"
+        },
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
           "syncedServerSingular": "Synced {{count}} server"
@@ -976,9 +988,20 @@
           "showMore_one": "Show {{count}} more line",
           "showMore_other": "Show {{count}} more lines"
         },
+        "SidebarHeader": {
+          "92154beb7e": "New workspace"
+        },
+        "SidebarNav": {
+          "c86d83b5c3": "New"
+        },
         "SidebarRepositoryFilterSection": {
           "selectedProjects_one": "{{count}} project",
           "selectedProjects_other": "{{count}} projects"
+        },
+        "SidebarToolbar": {
+          "49f62c5665": "Workspace board",
+          "87d0064026": "Workspace board moved to the bottom bar",
+          "a30e34eb5c": "Close workspace board"
         },
         "SidebarWorkspaceOptionsMenu": {
           "optionsActiveFilters_one": "Workspace options ({{count}} filter active)",
@@ -1005,6 +1028,7 @@
           "groupProjectsRemained_other": "{{remaining}} of {{count}} contained projects remained after deleting the group.",
           "hideChildWorkspaces_one": "Hide {{count}} child workspace",
           "hideChildWorkspaces_other": "Hide {{count}} child workspaces",
+          "newAgentForProject": "New agent for {{value0}}",
           "projectGroupRefreshSuccess_one": "Added {{count}} project to {{group}}",
           "projectGroupRefreshSuccess_other": "Added {{count}} projects to {{group}}",
           "showChildWorkspaces_one": "Show {{count}} child workspace",
@@ -1206,6 +1230,7 @@
           },
           "StatusBar": {
             "codexSignInError": "Codex sign-in failed. Please try again.",
+            "floatingTerminalNewActivity": "{{label}}, new activity",
             "rateLimitResetsAvailable_one": "{{count}} rate-limit reset available",
             "rateLimitResetsAvailable_other": "{{count}} rate-limit resets available",
             "rateLimitResetsUnsupportedWsl_one": "{{count}} reset available · not in WSL yet",
@@ -1234,6 +1259,11 @@
           "tooltip": {
             "rateLimitResetsAvailable_one": "{{count}} rate-limit reset available",
             "rateLimitResetsAvailable_other": "{{count}} rate-limit resets available"
+          },
+          "updates": {
+            "AgentCliUpdateCenterBody": {
+              "16b11dd16b": "Restart to install"
+            }
           },
           "workspaceSpaceDecision": {
             "activeAgents_one": "{{count}} active agent",
@@ -1656,7 +1686,8 @@
       "moreMatches_other": "{{count}} more matches. Search for more of a name to narrow it.",
       "showEightMoreWorkers": "Show 8 more workers",
       "showMoreWorkers_one": "Show {{count}} more worker",
-      "showMoreWorkers_other": "Show {{count}} more workers"
+      "showMoreWorkers_other": "Show {{count}} more workers",
+      "unread": "Unread"
     },
     "connectors": {
       "needYou_one": "{{count}} needs you",
@@ -1806,6 +1837,8 @@
         "setupGroup_one": "Startup and status updates · {{count}}",
         "setupGroup_other": "Startup and status updates · {{count}}"
       },
+      "duration_one": "{{count}} min",
+      "duration_other": "{{count}} min",
       "pill": {
         "moveCount_one": "Move {{count}} item to",
         "moveCount_other": "Move {{count}} items to"
@@ -1822,8 +1855,9 @@
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
       },
-      "duration_one": "{{count}} min",
-      "duration_other": "{{count}} min"
+      "view": {
+        "subWhere": "Item {{number}} · {{chat}}"
+      }
     },
     "needsYou": {
       "all_one": "All {{count}}",
@@ -1887,6 +1921,9 @@
       "matchCount_other": "{{count}} matches",
       "pausedMatches_one": "{{count}} paused match",
       "pausedMatches_other": "{{count}} paused matches"
+    },
+    "section": {
+      "summaryShort": "{{attention}} need you · {{working}} working"
     },
     "settingsView": {
       "memoryFiles_one": "{{count}} file",
@@ -2342,6 +2379,8 @@
       }
     },
     "workspaces": {
+      "hideBotWorkspaces": "Hide bot workspaces",
+      "hideBotWorkspacesAria": "List a bot's workspaces, made or taken over, only under the bot, not in their project",
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
@@ -2485,6 +2524,11 @@
       "remoteRefMissing": "Remote ref {{ref}} does not exist after fetch.",
       "repoNotFound": "Repo not found"
     }
+  },
+  "codeMode": {
+    "codeMode": "TCode code mode",
+    "conversationMode": "Tavro conversation mode",
+    "switcher": "Switch Tavro / TCode mode"
   },
   "components": {
     "RepositoryBrowserProfileSection": {
@@ -2754,7 +2798,8 @@
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
-        "placeholder": "Ask anything, @ to mention files, / for commands"
+        "placeholder": "Ask anything, @ to mention files, / for commands",
+        "workerMentionPill": "Worker {{name}}"
       },
       "composerErrors": {
         "commandTakesNoArguments": "Use /{{name}} without arguments.",
@@ -2816,6 +2861,7 @@
         "cliMissingInWslDistro": "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
         "cliTooOld": "Your {{agent}} CLI on {{host}} is {{installedVersion}}. Chats need {{minimumVersion}} or newer.",
         "codexManagedNotSignedIn": "This Codex account isn't signed in. Sign in again in Codex Accounts settings.",
+        "codexOfficialClientRequired": "This account only supports official Codex clients (HTTP 403). Choose another provider in this chat or use the official Codex client.",
         "codexSystemNotSignedIn": "Codex isn't signed in. Run `{{loginCommand}}`.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
         "commandRefused": "This command didn't run.",
@@ -3487,6 +3533,10 @@
     "unhide": "Show All",
     "zoom": "Zoom"
   },
+  "modelRoute": {
+    "latestBadge": "Latest",
+    "selectedBadge": "Selected"
+  },
   "muyu": {
     "environmentCheck": {
       "action": {
@@ -3693,6 +3743,9 @@
         "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
+    "managedNetwork": {
+      "sourceApp": "Tavro (window)"
+    },
     "mcp": {
       "serverCount_one": "{{count}} server",
       "serverCount_other": "{{count}} servers"
@@ -3801,6 +3854,16 @@
     }
   },
   "sidebar": {
+    "accountQuota": {
+      "monthlyLabel": "Mo",
+      "shortLabel": "5h",
+      "weeklyLabel": "Wk"
+    },
+    "accountSwitcher": {
+      "active": "Active",
+      "settings": "Settings",
+      "settingsWithShortcut": "Settings ({{shortcut}})"
+    },
     "agentSummary": {
       "agentCount_one": "{{count}} agent",
       "agentCount_other": "{{count}} agents",
@@ -3853,6 +3916,9 @@
         "working_other": "{{count}} working"
       }
     },
+    "cardSlot": {
+      "needsYou": "Needs you"
+    },
     "createProject": {
       "errors": {
         "createDirectoryFailed": "Failed to create directory: {{detail}}",
@@ -3869,6 +3935,13 @@
         "targetNotEmpty": "\"{{name}}\" already exists at this location and is not empty.",
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
+    },
+    "quickActions": {
+      "childBranchTag": "Child",
+      "currentWorkspaceChat": "New session in current workspace",
+      "currentWorkspaceChatDesc": "Share current code and branch",
+      "newIndependentTask": "Start independent task (draft)",
+      "newIndependentTaskDesc": "Creates branch and worktree on first send"
     },
     "wslHosts": {
       "addErrors": {
@@ -4018,6 +4091,7 @@
     }
   },
   "t3Usage": {
+    "openOverview": "Open usage overview",
     "source": {
       "30d": "30 days",
       "7d": "7 days",

@@ -20554,6 +20554,7 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
+        "expandPassed": "성공한 단계 {{count}}개 표시",
         "result": "결과",
         "exitCode": "{{value0}} 종료",
         "milliseconds": "{{value0}}ms",
