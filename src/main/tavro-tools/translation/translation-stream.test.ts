@@ -52,7 +52,7 @@ test('Anthropic reasoning and signatures never become translated text', () => {
 test.each([
   { type: 'text_delta', text: 'must not escape reasoning' },
   { type: 'thinking_delta', thinking: 123 },
-  { type: 'signature_delta', signature: null }
+  { type: 'signature_delta', signature: 123 }
 ])('rejects malformed or mismatched reasoning delta $type', (delta) => {
   const stream = translationStream('anthropic')
   stream.consume(start)

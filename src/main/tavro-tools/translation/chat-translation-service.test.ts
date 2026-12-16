@@ -143,6 +143,90 @@ test('translation original is part of the send receipt but does not change provi
   )
 })
 
+test('Kernex OpenAI compatible provider translates outgoing drafts and completed replies through one parser', async () => {
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const store = new TranslationStore(fixture.db)
+  const sent: Headers[] = []
+  const service = new ChatTranslationService(store, {
+    resolveCcSwitch: () => ({
+      key: 'sk-kernex-secret',
+      baseUrl: 'https://kernex.example.test/v1',
+      protocol: 'openai-compatible',
+      model: 'deepseek-flash',
+      customHeaders: { 'x-kernex-tenant': 'alpha' }
+    }),
+    fetch: async (_url, init) => {
+      sent.push(new Headers(init?.headers))
+      if (sent.length === 1) {
+        const sse = [
+          `data: ${JSON.stringify({ choices: [{ index: 0, delta: { reasoning_content: 'internal' }, finish_reason: null }] })}\n\n`,
+          `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'Hello, world.' }, finish_reason: null }] })}\n\n`,
+          `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] })}\n\n`,
+          'data: [DONE]\n\n'
+        ].join('')
+        const bytes = new TextEncoder().encode(sse)
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            for (let start = 0; start < bytes.length; start += 5) {
+              controller.enqueue(bytes.slice(start, start + 5))
+            }
+            controller.close()
+          }
+        })
+        return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } })
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              index: 0,
+              message: { role: 'assistant', content: '你好，再次见面。' },
+              finish_reason: 'stop'
+            }
+          ]
+        }),
+        { headers: { 'Content-Type': 'application/json' } }
+      )
+    }
+  })
+  try {
+    await store.setFlags({ outgoing: true, incoming: true })
+    await store.setSource({
+      kind: 'cc-switch',
+      app: 'codex',
+      id: 'kernex',
+      model: 'deepseek-flash'
+    })
+    await expect(
+      service.translate({
+        id: 'outgoing-kernex',
+        text: '你好，世界。',
+        direction: 'outgoing',
+        progress: () => {}
+      })
+    ).resolves.toEqual({ state: 'translated', text: 'Hello, world.' })
+    await expect(
+      service.translate({
+        id: 'incoming-kernex',
+        text: 'Hello again.',
+        direction: 'incoming',
+        progress: () => {}
+      })
+    ).resolves.toEqual({ state: 'translated', text: '你好，再次见面。' })
+    expect(sent).toHaveLength(2)
+    expect(
+      sent.every(
+        (headers) =>
+          headers.get('x-kernex-tenant') === 'alpha' &&
+          headers.get('authorization') === 'Bearer sk-kernex-secret'
+      )
+    ).toBe(true)
+  } finally {
+    await service.shutdown()
+    await fixture.close()
+  }
+})
+
 test('queued translation cancellation preserves earlier settings and shutdown drains active work', async () => {
   const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
   const store = new TranslationStore(fixture.db)

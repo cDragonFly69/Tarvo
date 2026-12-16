@@ -170,7 +170,8 @@ export class ChatTranslationService {
           config.endpoint,
           config.protocol,
           config.bearer,
-          config.key
+          config.key,
+          config.customHeaders ?? null
         ])
       )
       .digest('hex')
