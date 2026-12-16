@@ -18,6 +18,7 @@ import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
+import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 

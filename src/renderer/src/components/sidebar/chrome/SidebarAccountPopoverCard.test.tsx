@@ -239,7 +239,6 @@ function weeklyAccount(
 
 function openSwitchView(accounts: ProviderQuotaAccountEntry[]) {
   renderCard(accounts)
-  fireEvent.click(document.querySelector('[data-account-menu-switch-trigger]')!)
 }
 
 describe('sidebar account switch view weekly quota ordering', () => {

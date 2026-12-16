@@ -50,7 +50,7 @@ try {
   }
 
   // --- SSE streaming: following must stay monotonic with zero reversals and no view jump ---
-  await page.goto(server.resolvedUrls.local[0] + 'fixtures.html?worker=1')
+  await page.goto(`${server.resolvedUrls.local[0]}fixtures.html?worker=1`)
   await page.waitForFunction(() => window.__tavroComponentFixtureHost)
   await render('NativeChatConversationFlow', 'light')
   await page.getByRole('textbox').fill('检查消息列表的跟底和回看。')
@@ -103,7 +103,7 @@ try {
   const resizeTail = (height) =>
     view.evaluate(async (el, nextHeight) => {
       const tail = el.querySelector('[data-native-chat-turn-activity]')
-      tail.style.height = nextHeight + 'px'
+      tail.style.height = `${nextHeight}px`
       for (let i = 0; i < 5; i += 1) {
         await new Promise(requestAnimationFrame)
       }
@@ -353,7 +353,7 @@ try {
   }
   console.log('BOT', JSON.stringify(results.botPicker, null, 2))
   assert.deepEqual(pageErrors, [], 'page errors')
-  writeFileSync(join(assets, 'verify-results.json'), JSON.stringify(results, null, 2) + '\n')
+  writeFileSync(join(assets, 'verify-results.json'), `${JSON.stringify(results, null, 2)}\n`)
 } finally {
   await browser?.close()
   await server.close()
