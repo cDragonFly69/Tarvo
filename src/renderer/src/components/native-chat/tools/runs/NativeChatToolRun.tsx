@@ -1,3 +1,4 @@
+import { NativeChatThinkingMotion } from '../../messages/reasoning/NativeChatThinkingMotion'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
@@ -266,11 +267,10 @@ export function NativeChatToolRun({
                 />
               </span>
               <span className="flex h-[1lh] shrink-0 items-center">
-                {live || runSucceeded ? (
+                {live ? null : runSucceeded ? (
                   <NativeChatThinkingGlyph
                     style={thinkingStyle}
-                    live={live}
-                    sparkleClassName="native-chat-tool-run-sparkle size-3.5 text-[var(--chat-tool-read)]"
+                    sparkleClassName="size-3.5 text-[var(--chat-tool-read)]"
                   />
                 ) : settledFailed ? (
                   <CircleAlert aria-hidden className="size-3.5 text-destructive" />
@@ -283,12 +283,12 @@ export function NativeChatToolRun({
                 <span
                   className={cn(
                     'min-w-0 max-w-full truncate text-sm font-medium transition-colors',
-                    live ? 'native-chat-tool-run-shimmer' : 'text-chat-foreground-strong'
+                    !live && 'text-chat-foreground-strong'
                   )}
                   title={runSentence ?? fallbackLabel}
                   data-native-chat-tool-run-title=""
                 >
-                  {title}
+                  {live ? <NativeChatThinkingMotion label={title} style={thinkingStyle} /> : title}
                 </span>
                 {stepLabel ? (
                   <span

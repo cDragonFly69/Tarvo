@@ -1,3 +1,4 @@
+import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { useState } from 'react'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { Button } from '@/components/ui/button'
@@ -82,4 +83,25 @@ export const narrow = defineFixture({ ...interactive, width: 280 })
 export const spinnerBaseline = defineFixture({
   width: 560,
   render: () => <ActivityFixture baseline />
+})
+
+export const providers = defineFixture({
+  width: 460,
+  render: () => (
+    <div className="native-chat-appearance bg-background p-6">
+      {(['gemini', 'codex', 'grok', 'claude'] as const).map((agent, i) => (
+        <div key={agent} className="flex items-center gap-4 py-3">
+          <span className="w-24 text-sm font-medium">
+            {['Gemini', 'ChatGPT', 'Grok', 'Claude'][i]}
+          </span>
+          <NativeChatAgentContext value={agent}>
+            <NativeChatTurnActivityLine line={{ ...waiting, thinking: true }} />
+          </NativeChatAgentContext>
+        </div>
+      ))}
+    </div>
+  ),
+  interact: async () => {
+    await new Promise((resolve) => setTimeout(resolve, 2900))
+  }
 })

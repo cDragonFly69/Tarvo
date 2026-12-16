@@ -1,3 +1,4 @@
+import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -86,22 +87,24 @@ export function NativeChatReasoningRow({
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            <span
-              className={
-                thinkingStyle === 'gemini'
-                  ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
-                  : 'flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]'
-              }
-            >
-              <NativeChatThinkingGlyph
-                style={thinkingStyle}
-                live={streaming}
-                sparkleClassName="size-3.5"
-              />
-            </span>
-            <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
-              {headline}
-            </span>
+            {streaming ? (
+              <NativeChatThinkingMotion label={headline} style={thinkingStyle} />
+            ) : (
+              <>
+                <span
+                  className={
+                    thinkingStyle === 'gemini'
+                      ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
+                      : 'flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]'
+                  }
+                >
+                  <NativeChatThinkingGlyph style={thinkingStyle} sparkleClassName="size-3.5" />
+                </span>
+                <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
+                  {headline}
+                </span>
+              </>
+            )}
             <NativeChatReasoningChevron />
           </button>
         </CollapsibleTrigger>

@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-16 会话思考动画
+
+对应 [R97](../requirements.md)。普通与 Bot 会话按模型显示四种 Canvas 动画，后台、离屏及减少动态效果时取消帧请求。见[实测与截图](../reports/2026-12-16-xhs-120fps-ai-thinking-animations.md)。
+
 <a id="network-sidebar-20261216"></a>
 
 ## 2026-12-16 网络面板宽度与停靠状态栏

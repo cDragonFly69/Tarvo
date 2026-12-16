@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-16 会话思考动画
+
+按用户提供的 Tavro-Motion-Code.html（SHA-256 为 `2224c3fa6a2ccab2840e7350e72f736598856fab209bbc74d924b7bd61d01469`）移植四组 Canvas 绘制公式，接入现有会话状态和模型品牌解析。未引入外部依赖、视频或帧素材。见[报告](reports/2026-12-16-xhs-120fps-ai-thinking-animations.md)。
+
 ## 2026-12-08 Codex 配置主线程隔离
 
 复用同仓 Codex trust worker、WorkerThreadRequestQueue、配置 mutation queue、文件观察和原 CAS／原子发布；同步镜像、设置回写与账号 OAuth 算法保持在同一核心，WSL 复用原 guest helper。没有导入外部源码、新增依赖或另建配置权威，原许可保留。
