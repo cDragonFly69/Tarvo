@@ -513,4 +513,38 @@ describe('runAgentCliUpdater', () => {
     },
     20_000
   )
+
+  it.skipIf(process.platform === 'win32')(
+    'stops a run at the caller-provided total budget',
+    async () => {
+      const program = writeUpdater('sleep 100000')
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      let settled = false
+      const run = runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: { PATH: process.env.PATH ?? '' },
+        maxMs: 60_000
+      }).finally(() => {
+        settled = true
+      })
+
+      await vi.waitFor(
+        async () => {
+          await waitForProcess(25)
+          await vi.advanceTimersByTimeAsync(5_000)
+          expect(settled).toBe(true)
+        },
+        { timeout: 10_000, interval: 5 }
+      )
+      const result = await run
+
+      expect(result.timedOut).toBe(true)
+      expect(result.stoppedBecause).toBe(
+        'Stopped after 1 minute without finishing. Check your network or proxy settings, then try again or run the update command in a terminal.'
+      )
+    },
+    15_000
+  )
 })

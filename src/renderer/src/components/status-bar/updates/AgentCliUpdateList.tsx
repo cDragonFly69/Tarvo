@@ -94,6 +94,17 @@ function updateStageLabel(stage: string | undefined, t: Translate): string {
   }
 }
 
+function updateBytesLabel(run: AgentCliUpdateRun | null): string | null {
+  if (run?.phase !== 'running' || typeof run.downloadedBytes !== 'number') {
+    return null
+  }
+  const megabytes = (bytes: number): string => (bytes / (1024 * 1024)).toFixed(1)
+  const downloaded = megabytes(run.downloadedBytes)
+  return typeof run.totalBytes === 'number' && run.totalBytes > 0
+    ? `${downloaded} / ${megabytes(run.totalBytes)} MB`
+    : `${downloaded} MB`
+}
+
 function AgentCliUpdateListRow({
   row,
   onUpdate
@@ -108,6 +119,7 @@ function AgentCliUpdateListRow({
     run?.phase === 'running' && typeof run.percent === 'number'
       ? Math.max(0, Math.min(100, Math.round(run.percent)))
       : null
+  const runningBytes = updateBytesLabel(run)
   return (
     <div>
       <div className="flex h-9 items-center gap-2 rounded-md pr-1 pl-2">
@@ -123,6 +135,7 @@ function AgentCliUpdateListRow({
               <span className="text-2xs text-muted-foreground tabular-nums">
                 {updateStageLabel(run.stage, t)}
                 {runningPercent !== null ? ` ${runningPercent}%` : ''}
+                {runningBytes ? ` · ${runningBytes}` : ''}
               </span>
               <Loader2 className="size-3 animate-spin text-muted-foreground" />
             </>

@@ -24,10 +24,16 @@ import { agentCliUpdateDefinition, type AgentCliUpdatePlan } from './agent-cli-u
 import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
 import { evaluateAgentCliUpdateOutcome } from './agent-cli-update-outcome'
-import { runDirectAntigravityUpdate } from './agent-cli-antigravity-update'
+import {
+  ANTIGRAVITY_UPDATE_BUDGET_MS,
+  DIRECT_ANTIGRAVITY_UPDATER_RUN,
+  runDirectAntigravityUpdate
+} from './agent-cli-antigravity-update'
 import {
   detectAgentCliInstallSource,
-  emitAgentCliUpdateProgress
+  emitAgentCliUpdateProgress,
+  formatAgentCliUpdateDuration,
+  type AgentCliUpdateProgressDetails
 } from './agent-cli-update-progress'
 import {
   invalidateCachedAgentCliVersion,
@@ -211,24 +217,30 @@ async function updateAgentCli(
   const command = planCommand(cli, plan)
   const reportProgress = (
     percent: number,
-    stage?: 'checking' | 'downloading' | 'verifying' | 'installing'
-  ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}) })
+    stage?: 'checking' | 'downloading' | 'verifying' | 'installing',
+    details?: AgentCliUpdateProgressDetails
+  ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}), ...details })
   reportProgress(5, 'checking')
   let result: UpdaterRun | null = null
+  let updaterMaxMs: number | undefined
   if (agent === 'antigravity') {
-    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress)
+    const deadline = Date.now() + ANTIGRAVITY_UPDATE_BUDGET_MS
+    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress, { deadline })
     if (direct.kind === 'failed') {
       return { ok: false, output: direct.output, command }
     }
     if (direct.kind === 'ok') {
-      result = {
-        code: 0,
-        signal: null,
-        stdout: '',
-        stderr: '',
-        timedOut: false,
-        stoppedBecause: null
+      result = { ...DIRECT_ANTIGRAVITY_UPDATER_RUN }
+    } else {
+      const remainingMs = deadline - Date.now()
+      if (remainingMs < 15_000) {
+        return {
+          ok: false,
+          output: `Antigravity CLI update did not finish within ${formatAgentCliUpdateDuration(ANTIGRAVITY_UPDATE_BUDGET_MS)}. Check your network or proxy settings, then try again.`,
+          command
+        }
       }
+      updaterMaxMs = remainingMs
     }
   }
   if (!result) {
@@ -238,6 +250,7 @@ async function updateAgentCli(
         args: plan.args,
         cwd: homedir(),
         env: cli.env,
+        ...(updaterMaxMs !== undefined ? { maxMs: updaterMaxMs } : {}),
         onProgress: reportProgress
       })
     } catch (error) {

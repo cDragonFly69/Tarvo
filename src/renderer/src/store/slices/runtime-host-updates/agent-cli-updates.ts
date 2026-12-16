@@ -16,6 +16,7 @@ import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-se
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { sameAgentCliInstalled, sameAgentCliUpdates } from './agent-cli-update-equality'
+import { readAgentCliUpdateRunningProgress } from './agent-cli-update-run-progress'
 import { notifyAgentCliUpdateResult } from './agent-cli-update-toast-feedback'
 
 // Above the host's ten-minute updater limit plus its waits before and after; a later answer still settles the row.
@@ -31,7 +32,13 @@ const CHECK_TIMEOUT_MS = 2 * 60_000
 export type AgentCliUpdateRun =
   /** Waiting for one of the host's few update slots. */
   | { phase: 'queued' }
-  | { phase: 'running'; percent?: number; stage?: string }
+  | {
+      phase: 'running'
+      percent?: number
+      stage?: string
+      downloadedBytes?: number
+      totalBytes?: number
+    }
   | {
       phase: 'failed'
       /** Capped by the host, so the failure dialog can show all of it. */
@@ -170,15 +177,13 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
         ) {
           return
         }
-        if ('type' in result && result.type === 'progress' && 'percent' in result) {
+        const progress = readAgentCliUpdateRunningProgress(result)
+        if (progress && 'type' in result && result.type === 'progress') {
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: agentCliUpdate.subscribe progress events carry a validated AgentCliUpdateAgent id.
           const agent = result.agent as AgentCliUpdateAgent
-          const percent = typeof result.percent === 'number' ? result.percent : undefined
-          const stage =
-            'stage' in result && typeof result.stage === 'string' ? result.stage : undefined
           const currentRun = get().agentCliUpdates.get('')?.runs[agent]
-          if (currentRun?.phase === 'running' && percent !== undefined) {
-            writeRun('', agent, { phase: 'running', percent, ...(stage ? { stage } : {}) })
+          if (currentRun?.phase === 'running') {
+            writeRun('', agent, { phase: 'running', ...progress })
           }
           return
         }

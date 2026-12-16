@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createProgressPercentReader, extractProgressPercent } from './agent-cli-update-progress'
+import {
+  createProgressPercentReader,
+  emitAgentCliUpdateProgress,
+  extractProgressPercent,
+  onAgentCliUpdateProgress
+} from './agent-cli-update-progress'
 
 describe('extractProgressPercent', () => {
   it('returns the last valid percentage in a chunk and clamps 100% to 99%', () => {
@@ -36,5 +41,32 @@ describe('createProgressPercentReader', () => {
     expect(reader.read('Downloading 12.')).toBeNull()
     expect(reader.read('5% done')).toBe(13)
     expect(reader.read('Installing...')).toBeNull()
+  })
+})
+
+describe('emitAgentCliUpdateProgress', () => {
+  it('forwards rounded byte progress alongside the stage', () => {
+    const events: unknown[] = []
+    const stop = onAgentCliUpdateProgress((event) => events.push(event))
+    try {
+      emitAgentCliUpdateProgress({
+        agent: 'antigravity',
+        percent: 42.4,
+        stage: 'downloading',
+        downloadedBytes: 12_345_678.6,
+        totalBytes: 20_000_000.2
+      })
+    } finally {
+      stop()
+    }
+    expect(events).toEqual([
+      {
+        agent: 'antigravity',
+        percent: 42,
+        stage: 'downloading',
+        downloadedBytes: 12_345_679,
+        totalBytes: 20_000_000
+      }
+    ])
   })
 })

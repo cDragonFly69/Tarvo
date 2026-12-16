@@ -4,6 +4,7 @@ import { runProcess, spawnProcess } from '@tavro/process-host'
 import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
 import {
   createProgressPercentReader,
+  formatAgentCliUpdateDuration,
   type AgentCliUpdateProgressStage
 } from './agent-cli-update-progress'
 import {
@@ -38,6 +39,8 @@ type UpdaterSpec = {
   args: readonly string[]
   cwd: string
   env: Record<string, string>
+  /** Overrides the default total limit, e.g. to share a caller's remaining update budget. */
+  maxMs?: number
   onProgress?: (percent: number, stage?: AgentCliUpdateProgressStage) => void
 }
 
@@ -111,6 +114,7 @@ async function runUpdater(
   spec: UpdaterSpec,
   activity?: UpdaterDownloadActivity
 ): Promise<UpdaterRun> {
+  const maxMs = Math.min(UPDATER_MAX_MS, Math.max(1_000, spec.maxMs ?? UPDATER_MAX_MS))
   const stop = new AbortController()
   let stoppedBecause: string | null = null
   let idle: ReturnType<typeof setTimeout> | undefined
@@ -182,7 +186,7 @@ async function runUpdater(
         args: [...spec.args],
         // Updaters that probe stdin must see EOF instead of waiting on an open pipe.
         stdio: ['ignore', 'pipe', 'pipe'],
-        timeoutMs: UPDATER_MAX_MS,
+        timeoutMs: maxMs,
         maxOutputBytes: OUTPUT_BYTES,
         terminationBarrier: true,
         signal: stop.signal,
@@ -207,7 +211,7 @@ async function runUpdater(
     return {
       ...result,
       stoppedBecause: result.timedOut
-        ? `Stopped after ${UPDATER_MAX_MS / 60_000} minutes without finishing. ${RETRY_HINT}`
+        ? `Stopped after ${formatAgentCliUpdateDuration(maxMs)} without finishing. ${RETRY_HINT}`
         : stoppedBecause
     }
   } finally {
