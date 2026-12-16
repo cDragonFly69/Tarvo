@@ -24300,13 +24300,14 @@
     },
     "orchestration": {
       "workerAutoClose": {
-        "keepOpen": "保持打开",
-        "bannerRunning": "完成后 {{minutes}} 分钟关闭",
         "bannerFinished": "已完成 · {{countdown}}后关闭",
         "bannerFinishedStatus": "工作代理已完成 · 即将关闭",
-        "boundRunning": "随 {{worker}} 一同关闭",
+        "bannerRunning": "完成后 {{minutes}} 分钟关闭",
+        "boundFallbackName": "其工作代理",
         "boundFinished": "{{worker}} 已完成 · {{countdown}}后关闭",
-        "boundFallbackName": "其工作代理"
+        "boundRunning": "随 {{worker}} 一同关闭",
+        "keepOpen": "保持打开",
+        "keptOpen": "已保持打开"
       }
     },
     "wslHostMark": {
@@ -28444,6 +28445,8 @@
       "active": "活跃会话",
       "activity": "活动与评论",
       "attention_other": "{{count}} 项需确认",
+      "backToBot": "返回 {{name}}",
+      "close": "关闭",
       "confirm": "待确认 · {{task}}",
       "detail": "事项详情",
       "drawerTitle": "派发会话",
@@ -28462,11 +28465,11 @@
       "search": "搜索派发会话",
       "searchHint": "搜索会话、项目或工作者",
       "steerHint": "可直接在此子会话插话纠偏",
+      "subsessionLabel": "子会话",
       "triggerAria": "派发会话 ({{ratio}})",
       "triggerLabel": "派发会话",
       "viewSubsession": "查看子会话",
-      "workers_other": "工作者 {{count}}",
-      "close": "关闭"
+      "workers_other": "工作者 {{count}}"
     },
     "needsYou": {
       "bannerLabel": "需你确认",

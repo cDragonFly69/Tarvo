@@ -6,18 +6,8 @@ import { useBotForWorkspace } from '../bot-workspace'
 import { NativeChatWorkerAutoCloseBanner } from '../../native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
 import type { NativeChatStructuredViewProps } from '../../native-chat/native-chat-view-types'
 import type { NativeChatHostOutage } from '../../native-chat/host-access/use-native-chat-host-outage'
-import { ArrowLeft, PanelRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useTranslate } from '@/i18n/use-translate'
-import { openBotHomeTab } from '@/lib/bot-catalog'
 import type { Bot } from '../../../../../shared/bot-types'
-import { openBotHomePanelFromSidebar } from '../BotRow'
-import {
-  openBotDispatchItemDetail,
-  setBotSubsessionReturnOrigin,
-  useBotSubsessionReturnOrigin,
-  useOwningBotForSubsession
-} from './bot-dispatch-navigation'
+import { useOwningBotForSubsession } from './bot-dispatch-navigation'
 import { BotDispatchContext, useBotDispatches } from './bot-dispatches-model'
 import { BotErrorScope } from './BotErrorDisclosure'
 export function BotStageSurface({
@@ -43,72 +33,28 @@ export function BotPageScope({
   )
 }
 
-export function BotSubsessionReturnBar({
-  worktreeId
-}: {
-  worktreeId: string | null
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const origin = useBotSubsessionReturnOrigin(worktreeId)
-  const owningBot = useOwningBotForSubsession(worktreeId)
-
-  if (!owningBot || !worktreeId) {
-    return null
-  }
-
-  const handleReturn = (): void => {
-    setBotSubsessionReturnOrigin(null)
-    void openBotHomeTab(owningBot)
-    openBotHomePanelFromSidebar(owningBot, () => {})
-  }
-
-  return (
-    <div
-      data-bot-subsession-return-bar=""
-      className="mx-3 mt-12 mb-2 flex shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/60 px-2 py-1.5 text-xs"
-    >
-      <button
-        type="button"
-        data-bot-subsession-return-button=""
-        onClick={handleReturn}
-        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-foreground transition-colors hover:bg-accent"
-      >
-        <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>
-          {t('bots.dispatches.returnToBot', 'Back to {{name}} home chat', { name: owningBot.name })}
-        </span>
-      </button>
-      <span className="min-w-0 flex-1 truncate border-l border-border pl-2 text-sm font-medium">
-        {origin?.title ?? t('bots.dispatches.steerHint', 'Send a message to steer this session')}
-      </span>
-      {origin?.itemUid && (
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => {
-            handleReturn()
-            openBotDispatchItemDetail(owningBot, origin.itemUid ?? null)
-          }}
-        >
-          {t('bots.dispatches.detail', 'Item details')}
-          <PanelRight />
-        </Button>
-      )}
-    </div>
-  )
+export function BotStageTopBanner({ pageBot }: { pageBot: Bot | null }): React.JSX.Element | null {
+  return pageBot ? <BotInlineDispatchesBar bot={pageBot} /> : null
 }
 
-export function BotStageTopBanner({
+/** A subsession's unified header owns its lifecycle pill and return action, so no separate bars mount there. */
+export function BotStageTopChrome({
+  subsessionBot,
   pageBot,
-  worktreeId
+  pane
 }: {
+  subsessionBot: Bot | null
   pageBot: Bot | null
-  worktreeId: string | null
+  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'sessionId' | 'target' | 'isVisible'>
 }): React.JSX.Element | null {
-  return pageBot ? (
-    <BotInlineDispatchesBar bot={pageBot} />
-  ) : (
-    <BotSubsessionReturnBar worktreeId={worktreeId} />
+  if (subsessionBot) {
+    return null
+  }
+  return (
+    <>
+      <NativeChatWorkerAutoCloseBanner pane={pane} />
+      <BotStageTopBanner pageBot={pageBot} />
+    </>
   )
 }
 
@@ -139,15 +85,24 @@ export function useBotStageChrome(args: {
   hostOutage: NativeChatHostOutage | null
 }) {
   const pageBot = useBotForWorkspace(args.ownerWorktreeId ?? null)
+  const owningBot = useOwningBotForSubsession(args.ownerWorktreeId ?? null)
+  const subsessionBot = pageBot === null ? owningBot : null
   const botServerDown =
     pageBot !== null && args.hostOutage !== null && args.hostOutage.kind !== 'stopped'
   return {
     botServerDown,
+    subsessionBot,
     topBanner: (
-      <>
-        <NativeChatWorkerAutoCloseBanner pane={args.pane} />
-        <BotStageTopBanner pageBot={pageBot} worktreeId={args.ownerWorktreeId ?? null} />
-      </>
+      <BotStageTopChrome
+        subsessionBot={subsessionBot}
+        pageBot={pageBot}
+        pane={{
+          tabId: args.pane.tabId,
+          sessionId: args.pane.sessionId,
+          target: args.pane.target,
+          isVisible: args.pane.isVisible
+        }}
+      />
     ),
     dockSlot: (composerShown: boolean) => (
       <BotStageDockSlot
