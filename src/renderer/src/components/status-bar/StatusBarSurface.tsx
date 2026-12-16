@@ -107,7 +107,7 @@ function StatusBarSurfaceContent({
           ? 'flex items-center min-h-8 pointer-coarse:min-h-10 pl-3 pr-[calc(0.75rem+var(--window-controls-width,0px))] gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-b border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[12px] select-none shrink-0 relative'
           : floating
             ? 'flex items-center h-8 px-2.5 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap rounded-lg border border-border/80 bg-popover/90 backdrop-blur-sm shadow-sm text-[12px] select-none shrink-0'
-            : 'flex flex-wrap items-center justify-start min-h-[45px] pointer-coarse:min-h-12 pl-3 pr-14 gap-x-1.5 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap bg-transparent text-[11.5px] text-muted-foreground/80 select-none shrink-0 relative'
+            : 'workspace-bottom-row mb-1 flex items-center justify-start pl-3 pr-14 gap-x-1.5 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap bg-transparent text-[11.5px] text-muted-foreground/80 select-none shrink-0 relative'
       }
       style={isTop ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onContextMenuCapture={(event) => {
@@ -123,7 +123,7 @@ function StatusBarSurfaceContent({
       }}
     >
       {docked && (
-        <div className="flex max-w-full shrink-0 flex-wrap items-center justify-start gap-x-1.5 empty:hidden [&>*]:shrink-0">
+        <div className="flex min-w-0 max-w-full overflow-x-auto scrollbar-none items-center justify-start gap-x-1.5 empty:hidden [&>*]:shrink-0">
           {awake}
           {hostControls}
         </div>

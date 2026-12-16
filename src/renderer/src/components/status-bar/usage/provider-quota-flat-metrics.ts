@@ -13,12 +13,18 @@ export function buildFlatQuotaMetrics(
   maxItems = 3
 ): QuotaCardMetric[] {
   const groups = buildQuotaCardGroups(limits, t)
+  const short = t('modelRoute.quotaFiveHour', '5h')
+  const weekly = t('modelRoute.quotaWeekly', 'Weekly')
   const flattened = groups.flatMap((group) =>
-    group.metrics.map((metric) => ({
-      groupTitle: group.title,
-      metric,
-      label: group.title ? `${group.title} · ${metric.label}` : metric.label
-    }))
+    group.metrics.map((metric) => {
+      const windowLabel =
+        metric.label === short
+          ? t('sidebar.accountQuota.shortLabel', '5h')
+          : metric.label === weekly
+            ? t('sidebar.accountQuota.weeklyLabel', 'Wk')
+            : metric.label
+      return { metric, label: group.title ? `${group.title} ${windowLabel}` : windowLabel }
+    })
   )
   const labelCounts = new Map<string, number>()
   for (const item of flattened) {

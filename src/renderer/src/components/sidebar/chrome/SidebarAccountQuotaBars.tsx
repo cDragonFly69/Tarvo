@@ -13,14 +13,20 @@ const LABEL_KEYS: Record<SidebarQuotaBarWindow, { key: string; fallback: string 
   monthly: { key: 'sidebar.accountQuota.monthlyLabel', fallback: 'Mo' }
 }
 
-function fillClass(window: SidebarQuotaBarWindow, status: WeeklyQuotaStatus): string {
-  if (status === 'exhausted') {
-    return 'bg-destructive'
+const CRITICAL_REMAINING = 2
+const WARNING_REMAINING = 10
+
+export function quotaFillClass(percent: number | null, secondary = false): string {
+  if (percent === null) {
+    return 'bg-muted-foreground/40'
   }
-  if (status === 'low') {
+  if (percent <= CRITICAL_REMAINING) {
+    return 'bg-destructive/65'
+  }
+  if (percent <= WARNING_REMAINING) {
     return 'bg-status-warning'
   }
-  return window === 'short' ? 'bg-foreground dark:bg-foreground/90' : 'bg-muted-foreground'
+  return secondary ? 'bg-muted-foreground' : 'bg-foreground dark:bg-foreground/90'
 }
 
 function trackClass(status: WeeklyQuotaStatus): string {
@@ -29,11 +35,11 @@ function trackClass(status: WeeklyQuotaStatus): string {
     : 'bg-foreground/10 dark:bg-white/10'
 }
 
-function percentClass(status: WeeklyQuotaStatus): string {
-  if (status === 'exhausted') {
+function percentClass(percent: number): string {
+  if (percent <= CRITICAL_REMAINING) {
     return 'font-semibold text-destructive'
   }
-  if (status === 'low') {
+  if (percent <= WARNING_REMAINING) {
     return 'font-medium text-status-warning-text'
   }
   return 'text-worktree-sidebar-foreground/70'
@@ -49,7 +55,7 @@ export function SidebarAccountQuotaBars({
     return null
   }
   return (
-    <span data-sidebar-quota-bars="" className="flex min-w-0 flex-col gap-1.5">
+    <span data-sidebar-quota-bars="" className="flex min-w-0 flex-1 flex-col gap-1.5">
       {bars.map((bar) => {
         const label = LABEL_KEYS[bar.window]
         const width = bar.status === 'exhausted' ? 0 : bar.remainingPercent
@@ -69,7 +75,7 @@ export function SidebarAccountQuotaBars({
             <span
               data-sidebar-quota-track=""
               className={cn(
-                'h-[5px] min-w-0 flex-1 overflow-hidden rounded-full',
+                'h-[4.5px] min-w-0 flex-1 overflow-hidden rounded-full',
                 trackClass(bar.status)
               )}
             >
@@ -77,14 +83,17 @@ export function SidebarAccountQuotaBars({
                 data-sidebar-quota-fill=""
                 className={cn(
                   'block h-full rounded-full transition-[width]',
-                  fillClass(bar.window, bar.status)
+                  quotaFillClass(bar.remainingPercent, bar.window !== 'short')
                 )}
                 style={{ width: `${width}%` }}
               />
             </span>
             <span
               data-sidebar-quota-percent=""
-              className={cn('w-8 shrink-0 text-right tabular-nums', percentClass(bar.status))}
+              className={cn(
+                'w-8 shrink-0 text-right tabular-nums',
+                percentClass(bar.remainingPercent)
+              )}
             >
               {bar.remainingPercent}%
             </span>

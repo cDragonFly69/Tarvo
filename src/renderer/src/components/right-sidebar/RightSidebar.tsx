@@ -308,7 +308,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
         style={{ contain: 'layout style' }}
       >
         <div
-          className="flex flex-col flex-1 bg-sidebar overflow-hidden"
+          className="flex flex-col flex-1 bg-sidebar overflow-hidden right-sidebar-column"
           style={{
             minWidth: isResizing ? RIGHT_SIDEBAR_MIN_WIDTH : renderedRightSidebarWidth,
             borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'

@@ -21,7 +21,10 @@ import { isOwnerNotSetUpPlaceholder } from '../usage/owner-usage-rate-limits'
 import { useTranslate } from '@/i18n/use-translate'
 import { openT3UsageModal } from '@/components/stats/t3-code/T3UsageModal'
 
-export function useStatusBarController(floatingTerminalOpen: boolean) {
+export function useStatusBarController(
+  floatingTerminalOpen: boolean,
+  surface: 'status' | 'accounts' = 'status'
+) {
   const t = useTranslate()
   const floatingTerminalShortcut = useShortcutLabel('floatingTerminal.toggle')
   const localRateLimits = useAppStore((s) => s.rateLimits)
@@ -98,7 +101,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     }
   }, [isRefreshing, remoteOwner, refreshRemote, refreshRateLimits, refreshDetectedAgents])
 
-  if (!statusBarVisible) {
+  if (!statusBarVisible && surface === 'status') {
     return null
   }
 
@@ -200,19 +203,23 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const showFloatingWorkspaceAttentionDot = !floatingTerminalOpen && hasFloatingUnread
 
   // Respect per-item visibility in the roster so its trigger cannot bypass hidden status items.
-  const rosterProviders = [
-    showClaude ? visibleClaude : null,
-    showCodex ? visibleCodex : null,
-    showAntigravity ? visibleAntigravity : null,
-    showOpencodeGo ? visibleOpencodeGo : null,
-    showKimi ? visibleKimi : null,
-    showMiniMax ? visibleMiniMax : null,
-    showGrok ? visibleGrok : null,
-    showCursor ? visibleCursor : null,
-    showZcode ? visibleZcode : null,
-    showMuse ? visibleMuse : null
-  ]
-    .filter((p): p is ProviderRateLimits => p !== null)
+  const providerRows = [
+    [visibleClaude, showClaude],
+    [visibleCodex, showCodex],
+    [visibleAntigravity, showAntigravity],
+    [visibleOpencodeGo, showOpencodeGo],
+    [visibleKimi, showKimi],
+    [visibleMiniMax, showMiniMax],
+    [visibleGrok, showGrok],
+    [visibleCursor, showCursor],
+    [visibleZcode, showZcode],
+    [visibleMuse, showMuse]
+  ] as const
+  const accountProviders = providerRows
+    .map(([provider]) => provider)
+    .filter((provider) => provider !== null)
+  const rosterProviders = providerRows
+    .flatMap(([provider, visible]) => (visible && provider ? [provider] : []))
     // Why: the usage row clips from the end, so placeholders give way first.
     .sort((a, b) => Number(isOwnerNotSetUpPlaceholder(a)) - Number(isOwnerNotSetUpPlaceholder(b)))
 
@@ -270,6 +277,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     petEnabled,
     recordFeatureInteraction,
     remoteOwner,
+    accountProviders,
     rosterProviders,
     setMenuOpen,
     setMenuPoint,

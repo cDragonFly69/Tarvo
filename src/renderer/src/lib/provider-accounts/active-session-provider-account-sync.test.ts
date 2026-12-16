@@ -41,7 +41,7 @@ const { h } = vi.hoisted(() => {
       launchListeners: new Set<(ids: readonly string[] | null) => void>(),
       statusCallbacks: new Map<string, Set<() => void>>(),
       controller: {
-        rosterProviders: [reading('antigravity'), reading('codex'), reading('claude')],
+        accountProviders: [reading('antigravity'), reading('codex'), reading('claude')],
         ownerUsage: {
           owner: {
             target: { kind: 'local' } as {
@@ -250,7 +250,7 @@ function setActiveSession(
 
 function renderActiveHooks(agent: string, includeAntigravity = false) {
   return renderHook(() => ({
-    sidebar: useSidebarAccountSwitcher(false, () => {}),
+    sidebar: useSidebarAccountSwitcher(() => {}),
     composer: useNativeChatCcSwitch(SESSION, agent),
     quota: useActiveSessionQuotaAccounts(),
     antigravity: useAntigravityProviderSources(includeAntigravity, false)
@@ -298,6 +298,17 @@ afterEach(() => {
 })
 
 describe('sidebar account switch synchronizes active composer provider', () => {
+  it('keeps sidebar subscriptions stable across unrelated store writes', () => {
+    let renders = 0
+    renderHook(() => {
+      renders += 1
+      return useSidebarAccountSwitcher(() => {})
+    })
+    const initial = renders
+    act(() => useAppStore.setState({ rightSidebarOpen: !useAppStore.getState().rightSidebarOpen }))
+    expect(renders).toBe(initial)
+  })
+
   it('updates a Codex session route and keeps model and effort', async () => {
     setActiveSession(SESSION, 'codex')
     const cc = installCcSwitch({
@@ -691,7 +702,7 @@ describe('sidebar account switch synchronizes active composer provider', () => {
       canChangeOptions: true
     })
     const { result } = renderHook(() => ({
-      sidebar: useSidebarAccountSwitcher(false, () => {}),
+      sidebar: useSidebarAccountSwitcher(() => {}),
       composer: useNativeChatCcSwitch(SESSION, 'codex'),
       extraCatalog: useCcSwitchProviders('codex')
     }))

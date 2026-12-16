@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import { getUsageProviderAccountsSectionId } from '@/components/status-bar/usage/usage-provider-settings-target'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import {
@@ -36,18 +37,17 @@ function SidebarAccountSwitcherInner({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
-  const state = useSidebarAccountSwitcher(open, setOpen)
+  const state = useSidebarAccountSwitcher(setOpen)
   const {
     now,
     controller,
     hasRoster,
     providers,
     activeProvider,
-    providerAccounts,
+    accountsByProvider,
     currentAccount,
     isRefreshing,
     isSwitching,
-    setSelectedProvider,
     handleOpenChange,
     handleSwitchAccount,
     handleRefresh
@@ -64,7 +64,9 @@ function SidebarAccountSwitcherInner({
   const openProviderAccounts = (provider: ProviderRateLimits['provider']): void => {
     setOpen(false)
     if (controller) {
-      controller.handleOpenProviderAccounts(provider)
+      controller.handleOpenProviderAccounts(
+        getUsageProviderAccountsSectionId(provider) ? provider : null
+      )
       return
     }
     const store = useAppStore.getState()
@@ -82,8 +84,8 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
             title={fullAccountLabel}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
-              open && 'bg-worktree-sidebar-accent'
+              'group flex w-full items-center gap-2.5 rounded-xl border border-worktree-sidebar-foreground/10 bg-white dark:bg-white/5 dark:hover:bg-white/10 px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              open && 'bg-worktree-sidebar-accent dark:bg-white/10'
             )}
           >
             {hasRoster ? (
@@ -96,13 +98,14 @@ function SidebarAccountSwitcherInner({
                   >
                     {primaryAccountName}
                   </span>
-                  <SidebarAccountQuotaBars bars={quotaBars} />
+                  {quotaBars.length > 0 && (
+                    <span className="flex items-center gap-2">
+                      <SidebarAccountQuotaBars bars={quotaBars} />
+                      <SwitchIndicator />
+                    </span>
+                  )}
                 </span>
-                <ChevronsUpDown
-                  data-sidebar-account-switch-indicator=""
-                  className="size-3.5 shrink-0 self-center text-worktree-sidebar-foreground/45"
-                  aria-hidden
-                />
+                {quotaBars.length === 0 && <SwitchIndicator />}
               </>
             ) : (
               <>
@@ -118,11 +121,7 @@ function SidebarAccountSwitcherInner({
                 >
                   {t('sidebar.accountMenu.fallbackName', 'Tavro')}
                 </span>
-                <ChevronsUpDown
-                  data-sidebar-account-switch-indicator=""
-                  className="size-3.5 shrink-0 self-center text-worktree-sidebar-foreground/45"
-                  aria-hidden
-                />
+                <SwitchIndicator />
               </>
             )}
           </button>
@@ -131,16 +130,16 @@ function SidebarAccountSwitcherInner({
           side="top"
           align="start"
           sideOffset={8}
-          className="w-[324px] rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-floating"
+          tone="source-picker"
+          className="w-[360px] max-w-[calc(100vw-1rem)]"
         >
           <SidebarAccountPopoverCard
             providers={providers}
             activeProvider={activeProvider}
-            providerAccounts={providerAccounts}
+            accountsByProvider={accountsByProvider}
             now={now}
             isRefreshing={isRefreshing}
             isSwitching={isSwitching}
-            onSelectProvider={setSelectedProvider}
             onRefresh={handleRefresh}
             onSwitchAccount={handleSwitchAccount}
             onAddAccount={openProviderAccounts}
@@ -148,5 +147,14 @@ function SidebarAccountSwitcherInner({
         </PopoverContent>
       </Popover>
     </div>
+  )
+}
+function SwitchIndicator(): React.JSX.Element {
+  return (
+    <ChevronsUpDown
+      data-sidebar-account-switch-indicator=""
+      className="size-3.5 shrink-0 text-worktree-sidebar-foreground/45 transition-colors group-hover:text-worktree-sidebar-foreground/80"
+      aria-hidden
+    />
   )
 }

@@ -23,26 +23,21 @@ import {
   type ProviderQuotaAccountEntry
 } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import {
-  isProviderQuotaFetchFailed,
-  selectProviderQuotaRingPair
-} from '@/components/status-bar/usage/ProviderQuotaRing'
-import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean) => void) {
+const EMPTY_PROVIDERS: readonly ProviderRateLimits[] = []
+
+export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   const t = useTranslate()
   const now = useNow(60_000)
-  const controller = useStatusBarController(false)
+  const controller = useStatusBarController(false, 'accounts')
   const settings = useAppStore((s) => s.settings)
   const fetchSettings = useAppStore((s) => s.fetchSettings)
   const fetchInactiveCodexAccountUsage = useAppStore((s) => s.fetchInactiveCodexAccountUsage)
   const fetchInactiveClaudeAccountUsage = useAppStore((s) => s.fetchInactiveClaudeAccountUsage)
-  const [selectedProvider, setSelectedProvider] = useState<ProviderRateLimits['provider'] | null>(
-    null
-  )
   const [antigravityAccounts, setAntigravityAccounts] = useState<AntigravityAccountState | null>(
     null
   )
@@ -51,7 +46,7 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
   )
   const { activeSessionId, accounts: sessionActiveAccounts } = useActiveSessionQuotaAccounts()
 
-  const providers = controller?.rosterProviders ?? []
+  const providers = controller?.accountProviders ?? EMPTY_PROVIDERS
   const hasAntigravity = providers.some((item) => item.provider === 'antigravity')
   const hasCodex = providers.some((item) => item.provider === 'codex')
   const hasClaude = providers.some((item) => item.provider === 'claude')
@@ -77,18 +72,6 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       setAntigravityAccounts(next)
     })
   }, [hasAntigravity])
-
-  useEffect(() => {
-    if (hasCodex && open) {
-      void fetchInactiveCodexAccountUsage()
-    }
-  }, [hasCodex, open, fetchInactiveCodexAccountUsage])
-
-  useEffect(() => {
-    if (hasClaude && open) {
-      void fetchInactiveClaudeAccountUsage()
-    }
-  }, [hasClaude, open, fetchInactiveClaudeAccountUsage])
 
   const handleOpenChange = (nextOpen: boolean): void => {
     setOpen(nextOpen)
@@ -212,27 +195,13 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       sessionActiveAccounts[provider]
   )?.provider
   const activeProvider: ProviderRateLimits['provider'] =
-    open && selectedProvider && providers.some((p) => p.provider === selectedProvider)
-      ? selectedProvider
-      : (sessionProvider ??
-        (providers.some((p) => p.provider === 'antigravity')
-          ? 'antigravity'
-          : (providers[0]?.provider ?? 'codex')))
+    sessionProvider ?? (hasAntigravity ? 'antigravity' : (providers[0]?.provider ?? 'codex'))
   const activeProviderRateLimits =
     providers.find((p) => p.provider === activeProvider) ?? providers[0] ?? fallbackRateLimits
-  const providerAccounts: ProviderQuotaAccountEntry[] = hasRoster
-    ? (accountsByProvider[activeProvider] ?? [
-        {
-          id: activeProvider,
-          label: getProviderDisplayName(activeProvider),
-          isActive: true,
-          rateLimits: activeProviderRateLimits
-        }
-      ])
-    : []
+  const providerAccounts = accountsByProvider[activeProvider]
   const currentAccount: ProviderQuotaAccountEntry = hasRoster
-    ? (providerAccounts.find((entry) => entry.isActive) ??
-      providerAccounts[0] ?? {
+    ? (providerAccounts?.find((entry) => entry.isActive) ??
+      providerAccounts?.[0] ?? {
         id: activeProvider,
         label: getProviderDisplayName(activeProvider),
         isActive: true,
@@ -245,30 +214,17 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
         canSwitch: false,
         rateLimits: fallbackRateLimits
       }
-  const activeRingPair = selectProviderQuotaRingPair(currentAccount.rateLimits)
-  const activeRingFailed = isProviderQuotaFetchFailed(currentAccount.rateLimits)
-  const primaryUsedPercent = activeRingPair.outerUsedPercent ?? activeRingPair.innerUsedPercent
-  const remainingPercent =
-    hasRoster && activeRingPair.hasReading && primaryUsedPercent !== null
-      ? Math.max(0, Math.min(100, Math.round(100 - primaryUsedPercent)))
-      : null
 
   return {
     now,
     controller,
     providers,
     hasRoster,
-    hasAntigravity,
     activeProvider,
-    activeProviderRateLimits,
-    providerAccounts,
+    accountsByProvider,
     currentAccount,
-    activeRingPair,
-    activeRingFailed,
-    remainingPercent,
     isRefreshing: controller?.isRefreshing ?? false,
     isSwitching: switchingProvider !== null,
-    setSelectedProvider,
     handleOpenChange,
     handleSwitchAccount,
     handleRefresh: () => {

@@ -145,7 +145,7 @@ function NativeChatComposerWorkspaceMetrics({
     <div
       data-composer-workspace=""
       data-composer-workspace-footer=""
-      className="@container mt-1 flex h-6 min-h-6 shrink-0 min-w-0 items-center justify-center px-3 py-0 text-2xs leading-4 text-chat-foreground-faint"
+      className="@container workspace-bottom-row flex shrink-0 min-w-0 items-center justify-center px-3 py-0 text-2xs leading-4 text-chat-foreground-faint"
     >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
         {hostId && (

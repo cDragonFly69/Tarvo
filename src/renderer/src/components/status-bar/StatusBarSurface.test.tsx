@@ -79,9 +79,11 @@ describe('StatusBarSurface bottom placement', () => {
     const group = remote.parentElement
     assert.isNotNull(group)
     expect(group.classList.contains('justify-start')).toBe(true)
-    expect(group.classList.contains('shrink-0')).toBe(true)
-    expect(group.classList.contains('flex-wrap')).toBe(true)
-    expect(group.closest('.ml-auto, .overflow-x-auto')).toBeNull()
+    expect(group.classList.contains('flex-wrap')).toBe(false)
+    expect(
+      group.closest('[data-tavro-status-bar]')?.classList.contains('workspace-bottom-row')
+    ).toBe(true)
+    expect(group.contains(screen.getByText('Optional plugin'))).toBe(false)
     expect([...group.querySelectorAll('button')]).toEqual([
       screen.getByRole('button', { name: 'Awake status' }),
       screen.getByRole('button', { name: 'Resources' }),
@@ -96,6 +98,7 @@ describe('StatusBarSurface bottom placement', () => {
     const bar = container.querySelector<HTMLElement>('[data-tavro-status-bar]')
     expect(bar).not.toBeNull()
     expect(bar?.getAttribute('data-status-bar-placement')).toBe('bottom')
+    expect(bar?.classList.contains('mb-1')).toBe(true)
     expect(bar?.hasAttribute('data-status-bar-floating')).toBe(false)
     expect(bar?.className).toContain('pr-14')
     expect(screen.getByRole('button', { name: 'Awake status' })).toBeTruthy()
