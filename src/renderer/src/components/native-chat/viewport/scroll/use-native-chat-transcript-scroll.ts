@@ -6,10 +6,8 @@ import { useNativeChatTranscriptResize } from './use-native-chat-transcript-resi
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { UIEventHandler } from 'react'
 import {
-  distanceFromBottom,
   geometryOf,
   hasMeasurableViewport,
-  NATIVE_CHAT_FOLLOW_REARM_PX,
   nextFollowingEnd,
   shouldShowJumpToLatest,
   type ScrollGeometry
@@ -48,7 +46,6 @@ export function useNativeChatTranscriptScroll({
   const {
     performApplicationScroll,
     observeVisibility,
-    readerAtEnd,
     settleReaderReturn,
     returnToEndImmediately,
     cancelPendingReturnToEnd
@@ -56,7 +53,6 @@ export function useNativeChatTranscriptScroll({
   const detachedScrollTopRef = useRef<number | null>(null)
   const isVisibleRef = useRef(isVisible)
   const previousIsVisibleRef = useRef(isVisible)
-  const previousDistanceFromEndRef = useRef(Number.POSITIVE_INFINITY)
 
   const syncScrollState = useCallback((): ScrollGeometry | null => {
     const element = scrollRef.current
@@ -75,7 +71,7 @@ export function useNativeChatTranscriptScroll({
     onLeaveEnd?.()
     const element = scrollRef.current
     if (element) {
-      previousDistanceFromEndRef.current = distanceFromBottom(geometryOf(element))
+      previousGeometryRef.current = geometryOf(element)
     }
     // Replace a pending virtualizer target before the browser applies the gesture.
     reconcileReaderScroll(true)
@@ -124,11 +120,10 @@ export function useNativeChatTranscriptScroll({
         following: followingRef.current,
         programmatic,
         geometry,
-        previousDistanceFromEnd: previousDistanceFromEndRef.current,
+        previous: previousGeometryRef.current,
         settling: isAlignPending()
       })
       reconcileReaderScroll(false)
-      previousDistanceFromEndRef.current = distanceFromBottom(geometry)
       syncScrollState()
       settleReaderReturn(geometry, programmatic)
     },
@@ -202,7 +197,6 @@ export function useNativeChatTranscriptScroll({
           const offset = detachedScrollTopRef.current
           performApplicationScroll(() => restoreScrollOffset(offset))
         }
-        followingRef.current = readerAtEnd(NATIVE_CHAT_FOLLOW_REARM_PX)
       }
       syncScrollState()
       return
@@ -215,7 +209,6 @@ export function useNativeChatTranscriptScroll({
     itemCount,
     isWorking,
     performApplicationScroll,
-    readerAtEnd,
     observeVisibility,
     restoreScrollOffset,
     showsTailRow,

@@ -1,0 +1,320 @@
+{
+  "sse": {
+    "following": {
+      "count": 96,
+      "start": {
+        "i": 0,
+        "y": 521460,
+        "h": 521992,
+        "gap": 0,
+        "top": 76.96875
+      },
+      "end": {
+        "i": 111,
+        "y": 525877,
+        "h": 526409,
+        "gap": 0,
+        "top": 76.96875
+      },
+      "span": 4417,
+      "maxGap": 1,
+      "reversals": [],
+      "viewTops": [
+        76.96875
+      ],
+      "monotonic": true
+    },
+    "expanded": {
+      "y": 526387,
+      "gap": 0
+    },
+    "reading": {
+      "count": 1,
+      "start": {
+        "i": 0,
+        "y": 525937,
+        "h": 526919,
+        "gap": 450,
+        "top": 76.96875
+      },
+      "end": {
+        "i": 16,
+        "y": 525937,
+        "h": 526965,
+        "gap": 496,
+        "top": 76.96875
+      },
+      "span": 0,
+      "maxGap": 496,
+      "reversals": [],
+      "viewTops": [
+        76.96875
+      ],
+      "monotonic": true
+    },
+    "collapsed": {
+      "y": 525923,
+      "gap": 0
+    },
+    "regrown": {
+      "count": 24,
+      "start": {
+        "i": 0,
+        "y": 525923,
+        "h": 526455,
+        "gap": 0,
+        "top": 76.96875
+      },
+      "end": {
+        "i": 39,
+        "y": 525923,
+        "h": 527536,
+        "gap": 1081,
+        "top": 76.96875
+      },
+      "span": 0,
+      "maxGap": 1081,
+      "reversals": [],
+      "viewTops": [
+        76.96875
+      ],
+      "monotonic": true
+    }
+  },
+  "botPicker": {
+    "standard": {
+      "light": {
+        "measurement": {
+          "dialog": {
+            "left": 12,
+            "top": 90,
+            "right": 684,
+            "bottom": 554,
+            "width": 672,
+            "height": 464
+          },
+          "viewport": {
+            "width": 1100,
+            "height": 840
+          },
+          "overflow": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "margins": {
+            "left": 12,
+            "top": 90,
+            "right": 416,
+            "bottom": 286
+          },
+          "sourceName": {
+            "width": 110.90625,
+            "height": 17.5,
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "scrollWidth": 111,
+            "clientWidth": 111,
+            "insideColumn": true,
+            "text": "Development API"
+          },
+          "sourceColumn": {
+            "width": 268,
+            "scrollable": false,
+            "overflowY": "auto",
+            "heading": "API 供应商与订阅账号"
+          },
+          "sourceRowWidth": 251,
+          "modelColumnWidth": 325,
+          "noHorizontalOverflow": true,
+          "modelOptions": [
+            "GPT-5.5",
+            "GPT-5.6 Sol",
+            "GPT-5.6 Terra",
+            "GPT-5.6 Luna",
+            "GPT-5.2 Codex"
+          ],
+          "rowText": "Development API可用2 个模型"
+        },
+        "afterSource": {
+          "model": "custom-model",
+          "providerId": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "afterModel": {
+          "model": "second-model",
+          "providerId": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "dark": {
+        "measurement": {
+          "dialog": {
+            "left": 12,
+            "top": 90,
+            "right": 684,
+            "bottom": 554,
+            "width": 672,
+            "height": 464
+          },
+          "viewport": {
+            "width": 1100,
+            "height": 840
+          },
+          "overflow": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "margins": {
+            "left": 12,
+            "top": 90,
+            "right": 416,
+            "bottom": 286
+          },
+          "sourceName": {
+            "width": 110.90625,
+            "height": 17.5,
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "scrollWidth": 111,
+            "clientWidth": 111,
+            "insideColumn": true,
+            "text": "Development API"
+          },
+          "sourceColumn": {
+            "width": 268,
+            "scrollable": false,
+            "overflowY": "auto",
+            "heading": "API 供应商与订阅账号"
+          },
+          "sourceRowWidth": 251,
+          "modelColumnWidth": 325,
+          "noHorizontalOverflow": true,
+          "modelOptions": [
+            "GPT-5.5",
+            "GPT-5.6 Sol",
+            "GPT-5.6 Terra",
+            "GPT-5.6 Luna",
+            "GPT-5.2 Codex"
+          ],
+          "rowText": "Development API可用2 个模型"
+        },
+        "afterSource": {
+          "model": "custom-model",
+          "providerId": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "afterModel": {
+          "model": "second-model",
+          "providerId": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    "longName": {
+      "dialog": {
+        "left": 12,
+        "top": 90,
+        "right": 684,
+        "bottom": 554,
+        "width": 672,
+        "height": 464
+      },
+      "viewport": {
+        "width": 1100,
+        "height": 840
+      },
+      "overflow": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "margins": {
+        "left": 12,
+        "top": 90,
+        "right": 416,
+        "bottom": 286
+      },
+      "sourceName": {
+        "width": 199,
+        "height": 52.5,
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "scrollWidth": 199,
+        "clientWidth": 199,
+        "insideColumn": true,
+        "text": "团队订阅账号 · Google Workspace 企业版（长名称换行验证）"
+      },
+      "sourceColumn": {
+        "width": 268,
+        "scrollable": false,
+        "overflowY": "auto",
+        "heading": "API 供应商与订阅账号"
+      },
+      "sourceRowWidth": 251,
+      "modelColumnWidth": 325,
+      "noHorizontalOverflow": true,
+      "modelOptions": [
+        "GPT-5.5",
+        "GPT-5.6 Sol",
+        "GPT-5.6 Terra",
+        "GPT-5.6 Luna",
+        "GPT-5.2 Codex"
+      ],
+      "rowText": "团队订阅账号 · Google Workspace 企业版（长名称换行验证）可用2 个模型"
+    },
+    "narrow": {
+      "dialog": {
+        "left": 12,
+        "top": 90,
+        "right": 508,
+        "bottom": 408,
+        "width": 496,
+        "height": 318
+      },
+      "viewport": {
+        "width": 520,
+        "height": 420
+      },
+      "overflow": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "margins": {
+        "left": 12,
+        "top": 90,
+        "right": 12,
+        "bottom": 12
+      },
+      "sourceName": {
+        "width": 110.90625,
+        "height": 17.5,
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "scrollWidth": 111,
+        "clientWidth": 111,
+        "insideColumn": true,
+        "text": "Development API"
+      },
+      "sourceColumn": {
+        "width": 494,
+        "scrollable": false,
+        "overflowY": "auto",
+        "heading": "API 供应商与订阅账号"
+      },
+      "sourceRowWidth": 478,
+      "modelColumnWidth": 494,
+      "noHorizontalOverflow": true,
+      "modelOptions": [
+        "GPT-5.5",
+        "GPT-5.6 Sol",
+        "GPT-5.6 Terra",
+        "GPT-5.6 Luna",
+        "GPT-5.2 Codex"
+      ],
+      "rowText": "Development API可用2 个模型"
+    }
+  }
+}

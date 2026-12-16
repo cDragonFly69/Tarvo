@@ -1,5 +1,10 @@
 // A bot's general settings, one subpage each: its agent and model, and its permissions.
+import { useState } from 'react'
 import { Check } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { applyBotLaunchToHomeChat } from '@/components/bots/bot-home-model-sync'
+import { isCcSwitchApp } from '../../../../../shared/cc-switch/cc-switch-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { toast } from 'sonner'
 import { useConfirmBotAgentSwitch } from '@/components/bots/bot-home-chat-confirm'
 import { useBotAgentMenu } from '@/components/bots/use-bot-agent-choices'
@@ -39,18 +44,28 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
   const defaultModelHint = useBotSettingsModel(bot, worktreeId)
   const confirmAgentSwitch = useConfirmBotAgentSwitch()
+  const [saving, setSaving] = useState(false)
+  const [syncError, setSyncError] = useState<string>()
+  const localModel = bot.hostId === LOCAL_EXECUTION_HOST_ID && isCcSwitchApp(bot.agent)
   // The permission has its own subpage; the picker sets the agent and what it runs on.
-  const setAgentSetup = async ({ agent, launch }: BotAgentSetup): Promise<void> => {
+  const save = async ({ agent, launch }: BotAgentSetup): Promise<void> => {
     if (agent === bot.agent) {
-      if (
-        bot.configurationProblems?.launch ||
-        JSON.stringify(launch) !== JSON.stringify(bot.launch)
-      ) {
-        if (!(await update({ launch: launch ?? null }))) {
-          throw new Error(
-            t('bots.modelSource.saveFailed', 'Could not save the bot’s model selection.')
-          )
-        }
+      const changed =
+        bot.configurationProblems?.launch || JSON.stringify(launch) !== JSON.stringify(bot.launch)
+      const saved = changed ? await update({ launch: launch ?? null }) : bot
+      if (!saved) {
+        throw new Error(
+          t('bots.modelSource.saveFailed', 'Could not save the bot’s model selection.')
+        )
+      }
+      const sessionId = saved.chatSessionId
+      if (!sessionId || !localModel || !launch || saved.agent !== agent) {
+        return
+      }
+      try {
+        await applyBotLaunchToHomeChat(sessionId, launch)
+      } catch (cause) {
+        setSyncError(botErrorMessage(cause))
       }
       return
     }
@@ -63,16 +78,30 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
     // The Home Chat starts fresh now, not on its next message, so its tab already runs the new agent.
     await openBotChat(bot).catch((error: unknown) => toast.error(botErrorMessage(error)))
   }
+  const setAgentSetup = async (setup: BotAgentSetup) => {
+    setSaving(true)
+    setSyncError(undefined)
+    try {
+      await save(setup)
+    } finally {
+      setSaving(false)
+    }
+  }
   return (
     <SettingsInsetGroup>
       <div className="flex flex-col gap-2 px-3 py-2.5">
         <div className="min-w-0 text-[13px]">
           <div className="font-medium leading-[18px]">{t('settings.bots.agent', 'Agent')}</div>
           <p className="text-xs leading-4 text-muted-foreground">
-            {t(
-              'settings.bots.agentModelDescription',
-              'Used for bot conversations and automations. A new model applies to new conversations; the Home Chat keeps its current one.'
-            )}
+            {localModel && bot.chatSessionId
+              ? t(
+                  'settings.bots.syncHomeModel',
+                  'Sets the default for new conversations and automations. Explicit model choices also apply to the next Home Chat message.'
+                )
+              : t(
+                  'settings.bots.agentModelDescription',
+                  'Sets the default for new conversations and automations.'
+                )}
           </p>
         </div>
         <BotAgentLaunchPicker
@@ -82,8 +111,24 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
           worktreeId={worktreeId}
           defaultModelHint={defaultModelHint}
           withPermission={false}
+          disabled={saving}
           onChange={setAgentSetup}
         />
+        {syncError && (
+          <div role="alert" className="wrap-anywhere text-xs text-destructive">
+            {t('settings.bots.homeModelFailed', 'Default saved. Home Chat could not switch.')}{' '}
+            {syncError}
+            <Button
+              type="button"
+              variant="link"
+              size="inlineText"
+              disabled={saving}
+              onClick={() => void setAgentSetup(bot)}
+            >
+              {t('settings.bots.retryHomeModel', 'Retry Home Chat sync')}
+            </Button>
+          </div>
+        )}
       </div>
     </SettingsInsetGroup>
   )

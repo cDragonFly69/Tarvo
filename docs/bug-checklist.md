@@ -164,6 +164,28 @@
   - `ccSwitch.select` 清空路由时必须同时考虑 `nativeModel` 与 `nativeEffort` 的恢复；本地 CC Switch 路由 API 只服务本机 local 会话，远端 host / 多端会话需走对应 host RPC，不得向本地接口传入远端 sessionId。
 ---
 
+### BUG-040：Bot 设置模型配置弹窗点击选择无响应、与主模型选择器不同步且浮层越界截断
+
+- **状态**：已修复
+- **分类**：Bot 设置 / 模型路由选择 / Home Chat 同步 / 浮层布局
+- **现象**：Bot 右侧「设置 → 详情 → 智能体 → API 提供商与模型」中点击提供商、订阅账号或模型后无响应，顶部展示与主聊天底部模型选择器各说各话；浮层在窄右栏打开时过宽过高、底部溢出视口被裁切，中间列账号/提供商名称被完全截断只剩「可用 1 个模型」。
+- **根因**：
+  1. `NativeChatModelRoutePicker.chooseSource` 在 `currentValue` 为空（Bot 尚未选模型）时直接返回，切换提供商又沿用旧模型 id，点击来源不触发 `onSelect`。
+  2. `BotApiModelPicker` 只读取 `catalog.providers` 与 `route.state`，不加载 Antigravity 账号源和模型目录；`BotAgentLaunchPicker.onPick` 在已有 `ccSwitch` 路由时强制保留旧 `launch`，并设置 `setupDisabled` 屏蔽 setup 编辑，导致模型/思考等级选择被丢弃。
+  3. Bot 设置保存后只写 `bots.update`，没有调用 `ccSwitch.select` 同步该 Bot 的 Home Chat 会话；主聊天选模型后也没有回写 Bot 默认 `launch`；原生模型思考等级重置为默认时后端校验不接受 `nativeEffort: 'default'`。
+  4. 浮层固定 `w-[min(34rem,...)]` 且内部固定 `h-[min(28rem,60vh)]`，没有可用高度约束；中间列 `w-1/3` 且名称 `truncate`，长账号名被状态与模型数徽标挤到 0 宽。
+- **修复方案**：
+  - `NativeChatModelRoutePicker.chooseSource` 无条件选中目标来源并选择该来源首个已配置/可用模型；`BotApiModelPicker` 合并 Antigravity 账号源与模型目录，统一用 `botLaunchForModel` 生成 launch；`BotAgentLaunchPicker` 在保留 ccSwitch 路由时仍采用新的模型与思考等级。
+  - 新增 `botHomeModelSelection`、`bot-home-model-sync.ts`：Bot 设置保存后调用 `ccSwitch.select` 并发布 selection 事件刷新主聊天；`useNativeChatCcSwitch.select` 成功后将选择回写所属 Bot 的默认 launch；`ccSwitch:select` 与 `applySessionCcSwitchRoute` 支持带 `modelPicked` 的默认 effort 重置。
+  - 浮层改为 `align="end"`、`collisionPadding={12}`、可用宽高限制（`--radix-popover-content-available-width/height`）与内部滚动；中间列 40%/`max-w-72`，窄视口改为纵向布局并恢复单行弹性源列表；紧凑源列表名称换行完整显示。
+- **回归测试**：`src/shared/bots/bot-launch-route.test.ts`、`src/main/cc-switch/cc-switch-session-policy.test.ts`、`src/renderer/src/components/bots/bot-home-model-sync.test.ts`；无头验证 `docs/reports/assets/2026-12-16-sse-jitter-and-bot-settings-model-sync/verify.mjs`（浅/深色与窄视口浮层 0 越界、名称宽度与换行、点击来源/模型后状态立即更新）；详见[交付报告](reports/2026-12-16-sse-jitter-and-bot-settings-model-sync.md)。
+- **重构注意事项**：
+  - Bot 默认模型与 Home Chat 会话路由必须通过同一 `botLaunchForModel`/`botHomeModelSelection` 映射双向同步，不能再由两个入口各自维护选择状态。
+  - 模型弹窗在窄栏与窄视口必须同时满足可用宽高约束、内部滚动、来源名称可读；新增提供商来源时不得绕过 `NativeChatModelSourceList` 的紧凑可换行约束。
+  - 给 `ccSwitch.select` 增加字段时必须同步更新主进程 IPC 校验与 `applySessionCcSwitchRoute` 的 effort 重置规则。
+
+---
+
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
 
 ### BUG-004：Bot 需要用户确认（`Needs you`）提示消息前端出现延迟很慢
@@ -662,3 +684,24 @@
 - **重构注意事项**：
   - 主进程以后新增任何 Electron HTTP 请求必须使用 `fetchWithSessionProxyLogin` 或 `createProxyLoginRequest`，不得直接调用裸 `net.fetch`／`net.request`；静态回归测试会阻止遗漏。
   - 本地捕获凭据属于每个会话的代理登录凭据，必须继续通过 `getElectronProxyCredentialsForChallenge` 提供，禁止把 token 直接拼进 Electron `proxyRules`、日志或面板。
+
+---
+
+## 十、原生聊天滚动与视图稳定性（Native Chat Viewport & Scroll）
+
+### BUG-041：SSE 流式输出时聊天窗口垂直抖动、滚动回弹，回看历史时被强拉回底部
+
+- **状态**：已修复
+- **分类**：原生聊天 / 虚拟列表滚动 / SSE 流式输出
+- **现象**：SSE 逐字/逐块输出时聊天窗口垂直抖动、滚动条反复跳动、视口容器位置漂移；用户向上滚动查看历史时会被重新拉回底部，或在思考/工具区块收拢后恢复输出时位置跳变。
+- **根因**：
+  1. 流式增量频繁触发行高测量，虚拟列表 `shouldAdjustScrollPositionOnItemSizeChange` 与 `scrollToFn` 在跟底期间仍按估算高度写入滚动修正，与 ResizeObserver 的底部 pin 竞争，产生反向 `scrollTop` 写入与虚拟核心 reconcile 循环。
+  2. `nextFollowingEnd` 只比较 `distanceFromBottom` 是否增大来决定重新吸附；内容收拢或视口变高触发浏览器被动 clamp 到尾部时，会被误判为读者回到底部，后续流式增长时强行跟随造成回弹。
+  3. 隐藏/显示或尺寸变化时依赖当前距离重新吸附，同样会在被动 clamp 场景重新绑定跟底。
+- **修复方案**：
+  - `use-native-chat-transcript-window.ts`：跟底时忽略虚拟列表的估算高度滚动修正与 `shouldAdjustScrollPositionOnItemSizeChange`，由 ResizeObserver 在最终布局上直接 pin 底部；保留滚回历史、prepend 锚定与跳转 settle 行为。
+  - `native-chat-autoscroll.ts` / `use-native-chat-transcript-scroll.ts`：`nextFollowingEnd` 改为比较 `previous` 几何，仅当 `scrollTop` 实际上行且接近尾部时重新吸附；移除隐藏/显示与被动 clamp 后按距离重新吸附。
+- **回归测试**：`src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-bottom-scroll-stability.test.tsx`（含 120 次高频流式追加单调增长、零反向写入、零 `scrollTo` 循环，以及被动 clamp 后保持脱离）；无头验证 `docs/reports/assets/2026-12-16-sse-jitter-and-bot-settings-model-sync/verify.mjs`（96 次流式追加 reversals=0、maxGap=1、viewTop 不变；回看时 span=0；收拢再增长 span=0）；详见[交付报告](reports/2026-12-16-sse-jitter-and-bot-settings-model-sync.md)。
+- **重构注意事项**：
+  - 跟底滚动只能由最终布局的 ResizeObserver 或显式 pin 单一路径写入；虚拟列表估算尺寸不得在跟底时同时修改 `scrollTop`。
+  - 重新吸附必须要求读者实际朝底部滚动（`scrollTop` 上行）；禁止仅凭 `distanceFromBottom` 变小或归零判定用户回到底部，避免浏览器被动 clamp 把脱离的读者重新拉回。

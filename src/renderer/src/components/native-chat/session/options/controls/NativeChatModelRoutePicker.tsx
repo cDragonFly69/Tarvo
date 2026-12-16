@@ -1,17 +1,14 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
 import { cn } from '@/lib/class-names'
-import type {
-  SessionOptionSelectChoice,
-  SessionOptionsCliUpdate
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { AgentSessionModelOption } from '../../../../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
+import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import type {
   CcSwitchApp,
-  CcSwitchCatalogError,
-  CcSwitchNativeAccount,
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type { NativeChatModelRoutePickerProps } from './native-chat-model-route-picker-props'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import {
@@ -21,9 +18,7 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { NativeChatModelSourceList } from './NativeChatModelSourceList'
-import type { NativeChatSourceBrowse } from './NativeChatModelSources'
 import { antigravityGatewayAccountId } from '../../../../../../../shared/cc-switch/cc-switch-subscriptions'
-import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
   useCcSwitchModelCatalog,
   useOfficialModelCatalog
@@ -34,47 +29,13 @@ import { NativeChatModelCatalogState } from './NativeChatModelCatalogState'
 import { providerSuppliesOwnModels, resolveModelChoices } from './native-chat-model-choices'
 import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 
-export function NativeChatModelRoutePicker(props: {
-  app?: ModelRouteClientApp
-  choices: readonly SessionOptionSelectChoice[]
-  catalog?: ReturnType<typeof useOfficialModelCatalog>
-  antigravityModels?: {
-    models: readonly AgentSessionModelOption[]
-    loading: boolean
-    error: CcSwitchCatalogError | null
-    refresh: () => void
-  }
-  currentValue: string | undefined
-  currentProvider?: string
-  client?: {
-    value: ModelRouteClientApp
-    current: ModelRouteClientApp
-  }
-  providers: readonly CcSwitchProvider[]
-  canUseNative: boolean
-  canChangeRoute: boolean
-  canChangeCurrentRouteOptions?: boolean
-  readOnlyReason: string | null
-  nativeReadOnlyReason?: string | null
-  nativeAccount?: CcSwitchNativeAccount
-  onManageAccount?: () => void
-  sourceError?: string | null
-  onRefresh?: () => void
-  busy: boolean
-  cliUpdate?: SessionOptionsCliUpdate
-  onSelect: (model: string, provider?: CcSwitchProvider, sourceOnly?: boolean) => Promise<void>
-  onStartChat?: (model: string, provider?: CcSwitchProvider) => Promise<void>
-  surface?: 'combined' | 'models'
-  browse?: NativeChatSourceBrowse | null
-  onBrowseSources?: () => void
-  onBrowseBrand?: (brand: NativeChatModelBrand) => void
-  availableBrands?: ReadonlySet<NativeChatModelBrand>
-  footer?: ReactNode
-  footerReadOnlyReason?: string | null
-  railFooter?: ReactNode
-}): React.JSX.Element {
+export function NativeChatModelRoutePicker(
+  props: NativeChatModelRoutePickerProps
+): React.JSX.Element {
   const t = useTranslate()
   const surface = props.surface ?? 'combined'
+  const rateLimits = useAppStore((state) => (surface === 'combined' ? state.rateLimits : null))
+  const settings = useAppStore((state) => (surface === 'combined' ? state.settings : null))
   const app = props.client?.value ?? props.app
   const initialBrand = nativeChatModelBrand(props.currentValue)
   const [brand, setBrand] = useState<NativeChatModelBrand>(
@@ -233,19 +194,25 @@ export function NativeChatModelRoutePicker(props: {
     }
     setChosenProviderId(next?.id ?? null)
     setError(null)
-    if (
-      !currentClient ||
-      !props.currentValue ||
-      !props.canChangeRoute ||
-      busy ||
-      next?.unavailableReason
-    ) {
+    if (!currentClient || !props.canChangeRoute || next?.unavailableReason) {
+      return
+    }
+    const models = next?.models.length ? next.models : next?.catalogSnapshot?.models
+    const current = props.currentValue
+    const model =
+      models?.length && !models.some((entry) => entry.id === current)
+        ? (models.find((entry) => entry.configured) ?? models[0])?.id
+        : (current ?? props.choices[0]?.value)
+    if (!model) {
       return
     }
     setSaving(true)
     void props
-      .onSelect(props.currentValue, next, true)
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)))
+      .onSelect(model, next, true)
+      .catch((cause: unknown) => {
+        setChosenProviderId(undefined)
+        setError(cause instanceof Error ? cause.message : String(cause))
+      })
       .finally(() => setSaving(false))
   }
   const choose = (model: string): void => {
@@ -265,25 +232,41 @@ export function NativeChatModelRoutePicker(props: {
           'flex min-h-0 flex-1 overflow-hidden',
           surface === 'models'
             ? 'max-h-(--radix-popover-content-available-height)'
-            : 'h-[min(28rem,60vh)] divide-x divide-border'
+            : 'divide-x divide-border max-[560px]:flex-col max-[560px]:divide-x-0 max-[560px]:divide-y'
         )}
         aria-label={t('modelRoute.catalogLabel', 'Models and API providers')}
       >
         {surface === 'combined' && (
           <>
-            <NativeChatModelRouteSidebar
-              available={new Set(MODEL_BRAND_ORDER)}
-              brand={catalogBrand}
-              busy={busy}
-              onBrand={(next) => {
-                if (next !== 'all') {
-                  setBrand(next)
-                }
-                setError(null)
-              }}
-            />
-            <div className="w-1/3 min-w-28 max-w-44 shrink-0 overflow-y-auto p-2 scrollbar-sleek">
+            <div className="flex shrink-0 max-[560px]:hidden">
+              <NativeChatModelRouteSidebar
+                available={new Set(MODEL_BRAND_ORDER)}
+                brand={catalogBrand}
+                busy={busy}
+                onBrand={(next) => {
+                  if (next !== 'all') {
+                    setBrand(next)
+                  }
+                  setError(null)
+                }}
+              />
+            </div>
+            <div className="w-[40%] max-w-72 shrink-0 overflow-y-auto overscroll-contain p-2 scrollbar-sleek max-[560px]:h-auto max-[560px]:max-h-[60%] max-[560px]:w-full max-[560px]:max-w-none">
               <NativeChatModelSourceList
+                compact
+                app={app}
+                rateLimitsFor={
+                  app
+                    ? (source) =>
+                        resolveProviderSourceRateLimits({
+                          app,
+                          provider: source,
+                          rateLimits,
+                          settings
+                        })
+                    : undefined
+                }
+                onRetryRefresh={refreshModels}
                 heading={t('modelRoute.sources', 'API providers and subscriptions')}
                 providers={suppliers}
                 showNative

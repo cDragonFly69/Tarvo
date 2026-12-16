@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { publishCcSwitchSelection, useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
-import { openModelRouteChat } from '@/lib/agent-session/launch/open-model-route-chat'
 import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
 import {
   getStructuredLaunchStateBySessionId,
   subscribeStructuredAgentLaunchStatus
 } from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
-import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import {
   clearPendingProviderAccountSwitch,
@@ -22,6 +20,8 @@ import {
   type CcSwitchSelection
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
+import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
 
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
@@ -156,6 +156,9 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     })
     const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
       if (event.kind === 'session-route-changed') {
+        if (event.sessionId === sessionId && !writing.current) {
+          read(false)
+        }
         return
       }
       if (event.provider !== app && event.sessionId !== sessionId) {
@@ -209,7 +212,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           ...(modelPicked ? { modelPicked } : {})
         })
       )
-      .then((next) => {
+      .then(async (next) => {
         if (current.current !== sessionId) {
           throw new Error('会话已经切换，请在原会话检查选择。')
         }
@@ -218,6 +221,16 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         publishCcSwitchSelection(sessionId, next)
         setSelectionError(null)
         publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
+        const model = next.route?.model ?? nativeModel
+        if (app && model) {
+          await syncHomeBotLaunchFromSession({
+            sessionId,
+            app,
+            model,
+            providerId: next.route?.providerId,
+            effort: next.route?.effort ?? nativeEffort
+          })
+        }
       })
       .catch((cause: unknown) => {
         const error = message(cause)
@@ -259,30 +272,15 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       if (!sessionId || current.current !== sessionId) {
         throw new Error('当前会话暂时不能创建新的模型会话。')
       }
-      if (client === 'antigravity') {
-        if (route) {
-          await openModelRouteChat(sessionId, 'antigravity', route, model, effort)
-          return
-        }
-        if (antigravityAccountId) {
-          await callAntigravityAccounts(
-            { kind: 'local' },
-            { runtime: 'host' },
-            'Select',
-            antigravityAccountId
-          )
-        }
-        await openModelRouteChat(sessionId, 'antigravity', null, model, effort)
-        return
-      }
-      if (client === 'dsh') {
-        await openModelRouteChat(sessionId, 'dsh', null, model, effort)
-        return
-      }
-      if (!api && !window.api?.ccSwitch) {
-        throw new Error('当前会话暂时不能创建新的模型会话。')
-      }
-      await openModelRouteChat(sessionId, client, route, model, effort)
+      await startNativeChatModelRoute({
+        sessionId,
+        hasApi: Boolean(api || window.api?.ccSwitch),
+        client,
+        route,
+        model,
+        antigravityAccountId,
+        effort
+      })
     }
   }
 }

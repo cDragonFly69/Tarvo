@@ -5,6 +5,8 @@ import { parseStructuredLaunchSeedOptions } from '../native-chat/input/session-o
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../agent-launch/permissions/agent-chat-permission-mode'
 import { encodeStructuredAgentSessionOptionValue } from '../agent-session/options/selection/structured-agent-session-option-codec'
 import { isCcSwitchRoute, type CcSwitchRoute } from '../cc-switch/cc-switch-types'
+import type { CcSwitchApi, CcSwitchApp } from '../cc-switch/cc-switch-types'
+import { antigravityGatewayAccountId } from '../cc-switch/cc-switch-subscriptions'
 
 const ChoiceValue = z
   .string()
@@ -40,6 +42,45 @@ export const BotLaunchSchema = z
   )
 
 export type BotLaunch = z.infer<typeof BotLaunchSchema>
+
+/** Native Antigravity owns its account. Only other clients bind it through the gateway. */
+export function botLaunchForModel(
+  previous: BotLaunch | undefined,
+  app: CcSwitchApp,
+  model: string,
+  providerId: string | undefined,
+  effort: string | undefined
+): BotLaunch {
+  const options = previous?.model === model ? { ...previous.options } : {}
+  delete options.effort
+  const routed = providerId && !(app === 'antigravity' && antigravityGatewayAccountId(providerId))
+  if (!routed && effort) {
+    options.effort = effort
+  }
+  return BotLaunchSchema.parse({
+    model,
+    ...(Object.keys(options).length && { options }),
+    ...(routed && { ccSwitch: { app, providerId, model, ...(effort && { effort }) } })
+  })
+}
+
+export function botHomeModelSelection(
+  sessionId: string,
+  launch: BotLaunch
+): Parameters<CcSwitchApi['select']>[0] | undefined {
+  if (launch.ccSwitch) {
+    return { sessionId, route: launch.ccSwitch, modelPicked: true }
+  }
+  return launch.model
+    ? {
+        sessionId,
+        route: null,
+        nativeModel: launch.model,
+        nativeEffort: launch.options?.effort ?? 'default',
+        modelPicked: true
+      }
+    : undefined
+}
 
 /** The bot's launch as a new chat's seed options, or undefined when nothing seedable is picked.
  *  Values are the picker's encoded strings (fast mode is "true"), as a saved seed's are. */

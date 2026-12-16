@@ -120,7 +120,7 @@ export function useNativeChatTranscriptWindow({
     useCachedMeasurements: !isVisible,
     anchorTo: 'end',
     followOnAppend: false,
-    // Distances are nonnegative: disable geometry-only resize pinning, retaining prepend anchoring.
+    // Only a parked reader needs the virtualizer's prepend anchor.
     scrollEndThreshold: -1,
     // Route measurement/prepend writes through one adapter to track scroll provenance.
     scrollToFn: (offset, options, instance) => {
@@ -129,7 +129,10 @@ export function useNativeChatTranscriptWindow({
         return
       }
       // Reader-takeover rebases only clear virtual-core's scrollState and must never interrupt native scroll.
-      if (rebasingReaderTakeoverRef.current && options.adjustments === undefined) {
+      if (
+        (followingRef?.current && options.behavior === undefined) ||
+        (rebasingReaderTakeoverRef.current && options.adjustments === undefined)
+      ) {
         return
       }
       if (options.adjustments === undefined && options.behavior !== undefined) {
@@ -205,14 +208,14 @@ export function useNativeChatTranscriptWindow({
   })
 
   // Compensate rows above the reader, excluding visible/first jump-target measurements, unseen scroll writes and backward-reader scrolling; preserve landed jumps.
-  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, delta, instance) => {
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
     const offset = instance.scrollOffset ?? 0
     const written = scrollRef.current?.scrollTop ?? offset
     if (Math.abs(written - offset) > UNSEEN_SCROLL_PX) {
       return false
     }
-    // While following the tail, never pull scrollTop upward when a row above shrinks; browser clamping keeps the end flush.
-    if (followingRef?.current && delta < 0) {
+    // ResizeObserver pins the final layout. Intermediate estimates must not move a following view.
+    if (followingRef?.current) {
       return false
     }
     if (pinsEndGrowth(item.index, instance.measurementsCache)) {
