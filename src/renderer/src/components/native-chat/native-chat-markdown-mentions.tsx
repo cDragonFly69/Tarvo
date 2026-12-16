@@ -1,3 +1,5 @@
+import { workerMentionsAt } from '../../../../shared/bots/bot-worker-mention'
+import { WorkerMentionChip } from './WorkerMentionChip'
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import type { ExtraProps } from 'react-markdown'
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
@@ -20,7 +22,7 @@ export const NativeChatMentionNamesContext = createContext<readonly string[] | n
 
 const NO_NAMES: readonly string[] = []
 
-/** The names to chip, or none at all; text holding a picked bot's token chips it with no names. */
+/** The names to chip, or none at all; text holding a picked bot or worker's token chips it with no names. */
 export function withBoundBotMentions(
   names: readonly string[] | null,
   content: string
@@ -28,7 +30,8 @@ export function withBoundBotMentions(
   if (names?.length) {
     return names
   }
-  return content.includes(`](${BOT_ADDRESS_PREFIX}`) ||
+  return content.includes('](worker:ctx_') ||
+    content.includes(`](${BOT_ADDRESS_PREFIX}`) ||
     content.includes(`](${BOT_CHAT_MENTION_PREFIX}`)
     ? NO_NAMES
     : null
@@ -48,6 +51,7 @@ export const NativeChatMentionEveryoneContext = createContext(true)
 
 // Hast property sanitize must let through to the span renderer.
 const MENTION_PROPERTY = 'dataTavroMention'
+const WORKER_PROPERTY = 'dataTavroWorker'
 const BOT_CHAT_PROPERTY = 'dataTavroBotChat'
 const SKIPPED = new Set([
   'code',
@@ -84,14 +88,24 @@ function mentionNodes(value: string, names: readonly string[], everyone: boolean
   )
 }
 
-// `[Bot: <name>](bot:<id>)`, a bot picked in a workspace chat, parses as a link; it shows as its chip,
-// its name read from the source as the host reads it.
-function pickedBot(node: MarkdownNode, source: string): MarkdownNode | null {
+// Read picked bots and workers from the original token, just as the host does.
+function pickedMention(node: MarkdownNode, source: string): MarkdownNode | null {
   const { start, end } = node.position ?? {}
   if (node.type !== 'link' || start?.offset === undefined || end?.offset === undefined) {
     return null
   }
-  const [token] = botMentionTokens(source.slice(start.offset, end.offset))
+  const raw = source.slice(start.offset, end.offset)
+  if (raw.startsWith('[Worker: ')) {
+    const [worker] = workerMentionsAt(raw)
+    if (worker?.start === 0 && worker.end === raw.length) {
+      return {
+        type: 'text',
+        value: worker.name,
+        data: { hName: 'span', hProperties: { [WORKER_PROPERTY]: worker.id } }
+      }
+    }
+  }
+  const [token] = botMentionTokens(raw)
   if (!token) {
     return null
   }
@@ -125,9 +139,9 @@ function splitMentions(
     if (child.type === 'text' && child.value !== undefined && !child.data) {
       return mentionNodes(child.value, names, everyone)
     }
-    const bot = (slackMentions ? slackMention(child) : null) ?? pickedBot(child, source)
-    if (bot) {
-      return [bot]
+    const mention = (slackMentions ? slackMention(child) : null) ?? pickedMention(child, source)
+    if (mention) {
+      return [mention]
     }
     splitMentions(child, names, everyone, source, slackMentions)
     return [child]
@@ -140,9 +154,16 @@ const MENTION_CHIP = 'rounded-sm bg-accent px-0.5 font-medium text-foreground'
 
 function MentionSpan({
   node: _node,
+  'data-tavro-worker': worker,
   'data-tavro-bot-chat': chat,
   ...props
-}: SpanProps & { 'data-tavro-bot-chat'?: string }): React.JSX.Element {
+}: SpanProps & {
+  'data-tavro-bot-chat'?: string
+  'data-tavro-worker'?: string
+}): React.JSX.Element {
+  if (worker && /^ctx_[\w-]+$/.test(worker) && typeof props.children === 'string') {
+    return <WorkerMentionChip id={worker} name={props.children} />
+  }
   if (chat) {
     return <BotChatMentionChip {...props} chat={chat} />
   }
@@ -194,7 +215,7 @@ export function createNativeChatMentionExtension(
         splitMentions(tree, names, everyone, String(file.value), slackMentions)
       }
     ],
-    sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY] },
+    sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY, WORKER_PROPERTY] },
     components: { span: MentionSpan }
   }
 }

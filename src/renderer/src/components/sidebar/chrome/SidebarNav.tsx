@@ -56,7 +56,6 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
       className="flex flex-col gap-1 px-2 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
-      {/* Second topbar row: large mode-aware brand, compact mode slider, and search icon opening the palette modal. */}
       <div className="flex min-w-0 items-center gap-1.5" data-sidebar-brand-row="">
         <SidebarModeBrand />
         <Tooltip>

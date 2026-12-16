@@ -80,18 +80,25 @@ afterEach(() => {
 })
 
 describe('TitlebarLeftControls first row', () => {
-  it('keeps only traffic-light clearance, sidebar toggle, and history arrows', () => {
+  it('places mode switch after non-draggable history and sidebar controls', () => {
     const { container } = renderControls(makeLayout())
     const pad = container.querySelector('.titlebar-traffic-light-pad')
     const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
     const back = screen.getByRole('button', { name: 'Go back' })
     const forward = screen.getByRole('button', { name: 'Go forward' })
 
+    expect(
+      forward.compareDocumentPosition(screen.getByTestId('mode-slider')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    for (const control of [toggle, back, forward]) {
+      expect(control.className).toContain('[-webkit-app-region:no-drag]')
+    }
     expect(pad).not.toBeNull()
     expect(container.querySelector('[data-windows-brand-bar]')).toBeNull()
     expect(container.querySelector('[data-windows-brand-search]')).toBeNull()
     expect(screen.queryByTestId('brand-title')).toBeNull()
-    expect(screen.queryByTestId('mode-slider')).toBeNull()
+    expect(screen.getByTestId('mode-slider')).toBeTruthy()
     expect(pad?.parentElement?.contains(toggle)).toBe(true)
     expect(pad?.parentElement?.contains(back)).toBe(false)
     expect(toggle.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -106,11 +113,11 @@ describe('TitlebarLeftControls first row', () => {
     expect(screen.getByRole('button', { name: 'Go forward' })).not.toBeNull()
   })
 
-  it('reserves the first row for window controls in code mode too', () => {
+  it('keeps the switch accessible in code mode', () => {
     const onToggle = vi.fn()
     renderControls(makeLayout(), { onToggle, disabled: false })
     expect(screen.queryByTestId('brand-title')).toBeNull()
-    expect(screen.queryByTestId('mode-slider')).toBeNull()
+    expect(screen.getByTestId('mode-slider')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
     expect(onToggle).toHaveBeenCalledTimes(1)

@@ -27,17 +27,11 @@ export function SidebarToggleIcon({
         stroke="currentColor"
         strokeWidth="1.4"
       />
-      {side === 'left' ? (
-        <path
-          d="M3.7 3.5H6V12.5H3.7A2.2 2.2 0 0 1 1.5 10.3V5.7A2.2 2.2 0 0 1 3.7 3.5Z"
-          fill="currentColor"
-        />
-      ) : (
-        <path
-          d="M12.3 3.5H10V12.5H12.3A2.2 2.2 0 0 0 14.5 10.3V5.7A2.2 2.2 0 0 0 12.3 3.5Z"
-          fill="currentColor"
-        />
-      )}
+      <path
+        d={side === 'left' ? 'M6 3.5v9' : 'M10 3.5v9'}
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   )
 }

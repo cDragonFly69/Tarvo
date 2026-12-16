@@ -1,5 +1,4 @@
 import { useAppStore } from '@/store'
-import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { SidebarBrandTitle } from './SidebarBrandTitle'
 
 export function SidebarModeBrand(): React.JSX.Element {
@@ -15,7 +14,6 @@ export function SidebarModeBrand(): React.JSX.Element {
           <SidebarBrandTitle variant="sidebar" />
         </div>
       ) : null}
-      <SidebarModeSlider />
     </div>
   )
 }

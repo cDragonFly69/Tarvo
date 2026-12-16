@@ -1,12 +1,11 @@
 import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { SidebarBrandTitle } from './SidebarBrandTitle'
 import { useAppStore } from '../../store/index'
 import type { TitlebarLeftControlsLayout } from './TitlebarLeftControls'
 
-/** Windows action-bar brand row: brand + mode slider on the left, optional search on the right. */
+/** Windows action-bar brand row: brand on the left, optional search on the right. */
 export function WindowsTitlebarBrandControls({
   layout,
   codeSidebar
@@ -24,7 +23,6 @@ export function WindowsTitlebarBrandControls({
     >
       <div className="flex min-w-0 items-center gap-[9px]">
         {layout.showTitlebarAppName ? <SidebarBrandTitle variant="sidebar" /> : null}
-        <SidebarModeSlider />
       </div>
       {showSearch ? (
         <Tooltip>

@@ -8,15 +8,12 @@ import type {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatCommandMetadata, NativeChatToolName } from './NativeChatToolAnnotations'
 import { NativeChatToolIcon } from './NativeChatToolIcon'
-import { NativeChatToolFileTarget } from './NativeChatToolFileTarget'
+import { NativeChatToolFilePill, NativeChatToolFileTarget } from './NativeChatToolFileTarget'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
 import { nativeChatToolIconName } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import {
-  AntigravityFileIcon,
-  antigravityToolCategoryColor
-} from '../../antigravity/AntigravityFileIcon'
+import { antigravityToolCategoryColor } from '../../antigravity/AntigravityFileIcon'
 import type { NativeChatToolRunCategory } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 
 const CLASSIC_TARGET_CLASS =
@@ -32,7 +29,7 @@ export type NativeChatClassicToolLineLabel = {
   commandDetail?: string | null
 }
 
-/** Classic Gemini / Antigravity tool line: command cards, bordered file pills, and 14px rows. */
+/** Classic Gemini / Antigravity tool line: command cards, file pills, and 14px rows. */
 export function NativeChatClassicToolLine({
   block,
   isCall,
@@ -70,7 +67,7 @@ export function NativeChatClassicToolLine({
     return (
       <div
         data-antigravity-command-card="true"
-        className="my-1 overflow-hidden rounded-lg border border-chat-code-border bg-chat-code-surface"
+        className="my-1 overflow-hidden rounded-lg bg-[rgba(128,128,128,0.08)] dark:bg-white/[0.06]"
       >
         <button
           type="button"
@@ -87,13 +84,13 @@ export function NativeChatClassicToolLine({
             aria-hidden
             className={cn(
               'flex size-4 shrink-0 items-center justify-center',
-              failed ? 'text-destructive' : 'text-[var(--ag-terminal)]'
+              failed ? 'text-destructive' : 'text-muted-foreground opacity-70'
             )}
           >
-            <Terminal className="size-3.5" />
+            <Terminal className="size-3" strokeWidth={1.5} />
           </span>
           <span
-            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground-strong"
+            className="min-w-0 flex-1 truncate font-mono text-chat-code text-muted-foreground transition-colors group-hover/tool-line:text-foreground"
             title={label.title ?? label.target}
           >
             {label.target}
@@ -168,14 +165,7 @@ export function NativeChatClassicToolLine({
           <span className="shrink-0 text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground">
             {label.verb ?? <NativeChatToolName name={name} mcpIdentity={callBlock.mcpIdentity} />}
           </span>
-          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong">
-            <AntigravityFileIcon filePath={label.filePath} className="size-3.5" />
-            <NativeChatToolFileTarget
-              path={label.filePath}
-              label={label.target}
-              className="min-w-0 truncate text-chat-foreground-strong"
-            />
-          </span>
+          <NativeChatToolFilePill path={label.filePath} label={label.target} />
           {hasDetail ? (
             <ChevronRight
               className={cn(

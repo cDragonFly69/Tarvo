@@ -64,6 +64,8 @@ describe('Sidebar mode slider and dynamic brand title', () => {
     )!
     const code = container.querySelector<HTMLButtonElement>('[data-code-mode-option="code"]')!
 
+    expect(slider()?.classList.contains('h-6')).toBe(true)
+    expect(slider()?.className).toContain('[-webkit-app-region:no-drag]')
     expect(title()).toBe('Tavro')
     expect(slider()?.getAttribute('data-code-mode-active')).toBe('conversation')
     expect(conversation.getAttribute('aria-label')).toBe('Tavro 对话模式')

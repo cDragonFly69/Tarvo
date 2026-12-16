@@ -1,5 +1,6 @@
+import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { useCallback, useRef } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
@@ -77,7 +78,8 @@ export function WindowsTitleBar(): React.JSX.Element {
               ref={sidebarToggleRef}
               type="button"
               variant="titlebar"
-              size="icon-sm"
+              size="icon-xs"
+              className="[--icon-control-target:1.5rem] size-6"
               onClick={handleToggleSidebar}
               {...keepPaneFocusPressProps}
               aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
@@ -97,11 +99,12 @@ export function WindowsTitleBar(): React.JSX.Element {
               type="button"
               variant="titlebar-navigation"
               size="icon-xs"
+              className="[--icon-control-target:1.5rem] size-6"
               onClick={() => useAppStore.getState().goBackWorktree()}
               disabled={!canGoBack}
               aria-label={t('auto.App.064bd07810', 'Go back')}
             >
-              <ArrowLeft size={14} aria-hidden />
+              <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
@@ -114,11 +117,12 @@ export function WindowsTitleBar(): React.JSX.Element {
               type="button"
               variant="titlebar-navigation"
               size="icon-xs"
+              className="[--icon-control-target:1.5rem] size-6"
               onClick={() => useAppStore.getState().goForwardWorktree()}
               disabled={!canGoForward}
               aria-label={t('auto.App.cf9099fe98', 'Go forward')}
             >
-              <ArrowRight size={14} aria-hidden />
+              <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
@@ -127,6 +131,7 @@ export function WindowsTitleBar(): React.JSX.Element {
             })}
           </TooltipContent>
         </Tooltip>
+        <SidebarModeSlider />
         <span aria-hidden className="windows-titlebar-sep" />
         {WINDOWS_TITLEBAR_MENU_SECTIONS.map((section) => (
           <button
