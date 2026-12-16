@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { lstatSync } from 'node:fs'
 import { chmod, copyFile, mkdir, readFile, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -303,16 +303,14 @@ export function getTavrodTemplateCandidates(): string[] {
   )
   return [...new Set(candidates)]
 }
-
-// A directory without its manifest is an empty or interrupted copy, not a usable server template.
 function isTavrodTemplateDir(candidate: string): boolean {
-  return existsSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME))
+  const m = lstatSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME), { throwIfNoEntry: false })
+  return Boolean(m?.isFile() && !m.isSymbolicLink() && m.size > 0)
 }
 
 export function hasTavrodTemplate(): boolean {
   return getTavrodTemplateCandidates().some(isTavrodTemplateDir)
 }
-
 function resolveTavrodTemplateDir(): string {
   const found = getTavrodTemplateCandidates().find(isTavrodTemplateDir)
   if (!found) {

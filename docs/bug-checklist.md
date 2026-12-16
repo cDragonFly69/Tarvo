@@ -676,16 +676,17 @@
   1. 文案来自 `auto.components.settings.sshHostServer.cause.artifactsUnavailable`，主进程在 `hasTavrodTemplate()` 为假时返回 `artifacts_unavailable`。已安装应用的 `Contents/Resources/tavrod-template` 不存在：本地 `build-mac-local.mjs` 既不构建也不要求模板，`electron-builder` 对缺失的 `extraResources` 源目录只警告；`package.json` 的 `build:mac` 也没有构建模板步骤，于是本地包静默缺少所有 SSH 主机需要的服务端组件。
   2. 悬浮按钮仍使用 `tavro-floating-terminal-trigger-position-v2` 存储键，旧版本留下的任意半空锚点或绝对坐标都会被读取；上一轮只清理了 `(24, 72)` 这一窄范围，实机旧值如 `offsetY: 120~200`、顶边锚点或绝对 `left/top` 没有被迁移。
 - **修复方案**：
-  - 新增 `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.mjs`，打包前校验 `out/tavrod-template` 覆盖全部目标的清单与哈希，支持 `TAVRO_TAVROD_TEMPLATE_SOURCE` 导入、复用已有模板或在全部 node-pty 预构建槽位齐备时本地构建，缺失或损坏时失败关闭。
-  - `build-mac-local.mjs` 与 `build-linux-local.mjs` 在启动 `electron-builder` 前准备模板并强制 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`；`build:unpack`、`build:win`、`build:mac:release` 同步接线或要求模板；`assertTavrodTemplateBuilt` 要求模板时调用 `verifyPackagedTavrodTemplate` 校验完整性；`hasTavrodTemplate` 与模板目录解析要求存在 `tavrod-template.json` 清单。
+  - 新增 `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.mjs`：按优先级使用 `TAVRO_TAVROD_TEMPLATE_SOURCE`、已有合法 `out/tavrod-template`、`gh` 自动拉取最新匹配的 `tavrod-template` 制品并缓存到 `out/.tavrod-template-cache`、或本地补齐预构建槽位后调用 `build-tavrod-template.mjs --targets` 组装。本地默认目标为 `linux-x64-glibc`、`linux-arm64-glibc` 加本机目标，可用 `TAVRO_LOCAL_TAVROD_TARGETS` 覆盖；本机槽位由 `build-tavrod-prebuilds.mjs` 构建，Linux glibc 槽位使用固定摘要 manylinux_2_28 容器；发布通道仍严格校验全部 8 目标，本地子集逐文件校验所有列出目标的清单与 SHA-256。
+  - `build-mac-local.mjs` 与 `build-linux-local.mjs` 在启动 `electron-builder` 前准备模板并强制 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1` 与 `TAVRO_TAVROD_TEMPLATE_VERIFY_TARGETS`；`package.json` 的 `build:unpack`、`build:win`、`build:mac:release` 补齐 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，并修复 `build:tavrod-template` 误写的 `build-tavro-template.mjs` 路径；`assertTavrodTemplateBuilt` 按发布严格全量或本地显式子集调用校验器；`hasTavrodTemplate` 与 `isTavrodTemplateDir` 使用 `lstatSync` 拒绝符号链接与非普通文件，并要求清单大小大于 0；校验器 `requireRegularFile` 与 `readManifest` 同样拒绝空文件和符号链接清单。
   - 悬浮按钮存储键升级为 `tavro-floating-terminal-trigger-position-v3`，读取、写入和重置时忽略并清理 `v2`/`v1` 旧键，删除窄范围半空坐标猜测，旧版持久化用户无条件落位到默认右下角（距右 8 像素、距下 6 像素）。
 - **回归测试**：
-  - `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.test.mjs`：模板源复制与完整校验、缺模板且预构建不全时拒绝打包、不完整模板被拒绝、构建器保护要求完整且未篡改的模板。
-  - `config/scripts/desktop-distribution/macos/build-mac-local.test.mjs`：本地 macOS 打包先准备模板并强制携带 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，准备失败时不启动 `electron-builder`。
-  - `src/main/tavrod/artifact-slots/tavrod-artifact-materializer.test.ts`：安装包缺少 `Resources/tavrod-template` 或只有空目录时判定为无可用模板。
-  - `src/renderer/src/components/floating-terminal/trigger/floating-terminal-trigger-position.test.ts` 与 `FloatingTerminalToggleButton.test.tsx`：多组旧版半空坐标被丢弃并渲染到右下角，当前版本拖拽坐标保留。定向 5 个文件 30 项全部通过，Web/Node 类型检查与改动文件 `oxfmt`、`oxlint --deny-warnings` 通过。详见[交付报告](reports/2026-12-16-fix-remote-server-bundle-and-floating-btn-persist.md)。
+  - `config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.test.mjs`：本地目标子集解析、模板源复制与子集校验、缺少目标被拒绝、主机槽位与 Docker manylinux 槽位构建路径、gh 制品最新匹配下载与缓存复用、跳过缺少目标的新制品、预构建不全时拒绝打包、严格全量与本地子集构建器保护、空/符号链接清单拒绝。
+  - `config/scripts/desktop-distribution/macos/build-mac-local.test.mjs`：本地 macOS 打包先准备模板并携带 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1` 与校验目标列表，准备失败时不启动 `electron-builder`。
+  - `src/main/tavrod/artifact-slots/tavrod-artifact-materializer.test.ts`：安装包缺少 `Resources/tavrod-template`、只有空目录、清单为空文件或符号链接时判定为无可用模板。
+  - `src/renderer/src/components/floating-terminal/trigger/floating-terminal-trigger-position.test.ts` 与 `FloatingTerminalToggleButton.test.tsx`：多组旧版半空坐标被丢弃并渲染到右下角，当前版本拖拽坐标保留。定向 5 个文件 38 项全部通过，Web/Node 类型检查退出 0，`oxfmt --check` 13 个文件与 `oxlint --deny-warnings` 12 个文件通过。本机干跑实际组装出包含 `linux-x64-glibc`、`linux-arm64-glibc`、`darwin-arm64` 的合法 `out/tavrod-template` 并通过校验。详见[交付报告](reports/2026-12-16-fix-remote-server-bundle-and-floating-btn-persist.md)。
 - **重构注意事项**：
-  - 任何本地桌面打包入口都必须在 `electron-builder` 前校验完整 `tavrod-template` 并传递 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，不能依赖 `electron-builder` 对缺失 `extraResources` 的警告；模板校验必须覆盖清单全部目标与文件哈希，不能只判断目录存在。
+  - 任何本地桌面打包入口都必须在 `electron-builder` 前准备并校验 `tavrod-template`，并传递 `TAVRO_REQUIRE_TAVROD_TEMPLATE=1`，不能依赖 `electron-builder` 对缺失 `extraResources` 的警告；发布通道必须保持全部 8 目标的严格校验，本地子集至少要显式覆盖所选目标并逐文件校验清单与 SHA-256。
+  - 模板存在性检查与清单读取必须拒绝符号链接、非普通文件和空文件，不能只用 `existsSync` 判断目录或文件存在。
   - 本地持久化布局迁移必须通过存储键版本号或显式 schema 版本丢弃旧数据，不能只按某个旧默认坐标做范围猜测；用户拖拽的新版本坐标仍要保留。
 
 ---

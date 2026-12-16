@@ -8,6 +8,7 @@ import {
   renameSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -419,6 +420,17 @@ describe('packaged template lookup', () => {
     expect(hasTavrodTemplate()).toBe(false)
     rmSync(templateDir, { recursive: true })
     renameSync(stashedDir, templateDir)
+    expect(hasTavrodTemplate()).toBe(true)
+
+    const manifestPath = join(templateDir, TAVROD_TEMPLATE_MANIFEST_FILENAME)
+    const backupPath = join(dirname(resourcesDir), 'manifest-backup.json')
+    renameSync(manifestPath, backupPath)
+    symlinkSync(backupPath, manifestPath)
+    expect(hasTavrodTemplate()).toBe(false)
+    rmSync(manifestPath)
+    writeFileSync(manifestPath, '')
+    expect(hasTavrodTemplate()).toBe(false)
+    writeFileSync(manifestPath, readFileSync(backupPath))
     expect(hasTavrodTemplate()).toBe(true)
   })
 })

@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
+  TAVROD_TEMPLATE_VERIFY_TARGETS_ENV,
+  parseLocalTavrodTargets,
   prepareLocalTavrodTemplate,
   requireTavrodTemplateEnv
 } from '../../tavrod-distribution/template/local-tavrod-template-provisioning.mjs'
@@ -33,9 +35,10 @@ export function getLocalBuildIdentity(cwd = resolve('.')) {
   }
 }
 
-export function buildLocalMacEnvironment(identity, env = process.env) {
+export function buildLocalMacEnvironment(identity, env = process.env, targets) {
   return {
     ...requireTavrodTemplateEnv(env),
+    [TAVROD_TEMPLATE_VERIFY_TARGETS_ENV]: (targets ?? parseLocalTavrodTargets(env)).join(','),
     TAVRO_BUILD_COMMIT: identity.commit,
     TAVRO_LOCAL_BUILD_VERSION: identity.version
   }
@@ -50,8 +53,9 @@ export function runLocalMacBuild({
   execFile = execFileSync
 } = {}) {
   const identity = getIdentity()
+  const targets = parseLocalTavrodTargets(env)
   console.log(`[build:mac] local update version ${identity.version}`)
-  prepareTemplate({ root: cwd, env })
+  prepareTemplate({ root: cwd, env, targets })
   execFile(
     process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
     [
@@ -64,7 +68,7 @@ export function runLocalMacBuild({
     ],
     {
       cwd,
-      env: buildLocalMacEnvironment(identity, env),
+      env: buildLocalMacEnvironment(identity, env, targets),
       stdio: 'inherit'
     }
   )

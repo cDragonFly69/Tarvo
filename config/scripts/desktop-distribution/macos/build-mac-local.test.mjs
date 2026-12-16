@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseLocalTavrodTargets } from '../../tavrod-distribution/template/local-tavrod-template-provisioning.mjs'
 import { buildLocalMacEnvironment, runLocalMacBuild } from './build-mac-local.mjs'
 
 const identity = { commit: 'abc123def456', version: '1.4.217-local.1.abc123def456' }
@@ -12,14 +13,15 @@ describe('local macOS packaging', () => {
       cwd: '/tmp/repo',
       getIdentity: () => identity,
       prepareTemplate: (options) => {
-        calls.push(['prepare', options.root])
+        calls.push(['prepare', options.root, options.targets])
       },
       execFile: (program, args, options) => {
         calls.push(['electron-builder', program, args, options.env])
       }
     })
 
-    expect(calls[0]).toEqual(['prepare', '/tmp/repo'])
+    const targets = parseLocalTavrodTargets({})
+    expect(calls[0]).toEqual(['prepare', '/tmp/repo', targets])
     const [, program, args, env] = calls[1]
     expect(program).toBe(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm')
     expect(args).toEqual([
@@ -34,6 +36,7 @@ describe('local macOS packaging', () => {
     expect(env).toEqual({
       HOME: '/tmp/home',
       TAVRO_REQUIRE_TAVROD_TEMPLATE: '1',
+      TAVRO_TAVROD_TEMPLATE_VERIFY_TARGETS: targets.join(','),
       TAVRO_BUILD_COMMIT: identity.commit,
       TAVRO_LOCAL_BUILD_VERSION: identity.version
     })

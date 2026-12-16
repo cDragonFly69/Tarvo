@@ -15,7 +15,10 @@ const {
   TAVROD_TEMPLATE_MANIFEST_FILENAME,
   TAVROD_TEMPLATE_TARGETS_DIR
 } = require('../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts')
-const { verifyPackagedTavrodTemplate } = require('./verify-packaged-tavrod-template.cjs')
+const {
+  verifyPackagedTavrodTemplate,
+  verifyTavrodTemplateTargets
+} = require('./verify-packaged-tavrod-template.cjs')
 const {
   compactPackagedTavrodRipgrep,
   resealSignedPackagedRipgrep
@@ -46,6 +49,32 @@ function isTavrodTemplateRequired(env = process.env) {
   return env.TAVRO_REQUIRE_TAVROD_TEMPLATE === '1'
 }
 
+function isReleaseChannelEnv(env) {
+  return ['TAVRO_MAC_RELEASE', 'TAVRO_MAC_HOURLY', 'TAVRO_MAC_DAILY', 'TAVRO_MAC_ADHOC'].some(
+    (name) => env[name] === '1'
+  )
+}
+
+function localTemplateVerifyTargets(outDir, env) {
+  if (isReleaseChannelEnv(env)) {
+    return null
+  }
+  const configured = env.TAVRO_TAVROD_TEMPLATE_VERIFY_TARGETS?.trim()
+  if (configured) {
+    return configured
+      .split(',')
+      .map((target) => target.trim())
+      .filter(Boolean)
+  }
+  const sidecar = join(outDir, '.tavrod-template-targets.json')
+  try {
+    const parsed = JSON.parse(readFileSync(sidecar, 'utf8'))
+    return Array.isArray(parsed.targets) && parsed.targets.length > 0 ? parsed.targets : null
+  } catch {
+    return null
+  }
+}
+
 // Why: electron-builder only warns on a missing extraResources source.
 function assertTavrodTemplateBuilt(
   projectDir = join(__dirname, '../../..', '..'),
@@ -66,7 +95,12 @@ function assertTavrodTemplateBuilt(
         'from the release template job, or build it with `pnpm build:tavrod-template`.'
     )
   }
-  // Verify hashes and every target so a partial or corrupt template cannot ship as an SSH-capable build.
+  // Release/CI verifies every target; local builds verify their explicit subset with hashes and inventory.
+  const verifyTargets = localTemplateVerifyTargets(outDir, env)
+  if (verifyTargets) {
+    verifyTavrodTemplateTargets(outDir, verifyTargets)
+    return
+  }
   verifyPackagedTavrodTemplate(outDir)
 }
 
