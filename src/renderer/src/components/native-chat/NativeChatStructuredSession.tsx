@@ -246,7 +246,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             bot={botStage.pageBot}
             surface={surface}
             working={controller.isWorking}
-            {...{ agent: props.agent, model: picker.currentModel }}
+            agent={props.agent}
             className="relative [container-type:size]"
           >
             <NativeChatSubagentSheetLayer {...subagents.layer}>

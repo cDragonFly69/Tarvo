@@ -1,8 +1,5 @@
 import { ThinkingVisibleContext } from '../native-chat/messages/reasoning/NativeChatThinkingMotion'
-import {
-  NativeChatThinkingStyleContext,
-  resolveNativeChatThinkingStyle
-} from '../native-chat/messages/reasoning/native-chat-thinking-style'
+import { NativeChatAgentContext } from '../native-chat/native-chat-agent-context'
 import { NativeChatTurnActivityLine } from '../native-chat/messages/reasoning/NativeChatTurnActivityLine'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -157,7 +154,6 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   })
   const subagentOpen = scope.agentId !== null
   const scopeMessages = scope.messages
-  const latestModel = scopeMessages.findLast((message) => message.model || message.provider)
   const subagentHeads = scope.heads
   const expandedKeys = useMemo(
     () => (expanded ? new Set([turn.operationId]) : new Set<string>()),
@@ -298,13 +294,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           {scope.bar}
           {scope.lead}
           <ThinkingVisibleContext value={isVisible}>
-            <NativeChatThinkingStyleContext
-              value={resolveNativeChatThinkingStyle({
-                agent: turn.agent,
-                model: latestModel?.model,
-                provider: latestModel?.provider
-              })}
-            >
+            <NativeChatAgentContext value={turn.agent}>
               <NativeChatBotAnswerContext value>
                 <NativeChatTranscriptRowStack slots={rows} context={context} />
               </NativeChatBotAnswerContext>
@@ -313,7 +303,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                   line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
                 />
               ) : null}
-            </NativeChatThinkingStyleContext>
+            </NativeChatAgentContext>
           </ThinkingVisibleContext>
         </section>
       </NativeChatLinkClickContext>

@@ -1,3 +1,4 @@
+import { agentRuntimeId } from '../../../shared/native-chat/agent-runtime'
 import { parseAgentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
@@ -21,7 +22,7 @@ export function isHistoricalProviderTimelineItem(
     !turn?.userItemId ||
     turn.userItemId === turnItem.itemId ||
     identity?.provider !== 'legacy' ||
-    !['grok', 'opencode', 'opencode2'].includes(identity.agent) ||
+    !['grok-build', 'opencode'].includes(agentRuntimeId(identity.agent)) ||
     identity.recordId !== `turn-lifecycle:${turn.turnId}`
   ) {
     return false

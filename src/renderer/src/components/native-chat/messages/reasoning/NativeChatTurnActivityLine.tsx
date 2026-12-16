@@ -22,11 +22,7 @@ import {
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
-import {
-  NativeChatThinkingStyleContext,
-  nativeChatThinkingLabel,
-  useNativeChatThinkingStyle
-} from './native-chat-thinking-style'
+import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -113,7 +109,7 @@ export function NativeChatTurnActivityLine({
 }): React.JSX.Element {
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
-  const thinkingStyle = useNativeChatThinkingStyle(line.reasoning?.message)
+  const thinkingStyle = useNativeChatThinkingStyle()
   const label =
     resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
@@ -175,22 +171,18 @@ export function NativeChatTurnActivityLine({
       </div>
       {reasoning ? (
         <CollapsibleContent>
-          <NativeChatThinkingStyleContext value={thinkingStyle}>
-            <NativeChatReplyRevealsContext.Provider value={heldReveals}>
-              <NativeChatHeldTextSessionContext.Provider value={context?.heldTextSession}>
-                <NativeChatSaveFallbackContext.Provider
-                  value={context?.savesAsRepliesGrow ?? false}
-                >
-                  <NativeChatReasoningBody
-                    rowKey={disclosureKey}
-                    markdown={reasoning.markdown}
-                    streaming
-                    savedRevision={reasoning.message.journalRevision}
-                  />
-                </NativeChatSaveFallbackContext.Provider>
-              </NativeChatHeldTextSessionContext.Provider>
-            </NativeChatReplyRevealsContext.Provider>
-          </NativeChatThinkingStyleContext>
+          <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+            <NativeChatHeldTextSessionContext.Provider value={context?.heldTextSession}>
+              <NativeChatSaveFallbackContext.Provider value={context?.savesAsRepliesGrow ?? false}>
+                <NativeChatReasoningBody
+                  rowKey={disclosureKey}
+                  markdown={reasoning.markdown}
+                  streaming
+                  savedRevision={reasoning.message.journalRevision}
+                />
+              </NativeChatSaveFallbackContext.Provider>
+            </NativeChatHeldTextSessionContext.Provider>
+          </NativeChatReplyRevealsContext.Provider>
         </CollapsibleContent>
       ) : null}
     </Collapsible>

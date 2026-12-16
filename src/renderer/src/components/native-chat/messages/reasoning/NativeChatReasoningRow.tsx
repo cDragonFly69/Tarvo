@@ -13,11 +13,7 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { NativeChatThinkingGlyph } from './NativeChatThinkingGlyph'
-import {
-  NativeChatThinkingStyleContext,
-  nativeChatThinkingLabel,
-  useNativeChatThinkingStyle
-} from './native-chat-thinking-style'
+import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import {
   NativeChatReplyRevealsContext,
@@ -52,7 +48,7 @@ export function NativeChatReasoningRow({
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const thinkingStyle = useNativeChatThinkingStyle(message)
+  const thinkingStyle = useNativeChatThinkingStyle()
   // Keyed like the live line, so a block opened while it streamed lands open, and windowing keeps it.
   const disclosureKey = nativeChatReasoningDisclosureKey(message.id)
   const disclosure = useNativeChatDisclosure(disclosureKey, false)
@@ -109,16 +105,14 @@ export function NativeChatReasoningRow({
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent animation="height">
-          <NativeChatThinkingStyleContext value={thinkingStyle}>
-            <NativeChatReplyRevealsContext.Provider value={heldReveals}>
-              <NativeChatReasoningBody
-                rowKey={disclosureKey}
-                markdown={markdown}
-                streaming={streaming}
-                savedRevision={message.journalRevision}
-              />
-            </NativeChatReplyRevealsContext.Provider>
-          </NativeChatThinkingStyleContext>
+          <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+            <NativeChatReasoningBody
+              rowKey={disclosureKey}
+              markdown={markdown}
+              streaming={streaming}
+              savedRevision={message.journalRevision}
+            />
+          </NativeChatReplyRevealsContext.Provider>
         </CollapsibleContent>
       </Collapsible>
     </div>

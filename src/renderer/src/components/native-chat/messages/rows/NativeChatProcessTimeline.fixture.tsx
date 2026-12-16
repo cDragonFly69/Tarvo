@@ -9,10 +9,6 @@ import { NativeChatTurnActivityLine } from '../reasoning/NativeChatTurnActivityL
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
 import {
-  NativeChatThinkingStyleContext,
-  resolveNativeChatThinkingStyle
-} from '../reasoning/native-chat-thinking-style'
-import {
   NativeChatTranscriptRow,
   type NativeChatTranscriptRowContext
 } from './NativeChatTranscriptRow'
@@ -22,8 +18,8 @@ const STARTED_AT = Date.parse('2026-12-02T11:25:00Z')
 const providers = [
   { name: 'Claude', agent: 'claude', model: 'claude-sonnet' },
   { name: 'GPT / Codex', agent: 'codex', model: 'gpt-5' },
-  { name: 'DeepSeek', agent: 'claude', model: 'deepseek-flash' },
-  { name: 'Gemini / Antigravity', agent: 'antigravity', model: 'gemini-pro' },
+  { name: 'Claude Code / DeepSeek', agent: 'claude', model: 'deepseek-flash' },
+  { name: 'Antigravity / Gemini', agent: 'antigravity', model: 'gemini-pro' },
   { name: 'Other', agent: 'custom', model: 'custom' }
 ]
 
@@ -33,37 +29,35 @@ export const providerTimelines = defineFixture({
     <div className="native-chat-appearance grid grid-cols-2 gap-x-6 gap-y-4 bg-chat-canvas p-6">
       {providers.map(({ name, agent, model }) => (
         <NativeChatAgentContext key={agent + model} value={agent}>
-          <NativeChatThinkingStyleContext value={resolveNativeChatThinkingStyle({ agent, model })}>
-            {[true, false].map((live) => (
-              <div key={String(live)} className="min-w-0">
-                <div className="mb-1 text-xs font-medium text-chat-foreground">{name}</div>
-                <NativeChatToolRun
-                  blocks={[
-                    {
-                      type: 'tool-call',
-                      name: 'Read',
-                      state: 'completed',
-                      input: { file_path: 'src/index.ts' },
-                      durationMs: 15
-                    },
-                    { type: 'tool-result', output: 'ok' },
-                    {
-                      type: 'tool-call',
-                      name: 'bash',
-                      state: live ? 'running' : 'completed',
-                      input: { command: 'pnpm test' },
-                      durationMs: 1200
-                    }
-                  ]}
-                  followsProse={false}
-                  activeTurnIsWorking={live}
-                  trailing={live}
-                  expandSignal={false}
-                  disclosureId={model + String(live)}
-                />
-              </div>
-            ))}
-          </NativeChatThinkingStyleContext>
+          {[true, false].map((live) => (
+            <div key={String(live)} className="min-w-0">
+              <div className="mb-1 text-xs font-medium text-chat-foreground">{name}</div>
+              <NativeChatToolRun
+                blocks={[
+                  {
+                    type: 'tool-call',
+                    name: 'Read',
+                    state: 'completed',
+                    input: { file_path: 'src/index.ts' },
+                    durationMs: 15
+                  },
+                  { type: 'tool-result', output: 'ok' },
+                  {
+                    type: 'tool-call',
+                    name: 'bash',
+                    state: live ? 'running' : 'completed',
+                    input: { command: 'pnpm test' },
+                    durationMs: 1200
+                  }
+                ]}
+                followsProse={false}
+                activeTurnIsWorking={live}
+                trailing={live}
+                expandSignal={false}
+                disclosureId={model + String(live)}
+              />
+            </div>
+          ))}
         </NativeChatAgentContext>
       ))}
     </div>
