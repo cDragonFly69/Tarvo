@@ -20942,6 +20942,7 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
+        "expandPassed": "Показать успешные шаги ({{count}})",
         "exitCode": "код {{value0}}",
         "milliseconds": "{{value0}} мс",
         "result": "Результат",

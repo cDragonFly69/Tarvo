@@ -1,3 +1,4 @@
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatVisualOwnerContext } from '../../media/visuals/native-chat-visual-owner'
 import {
   nativeChatMarkdownImageSources,
@@ -109,6 +110,7 @@ export function useNativeChatTranscriptSlots({
       working
     ]
   )
+  const groupThoughts = !useIsAntigravityNativeChat()
   const liveReasoningId = liveLine?.reasoning?.message.id ?? null
   const [leavingTurnKeys, setLeavingTurnKeys] = useState(NO_LEAVING_TURNS)
   // Built from the saved rows, so a live window that only grows a reply rebuilds no structure.
@@ -128,6 +130,7 @@ export function useNativeChatTranscriptSlots({
       isWorking,
       lifecycleWorking,
       subagentHeads,
+      groupThoughts,
       liveReasoningId,
       forkOffer,
       workers,
@@ -141,6 +144,7 @@ export function useNativeChatTranscriptSlots({
       forkOffer,
       isWorking,
       lifecycleWorking,
+      groupThoughts,
       liveReasoningId,
       liveTurnKey,
       openedPullRequests,

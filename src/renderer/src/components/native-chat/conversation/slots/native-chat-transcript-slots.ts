@@ -211,7 +211,7 @@ export function buildNativeChatTranscript(
   }
   pushHeadsBefore(undefined)
   const drawn = nativeChatBotItemNoteClusters(
-    nativeChatTranscriptWorkRuns(slots, typography),
+    nativeChatTranscriptWorkRuns(slots, typography, input.groupThoughts),
     typography
   )
   // One action holder per turn: its last drawn response with words, else (when folding hid them)

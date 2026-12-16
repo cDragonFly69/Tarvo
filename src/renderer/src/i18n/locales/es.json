@@ -20732,6 +20732,7 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
+        "expandPassed": "Mostrar los {{count}} pasos completados correctamente",
         "result": "Resultado",
         "exitCode": "salida {{value0}}",
         "milliseconds": "{{value0}}ms",

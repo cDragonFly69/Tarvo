@@ -65,104 +65,16 @@ function renderRun(live: boolean): ReturnType<typeof render> {
 }
 
 describe('NativeChatToolRun', () => {
-  it('shows live summary chips, settles collapsed, and toggles manually', () => {
+  it('collapses live work, exposes details on demand and marks failure', () => {
     const view = renderRun(true)
-    const header = (): HTMLButtonElement =>
-      view.container.querySelector<HTMLButtonElement>('[data-native-chat-tool-run-header]')!
-
-    expect(header().dataset.nativeChatToolRunState).toBe('live')
-    expect(header().getAttribute('aria-expanded')).toBe('true')
-    expect(view.container.querySelector('[data-native-chat-tool-run-title]')?.textContent).toBe(
-      'Thinking and executing'
-    )
-    expect(
-      view.container.querySelector('[data-native-chat-tool-run-chip="read"]')?.textContent
-    ).toBe('1')
-    expect(
-      view.container.querySelector('[data-native-chat-tool-run-chip="edit"]')?.textContent
-    ).toBe('1')
-    expect(
-      view.container.querySelector('[data-native-chat-tool-run-chip="command"]')?.textContent
-    ).toBe('1')
-    expect(
-      view.container.querySelector('[data-native-chat-tool-run-failures]')?.textContent
-    ).toContain('1 failed')
-    expect(view.container.querySelector('[data-file-language="go"]')).not.toBeNull()
-    expect(view.container.querySelector('[data-native-chat-tool-line]')?.textContent).toContain(
-      'src/main.go:10-40'
-    )
-
-    view.rerender(
-      <Store>
-        <NativeChatToolRun
-          blocks={blocks}
-          expandSignal={false}
-          activeTurnIsWorking={false}
-          trailing={false}
-          disclosureId="run-test"
-        />
-      </Store>
-    )
-    expect(header().dataset.nativeChatToolRunState).toBe('settled')
-    expect(header().getAttribute('aria-expanded')).toBe('false')
-    expect(view.container.querySelector('[data-native-chat-tool-run-title]')?.textContent).toBe(
-      'Finished thinking and executing'
-    )
-
-    fireEvent.click(header())
-    expect(header().getAttribute('aria-expanded')).toBe('true')
-    fireEvent.click(header())
-    expect(header().getAttribute('aria-expanded')).toBe('false')
-  })
-
-  it('binds the active node to the running row when passed rows are collapsed', () => {
-    const passed: NativeChatBlock[] = [0, 1, 2, 3].flatMap((index) => [
-      {
-        type: 'tool-call',
-        callId: `passed-${index}`,
-        name: 'Read',
-        state: 'completed',
-        input: { file_path: `src/passed-${index}.ts` }
-      },
-      { type: 'tool-result', callId: `passed-${index}`, output: 'ok' }
-    ])
-    const liveBlocks: NativeChatBlock[] = [
-      ...passed,
-      {
-        type: 'tool-call',
-        callId: 'failed-1',
-        name: 'bash',
-        state: 'failed',
-        input: { command: 'false' }
-      },
-      { type: 'tool-result', callId: 'failed-1', output: 'failed', isError: true },
-      {
-        type: 'tool-call',
-        callId: 'running-1',
-        name: 'Read',
-        state: 'running',
-        input: { file_path: 'src/running.ts' }
-      }
-    ]
-    const view = render(
-      <Store>
-        <NativeChatToolRun
-          blocks={liveBlocks}
-          expandSignal={false}
-          activeTurnIsWorking
-          trailing
-          disclosureId="run-active"
-          asides={{
-            before: new Map<NativeChatBlock, readonly React.JSX.Element[]>(),
-            after: [<div key="thought-after">after-thought</div>]
-          }}
-        />
-      </Store>
-    )
-    expect(view.container.querySelector('[data-native-chat-tool-run-expand-passed]')).not.toBeNull()
-    const activeRows = view.container.querySelectorAll('[data-native-chat-tool-run-active-row]')
-    expect(activeRows).toHaveLength(1)
-    expect(activeRows[0]?.textContent).toContain('running.ts')
-    expect(activeRows[0]?.textContent).not.toContain('after-thought')
+    const button = view.container.querySelector('button[data-native-chat-tool-run-header]')!
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(button.querySelector('.text-destructive')).not.toBeNull()
+    expect(button.querySelector('.live-activity-focus')).not.toBeNull()
+    fireEvent.click(button)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(view.container.querySelector('.work-log-scroll-fade')).not.toBeNull()
+    fireEvent.click(button)
+    expect(button.getAttribute('aria-expanded')).toBe('false')
   })
 })

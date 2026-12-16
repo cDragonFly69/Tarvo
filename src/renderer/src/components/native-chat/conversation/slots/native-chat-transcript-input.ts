@@ -39,5 +39,6 @@ export type NativeChatTranscriptSlotsInput = {
   /** Quiet turns that just settled here: still drawn, marked to fade out, until they go. */
   leavingTurnKeys?: ReadonlySet<string>
   /** The open reasoning block the live activity line discloses: its row takes no slot meanwhile. */
+  groupThoughts?: boolean
   liveReasoningId?: string | null
 }

@@ -13,7 +13,6 @@ import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
-import { activeNativeChatToolRunRowKey } from './native-chat-tool-run-active-row'
 
 const MIN_PASSED_ROWS_TO_COLLAPSE = 4
 
@@ -35,7 +34,6 @@ export function NativeChatToolRunMemberList({
   onRevealDiff,
   disclosureId,
   asides,
-  live = false,
   classic = false
 }: {
   /** Every tool block of the run; `headerBlocks` is those minus its asks. */
@@ -48,7 +46,6 @@ export function NativeChatToolRunMemberList({
   revealedDiff?: NativeChatDiffReveal
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
-  live?: boolean
   classic?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -68,11 +65,8 @@ export function NativeChatToolRunMemberList({
     [asides, blocks, headerBlocks, taskListInSummary, previousTodoWrite, previousUpdatePlan]
   )
 
-  // Match the running call against the unfiltered rows: folding passed rows reorders what is drawn.
-  const activeRowKey = useMemo(() => activeNativeChatToolRunRowKey(rows, live), [live, rows])
-
   const { visibleRows, collapsedPassedCount } = useMemo(() => {
-    if (showPassedRows || revealedDiff) {
+    if (!classic || showPassedRows || revealedDiff) {
       return { visibleRows: rows, collapsedPassedCount: 0 }
     }
     const failedRows = rows.filter(isFailedLineRow)
@@ -85,7 +79,7 @@ export function NativeChatToolRunMemberList({
       visibleRows: [...failedRows, ...otherRows],
       collapsedPassedCount: passedRows.length
     }
-  }, [revealedDiff, rows, showPassedRows])
+  }, [classic, revealedDiff, rows, showPassedRows])
 
   const renderRow = useCallback(
     (row: NativeChatToolRunRow): React.ReactNode => {
@@ -141,8 +135,6 @@ export function NativeChatToolRunMemberList({
         renderRow={renderRow}
         measurementKey={disclosureId}
         revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
-        live={live}
-        activeRowKey={activeRowKey}
         classic={classic}
       />
       {collapsedPassedCount > 0 ? (
@@ -154,7 +146,7 @@ export function NativeChatToolRunMemberList({
         >
           <ChevronRight className="size-3 shrink-0" aria-hidden />
           <span>
-            {t('components.native-chat.tool.expandPassed', '已折叠 {{count}} 条通过项，点击展开', {
+            {t('components.native-chat.tool.expandPassed', 'Show {{count}} passed steps', {
               count: collapsedPassedCount
             })}
           </span>

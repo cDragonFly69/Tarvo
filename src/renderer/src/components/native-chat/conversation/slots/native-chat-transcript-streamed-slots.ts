@@ -101,11 +101,14 @@ function sameBesideText(saved: NativeChatMessage, current: NativeChatMessage): b
   return (
     saved.id === current.id &&
     saved.blocks.length === current.blocks.length &&
-    saved.blocks.every(
-      (block, index) =>
-        block === current.blocks[index] ||
-        (block.type === 'text' && current.blocks[index]?.type === 'text')
-    ) &&
+    saved.blocks.every((block, index) => {
+      const next = current.blocks[index]
+      // A text block's presentation picks how its row draws (a compaction marker, a plan card).
+      return (
+        block === next ||
+        (block.type === 'text' && next?.type === 'text' && block.presentation === next.presentation)
+      )
+    }) &&
     drawnFacts(saved) === drawnFacts(current)
   )
 }

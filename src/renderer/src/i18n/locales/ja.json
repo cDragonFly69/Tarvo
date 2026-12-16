@@ -20321,6 +20321,7 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
+        "expandPassed": "成功した {{count}} ステップを表示",
         "result": "結果",
         "exitCode": "{{value0}} を出る",
         "milliseconds": "{{value0}}ms",

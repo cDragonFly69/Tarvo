@@ -164,12 +164,7 @@ export function NativeChatTurnActivityLine({
             {line.stopping ? (
               label
             ) : (
-              <NativeChatThinkingMotion
-                style={thinkingStyle}
-                label={label}
-                chevron={!reasoning}
-                rotate={resolved.source === 'status'}
-              />
+              <NativeChatThinkingMotion label={label} chevron={!reasoning} />
             )}
           </span>
         )}

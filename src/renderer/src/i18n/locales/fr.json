@@ -20420,6 +20420,7 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
+        "expandPassed": "Afficher les {{count}} étapes réussies",
         "result": "Résultat",
         "exitCode": "quitter {{value0}}",
         "milliseconds": "{{value0}}ms",
