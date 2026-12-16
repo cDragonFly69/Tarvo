@@ -120,7 +120,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const hostSendGate = useNativeChatHostSendGate(props.target, props.agent, hostOutage)
   const hostHeld = hostSendGate.sendBlockedReason !== null
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
-  const workerApprovalParty = nativeChatWorkerApprovalParty(props)
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
   const { startFailures, deliveryNotices, readFailure } = useStructuredSessionFailureNotices({
     controller,
@@ -213,7 +212,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   })
 
   const bot = useNativeChatBotHome(session, controller, transport, ownerWorktreeId, hostExecution)
-
   const { setup, notices } = useNativeChatStructuredPaneNotices({
     props,
     ownerWorktreeId,
@@ -232,13 +230,14 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostNotice: botServerDown ? null : hostNotice,
     kickoffSignIn: bot.signInOwed
   })
+  const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
   const paneHeader = nativeChatPaneHeader(
     props,
     ownerWorktreeId,
     surface.appearance.colorScheme,
-    handOff
+    handOff,
+    botStage.subsessionBot ? { bot: botStage.subsessionBot, target: props.target } : undefined
   )
-  const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
@@ -290,7 +289,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                         >
                           <NativeChatHostSetupContext.Provider value={setup}>
                             <NativeChatWorkerApprovalTimeline
-                              party={workerApprovalParty}
+                              party={nativeChatWorkerApprovalParty(props)}
                               target={props.target}
                             >
                               {(timedRows) => (

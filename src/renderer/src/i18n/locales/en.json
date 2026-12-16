@@ -25489,13 +25489,14 @@
     },
     "orchestration": {
       "workerAutoClose": {
-        "keepOpen": "Keep open",
-        "bannerRunning": "Closes {{minutes}} min after finishing",
         "bannerFinished": "Finished · closes in {{countdown}}",
         "bannerFinishedStatus": "Worker finished · closes soon",
-        "boundRunning": "Closes with {{worker}}",
+        "bannerRunning": "Closes {{minutes}} min after finishing",
+        "boundFallbackName": "its worker",
         "boundFinished": "{{worker}} finished · Closes in {{countdown}}",
-        "boundFallbackName": "its worker"
+        "boundRunning": "Closes with {{worker}}",
+        "keepOpen": "Keep open",
+        "keptOpen": "Kept open"
       }
     },
     "bots": {
@@ -28882,6 +28883,8 @@
       "activity": "Activity and comments",
       "attention_one": "{{count}} awaiting approval",
       "attention_other": "{{count}} awaiting approval",
+      "backToBot": "Back to {{name}}",
+      "close": "Close",
       "confirm": "Needs approval · {{task}}",
       "detail": "Item details",
       "drawerTitle": "Dispatched sessions",
@@ -28901,12 +28904,12 @@
       "search": "Search dispatched sessions",
       "searchHint": "Search sessions, projects, or workers",
       "steerHint": "Send a message to steer this session",
+      "subsessionLabel": "Subsession",
       "triggerAria": "Dispatched sessions ({{ratio}})",
       "triggerLabel": "Dispatched sessions",
       "viewSubsession": "View session",
       "workers_one": "Workers {{count}}",
-      "workers_other": "Workers {{count}}",
-      "close": "Close"
+      "workers_other": "Workers {{count}}"
     },
     "needsYou": {
       "bannerLabel": "Needs you",

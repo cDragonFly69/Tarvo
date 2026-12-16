@@ -1,0 +1,17 @@
+{
+  "method": "Playwright headless Chrome element screenshots sampled with pngjs; foreground is resolved getComputedStyle color, background is the modal interior pixel; WCAG relative-luminance contrast.",
+  "results": [
+    { "state": "kept", "theme": "light", "target": "back", "foreground": [9, 86, 176], "background": [216, 230, 246], "contrast": 5.58 },
+    { "state": "kept", "theme": "light", "target": "keptPill", "foreground": [106, 66, 180], "background": [237, 233, 247], "contrast": 5.77 },
+    { "state": "kept", "theme": "dark", "target": "back", "foreground": [103, 166, 248], "background": [29, 42, 62], "contrast": 5.77 },
+    { "state": "kept", "theme": "dark", "target": "keptPill", "foreground": [185, 148, 248], "background": [37, 34, 49], "contrast": 6.4 },
+    { "state": "closing", "theme": "light", "target": "back", "foreground": [9, 86, 176], "background": [216, 230, 246], "contrast": 5.58 },
+    { "state": "closing", "theme": "light", "target": "closingPill", "foreground": [144, 100, 6], "background": [244, 239, 225], "contrast": 4.56 },
+    { "state": "closing", "theme": "dark", "target": "back", "foreground": [103, 166, 248], "background": [29, 42, 62], "contrast": 5.77 },
+    { "state": "closing", "theme": "dark", "target": "closingPill", "foreground": [234, 179, 8], "background": [43, 39, 25], "contrast": 7.78 },
+    { "state": "running", "theme": "light", "target": "back", "foreground": [9, 86, 176], "background": [216, 230, 246], "contrast": 5.58 },
+    { "state": "running", "theme": "light", "target": "runningPill", "foreground": [20, 118, 56], "background": [226, 237, 231], "contrast": 4.76 },
+    { "state": "running", "theme": "dark", "target": "back", "foreground": [103, 166, 248], "background": [29, 42, 62], "contrast": 5.77 },
+    { "state": "running", "theme": "dark", "target": "runningPill", "foreground": [134, 239, 172], "background": [33, 45, 41], "contrast": 10.16 }
+  ]
+}

@@ -1,0 +1,26 @@
+/* The unified subsession header replaces the chat pane's title bar, so its transcript keeps the tighter top inset. */
+.native-chat-appearance:has([data-bot-subsession-header]) .native-chat-transcript-inset {
+  padding-top: 0.75rem;
+}
+
+.native-chat-appearance:has([data-bot-subsession-header])
+  [data-native-chat-older-history]
+  + .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 10);
+}
+
+/* Narrow panes compact the tools and pills so every action stays reachable without overflowing. */
+@container (max-width: 640px) {
+  [data-bot-subsession-header] [data-bot-subsession-actions] button {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    --icon-control-target: 1.75rem;
+    --icon-control-glyph: 0.9375rem;
+  }
+
+  [data-bot-subsession-header] [data-bot-subsession-lifecycle] {
+    padding-inline: 0.25rem;
+  }
+}

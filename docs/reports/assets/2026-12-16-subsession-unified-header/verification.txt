@@ -1,0 +1,87 @@
+Date: 2026-12-16
+Worktree: /Users/dragonfly/tavro/workspaces/Tavro/ui-subsession-unified-header
+Branch: cDragonFly69/ui-subsession-unified-header
+
+Environment:
+- Node v24.22.3 (toolchain node)
+- pnpm 12.18.0 (toolchain pnpm)
+- worktree dependencies installed offline with --frozen-lockfile --offline --ignore-scripts
+- workspace @tavro/process-host built with config/scripts/workspace-package-build/build-workspace-packages.mjs
+
+1. Vitest (new and related tests)
+Command:
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx \
+  src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.test.tsx \
+  src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx \
+  src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts --maxWorkers=2
+Result:
+Test Files  4 passed (4)
+Tests       15 passed (15)
+
+2. Typecheck
+Command:
+node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json --checkers=4
+Result: exit code 0
+
+3. Format and lint on changed files
+Command:
+npx oxfmt --check <9 changed TypeScript files>
+npx oxlint --deny-warnings <9 changed TypeScript files>
+Result:
+All matched files use the correct format.
+oxlint exit code 0
+
+4. Design-system lint on new files
+Command:
+npx oxlint --config config/oxlint-design-system.json \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx \
+  src/renderer/src/components/bots/dispatches/BotSubsessionHeader.fixture.tsx
+Result: exit code 0
+
+5. Headless Chromium fixture screenshots + layout assertions
+Command:
+node config/scripts/component-fixtures/fixtures-shot.mjs 'bots/dispatches/BotSubsessionHeader:*' \
+  --theme both --out docs/reports/assets/2026-12-16-subsession-unified-header
+Result:
+14 shot(s) generated (7 fixtures x light/dark), every fixture interact assertion passed:
+- exactly one [data-bot-subsession-header]
+- no .pane-title-bar, [data-bot-subsession-return-bar] or .pane-top-banner
+- header height 40px, in-flow (position not absolute/fixed/sticky), bottom border >= 1px, gradient background present
+- header bottom == first message top (0 overlap)
+- header fills scene width, scrollWidth <= clientWidth on scene/header/actions
+- back, hint, pill, separator, actions inside header, no pairwise overlap
+- 5 action buttons, no overlap
+- lifecycle state matches fixture (closing/running/kept), keep-open only non-kept
+- back button has aria-label, hint has text
+Fixture server stopped afterwards with fixtures-shot.mjs --stop; no fixture/headless processes remained.
+
+Layout measurements recorded in layout-measurements.json:
+- 1280px: header height 40, firstMessageTop == headerBottom (57), hint shown, action buttons 36px
+- 560px: header height 40, firstMessageTop == headerBottom (57), hint hidden, action buttons 28px
+- 480px: header height 40, firstMessageTop == headerBottom (57), hint hidden, action buttons 28px
+- states closing / running / kept all measured in light and dark
+
+6. Full check:changed note
+Command:
+node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD
+Result: unit tests passed (full selected suite), but 12 of 33 checks failed on pre-existing branch issues in unrelated files
+(focus-read, layout-writer, recurring-timer, render-path-translate, main-blocking-api, workspace-record-read,
+localization coverage/catalogs/extraction, react-compiler-compat, import boundaries, changed-code quality).
+After replacing raw palette classes with existing semantic tokens and removing Button restyling in the new header,
+our changed files report 0 findings in the design-system lint and 0 type assertions; the remaining failures
+reference unrelated files and were not introduced by this task.
+
+7. Review hardening (second commit)
+- Contrast: added --subsession-accent-text and --subsession-kept-text tokens in main.css (light and dark),
+  derived with color-mix toward foreground; kept pill now uses callout-important tint instead of
+  text-chat-thinking-deepseek. Measured with Playwright + pngjs in contrast-check.json:
+  light back 5.58:1, light kept 5.77:1, dark back 5.77:1, dark kept 6.40:1; running/closing pills also >= 4.5:1.
+- Focus rings: all subsession header focus-visible rings use opaque ring-ring (no /40 alpha).
+- Separator: rendered only when lifecycle state exists; unit test asserts no separator when state is null.
+- Text scale: arbitrary 11px/11.5px sizes replaced with text-2xs/text-xs; compact CSS font-size override removed.
+- isVisible: NativeChatPaneHeader now accepts isVisible (default true) and nativeChatPaneHeader passes view.isVisible
+  into the subsession header pane instead of hardcoding true.
+- Related Vitest after hardening: 4 files, 15 tests passed. Web typecheck exit 0; oxfmt and oxlint --deny-warnings passed.
+- Fixture screenshots and layout assertions re-run after hardening: 14 shots, all assertions passed.

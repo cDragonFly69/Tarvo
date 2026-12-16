@@ -153,7 +153,7 @@ export function PaneTopWarningBanner(props: PaneTopBannerProps): React.JSX.Eleme
   return <PaneTopBanner {...props} ref={ref} className="pane-top-banner" />
 }
 
-function BannerLiveRegion({ announcement }: { announcement: string }): React.JSX.Element {
+export function BannerLiveRegion({ announcement }: { announcement: string }): React.JSX.Element {
   const [primed, setPrimed] = useState(false)
 
   useEffect(() => {
