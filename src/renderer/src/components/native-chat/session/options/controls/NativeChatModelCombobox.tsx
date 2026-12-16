@@ -183,7 +183,6 @@ export function NativeChatModelCombobox({
           ) : undefined
         }
         label={label}
-        subtitle={undefined}
         description={description}
         modelId={choice.value}
       />

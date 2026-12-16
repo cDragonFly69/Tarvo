@@ -157,21 +157,19 @@ describe('NativeChatModelRoutePicker three-column layout', () => {
       'GPT-5.5 Codex Preview（长名称模型换行验证）'
     )
     expect(options.map((option) => option.textContent).join(' ')).toContain('Model A Two')
-    const modelIds = [...(modelScroll?.querySelectorAll<HTMLElement>('[data-model-id]') ?? [])].map(
-      (element) => ({
-        id: element.textContent,
-        className: element.className
-      })
-    )
-    expect(modelIds).toContainEqual(
-      expect.objectContaining({ id: 'openai/gpt-5.5-codex-preview-long-model-id' })
-    )
-    for (const entry of modelIds) {
-      expect(entry.className).toContain('font-mono')
-      expect(entry.className).toContain('text-2xs')
-      expect(entry.className).toContain('text-muted-foreground')
-      expect(entry.className).toContain('break-all')
+    expect(modelScroll?.querySelector('[data-model-id]')).toBeNull()
+    for (const option of options) {
+      expect(option.textContent).not.toContain('openai/gpt-5.5-codex-preview-long-model-id')
+      const label = option.querySelector<HTMLElement>('[title]')
+      expect(label?.className).toContain('min-w-0')
+      expect(label?.className).toContain('flex-1')
+      expect(label?.className).toContain('truncate')
+      expect(label?.className).not.toContain('whitespace-normal')
     }
+    const longModelLabel = options
+      .find((option) => option.textContent?.includes('GPT-5.5 Codex Preview'))
+      ?.querySelector<HTMLElement>('[title]')
+    expect(longModelLabel?.getAttribute('title')).toBe('openai/gpt-5.5-codex-preview-long-model-id')
   })
 
   it('keeps selection highlight and callbacks in sync when choosing a provider and a model', async () => {

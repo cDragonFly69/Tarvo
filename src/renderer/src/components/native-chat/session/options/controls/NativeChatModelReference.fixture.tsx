@@ -35,6 +35,16 @@ const models = [
   }
 ]
 
+const singleLineModels = [
+  { value: 'gpt-5.6-sol', label: 'gpt-5.6-sol' },
+  { value: 'gpt-5.6-terra', label: 'GPT-5.6 Terra', description: 'Balanced speed and reasoning' },
+  { value: 'gpt-5.6-luna', label: 'GPT-5.6 Luna', description: 'Fast replies for light work' },
+  {
+    value: 'gpt-5.5-codex-preview-long-model-id',
+    label: 'GPT-5.5 Codex Preview Long Model Name'
+  }
+]
+
 const effortChoices = [
   { value: 'low', label: 'Low' },
   { value: 'medium', label: 'Medium' },
@@ -60,15 +70,17 @@ function ModelReferenceFixture({
   pending = false,
   noEffort = false,
   manyModels = false,
-  fidelity = false
+  fidelity = false,
+  singleLine = false
 }: {
   height?: string
   pending?: boolean
   noEffort?: boolean
   manyModels?: boolean
   fidelity?: boolean
+  singleLine?: boolean
 }): React.JSX.Element {
-  const [model, setModel] = useState('grok-4.6')
+  const [model, setModel] = useState(singleLine ? 'gpt-5.6-sol' : 'grok-4.6')
   const [effort, setEffort] = useState(fidelity ? 'high' : 'max')
   const modelOption: SessionOptionDescriptor = {
     id: 'model',
@@ -80,15 +92,17 @@ function ModelReferenceFixture({
     kind: {
       type: 'select',
       currentValue: model,
-      choices: manyModels
-        ? [
-            ...models,
-            ...Array.from({ length: 40 }, (_, index) => ({
-              value: `gpt-fixture-${index}`,
-              label: `Fixture model ${index}`
-            }))
-          ]
-        : models
+      choices: singleLine
+        ? singleLineModels
+        : manyModels
+          ? [
+              ...models,
+              ...Array.from({ length: 40 }, (_, index) => ({
+                value: `gpt-fixture-${index}`,
+                label: `Fixture model ${index}`
+              }))
+            ]
+          : models
     }
   }
   const effortOption: SessionOptionDescriptor = {
@@ -175,4 +189,16 @@ export const noEffort = defineFixture({
 export const manyModels = defineFixture({
   ...reference,
   render: () => <ModelReferenceFixture manyModels />
+})
+
+export const singleLineRows = defineFixture({
+  ...reference,
+  width: 320,
+  render: () => <ModelReferenceFixture singleLine height="540px" />,
+  interact: async (frame) => {
+    const trigger = frame.querySelector<HTMLButtonElement>('[data-variant="model-picker"]')
+    trigger?.click()
+    trigger?.style.setProperty('visibility', 'hidden')
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  }
 })

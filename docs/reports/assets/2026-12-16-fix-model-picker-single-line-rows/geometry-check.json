@@ -1,0 +1,332 @@
+{
+  "generatedAt": "2026-12-16T13:10:28.573Z",
+  "fixtureId": "native-chat/session/options/controls/NativeChatModelReference:singleLineRows",
+  "results": [
+    {
+      "theme": "light",
+      "dataModelIdCount": 0,
+      "options": [
+        {
+          "text": "gpt-5.6-solThinkingTools",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 70,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 106
+          },
+          "label": "gpt-5.6-sol",
+          "title": "gpt-5.6-sol",
+          "labelBox": {
+            "x": 126,
+            "y": 78,
+            "width": 37.31,
+            "height": 20,
+            "right": 163.31,
+            "bottom": 98
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 173.31,
+            "y": 80,
+            "width": 140.69,
+            "height": 16,
+            "right": 314,
+            "bottom": 96
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.6 TerraThinkingFast",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 112,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 148
+          },
+          "label": "GPT-5.6 Terra",
+          "title": "gpt-5.6-terra",
+          "labelBox": {
+            "x": 126,
+            "y": 120,
+            "width": 43.13,
+            "height": 20,
+            "right": 169.13,
+            "bottom": 140
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 179.13,
+            "y": 122,
+            "width": 134.88,
+            "height": 16,
+            "right": 314,
+            "bottom": 138
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.6 LunaFastImage",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 154,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 190
+          },
+          "label": "GPT-5.6 Luna",
+          "title": "gpt-5.6-luna",
+          "labelBox": {
+            "x": 126,
+            "y": 162,
+            "width": 56.14,
+            "height": 20,
+            "right": 182.14,
+            "bottom": 182
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 192.14,
+            "y": 164,
+            "width": 121.86,
+            "height": 16,
+            "right": 314,
+            "bottom": 180
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.5 Codex Preview Long Model NameTools",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 196,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 232
+          },
+          "label": "GPT-5.5 Codex Preview Long Model Name",
+          "title": "gpt-5.5-codex-preview-long-model-id",
+          "labelBox": {
+            "x": 126,
+            "y": 204,
+            "width": 108.23,
+            "height": 20,
+            "right": 234.23,
+            "bottom": 224
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 244.23,
+            "y": 206,
+            "width": 69.77,
+            "height": 16,
+            "right": 314,
+            "bottom": 222
+          },
+          "trailingRight": 314
+        }
+      ],
+      "heightSpread": 0
+    },
+    {
+      "theme": "dark",
+      "dataModelIdCount": 0,
+      "options": [
+        {
+          "text": "gpt-5.6-solThinkingTools",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 70,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 106
+          },
+          "label": "gpt-5.6-sol",
+          "title": "gpt-5.6-sol",
+          "labelBox": {
+            "x": 126,
+            "y": 78,
+            "width": 37.31,
+            "height": 20,
+            "right": 163.31,
+            "bottom": 98
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 173.31,
+            "y": 80,
+            "width": 140.69,
+            "height": 16,
+            "right": 314,
+            "bottom": 96
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.6 TerraThinkingFast",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 112,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 148
+          },
+          "label": "GPT-5.6 Terra",
+          "title": "gpt-5.6-terra",
+          "labelBox": {
+            "x": 126,
+            "y": 120,
+            "width": 43.13,
+            "height": 20,
+            "right": 169.13,
+            "bottom": 140
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 179.13,
+            "y": 122,
+            "width": 134.88,
+            "height": 16,
+            "right": 314,
+            "bottom": 138
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.6 LunaFastImage",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 154,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 190
+          },
+          "label": "GPT-5.6 Luna",
+          "title": "gpt-5.6-luna",
+          "labelBox": {
+            "x": 126,
+            "y": 162,
+            "width": 56.14,
+            "height": 20,
+            "right": 182.14,
+            "bottom": 182
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 192.14,
+            "y": 164,
+            "width": 121.86,
+            "height": 16,
+            "right": 314,
+            "bottom": 180
+          },
+          "trailingRight": 314
+        },
+        {
+          "text": "GPT-5.5 Codex Preview Long Model NameTools",
+          "height": 36,
+          "box": {
+            "x": 90,
+            "y": 196,
+            "width": 234,
+            "height": 36,
+            "right": 324,
+            "bottom": 232
+          },
+          "label": "GPT-5.5 Codex Preview Long Model Name",
+          "title": "gpt-5.5-codex-preview-long-model-id",
+          "labelBox": {
+            "x": 126,
+            "y": 204,
+            "width": 108.23,
+            "height": 20,
+            "right": 234.23,
+            "bottom": 224
+          },
+          "labelTruncated": true,
+          "labelStyle": {
+            "whiteSpace": "nowrap",
+            "overflow": "hidden",
+            "textOverflow": "ellipsis",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          },
+          "trailingBox": {
+            "x": 244.23,
+            "y": 206,
+            "width": 69.77,
+            "height": 16,
+            "right": 314,
+            "bottom": 222
+          },
+          "trailingRight": 314
+        }
+      ],
+      "heightSpread": 0
+    }
+  ]
+}

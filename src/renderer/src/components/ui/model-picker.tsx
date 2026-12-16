@@ -144,7 +144,6 @@ export function ModelPicker({
 
 export function ModelPickerItem({
   label,
-  subtitle: _subtitle,
   description,
   modelId,
   icon,
@@ -154,42 +153,27 @@ export function ModelPickerItem({
   ...props
 }: React.ComponentProps<typeof CommandItem> & {
   label: string
-  subtitle?: string
   description?: string
-  /** The underlying model ID, shown under the label when it differs from the display name. */
+  /** The underlying model ID, kept for search and exposed as a hover title. */
   modelId?: string
   icon?: ReactNode
   brandRow?: boolean
   capabilities?: ReactNode
   current: boolean
 }) {
-  const idLine =
-    modelId && modelId !== label ? (
-      <span
-        data-model-id=""
-        translate="no"
-        className="font-mono text-2xs leading-snug text-muted-foreground break-all"
-      >
-        {modelId}
-      </span>
-    ) : null
+  const rawModelId = modelId && modelId !== label ? modelId : undefined
   if (brandRow) {
     const rowContent = (
-      <div className="flex w-full min-w-0 items-start gap-2.5">
-        {icon ? (
-          <span className="mt-0.5 grid size-4 shrink-0 place-items-center">{icon}</span>
-        ) : null}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span
-            className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
-            translate="no"
-            title={description ? undefined : label}
-          >
-            {label}
-          </span>
-          {idLine}
+      <div className="flex w-full min-w-0 items-center gap-2.5">
+        {icon ? <span className="grid size-4 shrink-0 place-items-center">{icon}</span> : null}
+        <span
+          className="min-w-0 flex-1 truncate text-sm leading-5 font-normal"
+          translate="no"
+          title={rawModelId ?? label}
+        >
+          {label}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2.5 self-center">
+        <span className="ml-auto flex shrink-0 items-center gap-2.5">
           {capabilities}
           <span
             aria-hidden
@@ -219,20 +203,12 @@ export function ModelPickerItem({
   return (
     <CommandItem {...props} selection="palette" aria-current={current || undefined}>
       {icon}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
-          className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
-          translate="no"
-          title={description || idLine ? undefined : label}
-        >
-          {label}
-        </span>
-        {description ? (
-          <span className="wrap-anywhere whitespace-normal text-xs leading-snug text-muted-foreground">
-            {description}
-          </span>
-        ) : null}
-        {idLine}
+      <span
+        className="min-w-0 flex-1 truncate text-sm leading-5 font-normal"
+        translate="no"
+        title={rawModelId ?? description ?? label}
+      >
+        {label}
       </span>
       {current ? (
         <Check aria-hidden data-model-row-check="" className="size-3.5 shrink-0 self-center" />
