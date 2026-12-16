@@ -85,6 +85,8 @@ async function resolveHttpRoute(url: string, source: 'app' | 'claude'): Promise<
 /** Chromium honors session/proxy state; read defaultSession per call because it throws before app readiness. */
 export const electronHttpClient: MainHttpClient = {
   fetch: fetchFromDefaultSession,
+  // Chromium resolves macOS system/PAC/SOCKS and configured session proxies; never fall back to Node env.
+  fetchProxied: fetchFromDefaultSession,
   fetchClaude: fetchFromClaudeSession,
   resolveRoute: resolveHttpRoute,
   proxySession: () => session.defaultSession,

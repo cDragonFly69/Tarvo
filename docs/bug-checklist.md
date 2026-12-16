@@ -882,3 +882,37 @@
   - 传给 `useSyncExternalStore` 的 selector 空回退必须使用模块级常量；`useWorktreeBot` 等按工作区订阅的 hook 只能返回缓存数组或稳定空数组。
   - 移动端同一工作区同时出现在 Bots 与 Projects 两个分区时，自定义 `sectionListKey` 必须带分区前缀且全局唯一，不能直接复用 Projects 的 row key；项目列表过滤只允许排除 `homeIdentities`（Bot Home / Group Home），不能按整个 Bots 归属集合排除。
   - `useWorktreeBot` 解析归属时必须同时覆盖文件夹祖先与 `worktree.bot` 标记，避免只有标记的工作区丢失轻量提示。
+
+---
+
+## 十六、Agent CLI 更新下载与代理
+
+### BUG-049：更新 Antigravity CLI 报「download timed out after 1 minute」
+
+- **状态**：已修复
+- **分类**：Agent CLI 更新器 / Antigravity 下载 / 系统代理与 SOCKS5 / 重试与超时归因
+- **现象**：在 macOS 上更新 Antigravity CLI 时约一分钟后失败，提示 `Antigravity CLI download timed out after 1 minute. Check your network or proxy settings, then try again or run agy update in a terminal.`。终端里执行 `agy update` 可通，但 Tavro 内下载卡在超时；网络较慢时重试最终还会给出误导性的“1 分钟”超时文案。
+- **根因**：
+  1. Node 侧更新 HTTP 客户端只从 `process.env` 与 Tavro 应用设置读取代理。从 Finder 启动的 GUI 进程通常没有用户 shell 的 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY`，macOS 系统代理（`scutil --proxy`）与登录 shell 代理都未参与发现，导致打包后的 Antigravity 更新请求绕过系统代理直连超时。
+  2. Node 内置 `http.Agent({ proxyEnv })` 仅支持 HTTP/HTTPS 代理，对 `socks5://` 地址会静默忽略并退回直连；系统/配置/环境变量给出的 SOCKS5 代理在 Node 主机上实际不生效。
+  3. 重试下载会丢弃已下载文件并从零开始，而且单次超时文案只格式化“本次重试的剩余预算”。当第一次尝试消耗了大部分 8 分钟直连预算（慢速分块或中途流断开）后，第二次只剩约 1 分钟，最终报错就变成“1 minute”，既浪费已下载字节又掩盖真实原因。
+  4. 桌面 Electron 主进程本身通过默认会话的 Chromium 网络栈和代理登录包装发起请求，但 `electronHttpClient` 没有显式声明 `fetchProxied`，更新代理通道依赖未写明的回退行为，容易与 Node 路径混淆。
+- **修复方案**：
+  - `src/main/network/http-client.ts`：新增异步 `resolveNodeProxyEnvironmentForUrl` 与 `fetchNodeHttpClientProxied`，按“应用设置与显式环境变量 > macOS 系统代理（`readMacosSystemProxyEnvironment`） > 登录 shell 环境（缓存、单飞、3 秒探测超时）”的顺序解析代理；为自动发现的代理补充 `localhost,127.0.0.1,::1` 回环绕过规则，本地测试与回环服务不经过代理。`resolveNodeProxyEnvironment` 保持原有同步语义并继续支持 `ALL_PROXY`。
+  - 新增 `src/main/network/node-socks5-proxy.ts`：实现 SOCKS5 CONNECT 客户端，支持 `socks://`、`socks5://`、`socks5h://`、用户名/密码认证、IPv4/IPv6/域名目标、握手阶段中止与错误码诊断。
+  - 拆分 `src/main/network/node-proxy-fetch.ts` 为 `node-proxy-fetch.ts`、`node-proxy-request.ts` 与 `node-proxy-bypass-rules.ts`：按目标协议选择代理，HTTP/HTTPS 代理继续使用每请求独立 Agent，SOCKS5 代理经隧道连接并在 HTTPS 目标上完成 TLS 握手；重定向链每一跳都重新走代理，SOCKS5 路由同样执行 `NO_PROXY` 匹配（域名、通配符、端口、IP、CIDR、`<local>`）。不修改 Node 全局 dispatcher。
+  - `src/main/host/electron-http-client.ts`：显式实现 `fetchProxied`，桌面下载始终走 Chromium 默认会话网络栈（原生解析系统代理、PAC、SOCKS 与配置代理，并保留 407 登录凭据包装）。
+  - `src/main/agent-cli-update/agent-cli-antigravity-download.ts`、`agent-cli-antigravity-update.ts`、新增下载辅助模块：下载请求发送 `Accept-Encoding: identity`，重试时携带 `Range: bytes=<已提交字节>-` 与上一次的 SHA-512 状态从断点续传；校验 `Content-Range` 起点与总长度，服务器忽略 Range 返回 200 时自动清空重来；每个分块落盘后再提交检查点，重试前按检查点截断文件并定位写入；重试失败不再删除已下载归档。单次总超时在重试场景按“整段下载已耗时”格式化，避免把剩余 1 分钟误报成整段只给了 1 分钟。
+  - 保留 BUG-048 的全部防线：9 分钟总预算与 8 分钟直连预算、30 秒连接超时、60 秒停顿超时、1 秒有界取消、迟到响应取消、提前结束/流中断可重试、裸 `@` 凭据脱敏、按请求代理 Agent、不触碰全局 dispatcher。
+- **回归测试**：
+  - `src/main/network/node-proxy-fetch.test.ts`（4 项）：HTTP 代理跨域名 302 重定向每一跳走代理、带认证 SOCKS5 隧道访问目标、SOCKS5 下 `NO_PROXY` 直连、SOCKS5 握手无响应时可被 AbortSignal 及时取消。
+  - `src/main/network/http-client.test.ts`（7 项）：无环境变量的 macOS 系统代理发现并路由、系统代理缺失时回退登录 shell 代理、自动发现的代理不劫持回环请求、显式环境变量优先于系统代理、主客户端优先使用 `fetchProxied`，以及 `ALL_PROXY` 的 SOCKS5 归一化。
+  - `src/main/agent-cli-update/agent-cli-antigravity-update.test.ts`（14 项）：新增中断后带 `Range` 续传并通过完整 SHA-512 校验安装、重试总超时按整段已耗时报告“8 minutes”而非“1 minute”；既有停顿、取消、脱敏、提前结束、`terminated`、预算截止测试全部保持通过。
+  - `src/main/agent-cli-update/agent-cli-antigravity-http.test.ts`（3 项）：新增经真实本地 HTTP 代理跨域名 302 下载并安装、真实连接中途断开后发 `Range` 续传；既有响应截断自动重试通过。
+  - 定向 13 个测试文件 75 项在 Bun 与 Node 运行时均全部通过；Node 类型检查、Web 类型检查（`--composite false`）、14 个改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。详见[交付报告](reports/2026-12-16-fix-antigravity-download-1min-timeout.md)。
+- **重构注意事项**：
+  - 任何新增或调整的用户 CLI 更新下载必须继续走 `fetchMainHttpClientProxied`；Node 主机代理发现必须保留“显式设置/环境变量优先、系统代理其次、登录 shell 兜底”的顺序，并保持回环地址直连。
+  - Node 侧必须显式支持或拒绝 SOCKS5，不能把 `socks5://` 交给 Node 内置 `proxyEnv` 后静默直连；HTTPS 目标经 SOCKS5 时必须完成 TLS 握手，重定向每一跳都要重新解析并应用代理，`NO_PROXY` 规则必须真正生效。
+  - 可恢复下载在重试前必须校验 `Content-Range` 与检查点一致，按检查点截断文件并使用显式文件位置写入，防止“哈希正确但文件错位”；哈希只能在分块成功写入后提交检查点。服务器返回 200 忽略 Range 时要从零重置文件和哈希。
+  - 超时文案在重试场景必须报告整段下载已耗时与明确阶段（连接/停顿/总预算），不能只用最后一次重试的剩余预算格式化；必须保留总预算与取消有界化，禁止回退成无上限重试。
+  - 桌面端不得让更新下载绕过 Electron 会话代理直接使用 Node 环境变量；`electronHttpClient.fetchProxied` 必须显式保留，避免被 `setMainHttpClient(null)` 或未来重构带回 Node 直连路径。

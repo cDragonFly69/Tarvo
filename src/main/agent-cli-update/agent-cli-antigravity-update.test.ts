@@ -42,6 +42,7 @@ vi.mock('../antigravity/agy-managed-runtime', () => ({
   }
 }))
 
+import { downloadAntigravityArchive } from './agent-cli-antigravity-download'
 import { updateAntigravityOwnCli } from './agent-cli-antigravity-update'
 
 let dir = ''
@@ -609,6 +610,89 @@ describe('updateAntigravityOwnCli', () => {
         ok: false,
         output: expect.stringContaining('timed out before finishing')
       })
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'resumes a partial download with a byte Range on retry and verifies the full digest',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const { realPath, bytes, sha512 } = buildArchiveFixture(dir)
+      state.pin = makePin({ archiveSha512: sha512, archiveBytes: bytes.byteLength })
+      const split = Math.floor(bytes.byteLength / 2)
+      const requests: { range: string | null; acceptEncoding: string | null }[] = []
+      state.fetch = async (_url, init) => {
+        const headers = new Headers(init?.headers)
+        requests.push({
+          range: headers.get('range'),
+          acceptEncoding: headers.get('accept-encoding')
+        })
+        if (requests.length === 1) {
+          let sent = false
+          const stream = new ReadableStream<Uint8Array>({
+            pull(controller) {
+              if (!sent) {
+                sent = true
+                controller.enqueue(new Uint8Array(bytes.subarray(0, split)))
+                return
+              }
+              controller.error(new TypeError('terminated'))
+            }
+          })
+          return new Response(stream, {
+            status: 200,
+            headers: { 'content-length': String(bytes.byteLength) }
+          })
+        }
+        const remainder = bytes.subarray(split)
+        return new Response(new Uint8Array(remainder), {
+          status: 206,
+          headers: {
+            'content-length': String(remainder.byteLength),
+            'content-range': `bytes ${split}-${bytes.byteLength - 1}/${bytes.byteLength}`
+          }
+        })
+      }
+
+      const result = await updateAntigravityOwnCli(realPath, () => {})
+
+      expect(result).toEqual({ ok: true })
+      expect(requests).toEqual([
+        { range: null, acceptEncoding: 'identity' },
+        { range: `bytes=${split}-`, acceptEncoding: 'identity' }
+      ])
+      expect(readFileSync(realPath, 'utf8')).toBe('#!/bin/sh\necho "1.0.0"\n')
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'reports total elapsed time instead of a short retry attempt timeout',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const archivePath = join(dir, 'agy.tar.gz')
+      state.fetch = async (_url, init) => stalledResponse(init)
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const startedAt = Date.now() - 7 * 60_000
+      const run = downloadAntigravityArchive(
+        'https://downloads.invalid/antigravity.tar.gz',
+        archivePath,
+        100,
+        60_000,
+        () => {},
+        { downloadStartedAt: startedAt }
+      )
+      await waitForProcess(20)
+      await vi.advanceTimersByTimeAsync(60_000)
+      const result = await run
+
+      expect(result).toMatchObject({
+        ok: false,
+        retryable: true,
+        output: expect.stringContaining('timed out after 8 minutes')
+      })
+      expect(result.ok ? '' : result.output).not.toContain('timed out after 1 minute')
     },
     15_000
   )

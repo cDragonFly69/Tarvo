@@ -2,55 +2,14 @@
 
 import * as nodeHttp from 'node:http'
 import * as nodeHttps from 'node:https'
+import { hostBypassesNoProxy, noProxyRules, proxyUrlForTarget } from './node-proxy-bypass-rules'
+import { abortReason, bodyPayload, connectTlsOverSocket, sendRequest } from './node-proxy-request'
+import { openSocks5Tunnel, parseSocks5ProxyUrl } from './node-socks5-proxy'
 
-const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const MAX_REDIRECTS = 5
 
-function abortReason(signal: AbortSignal): unknown {
-  return signal.reason ?? new DOMException('The operation was aborted.', 'AbortError')
-}
-
-function toWebBody(response: nodeHttp.IncomingMessage): ReadableStream<Uint8Array> {
-  const iterator: AsyncIterator<Uint8Array> = response[Symbol.asyncIterator]()
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        const { done, value } = await iterator.next()
-        if (done) {
-          controller.close()
-        } else {
-          controller.enqueue(value)
-        }
-      } catch (error) {
-        controller.error(error)
-      }
-    },
-    cancel() {
-      response.destroy()
-    }
-  })
-}
-
-function bodyPayload(body: RequestInit['body']): Buffer | string | null {
-  if (body === undefined || body === null) {
-    return null
-  }
-  if (typeof body === 'string' || body instanceof URLSearchParams) {
-    return typeof body === 'string' ? body : body.toString()
-  }
-  if (body instanceof ArrayBuffer) {
-    return Buffer.from(body)
-  }
-  if (ArrayBuffer.isView(body)) {
-    return Buffer.from(body.buffer, body.byteOffset, body.byteLength)
-  }
-  throw new TypeError(
-    'Proxy fetch supports only string, URLSearchParams and binary request bodies.'
-  )
-}
-
-function requestOnce(
+async function requestOnce(
   url: URL,
   method: string,
   headers: Headers,
@@ -58,110 +17,50 @@ function requestOnce(
   signal: AbortSignal | null | undefined,
   proxyEnv: nodeHttp.ProxyEnv
 ): Promise<Response> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(abortReason(signal))
-      return
+  if (signal?.aborted) {
+    throw abortReason(signal)
+  }
+  const https = url.protocol === 'https:'
+  const selectedProxy = proxyUrlForTarget(proxyEnv, https ? 'https:' : 'http:')
+  const socksProxy = selectedProxy ? parseSocks5ProxyUrl(selectedProxy) : null
+  if (socksProxy) {
+    const port = Number(url.port || (https ? 443 : 80))
+    const targetHost = url.hostname.replace(/^\[|\]$/g, '')
+    if (hostBypassesNoProxy(targetHost, port, noProxyRules(proxyEnv))) {
+      const agent = https
+        ? new nodeHttps.Agent({ keepAlive: false })
+        : new nodeHttp.Agent({ keepAlive: false })
+      return sendRequest(url, method, headers, payload, signal, agent)
     }
-    const https = url.protocol === 'https:'
-    const agent = https
-      ? new nodeHttps.Agent({ proxyEnv, keepAlive: false })
-      : new nodeHttp.Agent({ proxyEnv, keepAlive: false })
-    const requestHeaders: Record<string, string> = {}
-    headers.forEach((value, key) => {
-      requestHeaders[key] = value
-    })
-    if (payload !== null && !headers.has('content-length')) {
-      requestHeaders['content-length'] = String(Buffer.byteLength(payload))
-    }
-    let settled = false
-    let activeResponse: nodeHttp.IncomingMessage | undefined
-    let abortListener: (() => void) | undefined
-    const cleanup = (): void => {
-      if (signal && abortListener) {
-        signal.removeEventListener('abort', abortListener)
-      }
-      abortListener = undefined
-    }
-    const fail = (error: unknown): void => {
-      if (settled) {
-        return
-      }
-      settled = true
-      cleanup()
-      agent.destroy()
-      reject(error)
-    }
-    const request = (https ? nodeHttps.request : nodeHttp.request)(
-      url,
-      { method, headers: requestHeaders, agent },
-      (response) => {
-        if (settled) {
-          response.destroy()
-          return
-        }
-        activeResponse = response
-        const status = response.statusCode ?? 502
-        const responseHeaders = new Headers()
-        for (const [key, value] of Object.entries(response.headers)) {
-          if (value === undefined) {
-            continue
-          }
-          responseHeaders.set(key, Array.isArray(value) ? value.join(', ') : value)
-        }
-        const bodyless = NULL_BODY_STATUSES.has(status) || method === 'HEAD'
-        if (bodyless) {
-          response.resume()
-        }
-        settled = true
-        response.once('close', () => {
-          cleanup()
-          agent.destroy()
-        })
-        resolve(
-          new Response(bodyless ? null : toWebBody(response), {
-            status,
-            statusText: response.statusMessage ?? '',
-            headers: responseHeaders
-          })
-        )
-      }
-    )
-    if (signal) {
-      abortListener = () => {
-        const reason = abortReason(signal)
-        if (!settled) {
-          fail(reason)
-          request.destroy()
-          return
-        }
-        const error = reason instanceof Error ? reason : undefined
-        activeResponse?.destroy(error)
-        request.destroy(error)
-      }
-      signal.addEventListener('abort', abortListener, { once: true })
-    }
-    request.on('error', (error) => {
-      if (!settled) {
-        fail(error)
-      } else {
-        activeResponse?.destroy()
-      }
-    })
+    const rawSocket = await openSocks5Tunnel(socksProxy, targetHost, port, signal ?? undefined)
     try {
-      if (payload === null) {
-        request.end()
-      } else {
-        request.end(payload)
-      }
+      const socket = https
+        ? await connectTlsOverSocket(rawSocket, targetHost, signal ?? undefined)
+        : rawSocket
+      const agent = https
+        ? new nodeHttps.Agent({ keepAlive: false })
+        : new nodeHttp.Agent({ keepAlive: false })
+      agent.createConnection = () => socket
+      return await sendRequest(url, method, headers, payload, signal, agent, () => {
+        if (!socket.destroyed) {
+          socket.destroy()
+        }
+        if (!rawSocket.destroyed) {
+          rawSocket.destroy()
+        }
+      })
     } catch (error) {
-      fail(error)
-      request.destroy()
+      rawSocket.destroy()
+      throw error
     }
-  })
+  }
+  const agent = https
+    ? new nodeHttps.Agent({ proxyEnv, keepAlive: false })
+    : new nodeHttp.Agent({ proxyEnv, keepAlive: false })
+  return sendRequest(url, method, headers, payload, signal, agent)
 }
 
-/** Fetch through the given proxy env using a per-request Node agent (HTTP/HTTPS). */
+/** Fetch through the given proxy env using per-request Node agents (HTTP/HTTPS proxy or SOCKS5). */
 export async function nodeProxyFetch(
   url: string,
   init: RequestInit | undefined,
