@@ -1,0 +1,140 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "expected": {
+    "triggerSize": 40,
+    "edgeGap": 8
+  },
+  "results": [
+    {
+      "id": "floating-terminal/trigger/FloatingTerminalToggleButton:defaultCorner",
+      "theme": "light",
+      "state": "ready",
+      "error": null,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "rect": {
+        "left": 1232,
+        "top": 852,
+        "right": 1272,
+        "bottom": 892,
+        "width": 40,
+        "height": 40
+      },
+      "rightGap": 8,
+      "bottomGap": 8,
+      "wrapperInline": {
+        "left": "1232px",
+        "top": "852px"
+      },
+      "computed": {
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgb(10, 10, 10)",
+        "borderRadius": "10px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.22) 0px 4px 12px 0px, color(srgb 0.0392157 0.0392157 0.0392157 / 0.12) 0px 0px 0px 1px",
+        "position": "relative"
+      },
+      "classes": "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border hover:border-muted-foreground/35 hover:text-accent-foreground dark:border-input icon-control size-10 [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem] relative cursor-grab rounded-lg border-transparent text-foreground bg-card shadow-[0_4px_12px_rgb(0_0_0_/_0.22),0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent)] hover:-translate-y-0.5 hover:bg-accent active:translate-y-0 active:cursor-grabbing dark:bg-accent dark:shadow-[0_6px_16px_rgb(0_0_0_/_0.55),0_0_0_1px_rgb(255_255_255_/_0.22)] dark:hover:bg-[color-mix(in_srgb,var(--accent)_82%,white)]"
+    },
+    {
+      "id": "floating-terminal/trigger/FloatingTerminalToggleButton:openCorner",
+      "theme": "light",
+      "state": "ready",
+      "error": null,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "rect": {
+        "left": 1232,
+        "top": 852,
+        "right": 1272,
+        "bottom": 892,
+        "width": 40,
+        "height": 40
+      },
+      "rightGap": 8,
+      "bottomGap": 8,
+      "wrapperInline": {
+        "left": "1232px",
+        "top": "852px"
+      },
+      "computed": {
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgb(10, 10, 10)",
+        "borderRadius": "10px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.22) 0px 4px 12px 0px, color(srgb 0.0392157 0.0392157 0.0392157 / 0.12) 0px 0px 0px 1px",
+        "position": "relative"
+      },
+      "classes": "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border hover:border-muted-foreground/35 hover:text-accent-foreground dark:border-input icon-control size-10 [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem] relative cursor-grab rounded-lg border-transparent text-foreground bg-card shadow-[0_4px_12px_rgb(0_0_0_/_0.22),0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent)] hover:-translate-y-0.5 hover:bg-accent active:translate-y-0 active:cursor-grabbing dark:bg-accent dark:shadow-[0_6px_16px_rgb(0_0_0_/_0.55),0_0_0_1px_rgb(255_255_255_/_0.22)] dark:hover:bg-[color-mix(in_srgb,var(--accent)_82%,white)]"
+    },
+    {
+      "id": "floating-terminal/trigger/FloatingTerminalToggleButton:defaultCorner",
+      "theme": "dark",
+      "state": "ready",
+      "error": null,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "rect": {
+        "left": 1232,
+        "top": 852,
+        "right": 1272,
+        "bottom": 892,
+        "width": 40,
+        "height": 40
+      },
+      "rightGap": 8,
+      "bottomGap": 8,
+      "wrapperInline": {
+        "left": "1232px",
+        "top": "852px"
+      },
+      "computed": {
+        "backgroundColor": "rgb(44, 44, 53)",
+        "color": "rgb(242, 242, 247)",
+        "borderRadius": "10px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.55) 0px 6px 16px 0px, rgba(255, 255, 255, 0.22) 0px 0px 0px 1px",
+        "position": "relative"
+      },
+      "classes": "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border hover:border-muted-foreground/35 hover:text-accent-foreground dark:border-input icon-control size-10 [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem] relative cursor-grab rounded-lg border-transparent text-foreground bg-card shadow-[0_4px_12px_rgb(0_0_0_/_0.22),0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent)] hover:-translate-y-0.5 hover:bg-accent active:translate-y-0 active:cursor-grabbing dark:bg-accent dark:shadow-[0_6px_16px_rgb(0_0_0_/_0.55),0_0_0_1px_rgb(255_255_255_/_0.22)] dark:hover:bg-[color-mix(in_srgb,var(--accent)_82%,white)]"
+    },
+    {
+      "id": "floating-terminal/trigger/FloatingTerminalToggleButton:openCorner",
+      "theme": "dark",
+      "state": "ready",
+      "error": null,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "rect": {
+        "left": 1232,
+        "top": 852,
+        "right": 1272,
+        "bottom": 892,
+        "width": 40,
+        "height": 40
+      },
+      "rightGap": 8,
+      "bottomGap": 8,
+      "wrapperInline": {
+        "left": "1232px",
+        "top": "852px"
+      },
+      "computed": {
+        "backgroundColor": "rgb(44, 44, 53)",
+        "color": "rgb(242, 242, 247)",
+        "borderRadius": "10px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.55) 0px 6px 16px 0px, rgba(255, 255, 255, 0.22) 0px 0px 0px 1px",
+        "position": "relative"
+      },
+      "classes": "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border hover:border-muted-foreground/35 hover:text-accent-foreground dark:border-input icon-control size-10 [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem] relative cursor-grab rounded-lg border-transparent text-foreground bg-card shadow-[0_4px_12px_rgb(0_0_0_/_0.22),0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent)] hover:-translate-y-0.5 hover:bg-accent active:translate-y-0 active:cursor-grabbing dark:bg-accent dark:shadow-[0_6px_16px_rgb(0_0_0_/_0.55),0_0_0_1px_rgb(255_255_255_/_0.22)] dark:hover:bg-[color-mix(in_srgb,var(--accent)_82%,white)]"
+    }
+  ]
+}

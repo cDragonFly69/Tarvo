@@ -14,6 +14,7 @@ import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { cn } from '@/lib/class-names'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
+import { useKeepFloatingTerminalTriggerClear } from '@/components/floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 
 const PetStatusSegment = lazyWithRetry(() =>
   import('./PetStatusSegment').then((module) => ({ default: module.PetStatusSegment }))
@@ -64,6 +65,18 @@ export function StatusBarSurface({
   if (!controller) {
     return null
   }
+  return (
+    <StatusBarSurfaceContent placement={placement} floating={floating} controller={controller} />
+  )
+}
+
+function StatusBarSurfaceContent({
+  placement = 'bottom',
+  floating = false,
+  controller
+}: Pick<StatusBarProps, 'placement' | 'floating'> & {
+  controller: NonNullable<ReturnType<typeof useStatusBarController>>
+}): React.JSX.Element {
   const {
     petEnabled,
     setMenuOpen,
@@ -74,6 +87,8 @@ export function StatusBarSurface({
     showSsh
   } = controller
   const isTop = placement === 'top'
+  const barRef = React.useRef<HTMLDivElement | null>(null)
+  useKeepFloatingTerminalTriggerClear(barRef, !isTop)
   const docked = !isTop && !floating
   const desktop = !isPairedWebClientWindow()
   const awake = desktop ? <CaffeinateStatusSegment /> : null
@@ -86,6 +101,7 @@ export function StatusBarSurface({
   )
   return (
     <div
+      ref={barRef}
       data-tavro-status-bar=""
       data-status-bar-placement={placement}
       data-status-bar-floating={floating ? '' : undefined}

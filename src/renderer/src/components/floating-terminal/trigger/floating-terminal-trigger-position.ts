@@ -1,7 +1,8 @@
-const TRIGGER_SIZE = 36
-const DEFAULT_RIGHT_GAP = 24
-const DEFAULT_BOTTOM_GAP = 72
-const DRAG_MARGIN = 8
+// Matches Button size="icon" (2.5rem).
+const TRIGGER_SIZE = 40
+// Tight to the bottom-right viewport corner, matching the drag clamp's edge margin.
+const EDGE_GAP = 8
+const DRAG_MARGIN = EDGE_GAP
 const TITLEBAR_SAFE_TOP = 36
 const KEEP_CLEAR_GAP = 8
 
@@ -70,12 +71,11 @@ function isAnchoredTriggerPosition(
 }
 
 export function getDefaultFloatingTerminalTriggerCommittedPosition(): FloatingTerminalAnchoredTriggerPosition {
-  const narrow = getViewport().width < 440
   return {
     anchorX: 'right',
-    anchorY: narrow ? 'top' : 'bottom',
-    offsetX: DEFAULT_RIGHT_GAP,
-    offsetY: narrow ? TITLEBAR_SAFE_TOP + TRIGGER_SIZE : DEFAULT_BOTTOM_GAP
+    anchorY: 'bottom',
+    offsetX: EDGE_GAP,
+    offsetY: EDGE_GAP
   }
 }
 
@@ -250,5 +250,13 @@ export function persistFloatingTerminalTriggerPosition(
     )
   } catch {
     // localStorage may be unavailable; the floating launcher remains session-local.
+  }
+}
+
+export function clearPersistedFloatingTerminalTriggerPosition(): void {
+  try {
+    getWindowStorage()?.removeItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)
+  } catch {
+    // localStorage may be unavailable; reset still applies for this session.
   }
 }
