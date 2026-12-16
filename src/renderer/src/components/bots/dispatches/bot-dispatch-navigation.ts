@@ -10,6 +10,7 @@ import { setBotSettingsPlace } from '../settings-view/bot-settings-place'
 import { openBotItem } from '../items/bot-item-open'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { BotDispatchEntry } from './bot-dispatches-model'
 // Lightweight external store for the Bot Dispatches drawer open state and return-to-Bot navigation.
 type DrawerListener = () => void
@@ -26,6 +27,8 @@ export type BotReturnOrigin = {
 }
 
 let activeReturnOrigin: BotReturnOrigin | null = null
+// A fresh [] per snapshot loops useSyncExternalStore in useAppStoreWithHostStatuses.
+const NO_ANCESTOR_FOLDERS: readonly FolderWorkspace[] = []
 
 function emitDrawerChange(): void {
   for (const listener of drawerListeners) {
@@ -90,7 +93,7 @@ export function useOwningBotForSubsession(worktreeId: string | null): Bot | null
   const explicitOrigin = useBotSubsessionReturnOrigin(worktreeId)
   const worktree = useAppStore((s) => (worktreeId ? findWorktreeById(s, worktreeId) : null))
   const ancestorFolders = useAppStoreWithHostStatuses((s, statuses) =>
-    worktree ? selectFolderAncestors(s, statuses, worktree) : []
+    worktree ? selectFolderAncestors(s, statuses, worktree) : NO_ANCESTOR_FOLDERS
   )
 
   return useMemo(() => {
