@@ -1,6 +1,8 @@
+$ ./node_modules/.bin/oxfmt --check <13 changed files>
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 7ms on 6 files using 14 threads.
+Finished in 15ms on 13 files using 14 threads.
 OXFMT_EXIT=0
+$ ./node_modules/.bin/oxlint --deny-warnings <13 changed files>
 OXLINT_EXIT=0
