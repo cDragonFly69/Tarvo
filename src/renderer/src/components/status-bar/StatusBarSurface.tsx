@@ -12,6 +12,7 @@ import { useStatusBarController } from './composition/use-status-bar-controller'
 import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { cn } from '@/lib/class-names'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
 
 const PetStatusSegment = lazyWithRetry(() =>
@@ -73,18 +74,28 @@ export function StatusBarSurface({
     showSsh
   } = controller
   const isTop = placement === 'top'
+  const docked = !isTop && !floating
+  const desktop = !isPairedWebClientWindow()
+  const awake = desktop ? <CaffeinateStatusSegment /> : null
+  const hostControls = (
+    <React.Suspense fallback={null}>
+      {showResourceUsage ? <ResourceUsageStatusSegment /> : null}
+      {showPorts ? <PortsStatusSegment /> : null}
+      {showSsh ? <SshStatusSegment /> : null}
+    </React.Suspense>
+  )
   return (
     <div
       data-tavro-status-bar=""
       data-status-bar-placement={placement}
       data-status-bar-floating={floating ? '' : undefined}
-      // Why: one line at any width. overflow-clip (not hidden) so focus can't scroll the bar; the clip margin spares focus rings and badge dots.
+      // Clip without letting focus scroll the whole bar. Spare focus rings and badge dots.
       className={
         isTop
           ? 'flex items-center min-h-8 pointer-coarse:min-h-10 pl-3 pr-[calc(0.75rem+var(--window-controls-width,0px))] gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-b border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[12px] select-none shrink-0 relative'
           : floating
             ? 'flex items-center h-8 px-2.5 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap rounded-lg border border-border/80 bg-popover/90 backdrop-blur-sm shadow-sm text-[12px] select-none shrink-0'
-            : 'flex items-center h-[45px] min-h-[45px] pointer-coarse:h-12 pointer-coarse:min-h-12 px-3 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap bg-transparent text-[11.5px] text-muted-foreground/80 select-none shrink-0 relative'
+            : 'flex flex-wrap items-center justify-start min-h-[45px] pointer-coarse:min-h-12 px-3 gap-x-1.5 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap bg-transparent text-[11.5px] text-muted-foreground/80 select-none shrink-0 relative'
       }
       style={isTop ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onContextMenuCapture={(event) => {
@@ -99,29 +110,31 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
-      {/* Quota rings moved above Settings and Usage button moved next to Workspace board. */}
+      {docked && (
+        <div className="flex max-w-full shrink-0 flex-wrap items-center justify-start gap-x-1.5 empty:hidden [&>*]:shrink-0">
+          {awake}
+          {hostControls}
+        </div>
+      )}
       <div
         ref={attachSidewaysWheel}
-        className="-mx-1 ml-auto flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"
+        className={cn(
+          '-mx-1 flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none',
+          docked ? 'grow basis-12 has-[>div:empty]:hidden' : 'ml-auto'
+        )}
         style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
-        <div className="flex w-max items-center gap-1.5 px-1">
-          {!isPairedWebClientWindow() ? (
-            <>
-              <PluginStatusBarItems />
-              <CaffeinateStatusSegment />
-            </>
-          ) : null}
+        <div className="flex w-max shrink-0 items-center gap-1.5 px-1">
+          {desktop ? <PluginStatusBarItems /> : null}
+          {!docked && awake}
           <RemoteServerUpdateStatusSegment />
           <SkillUpdateStatusSegment />
           <NativeChatResumeStatusSegment />
           {showGitBlame ? <GitBlameStatusSegment /> : null}
           <React.Suspense fallback={null}>
             {petEnabled ? <PetStatusSegment /> : null}
-            {showResourceUsage ? <ResourceUsageStatusSegment /> : null}
-            {showPorts ? <PortsStatusSegment /> : null}
-            {showSsh ? <SshStatusSegment /> : null}
           </React.Suspense>
+          {!docked && hostControls}
         </div>
       </div>
 

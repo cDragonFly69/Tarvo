@@ -30,14 +30,17 @@ function Collapsible({
   )
 }
 
+const networkTrigger =
+  'group/disclosure min-w-0 flex-1 cursor-pointer items-center rounded-md px-1.5 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11'
+
 const collapsibleTriggerVariants = cva('', {
   variants: {
     variant: {
       default: '',
       chat: 'group flex max-w-full items-start gap-1 rounded-md py-0.5 text-left text-sm text-chat-foreground-faint hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
       row: 'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-md bg-transparent py-2 text-left text-sm font-medium outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:hover:bg-accent/50',
-      network:
-        'group/disclosure flex h-[39px] min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11',
+      network: `${networkTrigger} flex h-[39px] gap-2`,
+      'network-sidebar': `${networkTrigger} grid min-h-[39px] grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-1.5 py-0.5`,
       // A one-line summary of settings inside a bordered box, opening to edit them.
       summary:
         'group flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-muted-foreground outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50'

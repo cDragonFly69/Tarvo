@@ -1,0 +1,170 @@
+{
+  "engine": "159.0.8154.59",
+  "fixture": "right-sidebar/network/NetworkPanel:docked",
+  "buttonMetrics": ["left", "right", "width", "height", "withinFooterHeight"],
+  "samples": [
+    {
+      "action": "default from 728px shared width",
+      "window": 1409,
+      "sidebar": 360,
+      "footer": 359,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "resize",
+      "window": 1020,
+      "sidebar": 340,
+      "footer": 339,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "minimum",
+      "window": 900,
+      "sidebar": 300,
+      "footer": 299,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "dark",
+      "window": 1409,
+      "sidebar": 360,
+      "footer": 359,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "during drag",
+      "window": 1409,
+      "sidebar": 528,
+      "footer": 527,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "after drag",
+      "window": 1409,
+      "sidebar": 528,
+      "footer": 527,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "during drag",
+      "window": 1409,
+      "sidebar": 300,
+      "footer": 299,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "after drag",
+      "window": 1409,
+      "sidebar": 300,
+      "footer": 299,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "ports hidden and restored",
+      "window": 1409,
+      "sidebar": 300,
+      "footer": 299,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    },
+    {
+      "action": "after returning from the 728px checks pane",
+      "window": 1409,
+      "sidebar": 300,
+      "footer": 299,
+      "buttons": [
+        [12, 48, 36, 36, true],
+        [54, 110, 56, 36, true],
+        [116, 152, 36, 36, true],
+        [158, 194, 36, 36, true]
+      ],
+      "alignment": "flow-start",
+      "background": "rgba(0, 0, 0, 0)",
+      "rows": 8,
+      "overflows": []
+    }
+  ],
+  "portsToggle": [4, 3, 4],
+  "hitTests": 4,
+  "errors": []
+}

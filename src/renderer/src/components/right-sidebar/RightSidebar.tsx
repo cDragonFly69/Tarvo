@@ -27,6 +27,7 @@ import {
   RIGHT_SIDEBAR_MIN_WIDTH,
   clampRightSidebarPanelWidth,
   computeMaxRightSidebarPanelWidth,
+  getDefaultNetworkPanelWidth,
   RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH
 } from './layout/right-sidebar-width'
 import { useTranslate } from '@/i18n/use-translate'
@@ -73,6 +74,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   // `tavro plugin shot --width` sizes the panel for one capture without touching the saved width.
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
   const [botPanelWidth, setBotPanelWidth] = useState<number | null>(null)
+  const [networkPanelWidth, setNetworkPanelWidth] = useState<number | null>(null)
   const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
   const setRightSidebarOpen = useAppStore((s) => s.setRightSidebarOpen)
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
@@ -138,11 +140,18 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     420,
     Math.max(368, windowWidth === null ? 420 : Math.round(windowWidth * 0.29))
   )
-  const rightSidebarWidth =
-    captureWidth ?? (botPanel ? (botPanelWidth ?? defaultBotWidth) : userRightSidebarWidth)
+  const panel = botPanel
+    ? { width: botPanelWidth ?? defaultBotWidth, setWidth: setBotPanelWidth }
+    : effectiveTab === 'network'
+      ? {
+          width:
+            networkPanelWidth ?? getDefaultNetworkPanelWidth(windowWidth, activityBarSideWidth),
+          setWidth: setNetworkPanelWidth
+        }
+      : { width: userRightSidebarWidth, setWidth: setRightSidebarWidth }
   const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
   const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
-    rightSidebarWidth,
+    captureWidth ?? panel.width,
     windowWidth,
     activityBarSideWidth
   )
@@ -153,7 +162,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     maxWidth,
     deltaSign: -1,
     renderedExtraWidth: activityBarSideWidth,
-    setWidth: botPanel ? setBotPanelWidth : setRightSidebarWidth,
+    setWidth: panel.setWidth,
     collapseThreshold: RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
     onCollapse: () => setRightSidebarOpen(false)
   })
@@ -301,7 +310,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
         <div
           className="flex flex-col flex-1 bg-sidebar overflow-hidden"
           style={{
-            minWidth: renderedRightSidebarWidth,
+            minWidth: isResizing ? RIGHT_SIDEBAR_MIN_WIDTH : renderedRightSidebarWidth,
             borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
           }}
         >
