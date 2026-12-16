@@ -1017,6 +1017,9 @@
       "title": "Switch Account",
       "active": "Active",
       "addAccount": "Add {{provider}} Account",
+      "weeklyExhausted": "Weekly exhausted",
+      "weeklyExhaustedGroup": "Weekly quota exhausted ({{count}})",
+      "lowQuotaBadge": "Low quota",
       "settings": "Settings",
       "settingsWithShortcut": "Settings ({{shortcut}})"
     },
