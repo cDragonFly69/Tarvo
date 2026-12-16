@@ -59,6 +59,7 @@ function ProviderTierPill({ badge }: { badge: ProviderTierBadge }): React.JSX.El
 
 export function NativeChatModelSourceList(props: {
   heading: string
+  compact?: boolean
   app?: ModelRouteClientApp
   providers: readonly CcSwitchProvider[]
   showNative?: boolean
@@ -177,6 +178,7 @@ export function NativeChatModelSourceList(props: {
         type="button"
         className={cn(
           'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all disabled:pointer-events-none disabled:opacity-50',
+          props.compact && 'flex-wrap gap-x-1.5 gap-y-1 px-2 max-[560px]:flex-nowrap',
           selected
             ? 'border-foreground/25 bg-accent/80 shadow-xs'
             : 'border-transparent hover:bg-accent/55',
@@ -199,9 +201,19 @@ export function NativeChatModelSourceList(props: {
             </span>
           ) : null}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-sm leading-tight font-normal text-foreground">
+        <span
+          className={cn(
+            'min-w-0 flex-1',
+            props.compact && 'basis-[calc(100%-2.25rem)] max-[560px]:basis-auto'
+          )}
+        >
+          <span className={cn('flex items-center gap-1.5', props.compact && 'flex-wrap')}>
+            <span
+              className={cn(
+                'text-sm leading-tight font-normal text-foreground',
+                props.compact ? 'wrap-anywhere whitespace-normal' : 'truncate'
+              )}
+            >
               {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
             </span>
             {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
@@ -228,7 +240,8 @@ export function NativeChatModelSourceList(props: {
             modelGroups={modelGroups}
             tooltip={quotaTooltip}
           />
-        ) : failure ? (
+        ) : failure &&
+          (failure.action === 'reauth' ? props.onManageAccount : props.onRetryRefresh) ? (
           <span
             role="button"
             tabIndex={0}

@@ -11,6 +11,13 @@ import {
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
+import { useCcSwitchModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
+import { useAntigravityProviderSources } from '@/components/native-chat/session/options/controls/use-antigravity-provider-sources'
+import { routedReasoningChoices } from '@/components/native-chat/session/options/controls/native-chat-model-settings'
+import { isProviderAccountAuth } from '@/components/native-chat/session/options/controls/provider-auth-mode'
+import { botLaunchForModel } from '../../../../shared/bots/bot-launch'
+import { antigravityGatewayAccountId } from '../../../../shared/cc-switch/cc-switch-subscriptions'
+import type { SessionOptionSelectChoice } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { NativeChatModelRoutePicker } from '@/components/native-chat/session/options/controls/NativeChatModelRoutePicker'
 import { nativeChatRouteModelChoices } from '@/components/native-chat/session/options/controls/native-chat-route-model-choices'
 import { sayNativeChatSessionOptionTranslated as say } from '@/components/native-chat/session/options/controls/native-chat-session-option-labels-text'
@@ -29,7 +36,7 @@ export function BotApiModelPicker({
 }: {
   app: CcSwitchApp
   value: BotAgentSetup
-  choices: readonly { value: string; label: string }[]
+  choices: readonly SessionOptionSelectChoice[]
   disabled?: boolean
   onOpenChange: (open: boolean) => void
   onChange: (setup: BotAgentSetup) => void | Promise<void>
@@ -40,15 +47,33 @@ export function BotApiModelPicker({
   const [error, setError] = useState<string | null>(null)
   const catalog = useCcSwitchProviders(app)
   const route = value.launch?.ccSwitch
-  const provider = catalog.providers.find((entry) => entry.id === route?.providerId)
-  const levels = orderEffortLevels(
-    (provider?.models.find((entry) => entry.id === route?.model)?.reasoningLevels ?? []).map(
-      (level) => ({
-        value: level,
-        label: nativeChatSessionChoiceLabel({ value: level, label: level }, say, 'effort')
-      })
-    )
-  )
+  const direct = app === 'antigravity'
+  const gateway = route && antigravityGatewayAccountId(route.providerId)
+  const accounts = useAntigravityProviderSources(direct || Boolean(gateway) || open, open)
+  const providers = [...accounts.providers, ...catalog.providers]
+  const providerId = route?.providerId ?? (direct ? accounts.activeProviderId : undefined)
+  const provider = providers.find((entry) => entry.id === providerId)
+  const modelId = route?.model ?? value.launch?.model
+  const currentEffort = route?.effort ?? value.launch?.options?.effort
+  const models = nativeChatRouteModelChoices(choices, app)
+  const discovered = useCcSwitchModelCatalog(app, provider, true)
+  const sourceModel =
+    discovered.models.find((entry) => entry.id === modelId) ??
+    provider?.models.find((entry) => entry.id === modelId)
+  const levels = modelId
+    ? orderEffortLevels(
+        routedReasoningChoices(
+          modelId,
+          sourceModel,
+          {
+            transport: 'agent-session',
+            kind: { type: 'select', choices: models, currentValue: modelId }
+          },
+          undefined,
+          !route || isProviderAccountAuth(provider)
+        )
+      )
+    : []
   const setOpenState = (next: boolean): void => {
     setOpen(next)
     onOpenChange(next)
@@ -58,12 +83,19 @@ export function BotApiModelPicker({
     source?: CcSwitchProvider,
     sourceOnly?: boolean
   ): Promise<void> => {
+    if (direct && source && antigravityGatewayAccountId(source.id) && !source.current) {
+      await accounts.selectAccount(source.id)
+    }
+    const keepEffort = model === modelId && source?.id === providerId
     await onChange({
       ...value,
-      launch: {
+      launch: botLaunchForModel(
+        value.launch,
+        app,
         model,
-        ...(source ? { ccSwitch: { app, providerId: source.id, model } } : {})
-      }
+        source?.id,
+        keepEffort ? currentEffort : undefined
+      )
     })
     setError(null)
     if (!sourceOnly) {
@@ -72,7 +104,7 @@ export function BotApiModelPicker({
   }
   const sourceName = route
     ? (provider?.name ?? t('bots.modelSource.unavailable', 'Saved API provider unavailable'))
-    : t('modelRoute.nativeSource', 'Client configuration')
+    : (provider?.name ?? t('modelRoute.nativeSource', 'Client configuration'))
   return (
     <div className="space-y-2">
       <Popover open={open} onOpenChange={setOpenState}>
@@ -94,28 +126,38 @@ export function BotApiModelPicker({
             <ChevronDown className="size-4 shrink-0" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(34rem,calc(100vw-2rem))]">
+        <PopoverContent
+          tone="source-picker"
+          align="end"
+          collisionPadding={12}
+          className="flex h-[min(29rem,var(--radix-popover-content-available-height))] w-[min(42rem,calc(100vw-1.5rem))] max-w-(--radix-popover-content-available-width) flex-col"
+        >
           <NativeChatModelRoutePicker
             app={app}
-            choices={nativeChatRouteModelChoices(choices)}
-            currentValue={route?.model ?? value.launch?.model}
-            currentProvider={route?.providerId}
-            providers={catalog.providers}
+            choices={models}
+            currentValue={modelId}
+            currentProvider={providerId}
+            providers={providers}
+            antigravityModels={accounts.modelCatalog}
+            nativeAccount={direct ? accounts.nativeAccount : undefined}
             canUseNative={!disabled}
             canChangeRoute={!disabled}
             readOnlyReason={null}
-            sourceError={catalog.error}
-            onRefresh={catalog.refresh}
-            busy={busy || catalog.loading}
+            sourceError={catalog.error ?? accounts.error}
+            onRefresh={() => {
+              catalog.refresh()
+              accounts.refresh(false)
+            }}
+            busy={busy || accounts.switching || Boolean(disabled)}
             onSelect={choose}
           />
         </PopoverContent>
       </Popover>
-      {route && levels.length ? (
+      {modelId && levels.length ? (
         <label className="flex items-center justify-between gap-3 text-xs">
           {t('modelRoute.reasoning', 'Reasoning level')}
           <Select
-            value={route.effort ?? 'default'}
+            value={currentEffort ?? 'default'}
             disabled={disabled || busy}
             onValueChange={(effort) => {
               setBusy(true)
@@ -124,15 +166,13 @@ export function BotApiModelPicker({
                 .then(() =>
                   onChange({
                     ...value,
-                    launch: {
-                      model: route.model,
-                      ccSwitch: {
-                        app: route.app,
-                        providerId: route.providerId,
-                        model: route.model,
-                        ...(effort !== 'default' ? { effort } : {})
-                      }
-                    }
+                    launch: botLaunchForModel(
+                      value.launch,
+                      app,
+                      modelId,
+                      providerId,
+                      effort === 'default' ? undefined : effort
+                    )
                   })
                 )
                 .catch((cause: unknown) => {
@@ -151,7 +191,7 @@ export function BotApiModelPicker({
               <SelectItem value="default">{t('modelRoute.defaultEffort', 'Default')}</SelectItem>
               {levels.map((level) => (
                 <SelectItem key={level.value} value={level.value}>
-                  {level.label}
+                  {nativeChatSessionChoiceLabel(level, say, 'effort')}
                 </SelectItem>
               ))}
             </SelectContent>

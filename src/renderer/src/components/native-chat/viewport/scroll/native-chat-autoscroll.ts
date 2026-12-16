@@ -53,8 +53,7 @@ export type FollowIntent = {
   /** Whether the scroll event matches an offset the application registered. */
   programmatic: boolean
   geometry: ScrollGeometry
-  /** Distance from the end at the previous scroll event. */
-  previousDistanceFromEnd: number
+  previous: ScrollGeometry | null
   /** A pending jump can shrink/clamp onto the end as rows measure; that does not mean the reader arrived. */
   settling: boolean
 }
@@ -64,7 +63,8 @@ export function nextFollowingEnd(intent: FollowIntent): boolean {
   if (intent.following || intent.programmatic || intent.settling) {
     return intent.following
   }
-  if (distanceFromBottom(intent.geometry) > intent.previousDistanceFromEnd) {
+  // A collapsing tool or a taller viewport can clamp a parked reader onto the tail.
+  if (!intent.previous || intent.geometry.scrollTop <= intent.previous.scrollTop) {
     return false
   }
   return isNearBottom(intent.geometry, NATIVE_CHAT_FOLLOW_REARM_PX)

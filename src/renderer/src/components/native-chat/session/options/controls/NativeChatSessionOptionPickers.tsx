@@ -11,6 +11,10 @@ import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { awaitPendingAntigravityAccountSwitch } from './antigravity-account-switch-gate'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
+import {
+  isNativeChatEffortDescriptor,
+  syncNativeChatBotLaunch
+} from './native-chat-option-bot-launch-sync'
 import { NativeChatSessionOptionPopover } from './NativeChatSessionOptionPopover'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -129,7 +133,16 @@ function NativeChatSessionOptionPickersInner({
             if (agent === 'antigravity') {
               await awaitPendingAntigravityAccountSwitch()
             }
-            return await surface.setOption(model.id, value)
+            const result = await surface.setOption(model.id, value)
+            await syncNativeChatBotLaunch({
+              sessionId: localSessionId,
+              agent,
+              route: ccSwitch.selection?.route,
+              model,
+              options,
+              change: { kind: 'model', value }
+            })
+            return result
           } finally {
             markPending(model.id)(null)
           }
@@ -148,7 +161,18 @@ function NativeChatSessionOptionPickersInner({
               if (agent === 'antigravity') {
                 await awaitPendingAntigravityAccountSwitch()
               }
-              return surface.setOption(descriptor.id, value)
+              const result = await surface.setOption(descriptor.id, value)
+              if (isNativeChatEffortDescriptor(descriptor)) {
+                await syncNativeChatBotLaunch({
+                  sessionId: localSessionId,
+                  agent,
+                  route: ccSwitch.selection?.route,
+                  model,
+                  options,
+                  change: { kind: 'effort', value }
+                })
+              }
+              return result
             }
           )
         }

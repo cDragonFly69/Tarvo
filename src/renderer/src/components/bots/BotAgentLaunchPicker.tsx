@@ -22,13 +22,15 @@ import {
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { isBotAgent, type BotAgent } from '../../../../shared/bot-types'
 import { keptSetupCatalog } from '../../../../shared/agent-launch/picker/agent-launch-kept-setup-catalog'
-import { botLaunchFromChoices, type BotLaunch } from '../../../../shared/bots/bot-launch'
+import {
+  botLaunchForModel,
+  botLaunchFromChoices,
+  type BotLaunch
+} from '../../../../shared/bots/bot-launch'
 import type { BotPermissionIntent } from './use-bot-agent-setup'
 import { isCcSwitchApp } from '../../../../shared/cc-switch/cc-switch-types'
 import { agentPickerModels } from '../../../../shared/agent-launch/picker/agent-launch-picker-catalog'
 import { BotApiModelPicker } from './BotApiModelPicker'
-import { AgentLaunchSetupPermission } from '@/components/agent/AgentLaunchSetupPermission'
-import { applyAgentPickerEdit } from '../../../../shared/agent-launch/picker/agent-launch-picker-edits'
 
 export type BotAgentSetup = {
   agent: BotAgent
@@ -132,7 +134,12 @@ function useBotAgentPickerEntries(
           surface: 'chat',
           choices: {
             ...(own && setup.launch?.model ? { model: setup.launch.model } : {}),
-            options: own ? { ...setup.launch?.options } : {},
+            options: own
+              ? {
+                  ...setup.launch?.options,
+                  ...(setup.launch?.ccSwitch?.effort && { effort: setup.launch.ccSwitch.effort })
+                }
+              : {},
             ...(permissionMode ? { permissionMode } : {})
           }
         }
@@ -237,12 +244,19 @@ export function BotAgentLaunchPicker({
       }
       if (draft) {
         const next = botAgentSetupFromDraft(agent, draft)
-        onChange(
-          value.launch?.ccSwitch && agent === value.agent
-            ? { ...next, launch: value.launch }
-            : next,
-          permissionPicked
-        )
+        const route = value.launch?.ccSwitch
+        if (route && agent === route.app && next.launch?.model) {
+          const launch = botLaunchForModel(
+            next.launch,
+            agent,
+            next.launch.model,
+            route.providerId,
+            next.launch.options?.effort
+          )
+          void onChange({ ...next, launch }, permissionPicked)
+        } else {
+          void onChange(next, permissionPicked)
+        }
       } else if (agent !== value.agent) {
         // Another agent's row: its own defaults, and the bot's permission where it offers it.
         const permissionMode = permissionOn(agent, carried)
@@ -293,7 +307,6 @@ export function BotAgentLaunchPicker({
         draftScope={scope}
         draftForEntry={draftForEntry}
         disabled={disabled}
-        setupDisabled={Boolean(value.launch?.ccSwitch)}
         selectAgentOnTab
         onOpenChange={setMenuOpen}
         onCatalogOpen={setCatalogAgent}
@@ -304,25 +317,6 @@ export function BotAgentLaunchPicker({
             : undefined
         }
       />
-      {value.launch?.ccSwitch && withPermission
-        ? entries
-            .filter((entry) => entry.agent === value.agent)
-            .map((entry) => (
-              <AgentLaunchSetupPermission
-                key={entry.agent}
-                entry={entry}
-                draft={draftForEntry(entry)}
-                disabled={disabled}
-                onEdit={(edit) => {
-                  const next = botAgentSetupFromDraft(
-                    value.agent,
-                    applyAgentPickerEdit(entry, draftForEntry(entry), edit)
-                  )
-                  void onChange({ ...next, launch: value.launch }, true)
-                }}
-              />
-            ))
-        : null}
       {isCcSwitchApp(value.agent) &&
       model.state === 'settled' &&
       model.pickerContext?.executionHostId === 'local' &&
@@ -337,7 +331,8 @@ export function BotAgentLaunchPicker({
             .flatMap((entry) =>
               agentPickerModels(entry, 'chat').map((entry) => ({
                 value: entry.id,
-                label: entry.label
+                label: entry.label,
+                listedEfforts: entry.efforts?.map((effort) => effort.value)
               }))
             )}
           disabled={disabled}

@@ -157,7 +157,7 @@ export function nativeChatModelSettings(
 export function routedReasoningChoices(
   modelId: string,
   sourceModel: CcSwitchModel | undefined,
-  nativeModel: SessionOptionDescriptor,
+  nativeModel: Pick<SessionOptionDescriptor, 'kind' | 'transport'>,
   nativeEffort: SessionOptionDescriptor | undefined,
   allowNativeEffortFallback = true,
   catalogUnavailableFallback = false

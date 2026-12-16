@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { BotSchema, normalizePersistedBots } from '../bot-types'
 import { applyBotUpdates, BotUpdate } from '../rpc-contract/bots-params'
 import { botAutomationSetup, sameBotAgentSetup } from './bot-agent-setup'
-import { BotLaunchSchema, botLaunchSeedOptions, botLaunchWithPicks } from './bot-launch'
+import {
+  BotLaunchSchema,
+  botHomeModelSelection,
+  botLaunchForModel,
+  botLaunchSeedOptions,
+  botLaunchWithPicks
+} from './bot-launch'
 import type { CcSwitchRoute } from '../cc-switch/cc-switch-types'
 import { assertBotConfiguration } from './bot-configuration'
 
@@ -138,5 +144,93 @@ describe('a bot’s saved API source', () => {
         }
       )
     ).toBe(true)
+  })
+})
+
+describe('a bot model pick syncs with its Home Chat route', () => {
+  it('keeps same-model options, replaces provider and drops stale effort on model change', () => {
+    expect(
+      botLaunchForModel(
+        { model: route.model, options: { fastMode: 'true' }, ccSwitch: route },
+        'codex',
+        route.model,
+        route.providerId,
+        'low'
+      )
+    ).toEqual({
+      model: route.model,
+      options: { fastMode: 'true' },
+      ccSwitch: { ...route, effort: 'low' }
+    })
+    const nextProvider = `ccs-${'b'.repeat(64)}`
+    expect(
+      botLaunchForModel(
+        { model: route.model, options: { fastMode: 'true' }, ccSwitch: route },
+        'codex',
+        'other-model',
+        nextProvider,
+        'medium'
+      )
+    ).toEqual({
+      model: 'other-model',
+      ccSwitch: { app: 'codex', providerId: nextProvider, model: 'other-model', effort: 'medium' }
+    })
+  })
+
+  it('keeps native Antigravity accounts out of ccSwitch routes while other clients route them', () => {
+    expect(
+      botLaunchForModel(
+        undefined,
+        'antigravity',
+        'gemini-4-neon',
+        'antigravity-account:acct-1',
+        'medium'
+      )
+    ).toEqual({ model: 'gemini-4-neon', options: { effort: 'medium' } })
+    expect(
+      botLaunchForModel(
+        undefined,
+        'claude',
+        'gemini-4-neon',
+        'antigravity-account:acct-1',
+        'medium'
+      )
+    ).toEqual({
+      model: 'gemini-4-neon',
+      ccSwitch: {
+        app: 'claude',
+        providerId: 'antigravity-account:acct-1',
+        model: 'gemini-4-neon',
+        effort: 'medium'
+      }
+    })
+  })
+
+  it('maps a saved launch onto the Home Chat selection, including default effort reset', () => {
+    expect(botHomeModelSelection('session-1', launch)).toEqual({
+      sessionId: 'session-1',
+      route,
+      modelPicked: true
+    })
+    expect(
+      botHomeModelSelection('session-1', {
+        model: 'gpt-6.1-sol',
+        options: { effort: 'high' }
+      })
+    ).toEqual({
+      sessionId: 'session-1',
+      route: null,
+      nativeModel: 'gpt-6.1-sol',
+      nativeEffort: 'high',
+      modelPicked: true
+    })
+    expect(botHomeModelSelection('session-1', { model: 'gpt-6.1-sol' })).toEqual({
+      sessionId: 'session-1',
+      route: null,
+      nativeModel: 'gpt-6.1-sol',
+      nativeEffort: 'default',
+      modelPicked: true
+    })
+    expect(botHomeModelSelection('session-1', {})).toBeUndefined()
   })
 })

@@ -279,6 +279,45 @@ describe('native chat bottom-scroll stability invariants', () => {
     expect(scroller.getScrollToCalls()).toBe(0)
   })
 
+  it('tracks high-frequency streaming growth monotonically without reverse pin or scrollTo loops', () => {
+    const scroller = createScroller({
+      clientHeight: 700,
+      scrollHeight: 5000,
+      subpixelClampGap: 0.75
+    })
+    const slots = makeSlots(40)
+    const { result } = renderHook(() =>
+      useTranscriptScrollHarness({
+        scrollElement: scroller.scrollElement,
+        contentElement: scroller.contentElement,
+        slots
+      })
+    )
+    act(() => {
+      dispatchReactScroll(scroller, result.current.scrollState.onScroll)
+    })
+    const writes = scroller.getScrollTopWrites().length
+    const gaps: number[] = []
+    const tops: number[] = []
+    act(() => {
+      for (let chunk = 1; chunk <= 120; chunk += 1) {
+        scroller.setScrollHeight(5000 + chunk * 24)
+        scroller.fireResize()
+        dispatchReactScroll(scroller, result.current.scrollState.onScroll)
+        tops.push(scroller.scrollElement.scrollTop)
+        gaps.push(scroller.scrollElement.scrollHeight - scroller.scrollElement.scrollTop - 700)
+      }
+      flushFrames(2)
+    })
+    const streamedWrites = scroller.getScrollTopWrites().slice(writes)
+    expect(streamedWrites).toEqual(tops)
+    expect(tops.every((top, index) => index === 0 || top > tops[index - 1]!)).toBe(true)
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(0.75)
+    expect(scroller.scrollElement.scrollTop).toBe(5000 + 120 * 24 - 700 - 0.75)
+    expect(result.current.followingRef.current).toBe(true)
+    expect(scroller.getScrollToCalls()).toBe(0)
+  })
+
   it('does not pull scrollTop upward when an above-fold row shrinks while following the bottom', () => {
     const scroller = createScroller({ clientHeight: 700, scrollHeight: 5000, subpixelClampGap: 1 })
     const slots = makeSlots(40)
@@ -309,6 +348,31 @@ describe('native chat bottom-scroll stability invariants', () => {
     })
     expect(scroller.scrollElement.scrollTop).toBe(4299)
     expect(scroller.getScrollToCalls()).toBe(0)
+  })
+
+  it('keeps a reader detached through a passive clamp and renewed streaming growth', () => {
+    const scroller = createScroller({ subpixelClampGap: 0 })
+    const slots = makeSlots(40)
+    const { result } = renderHook(() => useTranscriptScrollHarness({ ...scroller, slots }))
+    const { scrollState } = result.current
+    act(() => {
+      dispatchReactScroll(scroller, scrollState.onScroll)
+      scrollState.readerLeavesEnd()
+      scroller.setRawScrollTop(3900)
+      dispatchReactScroll(scroller, scrollState.onScroll)
+      scroller.setScrollHeight(4500)
+      scroller.fireResize()
+      dispatchReactScroll(scroller, scrollState.onScroll)
+      scroller.setScrollHeight(5100)
+      scroller.fireResize()
+    })
+    expect(result.current.followingRef.current).toBe(false)
+    expect(scroller.scrollElement.scrollTop).toBe(3800)
+    act(() => {
+      scroller.setRawScrollTop(4400)
+      dispatchReactScroll(scroller, scrollState.onScroll)
+    })
+    expect(result.current.followingRef.current).toBe(true)
   })
 
   it('does not call element.scrollTo on upward leave-end from the bottom and defers scroll returnToEnd until momentum settles', () => {

@@ -9,10 +9,22 @@ const provider = {
   current: true,
   authentication: 'api' as const,
   models: [
-    { id: 'custom-model', label: 'Custom model', reasoningLevels: ['low', 'medium', 'high'] }
+    { id: 'custom-model', label: 'Custom model', reasoningLevels: ['low', 'medium', 'high'] },
+    { id: 'second-model', label: 'Second model', reasoningLevels: ['low', 'medium'] }
   ]
 }
-function Picker({ saved = false, fail = false }: { saved?: boolean; fail?: boolean }) {
+const longProvider = {
+  ...provider,
+  id: `ccs-${'b'.repeat(64)}`,
+  name: '团队订阅账号 · Google Workspace 企业版（长名称换行验证）'
+}
+function Picker({
+  saved = false,
+  fail = false
+}: {
+  saved?: boolean
+  fail?: boolean
+}): React.JSX.Element {
   const [value, setValue] = useState<BotAgentSetup>({
     agent: 'codex',
     ...(saved
@@ -43,12 +55,25 @@ function Picker({ saved = false, fail = false }: { saved?: boolean; fail?: boole
           setValue(next)
         }}
       />
+      <output data-bot-picker-state className="sr-only">
+        {JSON.stringify({
+          model: value.launch?.model,
+          providerId: value.launch?.ccSwitch?.providerId,
+          effort: value.launch?.ccSwitch?.effort ?? value.launch?.options?.effort
+        })}
+      </output>
     </div>
   )
 }
-const setup = () => {
-  Reflect.set(window.api, 'ccSwitch', { list: async () => [provider], accounts: async () => [] })
+const setupFor = (providers: (typeof provider)[]) => () => {
+  Reflect.set(window.api, 'ccSwitch', {
+    list: async () => providers,
+    accounts: async () => [],
+    models: async () => providers[0]?.models ?? [],
+    officialModels: async () => ({ models: [], error: null, nextCheckAt: Date.now() + 60000 })
+  })
 }
+const setup = setupFor([provider])
 const open = async (frame: HTMLElement) => {
   frame.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.click()
   await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -56,6 +81,18 @@ const open = async (frame: HTMLElement) => {
 export const catalog = defineFixture({
   width: 650,
   setup,
+  render: () => <Picker />,
+  interact: open
+})
+export const catalogNarrow = defineFixture({
+  width: 360,
+  setup,
+  render: () => <Picker />,
+  interact: open
+})
+export const longName = defineFixture({
+  width: 650,
+  setup: setupFor([longProvider]),
   render: () => <Picker />,
   interact: open
 })

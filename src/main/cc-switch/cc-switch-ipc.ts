@@ -254,7 +254,9 @@ export function registerCcSwitchHandlers(
         (raw.route !== null || !isCcSwitchModelId(raw.nativeModel))) ||
       ('nativeEffort' in raw &&
         raw.nativeEffort !== undefined &&
-        (raw.route !== null || !isCcSwitchEffort(raw.nativeEffort)))
+        (raw.route !== null ||
+          (!isCcSwitchEffort(raw.nativeEffort) &&
+            !(raw.nativeEffort === 'default' && 'modelPicked' in raw && raw.modelPicked === true))))
     ) {
       throw new Error('Invalid CC Switch route.')
     }

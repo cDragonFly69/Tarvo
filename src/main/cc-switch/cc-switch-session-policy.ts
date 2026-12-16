@@ -84,7 +84,11 @@ export function applySessionCcSwitchRoute(
   if (nativeModel !== undefined && (binding || !isCcSwitchModelId(nativeModel))) {
     throw new Error('Invalid client model selection.')
   }
-  if (nativeEffort !== undefined && (binding || !isCcSwitchEffort(nativeEffort))) {
+  const resetEffort = nativeEffort === 'default' && modelPicked && nativeModel !== undefined
+  if (
+    nativeEffort !== undefined &&
+    (binding || (!resetEffort && !isCcSwitchEffort(nativeEffort)))
+  ) {
     throw new Error('Invalid client effort selection.')
   }
   const {
@@ -105,7 +109,7 @@ export function applySessionCcSwitchRoute(
   }
   if (binding?.route.effort) {
     options.effort = binding.route.effort
-  } else if (binding) {
+  } else if (binding || resetEffort) {
     delete options.effort
   } else if (nativeEffort !== undefined) {
     options.effort = nativeEffort
