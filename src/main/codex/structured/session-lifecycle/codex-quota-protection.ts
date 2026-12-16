@@ -1,6 +1,7 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { CodexQuotaReserve } from '../catalog/codex-quota-reserve'
 import type { CodexCachedQuotaSnapshot } from '../catalog/codex-quota-reserve-seed'
+import { CodexQuotaTurnWatcher } from './codex-quota-turn-watcher'
 import type { CodexRateLimitWindowsSnapshot } from '../../../rate-limits/providers/codex/codex-rate-limit-window-classification'
 import {
   cancelCodexStructuredTurn,
@@ -23,12 +24,15 @@ import { codexDispatchRejection } from '../turns/codex-structured-turn-end-settl
 const PREPARE_WAIT_BUDGET_MS = 500
 /** Fresh sessions with no prior account verification wait longer before failing open. */
 const COLD_PREPARE_WAIT_BUDGET_MS = 2_500
+/** Quota pauses get a short graceful budget before the provider is hard-stopped. */
+const QUOTA_PAUSE_GRACE_MS = 600
 
 export class CodexQuotaProtection {
   private readonly stopping = new WeakMap<CodexSession, Promise<void>>()
   private readonly recheck = new WeakSet<CodexSession>()
   private readonly knownSnapshotByHome = new Map<string, CodexCachedQuotaSnapshot>()
   private readonly lastSeededAt = new WeakMap<CodexSession, number>()
+  private readonly watcher: CodexQuotaTurnWatcher
 
   constructor(
     private readonly sessions: Map<string, CodexSession>,
@@ -36,7 +40,9 @@ export class CodexQuotaProtection {
       CodexStructuredSessionAdapterDeps,
       'now' | 'logger' | 'requestTimeoutMs' | 'readCachedQuotaSnapshot'
     >
-  ) {}
+  ) {
+    this.watcher = new CodexQuotaTurnWatcher(this.sessions, this.deps.logger)
+  }
 
   private reserveFor(id: string, session: CodexSession): CodexQuotaReserve | undefined {
     const provider = session.appliedSettings?.requestMetadata().provider
@@ -163,12 +169,14 @@ export class CodexQuotaProtection {
   }
 
   reconcile(id: string, session: CodexSession, method: string): void {
-    if (
-      method === 'turn/started' ||
-      method === 'item/completed' ||
-      method === 'thread/goal/updated'
-    ) {
-      this.pause(id, session, method === 'thread/goal/updated')
+    const action = this.watcher.reconcile(
+      id,
+      session,
+      method,
+      () => session.quotaReserve ?? this.reserveFor(id, session)
+    )
+    if (action.pause) {
+      this.pause(id, session, action.checkGoal)
     }
   }
 
@@ -235,7 +243,8 @@ export class CodexQuotaProtection {
           fence: session.fence,
           stoppedAt: this.deps.now?.() ?? Date.now()
         },
-        requestTimeoutMs: this.deps.requestTimeoutMs
+        requestTimeoutMs: this.deps.requestTimeoutMs,
+        graceMs: QUOTA_PAUSE_GRACE_MS
       })
       if (!current()) {
         return
@@ -272,8 +281,10 @@ export class CodexQuotaProtection {
           error
         })
         if (current()) {
+          this.watcher.unwatch(session)
           await session.forceCloseUnexpected?.(
-            error instanceof Error ? error : new Error(String(error))
+            error instanceof Error ? error : new Error(String(error)),
+            { brief: true }
           )
         }
       })

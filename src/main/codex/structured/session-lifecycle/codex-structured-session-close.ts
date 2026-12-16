@@ -95,6 +95,7 @@ export async function closeCodexPublishedSession(
     expectedFence?: number
     expectedAcquisitionGeneration?: string
     unexpectedReason?: Error
+    brief?: true
   }
 ): Promise<boolean> {
   const session = sessions.get(sessionId)
@@ -118,7 +119,7 @@ export async function closeCodexPublishedSession(
     reason: options?.unexpectedReason ?? new Error('codex session closed')
   }
   // Keep unproven closes indexed for a safe retry.
-  const exited = await session.connection.close()
+  const exited = await session.connection.close(options?.brief ? { grace: 'brief' } : undefined)
   if (exited !== true) {
     return false
   }

@@ -97,7 +97,8 @@ export class CodexStructuredSessionTeardown {
     sessionId: string,
     fence: number,
     acquisitionGeneration: string,
-    reason: Error
+    reason: Error,
+    options?: { brief?: boolean }
   ): Promise<boolean> => {
     const session = this.deps.sessions.get(sessionId)
     if (
@@ -112,7 +113,8 @@ export class CodexStructuredSessionTeardown {
       requestedClose: false,
       expectedFence: fence,
       expectedAcquisitionGeneration: acquisitionGeneration,
-      unexpectedReason: reason
+      unexpectedReason: reason,
+      ...(options?.brief ? { brief: true } : {})
     }).then((closed) => this.settled(sessionId, closed))
   }
 

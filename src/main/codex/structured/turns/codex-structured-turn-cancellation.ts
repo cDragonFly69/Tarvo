@@ -18,11 +18,14 @@ export async function interruptCodexTurn(input: {
   turnId: string
   requestTimeoutMs?: number
   stoppedAt?: number
+  graceMs?: number
   onConfirmed?: () => CodexJournalTranslationAdmission
 }): Promise<AgentSessionCancelOutcome> {
   const { session, threadId, turnId } = input
   const remaining =
-    input.stoppedAt === undefined ? Infinity : input.stoppedAt + CODEX_STOP_GRACE_MS - Date.now()
+    input.stoppedAt === undefined
+      ? Infinity
+      : input.stoppedAt + (input.graceMs ?? CODEX_STOP_GRACE_MS) - Date.now()
   if (remaining <= 0) {
     return { cancelled: false, refusal: { turnMayOpen: true } }
   }

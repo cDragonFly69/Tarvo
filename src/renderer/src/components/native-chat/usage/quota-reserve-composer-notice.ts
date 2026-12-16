@@ -8,6 +8,7 @@ import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { formatUsageLimitResetClock } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { quotaReserveReached } from '../../../../../shared/agent-usage/rate-limits/quota-reserve-threshold'
 
 export function isWindowAtQuotaReserve(
   window: { usedPercent: number; resetsAt: number | null } | null | undefined
@@ -18,7 +19,7 @@ export function isWindowAtQuotaReserve(
   if (window.resetsAt !== null && window.resetsAt <= Date.now()) {
     return false
   }
-  return window.usedPercent >= 99
+  return quotaReserveReached(window.usedPercent)
 }
 
 export function buildQuotaReserveComposerNotice(args: {

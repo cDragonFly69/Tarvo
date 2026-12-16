@@ -1,4 +1,5 @@
 import type { ExtraUsageBalance, ProviderRateLimits } from './rate-limit-types'
+import { quotaReserveReached } from './quota-reserve-threshold'
 
 function overageCarriesTurns(extra: ExtraUsageBalance | null | undefined): boolean {
   if (!extra?.enabled) {
@@ -23,7 +24,7 @@ export function rateLimitSpentUntil(
   }
   let until: number | null | undefined
   for (const window of [limits.session, limits.weekly, limits.monthly]) {
-    if (!window || window.usedPercent < 100 - reservePercent) {
+    if (!window || !quotaReserveReached(window.usedPercent, reservePercent)) {
       continue
     }
     if (window.resetsAt === null || !Number.isFinite(window.resetsAt)) {

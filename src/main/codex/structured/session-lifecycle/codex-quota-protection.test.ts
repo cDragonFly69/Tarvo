@@ -22,7 +22,14 @@ function provider(home: string, quota: { used: number }) {
     goal: 'active',
     running: new Set(['root']),
     refuseInterrupt: false,
-    beforeInterrupt: async () => {}
+    hangInterrupt: false,
+    hangGoalGet: false,
+    failGoalGetOnce: false,
+    beforeInterrupt: async () => {},
+    interruptRequestedAt: null as number | null,
+    interruptTimeoutMs: undefined as number | null | undefined,
+    forceClosedAt: null as number | null,
+    closeOptions: undefined as { brief?: boolean } | undefined
   }
   const report = () => ({
     rateLimits: {
@@ -56,7 +63,7 @@ function provider(home: string, quota: { used: number }) {
       respond: () => {},
       respondWithError: () => {},
       close: async () => true,
-      request: async (method, params) => {
+      request: async (method, params, options) => {
         if (method === 'account/read') {
           return { account: { type: 'chatgpt' } }
         }
@@ -64,6 +71,15 @@ function provider(home: string, quota: { used: number }) {
           return report()
         }
         if (method === 'thread/goal/get') {
+          if (state.hangGoalGet) {
+            await new Promise((resolve) => setTimeout(resolve, options?.timeoutMs ?? 30_000))
+            throw new Error('thread/goal/get timed out')
+          }
+          if (state.failGoalGetOnce) {
+            state.failGoalGetOnce = false
+            await new Promise((resolve) => setTimeout(resolve, options?.timeoutMs ?? 30_000))
+            throw new Error('thread/goal/get timed out once')
+          }
           return { goal: { status: state.goal } }
         }
         if (method === 'thread/goal/set') {
@@ -71,7 +87,13 @@ function provider(home: string, quota: { used: number }) {
           return {}
         }
         if (method === 'turn/interrupt') {
+          state.interruptRequestedAt ??= Date.now()
+          state.interruptTimeoutMs = options?.timeoutMs
           await state.beforeInterrupt()
+          if (state.hangInterrupt) {
+            await new Promise((resolve) => setTimeout(resolve, options?.timeoutMs ?? 30_000))
+            throw new Error('turn/interrupt timed out')
+          }
           if (state.refuseInterrupt) {
             throw new Error('provider unavailable')
           }
@@ -91,7 +113,9 @@ function provider(home: string, quota: { used: number }) {
         throw new Error(`Unexpected RPC ${method}`)
       }
     },
-    forceCloseUnexpected: async () => {
+    forceCloseUnexpected: async (_reason, options) => {
+      state.forceClosedAt = Date.now()
+      state.closeOptions = options
       session.ended = true
       state.running.clear()
       tracker.clear()
@@ -213,6 +237,82 @@ describe('quota pause ownership', () => {
     await brokenProtection.prepare('broken')
     expect(broken.session.ended).toBe(true)
     expect(broken.state.running.size).toBe(0)
+  })
+
+  it('blocks a send before dispatch when live quota is at 1% remaining', async () => {
+    const host = provider('pre-send', { used: 99 })
+    const protection = new CodexQuotaProtection(new Map([['session', host.session]]), {})
+    const blocked = await protection.prepare('session')
+    expect(blocked?.rejection.kind).toBe('usageReserveReached')
+    expect(host.state.goal).toBe('paused')
+    expect(host.state.running.size).toBe(0)
+  })
+
+  it('sends turn/interrupt immediately even when a goal probe times out once', async () => {
+    const quota = { used: 20 }
+    const host = provider('slow-goal', quota)
+    const errors: unknown[] = []
+    const protection = new CodexQuotaProtection(new Map([['session', host.session]]), {
+      logger: {
+        warn: () => {},
+        error: (_message, fields) => errors.push(fields.error)
+      }
+    })
+    await protection.prepare('session')
+    host.state.failGoalGetOnce = true
+    quota.used = 99
+    const startedAt = Date.now()
+    protection.observe('session', host.session, 'account/rateLimits/updated', host.report())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(host.state.interruptRequestedAt).not.toBeNull()
+    expect(host.state.interruptRequestedAt! - startedAt).toBeLessThan(50)
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    expect(host.session.ended).toBe(false)
+    expect(errors).toEqual([])
+    expect(host.state.goal).toBe('paused')
+  })
+
+  it('hard-stops the provider with a brief close when graceful pause is unconfirmed', async () => {
+    const quota = { used: 20 }
+    const host = provider('hang', quota)
+    const errors: unknown[] = []
+    const protection = new CodexQuotaProtection(new Map([['session', host.session]]), {
+      logger: {
+        warn: () => {},
+        error: (_message, fields) => errors.push(fields.error)
+      }
+    })
+    await protection.prepare('session')
+    host.state.hangGoalGet = true
+    host.state.hangInterrupt = true
+    quota.used = 99
+    const startedAt = Date.now()
+    protection.observe('session', host.session, 'account/rateLimits/updated', host.report())
+    await new Promise((resolve) => setTimeout(resolve, 1_000))
+    expect(host.state.interruptRequestedAt).not.toBeNull()
+    expect(host.state.forceClosedAt).not.toBeNull()
+    expect(host.state.forceClosedAt! - startedAt).toBeLessThan(1_000)
+    expect(host.session.ended).toBe(true)
+    expect(host.state.closeOptions).toEqual({ brief: true })
+    expect(errors.some((error) => String(error).includes('quota-protection pause'))).toBe(true)
+  })
+
+  it('refreshes quota between tool steps and pauses without a rate-limit notification', async () => {
+    let now = Date.now()
+    const quota = { used: 20 }
+    const host = provider('watch', quota)
+    const protection = new CodexQuotaProtection(new Map([['session', host.session]]), {
+      now: () => now
+    })
+    await protection.prepare('session')
+    quota.used = 99
+    now += 5_000
+    protection.reconcile('session', host.session, 'item/completed')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(host.session.quotaReserve?.reserveFailure()?.kind).toBe('usageReserveReached')
+    expect(host.state.running.size).toBe(0)
+    expect(host.session.ended).toBe(false)
+    protection.reconcile('session', host.session, 'turn/completed')
   })
 
   it('never pauses an API route or automatically reactivates a goal after quota recovery', async () => {

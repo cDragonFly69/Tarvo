@@ -10,8 +10,9 @@ import {
 } from '../../../rate-limits/providers/codex/codex-rate-limit-window-classification'
 
 import { CODEX_QUOTA_RESERVE_PERCENT } from '../../../../shared/agent-usage/rate-limits/codex-quota-reserve'
+import { quotaReserveReached } from '../../../../shared/agent-usage/rate-limits/quota-reserve-threshold'
 export { CODEX_QUOTA_RESERVE_PERCENT } from '../../../../shared/agent-usage/rate-limits/codex-quota-reserve'
-const READING_FRESH_MS = 180_000
+const READING_FRESH_MS = 15_000
 const READING_TIMEOUT_MS = 10_000
 const FAILURE_RETRY_COOLDOWN_MS = 30_000
 const ACCOUNT_READ_ATTEMPTS = 3
@@ -28,7 +29,7 @@ export function codexQuotaReserveLimit(
     ] as const
   ).flatMap(([window, minutes]) => {
     const raw = windows[window]
-    if (!raw || raw.usedPercent < 100 - CODEX_QUOTA_RESERVE_PERCENT) {
+    if (!raw || !quotaReserveReached(raw.usedPercent, CODEX_QUOTA_RESERVE_PERCENT)) {
       return []
     }
     const duration = raw.windowDurationMins
@@ -100,9 +101,8 @@ export class CodexQuotaReserve {
   private resetNeedsReading(): boolean {
     return [this.snapshot.primary, this.snapshot.secondary].some(
       (window) =>
-        typeof window?.usedPercent === 'number' &&
-        window.usedPercent >= 100 - CODEX_QUOTA_RESERVE_PERCENT &&
-        typeof window.resetsAt === 'number' &&
+        quotaReserveReached(window?.usedPercent, CODEX_QUOTA_RESERVE_PERCENT) &&
+        typeof window?.resetsAt === 'number' &&
         window.resetsAt * 1000 <= this.now()
     )
   }
@@ -207,6 +207,25 @@ export class CodexQuotaReserve {
     return updated
   }
 
+  private beginReading(): Promise<void> {
+    this.reading ??= this.refresh()
+      .catch((error: unknown) => {
+        this.checkFailed = true
+        this.lastFailedAt = this.now()
+        this.checkedAt = undefined
+        throw error
+      })
+      .finally(() => {
+        this.reading = undefined
+      })
+    return this.reading
+  }
+
+  private inFailureCooldown(now: number): boolean {
+    const failedAt = this.lastFailedAt ?? Number.NEGATIVE_INFINITY
+    return this.checkFailed && !this.reserveFailure() && now - failedAt < FAILURE_RETRY_COOLDOWN_MS
+  }
+
   async prepare(): Promise<void> {
     const now = this.now()
     if (
@@ -218,25 +237,30 @@ export class CodexQuotaReserve {
     ) {
       return
     }
+    if (this.inFailureCooldown(now)) {
+      return
+    }
+    await this.beginReading()
+  }
+
+  /** Re-read fresh account quota while a turn runs; failures keep the previous held limit. */
+  async checkNow(minIntervalMs = 0): Promise<void> {
+    if (this.subscription === false) {
+      return
+    }
+    const now = this.now()
     if (
-      this.checkFailed &&
-      !this.reserveFailure() &&
-      this.lastFailedAt !== undefined &&
-      now - this.lastFailedAt < FAILURE_RETRY_COOLDOWN_MS
+      minIntervalMs > 0 &&
+      this.checkedAt !== undefined &&
+      now - this.checkedAt < minIntervalMs &&
+      !this.resetNeedsReading()
     ) {
       return
     }
-    this.reading ??= this.refresh()
-      .catch((error: unknown) => {
-        this.checkFailed = true
-        this.lastFailedAt = this.now()
-        this.checkedAt = undefined
-        throw error
-      })
-      .finally(() => {
-        this.reading = undefined
-      })
-    await this.reading
+    if (this.inFailureCooldown(now)) {
+      return
+    }
+    await this.beginReading()
   }
 
   private async refresh(): Promise<void> {
