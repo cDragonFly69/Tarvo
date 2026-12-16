@@ -1,0 +1,28 @@
+Command (before the one-line fix in bot-dispatch-navigation.ts):
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx
+
+Captured output:
+stderr | ... > mounts for a folder-workspace chat whose owner is not a worktree
+The result of getSnapshot should be cached to avoid an infinite loop
+
+stderr | ... > mounts for a folder-workspace chat whose owner is not a worktree
+The result of getSnapshot should be cached to avoid an infinite loop
+
+ FAIL |bun| src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx > useOwningBotForSubsession > mounts for a folder-workspace chat whose owner is not a worktree
+ FAIL |bun| src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx > useOwningBotForSubsession > mounts without an owner workspace id
+Error: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops.
+ ❯ getRootForUpdatedFiber .../react-dom-client.development.js:4624:11
+ ❯ forceStoreRerender .../react-dom-client.development.js:8261:18
+ ❯ updateStoreInstance .../react-dom-client.development.js:8241:39
+ ❯ react_stack_bottom_frame .../react-dom-client.development.js:25989:20
+ ❯ commitHookEffectListMount .../react-dom-client.development.js:13249:29
+ ❯ commitHookPassiveMountEffects .../react-dom-client.development.js:13336:11
+ ❯ commitPassiveMountOnFiber .../react-dom-client.development.js:15484:13
+ ❯ recursivelyTraversePassiveMountEffects .../react-dom-client.development.js:15439:11
+ ❯ commitPassiveMountOnFiber .../react-dom-client.development.js:15519:11
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Duration  4.65s
+
+This matches the packaged app crash: react-error-boundary, React error #185, error stack with forceStoreRerender/updateStoreInstance, boundary terminal.workbench, component stack top NativeChatStructuredSession (minified IFe). See crash-report.json in this directory.

@@ -1,0 +1,11 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:12:26
+   Duration  4.06s (transform 70%, import 27%, environment 2%, setup 1%)
+
+exit=0

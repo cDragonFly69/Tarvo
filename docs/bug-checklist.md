@@ -733,3 +733,20 @@
 - **重构注意事项**：
   - 跟底滚动只能由最终布局的 ResizeObserver 或显式 pin 单一路径写入；虚拟列表估算尺寸不得在跟底时同时修改 `scrollTop`。
   - 重新吸附必须要求读者实际朝底部滚动（`scrollTop` 上行）；禁止仅凭 `distanceFromBottom` 变小或归零判定用户回到底部，避免浏览器被动 clamp 把脱离的读者重新拉回。
+
+---
+
+## 十二、Bot 子会话与原生聊天挂载（Bot Subsession & Native Chat Mount）
+
+### BUG-043：第二批合入后打开 Bot Home／文件夹工作区聊天触发「工作区工作台遇到错误」（React #185）
+
+- **状态**：已修复（`7cc7dfd94`）
+- **分类**：渲染进程 / Bot 子会话挂载 / `useSyncExternalStore` 快照稳定性
+- **现象**：覆盖安装第二批合入版本后重启，左侧栏与右侧任务详情正常，但中间原生聊天直接落入 `terminal.workbench` ErrorBoundary，显示「工作区工作台遇到错误 / 此工作区中的终端、浏览器或编辑器渲染失败，请重试以重新挂载」。本机 `crash-reports.json` 记录 `react-error-boundary` + `Minified React error #185`，`active_view: terminal`、`active_tab_type: agent-session`，组件栈顶端为 `NativeChatStructuredSession`（压缩名 `IFe`），错误栈含 `forceStoreRerender` / `updateStoreInstance`。
+- **根因**：`useOwningBotForSubsession` 在 `useAppStoreWithHostStatuses` 的 selector 里，当 `worktree` 为空时返回新数组字面量 `[]`。Bot Home 与文件夹工作区的 owner 是 `folder:<id>`，`findWorktreeById` 返回 `null`，于是每次 `getSnapshot` 都产生新引用；`useViewWithHostStatuses` 用 `Object.is` 比较并持续判定变化，触发 React 无限更新（#185）。该 hook 原本只在 `pageBot` 为空时条件挂载的 `BotSubsessionReturnBar` 内调用，潜伏未发；第二批「统一 Bot 子会话头」提交 `760bde658` 将调用提升到 `useBotStageChrome` 并由 `NativeChatStructuredSession` 无条件调用，导致 Bot Home 聊天启动即崩。
+- **修复方案**：在 `src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.ts` 新增模块级稳定空数组 `NO_ANCESTOR_FOLDERS` 作为 selector 的空 owner 回退，保持 `useSyncExternalStore` 快照引用稳定；新增 `src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx`，以真实组件挂载验证文件夹工作区（`folder:fw-rust`）与空 owner 两种情况正常挂载。修复前该测试复现 `The result of getSnapshot should be cached to avoid an infinite loop` 与 `Maximum update depth exceeded`（React #185），修复后 2 项通过。
+- **回归测试**：`src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx`（2 项）；关联 `BotSubsessionUnifiedHeader.test.tsx`、`bot-dispatches-interaction.test.tsx`、`use-dispatch-route-identities.test.tsx` 共 4 文件 13 项通过。证据与报告见 `docs/reports/2026-12-16-p0-workbench-error-boundary-fix.md`。
+- **重构注意事项**：
+  - 传给 `useAppStoreWithHostStatuses`、`useAppStore` 或其他 `useSyncExternalStore` 的 selector 必须返回引用稳定的值；禁止在 selector 内直接返回 `[]`、`{}` 或 `new Map()` 等新对象/新数组，空回退必须使用模块级常量。
+  - 将原本在条件渲染子组件里的 hook 提升到共享 hook／父组件无条件调用前，必须检查所有非 worktree 工作区（Bot Home、文件夹工作区、空 owner）的输入分支，不能假设旧调用场景即全部输入。
+  - 线上出现 React #185 时，优先排查 `crash-reports.json` 错误栈里的 `forceStoreRerender`／`updateStoreInstance` 以及 selector 是否每次分配新引用；错误边界与压缩组件栈可能指向旁观组件，不能按边界名盲修。

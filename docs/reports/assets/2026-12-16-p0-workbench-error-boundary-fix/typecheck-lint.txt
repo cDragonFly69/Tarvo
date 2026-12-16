@@ -1,0 +1,14 @@
+$ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+exit=0
+$ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json
+exit=0
+$ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.cli.json
+exit=0
+$ ./node_modules/.bin/oxfmt --check src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.ts src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 8ms on 2 files using 14 threads.
+exit=0
+$ ./node_modules/.bin/oxlint --deny-warnings src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.ts src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx
+exit=0
