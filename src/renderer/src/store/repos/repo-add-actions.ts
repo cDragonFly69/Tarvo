@@ -50,11 +50,11 @@ export function createRepoAddActions(
         let repo: Repo
         try {
           if (target.kind === 'local') {
-            const result = (await window.api.repos.add({
+            const result = await window.api.repos.add({
               path,
               kind,
               ...(displayName ? { displayName } : {})
-            })) as { repo: Repo; alreadyExisted?: boolean } | { error: string }
+            })
             if ('error' in result) {
               throw new Error(result.error)
             }
@@ -152,7 +152,7 @@ export function createRepoAddActions(
           // Why after the set(): the project row carrying the runtime override only exists once the repo is in state.
           warnIfProjectCrossesWslFilesystemBoundary(repo, get().projects, get().settings)
         }
-        if (kind === 'git' && !isGitRepoKind(repo) && target.kind === 'local') {
+        if (kind === 'git' && !isGitRepoKind(repo)) {
           await openAddedFolder(get, repo, reposBeforeAdd.length > 0)
         }
         return repo
@@ -225,7 +225,11 @@ export function createRepoAddActions(
 async function openAddedFolder(get: () => AppState, repo: Repo, hasExistingProject: boolean) {
   const onboarding = await markOnboardingProjectAdded('addedFolder')
   const executionHostId = getRepoExecutionHostId(repo)
-  await get().fetchWorktrees(repo.id, { executionHostId, requireAuthoritative: true })
+  await get().fetchWorktrees(repo.id, {
+    executionHostId,
+    requireAuthoritative: true,
+    forceFresh: true
+  })
   const root = selectWorktreesByRepo(get())[repo.id]?.find(
     (row) =>
       row.isMainWorktree &&

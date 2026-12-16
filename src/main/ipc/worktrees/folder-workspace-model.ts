@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { folderWorkspaceDisplayName } from '../../workspaces/catalog/folder-workspace-display-name'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../shared/workspace/status/workspace-statuses'
 import {
@@ -44,7 +45,7 @@ export function mergeFolderWorkspace(repo: Repo, worktreeId: string, meta: Workt
     branch: '',
     isBare: false,
     isMainWorktree: worktreeId === getFolderWorkspaceRootId(repo),
-    displayName: meta.displayName || repo.displayName,
+    displayName: folderWorkspaceDisplayName(repo, worktreeId, meta),
     comment: meta.comment || '',
     linkedIssue: meta.linkedIssue ?? null,
     linkedPR: meta.linkedPR ?? null,

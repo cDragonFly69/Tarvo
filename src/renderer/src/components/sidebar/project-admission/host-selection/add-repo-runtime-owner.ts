@@ -27,11 +27,13 @@ export function worktreeRefreshOptions(
   sshConnectionId?: string | null
 ): {
   requireAuthoritative: true
+  forceFresh: true
   executionHostId?: ExecutionHostId
 } {
   const executionHostId = capturedAddRepoExecutionHostId(owner, sshConnectionId)
   return {
     requireAuthoritative: true,
+    forceFresh: true,
     ...(executionHostId ? { executionHostId } : {})
   }
 }

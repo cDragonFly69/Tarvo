@@ -14,11 +14,21 @@ it('keeps earlier selections and reveals an added project before its first works
     badgeColor: '#737373'
   }
   let filterRepoIds: readonly string[] = ['parent']
+  let sidebarBody: 'agents' | 'workspaces' = 'agents'
+  let sidebarOpen = false
   let visibleWorkspaceHostIds: VisibleWorkspaceHostIds = ['runtime:other']
   const reveal = () =>
     revealAddedProject(
       {
         filterRepoIds,
+        sidebarBody,
+        sidebarOpen,
+        setSidebarBody: (body) => {
+          sidebarBody = body
+        },
+        setSidebarOpen: (open) => {
+          sidebarOpen = open
+        },
         visibleWorkspaceHostIds,
         workspaceHostScope: 'all',
         setFilterRepoIds: (ids) => {
@@ -34,6 +44,8 @@ it('keeps earlier selections and reveals an added project before its first works
   reveal()
   reveal()
   expect(visibleWorkspaceHostIds).toEqual(['runtime:other', 'local'])
+  expect(sidebarBody).toBe('workspaces')
+  expect(sidebarOpen).toBe(true)
   expect(filterRepoIds).toEqual(['parent', 'app'])
   expect(
     getEmptyProjectPlaceholderRepoIds({

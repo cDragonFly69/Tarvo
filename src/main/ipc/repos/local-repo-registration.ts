@@ -26,7 +26,7 @@ export async function addLocalRepoFromPath(
   kind: 'git' | 'folder' | 'auto' = 'git',
   displayName?: string,
   source: ProjectAddSource = 'project'
-): Promise<{ repo: Repo; alreadyExisted: boolean } | { error: string }> {
+): Promise<{ repo: Repo; alreadyExisted: boolean; selectedPath?: string } | { error: string }> {
   if (typeof path !== 'string' || !isAbsolute(path) || path.includes('\0')) {
     return { error: 'Project path must be an absolute directory path.' }
   }
@@ -48,6 +48,14 @@ export async function addLocalRepoFromPath(
           `Not a valid git repository: ${path}`
       }
     }
+    // Code mode needs the selected checkout, which may be a linked worktree of the returned repo.
+    const registered = (repo: Repo, alreadyExisted: boolean) => ({
+      repo,
+      alreadyExisted,
+      ...(kind === 'auto'
+        ? { selectedPath: repo.kind === 'folder' ? repo.path : gitInfo?.rootPath }
+        : {})
+    })
     const localRepos = (): Repo[] =>
       store.getRepos().filter((repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID)
     const target = await resolveProjectRegistrationTarget({
@@ -57,7 +65,7 @@ export async function addLocalRepoFromPath(
       source
     })
     if ('existing' in target) {
-      return { repo: target.existing, alreadyExisted: true }
+      return registered(target.existing, true)
     }
     const detected = await detectRepoLocalMetadata({
       repoPath: target.path,
@@ -72,7 +80,7 @@ export async function addLocalRepoFromPath(
       source
     })
     if ('existing' in raceWinner) {
-      return { repo: raceWinner.existing, alreadyExisted: true }
+      return registered(raceWinner.existing, true)
     }
     const repo = createLocalProjectRecord({
       path: target.path,
@@ -82,6 +90,6 @@ export async function addLocalRepoFromPath(
     })
     store.addRepo(repo)
     await prepareLocalWorktreeRootForRepo(store, repo)
-    return { repo, alreadyExisted: false }
+    return registered(repo, false)
   })
 }

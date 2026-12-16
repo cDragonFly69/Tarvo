@@ -6,7 +6,7 @@ import {
 } from '../../../shared/file-access/cross-platform-path'
 import type { GitRepoRegistrationInfo } from '../../git/repositories/discovery/repo-detection'
 import { findProjectAtSameRealPath } from './project-realpath-identity'
-import { matchLinkedWorktreeMainCheckout } from './linked-worktree-main-checkout'
+import { findLinkedWorktreeMainCheckout } from './linked-worktree-main-checkout'
 
 export type ProjectAddSource = 'project' | 'host-setup'
 
@@ -30,30 +30,20 @@ export async function resolveProjectRegistrationTarget(input: {
 
   const root = gitInfo?.rootPath ?? path
   const rootKey = normalizeRuntimePathForComparison(root)
-  const isMainCheckout = matchLinkedWorktreeMainCheckout(gitInfo)
-  const checkout =
-    getRepos().find((repo) => normalizeRuntimePathForComparison(repo.path) === rootKey) ??
-    (await findProjectAtSameRealPath(getRepos(), root)) ??
-    getRepos().find(isMainCheckout)
-  let resolvedPath = root
   if (source === 'project' && gitInfo?.isRepo && rootKey !== pathKey) {
     // Git reports an ancestor even for a shortcut to a subfolder. A root alias is still the same checkout.
     const [realRoot, realSelection] = await Promise.all([realpath(root), realpath(path)])
     if (relativePathInsideRoot(realRoot, realSelection)) {
       const selected = await findProjectAtSameRealPath(getRepos(), path)
-      if (selected) {
-        return { existing: selected }
-      }
-      if (checkout) {
-        resolvedPath = path
-      }
+      return selected ? { existing: selected } : { path, kind: 'folder' }
     }
   }
-  if (checkout && resolvedPath === root) {
+  const checkout =
+    getRepos().find((repo) => normalizeRuntimePathForComparison(repo.path) === rootKey) ??
+    (await findProjectAtSameRealPath(getRepos(), root)) ??
+    (await findLinkedWorktreeMainCheckout(getRepos(), gitInfo))
+  if (checkout) {
     return { existing: checkout }
   }
-  return {
-    path: resolvedPath,
-    kind: gitInfo?.isRepo && resolvedPath === root ? 'git' : 'folder'
-  }
+  return { path: root, kind: gitInfo?.isRepo ? 'git' : 'folder' }
 }

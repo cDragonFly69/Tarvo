@@ -55,7 +55,7 @@ export function registerRepoCreationHandlers(
     async (
       _event,
       args: { path: string; kind?: 'git' | 'folder' | 'auto'; displayName?: string }
-    ): Promise<{ repo: Repo; alreadyExisted?: boolean } | { error: string }> => {
+    ): ReturnType<typeof addLocalRepoFromPath> => {
       const result = await addLocalRepoFromPath(store, args.path, args.kind, args.displayName)
       if ('error' in result) {
         return result
@@ -72,7 +72,7 @@ export function registerRepoCreationHandlers(
       notifyReposChanged(mainWindow)
       enqueueMetadata([repo])
       emitRepoAdded('folder_picker', alreadyExisted, repo.kind === 'git')
-      return { repo, alreadyExisted }
+      return { ...result, repo, alreadyExisted }
     }
   )
 
