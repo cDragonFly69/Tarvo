@@ -1,8 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
-import { SidebarBrandTitle } from './SidebarBrandTitle'
 import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -209,10 +207,6 @@ export function TitlebarLeftControls({
             </TooltipContent>
           </Tooltip>
         )}
-        {codeSidebar && layout.showSidebar && !hasCustomTitleBar && layout.showTitlebarAppName && (
-          <SidebarBrandTitle />
-        )}
-        {codeSidebar ? <SidebarModeSlider /> : null}
       </div>
       {/* Show shared workspace/page history wherever its shortcut is available. */}
       {showHistoryControls && (

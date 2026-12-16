@@ -24,6 +24,7 @@ vi.mock('./use-sidebar-account-switcher', () => ({
   })
 }))
 
+import SidebarToolbar from './SidebarToolbar'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 
 function baseState(): Record<string, unknown> {
@@ -112,10 +113,10 @@ function installUpdaterApi(overrides: { check?: () => Promise<unknown> } = {}) {
 async function openUpdateCenterFromMenu() {
   const { container } = render(
     <TooltipProvider>
-      <SidebarAccountSwitcher />
+      <SidebarToolbar />
     </TooltipProvider>
   )
-  fireEvent.click(container.querySelector('[data-sidebar-account-switcher]')!)
+  fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
   await act(async () => {
     fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
   })
@@ -136,7 +137,7 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
     expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
     const center = document.querySelector('[data-agent-cli-update-center]')!
     expect(center.querySelector('button[disabled] .animate-spin')).not.toBeNull()
-    expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
+    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
   it('opens the existing update list immediately when a cached CLI update marks the menu with 1', async () => {
@@ -165,10 +166,10 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
 
     const { container } = render(
       <TooltipProvider>
-        <SidebarAccountSwitcher />
+        <SidebarToolbar />
       </TooltipProvider>
     )
-    fireEvent.click(container.querySelector('[data-sidebar-account-switcher]')!)
+    fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
     expect(document.querySelector('[data-account-menu-hint="updates"]')?.textContent).toContain('1')
     await act(async () => {
       fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
@@ -232,12 +233,12 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     expect(trigger?.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
 
     fireEvent.click(trigger!)
-    expect(document.querySelector('[data-sidebar-account-menu]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="pet"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="environment"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="updates"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="about"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="settings"]')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+    expect(document.querySelector('[data-account-menu-item="pet"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="updates"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="about"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
   })
 
   it('renders a clean single-line fallback trigger without quota ring and still opens the full menu', () => {
@@ -256,11 +257,11 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     expect(trigger?.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
 
     fireEvent.click(trigger!)
-    expect(document.querySelector('[data-sidebar-account-menu]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="settings"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="environment"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="updates"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="about"]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="pet"]')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+    expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="updates"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="about"]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="pet"]')).toBeNull()
   })
 })

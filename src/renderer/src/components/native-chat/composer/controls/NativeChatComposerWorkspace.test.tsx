@@ -30,7 +30,10 @@ vi.mock('../../antigravity-auth/NativeChatAntigravityAuthChip', () => ({
   NativeChatAntigravityAuthChip: () => null
 }))
 
-import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
+import {
+  NativeChatComposerContextUsageFooter,
+  NativeChatComposerWorkspace
+} from './NativeChatComposerWorkspace'
 
 const telemetry: NativeChatTurnTelemetry = {
   cacheReadTokens: 24_800,
@@ -66,6 +69,13 @@ function renderWorkspace() {
     <TooltipProvider>
       <NativeChatComposerWorkspace
         terminalTabId="tab-1"
+        contextUsage={{
+          usedTokens: 25000,
+          windowTokens: 100000,
+          percentage: 25,
+          estimated: false,
+          rows: []
+        }}
         structuredTransport={{
           worktreeId: 'worktree-1',
           runtimeEnvironmentId: null,
@@ -80,6 +90,11 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
   it('shows host, workspace, branch, cache and speed together in one row', () => {
     renderWorkspace()
 
+    expect(
+      document
+        .querySelector('[data-native-chat-context-usage]')
+        ?.closest('[data-composer-workspace]')
+    ).not.toBeNull()
     expect(screen.getByTitle('Build Mac')).toBeTruthy()
     expect(screen.getByText('Build Mac')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy project folder path' })).toBeTruthy()
@@ -88,6 +103,33 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(screen.getByText('main')).toBeTruthy()
     expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
     expect(screen.getByText('68.4 tok/s')).toBeTruthy()
+  })
+
+  it('keeps the context ring visible alone when only the context footer is shown', () => {
+    const usage = {
+      usedTokens: 25000,
+      windowTokens: 100000,
+      percentage: 25,
+      estimated: false,
+      rows: []
+    }
+    const { rerender } = render(
+      <TooltipProvider>
+        <NativeChatComposerContextUsageFooter contextUsage={usage} />
+      </TooltipProvider>
+    )
+    expect(
+      document
+        .querySelector('[data-native-chat-context-usage]')
+        ?.closest('[data-composer-context-footer]')
+    ).not.toBeNull()
+
+    rerender(
+      <TooltipProvider>
+        <NativeChatComposerContextUsageFooter contextUsage={null} />
+      </TooltipProvider>
+    )
+    expect(document.querySelector('[data-composer-context-footer]')).toBeNull()
   })
 
   it('copies the project folder path and branch from the micro-metrics row', async () => {

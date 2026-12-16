@@ -77,7 +77,6 @@ export function NativeChatComposerField({
   resume,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
-  contextUsage,
   sessionOptionsPickerRequest,
   goalMode,
   agent,
@@ -353,7 +352,6 @@ export function NativeChatComposerField({
                   resume={resume}
                   sessionOptionsSurface={sessionOptionsSurface}
                   sessionOptionsSnapshot={sessionOptionsSnapshot}
-                  contextUsage={contextUsage}
                   sessionOptionsPickerRequest={sessionOptionsPickerRequest}
                   focusComposer={focusComposer}
                   onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}

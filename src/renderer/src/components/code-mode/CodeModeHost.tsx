@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { CodeModeToolbar } from './CodeModeToolbar'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
 import type { AppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
 import { useAppStore } from '@/store'
@@ -129,6 +130,8 @@ function CodeProject({
           layout={layout}
           codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
         />
+      </header>
+      <CodeModeToolbar>
         <div
           className="flex min-w-0 flex-1 items-center gap-2 pr-2"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
@@ -207,7 +210,7 @@ function CodeProject({
             <MessageSquare />
           </ToolButton>
         </div>
-      </header>
+      </CodeModeToolbar>
       <div className="flex min-h-0 flex-1 gap-1 bg-muted/50 p-1.5">
         <nav className="flex shrink-0 flex-col items-center gap-1 py-1">
           <ToolButton

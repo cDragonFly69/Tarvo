@@ -103,11 +103,11 @@ describe('TitlebarLeftControls first row', () => {
     expect(screen.getByRole('button', { name: 'Go forward' })).not.toBeNull()
   })
 
-  it('keeps brand and mode slider available for the code workbench titlebar', () => {
+  it('reserves the first row for window controls in code mode too', () => {
     const onToggle = vi.fn()
     renderControls(makeLayout(), { onToggle, disabled: false })
-    expect(screen.getByTestId('brand-title')).not.toBeNull()
-    expect(screen.getByTestId('mode-slider')).not.toBeNull()
+    expect(screen.queryByTestId('brand-title')).toBeNull()
+    expect(screen.queryByTestId('mode-slider')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
     expect(onToggle).toHaveBeenCalledTimes(1)

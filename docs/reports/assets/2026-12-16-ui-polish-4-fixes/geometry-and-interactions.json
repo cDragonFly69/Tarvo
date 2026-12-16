@@ -1,0 +1,429 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "modeDeltaPx": 0,
+  "results": [
+    {
+      "theme": "light",
+      "surface": "conversation",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "light",
+      "surface": "code",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "light",
+      "surface": "accounts",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": true,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "light",
+      "surface": "settings",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": true,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "light",
+      "surface": "updates",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": true,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "light",
+      "surface": "context",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "true",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "conversation",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "code",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "accounts",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": true,
+      "settings": false,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "settings",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": true,
+      "updates": false,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "updates",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": true,
+      "context": "false",
+      "insideInput": false
+    },
+    {
+      "theme": "dark",
+      "surface": "context",
+      "geometry": [
+        {
+          "x": 24,
+          "y": 72,
+          "width": 150,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        },
+        {
+          "x": 24,
+          "y": 74,
+          "width": 64,
+          "height": 32,
+          "fontSize": "18px",
+          "fontWeight": "700"
+        },
+        {
+          "x": 96,
+          "y": 72,
+          "width": 76,
+          "height": 36,
+          "fontSize": "16px",
+          "fontWeight": "400"
+        }
+      ],
+      "accounts": false,
+      "settings": false,
+      "updates": false,
+      "context": "true",
+      "insideInput": false
+    }
+  ]
+}

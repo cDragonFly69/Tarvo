@@ -60,15 +60,19 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     expect(settings).not.toBeNull()
     expect(row.contains(settings)).toBe(false)
     expect(settings?.textContent).toContain('Settings')
-    expect(settings?.textContent).toContain('⌘,')
-    expect(settings?.getAttribute('aria-label')).toBe('Settings (⌘,)')
-    expect(settings?.getAttribute('title')).toBe('Settings (⌘,)')
+    expect(settings?.textContent).not.toContain('⌘,')
+    expect(settings?.getAttribute('aria-label')).toBe('Settings')
 
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
     act(() => {
       settings?.click()
+    })
+    expect(document.querySelector('[data-sidebar-settings-menu]')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).toBeNull()
+    act(() => {
+      document.querySelector<HTMLButtonElement>('[data-account-menu-item="settings"]')?.click()
     })
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'general', repoId: null })
@@ -85,6 +89,8 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('available')
+    expect(getUpdateBtn()?.closest('[data-sidebar-settings-row]')).not.toBeNull()
+    expect(getUpdateBtn()?.closest('[data-sidebar-toolbar-row]')).toBeNull()
     expect(getUpdateBtn()?.querySelector('[data-sidebar-update-dot]')).not.toBeNull()
     // Pure icon button: no circular ring/fill background.
     expect(getUpdateBtn()?.className).not.toContain('rounded-full')
@@ -157,6 +163,7 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     act(() => {
       button?.click()
     })
+    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
     const quiet = container.querySelector<HTMLElement>('[data-sidebar-update-icon]')
     expect(quiet?.getAttribute('data-update-state')).toBe('quiet')
     expect(quiet?.querySelector('.animate-spin')).toBeNull()
