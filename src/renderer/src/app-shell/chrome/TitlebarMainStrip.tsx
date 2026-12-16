@@ -7,7 +7,7 @@ import { ActivityTitlebarControls } from '../../components/activity/ActivityTitl
 import { useAppStore } from '../../store/index'
 import { RightSidebarToggle } from './RightSidebarToggle'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
-import { hasCustomTitleBar } from './app-window-chrome'
+import { hasCustomTitleBar, hasWindowsNativeTitleBar } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
@@ -56,8 +56,10 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
       )}
       {/* The open sidebar already renders its close button. */}
       {layout.showRightSidebarControls && !layout.rightSidebarOpen ? <RightSidebarToggle /> : null}
-      {/* Reserve the custom window-controls overlay’s width. */}
-      {hasCustomTitleBar && <div className="window-controls-titlebar-spacer" />}
+      {/* Reserve the custom window-controls overlay’s width (Windows native captions live in row one). */}
+      {hasCustomTitleBar && !hasWindowsNativeTitleBar && (
+        <div className="window-controls-titlebar-spacer" />
+      )}
     </>
   )
 }

@@ -7,7 +7,8 @@ import { TitlebarLeftControls, type TitlebarLeftControlsLayout } from './Titleba
 
 vi.mock('./app-window-chrome', () => ({
   hasCustomTitleBar: false,
-  hasMacTrafficLights: true
+  hasMacTrafficLights: true,
+  hasWindowsNativeTitleBar: false
 }))
 
 vi.mock('@/i18n/use-translate', () => ({
@@ -87,6 +88,8 @@ describe('TitlebarLeftControls first row', () => {
     const forward = screen.getByRole('button', { name: 'Go forward' })
 
     expect(pad).not.toBeNull()
+    expect(container.querySelector('[data-windows-brand-bar]')).toBeNull()
+    expect(container.querySelector('[data-windows-brand-search]')).toBeNull()
     expect(screen.queryByTestId('brand-title')).toBeNull()
     expect(screen.queryByTestId('mode-slider')).toBeNull()
     expect(pad?.parentElement?.contains(toggle)).toBe(true)

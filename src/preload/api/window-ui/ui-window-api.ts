@@ -76,7 +76,7 @@ export type UiWindowApi = {
   isWindowActive: () => Promise<boolean>
   onWindowActiveChanged: (callback: (active: boolean) => void) => () => void
   requestClose: () => void
-  popupMenu: () => void
+  popupMenu: (section?: string) => void
   onWindowCloseRequested: (callback: (data: { isQuitting: boolean }) => void) => () => void
   confirmWindowClose: () => void
   /** The user kept the window after a close request, which also cancels a pending quit. */

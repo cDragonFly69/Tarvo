@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import { WindowsTitlebarBrandControls } from './WindowsTitlebarBrandControls'
 import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,7 +16,11 @@ import { useShortcutLabel } from '../../lib/keyboard/useShortcutLabel'
 import { useAppStore } from '../../store/index'
 import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
 import { selectAppRailVisible } from '../../components/app-rail/app-rail-layout'
-import { hasCustomTitleBar, hasMacTrafficLights } from './app-window-chrome'
+import {
+  hasCustomTitleBar,
+  hasMacTrafficLights,
+  hasWindowsNativeTitleBar
+} from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 import {
   registerTitlebarSidebarToggle,
@@ -133,6 +138,24 @@ export function TitlebarLeftControls({
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
   const showHistoryControls = !codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView)
+
+  // Windows moves navigation, menu and window controls into the dedicated 34px titlebar row.
+  if (hasWindowsNativeTitleBar) {
+    return (
+      <div
+        ref={codeSidebar ? undefined : layout.titlebarLeftControlsRef}
+        data-titlebar-left-controls=""
+        data-windows-titlebar-brand-slot=""
+        className={`flex h-full shrink-0 items-center${
+          codeSidebar || layout.leftTitlebarChromeLayout.isFloating
+            ? ' w-max min-w-max'
+            : ' w-full min-w-0 overflow-hidden'
+        }`}
+      >
+        <WindowsTitlebarBrandControls layout={layout} codeSidebar={codeSidebar} />
+      </div>
+    )
+  }
 
   return (
     // Measure the controls at their usable width, including any overhang beyond the sidebar.

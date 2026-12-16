@@ -14,6 +14,7 @@ import {
 } from '../../shared/app-lifecycle/windows/window-material'
 import { windowMaterialOptions } from './presentation/window-material-options'
 import { rememberWindowMaterial } from './presentation/window-material-suppression'
+import { resolveWindowsTitleBarOverlay } from './presentation/windows-titlebar-overlay'
 import { markSystemSessionEnding } from '../crash-reporting/process-exits/expected-teardown-state'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { clearTrustedUIRendererWebContentsId, setTrustedUIRendererWebContentsId } from '../ipc/ui'
@@ -150,6 +151,10 @@ export function createMainWindow(
         : process.platform === 'win32'
           ? 'hidden'
           : undefined,
+    // Windows native caption buttons live in a 34px overlay row reserved by the renderer titlebar.
+    ...(process.platform === 'win32'
+      ? { titleBarOverlay: resolveWindowsTitleBarOverlay(nativeTheme.shouldUseDarkColors) }
+      : {}),
     // Linux ignores hidden titleBarStyle; remove its native frame to avoid duplicate titlebars.
     ...(process.platform === 'linux' ? { frame: false } : {}),
     // Start at 1x traffic-light position; syncTrafficLightPosition follows zoom.
@@ -176,6 +181,17 @@ export function createMainWindow(
     }
   })
   rememberWindowMaterial(mainWindow, windowMaterial)
+  if (process.platform === 'win32') {
+    const syncTitleBarOverlay = (): void => {
+      if (!mainWindow.isDestroyed()) {
+        mainWindow.setTitleBarOverlay(
+          resolveWindowsTitleBarOverlay(nativeTheme.shouldUseDarkColors)
+        )
+      }
+    }
+    nativeTheme.on('updated', syncTitleBarOverlay)
+    mainWindow.on('closed', () => nativeTheme.removeListener('updated', syncTitleBarOverlay))
+  }
   mainWindow.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   mainWindow.webContents.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   const rendererWebContentsId = mainWindow.webContents.id
