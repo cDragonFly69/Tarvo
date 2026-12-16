@@ -1,0 +1,46 @@
+== Local template provisioning dry-run ==
+2026-12-16T12:47:07Z
+HEAD: e0c729c36d9d553e1c9b00a275ef51b93dbae6c7
+Command: NODE_USE_ENV_PROXY=1 node config/scripts/tavrod-distribution/template/local-tavrod-template-provisioning.mjs
+Preconditions: out/mobile-web assigned from sibling build; out/tavrod-prebuilds holds verified darwin-arm64, linux-x64-glibc, linux-arm64-glibc slots (host slot built natively; Linux slots cross-compiled on host with zig cc + static musl Rust and floor-verified).
+
+[tavrod-template] building local targets linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+(node:89138) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/fix-remote-server-bundle-and-floating-btn/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/fix-remote-server-bundle-and-floating-btn/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[verify-packaged-mobile-web-bundle] OK — buildId 8f71959782a2414484936a91fd39503283ce6e7079f68968f8efcca4e7cb0f60, 220 asset(s), 16583038 bytes
+[build-tavrod] ok — 0.1.0+83b13a455a36, 18.92 MB, 11980 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId 8f71959782a2414484936a91fd39503283ce6e7079f68968f8efcca4e7cb0f60, 220 asset(s), 16583038 bytes
+[build-tavrod] ok — 0.1.0+f7904987b3bd, 18.92 MB, 11980 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId 8f71959782a2414484936a91fd39503283ce6e7079f68968f8efcca4e7cb0f60, 220 asset(s), 16583038 bytes
+[build-tavrod] ok — 0.1.0+8eba13ce0445, 18.92 MB, 11980 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod-template] skipping compat target linux-x64-glibc217: linux-x64-glibc217: not built
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[build-tavrod-template] ok — 3 targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+
+== Second run (existing verified template reuse) ==
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[tavrod-template] using existing /Users/dragonfly/tavro/workspaces/Tavro/fix-remote-server-bundle-and-floating-btn/out/tavrod-template
+
+== Validate generated template for local targets ==
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+
+== Packaged builder guard against generated template ==
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+packaged builder guard: OK
+
+== Generated manifest and native artifacts ==
+schemaVersion: 3
+common files: 418
+linux-x64-glibc files: 8 .runtime-node, .server-target, bin/tavro-provider-exec, bin/tavro-rust, node_modules/@parcel/watcher/watcher.node, node_modules/node-pty/build/Release/journal-file-lock, node_modules/node-pty/build/Release/pty.node, ripgrep/linux-x64/rg
+linux-arm64-glibc files: 8 .runtime-node, .server-target, bin/tavro-provider-exec, bin/tavro-rust, node_modules/@parcel/watcher/watcher.node, node_modules/node-pty/build/Release/journal-file-lock, node_modules/node-pty/build/Release/pty.node, ripgrep/linux-arm64/rg
+darwin-arm64 files: 9 .runtime-node, .server-target, bin/tavro-provider-exec, bin/tavro-rust, node_modules/@parcel/watcher/watcher.node, node_modules/node-pty/build/Release/journal-file-lock, node_modules/node-pty/build/Release/pty.node, node_modules/node-pty/build/Release/spawn-helper, ripgrep/darwin-arm64/rg
+sidecar: {"schemaVersion":1,"targets":["darwin-arm64","linux-arm64-glibc","linux-x64-glibc"]}
+out/tavrod-template/targets/linux-x64-glibc/bin/tavro-rust:   ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, not stripped
+out/tavrod-template/targets/linux-arm64-glibc/bin/tavro-rust: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, not stripped
+174M	out/tavrod-template
+
+== Prebuild slot verification ==
+slot problems: []

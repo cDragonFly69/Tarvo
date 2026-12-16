@@ -2,6 +2,12 @@
 
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
+import {
+  TAVROD_TEMPLATE_VERIFY_TARGETS_ENV,
+  parseLocalTavrodTargets,
+  prepareLocalTavrodTemplate,
+  requireTavrodTemplateEnv
+} from '../../tavrod-distribution/template/local-tavrod-template-provisioning.mjs'
 
 const SUPPORTED_ARCHES = new Set(['x64', 'arm64'])
 
@@ -43,6 +49,7 @@ export function runLocalLinuxBuild({
   extraArgs = [],
   environment = process.env,
   execFile = execFileSync,
+  prepareTemplate = prepareLocalTavrodTemplate,
   platform = process.platform,
   cwd = resolve(import.meta.dirname, '../../../..')
 } = {}) {
@@ -52,10 +59,15 @@ export function runLocalLinuxBuild({
   } else {
     delete env.TAVRO_LINUX_ARM64_RELEASE
   }
+  const targets = parseLocalTavrodTargets(env)
+  prepareTemplate({ root: cwd, env, targets })
   const pnpm = platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
   execFile(pnpm, buildLinuxElectronBuilderArgs(arch, extraArgs), {
     cwd,
-    env,
+    env: {
+      ...requireTavrodTemplateEnv(env),
+      [TAVROD_TEMPLATE_VERIFY_TARGETS_ENV]: targets.join(',')
+    },
     stdio: 'inherit'
   })
 }

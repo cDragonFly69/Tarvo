@@ -29,6 +29,13 @@ function sha256(path) {
 function readManifest(templateDir) {
   const path = join(templateDir, TAVROD_TEMPLATE_MANIFEST_FILENAME)
   try {
+    const metadata = lstatSync(path)
+    if (!metadata.isFile() || metadata.isSymbolicLink()) {
+      throw new Error('manifest is not a regular file')
+    }
+    if (metadata.size <= 0) {
+      throw new Error('manifest is empty')
+    }
     return JSON.parse(readFileSync(path, 'utf8'))
   } catch (error) {
     throw new Error(
@@ -60,6 +67,9 @@ function requireRegularFile(path, label) {
   }
   if (!metadata.isFile() || metadata.isSymbolicLink()) {
     throw new Error(`[verify-packaged-tavrod-template] ${label} is not a regular file at ${path}`)
+  }
+  if (metadata.size <= 0) {
+    throw new Error(`[verify-packaged-tavrod-template] ${label} is empty at ${path}`)
   }
 }
 
@@ -169,7 +179,10 @@ function verifyPackagedTavrodTemplate(resourcesDir, targets = TAVROD_TEMPLATE_TA
   const pageManifest = join(templateDir, ...TAVROD_MOBILE_WEB_MANIFEST.split('/'))
   verifyFile(
     pageManifest,
-    requireSha256(commonSha256[TAVROD_MOBILE_WEB_MANIFEST], `${TAVROD_MOBILE_WEB_MANIFEST} checksum`),
+    requireSha256(
+      commonSha256[TAVROD_MOBILE_WEB_MANIFEST],
+      `${TAVROD_MOBILE_WEB_MANIFEST} checksum`
+    ),
     TAVROD_MOBILE_WEB_MANIFEST
   )
   const commonFilenames = tavrodTemplateCommonFilenames(
@@ -204,4 +217,34 @@ function verifyPackagedTavrodTemplate(resourcesDir, targets = TAVROD_TEMPLATE_TA
   )
 }
 
-module.exports = { TEMPLATE_SCHEMA_VERSION, verifyPackagedTavrodTemplate }
+/**
+ * Verify a local target subset (Linux SSH targets plus the host target, for example).
+ * Release/CI callers keep the strict all-targets `verifyPackagedTavrodTemplate`.
+ */
+function verifyTavrodTemplateTargets(resourcesDir, requiredTargets) {
+  if (!Array.isArray(requiredTargets) || requiredTargets.length === 0) {
+    throw new Error('[verify-packaged-tavrod-template] required target list is empty')
+  }
+  const templateDir = join(resourcesDir, 'tavrod-template')
+  const manifest = requireRecord(readManifest(templateDir), 'manifest')
+  const manifestTargets = requireRecord(manifest.targets, 'targets')
+  const present = Object.keys(manifestTargets)
+  const missing = requiredTargets.filter((target) => !Object.hasOwn(manifestTargets, target))
+  if (missing.length > 0) {
+    throw new Error(
+      `[verify-packaged-tavrod-template] template is missing required target(s): ${missing.join(', ')}`
+    )
+  }
+  const compat = COMPAT_SERVER_TARGETS.filter((target) => Object.hasOwn(manifestTargets, target))
+  const primary = present.filter((target) => !compat.includes(target))
+  if (primary.length === 0) {
+    throw new Error('[verify-packaged-tavrod-template] template has no primary targets')
+  }
+  verifyPackagedTavrodTemplate(resourcesDir, primary)
+}
+
+module.exports = {
+  TEMPLATE_SCHEMA_VERSION,
+  verifyPackagedTavrodTemplate,
+  verifyTavrodTemplateTargets
+}

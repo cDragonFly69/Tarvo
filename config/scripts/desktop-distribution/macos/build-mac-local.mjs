@@ -1,6 +1,12 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import {
+  TAVROD_TEMPLATE_VERIFY_TARGETS_ENV,
+  parseLocalTavrodTargets,
+  prepareLocalTavrodTemplate,
+  requireTavrodTemplateEnv
+} from '../../tavrod-distribution/template/local-tavrod-template-provisioning.mjs'
 
 export function createLocalBuildVersion(baseVersion, timestamp, commit) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(baseVersion)) {
@@ -17,9 +23,10 @@ export function createLocalBuildVersion(baseVersion, timestamp, commit) {
   return baseVersion.includes('-') ? `${baseVersion}.${suffix}` : `${baseVersion}-${suffix}`
 }
 
-export function getLocalBuildIdentity() {
-  const packageJson = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
+export function getLocalBuildIdentity(cwd = resolve('.')) {
+  const packageJson = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8'))
   const commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+    cwd,
     encoding: 'utf8'
   }).trim()
   return {
@@ -28,10 +35,28 @@ export function getLocalBuildIdentity() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
-  const identity = getLocalBuildIdentity()
+export function buildLocalMacEnvironment(identity, env = process.env, targets) {
+  return {
+    ...requireTavrodTemplateEnv(env),
+    [TAVROD_TEMPLATE_VERIFY_TARGETS_ENV]: (targets ?? parseLocalTavrodTargets(env)).join(','),
+    TAVRO_BUILD_COMMIT: identity.commit,
+    TAVRO_LOCAL_BUILD_VERSION: identity.version
+  }
+}
+
+export function runLocalMacBuild({
+  args = process.argv.slice(2),
+  env = process.env,
+  cwd = process.cwd(),
+  getIdentity = () => getLocalBuildIdentity(cwd),
+  prepareTemplate = prepareLocalTavrodTemplate,
+  execFile = execFileSync
+} = {}) {
+  const identity = getIdentity()
+  const targets = parseLocalTavrodTargets(env)
   console.log(`[build:mac] local update version ${identity.version}`)
-  execFileSync(
+  prepareTemplate({ root: cwd, env, targets })
+  execFile(
     process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
     [
       'exec',
@@ -39,15 +64,17 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
       '--config',
       'config/electron-builder.config.cjs',
       '--mac',
-      ...process.argv.slice(2)
+      ...args
     ],
     {
-      env: {
-        ...process.env,
-        TAVRO_BUILD_COMMIT: identity.commit,
-        TAVRO_LOCAL_BUILD_VERSION: identity.version
-      },
+      cwd,
+      env: buildLocalMacEnvironment(identity, env, targets),
       stdio: 'inherit'
     }
   )
+  return identity
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  runLocalMacBuild()
 }

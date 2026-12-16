@@ -5,6 +5,7 @@ import {
   anchorFloatingTerminalTriggerPosition,
   clampFloatingTerminalTriggerPosition,
   FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY,
+  LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS,
   getDefaultFloatingTerminalTriggerCommittedPosition,
   getDefaultFloatingTerminalTriggerPosition,
   keepFloatingTerminalTriggerClear,
@@ -89,23 +90,27 @@ describe('floating terminal trigger default position', () => {
     expect(keepFloatingTerminalTriggerClear(position, [])).toEqual(position)
   })
 
-  it('resets legacy mid-air persisted coordinates back to the bottom-right corner', () => {
-    persistFloatingTerminalTriggerPosition({
-      anchorX: 'right',
-      anchorY: 'bottom',
-      offsetX: 24,
-      offsetY: 72
-    })
-    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
-    persistFloatingTerminalTriggerPosition({
-      anchorX: 'right',
-      anchorY: 'top',
-      offsetX: 24,
-      offsetY: 72
-    })
-    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
-    persistFloatingTerminalTriggerPosition({ left: 1220, top: 792 })
-    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
+  it('discards every legacy v2 stored coordinate, including other mid-air spots', () => {
+    const legacyKey = LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS[0]
+    const legacyPositions = [
+      { anchorX: 'right', anchorY: 'bottom', offsetX: 24, offsetY: 72 },
+      { anchorX: 'right', anchorY: 'bottom', offsetX: 12, offsetY: 140 },
+      { anchorX: 'right', anchorY: 'top', offsetX: 24, offsetY: 72 },
+      { left: 1220, top: 760 }
+    ]
+    for (const legacy of legacyPositions) {
+      window.localStorage.setItem(legacyKey, JSON.stringify(legacy))
+      expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
+      expect(window.localStorage.getItem(legacyKey)).toBeNull()
+    }
+  })
+
+  it('keeps a drag saved under the current storage key', () => {
+    persistFloatingTerminalTriggerPosition({ left: 240, top: 320 })
+    expect(
+      window.localStorage.getItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)
+    ).not.toBeNull()
+    expect(readPersistedFloatingTerminalTriggerPosition()).toEqual({ left: 240, top: 320 })
   })
 })
 

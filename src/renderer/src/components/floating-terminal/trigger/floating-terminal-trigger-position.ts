@@ -7,12 +7,13 @@ const DRAG_MARGIN_X = EDGE_GAP_X
 const DRAG_MARGIN_BOTTOM = EDGE_GAP_Y
 const TITLEBAR_SAFE_TOP = 36
 const KEEP_CLEAR_GAP = 8
-// Older builds defaulted the launcher 24px from the right and 72/76px above the bottom edge.
-const LEGACY_DEFAULT_RIGHT_GAP = 24
-const LEGACY_DEFAULT_BOTTOM_GAP = 72
-
+// Versioned key: older builds stored arbitrary mid-air placements as right/bottom anchors.
 export const FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY =
-  'tavro-floating-terminal-trigger-position-v2'
+  'tavro-floating-terminal-trigger-position-v3'
+export const LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS = [
+  'tavro-floating-terminal-trigger-position-v2',
+  'tavro-floating-terminal-trigger-position-v1'
+] as const
 
 export type FloatingTerminalTriggerPosition = {
   left: number
@@ -201,20 +202,6 @@ export function resolveFloatingTerminalTriggerPosition(
   )
 }
 
-function isLegacyMidAirPosition(position: FloatingTerminalTriggerCommittedPosition): boolean {
-  if (isAnchoredTriggerPosition(position)) {
-    return (
-      position.anchorX === 'right' &&
-      Math.abs(position.offsetX - LEGACY_DEFAULT_RIGHT_GAP) <= 1 &&
-      Math.abs(position.offsetY - LEGACY_DEFAULT_BOTTOM_GAP) <= 1
-    )
-  }
-  const viewport = getViewport()
-  const rightGap = viewport.width - position.left - TRIGGER_SIZE
-  const bottomGap = viewport.height - position.top - TRIGGER_SIZE
-  return rightGap >= 16 && rightGap <= 30 && bottomGap >= 60 && bottomGap <= 80
-}
-
 export function parseFloatingTerminalTriggerPosition(
   serialized: string | null
 ): FloatingTerminalTriggerCommittedPosition | null {
@@ -239,23 +226,33 @@ export function parseFloatingTerminalTriggerPosition(
         offsetX: record.offsetX,
         offsetY: record.offsetY
       }
-      // Reset legacy mid-air defaults so upgraded launchers sit tight to the bottom-right corner.
-      return isLegacyMidAirPosition(anchored) ? null : anchored
+      return anchored
     }
     if (!isFiniteCoordinate(record.left) || !isFiniteCoordinate(record.top)) {
       return null
     }
-    const absolute = { left: record.left, top: record.top }
-    return isLegacyMidAirPosition(absolute) ? null : absolute
+    return { left: record.left, top: record.top }
   } catch {
     return null
   }
 }
 
+function removeLegacyTriggerPositions(storage: Storage): void {
+  for (const key of LEGACY_FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEYS) {
+    storage.removeItem(key)
+  }
+}
+
 export function readPersistedFloatingTerminalTriggerPosition(): FloatingTerminalTriggerCommittedPosition | null {
   try {
+    const storage = getWindowStorage()
+    if (!storage) {
+      return null
+    }
+    // Upgraded launchers discard every pre-v3 coordinate and dock to the default corner.
+    removeLegacyTriggerPositions(storage)
     return parseFloatingTerminalTriggerPosition(
-      getWindowStorage()?.getItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY) ?? null
+      storage.getItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)
     )
   } catch {
     return null
@@ -266,10 +263,12 @@ export function persistFloatingTerminalTriggerPosition(
   position: FloatingTerminalTriggerCommittedPosition
 ): void {
   try {
-    getWindowStorage()?.setItem(
-      FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY,
-      JSON.stringify(position)
-    )
+    const storage = getWindowStorage()
+    if (!storage) {
+      return
+    }
+    removeLegacyTriggerPositions(storage)
+    storage.setItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY, JSON.stringify(position))
   } catch {
     // localStorage may be unavailable; the floating launcher remains session-local.
   }
@@ -277,7 +276,12 @@ export function persistFloatingTerminalTriggerPosition(
 
 export function clearPersistedFloatingTerminalTriggerPosition(): void {
   try {
-    getWindowStorage()?.removeItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)
+    const storage = getWindowStorage()
+    if (!storage) {
+      return
+    }
+    storage.removeItem(FLOATING_TERMINAL_TRIGGER_POSITION_STORAGE_KEY)
+    removeLegacyTriggerPositions(storage)
   } catch {
     // localStorage may be unavailable; reset still applies for this session.
   }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { lstatSync } from 'node:fs'
 import { chmod, copyFile, mkdir, readFile, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -38,7 +38,10 @@ import {
   type ArtifactSource,
   type ExpectedSha256
 } from './tavrod-artifact-source-verification'
-import { TavrodTemplateManifestSchema, type TavrodTemplateManifest } from './tavrod-template-manifest'
+import {
+  TavrodTemplateManifestSchema,
+  type TavrodTemplateManifest
+} from './tavrod-template-manifest'
 import {
   TavrodArtifactsUnavailableError,
   TavrodHostUnsupportedError
@@ -300,13 +303,16 @@ export function getTavrodTemplateCandidates(): string[] {
   )
   return [...new Set(candidates)]
 }
-
-export function hasTavrodTemplate(): boolean {
-  return getTavrodTemplateCandidates().some((candidate) => existsSync(candidate))
+function isTavrodTemplateDir(candidate: string): boolean {
+  const m = lstatSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME), { throwIfNoEntry: false })
+  return Boolean(m?.isFile() && !m.isSymbolicLink() && m.size > 0)
 }
 
+export function hasTavrodTemplate(): boolean {
+  return getTavrodTemplateCandidates().some(isTavrodTemplateDir)
+}
 function resolveTavrodTemplateDir(): string {
-  const found = getTavrodTemplateCandidates().find((candidate) => existsSync(candidate))
+  const found = getTavrodTemplateCandidates().find(isTavrodTemplateDir)
   if (!found) {
     throw new TavrodArtifactsUnavailableError('The packaged tavrod deployment template is missing')
   }
