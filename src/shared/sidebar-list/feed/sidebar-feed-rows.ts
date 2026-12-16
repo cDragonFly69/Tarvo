@@ -29,6 +29,7 @@ import {
 import type { WorkspaceStatusDefinition, Worktree } from '../../worktree/types'
 import type { WorktreeLineage } from '../../worktree/lineage-types'
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
+import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getEmptyProjectPlaceholderRepoIds } from '../catalog/empty-project-placeholder-repos'
 import {
   filterFolderWorkspacesForVisibleHosts,
@@ -140,8 +141,11 @@ export function planSidebarFeedRows(
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const hiddenProjects = indexHiddenProjects(repos, defaultHostId)
 
+  const excluded = extras.excludedWorktreeIdentities
   const visibleWorktrees = selectVisibleSidebarWorktrees({
-    rows: allWorktrees,
+    rows: excluded?.size
+      ? allWorktrees.filter((worktree) => !excluded.has(getWorktreeHostIdentity(worktree)))
+      : allWorktrees,
     ancestorByIdentity,
     rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
     filters: view.filters,
@@ -177,7 +181,9 @@ export function planSidebarFeedRows(
   )
   const visibleRepos = filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
   const hostVisibleFolderWorkspaces = filterFolderWorkspacesForVisibleHosts(
-    folderWorkspaces,
+    excluded?.size
+      ? folderWorkspaces.filter((folder) => !excluded.has(getFolderWorkspaceHostIdentity(folder)))
+      : folderWorkspaces,
     projectGroups,
     visibleHostIdSet,
     defaultHostId

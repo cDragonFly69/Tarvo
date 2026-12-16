@@ -120,14 +120,14 @@ function placeWorkerLine(
   }
 }
 
-/** One host's bots and groups, drawn as rows, and every row identity they take from the projects. */
+/** One host's bots and groups, drawn as rows, and the Bot Home and Group Home identities they own. */
 export function drawHostBotEntries(
   listing: ListedHostBots,
   hostRows: readonly Worktree[],
   inputs: HostBotSectionInputs,
   lineageOf: ReturnType<typeof lazyHostBotLineage>,
   hosts: BotHostNames
-): { drawn: DrawnBotEntry[]; listed: Set<string>; total: number; shownTotal: number } {
+): { drawn: DrawnBotEntry[]; homes: Set<string>; total: number; shownTotal: number } {
   const shown = inputs.drawRow
   const { hostId } = listing
   const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
@@ -150,7 +150,7 @@ export function drawHostBotEntries(
   const query = inputs.search.trim().toLowerCase()
   // A server's bots aren't in the paired computer's roster.
   const purposes = query && hostId === LOCAL_EXECUTION_HOST_ID ? inputs.purposes : undefined
-  const listed = new Set<string>()
+  const homes = new Set<string>()
   const drawn: DrawnBotEntry[] = []
   const offline = listing.offline
   // A server bot says where it runs; a down one says the host's word in place of its own.
@@ -162,7 +162,7 @@ export function drawHostBotEntries(
     Math.max(0, ...rows.map((row) => row.lastActivityAt ?? 0).filter(Number.isFinite))
   for (const entry of entries) {
     const { home } = entry
-    listed.add(identity(home.row))
+    homes.add(identity(home.row))
     if (entry.kind === 'group') {
       const groupRow = hostBotGroupRow({
         group: entry.group,
@@ -184,16 +184,13 @@ export function drawHostBotEntries(
       continue
     }
     const { bot } = entry
-    const { workers, allLines, lines, branches } = hostBotWorkerLines({
+    const { workers, lines, branches } = hostBotWorkerLines({
       listing,
       homeRow: home.row,
       lineage: lineageOf(),
       drawRow: shown,
       paused: bot.paused
     })
-    if (listing.hideBotCreated) {
-      allLines.forEach((line) => listed.add(identity(line.row)))
-    }
 
     const groupKey = hostBotFoldKey(hostId, home.id)
     // The bot's own workspaces count, as on the desktop; their children only show under them.
@@ -319,5 +316,5 @@ export function drawHostBotEntries(
     })
   }
   const shownTotal = entries.filter((entry) => entry.kind !== 'bot' || !entry.bot.paused).length
-  return { drawn, listed, total: entries.length, shownTotal }
+  return { drawn, homes, total: entries.length, shownTotal }
 }

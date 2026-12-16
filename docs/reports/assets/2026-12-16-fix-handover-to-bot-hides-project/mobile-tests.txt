@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-handover-to-bot-hides-project/mobile
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  16:15:18
+   Duration  243ms (transform 50%, import 44%, tests 2%, setup 2%, worker 2%)
+

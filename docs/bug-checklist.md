@@ -763,15 +763,22 @@
 - **修复方案**：
   - 从共享侧边栏选择、feed、渲染层可见 worktree 与文件夹可见范围中移除 Bot 归属排除，Bot 归属只用于归属提示、Bots 分区与调度，不再作为 Projects 的删除依据；`computeVisibleWorktrees`、`sidebar-feed-rows.ts`、`use-host-visible-scope.ts`、`use-main-list-model.ts`、`use-visible-worktrees.ts` 与移动端项目列表同步调整。
   - `buildProjectFlatSessionsProjection` 保留 `live-bot` 归属 worktree 的全部会话并标记 `isBotOwned`，保留已删除 Bot 的 `Bot 历史` 兜底；`ProjectFlatSessionList` 与工作区卡片始终显示轻量 Bot 头像归属提示（`useWorktreeBot` 不再受隐藏选项限制），行上保留 `data-bot-owned` 标识。
-  - 侧边栏「Reveal current」与 reveal 归属判定把 Bot 工作者的项目行导回 Projects；移除与需求冲突的「隐藏 bot 工作区」选项行，持久化字段保留用于旧配置兼容。
+  - 侧边栏「Reveal current」与 reveal 归属判定把 Bot 工作者的项目行导回 Projects；移除与需求冲突的「隐藏 bot 工作区」选项行，清理 `BotSidebarEntry` 与自动展开记忆中的残留读取，持久化字段保留用于旧配置兼容。
+  - `useWorktreeBot` 在文件夹祖先之外补充 `worktree.bot` 标记匹配（ById 或忽略大小写名称），覆盖仅有标记的场景。
+  - 移动端 `host-bot-sections` 拆出 `homeIdentities`（Bot Home 与 Group Home），由 `projectListRows` / `isProjectListRow` 仅从项目列表排除 home 行，并通过 `excludedWorktreeIdentities` 同步到共享 feed builder，legacy、feed、botsOff、unreachable 路径不再泄漏 home，同时移交 Bot 的工作区保持可见；`host-bot-worker-lines` 为 Bot 工作区行设置唯一 `sectionListKey`（`bot-worker:<home>:<worker>`），避免与 Projects 行合并后在 SectionList 中重复 key。
   - 选择器稳定性保持：新增/修改的 `useSyncExternalStore` selector 继续返回模块级常量或缓存集合，不返回新分配的数组/对象。
 - **回归测试**：
   - `src/renderer/src/components/sidebar/worktree-list/listing/handover-project-visibility.test.ts`（单工作区项目与多工作区项目在移交 Bot 后仍保留项目头与工作区行、Bot 归属集合仍包含移交工作区、未读过滤与计数包含该行）
   - `src/renderer/src/components/sidebar/worktree-list/listing/handover-visible-worktrees.test.ts`（真实 `useVisibleSidebarWorktrees` hook 在 Bot 归属集合包含该工作区时仍返回可见行）
   - `src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts`（移交/活跃 Bot 会话保留在项目平铺会话、单工作区项目可见、孤儿 Bot 历史标记、分页与展开）
   - `src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.selection.test.tsx`（Bot 归属 mock 下项目会话仍渲染且选中高亮唯一）
+  - `src/renderer/src/components/bots/use-worktree-bot.test.tsx`（仅有 `worktree.bot` 标记时按名称/ID 匹配 Bot、未知标记为空、禁用 Bot 返回空）
+  - `mobile/src/bots/host-bot-sections.test.ts`（listed / botsOff / unreachable 路径只排除 Bot Home 与 Group Home，移交 Bot 的工作区与普通文件夹可见）
+  - `mobile/src/bots/host-bot-worker-lines.test.ts`（Bot 工作区行 `sectionListKey` 唯一且不同于项目行 key）
   - 关联 `VirtualizedWorktreeViewport.mount.test.tsx`、`ProjectFlatSessionList.context-menu.test.tsx`、`sidebar-activity-focus-filter.test.ts`、`bot-dispatch-navigation.test.tsx`、`bot-worker-activity.test.tsx` 同步通过。
 - **重构注意事项**：
   - Bot 归属是展示提示与 Bots 分区的归属信息，**禁止**再在 Projects 的可见性/分组/会话投影层把 Bot 归属 worktree 或 folder workspace 直接从原项目删除；如果需要隐藏，只能做不改变原项目可见性的展示级收敛。
   - 增加新的「移入 folder / bot」路径时，必须同时回归单工作区项目与多工作区项目的「项目 → 全部 / 未读 / 进行中」可见性、计数与平铺会话列表。
   - 传给 `useSyncExternalStore` 的 selector 空回退必须使用模块级常量；`useWorktreeBot` 等按工作区订阅的 hook 只能返回缓存数组或稳定空数组。
+  - 移动端同一工作区同时出现在 Bots 与 Projects 两个分区时，自定义 `sectionListKey` 必须带分区前缀且全局唯一，不能直接复用 Projects 的 row key；项目列表过滤只允许排除 `homeIdentities`（Bot Home / Group Home），不能按整个 Bots 归属集合排除。
+  - `useWorktreeBot` 解析归属时必须同时覆盖文件夹祖先与 `worktree.bot` 标记，避免只有标记的工作区丢失轻量提示。

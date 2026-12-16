@@ -110,8 +110,6 @@ export function hostBotWorkerLines(args: {
 }): {
   /** The bot's own workers, which its fold counts. */
   workers: Worktree[]
-  /** Every line, shown or not, which the project list leaves out. */
-  allLines: WorkspaceListItem[]
   lines: WorkspaceListItem[]
   /** The shown workers, each with its line and its children's, which a chat lists together. */
   branches: HostBotWorkerBranch[]
@@ -124,6 +122,7 @@ export function hostBotWorkerLines(args: {
   )
   // The phone keeps an older host's lineage loops; a line is drawn once.
   const seen = new Set<string>()
+  const homeIdentity = composeWorktreeHostIdentity(hostOf(args.homeRow), args.homeRow.worktreeId)
   const pushLine = (worktree: HostWorktree, depth: number, lines: WorkspaceListItem[]) => {
     const identity = getWorktreeHostIdentity(worktree)
     const row = rowByIdentity.get(identity)
@@ -136,6 +135,8 @@ export function hostBotWorkerLines(args: {
       row: drawn.row,
       view: {
         ...drawn.view,
+        // The same workspace also draws in Projects, so the Bots line needs its own list key.
+        sectionListKey: `bot-worker:${homeIdentity}:${identity}`,
         botWorkspace: true,
         showProjectName: true,
         lineageDepth: 0,
@@ -177,7 +178,6 @@ export function hostBotWorkerLines(args: {
   )
   return {
     workers: byRoot.flatMap(({ root }) => root ?? []),
-    allLines: byRoot.flatMap(({ lines }) => lines),
     lines: shown.flatMap(({ lines }) => lines),
     branches: shown.flatMap(({ root, lines }) => (root ? [{ id: root.worktreeId, lines }] : []))
   }

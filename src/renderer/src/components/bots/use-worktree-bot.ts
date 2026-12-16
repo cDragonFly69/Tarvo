@@ -11,17 +11,35 @@ import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-worksp
 import type { Worktree } from '../../../../shared/worktree/types'
 import { getWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 
-type BotWorkerRow = Pick<Worktree, 'id' | 'hostId'>
+type BotWorkerRow = Pick<Worktree, 'id' | 'hostId'> & { bot?: string }
 
 const NO_FOLDERS: readonly FolderWorkspace[] = []
 
-/** The bot whose home this workspace sits under, shown as a light ownership hint in its project and the Bots section. */
+/** The bot whose home this workspace sits under or whose tag it carries, shown as a light ownership hint. */
 export function useWorktreeBot(worktree: BotWorkerRow, botsEnabled: boolean): Bot | null {
   // One subscription per card; absent reads as on, like the persisted default.
   const folders = useAppStoreWithHostStatuses((s, statuses) =>
     botsEnabled ? selectFolderAncestors(s, statuses, worktree) : NO_FOLDERS
   )
-  return botOfFolders(folders, useBots(folders.length > 0))
+  const botTag = worktree.bot?.trim() ?? ''
+  const bots = useBots(botsEnabled && (folders.length > 0 || botTag.length > 0))
+  if (!botsEnabled) {
+    return null
+  }
+  return botOfFolders(folders, bots) ?? botOfTag(bots, botTag)
+}
+
+/** The live bot a workspace's `bot` tag names: its id, or its display name ignoring case. */
+export function botOfTag(bots: readonly Bot[], tag: string): Bot | null {
+  const trimmed = tag.trim()
+  if (!trimmed) {
+    return null
+  }
+  return (
+    bots.find(
+      (entry) => entry.id === trimmed || entry.name.trim().toLowerCase() === trimmed.toLowerCase()
+    ) ?? null
+  )
 }
 
 /** The bot owning the nearest of `folders` that is a bot's home. */

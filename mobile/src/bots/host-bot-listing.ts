@@ -42,7 +42,7 @@ export type ListedHostBots = {
   /** The server's store identity when read: a different server under the same id drops these rows. */
   installationId?: string
   bots: readonly ListedBot[]
-  /** The host's Hide bot workspaces: on, a bot's workspaces leave their projects. */
+  /** The host's Hide bot workspaces preference; kept for protocol compatibility, projects keep bot workspaces. */
   hideBotCreated: boolean
   /** The host's Bot options, so the phone lists its bots as its sidebar does. */
   view: BotSidebarView

@@ -30,7 +30,6 @@ import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useBotWorkspaceOrder } from './use-bot-workspace-order'
 import { selectIsSleepingWorktree } from '@/components/sidebar/workspace-actions/sleep/use-worktree-sleep-state'
 import { useBotWorkerWorkspaces, useLiveWorkspaceStatuses } from './use-bot-worker-statuses'
-import { observeBotActiveLine } from './bot-auto-unfold-memory'
 import { setBotSidebarChildren } from './bot-sidebar-child-presence'
 import { useBotSidebarPaging } from './bot-sidebar-paging'
 import { getWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
@@ -117,21 +116,6 @@ export function BotSidebarEntry({
     setBotSidebarChildren(entryKey, { workspaces: workspaces.length > 0, available: !offline })
   }, [entryKey, workspaces.length, offline])
   const statuses = useLiveWorkspaceStatuses(workspaceIds)
-  const activeLineId = activeLine?.id ?? null
-  // Its project lists the line too while Hide bot workspaces is off, so only unfold when the bot is its sole listing.
-  const listedOnlyHere = useAppStore((s) => s.hideBotCreatedWorkspaces !== false)
-  useEffect(() => {
-    // Only on a change it sees: mounting again unchanged keeps a fold the owner chose (Collapse all bots).
-    const changed = observeBotActiveLine(groupKey, activeLineId, listedOnlyHere)
-    if (
-      changed &&
-      listedOnlyHere &&
-      activeLineId &&
-      useAppStore.getState().collapsedGroups.has(groupKey)
-    ) {
-      toggleCollapsedGroup(groupKey)
-    }
-  }, [activeLineId, groupKey, listedOnlyHere, toggleCollapsedGroup])
   return (
     <BotSidebarDragFrame id={botSidebarEntryKey(bot)} drag={frameDrag}>
       <BotRow

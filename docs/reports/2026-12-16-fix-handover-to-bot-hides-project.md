@@ -14,19 +14,21 @@
 
 **保留轻量的 Bot 归属提示并统一 reveal。** 工作区卡片与平铺会话行现在始终显示 Bot 头像归属提示，`useWorktreeBot` 不再依赖隐藏选项，平铺会话行同时带 `data-bot-owned` 标记；侧边栏 reveal 归属改回 Projects，已删除 Bot 的遗留会话仍显示「Bot 历史」。对应的旧「隐藏 bot 工作区」选项行已移除，持久化字段保留用于旧配置兼容，改动涉及 `src/renderer/src/components/bots/use-worktree-bot.ts`、`src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx` 与 `src/renderer/src/components/sidebar/sidebar-reveal-target-state.ts`。
 
-**补充回归测试并登记问题。** 新增了覆盖单/多工作区项目、真实可见性 hook、平铺会话投影和选中态的测试，并在 `docs/bug-checklist.md` 追加 `BUG-044`，记录现象、根因、修复方案与重构注意事项。
+**补齐移动端与标记场景的加固。** 移动端 Bot 工作区行现在带唯一 `sectionListKey`（`bot-worker:<home>:<worker>`），与 Projects 行合并后不再出现 SectionList 重复 key；项目列表只排除拆出的 `homeIdentities`（Bot Home 与 Group Home），legacy、feed、botsOff 与 unreachable 路径不会把 Bot Home 或 Group Home 泄漏为项目行，同时移交 Bot 的项目工作区保持可见。另清理了 `BotSidebarEntry` 对隐藏设置的残留读取与自动展开记忆，`useWorktreeBot` 补充仅 `worktree.bot` 标记的匹配，`isProjectListRow` 复用于项目行过滤，落在 `mobile/src/bots/host-bot-worker-lines.ts`、`mobile/src/bots/host-bot-sections.ts` 与 `src/renderer/src/components/bots/use-worktree-bot.ts`。
+
+**补充回归测试并登记问题。** 新增了覆盖单/多工作区项目、真实可见性 hook、平铺会话投影、选中态、`worktree.bot` 标记场景与移动端 Bot home 过滤/工作区 key 的测试，并在 `docs/bug-checklist.md` 追加 `BUG-044`，记录现象、根因、修复方案与重构注意事项。
 
 ## 3. 没做完什么
 
 **没有在真实安装包或 Electron 窗口里做手工复验。** 本轮按任务要求只做本地代码、单元测试和门禁验证，不打包、不触碰 `/Applications/Tavro.app`。需要在复审后重新打包安装，再在应用里执行一次「交给 Bot」确认界面表现。
 
-**没有跑移动端项目的类型检查。** 根工作区的依赖里没有 mobile 独立的 expo、react-native 等依赖，`mobile/tsconfig.json` 无法解析这些模块；移动源代码改动很小，已通过根项目的共享类型检查和 lint。需要按仓库移动端独立安装流程再跑 mobile 类型检查。
+**没有跑移动端项目的类型检查。** 根工作区的依赖里没有 mobile 独立的 expo、react-native 等依赖，`mobile/tsconfig.json` 无法解析这些模块；移动端改动已通过移动端 Vitest 与 lint。需要按仓库移动端独立安装流程再跑 mobile 类型检查。
 
 ## 4. 证据
 
 ### 测试
 
-定向与关联 Vitest 共 12 个文件、29 项全部通过，覆盖单/多工作区项目在 Bot 交接后仍保留项目头与工作区行、未读过滤与计数包含移交行、真实 `useVisibleSidebarWorktrees` hook 可见性、平铺会话保留 Bot 归属会话、选中高亮和右键菜单、挂载回归等。完整输出见 `docs/reports/assets/2026-12-16-fix-handover-to-bot-hides-project/targeted-tests.txt`。
+定向与关联 Vitest 共 16 个文件、37 项全部通过：渲染端 13 个文件 32 项，移动端 3 个文件 5 项。覆盖单/多工作区项目在 Bot 交接后仍保留项目头与工作区行、未读过滤与计数包含移交行、真实 `useVisibleSidebarWorktrees` hook 可见性、平铺会话保留 Bot 归属会话、选中高亮和右键菜单、挂载回归、`worktree.bot` 标记匹配、移动端仅过滤 Bot Home / Group Home 与 Bot 工作区行唯一 key 等。输出见 `docs/reports/assets/2026-12-16-fix-handover-to-bot-hides-project/targeted-tests.txt` 与 `mobile-tests.txt`。
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 \
@@ -39,14 +41,19 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.mount.test.tsx \
   src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx \
   src/renderer/src/components/bots/bot-worker-activity.test.tsx \
+  src/renderer/src/components/bots/use-worktree-bot.test.tsx \
   src/renderer/src/components/sidebar/worktree-list/controls/project-filter-reveal.test.ts \
   src/renderer/src/components/sidebar/worktree-list/listing/lineage-row-projection.active-family-roots.test.ts \
   src/renderer/src/components/sidebar/worktree-list/listing/lineage-row-projection.guides.test.ts
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config mobile/vitest.config.ts \
+  mobile/src/bots/host-bot-worker-lines.test.ts \
+  mobile/src/bots/host-bot-sections.test.ts \
+  mobile/src/bots/host-bots-read.test.ts
 ```
 
 ### 类型检查、格式与 lint
 
-Node 与 Web 类型检查脚本均退出 0，22 个改动文件的 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。输出分别见 `docs/reports/assets/2026-12-16-fix-handover-to-bot-hides-project/tc-node.txt`、`tc-web.txt`、`oxfmt.txt`、`oxlint.txt`。
+Node 与 Web 类型检查脚本均退出 0，32 个改动文件（含文档）的 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。输出分别见 `docs/reports/assets/2026-12-16-fix-handover-to-bot-hides-project/` 下的 `tc-node.txt`、`tc-web.txt`、`oxfmt.txt`、`oxlint.txt`。
 
 ```sh
 export npm_config_manage_package_manager_versions=false
@@ -78,7 +85,11 @@ export PNPM_CONFIG_MANAGE_PACKAGE_MANAGER_VERSIONS=false
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 \
   src/renderer/src/components/sidebar/worktree-list/listing/handover-project-visibility.test.ts \
   src/renderer/src/components/sidebar/worktree-list/listing/handover-visible-worktrees.test.ts \
-  src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts
+  src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts \
+  src/renderer/src/components/bots/use-worktree-bot.test.tsx
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config mobile/vitest.config.ts \
+  mobile/src/bots/host-bot-worker-lines.test.ts \
+  mobile/src/bots/host-bot-sections.test.ts
 npm run tc:node
 npm run tc:web
 ```
