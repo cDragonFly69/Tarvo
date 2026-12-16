@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
-import { useBotListedWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import { useDesktopSidebarFeed } from '@/components/sidebar/sidebar-feed/desktop-sidebar-feed'
 import {
   overlaySidebarPendingLayer,
@@ -172,15 +171,12 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
     filterRepoIds: filterState.filterRepoIds
   })
   const { importedWorktreesByRepo, newExternalWorktreesInboxByRepo } = externalWorktreeCards
-  // The window-model list leaves these out too (compute-visible-worktrees.ts).
-  const botListedWorktreeIdentities = useBotListedWorktreeIdentities()
   const planned = useMemo(
     () =>
       planSidebarFeedRows(domains, index, catalog, view, rankedIds, {
         forcedVisibleWorktreeIds: args.agentSendTargetWorktreeId
           ? [args.agentSendTargetWorktreeId]
           : undefined,
-        botListedWorktreeIdentities,
         importedWorktreesByRepo,
         newExternalWorktreesInboxByRepo
       }),
@@ -191,7 +187,6 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
       view,
       rankedIds,
       args.agentSendTargetWorktreeId,
-      botListedWorktreeIdentities,
       importedWorktreesByRepo,
       newExternalWorktreesInboxByRepo
     ]

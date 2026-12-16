@@ -2,16 +2,12 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import {
-  readRuntimeStatuses,
-  type RuntimeStatuses
-} from '@/store/slices/runtime-status/views/runtime-status-owner'
+import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
-import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 import {
   getIndexedAllWorktrees,
   getIndexedWorktreeMap
@@ -33,10 +29,8 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { getActiveSidebarWorkspaceId } from '../../../../shared/workspace/identity/workspace-scope'
 import {
-  buildBotWorkerOwners,
   resolveSidebarRevealTarget,
   resolveSidebarWorkspaceOwner,
-  type BotWorkerOwnership,
   type SidebarRevealNoneReason,
   type SidebarRevealOwner,
   type SidebarRevealTarget,
@@ -52,13 +46,9 @@ type OwnerEntry = {
   hostId: ExecutionHostId
 }
 
-const NO_WORKER_OWNERS: ReadonlyMap<string, BotWorkerOwnership> = new Map()
+const NO_WORKER_OWNERS: SidebarWorkspaceOwnerInputs['workerOwners'] = new Map()
 
 let lastEntries: { inputs: readonly unknown[]; entries: OwnerEntry[] } | null = null
-let lastWorkerOwners: {
-  inputs: readonly unknown[]
-  owners: ReadonlyMap<string, BotWorkerOwnership>
-} | null = null
 
 function sameInputs(previous: readonly unknown[] | undefined, next: readonly unknown[]): boolean {
   return previous !== undefined && next.every((input, index) => input === previous[index])
@@ -93,39 +83,13 @@ function ownerEntries(
   return entries
 }
 
-// The sidebar's lineage is read only while a bot could list a worker: some bot, bots on, and
-// Hide bot workspaces on (the Projects list's own rule, useBotListedWorktreeIdentities).
-function workerOwners(
-  state: AppState,
-  statuses: RuntimeStatuses,
-  entries: readonly OwnerEntry[],
-  routed: boolean
-): ReadonlyMap<string, BotWorkerOwnership> {
-  if (!routed || !entries.some((entry) => entry.kind === 'bot')) {
-    return NO_WORKER_OWNERS
-  }
-  const childrenByParent = selectSidebarChildrenByParentIdentity(state, statuses)
-  const inputs = [entries, childrenByParent]
-  if (lastWorkerOwners && sameInputs(lastWorkerOwners.inputs, inputs)) {
-    return lastWorkerOwners.owners
-  }
-  const owners = buildBotWorkerOwners(
-    entries.map((entry) => ({ ...entry, hidden: false, hostDown: false })),
-    childrenByParent
-  )
-  lastWorkerOwners = { inputs, owners }
-  return owners
-}
-
 function ownerInputs(
   state: AppState,
-  statuses: RuntimeStatuses,
   bots: readonly Bot[],
   groups: readonly BotGroup[]
 ): SidebarWorkspaceOwnerInputs {
   const entries = ownerEntries(bots, groups, selectFolderWorkspaces(state) ?? [], readBotHostIds())
   const botsEnabled = state.settings?.botsEnabled !== false
-  const hideBotCreatedWorkspaces = state.hideBotCreatedWorkspaces !== false
   const hidePausedBots = state.botSidebarView?.hidePausedBots === true
   const owners: SidebarRevealOwner[] = entries.map((entry) => ({
     kind: entry.kind,
@@ -136,9 +100,10 @@ function ownerInputs(
   }))
   return {
     botsEnabled,
-    hideBotCreatedWorkspaces,
+    // Projects keep listing bot-owned workers, so reveals land there instead of the Bots section.
+    hideBotCreatedWorkspaces: false,
     owners,
-    workerOwners: workerOwners(state, statuses, entries, botsEnabled && hideBotCreatedWorkspaces)
+    workerOwners: NO_WORKER_OWNERS
   }
 }
 
@@ -157,7 +122,6 @@ function activeIsArchived(state: AppState, workspaceId: string): boolean {
 
 function targetFrom(
   state: AppState,
-  statuses: RuntimeStatuses,
   bots: readonly Bot[],
   groups: readonly BotGroup[]
 ): SidebarRevealTarget {
@@ -166,7 +130,7 @@ function targetFrom(
     state.activeWorktreeId
   )
   return resolveSidebarRevealTarget({
-    ...ownerInputs(state, statuses, bots, groups),
+    ...ownerInputs(state, bots, groups),
     activeView: state.activeView,
     activeWorkspaceId,
     activeHostId: state.activeWorkspaceExecutionHostId ?? null,
@@ -177,7 +141,7 @@ function targetFrom(
 
 /** What "Reveal current" points at right now, for a click or a command. */
 export function readSidebarRevealTarget(): SidebarRevealTarget {
-  return targetFrom(useAppStore.getState(), readRuntimeStatuses(), readBots(), readBotGroups())
+  return targetFrom(useAppStore.getState(), readBots(), readBotGroups())
 }
 
 /** Which section lists a workspace, for reveals that name one (activation, rename). */
@@ -186,7 +150,7 @@ export function readSidebarWorkspaceOwner(
   hostId: ExecutionHostId | null | undefined
 ): SidebarWorkspaceOwner {
   return resolveSidebarWorkspaceOwner(
-    ownerInputs(useAppStore.getState(), readRuntimeStatuses(), readBots(), readBotGroups()),
+    ownerInputs(useAppStore.getState(), readBots(), readBotGroups()),
     workspaceId,
     hostId ?? null
   )
@@ -220,8 +184,8 @@ export function useSidebarRevealUnavailableReason(): SidebarRevealNoneReason | n
     readBotListsVersion
   )
   const select = useCallback(
-    (state: AppState, statuses: RuntimeStatuses): SidebarRevealNoneReason | null => {
-      const target = targetFrom(state, statuses, bots, groups)
+    (state: AppState, _statuses: RuntimeStatuses): SidebarRevealNoneReason | null => {
+      const target = targetFrom(state, bots, groups)
       return target.section === 'none' ? target.reason : null
     },
     [bots, groups]

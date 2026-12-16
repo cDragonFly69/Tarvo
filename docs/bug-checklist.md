@@ -750,3 +750,28 @@
   - 传给 `useAppStoreWithHostStatuses`、`useAppStore` 或其他 `useSyncExternalStore` 的 selector 必须返回引用稳定的值；禁止在 selector 内直接返回 `[]`、`{}` 或 `new Map()` 等新对象/新数组，空回退必须使用模块级常量。
   - 将原本在条件渲染子组件里的 hook 提升到共享 hook／父组件无条件调用前，必须检查所有非 worktree 工作区（Bot Home、文件夹工作区、空 owner）的输入分支，不能假设旧调用场景即全部输入。
   - 线上出现 React #185 时，优先排查 `crash-reports.json` 错误栈里的 `forceStoreRerender`／`updateStoreInstance` 以及 selector 是否每次分配新引用；错误边界与压缩组件栈可能指向旁观组件，不能按边界名盲修。
+
+### BUG-044：将会话/工作区交给 Bot 后，整个项目及项目下会话从侧边栏「项目 → 全部」中消失
+
+- **状态**：已修复
+- **分类**：侧边栏项目列表 / Bot 归属过滤 / 交接后可见性
+- **现象**：在左侧边栏把某个项目下的工作区「交给 Bot（Hand to bot / Take over）」后，该工作区连同它所在的项目从「项目 → 全部」里消失。单工作区项目会整个项目都找不到；多工作区项目则只剩其它工作区，被移交的工作区及其会话不再出现。切到「未读 / 进行中」时同样无法看到或计数。
+- **根因**：
+  1. 交接会把工作区 parent 设为 Bot 的 home folder，使其进入 `useBotListedWorktreeIdentities` 的 Bot 归属集合；`useMainListModel`、`useVisibleSidebarWorktrees`、`useSidebarHostVisibleScope` 和共享 feed builder 把这个集合当作排除名单，在可见性与分组前直接从 Projects 中过滤掉了。空项目占位只覆盖「仓库本身没有任何 worktree」的情况，所以只被移走唯一工作区的项目不会留下项目头，整个项目消失。
+  2. `ProjectFlatSessionList` / `buildProjectFlatSessionsProjection` 对 `live-bot` 归属的 worktree 直接跳过全部会话，导致即使行还在，平铺会话列表里也看不到该项目下的会话。
+  3. 该排除逻辑在 `359b8cab0` 后不再读取 `hideBotCreatedWorkspaces`，所以选项里的「隐藏 bot 工作区」无法恢复显示；移动端 `useHostListSections` 也同步按 `listedIdentities` 预过滤项目行。
+- **修复方案**：
+  - 从共享侧边栏选择、feed、渲染层可见 worktree 与文件夹可见范围中移除 Bot 归属排除，Bot 归属只用于归属提示、Bots 分区与调度，不再作为 Projects 的删除依据；`computeVisibleWorktrees`、`sidebar-feed-rows.ts`、`use-host-visible-scope.ts`、`use-main-list-model.ts`、`use-visible-worktrees.ts` 与移动端项目列表同步调整。
+  - `buildProjectFlatSessionsProjection` 保留 `live-bot` 归属 worktree 的全部会话并标记 `isBotOwned`，保留已删除 Bot 的 `Bot 历史` 兜底；`ProjectFlatSessionList` 与工作区卡片始终显示轻量 Bot 头像归属提示（`useWorktreeBot` 不再受隐藏选项限制），行上保留 `data-bot-owned` 标识。
+  - 侧边栏「Reveal current」与 reveal 归属判定把 Bot 工作者的项目行导回 Projects；移除与需求冲突的「隐藏 bot 工作区」选项行，持久化字段保留用于旧配置兼容。
+  - 选择器稳定性保持：新增/修改的 `useSyncExternalStore` selector 继续返回模块级常量或缓存集合，不返回新分配的数组/对象。
+- **回归测试**：
+  - `src/renderer/src/components/sidebar/worktree-list/listing/handover-project-visibility.test.ts`（单工作区项目与多工作区项目在移交 Bot 后仍保留项目头与工作区行、Bot 归属集合仍包含移交工作区、未读过滤与计数包含该行）
+  - `src/renderer/src/components/sidebar/worktree-list/listing/handover-visible-worktrees.test.ts`（真实 `useVisibleSidebarWorktrees` hook 在 Bot 归属集合包含该工作区时仍返回可见行）
+  - `src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts`（移交/活跃 Bot 会话保留在项目平铺会话、单工作区项目可见、孤儿 Bot 历史标记、分页与展开）
+  - `src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.selection.test.tsx`（Bot 归属 mock 下项目会话仍渲染且选中高亮唯一）
+  - 关联 `VirtualizedWorktreeViewport.mount.test.tsx`、`ProjectFlatSessionList.context-menu.test.tsx`、`sidebar-activity-focus-filter.test.ts`、`bot-dispatch-navigation.test.tsx`、`bot-worker-activity.test.tsx` 同步通过。
+- **重构注意事项**：
+  - Bot 归属是展示提示与 Bots 分区的归属信息，**禁止**再在 Projects 的可见性/分组/会话投影层把 Bot 归属 worktree 或 folder workspace 直接从原项目删除；如果需要隐藏，只能做不改变原项目可见性的展示级收敛。
+  - 增加新的「移入 folder / bot」路径时，必须同时回归单工作区项目与多工作区项目的「项目 → 全部 / 未读 / 进行中」可见性、计数与平铺会话列表。
+  - 传给 `useSyncExternalStore` 的 selector 空回退必须使用模块级常量；`useWorktreeBot` 等按工作区订阅的 hook 只能返回缓存数组或稳定空数组。

@@ -6,7 +6,7 @@ import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-
 import {
   buildProjectFlatSessionsProjection,
   classifyWorktreeBotOwnership,
-  collectIsolatedBotWorktreeIdentities,
+  collectBotOwnedWorktreeIdentities,
   flattenProjectItemRows
 } from './project-sessions-projection'
 
@@ -37,7 +37,7 @@ describe('project-sessions-projection', () => {
     { id: 'bot-2', name: 'QA Bot', hostId: 'local' as const }
   ]
 
-  it('isolates live Bot worktrees while keeping deleted-Bot orphans as Bot history', () => {
+  it('tracks live Bot-owned worktrees while keeping deleted-Bot orphans as Bot history', () => {
     const regularWt = makeWorktree({ id: 'wt-regular', repoId: 'repo-1' })
     const homeChildWt = makeWorktree({ id: 'wt-home-child', repoId: 'repo-1' })
     const taggedLiveWt = makeWorktree({ id: 'wt-tagged-live', repoId: 'repo-1', bot: 'bot-1' })
@@ -52,18 +52,18 @@ describe('project-sessions-projection', () => {
       'orphan-bot-history'
     )
 
-    const isolated = collectIsolatedBotWorktreeIdentities(
+    const owned = collectBotOwnedWorktreeIdentities(
       [regularWt, homeChildWt, taggedLiveWt, orphanWt],
       liveBots,
       homeChildren
     )
-    expect(isolated.has(getWorktreeHostIdentity(homeChildWt))).toBe(true)
-    expect(isolated.has(getWorktreeHostIdentity(taggedLiveWt))).toBe(true)
-    expect(isolated.has(getWorktreeHostIdentity(regularWt))).toBe(false)
-    expect(isolated.has(getWorktreeHostIdentity(orphanWt))).toBe(false)
+    expect(owned.has(getWorktreeHostIdentity(homeChildWt))).toBe(true)
+    expect(owned.has(getWorktreeHostIdentity(taggedLiveWt))).toBe(true)
+    expect(owned.has(getWorktreeHostIdentity(regularWt))).toBe(false)
+    expect(owned.has(getWorktreeHostIdentity(orphanWt))).toBe(false)
   })
 
-  it('flattens sessions across multiple worktrees, excludes empty/bot worktrees, sorts pinned+recent, and paginates top 5', () => {
+  it('flattens sessions across multiple worktrees, keeps bot-owned sessions, sorts pinned+recent, and paginates top 5', () => {
     const wt1 = makeWorktree({ id: 'wt-1', repoId: 'repo-1' })
     const wtEmpty = makeWorktree({ id: 'wt-empty', repoId: 'repo-1' })
     const wtBot = makeWorktree({ id: 'wt-bot', repoId: 'repo-1', bot: 'bot-1' })
@@ -92,19 +92,22 @@ describe('project-sessions-projection', () => {
       expanded: false
     })
 
-    // Bot session is excluded; total visible non-Bot sessions = 6 (pinned + 4 regular + 1 orphan).
-    expect(collapsed.totalCount).toBe(6)
+    // Handed-over Bot sessions stay in the project: total 7 (pinned + bot + 4 regular + orphan).
+    expect(collapsed.totalCount).toBe(7)
     expect(collapsed.visibleSessions).toHaveLength(5)
-    expect(collapsed.hiddenCount).toBe(1)
+    expect(collapsed.hiddenCount).toBe(2)
     expect(collapsed.hasMore).toBe(true)
     expect(collapsed.visibleSessions.map((s) => s.paneKey)).toEqual([
       's-pin',
+      's-bot',
       's2',
       's-orphan',
-      's3',
-      's4'
+      's3'
     ])
+    expect(collapsed.visibleSessions.find((s) => s.paneKey === 's-bot')?.isBotOwned).toBe(true)
+    expect(collapsed.visibleSessions.find((s) => s.paneKey === 's-bot')?.isBotHistory).toBe(false)
     expect(collapsed.visibleSessions.find((s) => s.paneKey === 's-orphan')?.isBotHistory).toBe(true)
+    expect(collapsed.visibleSessions.find((s) => s.paneKey === 's2')?.isBotOwned).toBe(false)
     expect(collapsed.visibleSessions.find((s) => s.paneKey === 's2')?.isBotHistory).toBe(false)
 
     const expanded = buildProjectFlatSessionsProjection({
@@ -114,9 +117,27 @@ describe('project-sessions-projection', () => {
       getSessionsForWorktree: (w) => sessionsByWt[w.id] ?? [],
       expanded: true
     })
-    expect(expanded.visibleSessions).toHaveLength(6)
+    expect(expanded.visibleSessions).toHaveLength(7)
     expect(expanded.hiddenCount).toBe(0)
     expect(expanded.hasMore).toBe(false)
+  })
+
+  it('keeps a handed-over workspace and its sessions visible in a single-workspace project', () => {
+    const handedOver = makeWorktree({ id: 'wt-handover', repoId: 'repo-1' })
+    const botHomeChildren = new Set([getWorktreeHostIdentity(handedOver)])
+    const collapsible = buildProjectFlatSessionsProjection({
+      worktrees: [handedOver],
+      liveBots,
+      botHomeChildIdentities: botHomeChildren,
+      getSessionsForWorktree: () => [
+        { paneKey: 's-handover', session: 'Handed over task', activityAt: 100 }
+      ],
+      expanded: false
+    })
+    expect(collapsible.totalCount).toBe(1)
+    expect(collapsible.visibleSessions.map((s) => s.paneKey)).toEqual(['s-handover'])
+    expect(collapsible.visibleSessions[0]?.isBotOwned).toBe(true)
+    expect(collapsible.visibleSessions[0]?.isBotHistory).toBe(false)
   })
 
   it('collapses multiple worktree item rows under a project into one continuous project-sessions row (zero blank-gap wrappers)', () => {

@@ -32,7 +32,8 @@ vi.mock('@/lib/bot-catalog', () => ({
 }))
 
 vi.mock('@/components/bots/use-bot-listed-worktree-identities', () => ({
-  useBotListedWorktreeIdentities: () => new Set<string>()
+  // Owned by a live Bot after hand-over; its sessions still stay under the project.
+  useBotListedWorktreeIdentities: () => new Set(['local|wt-ai-test'])
 }))
 
 function makeChatTab(id: string, entityId: string, worktreeId: string, title: string): Tab {

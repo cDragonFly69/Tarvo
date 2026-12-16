@@ -7,15 +7,14 @@ import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { getBotHomes, getBotListedWorktreeIdentities } from '../../../../shared/bots/bot-homes'
 import type { Worktree } from '../../../../shared/worktree/types'
-import { collectIsolatedBotWorktreeIdentities } from '../sidebar/worktree-list/listing/project-sessions-projection'
+import { collectBotOwnedWorktreeIdentities } from '../sidebar/worktree-list/listing/project-sessions-projection'
 
 const NONE: ReadonlySet<string> = new Set()
 const NO_CHILDREN: ReadonlyMap<string, readonly Worktree[]> = new Map()
 
 /**
- * Worktrees owned or dispatched by live Bots. Always excluded from Projects so
- * Project+Sessions and Bot+Sessions stay strictly isolated; orphan worktrees whose
- * Bot was deleted are NOT in this set and safely fall back to their project.
+ * Worktrees owned or dispatched by live Bots: still listed in their project and the Bots
+ * section, used for ownership hints. Orphan worktrees whose Bot was deleted are not in this set.
  */
 export function useBotListedWorktreeIdentities(): ReadonlySet<string> {
   const botsEnabled = useBotsEnabled()
@@ -34,6 +33,6 @@ export function useBotListedWorktreeIdentities(): ReadonlySet<string> {
       getBotHomes(bots, folderWorkspaces).map(({ home }) => home),
       childrenByParent
     )
-    return collectIsolatedBotWorktreeIdentities(allWorktrees, bots, homeChildIdentities)
+    return collectBotOwnedWorktreeIdentities(allWorktrees, bots, homeChildIdentities)
   }, [bots, allWorktrees, folderWorkspaces, childrenByParent])
 }

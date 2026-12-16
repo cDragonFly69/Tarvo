@@ -4,6 +4,7 @@ import { useStore } from 'zustand'
 import { useAppStateView } from '@/store/retained-views/app-state-view'
 import { useAppStore } from '@/store/index'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
+import { useWorktreeBot } from '@/components/bots/use-worktree-bot'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
 import { agentAttentionTurnAt } from '@/attention/agent-attention-acknowledgement'
@@ -112,7 +113,9 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
   now: number
 }): React.JSX.Element {
   const t = useTranslate()
-  const { worktree, session, paneKey, isBotHistory } = item
+  const { worktree, session, paneKey, isBotOwned, isBotHistory } = item
+  const botsEnabled = useBotsEnabled()
+  const bot = useWorktreeBot(worktree, botsEnabled)
   const onActivate = useWorktreeAgentActivation(worktree.id, worktree.hostId)
   const focusedPaneKey = useFocusedAgentPaneKey(worktree.id)
   const acknowledgedAt = useAppStore((s) => s.acknowledgedAgentsByPaneKey[paneKey] ?? 0)
@@ -122,6 +125,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
     () => ({
       branchSubtitle: null,
       workspaceTitle: worktree.displayName || worktree.branch || worktree.id,
+      bot,
       // Flat project sessions are per-tab/pane rows, never highlight every sibling via worktree selection.
       isActiveWorktree: false,
       isChildWorktree: false,
@@ -134,7 +138,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
             !worktree.isPinned
           )
     }),
-    [worktree]
+    [worktree, bot]
   )
 
   return (
@@ -142,6 +146,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
       <div
         data-project-flat-session-row={paneKey}
         data-worktree-id={worktree.id}
+        data-bot-owned={isBotOwned ? 'true' : undefined}
         data-bot-history={isBotHistory ? 'true' : undefined}
         className="relative min-w-0"
       >

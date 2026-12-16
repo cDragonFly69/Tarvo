@@ -31,7 +31,7 @@ export type { HostBotSectionInputs } from './host-bot-entries'
 
 export type HostBotSections = {
   sections: Section[]
-  /** Host identities the Bots section lists, which the project list leaves out before it plans. */
+  /** Host identities the Bots section lists; Projects keep listing them too. */
   listedIdentities: ReadonlySet<string>
   /** A search's paused bots the options hide, when they are its only bot matches. */
   pausedMatches?: number
@@ -52,8 +52,7 @@ export function defaultNewBotHostId(listings: readonly HostBotListing[]): Execut
   )
 }
 
-/** The one Bots section over this computer and every server it relays, and the rows it lists,
- *  which the project list leaves out as the desktop's does. */
+/** The one Bots section over this computer and every server it relays, and the rows it lists. */
 export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSections {
   const { listings } = inputs
   if (listings.length === 0) {
@@ -252,7 +251,7 @@ function pausedMatchesLine(count: number): string {
     : translate('bots.search.pausedMatches_other', '{{count}} paused matches', { count })
 }
 
-/** Whether a row stays in the project list: not one the Bots section lists. */
+/** Kept for callers distinguishing a Bots-listed row; Projects now list all rows. */
 export function isProjectListRow(
   row: Worktree,
   listedIdentities: ReadonlySet<string>,

@@ -9,12 +9,16 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import type { Bot } from '../../../../../../shared/bot-types'
+import { BotAvatar } from '@/components/bots/BotAvatar'
 
 export type CompactAgentSessionMeta = {
   /** Non-default Git branch or isolated worktree label shown as a quiet secondary line. */
   branchSubtitle?: string | null
   /** Fallback readable workspace label when raw session title is empty or filtered. */
   workspaceTitle?: string | null
+  /** The bot this workspace is handed to or made by, shown as a quiet ownership hint. */
+  bot?: Bot | null
   isActiveWorktree?: boolean
   isChildWorktree?: boolean
   isPinned?: boolean
@@ -22,6 +26,20 @@ export type CompactAgentSessionMeta = {
   onStartRename?: () => void
   onJoinCollaborator?: () => void
   onCreateChildWorktree?: () => void
+}
+
+/** Quiet badge on a workspace handed to (or made by) a Bot, without turning the row into a card. */
+export function CompactAgentBotBadge({ bot }: { bot: Bot }): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <span
+      data-bot-owned-badge=""
+      className="inline-flex shrink-0 items-center"
+      title={t('bots.workspaces.madeBy', 'Made by {{name}}', { name: bot.name })}
+    >
+      <BotAvatar bot={bot} className="size-3.5 rounded-sm border-0 text-[9px]" />
+    </span>
+  )
 }
 
 const stopEvent = (event: React.SyntheticEvent) => {

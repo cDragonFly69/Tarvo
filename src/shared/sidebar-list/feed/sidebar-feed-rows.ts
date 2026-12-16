@@ -49,11 +49,7 @@ import type { SidebarFeedDomains } from './sidebar-feed-domains'
 import { planSidebarRows } from '../sidebar-row-plan'
 import type { FeedLineagePolicy } from './sidebar-feed-lineage-parents'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
-import {
-  selectVisibleSidebarWorktrees,
-  withoutBotListedFolderWorkspaces,
-  withoutBotListedWorktrees
-} from '../selection/visible-worktrees'
+import { selectVisibleSidebarWorktrees } from '../selection/visible-worktrees'
 import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 
@@ -145,7 +141,7 @@ export function planSidebarFeedRows(
   const hiddenProjects = indexHiddenProjects(repos, defaultHostId)
 
   const visibleWorktrees = selectVisibleSidebarWorktrees({
-    rows: withoutBotListedWorktrees(allWorktrees, extras.botListedWorktreeIdentities),
+    rows: allWorktrees,
     ancestorByIdentity,
     rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
     filters: view.filters,
@@ -181,7 +177,7 @@ export function planSidebarFeedRows(
   )
   const visibleRepos = filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
   const hostVisibleFolderWorkspaces = filterFolderWorkspacesForVisibleHosts(
-    withoutBotListedFolderWorkspaces(folderWorkspaces, extras.botListedWorktreeIdentities),
+    folderWorkspaces,
     projectGroups,
     visibleHostIdSet,
     defaultHostId

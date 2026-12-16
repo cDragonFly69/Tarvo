@@ -17,6 +17,7 @@ import {
 } from './CompactAgentBrandAvatar'
 import { resolveCompactAgentStatusPresentation } from './compact-agent-status-presentation'
 import {
+  CompactAgentBotBadge,
   CompactAgentRowHoverSlot,
   type CompactAgentSessionMeta
 } from './CompactAgentRowQuickActions'
@@ -341,6 +342,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-1.5">
               {line}
+              {sessionMeta?.bot ? <CompactAgentBotBadge bot={sessionMeta.bot} /> : null}
               {modelChip}
               {hasChildDisclosure && !childAgentsExpanded && (
                 <span
