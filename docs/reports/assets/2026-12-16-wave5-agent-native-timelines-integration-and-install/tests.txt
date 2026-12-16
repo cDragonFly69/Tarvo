@@ -1,0 +1,52 @@
+== smoke test (four views)
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  19:34:54
+   Duration  6.27s (transform 70%, import 27%, tests 2%, environment 1%)
+
+SMOKE_EXIT=0
+== 12 timeline suites
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  12 passed (12)
+      Tests  56 passed (56)
+   Start at  19:35:03
+   Duration  7.45s (import 53%, transform 40%, tests 3%, environment 3%, setup 1%)
+
+     Import  |bun| 4819 modules were evaluated 22354 times · 7.20s total, 53% of tracked time
+             ~2.25s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+TIMELINES_EXIT=0
+== work-run performance contract
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:35:13
+   Duration  4.99s (transform 61%, import 34%, environment 4%, setup 1%)
+
+PERF_EXIT=0
+== Wave 4 key tests
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  9 passed (9)
+      Tests  25 passed (25)
+   Start at  19:35:21
+   Duration  5.91s (transform 51%, import 37%, tests 5%, environment 5%, setup 2%)
+
+     Import  |bun| 3581 modules were evaluated 10054 times · 4.20s total, 37% of tracked time
+             ~716ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+WAVE4_TESTS_EXIT=0
