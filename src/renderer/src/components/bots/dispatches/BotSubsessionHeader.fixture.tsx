@@ -83,9 +83,6 @@ const PALETTE = {
   light: {
     headerBg: 'rgb(250, 250, 250)',
     headerBorder: 'rgb(228, 228, 231)',
-    backBg: 'rgb(255, 255, 255)',
-    backBorder: 'rgb(228, 228, 231)',
-    backText: 'rgb(39, 39, 42)',
     pillBg: 'rgb(244, 244, 245)',
     pillBorder: 'rgb(228, 228, 231)',
     pillText: 'rgb(82, 82, 91)',
@@ -99,9 +96,6 @@ const PALETTE = {
   dark: {
     headerBg: 'rgb(25, 28, 35)',
     headerBorder: 'rgb(42, 46, 57)',
-    backBg: 'rgb(34, 38, 47)',
-    backBorder: 'rgb(50, 55, 68)',
-    backText: 'rgb(228, 228, 231)',
     pillBg: 'rgb(32, 35, 43)',
     pillBorder: 'rgb(46, 51, 64)',
     pillText: 'rgb(161, 161, 170)',
@@ -197,10 +191,15 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
     throw new Error(`Scene ${width}: header still has a gradient wash`)
   }
   const backStyle = getComputedStyle(back)
-  expectColor(backStyle.backgroundColor, palette.backBg, `Scene ${width}: back background`)
-  expectColor(backStyle.borderTopColor, palette.backBorder, `Scene ${width}: back border`)
-  expectColor(backStyle.borderTopWidth, '1px', `Scene ${width}: back border width`)
-  expectColor(backStyle.color, palette.backText, `Scene ${width}: back text`)
+  expectColor(backStyle.backgroundColor, 'rgba(0, 0, 0, 0)', `Scene ${width}: back background`)
+  expectColor(backStyle.borderTopWidth, '0px', `Scene ${width}: back border width`)
+  if (
+    back.scrollWidth > back.clientWidth ||
+    backStyle.flexShrink !== '0' ||
+    backStyle.whiteSpace !== 'nowrap'
+  ) {
+    throw new Error('Back button can clip')
+  }
   const pillStyle = getComputedStyle(pill)
   expectColor(pillStyle.backgroundColor, palette.pillBg, `Scene ${width}: pill background`)
   expectColor(pillStyle.borderTopColor, palette.pillBorder, `Scene ${width}: pill border`)
@@ -225,7 +224,7 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
       throw new Error(`Scene ${width}: action text contrast ${actionContrast.toFixed(2)} < 4.5`)
     }
   }
-  const backContrast = contrastRatio(backStyle.color, palette.backBg)
+  const backContrast = contrastRatio(backStyle.color, palette.headerBg)
   const pillContrast = contrastRatio(pillStyle.color, palette.pillBg)
   const hintStyle = getComputedStyle(hint)
   const hintContrast =

@@ -11,7 +11,7 @@ import {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatSearchResults, NativeChatToolName } from './NativeChatToolAnnotations'
 import { NativeChatToolRunIcon } from './NativeChatToolIcon'
-import { NativeChatToolFileTarget } from './NativeChatToolFileTarget'
+import { NativeChatToolFilePill } from './NativeChatToolFileTarget'
 import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
 import { nativeChatToolRowVerb } from './native-chat-tool-line-label'
@@ -31,7 +31,6 @@ import {
   nativeChatToolCategory
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
 import { nativeChatToolCategoryColor } from './native-chat-tool-category-style'
-import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolCategoryBucket } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 import { NativeChatClassicToolLine } from './NativeChatClassicToolLine'
@@ -264,14 +263,12 @@ export function NativeChatToolLine({
             (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name)}
         </span>
         {label?.filePath ? (
-          <FileLanguageIcon filePath={label.filePath} className="size-3.5" />
-        ) : null}
-        {label?.filePath ? (
-          <NativeChatToolFileTarget
-            path={label.filePath}
-            label={fileTargetLabel(label.filePath, label.target)}
-            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
-          />
+          <span className="flex min-w-0 flex-1">
+            <NativeChatToolFilePill
+              path={label.filePath}
+              label={fileTargetLabel(label.filePath, label.target)}
+            />
+          </span>
         ) : (label?.target ?? resultPreview) ? (
           <span
             className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"

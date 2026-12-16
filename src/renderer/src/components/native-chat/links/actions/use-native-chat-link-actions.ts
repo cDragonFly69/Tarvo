@@ -1,3 +1,4 @@
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { useCallback, useState, type RefObject } from 'react'
 import {
   closeLinkActionRequest,
@@ -63,6 +64,11 @@ export function useNativeChatLinkClick(
       if (!context) {
         return
       }
+      const worker = href?.match(/^worker:(ctx_[\w-]+)$/)
+      if (worker) {
+        void openMentionedWorker(worker[1], event.currentTarget.title, context.runtimeEnvironmentId)
+        return
+      }
       const route = routeNativeChatHref(href)
       if (route.kind === 'file') {
         openFileLink?.(event, href)
@@ -90,4 +96,18 @@ export function useNativeChatLinkClick(
   )
 
   return context ? onLinkClick : undefined
+}
+
+async function openMentionedWorker(
+  dispatchId: string,
+  label: string,
+  environmentId: string | null
+): Promise<void> {
+  const { openOrchestrationDispatch } =
+    await import('@/lib/agent-session/open/open-agent-message-sender')
+  await openOrchestrationDispatch(
+    `dispatch:${dispatchId}`,
+    label,
+    runtimeTargetForOwnerEnvironment(environmentId)
+  )
 }

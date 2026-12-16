@@ -724,11 +724,7 @@
   --color-callout-important: var(--callout-important);
   --color-subsession-header-background: var(--subsession-header-background);
   --color-subsession-header-border: var(--subsession-header-border);
-  --color-subsession-control-background: var(--subsession-control-background);
   --color-subsession-control-border: var(--subsession-control-border);
-  --color-subsession-control-foreground: var(--subsession-control-foreground);
-  --color-subsession-control-hover-background: var(--subsession-control-hover-background);
-  --color-subsession-control-hover-border: var(--subsession-control-hover-border);
   --color-subsession-pill-background: var(--subsession-pill-background);
   --color-subsession-pill-border: var(--subsession-pill-border);
   --color-subsession-pill-foreground: var(--subsession-pill-foreground);
@@ -1173,11 +1169,7 @@
   /* Subsession header: monochrome graphite chrome; only the 6px status dot carries state hue. */
   --subsession-header-background: #fafafa;
   --subsession-header-border: #e4e4e7;
-  --subsession-control-background: #ffffff;
   --subsession-control-border: #e4e4e7;
-  --subsession-control-foreground: #27272a;
-  --subsession-control-hover-background: #f4f4f5;
-  --subsession-control-hover-border: #d4d4d8;
   --subsession-pill-background: #f4f4f5;
   --subsession-pill-border: #e4e4e7;
   --subsession-pill-foreground: #52525b;
@@ -1263,11 +1255,7 @@
   --callout-important: #ab7df8;
   --subsession-header-background: #191c23;
   --subsession-header-border: #2a2e39;
-  --subsession-control-background: #22262f;
   --subsession-control-border: #323744;
-  --subsession-control-foreground: #e4e4e7;
-  --subsession-control-hover-background: #282d38;
-  --subsession-control-hover-border: #3d4352;
   --subsession-pill-background: #20232b;
   --subsession-pill-border: #2e3340;
   --subsession-pill-foreground: #a1a1aa;
@@ -2688,18 +2676,12 @@ html.native-shell .app-layout {
 
 /* Keep every titlebar control inside the 256px minimum sidebar width; touch keeps its larger targets. */
 @media (pointer: fine) {
-  [data-titlebar-left-controls] .titlebar-compact-toggle {
-    width: 22px;
-    height: 22px;
-    min-width: 22px;
-    min-height: 22px;
-  }
-
+  [data-titlebar-left-controls] .titlebar-compact-toggle,
   [data-titlebar-left-controls] .titlebar-compact-icon {
-    width: 22px;
-    height: 22px;
-    min-width: 22px;
-    min-height: 22px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
   }
 
   [data-titlebar-left-controls] .titlebar-compact-toggle > svg,

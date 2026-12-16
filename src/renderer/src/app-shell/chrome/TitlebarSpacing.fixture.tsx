@@ -1,3 +1,4 @@
+import SidebarNav from '@/components/sidebar/chrome/SidebarNav'
 import { DndContext } from '@dnd-kit/core'
 import type { CSSProperties } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
@@ -33,7 +34,9 @@ function HeaderFixture(): React.JSX.Element {
                 data-fixture-sidebar=""
                 className="border-r border-border bg-worktree-sidebar"
                 style={{ width: layout.sidebarOpen ? layout.sidebarWidth : 0 }}
-              />
+              >
+                {layout.sidebarOpen ? <SidebarNav /> : null}
+              </div>
             }
           />
           <div className="flex min-w-0 flex-1 flex-col">
@@ -79,7 +82,11 @@ function fixture({
   return defineFixture({
     width,
     store: {
-      settings: { ...getDefaultSettings('/fixture-home'), experimentalAppRail: rail },
+      settings: {
+        ...getDefaultSettings('/fixture-home'),
+        experimentalAppRail: rail,
+        botsEnabled: false
+      },
       activeView: 'terminal',
       activeWorktreeId: WORKSPACE,
       workspaceSessionReady: true,
@@ -99,7 +106,32 @@ function fixture({
       },
       activeGroupIdByWorktree: { [WORKSPACE]: GROUP }
     },
-    render: () => <HeaderFixture />
+    render: () => <HeaderFixture />,
+    interact: (frame) => {
+      if (frame.querySelector('[data-windows-titlebar-brand-slot]')) {
+        return
+      }
+      const slider = frame.querySelector<HTMLElement>('[data-code-mode-slider]')!
+      const controls = frame.querySelector<HTMLElement>('[data-titlebar-left-controls]')!
+      if (
+        slider.offsetHeight !== 24 ||
+        slider.getBoundingClientRect().right > controls.getBoundingClientRect().right + 1 ||
+        getComputedStyle(slider).getPropertyValue('-webkit-app-region') !== 'no-drag'
+      ) {
+        throw new Error('Mode slider is clipped, oversized or draggable')
+      }
+      for (const control of controls.querySelectorAll<HTMLElement>(
+        '.titlebar-compact-toggle, .titlebar-compact-icon'
+      )) {
+        if (
+          control.offsetWidth !== 24 ||
+          control.offsetHeight !== 24 ||
+          getComputedStyle(control).getPropertyValue('-webkit-app-region') !== 'no-drag'
+        ) {
+          throw new Error('Invalid titlebar hit target')
+        }
+      }
+    }
   })
 }
 

@@ -1,5 +1,6 @@
+import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { WindowsTitlebarBrandControls } from './WindowsTitlebarBrandControls'
 import logo from '../../../../../resources/logo.svg'
@@ -165,10 +166,10 @@ export function TitlebarLeftControls({
       className={`flex h-full shrink-0 items-center${
         codeSidebar || layout.leftTitlebarChromeLayout.isFloating
           ? ' w-max min-w-max'
-          : ' w-full min-w-0 overflow-hidden'
+          : ' w-full min-w-max'
       }`}
     >
-      <div className="flex h-full min-w-0 items-center">
+      <div className="flex h-full shrink-0 items-center">
         {hasMacTrafficLights && !layout.isFullScreen ? (
           <div className="titlebar-traffic-light-pad" />
         ) : hasCustomTitleBar ? (
@@ -233,12 +234,7 @@ export function TitlebarLeftControls({
       </div>
       {/* Show shared workspace/page history wherever its shortcut is available. */}
       {showHistoryControls && (
-        // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-        <div
-          className={`ml-auto flex shrink-0 items-center ${
-            layout.leftTitlebarChromeLayout.isFloating ? 'mr-1 gap-0.5 pl-0.5' : 'mr-0.5 gap-0 pl-0'
-          }`}
-        >
+        <div className="flex shrink-0 items-center">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -251,7 +247,7 @@ export function TitlebarLeftControls({
                 ref={backButtonRef}
                 aria-label={t('auto.App.064bd07810', 'Go back')}
               >
-                <ArrowLeft size={14} aria-hidden />
+                <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -272,7 +268,7 @@ export function TitlebarLeftControls({
                 ref={forwardButtonRef}
                 aria-label={t('auto.App.cf9099fe98', 'Go forward')}
               >
-                <ArrowRight size={14} aria-hidden />
+                <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -283,6 +279,7 @@ export function TitlebarLeftControls({
           </Tooltip>
         </div>
       )}
+      <SidebarModeSlider />
     </div>
   )
 }

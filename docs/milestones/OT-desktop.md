@@ -1,5 +1,11 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-16 顶栏、子会话和聊天提及
+
+对应 [R97](../requirements.md)。模式切换移入第一行，返回区固定宽度，工具文件使用低对比底色，输入与消息共用提供商品牌芯片。见[明暗对照与复核命令](../reports/2026-12-16-ui-chrome-and-worker-mention-polish.md)。
+
+Node 24.24.0、pnpm 12.18.0 下，Vitest 9 个文件共 35 项通过，Web 类型检查和改动文件格式、静态检查通过。Chromium 生成 8 张截图，验证 24px 点击区、窗口拖动排除区、40px 子会话顶栏和 Worker 链接样式。
+
 ## 2026-12-16 会话思考动画
 
 对应 [R97](../requirements.md)。普通与 Bot 会话按模型显示四种 Canvas 动画，后台、离屏及减少动态效果时取消帧请求。见[实测与截图](../reports/2026-12-16-xhs-120fps-ai-thinking-animations.md)。

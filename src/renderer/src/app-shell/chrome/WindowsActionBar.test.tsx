@@ -117,7 +117,7 @@ function renderControls(
 }
 
 describe('Windows 44px app action bar', () => {
-  it('renders Tavro brand, mode slider and search in the sidebar top row without duplicating row-one controls', () => {
+  it('renders Tavro brand and search in the sidebar top row without duplicating row-one controls', () => {
     const { container } = renderControls(makeLayout())
     const slot = container.querySelector('[data-windows-titlebar-brand-slot]')!
     const brand = slot.querySelector('[data-sidebar-brand-title]')!
@@ -125,8 +125,7 @@ describe('Windows 44px app action bar', () => {
     const search = slot.querySelector<HTMLButtonElement>('[data-windows-brand-search]')!
 
     expect(brand.textContent).toBe('Tavro')
-    expect(slider).not.toBeNull()
-    expect(brand.compareDocumentPosition(slider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(slider).toBeNull()
     expect(container.querySelector('.titlebar-traffic-light-pad')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Toggle sidebar' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
@@ -137,7 +136,7 @@ describe('Windows 44px app action bar', () => {
     expect(mockState.openModal).toHaveBeenCalledWith('worktree-palette')
   })
 
-  it('renders TCode brand and mode slider in the same slot/order for TCode mode with no search button', () => {
+  it('renders TCode brand in the same slot/order for TCode mode with no search button', () => {
     useCodeMode.setState({ visible: true })
     const { container } = renderControls(makeLayout(), { onToggle: vi.fn(), disabled: false })
     const slot = container.querySelector('[data-windows-titlebar-brand-slot]')!
@@ -145,12 +144,11 @@ describe('Windows 44px app action bar', () => {
     const slider = slot.querySelector('[data-code-mode-slider]')!
 
     expect(brand.textContent).toBe('TCode')
-    expect(slider).not.toBeNull()
-    expect(brand.compareDocumentPosition(slider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(slider).toBeNull()
     expect(slot.querySelector('[data-windows-brand-search]')).toBeNull()
   })
 
-  it('keeps brand and mode slider visible at the left of the main area when the sidebar is collapsed', () => {
+  it('keeps brand visible at the left of the main area when the sidebar is collapsed', () => {
     const { container } = renderControls(
       makeLayout({
         leftTitlebarChromeLayout: { isFloating: true, shouldMount: true }
@@ -159,7 +157,7 @@ describe('Windows 44px app action bar', () => {
     const slot = container.querySelector('[data-windows-titlebar-brand-slot]')!
     expect(slot.className).toContain('w-max')
     expect(slot.querySelector('[data-sidebar-brand-title]')?.textContent).toBe('Tavro')
-    expect(slot.querySelector('[data-code-mode-slider]')).not.toBeNull()
+    expect(slot.querySelector('[data-code-mode-slider]')).toBeNull()
     expect(slot.querySelector('[data-windows-brand-search]')).toBeNull()
   })
 
@@ -175,6 +173,7 @@ describe('Windows 44px app action bar', () => {
     const actionBar = container.querySelector('[data-windows-titlebar-brand-slot]')!
     const actionButtons = actionBar.querySelectorAll('button, [role="button"]')
 
+    expect(titlebar.querySelector('[data-code-mode-slider]')).not.toBeNull()
     expect(actionButtons.length).toBeGreaterThan(0)
     expect(titlebar.contains(actionBar)).toBe(false)
     expect(captions.contains(actionBar)).toBe(false)

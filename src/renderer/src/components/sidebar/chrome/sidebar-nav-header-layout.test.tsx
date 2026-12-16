@@ -71,7 +71,7 @@ afterEach(() => {
 })
 
 describe('SidebarNav brand row & SidebarHeader icon placement', () => {
-  it('renders a compact brand row with slider and an icon-only search trigger that opens the palette modal', () => {
+  it('renders a compact brand row with an icon-only search trigger that opens the palette modal', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarNav />
@@ -84,7 +84,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
     const brand = container.querySelector('[data-sidebar-brand-title]')
     expect(brand?.textContent).toBe('Tavro')
     expect(brand?.classList.contains('titlebar-app-name-brand')).toBe(true)
-    expect(container.querySelector('[data-code-mode-slider]')).not.toBeNull()
+    expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
 
     const searchTrigger = container.querySelector<HTMLButtonElement>(
       '[data-sidebar-search-trigger]'
@@ -98,36 +98,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
     expect(mockOpenModal).toHaveBeenCalledWith('worktree-palette')
   })
 
-  it('switches the large brand title between Tavro and TCode with the slider', () => {
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarNav />
-      </TooltipProvider>
-    )
-    const title = () => container.querySelector('[data-sidebar-brand-title]')?.textContent
-    const code = container.querySelector<HTMLButtonElement>('[data-code-mode-option="code"]')!
-    const conversation = container.querySelector<HTMLButtonElement>(
-      '[data-code-mode-option="conversation"]'
-    )!
-
-    expect(title()).toBe('Tavro')
-    expect(
-      container.querySelector('[data-code-mode-slider]')?.getAttribute('data-code-mode-active')
-    ).toBe('conversation')
-
-    fireEvent.click(code)
-    expect(title()).toBe('TCode')
-    expect(
-      container.querySelector('[data-code-mode-slider]')?.getAttribute('data-code-mode-active')
-    ).toBe('code')
-    expect(code.getAttribute('aria-label')).toBe('TCode 代码模式')
-    expect(code.getAttribute('aria-pressed')).toBe('true')
-
-    fireEvent.click(conversation)
-    expect(title()).toBe('Tavro')
-  })
-
-  it('hides the brand title from settings while keeping the mode slider', () => {
+  it('hides the brand title from settings without a second mode switch', () => {
     mockState.settings = { showTitlebarAppName: false }
     const { container } = render(
       <TooltipProvider>
@@ -135,7 +106,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
       </TooltipProvider>
     )
     expect(container.querySelector('[data-sidebar-brand-title]')).toBeNull()
-    expect(container.querySelector('[data-code-mode-slider]')).not.toBeNull()
+    expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
   })
 
   it('keeps the Projects header filter/add controls in place', () => {
