@@ -1,0 +1,313 @@
+{
+  "method": "Playwright headless Chrome computed styles (solid palette tokens); WCAG relative-luminance contrast, every text pair requires >= 4.5:1.",
+  "results": [
+    {
+      "fixture": "wideClosing",
+      "theme": "light",
+      "state": "closing",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "light",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "light",
+      "state": "closing",
+      "target": "action",
+      "contrast": 16.12
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "light",
+      "state": "closing",
+      "target": "hint",
+      "contrast": 5.26
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "action",
+      "contrast": 16.12
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "light",
+      "state": "closing",
+      "target": "action",
+      "contrast": 16.12
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "light",
+      "state": "running",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "light",
+      "state": "running",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "light",
+      "state": "running",
+      "target": "action",
+      "contrast": 16.12
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "light",
+      "state": "running",
+      "target": "hint",
+      "contrast": 5.26
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "light",
+      "state": "kept",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "light",
+      "state": "kept",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "light",
+      "state": "kept",
+      "target": "hint",
+      "contrast": 5.26
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "light",
+      "state": "running",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "light",
+      "state": "running",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "light",
+      "state": "running",
+      "target": "action",
+      "contrast": 16.12
+    },
+    {
+      "fixture": "narrow480Kept",
+      "theme": "light",
+      "state": "kept",
+      "target": "back",
+      "contrast": 14.89
+    },
+    {
+      "fixture": "narrow480Kept",
+      "theme": "light",
+      "state": "kept",
+      "target": "pillStatus",
+      "contrast": 7.03
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "action",
+      "contrast": 14.29
+    },
+    {
+      "fixture": "wideClosing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "hint",
+      "contrast": 6.65
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "narrow560Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "action",
+      "contrast": 14.29
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "narrow480Closing",
+      "theme": "dark",
+      "state": "closing",
+      "target": "action",
+      "contrast": 14.29
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "dark",
+      "state": "running",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "dark",
+      "state": "running",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "dark",
+      "state": "running",
+      "target": "action",
+      "contrast": 14.29
+    },
+    {
+      "fixture": "wideRunning",
+      "theme": "dark",
+      "state": "running",
+      "target": "hint",
+      "contrast": 6.65
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "dark",
+      "state": "kept",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "dark",
+      "state": "kept",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "wideKept",
+      "theme": "dark",
+      "state": "kept",
+      "target": "hint",
+      "contrast": 6.65
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "dark",
+      "state": "running",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "dark",
+      "state": "running",
+      "target": "pillStatus",
+      "contrast": 6.13
+    },
+    {
+      "fixture": "narrow480Running",
+      "theme": "dark",
+      "state": "running",
+      "target": "action",
+      "contrast": 14.29
+    },
+    {
+      "fixture": "narrow480Kept",
+      "theme": "dark",
+      "state": "kept",
+      "target": "back",
+      "contrast": 11.94
+    },
+    {
+      "fixture": "narrow480Kept",
+      "theme": "dark",
+      "state": "kept",
+      "target": "pillStatus",
+      "contrast": 6.13
+    }
+  ]
+}

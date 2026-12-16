@@ -79,6 +79,68 @@ function FixtureActions(): React.JSX.Element {
   )
 }
 
+const PALETTE = {
+  light: {
+    headerBg: 'rgb(250, 250, 250)',
+    headerBorder: 'rgb(228, 228, 231)',
+    backBg: 'rgb(255, 255, 255)',
+    backBorder: 'rgb(228, 228, 231)',
+    backText: 'rgb(39, 39, 42)',
+    pillBg: 'rgb(244, 244, 245)',
+    pillBorder: 'rgb(228, 228, 231)',
+    pillText: 'rgb(82, 82, 91)',
+    actionText: 'rgb(24, 24, 27)',
+    dots: {
+      closing: 'rgb(217, 119, 6)',
+      running: 'rgb(22, 163, 74)',
+      kept: 'rgb(113, 113, 122)'
+    }
+  },
+  dark: {
+    headerBg: 'rgb(25, 28, 35)',
+    headerBorder: 'rgb(42, 46, 57)',
+    backBg: 'rgb(34, 38, 47)',
+    backBorder: 'rgb(50, 55, 68)',
+    backText: 'rgb(228, 228, 231)',
+    pillBg: 'rgb(32, 35, 43)',
+    pillBorder: 'rgb(46, 51, 64)',
+    pillText: 'rgb(161, 161, 170)',
+    actionText: 'rgb(244, 244, 245)',
+    dots: {
+      closing: 'rgb(251, 191, 36)',
+      running: 'rgb(74, 222, 128)',
+      kept: 'rgb(161, 161, 170)'
+    }
+  }
+} as const
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb.map((channel) => {
+    const srgb = channel / 255
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const parse = (color: string): [number, number, number] => {
+    const match = /rgb\((\d+), (\d+), (\d+)\)/.exec(color)
+    if (!match) {
+      throw new Error(`Unexpected computed color: ${color}`)
+    }
+    return [Number(match[1]), Number(match[2]), Number(match[3])]
+  }
+  const a = relativeLuminance(parse(foreground))
+  const b = relativeLuminance(parse(background))
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+function expectColor(actual: string, expected: string, label: string): void {
+  if (actual !== expected) {
+    throw new Error(`${label}: expected ${expected}, got ${actual}`)
+  }
+}
+
 function rectsOverlap(a: DOMRect, b: DOMRect): boolean {
   return (
     a.left < b.right - 0.5 &&
@@ -127,8 +189,55 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
   if (Math.round(Number.parseFloat(headerStyle.borderBottomWidth)) < 1) {
     throw new Error(`Scene ${width}: header has no bottom border`)
   }
-  if (!headerStyle.backgroundImage.includes('gradient')) {
-    throw new Error(`Scene ${width}: header has no subtle gradient wash`)
+  const dark = document.documentElement.classList.contains('dark')
+  const palette = dark ? PALETTE.dark : PALETTE.light
+  expectColor(headerStyle.backgroundColor, palette.headerBg, `Scene ${width}: header background`)
+  expectColor(headerStyle.borderBottomColor, palette.headerBorder, `Scene ${width}: header border`)
+  if (headerStyle.backgroundImage !== 'none') {
+    throw new Error(`Scene ${width}: header still has a gradient wash`)
+  }
+  const backStyle = getComputedStyle(back)
+  expectColor(backStyle.backgroundColor, palette.backBg, `Scene ${width}: back background`)
+  expectColor(backStyle.borderTopColor, palette.backBorder, `Scene ${width}: back border`)
+  expectColor(backStyle.borderTopWidth, '1px', `Scene ${width}: back border width`)
+  expectColor(backStyle.color, palette.backText, `Scene ${width}: back text`)
+  const pillStyle = getComputedStyle(pill)
+  expectColor(pillStyle.backgroundColor, palette.pillBg, `Scene ${width}: pill background`)
+  expectColor(pillStyle.borderTopColor, palette.pillBorder, `Scene ${width}: pill border`)
+  expectColor(pillStyle.color, palette.pillText, `Scene ${width}: pill status text`)
+  const dot = pill.querySelector<HTMLElement>('[data-bot-subsession-status-dot]')!
+  expectColor(
+    getComputedStyle(dot).backgroundColor,
+    palette.dots[state],
+    `Scene ${width}: status dot`
+  )
+  const dotRect = dot.getBoundingClientRect()
+  if (Math.round(dotRect.width) !== 6 || Math.round(dotRect.height) !== 6) {
+    throw new Error(
+      `Scene ${width}: status dot is ${dotRect.width}x${dotRect.height}, expected 6x6`
+    )
+  }
+  const action = header.querySelector<HTMLElement>('[data-worker-keep-open]')
+  if (action) {
+    expectColor(getComputedStyle(action).color, palette.actionText, `Scene ${width}: action text`)
+    const actionContrast = contrastRatio(getComputedStyle(action).color, palette.pillBg)
+    if (actionContrast < 4.5) {
+      throw new Error(`Scene ${width}: action text contrast ${actionContrast.toFixed(2)} < 4.5`)
+    }
+  }
+  const backContrast = contrastRatio(backStyle.color, palette.backBg)
+  const pillContrast = contrastRatio(pillStyle.color, palette.pillBg)
+  const hintStyle = getComputedStyle(hint)
+  const hintContrast =
+    hintStyle.display === 'none' ? null : contrastRatio(hintStyle.color, palette.headerBg)
+  for (const [label, value] of [
+    ['back', backContrast],
+    ['pill status', pillContrast],
+    ['hint', hintContrast]
+  ] as const) {
+    if (value !== null && value < 4.5) {
+      throw new Error(`Scene ${width}: ${label} contrast ${value.toFixed(2)} < 4.5`)
+    }
   }
   if (headerRect.bottom > firstRect.top + 0.5) {
     throw new Error(
@@ -205,15 +314,26 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
   frame.dataset.fixtureMeasurement = JSON.stringify({
     width,
     state,
-    dark: document.documentElement.classList.contains('dark'),
+    dark,
     headerHeight: Math.round(headerRect.height),
     headerBottom: Math.round(headerRect.bottom),
     firstMessageTop: Math.round(firstRect.top),
-    hintVisibility: getComputedStyle(hint).display === 'none' ? 'hidden' : 'shown',
+    hintVisibility: hintStyle.display === 'none' ? 'hidden' : 'shown',
     actionButtonWidth: Math.round(actionButtons[0]!.getBoundingClientRect().width),
     backWidth: Math.round(back.getBoundingClientRect().width),
     pillWidth: Math.round(pill.getBoundingClientRect().width),
-    backgroundImage: headerStyle.backgroundImage
+    headerBackground: headerStyle.backgroundColor,
+    backBackground: backStyle.backgroundColor,
+    pillBackground: pillStyle.backgroundColor,
+    dotColor: getComputedStyle(dot).backgroundColor,
+    contrast: {
+      back: Number(backContrast.toFixed(2)),
+      pillStatus: Number(pillContrast.toFixed(2)),
+      action: action
+        ? Number(contrastRatio(getComputedStyle(action).color, palette.pillBg).toFixed(2))
+        : null,
+      hint: hintContrast === null ? null : Number(hintContrast.toFixed(2))
+    }
   })
 }
 

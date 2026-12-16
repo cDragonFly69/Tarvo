@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Check, PanelRight, Timer } from 'lucide-react'
+import { ArrowLeft, PanelRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-close'
@@ -37,9 +37,13 @@ export function SubsessionLifecyclePill({
     return (
       <span
         data-bot-subsession-lifecycle="kept"
-        className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-callout-important/20 bg-callout-important/10 px-2 text-2xs font-medium text-subsession-kept-text"
+        className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-subsession-pill-border bg-subsession-pill-background px-2 text-2xs font-medium text-subsession-pill-foreground"
       >
-        <Check className="size-3 shrink-0" aria-hidden="true" />
+        <span
+          data-bot-subsession-status-dot="kept"
+          className="size-1.5 shrink-0 rounded-full bg-subsession-status-kept"
+          aria-hidden="true"
+        />
         <span className="truncate">
           {t('components.orchestration.workerAutoClose.keptOpen', 'Kept open')}
         </span>
@@ -52,11 +56,12 @@ export function SubsessionLifecyclePill({
     return (
       <span
         data-bot-subsession-lifecycle="running"
-        className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-status-success-border bg-status-success-background px-2 text-2xs font-medium text-status-success @max-[520px]:gap-0.5"
+        className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-subsession-pill-border bg-subsession-pill-background px-2 text-2xs font-medium text-subsession-pill-foreground @max-[520px]:gap-0.5"
       >
         <BannerLiveRegion announcement={copy.announcement} />
         <span
-          className="size-1.5 shrink-0 rounded-full bg-status-success motion-safe:animate-pulse"
+          data-bot-subsession-status-dot="running"
+          className="size-1.5 shrink-0 rounded-full bg-subsession-status-running motion-safe:animate-pulse"
           aria-hidden="true"
         />
         <span className="min-w-0 truncate">{copy.title}</span>
@@ -64,7 +69,7 @@ export function SubsessionLifecyclePill({
           type="button"
           data-worker-keep-open=""
           onClick={onKeepOpen}
-          className="h-5 shrink-0 rounded-full px-1.5 text-2xs font-semibold text-inherit transition-colors hover:bg-status-success-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-5 shrink-0 rounded-full px-1.5 text-2xs font-semibold text-subsession-pill-action-foreground transition-colors hover:bg-subsession-pill-action-hover-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {keepOpenLabel}
         </button>
@@ -74,16 +79,20 @@ export function SubsessionLifecyclePill({
   return (
     <span
       data-bot-subsession-lifecycle="closing"
-      className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-status-warning-border bg-status-warning-background px-2 text-2xs font-medium text-status-warning-text @max-[520px]:gap-0.5"
+      className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-subsession-pill-border bg-subsession-pill-background px-2 text-2xs font-medium text-subsession-pill-foreground @max-[520px]:gap-0.5"
     >
       <BannerLiveRegion announcement={copy.announcement} />
-      <Timer className="size-3 shrink-0" aria-hidden="true" />
+      <span
+        data-bot-subsession-status-dot="closing"
+        className="size-1.5 shrink-0 rounded-full bg-subsession-status-closing"
+        aria-hidden="true"
+      />
       <span className="min-w-0 truncate">{copy.title}</span>
       <button
         type="button"
         data-worker-keep-open=""
         onClick={onKeepOpen}
-        className="h-5 shrink-0 rounded-full px-1.5 text-2xs font-semibold text-inherit transition-colors hover:bg-status-warning-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-5 shrink-0 rounded-full px-1.5 text-2xs font-semibold text-subsession-pill-action-foreground transition-colors hover:bg-subsession-pill-action-hover-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {keepOpenLabel}
       </button>
@@ -125,7 +134,7 @@ export function BotSubsessionUnifiedHeaderView({
   return (
     <div
       data-bot-subsession-header=""
-      className="@container relative h-10 shrink-0 overflow-hidden border-b border-border/70 bg-muted/40 bg-linear-to-r from-callout-note/[0.05] via-callout-note/[0.02] to-transparent text-xs text-foreground dark:border-white/10 dark:bg-white/[0.04] dark:from-callout-note/[0.08] dark:via-callout-note/[0.03] dark:to-transparent"
+      className="@container relative h-10 shrink-0 overflow-hidden border-b border-subsession-header-border bg-subsession-header-background text-xs text-foreground"
     >
       <div className="flex h-full items-center gap-2 px-3 @max-[520px]:gap-1.5 @max-[520px]:px-2">
         <div className="flex min-w-0 flex-1 items-center gap-2 @max-[520px]:gap-1.5">
@@ -134,7 +143,7 @@ export function BotSubsessionUnifiedHeaderView({
             data-bot-subsession-return-button=""
             aria-label={backAria}
             onClick={onReturn}
-            className="inline-flex h-7 min-w-0 shrink items-center gap-1 rounded-full border border-callout-note/20 bg-callout-note/10 px-2.5 text-xs font-medium text-subsession-accent-text transition-colors hover:bg-callout-note/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @max-[520px]:px-2"
+            className="inline-flex h-7 min-w-0 shrink items-center gap-1 rounded-full border border-subsession-control-border bg-subsession-control-background px-2.5 text-xs font-medium text-subsession-control-foreground transition-colors hover:border-subsession-control-hover-border hover:bg-subsession-control-hover-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @max-[520px]:px-2"
           >
             <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{backLabel}</span>
@@ -151,7 +160,7 @@ export function BotSubsessionUnifiedHeaderView({
               data-bot-subsession-detail=""
               aria-label={t('bots.dispatches.detail', 'Item details')}
               onClick={onDetail}
-              className="hidden size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-callout-note/10 hover:text-subsession-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[620px]:inline-flex"
+              className="hidden size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[620px]:inline-flex"
             >
               <PanelRight className="size-3.5" aria-hidden="true" />
             </button>
@@ -168,7 +177,7 @@ export function BotSubsessionUnifiedHeaderView({
             <span
               data-bot-subsession-separator=""
               aria-hidden="true"
-              className="mx-0.5 h-3.5 w-px shrink-0 bg-border dark:bg-white/15"
+              className="mx-0.5 h-3.5 w-px shrink-0 bg-subsession-control-border"
             />
           ) : null}
           <div
