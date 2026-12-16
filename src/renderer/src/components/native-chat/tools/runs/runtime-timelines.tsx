@@ -9,6 +9,10 @@ import type {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { antigravityActivity } from '../../../../../../shared/native-chat/tools/antigravity-activity'
 import { deepSeekHarnessActivity } from '../../../../../../shared/native-chat/tools/deepseek-harness-activity'
+import { geminiCliActivity } from '../../../../../../shared/native-chat/tools/gemini-cli-activity'
+import { hermesActivity } from '../../../../../../shared/native-chat/tools/hermes-activity'
+import { opencodeActivity } from '../../../../../../shared/native-chat/tools/opencode-activity'
+import { piActivity } from '../../../../../../shared/native-chat/tools/pi-activity'
 import {
   claudeActivity,
   codexActivity,
@@ -53,6 +57,42 @@ import {
   renderDeepSeekHarnessProgress,
   renderDeepSeekHarnessToolRow
 } from './deepseek-harness-native-timeline'
+import {
+  GeminiCliTimelineRenderer,
+  geminiCliInteractionPolicy,
+  renderGeminiCliCompletion,
+  renderGeminiCliError,
+  renderGeminiCliHistorySummary,
+  renderGeminiCliProgress,
+  renderGeminiCliToolRow
+} from './gemini-cli-native-timeline'
+import {
+  HermesTimelineRenderer,
+  hermesInteractionPolicy,
+  renderHermesCompletion,
+  renderHermesError,
+  renderHermesHistorySummary,
+  renderHermesProgress,
+  renderHermesToolRow
+} from './hermes-native-timeline'
+import {
+  OpenCodeTimelineRenderer,
+  openCodeInteractionPolicy,
+  renderOpenCodeCompletion,
+  renderOpenCodeError,
+  renderOpenCodeHistorySummary,
+  renderOpenCodeProgress,
+  renderOpenCodeToolRow
+} from './opencode-native-timeline'
+import {
+  PiTimelineRenderer,
+  piInteractionPolicy,
+  renderPiCompletion,
+  renderPiError,
+  renderPiHistorySummary,
+  renderPiProgress,
+  renderPiToolRow
+} from './pi-native-timeline'
 
 export type TimelineProps = {
   rows: readonly Activity[]
@@ -103,7 +143,7 @@ const GENERIC_INTERACTION_POLICY: RuntimeTimelineInteractionPolicy = {
 }
 
 function unimplementedSlot(
-  runtimeId: Exclude<AgentRuntimeId, 'codex' | 'claude-code' | 'antigravity' | 'deepseek-harness'>,
+  runtimeId: 'cursor' | 'github-copilot' | 'grok-build' | 'generic',
   thinkingStyle: NativeChatThinkingStyle
 ): RuntimeTimelineRegistration {
   const declaration = AGENT_RUNTIME_CAPABILITY_DECLARATIONS[runtimeId]
@@ -170,7 +210,21 @@ export const runtimeTimelines: Readonly<Record<AgentRuntimeId, RuntimeTimelineRe
     interactionPolicy: antigravityInteractionPolicy,
     capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.antigravity
   },
-  'gemini-cli': unimplementedSlot('gemini-cli', 'gemini'),
+  'gemini-cli': {
+    runtimeId: 'gemini-cli',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['gemini-cli'].displayName,
+    native: true,
+    thinkingStyle: 'gemini',
+    adapter: geminiCliActivity,
+    Timeline: GeminiCliTimelineRenderer,
+    renderToolRow: renderGeminiCliToolRow,
+    renderProgress: renderGeminiCliProgress,
+    renderCompletion: renderGeminiCliCompletion,
+    renderError: renderGeminiCliError,
+    renderHistorySummary: renderGeminiCliHistorySummary,
+    interactionPolicy: geminiCliInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['gemini-cli']
+  },
   'deepseek-harness': {
     runtimeId: 'deepseek-harness',
     displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['deepseek-harness'].displayName,
@@ -186,9 +240,51 @@ export const runtimeTimelines: Readonly<Record<AgentRuntimeId, RuntimeTimelineRe
     interactionPolicy: deepSeekHarnessInteractionPolicy,
     capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['deepseek-harness']
   },
-  opencode: unimplementedSlot('opencode', 'default'),
-  hermes: unimplementedSlot('hermes', 'default'),
-  pi: unimplementedSlot('pi', 'default'),
+  opencode: {
+    runtimeId: 'opencode',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.opencode.displayName,
+    native: true,
+    thinkingStyle: 'default',
+    adapter: opencodeActivity,
+    Timeline: OpenCodeTimelineRenderer,
+    renderToolRow: renderOpenCodeToolRow,
+    renderProgress: renderOpenCodeProgress,
+    renderCompletion: renderOpenCodeCompletion,
+    renderError: renderOpenCodeError,
+    renderHistorySummary: renderOpenCodeHistorySummary,
+    interactionPolicy: openCodeInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.opencode
+  },
+  hermes: {
+    runtimeId: 'hermes',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.hermes.displayName,
+    native: true,
+    thinkingStyle: 'default',
+    adapter: hermesActivity,
+    Timeline: HermesTimelineRenderer,
+    renderToolRow: renderHermesToolRow,
+    renderProgress: renderHermesProgress,
+    renderCompletion: renderHermesCompletion,
+    renderError: renderHermesError,
+    renderHistorySummary: renderHermesHistorySummary,
+    interactionPolicy: hermesInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.hermes
+  },
+  pi: {
+    runtimeId: 'pi',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.pi.displayName,
+    native: true,
+    thinkingStyle: 'default',
+    adapter: piActivity,
+    Timeline: PiTimelineRenderer,
+    renderToolRow: renderPiToolRow,
+    renderProgress: renderPiProgress,
+    renderCompletion: renderPiCompletion,
+    renderError: renderPiError,
+    renderHistorySummary: renderPiHistorySummary,
+    interactionPolicy: piInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.pi
+  },
   cursor: unimplementedSlot('cursor', 'default'),
   'github-copilot': unimplementedSlot('github-copilot', 'default'),
   'grok-build': unimplementedSlot('grok-build', 'grok'),

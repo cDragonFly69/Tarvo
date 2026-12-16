@@ -33,7 +33,7 @@ const calls: NativeChatBlock[] = [
 ]
 
 describe('native chat thinking presentation', () => {
-  it('retains classic tool disclosure for gemini while routing antigravity to its independent native timeline', () => {
+  it('routes gemini-cli and antigravity to distinct independent native timelines', () => {
     const view = (agent: string, live: boolean) => (
       <NativeChatAgentContext value={agent}>
         <NativeChatToolRun
@@ -45,21 +45,19 @@ describe('native chat thinking presentation', () => {
       </NativeChatAgentContext>
     )
     const { container, rerender } = render(view('gemini', true))
-    const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
     expect(
       container
         .querySelector('[data-native-chat-thinking]')
         ?.getAttribute('data-native-chat-thinking')
     ).toBe('gemini')
-    expect(titleEl()?.textContent).not.toBe('Thinking and executing')
-    expect(titleEl()?.className).toContain('text-sm')
-    expect(container.querySelector('[data-native-timeline]')).toBeNull()
+    expect(container.querySelector('[data-native-timeline="gemini-cli"]')).not.toBeNull()
+    expect(container.querySelector('[data-native-timeline="antigravity"]')).toBeNull()
     rerender(view('gemini', false))
-    expect(titleEl()?.textContent).not.toBe('Finished thinking and executing')
     expect(container.querySelector('.lucide-check')).not.toBeNull()
 
     rerender(view('antigravity', true))
     expect(container.querySelector('[data-native-timeline="antigravity"]')).not.toBeNull()
+    expect(container.querySelector('[data-native-timeline="gemini-cli"]')).toBeNull()
     rerender(view('antigravity', false))
     expect(container.querySelector('[data-antigravity-phase="completed"]')).not.toBeNull()
   })

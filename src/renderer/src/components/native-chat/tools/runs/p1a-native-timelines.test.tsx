@@ -9,10 +9,10 @@ import { runtimeTimelines } from './runtime-timelines'
 afterEach(cleanup)
 
 describe('P1-A native timeline registry and renderers', () => {
-  it('registers independent native slots for deepseek-harness and antigravity without merging gemini-cli', () => {
+  it('registers independent native slots for deepseek-harness and antigravity without sharing gemini-cli renderer', () => {
     expect(runtimeTimelines['deepseek-harness'].native).toBe(true)
     expect(runtimeTimelines.antigravity.native).toBe(true)
-    expect(runtimeTimelines['gemini-cli'].native).toBe(false)
+    expect(runtimeTimelines.antigravity.Timeline).not.toBe(runtimeTimelines['gemini-cli'].Timeline)
     expect(runtimeTimelines['deepseek-harness'].Timeline).not.toBe(runtimeTimelines.codex.Timeline)
     expect(runtimeTimelines['deepseek-harness'].Timeline).not.toBe(
       runtimeTimelines['claude-code'].Timeline

@@ -75,26 +75,30 @@ export type AgentRuntimeCapabilityDeclaration = {
   readonly capabilities: Readonly<Record<AgentTimelineCapabilityKey, AgentTimelineCapabilityStatus>>
 }
 
-function unimplementedCapabilities(): Readonly<
-  Record<AgentTimelineCapabilityKey, AgentTimelineCapabilityStatus>
-> {
+type CapabilityMap = Readonly<Record<AgentTimelineCapabilityKey, AgentTimelineCapabilityStatus>>
+
+function fillCapabilities(
+  base: AgentTimelineCapabilityStatus,
+  overrides?: Partial<Record<AgentTimelineCapabilityKey, AgentTimelineCapabilityStatus>>
+): CapabilityMap {
   return {
     runtimeIdentification: 'implemented',
-    thinkingStream: 'unimplemented',
-    thinkingSummary: 'unimplemented',
-    toolCallStreaming: 'unimplemented',
-    toolCallGrouping: 'unimplemented',
-    commandExecution: 'unimplemented',
-    fileChangeDiff: 'unimplemented',
-    webSearchAndFetch: 'unimplemented',
-    mcpToolActivity: 'unimplemented',
-    subagentActivity: 'unimplemented',
-    backgroundTaskActivity: 'unimplemented',
-    planAndTodoUpdates: 'unimplemented',
-    approvalAndQuestionPrompts: 'unimplemented',
-    errorAndInterruptDisplay: 'unimplemented',
-    completionAndDuration: 'unimplemented',
-    historyReplayFidelity: 'unimplemented'
+    thinkingStream: base,
+    thinkingSummary: base,
+    toolCallStreaming: base,
+    toolCallGrouping: base,
+    commandExecution: base,
+    fileChangeDiff: base,
+    webSearchAndFetch: base,
+    mcpToolActivity: base,
+    subagentActivity: base,
+    backgroundTaskActivity: base,
+    planAndTodoUpdates: base,
+    approvalAndQuestionPrompts: base,
+    errorAndInterruptDisplay: base,
+    completionAndDuration: base,
+    historyReplayFidelity: base,
+    ...overrides
   }
 }
 
@@ -106,169 +110,101 @@ export const AGENT_RUNTIME_CAPABILITY_DECLARATIONS: Readonly<
     displayName: 'OpenAI Codex',
     phase: 'p0-native',
     nativeRendererImplemented: true,
-    capabilities: {
-      runtimeIdentification: 'implemented',
-      thinkingStream: 'implemented',
-      thinkingSummary: 'implemented',
-      toolCallStreaming: 'implemented',
-      toolCallGrouping: 'implemented',
-      commandExecution: 'implemented',
-      fileChangeDiff: 'implemented',
-      webSearchAndFetch: 'implemented',
-      mcpToolActivity: 'implemented',
-      subagentActivity: 'implemented',
-      backgroundTaskActivity: 'implemented',
-      planAndTodoUpdates: 'implemented',
-      approvalAndQuestionPrompts: 'implemented',
-      errorAndInterruptDisplay: 'implemented',
-      completionAndDuration: 'implemented',
-      historyReplayFidelity: 'implemented'
-    }
+    capabilities: fillCapabilities('implemented')
   },
   'claude-code': {
     runtimeId: 'claude-code',
     displayName: 'Anthropic Claude Code',
     phase: 'p0-native',
     nativeRendererImplemented: true,
-    capabilities: {
-      runtimeIdentification: 'implemented',
-      thinkingStream: 'implemented',
-      thinkingSummary: 'implemented',
-      toolCallStreaming: 'implemented',
-      toolCallGrouping: 'implemented',
-      commandExecution: 'implemented',
-      fileChangeDiff: 'implemented',
-      webSearchAndFetch: 'implemented',
-      mcpToolActivity: 'implemented',
-      subagentActivity: 'implemented',
-      backgroundTaskActivity: 'partial',
-      planAndTodoUpdates: 'implemented',
-      approvalAndQuestionPrompts: 'implemented',
-      errorAndInterruptDisplay: 'implemented',
-      completionAndDuration: 'implemented',
-      historyReplayFidelity: 'implemented'
-    }
+    capabilities: fillCapabilities('implemented', { backgroundTaskActivity: 'partial' })
   },
   antigravity: {
     runtimeId: 'antigravity',
     displayName: 'Google Antigravity',
     phase: 'p1-native',
     nativeRendererImplemented: true,
-    capabilities: {
-      runtimeIdentification: 'implemented',
-      thinkingStream: 'implemented',
-      thinkingSummary: 'implemented',
-      toolCallStreaming: 'implemented',
-      toolCallGrouping: 'implemented',
-      commandExecution: 'implemented',
-      fileChangeDiff: 'implemented',
-      webSearchAndFetch: 'implemented',
-      mcpToolActivity: 'implemented',
-      subagentActivity: 'implemented',
-      backgroundTaskActivity: 'partial',
-      planAndTodoUpdates: 'implemented',
-      approvalAndQuestionPrompts: 'implemented',
-      errorAndInterruptDisplay: 'implemented',
-      completionAndDuration: 'implemented',
-      historyReplayFidelity: 'implemented'
-    }
+    capabilities: fillCapabilities('implemented', { backgroundTaskActivity: 'partial' })
   },
   'gemini-cli': {
     runtimeId: 'gemini-cli',
     displayName: 'Google Gemini CLI',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', {
+      subagentActivity: 'unsupported-interface',
+      backgroundTaskActivity: 'unsupported-interface',
+      approvalAndQuestionPrompts: 'partial'
+    })
   },
   'deepseek-harness': {
     runtimeId: 'deepseek-harness',
     displayName: 'DeepSeek Harness',
     phase: 'p1-native',
     nativeRendererImplemented: true,
-    capabilities: {
-      runtimeIdentification: 'implemented',
-      thinkingStream: 'implemented',
-      thinkingSummary: 'implemented',
-      toolCallStreaming: 'implemented',
-      toolCallGrouping: 'implemented',
-      commandExecution: 'implemented',
-      fileChangeDiff: 'implemented',
-      webSearchAndFetch: 'implemented',
-      mcpToolActivity: 'implemented',
+    capabilities: fillCapabilities('implemented', {
       subagentActivity: 'partial',
       backgroundTaskActivity: 'unsupported-interface',
-      planAndTodoUpdates: 'partial',
-      approvalAndQuestionPrompts: 'implemented',
-      errorAndInterruptDisplay: 'implemented',
-      completionAndDuration: 'implemented',
-      historyReplayFidelity: 'implemented'
-    }
+      planAndTodoUpdates: 'partial'
+    })
   },
   opencode: {
     runtimeId: 'opencode',
     displayName: 'OpenCode',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', { backgroundTaskActivity: 'partial' })
   },
   hermes: {
     runtimeId: 'hermes',
     displayName: 'Hermes Agent',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', {
+      subagentActivity: 'partial',
+      backgroundTaskActivity: 'unsupported-interface',
+      planAndTodoUpdates: 'partial'
+    })
   },
   pi: {
     runtimeId: 'pi',
     displayName: 'Pi Coding Agent',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', {
+      webSearchAndFetch: 'unsupported-official',
+      mcpToolActivity: 'partial',
+      subagentActivity: 'partial',
+      planAndTodoUpdates: 'unsupported-official'
+    })
   },
   cursor: {
     runtimeId: 'cursor',
     displayName: 'Cursor Agent',
     phase: 'p2-planned',
     nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    capabilities: fillCapabilities('unimplemented')
   },
   'github-copilot': {
     runtimeId: 'github-copilot',
     displayName: 'GitHub Copilot',
     phase: 'p2-planned',
     nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    capabilities: fillCapabilities('unimplemented')
   },
   'grok-build': {
     runtimeId: 'grok-build',
     displayName: 'Grok Build',
     phase: 'p2-planned',
     nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    capabilities: fillCapabilities('unimplemented')
   },
   generic: {
     runtimeId: 'generic',
     displayName: 'Generic Fallback',
     phase: 'generic-fallback',
     nativeRendererImplemented: false,
-    capabilities: {
-      runtimeIdentification: 'implemented',
-      thinkingStream: 'partial',
-      thinkingSummary: 'partial',
-      toolCallStreaming: 'partial',
-      toolCallGrouping: 'partial',
-      commandExecution: 'partial',
-      fileChangeDiff: 'partial',
-      webSearchAndFetch: 'partial',
-      mcpToolActivity: 'partial',
-      subagentActivity: 'partial',
-      backgroundTaskActivity: 'partial',
-      planAndTodoUpdates: 'partial',
-      approvalAndQuestionPrompts: 'partial',
-      errorAndInterruptDisplay: 'partial',
-      completionAndDuration: 'partial',
-      historyReplayFidelity: 'partial'
-    }
+    capabilities: fillCapabilities('partial')
   }
 }
 
