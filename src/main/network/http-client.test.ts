@@ -2,8 +2,8 @@ import { createServer, request as httpRequest, type Server } from 'node:http'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setNetworkProxySettingsSource } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import {
+  fetchMainHttpClientProxied,
   getMainHttpClient,
-  refreshNodeHttpClientProxy,
   resolveNodeProxyEnvironment,
   setMainHttpClient
 } from './http-client'
@@ -40,7 +40,6 @@ afterEach(async () => {
   clearProxyEnv()
   setNetworkProxySettingsSource(null)
   setMainHttpClient(null)
-  refreshNodeHttpClientProxy()
   for (const [key, value] of Object.entries(originalProxyEnv)) {
     if (value === undefined) {
       delete process.env[key]
@@ -89,17 +88,24 @@ describe('node HTTP client proxy routing', () => {
     setMainHttpClient(null)
 
     process.env.HTTP_PROXY = proxyUrl
-    const viaHttpProxy = await getMainHttpClient().fetch(originUrl)
+    const viaHttpProxy = await fetchMainHttpClientProxied(originUrl)
     expect(await viaHttpProxy.text()).toBe('origin-ok')
     expect(proxied).toHaveLength(1)
 
     clearProxyEnv()
     process.env.ALL_PROXY = proxyUrl
-    const viaAllProxy = await getMainHttpClient().fetch(originUrl)
+    const viaAllProxy = await fetchMainHttpClientProxied(originUrl)
     expect(await viaAllProxy.text()).toBe('origin-ok')
     expect(proxied).toHaveLength(2)
 
     expect(proxied).toEqual([originUrl, originUrl])
+
+    if (!('bun' in process.versions)) {
+      // Unrelated main-client requests keep using Node's direct fetch, not a mutated global dispatcher.
+      const direct = await getMainHttpClient().fetch(originUrl)
+      expect(await direct.text()).toBe('origin-ok')
+      expect(proxied).toHaveLength(2)
+    }
   })
 
   it('resolves configured Tavro proxy settings and proxy env precedence for Node requests', () => {

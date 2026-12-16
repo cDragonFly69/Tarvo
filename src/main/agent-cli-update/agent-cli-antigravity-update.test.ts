@@ -29,9 +29,7 @@ const state = vi.hoisted(() => ({
 }))
 
 vi.mock('../network/http-client', () => ({
-  getMainHttpClient: () => ({
-    fetch: (url: string, init?: RequestInit) => state.fetch!(url, init)
-  })
+  fetchMainHttpClientProxied: (url: string, init?: RequestInit) => state.fetch!(url, init)
 }))
 
 vi.mock('../antigravity/agy-managed-runtime', () => ({
@@ -250,9 +248,12 @@ describe('updateAntigravityOwnCli', () => {
       const realPath = join(dir, 'agy')
       state.pin = makePin()
       let fetchCalls = 0
+      const pending: ((response: Response) => void)[] = []
       state.fetch = () => {
         fetchCalls += 1
-        return new Promise<Response>(() => {})
+        return new Promise<Response>((resolve) => {
+          pending.push(resolve)
+        })
       }
       const entries: ProgressEntry[] = []
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -279,6 +280,21 @@ describe('updateAntigravityOwnCli', () => {
         'Check your network or proxy settings'
       )
       expect(fetchCalls).toBe(2)
+      let lateCancels = 0
+      for (const resolve of pending) {
+        const response = new Response(new ReadableStream<Uint8Array>({ start() {} }), {
+          status: 200
+        })
+        const body = response.body!
+        const originalCancel = body.cancel.bind(body)
+        body.cancel = async (reason?: unknown) => {
+          lateCancels += 1
+          return originalCancel(reason).catch(() => undefined)
+        }
+        resolve(response)
+      }
+      await waitForProcess(30)
+      expect(lateCancels).toBe(2)
     },
     15_000
   )
@@ -324,7 +340,9 @@ describe('updateAntigravityOwnCli', () => {
       let fetchCalls = 0
       state.fetch = async () => {
         fetchCalls += 1
-        throw new Error('fetch failed via http://user:secret-pass@proxy.local:8080')
+        throw new Error(
+          'fetch failed via http://user:secret-pass@proxy.local:8080 and http://user:p@ss@other.local:9000'
+        )
       }
 
       const result = await updateAntigravityOwnCli(realPath, () => {})
@@ -333,7 +351,10 @@ describe('updateAntigravityOwnCli', () => {
       expect(result).not.toBeNull()
       const output = result && !result.ok ? result.output : ''
       expect(output).toContain('http://***@proxy.local:8080')
+      expect(output).toContain('http://***@other.local:9000')
       expect(output).not.toContain('secret-pass')
+      expect(output).not.toContain('p@ss')
+      expect(output).not.toContain('ss@other.local')
     },
     15_000
   )
@@ -484,6 +505,140 @@ describe('updateAntigravityOwnCli', () => {
       expect(warnings.filter((warning) => warning.includes('MaxListenersExceededWarning'))).toEqual(
         []
       )
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'retries a stream reset reported as terminated',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const realPath = join(dir, 'agy')
+      state.pin = makePin()
+      let fetchCalls = 0
+      state.fetch = async () => {
+        fetchCalls += 1
+        throw new TypeError('terminated')
+      }
+
+      const result = await updateAntigravityOwnCli(realPath, () => {})
+
+      expect(fetchCalls).toBe(2)
+      expect(result).toEqual({
+        ok: false,
+        output: expect.stringContaining('terminated')
+      })
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'does not hang when stream cancellation never resolves',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const realPath = join(dir, 'agy')
+      state.pin = makePin()
+      let fetchCalls = 0
+      state.fetch = async () => {
+        fetchCalls += 1
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1, 2, 3]))
+          },
+          pull() {
+            return new Promise<void>(() => {})
+          },
+          cancel() {
+            return new Promise<void>(() => {})
+          }
+        })
+        return new Response(stream, {
+          status: 200,
+          headers: { 'content-length': '10' }
+        })
+      }
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      let settled = false
+      const run = updateAntigravityOwnCli(realPath, () => {}).finally(() => {
+        settled = true
+      })
+
+      await vi.waitFor(
+        async () => {
+          await waitForProcess(20)
+          await vi.advanceTimersByTimeAsync(70_000)
+          expect(settled).toBe(true)
+        },
+        { timeout: 10_000, interval: 5 }
+      )
+      const result = await run
+
+      expect(fetchCalls).toBe(2)
+      expect(result).toEqual({
+        ok: false,
+        output: expect.stringContaining('stopped receiving data for 60 seconds')
+      })
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'does not start work when the shared deadline is already exhausted',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const realPath = join(dir, 'agy')
+      state.pin = makePin()
+      let fetchCalls = 0
+      state.fetch = async () => {
+        fetchCalls += 1
+        return new Response('unexpected')
+      }
+
+      const result = await updateAntigravityOwnCli(realPath, () => {}, {
+        deadlineMs: Date.now() - 1
+      })
+
+      expect(fetchCalls).toBe(0)
+      expect(result).toEqual({
+        ok: false,
+        output: expect.stringContaining('timed out before finishing')
+      })
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'caps download and retry at the shared deadline',
+    async () => {
+      dir = mkdtempSync(join(tmpdir(), 'agent-cli-antigravity-'))
+      const realPath = join(dir, 'agy')
+      state.pin = makePin({ archiveBytes: 0 })
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      let fetchCalls = 0
+      state.fetch = () => {
+        fetchCalls += 1
+        return new Promise<Response>(() => {})
+      }
+      let settled = false
+      const run = updateAntigravityOwnCli(realPath, () => {}, {
+        deadlineMs: Date.now() + 5_000
+      }).finally(() => {
+        settled = true
+      })
+
+      for (let wait = 0; wait < 100 && fetchCalls === 0; wait += 1) {
+        await waitForProcess(10)
+      }
+      expect(fetchCalls).toBe(1)
+      await vi.advanceTimersByTimeAsync(6_000)
+      const result = await run
+
+      expect(settled).toBe(true)
+      expect(fetchCalls).toBe(1)
+      expect(result).toEqual({
+        ok: false,
+        output: expect.stringContaining('timed out after 5 seconds')
+      })
     },
     15_000
   )

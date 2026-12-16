@@ -525,7 +525,7 @@ describe('runAgentCliUpdater', () => {
         args: ['update'],
         cwd: dir,
         env: { PATH: process.env.PATH ?? '' },
-        maxMs: 60_000
+        deadlineMs: Date.now() + 60_000
       }).finally(() => {
         settled = true
       })
@@ -544,6 +544,75 @@ describe('runAgentCliUpdater', () => {
       expect(result.stoppedBecause).toBe(
         'Stopped after 1 minute without finishing. Check your network or proxy settings, then try again or run the update command in a terminal.'
       )
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'caps managed proxy preparation at the shared deadline without spawning the updater',
+    async () => {
+      const program = writeUpdater('touch "$MARKER"')
+      const marker = join(dir, 'marker')
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        start: () => new Promise<void>(() => {}),
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          run: (endpoint: string) => Promise<T>
+        ) => {
+          downloadCalls += 1
+          return run('http://127.0.0.1:59999')
+        }
+      })
+      const startedAt = Date.now()
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: { PATH: process.env.PATH ?? '', MARKER: marker },
+        deadlineMs: Date.now() + 80
+      })
+
+      expect(Date.now() - startedAt).toBeLessThan(2_000)
+      expect(result.timedOut).toBe(true)
+      expect(result.stoppedBecause).toContain('without finishing')
+      expect(downloadCalls).toBe(0)
+      expect(existsSync(marker)).toBe(false)
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'caps a hanging managed proxy download wrapper at the shared deadline',
+    async () => {
+      const program = writeUpdater('touch "$MARKER"')
+      const marker = join(dir, 'marker')
+      let downloadCalls = 0
+      state.network = fakeNetwork({
+        withExecutorDownload: async <T>(
+          _onDownload: () => void,
+          _run: (endpoint: string) => Promise<T>
+        ): Promise<T> => {
+          downloadCalls += 1
+          return new Promise<T>(() => {})
+        }
+      })
+      const startedAt = Date.now()
+
+      const result = await runAgentCliUpdater({
+        program,
+        args: ['update'],
+        cwd: dir,
+        env: { PATH: process.env.PATH ?? '', MARKER: marker },
+        deadlineMs: Date.now() + 80
+      })
+
+      expect(Date.now() - startedAt).toBeLessThan(2_000)
+      expect(result.timedOut).toBe(true)
+      expect(result.stoppedBecause).toContain('without finishing')
+      expect(downloadCalls).toBe(1)
+      expect(existsSync(marker)).toBe(false)
     },
     15_000
   )

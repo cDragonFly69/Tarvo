@@ -35,6 +35,7 @@ import {
   formatAgentCliUpdateDuration,
   type AgentCliUpdateProgressDetails
 } from './agent-cli-update-progress'
+import { redactAgentCliUpdateCredentials as redact } from './agent-cli-update-redaction'
 import {
   invalidateCachedAgentCliVersion,
   readCachedAgentCliVersion
@@ -222,17 +223,17 @@ async function updateAgentCli(
   ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}), ...details })
   reportProgress(5, 'checking')
   let result: UpdaterRun | null = null
-  let updaterMaxMs: number | undefined
+  let updaterDeadlineMs: number | undefined
   if (agent === 'antigravity') {
-    const deadline = Date.now() + ANTIGRAVITY_UPDATE_BUDGET_MS
-    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress, { deadline })
+    const deadlineMs = Date.now() + ANTIGRAVITY_UPDATE_BUDGET_MS
+    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress, { deadlineMs })
     if (direct.kind === 'failed') {
-      return { ok: false, output: direct.output, command }
+      return { ok: false, output: redact(direct.output), command }
     }
     if (direct.kind === 'ok') {
       result = { ...DIRECT_ANTIGRAVITY_UPDATER_RUN }
     } else {
-      const remainingMs = deadline - Date.now()
+      const remainingMs = deadlineMs - Date.now()
       if (remainingMs < 15_000) {
         return {
           ok: false,
@@ -240,7 +241,7 @@ async function updateAgentCli(
           command
         }
       }
-      updaterMaxMs = remainingMs
+      updaterDeadlineMs = deadlineMs
     }
   }
   if (!result) {
@@ -250,11 +251,11 @@ async function updateAgentCli(
         args: plan.args,
         cwd: homedir(),
         env: cli.env,
-        ...(updaterMaxMs !== undefined ? { maxMs: updaterMaxMs } : {}),
+        ...(updaterDeadlineMs !== undefined ? { deadlineMs: updaterDeadlineMs } : {}),
         onProgress: reportProgress
       })
     } catch (error) {
-      return { ok: false, output: error instanceof Error ? error.message : String(error), command }
+      return { ok: false, output: redact(error), command }
     }
   }
   reportProgress(98, 'verifying')
@@ -266,7 +267,7 @@ async function updateAgentCli(
   invalidateCachedAgentCliVersion(updated.program)
   const after = await readCachedAgentCliVersion(agent, updated)
   const output = [result.stdout, result.stderr, result.stoppedBecause ?? '']
-    .map((text) => text.trim())
+    .map((text) => redact(text.trim()))
     .filter(Boolean)
     .join('\n')
   const latest = after ? await latestRelease(agent, after) : null

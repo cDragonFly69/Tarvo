@@ -1,13 +1,16 @@
-import * as nodeHttp from 'node:http'
+import type * as nodeHttp from 'node:http'
 import type { Session } from 'electron'
 import { buildConfiguredProxyEnv } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
+import { nodeProxyFetch } from './node-proxy-fetch'
 
 /** Desktop uses Chromium session/proxy state and user agent; headless hosts use Node/environment defaults.
  * Callers must consume or cancel response bodies: unread undici bodies can crash the process. */
 
 export type MainHttpClient = {
   fetch(url: string, init?: RequestInit): Promise<Response>
+  /** Per-request proxy-aware fetch for update traffic; Node hosts apply env/settings without touching globals. */
+  fetchProxied?(url: string, init?: RequestInit): Promise<Response>
   fetchClaude?(url: string, init?: RequestInit): Promise<Response>
   resolveRoute?(url: string, source: 'app' | 'claude'): Promise<MainHttpRoute>
   proxySession(): Session | null
@@ -23,11 +26,11 @@ function firstProxyValue(...values: readonly (string | undefined)[]): string | u
   return values.find((value) => value?.trim())?.trim()
 }
 
-/** Normalizes HTTP(S)/ALL proxy env for Node's built-in fetch, which ignores ALL_PROXY on its own. */
+/** Normalizes HTTP(S)/ALL proxy env for Node's built-in proxy support, which ignores ALL_PROXY on its own. */
 export function resolveNodeProxyEnvironment(
   env: NodeJS.ProcessEnv,
   settings = readNetworkProxySettings()
-): NodeJS.ProcessEnv {
+): nodeHttp.ProxyEnv {
   const configured = buildConfiguredProxyEnv(settings)
   const hasConfigured = Boolean(configured.HTTPS_PROXY || configured.HTTP_PROXY)
   const source = hasConfigured ? { ...env, ...configured } : env
@@ -35,7 +38,7 @@ export function resolveNodeProxyEnvironment(
   const httpProxy = firstProxyValue(source.HTTP_PROXY, source.http_proxy) ?? allProxy
   const httpsProxy = firstProxyValue(source.HTTPS_PROXY, source.https_proxy) ?? allProxy
   const noProxy = firstProxyValue(source.NO_PROXY, source.no_proxy)
-  const resolved: NodeJS.ProcessEnv = {}
+  const resolved: nodeHttp.ProxyEnv = {}
   if (httpProxy) {
     resolved.HTTP_PROXY = httpProxy
     resolved.http_proxy = httpProxy
@@ -51,40 +54,17 @@ export function resolveNodeProxyEnvironment(
   return resolved
 }
 
-let restoreNodeProxy: (() => void) | null = null
-let appliedNodeProxyKey: string | null = null
-
-/** Applies the current proxy env to Node's global fetch/http; no-op when the runtime lacks support. */
-export function refreshNodeHttpClientProxy(): void {
+function nodeFetchProxied(url: string, init?: RequestInit): Promise<Response> {
   const proxyEnv = resolveNodeProxyEnvironment(process.env)
-  const key = JSON.stringify(proxyEnv)
-  if (key === appliedNodeProxyKey) {
-    return
-  }
-  restoreNodeProxy?.()
-  restoreNodeProxy = null
-  appliedNodeProxyKey = key
   if (!proxyEnv.HTTP_PROXY && !proxyEnv.HTTPS_PROXY) {
-    return
+    return globalThis.fetch(url, init)
   }
-  if (typeof nodeHttp.setGlobalProxyFromEnv !== 'function') {
-    console.warn(
-      '[network] This Node runtime lacks built-in proxy support; Node HTTP requests run without proxy.'
-    )
-    return
-  }
-  try {
-    restoreNodeProxy = nodeHttp.setGlobalProxyFromEnv(proxyEnv)
-  } catch {
-    console.warn('[network] Ignoring invalid proxy configuration for Node HTTP requests.')
-  }
+  return nodeProxyFetch(url, init, proxyEnv)
 }
 
 const nodeHttpClient: MainHttpClient = {
-  fetch: (url, init) => {
-    refreshNodeHttpClientProxy()
-    return globalThis.fetch(url, init)
-  },
+  fetch: (url, init) => globalThis.fetch(url, init),
+  fetchProxied: nodeFetchProxied,
   proxySession: () => null
 }
 
@@ -96,6 +76,12 @@ export function setMainHttpClient(client: MainHttpClient | null): void {
 
 export function getMainHttpClient(): MainHttpClient {
   return current
+}
+
+/** Uses the main client, preferring its per-request proxy path when one is provided. */
+export function fetchMainHttpClientProxied(url: string, init?: RequestInit): Promise<Response> {
+  const client = getMainHttpClient()
+  return client.fetchProxied ? client.fetchProxied(url, init) : client.fetch(url, init)
 }
 
 export function requirePartitionSession(partition: string, providerLabel: string): Session {

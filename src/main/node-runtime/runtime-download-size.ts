@@ -1,4 +1,4 @@
-import { getMainHttpClient } from '../network/http-client'
+import { fetchMainHttpClientProxied, getMainHttpClient } from '../network/http-client'
 
 function identityLength(response: Response): number | null {
   const encoding = response.headers.get('content-encoding')?.trim().toLowerCase() || 'identity'
@@ -10,9 +10,12 @@ function identityLength(response: Response): number | null {
 export async function runtimeDownloadBytes(
   url: string,
   label: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options: { proxy?: boolean } = {}
 ): Promise<number> {
-  const { fetch } = getMainHttpClient()
+  const fetch = options.proxy
+    ? (input: string, init?: RequestInit) => fetchMainHttpClientProxied(input, init)
+    : (input: string, init?: RequestInit) => getMainHttpClient().fetch(input, init)
   const head = await fetch(url, { method: 'HEAD', redirect: 'follow', signal })
   if (!head.ok) {
     throw new Error(`${label} download size lookup failed (${head.status})`)
