@@ -28,11 +28,13 @@ export function NativeChatTranslationToggle({
     return null
   }
   const active = state.outgoing || working
+  const pair = t('chatTranslation.outgoingPair', 'ZH → EN')
   const label = working
     ? t('chatTranslation.cancelTranslation', 'Cancel translation')
     : state.outgoing
       ? t('chatTranslation.enabled', 'Translation on')
       : t('chatTranslation.disabled', 'Translation off')
+  const tooltip = state.outgoing && !working ? `${label} · ${pair}` : label
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -59,20 +61,12 @@ export function NativeChatTranslationToggle({
           {working ? (
             <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
-            <Languages className="size-4" strokeWidth={1.65} aria-hidden />
+            <Languages className="size-4" strokeWidth={active ? 1.95 : 1.65} aria-hidden />
           )}
-          {active ? (
-            <span
-              data-composer-label=""
-              className="whitespace-nowrap text-2xs leading-none font-medium"
-            >
-              {t('chatTranslation.outgoingPair', 'ZH → EN')}
-            </span>
-          ) : null}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>
-        {label}
+        {tooltip}
       </TooltipContent>
     </Tooltip>
   )

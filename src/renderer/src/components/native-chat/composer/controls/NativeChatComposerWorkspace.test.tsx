@@ -135,14 +135,17 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(document.querySelector('[data-composer-context-footer]')).toBeNull()
   })
 
-  it('keeps the row compact: 4px top gap, 26px height and the context ring inline', () => {
+  it('keeps the row padded and untrimmed so the bottom of the text never clips', () => {
     const { container } = renderWorkspace()
     const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')
     expect(row).not.toBeNull()
     expect(row?.classList.contains('mt-1')).toBe(true)
-    expect(row?.classList.contains('h-6.5')).toBe(true)
-    expect(row?.classList.contains('mt-1.5')).toBe(false)
-    expect(row?.classList.contains('min-h-5.5')).toBe(false)
+    expect(row?.classList.contains('min-h-7')).toBe(true)
+    expect(row?.classList.contains('pt-1.5')).toBe(true)
+    expect(row?.classList.contains('pb-2')).toBe(true)
+    expect(row?.classList.contains('leading-4')).toBe(true)
+    expect(row?.classList.contains('h-6.5')).toBe(false)
+    expect(row?.className).not.toContain('text-box')
     const ring = screen.getByRole('button', { name: 'Context 98k of 258.4k tokens, 38% used' })
     expect(ring.getAttribute('data-native-chat-context-usage-compact')).toBe('')
     expect(screen.getByText('Context 38%')).toBeTruthy()

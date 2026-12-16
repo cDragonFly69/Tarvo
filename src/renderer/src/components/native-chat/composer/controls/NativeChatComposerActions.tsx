@@ -225,9 +225,22 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     )
   }
 
-  // Model stays in the trailing toolbar beside the other chat controls; it is never moved to the leading "+".
+  const modelPicker = (
+    <NativeChatSessionOptionPickers
+      localSessionId={localSessionId}
+      agent={agent}
+      hideWhenEmpty={launchPrompt}
+      surface={sessionOptionsSurface}
+      snapshot={sessionOptionsSnapshot}
+      isWorking={isWorking}
+      pickerRequest={sessionOptionsPickerRequest}
+      focusComposer={focusComposer}
+    />
+  )
+  // The model selector sits beside "+" on the left; the trailing group holds permissions and send controls.
   const left: NativeChatComposerControl[] = [
     { id: 'attach', priority: 6, content: attach },
+    { id: 'model', content: modelPicker },
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
     ...(agent === 'claude'
       ? [
@@ -251,21 +264,6 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       : [])
   ]
   const right: NativeChatComposerControl[] = [
-    {
-      id: 'model',
-      content: (
-        <NativeChatSessionOptionPickers
-          localSessionId={localSessionId}
-          agent={agent}
-          hideWhenEmpty={launchPrompt}
-          surface={sessionOptionsSurface}
-          snapshot={sessionOptionsSnapshot}
-          isWorking={isWorking}
-          pickerRequest={sessionOptionsPickerRequest}
-          focusComposer={focusComposer}
-        />
-      )
-    },
     {
       id: 'permissions',
       priority: 5,

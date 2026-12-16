@@ -164,66 +164,71 @@ function permissionFixture({
         await new Promise((resolve) => setTimeout(resolve, 260))
         pill = visiblePill
       }
-      // The composer badge names the mode beside one shield silhouette and its chevron; narrow toolbars keep the icon.
+      // The composer permission trigger is a pure 30px icon: no label, chevron, border or resting fill.
       const glyphs = Array.from(pill.querySelectorAll('svg'))
-      const badgeIcon = state.current === 'full-access' ? 'shield-alert' : 'shield-check'
-      if (glyphs.length !== 2 || !glyphs[0].classList.contains(`lucide-${badgeIcon}`)) {
-        throw new Error(`The permission badge must show the ${badgeIcon} shield and its chevron`)
+      const expectedIconName =
+        state.current === 'ask'
+          ? 'hand'
+          : state.current === 'accept-edits'
+            ? 'file-pen-line'
+            : state.current === 'auto'
+              ? 'shield-check'
+              : state.current === 'full-access'
+                ? 'shield-alert'
+                : 'settings-2'
+      if (glyphs.length !== 1 || !glyphs[0].classList.contains(`lucide-${expectedIconName}`)) {
+        throw new Error(`The permission icon must show lucide-${expectedIconName}`)
       }
-      if (!glyphs[1].classList.contains('lucide-chevron-down')) {
-        throw new Error('The permission badge must end with a dropdown chevron')
+      if (pill.textContent?.trim() !== '') {
+        throw new Error('The permission control must be a pure icon with no text label')
       }
-      const label = pill.querySelector<HTMLElement>('[data-composer-label]')
-      if (!label) {
-        throw new Error('The permission badge must carry its mode name beside the shield')
-      }
-      const compact = Boolean(pill.closest('[data-compact="true"]'))
-      const labelText = label.textContent?.trim() ?? ''
-      if (compact) {
-        if (getComputedStyle(label).visibility !== 'hidden') {
-          throw new Error(
-            'A compact permission badge must hide its label, keeping icon and chevron'
-          )
-        }
-      } else if (labelText !== '' && language === 'en' && labelText !== state.name) {
-        throw new Error(`The permission badge must show "${state.name}", got "${labelText}"`)
-      }
-      if (language === 'zh' && labelText === '') {
-        throw new Error('The Chinese permission badge must name its current mode')
+      if (pill.querySelector('[data-composer-label]')) {
+        throw new Error('The permission control must not render a text label')
       }
       const accessibleName = pill.getAttribute('aria-label') ?? ''
       if (language === 'en' ? !accessibleName.includes(state.name) : accessibleName === '') {
-        throw new Error(`The permission badge must be named "${state.name}" for assistive tech`)
+        throw new Error(`The permission icon must be named "${state.name}" for assistive tech`)
       }
       const pillBox = pill.getBoundingClientRect()
       if (Math.abs(pillBox.height - 30) > 0.5) {
-        throw new Error(`The permission badge must be 30px tall, got ${pillBox.height}px`)
+        throw new Error(`The permission icon must be 30px tall, got ${pillBox.height}px`)
       }
-      if (!compact && pillBox.width <= 60) {
-        throw new Error('The wide permission badge must include its mode name beside the shield')
+      if (Math.abs(pillBox.width - 30) > 0.5) {
+        throw new Error(`The permission icon must be 30px wide, got ${pillBox.width}px`)
       }
-      // The compact badge leaves room for the model name even in the narrowest composer.
+      const pillStyle = getComputedStyle(pill)
+      if (
+        pillStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+        pillStyle.backgroundColor !== 'transparent'
+      ) {
+        throw new Error('The permission icon must not carry a resting background fill')
+      }
+      if (pillStyle.borderTopWidth !== '0px') {
+        throw new Error('The permission icon must not carry a border')
+      }
       const model = host.querySelector<HTMLElement>('[data-composer-control="model"] button')
-      if (!model?.innerText.includes('Opus 5.5')) {
-        throw new Error('The model name must stay visible beside the permission badge')
+      if (
+        !model ||
+        !`${model.innerText} ${model.getAttribute('aria-label') ?? ''}`.includes('Opus 5.5')
+      ) {
+        throw new Error('The model name must stay visible beside the permission icon')
       }
       const icon = glyphs[0].getBoundingClientRect()
       const attach = host.querySelector<HTMLElement>('[data-composer-control="attach"] button')!
       const attachBox = attach.getBoundingClientRect()
       const centerY = (box: DOMRect): number => box.top + box.height / 2
-      const chevron = glyphs[1].getBoundingClientRect()
       if (
         icon.left < pillBox.left ||
-        chevron.right > pillBox.right ||
+        icon.right > pillBox.right ||
         Math.abs(centerY(icon) - centerY(pillBox)) > 0.5 ||
         (!inOverflow && Math.abs(centerY(pillBox) - centerY(attachBox)) > 0.5)
       ) {
-        throw new Error('The permission shield and chevron must sit in line with Attach')
+        throw new Error('The permission icon must sit in line with Attach')
       }
       if (!inOverflow) {
-        const neutral = getComputedStyle(glyphs[0]).color === getComputedStyle(attach).color
+        const neutral = pillStyle.color === getComputedStyle(attach).color
         if (state.current === 'full-access' ? neutral : !neutral) {
-          throw new Error('Only Full access must use the warning colour on the closed pill')
+          throw new Error('Only Full access must use the restrained warning tone')
         }
       }
       if (accessibleName.split(/\s+/).filter((word) => word === 'Permissions').length > 1) {

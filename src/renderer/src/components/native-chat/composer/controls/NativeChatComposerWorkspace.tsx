@@ -22,9 +22,8 @@ import type { NativeChatContextUsageSummary } from '../../../../../../shared/nat
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 
-// Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
-const FOOTER_TEXT =
-  'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
+// Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
+const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap'
 
 type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
@@ -146,9 +145,9 @@ function NativeChatComposerWorkspaceMetrics({
     <div
       data-composer-workspace=""
       data-composer-workspace-footer=""
-      className="@container mt-1 flex h-6.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint"
+      className="@container mt-1 flex min-h-7 shrink-0 min-w-0 items-center justify-center px-3 pt-1.5 pb-2 text-2xs leading-4 text-chat-foreground-faint"
     >
-      <div className="flex h-full min-w-0 max-w-full items-center justify-center gap-1">
+      <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
         {hostId && (
           <span className="hidden h-6.5 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 @md:flex">
             <Server className="size-3 shrink-0 opacity-70" aria-hidden />
