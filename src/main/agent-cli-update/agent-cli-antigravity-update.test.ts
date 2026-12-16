@@ -366,12 +366,14 @@ describe('updateAntigravityOwnCli', () => {
       const realPath = join(dir, 'agy')
       state.pin = makePin({ archiveBytes: 0 })
       let fetchCalls = 0
+      let pullCalls = 0
       state.fetch = async () => {
         fetchCalls += 1
         let timer: ReturnType<typeof setTimeout> | undefined
         let resolvePull: (() => void) | undefined
         const stream = new ReadableStream<Uint8Array>({
           pull(controller) {
+            pullCalls += 1
             return new Promise<void>((resolve) => {
               resolvePull = resolve
               timer = setTimeout(() => {
@@ -399,8 +401,12 @@ describe('updateAntigravityOwnCli', () => {
       })
 
       for (let step = 0; step < 60 && !settled; step += 1) {
+        const pullsBefore = pullCalls
         await waitForProcess(2)
         await vi.advanceTimersByTimeAsync(10_000)
+        for (let wait = 0; wait < 500 && !settled && pullCalls === pullsBefore; wait += 1) {
+          await waitForProcess(1)
+        }
       }
       const result = await Promise.race([
         run,

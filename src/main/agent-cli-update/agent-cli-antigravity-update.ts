@@ -232,12 +232,17 @@ export async function updateAntigravityOwnCli(
     }
   } finally {
     if (tempDir) {
-      await withStepDeadline(
-        rm(tempDir, { recursive: true, force: true }),
-        INSTALL_STEP_TIMEOUT_MS,
-        undefined,
-        'Antigravity temp cleanup'
-      ).catch(() => undefined)
+      const cleanupTimeoutMs = boundedStepTimeoutMs(INSTALL_STEP_TIMEOUT_MS, deadlineMs)
+      if (cleanupTimeoutMs <= 0) {
+        void rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+      } else {
+        await withStepDeadline(
+          rm(tempDir, { recursive: true, force: true }),
+          cleanupTimeoutMs,
+          undefined,
+          'Antigravity temp cleanup'
+        ).catch(() => undefined)
+      }
     }
   }
 }
