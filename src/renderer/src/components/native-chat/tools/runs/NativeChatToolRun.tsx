@@ -262,6 +262,8 @@ export function NativeChatToolRun({
         <Timeline
           rows={projection.rows}
           hiddenRunningCount={projection.hiddenRunningCount}
+          blocks={headerBlocks}
+          subagentGroups={subagentGroups}
           live={live}
           open={open}
           toggle={toggle}

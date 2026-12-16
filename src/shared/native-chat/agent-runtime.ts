@@ -62,6 +62,7 @@ export type AgentTimelineCapabilityStatus =
 
 export type AgentTimelineImplementationPhase =
   | 'p0-native'
+  | 'p1-native'
   | 'p1-planned'
   | 'p2-planned'
   | 'generic-fallback'
@@ -151,9 +152,26 @@ export const AGENT_RUNTIME_CAPABILITY_DECLARATIONS: Readonly<
   antigravity: {
     runtimeId: 'antigravity',
     displayName: 'Google Antigravity',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: {
+      runtimeIdentification: 'implemented',
+      thinkingStream: 'implemented',
+      thinkingSummary: 'implemented',
+      toolCallStreaming: 'implemented',
+      toolCallGrouping: 'implemented',
+      commandExecution: 'implemented',
+      fileChangeDiff: 'implemented',
+      webSearchAndFetch: 'implemented',
+      mcpToolActivity: 'implemented',
+      subagentActivity: 'implemented',
+      backgroundTaskActivity: 'partial',
+      planAndTodoUpdates: 'implemented',
+      approvalAndQuestionPrompts: 'implemented',
+      errorAndInterruptDisplay: 'implemented',
+      completionAndDuration: 'implemented',
+      historyReplayFidelity: 'implemented'
+    }
   },
   'gemini-cli': {
     runtimeId: 'gemini-cli',
@@ -165,9 +183,26 @@ export const AGENT_RUNTIME_CAPABILITY_DECLARATIONS: Readonly<
   'deepseek-harness': {
     runtimeId: 'deepseek-harness',
     displayName: 'DeepSeek Harness',
-    phase: 'p1-planned',
-    nativeRendererImplemented: false,
-    capabilities: unimplementedCapabilities()
+    phase: 'p1-native',
+    nativeRendererImplemented: true,
+    capabilities: {
+      runtimeIdentification: 'implemented',
+      thinkingStream: 'implemented',
+      thinkingSummary: 'implemented',
+      toolCallStreaming: 'implemented',
+      toolCallGrouping: 'implemented',
+      commandExecution: 'implemented',
+      fileChangeDiff: 'implemented',
+      webSearchAndFetch: 'implemented',
+      mcpToolActivity: 'implemented',
+      subagentActivity: 'partial',
+      backgroundTaskActivity: 'unsupported-interface',
+      planAndTodoUpdates: 'partial',
+      approvalAndQuestionPrompts: 'implemented',
+      errorAndInterruptDisplay: 'implemented',
+      completionAndDuration: 'implemented',
+      historyReplayFidelity: 'implemented'
+    }
   },
   opencode: {
     runtimeId: 'opencode',

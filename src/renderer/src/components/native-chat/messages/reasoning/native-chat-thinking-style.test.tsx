@@ -33,8 +33,8 @@ const calls: NativeChatBlock[] = [
 ]
 
 describe('native chat thinking presentation', () => {
-  it.each(['antigravity', 'gemini'])('retains classic tool disclosure for %s', (agent) => {
-    const view = (live: boolean) => (
+  it('retains classic tool disclosure for gemini while routing antigravity to its independent native timeline', () => {
+    const view = (agent: string, live: boolean) => (
       <NativeChatAgentContext value={agent}>
         <NativeChatToolRun
           blocks={calls}
@@ -44,7 +44,7 @@ describe('native chat thinking presentation', () => {
         />
       </NativeChatAgentContext>
     )
-    const { container, rerender } = render(view(true))
+    const { container, rerender } = render(view('gemini', true))
     const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
     expect(
       container
@@ -53,13 +53,15 @@ describe('native chat thinking presentation', () => {
     ).toBe('gemini')
     expect(titleEl()?.textContent).not.toBe('Thinking and executing')
     expect(titleEl()?.className).toContain('text-sm')
-    expect(container.querySelector('.native-chat-tool-run-timeline')).toBeNull()
-    expect(container.querySelector('.native-chat-tool-run-timeline-row')).toBeNull()
-    expect(container.querySelector('[data-native-chat-tool-run-chips]')).toBeNull()
-    expect(container.querySelector('[data-native-chat-tool-run-steps]')).toBeNull()
-    rerender(view(false))
+    expect(container.querySelector('[data-native-timeline]')).toBeNull()
+    rerender(view('gemini', false))
     expect(titleEl()?.textContent).not.toBe('Finished thinking and executing')
     expect(container.querySelector('.lucide-check')).not.toBeNull()
+
+    rerender(view('antigravity', true))
+    expect(container.querySelector('[data-native-timeline="antigravity"]')).not.toBeNull()
+    rerender(view('antigravity', false))
+    expect(container.querySelector('[data-antigravity-phase="completed"]')).not.toBeNull()
   })
 
   it('keeps concrete activity and stop notices ahead of the running label', () => {

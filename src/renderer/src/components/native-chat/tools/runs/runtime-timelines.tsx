@@ -3,6 +3,12 @@ import {
   type AgentRuntimeCapabilityDeclaration,
   type AgentRuntimeId
 } from '../../../../../../shared/native-chat/agent-runtime'
+import type {
+  NativeChatBlock,
+  NativeChatSubagentGroupBlock
+} from '../../../../../../shared/native-chat/native-chat-types'
+import { antigravityActivity } from '../../../../../../shared/native-chat/tools/antigravity-activity'
+import { deepSeekHarnessActivity } from '../../../../../../shared/native-chat/tools/deepseek-harness-activity'
 import {
   claudeActivity,
   codexActivity,
@@ -11,6 +17,15 @@ import {
   type RuntimeActivityAdapter
 } from '../../../../../../shared/native-chat/tools/runtime-activity'
 import type { NativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
+import {
+  AntigravityTimelineRenderer,
+  antigravityInteractionPolicy,
+  renderAntigravityCompletion,
+  renderAntigravityError,
+  renderAntigravityHistorySummary,
+  renderAntigravityProgress,
+  renderAntigravityToolRow
+} from './antigravity-native-timeline'
 import {
   ClaudeCodeTimeline,
   claudeCodeInteractionPolicy,
@@ -29,10 +44,21 @@ import {
   renderCodexProgress,
   renderCodexToolRow
 } from './codex-native-timeline'
+import {
+  DeepSeekHarnessTimelineRenderer,
+  deepSeekHarnessInteractionPolicy,
+  renderDeepSeekHarnessCompletion,
+  renderDeepSeekHarnessError,
+  renderDeepSeekHarnessHistorySummary,
+  renderDeepSeekHarnessProgress,
+  renderDeepSeekHarnessToolRow
+} from './deepseek-harness-native-timeline'
 
 export type TimelineProps = {
   rows: readonly Activity[]
   hiddenRunningCount: number
+  blocks?: readonly NativeChatBlock[]
+  subagentGroups?: readonly NativeChatSubagentGroupBlock[]
   live: boolean
   open: boolean
   toggle: () => void
@@ -77,7 +103,7 @@ const GENERIC_INTERACTION_POLICY: RuntimeTimelineInteractionPolicy = {
 }
 
 function unimplementedSlot(
-  runtimeId: Exclude<AgentRuntimeId, 'codex' | 'claude-code'>,
+  runtimeId: Exclude<AgentRuntimeId, 'codex' | 'claude-code' | 'antigravity' | 'deepseek-harness'>,
   thinkingStyle: NativeChatThinkingStyle
 ): RuntimeTimelineRegistration {
   const declaration = AGENT_RUNTIME_CAPABILITY_DECLARATIONS[runtimeId]
@@ -129,9 +155,37 @@ export const runtimeTimelines: Readonly<Record<AgentRuntimeId, RuntimeTimelineRe
     interactionPolicy: claudeCodeInteractionPolicy,
     capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['claude-code']
   },
-  antigravity: unimplementedSlot('antigravity', 'gemini'),
+  antigravity: {
+    runtimeId: 'antigravity',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.antigravity.displayName,
+    native: true,
+    thinkingStyle: 'gemini',
+    adapter: antigravityActivity,
+    Timeline: AntigravityTimelineRenderer,
+    renderToolRow: renderAntigravityToolRow,
+    renderProgress: renderAntigravityProgress,
+    renderCompletion: renderAntigravityCompletion,
+    renderError: renderAntigravityError,
+    renderHistorySummary: renderAntigravityHistorySummary,
+    interactionPolicy: antigravityInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.antigravity
+  },
   'gemini-cli': unimplementedSlot('gemini-cli', 'gemini'),
-  'deepseek-harness': unimplementedSlot('deepseek-harness', 'deepseek'),
+  'deepseek-harness': {
+    runtimeId: 'deepseek-harness',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['deepseek-harness'].displayName,
+    native: true,
+    thinkingStyle: 'deepseek',
+    adapter: deepSeekHarnessActivity,
+    Timeline: DeepSeekHarnessTimelineRenderer,
+    renderToolRow: renderDeepSeekHarnessToolRow,
+    renderProgress: renderDeepSeekHarnessProgress,
+    renderCompletion: renderDeepSeekHarnessCompletion,
+    renderError: renderDeepSeekHarnessError,
+    renderHistorySummary: renderDeepSeekHarnessHistorySummary,
+    interactionPolicy: deepSeekHarnessInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['deepseek-harness']
+  },
   opencode: unimplementedSlot('opencode', 'default'),
   hermes: unimplementedSlot('hermes', 'default'),
   pi: unimplementedSlot('pi', 'default'),

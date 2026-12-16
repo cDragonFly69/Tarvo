@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import { GENERIC_ACP_DIALECT } from '../acp/acp-dialects/acp-dialect'
+import { DSH_ACP_DIALECT } from '../acp/acp-dialects/dsh-dialect'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import { deepSeekHarnessInstallDirectories } from '../../shared/agent-launch/installation/bundled-agent-cli-detection'
 import { deliverDshInstructions, dshListingSessionArgs } from './dsh-acp-patches'
@@ -19,7 +19,7 @@ export const DSH_LAUNCH_SPEC: AcpLaunchSpec = {
   ignoreAgentCommandSetting: true,
   args: () => ['--profile', 'acp'],
   env: DSH_LAUNCH_ENV,
-  dialect: GENERIC_ACP_DIALECT,
+  dialect: DSH_ACP_DIALECT,
   loginCommand: [],
   account: directoryAccountBinding('DSH_HOME', (homePath) => join(homePath, '.dsh')),
   installDirectories: ({ env, homePath }) =>
