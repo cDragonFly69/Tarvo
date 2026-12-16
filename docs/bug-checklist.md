@@ -750,3 +750,29 @@
   - 传给 `useAppStoreWithHostStatuses`、`useAppStore` 或其他 `useSyncExternalStore` 的 selector 必须返回引用稳定的值；禁止在 selector 内直接返回 `[]`、`{}` 或 `new Map()` 等新对象/新数组，空回退必须使用模块级常量。
   - 将原本在条件渲染子组件里的 hook 提升到共享 hook／父组件无条件调用前，必须检查所有非 worktree 工作区（Bot Home、文件夹工作区、空 owner）的输入分支，不能假设旧调用场景即全部输入。
   - 线上出现 React #185 时，优先排查 `crash-reports.json` 错误栈里的 `forceStoreRerender`／`updateStoreInstance` 以及 selector 是否每次分配新引用；错误边界与压缩组件栈可能指向旁观组件，不能按边界名盲修。
+
+---
+
+## 十三、聊天翻译（Chat Translation）
+
+### BUG-044：Kernex / DeepSeek Flash 聊天翻译报「翻译 API 流无法读取或格式无效，原文已保留。」
+
+- **状态**：已修复
+- **分类**：主进程 / 聊天翻译 / SSE 流解析与 JSON 兜底
+- **现象**：设置 → 聊天界面 → 聊天翻译中来源选择 `Kernex`（CC Switch 供应商，模型 `deepseek-flash`），开启「发送前翻译」与「翻译完成的回复」后，在输入框用 `文A 中→英` 发送消息失败，提示条显示「翻译 API 流无法读取或格式无效，原文已保留。」。
+- **根因**：
+  1. 文案唯一来源是 `src/main/tavro-tools/translation/translation-transport.ts` 的兜底 catch：旧实现只透传 `TranslationTransportError`，其余异常（`JSON.parse` 的 `SyntaxError`、`translationStream.consume` 的 Zod 错误或普通 `Error`、`TextDecoder({ fatal: true })` 的 UTF-8 解码错误、`reader.read()` 异常）都统一改写成该文案，掩盖了真实原因。
+  2. 旧解析按配置协议分叉且严格假设单一响应格式。Anthropic / Responses 分支在 `JSON.parse` 前不识别 `data: [DONE]`，中转站（如 Kernex）追加该终止符时会直接抛 `SyntaxError` 落入兜底；中转端点返回跨协议事件（如 `/messages` 或 `/responses` 返回 OpenAI `choices` 分片）时因缺 `type` 触发 Zod 错误；Anthropic / Responses 的严格终态、块校验或未知生命周期事件会抛普通 Error；OpenAI 兼容分支把 `reasoning_content` 当作非正文直接失败，而不是跳过；SSE 末尾无空行残余事件未 flush；响应 `Content-Type` 不是 `text/event-stream` 时直接拒绝，上游忽略 `stream: true` 返回完整 JSON 时没有兜底。
+  3. CC Switch 供应商的 `customHeaders` 未传入翻译请求，且请求体与响应解析共用同一套严格假设；发送前翻译与已完成回复翻译都经过 `ChatTranslationService.translate` → `translateWithProvider`，因此两条链路同时受影响。
+- **修复方案**：
+  - 统一流式解析到 `src/main/tavro-tools/translation/translation-stream.ts` 与 `src/main/tavro-tools/translation/translation-json-text.ts`：同一解析器兼容 OpenAI Chat Completions `choices[].delta.content`、Responses `response.output_text.delta` / `response.completed`、Anthropic `content_block_start` / `content_block_delta`，并支持非流式完整 JSON（OpenAI / Anthropic / Responses）。仅含 `reasoning_content` 或 `thinking` 时跳过推理内容并继续提取正文，不把推理混入译文；`[DONE]` 在所有协议下都作为终止符并忽略 `done` 后的 `ping` 与 `[DONE]`；允许 Anthropic 省略 `message_start`、`stop_sequence` 终态和未知生命周期事件；跨 chunk 不完整行、`\r\n`、`data:` 无空格、末尾无换行残余事件均由 `feed('\n\n')` 冲刷。
+  - 新增 `src/main/tavro-tools/translation/translation-response-reader.ts`：不再依赖响应 `Content-Type`，按响应体首个非空白字符识别 JSON 或 SSE；统一用 `TextDecoder('utf-8', { stream: true })` 并在流结束后 `decode()` 冲刷多字节尾部；限制响应字节数、事件大小与译文长度；错误按原因细分（空响应、仅推理无正文、无法解析的流事件、JSON 无法解析、提前结束、含工具调用/拒答等），并保留原文回退。上游 200 错误 JSON 的诊断信息会截断并脱敏 API Key 与 Bearer 值。
+  - `src/main/tavro-tools/translation/translation-transport.ts` 改为请求构建与传输入口：`Accept: text/event-stream, application/json`；清理并透传 CC Switch `customHeaders`（禁止 hop-by-hop、host、content-length，强制覆盖 `Content-Type`、`Accept` 与鉴权头）；`src/main/tavro-tools/translation/translation-ipc.ts` 传递 `provider.customHeaders`；`chat-translation-service.ts` 缓存键纳入 `customHeaders`。
+  - 新增 `src/main/tavro-tools/translation/translation-transport.test.ts` 覆盖 6 组场景，并在 `chat-translation-service.test.ts` 增加 Kernex OpenAI 兼容供应商同时驱动发送前翻译与已完成回复翻译的用例。
+- **回归测试**：`translation-transport.test.ts`（6 项）、`translation-stream.test.ts`（4 项）、`translation-cc-switch-protocol.test.ts`（3 项）、`chat-translation-service.test.ts`（5 项）共 4 个文件 20 项全部通过；覆盖 OpenAI 兼容 SSE（`reasoning_content` + `content`、多字节 UTF-8 跨 chunk、`\r\n`、`data:` 无空格、末尾无换行 `[DONE]`）、Anthropic `content_block_delta`、Responses `output_text.delta`、非流式 OpenAI / Anthropic JSON 兜底（含 `Content-Type` 标错为 `text/event-stream`）、非法/空响应与 API Key 脱敏、以及两条翻译链路。说明：本机未抓取 Kernex 实网响应，根因以协议差异夹具复现并在单测中验证；未改动 `/Applications/Tavro.app`。
+- **重构注意事项**：
+  - 聊天翻译两条链路必须继续共用 `ChatTranslationService` → `translateWithProvider` → `readTranslationResponse` 这一解析入口，不要按方向或供应商再复制解析器。
+  - 不应再按配置协议假设响应格式或要求 `Content-Type` 必须为 `text/event-stream`；所有协议事件统一进入 `translationStream`，非流式完整 JSON 走 `translationJsonText`。
+  - 跳过 `reasoning_content` / `thinking` / `signature` 等推理字段，不能把它们拼入译文或当作失败；工具调用与拒答仍应拒绝采用正文。
+  - 错误信息必须保留可诊断原因且不能泄露密钥：复用 `sanitizeDetail` 的脱敏逻辑，不要在错误消息里拼接请求头或原始鉴权信息。
+  - `customHeaders` 必须遵守过滤规则并由显式鉴权头覆盖；新增供应商请求头时同步检查缓存键是否需要纳入。

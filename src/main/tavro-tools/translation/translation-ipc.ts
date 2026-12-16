@@ -66,7 +66,8 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
               model: provider.model,
               key: provider.key,
               protocol: translationProtocolForCcSwitch(provider.baseURL, provider.protocol),
-              bearer: provider.bearer
+              bearer: provider.bearer,
+              customHeaders: provider.customHeaders
             }
           }
         })
