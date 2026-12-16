@@ -112,7 +112,7 @@ export function NativeChatContextUsageRing({
   const deferred = rows.filter(({ row }) => row.deferred)
   return (
     <div
-      className="flex"
+      className="flex shrink-0"
       // Only mouse hover drives delays; touch leaves before click, and portal entry must cancel pending close.
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') {
@@ -135,7 +135,7 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage={usage.percentage}
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
             className={cn(
-              'icon-control flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
+              'icon-control flex size-5.5 items-center justify-center rounded-md text-chat-foreground-faint outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
               critical && 'text-destructive'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.

@@ -1,3 +1,5 @@
+import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { useMemo } from 'react'
 import { Database, Folder, GitBranch, GitCommitHorizontal, Server, Zap } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -28,8 +30,10 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
+  contextUsage,
   isWorking = false
 }: {
+  contextUsage?: NativeChatContextUsageSummary | null
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
@@ -125,7 +129,10 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint">
+    <div
+      data-composer-workspace=""
+      className="@container mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint"
+    >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
         {hostId && (
           <span className="hidden min-w-0 max-w-40 shrink items-center gap-1 @md:flex">
@@ -164,6 +171,7 @@ export function NativeChatComposerWorkspace({
             </TooltipContent>
           </Tooltip>
         )}
+        {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} /> : null}
         <NativeChatSlackMirrorItem />
         {identity && (
           <div className="flex min-w-0 shrink items-center">

@@ -79,6 +79,7 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
             <button
               type="button"
               data-sidebar-update-icon=""
+              onClick={(event) => event.stopPropagation()}
               data-update-state={visualState}
               data-update-quiet={open ? 'true' : undefined}
               aria-label={tooltip}

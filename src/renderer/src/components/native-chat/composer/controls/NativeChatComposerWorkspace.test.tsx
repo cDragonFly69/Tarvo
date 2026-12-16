@@ -66,6 +66,13 @@ function renderWorkspace() {
     <TooltipProvider>
       <NativeChatComposerWorkspace
         terminalTabId="tab-1"
+        contextUsage={{
+          usedTokens: 25000,
+          windowTokens: 100000,
+          percentage: 25,
+          estimated: false,
+          rows: []
+        }}
         structuredTransport={{
           worktreeId: 'worktree-1',
           runtimeEnvironmentId: null,
@@ -80,6 +87,11 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
   it('shows host, workspace, branch, cache and speed together in one row', () => {
     renderWorkspace()
 
+    expect(
+      document
+        .querySelector('[data-native-chat-context-usage]')
+        ?.closest('[data-composer-workspace]')
+    ).not.toBeNull()
     expect(screen.getByTitle('Build Mac')).toBeTruthy()
     expect(screen.getByText('Build Mac')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy project folder path' })).toBeTruthy()

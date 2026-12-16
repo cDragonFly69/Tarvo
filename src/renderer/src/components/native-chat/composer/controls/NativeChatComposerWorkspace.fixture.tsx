@@ -92,7 +92,16 @@ function workspaceFixture({
           fontSize ? nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } }) : undefined
         }
       >
-        <NativeChatComposerWorkspace terminalTabId="composer-preview-tab" />
+        <NativeChatComposerWorkspace
+          terminalTabId="composer-preview-tab"
+          contextUsage={{
+            usedTokens: 25000,
+            windowTokens: 100000,
+            percentage: 25,
+            estimated: false,
+            rows: []
+          }}
+        />
       </div>
     ),
     interact: (frame) => {

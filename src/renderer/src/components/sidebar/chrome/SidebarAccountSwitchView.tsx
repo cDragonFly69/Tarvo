@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { Check, ChevronLeft, Plus, RefreshCw } from 'lucide-react'
+import { Check, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -24,7 +24,6 @@ export function SidebarAccountSwitchView(props: {
   now: number
   isRefreshing: boolean
   isSwitching: boolean
-  onBack: () => void
   onSelectProvider: (provider: ProviderRateLimits['provider']) => void
   onRefresh: () => void
   onSwitchAccount: (provider: ProviderRateLimits['provider'], accountId: string) => void
@@ -60,16 +59,6 @@ export function SidebarAccountSwitchView(props: {
     <div data-sidebar-account-switch-view="">
       <div className="flex items-center justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-label={t('sidebar.accountSwitcher.back', '返回')}
-            data-account-switch-back=""
-            onClick={props.onBack}
-          >
-            <ChevronLeft className="size-3.5" aria-hidden />
-          </Button>
           <span className="truncate text-[14px] font-semibold text-foreground">
             {t('sidebar.accountSwitcher.title', 'Switch Account')}
           </span>

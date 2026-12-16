@@ -6,8 +6,7 @@ import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry
 import { useTranslate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
-import { SidebarBrandTitle } from '@/app-shell/chrome/SidebarBrandTitle'
-import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
+import { SidebarModeBrand } from '@/app-shell/chrome/SidebarModeBrand'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
 
@@ -47,7 +46,6 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
   const openModal = useAppStore((s) => s.openModal)
-  const showBrandTitle = useAppStore((s) => s.settings?.showTitlebarAppName !== false)
   const searchLabel = botsEnabled
     ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
     : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
@@ -60,8 +58,7 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
     >
       {/* Second topbar row: large mode-aware brand, compact mode slider, and search icon opening the palette modal. */}
       <div className="flex min-w-0 items-center gap-1.5" data-sidebar-brand-row="">
-        {showBrandTitle ? <SidebarBrandTitle variant="sidebar" /> : null}
-        <SidebarModeSlider />
+        <SidebarModeBrand />
         <Tooltip>
           <TooltipTrigger asChild>
             <button

@@ -25,14 +25,14 @@ export function SidebarModeSlider(): React.JSX.Element {
       data-code-mode-active={visible ? 'code' : 'conversation'}
       aria-label={t('codeMode.switcher', '切换 Tavro / TCode 模式')}
       aria-disabled={openingFolder || undefined}
-      className="relative mx-0.5 inline-flex h-6.5 w-14 shrink-0 items-center rounded-lg bg-foreground/[0.07] p-0.5 ring-1 ring-border/50 ring-inset dark:bg-foreground/[0.11]"
+      className="relative mx-0.5 inline-flex h-9 w-[76px] shrink-0 items-center rounded-lg bg-foreground/[0.07] p-0.5 ring-1 ring-border/50 ring-inset dark:bg-foreground/[0.11]"
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute top-0.5 left-0.5 h-[22px] w-[26px] rounded-md border border-border/70 bg-background shadow-xs transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-card',
-          visible ? 'translate-x-[26px]' : 'translate-x-0'
+          'pointer-events-none absolute top-0.5 left-0.5 h-8 w-9 rounded-md border border-border/70 bg-background shadow-xs transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-card',
+          visible ? 'translate-x-9' : 'translate-x-0'
         )}
       />
       <Tooltip>
@@ -45,11 +45,11 @@ export function SidebarModeSlider(): React.JSX.Element {
             disabled={openingFolder}
             onClick={() => selectMode(false)}
             className={cn(
-              'relative z-10 flex h-[22px] w-[26px] items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+              'relative z-10 flex h-8 w-9 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
               visible ? 'text-muted-foreground hover:text-foreground' : 'text-foreground'
             )}
           >
-            <MessagesSquare className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <MessagesSquare className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
@@ -66,11 +66,11 @@ export function SidebarModeSlider(): React.JSX.Element {
             disabled={openingFolder}
             onClick={() => selectMode(true)}
             className={cn(
-              'relative z-10 flex h-[22px] w-[26px] items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+              'relative z-10 flex h-8 w-9 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
               visible ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Code2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <Code2 className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>

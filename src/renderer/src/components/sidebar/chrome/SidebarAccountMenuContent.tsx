@@ -1,16 +1,10 @@
 import React from 'react'
-import { ChevronRight, Info, RefreshCw, Settings, ShieldCheck, Sparkles } from 'lucide-react'
+import { Info, RefreshCw, Settings, ShieldCheck, Sparkles } from 'lucide-react'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { nativeChatShowsPixelCompanion } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
-import {
-  AccountAvatar,
-  AccountQuotaBars,
-  resolvePrimaryRemainingPercent
-} from './SidebarAccountPopoverParts'
 
 function MenuRow({
   icon,
@@ -47,21 +41,11 @@ function MenuRow({
 }
 
 export function SidebarAccountMenuContent({
-  currentAccount,
-  primaryName,
-  email,
-  now,
-  onOpenAccounts,
   onOpenSettings,
   onOpenEnvironment,
   onOpenAbout,
   onOpenUpdates
 }: {
-  currentAccount: ProviderQuotaAccountEntry
-  primaryName: string
-  email: string | null
-  now: number
-  onOpenAccounts: () => void
   onOpenSettings: () => void
   onOpenEnvironment: () => void
   onOpenAbout: () => void
@@ -72,8 +56,6 @@ export function SidebarAccountMenuContent({
   const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
   const updateSettings = useAppStore((state) => state.updateSettings)
   const updateState = useAgentCliUpdateCenterState(false)
-  const remaining = resolvePrimaryRemainingPercent(currentAccount.rateLimits)
-  const lowQuota = remaining !== null && remaining <= 5
   const updateStatus = updateState.updateStatus
   const appUpdateVersion =
     updateStatus.state === 'available' || updateStatus.state === 'downloaded'
@@ -90,43 +72,8 @@ export function SidebarAccountMenuContent({
   }
 
   return (
-    <div data-sidebar-account-menu="" className="flex flex-col">
-      <button
-        type="button"
-        data-account-menu-switch-trigger=""
-        onClick={onOpenAccounts}
-        className="flex min-w-0 items-start gap-2.5 rounded-xl border border-border/60 bg-muted/25 px-2.5 py-2 text-left transition-colors hover:bg-accent/60"
-      >
-        <AccountAvatar entry={currentAccount} size="md" />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[13px] font-semibold text-foreground">
-              {primaryName}
-            </span>
-            {lowQuota ? (
-              <span className="shrink-0 text-[11px] font-medium tabular-nums text-destructive">
-                {t('sidebar.accountSwitcher.lowQuotaRemaining', '剩余 {{percent}}%', {
-                  percent: remaining
-                })}
-              </span>
-            ) : null}
-          </span>
-          {email ? (
-            <span className="block break-all text-[11px] leading-snug text-muted-foreground">
-              {email}
-            </span>
-          ) : null}
-          <AccountQuotaBars
-            rateLimits={currentAccount.rateLimits}
-            now={now}
-            maxItems={2}
-            className="mt-0.5"
-          />
-        </span>
-        <ChevronRight className="mt-1 size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
-      </button>
-
-      <div className="mt-2 flex flex-col gap-0.5 border-t border-border/70 pt-1.5">
+    <div data-sidebar-settings-menu="" className="flex flex-col">
+      <div className="flex flex-col gap-0.5">
         <MenuRow
           item="pet"
           icon={
@@ -180,7 +127,7 @@ export function SidebarAccountMenuContent({
         <MenuRow
           item="settings"
           icon={<Settings className="size-3.5" aria-hidden />}
-          label={t('sidebar.accountSwitcher.settings', 'Settings')}
+          label={t('sidebar.settings.preferences', '偏好设置')}
           hint={settingsShortcut ?? '⌘,'}
           onClick={onOpenSettings}
         />

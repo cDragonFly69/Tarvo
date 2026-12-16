@@ -7,16 +7,12 @@ import { useAppStore } from '@/store/index'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderQuotaRing } from '@/components/status-bar/usage/ProviderQuotaRing'
-import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
-import { AboutTavroDialog } from './AboutTavroDialog'
-import { SettingsUpdateCenterDialog } from '@/components/settings/general/SettingsUpdateCenterDialog'
 import {
   AccountAvatar,
   SidebarAccountPopoverCard,
   splitAccountDisplay
 } from './SidebarAccountPopoverCard'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
-import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
@@ -39,9 +35,6 @@ function SidebarAccountSwitcherInner({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
-  const [environmentOpen, setEnvironmentOpen] = useState(false)
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const [updateCenterOpen, setUpdateCenterOpen] = useState(false)
   const state = useSidebarAccountSwitcher(open, setOpen)
   const {
     now,
@@ -77,128 +70,95 @@ function SidebarAccountSwitcherInner({
   }
 
   return (
-    <>
-      <div className={cn('min-w-0 flex-1', className)}>
-        <Popover open={open} onOpenChange={handleOpenChange}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              data-sidebar-account-switcher=""
-              data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
-              title={fullAccountLabel}
-              className={cn(
-                'flex h-9 min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
-                open && 'bg-worktree-sidebar-accent'
-              )}
-            >
-              {hasRoster ? (
-                <>
-                  <AccountAvatar entry={currentAccount} size="sm" />
-                  <span
-                    data-sidebar-account-name=""
-                    className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
-                  >
-                    {primaryAccountName}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <ProviderQuotaRing
-                      provider={activeProvider}
-                      outerUsedPercent={activeRingPair.outerUsedPercent}
-                      innerUsedPercent={activeRingPair.innerUsedPercent}
-                      hasReading={activeRingPair.hasReading}
-                      isFailed={activeRingFailed}
-                      size={20}
-                      strokeScale={1.25}
-                      showSecondary={false}
-                    />
-                    <span
-                      data-sidebar-quota-percent=""
-                      className="min-w-6 text-right text-[11px] font-normal tabular-nums text-worktree-sidebar-foreground/75"
-                    >
-                      {remainingPercent !== null ? `${remainingPercent}%` : '--'}
-                    </span>
-                  </span>
-                  <ChevronsUpDown
-                    data-sidebar-account-switch-indicator=""
-                    className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
-                    aria-hidden
-                  />
-                </>
-              ) : (
-                <>
-                  <span
-                    aria-hidden
-                    className="inline-grid size-6 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border/60"
-                  >
-                    <UserRound className="size-3.5" />
-                  </span>
-                  <span
-                    data-sidebar-account-name=""
-                    className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
-                  >
-                    {t('sidebar.accountMenu.fallbackName', 'Tavro')}
-                  </span>
-                  <ChevronsUpDown
-                    data-sidebar-account-switch-indicator=""
-                    className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
-                    aria-hidden
-                  />
-                </>
-              )}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="top"
-            align="start"
-            sideOffset={8}
-            className="w-[324px] rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-floating"
+    <div className={cn('min-w-0 flex-1', className)}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            data-sidebar-account-switcher=""
+            data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
+            title={fullAccountLabel}
+            className={cn(
+              'flex h-9 min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              open && 'bg-worktree-sidebar-accent'
+            )}
           >
-            <SidebarAccountPopoverCard
-              providers={providers}
-              activeProvider={activeProvider}
-              providerAccounts={providerAccounts}
-              currentAccount={currentAccount}
-              now={now}
-              isRefreshing={isRefreshing}
-              isSwitching={isSwitching}
-              onSelectProvider={setSelectedProvider}
-              onRefresh={handleRefresh}
-              onSwitchAccount={handleSwitchAccount}
-              onAddAccount={openProviderAccounts}
-              onOpenSettings={() => {
-                setOpen(false)
-                openSettingsFromAccountMenu()
-              }}
-              onOpenEnvironment={() => {
-                setOpen(false)
-                setEnvironmentOpen(true)
-              }}
-              onOpenAbout={() => {
-                setOpen(false)
-                setAboutOpen(true)
-              }}
-              onOpenUpdates={() => {
-                setOpen(false)
-                setUpdateCenterOpen(true)
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-      {environmentOpen ? (
-        <AgentEnvironmentSheet
-          agent="claude"
-          target={{ kind: 'local' }}
-          allowAgentSelection
-          onClose={() => setEnvironmentOpen(false)}
-        />
-      ) : null}
-      <AboutTavroDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-      <SettingsUpdateCenterDialog
-        open={updateCenterOpen}
-        onOpenChange={setUpdateCenterOpen}
-        forceCheckOnOpen
-      />
-    </>
+            {hasRoster ? (
+              <>
+                <AccountAvatar entry={currentAccount} size="sm" />
+                <span
+                  data-sidebar-account-name=""
+                  className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
+                >
+                  {primaryAccountName}
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  <ProviderQuotaRing
+                    provider={activeProvider}
+                    outerUsedPercent={activeRingPair.outerUsedPercent}
+                    innerUsedPercent={activeRingPair.innerUsedPercent}
+                    hasReading={activeRingPair.hasReading}
+                    isFailed={activeRingFailed}
+                    size={20}
+                    strokeScale={1.25}
+                    showSecondary={false}
+                  />
+                  <span
+                    data-sidebar-quota-percent=""
+                    className="min-w-6 text-right text-[11px] font-normal tabular-nums text-worktree-sidebar-foreground/75"
+                  >
+                    {remainingPercent !== null ? `${remainingPercent}%` : '--'}
+                  </span>
+                </span>
+                <ChevronsUpDown
+                  data-sidebar-account-switch-indicator=""
+                  className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
+                  aria-hidden
+                />
+              </>
+            ) : (
+              <>
+                <span
+                  aria-hidden
+                  className="inline-grid size-6 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border/60"
+                >
+                  <UserRound className="size-3.5" />
+                </span>
+                <span
+                  data-sidebar-account-name=""
+                  className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-worktree-sidebar-foreground"
+                >
+                  {t('sidebar.accountMenu.fallbackName', 'Tavro')}
+                </span>
+                <ChevronsUpDown
+                  data-sidebar-account-switch-indicator=""
+                  className="size-3 shrink-0 text-worktree-sidebar-foreground/45"
+                  aria-hidden
+                />
+              </>
+            )}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="top"
+          align="start"
+          sideOffset={8}
+          className="w-[324px] rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-floating"
+        >
+          <SidebarAccountPopoverCard
+            providers={providers}
+            activeProvider={activeProvider}
+            providerAccounts={providerAccounts}
+            now={now}
+            isRefreshing={isRefreshing}
+            isSwitching={isSwitching}
+            onSelectProvider={setSelectedProvider}
+            onRefresh={handleRefresh}
+            onSwitchAccount={handleSwitchAccount}
+            onAddAccount={openProviderAccounts}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
   )
 }
