@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import { FilenameFirstPath } from '@/components/file-actions/file-path-cursor-tooltip'
 import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
+import { WorkerMentionStatusBadge } from '../bots/WorkerMentionStatusBadge'
 import { isFolderPath } from '../../../../shared/quick-open/quick-open-folder-paths'
 import { cn } from '@/lib/class-names'
 import type {
@@ -67,8 +68,12 @@ export function NativeChatMentionOption({
         >
           <span
             className={cn(
-              'min-w-0 truncate',
-              (member.host || member.noteIcon || member.note) && 'max-w-[60%]'
+              member.status
+                ? 'shrink-0'
+                : cn(
+                    'min-w-0 truncate',
+                    (member.host || member.noteIcon || member.note) && 'max-w-[60%]'
+                  )
             )}
           >
             <Highlighted text={member.name} hits={match?.nameHits} muted={paused} />
@@ -76,7 +81,11 @@ export function NativeChatMentionOption({
           {member.host ? (
             <span className="flex max-w-[55%] min-w-0 shrink-0 self-center">{member.host}</span>
           ) : null}
-          {member.noteIcon ? (
+          {member.status ? (
+            <span className="flex shrink-0 self-center">
+              <WorkerMentionStatusBadge status={member.status} />
+            </span>
+          ) : member.noteIcon ? (
             <span className="flex shrink-0 self-center">{member.noteIcon}</span>
           ) : null}
           {member.note ? (

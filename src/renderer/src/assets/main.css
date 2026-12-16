@@ -582,10 +582,6 @@
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
   --text-3xs--line-height: calc(0.875 / 0.625);
-  --text-4xs: 0.5rem;
-  --text-4xs--line-height: 1;
-  --text-5xs: 0.4375rem;
-  --text-5xs--line-height: 1;
   --text-settings-detail: 0.75rem;
   --text-settings-detail--line-height: 1.5;
   --text-settings-heading: 1rem;
@@ -1519,12 +1515,13 @@ body[data-modal-overlay-open] [data-toasts-raised] [data-sonner-toaster] {
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-title] {
-  @apply text-[13px] font-medium text-foreground;
-  line-height: 18px;
+  @apply text-sm font-medium text-foreground;
+  line-height: 1.35;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
-  @apply text-pretty text-xs text-muted-foreground;
+  @apply text-pretty text-[13px] text-muted-foreground;
+  line-height: 1.45;
 }
 
 /* Why: custom JSX toast bodies paint text-popover-foreground/80; route them through the same

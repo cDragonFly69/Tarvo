@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildAppFontFamily } from './app-font-family'
 
@@ -12,5 +14,16 @@ describe('buildAppFontFamily', () => {
     expect(buildAppFontFamily('segoe ui')).toBe(
       '"segoe ui", -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif'
     )
+  })
+})
+
+describe('global typography scale regression guard', () => {
+  it('does not re-introduce sub-10px text tokens or shrink toast titles while keeping 1.75 lucide stroke', () => {
+    const mainCss = readFileSync(resolve(__dirname, '../../assets/main.css'), 'utf8')
+    expect(mainCss).not.toContain('--text-4xs')
+    expect(mainCss).not.toContain('--text-5xs')
+    expect(mainCss).toContain(":where(svg.lucide[stroke-width='2'])")
+    expect(mainCss).toContain('stroke-width: 1.75;')
+    expect(mainCss).toContain('@apply text-sm font-medium text-foreground;')
   })
 })

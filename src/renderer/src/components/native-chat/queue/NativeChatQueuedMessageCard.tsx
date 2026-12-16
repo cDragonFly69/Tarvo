@@ -238,7 +238,7 @@ export function NativeChatQueuedMessageCard({
         {sender ? <div className="max-w-[40%] truncate">{sender}</div> : null}
         <p
           ref={measureLine}
-          className="min-w-0 flex-1 truncate text-xs text-foreground"
+          className="min-w-0 flex-1 truncate text-sm text-foreground"
           title={line}
         >
           {line}
@@ -246,7 +246,7 @@ export function NativeChatQueuedMessageCard({
         {caption ? (
           <span
             className={cn(
-              'flex min-w-0 max-w-1/2 items-center gap-1 text-2xs',
+              'flex min-w-0 max-w-1/2 items-center gap-1 text-xs',
               returned || failed ? 'text-destructive' : 'text-muted-foreground'
             )}
             title={caption}

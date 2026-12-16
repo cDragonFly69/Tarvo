@@ -27,13 +27,15 @@ const WindowRows = memo(function WindowRows({
   rows,
   renderRow,
   measureRow,
-  activeRowKey
+  activeRowKey,
+  classic = false
 }: {
   drawn: readonly NativeChatToolRunDrawnRow[]
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measureRow?: (node: HTMLDivElement | null) => void
   activeRowKey?: string
+  classic?: boolean
 }): React.ReactNode {
   const children: React.ReactNode[] = []
   let previousEnd = 0
@@ -51,8 +53,10 @@ const WindowRows = memo(function WindowRows({
           ref={measureRow}
           data-index={index}
           data-native-chat-tool-run-row={row.key}
-          data-native-chat-tool-run-active-row={row.key === activeRowKey ? '' : undefined}
-          className="native-chat-tool-run-timeline-row relative"
+          data-native-chat-tool-run-active-row={
+            !classic && row.key === activeRowKey ? '' : undefined
+          }
+          className={classic ? undefined : 'native-chat-tool-run-timeline-row relative'}
         >
           <WindowRow row={row} renderRow={renderRow} />
         </div>
@@ -69,7 +73,8 @@ export function NativeChatToolRunMembers({
   measurementKey,
   revealRowKey,
   live = false,
-  activeRowKey
+  activeRowKey,
+  classic = false
 }: {
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
@@ -77,6 +82,7 @@ export function NativeChatToolRunMembers({
   revealRowKey?: string
   live?: boolean
   activeRowKey?: string
+  classic?: boolean
 }): React.JSX.Element {
   const membersRef = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
@@ -137,21 +143,26 @@ export function NativeChatToolRunMembers({
   return (
     <div
       ref={membersRef}
-      className="native-chat-tool-run-timeline relative ml-1.75 mt-0.5 border-l-[1.5px] border-chat-code-border pl-3.25"
+      className={
+        classic
+          ? 'relative ml-1.75 mt-0.5 border-l border-chat-code-border pl-3.25'
+          : 'native-chat-tool-run-timeline relative ml-1.75 mt-0.5 border-l-[1.5px] border-chat-code-border pl-3.25'
+      }
       data-native-chat-tool-run-members
-      data-native-chat-tool-run-live={live ? 'true' : undefined}
+      data-native-chat-tool-run-live={!classic && live ? 'true' : undefined}
       onClickCapture={retainInteractedRow}
       onKeyDownCapture={retainInteractedRow}
       onFocusCapture={onFocusCapture}
       onBlurCapture={onBlurCapture}
     >
-      {live ? <span aria-hidden className="native-chat-tool-run-active-line" /> : null}
+      {!classic && live ? <span aria-hidden className="native-chat-tool-run-active-line" /> : null}
       <WindowRows
         drawn={drawn}
         rows={rows}
         renderRow={renderRow}
         measureRow={canWindow ? measureRow : undefined}
         activeRowKey={activeRowKey}
+        classic={classic}
       />
       {trailing > 0.5 ? <div aria-hidden style={{ height: trailing }} /> : null}
     </div>

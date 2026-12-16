@@ -56,7 +56,7 @@ export function NativeChatToolRunCategoryChips({
             data-native-chat-tool-run-chip={category}
             aria-label={`${label}: ${count}`}
             title={label}
-            className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-chat-code-surface px-1 py-0.5 text-2xs font-medium tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-chat-code-surface px-1.5 py-0.5 text-xs font-medium tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
           >
             <NativeChatToolRunIcon
               iconName={CATEGORY_ICON[category]}

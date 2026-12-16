@@ -12,7 +12,11 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { NativeChatThinkingGlyph } from './NativeChatThinkingGlyph'
-import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
+import {
+  NativeChatThinkingStyleContext,
+  nativeChatThinkingLabel,
+  useNativeChatThinkingStyle
+} from './native-chat-thinking-style'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import {
   NativeChatReplyRevealsContext,
@@ -72,7 +76,7 @@ export function NativeChatReasoningRow({
 
   return (
     <div
-      className="min-w-0 text-xs text-chat-foreground-faint"
+      className="min-w-0 text-sm text-chat-foreground-faint"
       data-native-chat-thinking={thinkingStyle}
     >
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
@@ -82,28 +86,36 @@ export function NativeChatReasoningRow({
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            <span className="flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]">
+            <span
+              className={
+                thinkingStyle === 'gemini'
+                  ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
+                  : 'flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]'
+              }
+            >
               <NativeChatThinkingGlyph
                 style={thinkingStyle}
                 live={streaming}
                 sparkleClassName="size-3.5"
               />
             </span>
-            <span className="min-w-0 truncate text-xs leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
+            <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
               {headline}
             </span>
             <NativeChatReasoningChevron />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent animation="height">
-          <NativeChatReplyRevealsContext.Provider value={heldReveals}>
-            <NativeChatReasoningBody
-              rowKey={disclosureKey}
-              markdown={markdown}
-              streaming={streaming}
-              savedRevision={message.journalRevision}
-            />
-          </NativeChatReplyRevealsContext.Provider>
+          <NativeChatThinkingStyleContext value={thinkingStyle}>
+            <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+              <NativeChatReasoningBody
+                rowKey={disclosureKey}
+                markdown={markdown}
+                streaming={streaming}
+                savedRevision={message.journalRevision}
+              />
+            </NativeChatReplyRevealsContext.Provider>
+          </NativeChatThinkingStyleContext>
         </CollapsibleContent>
       </Collapsible>
     </div>

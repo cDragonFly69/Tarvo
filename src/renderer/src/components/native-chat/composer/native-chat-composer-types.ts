@@ -7,6 +7,7 @@ import type { NativeChatStructuredComposerTransport } from './submit/native-chat
 import type { NativeChatComposerNotice } from './controls/native-chat-composer-notice'
 import type { NativeChatRecallSource } from '../drafts/native-chat-sent-prompt-history'
 import type { OrchestrationAgentReference } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+import type { WorkerMentionStatus } from '../../../../../shared/bots/bot-worker-mention'
 
 /** A room target `@` lists, e.g. a bot group's member or another bot from a bot's chat. */
 export type NativeChatRoomMention = {
@@ -24,6 +25,8 @@ export type NativeChatRoomMention = {
   note?: string
   /** Shown before the note, such as an agent's status. */
   noteIcon?: React.ReactNode
+  /** A worker's live state, drawn as a colored status badge after its route name. */
+  status?: WorkerMentionStatus
   /** Shown but not pickable, with this tag (a paused bot). */
   unavailable?: string
   /** The computer it runs on, as a pill on its second line, for a bot on another computer. */

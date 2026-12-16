@@ -5,10 +5,12 @@ import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-
 /** Count failures separately from calls interrupted by Stop. */
 export function NativeChatToolRunCallCounts({
   failed,
-  interrupted
+  interrupted,
+  classic = false
 }: {
   failed: number
   interrupted: number
+  classic?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   const marks = [
@@ -46,6 +48,20 @@ export function NativeChatToolRunCallCounts({
   if (marks.length === 0) {
     return null
   }
+  if (classic) {
+    return (
+      /* Keep counts outside truncation and on the first summary line so narrow panes cannot hide outcomes. */
+      <span className="flex h-[1lh] shrink-0 items-center" data-native-chat-tool-run-failures="">
+        <span
+          aria-label={marks.map((mark) => mark.label).join(', ')}
+          className="shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
+        >
+          <span aria-hidden> · </span>
+          {marks.map((mark) => mark.text).join(', ')}
+        </span>
+      </span>
+    )
+  }
   return (
     /* Keep counts outside truncation and on the summary line so narrow panes cannot hide outcomes. */
     <span className="inline-flex shrink-0 items-center gap-1" data-native-chat-tool-run-failures="">
@@ -57,8 +73,8 @@ export function NativeChatToolRunCallCounts({
           title={mark.label}
           className={
             mark.kind === 'failed'
-              ? 'inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/10 px-1.5 py-0.5 text-2xs font-medium tabular-nums text-destructive'
-              : 'inline-flex shrink-0 items-center rounded-full bg-chat-code-surface px-1.5 py-0.5 text-2xs font-medium tabular-nums text-chat-foreground-faint'
+              ? 'inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/10 px-1.5 py-0.5 text-xs font-medium tabular-nums text-destructive'
+              : 'inline-flex shrink-0 items-center rounded-full bg-chat-code-surface px-1.5 py-0.5 text-xs font-medium tabular-nums text-chat-foreground-faint'
           }
         >
           {mark.kind === 'failed' ? (
