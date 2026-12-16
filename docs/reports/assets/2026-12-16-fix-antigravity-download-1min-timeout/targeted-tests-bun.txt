@@ -1,0 +1,8 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-antigravity-download-1min-timeout
+
+
+ Test Files  16 passed (16)
+      Tests  98 passed (98)
+   Start at  21:01:28
+   Duration  26.18s (tests 98%, transform 1%, import 1%)

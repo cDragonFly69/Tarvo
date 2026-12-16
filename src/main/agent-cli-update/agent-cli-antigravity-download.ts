@@ -1,14 +1,34 @@
 // Downloads Antigravity's signed release archive with byte progress and short stall timeouts.
 
-import { createHash } from 'node:crypto'
-import { open, type FileHandle } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { fetchMainHttpClientProxied } from '../network/http-client'
+import {
+  abortError,
+  cancelBody,
+  cancelReader,
+  raceWithAbort,
+  writeAll
+} from './agent-cli-antigravity-download-cancel'
+import { isRetryableDownloadError } from './agent-cli-antigravity-download-errors'
+import {
+  createAntigravityDownloadCheckpoint,
+  parseContentRange,
+  resetAntigravityDownloadCheckpoint,
+  responseValidator,
+  type AntigravityDownloadOptions
+} from './agent-cli-antigravity-download-state'
 import {
   formatAgentCliUpdateDuration,
   type AgentCliUpdateProgressDetails,
   type AgentCliUpdateProgressStage
 } from './agent-cli-update-progress'
 import { redactAgentCliUpdateCredentials } from './agent-cli-update-redaction'
+
+export {
+  createAntigravityDownloadCheckpoint,
+  type AntigravityDownloadCheckpoint,
+  type AntigravityDownloadOptions
+} from './agent-cli-antigravity-download-state'
 
 export const ANTIGRAVITY_DIRECT_DOWNLOAD_BUDGET_MS = 8 * 60_000
 export const ANTIGRAVITY_MAX_DOWNLOAD_ATTEMPTS = 2
@@ -17,7 +37,6 @@ export const ANTIGRAVITY_UPDATE_RETRY_HINT =
   'Check your network or proxy settings, then try again or run `agy update` in a terminal.'
 const DOWNLOAD_CONNECT_TIMEOUT_MS = 30_000
 const DOWNLOAD_STALL_TIMEOUT_MS = 60_000
-const CANCEL_TIMEOUT_MS = 1_000
 const PROGRESS_BYTES_STEP = 1024 * 1024
 const PROGRESS_TIME_STEP_MS = 1_000
 
@@ -31,128 +50,9 @@ export type AntigravityDownloadResult =
   | { ok: true; digest: string }
   | { ok: false; retryable: boolean; output: string }
 
-function errorSignalText(error: unknown, depth = 0): string {
-  if (depth > 3 || error === null || error === undefined) {
-    return ''
-  }
-  if (typeof error === 'string') {
-    return error
-  }
-  if (typeof error === 'object') {
-    const parts = [String(error)]
-    if ('name' in error && typeof error.name === 'string') {
-      parts.push(error.name)
-    }
-    if ('message' in error && typeof error.message === 'string') {
-      parts.push(error.message)
-    }
-    if ('code' in error && typeof error.code === 'string') {
-      parts.push(error.code)
-    }
-    if ('cause' in error) {
-      parts.push(errorSignalText(error.cause, depth + 1))
-    }
-    return parts.join(' ')
-  }
-  return String(error)
-}
-
-function isRetryableDownloadError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return true
-  }
-  if (error.name === 'AbortError' || error.name === 'TimeoutError') {
-    return true
-  }
-  const text = errorSignalText(error)
-  return /aborted|timeout|timed out|econnreset|etimedout|econnrefused|enotfound|econnaborted|ehostunreach|enetunreach|eai_again|epipe|terminated|other side closed|premature close|socket hang up|unexpected end|unexpected eof|closed before|connection closed|fetch failed|net::err_|socket|network|ended early|truncated|und_err_|err_stream_premature_close/i.test(
-    text
-  )
-}
-
-function abortError(): Error {
-  return new DOMException('Aborted', 'AbortError')
-}
-
-async function cancelWithTimeout(cancel: () => Promise<unknown>): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    const pending = cancel()
-    await Promise.race([
-      Promise.resolve(pending).catch(() => undefined),
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, CANCEL_TIMEOUT_MS)
-      })
-    ])
-  } catch {
-    // Cancellation is best-effort and bounded.
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-function cancelBody(body: ReadableStream<Uint8Array> | null | undefined): Promise<void> {
-  if (!body || body.locked) {
-    return Promise.resolve()
-  }
-  return cancelWithTimeout(() => body.cancel())
-}
-
-function cancelReader(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<void> {
-  return cancelWithTimeout(() => reader.cancel())
-}
-
-async function writeAll(file: FileHandle, value: Uint8Array): Promise<void> {
-  let offset = 0
-  while (offset < value.byteLength) {
-    const { bytesWritten } = await file.write(value, offset, value.byteLength - offset)
-    offset += bytesWritten
-  }
-}
-
-/** Rejects as soon as the signal aborts even if an underlying fetch or stream ignores it. */
-function raceWithAbort<T>(
-  promise: Promise<T>,
-  signal: AbortSignal,
-  onLateValue?: (value: T) => void
-): Promise<T> {
-  const deliverLate = (value: T): void => {
-    try {
-      onLateValue?.(value)
-    } catch {
-      // Late cancellation must never surface as an unhandled rejection.
-    }
-  }
-  if (signal.aborted) {
-    void promise.then(deliverLate, () => undefined)
-    return Promise.reject(abortError())
-  }
-  return new Promise<T>((resolve, reject) => {
-    let settled = false
-    const onAbort = (): void => {
-      settled = true
-      reject(abortError())
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-    promise.then(
-      (value) => {
-        signal.removeEventListener('abort', onAbort)
-        if (settled || signal.aborted) {
-          deliverLate(value)
-          return
-        }
-        settled = true
-        resolve(value)
-      },
-      (error: unknown) => {
-        signal.removeEventListener('abort', onAbort)
-        if (!settled) {
-          settled = true
-          reject(error)
-        }
-      }
-    )
-  })
+async function clearPartialArchive(archivePath: string): Promise<void> {
+  const handle = await open(archivePath, 'w').catch(() => undefined)
+  await handle?.close().catch(() => undefined)
 }
 
 export async function downloadAntigravityArchive(
@@ -160,15 +60,30 @@ export async function downloadAntigravityArchive(
   archivePath: string,
   fallbackTotalBytes: number,
   attemptTimeoutMs: number,
-  onProgress: AntigravityUpdateProgress
+  onProgress: AntigravityUpdateProgress,
+  options: AntigravityDownloadOptions = {}
 ): Promise<AntigravityDownloadResult> {
+  const checkpoint = options.checkpoint ?? createAntigravityDownloadCheckpoint()
+  let resumeFrom = checkpoint.bytes
   const controller = new AbortController()
   let timeoutReason: 'stalled' | 'connect' | 'total' | undefined
   const connectTimeoutMs = Math.min(DOWNLOAD_CONNECT_TIMEOUT_MS, attemptTimeoutMs)
   let stallTimer: ReturnType<typeof setTimeout> | undefined
+  let connectTimer: ReturnType<typeof setTimeout> | undefined
   const clearStallTimer = (): void => {
     clearTimeout(stallTimer)
     stallTimer = undefined
+  }
+  const clearConnectTimer = (): void => {
+    clearTimeout(connectTimer)
+    connectTimer = undefined
+  }
+  const armConnectTimer = (): void => {
+    clearConnectTimer()
+    connectTimer = setTimeout(() => {
+      timeoutReason ??= 'connect'
+      controller.abort()
+    }, connectTimeoutMs)
   }
   const armStallTimer = (): void => {
     clearStallTimer()
@@ -181,23 +96,42 @@ export async function downloadAntigravityArchive(
     timeoutReason ??= 'total'
     controller.abort()
   }, attemptTimeoutMs)
-  const connectTimer = setTimeout(() => {
-    timeoutReason ??= 'connect'
-    controller.abort()
-  }, connectTimeoutMs)
+  armConnectTimer()
   let responseBody: ReadableStream<Uint8Array> | null = null
   try {
-    const response = await raceWithAbort(
-      fetchMainHttpClientProxied(url, {
-        redirect: 'follow',
-        signal: controller.signal
-      }),
-      controller.signal,
-      (lateResponse) => {
-        void cancelBody(lateResponse.body)
+    let response: Response
+    let rangeRestarted = false
+    for (;;) {
+      const requestHeaders: Record<string, string> = { 'Accept-Encoding': 'identity' }
+      if (resumeFrom > 0) {
+        requestHeaders.Range = `bytes=${resumeFrom}-`
+        if (checkpoint.validator) {
+          requestHeaders['If-Range'] = checkpoint.validator
+        }
       }
-    )
-    clearTimeout(connectTimer)
+      response = await raceWithAbort(
+        fetchMainHttpClientProxied(url, {
+          redirect: 'follow',
+          signal: controller.signal,
+          headers: requestHeaders
+        }),
+        controller.signal,
+        (lateResponse) => {
+          void cancelBody(lateResponse.body)
+        }
+      )
+      clearConnectTimer()
+      if (resumeFrom > 0 && response.status === 416 && !rangeRestarted) {
+        await cancelBody(response.body)
+        await clearPartialArchive(archivePath)
+        resetAntigravityDownloadCheckpoint(checkpoint)
+        resumeFrom = 0
+        rangeRestarted = true
+        armConnectTimer()
+        continue
+      }
+      break
+    }
     if (!response.ok || !response.body) {
       await cancelBody(response.body)
       return {
@@ -208,26 +142,59 @@ export async function downloadAntigravityArchive(
     }
     responseBody = response.body
     armStallTimer()
+    const contentRange =
+      response.status === 206 ? parseContentRange(response.headers.get('content-range')) : null
+    if (response.status === 206 && (!contentRange || contentRange.start !== resumeFrom)) {
+      await cancelBody(responseBody)
+      return {
+        ok: false,
+        retryable: true,
+        output: `Antigravity CLI download could not verify the partial response range. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+      }
+    }
+    if (resumeFrom > 0 && response.status !== 206) {
+      // The server ignored Range or the archive changed and sent the whole body; restart from zero.
+      resetAntigravityDownloadCheckpoint(checkpoint)
+    }
+    const validator = responseValidator(response.headers)
+    if (response.status === 206) {
+      checkpoint.validator ??= validator
+    } else {
+      checkpoint.validator = validator
+    }
+    const offset = response.status === 206 ? resumeFrom : 0
+    const hash = checkpoint.hash
     const headerLength = Number(response.headers.get('content-length') ?? 0)
     const contentEncoding = response.headers.get('content-encoding')?.trim().toLowerCase()
     const identityEncoding = !contentEncoding || contentEncoding === 'identity'
-    const declaredBytes =
+    const responseLength =
       identityEncoding && Number.isFinite(headerLength) && headerLength > 0 ? headerLength : 0
-    const totalBytes = declaredBytes > 0 ? declaredBytes : fallbackTotalBytes
+    const declaredRemainingBytes = contentRange
+      ? responseLength > 0
+        ? responseLength
+        : contentRange.end - contentRange.start + 1
+      : responseLength
+    const totalBytes =
+      contentRange?.total ??
+      (declaredRemainingBytes > 0 ? offset + declaredRemainingBytes : fallbackTotalBytes)
     const bytesDetails = (received: number): AgentCliUpdateProgressDetails => ({
       downloadedBytes: received,
       ...(totalBytes > 0 ? { totalBytes } : {})
     })
-    const hash = createHash('sha512')
+    const percentFor = (bytes: number): number =>
+      totalBytes > 0 ? Math.min(86, 8 + Math.round((bytes / totalBytes) * 78)) : 8
     const reader = responseBody.getReader()
     try {
-      const file = await open(archivePath, 'w')
+      const file = await open(archivePath, offset > 0 ? 'r+' : 'w')
       try {
+        if (offset > 0) {
+          await file.truncate(offset)
+        }
         let received = 0
-        let lastReportedPercent = 8
-        let lastReportedBytes = 0
+        let lastReportedPercent = percentFor(offset)
+        let lastReportedBytes = offset
         let lastReportedAt = Date.now()
-        onProgress(8, 'downloading', bytesDetails(0))
+        onProgress(lastReportedPercent, 'downloading', bytesDetails(offset))
         while (true) {
           const { done, value } = await raceWithAbort(reader.read(), controller.signal)
           if (done) {
@@ -237,35 +204,45 @@ export async function downloadAntigravityArchive(
             continue
           }
           armStallTimer()
+          await writeAll(file, value, offset + received)
           hash.update(value)
-          await writeAll(file, value)
+          received += value.byteLength
+          checkpoint.bytes = offset + received
           if (controller.signal.aborted) {
             throw abortError()
           }
-          received += value.byteLength
-          const nextPercent =
-            totalBytes > 0 ? Math.min(86, 8 + Math.round((received / totalBytes) * 78)) : 8
+          const receivedTotal = offset + received
+          const nextPercent = percentFor(receivedTotal)
           const now = Date.now()
           if (
             nextPercent > lastReportedPercent ||
-            received - lastReportedBytes >= PROGRESS_BYTES_STEP ||
+            receivedTotal - lastReportedBytes >= PROGRESS_BYTES_STEP ||
             now - lastReportedAt >= PROGRESS_TIME_STEP_MS
           ) {
             lastReportedPercent = Math.max(lastReportedPercent, nextPercent)
-            lastReportedBytes = received
+            lastReportedBytes = receivedTotal
             lastReportedAt = now
-            onProgress(lastReportedPercent, 'downloading', bytesDetails(received))
+            onProgress(lastReportedPercent, 'downloading', bytesDetails(receivedTotal))
           }
         }
         clearStallTimer()
-        if (declaredBytes > 0 && received < declaredBytes) {
+        if (declaredRemainingBytes > 0 && received < declaredRemainingBytes) {
           throw new Error(
-            `Antigravity CLI download ended early after ${received} of ${declaredBytes} bytes. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+            `Antigravity CLI download ended early after ${offset + received} of ${offset + declaredRemainingBytes} bytes. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
           )
         }
-        const finalPercent =
-          totalBytes > 0 ? Math.min(86, 8 + Math.round((received / totalBytes) * 78)) : 8
-        onProgress(finalPercent, 'downloading', bytesDetails(received))
+        const receivedTotal = offset + received
+        if (contentRange && receivedTotal < contentRange.total) {
+          throw new Error(
+            `Antigravity CLI download ended early after ${receivedTotal} of ${contentRange.total} bytes. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+          )
+        }
+        if (contentRange && receivedTotal > contentRange.total) {
+          throw new Error(
+            `Antigravity CLI download exceeded its expected size (${receivedTotal} of ${contentRange.total} bytes). ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+          )
+        }
+        onProgress(percentFor(receivedTotal), 'downloading', bytesDetails(receivedTotal))
       } finally {
         await file.close().catch(() => undefined)
       }
@@ -288,7 +265,14 @@ export async function downloadAntigravityArchive(
         : timeoutReason === 'connect'
           ? `Antigravity CLI download could not connect within ${formatAgentCliUpdateDuration(connectTimeoutMs)}. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
           : timeoutReason === 'total'
-            ? `Antigravity CLI download timed out after ${formatAgentCliUpdateDuration(attemptTimeoutMs)}. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
+            ? `Antigravity CLI download timed out after ${formatAgentCliUpdateDuration(
+                Math.max(
+                  attemptTimeoutMs,
+                  options.downloadStartedAt === undefined
+                    ? 0
+                    : Date.now() - options.downloadStartedAt
+                )
+              )}. ${ANTIGRAVITY_UPDATE_RETRY_HINT}`
             : redactAgentCliUpdateCredentials(error)
     return {
       ok: false,
@@ -296,7 +280,7 @@ export async function downloadAntigravityArchive(
       output
     }
   } finally {
-    clearTimeout(connectTimer)
+    clearConnectTimer()
     clearStallTimer()
     clearTimeout(totalTimer)
   }

@@ -247,3 +247,23 @@ test('bridge network switches native routes to the capture endpoint but never ov
   })
   expect(preferCaptureBridgeDecision({ mode: 'native' }, undefined)).toEqual({ mode: 'native' })
 })
+
+test('treats a pure SOCKS system proxy as unsupported capture upstream instead of direct', () => {
+  expect(
+    selectCaptureUpstreamPolicy({
+      proxySettings: null,
+      env: {},
+      systemProxy: {
+        kind: 'environment',
+        omittedBypassRules: 0,
+        env: {
+          ALL_PROXY: 'socks5://127.0.0.1:1080',
+          all_proxy: 'socks5://127.0.0.1:1080',
+          NO_PROXY: '',
+          no_proxy: ''
+        }
+      },
+      targetProtocol: 'https'
+    })
+  ).toEqual({ kind: 'unsupported', reason: 'unsupported-proxy-scheme' })
+})

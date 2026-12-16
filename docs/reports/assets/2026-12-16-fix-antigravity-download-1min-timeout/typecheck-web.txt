@@ -1,0 +1,2 @@
+$ npx tsc -p config/tsconfig.web.json --noEmit --composite false
+exit code: 0 (no diagnostics)

@@ -7,6 +7,7 @@ import {
   ANTIGRAVITY_MAX_DOWNLOAD_ATTEMPTS,
   ANTIGRAVITY_RETRY_DELAY_MS,
   ANTIGRAVITY_UPDATE_RETRY_HINT,
+  createAntigravityDownloadCheckpoint,
   downloadAntigravityArchive,
   type AntigravityDownloadResult,
   type AntigravityUpdateProgress
@@ -95,6 +96,8 @@ export async function updateAntigravityOwnCli(
     )
     const directDeadline = Date.now() + directBudgetMs
     const fallbackTotalBytes = pin.archiveBytes ?? 0
+    const downloadStartedAt = Date.now()
+    const checkpoint = createAntigravityDownloadCheckpoint()
     let downloadResult: AntigravityDownloadResult = {
       ok: false,
       retryable: true,
@@ -110,21 +113,35 @@ export async function updateAntigravityOwnCli(
         }
         break
       }
-      onProgress(8, 'downloading', {
-        downloadedBytes: 0,
-        ...(fallbackTotalBytes > 0 ? { totalBytes: fallbackTotalBytes } : {})
-      })
+      if (checkpoint.bytes === 0) {
+        onProgress(8, 'downloading', {
+          downloadedBytes: 0,
+          ...(fallbackTotalBytes > 0 ? { totalBytes: fallbackTotalBytes } : {})
+        })
+      } else if (fallbackTotalBytes > 0) {
+        const resumedPercent = Math.min(
+          86,
+          8 + Math.round((checkpoint.bytes / fallbackTotalBytes) * 78)
+        )
+        onProgress(resumedPercent, 'downloading', {
+          downloadedBytes: checkpoint.bytes,
+          totalBytes: fallbackTotalBytes
+        })
+      }
       downloadResult = await downloadAntigravityArchive(
         pin.url,
         archivePath,
         fallbackTotalBytes,
         remainingMs,
-        onProgress
+        onProgress,
+        {
+          checkpoint,
+          ...(attempt > 1 ? { downloadStartedAt } : {})
+        }
       )
       if (downloadResult.ok) {
         break
       }
-      await rm(archivePath, { force: true }).catch(() => undefined)
       if (!downloadResult.retryable) {
         return { ok: false, output: downloadResult.output }
       }

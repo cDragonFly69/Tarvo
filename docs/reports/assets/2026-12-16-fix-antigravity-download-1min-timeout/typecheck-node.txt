@@ -1,0 +1,2 @@
+$ npx tsc -p config/tsconfig.node.json --noEmit
+exit code: 0 (no diagnostics)

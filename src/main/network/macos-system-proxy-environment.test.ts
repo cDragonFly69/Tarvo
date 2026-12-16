@@ -74,6 +74,30 @@ describe('macOS CLI proxy policy', () => {
     })
   })
 
+  it('discovers a pure SOCKS5 system proxy without HTTP or HTTPS proxy settings', () => {
+    const socksOnly = `<dictionary> {
+  SOCKSEnable : 1
+  SOCKSProxy : 127.0.0.1
+  SOCKSPort : 7890
+}`
+    expect(parseMacosSystemProxyEnvironment(socksOnly)).toEqual({
+      kind: 'environment',
+      omittedBypassRules: 0,
+      env: {
+        ALL_PROXY: 'socks5://127.0.0.1:7890',
+        all_proxy: 'socks5://127.0.0.1:7890',
+        NO_PROXY: '',
+        no_proxy: ''
+      }
+    })
+    expect(
+      parseMacosSystemProxyEnvironment(`<dictionary> {
+  SOCKSEnable : 1
+  SOCKSProxy : 127.0.0.1
+}`)
+    ).toEqual({ kind: 'unsupported', reason: 'invalid' })
+  })
+
   it('preserves every explicit proxy spelling and empty override before reading system policy', async () => {
     const unexpectedRead = async (): Promise<never> => {
       throw new Error('System policy must not be read')
