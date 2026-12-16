@@ -1,7 +1,7 @@
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
-import { ArrowUp, CornerDownRight, ListEnd, Square, Play, Save } from 'lucide-react'
+import { ArrowUp, CornerDownRight, ListEnd, Play, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -63,7 +63,6 @@ export type NativeChatComposerActionsProps = {
   focusComposer?: () => void
   /** Present while the composer is in goal mode; the chip calls it to leave. */
   onExitGoalMode?: () => void
-  /** Absent until the session has reported or the transcript can estimate. */
   /** The chat's agent, whose permission modes the picker describes. */
   agent?: string
   translationControl?: React.ReactNode
@@ -197,11 +196,11 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       onClick={handleCriticalAction}
     >
       {resumes ? (
-        <Play className="size-4 fill-current" />
+        <Play className="size-3.5 fill-current" />
       ) : stops ? (
-        <Square className="size-3.5 fill-current" />
+        <span className="block size-2.5 rounded-[2.5px] bg-current" aria-hidden="true" />
       ) : (
-        <ArrowUp className="size-4" strokeWidth={2.25} />
+        <ArrowUp className="size-3.75" strokeWidth={1.95} />
       )}
     </NativeChatComposerPrimaryButton>
   )
@@ -226,20 +225,10 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     )
   }
 
+  // Model stays in the trailing toolbar beside the other chat controls; it is never moved to the leading "+".
   const left: NativeChatComposerControl[] = [
     { id: 'attach', priority: 6, content: attach },
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
-    {
-      id: 'permissions',
-      priority: 5,
-      content: (
-        <NativeChatComposerPermissionPicker
-          surface={sessionOptionsSurface}
-          snapshot={sessionOptionsSnapshot}
-          {...(agent ? { agent } : {})}
-        />
-      )
-    },
     ...(agent === 'claude'
       ? [
           {
@@ -259,7 +248,35 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             overflow: () => <DshPurgeChip agent={agent} />
           }
         ]
-      : []),
+      : [])
+  ]
+  const right: NativeChatComposerControl[] = [
+    {
+      id: 'model',
+      content: (
+        <NativeChatSessionOptionPickers
+          localSessionId={localSessionId}
+          agent={agent}
+          hideWhenEmpty={launchPrompt}
+          surface={sessionOptionsSurface}
+          snapshot={sessionOptionsSnapshot}
+          isWorking={isWorking}
+          pickerRequest={sessionOptionsPickerRequest}
+          focusComposer={focusComposer}
+        />
+      )
+    },
+    {
+      id: 'permissions',
+      priority: 5,
+      content: (
+        <NativeChatComposerPermissionPicker
+          surface={sessionOptionsSurface}
+          snapshot={sessionOptionsSnapshot}
+          {...(agent ? { agent } : {})}
+        />
+      )
+    },
     ...(translationControl
       ? [
           {
@@ -298,24 +315,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             )
           }
         ]
-      : [])
-  ]
-  const right: NativeChatComposerControl[] = [
-    {
-      id: 'model',
-      content: (
-        <NativeChatSessionOptionPickers
-          localSessionId={localSessionId}
-          agent={agent}
-          hideWhenEmpty={launchPrompt}
-          surface={sessionOptionsSurface}
-          snapshot={sessionOptionsSnapshot}
-          isWorking={isWorking}
-          pickerRequest={sessionOptionsPickerRequest}
-          focusComposer={focusComposer}
-        />
-      )
-    },
+      : []),
     { id: 'dictation', priority: 2, content: dictation },
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]

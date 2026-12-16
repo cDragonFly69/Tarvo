@@ -221,7 +221,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       paneKey,
       structuredTransport
     })
-    const contextUsageSummary = useNativeChatContextUsageSummary(structuredTransport)
+    const contextUsage = useNativeChatContextUsageSummary(structuredTransport)
     const translation = useNativeChatComposerTranslation(structuredTransport, draftScopeKey)
 
     const sendStructured = useNativeChatRoomSend(
@@ -360,7 +360,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const ws = { terminalTabId, structuredTransport, isWorking }
     const ring = Boolean(editSession || launchPrompt)
     const workspaceFooter = (
-      <NativeChatComposerWorkspace {...ws} contextUsage={contextUsageSummary} ring={ring} />
+      <NativeChatComposerWorkspace {...ws} contextUsage={contextUsage} ring={ring} />
     )
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>

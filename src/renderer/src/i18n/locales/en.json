@@ -632,6 +632,7 @@
     "translating": "Translating…",
     "cancelTranslation": "Cancel translation",
     "enabled": "Translation on",
+    "outgoingPair": "ZH → EN",
     "disabled": "Translation off",
     "sentTranslation": "Sent translation",
     "profileName": "Configuration name",
@@ -23282,6 +23283,7 @@
       },
       "contextUsage": {
         "label": "Context {{used}} of {{window}} tokens, {{percent}}% used",
+        "metricLabel": "Context {{percent}}%",
         "title": "Context window:",
         "percentUsed": "{{percent}}% used ({{remaining}}% left)",
         "tokenSummary": "{{used}} tokens used, {{window}} total",

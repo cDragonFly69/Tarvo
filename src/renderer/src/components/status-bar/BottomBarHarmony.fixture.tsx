@@ -53,7 +53,7 @@ const worktree: Worktree = {
 function ComposerShell({ children }: { children: ReactNode }): React.JSX.Element {
   return (
     <div className="native-chat-appearance flex min-h-0 flex-1 flex-col justify-end bg-chat-pane">
-      <div className="native-chat-composer-gutter pt-2 pb-3">
+      <div className="native-chat-composer-gutter pt-2 pb-1.5">
         <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
           <div className="rounded-2xl border border-chat-composer-border bg-chat-composer-surface p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
             <div className="px-2 py-1 text-sm text-chat-foreground-faint">

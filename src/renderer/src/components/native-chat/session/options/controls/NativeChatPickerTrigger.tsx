@@ -138,10 +138,11 @@ export function NativeChatPickerTrigger({
   const chevron = (
     <ChevronDown
       aria-hidden
-      strokeWidth={model ? 2.75 : 2}
+      data-model-trigger-chevron={model ? '' : undefined}
+      strokeWidth={model ? 1.75 : 2}
       className={cn(
-        'transition-transform group-aria-expanded/model-trigger:rotate-180 motion-reduce:transition-none',
-        model ? 'size-3.5' : 'size-2.5'
+        'shrink-0 transition-transform group-aria-expanded/model-trigger:rotate-180 motion-reduce:transition-none',
+        model ? 'size-3.5 self-center' : 'size-2.5'
       )}
     />
   )
@@ -157,10 +158,7 @@ export function NativeChatPickerTrigger({
             data-model-picked={model?.picked}
             aria-label={props.accessibleName}
             aria-disabled={props.disabled || undefined}
-            className={cn(
-              'group/model-trigger min-w-0 max-w-full shrink',
-              model ? 'h-auto min-h-9' : 'max-w-40'
-            )}
+            className={cn('group/model-trigger min-w-0 max-w-full shrink', !model && 'max-w-40')}
             onClick={(event) => {
               if (props.disabled) {
                 event.preventDefault()
@@ -182,38 +180,33 @@ export function NativeChatPickerTrigger({
             {model ? (
               <>
                 {props.icon}
-                <span data-model-trigger-body="" className="ms-1.5 flex min-w-0 flex-col gap-0.5">
-                  <span className="flex min-w-0 items-baseline gap-1.5">
-                    <span data-model-trigger-name="" translate="no">
-                      {props.label}
-                    </span>
-                    {model.effortLabel ? (
-                      <AutoMarqueeText
-                        text={model.effortLabel}
-                        slot="effort"
-                        effortTier={effortTier}
-                        className="shrink-0 whitespace-nowrap font-normal text-muted-foreground"
-                      />
-                    ) : null}
-                    {model.fast ? (
-                      <Zap
-                        aria-hidden
-                        data-model-trigger-fast="on"
-                        className="size-3 shrink-0 self-center text-amber-500"
-                        strokeWidth={2.25}
-                      />
-                    ) : null}
+                <span data-model-trigger-body="" className="flex min-w-0 items-baseline gap-1">
+                  <span data-model-trigger-name="" translate="no">
+                    {props.label}
                   </span>
-                  {(model.sourceLabel || (!model.effortLabel && model.detail)) && (
-                    <span data-model-trigger-detail="" className="flex w-full min-w-0 items-center">
-                      {model.sourceLabel ? (
-                        <AutoMarqueeText text={model.sourceLabel} slot="source" />
-                      ) : (
-                        <AutoMarqueeText text={model.detail} slot="detail" />
-                      )}
-                    </span>
-                  )}
+                  {model.effortLabel ? (
+                    <AutoMarqueeText
+                      text={model.effortLabel}
+                      slot="effort"
+                      effortTier={effortTier}
+                      className="shrink-0 whitespace-nowrap font-normal"
+                    />
+                  ) : null}
+                  {model.fast ? (
+                    <Zap
+                      aria-hidden
+                      data-model-trigger-fast="on"
+                      className="size-3 shrink-0 self-center text-amber-500"
+                      strokeWidth={2.25}
+                    />
+                  ) : null}
                 </span>
+                {chevron}
+                {model.detail ? (
+                  <span data-model-trigger-detail="" className="sr-only">
+                    {model.detail}
+                  </span>
+                ) : null}
               </>
             ) : (
               <>

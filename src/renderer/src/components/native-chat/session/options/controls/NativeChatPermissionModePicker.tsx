@@ -1,7 +1,14 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
 import { memo } from 'react'
-import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
+import {
+  ChevronDown,
+  PencilRuler,
+  Settings2,
+  ShieldAlert,
+  ShieldCheck,
+  type LucideIcon
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -37,13 +44,15 @@ export function NativeChatPermissionModeName(props: {
   mode: AgentChatPermissionMode
   truncate?: boolean
   label?: string
+  /** The composer badge keeps one shield silhouette while its label names the mode. */
+  icon?: LucideIcon
 }): React.JSX.Element {
   const t = useTranslate()
-  const Icon = NATIVE_CHAT_PERMISSION_MODE_ICONS[props.mode]
+  const Icon = props.icon ?? NATIVE_CHAT_PERMISSION_MODE_ICONS[props.mode]
   const label = props.label ?? nativeChatPermissionModeLabel(props.mode, t)
   const body = (
     <>
-      <Icon className="size-3.5 shrink-0" aria-hidden />
+      <Icon className="size-4 shrink-0" aria-hidden />
       {props.truncate ? (
         <span data-composer-label className="truncate">
           {label}
@@ -96,8 +105,8 @@ export type NativeChatPermissionModePickerProps = {
   agent?: string | null
   disabled?: boolean
   currentLabel?: string
-  /** `icon` is the composer pill: the mode's icon alone, named by its tooltip. */
-  appearance?: 'icon' | 'compact' | 'form'
+  /** `icon` names the mode by tooltip alone; `badge` is the composer's icon, name and chevron. */
+  appearance?: 'icon' | 'badge' | 'compact' | 'form'
   activeValue?: string
   onSelect: (mode: AgentChatPermissionMode) => void
   /** A first choice that sets no mode; shown as current while `current` is absent. */
@@ -183,9 +192,11 @@ function NativeChatPermissionModePickerInner({
         : null
   // The icon-only pill shows no name, so its tooltip always names the mode before any hint.
   const iconOnly = appearance === 'icon'
+  const badge = appearance === 'badge'
   const TriggerIcon = isAgentChatPermissionMode(shown)
     ? NATIVE_CHAT_PERMISSION_MODE_ICONS[shown]
     : Icon
+  const BadgeIcon = shown === 'full-access' ? ShieldAlert : ownPlan ? PencilRuler : ShieldCheck
   return (
     <DropdownMenu>
       <Tooltip>
@@ -196,11 +207,15 @@ function NativeChatPermissionModePickerInner({
               variant={
                 appearance === 'form'
                   ? 'outline'
-                  : shown === 'full-access'
-                    ? 'ghost-warning'
-                    : 'ghost'
+                  : badge
+                    ? shown === 'full-access'
+                      ? 'composer-permission-warning'
+                      : 'composer-permission'
+                    : shown === 'full-access'
+                      ? 'ghost-warning'
+                      : 'ghost'
               }
-              size={iconOnly ? 'icon' : 'toolbar'}
+              size={iconOnly ? 'icon' : badge ? 'composer-badge' : 'toolbar'}
               aria-label={
                 // An unrecognized value falls back to the title, which must not be said twice.
                 described === title
@@ -225,14 +240,25 @@ function NativeChatPermissionModePickerInner({
               {iconOnly ? (
                 <TriggerIcon className="size-4 shrink-0" aria-hidden />
               ) : isAgentChatPermissionMode(shown) ? (
-                <NativeChatPermissionModeName mode={shown} label={label} truncate />
+                <NativeChatPermissionModeName
+                  mode={shown}
+                  label={label}
+                  truncate
+                  icon={badge ? BadgeIcon : undefined}
+                />
               ) : (
                 <>
-                  <Icon className="size-3.5 shrink-0" aria-hidden />
-                  <span className="truncate">{label}</span>
+                  {badge ? (
+                    <BadgeIcon className="size-4 shrink-0" aria-hidden />
+                  ) : (
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                  )}
+                  <span data-composer-label="" className="truncate">
+                    {label}
+                  </span>
                 </>
               )}
-              {iconOnly ? null : <ChevronDown className="size-3" />}
+              {iconOnly ? null : <ChevronDown aria-hidden className="size-3 shrink-0 opacity-70" />}
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -243,9 +269,9 @@ function NativeChatPermissionModePickerInner({
           className="max-w-(--radix-tooltip-content-available-width)"
         >
           <span className="block max-w-72 break-words">
-            {iconOnly ? described : (hintLabel ?? described)}
+            {iconOnly || badge ? described : (hintLabel ?? described)}
           </span>
-          {iconOnly && hintLabel ? (
+          {(iconOnly || badge) && hintLabel ? (
             <span className="block max-w-72 break-words opacity-70">{hintLabel}</span>
           ) : null}
         </TooltipContent>
@@ -318,7 +344,7 @@ export function NativeChatComposerPermissionPicker({
     <NativeChatPermissionModePicker
       current={current}
       reported={descriptor.kind.reportedValue}
-      appearance="icon"
+      appearance="badge"
       modes={modes}
       activeValue={descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined}
       agent={agent ?? descriptor.kind.settingsAgent ?? null}

@@ -13,6 +13,10 @@ const RING_SIZE = 16
 const RING_STROKE = 2
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+const METRIC_RING_SIZE = 13
+const METRIC_RING_STROKE = 1.7
+const METRIC_RING_RADIUS = (METRIC_RING_SIZE - METRIC_RING_STROKE) / 2
+const METRIC_RING_CIRCUMFERENCE = 2 * Math.PI * METRIC_RING_RADIUS
 /** Long enough that a pointer crossing the ring toward dictation doesn't flash the card. */
 const HOVER_OPEN_DELAY_MS = 150
 /** Long enough for the pointer to cross the gap between the ring and the card. */
@@ -93,12 +97,19 @@ function ContextUsageRowList({
 
 /** Composer ring for context-window usage; hover, click, tap, or Enter shows the provider's breakdown. */
 export function NativeChatContextUsageRing({
-  usage
+  usage,
+  compact = false
 }: {
   usage: NativeChatContextUsageSummary
+  /** Fits the composer's micro-metrics row: a 13px ring with its percentage beside it. */
+  compact?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const { filled, critical, used, window } = contextUsageRingReadout(usage)
+  const ringSize = compact ? METRIC_RING_SIZE : RING_SIZE
+  const ringStroke = compact ? METRIC_RING_STROKE : RING_STROKE
+  const ringRadius = compact ? METRIC_RING_RADIUS : RING_RADIUS
+  const ringCircumference = compact ? METRIC_RING_CIRCUMFERENCE : RING_CIRCUMFERENCE
   const remaining = String(Math.max(0, 100 - usage.percentage))
   const percent = String(usage.percentage)
   const label = t(
@@ -134,8 +145,11 @@ export function NativeChatContextUsageRing({
             aria-expanded={open}
             data-native-chat-context-usage={usage.percentage}
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
+            data-native-chat-context-usage-compact={compact ? '' : undefined}
             className={cn(
-              'icon-control flex size-5.5 items-center justify-center rounded-md text-chat-foreground-faint outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
+              compact
+                ? 'inline-flex h-6.5 shrink-0 items-center gap-1 rounded-md px-1.5 text-2xs leading-none text-chat-foreground-faint outline-none hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
+                : 'icon-control flex size-5.5 items-center justify-center rounded-md text-chat-foreground-faint outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
               critical && 'text-destructive'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.
@@ -147,33 +161,40 @@ export function NativeChatContextUsageRing({
             }}
           >
             <svg
-              width={RING_SIZE}
-              height={RING_SIZE}
-              viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+              width={ringSize}
+              height={ringSize}
+              viewBox={`0 0 ${ringSize} ${ringSize}`}
               aria-hidden="true"
-              className="-rotate-90"
+              className="-rotate-90 shrink-0"
             >
               <circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
+                cx={ringSize / 2}
+                cy={ringSize / 2}
+                r={ringRadius}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={RING_STROKE}
+                strokeWidth={ringStroke}
                 className="opacity-25"
               />
               <circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
+                cx={ringSize / 2}
+                cy={ringSize / 2}
+                r={ringRadius}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={RING_STROKE}
+                strokeWidth={ringStroke}
                 strokeLinecap="round"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={RING_CIRCUMFERENCE * (1 - filled / 100)}
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringCircumference * (1 - filled / 100)}
               />
             </svg>
+            {compact ? (
+              <span className="hidden whitespace-nowrap @md:inline">
+                {t('components.native-chat.contextUsage.metricLabel', 'Context {{percent}}%', {
+                  percent
+                })}
+              </span>
+            ) : null}
           </button>
         </PopoverTrigger>
         <PopoverContent
