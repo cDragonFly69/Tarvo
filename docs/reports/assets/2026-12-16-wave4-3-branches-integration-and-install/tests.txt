@@ -1,0 +1,26 @@
+== smoke test
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:54:59
+   Duration  5.28s (transform 67%, import 30%, tests 2%, environment 1%)
+
+SMOKE_EXIT=0
+== targeted tests
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  16 passed (16)
+      Tests  114 passed (114)
+   Start at  18:55:08
+   Duration  16.11s (tests 47%, import 25%, transform 25%, environment 2%, setup 1%)
+
+     Import  |bun| 4853 modules were evaluated 16241 times · 6.67s total, 45% of tracked time
+             ~1.67s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+TESTS_EXIT=0

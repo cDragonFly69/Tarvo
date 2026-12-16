@@ -1,0 +1,22 @@
+== rust release binary
+native/tavro-rust/.build/darwin-arm64/tavro-rust: Mach-O 64-bit executable arm64
+implemented=109 unique=109
+== installed app
+1.4.217-local.1797418370434.dd401ebd2a62
+1.4.217-local.1797418370434.dd401ebd2a62
+/Applications/Tavro.app/Contents/MacOS/Tavro:      Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+installed caps=109 unique=109
+CODESIGN_EXIT=0
+== only app copy
+lrwxr-xr-x@ 1 dragonfly  staff  23 Nov 30 00:29 /Users/dragonfly/Desktop/Tavro.app -> /Applications/Tavro.app
+/Applications/Tavro.app
+== workspace dist
+ls: dist: No such file or directory
+== build id
+[build:mac] local update version 1.4.217-local.1797418370434.dd401ebd2a62
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[mac-sign] batched signing completed in 11368ms
+  • building        target=macOS zip arch=arm64 file=dist/Tavro-1.4.217-local.1797418370434.dd401ebd2a62-arm64-mac.zip
+  • building        target=DMG arch=arm64 file=dist/Tavro-macos-arm64.dmg
+  • building block map  blockMapFile=dist/Tavro-1.4.217-local.1797418370434.dd401ebd2a62-arm64-mac.zip.blockmap
