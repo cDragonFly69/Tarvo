@@ -1,0 +1,2537 @@
+{
+  "generatedAt": "2026-12-16T06:57:48.302Z",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "theme": "dark"
+    },
+    {
+      "name": "narrow-600",
+      "width": 600,
+      "height": 760,
+      "theme": "light"
+    },
+    {
+      "name": "narrow-460",
+      "width": 460,
+      "height": 720,
+      "theme": "dark"
+    }
+  ],
+  "desktop": {
+    "light": {
+      "metrics": {
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "docScrollWidth": 1280,
+        "popover": {
+          "left": 12,
+          "top": 90,
+          "right": 772,
+          "bottom": 590,
+          "width": 760,
+          "height": 500
+        },
+        "brandCol": {
+          "left": 13,
+          "top": 91,
+          "right": 92,
+          "bottom": 515,
+          "width": 79,
+          "height": 424
+        },
+        "sourceCol": {
+          "left": 92,
+          "top": 91,
+          "right": 366,
+          "bottom": 515,
+          "width": 274,
+          "height": 424
+        },
+        "modelCol": {
+          "left": 366,
+          "top": 91,
+          "right": 771,
+          "bottom": 515,
+          "width": 405,
+          "height": 424
+        },
+        "brandRail": {
+          "rect": {
+            "left": 13,
+            "top": 91,
+            "right": 90,
+            "bottom": 515,
+            "width": 77,
+            "height": 424
+          },
+          "overflowY": "auto",
+          "overflowX": "hidden",
+          "scrollHeight": 629,
+          "clientHeight": 424,
+          "scrollWidth": 77,
+          "clientWidth": 77,
+          "scrollTop": 0
+        },
+        "sourceRail": {
+          "rect": {
+            "left": 92,
+            "top": 91,
+            "right": 366,
+            "bottom": 515,
+            "width": 274,
+            "height": 424
+          },
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "scrollHeight": 519,
+          "clientHeight": 424,
+          "scrollWidth": 273,
+          "clientWidth": 273,
+          "scrollTop": 0
+        },
+        "modelSearch": {
+          "rect": {
+            "left": 366,
+            "top": 91,
+            "right": 771,
+            "bottom": 145,
+            "width": 405,
+            "height": 54
+          },
+          "insideRail": false
+        },
+        "modelRail": {
+          "rect": {
+            "left": 370,
+            "top": 149,
+            "right": 767,
+            "bottom": 511,
+            "width": 397,
+            "height": 362
+          },
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "scrollHeight": 514,
+          "clientHeight": 362,
+          "scrollWidth": 397,
+          "clientWidth": 397,
+          "scrollTop": 0
+        },
+        "rows": [
+          {
+            "id": "native",
+            "name": "客户端当前配置",
+            "title": "客户端当前配置",
+            "rowRect": {
+              "left": 100,
+              "top": 123,
+              "right": 357,
+              "bottom": 177.5,
+              "width": 257,
+              "height": 54.5
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 132,
+              "right": 346,
+              "bottom": 149.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 132,
+              "right": 346,
+              "bottom": 149.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 153.5,
+              "right": 346,
+              "bottom": 168.5,
+              "width": 197,
+              "height": 15
+            },
+            "nameClientWidth": 197,
+            "nameScrollWidth": 197,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": false,
+            "typeTag": null
+          },
+          {
+            "id": "ccs-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "name": "xsj-1000",
+            "title": "xsj-1000",
+            "rowRect": {
+              "left": 100,
+              "top": 179.5,
+              "right": 357,
+              "bottom": 238.75,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 188.5,
+              "right": 306,
+              "bottom": 206,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 188.5,
+              "right": 346,
+              "bottom": 206,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 210,
+              "right": 346,
+              "bottom": 229.75,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "default"
+          },
+          {
+            "id": "ccs-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "name": "团队订阅账号 · Google Workspace 企业版（长名称截断与标题悬停验证）",
+            "title": "团队订阅账号 · Google Workspace 企业版（长名称截断与标题悬停验证）",
+            "rowRect": {
+              "left": 100,
+              "top": 240.75,
+              "right": 357,
+              "bottom": 300,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 249.75,
+              "right": 306,
+              "bottom": 267.25,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 249.75,
+              "right": 346,
+              "bottom": 267.25,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 271.25,
+              "right": 346,
+              "bottom": 291,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 459,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          },
+          {
+            "id": "ccs-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "name": "owner@example.com",
+            "title": "owner@example.com",
+            "rowRect": {
+              "left": 100,
+              "top": 302,
+              "right": 357,
+              "bottom": 361.25,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 311,
+              "right": 306,
+              "bottom": 328.5,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 311,
+              "right": 346,
+              "bottom": 328.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 332.5,
+              "right": 346,
+              "bottom": 352.25,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          },
+          {
+            "id": "ccs-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "name": "中转 API · Anthropic 兼容网关（备用线路）",
+            "title": "中转 API · Anthropic 兼容网关（备用线路）",
+            "rowRect": {
+              "left": 100,
+              "top": 363.25,
+              "right": 357,
+              "bottom": 422.5,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 372.25,
+              "right": 306,
+              "bottom": 389.75,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 372.25,
+              "right": 346,
+              "bottom": 389.75,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 393.75,
+              "right": 346,
+              "bottom": 413.5,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 272,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-1111111111111111111111111111111111111111111111111111111111111111",
+            "name": "客户端当前配置备份账号",
+            "title": "客户端当前配置备份账号",
+            "rowRect": {
+              "left": 100,
+              "top": 424.5,
+              "right": 357,
+              "bottom": 479,
+              "width": 257,
+              "height": 54.5
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 433.5,
+              "right": 306,
+              "bottom": 451,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 433.5,
+              "right": 346,
+              "bottom": 451,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 455,
+              "right": 346,
+              "bottom": 470,
+              "width": 197,
+              "height": 15
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": false,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-2222222222222222222222222222222222222222222222222222222222222222",
+            "name": "备用 API 账号 · xsj-1000 团队线路",
+            "title": "备用 API 账号 · xsj-1000 团队线路",
+            "rowRect": {
+              "left": 100,
+              "top": 481,
+              "right": 357,
+              "bottom": 540.25,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 490,
+              "right": 306,
+              "bottom": 507.5,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 490,
+              "right": 346,
+              "bottom": 507.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 511.5,
+              "right": 346,
+              "bottom": 531.25,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 213,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-3333333333333333333333333333333333333333333333333333333333333333",
+            "name": "个人订阅账号（月度）",
+            "title": "个人订阅账号（月度）",
+            "rowRect": {
+              "left": 100,
+              "top": 542.25,
+              "right": 357,
+              "bottom": 601.5,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 551.25,
+              "right": 306,
+              "bottom": 568.75,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 551.25,
+              "right": 346,
+              "bottom": 568.75,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 572.75,
+              "right": 346,
+              "bottom": 592.5,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          }
+        ],
+        "brandItems": [
+          {
+            "brand": "openai",
+            "rect": {
+              "left": 19,
+              "top": 97,
+              "right": 84,
+              "bottom": 146.75,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "anthropic",
+            "rect": {
+              "left": 19,
+              "top": 150.75,
+              "right": 84,
+              "bottom": 200.5,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "xai",
+            "rect": {
+              "left": 19,
+              "top": 204.5,
+              "right": 84,
+              "bottom": 254.25,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "google",
+            "rect": {
+              "left": 19,
+              "top": 258.25,
+              "right": 84,
+              "bottom": 312.13,
+              "width": 65,
+              "height": 53.88
+            }
+          },
+          {
+            "brand": "deepseek",
+            "rect": {
+              "left": 19,
+              "top": 316.13,
+              "right": 84,
+              "bottom": 369.88,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "zhipu",
+            "rect": {
+              "left": 19,
+              "top": 373.88,
+              "right": 84,
+              "bottom": 427.63,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "qwen",
+            "rect": {
+              "left": 19,
+              "top": 431.63,
+              "right": 84,
+              "bottom": 485.38,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "kimi",
+            "rect": {
+              "left": 19,
+              "top": 489.38,
+              "right": 84,
+              "bottom": 543.13,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "minimax",
+            "rect": {
+              "left": 19,
+              "top": 547.13,
+              "right": 84,
+              "bottom": 600.88,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "mistral",
+            "rect": {
+              "left": 19,
+              "top": 604.88,
+              "right": 84,
+              "bottom": 658.63,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "other",
+            "rect": {
+              "left": 19,
+              "top": 662.63,
+              "right": 84,
+              "bottom": 712.38,
+              "width": 65,
+              "height": 49.75
+            }
+          }
+        ],
+        "options": [
+          {
+            "text": "GPT-5.5 Codex Preview（长名称模型换行验证）openai/gpt-5.5-codex-preview-long-model-id",
+            "rect": {
+              "left": 374,
+              "top": 181,
+              "right": 763,
+              "bottom": 234.13,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "openai/gpt-5.5-codex-preview-long-model-id",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 211,
+              "right": 731,
+              "bottom": 226.13,
+              "width": 347,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Claude Sonnet 4.5anthropic/claude-sonnet-4-5-20250929",
+            "rect": {
+              "left": 374,
+              "top": 234.13,
+              "right": 763,
+              "bottom": 287.25,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "anthropic/claude-sonnet-4-5-20250929",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 264.13,
+              "right": 753,
+              "bottom": 279.25,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Gemini 2.5 Pro Experimentalgemini-2.5-pro-exp-03-25",
+            "rect": {
+              "left": 374,
+              "top": 287.25,
+              "right": 763,
+              "bottom": 340.38,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "gemini-2.5-pro-exp-03-25",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 317.25,
+              "right": 753,
+              "bottom": 332.38,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "DeepSeek V3 0324deepseek-ai/DeepSeek-V3-0324-long-context-id",
+            "rect": {
+              "left": 374,
+              "top": 340.38,
+              "right": 763,
+              "bottom": 393.5,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "deepseek-ai/DeepSeek-V3-0324-long-context-id",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 370.38,
+              "right": 753,
+              "bottom": 385.5,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Qwen3 Coder Plusqwen/qwen3-coder-plus-2025-09-23",
+            "rect": {
+              "left": 374,
+              "top": 393.5,
+              "right": 763,
+              "bottom": 446.63,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "qwen/qwen3-coder-plus-2025-09-23",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 423.5,
+              "right": 753,
+              "bottom": 438.63,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Kimi K2 Previewmoonshotai/kimi-k2-0905-preview",
+            "rect": {
+              "left": 374,
+              "top": 446.63,
+              "right": 763,
+              "bottom": 499.75,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "moonshotai/kimi-k2-0905-preview",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 476.63,
+              "right": 753,
+              "bottom": 491.75,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "GLM-4.6zai-org/GLM-4.6-FP8",
+            "rect": {
+              "left": 374,
+              "top": 499.75,
+              "right": 763,
+              "bottom": 552.88,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "zai-org/GLM-4.6-FP8",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 529.75,
+              "right": 753,
+              "bottom": 544.88,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Grok 4 Fast Reasoningx-ai/grok-4-fast-reasoning",
+            "rect": {
+              "left": 374,
+              "top": 552.88,
+              "right": 763,
+              "bottom": 606,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "x-ai/grok-4-fast-reasoning",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 582.88,
+              "right": 753,
+              "bottom": 598,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Mistral Large 2mistralai/mistral-large-2411",
+            "rect": {
+              "left": 374,
+              "top": 606,
+              "right": 763,
+              "bottom": 659.13,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "mistralai/mistral-large-2411",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 636,
+              "right": 753,
+              "bottom": 651.13,
+              "width": 369,
+              "height": 15.13
+            }
+          }
+        ]
+      },
+      "scroll": {
+        "brand": {
+          "scrollTop": 205,
+          "maxScroll": 205,
+          "railRect": {
+            "left": 13,
+            "top": 91,
+            "right": 90,
+            "bottom": 515,
+            "width": 77,
+            "height": 424
+          },
+          "mistralRect": {
+            "left": 19,
+            "top": 399.875,
+            "right": 84,
+            "bottom": 453.625,
+            "width": 65,
+            "height": 53.75
+          },
+          "mistralFullyVisible": true,
+          "otherFullyVisible": true,
+          "sourceUntouchedAfterBrand": true,
+          "modelUntouchedAfterBrand": true
+        },
+        "sources": {
+          "scrollTop": 95,
+          "maxScroll": 95,
+          "railRect": {
+            "left": 92,
+            "top": 91,
+            "right": 366,
+            "bottom": 515,
+            "width": 274,
+            "height": 424
+          },
+          "lastRowRect": {
+            "left": 100,
+            "top": 447.25,
+            "right": 357,
+            "bottom": 506.5,
+            "width": 257,
+            "height": 59.25
+          },
+          "lastRowFullyVisible": true
+        },
+        "models": {
+          "scrollTop": 152,
+          "maxScroll": 152,
+          "railRect": {
+            "left": 370,
+            "top": 149,
+            "right": 767,
+            "bottom": 511,
+            "width": 397,
+            "height": 362
+          },
+          "lastOptionRect": {
+            "left": 374,
+            "top": 454,
+            "right": 763,
+            "bottom": 507.125,
+            "width": 389,
+            "height": 53.125
+          },
+          "lastOptionFullyVisible": true,
+          "searchTopBefore": 91,
+          "searchTopAfter": 91
+        }
+      }
+    },
+    "dark": {
+      "metrics": {
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "docScrollWidth": 1280,
+        "popover": {
+          "left": 12,
+          "top": 90,
+          "right": 772,
+          "bottom": 590,
+          "width": 760,
+          "height": 500
+        },
+        "brandCol": {
+          "left": 13,
+          "top": 91,
+          "right": 92,
+          "bottom": 515,
+          "width": 79,
+          "height": 424
+        },
+        "sourceCol": {
+          "left": 92,
+          "top": 91,
+          "right": 366,
+          "bottom": 515,
+          "width": 274,
+          "height": 424
+        },
+        "modelCol": {
+          "left": 366,
+          "top": 91,
+          "right": 771,
+          "bottom": 515,
+          "width": 405,
+          "height": 424
+        },
+        "brandRail": {
+          "rect": {
+            "left": 13,
+            "top": 91,
+            "right": 90,
+            "bottom": 515,
+            "width": 77,
+            "height": 424
+          },
+          "overflowY": "auto",
+          "overflowX": "hidden",
+          "scrollHeight": 629,
+          "clientHeight": 424,
+          "scrollWidth": 77,
+          "clientWidth": 77,
+          "scrollTop": 0
+        },
+        "sourceRail": {
+          "rect": {
+            "left": 92,
+            "top": 91,
+            "right": 366,
+            "bottom": 515,
+            "width": 274,
+            "height": 424
+          },
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "scrollHeight": 519,
+          "clientHeight": 424,
+          "scrollWidth": 273,
+          "clientWidth": 273,
+          "scrollTop": 0
+        },
+        "modelSearch": {
+          "rect": {
+            "left": 366,
+            "top": 91,
+            "right": 771,
+            "bottom": 145,
+            "width": 405,
+            "height": 54
+          },
+          "insideRail": false
+        },
+        "modelRail": {
+          "rect": {
+            "left": 370,
+            "top": 149,
+            "right": 767,
+            "bottom": 511,
+            "width": 397,
+            "height": 362
+          },
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "scrollHeight": 514,
+          "clientHeight": 362,
+          "scrollWidth": 397,
+          "clientWidth": 397,
+          "scrollTop": 0
+        },
+        "rows": [
+          {
+            "id": "native",
+            "name": "客户端当前配置",
+            "title": "客户端当前配置",
+            "rowRect": {
+              "left": 100,
+              "top": 123,
+              "right": 357,
+              "bottom": 177.5,
+              "width": 257,
+              "height": 54.5
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 132,
+              "right": 346,
+              "bottom": 149.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 132,
+              "right": 346,
+              "bottom": 149.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 153.5,
+              "right": 346,
+              "bottom": 168.5,
+              "width": 197,
+              "height": 15
+            },
+            "nameClientWidth": 197,
+            "nameScrollWidth": 197,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": false,
+            "typeTag": null
+          },
+          {
+            "id": "ccs-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "name": "xsj-1000",
+            "title": "xsj-1000",
+            "rowRect": {
+              "left": 100,
+              "top": 179.5,
+              "right": 357,
+              "bottom": 238.75,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 188.5,
+              "right": 306,
+              "bottom": 206,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 188.5,
+              "right": 346,
+              "bottom": 206,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 210,
+              "right": 346,
+              "bottom": 229.75,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "default"
+          },
+          {
+            "id": "ccs-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "name": "团队订阅账号 · Google Workspace 企业版（长名称截断与标题悬停验证）",
+            "title": "团队订阅账号 · Google Workspace 企业版（长名称截断与标题悬停验证）",
+            "rowRect": {
+              "left": 100,
+              "top": 240.75,
+              "right": 357,
+              "bottom": 300,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 249.75,
+              "right": 306,
+              "bottom": 267.25,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 249.75,
+              "right": 346,
+              "bottom": 267.25,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 271.25,
+              "right": 346,
+              "bottom": 291,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 459,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          },
+          {
+            "id": "ccs-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "name": "owner@example.com",
+            "title": "owner@example.com",
+            "rowRect": {
+              "left": 100,
+              "top": 302,
+              "right": 357,
+              "bottom": 361.25,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 311,
+              "right": 306,
+              "bottom": 328.5,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 311,
+              "right": 346,
+              "bottom": 328.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 332.5,
+              "right": 346,
+              "bottom": 352.25,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          },
+          {
+            "id": "ccs-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "name": "中转 API · Anthropic 兼容网关（备用线路）",
+            "title": "中转 API · Anthropic 兼容网关（备用线路）",
+            "rowRect": {
+              "left": 100,
+              "top": 363.25,
+              "right": 357,
+              "bottom": 422.5,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 372.25,
+              "right": 306,
+              "bottom": 389.75,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 372.25,
+              "right": 346,
+              "bottom": 389.75,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 393.75,
+              "right": 346,
+              "bottom": 413.5,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 272,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-1111111111111111111111111111111111111111111111111111111111111111",
+            "name": "客户端当前配置备份账号",
+            "title": "客户端当前配置备份账号",
+            "rowRect": {
+              "left": 100,
+              "top": 424.5,
+              "right": 357,
+              "bottom": 479,
+              "width": 257,
+              "height": 54.5
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 433.5,
+              "right": 306,
+              "bottom": 451,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 433.5,
+              "right": 346,
+              "bottom": 451,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 455,
+              "right": 346,
+              "bottom": 470,
+              "width": 197,
+              "height": 15
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": false,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-2222222222222222222222222222222222222222222222222222222222222222",
+            "name": "备用 API 账号 · xsj-1000 团队线路",
+            "title": "备用 API 账号 · xsj-1000 团队线路",
+            "rowRect": {
+              "left": 100,
+              "top": 481,
+              "right": 357,
+              "bottom": 540.25,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 490,
+              "right": 306,
+              "bottom": 507.5,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 490,
+              "right": 346,
+              "bottom": 507.5,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 511.5,
+              "right": 346,
+              "bottom": 531.25,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 213,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "relay"
+          },
+          {
+            "id": "ccs-3333333333333333333333333333333333333333333333333333333333333333",
+            "name": "个人订阅账号（月度）",
+            "title": "个人订阅账号（月度）",
+            "rowRect": {
+              "left": 100,
+              "top": 542.25,
+              "right": 357,
+              "bottom": 601.5,
+              "width": 257,
+              "height": 59.25
+            },
+            "nameRect": {
+              "left": 149,
+              "top": 551.25,
+              "right": 306,
+              "bottom": 568.75,
+              "width": 157,
+              "height": 17.5
+            },
+            "headlineRect": {
+              "left": 149,
+              "top": 551.25,
+              "right": 346,
+              "bottom": 568.75,
+              "width": 197,
+              "height": 17.5
+            },
+            "metaRect": {
+              "left": 149,
+              "top": 572.75,
+              "right": 346,
+              "bottom": 592.5,
+              "width": 197,
+              "height": 19.75
+            },
+            "nameClientWidth": 157,
+            "nameScrollWidth": 157,
+            "textOverflow": "ellipsis",
+            "hasStatus": true,
+            "hasModelCount": true,
+            "typeTag": "subscription"
+          }
+        ],
+        "brandItems": [
+          {
+            "brand": "openai",
+            "rect": {
+              "left": 19,
+              "top": 97,
+              "right": 84,
+              "bottom": 146.75,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "anthropic",
+            "rect": {
+              "left": 19,
+              "top": 150.75,
+              "right": 84,
+              "bottom": 200.5,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "xai",
+            "rect": {
+              "left": 19,
+              "top": 204.5,
+              "right": 84,
+              "bottom": 254.25,
+              "width": 65,
+              "height": 49.75
+            }
+          },
+          {
+            "brand": "google",
+            "rect": {
+              "left": 19,
+              "top": 258.25,
+              "right": 84,
+              "bottom": 312.13,
+              "width": 65,
+              "height": 53.88
+            }
+          },
+          {
+            "brand": "deepseek",
+            "rect": {
+              "left": 19,
+              "top": 316.13,
+              "right": 84,
+              "bottom": 369.88,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "zhipu",
+            "rect": {
+              "left": 19,
+              "top": 373.88,
+              "right": 84,
+              "bottom": 427.63,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "qwen",
+            "rect": {
+              "left": 19,
+              "top": 431.63,
+              "right": 84,
+              "bottom": 485.38,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "kimi",
+            "rect": {
+              "left": 19,
+              "top": 489.38,
+              "right": 84,
+              "bottom": 543.13,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "minimax",
+            "rect": {
+              "left": 19,
+              "top": 547.13,
+              "right": 84,
+              "bottom": 600.88,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "mistral",
+            "rect": {
+              "left": 19,
+              "top": 604.88,
+              "right": 84,
+              "bottom": 658.63,
+              "width": 65,
+              "height": 53.75
+            }
+          },
+          {
+            "brand": "other",
+            "rect": {
+              "left": 19,
+              "top": 662.63,
+              "right": 84,
+              "bottom": 712.38,
+              "width": 65,
+              "height": 49.75
+            }
+          }
+        ],
+        "options": [
+          {
+            "text": "GPT-5.5 Codex Preview（长名称模型换行验证）openai/gpt-5.5-codex-preview-long-model-id",
+            "rect": {
+              "left": 374,
+              "top": 181,
+              "right": 763,
+              "bottom": 234.13,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "openai/gpt-5.5-codex-preview-long-model-id",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 211,
+              "right": 731,
+              "bottom": 226.13,
+              "width": 347,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Claude Sonnet 4.5anthropic/claude-sonnet-4-5-20250929",
+            "rect": {
+              "left": 374,
+              "top": 234.13,
+              "right": 763,
+              "bottom": 287.25,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "anthropic/claude-sonnet-4-5-20250929",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 264.13,
+              "right": 753,
+              "bottom": 279.25,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Gemini 2.5 Pro Experimentalgemini-2.5-pro-exp-03-25",
+            "rect": {
+              "left": 374,
+              "top": 287.25,
+              "right": 763,
+              "bottom": 340.38,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "gemini-2.5-pro-exp-03-25",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 317.25,
+              "right": 753,
+              "bottom": 332.38,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "DeepSeek V3 0324deepseek-ai/DeepSeek-V3-0324-long-context-id",
+            "rect": {
+              "left": 374,
+              "top": 340.38,
+              "right": 763,
+              "bottom": 393.5,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "deepseek-ai/DeepSeek-V3-0324-long-context-id",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 370.38,
+              "right": 753,
+              "bottom": 385.5,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Qwen3 Coder Plusqwen/qwen3-coder-plus-2025-09-23",
+            "rect": {
+              "left": 374,
+              "top": 393.5,
+              "right": 763,
+              "bottom": 446.63,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "qwen/qwen3-coder-plus-2025-09-23",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 423.5,
+              "right": 753,
+              "bottom": 438.63,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Kimi K2 Previewmoonshotai/kimi-k2-0905-preview",
+            "rect": {
+              "left": 374,
+              "top": 446.63,
+              "right": 763,
+              "bottom": 499.75,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "moonshotai/kimi-k2-0905-preview",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 476.63,
+              "right": 753,
+              "bottom": 491.75,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "GLM-4.6zai-org/GLM-4.6-FP8",
+            "rect": {
+              "left": 374,
+              "top": 499.75,
+              "right": 763,
+              "bottom": 552.88,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "zai-org/GLM-4.6-FP8",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 529.75,
+              "right": 753,
+              "bottom": 544.88,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Grok 4 Fast Reasoningx-ai/grok-4-fast-reasoning",
+            "rect": {
+              "left": 374,
+              "top": 552.88,
+              "right": 763,
+              "bottom": 606,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "x-ai/grok-4-fast-reasoning",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 582.88,
+              "right": 753,
+              "bottom": 598,
+              "width": 369,
+              "height": 15.13
+            }
+          },
+          {
+            "text": "Mistral Large 2mistralai/mistral-large-2411",
+            "rect": {
+              "left": 374,
+              "top": 606,
+              "right": 763,
+              "bottom": 659.13,
+              "width": 389,
+              "height": 53.13
+            },
+            "modelId": "mistralai/mistral-large-2411",
+            "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+            "modelIdRect": {
+              "left": 384,
+              "top": 636,
+              "right": 753,
+              "bottom": 651.13,
+              "width": 369,
+              "height": 15.13
+            }
+          }
+        ]
+      },
+      "scroll": {
+        "brand": {
+          "scrollTop": 205,
+          "maxScroll": 205,
+          "railRect": {
+            "left": 13,
+            "top": 91,
+            "right": 90,
+            "bottom": 515,
+            "width": 77,
+            "height": 424
+          },
+          "mistralRect": {
+            "left": 19,
+            "top": 399.875,
+            "right": 84,
+            "bottom": 453.625,
+            "width": 65,
+            "height": 53.75
+          },
+          "mistralFullyVisible": true,
+          "otherFullyVisible": true,
+          "sourceUntouchedAfterBrand": true,
+          "modelUntouchedAfterBrand": true
+        },
+        "sources": {
+          "scrollTop": 95,
+          "maxScroll": 95,
+          "railRect": {
+            "left": 92,
+            "top": 91,
+            "right": 366,
+            "bottom": 515,
+            "width": 274,
+            "height": 424
+          },
+          "lastRowRect": {
+            "left": 100,
+            "top": 447.25,
+            "right": 357,
+            "bottom": 506.5,
+            "width": 257,
+            "height": 59.25
+          },
+          "lastRowFullyVisible": true
+        },
+        "models": {
+          "scrollTop": 152,
+          "maxScroll": 152,
+          "railRect": {
+            "left": 370,
+            "top": 149,
+            "right": 767,
+            "bottom": 511,
+            "width": 397,
+            "height": 362
+          },
+          "lastOptionRect": {
+            "left": 374,
+            "top": 454,
+            "right": 763,
+            "bottom": 507.125,
+            "width": 389,
+            "height": 53.125
+          },
+          "lastOptionFullyVisible": true,
+          "searchTopBefore": 91,
+          "searchTopAfter": 91
+        }
+      }
+    }
+  },
+  "narrow": {
+    "width600": {
+      "viewport": {
+        "width": 600,
+        "height": 760
+      },
+      "docScrollWidth": 600,
+      "popover": {
+        "left": 12,
+        "top": 90,
+        "right": 588,
+        "bottom": 590,
+        "width": 576,
+        "height": 500
+      },
+      "brandCol": {
+        "left": 13,
+        "top": 91,
+        "right": 92,
+        "bottom": 515,
+        "width": 79,
+        "height": 424
+      },
+      "sourceCol": {
+        "left": 92,
+        "top": 91,
+        "right": 366,
+        "bottom": 515,
+        "width": 274,
+        "height": 424
+      },
+      "modelCol": {
+        "left": 366,
+        "top": 91,
+        "right": 587,
+        "bottom": 515,
+        "width": 221,
+        "height": 424
+      },
+      "brandRail": {
+        "rect": {
+          "left": 13,
+          "top": 91,
+          "right": 90,
+          "bottom": 515,
+          "width": 77,
+          "height": 424
+        },
+        "overflowY": "auto",
+        "overflowX": "hidden",
+        "scrollHeight": 629,
+        "clientHeight": 424,
+        "scrollWidth": 77,
+        "clientWidth": 77,
+        "scrollTop": 0
+      },
+      "sourceRail": {
+        "rect": {
+          "left": 92,
+          "top": 91,
+          "right": 366,
+          "bottom": 515,
+          "width": 274,
+          "height": 424
+        },
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "scrollHeight": 424,
+        "clientHeight": 424,
+        "scrollWidth": 273,
+        "clientWidth": 273,
+        "scrollTop": 0
+      },
+      "modelSearch": {
+        "rect": {
+          "left": 366,
+          "top": 91,
+          "right": 587,
+          "bottom": 145,
+          "width": 221,
+          "height": 54
+        },
+        "insideRail": false
+      },
+      "modelRail": {
+        "rect": {
+          "left": 370,
+          "top": 149,
+          "right": 583,
+          "bottom": 511,
+          "width": 213,
+          "height": 362
+        },
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "scrollHeight": 362,
+        "clientHeight": 362,
+        "scrollWidth": 213,
+        "clientWidth": 213,
+        "scrollTop": 0
+      },
+      "rows": [
+        {
+          "id": "native",
+          "name": "客户端当前配置",
+          "title": "客户端当前配置",
+          "rowRect": {
+            "left": 100,
+            "top": 123,
+            "right": 357,
+            "bottom": 177.5,
+            "width": 257,
+            "height": 54.5
+          },
+          "nameRect": {
+            "left": 149,
+            "top": 132,
+            "right": 306,
+            "bottom": 149.5,
+            "width": 157,
+            "height": 17.5
+          },
+          "headlineRect": {
+            "left": 149,
+            "top": 132,
+            "right": 346,
+            "bottom": 149.5,
+            "width": 197,
+            "height": 17.5
+          },
+          "metaRect": {
+            "left": 149,
+            "top": 153.5,
+            "right": 346,
+            "bottom": 168.5,
+            "width": 197,
+            "height": 15
+          },
+          "nameClientWidth": 157,
+          "nameScrollWidth": 157,
+          "textOverflow": "ellipsis",
+          "hasStatus": true,
+          "hasModelCount": false,
+          "typeTag": "default"
+        },
+        {
+          "id": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "name": "Development API",
+          "title": "Development API",
+          "rowRect": {
+            "left": 100,
+            "top": 179.5,
+            "right": 357,
+            "bottom": 238.75,
+            "width": 257,
+            "height": 59.25
+          },
+          "nameRect": {
+            "left": 149,
+            "top": 188.5,
+            "right": 306,
+            "bottom": 206,
+            "width": 157,
+            "height": 17.5
+          },
+          "headlineRect": {
+            "left": 149,
+            "top": 188.5,
+            "right": 346,
+            "bottom": 206,
+            "width": 197,
+            "height": 17.5
+          },
+          "metaRect": {
+            "left": 149,
+            "top": 210,
+            "right": 346,
+            "bottom": 229.75,
+            "width": 197,
+            "height": 19.75
+          },
+          "nameClientWidth": 157,
+          "nameScrollWidth": 157,
+          "textOverflow": "ellipsis",
+          "hasStatus": true,
+          "hasModelCount": true,
+          "typeTag": "relay"
+        }
+      ],
+      "brandItems": [
+        {
+          "brand": "openai",
+          "rect": {
+            "left": 19,
+            "top": 97,
+            "right": 84,
+            "bottom": 146.75,
+            "width": 65,
+            "height": 49.75
+          }
+        },
+        {
+          "brand": "anthropic",
+          "rect": {
+            "left": 19,
+            "top": 150.75,
+            "right": 84,
+            "bottom": 200.5,
+            "width": 65,
+            "height": 49.75
+          }
+        },
+        {
+          "brand": "xai",
+          "rect": {
+            "left": 19,
+            "top": 204.5,
+            "right": 84,
+            "bottom": 254.25,
+            "width": 65,
+            "height": 49.75
+          }
+        },
+        {
+          "brand": "google",
+          "rect": {
+            "left": 19,
+            "top": 258.25,
+            "right": 84,
+            "bottom": 312.13,
+            "width": 65,
+            "height": 53.88
+          }
+        },
+        {
+          "brand": "deepseek",
+          "rect": {
+            "left": 19,
+            "top": 316.13,
+            "right": 84,
+            "bottom": 369.88,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "zhipu",
+          "rect": {
+            "left": 19,
+            "top": 373.88,
+            "right": 84,
+            "bottom": 427.63,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "qwen",
+          "rect": {
+            "left": 19,
+            "top": 431.63,
+            "right": 84,
+            "bottom": 485.38,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "kimi",
+          "rect": {
+            "left": 19,
+            "top": 489.38,
+            "right": 84,
+            "bottom": 543.13,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "minimax",
+          "rect": {
+            "left": 19,
+            "top": 547.13,
+            "right": 84,
+            "bottom": 600.88,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "mistral",
+          "rect": {
+            "left": 19,
+            "top": 604.88,
+            "right": 84,
+            "bottom": 658.63,
+            "width": 65,
+            "height": 53.75
+          }
+        },
+        {
+          "brand": "other",
+          "rect": {
+            "left": 19,
+            "top": 662.63,
+            "right": 84,
+            "bottom": 712.38,
+            "width": 65,
+            "height": 49.75
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "GPT-5.5gpt-5.5",
+          "rect": {
+            "left": 374,
+            "top": 181,
+            "right": 579,
+            "bottom": 234.13,
+            "width": 205,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.5",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 384,
+            "top": 211,
+            "right": 569,
+            "bottom": 226.13,
+            "width": 185,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Solgpt-5.6-sol",
+          "rect": {
+            "left": 374,
+            "top": 234.13,
+            "right": 579,
+            "bottom": 287.25,
+            "width": 205,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-sol",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 384,
+            "top": 264.13,
+            "right": 569,
+            "bottom": 279.25,
+            "width": 185,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Terragpt-5.6-terra",
+          "rect": {
+            "left": 374,
+            "top": 287.25,
+            "right": 579,
+            "bottom": 340.38,
+            "width": 205,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-terra",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 384,
+            "top": 317.25,
+            "right": 569,
+            "bottom": 332.38,
+            "width": 185,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Lunagpt-5.6-luna",
+          "rect": {
+            "left": 374,
+            "top": 340.38,
+            "right": 579,
+            "bottom": 393.5,
+            "width": 205,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-luna",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 384,
+            "top": 370.38,
+            "right": 569,
+            "bottom": 385.5,
+            "width": 185,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.2 Codexgpt-5.2-codex",
+          "rect": {
+            "left": 374,
+            "top": 393.5,
+            "right": 579,
+            "bottom": 446.63,
+            "width": 205,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.2-codex",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 384,
+            "top": 423.5,
+            "right": 569,
+            "bottom": 438.63,
+            "width": 185,
+            "height": 15.13
+          }
+        }
+      ]
+    },
+    "width460": {
+      "viewport": {
+        "width": 460,
+        "height": 720
+      },
+      "docScrollWidth": 460,
+      "popover": {
+        "left": 12,
+        "top": 90,
+        "right": 448,
+        "bottom": 590,
+        "width": 436,
+        "height": 500
+      },
+      "brandCol": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "width": 0,
+        "height": 0
+      },
+      "sourceCol": {
+        "left": 13,
+        "top": 91,
+        "right": 447,
+        "bottom": 247.75,
+        "width": 434,
+        "height": 156.75
+      },
+      "modelCol": {
+        "left": 13,
+        "top": 247.75,
+        "right": 447,
+        "bottom": 515,
+        "width": 434,
+        "height": 267.25
+      },
+      "brandRail": {
+        "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "overflowY": "auto",
+        "overflowX": "hidden",
+        "scrollHeight": 0,
+        "clientHeight": 0,
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "scrollTop": 0
+      },
+      "sourceRail": {
+        "rect": {
+          "left": 13,
+          "top": 91,
+          "right": 447,
+          "bottom": 247.75,
+          "width": 434,
+          "height": 156.75
+        },
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "scrollHeight": 156,
+        "clientHeight": 156,
+        "scrollWidth": 434,
+        "clientWidth": 434,
+        "scrollTop": 0
+      },
+      "modelSearch": {
+        "rect": {
+          "left": 13,
+          "top": 247.75,
+          "right": 447,
+          "bottom": 301.75,
+          "width": 434,
+          "height": 54
+        },
+        "insideRail": false
+      },
+      "modelRail": {
+        "rect": {
+          "left": 17,
+          "top": 305.75,
+          "right": 443,
+          "bottom": 511,
+          "width": 426,
+          "height": 205.25
+        },
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "scrollHeight": 302,
+        "clientHeight": 205,
+        "scrollWidth": 426,
+        "clientWidth": 426,
+        "scrollTop": 0
+      },
+      "rows": [
+        {
+          "id": "native",
+          "name": "客户端当前配置",
+          "title": "客户端当前配置",
+          "rowRect": {
+            "left": 21,
+            "top": 123,
+            "right": 439,
+            "bottom": 177.5,
+            "width": 418,
+            "height": 54.5
+          },
+          "nameRect": {
+            "left": 70,
+            "top": 132,
+            "right": 388,
+            "bottom": 149.5,
+            "width": 318,
+            "height": 17.5
+          },
+          "headlineRect": {
+            "left": 70,
+            "top": 132,
+            "right": 428,
+            "bottom": 149.5,
+            "width": 358,
+            "height": 17.5
+          },
+          "metaRect": {
+            "left": 70,
+            "top": 153.5,
+            "right": 428,
+            "bottom": 168.5,
+            "width": 358,
+            "height": 15
+          },
+          "nameClientWidth": 318,
+          "nameScrollWidth": 318,
+          "textOverflow": "ellipsis",
+          "hasStatus": true,
+          "hasModelCount": false,
+          "typeTag": "default"
+        },
+        {
+          "id": "ccs-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "name": "Development API",
+          "title": "Development API",
+          "rowRect": {
+            "left": 21,
+            "top": 179.5,
+            "right": 439,
+            "bottom": 238.75,
+            "width": 418,
+            "height": 59.25
+          },
+          "nameRect": {
+            "left": 70,
+            "top": 188.5,
+            "right": 388,
+            "bottom": 206,
+            "width": 318,
+            "height": 17.5
+          },
+          "headlineRect": {
+            "left": 70,
+            "top": 188.5,
+            "right": 428,
+            "bottom": 206,
+            "width": 358,
+            "height": 17.5
+          },
+          "metaRect": {
+            "left": 70,
+            "top": 210,
+            "right": 428,
+            "bottom": 229.75,
+            "width": 358,
+            "height": 19.75
+          },
+          "nameClientWidth": 318,
+          "nameScrollWidth": 318,
+          "textOverflow": "ellipsis",
+          "hasStatus": true,
+          "hasModelCount": true,
+          "typeTag": "relay"
+        }
+      ],
+      "brandItems": [
+        {
+          "brand": "openai",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "anthropic",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "xai",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "google",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "deepseek",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "zhipu",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "qwen",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "kimi",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "minimax",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "mistral",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        {
+          "brand": "other",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "GPT-5.5gpt-5.5",
+          "rect": {
+            "left": 21,
+            "top": 337.75,
+            "right": 439,
+            "bottom": 390.88,
+            "width": 418,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.5",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 31,
+            "top": 367.75,
+            "right": 429,
+            "bottom": 382.88,
+            "width": 398,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Solgpt-5.6-sol",
+          "rect": {
+            "left": 21,
+            "top": 390.88,
+            "right": 439,
+            "bottom": 444,
+            "width": 418,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-sol",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 31,
+            "top": 420.88,
+            "right": 429,
+            "bottom": 436,
+            "width": 398,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Terragpt-5.6-terra",
+          "rect": {
+            "left": 21,
+            "top": 444,
+            "right": 439,
+            "bottom": 497.13,
+            "width": 418,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-terra",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 31,
+            "top": 474,
+            "right": 429,
+            "bottom": 489.13,
+            "width": 398,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.6 Lunagpt-5.6-luna",
+          "rect": {
+            "left": 21,
+            "top": 497.13,
+            "right": 439,
+            "bottom": 550.25,
+            "width": 418,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.6-luna",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 31,
+            "top": 527.13,
+            "right": 429,
+            "bottom": 542.25,
+            "width": 398,
+            "height": 15.13
+          }
+        },
+        {
+          "text": "GPT-5.2 Codexgpt-5.2-codex",
+          "rect": {
+            "left": 21,
+            "top": 550.25,
+            "right": 439,
+            "bottom": 603.38,
+            "width": 418,
+            "height": 53.13
+          },
+          "modelId": "gpt-5.2-codex",
+          "modelIdClass": "font-mono text-2xs leading-snug text-muted-foreground break-all",
+          "modelIdRect": {
+            "left": 31,
+            "top": 580.25,
+            "right": 429,
+            "bottom": 595.38,
+            "width": 398,
+            "height": 15.13
+          }
+        }
+      ]
+    }
+  }
+}

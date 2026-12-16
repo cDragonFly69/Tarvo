@@ -226,7 +226,7 @@ export function NativeChatModelRoutePicker(
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div data-model-route-picker="" className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div
         className={cn(
           'flex min-h-0 flex-1 overflow-hidden',
@@ -238,7 +238,10 @@ export function NativeChatModelRoutePicker(
       >
         {surface === 'combined' && (
           <>
-            <div className="flex shrink-0 max-[560px]:hidden">
+            <div
+              data-model-picker-col="brands"
+              className="flex min-h-0 shrink-0 max-[560px]:hidden"
+            >
               <NativeChatModelRouteSidebar
                 available={new Set(MODEL_BRAND_ORDER)}
                 brand={catalogBrand}
@@ -251,7 +254,11 @@ export function NativeChatModelRoutePicker(
                 }}
               />
             </div>
-            <div className="w-[40%] max-w-72 shrink-0 overflow-y-auto overscroll-contain p-2 scrollbar-sleek max-[560px]:h-auto max-[560px]:max-h-[60%] max-[560px]:w-full max-[560px]:max-w-none">
+            <div
+              data-model-picker-col="sources"
+              data-model-source-scroll=""
+              className="flex min-h-0 w-[274px] max-w-[274px] min-w-[220px] shrink flex-col overflow-y-auto overscroll-contain p-2 scrollbar-sleek max-[560px]:h-auto max-[560px]:max-h-[60%] max-[560px]:w-full max-[560px]:min-w-0 max-[560px]:max-w-none"
+            >
               <NativeChatModelSourceList
                 compact
                 app={app}
@@ -285,7 +292,10 @@ export function NativeChatModelRoutePicker(
             </div>
           </>
         )}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div
+          data-model-picker-col="models"
+          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        >
           {codexAccount && !usesNativeCatalog && choices.length > 0 && (
             <p role="status" className="shrink-0 px-3 py-2 text-xs text-muted-foreground">
               {t(

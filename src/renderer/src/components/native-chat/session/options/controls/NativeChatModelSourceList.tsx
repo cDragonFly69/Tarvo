@@ -11,7 +11,7 @@ import type {
 import { NativeChatBrandIcon } from './NativeChatModelIcon'
 import { clientModelBrand } from './native-chat-model-brand'
 import { detectCcsProviderBrand } from './provider-source-categories'
-import { isProviderAccountAuth } from './provider-auth-mode'
+import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provider-status'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
@@ -171,26 +171,43 @@ export function NativeChatModelSourceList(props: {
       .map((line) => line.map((item) => `${item.label} ${item.remainingPercent}%`).join(' · '))
       .join('\n')
     const modelCount = provider?.models.length ?? 0
+    const displayName = provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')
+    const typeTag = current
+      ? { kind: 'default' as const, label: t('modelRoute.sourceTypeDefault', 'Default') }
+      : provider && isProviderAccountAuth(provider)
+        ? {
+            kind: 'subscription' as const,
+            label: t('modelRoute.sourceTypeSubscription', 'Subscription')
+          }
+        : provider && isProviderApiAuth(provider)
+          ? { kind: 'relay' as const, label: t('modelRoute.sourceTypeRelay', 'Relay') }
+          : null
+    const failureAction = failure
+      ? failure.action === 'reauth'
+        ? props.onManageAccount
+        : props.onRetryRefresh
+      : undefined
 
     return (
       <button
         key={id ?? 'native'}
         type="button"
         className={cn(
-          'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all disabled:pointer-events-none disabled:opacity-50',
-          props.compact && 'flex-wrap gap-x-1.5 gap-y-1 px-2 max-[560px]:flex-nowrap',
+          'flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all disabled:pointer-events-none disabled:opacity-50',
           selected
             ? 'border-foreground/25 bg-accent/80 shadow-xs'
             : 'border-transparent hover:bg-accent/55',
           isFailedRow && 'opacity-85'
         )}
+        data-provider-source-row=""
+        data-provider-id={id ?? 'native'}
         data-current={selected || undefined}
         data-failed-account={isFailedRow || undefined}
         aria-pressed={selected}
         disabled={props.disabled || Boolean(props.blockUnavailable && unavailable)}
         onClick={() => props.onChoose(provider)}
       >
-        <span className="relative grid size-7 shrink-0 place-items-center">
+        <span className="relative mt-0.5 grid size-7 shrink-0 place-items-center">
           {iconFor(provider)}
           {current ? (
             <span
@@ -201,37 +218,71 @@ export function NativeChatModelSourceList(props: {
             </span>
           ) : null}
         </span>
-        <span
-          className={cn(
-            'min-w-0 flex-1',
-            props.compact && 'basis-[calc(100%-2.25rem)] max-[560px]:basis-auto'
-          )}
-        >
-          <span className={cn('flex items-center gap-1.5', props.compact && 'flex-wrap')}>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span data-provider-source-headline="" className="flex min-w-0 items-center gap-1.5">
             <span
-              className={cn(
-                'text-sm leading-tight font-normal text-foreground',
-                props.compact ? 'wrap-anywhere whitespace-normal' : 'truncate'
-              )}
+              data-provider-source-name=""
+              className="min-w-0 flex-1 truncate text-sm leading-tight font-normal text-foreground"
+              title={displayName}
             >
-              {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
+              {displayName}
             </span>
+            {typeTag ? (
+              <span
+                data-provider-type-tag={typeTag.kind}
+                className="inline-flex shrink-0 items-center rounded-[5px] border border-border/70 bg-muted/50 px-1.5 py-[2px] text-3xs leading-none font-medium text-muted-foreground"
+              >
+                {typeTag.label}
+              </span>
+            ) : null}
             {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
           </span>
-          {failure ? (
-            <span
-              data-provider-failure-reason=""
-              className="mt-0.5 flex items-center gap-1 truncate text-2xs leading-tight text-destructive"
-              title={rateLimits?.error ?? failure.reason}
-            >
-              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-destructive" />
-              <span className="truncate">{failure.reason}</span>
-            </span>
-          ) : subtitle ? (
-            <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
-              {subtitle}
-            </span>
-          ) : null}
+          <span
+            data-provider-source-meta=""
+            className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+          >
+            {failure ? (
+              <span
+                data-provider-failure-reason=""
+                className="flex min-w-0 items-center gap-1 text-2xs leading-tight text-destructive"
+                title={rateLimits?.error ?? failure.reason}
+              >
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-destructive" />
+                <span className="truncate">{failure.reason}</span>
+              </span>
+            ) : (
+              <span
+                data-provider-source-status=""
+                className={cn(
+                  'inline-flex min-w-0 shrink-0 items-center gap-1.5 text-xs leading-tight',
+                  statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn('size-1.5 rounded-full', PROVIDER_STATUS_STYLES[statusKey].dot)}
+                />
+                <span>{statusText}</span>
+              </span>
+            )}
+            {modelCount > 0 ? (
+              <span
+                data-provider-source-model-count=""
+                className="inline-flex shrink-0 items-center rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-2xs leading-tight text-muted-foreground"
+              >
+                {t('modelRoute.modelCount', '{{count}} models', { count: modelCount })}
+              </span>
+            ) : null}
+            {subtitle ? (
+              <span
+                data-provider-source-subtitle=""
+                className="min-w-0 truncate text-xs leading-tight text-muted-foreground"
+                title={subtitle}
+              >
+                {subtitle}
+              </span>
+            ) : null}
+          </span>
         </span>
         {windowRings.length > 0 ? (
           <ProviderSourceQuotaDisplay
@@ -240,12 +291,11 @@ export function NativeChatModelSourceList(props: {
             modelGroups={modelGroups}
             tooltip={quotaTooltip}
           />
-        ) : failure &&
-          (failure.action === 'reauth' ? props.onManageAccount : props.onRetryRefresh) ? (
+        ) : failure && failureAction ? (
           <span
             role="button"
             tabIndex={0}
-            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-2xs font-semibold text-destructive hover:bg-destructive/15"
+            className="shrink-0 self-center rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-2xs font-semibold text-destructive hover:bg-destructive/15"
             onClick={(event) => {
               event.stopPropagation()
               if (failure.action === 'reauth') {
@@ -270,24 +320,6 @@ export function NativeChatModelSourceList(props: {
               ? t('modelRoute.reauthAction', '去认证')
               : t('modelRoute.retryAction', '重试')}
           </span>
-        ) : (
-          <span
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 text-xs',
-              statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn('size-1.5 rounded-full', PROVIDER_STATUS_STYLES[statusKey].dot)}
-            />
-            <span>{statusText}</span>
-          </span>
-        )}
-        {windowRings.length === 0 && !failure && !current && modelCount > 0 ? (
-          <span className="shrink-0 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-2xs leading-tight text-muted-foreground">
-            {t('modelRoute.modelCount', '{{count}} models', { count: modelCount })}
-          </span>
         ) : null}
       </button>
     )
@@ -305,7 +337,7 @@ export function NativeChatModelSourceList(props: {
   const activePool: AntigravityQuotaFamily = props.preferredQuotaFamily ?? 'gemini'
 
   return (
-    <div role="group" aria-label={props.heading} className="space-y-1">
+    <div role="group" aria-label={props.heading} data-model-source-list="" className="space-y-1">
       <div className="flex items-center justify-between gap-2 px-2 pt-1">
         <span className="text-2xs font-semibold tracking-wide text-muted-foreground/80">
           {props.heading}
