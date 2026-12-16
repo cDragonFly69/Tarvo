@@ -49,7 +49,7 @@ export function SidebarAccountQuotaBars({
     return null
   }
   return (
-    <span data-sidebar-quota-bars="" className="flex min-w-0 flex-col gap-0.5">
+    <span data-sidebar-quota-bars="" className="flex min-w-0 flex-col gap-1.5">
       {bars.map((bar) => {
         const label = LABEL_KEYS[bar.window]
         const width = bar.status === 'exhausted' ? 0 : bar.remainingPercent
@@ -58,7 +58,7 @@ export function SidebarAccountQuotaBars({
             key={bar.window}
             data-sidebar-quota-bar={bar.window}
             data-sidebar-quota-tone={bar.status}
-            className="flex min-w-0 items-center gap-1.5 text-3xs leading-none"
+            className="flex min-w-0 items-center gap-1.5 text-2xs leading-tight"
           >
             <span
               data-sidebar-quota-label=""
@@ -69,7 +69,7 @@ export function SidebarAccountQuotaBars({
             <span
               data-sidebar-quota-track=""
               className={cn(
-                'h-1 min-w-0 flex-1 overflow-hidden rounded-full',
+                'h-[5px] min-w-0 flex-1 overflow-hidden rounded-full',
                 trackClass(bar.status)
               )}
             >
@@ -84,7 +84,7 @@ export function SidebarAccountQuotaBars({
             </span>
             <span
               data-sidebar-quota-percent=""
-              className={cn('w-7 shrink-0 text-right tabular-nums', percentClass(bar.status))}
+              className={cn('w-8 shrink-0 text-right tabular-nums', percentClass(bar.status))}
             >
               {bar.remainingPercent}%
             </span>

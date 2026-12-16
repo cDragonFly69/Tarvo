@@ -84,15 +84,15 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
               data-update-quiet={open ? 'true' : undefined}
               aria-label={tooltip}
               className={cn(
-                'inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium tabular-nums text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 !open && !downloading && !needsRestart && state.failed && 'text-destructive'
               )}
             >
               {open ? (
-                <ChevronDown className="size-3.5 shrink-0" aria-hidden />
+                <ChevronDown className="size-4 shrink-0" aria-hidden />
               ) : downloading ? (
                 <>
-                  <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden />
+                  <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
                   {percent !== null ? (
                     <span data-sidebar-update-percent="" className="leading-none">
                       {percent}%
@@ -100,12 +100,12 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
                   ) : null}
                 </>
               ) : needsRestart ? (
-                <RotateCw className="size-3.5 shrink-0 text-primary" aria-hidden />
+                <RotateCw className="size-4 shrink-0 text-primary" aria-hidden />
               ) : state.failed ? (
-                <AlertCircle className="size-3.5 shrink-0 text-destructive" aria-hidden />
+                <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden />
               ) : (
                 <span className="relative inline-flex shrink-0 items-center justify-center">
-                  <ArrowDownToLine className="size-3.5" aria-hidden />
+                  <ArrowDownToLine className="size-4" aria-hidden />
                   <span
                     aria-hidden
                     data-sidebar-update-dot=""
