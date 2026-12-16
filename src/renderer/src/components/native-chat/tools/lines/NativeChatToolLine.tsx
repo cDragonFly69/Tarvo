@@ -12,6 +12,7 @@ import {
 import { NativeChatSearchResults, NativeChatToolName } from './NativeChatToolAnnotations'
 import { NativeChatToolRunIcon } from './NativeChatToolIcon'
 import { NativeChatToolFilePill } from './NativeChatToolFileTarget'
+import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
 import { nativeChatToolRowVerb } from './native-chat-tool-line-label'
@@ -266,6 +267,12 @@ export function NativeChatToolLine({
             <NativeChatToolFilePill
               path={label.filePath}
               label={fileTargetLabel(label.filePath, label.target)}
+              icon={
+                <FileLanguageIcon
+                  filePath={label.filePath}
+                  className="size-3 shrink-0 opacity-80"
+                />
+              }
             />
           </span>
         ) : (label?.target ?? resultPreview) ? (

@@ -130,7 +130,7 @@ async function readCachedLoginShellEnvironment(): Promise<NodeJS.ProcessEnv | nu
     return cachedLoginShellEnvironment.value
   }
   if (!pendingLoginShellEnvironment) {
-    pendingLoginShellEnvironment = import('../startup/shell-environment/login-shell-environment')
+    pendingLoginShellEnvironment = import('../startup/shell-environment/login-shell-environment.js')
       .then(({ resolveLoginShellEnvironment }) => resolveLoginShellEnvironment({ timeoutMs: 3000 }))
       .catch(() => null)
       .then((value) => {

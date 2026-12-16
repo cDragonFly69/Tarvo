@@ -1,4 +1,4 @@
-import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
+import { FileText } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { createNativeChatFileHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import { useNativeChatLinkClick } from '../../links/actions/native-chat-link-click-context'
@@ -70,14 +70,18 @@ export function NativeChatToolFileTarget({
 
 export function NativeChatToolFilePill({
   path,
-  label
+  label,
+  icon
 }: {
   path: string
   label: string
+  icon?: React.ReactNode
 }): React.JSX.Element {
   return (
     <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md bg-[rgba(128,128,128,0.08)] px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground dark:bg-white/[0.06] dark:hover:bg-white/10">
-      <FileLanguageIcon filePath={path} className="size-3 shrink-0 opacity-80" />
+      {icon ?? (
+        <FileText aria-hidden="true" className="size-3 shrink-0 opacity-70" strokeWidth={1.5} />
+      )}
       <NativeChatToolFileTarget path={path} label={label} className="min-w-0 truncate" />
     </span>
   )
