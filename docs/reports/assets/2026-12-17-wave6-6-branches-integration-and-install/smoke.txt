@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:05:29
+   Duration  5.56s (transform 71%, import 26%, tests 2%, environment 1%)
+

@@ -1,0 +1,11 @@
+== installed app ==
+codesign verify: OK
+version: 1.4.217-local.1797445241468.1060f246a659
+/Applications/Tavro.app/Contents/MacOS/Tavro:      Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+tavro-rust capabilities: implemented=109 unique=109
+template manifest: /Applications/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+installed app copies: /Applications/Tavro.app 
+workspace dist: ls: dist: No such file or directory

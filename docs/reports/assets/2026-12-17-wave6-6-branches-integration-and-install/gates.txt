@@ -1,0 +1,13 @@
+== typecheck (web, node, cli) ==
+-- /tmp/wave6/tc-tsconfig.tc.web.json.log
+-- /tmp/wave6/tc-tsconfig.node.json.log
+-- /tmp/wave6/tc-tsconfig.tc.cli.json.log
+== format check ==
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 31ms on 123 files using 14 threads.
+== lint ==
+oxlint --deny-warnings exit=0 (no output)
+== post-fix targeted recheck (packaged template helpers) ==
+local-tavrod-template-provisioning.test.mjs + build-mac-local.test.mjs: 2 files, 15 tests passed
