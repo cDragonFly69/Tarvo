@@ -1,3 +1,7 @@
+import { runtimeTimelines } from './runtime-timelines'
+import { useNativeChatAgent } from '../../native-chat-agent-context'
+import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
+import { runtimeActivityProjection } from '../../../../../../shared/native-chat/tools/runtime-activity'
 import { NativeChatThinkingMotion } from '../../messages/reasoning/NativeChatThinkingMotion'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,14 +36,12 @@ import { NativeChatToolRunMemberList } from './NativeChatToolRunMemberList'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatThinkingGlyph } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import {
   nativeChatThinkingLabel,
   useNativeChatThinkingStyle
 } from '../../messages/reasoning/native-chat-thinking-style'
 import { useNativeChatToolRunDisclosure } from './use-native-chat-tool-run-disclosure'
-import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -105,7 +107,6 @@ export function NativeChatToolRun({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const thinkingStyle = useNativeChatThinkingStyle()
-  const isAntigravity = useIsAntigravityNativeChat()
   const isGemini = thinkingStyle === 'gemini'
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
@@ -136,13 +137,19 @@ export function NativeChatToolRun({
     callCount,
     fallbackLabel: fallbackKey,
     latestCallLabel,
-    iconName: settledHeaderIcon,
     succeeded: runSucceeded,
     failedCallCount,
     interruptedCallCount
   } = useMemo(
     () => nativeChatToolRunHeader(blocks, { activeTurnIsWorking, trailing }),
     [activeTurnIsWorking, blocks, trailing]
+  )
+  const runtime = agentRuntimeId(useNativeChatAgent())
+  const slot = runtimeTimelines[runtime]
+  const Timeline = slot.native ? slot.Timeline : null
+  const projection = useMemo(
+    () => (slot.native ? runtimeActivityProjection(slot.adapter, headerBlocks, live) : null),
+    [slot, headerBlocks, live]
   )
   const thoughtCount = countAsides(asides)
   const summary = useMemo(
@@ -157,7 +164,9 @@ export function NativeChatToolRun({
   const { open, setOpen } = useNativeChatToolRunDisclosure({
     disclosureId,
     live,
-    expandSignal,
+    expandSignal:
+      expandSignal ||
+      (slot.native && slot.interactionPolicy.keepOpenOnError && failedCallCount > 0),
     revealedDiff
   })
   const viewedImages = useMemo(() => nativeChatToolRunViewedImages(headerBlocks), [headerBlocks])
@@ -204,8 +213,33 @@ export function NativeChatToolRun({
     return standaloneRows.length > 0 ? <div className={spacing}>{standaloneRows}</div> : null
   }
 
+  const members = (
+    <NativeChatExpandable open={open && showsHeader}>
+      <div className={cn('mt-1', isGemini ? 'pl-2.5' : 'pl-1')}>
+        <NativeChatToolRunMemberList
+          blocks={blocks}
+          headerBlocks={headerBlocks}
+          asides={asides}
+          previousTodoWrite={previousTodoWrite}
+          previousUpdatePlan={previousUpdatePlan}
+          revealedDiff={revealedDiff}
+          onRevealDiff={onRevealDiff}
+          disclosureId={disclosureId}
+          live={live}
+          classic={isGemini}
+        />
+      </div>
+    </NativeChatExpandable>
+  )
+  const toggle = () => {
+    if (!open && !live) {
+      transcriptScroll?.readerLeavesEnd()
+    }
+    setOpen(!open)
+  }
   return (
     <div
+      data-agent-runtime={runtime}
       className={spacing}
       data-native-chat-tool-run-wrap=""
       data-native-chat-thinking={thinkingStyle}
@@ -220,36 +254,30 @@ export function NativeChatToolRun({
           listsQuestions={false}
         />
       ) : null}
-      {!showsHeader ? null : isGemini ? (
-        <NativeChatClassicToolRunHeader
-          isAntigravity={isAntigravity}
+      {!showsHeader ? null : Timeline && projection ? (
+        <Timeline
+          rows={projection.rows}
+          hiddenRunningCount={projection.hiddenRunningCount}
+          blocks={headerBlocks}
+          subagentGroups={subagentGroups}
           live={live}
           open={open}
-          onToggle={() => {
-            if (!open && !live) {
-              transcriptScroll?.readerLeavesEnd()
-            }
-            setOpen(!open)
-          }}
-          settledHeaderIcon={settledHeaderIcon}
-          title={runSentence ?? fallbackLabel}
-          latestCallLabel={latestCallLabel}
-          failedCallCount={failedCallCount}
-          interruptedCallCount={interruptedCallCount}
-          runSucceeded={runSucceeded}
-          headerBlocks={headerBlocks}
-        />
+          toggle={toggle}
+          title={title}
+          summary={runSentence ?? fallbackLabel}
+          duration={durationLabel}
+          failed={failedCallCount}
+          interrupted={interruptedCallCount}
+        >
+          <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
+          {members}
+        </Timeline>
       ) : (
         <div className="flex items-start gap-1 rounded-lg transition-colors hover:bg-accent/20">
           {/* Keep one header across live/settled states; leading chevron signals expandability. */}
           <button
             type="button"
-            onClick={() => {
-              if (!open && !live) {
-                transcriptScroll?.readerLeavesEnd()
-              }
-              setOpen(!open)
-            }}
+            onClick={toggle}
             className="group/tool-run flex min-h-7 min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-1.5 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             aria-expanded={open}
             aria-live="polite"
@@ -339,22 +367,7 @@ export function NativeChatToolRun({
         runtimeContext={runtimeContext}
         className="mb-0 mt-1"
       />
-      <NativeChatExpandable open={open && showsHeader}>
-        <div className={cn('mt-1', isGemini ? 'pl-2.5' : 'pl-1')}>
-          <NativeChatToolRunMemberList
-            blocks={blocks}
-            headerBlocks={headerBlocks}
-            asides={asides}
-            previousTodoWrite={previousTodoWrite}
-            previousUpdatePlan={previousUpdatePlan}
-            revealedDiff={revealedDiff}
-            onRevealDiff={onRevealDiff}
-            disclosureId={disclosureId}
-            live={live}
-            classic={isGemini}
-          />
-        </div>
-      </NativeChatExpandable>
+      {!Timeline ? members : null}
     </div>
   )
 }

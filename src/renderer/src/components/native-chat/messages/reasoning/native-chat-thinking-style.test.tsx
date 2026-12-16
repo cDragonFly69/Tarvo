@@ -13,33 +13,16 @@ import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
 import { NativeChatReasoningRow } from './NativeChatReasoningRow'
 import { NativeChatTurnActivityLine } from './NativeChatTurnActivityLine'
-import {
-  NativeChatThinkingStyleContext,
-  resolveNativeChatThinkingStyle
-} from './native-chat-thinking-style'
+import { resolveNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 afterEach(cleanup)
 
 describe('native chat thinking style', () => {
   it.each([
-    [{ agent: 'antigravity', model: 'claude-opus' }, 'gemini'],
-    [{ agent: 'gemini', provider: 'openai' }, 'gemini'],
-    [{ provider: 'Antigravity' }, 'gemini'],
-    [{ model: 'google/gemini-3-pro' }, 'gemini'],
-    [{ agent: 'claude' }, 'claude'],
-    [{ provider: 'Anthropic', model: 'custom' }, 'claude'],
-    [{ agent: 'codex', model: 'claude-sonnet' }, 'claude'],
-    [{ agent: 'codex' }, 'gpt'],
-    [{ model: ' GPT-5.4 ' }, 'gpt'],
-    [{ provider: 'OpenAI' }, 'gpt'],
-    [{ provider: 'xAI' }, 'grok'],
-    [{ model: 'x-ai/grok-4' }, 'grok'],
-    [{ agent: 'dsh' }, 'deepseek'],
-    [{ agent: 'claude', provider: 'DeepSeek' }, 'deepseek'],
-    [{ agent: 'claude', provider: 'Anthropic', model: 'deepseek-flash' }, 'deepseek'],
-    [{ agent: 'codex', model: 'qwen3' }, 'default'],
-    [{ agent: 'custom', provider: 'gateway', model: 'unknown-model' }, 'default'],
-    [{}, 'default']
+    [{ agent: 'codex', model: 'claude-sonnet', provider: 'Anthropic' }, 'gpt'],
+    [{ agent: 'claude', model: 'deepseek-flash', provider: 'DeepSeek' }, 'claude'],
+    [{ provider: 'OpenAI', model: 'gpt-5' }, 'default'],
+    [{ agent: 'dsh' }, 'deepseek']
   ] as const)('resolves %o to %s', (source, style) => {
     expect(resolveNativeChatThinkingStyle(source)).toBe(style)
   })
@@ -51,45 +34,34 @@ const calls: NativeChatBlock[] = [
 ]
 
 describe('native chat thinking presentation', () => {
-  it.each([
-    ['antigravity', 'claude-opus'],
-    ['gemini', 'gemini-pro']
-  ] as const)(
-    'restores the classic non-timeline style and text-sm sizing for %s / %s',
-    (agent, model) => {
-      const view = (live: boolean) => (
-        <NativeChatAgentContext value={agent}>
-          <NativeChatThinkingStyleContext value={resolveNativeChatThinkingStyle({ agent, model })}>
-            <NativeChatToolRun
-              blocks={calls}
-              activeTurnIsWorking={live}
-              trailing={live}
-              expandSignal={false}
-            />
-          </NativeChatThinkingStyleContext>
-        </NativeChatAgentContext>
-      )
-      const { container, rerender } = render(view(true))
-      const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
-      expect(
-        container
-          .querySelector('[data-native-chat-thinking]')
-          ?.getAttribute('data-native-chat-thinking')
-      ).toBe('gemini')
-      expect(titleEl()?.textContent).not.toBe('Thinking and executing')
-      expect(titleEl()?.className).toContain('text-sm')
-      expect(container.querySelector('.native-chat-tool-run-timeline')).toBeNull()
-      expect(container.querySelector('.native-chat-tool-run-timeline-row')).toBeNull()
-      expect(container.querySelector('[data-native-chat-tool-run-chips]')).toBeNull()
-      expect(container.querySelector('[data-native-chat-tool-run-steps]')).toBeNull()
-      expect(container.querySelector('canvas[data-thinking-motion]')).toBeNull()
-      expect(titleEl()?.className).toContain('animate-pulse')
-      rerender(view(false))
-      expect(titleEl()?.textContent).not.toBe('Finished thinking and executing')
-      expect(container.querySelector('.lucide-check')).not.toBeNull()
-      expect(titleEl()?.className).not.toContain('animate-pulse')
-    }
-  )
+  it('routes gemini-cli and antigravity to distinct independent native timelines', () => {
+    const view = (agent: string, live: boolean) => (
+      <NativeChatAgentContext value={agent}>
+        <NativeChatToolRun
+          blocks={calls}
+          activeTurnIsWorking={live}
+          trailing={live}
+          expandSignal={false}
+        />
+      </NativeChatAgentContext>
+    )
+    const { container, rerender } = render(view('gemini', true))
+    expect(
+      container
+        .querySelector('[data-native-chat-thinking]')
+        ?.getAttribute('data-native-chat-thinking')
+    ).toBe('gemini')
+    expect(container.querySelector('[data-native-timeline="gemini-cli"]')).not.toBeNull()
+    expect(container.querySelector('[data-native-timeline="antigravity"]')).toBeNull()
+    rerender(view('gemini', false))
+    expect(container.querySelector('.lucide-check')).not.toBeNull()
+
+    rerender(view('antigravity', true))
+    expect(container.querySelector('[data-native-timeline="antigravity"]')).not.toBeNull()
+    expect(container.querySelector('[data-native-timeline="gemini-cli"]')).toBeNull()
+    rerender(view('antigravity', false))
+    expect(container.querySelector('[data-antigravity-phase="completed"]')).not.toBeNull()
+  })
 
   it('keeps classic Gemini activity motion and canvas motion for ChatGPT, Grok and Claude', () => {
     const view = (agent: string) => (
@@ -153,92 +125,55 @@ describe('native chat thinking presentation', () => {
   })
 
   it.each([
-    ['claude', 'sonnet', 'claude', 'Thinking', 'Thought'],
-    ['codex', 'gpt-5', 'gpt', 'Working', 'Worked'],
-    ['claude', 'deepseek-flash', 'deepseek', 'Reasoning', 'Reasoned'],
-    ['other', 'custom', 'default', 'Thinking and executing', 'Finished thinking and executing']
+    ['claude', 'claude', 'Thinking'],
+    ['codex', 'gpt', 'Working']
   ] as const)(
-    'keeps the %s / %s timeline with readable text-sm and stops motion on completion',
-    (agent, model, style, active, settled) => {
+    'keeps the %s native timeline with readable text-sm and stops motion on completion',
+    (agent, style, active) => {
       const view = (live: boolean) => (
         <NativeChatAgentContext value={agent}>
-          <NativeChatThinkingStyleContext value={resolveNativeChatThinkingStyle({ agent, model })}>
-            <NativeChatToolRun
-              blocks={calls}
-              activeTurnIsWorking={live}
-              trailing={live}
-              expandSignal={false}
-            />
-          </NativeChatThinkingStyleContext>
+          <NativeChatToolRun
+            blocks={calls}
+            activeTurnIsWorking={live}
+            trailing={live}
+            expandSignal={false}
+          />
         </NativeChatAgentContext>
       )
       const { container, rerender } = render(view(true))
-      const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
-      expect(titleEl()?.textContent).toBe(active)
-      expect(titleEl()?.className).toContain('text-sm')
-      expect(
-        container
-          .querySelector('[data-native-chat-thinking]')
-          ?.getAttribute('data-native-chat-thinking')
-      ).toBe(style)
-      expect(container.querySelector(`canvas[data-thinking-motion="${style}"]`)).not.toBeNull()
-      expect(container.querySelector('.native-chat-tool-run-timeline')).not.toBeNull()
-      expect(container.querySelector('.native-chat-tool-run-timeline-row')).not.toBeNull()
-      expect(container.querySelector('[data-native-chat-tool-run-chip="read"]')?.textContent).toBe(
-        '1'
+      const timeline = container.querySelector(
+        `[data-native-timeline="${agent === 'claude' ? 'claude-code' : 'codex'}"]`
       )
+      expect(timeline).not.toBeNull()
+      expect(timeline?.textContent).toContain(active)
+      expect(timeline?.querySelector('button')?.className).toContain('text-sm')
+      expect(container.querySelector(`canvas[data-thinking-motion="${style}"]`)).not.toBeNull()
       rerender(view(false))
-      expect(titleEl()?.textContent).toBe(settled)
       expect(container.querySelector('canvas[data-thinking-motion]')).toBeNull()
     }
   )
 
-  it('uses the reported model for elapsed reasoning, except in Antigravity', () => {
-    const row = (agent: string) => (
-      <NativeChatAgentContext value={agent}>
-        <NativeChatReasoningRow
-          message={{
-            id: 'r',
-            role: 'reasoning',
-            timestamp: 0,
-            state: 'completed',
-            completedAt: 3000,
-            model: 'deepseek-flash'
-          }}
-          markdown="Summary"
+  it('keeps the generic fallback tool-run timeline with readable text-sm and stops motion on completion', () => {
+    const view = (live: boolean) => (
+      <NativeChatAgentContext value="other">
+        <NativeChatToolRun
+          blocks={calls}
+          activeTurnIsWorking={live}
+          trailing={live}
+          expandSignal={false}
         />
       </NativeChatAgentContext>
     )
-    const { getByText, rerender } = render(row('claude'))
-    expect(getByText('Reasoned for 3s')).toBeDefined()
-    rerender(row('antigravity'))
-    expect(getByText('Thought for 3s')).toBeDefined()
-  })
-
-  it('keeps a routed model for provider-only rows and follows session changes', () => {
-    const row = (model: string) => (
-      <NativeChatAgentContext value="claude">
-        <NativeChatThinkingStyleContext
-          value={resolveNativeChatThinkingStyle({ agent: 'claude', model })}
-        >
-          <NativeChatReasoningRow
-            message={{
-              id: 'r',
-              role: 'reasoning',
-              timestamp: 0,
-              provider: 'anthropic',
-              state: 'running'
-            }}
-            turnIsWorking
-            markdown="Summary"
-          />
-        </NativeChatThinkingStyleContext>
-      </NativeChatAgentContext>
-    )
-    const { getByText, rerender } = render(row('deepseek-flash'))
-    expect(getByText('Reasoning')).toBeDefined()
-    rerender(row('claude-sonnet'))
-    expect(getByText('Thinking')).toBeDefined()
+    const { container, rerender } = render(view(true))
+    const titleEl = () => container.querySelector('[data-native-chat-tool-run-title]')
+    expect(titleEl()?.textContent).toBe('Thinking and executing')
+    expect(titleEl()?.className).toContain('text-sm')
+    expect(container.querySelector('canvas[data-thinking-motion="default"]')).not.toBeNull()
+    expect(container.querySelector('.native-chat-tool-run-timeline')).not.toBeNull()
+    expect(container.querySelector('.native-chat-tool-run-timeline-row')).not.toBeNull()
+    rerender(view(false))
+    expect(titleEl()?.textContent).toBe('Finished thinking and executing')
+    expect(container.querySelector('canvas[data-thinking-motion]')).toBeNull()
   })
 
   it('keeps concrete activity and stop notices ahead of the running label', () => {
@@ -374,36 +309,4 @@ it('cancels the shared frame on every visibility boundary', () => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
   }
-})
-
-it('uses the live SSE model until stopping, even under a different session provider', () => {
-  const view = (stopping: boolean) => (
-    <NativeChatAgentContext value="codex">
-      <NativeChatTurnActivityLine
-        line={{
-          thinking: true,
-          stopping,
-          activityText: null,
-          reasoning: stopping
-            ? null
-            : {
-                message: {
-                  id: 'stream',
-                  role: 'reasoning',
-                  source: 'transcript',
-                  blocks: [],
-                  state: 'running',
-                  timestamp: 1,
-                  model: 'grok-4'
-                },
-                markdown: 'A partial thought'
-              }
-        }}
-      />
-    </NativeChatAgentContext>
-  )
-  const { container, rerender } = render(view(false))
-  expect(container.querySelector('[data-thinking-motion="grok"]')).not.toBeNull()
-  rerender(view(true))
-  expect(container.querySelector('[data-thinking-motion]')).toBeNull()
 })

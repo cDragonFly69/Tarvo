@@ -1,3 +1,4 @@
+import { agentRuntimeId } from '../../../../shared/native-chat/agent-runtime'
 import type { CodexAppServerNotificationMethod } from '../../../codex/app-server/codex-app-server-notification-schema'
 import { CODEX_SUBAGENT_ITEM_TYPE } from '../../../codex/structured/background-work/codex-subagent-activity'
 import { isProviderRecord } from '../../../provider-process/provider-json-record'
@@ -207,7 +208,7 @@ const PROVIDER_FRAME_CATALOGS: ReadonlyMap<
   string,
   (kind: string, payload: unknown) => ProviderFrameClassification | undefined
 > = new Map<
-  keyof ProviderFrameClassificationTable,
+  'codex' | 'claude-code',
   (kind: string, payload: unknown) => ProviderFrameClassification | undefined
 >([
   [
@@ -239,7 +240,7 @@ const PROVIDER_FRAME_CATALOGS: ReadonlyMap<
     }
   ],
   [
-    'claude',
+    'claude-code',
     (kind, payload) => {
       if (kind === 'message:result') {
         const subtype = isProviderRecord(payload) ? payload.subtype : undefined
@@ -272,5 +273,7 @@ export function classifyProviderFrame(
   if (isDeltaProviderFrameKind(kind)) {
     return 'stream-into-item'
   }
-  return PROVIDER_FRAME_CATALOGS.get(provider)?.(kind, payload) ?? 'timeline-substantive'
+  return (
+    PROVIDER_FRAME_CATALOGS.get(agentRuntimeId(provider))?.(kind, payload) ?? 'timeline-substantive'
+  )
 }

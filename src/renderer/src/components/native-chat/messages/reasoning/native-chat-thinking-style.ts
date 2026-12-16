@@ -1,68 +1,30 @@
-import { createContext, useContext, useMemo } from 'react'
 import type { Translate } from '@/i18n/use-translate'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
-import {
-  agentModelBrand,
-  nativeChatModelBrand
-} from '../../session/options/controls/native-chat-model-brand'
+import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
 
 export type NativeChatThinkingStyle = 'gemini' | 'claude' | 'gpt' | 'grok' | 'deepseek' | 'default'
 type ThinkingSource = { agent?: string; model?: string; provider?: string }
 
-export function resolveNativeChatThinkingStyle(
-  { agent, model, provider }: ThinkingSource,
-  inherited?: NativeChatThinkingStyle
-): NativeChatThinkingStyle {
-  const client = agentModelBrand(agent)
-  const source = agentModelBrand(provider)
-  // Antigravity can run other models while retaining its own presentation.
-  if (client === 'google' || source === 'google') {
-    return 'gemini'
-  }
-  const family = nativeChatModelBrand(model?.trim())
-  if (inherited && family === 'other' && (source === 'other' || source === client)) {
-    return inherited
-  }
-  const brand = family !== 'other' ? family : source !== 'other' ? source : client
-  switch (brand) {
-    case 'google':
-      return 'gemini'
-    case 'anthropic':
-      return 'claude'
-    case 'openai':
+export function resolveNativeChatThinkingStyle({ agent }: ThinkingSource): NativeChatThinkingStyle {
+  switch (agentRuntimeId(agent)) {
+    case 'codex':
       return 'gpt'
-    case 'deepseek':
+    case 'claude-code':
+      return 'claude'
+    case 'gemini-cli':
+    case 'antigravity':
+      return 'gemini'
+    case 'deepseek-harness':
       return 'deepseek'
-    case 'xai':
+    case 'grok-build':
       return 'grok'
-    case 'zhipu':
-    case 'qwen':
-    case 'kimi':
-    case 'minimax':
-    case 'mistral':
-    case 'other':
+    default:
       return 'default'
   }
 }
 
-export const NativeChatThinkingStyleContext = createContext<NativeChatThinkingStyle | undefined>(
-  undefined
-)
-
-export function useNativeChatThinkingStyle(
-  message?: Pick<ThinkingSource, 'model' | 'provider'>
-): NativeChatThinkingStyle {
-  const agent = useNativeChatAgent()
-  const inherited = useContext(NativeChatThinkingStyleContext)
-  const model = message?.model
-  const provider = message?.provider
-  return useMemo(
-    () =>
-      inherited && !model && !provider
-        ? inherited
-        : resolveNativeChatThinkingStyle({ agent, model, provider }, inherited),
-    [agent, inherited, model, provider]
-  )
+export function useNativeChatThinkingStyle(): NativeChatThinkingStyle {
+  return resolveNativeChatThinkingStyle({ agent: useNativeChatAgent() })
 }
 
 export function nativeChatThinkingLabel(
