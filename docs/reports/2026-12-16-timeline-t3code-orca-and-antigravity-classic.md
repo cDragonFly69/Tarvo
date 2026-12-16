@@ -2,6 +2,14 @@
 
 同一轮连续的思考与工具调用现在默认折成一行。除 Antigravity 外，所有原生聊天 Agent 使用 T3 Code 工作日志。Antigravity 恢复 Wave 4 折叠条与星光。对应 [R97](../requirements.md) 和 [OT 完成记录](../milestones/OT-desktop.md)。
 
+## 复审与最终代码
+
+主体提交为 `5d4678d7c`，最终代码提交为 `8300a8993bcb41137a4b9698ed90b9933c160215`。WorkLog 内的思考正文由外层统一滚动和渐隐。独立显示的正文和 Antigravity 仍保留自身限高。临时 happy-dom 实测三种渲染路径，确认仅后两种包含 max-h-80 和 overflow-y-auto。
+
+复查了全部 11 个语种和覆盖文件。10 个失引键仅存在于 en、zh，已清除。其余 9 个语种已补齐 expandPassed，11 份译文均保留一个 count 占位符。运行时目录按脚本整体同步，包含此前未同步的其他模块条目。英文默认值与调用处一致，生成器会省略该键。
+
+专项复跑 18 个文件、72 项全部通过。Node、Web 独立类型检查、14 个改动文件的格式检查、TSX 严格 lint 和英文运行时目录校验均通过。可用 `node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs` 复核运行时目录，当前启动包保留 26355 个英文条目中的 3090 个。
+
 ## 交互与兼容
 
 原分组要求至少一次工具调用，导致连续纯思考逐条出现。现在纯思考也能组成工作日志，按轮次、子代理和审批边界分组。展开后可直接阅读思考正文，工具行仍可查看输出与差异。滚动区域上限为 20rem，长列表按内部滚动位置虚拟化。
@@ -47,6 +55,8 @@ node config/scripts/component-fixtures/fixtures-shot.mjs --stop
 
 本次仅做本地提交，未推送、打包或改动已安装应用。改动文件的 oxfmt、oxlint --deny-warnings 和代码质量检查均已通过。初次门禁指出上游焦点环对比度不足，已改为 Tavro 标准 ring-ring。仓库内置 Node、Web、CLI、Bot 类型检查及增量单测通过。
 
-完整 check:changed 仍未通过。全仓检查报告焦点读取、布局写入、主进程阻塞、定时器、宿主读取、React 编译器、导入边界和本地化问题。例如 GitHubCliSignIn.tsx 存在额外焦点读取，office-pdf-converter.ts 直接导入 child_process。删除旧分类胶囊也使 categoryRead 等翻译键不再被引用，保留历史目录，未批量重写多语言资源。
+复审改动以 `5d4678d7c` 为基线运行 check:changed，31 项通过 20 项。其余 11 项涉及焦点读取、布局写入、主进程阻塞、定时器、渲染路径翻译、工作区读取、React 编译器、导入边界和三项全仓本地化检查。
+
+本地化检查仍报告其他模块的未翻译内容、appRail.updates.availableHint 等默认值冲突和 accounts.antigravity.addGoogleAccount 等缺键。完全失引的英文键从 35 个降至 25 个。本次复查的 10 个旧键及 expandPassed 均未出现在失败项中。
 
 首次执行 pnpm 发生 ENOEXEC，调用本机 12.18.0 的 JS 入口时自动安装因 node_modules 符号链接被拒。已恢复被自动安装改写的相邻工作区四个包链接，当前工作区改用独立离线依赖。可用 `timeout 900 pnpm check:changed --base=be61cbaee6` 复核。
