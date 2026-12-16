@@ -130,7 +130,7 @@ export function BotApiModelPicker({
           tone="source-picker"
           align="end"
           collisionPadding={12}
-          className="flex h-[min(29rem,var(--radix-popover-content-available-height))] w-[min(42rem,calc(100vw-1.5rem))] max-w-(--radix-popover-content-available-width) flex-col"
+          className="flex h-[min(500px,calc(100vh-96px))] max-h-(--radix-popover-content-available-height) w-[min(760px,calc(100vw-24px))] max-w-(--radix-popover-content-available-width) flex-col"
         >
           <NativeChatModelRoutePicker
             app={app}

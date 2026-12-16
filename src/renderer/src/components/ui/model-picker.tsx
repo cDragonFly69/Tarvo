@@ -67,7 +67,10 @@ export function ModelPicker({
             filter={filter}
             defaultValue={defaultValue}
           >
-            <div className={cn(rail && 'px-3 pt-3 pb-1.5')}>
+            <div
+              data-model-picker-search=""
+              className={cn('shrink-0', (rail || fillHeight) && 'px-3 pt-3 pb-1.5')}
+            >
               <CommandInput
                 ref={searchRef}
                 placeholder={searchLabel}
@@ -81,10 +84,11 @@ export function ModelPicker({
                     onQueryChange('')
                   }
                 }}
-                variant={rail ? 'model-picker' : 'default'}
-                className={cn(rail && 'text-sm')}
+                variant={rail || fillHeight ? 'model-picker' : 'default'}
+                className={cn((rail || fillHeight) && 'text-sm')}
                 wrapperClassName={cn(
-                  rail && 'h-9 rounded-lg border border-border/80 bg-muted/40 px-3 py-0'
+                  (rail || fillHeight) &&
+                    'h-9 rounded-lg border border-border/80 bg-muted/40 px-3 py-0'
                 )}
                 trailing={
                   <>
@@ -108,6 +112,8 @@ export function ModelPicker({
             {notice}
             <CommandList
               key={pageKey}
+              data-model-picker-list=""
+              data-model-picker-scroll={rail ? '' : undefined}
               animateHeight={!rail && !fillHeight}
               className={cn(
                 rail
@@ -140,6 +146,7 @@ export function ModelPickerItem({
   label,
   subtitle: _subtitle,
   description,
+  modelId,
   icon,
   brandRow = false,
   capabilities,
@@ -149,23 +156,40 @@ export function ModelPickerItem({
   label: string
   subtitle?: string
   description?: string
+  /** The underlying model ID, shown under the label when it differs from the display name. */
+  modelId?: string
   icon?: ReactNode
   brandRow?: boolean
   capabilities?: ReactNode
   current: boolean
 }) {
+  const idLine =
+    modelId && modelId !== label ? (
+      <span
+        data-model-id=""
+        translate="no"
+        className="font-mono text-2xs leading-snug text-muted-foreground break-all"
+      >
+        {modelId}
+      </span>
+    ) : null
   if (brandRow) {
     const rowContent = (
-      <div className="flex w-full min-w-0 items-center gap-2.5">
-        {icon ? <span className="grid size-4 shrink-0 place-items-center">{icon}</span> : null}
-        <span
-          className="min-w-0 truncate text-sm leading-5 font-normal"
-          translate="no"
-          title={description ? undefined : label}
-        >
-          {label}
+      <div className="flex w-full min-w-0 items-start gap-2.5">
+        {icon ? (
+          <span className="mt-0.5 grid size-4 shrink-0 place-items-center">{icon}</span>
+        ) : null}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span
+            className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
+            translate="no"
+            title={description ? undefined : label}
+          >
+            {label}
+          </span>
+          {idLine}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2.5">
+        <span className="ml-auto flex shrink-0 items-center gap-2.5 self-center">
           {capabilities}
           <span
             aria-hidden
@@ -196,21 +220,23 @@ export function ModelPickerItem({
     <CommandItem {...props} selection="palette" aria-current={current || undefined}>
       {icon}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span
-            className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
-            translate="no"
-          >
-            {label}
-          </span>
-          {current ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
+        <span
+          className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
+          translate="no"
+          title={description || idLine ? undefined : label}
+        >
+          {label}
         </span>
         {description ? (
           <span className="wrap-anywhere whitespace-normal text-xs leading-snug text-muted-foreground">
             {description}
           </span>
         ) : null}
+        {idLine}
       </span>
+      {current ? (
+        <Check aria-hidden data-model-row-check="" className="size-3.5 shrink-0 self-center" />
+      ) : null}
       {capabilities}
     </CommandItem>
   )

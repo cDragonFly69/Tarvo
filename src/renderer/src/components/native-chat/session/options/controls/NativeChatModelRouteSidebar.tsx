@@ -114,14 +114,16 @@ export function NativeChatModelRouteSidebar(props: {
 
   return (
     <div
-      className="relative flex w-19 shrink-0 flex-col border-r border-border/60 bg-muted/50"
+      className="relative flex min-h-0 w-[78px] shrink-0 flex-col border-r border-border/60 bg-muted/50"
+      data-model-brand-sidebar=""
       role="toolbar"
       aria-label={t('modelRoute.brands', 'AI providers')}
       aria-orientation="vertical"
     >
       <div
         ref={rail}
-        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden overscroll-contain p-1.5 scrollbar-sleek [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-model-brand-scroll=""
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden overscroll-contain px-1.5 pt-1.5 pb-2 scrollbar-sleek"
       >
         {scrollableBrands.map((id, index) => renderBrandButton(id, index))}
       </div>

@@ -153,8 +153,6 @@ export function NativeChatModelCombobox({
   const renderChoice = (choice: SessionOptionSelectChoice, fromSource = false) => {
     const label = nativeChatSessionChoiceLabel(choice, say)
     const current = choice.value === currentValue
-    const source =
-      fromSource || (brandBrowser && sourceChoices.some((item) => item.value === choice.value))
     const description = nativeChatModelDescription(choice.value, choice.description, t)
     return (
       <ModelPickerItem
@@ -186,10 +184,8 @@ export function NativeChatModelCombobox({
         }
         label={label}
         subtitle={undefined}
-        description={
-          description ??
-          (label !== choice.value && (source || Boolean(brandBrowser)) ? choice.value : undefined)
-        }
+        description={description}
+        modelId={choice.value}
       />
     )
   }
@@ -247,6 +243,7 @@ export function NativeChatModelCombobox({
         {listed.length > 0 || needsUpdate.length > 0 ? (
           <div
             data-model-section="official"
+            data-model-picker-scroll={fillHeight && !brandBrowser ? '' : undefined}
             className={
               fillHeight && !brandBrowser
                 ? 'min-h-0 flex-1 overflow-y-auto scrollbar-sleek [&:has(>[cmdk-group][hidden])]:hidden'
@@ -273,6 +270,7 @@ export function NativeChatModelCombobox({
         {sourceModels && !brandBrowser ? (
           <div
             data-model-section="ccs"
+            data-model-picker-scroll={fillHeight ? '' : undefined}
             className={
               fillHeight
                 ? 'min-h-0 flex-1 overflow-y-auto border-t border-border scrollbar-sleek [&:has(>[cmdk-group][hidden])]:hidden'
