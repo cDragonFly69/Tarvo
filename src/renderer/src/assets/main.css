@@ -81,9 +81,11 @@
 }
 
 [data-variant='model-picker'] {
+  align-items: center;
   width: auto;
   max-width: min(100%, 18rem);
   height: 1.875rem;
+  min-height: 1.875rem;
   justify-content: flex-start;
   gap: 0.375rem;
   padding-inline: 0.375rem;
@@ -93,7 +95,9 @@
   background: transparent;
   box-shadow: none;
   color: var(--chat-foreground-strong, var(--foreground));
+  line-height: 1.35;
   text-align: start;
+  overflow: visible;
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
@@ -139,11 +143,13 @@
 [data-variant='model-picker'] [data-model-trigger-body] {
   display: flex;
   flex: 0 1 auto;
-  align-items: baseline;
+  align-items: center;
   gap: 0.3125rem;
   min-width: 0;
   max-width: 13.5rem;
+  padding-block: 0.0625rem;
   overflow: hidden;
+  line-height: 1.35;
 }
 
 [data-variant='model-picker'] [data-model-trigger-chevron] {
@@ -192,7 +198,7 @@
   white-space: nowrap;
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  line-height: 1;
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--chat-foreground-strong, var(--foreground));
@@ -231,7 +237,7 @@
   max-width: 5.5rem;
   font-family: var(--font-sans);
   font-size: 0.8125rem;
-  line-height: 1;
+  line-height: 1.35;
   font-weight: 400;
   color: var(--muted-foreground);
 }
@@ -433,6 +439,51 @@
 .native-chat-commentary,
 .native-chat-tool-run-timeline {
   border-left-color: var(--chat-timeline-rail, var(--chat-code-border));
+}
+
+/* Classic Gemini / Antigravity activity motion, paired with the Sparkles glyph and shimmer label. */
+.native-chat-thinking-pulse {
+  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes native-chat-thinking-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.native-chat-tool-run-sparkle {
+  transform-origin: center;
+  animation: native-chat-tool-run-sparkle 7s linear infinite;
+}
+
+@keyframes native-chat-tool-run-sparkle {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.native-chat-tool-run-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--chat-foreground-faint) 30%,
+    var(--chat-timeline-accent, var(--chat-foreground-strong)) 50%,
+    var(--chat-foreground-faint) 70%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: native-chat-tool-run-shimmer 3.4s ease-in-out infinite;
+}
+
+@keyframes native-chat-tool-run-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
 }
 
 .native-chat-commentary::before,
@@ -3387,6 +3438,9 @@ html.native-shell .app-layout {
 [data-row-offscreen] .animate-spin,
 [data-row-offscreen] .animate-pulse,
 [data-row-offscreen] .shimmer:not(.shimmer-once),
+[data-row-offscreen] .native-chat-tool-run-sparkle,
+[data-row-offscreen] .native-chat-thinking-pulse,
+[data-row-offscreen] .native-chat-tool-run-shimmer,
 [data-row-offscreen]
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
   animation-play-state: paused;
@@ -3400,8 +3454,17 @@ html.native-shell .app-layout {
   .animate-pulse,
   .worker-dock-dot-grid > *,
   .native-chat-activity-dots > *,
+  .native-chat-tool-run-sparkle,
+  .native-chat-thinking-pulse,
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
     animation: none;
+  }
+
+  .native-chat-tool-run-shimmer {
+    animation: none;
+    background: none;
+    color: var(--chat-foreground-strong);
+    -webkit-text-fill-color: currentColor;
   }
 }
 

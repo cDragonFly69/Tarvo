@@ -33,8 +33,12 @@ try {
         const translation = frame.querySelector('[data-composer-control="translation"] button')
         const permission = frame.querySelector('[data-composer-control="permissions"] button')
         const attach = frame.querySelector('[data-composer-control="attach"]')
+        const permissionControl = frame.querySelector('[data-composer-control="permissions"]')
+        const translationControl = frame.querySelector('[data-composer-control="translation"]')
         const model = frame.querySelector('[data-composer-control="model"]')
-        const trailing = permission.closest('[data-composer-control]').parentElement
+        const dictation = frame.querySelector('[data-composer-control="dictation"]')
+        const leading = attach.parentElement
+        const trailing = model.parentElement
         const frameBox = frame.getBoundingClientRect()
         const footerBox = footer.getBoundingClientRect()
         const gutterBox = gutter.getBoundingClientRect()
@@ -87,10 +91,47 @@ try {
             borderTopWidth: getComputedStyle(permission).borderTopWidth
           },
           modelPlacement: {
-            immediatelyAfterAttach: attach.nextElementSibling === model,
-            leadingGroup: attach.parentElement === model.parentElement,
-            inTrailingGroup: trailing.contains(model)
+            permissionsAfterAttach: attach.nextElementSibling === permissionControl,
+            translationAfterPermissions:
+              permissionControl.nextElementSibling === translationControl,
+            leadingGroup:
+              attach.parentElement === permissionControl.parentElement &&
+              attach.parentElement === translationControl.parentElement,
+            modelFirstInTrailingGroup:
+              trailing === dictation.parentElement &&
+              [...trailing.querySelectorAll(':scope > [data-composer-control]')][0] === model,
+            inTrailingGroup: trailing.contains(model),
+            inLeadingGroup: leading.contains(model)
           },
+          modelClip: (() => {
+            const button = model.querySelector('button')
+            const body = model.querySelector('[data-model-trigger-body]')
+            const name = model.querySelector('[data-model-trigger-name]')
+            const effort = model.querySelector('[data-model-trigger-effort]')
+            const chevron = model.querySelector('[data-model-trigger-chevron]')
+            const buttonBox = button.getBoundingClientRect()
+            const bodyBox = body.getBoundingClientRect()
+            const center = (box) => box.top + box.height / 2
+            const within = (box, outer) =>
+              box.top >= outer.top - 0.6 && box.bottom <= outer.bottom + 0.6
+            return {
+              buttonHeight: round(buttonBox.height),
+              bodyScrollHeight: body.scrollHeight,
+              bodyClientHeight: body.clientHeight,
+              name: name.textContent ?? '',
+              effort: effort.textContent ?? '',
+              nameWithinButton: within(name.getBoundingClientRect(), buttonBox),
+              effortWithinButton: within(effort.getBoundingClientRect(), buttonBox),
+              chevronWithinButton: within(chevron.getBoundingClientRect(), buttonBox),
+              nameWithinBody: within(name.getBoundingClientRect(), bodyBox),
+              effortWithinBody: within(effort.getBoundingClientRect(), bodyBox),
+              chevronWithinBody: within(chevron.getBoundingClientRect(), bodyBox),
+              centered:
+                Math.abs(center(name.getBoundingClientRect()) - center(buttonBox)) <= 1.5 &&
+                Math.abs(center(effort.getBoundingClientRect()) - center(buttonBox)) <= 1.5 &&
+                Math.abs(center(chevron.getBoundingClientRect()) - center(buttonBox)) <= 1.5
+            }
+          })(),
           overflow: {
             hostScrollWidth: host.scrollWidth,
             hostClientWidth: host.clientWidth,
@@ -103,9 +144,11 @@ try {
       assert.equal(metrics.footer.bottomWithinFrame, true)
       assert.equal(metrics.footer.bottomWithinViewport, true)
       assert.equal(metrics.footer.ancestorClip, null)
-      assert.ok(metrics.footer.paddingTop >= 5.4)
-      assert.ok(metrics.footer.paddingBottom >= 7.4)
-      assert.ok(metrics.footer.height >= 27.4)
+      assert.equal(metrics.footer.topGapFromCard, 4)
+      assert.equal(metrics.footer.bottomGapToGutter, 4)
+      assert.ok(metrics.footer.height >= 21.4 && metrics.footer.height <= 24.6)
+      assert.ok(metrics.footer.paddingTop <= 0.6)
+      assert.ok(metrics.footer.paddingBottom <= 0.6)
       assert.ok(metrics.footer.scrollWidth <= metrics.footer.clientWidth + 1)
       assert.equal(metrics.translation.width, 30)
       assert.equal(metrics.translation.text, '')
@@ -115,9 +158,26 @@ try {
       assert.equal(metrics.permission.svgCount, 1)
       assert.equal(metrics.permission.background, 'rgba(0, 0, 0, 0)')
       assert.equal(metrics.permission.borderTopWidth, '0px')
-      assert.equal(metrics.modelPlacement.immediatelyAfterAttach, true)
+      assert.equal(metrics.modelPlacement.permissionsAfterAttach, true)
+      assert.equal(metrics.modelPlacement.translationAfterPermissions, true)
       assert.equal(metrics.modelPlacement.leadingGroup, true)
-      assert.equal(metrics.modelPlacement.inTrailingGroup, false)
+      assert.equal(metrics.modelPlacement.modelFirstInTrailingGroup, true)
+      assert.equal(metrics.modelPlacement.inTrailingGroup, true)
+      assert.equal(metrics.modelPlacement.inLeadingGroup, false)
+      assert.equal(metrics.modelClip.buttonHeight, 30)
+      assert.equal(
+        metrics.modelClip.bodyScrollHeight <= metrics.modelClip.bodyClientHeight + 1,
+        true
+      )
+      assert.equal(metrics.modelClip.name, 'gemini-4-neon')
+      assert.equal(metrics.modelClip.effort, 'Medium')
+      assert.equal(metrics.modelClip.nameWithinButton, true)
+      assert.equal(metrics.modelClip.effortWithinButton, true)
+      assert.equal(metrics.modelClip.chevronWithinButton, true)
+      assert.equal(metrics.modelClip.nameWithinBody, true)
+      assert.equal(metrics.modelClip.effortWithinBody, true)
+      assert.equal(metrics.modelClip.chevronWithinBody, true)
+      assert.equal(metrics.modelClip.centered, true)
       assert.ok(metrics.overflow.hostScrollWidth <= metrics.overflow.hostClientWidth + 1)
       results.push({ theme, surface, ...metrics })
     }

@@ -148,7 +148,7 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage-compact={compact ? '' : undefined}
             className={cn(
               compact
-                ? 'inline-flex h-6.5 shrink-0 items-center gap-1 rounded-md px-1.5 text-2xs leading-none text-chat-foreground-faint outline-none hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
+                ? 'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-2xs leading-none text-chat-foreground-faint outline-none hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
                 : 'icon-control flex size-5.5 items-center justify-center rounded-md text-chat-foreground-faint outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
               critical && 'text-destructive'
             )}

@@ -1,0 +1,672 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "results": {
+    "composer": [
+      {
+        "theme": "light",
+        "surface": "zhClosed",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 796,
+          "clientWidth": 796,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 152.64,
+          "buttonWidth": 209.64,
+          "nameClientWidth": 99,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": false,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "false",
+          "color": "oklab(0.520803 0.0000237823 0.000010401 / 0.6)",
+          "active": null
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 828,
+          "hostClientWidth": 828,
+          "compact": false,
+          "squeeze": false,
+          "modelButtonWidth": 209.64,
+          "trailingWidth": 279.64,
+          "leadingWidth": 94
+        }
+      },
+      {
+        "theme": "light",
+        "surface": "zhOpen",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 796,
+          "clientWidth": 796,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 152.64,
+          "buttonWidth": 209.64,
+          "nameClientWidth": 99,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": false,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "true",
+          "color": "rgb(10, 10, 10)",
+          "active": "true"
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 828,
+          "hostClientWidth": 828,
+          "compact": false,
+          "squeeze": false,
+          "modelButtonWidth": 209.64,
+          "trailingWidth": 279.64,
+          "leadingWidth": 94
+        }
+      },
+      {
+        "theme": "light",
+        "surface": "zhNarrow",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 312,
+          "clientWidth": 312,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 131,
+          "buttonWidth": 188,
+          "nameClientWidth": 78,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": true,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "false",
+          "color": "oklab(0.520803 0.0000237823 0.000010401 / 0.6)",
+          "active": null
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 328,
+          "hostClientWidth": 328,
+          "compact": true,
+          "squeeze": false,
+          "modelButtonWidth": 188,
+          "trailingWidth": 224,
+          "leadingWidth": 62
+        }
+      },
+      {
+        "theme": "dark",
+        "surface": "zhClosed",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 796,
+          "clientWidth": 796,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 152.64,
+          "buttonWidth": 209.64,
+          "nameClientWidth": 99,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": false,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "false",
+          "color": "oklab(0.71181 0.00361261 -0.0124171 / 0.6)",
+          "active": null
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 828,
+          "hostClientWidth": 828,
+          "compact": false,
+          "squeeze": false,
+          "modelButtonWidth": 209.64,
+          "trailingWidth": 279.64,
+          "leadingWidth": 94
+        }
+      },
+      {
+        "theme": "dark",
+        "surface": "zhOpen",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 796,
+          "clientWidth": 796,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 152.64,
+          "buttonWidth": 209.64,
+          "nameClientWidth": 99,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": false,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "true",
+          "color": "rgb(242, 242, 247)",
+          "active": "true"
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 828,
+          "hostClientWidth": 828,
+          "compact": false,
+          "squeeze": false,
+          "modelButtonWidth": 209.64,
+          "trailingWidth": 279.64,
+          "leadingWidth": 94
+        }
+      },
+      {
+        "theme": "dark",
+        "surface": "zhNarrow",
+        "error": null,
+        "footer": {
+          "topGapFromCard": 4,
+          "height": 24,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "bottomGapToGutter": 4,
+          "bottomWithinGutter": true,
+          "bottomWithinFrame": true,
+          "bottomWithinViewport": true,
+          "overflowY": "visible",
+          "ancestorClip": null,
+          "scrollWidth": 312,
+          "clientWidth": 312,
+          "textOutside": false,
+          "controlTaller": false,
+          "textClipped": false
+        },
+        "order": {
+          "leading": ["attach", "permissions", "translation"],
+          "trailing": ["model", "dictation"],
+          "modelInLeading": false,
+          "permissionsInTrailing": false,
+          "translationInTrailing": false,
+          "permissionsAfterAttach": true,
+          "translationAfterPermissions": true,
+          "modelFirstTrailing": true,
+          "dictationAfterModel": true
+        },
+        "modelClip": {
+          "buttonHeight": 30,
+          "bodyScrollHeight": 21,
+          "bodyClientHeight": 21,
+          "name": "gemini-4-neon",
+          "effort": "Medium",
+          "bodyWidth": 131,
+          "buttonWidth": 188,
+          "nameClientWidth": 78,
+          "nameScrollWidth": 99,
+          "effortClientWidth": 48,
+          "effortScrollWidth": 48,
+          "nameFontSize": 14,
+          "nameLineHeight": 18.9,
+          "effortFontSize": 13,
+          "effortLineHeight": 17.55,
+          "nameWithinButton": true,
+          "effortWithinButton": true,
+          "chevronWithinButton": true,
+          "nameWithinBody": true,
+          "effortWithinBody": true,
+          "chevronWithinBody": true,
+          "nameCentered": true,
+          "effortCentered": true,
+          "chevronCentered": true,
+          "nameVerticallyClipped": false,
+          "effortVerticallyClipped": false,
+          "nameHorizontallyClipped": true,
+          "effortHorizontallyClipped": false
+        },
+        "translation": {
+          "width": 30,
+          "text": "",
+          "pressed": "false",
+          "color": "oklab(0.71181 0.00361261 -0.0124171 / 0.6)",
+          "active": null
+        },
+        "permission": {
+          "width": 30,
+          "height": 30,
+          "text": "",
+          "svgCount": 1,
+          "background": "rgba(0, 0, 0, 0)",
+          "borderTopWidth": "0px"
+        },
+        "overflow": {
+          "hostScrollWidth": 328,
+          "hostClientWidth": 328,
+          "compact": true,
+          "squeeze": false,
+          "modelButtonWidth": 188,
+          "trailingWidth": 224,
+          "leadingWidth": 62
+        }
+      }
+    ],
+    "floating": [
+      {
+        "theme": "light",
+        "surface": "defaultCorner",
+        "error": null,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "rect": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "width": 40,
+          "height": 40
+        },
+        "rightGap": 8,
+        "bottomGap": 6,
+        "wrapperInline": {
+          "left": "1232px",
+          "top": "854px"
+        }
+      },
+      {
+        "theme": "light",
+        "surface": "openCorner",
+        "error": null,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "rect": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "width": 40,
+          "height": 40
+        },
+        "rightGap": 8,
+        "bottomGap": 6,
+        "wrapperInline": {
+          "left": "1232px",
+          "top": "854px"
+        }
+      },
+      {
+        "theme": "dark",
+        "surface": "defaultCorner",
+        "error": null,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "rect": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "width": 40,
+          "height": 40
+        },
+        "rightGap": 8,
+        "bottomGap": 6,
+        "wrapperInline": {
+          "left": "1232px",
+          "top": "854px"
+        }
+      },
+      {
+        "theme": "dark",
+        "surface": "openCorner",
+        "error": null,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "rect": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "width": 40,
+          "height": 40
+        },
+        "rightGap": 8,
+        "bottomGap": 6,
+        "wrapperInline": {
+          "left": "1232px",
+          "top": "854px"
+        }
+      }
+    ],
+    "statusBar": [
+      {
+        "theme": "light",
+        "error": null,
+        "button": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "rightGap": 8,
+          "bottomGap": 6
+        },
+        "statusBar": {
+          "left": 920,
+          "top": 855,
+          "right": 1280,
+          "bottom": 900,
+          "paddingRight": 56,
+          "scrollerRight": 0,
+          "controlCount": 2,
+          "overlappingControls": []
+        }
+      },
+      {
+        "theme": "dark",
+        "error": null,
+        "button": {
+          "left": 1232,
+          "top": 854,
+          "right": 1272,
+          "bottom": 894,
+          "rightGap": 8,
+          "bottomGap": 6
+        },
+        "statusBar": {
+          "left": 920,
+          "top": 855,
+          "right": 1280,
+          "bottom": 900,
+          "paddingRight": 56,
+          "scrollerRight": 0,
+          "controlCount": 2,
+          "overlappingControls": []
+        }
+      }
+    ]
+  }
+}

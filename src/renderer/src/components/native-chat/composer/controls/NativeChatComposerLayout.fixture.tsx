@@ -31,8 +31,8 @@ const snapshot: SessionOptionDescriptor[] = [
     settable: true,
     kind: {
       type: 'select',
-      currentValue: 'gpt-6',
-      choices: [{ value: 'gpt-6', label: 'GPT-6' }]
+      currentValue: 'gemini-4-neon',
+      choices: [{ value: 'gemini-4-neon', label: 'gemini-4-neon' }]
     }
   },
   {
@@ -44,7 +44,7 @@ const snapshot: SessionOptionDescriptor[] = [
     settable: true,
     kind: {
       type: 'select',
-      currentValue: 'high',
+      currentValue: 'medium',
       choices: [
         { value: 'low', label: 'Low' },
         { value: 'medium', label: 'Medium' },
@@ -160,7 +160,7 @@ function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.
       data-composer-field
       className={`@container/composer-field native-chat-appearance bg-chat-pane ${narrow ? 'p-2' : 'p-4'}`}
     >
-      <div className="native-chat-composer-gutter pt-2 pb-1.5">
+      <div className="native-chat-composer-gutter pt-2 pb-1">
         <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
           <div
             data-native-chat-dock-pinned
@@ -190,7 +190,7 @@ function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.
                     scope="composer-layout-scope"
                   />
                 }
-                agent="codex"
+                agent="gemini"
               />
             </div>
           </div>
@@ -234,7 +234,7 @@ function layoutFixture({
             id: 'composer-layout-tab',
             entityId: 'composer-layout-session',
             contentType: 'agent-session',
-            agentSessionAgent: 'codex',
+            agentSessionAgent: 'gemini',
             worktreeId: worktree.id,
             groupId: 'preview',
             executionHostId: 'local',

@@ -111,7 +111,7 @@ afterEach(() => {
 })
 
 describe('NativeChatComposerActions toolbar layout', () => {
-  it('places the model selector beside + and keeps permissions, translation and dictation trailing', async () => {
+  it('places permissions and translation beside + and keeps model, dictation and send on the right', async () => {
     useAppStore.setState({
       settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'en' }
     })
@@ -126,23 +126,29 @@ describe('NativeChatComposerActions toolbar layout', () => {
     )!
     const dictation = container.querySelector<HTMLElement>('[data-composer-control="dictation"]')!
     const leading = attach.parentElement!
-    const trailing = permissions.parentElement!
+    const trailing = model.parentElement!
 
     expect(trailing).not.toBe(leading)
-    expect(leading.contains(model)).toBe(true)
-    expect(trailing.contains(model)).toBe(false)
+    expect(leading.contains(permissions)).toBe(true)
+    expect(leading.contains(translation)).toBe(true)
+    expect(trailing.contains(model)).toBe(true)
+    expect(trailing.contains(dictation)).toBe(true)
     expect(
       [...leading.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
         (node) => node.dataset.composerControl
       )
-    ).toEqual(['attach', 'model'])
+    ).toEqual(['attach', 'permissions', 'translation'])
     expect(
       [...trailing.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
         (node) => node.dataset.composerControl
       )
-    ).toEqual(['permissions', 'translation', 'dictation'])
+    ).toEqual(['model', 'dictation'])
+    expect(attach.nextElementSibling).toBe(permissions)
+    expect(permissions.nextElementSibling).toBe(translation)
     expect(permissions.contains(translation)).toBe(false)
-    expect(translation.nextElementSibling).toBe(dictation)
+    expect(dictation.nextElementSibling).toBe(
+      container.querySelector<HTMLElement>('[data-composer-action-state="send"]')?.parentElement
+    )
     expect(container.querySelector('[data-native-chat-context-usage]')).toBeNull()
 
     const permissionButton = permissions.querySelector<HTMLButtonElement>('button')!

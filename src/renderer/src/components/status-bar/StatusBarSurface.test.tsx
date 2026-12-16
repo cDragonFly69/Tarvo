@@ -54,7 +54,13 @@ vi.mock('./updates/SkillUpdateStatusSegment', () => ({ SkillUpdateStatusSegment:
 vi.mock('./NativeChatResumeStatusSegment', () => ({ NativeChatResumeStatusSegment: () => null }))
 vi.mock('./GitBlameStatusSegment', () => ({ GitBlameStatusSegment: () => null }))
 
+import { useFloatingTerminalTriggerKeepClearRects } from '@/components/floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 import { StatusBarSurface } from './StatusBarSurface'
+
+function KeepClearProbe(): React.JSX.Element {
+  const rects = useFloatingTerminalTriggerKeepClearRects()
+  return <output data-keep-clear-count={rects.length}>{rects.length}</output>
+}
 
 afterEach(() => {
   cleanup()
@@ -91,12 +97,43 @@ describe('StatusBarSurface bottom placement', () => {
     expect(bar).not.toBeNull()
     expect(bar?.getAttribute('data-status-bar-placement')).toBe('bottom')
     expect(bar?.hasAttribute('data-status-bar-floating')).toBe(false)
+    expect(bar?.className).toContain('pr-14')
     expect(screen.getByRole('button', { name: 'Awake status' })).toBeTruthy()
     expect(screen.getByRole('menu', { name: 'Status bar items' })).toBeTruthy()
 
     fireEvent.contextMenu(screen.getByRole('menu', { name: 'Status bar items' }))
     expect(controllerSpies.setMenuOpen).toHaveBeenCalledWith(true)
     expect(controllerSpies.setMenuPoint).toHaveBeenCalledTimes(1)
+  })
+
+  it('reserves right-side room for the floating launcher without registering keep-clear rects', () => {
+    const rect = {
+      x: 0,
+      y: 847,
+      left: 0,
+      top: 847,
+      right: 1280,
+      bottom: 900,
+      width: 1280,
+      height: 53,
+      toJSON: () => ({})
+    }
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect)
+    try {
+      const { container } = render(
+        <>
+          <StatusBarSurface floatingTerminalOpen={false} placement="bottom" />
+          <KeepClearProbe />
+        </>
+      )
+      const bar = container.querySelector<HTMLElement>('[data-tavro-status-bar]')
+      expect(bar?.className).toContain('pr-14')
+      expect(
+        container.querySelector('[data-keep-clear-count]')?.getAttribute('data-keep-clear-count')
+      ).toBe('0')
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('keeps the floating pill distinguishable from the docked bottom footer', () => {

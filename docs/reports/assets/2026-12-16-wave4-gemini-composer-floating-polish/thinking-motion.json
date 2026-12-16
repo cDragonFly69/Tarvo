@@ -1,0 +1,44 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "samples": [
+    {
+      "name": "visible",
+      "ms": 1001.7,
+      "frames": {
+        "grok": 120,
+        "gpt": 120,
+        "claude": 120
+      }
+    },
+    {
+      "name": "reduced",
+      "ms": 1002.6,
+      "frames": {
+        "grok": 0,
+        "gpt": 0,
+        "claude": 0
+      }
+    },
+    {
+      "name": "resumed",
+      "ms": 1001.2,
+      "frames": {
+        "grok": 120,
+        "gpt": 120,
+        "claude": 120
+      }
+    },
+    {
+      "name": "offscreen",
+      "ms": 1001.5,
+      "frames": {
+        "grok": 0,
+        "gpt": 0,
+        "claude": 0
+      }
+    }
+  ]
+}

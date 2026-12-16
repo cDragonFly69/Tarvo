@@ -34,7 +34,7 @@ try {
         'dark'
       )
     })
-    await page.waitForFunction(() => Object.keys(window.counts).length === 4)
+    await page.waitForFunction(() => Object.keys(window.counts).length === 3)
     async function sample(name, active) {
       await page.waitForTimeout(200)
       const data = await page.evaluate(async () => {

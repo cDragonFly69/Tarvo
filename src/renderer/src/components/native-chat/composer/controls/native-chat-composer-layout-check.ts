@@ -19,22 +19,33 @@ export async function assertComposerLayout(
   if (Math.abs(topGap - 4) > 0.6) {
     throw new Error(`Expected a 4px gap above the metrics row, got ${topGap}px`)
   }
-  if (footerBox.height < 28 - 0.6) {
-    throw new Error(`Expected the metrics row to be at least 28px tall, got ${footerBox.height}px`)
+  if (footerBox.height < 22 - 0.6 || footerBox.height > 24 + 0.6) {
+    throw new Error(`Expected a compact 22-24px metrics row, got ${footerBox.height}px`)
   }
-  if (footerPaddingTop < 6 - 0.6 || footerPaddingBottom < 8 - 0.6) {
+  if (footerPaddingTop > 0.6 || footerPaddingBottom > 0.6) {
     throw new Error(
-      `Expected at least 6px top and 8px bottom padding, got ${footerPaddingTop}/${footerPaddingBottom}px`
+      `Expected the compact metrics row to carry no vertical padding, got ${footerPaddingTop}/${footerPaddingBottom}px`
     )
   }
   if (footerStyle.overflowY === 'hidden' || footerStyle.overflowY === 'clip') {
     throw new Error('The metrics row must not clip its vertical overflow')
   }
-  if (Math.abs(bottomGap - 6) > 0.6) {
-    throw new Error(`Expected a 6px gap below the metrics row, got ${bottomGap}px`)
+  if (Math.abs(bottomGap - 4) > 0.6) {
+    throw new Error(`Expected a 4px gap below the metrics row, got ${bottomGap}px`)
   }
   if (footerBox.bottom > gutterBox.bottom + 0.6 || footerBox.bottom > window.innerHeight + 0.6) {
     throw new Error('The metrics row bottom must stay inside the composer gutter and viewport')
+  }
+  for (const child of footer.querySelectorAll<HTMLElement>('span, button')) {
+    if (!child.textContent?.trim()) {
+      continue
+    }
+    const box = child.getBoundingClientRect()
+    if (box.height > 0 && box.height > footerBox.height + 0.6) {
+      throw new Error(
+        `Metrics control "${child.textContent.trim()}" is taller than the compact row`
+      )
+    }
   }
   for (const label of footer.querySelectorAll<HTMLElement>('span, button')) {
     const text = label.textContent?.trim()
@@ -56,35 +67,76 @@ export async function assertComposerLayout(
     }
   }
   const attach = frame.querySelector<HTMLElement>('[data-composer-control="attach"]')!
+  const permissions = frame.querySelector<HTMLElement>('[data-composer-control="permissions"]')!
+  const translation = frame.querySelector<HTMLElement>('[data-composer-control="translation"]')!
   const modelControl = frame.querySelector<HTMLElement>('[data-composer-control="model"]')!
+  const dictation = frame.querySelector<HTMLElement>('[data-composer-control="dictation"]')!
   const leading = attach.parentElement!
-  if (leading !== modelControl.parentElement) {
-    throw new Error('The model selector must sit beside + in the leading toolbar group')
+  if (leading !== permissions.parentElement || leading !== translation.parentElement) {
+    throw new Error('Permissions and translation must sit beside + in the leading toolbar group')
   }
-  if (
-    attach.nextElementSibling !== modelControl ||
-    modelControl.previousElementSibling !== attach
-  ) {
-    throw new Error('The model selector must be the control immediately after +')
+  if (attach.nextElementSibling !== permissions || permissions.nextElementSibling !== translation) {
+    throw new Error('The leading group order must be +, permissions, translation')
+  }
+  if (leading.contains(modelControl)) {
+    throw new Error('The model selector must not be in the leading toolbar group')
+  }
+  const trailing = modelControl.parentElement!
+  if (trailing !== dictation.parentElement) {
+    throw new Error('The model selector and dictation must share the trailing toolbar group')
+  }
+  const trailingControls = [
+    ...trailing.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')
+  ].map((node) => node.dataset.composerControl)
+  if (trailingControls[0] !== 'model' || trailingControls.includes('permissions')) {
+    throw new Error(
+      `Expected the model selector first on the right, got ${trailingControls.join(', ')}`
+    )
   }
   const model = modelControl.querySelector<HTMLElement>('button')!
-  if (Math.abs(model.getBoundingClientRect().height - 30) > 0.6) {
+  const modelBox = model.getBoundingClientRect()
+  if (Math.abs(modelBox.height - 30) > 0.6) {
     throw new Error('Expected a 30px model trigger')
   }
-  const trailing = frame.querySelector<HTMLElement>(
-    '[data-composer-control="permissions"]'
-  )!.parentElement!
-  if (trailing.contains(modelControl)) {
-    throw new Error('The model selector must not remain in the trailing toolbar group')
+  const modelBody = modelControl.querySelector<HTMLElement>('[data-model-trigger-body]')!
+  const modelName = modelControl.querySelector<HTMLElement>('[data-model-trigger-name]')!
+  const modelEffort = modelControl.querySelector<HTMLElement>('[data-model-trigger-effort]')!
+  const modelChevron = modelControl.querySelector<HTMLElement>('[data-model-trigger-chevron]')!
+  const bodyBox = modelBody.getBoundingClientRect()
+  if (modelBody.scrollHeight > modelBody.clientHeight + 1) {
+    throw new Error('The model label line must not clip vertically')
+  }
+  const centerY = (box: DOMRect): number => box.top + box.height / 2
+  for (const [label, node] of [
+    ['model name', modelName],
+    ['model effort', modelEffort],
+    ['model chevron', modelChevron]
+  ] as const) {
+    const box = node.getBoundingClientRect()
+    if (box.top < modelBox.top - 0.6 || box.bottom > modelBox.bottom + 0.6) {
+      throw new Error(`The ${label} must stay fully inside the model trigger`)
+    }
+    if (box.top < bodyBox.top - 0.6 || box.bottom > bodyBox.bottom + 0.6) {
+      throw new Error(`The ${label} must not be clipped by the model label row`)
+    }
+    if (Math.abs(centerY(box) - centerY(modelBox)) > 1.5) {
+      throw new Error(`The ${label} must be vertically centered in the model trigger`)
+    }
+  }
+  for (const node of [modelName, modelEffort]) {
+    if (node.scrollHeight > node.clientHeight + 1) {
+      throw new Error('The model label text must not clip vertically')
+    }
+  }
+  if (!modelName.textContent?.trim() || !modelEffort.textContent?.trim()) {
+    throw new Error('The model trigger must show both model name and effort')
   }
   const send = frame.querySelector<HTMLElement>('[data-composer-action-state="send"]')!
   const sendBox = send.getBoundingClientRect()
   if (Math.abs(sendBox.width - 30) > 0.6 || Math.abs(sendBox.height - 30) > 0.6) {
     throw new Error(`Expected a 30px send button, got ${sendBox.width}x${sendBox.height}`)
   }
-  const permission = frame.querySelector<HTMLElement>(
-    '[data-composer-control="permissions"] button'
-  )!
+  const permission = permissions.querySelector<HTMLElement>('button')!
   const permissionBox = permission.getBoundingClientRect()
   if (Math.abs(permissionBox.width - 30) > 0.6 || Math.abs(permissionBox.height - 30) > 0.6) {
     throw new Error(
@@ -135,24 +187,22 @@ export async function assertComposerLayout(
   if (!footer.contains(contextRing)) {
     throw new Error('The context ring must stay in the footer, not the toolbar')
   }
-  const translation = frame.querySelector<HTMLButtonElement>(
-    '[data-composer-control="translation"] button'
-  )!
-  const closedWidth = translation.getBoundingClientRect().width
+  const translationButton = translation.querySelector<HTMLButtonElement>('button')!
+  const closedWidth = translationButton.getBoundingClientRect().width
   if (Math.abs(closedWidth - 30) > 0.6) {
     throw new Error(`Expected a 30px closed translation button, got ${closedWidth}px`)
   }
-  const closedColor = getComputedStyle(translation).color
+  const closedColor = getComputedStyle(translationButton).color
   if (openTranslation) {
-    translation.click()
+    translationButton.click()
     await wait(260)
-    if (translation.getAttribute('aria-pressed') !== 'true') {
+    if (translationButton.getAttribute('aria-pressed') !== 'true') {
       throw new Error('Clicking translation must switch it on')
     }
-    if (translation.textContent !== '') {
+    if (translationButton.textContent !== '') {
       throw new Error('The open translation button must stay a pure icon with no text')
     }
-    const openWidth = translation.getBoundingClientRect().width
+    const openWidth = translationButton.getBoundingClientRect().width
     if (Math.abs(openWidth - closedWidth) > 0.6) {
       throw new Error(
         `The translation button width must stay fixed, got ${closedWidth}px then ${openWidth}px`
@@ -161,10 +211,10 @@ export async function assertComposerLayout(
     if (openWidth > 30.6) {
       throw new Error(`Expected a 30px open translation button, got ${openWidth}px`)
     }
-    if (getComputedStyle(translation).color === closedColor) {
+    if (getComputedStyle(translationButton).color === closedColor) {
       throw new Error('The open translation icon must shift to the high-contrast foreground')
     }
-    if (translation.querySelector('svg')?.getAttribute('stroke-width') !== '1.95') {
+    if (translationButton.querySelector('svg')?.getAttribute('stroke-width') !== '1.95') {
       throw new Error('The open translation icon must use the heavier stroke')
     }
   }

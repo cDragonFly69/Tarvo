@@ -17,7 +17,8 @@ import {
 } from '../geometry/floating-terminal-panel-layout-reset'
 
 const TRIGGER_SIZE = 40
-const EDGE_GAP = 8
+const EDGE_GAP_X = 8
+const EDGE_GAP_Y = 6
 
 function setViewport(width: number, height: number): void {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
@@ -34,20 +35,20 @@ describe('floating terminal trigger default position', () => {
     expect(getDefaultFloatingTerminalTriggerCommittedPosition()).toEqual({
       anchorX: 'right',
       anchorY: 'bottom',
-      offsetX: EDGE_GAP,
-      offsetY: EDGE_GAP
+      offsetX: EDGE_GAP_X,
+      offsetY: EDGE_GAP_Y
     })
     expect(getDefaultFloatingTerminalTriggerPosition()).toEqual({
-      left: 1280 - TRIGGER_SIZE - EDGE_GAP,
-      top: 900 - TRIGGER_SIZE - EDGE_GAP
+      left: 1280 - TRIGGER_SIZE - EDGE_GAP_X,
+      top: 900 - TRIGGER_SIZE - EDGE_GAP_Y
     })
   })
 
   it('keeps the bottom-right corner default on narrow viewports too', () => {
     setViewport(390, 844)
     expect(getDefaultFloatingTerminalTriggerPosition()).toEqual({
-      left: 390 - TRIGGER_SIZE - EDGE_GAP,
-      top: 844 - TRIGGER_SIZE - EDGE_GAP
+      left: 390 - TRIGGER_SIZE - EDGE_GAP_X,
+      top: 844 - TRIGGER_SIZE - EDGE_GAP_Y
     })
   })
 
@@ -56,20 +57,20 @@ describe('floating terminal trigger default position', () => {
     expect(anchorFloatingTerminalTriggerPosition(corner)).toEqual({
       anchorX: 'right',
       anchorY: 'bottom',
-      offsetX: EDGE_GAP,
-      offsetY: EDGE_GAP
+      offsetX: EDGE_GAP_X,
+      offsetY: EDGE_GAP_Y
     })
     expect(clampFloatingTerminalTriggerPosition({ left: 5000, top: 5000 })).toEqual({
-      left: 1280 - TRIGGER_SIZE - EDGE_GAP,
-      top: 900 - TRIGGER_SIZE - EDGE_GAP
+      left: 1280 - TRIGGER_SIZE - EDGE_GAP_X,
+      top: 900 - TRIGGER_SIZE - EDGE_GAP_Y
     })
     expect(clampFloatingTerminalTriggerPosition({ left: -100, top: -100 })).toEqual({
-      left: EDGE_GAP,
+      left: EDGE_GAP_X,
       top: 36
     })
   })
 
-  it('lifts the launcher above a bottom status bar instead of covering it', () => {
+  it('keeps the launcher at the bottom-right corner when a bottom status bar is present', () => {
     setViewport(1000, 800)
     const statusBar = {
       left: 700,
@@ -78,14 +79,33 @@ describe('floating terminal trigger default position', () => {
       bottom: 800,
       paneBottom: 800
     }
-    const shown = keepFloatingTerminalTriggerClear(getDefaultFloatingTerminalTriggerPosition(), [
-      statusBar
-    ])
-    expect(shown).toEqual({
-      left: 1000 - TRIGGER_SIZE - EDGE_GAP,
-      top: statusBar.top - EDGE_GAP - TRIGGER_SIZE
+    const position = getDefaultFloatingTerminalTriggerPosition()
+    expect(position).toEqual({
+      left: 1000 - TRIGGER_SIZE - EDGE_GAP_X,
+      top: 800 - TRIGGER_SIZE - EDGE_GAP_Y
     })
-    expect(shown.top + TRIGGER_SIZE).toBeLessThan(statusBar.top)
+    // Only explicit page-part boxes register keep-clear rects; the status bar no longer does.
+    expect(statusBar.left + statusBar.right).toBeGreaterThan(position.left)
+    expect(keepFloatingTerminalTriggerClear(position, [])).toEqual(position)
+  })
+
+  it('resets legacy mid-air persisted coordinates back to the bottom-right corner', () => {
+    persistFloatingTerminalTriggerPosition({
+      anchorX: 'right',
+      anchorY: 'bottom',
+      offsetX: 24,
+      offsetY: 72
+    })
+    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
+    persistFloatingTerminalTriggerPosition({
+      anchorX: 'right',
+      anchorY: 'top',
+      offsetX: 24,
+      offsetY: 72
+    })
+    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
+    persistFloatingTerminalTriggerPosition({ left: 1220, top: 792 })
+    expect(readPersistedFloatingTerminalTriggerPosition()).toBeNull()
   })
 })
 
