@@ -29,6 +29,7 @@ import {
 import type { WorkspaceStatusDefinition, Worktree } from '../../worktree/types'
 import type { WorktreeLineage } from '../../worktree/lineage-types'
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
+import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getEmptyProjectPlaceholderRepoIds } from '../catalog/empty-project-placeholder-repos'
 import {
   filterFolderWorkspacesForVisibleHosts,
@@ -49,11 +50,7 @@ import type { SidebarFeedDomains } from './sidebar-feed-domains'
 import { planSidebarRows } from '../sidebar-row-plan'
 import type { FeedLineagePolicy } from './sidebar-feed-lineage-parents'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
-import {
-  selectVisibleSidebarWorktrees,
-  withoutBotListedFolderWorkspaces,
-  withoutBotListedWorktrees
-} from '../selection/visible-worktrees'
+import { selectVisibleSidebarWorktrees } from '../selection/visible-worktrees'
 import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 
@@ -144,8 +141,11 @@ export function planSidebarFeedRows(
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const hiddenProjects = indexHiddenProjects(repos, defaultHostId)
 
+  const excluded = extras.excludedWorktreeIdentities
   const visibleWorktrees = selectVisibleSidebarWorktrees({
-    rows: withoutBotListedWorktrees(allWorktrees, extras.botListedWorktreeIdentities),
+    rows: excluded?.size
+      ? allWorktrees.filter((worktree) => !excluded.has(getWorktreeHostIdentity(worktree)))
+      : allWorktrees,
     ancestorByIdentity,
     rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
     filters: view.filters,
@@ -181,7 +181,9 @@ export function planSidebarFeedRows(
   )
   const visibleRepos = filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
   const hostVisibleFolderWorkspaces = filterFolderWorkspacesForVisibleHosts(
-    withoutBotListedFolderWorkspaces(folderWorkspaces, extras.botListedWorktreeIdentities),
+    excluded?.size
+      ? folderWorkspaces.filter((folder) => !excluded.has(getFolderWorkspaceHostIdentity(folder)))
+      : folderWorkspaces,
     projectGroups,
     visibleHostIdSet,
     defaultHostId

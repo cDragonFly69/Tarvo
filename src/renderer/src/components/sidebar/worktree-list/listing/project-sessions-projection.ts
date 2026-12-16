@@ -38,11 +38,8 @@ export function classifyWorktreeBotOwnership(
   return matchesLiveBot ? 'live-bot' : 'orphan-bot-history'
 }
 
-/**
- * Collects every worktree host identity that belongs to a currently live Bot and must be
- * strictly isolated out of the Projects sidebar list.
- */
-export function collectIsolatedBotWorktreeIdentities(
+/** Collects every worktree host identity owned by a currently live Bot, for Bot hints and dispatch. */
+export function collectBotOwnedWorktreeIdentities(
   worktrees: readonly WorktreeBotRef[],
   liveBots: readonly LiveBotIdentityRef[],
   botHomeChildIdentities: ReadonlySet<string>
@@ -65,6 +62,7 @@ export type ProjectFlatSessionInput<TSession = unknown> = {
   session: TSession
   isPinned: boolean
   activityAt: number
+  isBotOwned: boolean
   isBotHistory: boolean
 }
 
@@ -105,9 +103,6 @@ export function buildProjectFlatSessionsProjection<TSession>(args: {
 
   for (const worktree of worktrees) {
     const ownership = classifyWorktreeBotOwnership(worktree, liveBots, botHomeChildIdentities)
-    if (ownership === 'live-bot') {
-      continue
-    }
     const sessions = getSessionsForWorktree(worktree)
     for (const item of sessions) {
       if (seenPaneKeys.has(item.paneKey)) {
@@ -120,6 +115,7 @@ export function buildProjectFlatSessionsProjection<TSession>(args: {
         session: item.session,
         isPinned: Boolean(item.isPinned || worktree.isPinned),
         activityAt: item.activityAt,
+        isBotOwned: ownership === 'live-bot',
         isBotHistory: ownership === 'orphan-bot-history'
       })
     }

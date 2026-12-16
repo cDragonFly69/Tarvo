@@ -31,13 +31,13 @@ export type { HostBotSectionInputs } from './host-bot-entries'
 
 export type HostBotSections = {
   sections: Section[]
-  /** Host identities the Bots section lists, which the project list leaves out before it plans. */
-  listedIdentities: ReadonlySet<string>
+  /** Bot Home and Group Home identities, which Projects never draw as folders. */
+  homeIdentities: ReadonlySet<string>
   /** A search's paused bots the options hide, when they are its only bot matches. */
   pausedMatches?: number
 }
 
-const NO_BOTS: HostBotSections = { sections: [], listedIdentities: new Set() }
+const NO_BOTS: HostBotSections = { sections: [], homeIdentities: new Set() }
 
 /** The computer "+" makes a bot on first: this one, else the first that takes one. */
 export function defaultNewBotHostId(listings: readonly HostBotListing[]): ExecutionHostId | null {
@@ -52,8 +52,7 @@ export function defaultNewBotHostId(listings: readonly HostBotListing[]): Execut
   )
 }
 
-/** The one Bots section over this computer and every server it relays, and the rows it lists,
- *  which the project list leaves out as the desktop's does. */
+/** The one Bots section over this computer and every server it relays, and the rows it lists. */
 export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSections {
   const { listings } = inputs
   if (listings.length === 0) {
@@ -63,7 +62,25 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   // The paired computer's Bots switch, off, hides every bot, as its sidebar does; a failed read never does.
   const botsOff = local?.kind === 'listed' && local.createRefusal === 'bots-off'
   const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
-  const listedIdentities = new Set<string>()
+  const homeIdentities = new Set<string>()
+  // Folder homes share the hidden Bots project group, so a known home also names its sibling homes.
+  const homeRepoIds = new Set<string>()
+  const homeIdentityOf = (row: Worktree, hostId = hostOf(row)) =>
+    composeWorktreeHostIdentity(hostId, row.worktreeId)
+  const markHome = (row: Worktree, hostId = hostOf(row)): void => {
+    homeIdentities.add(homeIdentityOf(row, hostId))
+    if (parseWorkspaceKey(row.worktreeId)?.type === 'folder') {
+      homeRepoIds.add(row.repoId)
+    }
+  }
+  const addGroupHomes = (listing: ListedHostBots, hostRows: readonly Worktree[]): void => {
+    const identities = groupHomes(listing, hostRows)
+    for (const row of hostRows) {
+      if (identities.includes(homeIdentityOf(row))) {
+        markHome(row)
+      }
+    }
+  }
   const endLines: BotsListEndLine[] = []
   /** A host whose bots don't list keeps the homes it marks out of its folders, and says why in one
    *  line. A host too old to mark them can't be told apart from real folders. */
@@ -71,7 +88,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     let hid = false
     for (const row of inputs.rows) {
       if (row.botHome === true && hostOf(row) === hostId) {
-        listedIdentities.add(composeWorktreeHostIdentity(hostId, row.worktreeId))
+        markHome(row, hostId)
         hid = true
       }
     }
@@ -79,21 +96,33 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       endLines.push({ key: `unlisted:${hostId}`, text })
     }
   }
+  const finish = (sections: Section[], pausedMatches?: number): HostBotSections => {
+    if (homeRepoIds.size > 0) {
+      for (const row of inputs.rows) {
+        if (parseWorkspaceKey(row.worktreeId)?.type === 'folder' && homeRepoIds.has(row.repoId)) {
+          homeIdentities.add(homeIdentityOf(row))
+        }
+      }
+    }
+    return pausedMatches === undefined
+      ? { sections, homeIdentities }
+      : { sections, homeIdentities, pausedMatches }
+  }
   const searching = inputs.search.trim().length > 0
   if (botsOff) {
-    groupHomes(
-      local,
-      inputs.rows.filter((row) => hostOf(row) === LOCAL_EXECUTION_HOST_ID)
-    ).forEach((identity) => listedIdentities.add(identity))
+    const localRows = inputs.rows.filter((row) => hostOf(row) === LOCAL_EXECUTION_HOST_ID)
+    addGroupHomes(local, localRows)
     unlisted(
       LOCAL_EXECUTION_HOST_ID,
       translate('bots.list.offEnd', 'Bots are off on {{host}}.', { host: local.hostLabel }),
       false
     )
     // A search shows only what matches, so its line waits.
-    return endLines.length > 0 && !searching
-      ? { sections: [botsSection({ count: 0, lines: endLines, data: [] })], listedIdentities }
-      : { sections: [], listedIdentities }
+    return finish(
+      endLines.length > 0 && !searching
+        ? [botsSection({ count: 0, lines: endLines, data: [] })]
+        : []
+    )
   }
   const lineageOf = lazyHostBotLineage(
     inputs.rows,
@@ -149,14 +178,18 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     const hostRows = inputs.rows.filter((row) => hostOf(row) === listing.hostId)
     const drawnHost = drawHostBotEntries(listing, hostRows, inputs, lineageOf, hosts)
     drawn.push(...drawnHost.drawn)
-    drawnHost.listed.forEach((identity) => listedIdentities.add(identity))
+    for (const row of hostRows) {
+      if (drawnHost.homes.has(homeIdentityOf(row))) {
+        markHome(row)
+      }
+    }
     total += drawnHost.total
     shownTotal += drawnHost.shownTotal
-    groupHomes(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
+    addGroupHomes(listing, hostRows)
   }
   const newBotHostId = defaultNewBotHostId(listings)
   if (total === 0 && !newBotHostId && endLines.length === 0) {
-    return { sections: [], listedIdentities }
+    return finish([])
   }
   // The paired computer's Bot options order and filter every computer's bots: Manual keeps this
   // computer's, then each server's, in their saved orders. Show paused lifts its filter for a search.
@@ -175,7 +208,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   // Nothing shown matches: the section goes, so the list's no-match view shows (with Show paused
   // when paused bots matched) unless a workspace matches.
   if (searching && arranged.length === 0) {
-    return { sections: [], listedIdentities, pausedMatches }
+    return finish([], pausedMatches)
   }
   const lines = searching
     ? pausedMatches > 0
@@ -187,30 +220,27 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
           : []),
         ...endLines
       ]
-  return {
-    sections: [
-      botsSection({
-        // Paused bots the options hide leave the count too, as on the desktop; a search counts its matches.
-        count: searching ? arranged.length : view.hidePausedBots ? shownTotal : total,
-        lines,
-        ...(newBotHostId ? { newBotHostId } : {}),
-        // Groups are this computer's: New group counts its bots alone, whatever the search hides.
-        botCount: local?.kind === 'listed' ? local.bots.length : 0,
-        botPreview: arranged.flatMap(({ preview }) => preview ?? []),
-        data: inputs.collapsedGroups.has(BOTS_GROUP_KEY)
-          ? []
-          : arranged.flatMap(({ items }, index) =>
-              // Each bot or group after the first draws the divider above it.
-              items.map((item, at) =>
-                index > 0 && at === 0
-                  ? { row: item.row, view: { ...item.view, botDivider: true as const } }
-                  : item
-              )
+  return finish([
+    botsSection({
+      // Paused bots the options hide leave the count too, as on the desktop; a search counts its matches.
+      count: searching ? arranged.length : view.hidePausedBots ? shownTotal : total,
+      lines,
+      ...(newBotHostId ? { newBotHostId } : {}),
+      // Groups are this computer's: New group counts its bots alone, whatever the search hides.
+      botCount: local?.kind === 'listed' ? local.bots.length : 0,
+      botPreview: arranged.flatMap(({ preview }) => preview ?? []),
+      data: inputs.collapsedGroups.has(BOTS_GROUP_KEY)
+        ? []
+        : arranged.flatMap(({ items }, index) =>
+            // Each bot or group after the first draws the divider above it.
+            items.map((item, at) =>
+              index > 0 && at === 0
+                ? { row: item.row, view: { ...item.view, botDivider: true as const } }
+                : item
             )
-      })
-    ],
-    listedIdentities
-  }
+          )
+    })
+  ])
 }
 
 function botsSection(parts: {
@@ -252,13 +282,24 @@ function pausedMatchesLine(count: number): string {
     : translate('bots.search.pausedMatches_other', '{{count}} paused matches', { count })
 }
 
-/** Whether a row stays in the project list: not one the Bots section lists. */
+/** Whether a row stays in Projects: Bot Home and Group Home rows belong only to the Bots list. */
 export function isProjectListRow(
   row: Worktree,
-  listedIdentities: ReadonlySet<string>,
+  homeIdentities: ReadonlySet<string>,
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>
 ): boolean {
-  return !listedIdentities.has(
+  return !homeIdentities.has(
     composeWorktreeHostIdentity(resolveWorktreeHostId(row, repoHostIdByRepoId), row.worktreeId)
   )
+}
+
+/** The rows Projects draw, leaving out Bot Home and Group Home rows; handed-over workspaces stay. */
+export function projectListRows(
+  rows: Worktree[],
+  homeIdentities: ReadonlySet<string>,
+  repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>
+): Worktree[] {
+  return homeIdentities.size === 0
+    ? rows
+    : rows.filter((row) => isProjectListRow(row, homeIdentities, repoHostIdByRepoId))
 }

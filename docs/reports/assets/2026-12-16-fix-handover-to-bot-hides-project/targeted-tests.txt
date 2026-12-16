@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-handover-to-bot-hides-project
+
+
+ Test Files  13 passed (13)
+      Tests  32 passed (32)
+   Start at  16:15:08
+   Duration  8.16s (transform 56%, import 39%, environment 3%, tests 2%, setup 1%)
+
+     Import  |bun| 4195 modules were evaluated 18941 times · 4.91s total, 39% of tracked time
+             ~1.47s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

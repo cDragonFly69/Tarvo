@@ -28,7 +28,7 @@ import {
 import { useHostRepoIconDataUrls } from '../catalog/use-host-repo-icon-data-urls'
 import type { HostSidebarFeed } from '../sidebar-feed/use-host-sidebar-feed'
 import type { HostScreenState } from '../use-host-screen-state'
-import { isProjectListRow, type HostBotListing } from '../../bots/host-bot-sections'
+import { projectListRows, type HostBotListing } from '../../bots/host-bot-sections'
 import { useHostBotSections } from '../../bots/use-host-bot-sections'
 import type { LastVisitedWorktreeOnHost } from '../../worktree/row-presentation/host-list-highlight'
 import { indexHiddenProjects } from '../../../../src/shared/project/catalog/hidden-projects'
@@ -55,9 +55,8 @@ export type HostListSectionsInputs = {
 
 // What the list builders read beyond the screen's inputs: the rows the Bots sections take, and this phone's highlight.
 type BaseListInputs = HostListSectionsInputs & {
-  /** The host's rows before the Bots sections took theirs. */
   allHostRows: readonly Worktree[]
-  botListedIdentities: ReadonlySet<string>
+  homeIdentities: ReadonlySet<string>
   lastVisited: LastVisitedWorktreeOnHost | null
 }
 
@@ -156,7 +155,7 @@ function useFeedHostListSections({
   hostContextOf,
   hostPlatform,
   state,
-  botListedIdentities,
+  homeIdentities,
   lastVisited
 }: BaseListInputs): HostListSections {
   const collapsedGroups = useCollapsedGroups(state)
@@ -185,10 +184,10 @@ function useFeedHostListSections({
       domains
         ? buildSidebarFeedRows(domains, catalog, view, {
             ...PHONE_FEED_LINEAGE,
-            botListedWorktreeIdentities: botListedIdentities
+            excludedWorktreeIdentities: homeIdentities
           })
         : null,
-    [domains, catalog, view, botListedIdentities]
+    [domains, catalog, view, homeIdentities]
   )
   // Fall back only after an unreadable feed; before the first read, wait or retain the installed feed to avoid flashing a different list shape.
   const preFeed = feed?.kind === 'reopen'
@@ -278,21 +277,16 @@ export function useHostListSections(inputs: HostListSectionsInputs): HostListSec
   })
   const { search } = state
   const showPausedBots = useCallback(() => setShowPausedFor(search), [search])
-  // Left out before the list is planned, as the desktop's are, so counts and empty sections follow its rules.
-  const listRows = useMemo(
-    () =>
-      botSections.listedIdentities.size === 0
-        ? displayWorktrees
-        : displayWorktrees.filter((row) =>
-            isProjectListRow(row, botSections.listedIdentities, state.repoHostIdByRepoId)
-          ),
-    [displayWorktrees, botSections, state.repoHostIdByRepoId]
+  // Bot Home and Group Home rows stay in the Bots list; handed-over project workspaces stay here too.
+  const projectWorktrees = useMemo(
+    () => projectListRows(displayWorktrees, botSections.homeIdentities, state.repoHostIdByRepoId),
+    [displayWorktrees, botSections.homeIdentities, state.repoHostIdByRepoId]
   )
   const base = useBaseHostListSections({
     ...inputs,
-    displayWorktrees: listRows,
+    displayWorktrees: projectWorktrees,
     allHostRows: displayWorktrees,
-    botListedIdentities: botSections.listedIdentities,
+    homeIdentities: botSections.homeIdentities,
     lastVisited
   })
   return useMemo(() => {
