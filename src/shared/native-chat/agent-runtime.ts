@@ -63,8 +63,7 @@ export type AgentTimelineCapabilityStatus =
 export type AgentTimelineImplementationPhase =
   | 'p0-native'
   | 'p1-native'
-  | 'p1-planned'
-  | 'p2-planned'
+  | 'p2-native'
   | 'generic-fallback'
 
 export type AgentRuntimeCapabilityDeclaration = {
@@ -181,23 +180,29 @@ export const AGENT_RUNTIME_CAPABILITY_DECLARATIONS: Readonly<
   cursor: {
     runtimeId: 'cursor',
     displayName: 'Cursor Agent',
-    phase: 'p2-planned',
-    nativeRendererImplemented: false,
-    capabilities: fillCapabilities('unimplemented')
+    phase: 'p2-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', {
+      backgroundTaskActivity: 'unsupported-interface'
+    })
   },
   'github-copilot': {
     runtimeId: 'github-copilot',
     displayName: 'GitHub Copilot',
-    phase: 'p2-planned',
-    nativeRendererImplemented: false,
-    capabilities: fillCapabilities('unimplemented')
+    phase: 'p2-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented', {
+      subagentActivity: 'unsupported-interface',
+      backgroundTaskActivity: 'unsupported-interface',
+      planAndTodoUpdates: 'unsupported-interface'
+    })
   },
   'grok-build': {
     runtimeId: 'grok-build',
     displayName: 'Grok Build',
-    phase: 'p2-planned',
-    nativeRendererImplemented: false,
-    capabilities: fillCapabilities('unimplemented')
+    phase: 'p2-native',
+    nativeRendererImplemented: true,
+    capabilities: fillCapabilities('implemented')
   },
   generic: {
     runtimeId: 'generic',

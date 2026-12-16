@@ -8,8 +8,11 @@ import type {
   NativeChatSubagentGroupBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { antigravityActivity } from '../../../../../../shared/native-chat/tools/antigravity-activity'
+import { cursorActivity } from '../../../../../../shared/native-chat/tools/cursor-activity'
 import { deepSeekHarnessActivity } from '../../../../../../shared/native-chat/tools/deepseek-harness-activity'
 import { geminiCliActivity } from '../../../../../../shared/native-chat/tools/gemini-cli-activity'
+import { githubCopilotActivity } from '../../../../../../shared/native-chat/tools/github-copilot-activity'
+import { grokBuildActivity } from '../../../../../../shared/native-chat/tools/grok-build-activity'
 import { hermesActivity } from '../../../../../../shared/native-chat/tools/hermes-activity'
 import { opencodeActivity } from '../../../../../../shared/native-chat/tools/opencode-activity'
 import { piActivity } from '../../../../../../shared/native-chat/tools/pi-activity'
@@ -49,6 +52,15 @@ import {
   renderCodexToolRow
 } from './codex-native-timeline'
 import {
+  CursorTimelineRenderer,
+  cursorInteractionPolicy,
+  renderCursorCompletion,
+  renderCursorError,
+  renderCursorHistorySummary,
+  renderCursorProgress,
+  renderCursorToolRow
+} from './cursor-native-timeline'
+import {
   DeepSeekHarnessTimelineRenderer,
   deepSeekHarnessInteractionPolicy,
   renderDeepSeekHarnessCompletion,
@@ -66,6 +78,24 @@ import {
   renderGeminiCliProgress,
   renderGeminiCliToolRow
 } from './gemini-cli-native-timeline'
+import {
+  GitHubCopilotTimelineRenderer,
+  githubCopilotInteractionPolicy,
+  renderGitHubCopilotCompletion,
+  renderGitHubCopilotError,
+  renderGitHubCopilotHistorySummary,
+  renderGitHubCopilotProgress,
+  renderGitHubCopilotToolRow
+} from './github-copilot-native-timeline'
+import {
+  GrokBuildTimelineRenderer,
+  grokBuildInteractionPolicy,
+  renderGrokBuildCompletion,
+  renderGrokBuildError,
+  renderGrokBuildHistorySummary,
+  renderGrokBuildProgress,
+  renderGrokBuildToolRow
+} from './grok-build-native-timeline'
 import {
   HermesTimelineRenderer,
   hermesInteractionPolicy,
@@ -142,16 +172,13 @@ const GENERIC_INTERACTION_POLICY: RuntimeTimelineInteractionPolicy = {
   preserveUserDisclosure: true
 }
 
-function unimplementedSlot(
-  runtimeId: 'cursor' | 'github-copilot' | 'grok-build' | 'generic',
-  thinkingStyle: NativeChatThinkingStyle
-): RuntimeTimelineRegistration {
-  const declaration = AGENT_RUNTIME_CAPABILITY_DECLARATIONS[runtimeId]
+function genericFallbackSlot(): RuntimeTimelineRegistration {
+  const declaration = AGENT_RUNTIME_CAPABILITY_DECLARATIONS.generic
   return {
-    runtimeId,
+    runtimeId: 'generic',
     displayName: declaration.displayName,
     native: false,
-    thinkingStyle,
+    thinkingStyle: 'default',
     adapter: genericActivity,
     Timeline: null,
     renderToolRow: null,
@@ -285,8 +312,50 @@ export const runtimeTimelines: Readonly<Record<AgentRuntimeId, RuntimeTimelineRe
     interactionPolicy: piInteractionPolicy,
     capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.pi
   },
-  cursor: unimplementedSlot('cursor', 'default'),
-  'github-copilot': unimplementedSlot('github-copilot', 'default'),
-  'grok-build': unimplementedSlot('grok-build', 'grok'),
-  generic: unimplementedSlot('generic', 'default')
+  cursor: {
+    runtimeId: 'cursor',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.cursor.displayName,
+    native: true,
+    thinkingStyle: 'default',
+    adapter: cursorActivity,
+    Timeline: CursorTimelineRenderer,
+    renderToolRow: renderCursorToolRow,
+    renderProgress: renderCursorProgress,
+    renderCompletion: renderCursorCompletion,
+    renderError: renderCursorError,
+    renderHistorySummary: renderCursorHistorySummary,
+    interactionPolicy: cursorInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS.cursor
+  },
+  'github-copilot': {
+    runtimeId: 'github-copilot',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['github-copilot'].displayName,
+    native: true,
+    thinkingStyle: 'default',
+    adapter: githubCopilotActivity,
+    Timeline: GitHubCopilotTimelineRenderer,
+    renderToolRow: renderGitHubCopilotToolRow,
+    renderProgress: renderGitHubCopilotProgress,
+    renderCompletion: renderGitHubCopilotCompletion,
+    renderError: renderGitHubCopilotError,
+    renderHistorySummary: renderGitHubCopilotHistorySummary,
+    interactionPolicy: githubCopilotInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['github-copilot']
+  },
+  'grok-build': {
+    runtimeId: 'grok-build',
+    displayName: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['grok-build'].displayName,
+    native: true,
+    thinkingStyle: 'grok',
+    adapter: grokBuildActivity,
+    Timeline: GrokBuildTimelineRenderer,
+    renderToolRow: renderGrokBuildToolRow,
+    renderProgress: renderGrokBuildProgress,
+    renderCompletion: renderGrokBuildCompletion,
+    renderError: renderGrokBuildError,
+    renderHistorySummary: renderGrokBuildHistorySummary,
+    interactionPolicy: grokBuildInteractionPolicy,
+    capabilities: AGENT_RUNTIME_CAPABILITY_DECLARATIONS['grok-build']
+  },
+  generic: genericFallbackSlot()
 }

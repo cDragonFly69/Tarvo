@@ -39,7 +39,7 @@ it('resolves all 12 runtime ids and aliases deterministically without guessing u
   expect(agentRuntimeId('gpt-5')).toBe('generic')
   expect(agentRuntimeId(undefined)).toBe('generic')
 
-  // Only P0 + P1-A + P1-B runtimes are native; P2/generic slots remain non-native.
+  // All 11 dedicated runtimes are native; generic fallback stays explicitly non-native.
   const nativeRuntimes = agentRuntimeIds.filter(
     (id) => AGENT_RUNTIME_CAPABILITY_DECLARATIONS[id].nativeRendererImplemented
   )
@@ -51,7 +51,10 @@ it('resolves all 12 runtime ids and aliases deterministically without guessing u
     'deepseek-harness',
     'opencode',
     'hermes',
-    'pi'
+    'pi',
+    'cursor',
+    'github-copilot',
+    'grok-build'
   ])
 })
 
