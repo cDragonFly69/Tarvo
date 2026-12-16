@@ -77,7 +77,6 @@ export function NativeChatComposerField({
   resume,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
-  contextUsage,
   sessionOptionsPickerRequest,
   goalMode,
   agent,
@@ -197,7 +196,13 @@ export function NativeChatComposerField({
       data-composer-field={launch ? undefined : ''}
       className={launch ? undefined : '@container/composer-field shrink-0 bg-chat-pane'}
     >
-      <div className={launch ? undefined : 'native-chat-composer-gutter pt-2 pb-3'}>
+      <div
+        className={
+          launch
+            ? undefined
+            : cn('native-chat-composer-gutter pt-2', workspaceFooter ? 'pb-1.5' : 'pb-3')
+        }
+      >
         <div
           className={cn('relative w-full', !launch && 'mx-auto max-w-(--chat-content-max-width)')}
         >
@@ -242,11 +247,10 @@ export function NativeChatComposerField({
               data-native-chat-dock-pinned={launch ? undefined : ''}
               className={cn(
                 // Use a constant container border so focus changes cannot flash it.
-                'group/composer rounded-2xl border p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl',
-                !launch && 'native-chat-composer-card',
+                'group/composer border p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl',
                 launch
-                  ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
-                  : 'border-chat-composer-border bg-chat-composer-surface',
+                  ? 'rounded-2xl border-foreground/10 bg-background dark:bg-foreground/[0.04]'
+                  : 'native-chat-composer-card rounded-[1.25rem] border-chat-composer-border bg-chat-composer-surface pb-3',
                 // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
                 '[contain:paint]',
                 glowing && 'native-chat-composer-glow'
@@ -310,7 +314,7 @@ export function NativeChatComposerField({
                   'w-full bg-transparent px-2 py-1 text-sm outline-none',
                   launch
                     ? 'min-h-7 max-h-[calc(6lh+0.5rem)] text-foreground placeholder:text-muted-foreground [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:mr-[-100%]'
-                    : 'min-h-12 max-h-[calc(8lh+0.5rem)] text-chat-foreground-strong placeholder:text-chat-foreground-faint pointer-coarse:min-h-14 [[data-native-chat-dock-fit~=composer]_[data-native-chat-dock]:has([data-native-chat-question-card])_&]:max-h-[calc(3lh+0.5rem)]',
+                    : 'min-h-10 max-h-[calc(8lh+0.5rem)] text-chat-foreground-strong placeholder:text-chat-foreground-faint pointer-coarse:min-h-14 [[data-native-chat-dock-fit~=composer]_[data-native-chat-dock]:has([data-native-chat-question-card])_&]:max-h-[calc(3lh+0.5rem)]',
                   'overflow-y-auto scrollbar-sleek',
                   // Why: the editor is a contenteditable, which `:disabled` never matches.
                   '[&[contenteditable=false]]:cursor-not-allowed [&[contenteditable=false]]:opacity-50'
@@ -318,7 +322,8 @@ export function NativeChatComposerField({
               />
               <div
                 className={cn(
-                  'flex flex-wrap items-center gap-2 pt-0.5',
+                  'flex flex-wrap items-center gap-2',
+                  launch ? 'pt-0.5' : 'pt-2',
                   // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
                   launch &&
                     !isDictating &&
@@ -353,7 +358,6 @@ export function NativeChatComposerField({
                   resume={resume}
                   sessionOptionsSurface={sessionOptionsSurface}
                   sessionOptionsSnapshot={sessionOptionsSnapshot}
-                  contextUsage={contextUsage}
                   sessionOptionsPickerRequest={sessionOptionsPickerRequest}
                   focusComposer={focusComposer}
                   onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}

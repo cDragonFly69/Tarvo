@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
+import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 
 const workspace = vi.hoisted(() => ({
   value: {
@@ -40,6 +41,14 @@ const telemetry: NativeChatTurnTelemetry = {
   tokensPerSecond: 68.4
 }
 
+const contextUsage: NativeChatContextUsageSummary = {
+  usedTokens: 98_000,
+  windowTokens: 258_400,
+  percentage: 38,
+  estimated: false,
+  rows: []
+}
+
 const writeClipboardText = vi.fn()
 
 beforeEach(() => {
@@ -66,6 +75,7 @@ function renderWorkspace() {
     <TooltipProvider>
       <NativeChatComposerWorkspace
         terminalTabId="tab-1"
+        contextUsage={contextUsage}
         structuredTransport={{
           worktreeId: 'worktree-1',
           runtimeEnvironmentId: null,
@@ -88,6 +98,20 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(screen.getByText('main')).toBeTruthy()
     expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
     expect(screen.getByText('68.4 tok/s')).toBeTruthy()
+  })
+
+  it('keeps the row compact: 4px top gap, 26px height and the context ring inline', () => {
+    const { container } = renderWorkspace()
+    const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')
+    expect(row).not.toBeNull()
+    expect(row?.classList.contains('mt-1')).toBe(true)
+    expect(row?.classList.contains('h-6.5')).toBe(true)
+    expect(row?.classList.contains('mt-1.5')).toBe(false)
+    expect(row?.classList.contains('min-h-5.5')).toBe(false)
+    const ring = screen.getByRole('button', { name: 'Context 98k of 258.4k tokens, 38% used' })
+    expect(ring.getAttribute('data-native-chat-context-usage-compact')).toBe('')
+    expect(screen.getByText('Context 38%')).toBeTruthy()
+    expect(row?.contains(ring)).toBe(true)
   })
 
   it('copies the project folder path and branch from the micro-metrics row', async () => {

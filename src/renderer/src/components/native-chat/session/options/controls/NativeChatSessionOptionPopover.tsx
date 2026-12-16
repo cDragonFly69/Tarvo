@@ -328,7 +328,7 @@ export function NativeChatSessionOptionPopover(
             model={currentModel}
             label={modelLabel}
             fallbackBrand={agentModelBrand(props.agent ?? currentClientApp)}
-            size={16}
+            size={18}
           />
         }
         label={modelLabel}

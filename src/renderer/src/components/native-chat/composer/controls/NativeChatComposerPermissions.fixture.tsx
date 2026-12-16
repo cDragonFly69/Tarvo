@@ -18,22 +18,19 @@ type PermissionState = {
   reported?: string
   /** The English name the tooltip and accessible name must carry. */
   name: string
-  /** The lucide icon the pill shows: the mode's menu icon, or the settings icon. */
-  icon: string
   /** The English hint the tooltip adds under the name. */
   hint?: string
 }
 
 const STATES = {
-  ask: { current: 'ask', name: 'Ask for approval', icon: 'hand' },
-  acceptEdits: { current: 'accept-edits', name: 'Accept edits', icon: 'file-pen-line' },
-  auto: { current: 'auto', name: 'Approve for me', icon: 'shield-check' },
-  fullAccess: { current: 'full-access', name: 'Full access', icon: 'shield-alert' },
+  ask: { current: 'ask', name: 'Ask for approval' },
+  acceptEdits: { current: 'accept-edits', name: 'Accept edits' },
+  auto: { current: 'auto', name: 'Approve for me' },
+  fullAccess: { current: 'full-access', name: 'Full access' },
   // Own settings before the agent reports a mode.
   fallback: {
     current: 'own',
     name: 'Claude Code settings',
-    icon: 'settings-2',
     hint: 'Uses your Claude Code permission settings.'
   },
   // Own settings with a reported mode Tavro has no name for.
@@ -41,11 +38,10 @@ const STATES = {
     current: 'own',
     reported: 'read-only',
     name: 'Claude Code settings',
-    icon: 'settings-2',
     hint: "Tavro can't show this mode."
   },
   // A saved value this build doesn't recognize.
-  unknown: { current: 'legacy-mode', name: 'Permissions', icon: 'settings-2' }
+  unknown: { current: 'legacy-mode', name: 'Permissions' }
 } satisfies Record<string, PermissionState>
 
 function permissionFixture({
@@ -140,52 +136,95 @@ function permissionFixture({
       await setRendererUiLanguage(language)
       await paint()
       const host = frame.querySelector<HTMLElement>('[data-composer-field]')!
-      const pill = host.querySelector<HTMLButtonElement>(
+      let pill = host.querySelector<HTMLButtonElement>(
         '[data-composer-control="permissions"] button'
       )
       if (!pill) {
         throw new Error('The composer must show the permission pill')
       }
-      // The closed pill is the mode's icon alone at every width; the name lives in its
-      // accessible name and tooltip.
+      let inOverflow = false
+      // Narrow toolbars move the badge into the overflow menu; open it so the visible trigger is tested.
+      if (pill.closest('[data-composer-control][aria-hidden="true"]')) {
+        inOverflow = true
+        const moreButton = Array.from(
+          host.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')
+        ).find((button) => !button.closest('[data-composer-control]'))
+        moreButton?.click()
+        let visiblePill: HTMLButtonElement | null = null
+        for (let attempt = 0; attempt < 20 && !visiblePill; attempt += 1) {
+          await paint()
+          visiblePill = document.querySelector<HTMLButtonElement>(
+            '[data-slot="popover-content"] button[aria-haspopup="menu"]'
+          )
+        }
+        if (!visiblePill) {
+          throw new Error('A collapsed composer must expose the permission badge in overflow')
+        }
+        // Let the popover's open animation finish before measuring the badge.
+        await new Promise((resolve) => setTimeout(resolve, 260))
+        pill = visiblePill
+      }
+      // The composer badge names the mode beside one shield silhouette and its chevron; narrow toolbars keep the icon.
       const glyphs = Array.from(pill.querySelectorAll('svg'))
-      if (
-        pill.innerText.trim() !== '' ||
-        glyphs.length !== 1 ||
-        getComputedStyle(glyphs[0]).visibility !== 'visible'
-      ) {
-        throw new Error('The permission pill must show only its icon')
+      const badgeIcon = state.current === 'full-access' ? 'shield-alert' : 'shield-check'
+      if (glyphs.length !== 2 || !glyphs[0].classList.contains(`lucide-${badgeIcon}`)) {
+        throw new Error(`The permission badge must show the ${badgeIcon} shield and its chevron`)
+      }
+      if (!glyphs[1].classList.contains('lucide-chevron-down')) {
+        throw new Error('The permission badge must end with a dropdown chevron')
+      }
+      const label = pill.querySelector<HTMLElement>('[data-composer-label]')
+      if (!label) {
+        throw new Error('The permission badge must carry its mode name beside the shield')
+      }
+      const compact = Boolean(pill.closest('[data-compact="true"]'))
+      const labelText = label.textContent?.trim() ?? ''
+      if (compact) {
+        if (getComputedStyle(label).visibility !== 'hidden') {
+          throw new Error(
+            'A compact permission badge must hide its label, keeping icon and chevron'
+          )
+        }
+      } else if (labelText !== '' && language === 'en' && labelText !== state.name) {
+        throw new Error(`The permission badge must show "${state.name}", got "${labelText}"`)
+      }
+      if (language === 'zh' && labelText === '') {
+        throw new Error('The Chinese permission badge must name its current mode')
       }
       const accessibleName = pill.getAttribute('aria-label') ?? ''
       if (language === 'en' ? !accessibleName.includes(state.name) : accessibleName === '') {
-        throw new Error(`The permission pill must be named "${state.name}" for assistive tech`)
+        throw new Error(`The permission badge must be named "${state.name}" for assistive tech`)
       }
       const pillBox = pill.getBoundingClientRect()
-      if (Math.abs(pillBox.width - 28) > 0.5 || Math.abs(pillBox.height - 28) > 0.5) {
-        throw new Error('The permission pill must be a 28px square')
+      if (Math.abs(pillBox.height - 30) > 0.5) {
+        throw new Error(`The permission badge must be 30px tall, got ${pillBox.height}px`)
       }
-      // The narrower pill leaves room for the model name even in the narrowest composer.
+      if (!compact && pillBox.width <= 60) {
+        throw new Error('The wide permission badge must include its mode name beside the shield')
+      }
+      // The compact badge leaves room for the model name even in the narrowest composer.
       const model = host.querySelector<HTMLElement>('[data-composer-control="model"] button')
       if (!model?.innerText.includes('Opus 5.5')) {
-        throw new Error('The model name must stay visible beside the permission pill')
+        throw new Error('The model name must stay visible beside the permission badge')
       }
       const icon = glyphs[0].getBoundingClientRect()
       const attach = host.querySelector<HTMLElement>('[data-composer-control="attach"] button')!
       const attachBox = attach.getBoundingClientRect()
       const centerY = (box: DOMRect): number => box.top + box.height / 2
+      const chevron = glyphs[1].getBoundingClientRect()
       if (
-        Math.abs(icon.left - pillBox.left - (pillBox.right - icon.right)) > 0.5 ||
+        icon.left < pillBox.left ||
+        chevron.right > pillBox.right ||
         Math.abs(centerY(icon) - centerY(pillBox)) > 0.5 ||
-        Math.abs(centerY(pillBox) - centerY(attachBox)) > 0.5
+        (!inOverflow && Math.abs(centerY(pillBox) - centerY(attachBox)) > 0.5)
       ) {
-        throw new Error('The permission icon must sit centered in its pill, in line with Attach')
+        throw new Error('The permission shield and chevron must sit in line with Attach')
       }
-      if (!glyphs[0].classList.contains(`lucide-${state.icon}`)) {
-        throw new Error(`The permission pill must show the ${state.icon} icon`)
-      }
-      const neutral = getComputedStyle(glyphs[0]).color === getComputedStyle(attach).color
-      if (state.current === 'full-access' ? neutral : !neutral) {
-        throw new Error('Only Full access must use the warning colour on the closed pill')
+      if (!inOverflow) {
+        const neutral = getComputedStyle(glyphs[0]).color === getComputedStyle(attach).color
+        if (state.current === 'full-access' ? neutral : !neutral) {
+          throw new Error('Only Full access must use the warning colour on the closed pill')
+        }
       }
       if (accessibleName.split(/\s+/).filter((word) => word === 'Permissions').length > 1) {
         throw new Error('The permission pill must not repeat its title in its accessible name')
@@ -343,9 +382,12 @@ export const zhFallbackKeyboardNarrow = permissionFixture({
 })
 
 // Outside the composer (Settings > Chat when per-agent permissions are unsupported) the picker keeps
-// its name; only the composer asks for the icon-only pill.
+// its name; only the composer asks for the composer badge.
 export const settingsPicker = defineFixture({
   width: 320,
+  store: {
+    settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'en' }
+  },
   render: () => (
     <NativeChatPermissionModePicker
       current="full-access"
@@ -354,6 +396,7 @@ export const settingsPicker = defineFixture({
     />
   ),
   interact: async (frame) => {
+    await setRendererUiLanguage('en')
     await paint()
     const trigger = frame.querySelector<HTMLButtonElement>('button')!
     if (!trigger.innerText.includes('Full access')) {

@@ -221,7 +221,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       paneKey,
       structuredTransport
     })
-    const contextUsageSummary = useNativeChatContextUsageSummary(structuredTransport)
+    const contextUsage = useNativeChatContextUsageSummary(structuredTransport)
     const translation = useNativeChatComposerTranslation(structuredTransport, draftScopeKey)
 
     const sendStructured = useNativeChatRoomSend(
@@ -357,7 +357,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
-    const workspace = { terminalTabId, structuredTransport, isWorking }
+    const workspace = { terminalTabId, structuredTransport, isWorking, contextUsage }
     const workspaceFooter =
       editSession || launchPrompt ? undefined : <NativeChatComposerWorkspace {...workspace} />
     return (
@@ -408,7 +408,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             resume={inputOwnedByCard || editSession ? undefined : resume}
             sessionOptionsSurface={sessionOptions.surface}
             sessionOptionsSnapshot={sessionOptions.snapshot}
-            contextUsage={contextUsageSummary}
             sessionOptionsPickerRequest={structuredTransport?.optionPickerRequest ?? null}
             agent={agent}
             launchPrompt={launchPrompt}

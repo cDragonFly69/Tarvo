@@ -102,10 +102,18 @@ const buttonVariants = cva(
         'chat-tool-inset': `${chatToolButtonClasses} ${insetFocusRingClasses}`,
         // Keep the primary chat action quiet when empty and tactile on press.
         'composer-send':
-          'bg-primary text-primary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100 motion-reduce:transition-none motion-reduce:transform-none',
-        // Pause is reversible, so it shares neutral control surfaces with the composer.
+          'bg-primary text-primary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100 disabled:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:transform-none',
+        // Stop keeps the primary circle so the running-state control stays the same size and weight as Send.
         'composer-stop':
-          'border border-border bg-secondary text-secondary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-accent hover:text-accent-foreground active:scale-95 disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none',
+          'bg-primary text-primary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-primary/90 active:scale-95 disabled:bg-primary disabled:text-primary-foreground disabled:shadow-none disabled:opacity-60 disabled:hover:bg-primary focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:transform-none',
+        // Translation off is an icon quiet at rest; on grows into a tinted pill with its language pair.
+        'composer-translation':
+          'text-chat-foreground-faint transition-[background-color,color,box-shadow,padding,border-radius] duration-150 hover:bg-accent hover:text-chat-foreground data-[active=true]:w-auto data-[active=true]:gap-1 data-[active=true]:rounded-full data-[active=true]:bg-chat-translation-surface data-[active=true]:px-2 data-[active=true]:text-chat-translation-foreground data-[active=true]:shadow-[inset_0_0_0_1px_var(--chat-translation-border)] data-[active=true]:hover:bg-chat-translation-surface data-[active=true]:hover:text-chat-translation-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        // The composer permission badge names the mode; only Full access carries a resting warning tint.
+        'composer-permission':
+          'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground data-[state=open]:bg-accent data-[state=open]:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        'composer-permission-warning':
+          'bg-status-warning-background text-status-warning-text hover:bg-status-warning-background hover:text-status-warning-text data-[state=open]:bg-status-warning-background data-[state=open]:text-status-warning-text focus-visible:ring-2 focus-visible:ring-ring',
         // A small red failure chip the user can open, e.g. a failed rebase.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'
@@ -131,6 +139,8 @@ const buttonVariants = cva(
         toolbar: 'h-8 min-w-8 gap-1.5 px-2 text-xs has-[>svg]:px-2',
         'composer-picker':
           'h-6 min-w-6 gap-1 px-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+        'composer-badge':
+          'h-7.5 min-w-0 gap-1 rounded-lg px-1.5 text-xs font-medium pointer-coarse:min-h-11',
         'model-picker': 'h-9 min-w-0 max-w-full gap-0 px-1.5 text-xs pointer-coarse:min-h-11',
         'model-brand':
           'icon-control size-11 [--icon-control-target:2.75rem] [--icon-control-glyph:1rem]',
@@ -144,6 +154,9 @@ const buttonVariants = cva(
         icon: 'icon-control size-10 [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem]',
         'icon-navigation':
           'icon-control size-11 [--icon-control-target:2.75rem] [--icon-control-glyph:1.5rem]',
+        // The chat composer's compact toolbar controls: 30px at the default UI size, scaling with it.
+        'icon-composer':
+          'icon-control size-7.5 rounded-lg [--icon-control-target:1.875rem] [--icon-control-glyph:1rem]',
         'icon-xs': 'icon-control size-8 rounded-md',
         'model-search-clear': 'icon-control size-5 rounded-full [--icon-control-target:1.25rem]',
         // The dictation pill's round finish button.
@@ -152,9 +165,9 @@ const buttonVariants = cva(
           'icon-control size-9 [--icon-control-target:2.25rem] [--icon-control-glyph:1.125rem]',
         // The chat composer's round Send/Stop/Steer, and its compact form for one-line boxes.
         'icon-round':
-          'icon-control size-10 rounded-full [--icon-control-target:2.5rem] [--icon-control-glyph:1.25rem]',
+          'icon-control size-7.5 rounded-full [--icon-control-target:1.875rem] [--icon-control-glyph:0.9375rem]',
         'icon-round-compact':
-          'icon-control size-9 rounded-full [--icon-control-target:2.25rem] [--icon-control-glyph:1.125rem]',
+          'icon-control size-7.5 rounded-full [--icon-control-target:1.875rem] [--icon-control-glyph:0.9375rem]',
         'icon-lg':
           'icon-control size-11 [--icon-control-target:2.75rem] [--icon-control-glyph:1.25rem]',
         chip: "h-4 gap-0.5 rounded px-0.5 text-[10px] leading-none has-[>svg]:px-0.5 [&_svg:not([class*='size-'])]:size-2.5"

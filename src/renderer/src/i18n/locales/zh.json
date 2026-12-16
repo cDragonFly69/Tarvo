@@ -618,6 +618,7 @@
     "translating": "翻译中…",
     "cancelTranslation": "取消翻译",
     "enabled": "翻译已开",
+    "outgoingPair": "中→英",
     "disabled": "翻译已关",
     "sentTranslation": "发送译文",
     "profileName": "配置名称",
@@ -22031,6 +22032,7 @@
       },
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
+        "metricLabel": "上下文 {{percent}}%",
         "title": "背景信息窗口：",
         "percentUsed": "{{percent}}% 已用（剩余 {{remaining}}%）",
         "tokenSummary": "已用 {{used}} 标记，共 {{window}}",

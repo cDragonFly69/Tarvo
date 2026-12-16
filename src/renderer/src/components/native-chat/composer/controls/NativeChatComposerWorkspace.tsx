@@ -18,7 +18,9 @@ import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
+import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
+import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
@@ -28,12 +30,14 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false
+  isWorking = false,
+  contextUsage
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
+  contextUsage?: NativeChatContextUsageSummary | null
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -102,7 +106,7 @@ export function NativeChatComposerWorkspace({
             type="button"
             variant="ghost"
             size="xs"
-            className="h-5.5 min-w-0 max-w-full shrink justify-start"
+            className="h-6.5 min-w-0 max-w-full shrink justify-start"
             aria-label={t(
               'components.native-chat.composerWorkspace.copyIdentity',
               'Copy {{value0}}',
@@ -125,10 +129,13 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint">
-      <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
+    <div
+      data-composer-workspace-footer=""
+      className="@container mt-1 flex h-6.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint"
+    >
+      <div className="flex h-full min-w-0 max-w-full items-center justify-center gap-1">
         {hostId && (
-          <span className="hidden min-w-0 max-w-40 shrink items-center gap-1 @md:flex">
+          <span className="hidden h-6.5 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 @md:flex">
             <Server className="size-3 shrink-0 opacity-70" aria-hidden />
             {hostId === 'local' ? (
               <LocalMachineName name={machine ?? ''} />
@@ -147,7 +154,7 @@ export function NativeChatComposerWorkspace({
                 variant="ghost"
                 data-project-folder-indicator=""
                 size="xs"
-                className="h-5.5 min-w-0 max-w-64 shrink justify-start"
+                className={`h-6.5 min-w-0 max-w-64 justify-start ${projectFolderName.length > 16 ? 'shrink' : 'shrink-0'}`}
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
@@ -190,11 +197,12 @@ export function NativeChatComposerWorkspace({
             )}
           </div>
         )}
-        <span className="flex min-w-0 shrink-0 items-center gap-2.5 empty:hidden">
+        <span className="flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
           {structuredTransport?.turnTelemetry ? (
             <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />
           ) : null}
           <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
+          {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} compact /> : null}
         </span>
       </div>
     </div>
@@ -251,7 +259,7 @@ function TurnTelemetryFooter({
       <TooltipTrigger asChild>
         <span
           data-composer-turn-telemetry=""
-          className="inline-flex shrink-0 items-center gap-2 font-mono tabular-nums text-chat-foreground-faint"
+          className="inline-flex h-6.5 shrink-0 items-center gap-1.5 rounded-md px-1.5 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
         >
           {showCache ? (
             <span className="hidden items-center gap-1 @sm:inline-flex">

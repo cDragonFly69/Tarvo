@@ -229,8 +229,8 @@ export function NativeChatComposerToolbar({
                   <Button
                     ref={focusReturn.triggerRef}
                     type="button"
-                    variant="ghost"
-                    size="icon"
+                    variant="chat-tool-inset"
+                    size="icon-composer"
                     aria-label={t(
                       'components.native-chat.composer.moreControls',
                       'More chat controls'
@@ -268,9 +268,12 @@ export function NativeChatComposerToolbar({
           </PopoverContent>
         </Popover>
       </div>
-      <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 group-data-[squeeze=true]/toolbar:gap-1 group-data-[terminal=true]/toolbar:contents">
+      <div className="ml-auto flex min-w-0 shrink items-center gap-1 group-data-[squeeze=true]/toolbar:gap-0.5 group-data-[terminal=true]/toolbar:contents">
         {right.map(renderControl)}
-        <div ref={primaryRef} className="inline-flex shrink-0">
+        <div
+          ref={primaryRef}
+          className="ms-0.5 inline-flex shrink-0 group-data-[squeeze=true]/toolbar:ms-0"
+        >
           {primary}
         </div>
       </div>
