@@ -29,17 +29,18 @@ function normalizeDshToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   const exitCode = output?.exitCode ?? output?.exit_code
   return {
     ...update,
-    ...(command === undefined
-      ? {}
-      : { rawInput: { command, ...(cwd === undefined ? {} : { cwd }) } }),
-    ...(stdout === undefined && exitCode === undefined
-      ? {}
-      : {
+    ...(input && command !== undefined
+      ? { rawInput: { ...input, command, ...(cwd === undefined ? {} : { cwd }) } }
+      : {}),
+    ...(output && (stdout !== undefined || exitCode !== undefined)
+      ? {
           rawOutput: {
+            ...output,
             ...(stdout === undefined ? {} : { stdout }),
             ...(exitCode === undefined ? {} : { exitCode })
           }
-        })
+        }
+      : {})
   }
 }
 

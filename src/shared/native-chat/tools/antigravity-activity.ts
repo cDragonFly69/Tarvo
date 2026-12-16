@@ -66,8 +66,11 @@ export type AntigravityAgentManagerItem = {
   readonly errorPreview?: string
 }
 
+export type AntigravityTerminalStatus = 'completed' | 'failed' | 'interrupted'
+
 export type AntigravityTimelineModel = {
   readonly currentPhase: AntigravityPhase | null
+  readonly terminalStatus: AntigravityTerminalStatus | null
   readonly phaseTrail: readonly AntigravityPhase[]
   readonly tasks: readonly AntigravityTaskItem[]
   readonly artifacts: readonly AntigravityArtifactItem[]

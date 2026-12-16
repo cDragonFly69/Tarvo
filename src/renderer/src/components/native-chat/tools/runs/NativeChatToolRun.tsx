@@ -36,14 +36,12 @@ import { NativeChatToolRunMemberList } from './NativeChatToolRunMemberList'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatThinkingGlyph } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import {
   nativeChatThinkingLabel,
   useNativeChatThinkingStyle
 } from '../../messages/reasoning/native-chat-thinking-style'
 import { useNativeChatToolRunDisclosure } from './use-native-chat-tool-run-disclosure'
-import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -109,7 +107,6 @@ export function NativeChatToolRun({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const thinkingStyle = useNativeChatThinkingStyle()
-  const isAntigravity = useIsAntigravityNativeChat()
   const isGemini = thinkingStyle === 'gemini'
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
@@ -140,7 +137,6 @@ export function NativeChatToolRun({
     callCount,
     fallbackLabel: fallbackKey,
     latestCallLabel,
-    iconName: settledHeaderIcon,
     succeeded: runSucceeded,
     failedCallCount,
     interruptedCallCount
@@ -276,20 +272,6 @@ export function NativeChatToolRun({
           <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
           {members}
         </Timeline>
-      ) : isGemini ? (
-        <NativeChatClassicToolRunHeader
-          isAntigravity={isAntigravity}
-          live={live}
-          open={open}
-          onToggle={toggle}
-          settledHeaderIcon={settledHeaderIcon}
-          title={runSentence ?? fallbackLabel}
-          latestCallLabel={latestCallLabel}
-          failedCallCount={failedCallCount}
-          interruptedCallCount={interruptedCallCount}
-          runSucceeded={runSucceeded}
-          headerBlocks={headerBlocks}
-        />
       ) : (
         <div className="flex items-start gap-1 rounded-lg transition-colors hover:bg-accent/20">
           {/* Keep one header across live/settled states; leading chevron signals expandability. */}

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatToolRun } from './NativeChatToolRun'
@@ -127,5 +127,65 @@ describe('P1-A native timeline registry and renderers', () => {
     expect(artifactBtn).not.toBeNull()
     fireEvent.click(artifactBtn!)
     expect(container.textContent).toContain('Walkthrough summary')
+  })
+
+  it('renders repeated Antigravity phases with unique keys and never marks failed turns Completed', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const blocks: NativeChatBlock[] = [
+      {
+        type: 'tool-call',
+        callId: '1',
+        name: 'read_file',
+        input: { path: 'a.ts' },
+        state: 'completed'
+      },
+      { type: 'tool-result', callId: '1', output: 'ok' },
+      {
+        type: 'tool-call',
+        callId: '2',
+        name: 'edit_file',
+        input: { path: 'a.ts' },
+        state: 'completed'
+      },
+      { type: 'tool-result', callId: '2', output: 'ok' },
+      {
+        type: 'tool-call',
+        callId: '3',
+        name: 'read_file',
+        input: { path: 'b.ts' },
+        state: 'completed'
+      },
+      { type: 'tool-result', callId: '3', output: 'ok' },
+      {
+        type: 'tool-call',
+        callId: '4',
+        name: 'execute',
+        input: { command: 'pnpm test' },
+        state: 'failed',
+        exitCode: 1
+      },
+      { type: 'tool-result', callId: '4', isError: true, output: 'boom' }
+    ]
+
+    const { container } = render(
+      <NativeChatAgentContext value="antigravity">
+        <NativeChatToolRun
+          blocks={blocks}
+          activeTurnIsWorking={false}
+          trailing={false}
+          expandSignal={true}
+        />
+      </NativeChatAgentContext>
+    )
+
+    expect(container.querySelector('[data-antigravity-terminal-status="failed"]')).not.toBeNull()
+    expect(container.querySelector('[data-antigravity-phase-badge="completed"]')).toBeNull()
+    expect(
+      container
+        .querySelector('[data-antigravity-phase-trail]')
+        ?.getAttribute('data-antigravity-phase-trail')
+    ).toBe('researching,executing,researching,verifying')
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
   })
 })

@@ -15,6 +15,7 @@ import {
   type AntigravityPhase,
   type AntigravityTaskItem,
   type AntigravityTaskStatus,
+  type AntigravityTerminalStatus,
   type AntigravityTimelineModel
 } from './antigravity-activity'
 
@@ -26,6 +27,7 @@ export type {
   AntigravityPhase,
   AntigravityTaskItem,
   AntigravityTaskStatus,
+  AntigravityTerminalStatus,
   AntigravityTimelineModel
 }
 
@@ -146,7 +148,19 @@ export function extractAntigravityTimelineModel(
       phaseTrail.push(phase)
     }
   }
-  if (!live && phaseTrail.length > 0 && phaseTrail.at(-1) !== 'completed') {
+  const hasFailed = rows.some((row) => row.state === 'failed')
+  const hasInterrupted = rows.some((row) => row.state === 'interrupted')
+  const hasUnfinished = rows.some((row) => row.state === 'running' || row.state === 'unknown')
+  const terminalStatus: AntigravityTerminalStatus | null = live
+    ? null
+    : hasFailed
+      ? 'failed'
+      : hasInterrupted
+        ? 'interrupted'
+        : !hasUnfinished && phaseTrail.length > 0
+          ? 'completed'
+          : null
+  if (terminalStatus === 'completed' && phaseTrail.at(-1) !== 'completed') {
     phaseTrail.push('completed')
   }
 
@@ -275,6 +289,7 @@ export function extractAntigravityTimelineModel(
 
   return {
     currentPhase: phaseTrail.at(-1) ?? null,
+    terminalStatus,
     phaseTrail,
     tasks,
     artifacts,

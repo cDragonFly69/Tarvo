@@ -52,8 +52,11 @@
 以下所有命令均在当前分支本地执行并全部通过，工作树干净，未推送远端、未执行打包。
 
 - **全量 P0–P3 Vitest 回归套件**：
-  - 命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/shared/native-chat/tools/runtime-activity.test.ts src/shared/native-chat/tools/p1a-runtime-adapters.test.ts src/shared/native-chat/tools/p1b-runtime-adapters.test.ts src/shared/native-chat/tools/p2-runtime-adapters.test.ts src/renderer/src/components/native-chat/tools/runs/p1a-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p1b-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p2-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx src/renderer/src/components/native-chat/messages/reasoning/native-chat-thinking-style.test.tsx src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.test.tsx`
-  - 结果：11 个测试文件全部通过（48/48 用例通过）。
+  - 命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/acp/acp-dialects/dsh-dialect.test.ts src/shared/native-chat/tools/runtime-activity.test.ts src/shared/native-chat/tools/p1a-runtime-adapters.test.ts src/shared/native-chat/tools/p1b-runtime-adapters.test.ts src/shared/native-chat/tools/p2-runtime-adapters.test.ts src/renderer/src/components/native-chat/tools/runs/p1a-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p1b-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p2-native-timelines.test.tsx src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx src/renderer/src/components/native-chat/messages/reasoning/native-chat-thinking-style.test.tsx src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.test.tsx`
+  - 结果：12 个测试文件全部通过（51/51 用例通过）。
+- **工作流性能契约测试**：
+  - 命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.performance.config.ts src/renderer/src/components/native-chat/tools/runs/use-native-chat-work-run.performance.test.tsx`
+  - 结果：1 个测试文件通过（1/1 用例通过）。
 - **无头 Chromium 浅深色视觉夹具渲染**：
   - 命令：`node config/scripts/component-fixtures/fixtures-shot.mjs native-chat/tools/runs/AllAgentNativeTimelines:allAgentNativeTimelines --theme both --out docs/reports/assets/2026-12-16-agent-native-timelines-p3 --json`
   - 结果：深色（360ms）与浅色（130ms）均成功生成，`pageErrors: []`。
@@ -61,5 +64,14 @@
   - 命令：`node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json --project=config/tsconfig.tc.web.json`
   - 结果：通过（0 错误）。
 - **代码格式与 Lint 门禁**：
-  - 命令：`npx oxfmt --check` 与 `npx oxlint --deny-warnings`（覆盖 P3 新增文件及前期全部改动文件）
+  - 命令：`npx oxfmt --check` 与 `npx oxlint --deny-warnings`（覆盖全部改动与新增文件）
   - 结果：通过（0 warnings，0 errors）。
+
+## 6. 独立只读审查加固记录（1 P1 + 3 P2 全部闭环）
+
+独立只读审查提出的 1 项 P1 与 3 项 P2 建议已全部在本分支修复并补充回归单测验证。
+
+- **[P1] Antigravity 非成功终止态不再误标 `Completed`**：更新 `antigravity-timeline-model.ts` 与 `antigravity-activity.ts`，新增 `terminalStatus`（`'completed' | 'failed' | 'interrupted' | null`），仅在回合非运行且无失败、无中断、无未完成项时才追加 `'completed'` 阶段；失败或中断回合保留实际终止阶段并在 `antigravity-native-timeline.tsx` 标注 `data-antigravity-terminal-status`。已在 `p1a-runtime-adapters.test.ts` 与 `p1a-native-timelines.test.tsx` 补齐 failed/interrupted 回归单测。
+- **[P2] Antigravity `phaseTrail` 重复阶段唯一 React key**：更新 `antigravity-native-timeline.tsx` 使用 `${phase}-${index}` 作为唯一 key，并通过 `console.error` 断言验证重复阶段轨迹（`researching -> executing -> researching -> verifying`）零告警渲染。
+- **[P2] DeepSeek Harness `dsh-dialect.ts` 无损保留原始载荷**：更新 `normalizeDshToolUpdate` 在规范化 `command`/`cwd`/`stdout`/`exitCode` 时展开保留原 `rawInput`/`rawOutput` 全部字段，并在 `src/main/acp/acp-dialects/dsh-dialect.test.ts` 新增无损字段回归单测。
+- **[P2] 清理 `NativeChatToolRun.tsx` 不可达 `isGemini` 死分支**：移除因 `antigravity` 与 `gemini-cli` 均已进入独立原生槽位而不可达的 `NativeChatClassicToolRunHeader` 分支及无用导入，保留 `NativeChatToolRunMemberList` 的 `classic={isGemini}` 语义不变。

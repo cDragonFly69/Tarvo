@@ -151,6 +151,7 @@ export function AntigravityTimelineRenderer({
       className="space-y-1.5"
       data-native-timeline="antigravity"
       data-antigravity-phase={model.currentPhase ?? undefined}
+      data-antigravity-terminal-status={model.terminalStatus ?? undefined}
     >
       <button
         type="button"
@@ -244,8 +245,8 @@ export function AntigravityTimelineRenderer({
           className="flex flex-wrap items-center gap-1 pl-2 text-[11px] text-chat-foreground-faint"
           data-antigravity-phase-trail={model.phaseTrail.join(',')}
         >
-          {model.phaseTrail.map((phase) => (
-            <span key={phase} className="rounded bg-accent/30 px-1.5 py-0.5">
+          {model.phaseTrail.map((phase, index) => (
+            <span key={`${phase}-${index}`} className="rounded bg-accent/30 px-1.5 py-0.5">
               {PHASE_LABELS[phase]}
             </span>
           ))}

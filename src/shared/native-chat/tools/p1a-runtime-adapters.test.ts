@@ -138,7 +138,40 @@ describe('Google Antigravity native activity adapter', () => {
 
     const replayRows = runtimeActivities(AntigravityAdapter, blocks, false)
     const replayModel = extractAntigravityTimelineModel(blocks, replayRows, false, subagentGroups)
-    expect(replayModel.currentPhase).toBe('completed')
+    // Orphaned running call settles to unknown, so replay must not claim completed.
+    expect(replayModel.terminalStatus).toBeNull()
+    expect(replayModel.currentPhase).toBe('verifying')
     expect(replayModel.subagents.find((s) => s.label === 'Verifier')?.state).toBe('unknown')
+  })
+
+  it('never appends completed phase when an Antigravity turn ends failed or interrupted', () => {
+    const failedBlocks: NativeChatBlock[] = [
+      call('1', 'read_file', { input: { path: 'src/a.ts' } }),
+      { type: 'tool-result', callId: '1', output: 'ok' },
+      call('2', 'execute', { input: { command: 'pnpm test' }, exitCode: 1 }),
+      { type: 'tool-result', callId: '2', isError: true, output: 'Test failed' }
+    ]
+    const failedRows = runtimeActivities(AntigravityAdapter, failedBlocks, false)
+    const failedModel = extractAntigravityTimelineModel(failedBlocks, failedRows, false)
+    expect(failedModel.terminalStatus).toBe('failed')
+    expect(failedModel.currentPhase).toBe('verifying')
+    expect(failedModel.phaseTrail).toEqual(['researching', 'verifying'])
+
+    const interruptedBlocks: NativeChatBlock[] = [
+      call('1', 'edit_file', {
+        input: { path: 'src/a.ts' },
+        state: 'failed',
+        endedAs: 'interrupted'
+      })
+    ]
+    const interruptedRows = runtimeActivities(AntigravityAdapter, interruptedBlocks, false)
+    const interruptedModel = extractAntigravityTimelineModel(
+      interruptedBlocks,
+      interruptedRows,
+      false
+    )
+    expect(interruptedModel.terminalStatus).toBe('interrupted')
+    expect(interruptedModel.currentPhase).toBe('executing')
+    expect(interruptedModel.phaseTrail).toEqual(['executing'])
   })
 })
