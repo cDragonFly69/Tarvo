@@ -1,9 +1,11 @@
 /** Muyu 环境检测的渲染层桥：与 Muyu preload 的 `environmentCheck` 对象逐个方法对齐。 */
 import { ipcRenderer } from 'electron'
 import type {
+  MuyuEnvironmentBackupSummary,
   MuyuEnvironmentCheckItemId,
   MuyuEnvironmentCheckReport,
   MuyuEnvironmentFixResult,
+  MuyuEnvironmentRestoreResult,
   MuyuIpStability,
   MuyuEnvironmentSettingsPane
 } from '../../../shared/muyu/environment-check/environment-check-types'
@@ -26,6 +28,8 @@ export type MuyuEnvironmentCheckApi = {
   run: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentCheckReport>
   latest: () => Promise<MuyuEnvironmentCheckReport | null>
   fix: () => Promise<MuyuEnvironmentFixResult>
+  backups: () => Promise<MuyuEnvironmentBackupSummary[]>
+  restore: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentRestoreResult>
   confirm: () => Promise<boolean>
   isConfirmed: () => Promise<boolean>
   openSystemPane: (pane: MuyuEnvironmentSettingsPane) => Promise<boolean>
@@ -43,6 +47,8 @@ export const muyuEnvironmentCheckApi: MuyuEnvironmentCheckApi = {
   run: (item) => ipcRenderer.invoke('muyu:environmentCheck:run', item),
   latest: () => ipcRenderer.invoke('muyu:environmentCheck:latest'),
   fix: () => ipcRenderer.invoke('muyu:environmentCheck:fix'),
+  backups: () => ipcRenderer.invoke('muyu:environmentCheck:backups'),
+  restore: (item) => ipcRenderer.invoke('muyu:environmentCheck:restore', item),
   confirm: () => ipcRenderer.invoke('muyu:environmentCheck:confirm'),
   isConfirmed: () => ipcRenderer.invoke('muyu:environmentCheck:confirmed'),
   openSystemPane: (pane) => ipcRenderer.invoke('muyu:environmentCheck:openSystemPane', pane),

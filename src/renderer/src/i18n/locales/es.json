@@ -121,7 +121,19 @@
       },
       "copy": "Copiar informe",
       "copied": "Copiado",
-      "copyFailed": "Error al copiar"
+      "copyFailed": "Error al copiar",
+      "restore": "Restaurar original",
+      "restoring": "Restaurando…",
+      "restoreTooltip": "Copia del {{time}} · {{summary}}",
+      "restoreAllCount": "Restaurar todo ({{count}})",
+      "restoringAll": "Restaurando todo…",
+      "restoreAllConfirmTitle": "¿Restaurar {{count}} ajustes guardados?",
+      "restoreAllConfirmBody": "Esto revierte la configuración del sistema guardada antes de la reparación con un clic. Los cambios hechos manualmente después también se reemplazan.",
+      "restoreAllConfirm": "Restaurar ahora",
+      "restoreCancel": "Cancelar",
+      "restoreDone": "Se restauró la configuración original de {{items}}.",
+      "restoreFailed": "No se pudo restaurar {{item}}. La copia se conserva para que puedas intentarlo de nuevo.",
+      "restoreFailedGeneric": "No se pudo restaurar la configuración original: {{message}}"
     }
   },
   "agentLaunch": {

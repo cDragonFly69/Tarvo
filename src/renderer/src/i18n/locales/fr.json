@@ -121,7 +121,19 @@
       },
       "copy": "Copier le rapport",
       "copied": "Copié",
-      "copyFailed": "Échec de la copie"
+      "copyFailed": "Échec de la copie",
+      "restore": "Restaurer l’original",
+      "restoring": "Restauration…",
+      "restoreTooltip": "Sauvegardé le {{time}} · {{summary}}",
+      "restoreAllCount": "Tout restaurer ({{count}})",
+      "restoringAll": "Restauration de tout…",
+      "restoreAllConfirmTitle": "Restaurer {{count}} paramètres sauvegardés ?",
+      "restoreAllConfirmBody": "Cela rétablit la configuration système enregistrée avant la réparation en un clic. Les modifications effectuées manuellement ensuite seront aussi remplacées.",
+      "restoreAllConfirm": "Restaurer maintenant",
+      "restoreCancel": "Annuler",
+      "restoreDone": "Configuration d’origine restaurée pour {{items}}.",
+      "restoreFailed": "Impossible de restaurer {{item}}. La sauvegarde est conservée pour réessayer.",
+      "restoreFailedGeneric": "Impossible de restaurer la configuration d’origine : {{message}}"
     }
   },
   "agentLaunch": {

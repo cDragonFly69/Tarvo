@@ -121,7 +121,19 @@
       },
       "copy": "보고서 복사",
       "copied": "복사됨",
-      "copyFailed": "복사 실패"
+      "copyFailed": "복사 실패",
+      "restore": "원래 설정 복원",
+      "restoring": "복원 중…",
+      "restoreTooltip": "{{time}}에 백업됨 · {{summary}}",
+      "restoreAllCount": "모두 복원 ({{count}})",
+      "restoringAll": "모두 복원 중…",
+      "restoreAllConfirmTitle": "백업된 설정 {{count}}개를 복원할까요?",
+      "restoreAllConfirmBody": "원클릭 수정 전에 저장한 시스템 설정으로 되돌립니다. 이후 수동으로 바꾼 같은 항목도 교체됩니다.",
+      "restoreAllConfirm": "지금 복원",
+      "restoreCancel": "취소",
+      "restoreDone": "{{items}}의 원래 설정을 복원했습니다.",
+      "restoreFailed": "{{item}}을(를) 복원하지 못했습니다. 백업이 유지되므로 다시 시도할 수 있습니다.",
+      "restoreFailedGeneric": "원래 설정을 복원하지 못했습니다: {{message}}"
     }
   },
   "agentLaunch": {
