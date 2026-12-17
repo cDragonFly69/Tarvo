@@ -44,6 +44,8 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const reuseRoute = getOptionalStringFlag(flags, 'reuse-route')
     const providerId = getOptionalStringFlag(flags, 'provider-id')
     const accountId = getOptionalStringFlag(flags, 'account-id')
+    const supersede = getOptionalStringFlag(flags, 'supersede')
+    const handoverFrom = getOptionalStringFlag(flags, 'handover-from')
     if (model || effort || reuseRoute || providerId || accountId) {
       const status = await client.call<RuntimeStatus>('status.get')
       if (reuseRoute && !status.result.capabilities?.includes(WORKER_ROUTE_REUSE_CAPABILITY)) {
@@ -94,6 +96,8 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       accountId,
       terminal,
       retryOf: getOptionalStringFlag(flags, 'retry-of'),
+      ...(supersede ? { supersede } : {}),
+      ...(handoverFrom ? { handoverFrom } : {}),
       ...(reuseRoute ? { reuseRoute } : {}),
       ...(reuseRoute ? { reuseRoute } : {}),
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),

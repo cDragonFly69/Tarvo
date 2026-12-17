@@ -139,10 +139,10 @@ function refsByChat(
   }
   for (const entry of placed) {
     const worker = entry.dispatch.settled ? undefined : workers?.get(entry.dispatch.id)
-    if (worker && !sessionWorkerIsRunning(worker)) {
+    if (worker && (!sessionWorkerIsRunning(worker) || worker.handover)) {
       // A closed chat's open worker waited under Home; ended, it goes back to its chat. Its outcome is the record's.
       const chatId = (entry.note === 'from-closed-chat' && entry.dispatch.chatId) || entry.chatId
-      const dispatch = { ...entry.dispatch, failed: worker.state === 'failed' }
+      const dispatch = { ...entry.dispatch, failed: !worker.handover && worker.state === 'failed' }
       const key = `worker:${dispatch.id}`
       refs(chatId).finished.push({ key, at: worker.startedAt, placed: { dispatch, chatId } })
       continue
@@ -209,8 +209,8 @@ export function botChatTreeDispatchIds(
 export function botChatTreeWorkerState(
   worker: OrchestrationSessionWorker
 ): BotChatTreeWorker['state'] {
-  if (!sessionWorkerIsRunning(worker)) {
-    return worker.state === 'failed' ? 'failed' : 'done'
+  if (worker.handover || !sessionWorkerIsRunning(worker)) {
+    return !worker.handover && worker.state === 'failed' ? 'failed' : 'done'
   }
   // Out of contact too: its open ask is the last thing it said, so it never reads as running.
   if (sessionWorkerRestsOnAsk(worker)) {
@@ -279,6 +279,7 @@ export function botChatTreeDispatchWorker(
     ...(worker.chatSessionId ? { chatSessionId: worker.chatSessionId } : {}),
     ...(worker.summary ? { summary: worker.summary } : {}),
     ...(sessionWorkerNeverStarted(worker) ? { neverStarted: true as const } : {}),
+    ...(worker.handover ? { handover: worker.handover } : {}),
     host: worker.host
   }
 }
@@ -288,7 +289,9 @@ const runningOrder = (a: BotChatTreeWorker, b: BotChatTreeWorker): number =>
 
 function failedCount(finished: readonly FinishedRef[]): number {
   return finished.filter((ref) =>
-    ref.placed ? ref.placed.dispatch.failed : ref.extra?.worker.state === 'failed'
+    ref.placed
+      ? ref.placed.dispatch.failed
+      : ref.extra?.worker.state === 'failed' && !ref.extra.worker.handover
   ).length
 }
 

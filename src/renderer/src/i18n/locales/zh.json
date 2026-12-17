@@ -31790,6 +31790,17 @@
     "homeBanner": {
       "status": "Bot 状态",
       "openPanel": "打开 Bot 概览"
+    },
+    "handover": {
+      "label": "已交接给",
+      "jump": "跳转查看",
+      "replacement": "接替会话",
+      "reason": {
+        "quotaPaused": "额度暂停交接",
+        "waiting": "等待中交接",
+        "failed": "失败交接",
+        "superseded": "已由新会话接替"
+      }
     }
   },
   "speechModelUpdate": {

@@ -58,6 +58,7 @@ import type { WorkerDispatchOutcomeMethods } from './worker-dispatch/worker-disp
 import type { WorkerDispatchStageMethods } from './worker-dispatch/worker-dispatch-stage'
 import type { WorkerDispatchStartMethods } from './worker-dispatch/worker-dispatch-start'
 import type { WorkerDispatchStopMethods } from './worker-dispatch/worker-dispatch-stop'
+import type { WorkerHandoverStoreMethods } from './worker-dispatch/worker-handover'
 import type { WorkerTerminalRecoveryMethods } from './worker-dispatch/worker-terminal-recovery'
 import type { WorkerTerminalArchiveMethods } from './worker-terminal/worker-terminal-archive'
 import type { WorkerTerminalAutoReleaseMethods } from './worker-terminal/worker-terminal-auto-release'
@@ -114,6 +115,7 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   WorkerTerminalRecoveryMethods &
   WorkerDispatchStopMethods &
   WorkerDispatchAbandonMethods &
+  WorkerHandoverStoreMethods &
   LegacyRemoteHomeDbMethods &
   LegacyRemoteDbMethods &
   FederationRelayAckMethods &

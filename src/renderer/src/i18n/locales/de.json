@@ -27968,6 +27968,17 @@
         "expired": "Die Anmeldung ist abgelaufen. Versuche es erneut.",
         "couldNotSignIn": "Anmeldung nicht möglich. Versuche es erneut."
       }
+    },
+    "handover": {
+      "label": "Übergeben an",
+      "jump": "Sitzung öffnen",
+      "replacement": "Nachfolgesitzung",
+      "reason": {
+        "quotaPaused": "Übergabe bei Kontingentpause",
+        "waiting": "Übergabe beim Warten",
+        "failed": "Übergabe nach Fehler",
+        "superseded": "Ersetzt"
+      }
     }
   },
   "plugins": {

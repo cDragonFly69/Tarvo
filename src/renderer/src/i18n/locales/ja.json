@@ -27797,6 +27797,17 @@
         "expired": "サインインの有効期限が切れました。もう一度お試しください。",
         "couldNotSignIn": "サインインできませんでした。もう一度お試しください。"
       }
+    },
+    "handover": {
+      "label": "引き継ぎ先",
+      "jump": "セッションを開く",
+      "replacement": "後任セッション",
+      "reason": {
+        "quotaPaused": "クォータ停止による引き継ぎ",
+        "waiting": "待機中の引き継ぎ",
+        "failed": "失敗による引き継ぎ",
+        "superseded": "新しいセッションに置き換え"
+      }
     }
   },
   "speechModelUpdate": {

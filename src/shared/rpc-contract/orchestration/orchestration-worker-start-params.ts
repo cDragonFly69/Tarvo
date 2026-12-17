@@ -61,6 +61,10 @@ export const WorkerStartParams = lazyZodSchema(() =>
       /** The subscription/gateway account id, checked against `providerId` when given. */
       accountId: OptionalWorkerAccountId,
       retryOf: OptionalString,
+      /** Explicit old worker to supersede; its session is stopped and linked to this start. */
+      supersede: OptionalString,
+      /** Alias of `supersede`, matching the CLI flag `--handover-from`. */
+      handoverFrom: OptionalString,
       reuseRoute: z
         .string()
         .regex(/^ctx_[\w-]{1,128}$/)
@@ -90,7 +94,9 @@ export const WorkerStartParams = lazyZodSchema(() =>
           params.terminal,
           params.model,
           params.effort,
-          params.retryOf
+          params.retryOf,
+          params.supersede,
+          params.handoverFrom
         ].some((value) => value !== undefined)
       ) {
         ctx.addIssue({
@@ -121,6 +127,24 @@ export const WorkerStartParams = lazyZodSchema(() =>
           path: ['retryOf'],
           message:
             '--retry-of needs --task <task_id> naming the failed Task; --spec creates a new one'
+        })
+      }
+      if (params.supersede && params.handoverFrom && params.supersede !== params.handoverFrom) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['handoverFrom'],
+          message: '--supersede and --handover-from must name the same Dispatch when both are given'
+        })
+      }
+      if (
+        params.retryOf &&
+        (params.supersede ?? params.handoverFrom) &&
+        params.retryOf !== (params.supersede ?? params.handoverFrom)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['supersede'],
+          message: '--supersede must match --retry-of when both are given'
         })
       }
       if (params.accountId && !params.providerId) {

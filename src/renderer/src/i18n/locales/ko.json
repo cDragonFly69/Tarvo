@@ -28581,6 +28581,17 @@
         "expired": "로그인이 만료되었습니다. 다시 시도하세요.",
         "couldNotSignIn": "로그인할 수 없습니다. 다시 시도하세요."
       }
+    },
+    "handover": {
+      "label": "인계 대상",
+      "jump": "세션으로 이동",
+      "replacement": "후속 세션",
+      "reason": {
+        "quotaPaused": "할당량 일시 중지 인계",
+        "waiting": "대기 중 인계",
+        "failed": "실패 인계",
+        "superseded": "새 세션으로 대체됨"
+      }
     }
   },
   "plugins": {

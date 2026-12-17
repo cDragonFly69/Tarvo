@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { ChevronLeft, PanelRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-close'
 import type { Bot } from '../../../../../shared/bot-types'
+import type { WorkerHandover } from '../../../../../shared/workers/worker-handover'
 import type { WorkerAutoCloseState } from '../../../../../shared/orchestration/workers/worker-auto-close'
 import { BannerLiveRegion } from '../../terminal-pane/appearance/pane-top-banner/PaneTopWarningBanner'
 import type { SubsessionClosedOutcome } from './subsession-closed-model'
@@ -17,6 +18,10 @@ import {
   useBotSubsessionReturnOrigin,
   type BotReturnOrigin
 } from './bot-dispatch-navigation'
+import { useBotChatTree } from '../use-bot-chat-tree'
+import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
+import { workerHandoverOpener } from '../worker-handover-open'
+import { subsessionWorkerHandover } from './subsession-handover'
 import './bot-subsession-header.css'
 
 export function SubsessionLifecyclePill({
@@ -145,6 +150,8 @@ export type BotSubsessionUnifiedHeaderViewProps = {
   onKeepOpen: () => void
   onReturn: () => void
   onDetail?: () => void
+  handover?: WorkerHandover | null
+  onOpenHandover?: (() => void) | null
   actions: ReactNode
 }
 
@@ -159,6 +166,8 @@ export function BotSubsessionUnifiedHeaderView({
   onKeepOpen,
   onReturn,
   onDetail,
+  handover = null,
+  onOpenHandover = null,
   actions
 }: BotSubsessionUnifiedHeaderViewProps): React.JSX.Element {
   const t = useTranslate()
@@ -169,70 +178,80 @@ export function BotSubsessionUnifiedHeaderView({
   const subsessionLabel = t('bots.dispatches.subsessionLabel', 'Subsession')
   const steerHint = t('bots.dispatches.steerHint', 'Send a message to steer this session')
   return (
-    <div
-      data-bot-subsession-header=""
-      className="@container relative h-10 shrink-0 overflow-hidden border-b border-subsession-header-border bg-subsession-header-background text-xs text-foreground"
-    >
-      <div className="flex h-full items-center gap-2 px-3 @max-[520px]:gap-1.5 @max-[520px]:px-2">
-        <button
-          type="button"
-          data-bot-subsession-return-button=""
-          aria-label={backAria}
-          onClick={onReturn}
-          title={backLabel}
-          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
-          {t('bots.apps.back', 'Back')}
-        </button>
-        <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-subsession-control-border" />
-        <div className="flex min-w-0 flex-1 items-center gap-2 @max-[520px]:gap-1.5">
-          <span
-            data-bot-subsession-hint=""
-            className="min-w-0 truncate text-xs text-muted-foreground"
+    <>
+      <div
+        data-bot-subsession-header=""
+        className="@container relative h-10 shrink-0 overflow-hidden border-b border-subsession-header-border bg-subsession-header-background text-xs text-foreground"
+      >
+        <div className="flex h-full items-center gap-2 px-3 @max-[520px]:gap-1.5 @max-[520px]:px-2">
+          <button
+            type="button"
+            data-bot-subsession-return-button=""
+            aria-label={backAria}
+            onClick={onReturn}
+            title={backLabel}
+            className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="hidden @min-[620px]:inline">{subsessionLabel} · </span>
-            {origin?.title ?? steerHint}
-          </span>
-          {onDetail ? (
-            <button
-              type="button"
-              data-bot-subsession-detail=""
-              aria-label={t('bots.dispatches.detail', 'Item details')}
-              onClick={onDetail}
-              className="hidden size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[620px]:inline-flex"
-            >
-              <PanelRight className="size-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
-        <div className="flex min-w-0 items-center gap-1.5 @max-[520px]:gap-1">
-          {closedOutcome ? (
-            <SubsessionClosedPill outcome={closedOutcome} />
-          ) : (
-            <SubsessionLifecyclePill
-              state={state}
-              nowMs={nowMs}
-              environmentId={environmentId}
-              onKeepOpen={onKeepOpen}
-            />
-          )}
-          {(state || closedOutcome) && actions ? (
+            <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
+            {t('bots.apps.back', 'Back')}
+          </button>
+          <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-subsession-control-border" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 @max-[520px]:gap-1.5">
             <span
-              data-bot-subsession-separator=""
-              aria-hidden="true"
-              className="mx-0.5 h-3.5 w-px shrink-0 bg-subsession-control-border"
-            />
-          ) : null}
-          <div
-            data-bot-subsession-actions=""
-            className="flex shrink-0 items-center gap-0.5 @max-[520px]:gap-0"
-          >
-            {actions}
+              data-bot-subsession-hint=""
+              className="min-w-0 truncate text-xs text-muted-foreground"
+            >
+              <span className="hidden @min-[620px]:inline">{subsessionLabel} · </span>
+              {origin?.title ?? steerHint}
+            </span>
+            {onDetail ? (
+              <button
+                type="button"
+                data-bot-subsession-detail=""
+                aria-label={t('bots.dispatches.detail', 'Item details')}
+                onClick={onDetail}
+                className="hidden size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[620px]:inline-flex"
+              >
+                <PanelRight className="size-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5 @max-[520px]:gap-1">
+            {closedOutcome ? (
+              <SubsessionClosedPill outcome={closedOutcome} />
+            ) : (
+              <SubsessionLifecyclePill
+                state={state}
+                nowMs={nowMs}
+                environmentId={environmentId}
+                onKeepOpen={onKeepOpen}
+              />
+            )}
+            {state || closedOutcome ? (
+              <span
+                data-bot-subsession-separator=""
+                aria-hidden="true"
+                className="mx-0.5 h-3.5 w-px shrink-0 bg-subsession-control-border"
+              />
+            ) : null}
+            <div
+              data-bot-subsession-actions=""
+              className="flex shrink-0 items-center gap-0.5 @max-[520px]:gap-0"
+            >
+              {actions}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      {handover ? (
+        <div
+          data-bot-subsession-handover=""
+          className="shrink-0 border-b border-subsession-header-border bg-subsession-header-background px-3 py-1.5"
+        >
+          <WorkerHandoverBanner handover={handover} onOpen={onOpenHandover} />
+        </div>
+      ) : null}
+    </>
   )
 }
 
@@ -249,6 +268,15 @@ export function BotSubsessionUnifiedHeader({
 }): React.JSX.Element {
   const origin = useBotSubsessionReturnOrigin(worktreeId)
   const { state, nowMs, keepOpen, environmentId } = useNativeChatWorkerAutoClose({ pane })
+  const tree = useBotChatTree(bot)
+  const handover = useMemo(
+    () => subsessionWorkerHandover(tree.chats, { sessionId: pane.sessionId }),
+    [tree.chats, pane.sessionId]
+  )
+  const openHandover = useMemo(
+    () => (handover ? workerHandoverOpener(bot, handover) : null),
+    [bot, handover]
+  )
   const handleReturn = (): void => {
     setBotSubsessionReturnOrigin(null)
     void openBotHomeTab(bot)
@@ -271,6 +299,8 @@ export function BotSubsessionUnifiedHeader({
       onKeepOpen={keepOpen}
       onReturn={handleReturn}
       onDetail={handleDetail}
+      handover={handover}
+      onOpenHandover={openHandover}
       actions={actions}
     />
   )

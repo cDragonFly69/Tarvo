@@ -24,6 +24,8 @@ type WorkerShowFields = {
   terminal?: string
   terminalState?: string
   handedOnTo?: string
+  handedOverTo?: string
+  handoverReason?: string
   workspace?: string
   server?: string
   asOf?: string
@@ -41,7 +43,7 @@ export const WORKER_SHOW_VIEW: OrchestrationAgentView<WorkerShowResult, WorkerSh
   fields: (value) => {
     const wait = value.observation?.agentWait
     // A handed-on terminal's row is its follow-up's; its release state is not this worker's.
-    const ownTerminal = value.handedOnTo ? null : value.terminalResource
+    const ownTerminal = value.handedOnTo || value.handover ? null : value.terminalResource
     return {
       dispatchId: value.dispatch?.id ?? value.worker.dispatchId ?? 'unknown',
       taskId: value.dispatch?.taskId,
@@ -55,13 +57,18 @@ export const WORKER_SHOW_VIEW: OrchestrationAgentView<WorkerShowResult, WorkerSh
       progress: value.dispatch?.progressNote ?? undefined,
       progressUpdatedAt: value.dispatch?.progressUpdatedAt ?? undefined,
       // Handoff keeps the predecessor's recorded handle; that terminal is the follow-up's now.
-      terminal: value.handedOnTo
-        ? undefined
-        : (value.worker.agentTerminalHandle ?? value.terminalResource?.terminalHandle ?? undefined),
+      terminal:
+        value.handedOnTo || value.handover
+          ? undefined
+          : (value.worker.agentTerminalHandle ??
+            value.terminalResource?.terminalHandle ??
+            undefined),
       // The projection's accounting state matches worker-list; releaseState is the raw column.
       terminalState:
         value.projection?.resource?.terminalState ?? ownTerminal?.releaseState ?? undefined,
       handedOnTo: value.handedOnTo ?? undefined,
+      handedOverTo: value.handover?.handedOverTo.dispatchId,
+      handoverReason: value.handover?.reason,
       workspace: value.projection?.workspace?.id ?? value.worker.worktreeId ?? undefined,
       server: value.server?.name,
       asOf: value.server?.asOf,

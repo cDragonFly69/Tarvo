@@ -196,7 +196,7 @@ export class BotItemLinkJoin {
           model: worker?.model ?? null,
           effort: worker?.effort ?? null,
           worktreeId: worker?.worktreeId ?? null,
-          state: read ? workerState(worker) : 'unknown',
+          state: read ? (worker?.handover ? 'completed' : workerState(worker)) : 'unknown',
           // A paired server's released worker also has no handle, though it ran.
           ...(worker?.startFailed && worker.host === 'local'
             ? { neverStarted: true as const }
@@ -206,6 +206,7 @@ export class BotItemLinkJoin {
           settledAt: worker?.settledAt ?? null,
           report: read?.report ?? null,
           reason: read?.reason ?? null,
+          ...(worker?.handover ? { handover: worker.handover } : {}),
           pr: read?.pr ?? null
         }
       }

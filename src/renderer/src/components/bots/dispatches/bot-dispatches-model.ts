@@ -21,6 +21,7 @@ import {
   resolveBotDispatchProjectName
 } from './bot-dispatch-attribution'
 import { dispatchEntrySummary, dispatchEntryTitle } from './bot-dispatch-copy'
+import type { WorkerHandover } from '../../../../../shared/workers/worker-handover'
 
 export type BotDispatchBucket = 'running' | 'needs-you' | 'completed'
 
@@ -48,6 +49,8 @@ export type BotDispatchEntry = {
   routeProviderId?: string | null
   startedAt?: number | null
   settledAt?: number | null
+  /** Set when this worker was superseded and handed over to another worker. */
+  handover?: WorkerHandover | null
 }
 
 export type GroupedBotDispatches = {
@@ -77,7 +80,7 @@ export function workerBucket(
   itemNeedsOwner: boolean
 ): BotDispatchBucket {
   const state = worker?.worker?.state
-  if (state && state !== 'working') {
+  if (worker?.worker?.handover || (state && state !== 'working')) {
     return 'completed'
   }
   if (
@@ -201,6 +204,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
       const itemNeedsOwner =
         !!item && botItemGroupOf(item, botItemStaleDays(bot.itemsStale), now) === 'needs_you'
       const status = worktree ? (statusById.get(worktree.id) ?? 'idle') : 'idle'
+      const handover = record?.handover ?? null
       const bucket = workerBucket(status, worker, itemNeedsOwner)
       const sessionId = worktreeId ? (sessionIds.get(worktreeId) ?? null) : null
       const startedAt =
@@ -248,7 +252,8 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         effort: record?.effort ?? null,
         routeProviderId: record?.routeProviderId ?? null,
         startedAt,
-        settledAt
+        settledAt,
+        ...(handover ? { handover } : {})
       })
     }
     // One workspace can host several dispatches. Use exact host and dispatch identities, never titles.

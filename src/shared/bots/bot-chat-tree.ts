@@ -1,6 +1,7 @@
 // A bot's chats with the workers each one started nested under it: the Activity panel's and sidebar's one list.
 import { isBotGroupMemberSession } from './bot-group'
 import type { BotWorkerMention } from './bot-worker-mention'
+import type { WorkerHandover } from '../workers/worker-handover'
 
 /** What a chat row's icon shows: Home Chat, an outside thread's mark, an automation or a side chat. */
 export type BotChatOrigin = 'home' | 'slack' | 'linear' | 'github' | 'automation' | 'side'
@@ -42,6 +43,8 @@ export type BotChatTreeWorker = {
   neverStarted?: true
   /** A terminal-only automation run, opened as a run rather than a pane. */
   run?: { automationId: string; runId: string }
+  /** Set when this worker was superseded and handed over to another worker. */
+  handover?: WorkerHandover | null
 }
 
 export type BotChatTreeChat = {

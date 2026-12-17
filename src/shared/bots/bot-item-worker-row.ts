@@ -33,13 +33,14 @@ export function botItemWorkerRow(
       ...(sessionWorkerNeverStarted(record) ? { neverStarted: true as const } : {}),
       ...(record.agent ? { agent: record.agent } : {}),
       ...(record.summary ? { summary: record.summary } : {}),
+      ...(record.handover ? { handover: record.handover } : {}),
       host: record.host
     }
   }
   return {
     key: link.ref,
     title: link.title ?? link.ref,
-    state: WORKER_STATES[link.state],
+    state: link.handover ? 'done' : WORKER_STATES[link.state],
     startedAt: link.startedAt ?? 0,
     ...(link.settledAt !== null ? { settledAt: link.settledAt } : {}),
     dispatchId: link.latest ?? link.ref,
@@ -50,6 +51,7 @@ export function botItemWorkerRow(
     ...(link.model ? { model: link.model } : {}),
     ...(link.effort ? { effort: link.effort } : {}),
     ...(link.worktreeId ? { worktreeId: link.worktreeId } : {}),
-    ...(link.report ? { summary: link.report.subject } : {})
+    ...(link.report ? { summary: link.report.subject } : {}),
+    ...(link.handover ? { handover: link.handover } : {})
   }
 }

@@ -10,6 +10,7 @@ import {
 } from '../../../../shared/orchestration-session-workers'
 import { ActivitySection, workersHeading } from './ActivitySection'
 import { WorkerActivityRow } from './WorkerActivityRow'
+import { workerHandoverOpenerForTarget } from './worker-handover-open'
 
 /** The focused chat's workers: open ones (counted only while working), then those that ended; all under "Workers" once none is open. */
 export function ChatWorkersActivity(): React.JSX.Element | null {
@@ -20,15 +21,15 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
   }
   const chatName = tab.customLabel ?? tab.label
   const origin = t('bots.activity.startedIn', 'Started in {{name}}', { name: chatName })
-  const running = workers.filter(sessionWorkerIsRunning)
-  const ended = workers.filter((worker) => !sessionWorkerIsRunning(worker))
+  const running = workers.filter((worker) => !worker.handover && sessionWorkerIsRunning(worker))
+  const ended = workers.filter((worker) => worker.handover || !sessionWorkerIsRunning(worker))
   const row = (worker: OrchestrationSessionWorker): React.JSX.Element => (
     <WorkerActivityRow
       key={worker.dispatchId}
       dispatchId={worker.dispatchId}
       title={worker.title}
       dot={null}
-      running={sessionWorkerIsRunning(worker)}
+      running={!worker.handover && sessionWorkerIsRunning(worker)}
       origin={origin}
       coordinator={chatName}
       workspaceId={worker.worktreeId}
@@ -38,6 +39,10 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
         sessionWorkerNeverStarted(worker)
           ? undefined
           : () => openOrchestrationWorker(worker, target)
+      }
+      handover={worker.handover ?? null}
+      onOpenHandover={
+        worker.handover ? workerHandoverOpenerForTarget(worker.handover, target) : null
       }
     />
   )
