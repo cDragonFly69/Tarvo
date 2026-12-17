@@ -1872,6 +1872,7 @@
       },
       "lookAround": {
         "title": "Etrafa göz at",
+        "optInHint": "Varsayılan olarak kapalıdır. Açıldığında zamanlanmış şekilde arka planda çalışır ve {{agent}} plan kotanızı kullanır.",
         "firstLook": "İlk inceleme: {{time}}",
         "notArmed": "İlk inceleme, ilk konuşmanızdan birkaç saat sonra yapılır.",
         "took": "{{value}} dk sürdü",

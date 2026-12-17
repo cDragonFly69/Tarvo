@@ -104,6 +104,13 @@ export function BotLookAroundSection({
           />
         }
       />
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'settings.bots.lookAround.optInHint',
+          'Off by default. When turned on, it runs in the background on schedule and uses your {{agent}} plan quota.',
+          { agent: botAgentLabel(bot.agent) }
+        )}
+      </p>
       {setting.on ? null : (
         <p className="text-xs text-muted-foreground">
           {t(

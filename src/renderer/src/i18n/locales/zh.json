@@ -1983,6 +1983,7 @@
         "took": "用时 {{value}} 分钟",
         "suggestions": "{{value}} 条建议",
         "title": "巡视",
+        "optInHint": "默认关闭。开启后将按计划在后台运行，并消耗你的 {{agent}} 套餐额度",
         "onDescription": "读取已连接的应用和项目，以建议下一步操作。只读；无法发布内容或更改文件",
         "every": "频率",
         "everyDescription": "每次巡视都会像一次简短聊天一样使用你的 {{agent}} 套餐",
