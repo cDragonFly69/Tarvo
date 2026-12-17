@@ -22908,7 +22908,7 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Garder ouvert",
-        "bannerRunning": "Se ferme {{minutes}} min après la fin",
+        "bannerRunning": "Se ferme {{seconds}} s après la fin",
         "bannerFinished": "Terminé · fermeture dans {{countdown}}",
         "bannerFinishedStatus": "Worker terminé · fermeture prochaine",
         "boundRunning": "Se ferme avec {{worker}}",

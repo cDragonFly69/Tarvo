@@ -141,7 +141,10 @@ export function NativeChatTurnActivityLine({
         {isGemini ? (
           <>
             <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
-              <Sparkles aria-hidden className="size-3.5 animate-pulse motion-reduce:animate-none" />
+              <Sparkles
+                aria-hidden
+                className="native-chat-thinking-pulse size-3.5 motion-reduce:animate-none"
+              />
             </span>
             <span
               id={labelId}

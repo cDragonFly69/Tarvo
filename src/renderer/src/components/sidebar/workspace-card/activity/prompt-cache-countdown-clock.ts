@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
+import { getWindowEngaged, subscribeWindowEngaged } from '@/lib/window-activity/window-engagement'
 
 type Listener = () => void
 
@@ -24,14 +24,14 @@ function stopTimer(): void {
 }
 
 function startTimer(): void {
-  if (timer !== null || !isWindowVisible()) {
+  if (timer !== null || !getWindowEngaged()) {
     return
   }
   timer = setInterval(publishTick, 1000)
 }
 
 function reconcileVisibility(): void {
-  if (isWindowVisible()) {
+  if (getWindowEngaged()) {
     publishTick()
     startTimer()
   } else {
@@ -44,14 +44,7 @@ function startClock(): void {
     return
   }
   startTimer()
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcileVisibility)
-    stopVisibilityWatcher = () => {
-      document.removeEventListener('visibilitychange', reconcileVisibility)
-    }
-  } else {
-    stopVisibilityWatcher = () => {}
-  }
+  stopVisibilityWatcher = subscribeWindowEngaged(reconcileVisibility)
 }
 
 function stopClock(): void {

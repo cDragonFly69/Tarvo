@@ -23324,7 +23324,7 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Оставить открытым",
-        "bannerRunning": "Закроется через {{minutes}} мин после завершения",
+        "bannerRunning": "Закроется через {{seconds}} с после завершения",
         "bannerFinished": "Завершён · закроется через {{countdown}}",
         "bannerFinishedStatus": "Воркер завершён · скоро закроется",
         "boundRunning": "Закроется вместе с: {{worker}}",

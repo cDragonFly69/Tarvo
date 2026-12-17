@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { useWindowEngaged } from '@/lib/window-activity/window-engagement'
 import { usePetUrl } from './usePetUrl'
 import type { DetectedSpriteCacheEntry } from './pet-blob-cache'
 import type { CustomPet } from '../../../../shared/pets/pet-types'
@@ -336,7 +337,8 @@ export function PetOverlay(): React.JSX.Element {
     } catch {}
   }, [dragging, position])
 
-  const motionAllowed = documentVisible && !reducedMotion
+  const windowEngaged = useWindowEngaged()
+  const motionAllowed = documentVisible && windowEngaged && !reducedMotion
   // Stationary/vertical grabs pause at frame 0; horizontal drags animate running rows, while bob always pauses.
   const spriteAnimate = motionAllowed && (!dragging || dragAnimation !== null)
   const bobAnimate = motionAllowed && !dragging
@@ -360,7 +362,7 @@ export function PetOverlay(): React.JSX.Element {
           className="pointer-events-auto flex h-fit w-fit select-none"
           style={{
             cursor: dragging ? 'grabbing' : 'grab',
-            animation: 'pet-bob 1.2s ease-in-out infinite',
+            animation: 'pet-bob 1.2s steps(8, end) infinite',
             animationPlayState: bobAnimate ? 'running' : 'paused',
             touchAction: 'none',
             // Keep a minimum grab area while loading would otherwise collapse fit-content dimensions.

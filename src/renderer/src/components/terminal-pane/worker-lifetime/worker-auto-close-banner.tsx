@@ -31,8 +31,8 @@ export function workerAutoCloseCopy(
   ) : countdown === null ? (
     t(
       'components.orchestration.workerAutoClose.bannerRunning',
-      'Closes {{minutes}} min after finishing',
-      { minutes: Math.round(WORKER_AUTO_CLOSE_GRACE_MS / 60_000) }
+      'Closes {{seconds}}s after finishing',
+      { seconds: Math.round(WORKER_AUTO_CLOSE_GRACE_MS / 1000) }
     )
   ) : (
     t(
