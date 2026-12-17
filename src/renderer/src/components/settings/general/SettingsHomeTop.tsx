@@ -1,94 +1,47 @@
 import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { TOGGLE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
-import { requestScrollToCurrentWorkspaceReveal } from '@/lib/workspace/navigation/scroll-to-current-workspace-status'
-import { TavroAccountSettingsPane } from '../accounts/tavro/TavroAccountSettingsPane'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
 import { SettingsUpdateCenterCard } from './SettingsUpdateCenterCard'
 
-/** First-screen top of Settings: Tavro account sign-in/status, then consolidated removed footer actions. */
+/** Settings › General quick entries for maintenance tasks; the account card lives in Tavro Account. */
 export function SettingsHomeTop(): React.JSX.Element {
   const t = useTranslate()
   const [updateCenterOpen, setUpdateCenterOpen] = useState(false)
-  const showAccount = !isWebClientLocation()
   return (
     <>
-      {showAccount ? (
-        <section data-settings-home-account="">
-          <SettingsGroup
-            title={t('sidebar.accountMenu.settingsAccountTitle', 'Tavro account sign-in')}
-            description={t(
-              'settings.home.accountDescription',
-              '登录、查看账号状态，或同步与退出 Tavro 账号。'
-            )}
-            bodyClassName="px-5 py-4"
-          >
-            <TavroAccountSettingsPane />
-          </SettingsGroup>
-        </section>
-      ) : null}
       <SettingsGroup
-        title={t('settings.quickEntries.title', '快捷入口')}
+        title={t('settings.quickEntries.title', 'Quick actions')}
         description={t(
           'settings.quickEntries.description',
-          '工作区看板、插件、定位当前工作区、更新中心与诊断工具。'
+          'Plugins, update center, and diagnostics.'
         )}
         id="settings-quick-entries"
       >
         <SettingsNavigationRow
-          title={t('settings.quickEntries.workspaceBoard', '工作区看板')}
-          description={t(
-            'settings.quickEntries.workspaceBoardDescription',
-            '打开或收起侧边栏工作区看板。'
-          )}
-          onClick={() => {
-            const store = useAppStore.getState()
-            if (store.activeView === 'settings') {
-              store.closeSettingsPage()
-            }
-            window.dispatchEvent(new CustomEvent(TOGGLE_WORKSPACE_BOARD_EVENT))
-          }}
-        />
-        <SettingsNavigationRow
-          title={t('settings.quickEntries.plugins', '插件与扩展中心')}
+          title={t('settings.quickEntries.plugins', 'Plugins & extensions')}
           description={t(
             'settings.quickEntries.pluginsDescription',
-            '安装和管理 Tavro 插件与扩展。'
+            'Install and manage Tavro plugins and extensions.'
           )}
           onClick={() =>
             useAppStore.getState().openSettingsTarget({ pane: 'plugins', repoId: null })
           }
         />
         <SettingsNavigationRow
-          title={t('settings.quickEntries.revealWorkspace', '定位当前工作区')}
-          description={t(
-            'settings.quickEntries.revealWorkspaceDescription',
-            '在侧边栏中滚动并高亮当前工作区。'
-          )}
-          onClick={() => {
-            const store = useAppStore.getState()
-            if (store.activeView === 'settings') {
-              store.closeSettingsPage()
-            }
-            requestScrollToCurrentWorkspaceReveal()
-          }}
-        />
-        <SettingsNavigationRow
-          title={t('settings.quickEntries.updateCenter', '下载 / 更新中心')}
+          title={t('settings.quickEntries.updateCenter', 'Downloads & updates')}
           description={t(
             'settings.quickEntries.updateCenterDescription',
-            '检查 Tavro 桌面应用和智能体 CLI 更新。'
+            'Check for Tavro desktop and agent CLI updates.'
           )}
           onClick={() => setUpdateCenterOpen((open) => !open)}
         />
         <SettingsNavigationRow
-          title={t('settings.quickEntries.diagnostics', '隐私与本地诊断工具')}
+          title={t('settings.quickEntries.diagnostics', 'Privacy & local diagnostics')}
           description={t(
             'settings.quickEntries.diagnosticsDescription',
-            '导出本地诊断文件并查看隐私说明。'
+            'Export local diagnostic files and review privacy details.'
           )}
           onClick={() =>
             useAppStore.getState().openSettingsTarget({ pane: 'privacy', repoId: null })

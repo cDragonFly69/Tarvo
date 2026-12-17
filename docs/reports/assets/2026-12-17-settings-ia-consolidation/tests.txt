@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-settings-ia-consolidation
+
+
+ Test Files  22 passed (22)
+      Tests  121 passed (121)
+   Start at  17:49:32
+   Duration  9.76s (transform 53%, import 41%, environment 3%, tests 2%, setup 1%)
+
+     Import  |bun| 3185 modules were evaluated 13423 times · 5.79s total, 44% of tracked time
+             ~1.65s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

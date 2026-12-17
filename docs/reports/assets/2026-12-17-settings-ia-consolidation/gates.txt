@@ -1,0 +1,33 @@
+== web tsc ==
+exit 0 (see web-tsc.txt)
+
+== oxfmt --check ==
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 23ms on 34 files using 14 threads.
+exit 0
+
+== oxlint --deny-warnings ==
+exit 0
+
+== en-runtime-required ==
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3139 of 26457 English entries must ship in the boot bundle, 123 shipped entry/entries are no longer required (harmless; sync to drop them).
+exit 0
+
+== focus-read ratchet ==
+Focus-read ratchet OK — 782 read(s).
+exit 0
+
+== new locale key coverage ==
+de.json 54/54 new keys present
+en.json 54/54 new keys present
+es.json 54/54 new keys present
+fr.json 54/54 new keys present
+ja.json 54/54 new keys present
+ko.json 54/54 new keys present
+pt.json 54/54 new keys present
+ru.json 54/54 new keys present
+tr.json 54/54 new keys present
+zh-Hant.json 54/54 new keys present
+zh.json 54/54 new keys present

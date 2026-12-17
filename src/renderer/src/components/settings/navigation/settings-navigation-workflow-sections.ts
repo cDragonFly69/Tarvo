@@ -95,7 +95,7 @@ export function buildWorkflowSettingsSections(
       : []),
     {
       id: 'session-history',
-      title: t('sessionHistory.settings.title', 'Agent Session Search'),
+      title: t('sessionHistory.settings.title', 'Session search'),
       description: t(
         'sessionHistory.settings.description',
         'Search everything your agents have said and done, on this computer and on any paired Tavro server.'

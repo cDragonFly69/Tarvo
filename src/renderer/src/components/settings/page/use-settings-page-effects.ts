@@ -1,5 +1,4 @@
 import { cancelSettingsListReveal } from '../section-layout/settings-list-scroll'
-import { resolveGeneralSubPage } from '../general/general-sub-pages'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useEffect } from 'react'
 import { TAVRO_AUTOMATIC_UPDATE_PREPARE_EVENT } from '../../../../../shared/updater/updater-renderer-events'
@@ -19,7 +18,7 @@ import {
 import type { SettingsStoreModel } from './use-settings-store-model'
 import type { SettingsInteractionController } from './use-settings-interaction-controller'
 import {
-  getSettingsSectionId,
+  resolveSettingsNavigationTarget,
   SHORTCUTS_ESCAPE_CONFIRM_TOAST_ID,
   SHORTCUTS_ESCAPE_CONFIRM_WINDOW_MS
 } from '../navigation/settings-navigation-foundations'
@@ -199,12 +198,11 @@ export function useSettingsPageEffects(
       return
     }
 
-    const paneSectionId = getSettingsSectionId(
-      settingsNavigationTarget.pane,
-      settingsNavigationTarget.repoId,
-      repoIdToRepresentative,
-      settingsNavigationTarget.sectionId
+    const resolvedTarget = resolveSettingsNavigationTarget(
+      settingsNavigationTarget,
+      repoIdToRepresentative
     )
+    const paneSectionId = resolvedTarget.sectionId
     if (settingsNavigationTarget.intent === 'toggle' && activeSectionId === paneSectionId) {
       clearSettingsTarget()
       void closeSettingsPageWithPromptGuard()
@@ -231,8 +229,8 @@ export function useSettingsPageEffects(
         )
       }
     }
-    if (settingsNavigationTarget.pane === 'general') {
-      setGeneralSubPage(resolveGeneralSubPage(settingsNavigationTarget.sectionId))
+    if (resolvedTarget.generalSubPage !== undefined) {
+      setGeneralSubPage(resolvedTarget.generalSubPage)
     }
     if (settingsNavigationTarget.pane === 'mcp-servers') {
       const serverId = settingsNavigationTarget.sectionId
@@ -246,10 +244,7 @@ export function useSettingsPageEffects(
     // A newer navigation supersedes any focus an earlier deep link is still waiting to give.
     cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
     pendingNavSectionRef.current = paneSectionId
-    pendingScrollTargetRef.current =
-      settingsNavigationTarget.pane === 'bots'
-        ? paneSectionId
-        : (settingsNavigationTarget.sectionId ?? paneSectionId)
+    pendingScrollTargetRef.current = resolvedTarget.scrollTargetId
     if (settingsNavigationTarget.focusFirstControl && settingsNavigationTarget.sectionId) {
       holdSettingsTargetFocusRequest(
         { pendingFocusTargetRef, pendingFocusWatchRef },

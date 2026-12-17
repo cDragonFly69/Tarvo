@@ -9,7 +9,6 @@ import {
   readBotSettingsPlace,
   setBotSettingsPlace
 } from '../../bots/settings-view/bot-settings-place'
-import { BotsSettingsPane } from './BotsSettingsPane'
 import { BOTS_SETTINGS_SECTION_ID, botIdFromSettingsSectionId } from './bot-settings-section-ids'
 
 /** Settings › Bots, its list of computers and their bots. */
@@ -42,22 +41,10 @@ function BotSettingsSectionBody({ botId }: { botId: string }): React.JSX.Element
 }
 
 export function renderBotsSettingsSections(context: SettingsRenderContext): React.ReactNode {
-  const { model, navigation, view } = context
+  const { navigation, view } = context
   return navigation.navSections.map((section) => {
     if (section.id === BOTS_SETTINGS_SECTION_ID) {
-      return (
-        <SettingsSection
-          key={section.id}
-          id={section.id}
-          title={section.title}
-          description={section.description}
-          searchEntries={navigation.getSectionSearchEntries(section.id)}
-        >
-          {view.isSectionMounted(section.id) ? (
-            <BotsSettingsPane settings={model.settings} updateSettings={model.updateSettings} />
-          ) : null}
-        </SettingsSection>
-      )
+      return null
     }
     const botId = botIdFromSettingsSectionId(section.id)
     if (botId === null) {

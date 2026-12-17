@@ -2357,6 +2357,102 @@
       "accounts": {
         "description": "可以选择为 Claude、Codex、Antigravity、OpenCode Go、MiniMax 和 Grok 配置账户切换和用量。"
       }
+    },
+    "ia": {
+      "group": {
+        "general": "常规",
+        "agents": "智能体与 AI",
+        "development": "开发与连接",
+        "system": "账号与系统"
+      },
+      "entries": {
+        "general": {
+          "title": "通用",
+          "description": "语言、工作区默认值、更新与维护。"
+        },
+        "appearance": {
+          "title": "外观与通知",
+          "description": "主题、布局、通知与浮动工作区。"
+        },
+        "chat": {
+          "title": "聊天与输入",
+          "description": "聊天界面的显示、行为与输入方式。"
+        },
+        "shortcuts": {
+          "title": "快捷键",
+          "description": "常用操作的键盘快捷键。"
+        },
+        "agents": {
+          "title": "智能体",
+          "description": "智能体默认值、编排、计算机控制、语音与会话搜索。"
+        },
+        "accounts": {
+          "title": "AI 提供商账户",
+          "description": "Claude、Codex、Antigravity、OpenCode Go、MiniMax 与 Grok 的可选账号切换与用量设置。"
+        },
+        "mcp-servers": {
+          "title": "MCP 与插件",
+          "description": "智能体可用的 MCP 服务器与已安装的 Tavro 插件。"
+        },
+        "bots": {
+          "title": "Bots 与自动化",
+          "description": "Bots、自动化与定时智能体任务。"
+        },
+        "network-proxy": {
+          "title": "网络与代理",
+          "description": "Tavro 网络请求的代理设置、托管网络路由与应用内 CLI 下载。"
+        },
+        "git": {
+          "title": "Git 与工作区",
+          "description": "源代码管理、AI 提交设置与工作区清理。"
+        },
+        "terminal": {
+          "title": "终端",
+          "description": "Shell、终端外观与已保存的快捷命令。"
+        },
+        "ssh": {
+          "title": "远程主机",
+          "description": "SSH 主机与远程 Tavro 服务器。"
+        },
+        "integrations": {
+          "title": "集成与任务源",
+          "description": "GitHub、GitLab、任务源与已连接提供商设置。"
+        },
+        "tavro-account": {
+          "title": "Tavro 账号与用量",
+          "description": "账号登录、统计、用量、产物与分享。"
+        },
+        "advanced": {
+          "title": "隐私与高级",
+          "description": "权限、诊断、高级兼容性、实验性功能与低频工具。"
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "网络代理",
+        "groupDescription": "Tavro 网络请求、托管路由与本地终端子进程的代理设置。",
+        "cliGroupTitle": "CLI 工具",
+        "cliGroupDescription": "通过已配置的代理在应用内下载并安装智能体 CLI。",
+        "cliInstallTitle": "下载 CLI 工具",
+        "cliInstallDescription": "在 Tavro 内安装智能体 CLI。设置手动代理后，下载与安装程序会直接使用该代理。",
+        "keywordCli": "CLI",
+        "keywordDownload": "下载",
+        "keywordInstall": "安装",
+        "keywordProxy": "代理"
+      },
+      "advanced": {
+        "moreSettingsTitle": "更多设置",
+        "moreSettingsDescription": "移动端、内置浏览器与移动模拟器"
+      }
+    },
+    "quickEntries": {
+      "title": "快捷入口",
+      "description": "插件、更新中心与诊断工具。",
+      "plugins": "插件与扩展",
+      "pluginsDescription": "安装和管理 Tavro 插件与扩展。",
+      "updateCenter": "下载 / 更新中心",
+      "updateCenterDescription": "检查 Tavro 桌面应用和智能体 CLI 更新。",
+      "diagnostics": "隐私与本地诊断",
+      "diagnosticsDescription": "导出本地诊断文件并查看隐私说明。"
     }
   },
   "menu": {
@@ -3585,7 +3681,7 @@
         "7c79d3b7bf": "可选",
         "f70ac54d38": "AI 提供商账户",
         "4121f7a0a2": "管理代理、默认项与命令",
-        "b49abbd2f7": "代理",
+        "b49abbd2f7": "智能体",
         "dev": "开发工具",
         "devDescription": "仅用于调试 UI 状态",
         "devBadge": "开发",
@@ -10383,7 +10479,7 @@
           "23931df7e8": "远程主机",
           "8bd117d669": "界面",
           "e1578cd4bc": "工作流程",
-          "9abb9be3bc": "初始设置",
+          "9abb9be3bc": "常规",
           "23c6874fdf": "AI 能力",
           "65358016ea": "放弃",
           "devDescription": "仅用于调试 UI 状态",
@@ -25906,7 +26002,7 @@
       "cleared": "搜索数据已清除",
       "clearError": "无法清除搜索数据，请重试",
       "webUnsupported": "请在该计算机上的 Tavro 桌面应用中开启会话搜索",
-      "title": "代理会话搜索",
+      "title": "会话搜索",
       "description": "搜索你的代理在此计算机和任何已配对 Tavro 服务器上说过的话和执行过的操作",
       "searchDescription": "为此计算机和已配对服务器开启会话搜索，或清除搜索数据",
       "indexComputers": "搜索会话内容",

@@ -59,7 +59,7 @@ describe('SettingsHomeTop update center', () => {
     )
     const entry = Array.from(
       container.querySelectorAll<HTMLButtonElement>('[data-settings-row]')
-    ).find((row) => row.textContent?.includes('更新中心'))
+    ).find((row) => row.textContent?.includes('Downloads & updates'))
     expect(entry).toBeDefined()
 
     await act(async () => {
@@ -82,5 +82,23 @@ describe('SettingsHomeTop update center', () => {
       fireEvent.click(entry!)
     })
     expect(document.querySelector('[data-settings-update-center-card]')).toBeNull()
+  })
+
+  it('keeps the General quick actions free of the account card and main-view actions', () => {
+    const { container } = render(
+      <TooltipProvider>
+        <SettingsHomeTop />
+      </TooltipProvider>
+    )
+    expect(container.querySelector('[data-settings-home-account]')).toBeNull()
+    const rows = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-settings-row]')
+    ).map((row) => row.textContent ?? '')
+    expect(rows.some((text) => text.includes('Plugins & extensions'))).toBe(true)
+    expect(rows.some((text) => text.includes('Downloads & updates'))).toBe(true)
+    expect(rows.some((text) => text.includes('Privacy & local diagnostics'))).toBe(true)
+    expect(rows.some((text) => text.includes('Workspace board'))).toBe(false)
+    expect(rows.some((text) => text.includes('Reveal current workspace'))).toBe(false)
+    expect(container.textContent ?? '').not.toContain('Tavro account sign-in')
   })
 })

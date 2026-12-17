@@ -1431,6 +1431,102 @@
           "unknown": "설치에 실패했습니다. 다시 시도하세요."
         }
       }
+    },
+    "ia": {
+      "group": {
+        "general": "일반",
+        "agents": "에이전트 및 AI",
+        "development": "개발 및 연결",
+        "system": "계정 및 시스템"
+      },
+      "entries": {
+        "general": {
+          "title": "일반",
+          "description": "언어, 작업 공간 기본값, 업데이트 및 유지 관리."
+        },
+        "appearance": {
+          "title": "모양 및 알림",
+          "description": "테마, 레이아웃, 알림 및 플로팅 작업 공간."
+        },
+        "chat": {
+          "title": "채팅 및 입력",
+          "description": "채팅의 모양, 동작 및 입력 방식."
+        },
+        "shortcuts": {
+          "title": "단축키",
+          "description": "자주 쓰는 작업의 키보드 단축키."
+        },
+        "agents": {
+          "title": "에이전트",
+          "description": "에이전트 기본값, 오케스트레이션, 컴퓨터 제어, 음성 및 세션 검색."
+        },
+        "accounts": {
+          "title": "AI 공급자 계정",
+          "description": "Claude, Codex, Antigravity, OpenCode Go, MiniMax, Grok의 선택적 계정 전환 및 사용량 설정."
+        },
+        "mcp-servers": {
+          "title": "MCP 및 플러그인",
+          "description": "에이전트가 사용할 수 있는 MCP 서버와 설치된 Tavro 플러그인."
+        },
+        "bots": {
+          "title": "Bots 및 자동화",
+          "description": "Bots, 자동화 및 예약된 에이전트 작업."
+        },
+        "network-proxy": {
+          "title": "네트워크 및 프록시",
+          "description": "Tavro 네트워크 요청, 관리형 라우팅 및 앱 내 CLI 다운로드의 프록시 설정."
+        },
+        "git": {
+          "title": "Git 및 작업 공간",
+          "description": "소스 제어, AI 커밋 설정 및 작업 공간 정리."
+        },
+        "terminal": {
+          "title": "터미널",
+          "description": "셸, 터미널 모양 및 저장된 빠른 명령."
+        },
+        "ssh": {
+          "title": "원격 호스트",
+          "description": "SSH 호스트 및 원격 Tavro 서버."
+        },
+        "integrations": {
+          "title": "통합 및 작업 소스",
+          "description": "GitHub, GitLab, 작업 소스 및 연결된 공급자 설정."
+        },
+        "tavro-account": {
+          "title": "Tavro 계정 및 사용량",
+          "description": "계정 로그인, 통계, 사용량, 아티팩트 및 공유."
+        },
+        "advanced": {
+          "title": "개인 정보 및 고급",
+          "description": "권한, 진단, 고급 호환성, 실험적 기능 및 저빈도 도구."
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "네트워크 프록시",
+        "groupDescription": "Tavro 네트워크 요청, 관리형 라우팅 및 로컬 터미널 하위 프로세스의 프록시 설정.",
+        "cliGroupTitle": "CLI 도구",
+        "cliGroupDescription": "구성된 프록시를 통해 앱 내에서 에이전트 CLI를 다운로드하고 설치합니다.",
+        "cliInstallTitle": "CLI 도구 다운로드",
+        "cliInstallDescription": "Tavro 내에서 에이전트 CLI를 설치합니다. 수동 프록시를 설정하면 다운로드와 설치 프로그램이 직접 사용합니다.",
+        "keywordCli": "cli",
+        "keywordDownload": "다운로드",
+        "keywordInstall": "설치",
+        "keywordProxy": "프록시"
+      },
+      "advanced": {
+        "moreSettingsTitle": "추가 설정",
+        "moreSettingsDescription": "모바일, 내장 브라우저 및 모바일 에뮬레이터"
+      }
+    },
+    "quickEntries": {
+      "title": "빠른 작업",
+      "description": "플러그인, 업데이트 센터 및 진단.",
+      "plugins": "플러그인 및 확장",
+      "pluginsDescription": "Tavro 플러그인과 확장을 설치하고 관리합니다.",
+      "updateCenter": "다운로드 및 업데이트",
+      "updateCenterDescription": "Tavro 데스크톱 앱과 에이전트 CLI 업데이트를 확인합니다.",
+      "diagnostics": "개인 정보 및 로컬 진단",
+      "diagnosticsDescription": "로컬 진단 파일을 내보내고 개인 정보 세부 정보를 확인합니다."
     }
   },
   "menu": {

@@ -2374,6 +2374,102 @@
           "unknown": "Yükleme başarısız. Tekrar deneyin."
         }
       }
+    },
+    "ia": {
+      "group": {
+        "general": "Genel",
+        "agents": "Ajanlar ve Yapay Zeka",
+        "development": "Geliştirme ve Bağlantılar",
+        "system": "Hesap ve Sistem"
+      },
+      "entries": {
+        "general": {
+          "title": "Genel",
+          "description": "Dil, çalışma alanı varsayılanları, güncellemeler ve bakım."
+        },
+        "appearance": {
+          "title": "Görünüm ve bildirimler",
+          "description": "Tema, düzen, bildirimler ve yüzen çalışma alanı."
+        },
+        "chat": {
+          "title": "Sohbet ve giriş",
+          "description": "Sohbetlerin görünümü, davranışı ve giriş şekli."
+        },
+        "shortcuts": {
+          "title": "Kısayollar",
+          "description": "Sık kullanılan işlemler için klavye kısayolları."
+        },
+        "agents": {
+          "title": "Ajanlar",
+          "description": "Ajan varsayılanları, orkestrasyon, bilgisayar kullanımı, ses ve oturum araması."
+        },
+        "accounts": {
+          "title": "Yapay zeka sağlayıcı hesapları",
+          "description": "Claude, Codex, Antigravity, OpenCode Go, MiniMax ve Grok için isteğe bağlı hesap değiştirme ve kullanım ayarı."
+        },
+        "mcp-servers": {
+          "title": "MCP ve eklentiler",
+          "description": "Ajanlarınızın kullanabileceği MCP sunucuları ve yüklü Tavro eklentileri."
+        },
+        "bots": {
+          "title": "Botlar ve otomasyon",
+          "description": "Botlar, otomasyonlar ve zamanlanmış ajan çalışması."
+        },
+        "network-proxy": {
+          "title": "Ağ ve proxy",
+          "description": "Tavro ağ istekleri, yönetilen yönlendirme ve uygulama içi CLI indirmeleri için proxy ayarları."
+        },
+        "git": {
+          "title": "Git ve çalışma alanları",
+          "description": "Kaynak denetimi, yapay zeka commit ayarları ve çalışma alanı temizliği."
+        },
+        "terminal": {
+          "title": "Terminal",
+          "description": "Kabuk, terminal görünümü ve kayıtlı hızlı komutlar."
+        },
+        "ssh": {
+          "title": "Uzak ana makineler",
+          "description": "SSH ana makineleri ve uzak Tavro sunucuları."
+        },
+        "integrations": {
+          "title": "Entegrasyonlar ve görev kaynakları",
+          "description": "GitHub, GitLab, görev kaynakları ve bağlı sağlayıcı kurulumu."
+        },
+        "tavro-account": {
+          "title": "Tavro hesabı ve kullanım",
+          "description": "Hesap oturumu, istatistikler, kullanım, yapıtlar ve paylaşım."
+        },
+        "advanced": {
+          "title": "Gizlilik ve gelişmiş",
+          "description": "İzinler, tanılama, gelişmiş uyumluluk, deneyler ve az kullanılan araçlar."
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "Ağ proxy'si",
+        "groupDescription": "Tavro ağ istekleri, yönetilen yönlendirme ve yerel terminal alt süreçleri için proxy ayarları.",
+        "cliGroupTitle": "CLI araçları",
+        "cliGroupDescription": "Yapılandırılmış proxy üzerinden uygulama içinde ajan CLI'larını indirin ve yükleyin.",
+        "cliInstallTitle": "CLI araçlarını indir",
+        "cliInstallDescription": "Tavro içinde ajan CLI'larını yükleyin. El ile proxy ayarlanmışsa indirme ve yükleyici doğrudan onu kullanır.",
+        "keywordCli": "cli",
+        "keywordDownload": "indir",
+        "keywordInstall": "yükle",
+        "keywordProxy": "proxy"
+      },
+      "advanced": {
+        "moreSettingsTitle": "Diğer ayarlar",
+        "moreSettingsDescription": "Mobil, yerleşik tarayıcı ve mobil emülatör"
+      }
+    },
+    "quickEntries": {
+      "title": "Hızlı işlemler",
+      "description": "Eklentiler, güncelleme merkezi ve tanılama.",
+      "plugins": "Eklentiler ve uzantılar",
+      "pluginsDescription": "Tavro eklentilerini ve uzantılarını yükleyin ve yönetin.",
+      "updateCenter": "İndirmeler ve güncellemeler",
+      "updateCenterDescription": "Tavro masaüstü ve ajan CLI güncellemelerini denetleyin.",
+      "diagnostics": "Gizlilik ve yerel tanılama",
+      "diagnosticsDescription": "Yerel tanılama dosyalarını dışa aktarın ve gizlilik ayrıntılarını inceleyin."
     }
   },
   "menu": {
