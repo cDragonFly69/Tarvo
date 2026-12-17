@@ -19,12 +19,14 @@ export function useCodeActions({
   documents,
   visible,
   active,
-  setTool
+  setTool,
+  commands
 }: {
   session: CodeProjectSession
   documents: Documents
   visible: boolean
   active?: Tab
+  commands: () => void
   setTool: Dispatch<SetStateAction<Tool | null>>
 }) {
   const confirm = useConfirmationDialog()
@@ -37,9 +39,10 @@ export function useCodeActions({
         live.activeWorkspaceExecutionHostId !== session.executionHostId ||
         live.activeWorktreeId !== session.worktreeId
       ) {
-        throw new Error(
+        toast.error(
           t('codeMode.projectChanged', 'The project path has changed. Open the project again.')
         )
+        return
       }
       useCodeMode.setState({ conversationsOpen: true })
       createNewTerminalTab(session.worktreeId, undefined, {
@@ -108,11 +111,20 @@ export function useCodeActions({
       documents.cycle(event.shiftKey ? -1 : 1)
     } else if (!mod) {
       return
+    } else if (key === 'p' && event.shiftKey) {
+      commands()
     } else if (key === 's') {
       if (event.shiftKey) {
         saveAll()
       } else if (active) {
-        void documents.save(active.input.key).catch(report)
+        void documents
+          .save(
+            target instanceof Element
+              ? (target.closest<HTMLElement>('[data-secondary]')?.dataset.secondary ??
+                  active.input.key)
+              : active.input.key
+          )
+          .catch(report)
       }
     } else if (key === 'b' && !event.shiftKey) {
       setTool((old) => (old ? null : 'project'))

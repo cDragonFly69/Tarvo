@@ -1,3 +1,4 @@
+import { replaceDrafts } from './replace-drafts'
 import type { EditorState } from '@codemirror/state'
 import { createStore } from 'zustand/vanilla'
 import {
@@ -15,6 +16,8 @@ import {
 import type { WorkbenchChange } from '../../../../shared/code-workbench/workbench-protocol'
 import {
   createDocument,
+  fileFor,
+  type Snapshot,
   type Document,
   type FileAccess,
   type Location
@@ -22,23 +25,6 @@ import {
 import { createFileHistory } from './code-navigation'
 
 export type { Location } from './openidea-document-state'
-
-type Snapshot = {
-  canGoBack: boolean
-  canGoForward: boolean
-  tabs: TabsState
-  dirty: ReadonlySet<string>
-  pending: ReadonlySet<string>
-  errors: ReadonlyMap<string, string>
-  loading: boolean
-  current: Document | undefined
-  location: Location | undefined
-}
-
-function fileFor(tabs: TabsState): Tab | undefined {
-  const pane = tabs.panes[tabs.activePane]
-  return pane.tabs.find((tab) => tab.id === pane.active)
-}
 
 export function createDocuments(files: FileAccess, tabs: TabsState) {
   const store = createStore<Snapshot>(() => ({
@@ -210,7 +196,7 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
     await task
   }
 
-  function refresh(changes?: WorkbenchChange[]): void {
+  function refresh(changes?: WorkbenchChange[], secondary?: string): void {
     const active = fileFor(store.getState().tabs)?.input.key
     for (const path of openKeys(store.getState().tabs)) {
       if (
@@ -219,7 +205,7 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
       ) {
         continue
       }
-      if (path === active) {
+      if (path === active || path === secondary) {
         void load(path)
       } else {
         stale.add(path)
@@ -231,6 +217,25 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
     store,
     save,
     refresh,
+    model: (path: string) => documents.get(path),
+    replace: (paths: string[], query: string, replacement: string) =>
+      replaceDrafts(
+        files,
+        lifetime.signal,
+        paths,
+        query,
+        replacement,
+        (path) => store.getState().dirty.has(path) || store.getState().pending.has(path),
+        (path, model) => {
+          reads.get(path)?.abort()
+          reads.delete(path)
+          stale.delete(path)
+          documents.set(path, model)
+          const { tabs } = store.getState()
+          select(openTab(tabs, tabs.activePane, { key: path }, { preview: false }).state)
+          updateDirty(path, model)
+        }
+      ),
     navigate(direction: 'back' | 'forward') {
       const path = history.move(direction)
       const { tabs } = store.getState()
@@ -256,13 +261,13 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
       }
     },
     edit(document: Document, state: EditorState) {
-      if (document !== store.getState().current) {
+      const { path } = document
+      if (documents.get(path) !== document) {
         return
       }
       const changed = document.state.doc !== state.doc
       document.state = state
-      const path = fileFor(store.getState().tabs)?.input.key
-      if (changed && path) {
+      if (changed) {
         updateDirty(path, document)
       }
     },
@@ -298,9 +303,7 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
         select(restored.state)
       }
     },
-    reload(path: string) {
-      return load(path, true)
-    }
+    reload: (path: string) => load(path, true)
   }
 }
 

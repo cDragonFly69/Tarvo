@@ -1,4 +1,26 @@
 {
+  "codeMode": {
+    "gitDiff": "Git 차이",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "데이터베이스",
+    "structure": "구조",
+    "connect": "연결",
+    "disconnect": "연결 해제",
+    "dbError": "연결, TLS 및 SELECT 쿼리를 확인하세요.",
+    "theme": "코드 테마",
+    "ligatures": "합자",
+    "split": "편집기 분할",
+    "commands": "명령",
+    "replace": "바꾸기",
+    "drafts": "초안에서 바꾸기",
+    "replaceError": "저장하지 않은 파일을 확인하고 검색 범위를 좁히세요.",
+    "diffLimit": "바이너리 또는 큰 차이"
+  },
   "agentLaunch": {
     "connectSsh": "이 작업 공간의 SSH 호스트에 연결한 후 다시 시도하세요.",
     "sshUnavailable": "이 SSH 호스트에서는 터미널 실행을 사용할 수 없습니다. 작업 공간에서 터미널을 열고 에이전트를 시작하세요.",

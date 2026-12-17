@@ -2,25 +2,12 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import { EditorView } from '@codemirror/view'
 import { Facet, StateEffect } from '@codemirror/state'
-import { syntaxHighlighting, HighlightStyle } from '@codemirror/language'
-import { tags } from '@lezer/highlight'
+import { syntaxHighlighting } from '@codemirror/language'
+import { openideaHighlightStyle } from '@/vendor/openidea/editor/core/cm/highlight'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { computeEditorFontSize } from '../../../../shared/editor/editor-font-zoom'
 import type { Documents, EditorDocument } from './openidea-documents'
-
-const highlights = HighlightStyle.define([
-  { tag: tags.keyword, color: 'var(--tcode-keyword)' },
-  { tag: [tags.typeName, tags.className, tags.tagName], color: 'var(--tcode-type)' },
-  { tag: [tags.string, tags.regexp], color: 'var(--tcode-string)' },
-  {
-    tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.heading],
-    color: 'var(--tcode-function)'
-  },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: 'var(--tcode-number)' },
-  { tag: tags.comment, color: 'var(--muted-foreground)', fontStyle: 'italic' },
-  { tag: tags.invalid, color: 'var(--destructive)' }
-])
 
 const theme = EditorView.theme({
   '&': {
@@ -30,7 +17,17 @@ const theme = EditorView.theme({
     fontSize: 'inherit'
   },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
+  '.cm-scroller': {
+    fontFamily: '"JetBrains Mono", "SFMono-Regular", Menlo, Consolas, var(--font-mono)',
+    lineHeight: '1.58',
+    scrollbarColor: 'var(--muted-foreground) var(--editor-surface)'
+  },
+  '.cm-line.cm-openidea-guides': {
+    backgroundImage: 'var(--openidea-guide-images)',
+    backgroundPosition: 'var(--openidea-guide-positions)',
+    backgroundSize: '1px 100%',
+    backgroundRepeat: 'no-repeat'
+  },
   '.cm-content': { caretColor: 'var(--foreground)', paddingBlock: '10px' },
   '.cm-line': { paddingInline: '12px' },
   '.cm-gutters': {
@@ -40,7 +37,7 @@ const theme = EditorView.theme({
   },
   '.cm-lineNumbers .cm-gutterElement': { paddingLeft: '14px', minWidth: '3em' },
   '.cm-activeLine, .cm-activeLineGutter': {
-    background: 'color-mix(in srgb, var(--foreground) 5%, transparent)'
+    backgroundColor: 'color-mix(in srgb, var(--foreground) 7%, transparent)'
   },
   '.cm-activeLineGutter': { color: 'var(--foreground)' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--foreground)' },
@@ -81,11 +78,13 @@ function position(view: EditorView): string {
 export function OpenIdeaEditor({
   documents,
   model,
-  visible
+  visible,
+  secondary = false
 }: {
   documents: Documents
   model: EditorDocument
   visible: boolean
+  secondary?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const parent = useRef<HTMLDivElement>(null)
@@ -112,7 +111,7 @@ export function OpenIdeaEditor({
       view.dispatch({
         effects: StateEffect.appendConfig.of([
           theme,
-          syntaxHighlighting(highlights),
+          syntaxHighlighting(openideaHighlightStyle),
           installed.of(true)
         ])
       })
@@ -122,7 +121,7 @@ export function OpenIdeaEditor({
     view.scrollDOM.scrollTop = model.top
     view.scrollDOM.scrollLeft = model.left
     setCursor(position(view))
-    if (!document.activeElement?.matches('input, textarea, [contenteditable=true]')) {
+    if (!secondary && !document.activeElement?.matches('input, textarea, [contenteditable=true]')) {
       view.focus()
     }
     return () => {
@@ -131,10 +130,10 @@ export function OpenIdeaEditor({
       view.destroy()
       editor.current = null
     }
-  }, [model, documents, visible])
+  }, [model, documents, visible, secondary])
   useLayoutEffect(() => {
     const view = editor.current
-    if (!location || !view) {
+    if (secondary || !location || !view) {
       return
     }
     const doc = view.state.doc
@@ -146,7 +145,7 @@ export function OpenIdeaEditor({
     })
     view.focus()
     documents.store.setState({ location: undefined })
-  }, [documents, location, visible, model])
+  }, [documents, location, visible, model, secondary])
   return (
     <>
       <div

@@ -1,3 +1,4 @@
+import { registerDatabaseHandlers } from './database-ipc'
 import {
   app,
   BrowserWindow,
@@ -43,6 +44,7 @@ export async function registerCodeServerHandlers(
     app.getAppPath(),
     app.isPackaged
   )
+  registerDatabaseHandlers()
   const getOwner = (event: IpcMainInvokeEvent): CodeServerOwner => {
     const sender = event.sender
     const frame = event.senderFrame

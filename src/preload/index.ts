@@ -120,6 +120,10 @@ const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =
   ipcRenderer.invoke('telemetry:getConsentState')
 
 const api = {
+  database: {
+    pick: () => ipcRenderer.invoke('tcode:pickDatabase'),
+    query: (connection, sql) => ipcRenderer.invoke('tcode:query', connection, sql)
+  },
   codeServer: codeServerApi,
   ccSwitch: ccSwitchApi,
   tavroTools: tavroToolsApi,
