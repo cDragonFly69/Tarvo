@@ -7733,72 +7733,15 @@
           "a30e34eb5c": "关闭工作区板",
           "49f62c5665": "工作区板"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "隐藏默认分支",
-          "ed1611b65b": "隐藏休眠项",
-          "82594419ba": "筛选条件",
-          "automationCreated": "隐藏自动化创建的工作区",
-          "cliCreated": "隐藏 CLI 创建的",
-          "detachedHead": "隐藏分离 HEAD",
-          "keepDefaultBranch": "默认分支除外",
-          "keepDefaultBranchAria": "隐藏休眠工作区时仍显示默认分支",
-          "otherClients": "隐藏其他客户端工作区",
-          "otherClientsAria": "隐藏从共享远程服务器上的其他 Tavro 客户端创建的工作区"
-        },
         "SidebarWorkspaceOptionsMenu": {
-          "95c9754653": "代理活动布局",
-          "3d4b9c4997": "悬停",
-          "ba87080fb7": "显示属性",
-          "320b675c9a": "卡片布局",
-          "newCardDisplay": {
-            "title": "卡片显示"
-          },
-          "09faabd875": "项目排序",
-          "7bada3b1ab": "排序方式",
-          "dc0bb670bc": "分组依据",
-          "9919ae1082": "工作区选项",
-          "af9249c505": "最近的工作区活动",
-          "b451c8b162": "最近的",
-          "6664282a7b": "拖动项目进行排列",
-          "7b316bdd51": "手动的",
-          "7153d07485": "拖动工作区以将它们排列在每个组中",
-          "2170d553cf": "项目",
-          "b759bb87ee": "需要关注的代理，然后是最近的活动",
-          "503462f2b4": "代理活动",
-          "3728165cdd": "名称",
-          "2a81e07366": "完整列表",
           "25105b28cb": "紧凑",
-          "d7084e8bc8": "代理活动",
-          "b64d8bcca0": "端口",
-          "26c71e536c": "笔记",
-          "b8dcc6f321": "PR/MR 链接",
-          "ca4d3c522e": "Linear 议题",
-          "jiraIssue": "Jira 议题",
-          "91dfc653e8": "GitHub 票证",
-          "bdd23b4e07": "GitHub 议题",
-          "44713a5d04": "Linear 议题",
-          "jiraIssues": "Jira 议题",
-          "host": "主机",
           "cc17bd443b": "详细的",
-          "0f9b959b31": "PR",
-          "e029a2d775": "状态",
-          "c2c7a45cda": "没有任何",
           "hosts": "主机",
-          "selectionSection": "选择范围",
           "allHostsDetail": "显示所有主机",
           "configuredSshHost": "已配置 SSH",
           "projectSshHost": "项目 SSH",
           "activeRuntimeHost": "新项目的默认主机",
-          "projectRuntimeHost": "项目服务器",
-          "8d62c68b35": "笔记",
-          "2d74665a56": "端口",
-          "65a9820bd1": "代理状态",
-          "219ebf1961": "分支名称",
-          "automation": "自动化",
-          "folderPathIdentity": "分支 / 文件夹路径",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_other": "工作区选项（{{count}} 个筛选条件已启用）",
-          "optionsFilterCount_other": "工作区选项（{{count}} 个筛选条件）"
+          "projectRuntimeHost": "项目服务器"
         },
         "SshTargetRow": {
           "4677394048": "正在连接…",
@@ -25171,9 +25114,7 @@
       "hideIdleChildren": "隐藏 {{count}} 个空闲子智能体",
       "showIdleChildren": "显示 {{count}} 个空闲子智能体"
     },
-    "cardProperties": {
-      "agentModel": "智能体模型"
-    },
+    "cardProperties": {},
     "wslHostOffer": {
       "title": "将 {{distro}} 作为主机运行（推荐）",
       "why": "Git、文件和终端将在 Linux 中原生运行，而不是通过 Windows 文件共享。",
@@ -25220,7 +25161,6 @@
       "needYouCount": "{{count}} 个需要你",
       "needsYou": "需要你",
       "failed": "失败",
-      "detailsRow": "详情行",
       "workspaceUnread": "此工作区中有未读内容",
       "unreadTab": "未读标签页"
     },
@@ -25269,7 +25209,17 @@
       "searchPlaceholder": "搜索项目...",
       "addProject": "添加项目",
       "allProjects": "所有项目",
-      "noMatches": "没有匹配的项目"
+      "noMatches": "没有匹配的项目",
+      "displaySection": "排序与显示",
+      "sortLabel": "排序",
+      "sortRecent": "最近活跃",
+      "sortName": "名称",
+      "sortSmart": "智能",
+      "sortProject": "项目",
+      "sortManual": "手动",
+      "hostFilterLabel": "主机",
+      "allHosts": "全部主机",
+      "hideSleeping": "隐藏休眠项"
     }
   },
   "editor": {

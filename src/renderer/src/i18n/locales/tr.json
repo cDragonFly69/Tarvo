@@ -251,9 +251,7 @@
       "hideIdleChildren": "Boştaki {{count}} alt ajanı gizle",
       "showIdleChildren": "Boştaki {{count}} alt ajanı göster"
     },
-    "cardProperties": {
-      "agentModel": "Aracı modeli"
-    },
+    "cardProperties": {},
     "wslHostOffer": {
       "title": "{{distro}} dağıtımını ana makine olarak çalıştır (önerilir)",
       "why": "Git, dosyalar ve terminaller Windows dosya paylaşımı yerine doğrudan Linux'ta çalışır.",
@@ -300,7 +298,6 @@
       "offlineLabel": "Cihaz çevrimdışı",
       "offline": "çevrimdışı",
       "failed": "Başarısız",
-      "detailsRow": "Ayrıntı satırı",
       "workspaceUnread": "Bu çalışma alanında okunmamış öğe var",
       "unreadTab": "Okunmamış sekme"
     },
@@ -319,6 +316,18 @@
       "childrenCaption": "Üst worktree'ler, alt worktree'lerin durumunu özetler",
       "unreadCaption": "<label>Mavi nokta:</label> okunmadı",
       "dismiss": "Kapat"
+    },
+    "projectPicker": {
+      "displaySection": "Sıralama ve görünüm",
+      "sortLabel": "Sırala",
+      "sortRecent": "Son",
+      "sortName": "Ad",
+      "sortSmart": "Akıllı",
+      "sortProject": "Proje",
+      "sortManual": "Manuel",
+      "hostFilterLabel": "Host'lar",
+      "allHosts": "Tüm host'lar",
+      "hideSleeping": "Uyuyanları gizle"
     }
   },
   "app": {
@@ -7717,18 +7726,6 @@
           "a30e34eb5c": "Çalışma alanı panosunu kapat",
           "49f62c5665": "Çalışma alanı panosu"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "Varsayılan branch'i gizle",
-          "ed1611b65b": "Uyuyanları gizle",
-          "82594419ba": "Filtreler",
-          "automationCreated": "Otomasyonla oluşturulanları gizle",
-          "cliCreated": "CLI ile oluşturulanları gizle",
-          "detachedHead": "Detached HEAD durumundakileri gizle",
-          "keepDefaultBranch": "Varsayılan branch hariç",
-          "keepDefaultBranchAria": "Uyuyan çalışma alanlarını gizlerken varsayılan branch'i görünür tut",
-          "otherClients": "Diğer istemcilerin çalışma alanlarını gizle",
-          "otherClientsAria": "Paylaşılan uzak sunucularda diğer Tavro istemcileri tarafından oluşturulan çalışma alanlarını gizle"
-        },
         "sidebarHostOptions": {
           "3e102f111c": "Tüm host'lar",
           "hosts": "Sunucular",
@@ -7742,55 +7739,8 @@
           "projectSshHost": "Proje SSH",
           "activeRuntimeHost": "Yeni projeler için varsayılan",
           "projectRuntimeHost": "Proje sunucusu",
-          "95c9754653": "Ajan etkinliği düzeni",
-          "3d4b9c4997": "Üzerine gelme",
-          "ba87080fb7": "Özellikleri göster",
-          "320b675c9a": "Kart düzeni",
-          "newCardDisplay": {
-            "title": "Kart görünümü"
-          },
-          "09faabd875": "Proje sırası",
-          "7bada3b1ab": "Sıralama ölçütü",
-          "dc0bb670bc": "Gruplama ölçütü",
-          "9919ae1082": "Çalışma alanı seçenekleri",
-          "af9249c505": "En son çalışma alanı etkinliği",
-          "b451c8b162": "Son",
-          "6664282a7b": "Projeleri düzenlemek için sürükleyin",
-          "7b316bdd51": "Manuel",
-          "7153d07485": "Çalışma alanlarını her grup içinde düzenlemek için sürükleyin.",
-          "2170d553cf": "Proje",
-          "b759bb87ee": "Önce ilgilenilmesi gereken ajanlar, ardından en son etkinlik.",
-          "503462f2b4": "Ajan Etkinliği",
-          "3728165cdd": "Ad",
-          "2a81e07366": "Tam liste",
           "25105b28cb": "Kompakt",
-          "d7084e8bc8": "Ajan etkinliği",
-          "automation": "Otomasyon",
-          "b64d8bcca0": "Portlar",
-          "26c71e536c": "Notlar",
-          "b8dcc6f321": "PR/MR bağlantısı",
-          "ca4d3c522e": "Linear sorunu",
-          "jiraIssue": "Jira sorunu",
-          "91dfc653e8": "GitHub sorunu",
-          "bdd23b4e07": "GitHub issue'ları",
-          "44713a5d04": "Linear sorunları",
-          "jiraIssues": "Jira sorunları",
-          "host": "Ana Makine",
-          "cc17bd443b": "Ayrıntılı",
-          "0f9b959b31": "PR",
-          "e029a2d775": "Durum",
-          "c2c7a45cda": "Yok",
-          "8d62c68b35": "Notlar",
-          "2d74665a56": "Portlar",
-          "65a9820bd1": "Ajan durumları",
-          "219ebf1961": "Branch adı",
-          "folderPathIdentity": "Branch / klasör yolu",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_one": "Çalışma alanı seçenekleri ({{count}} etkin filtre)",
-          "optionsActiveFilters_other": "Çalışma alanı seçenekleri ({{count}} etkin filtre)",
-          "optionsFilterCount_one": "Çalışma alanı seçenekleri ({{count}} filtre)",
-          "optionsFilterCount_other": "Çalışma alanı seçenekleri ({{count}} filtre)",
-          "selectionSection": "Seçim"
+          "cc17bd443b": "Ayrıntılı"
         },
         "SshTargetRow": {
           "4677394048": "Bağlanıyor…",

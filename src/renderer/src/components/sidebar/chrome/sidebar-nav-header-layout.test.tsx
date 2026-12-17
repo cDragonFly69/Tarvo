@@ -25,10 +25,6 @@ vi.mock('../../setup-guide/SetupGuideSidebarEntry', () => ({
   SetupGuideSidebarEntry: () => null
 }))
 
-vi.mock('./sidebar-header-actions', () => ({
-  SidebarHeaderActions: () => <div data-testid="header-actions" />
-}))
-
 vi.mock('@/components/code-mode/code-project-session', async () => {
   const { create } = await import('zustand')
   type ModeState = { visible: boolean; openingFolder: boolean }
@@ -112,7 +108,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
   it('keeps the Projects header filter/add controls in place', () => {
     const { container } = render(
       <TooltipProvider>
-        <SidebarHeader onWorkspaceBoardMenuOpenChange={vi.fn()} />
+        <SidebarHeader />
       </TooltipProvider>
     )
     expect(container.querySelector('[data-sidebar-project-filter]')).not.toBeNull()

@@ -5,7 +5,6 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/rem
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import type { ProjectHostSetupOption } from '@/lib/workspace/creation/project-host-setup-options'
 import { NewWorkspaceComposerProjectSection } from '@/components/new-workspace/composer/NewWorkspaceComposerProjectSection'
-import { SidebarHeaderActions } from '../../chrome/sidebar-header-actions'
 
 const ubuntuRuntime: PublicKnownRuntimeEnvironment = {
   id: 'wsl-ubuntu',
@@ -106,17 +105,6 @@ const composerHosts: ProjectHostSetupOption[] = [
   }
 ]
 
-function SidebarHeaderFrame(): React.JSX.Element {
-  return (
-    <div className="min-h-[260px] rounded-xl border border-border bg-sidebar p-3">
-      <div className="flex w-64 items-center justify-between rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5">
-        <span className="text-xs font-semibold text-foreground">Workspaces</span>
-        <SidebarHeaderActions onWorkspaceBoardMenuOpenChange={() => {}} />
-      </div>
-    </div>
-  )
-}
-
 function ComposerRunOnUbuntuFrame(): React.JSX.Element {
   return (
     <div className="min-h-[300px] space-y-4 rounded-xl border border-border bg-dialog-surface p-5">
@@ -168,34 +156,6 @@ function openTriggerMenu(button: HTMLElement | null): void {
     })
   )
 }
-
-export const sidebarMenu = defineFixture({
-  width: 560,
-  store: multiHostStore,
-  render: () => <SidebarHeaderFrame />,
-  interact: async (frame) => {
-    openTriggerMenu(frame.querySelector<HTMLButtonElement>('button[aria-label="Add project"]'))
-    await new Promise((resolve) => setTimeout(resolve, 120))
-  }
-})
-
-export const sidebarHostSubmenu = defineFixture({
-  width: 620,
-  store: multiHostStore,
-  render: () => <SidebarHeaderFrame />,
-  interact: async (frame) => {
-    openTriggerMenu(frame.querySelector<HTMLButtonElement>('button[aria-label="Add project"]'))
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    const subTrigger = document.querySelector<HTMLElement>(
-      '[data-slot="dropdown-menu-sub-trigger"]'
-    )
-    subTrigger?.dispatchEvent(
-      new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })
-    )
-    subTrigger?.click()
-    await new Promise((resolve) => setTimeout(resolve, 160))
-  }
-})
 
 export const composerSyncedHostMenu = defineFixture({
   width: 620,

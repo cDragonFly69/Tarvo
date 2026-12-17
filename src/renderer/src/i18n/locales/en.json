@@ -926,9 +926,7 @@
       "hideIdleChildren": "Hide {{count}} idle child agents",
       "showIdleChildren": "Show {{count}} idle child agents"
     },
-    "cardProperties": {
-      "agentModel": "Agent model"
-    },
+    "cardProperties": {},
     "wslHostOffer": {
       "title": "Run {{distro}} as a host (recommended)",
       "why": "Git, files and terminals then run natively in Linux instead of across the Windows file share.",
@@ -975,7 +973,6 @@
       "needYouCount": "{{count}} need you",
       "needsYou": "Needs you",
       "failed": "Failed",
-      "detailsRow": "Details row",
       "workspaceUnread": "Unread in this workspace",
       "unreadTab": "Unread tab"
     },
@@ -1052,7 +1049,17 @@
       "searchPlaceholder": "Search projects...",
       "addProject": "Add project",
       "allProjects": "All projects",
-      "noMatches": "No matching projects"
+      "noMatches": "No matching projects",
+      "displaySection": "Sort & display",
+      "sortLabel": "Sort",
+      "sortRecent": "Recent",
+      "sortName": "Name",
+      "sortSmart": "Smart",
+      "sortProject": "Project",
+      "sortManual": "Manual",
+      "hostFilterLabel": "Hosts",
+      "allHosts": "All hosts",
+      "hideSleeping": "Hide sleeping"
     }
   },
   "app": {
@@ -8735,18 +8742,6 @@
           "a30e34eb5c": "Close workspace board",
           "49f62c5665": "Workspace board"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "Hide default branch",
-          "ed1611b65b": "Hide sleeping",
-          "82594419ba": "Filters",
-          "automationCreated": "Hide automation-created",
-          "cliCreated": "Hide CLI-created",
-          "detachedHead": "Hide detached HEAD",
-          "keepDefaultBranch": "Except default branch",
-          "keepDefaultBranchAria": "Keep the default branch visible while hiding sleeping workspaces",
-          "otherClients": "Hide other-client workspaces",
-          "otherClientsAria": "Hide workspaces created from other Tavro clients on shared remote servers"
-        },
         "sidebarHostOptions": {
           "3e102f111c": "All hosts",
           "hosts": "Hosts",
@@ -8755,60 +8750,13 @@
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "Hosts",
-          "selectionSection": "Selection",
           "allHostsDetail": "Show every host",
           "configuredSshHost": "Configured SSH",
           "projectSshHost": "Project SSH",
           "activeRuntimeHost": "Default for new projects",
           "projectRuntimeHost": "Project server",
-          "95c9754653": "Agent activity layout",
-          "3d4b9c4997": "Hover",
-          "ba87080fb7": "Show properties",
-          "320b675c9a": "Card layout",
-          "newCardDisplay": {
-            "title": "Card display"
-          },
-          "09faabd875": "Project order",
-          "7bada3b1ab": "Sort by",
-          "dc0bb670bc": "Group by",
-          "9919ae1082": "Workspace options",
-          "af9249c505": "Most recent workspace activity",
-          "b451c8b162": "Recent",
-          "6664282a7b": "Drag projects to arrange them",
-          "7b316bdd51": "Manual",
-          "7153d07485": "Drag workspaces to arrange them within each group.",
-          "2170d553cf": "Project",
-          "b759bb87ee": "Agents that need attention, then most recent activity.",
-          "503462f2b4": "Agent Activity",
-          "3728165cdd": "Name",
-          "2a81e07366": "Full list",
           "25105b28cb": "Compact",
-          "d7084e8bc8": "Agent activity",
-          "automation": "Automation",
-          "b64d8bcca0": "Ports",
-          "26c71e536c": "Notes",
-          "b8dcc6f321": "PR/MR link",
-          "ca4d3c522e": "Linear issue",
-          "jiraIssue": "Jira issue",
-          "91dfc653e8": "GitHub ticket",
-          "bdd23b4e07": "GitHub issues",
-          "44713a5d04": "Linear issues",
-          "jiraIssues": "Jira issues",
-          "host": "Host",
-          "cc17bd443b": "Detailed",
-          "0f9b959b31": "PR",
-          "e029a2d775": "Status",
-          "c2c7a45cda": "None",
-          "8d62c68b35": "Notes",
-          "2d74665a56": "Ports",
-          "65a9820bd1": "Agent statuses",
-          "219ebf1961": "Branch name",
-          "folderPathIdentity": "Branch / folder path",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_one": "Workspace options ({{count}} filter active)",
-          "optionsActiveFilters_other": "Workspace options ({{count}} filters active)",
-          "optionsFilterCount_one": "Workspace options ({{count}} filter)",
-          "optionsFilterCount_other": "Workspace options ({{count}} filters)"
+          "cc17bd443b": "Detailed"
         },
         "SshTargetRow": {
           "4677394048": "Connecting…",

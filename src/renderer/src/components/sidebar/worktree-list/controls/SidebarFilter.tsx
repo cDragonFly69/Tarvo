@@ -35,10 +35,33 @@ import {
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { isUnassignedShortcutLabel } from '@/i18n/unassigned-label'
 import { searchRepos } from '@/lib/workspace/catalog/repo-search'
-import { useWorkspaceOptionsFilterBadge } from './workspace-options-menu-items'
+import { useShallow } from 'zustand/react/shallow'
+import { countActiveWorkspaceFilters } from '../../../../../../shared/workspace-view/workspace-row-filters'
+import { selectSidebarFilterState, sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { withoutHiddenRepos } from '../../../../../../shared/project/catalog/hidden-projects'
+
+function useWorkspaceOptionsFilterBadge(): {
+  hasAnyFilter: boolean
+  activeFilterCount: number
+} {
+  const filterState = useAppStore(useShallow(selectSidebarFilterState))
+  const allRepos = useAppStore((s) => s.repos)
+  const activeFilterCount = useMemo(
+    () =>
+      countActiveWorkspaceFilters(
+        sidebarWorkspaceRowFilters(filterState),
+        // A filter id with no listed copy filters nothing, so it does not count.
+        withoutHiddenRepos(allRepos).map((repo) => repo.id)
+      ),
+    [filterState, allRepos]
+  )
+  return {
+    hasAnyFilter: activeFilterCount > 0,
+    activeFilterCount
+  }
+}
 
 type SidebarFilterProps = {
   preserveWorkspaceBoardOpen?: boolean

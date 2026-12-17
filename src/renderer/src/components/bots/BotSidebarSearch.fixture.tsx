@@ -333,7 +333,7 @@ function capped(
               <SidebarBotsSplit projectsCollapsed={options.folded}>
                 <SidebarBotsSection onOpenBot={() => {}} />
               </SidebarBotsSplit>
-              <SidebarHeader collapsible onWorkspaceBoardMenuOpenChange={() => {}} />
+              <SidebarHeader collapsible />
               <SidebarProjectsListSlot botsShown collapsed={options.folded}>
                 {options.realProjects ? (
                   <ProjectWorkspaces />

@@ -223,7 +223,6 @@ function Sidebar({
     <React.Fragment key="projects">
       <SidebarHeader
         activityBadgeTarget={setAgentBadgeTarget}
-        onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
         activityOptionsTarget={setAgentOptionsTarget}
         collapsible={botsShown}
         projectsCollapseTarget={setProjectsCollapseTarget}

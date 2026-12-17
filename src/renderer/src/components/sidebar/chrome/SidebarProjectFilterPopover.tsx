@@ -6,6 +6,7 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { SidebarProjectDisplayControls } from './SidebarProjectDisplayControls'
 
 function repoLabel(repo: Repo): string {
   if (repo.displayName?.trim()) {
@@ -23,7 +24,7 @@ function SelectedCheckBadge(): React.JSX.Element {
   return (
     <span
       aria-hidden
-      className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-purple-600 text-white ring-2 ring-popover dark:bg-purple-500"
+      className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-popover"
     >
       <Check className="size-2.5" strokeWidth={3} />
     </span>
@@ -31,10 +32,9 @@ function SelectedCheckBadge(): React.JSX.Element {
 }
 
 /**
- * 1:1 T3 Code-style project filter popover button:
- * - Folder button with soft purple active highlight
- * - Search input with 1.5px purple bottom border
- * - "Add project", "All projects" (with bottom-right purple check badge when active), and live repo list
+ * Project & sidebar display popover:
+ * - Neutral folder trigger, search field and project list
+ * - Sort, host filter and sleeping toggle in the bottom section
  */
 export function SidebarProjectFilterButton({
   compact = false
@@ -87,7 +87,7 @@ export function SidebarProjectFilterButton({
             'relative inline-flex shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             compact ? 'size-6' : 'size-8 rounded-lg',
             open || !allSelected
-              ? 'border-purple-400/35 bg-purple-500/14 text-foreground dark:bg-purple-400/20'
+              ? 'border-worktree-sidebar-border bg-worktree-sidebar-foreground/[0.06] text-worktree-sidebar-foreground'
               : 'border-transparent text-worktree-sidebar-foreground/75 hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground'
           )}
         >
@@ -103,7 +103,7 @@ export function SidebarProjectFilterButton({
           {!allSelected && !selectedRepo ? (
             <span
               aria-hidden
-              className="absolute right-1 top-1 size-1.5 rounded-full bg-purple-600 dark:bg-purple-400"
+              className="absolute right-1 top-1 size-1.5 rounded-full bg-foreground/60"
             />
           ) : null}
         </button>
@@ -114,7 +114,7 @@ export function SidebarProjectFilterButton({
         sideOffset={6}
         className="w-[264px] rounded-2xl border border-border/85 bg-popover p-2 text-popover-foreground shadow-floating"
       >
-        <div className="mb-1.5 flex items-center gap-2 border-b-[1.5px] border-purple-500/80 px-1.5 pt-1 pb-2 dark:border-purple-400/80">
+        <div className="mb-1.5 flex items-center gap-2 border-b border-border/80 px-1.5 pt-1 pb-2 transition-colors focus-within:border-foreground/25">
           <Search className="size-4 shrink-0 text-muted-foreground/80" strokeWidth={1.75} />
           <input
             type="text"
@@ -174,7 +174,7 @@ export function SidebarProjectFilterButton({
           </button>
         </div>
 
-        <div className="scrollbar-sleek mt-0.5 flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+        <div className="scrollbar-sleek mt-0.5 flex max-h-52 flex-col gap-0.5 overflow-y-auto">
           {filteredRepos.map((repo) => {
             const selected = selectedRepoId === repo.id
             const label = repoLabel(repo)
@@ -205,6 +205,16 @@ export function SidebarProjectFilterButton({
             </div>
           ) : null}
         </div>
+
+        <div
+          className="mt-1.5 border-t border-border/70 pt-1.5"
+          data-sidebar-project-display-section=""
+        >
+          <div className="px-2 pb-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {t('sidebar.projectPicker.displaySection', 'Sort & display')}
+          </div>
+          <SidebarProjectDisplayControls />
+        </div>
       </PopoverContent>
     </Popover>
   )
@@ -226,7 +236,7 @@ export function SidebarActiveProjectChip(): React.JSX.Element | null {
   }
   const label = repoLabel(repo)
   return (
-    <div className="flex items-center gap-1.5 rounded-lg bg-purple-500/10 px-2 py-1 text-xs font-medium text-foreground dark:bg-purple-400/15">
+    <div className="flex items-center gap-1.5 rounded-lg border border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/[0.045] px-2 py-1 text-xs font-medium text-foreground">
       <ProjectBadgeIcon repo={repo} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <button

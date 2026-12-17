@@ -188,11 +188,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     zh: '等待中',
     ja: '待機中'
   },
-  'auto.components.sidebar.SidebarWorkspaceFilterSection.ed1611b65b': {
-    ko: '절전 중인 항목 숨기기',
-    zh: '隐藏休眠项',
-    ja: 'スリープ中を非表示'
-  },
   'auto.components.status.bar.ResourceUsageStatusSegment.41ae4fa725': {
     ko: '종료 중…',
     zh: '正在结束…',
