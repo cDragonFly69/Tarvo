@@ -8,10 +8,16 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import type { TavroProfileAuthStatus } from '../../../../../shared/tavro-profiles/tavro-profiles'
 import SidebarToolbar from './SidebarToolbar'
 
-function SidebarFooter({ width }: { width: number }): React.JSX.Element {
+function SidebarFooter({
+  width,
+  height = 180
+}: {
+  width: number
+  height?: number
+}): React.JSX.Element {
   return (
     <TooltipProvider>
-      <div className="flex h-[180px] items-end" style={{ paddingLeft: 24 }}>
+      <div className="flex items-end" style={{ paddingLeft: 24, height }}>
         <div
           data-sidebar-content-shell=""
           className="relative flex h-full flex-col overflow-hidden bg-worktree-sidebar"
@@ -103,10 +109,94 @@ function reading(sessionUsed: number, weeklyUsed: number): ProviderRateLimits {
   }
 }
 
+const UPDATE_CENTER_HOST = {
+  updates: [
+    {
+      agent: 'codex' as const,
+      installedVersion: '0.126.0',
+      latestVersion: '0.128.2',
+      command: 'codex update',
+      runnable: true
+    }
+  ],
+  installed: [
+    {
+      agent: 'claude' as const,
+      installedVersion: '2.1.339',
+      latestVersion: '2.1.339',
+      updateAvailable: false,
+      installSource: 'native' as const,
+      program: '/Users/developer/.local/bin/claude'
+    },
+    {
+      agent: 'codex' as const,
+      installedVersion: '0.126.0',
+      latestVersion: '0.128.2',
+      updateAvailable: true,
+      installSource: 'npm' as const,
+      program: '/opt/homebrew/bin/codex',
+      command: 'codex update',
+      runnable: true
+    },
+    {
+      agent: 'antigravity' as const,
+      installedVersion: '1.5.25',
+      latestVersion: '1.5.25',
+      updateAvailable: false,
+      installSource: 'native' as const,
+      program: '/Users/developer/.local/bin/agy'
+    }
+  ],
+  runs: {}
+}
+
+function stubUpdateCenterApi(): void {
+  const api = window.api as { preflight?: unknown; updater?: Record<string, unknown> } | undefined
+  if (!api) {
+    return
+  }
+  if (!api.preflight) {
+    api.preflight = {}
+  }
+  api.updater = {
+    ...api.updater,
+    getVersion: async () => '1.5.0',
+    check: async () => undefined
+  }
+}
+
+function updateCenterStore(rateLimits: ProviderRateLimits, auth: TavroProfileAuthStatus) {
+  return {
+    ...toolbarStore(rateLimits, auth, 'zh'),
+    updateStatus: { state: 'available', version: '2.1.0', changelog: null },
+    agentCliUpdates: new Map([['', UPDATE_CENTER_HOST]]),
+    forceCheckAgentCliUpdates: async () => {},
+    checkAgentCliUpdatesOnOpen: async () => {}
+  }
+}
+
+async function waitForMs(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function openUpdateCenterFromAccountMenu(frame: HTMLElement): Promise<void> {
+  await waitForMs(250)
+  frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+  document.querySelector<HTMLButtonElement>('[data-account-menu-item="updates"]')?.click()
+  await waitForMs(450)
+}
+
+async function openUpdateCenterFromIcon(frame: HTMLElement): Promise<void> {
+  await waitForMs(250)
+  frame.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')?.click()
+  await waitForMs(450)
+}
+
 function toolbarStore(
   rateLimits: ProviderRateLimits,
   auth: TavroProfileAuthStatus,
-  uiLanguage: 'en' | undefined = undefined
+  uiLanguage: 'en' | 'zh' | undefined = undefined
 ) {
   return {
     settings: {
@@ -148,7 +238,7 @@ function footerFixture(
   rateLimits: ProviderRateLimits,
   auth: TavroProfileAuthStatus,
   openMenu = false,
-  uiLanguage: 'en' | undefined = undefined
+  uiLanguage: 'en' | 'zh' | undefined = undefined
 ) {
   return defineFixture({
     width: 420,
@@ -206,3 +296,19 @@ export const footerUpdateSignedIn = defineFixture({
 
 export const footerEnglishSignedInMenu = footerFixture(reading(24, 57), signedInAuth, true, 'en')
 export const footerEnglishLowSignedOut = footerFixture(reading(97, 95), signedOutAuth, false, 'en')
+
+export const footerUpdateCenterPopover = defineFixture({
+  width: 520,
+  store: updateCenterStore(reading(24, 57), signedInAuth) as never,
+  setup: stubUpdateCenterApi,
+  interact: openUpdateCenterFromAccountMenu,
+  render: () => <SidebarFooter width={256} height={640} />
+})
+
+export const footerUpdateCenterIconPopover = defineFixture({
+  width: 520,
+  store: updateCenterStore(reading(24, 57), signedInAuth) as never,
+  setup: stubUpdateCenterApi,
+  interact: openUpdateCenterFromIcon,
+  render: () => <SidebarFooter width={256} height={640} />
+})

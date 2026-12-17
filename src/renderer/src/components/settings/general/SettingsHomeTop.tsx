@@ -7,7 +7,7 @@ import { requestScrollToCurrentWorkspaceReveal } from '@/lib/workspace/navigatio
 import { TavroAccountSettingsPane } from '../accounts/tavro/TavroAccountSettingsPane'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
-import { SettingsUpdateCenterDialog } from './SettingsUpdateCenterDialog'
+import { SettingsUpdateCenterCard } from './SettingsUpdateCenterCard'
 
 /** First-screen top of Settings: Tavro account sign-in/status, then consolidated removed footer actions. */
 export function SettingsHomeTop(): React.JSX.Element {
@@ -82,7 +82,7 @@ export function SettingsHomeTop(): React.JSX.Element {
             'settings.quickEntries.updateCenterDescription',
             '检查 Tavro 桌面应用和智能体 CLI 更新。'
           )}
-          onClick={() => setUpdateCenterOpen(true)}
+          onClick={() => setUpdateCenterOpen((open) => !open)}
         />
         <SettingsNavigationRow
           title={t('settings.quickEntries.diagnostics', '隐私与本地诊断工具')}
@@ -95,9 +95,10 @@ export function SettingsHomeTop(): React.JSX.Element {
           }
         />
       </SettingsGroup>
-      {updateCenterOpen ? (
-        <SettingsUpdateCenterDialog open={updateCenterOpen} onOpenChange={setUpdateCenterOpen} />
-      ) : null}
+      <SettingsUpdateCenterCard
+        open={updateCenterOpen}
+        onClose={() => setUpdateCenterOpen(false)}
+      />
     </>
   )
 }

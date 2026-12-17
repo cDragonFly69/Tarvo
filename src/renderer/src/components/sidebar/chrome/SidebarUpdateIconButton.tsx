@@ -3,9 +3,8 @@ import { AlertCircle, ArrowDownToLine, ChevronDown, Loader2, RotateCw } from 'lu
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { AgentCliUpdateCenterBody } from '@/components/status-bar/updates/AgentCliUpdateCenterBody'
+import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 
 function runningCliPercent(
@@ -125,30 +124,12 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
         align="end"
         sideOffset={8}
         collisionPadding={8}
-        className="w-[360px] overflow-hidden rounded-xl p-0 shadow-xl"
+        role="region"
+        aria-label={t('agentCliUpdate.centerTitle', '更新中心')}
+        data-update-center-popover=""
+        className="w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl"
       >
-        <AgentCliUpdateCenterBody
-          appVersion={state.appVersion}
-          updateStatus={state.updateStatus}
-          groups={state.groups}
-          installed={state.installed}
-          restartRequiredAgents={state.restartRequiredAgents}
-          checking={state.checking}
-          checkError={state.checkError}
-          lastCheckedAt={state.lastCheckedAt}
-          onCheckNow={() => void state.handleCheckNow(true)}
-          onUpdateRow={state.handleUpdateRow}
-          onUpdateAll={state.handleUpdateAll}
-          onDownloadAppUpdate={state.handleDownloadAppUpdate}
-          onInstallAppUpdate={state.handleInstallAppUpdate}
-          onRestartApp={state.handleRestartApp}
-          onOpenSettings={() => {
-            setOpen(false)
-            const store = useAppStore.getState()
-            store.openSettingsTarget({ pane: 'agents', repoId: null })
-            store.openSettingsPage()
-          }}
-        />
+        <UpdateCenterPanel state={state} onBeforeOpenSettings={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   )
