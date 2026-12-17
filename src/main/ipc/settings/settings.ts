@@ -50,7 +50,7 @@ import {
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { applySessionSearchSettingsChange } from '../../ai-vault-search/session-search-enablement'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
-import { registerManagedNetworkSettingsHandlers } from '../../network/managed/network-settings-ipc'
+import { registerNetworkAndCliInstallHandlers } from '../../agent-cli-install/proxy-cli-install-ipc'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 const registryRoot = getRuntimeEnvironmentRegistryRoot
@@ -68,7 +68,7 @@ export function registerSettingsHandlers(
   agentAwakeService?: AgentAwakeService
 ): void {
   registerCustomAppIconHandlers(store)
-  registerManagedNetworkSettingsHandlers()
+  registerNetworkAndCliInstallHandlers(store)
   ipcMain.handle(
     'agentAwake:getStatus',
     () => agentAwakeService?.getStatus() ?? { mode: 'off', active: false }
