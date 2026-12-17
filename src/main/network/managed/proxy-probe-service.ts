@@ -1,9 +1,10 @@
 import { probeTcpProxyEndpoint } from './tcp-proxy-probe'
 import {
   getProxyUrlFromEnvironment,
-  normalizeProxyUrl,
   parseManualProxyInput,
+  PROXY_URL_FAILURE_COPY,
   redactProxyUrl,
+  resolveConfiguredProxySnapshot,
   type ProxyProbeCandidate,
   type ProxyProbeResult
 } from '../../../shared/network/network-proxy'
@@ -88,25 +89,25 @@ export async function probeConfiguredProxy(input?: unknown): Promise<ProxyProbeR
   }
 
   const settings = readNetworkProxySettings()
-  const configured = normalizeProxyUrl(settings?.httpProxyUrl)
-  if (!configured.ok) {
+  const snapshot = resolveConfiguredProxySnapshot(settings)
+  if (snapshot.status === 'invalid') {
     return {
       source: 'manual',
       endpoint: null,
       reachable: false,
       latencyMs: null,
       detectedCandidate: null,
-      error: configured.message
+      error: PROXY_URL_FAILURE_COPY.invalid
     }
   }
-  if (configured.value) {
+  if (snapshot.status === 'configured') {
     const [outcome, detected] = await Promise.all([
-      probeTcpProxyEndpoint(configured.value),
+      probeTcpProxyEndpoint(snapshot.defaultUrl),
       detectAutoProxyCandidate()
     ])
     return {
       source: 'manual',
-      endpoint: redactProxyUrl(configured.value),
+      endpoint: redactProxyUrl(snapshot.defaultUrl),
       ...outcome,
       detectedCandidate: detected?.candidate ?? null
     }

@@ -23,6 +23,11 @@ function formatStructuredProxyHost(host: string): string {
   return host.includes(':') ? `[${host}]` : host
 }
 
+/** Chromium session.setProxy accepts socks5 but not socks5h; Chromium resolves SOCKS5 DNS remotely. */
+export function normalizeElectronProxyRulesUrl(value: string): string {
+  return value.replace(/^socks5h:\/\//i, 'socks5://')
+}
+
 export function buildStructuredProxyServerUrl(
   server: StructuredProxyServer | StructuredProxyOverride,
   proxyDnsViaSocks = false,
@@ -65,10 +70,8 @@ export function hasStructuredProxyOverrides(config: StructuredProxyConfig): bool
 
 /** Chromium proxyRules for a structured config, without credentials (registered separately on challenge). */
 export function buildStructuredElectronProxyRules(config: StructuredProxyConfig): string {
-  const defaultUrl = buildStructuredProxyServerUrl(
-    config.defaultServer,
-    config.proxyDnsViaSocks,
-    false
+  const defaultUrl = normalizeElectronProxyRulesUrl(
+    buildStructuredProxyServerUrl(config.defaultServer, config.proxyDnsViaSocks, false)
   )
   if (!hasStructuredProxyOverrides(config)) {
     return defaultUrl
@@ -76,7 +79,9 @@ export function buildStructuredElectronProxyRules(config: StructuredProxyConfig)
   const ruleFor = (scheme: StructuredProxyOverrideScheme): string => {
     const override = config.overrides?.[scheme]
     return override
-      ? buildStructuredProxyServerUrl(override, config.proxyDnsViaSocks, false)
+      ? normalizeElectronProxyRulesUrl(
+          buildStructuredProxyServerUrl(override, config.proxyDnsViaSocks, false)
+        )
       : defaultUrl
   }
   return [`http=${ruleFor('http')}`, `https=${ruleFor('https')}`, `ftp=${ruleFor('ftp')}`].join(';')
@@ -107,7 +112,9 @@ export function resolveConfiguredProxySnapshot(
       return {
         status: 'configured',
         defaultUrl: urls.defaultUrl,
-        proxyRules: hasOverrides ? buildStructuredElectronProxyRules(structured) : urls.defaultUrl,
+        proxyRules: hasOverrides
+          ? buildStructuredElectronProxyRules(structured)
+          : normalizeElectronProxyRulesUrl(urls.defaultUrl),
         bypassRules,
         hasOverrides
       }
@@ -124,7 +131,7 @@ export function resolveConfiguredProxySnapshot(
   return {
     status: 'configured',
     defaultUrl: legacy.value,
-    proxyRules: legacy.value,
+    proxyRules: normalizeElectronProxyRulesUrl(legacy.value),
     bypassRules,
     hasOverrides: false
   }

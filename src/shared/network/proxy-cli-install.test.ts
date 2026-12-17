@@ -77,6 +77,53 @@ describe('proxy CLI install URL validation and redaction', () => {
     expect(redacted).not.toContain('s3cr')
     expect(redacted).not.toContain('secret')
   })
+
+  it('keeps redacting raw credentials when a password contains an invalid percent sequence', () => {
+    const raw = 'http://alice:bad%zz@proxy.corp.local:8080'
+    const redacted = redactProxyCliInstallText(
+      `connect failed for alice using bad%zz at ${raw}`,
+      raw
+    )
+    expect(redacted).not.toContain('alice')
+    expect(redacted).not.toContain('bad%zz')
+    expect(redacted).toContain('***')
+  })
+
+  it('rejects unsupported or invalid protocol overrides before CLI downloads start', () => {
+    const baseConfig = {
+      version: 1 as const,
+      defaultServer: {
+        protocol: 'http' as const,
+        host: '127.0.0.1',
+        port: 7897,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: { https: { protocol: 'socks4' as const, host: 'proxy.corp.local', port: 1080 } },
+      proxyDnsViaSocks: false
+    }
+    const settings = {
+      httpProxyConfig: serializeStructuredProxyConfig(baseConfig),
+      httpProxyUrl: 'http://127.0.0.1:7897'
+    }
+    expect(resolveCliInstallProxyUrl(settings)).toMatchObject({
+      ok: false,
+      code: 'unsupportedProtocol'
+    })
+    const envResult = resolveCliInstallProxyEnvironment(settings, { PATH: '/usr/bin' })
+    expect(envResult).toMatchObject({ ok: false, code: 'unsupportedProtocol' })
+    expect(JSON.stringify(envResult)).not.toContain('secret')
+    const invalidConfig = JSON.stringify({
+      ...baseConfig,
+      overrides: { https: { protocol: 'http', host: 'bad host', port: 8080 } }
+    })
+    const invalid = resolveCliInstallProxyUrl({
+      httpProxyConfig: invalidConfig,
+      httpProxyUrl: 'http://127.0.0.1:7897'
+    })
+    expect(invalid).toMatchObject({ ok: false, code: 'invalid' })
+    expect(JSON.stringify(invalid)).not.toContain('secret')
+  })
 })
 
 describe('proxy CLI install child environment', () => {

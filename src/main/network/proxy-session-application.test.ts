@@ -153,7 +153,7 @@ test('structured proxy config applies per-protocol rules, bypass list and defaul
     httpProxyBypassRules: '127.0.0.1\n::1\nlocalhost'
   }
   const expectedRules =
-    'http=http://proxy.corp.local:8080;https=socks5h://127.0.0.1:1080;ftp=http://proxy.corp.local:8080'
+    'http=http://proxy.corp.local:8080;https=socks5://127.0.0.1:1080;ftp=http://proxy.corp.local:8080'
   expect(resolveProxyPolicyWithoutSession(settings, {})).toEqual({
     source: 'settings',
     proxyRules: expectedRules,
@@ -185,4 +185,44 @@ test('structured proxy config applies per-protocol rules, bypass list and defaul
       port: 8080
     })
   ).toEqual({ host: 'proxy.corp.local', port: 8080, username: 'alice', password: 'secret' })
+})
+
+test('Electron proxy rules convert socks5h to socks5 while credentials stay registered', async () => {
+  const settings = {
+    httpProxyConfig: serializeStructuredProxyConfig({
+      version: 1,
+      defaultServer: {
+        protocol: 'socks5',
+        host: '127.0.0.1',
+        port: 1080,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: {},
+      proxyDnsViaSocks: true
+    }),
+    httpProxyBypassRules: ''
+  }
+  const { session, applied } = fakeSession()
+  const result = await resolveAndApplySessionProxy(
+    session,
+    getSessionProxyApplicationState(session),
+    settings,
+    { managedSource: 'app' }
+  )
+  expect(result).toEqual({
+    source: 'settings',
+    proxyRules: 'socks5://127.0.0.1:1080'
+  })
+  expect(applied).toEqual([{ mode: 'fixed_servers', proxyRules: 'socks5://127.0.0.1:1080' }])
+  expect(
+    getElectronProxyCredentialsForChallenge(session, {
+      isProxy: true,
+      host: '127.0.0.1',
+      port: 1080
+    })
+  ).toEqual({ host: '127.0.0.1', port: 1080, username: 'alice', password: 'secret' })
+  expect(
+    resolveProxyPolicyWithoutSession({}, { HTTPS_PROXY: 'socks5h://user:pass@127.0.0.1:1080' })
+  ).toEqual({ source: 'env', proxyRules: 'socks5://127.0.0.1:1080' })
 })

@@ -166,7 +166,7 @@ describe('legacy proxy migration and structured assembly', () => {
     expect(urls.httpsUrl).toBe('socks5h://127.0.0.1:1080')
     expect(urls.ftpUrl).toBe(urls.defaultUrl)
     expect(buildStructuredElectronProxyRules(structuredConfig)).toBe(
-      'http=http://proxy.corp.local:8080;https=socks5h://127.0.0.1:1080;ftp=http://proxy.corp.local:8080'
+      'http=http://proxy.corp.local:8080;https=socks5://127.0.0.1:1080;ftp=http://proxy.corp.local:8080'
     )
     const cliUrl = resolveCliInstallProxyUrl({
       httpProxyConfig: serializeStructuredProxyConfig(structuredConfig)
@@ -204,7 +204,7 @@ describe('legacy proxy migration and structured assembly', () => {
       status: 'configured',
       defaultUrl: 'http://alice:p%40ss%3A%27%28%21%29@proxy.corp.local:8080',
       proxyRules:
-        'http=http://proxy.corp.local:8080;https=socks5h://127.0.0.1:1080;ftp=http://proxy.corp.local:8080',
+        'http=http://proxy.corp.local:8080;https=socks5://127.0.0.1:1080;ftp=http://proxy.corp.local:8080',
       bypassRules: DEFAULT_PROXY_BYPASS_RULES,
       hasOverrides: true
     })
@@ -213,6 +213,44 @@ describe('legacy proxy migration and structured assembly', () => {
     })
     expect(resolveConfiguredProxySnapshot({ httpProxyUrl: '' })).toEqual({ status: 'disabled' })
     expect(formatProxyBypassText('localhost, 127.0.0.1;\n::1')).toBe('localhost\n127.0.0.1\n::1')
+  })
+
+  it('normalizes socks5h to socks5 for Electron rules while keeping socks5h in child env', () => {
+    const socks5Config: StructuredProxyConfig = {
+      version: 1,
+      defaultServer: {
+        protocol: 'socks5',
+        host: '127.0.0.1',
+        port: 1080,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: {},
+      proxyDnsViaSocks: true
+    }
+    const settings = {
+      httpProxyConfig: serializeStructuredProxyConfig(socks5Config),
+      httpProxyBypassRules: '127.0.0.1;::1;localhost'
+    }
+    expect(resolveConfiguredProxySnapshot(settings)).toEqual({
+      status: 'configured',
+      defaultUrl: 'socks5h://alice:secret@127.0.0.1:1080',
+      proxyRules: 'socks5://alice:secret@127.0.0.1:1080',
+      bypassRules: '127.0.0.1;::1;localhost',
+      hasOverrides: false
+    })
+    expect(buildConfiguredProxyEnv(settings)).toMatchObject({
+      HTTP_PROXY: 'socks5h://alice:secret@127.0.0.1:1080',
+      HTTPS_PROXY: 'socks5h://alice:secret@127.0.0.1:1080',
+      ALL_PROXY: 'socks5h://alice:secret@127.0.0.1:1080'
+    })
+    expect(
+      resolveConfiguredProxySnapshot({ httpProxyUrl: 'socks5h://user:pass@127.0.0.1:1080' })
+    ).toMatchObject({
+      status: 'configured',
+      defaultUrl: 'socks5h://user:pass@127.0.0.1:1080',
+      proxyRules: 'socks5://user:pass@127.0.0.1:1080'
+    })
   })
 
   it('redacts structured credentials for diagnostics', () => {
