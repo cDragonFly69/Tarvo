@@ -26478,6 +26478,34 @@
     "terminalUnverifiable": "Tavro не удалось проверить, запущен ли дистрибутив WSL {{distro}}, поэтому этот терминал не запущен. Запустите дистрибутив и повторите попытку."
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "Закрыть вкладку",
+        "actionReopen": "Просмотреть журнал / Открыть сеанс снова",
+        "actionReturn": "Назад к {{name}}",
+        "descCompleted": "Результат передан боту. Сеанс закрыт автоматически для освобождения ресурсов.",
+        "descFailed": "Сведения об ошибке синхронизированы с ботом и карточкой задачи справа.",
+        "descStopped": "Журнал и изменения рабочей области сохранены.",
+        "elapsed": "Длительность {{duration}}",
+        "metaExecutor": "Исполнитель",
+        "metaStatus": "Статус",
+        "metaTask": "Задача",
+        "metaUsage": "Использование и кэш",
+        "metaWorkspace": "Рабочая область",
+        "statusCompleted": "Завершено",
+        "statusFailed": "Ошибка",
+        "statusStopped": "Остановлено",
+        "titleCompleted": "Подсеанс завершён и архивирован",
+        "titleFailed": "Подсеанс завершился с ошибкой и был закрыт",
+        "titleStopped": "Подсеанс остановлен и закрыт",
+        "usageCacheRead": "Чтение кэша {{value}} tok",
+        "usageCacheWrite": "Запись кэша {{value}} tok",
+        "usageInput": "Ввод {{value}} tok",
+        "usageOutput": "Вывод {{value}} tok",
+        "usageTotal": "Всего {{total}} tok",
+        "usageTotalWithCache": "Всего {{total}} tok · Попадания в кэш {{percent}}%"
+      }
+    },
     "activity": {
       "title": "Активность"
     },

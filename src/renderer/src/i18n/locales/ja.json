@@ -26939,6 +26939,34 @@
     "openDiff": "差分を開く"
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "タブを閉じる",
+        "actionReopen": "会話を表示 / セッションを再開",
+        "actionReturn": "{{name}} に戻る",
+        "descCompleted": "結果はボットに報告されました。リソースを解放するため自動的に閉じられました。",
+        "descFailed": "エラー詳細はボットと右側のタスクカードに同期されました。",
+        "descStopped": "履歴とワークスペースの変更は保持されます。",
+        "elapsed": "所要時間 {{duration}}",
+        "metaExecutor": "実行者",
+        "metaStatus": "状態",
+        "metaTask": "タスク",
+        "metaUsage": "使用量とキャッシュ",
+        "metaWorkspace": "ワークスペース",
+        "statusCompleted": "完了",
+        "statusFailed": "失敗",
+        "statusStopped": "停止",
+        "titleCompleted": "サブセッションは完了しアーカイブされました",
+        "titleFailed": "サブセッションはエラーで終了し閉じられました",
+        "titleStopped": "サブセッションは停止され閉じられました",
+        "usageCacheRead": "キャッシュ読み取り {{value}} tok",
+        "usageCacheWrite": "キャッシュ書き込み {{value}} tok",
+        "usageInput": "入力 {{value}} tok",
+        "usageOutput": "出力 {{value}} tok",
+        "usageTotal": "合計 {{total}} tok",
+        "usageTotalWithCache": "合計 {{total}} tok · キャッシュヒット {{percent}}%"
+      }
+    },
     "deepLink": {
       "missing": "その会話はこのコンピューターで開かれていません。"
     },

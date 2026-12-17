@@ -27642,6 +27642,34 @@
     "openDiff": "Abrir diff"
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "Fechar aba",
+        "actionReopen": "Ver transcrição / Reabrir sessão",
+        "actionReturn": "Voltar para {{name}}",
+        "descCompleted": "O resultado foi relatado ao bot. A sessão foi fechada automaticamente para liberar recursos.",
+        "descFailed": "Os detalhes do erro foram sincronizados com o bot e o cartão de tarefa à direita.",
+        "descStopped": "A transcrição e as alterações do espaço de trabalho foram mantidas.",
+        "elapsed": "Duração {{duration}}",
+        "metaExecutor": "Executor",
+        "metaStatus": "Status",
+        "metaTask": "Tarefa",
+        "metaUsage": "Uso e cache",
+        "metaWorkspace": "Espaço de trabalho",
+        "statusCompleted": "Concluído",
+        "statusFailed": "Falhou",
+        "statusStopped": "Parado",
+        "titleCompleted": "Subsessão concluída e arquivada",
+        "titleFailed": "Subsessão encerrada com erro e fechada",
+        "titleStopped": "Subsessão parada e fechada",
+        "usageCacheRead": "Leitura de cache {{value}} tok",
+        "usageCacheWrite": "Gravação de cache {{value}} tok",
+        "usageInput": "Entrada {{value}} tok",
+        "usageOutput": "Saída {{value}} tok",
+        "usageTotal": "Total {{total}} tok",
+        "usageTotalWithCache": "Total {{total}} tok · Acertos de cache {{percent}}%"
+      }
+    },
     "deepLink": {
       "missing": "Essa conversa não está aberta neste computador."
     },
