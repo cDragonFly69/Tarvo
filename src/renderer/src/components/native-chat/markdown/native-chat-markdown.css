@@ -77,14 +77,13 @@
   color: inherit;
 }
 
-.native-chat-markdown a[data-native-chat-file-link],
-[role='link'][data-native-chat-file-link] {
+/* Only final-reply Markdown links carry the deep blue file-link hue; tool rows stay muted. */
+.native-chat-markdown a[data-native-chat-file-link] {
   color: var(--chat-file-link);
   text-decoration: none;
 }
 
-.native-chat-markdown a[data-native-chat-file-link]:hover,
-[role='link'][data-native-chat-file-link]:hover {
+.native-chat-markdown a[data-native-chat-file-link]:hover {
   color: color-mix(in srgb, var(--chat-file-link) 85%, var(--chat-foreground-strong));
 }
 
