@@ -196,6 +196,7 @@ export function buildDefaultSettings(args: {
     nestedWorkerMaxDepthDefaultedToFour: true,
     orchestrationWorkerAutoReleaseEnabled: true,
     orchestrationCoordinatorApprovalsEnabled: false,
+    workerQuotaSwitchPolicy: 'smart',
     showArtifactsButton: false,
     showSkillsButton: false,
     showMobileButton: true,

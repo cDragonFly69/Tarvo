@@ -21,6 +21,7 @@ import { defineMethod } from '../core'
 import { botItemOwnerActor } from './bots-caller-gates'
 import { BOT_ITEM_OWNER_COMMENT_METHOD } from './bots-items-owner-comment'
 import { BOT_ITEM_OWNER_QUOTA_FALLBACK_METHOD } from './bots-items-owner-quota-fallback'
+import { BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD } from './bots-items-owner-quota-switch'
 import { parseCursor, resolveItem } from './bots-items-write-support'
 import {
   botItemCountsForClient,
@@ -240,6 +241,7 @@ export const BOT_ITEMS_OWNER_METHODS = [
   SHOW,
   BOT_ITEM_OWNER_COMMENT_METHOD,
   BOT_ITEM_OWNER_QUOTA_FALLBACK_METHOD,
+  BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD,
   STATUS,
   SNOOZE,
   OPENED

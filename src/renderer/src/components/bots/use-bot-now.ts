@@ -31,6 +31,8 @@ export type BotNowView = BotNow<BotConnectorEntry, HostAccessRequest> & {
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
+  waitQuotaFallback: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  stopQuotaFallback: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   dismissQuotaFallback: (blockId: string) => void
 }
 export type BotNeedView = BotNeed<BotConnectorEntry, HostAccessRequest>
@@ -93,9 +95,11 @@ export function useBotNow(bot: Bot | null): BotNowView {
     () => ({
       ...now,
       submitQuotaFallback: quota.submit,
+      waitQuotaFallback: quota.wait,
+      stopQuotaFallback: quota.stop,
       dismissQuotaFallback: quota.dismiss
     }),
-    [now, quota.submit, quota.dismiss]
+    [now, quota.submit, quota.wait, quota.stop, quota.dismiss]
   )
 }
 

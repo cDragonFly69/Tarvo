@@ -2360,6 +2360,24 @@
       "updateCenterDescription": "檢查 Tavro 桌面應用程式和智慧代理 CLI 更新。",
       "diagnostics": "隱私與本機診斷",
       "diagnosticsDescription": "匯出本機診斷檔案並檢視隱私說明。"
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "工作者額度切換",
+        "description": "當工作者觸達額度上限時 Tavro 的處理方式。",
+        "smartLabel": "智慧切換（推薦）",
+        "autoLabel": "總是自動切換",
+        "askLabel": "總是提醒我選",
+        "smartDescription": "同引擎還有可用餘量的備用帳號時自動交接；需要跨引擎切換時先詢問你。",
+        "autoDescription": "優先自動切換到同引擎備用帳號，其次切換到任意可用路由；全部不可用時再詢問你。",
+        "askDescription": "每次都暫停工作者，由你選擇提供商、帳號、模型和思考等級後再交接。",
+        "keywordQuota": "額度",
+        "keywordLimit": "上限",
+        "keywordSwitch": "切換",
+        "keywordHandover": "交接",
+        "keywordAccount": "帳號",
+        "keywordPolicy": "策略"
+      }
     }
   },
   "menu": {
@@ -28144,6 +28162,48 @@
         "failed": "失敗交接",
         "superseded": "已由新工作階段接替"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "受阻任務：{{task}}",
+      "cancel": "暫不處理",
+      "chooseEffort": "3. 思考等級",
+      "confirmedText": "已切換至 {{config}}，機器人正在繼續任務。",
+      "continuesIn": "{{time}} 後繼續",
+      "dispatching": "正在派發…",
+      "effort": "思考等級",
+      "item": "事項 {{number}}",
+      "loadingProviders": "正在載入提供商…",
+      "model": "模型",
+      "originalConfig": "原設定：",
+      "preview": "將派發至：",
+      "remaining": "剩餘：{{quota}}",
+      "resetsIn": "{{time}} 後重置",
+      "running": "執行中",
+      "waiting": "需要你"
+    },
+    "quotaSwitch": {
+      "account": "帳號 / API 提供商",
+      "card": "{{task}} 的額度切換",
+      "confirmHandover": "確認交接",
+      "confirmedTitle": "已交接並開始執行",
+      "exhausted": "額度已用盡",
+      "freeSection": "選擇其他路由",
+      "freeToggle": "選擇其他提供商 / 帳號 / 模型…",
+      "modelPlaceholder": "模型 ID",
+      "noQuickCandidates": "暫時沒有回報可用的備用帳號，請在下方自由選擇任意提供商、帳號、模型和思考等級。",
+      "provider": "提供商",
+      "quickAction": "切換到 {{config}}",
+      "quickSection": "推薦切換",
+      "quickTitle": "快捷推薦",
+      "stopConfirmed": "已停止並關閉目前暫停的任務。",
+      "stopTask": "停止任務",
+      "stopped": "已停止",
+      "systemDefault": "系統預設",
+      "title": "{{agent}} 額度已達上限，請選擇切換方式",
+      "waitConfirmed": "已開啟重置後自動續跑，額度重置後任務會繼續。",
+      "waitForReset": "等待額度重置後自動續跑",
+      "waitingForReset": "等待重置",
+      "worker": "工作者"
     }
   },
   "plugins": {

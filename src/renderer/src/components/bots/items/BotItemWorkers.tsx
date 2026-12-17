@@ -36,6 +36,23 @@ import { dispatchWorkers } from '../dispatches/bot-dispatches-model'
 import { drillIntoBotDispatch } from '../dispatches/bot-dispatch-navigation'
 import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
 import { workerHandoverOpener } from '../worker-handover-open'
+import { BotWorkerQuotaFallbackCard } from '../BotWorkerQuotaFallbackCard'
+import { useBotNow } from '../use-bot-now'
+import type {
+  BotWorkerQuotaFallbackBlock,
+  BotWorkerQuotaFallbackChoice
+} from '../../../../../shared/bots/bot-worker-quota-fallback'
+
+type ItemQuotaSwitch = {
+  block: BotWorkerQuotaFallbackBlock
+  confirm: (
+    block: BotWorkerQuotaFallbackBlock,
+    choice: BotWorkerQuotaFallbackChoice
+  ) => Promise<void>
+  wait: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  stop: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  dismiss: (blockId: string) => void
+}
 
 export const BotItemActivityContext = createContext(NO_ACTIVITY)
 
@@ -54,8 +71,28 @@ export function BotItemWorkers({
     [activity]
   )
   const workers = botItemLinksOnePerChain(item.links).filter((link) => link.kind === 'dispatch')
+  const now = useBotNow(bot)
   if (!workers.length) {
     return null
+  }
+  const quotaSwitchFor = (
+    link: Extract<BotItemLinkView, { kind: 'dispatch' }>
+  ): ItemQuotaSwitch | null => {
+    const dispatchId = link.latest ?? link.ref
+    const block =
+      now.quotaFallbacks.find((candidate) => candidate.dispatchId === dispatchId) ??
+      now.quotaFallbacks.find((candidate) => candidate.dispatchId === link.ref) ??
+      now.quotaFallbacks.find((candidate) => candidate.itemUid === item.uid)
+    if (!block) {
+      return null
+    }
+    return {
+      block,
+      confirm: now.submitQuotaFallback,
+      wait: now.waitQuotaFallback,
+      stop: now.stopQuotaFallback,
+      dismiss: now.dismissQuotaFallback
+    }
   }
   return (
     <div className="scrollbar-sleek max-h-48 divide-y divide-border overflow-y-auto border-y border-border">
@@ -67,6 +104,7 @@ export function BotItemWorkers({
           record={byId.get(link.latest ?? link.ref)}
           itemUid={item.uid}
           chat={chat}
+          quotaSwitch={quotaSwitchFor(link)}
         />
       ))}
     </div>
@@ -78,13 +116,15 @@ function WorkerRow({
   link,
   record,
   itemUid,
-  chat
+  chat,
+  quotaSwitch
 }: {
   bot: Bot
   record: BotWorkerRow | undefined
   itemUid: string
   link: Extract<BotItemLinkView, { kind: 'dispatch' }>
   chat: string
+  quotaSwitch: ItemQuotaSwitch | null
 }): React.JSX.Element {
   const t = useTranslate()
   const worker = botItemWorkerRow(link, record?.worker ?? null)
@@ -219,6 +259,15 @@ function WorkerRow({
           handover={handover}
           onOpen={workerHandoverOpener(bot, handover)}
           className="mb-2.5 ml-2 w-auto"
+        />
+      ) : quotaSwitch ? (
+        <BotWorkerQuotaFallbackCard
+          block={quotaSwitch.block}
+          className="mb-2.5 ml-2 w-auto"
+          onConfirm={(choice) => quotaSwitch.confirm(quotaSwitch.block, choice)}
+          onWait={quotaSwitch.wait}
+          onStop={quotaSwitch.stop}
+          onDismiss={quotaSwitch.dismiss}
         />
       ) : null}
     </div>

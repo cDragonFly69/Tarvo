@@ -16,6 +16,11 @@ import {
   getCoordinatorApprovalsSearchKeywords,
   getCoordinatorApprovalsTitle
 } from './coordinator-approvals-copy'
+import {
+  getWorkerQuotaSwitchDescription,
+  getWorkerQuotaSwitchSearchKeywords,
+  getWorkerQuotaSwitchTitle
+} from './worker-quota-switch-copy'
 
 type OrchestrationPaneSearchOptions = {
   includeLocalRuntimeSettings?: boolean
@@ -24,10 +29,12 @@ type OrchestrationPaneSearchOptions = {
 const NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID = 'nested-worker-depth'
 const WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID = 'worker-auto-release'
 const COORDINATOR_APPROVALS_SEARCH_ENTRY_ID = 'coordinator-approvals'
+const WORKER_QUOTA_SWITCH_SEARCH_ENTRY_ID = 'worker-quota-switch-policy'
 const LOCAL_RUNTIME_SEARCH_ENTRY_IDS: ReadonlySet<string | undefined> = new Set([
   NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID,
   WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID,
-  COORDINATOR_APPROVALS_SEARCH_ENTRY_ID
+  COORDINATOR_APPROVALS_SEARCH_ENTRY_ID,
+  WORKER_QUOTA_SWITCH_SEARCH_ENTRY_ID
 ])
 
 const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
@@ -114,6 +121,12 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
     title: getCoordinatorApprovalsTitle(),
     description: getCoordinatorApprovalsDescription(),
     keywords: getCoordinatorApprovalsSearchKeywords()
+  },
+  {
+    id: WORKER_QUOTA_SWITCH_SEARCH_ENTRY_ID,
+    title: getWorkerQuotaSwitchTitle(),
+    description: getWorkerQuotaSwitchDescription(),
+    keywords: getWorkerQuotaSwitchSearchKeywords()
   }
 ])
 

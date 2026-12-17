@@ -3157,6 +3157,24 @@
       "updateCenterDescription": "Verifique atualizações do Tavro e das CLIs de agentes.",
       "diagnostics": "Privacidade e diagnósticos locais",
       "diagnosticsDescription": "Exporte arquivos de diagnóstico locais e revise detalhes de privacidade."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Troca de cota do worker",
+        "description": "O que o Tavro faz quando um worker atinge o limite de cota.",
+        "smartLabel": "Inteligente (recomendado)",
+        "autoLabel": "Sempre trocar automaticamente",
+        "askLabel": "Sempre perguntar",
+        "smartDescription": "Transfere automaticamente para outra conta do mesmo motor enquanto houver cota. Trocas entre motores perguntam primeiro.",
+        "autoDescription": "Transfere automaticamente primeiro para o mesmo motor, depois para qualquer outra rota disponível. Pergunta só quando nada está disponível.",
+        "askDescription": "Sempre pausa o worker e deixa você escolher provedor, conta, modelo e nível de raciocínio antes de trocar.",
+        "keywordQuota": "cota",
+        "keywordLimit": "limite",
+        "keywordSwitch": "trocar",
+        "keywordHandover": "transferência",
+        "keywordAccount": "conta",
+        "keywordPolicy": "política"
+      }
     }
   },
   "auto": {
@@ -28858,6 +28876,48 @@
         "failed": "Transferência por falha",
         "superseded": "Substituído"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Tarefa bloqueada: {{task}}",
+      "cancel": "Agora não",
+      "chooseEffort": "3. Nível de raciocínio",
+      "confirmedText": "Alterado para {{config}}. O bot está continuando a tarefa.",
+      "continuesIn": "Continua em {{time}}",
+      "dispatching": "Despachando…",
+      "effort": "Nível de raciocínio",
+      "item": "Item {{number}}",
+      "loadingProviders": "Carregando provedores…",
+      "model": "Modelo",
+      "originalConfig": "Configuração original:",
+      "preview": "Será despachado para:",
+      "remaining": "Restante: {{quota}}",
+      "resetsIn": "Redefine em {{time}}",
+      "running": "Em execução",
+      "waiting": "Precisa de você"
+    },
+    "quotaSwitch": {
+      "account": "Conta / provedor de API",
+      "card": "Troca de cota para {{task}}",
+      "confirmHandover": "Confirmar transferência",
+      "confirmedTitle": "Transferido e em execução",
+      "exhausted": "Cota atingida",
+      "freeSection": "Escolher outra rota",
+      "freeToggle": "Escolher outro provedor / conta / modelo…",
+      "modelPlaceholder": "ID do modelo",
+      "noQuickCandidates": "Nenhuma conta reserva pronta foi informada. Escolha abaixo provedor, conta, modelo e nível de raciocínio.",
+      "provider": "Provedor",
+      "quickAction": "Mudar para {{config}}",
+      "quickSection": "Trocas recomendadas",
+      "quickTitle": "Recomendações rápidas",
+      "stopConfirmed": "A tarefa pausada foi parada e fechada.",
+      "stopTask": "Parar tarefa",
+      "stopped": "Parada",
+      "systemDefault": "Padrão do sistema",
+      "title": "Cota de {{agent}} atingida · Escolha como trocar",
+      "waitConfirmed": "A continuação automática está ativa. A tarefa retoma quando a cota redefinir.",
+      "waitForReset": "Aguardar redefinição e continuar",
+      "waitingForReset": "Aguardando redefinição",
+      "worker": "Worker"
     }
   },
   "speechModelUpdate": {

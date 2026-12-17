@@ -181,6 +181,8 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
         ? {
             quotaFallbacks: now.quotaFallbacks,
             onQuotaFallback: now.submitQuotaFallback,
+            onQuotaFallbackWait: now.waitQuotaFallback,
+            onQuotaFallbackStop: now.stopQuotaFallback,
             onQuotaFallbackDismiss: now.dismissQuotaFallback
           }
         : {})
@@ -190,6 +192,8 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
     now.needs,
     now.quotaFallbacks,
     now.submitQuotaFallback,
+    now.waitQuotaFallback,
+    now.stopQuotaFallback,
     now.dismissQuotaFallback,
     stoppedForSignIn
   ])

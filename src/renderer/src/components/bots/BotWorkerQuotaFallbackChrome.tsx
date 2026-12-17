@@ -1,7 +1,6 @@
-// Header and blocked-worker context strip of the quota fallback Needs-You card.
-import { Loader2 } from 'lucide-react'
+// Header and blocked-worker context strip of the quota switch card.
+import { AlertTriangle } from 'lucide-react'
 import { GaugeMaxIcon } from '@/components/icons/GaugeMaxIcon'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { BotWorkerQuotaFallbackBlock } from '../../../../shared/bots/bot-worker-quota-fallback'
@@ -12,10 +11,12 @@ const PILL =
 
 export function BotWorkerQuotaFallbackHeader({
   confirmed,
-  resetLabel
+  resetLabel,
+  agentLabel
 }: {
   confirmed: boolean
   resetLabel: string
+  agentLabel: string
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -27,20 +28,17 @@ export function BotWorkerQuotaFallbackHeader({
           : 'border-status-warning-border bg-status-warning-background'
       )}
     >
-      <span
-        className={cn(
-          'size-2 shrink-0 rounded-full',
-          confirmed ? 'bg-status-success' : 'bg-status-warning'
-        )}
-        aria-hidden
-      />
+      {confirmed ? (
+        <span className="size-2 shrink-0 rounded-full bg-status-success" aria-hidden />
+      ) : (
+        <AlertTriangle className="size-3.5 shrink-0 text-status-warning-foreground" aria-hidden />
+      )}
       <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold leading-5 text-foreground">
         {confirmed
-          ? t('bots.quotaFallback.confirmedTitle', 'Redispatched and running')
-          : t(
-              'bots.quotaFallback.title',
-              'Worker quota exhausted · Choose a fallback configuration'
-            )}
+          ? t('bots.quotaSwitch.confirmedTitle', 'Handed over and running')
+          : t('bots.quotaSwitch.title', '{{agent}} quota reached · Choose how to switch', {
+              agent: agentLabel
+            })}
       </span>
       <span
         className={cn(
@@ -52,43 +50,6 @@ export function BotWorkerQuotaFallbackHeader({
       >
         {confirmed ? t('bots.quotaFallback.running', 'Running') : resetLabel}
       </span>
-    </div>
-  )
-}
-
-export function BotWorkerQuotaFallbackFooter({
-  preview,
-  locked,
-  busy,
-  confirmDisabled,
-  onDismiss,
-  onConfirm
-}: {
-  preview: string
-  locked: boolean
-  busy: boolean
-  confirmDisabled: boolean
-  onDismiss: () => void
-  onConfirm: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/40 px-3 py-2.5">
-      <div className="min-w-0 text-2xs text-muted-foreground">
-        {t('bots.quotaFallback.preview', 'Will dispatch to:')}{' '}
-        <code className="break-all font-mono text-xs font-medium text-foreground">{preview}</code>
-      </div>
-      <div className="ml-auto flex items-center gap-1.5">
-        <Button type="button" variant="outline" size="xs" disabled={locked} onClick={onDismiss}>
-          {t('bots.quotaFallback.cancel', 'Not now')}
-        </Button>
-        <Button type="button" size="xs" disabled={locked || confirmDisabled} onClick={onConfirm}>
-          {busy ? <Loader2 className="size-3 animate-spin" aria-hidden /> : null}
-          {busy
-            ? t('bots.quotaFallback.dispatching', 'Dispatching…')
-            : t('bots.quotaFallback.confirm', 'Confirm and continue dispatching')}
-        </Button>
-      </div>
     </div>
   )
 }
