@@ -1,8 +1,8 @@
 {
-  "authOrigin": "",
+  "authOrigin": "https://auth.pipimoew.asia",
   "desktopClientId": "tavro-desktop",
   "serverClientId": "tavro-server",
-  "relayOrigin": "",
+  "relayOrigin": "https://relay.pipimoew.asia",
   "connectorOrigin": "",
   "sharingOrigin": ""
 }
