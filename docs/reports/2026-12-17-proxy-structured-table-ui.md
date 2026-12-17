@@ -16,7 +16,7 @@
 
 **结构化数据与旧配置兼容。** 新增 `httpProxyConfig` 持久化字段，用来保存默认服务器、按协议覆盖和远程 DNS 设置，并把凭据放进现有的受保护密钥槽加密存储。没有结构化配置时，会调用旧版代理 URL 解析器拆出协议、主机、端口和编解码后的用户名密码；旧版单独编辑 URL 的入口写入新 URL 时也会清掉过期的结构化配置。共享逻辑拆在 `src/shared/network/structured-proxy-types.ts`、`src/shared/network/structured-proxy-config.ts`、`src/shared/network/structured-proxy-storage.ts`、`src/shared/network/structured-proxy-migration.ts`、`src/shared/network/structured-proxy-routing.ts`，并由 `src/shared/network/network-proxy.ts` 统一导出。
 
-**Electron 会话与应用内 CLI 直下链路。** 结构化配置会同时合成默认代理 URL（含 SOCKS5h 远程 DNS 与编码后的凭据）和协议级代理规则，主进程在 `src/main/network/configured-settings-proxy.ts` 解析后应用到默认会话、浏览器分区会话和更新会话；子进程环境变量会按 HTTP/HTTPS 覆盖生成对应的 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`。下方「下载 CLI 工具」卡片保留在页面内，下载、安装和失败重试继续通过配置的代理执行，不跳转浏览器；代理测试请求会先去掉凭据再发往主进程，探测结果、日志和 CLI 错误文本中的凭据会被脱敏。相关改动在 `src/shared/network/proxy-cli-install.ts`、`src/main/agent-cli-install/proxy-cli-install-network.ts`、`src/main/agent-cli-install/proxy-cli-install-service.ts` 和 `src/renderer/src/components/settings/agents/network/ProxyCliInstallSection.tsx`。
+**Electron 会话与应用内 CLI 直下链路。** 结构化配置会同时合成默认代理 URL（含 SOCKS5h 远程 DNS 与编码后的凭据）和协议级代理规则，主进程在 `src/main/network/configured-settings-proxy.ts` 解析后应用到默认会话、浏览器分区会话和更新会话；传递给 Electron `session.setProxy` 的代理规则统一把 `socks5h://` 归一化为 Chromium 能识别的 `socks5://`，而子进程环境变量仍按勾选状态保留 `socks5h://`，浏览器网络隧道也兼容接受 `socks5h:` 代理地址。子进程环境变量会按 HTTP/HTTPS 覆盖生成对应的 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`。下方「下载 CLI 工具」卡片保留在页面内，下载、安装和失败重试继续通过配置的代理执行，不跳转浏览器；CLI 下载校验会同时检查默认服务器和实际生效的 HTTP、HTTPS 协议覆盖规则，发现 `socks4://` 覆盖或非法结构化配置时在开始下载前直接拦截。代理测试请求会先去掉凭据再发往主进程，探测结果走统一的结构化代理快照；日志和 CLI 错误文本中的凭据会被脱敏，即使密码包含非法 `%` 序列也会继续替换原始用户名和密码。相关改动在 `src/shared/network/proxy-cli-install.ts`、`src/shared/network/proxy-cli-install-url.ts`、`src/main/agent-cli-install/proxy-cli-install-network.ts`、`src/main/agent-cli-install/proxy-cli-install-service.ts`、`src/main/network/managed/proxy-probe-service.ts` 和 `src/renderer/src/components/settings/agents/network/ProxyCliInstallSection.tsx`。
 
 **校验与文案。** 主机名校验会拒绝空白、换行、控制字符、shell 元字符以及带协议的地址，端口限定为 1 到 65535，代理协议只允许白名单内的四种，凭据会拒绝控制字符并在构造 URL 时做安全百分号编码；主进程设置写入前会再次校验并重新合成 URL，错误信息不包含原始凭据。新增文案已同步到全部 11 个语种 locale 和 `src/renderer/src/i18n/en-runtime-required.json`，并有 11 语种键名与占位符一致性测试保护。
 
@@ -34,7 +34,7 @@
 
 新增了结构化代理共享逻辑测试、主进程设置校验测试、会话代理测试、组件测试和本地化一致性测试，并复跑了相关既有代理、CLI 安装、持久化与设置 IPC 测试。下面是最终一轮的数据。
 
-结构化与相关代理测试共 16 个文件 69 项通过，耗时约 5.4 秒：
+结构化与相关代理测试共 17 个文件 78 项通过，耗时约 6.9 秒：
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
@@ -44,6 +44,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/main/network/configured-proxy-child-env.test.ts \
   src/main/network/http-client.test.ts \
   src/main/network/managed/proxy-probe-service.test.ts \
+  src/main/browser/network/tunnels/browser-network-tunnel-proxy-selection.test.ts \
   src/main/agent-cli-install \
   src/renderer/src/components/settings/agents/network/ProxyCliInstallSection.test.tsx \
   src/renderer/src/components/settings/agents/network/proxy-cli-install-localization.test.ts \
@@ -53,7 +54,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   --maxWorkers=2
 ```
 
-持久化、受保护密钥、设置 IPC、CC Switch 与网络管理相关回归测试共 34 个文件 141 项通过，耗时约 7.7 秒：
+持久化、受保护密钥、设置 IPC、CC Switch 与网络管理相关回归测试共 35 个文件 146 项通过，耗时约 7.0 秒：
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
@@ -64,7 +65,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/main/cc-switch/cc-switch-bridge-network.test.ts \
   src/main/network/managed \
   src/main/network/proxy-session-application.test.ts \
-  src/main/network/electron-proxy-credentials.test.ts \
+  src/main/browser/network/tunnels/browser-network-tunnel-proxy-selection.test.ts \
   --maxWorkers=2
 ```
 
@@ -125,6 +126,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/main/network/configured-proxy-child-env.test.ts \
   src/main/network/http-client.test.ts \
   src/main/network/managed/proxy-probe-service.test.ts \
+  src/main/browser/network/tunnels/browser-network-tunnel-proxy-selection.test.ts \
   src/main/agent-cli-install \
   src/renderer/src/components/settings/agents/network/ProxyCliInstallSection.test.tsx \
   src/renderer/src/components/settings/agents/network/proxy-cli-install-localization.test.ts \

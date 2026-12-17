@@ -1,4 +1,7 @@
-import { normalizeProxyUrl } from '../../shared/network/network-proxy'
+import {
+  normalizeElectronProxyRulesUrl,
+  normalizeProxyUrl
+} from '../../shared/network/network-proxy'
 import type { ProxySession } from './electron-default-proxy-session'
 
 export type ElectronProxyCredentials = {
@@ -50,7 +53,10 @@ export function separateElectronProxyCredentials(proxyUrl: string): ElectronProx
   url.username = ''
   url.password = ''
   const normalized = normalizeProxyUrl(url.toString())
-  return { proxyRules: normalized.ok ? normalized.value : '', credentials }
+  return {
+    proxyRules: normalized.ok ? normalizeElectronProxyRulesUrl(normalized.value) : '',
+    credentials
+  }
 }
 
 export function haveSameElectronProxyCredentials(

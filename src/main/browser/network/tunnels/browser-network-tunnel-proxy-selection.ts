@@ -37,8 +37,12 @@ export function selectBrowserNetworkTunnelProxy(
   if (url.protocol === 'http:' || url.protocol === 'https:') {
     return { kind: 'http', url }
   }
-  if (url.protocol === 'socks:' || url.protocol === 'socks5:') {
-    return { kind: 'socks5', url }
+  if (url.protocol === 'socks:' || url.protocol === 'socks5:' || url.protocol === 'socks5h:') {
+    return {
+      kind: 'socks5',
+      url:
+        url.protocol === 'socks5h:' ? new URL(url.toString().replace(/^socks5h:/i, 'socks5:')) : url
+    }
   }
   return { kind: 'unsupported', protocol: url.protocol }
 }
