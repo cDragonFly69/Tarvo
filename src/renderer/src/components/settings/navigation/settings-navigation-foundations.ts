@@ -12,6 +12,7 @@ import type {
 import type { GeneralSubPage } from '../general/general-sub-pages'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
 import {
+  resolveSettingsIaChildAnchor,
   resolveSettingsIaSectionRedirect,
   SETTINGS_IA_GROUPS,
   type SettingsIaGroupDefinition
@@ -39,7 +40,7 @@ export function getSettingsSectionId(
   repoIdToRepresentative: Map<string, string>,
   sectionId?: string
 ): string {
-  if (pane === 'bots' && sectionId) {
+  if (pane === 'bots' && sectionId && resolveSettingsIaChildAnchor('bots', sectionId) === null) {
     return botSettingsSectionId(sectionId)
   }
   if (pane === 'repo' && repoId) {
@@ -66,7 +67,11 @@ export function resolveSettingsNavigationTarget(
     repoIdToRepresentative,
     target.sectionId
   )
-  if (target.pane === 'bots' && target.sectionId) {
+  if (
+    target.pane === 'bots' &&
+    target.sectionId &&
+    resolveSettingsIaChildAnchor('bots', target.sectionId) === null
+  ) {
     return { sectionId: paneSectionId, scrollTargetId: paneSectionId }
   }
   if (target.pane === 'repo' && target.repoId) {
@@ -91,6 +96,17 @@ export function resolveSettingsNavigationTarget(
     scrollTargetId: target.sectionId ?? paneSectionId,
     generalSubPage: target.pane === 'general' ? resolveGeneralSubPage(target.sectionId) : undefined
   }
+}
+
+export function resolveSettingsNavigationMcpServerId(
+  pane: SettingsNavTarget,
+  sectionId: string | undefined
+): string | null {
+  if (pane !== 'mcp-servers' || !sectionId || sectionId === 'mcp-servers') {
+    return null
+  }
+  // Merged child anchors (plugins) are subsection targets, never MCP server sub-pages.
+  return resolveSettingsIaChildAnchor('mcp-servers', sectionId) === null ? sectionId : null
 }
 
 export function getFallbackVisibleSection(

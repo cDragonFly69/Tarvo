@@ -43,7 +43,6 @@ import { buildIaSettingsSections } from './settings-navigation-ia-sections'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 
 // Share Settings/Cmd+J visibility without Settings pane UI imports; an architecture test enforces this boundary.
-// Share Settings/Cmd+J visibility without Settings pane UI imports; an architecture test enforces this boundary.
 
 export function buildSettingsNavigationMetadata(
   {

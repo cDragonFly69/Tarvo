@@ -26,6 +26,8 @@ export const getAdvancedNetworkSearchEntries = createLocalizedCatalog((): Settin
       ...translateSearchKeyword('auto.components.settings.general.search.c56cb6f1c2', 'network'),
       ...translateSearchKeyword('auto.components.settings.general.search.nodeDistMirror', 'mirror'),
       ...translateSearchKeyword('auto.components.settings.general.search.nodeDistNodejs', 'nodejs'),
+      'network proxy',
+      'network and proxy',
       '网络代理',
       '网络代理设置',
       '代理'

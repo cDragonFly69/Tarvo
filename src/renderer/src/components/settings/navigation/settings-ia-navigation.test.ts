@@ -4,6 +4,8 @@ import { buildSettingsNavigationMetadata } from './useSettingsNavigationMetadata
 import { buildSettingsSearchResults, rankSettingsSearchResults } from './settings-search-results'
 import type { SettingsNavSection } from './settings-navigation-types'
 import { getSettingsSectionSearchEntries } from '../search/settings-search'
+import { buildCmdJSettingsResults, rankCmdJMiddleResults } from '@/components/cmd-j/palette-results'
+import { pickSettingsNavInstallStatus } from './use-settings-navigation-model'
 
 function buildSections(): SettingsNavSection[] {
   return buildSettingsNavigationMetadata({
@@ -92,7 +94,7 @@ describe('settings IA navigation metadata', () => {
     ['quick commands', 'terminal', 'quick-commands'],
     ['ssh', 'ssh', 'ssh'],
     ['workspace cleanup', 'git', 'workspace-cleanup'],
-    ['network proxy', 'network-proxy', 'network-proxy'],
+    ['network proxy', 'network-proxy', 'settings-title:Network'],
     ['stats', 'tavro-account', 'stats'],
     ['macOS permissions', 'advanced', 'developer-permissions'],
     ['experimental', 'advanced', 'experimental']
@@ -111,7 +113,7 @@ describe('settings IA navigation metadata', () => {
       ['快捷命令', 'terminal', 'quick-commands'],
       ['SSH', 'ssh', 'ssh'],
       ['工作区清理', 'git', 'workspace-cleanup'],
-      ['网络代理', 'network-proxy', 'network-proxy'],
+      ['网络代理', 'network-proxy', 'settings-title:网络'],
       ['统计', 'tavro-account', 'stats'],
       ['macOS 权限', 'advanced', 'developer-permissions'],
       ['实验性', 'advanced', 'experimental']
@@ -122,5 +124,47 @@ describe('settings IA navigation metadata', () => {
         `query ${query}`
       ).toBe(true)
     }
+  })
+
+  it('keeps Cmd+J results unique per first-level entry and resolves merged aliases to child anchors', () => {
+    const sections = buildSections()
+    const results = buildCmdJSettingsResults(sections)
+    for (const section of sections) {
+      expect(
+        section.searchEntries.every((entry) => entry.targetSectionId !== section.id),
+        section.id
+      ).toBe(true)
+      const directResults = results.filter(
+        (result) => result.sectionId === section.id && !result.targetSectionId
+      )
+      expect(directResults, section.id).toHaveLength(1)
+    }
+    for (const [query, sectionId, targetSectionId] of [
+      ['dictation', 'agents', 'voice'],
+      ['phone', 'advanced', 'mobile'],
+      ['telemetry', 'advanced', 'privacy'],
+      ['usage', 'tavro-account', 'stats']
+    ] as const) {
+      const ranked = rankCmdJMiddleResults({ query, settingsResults: results, actionResults: [] })
+      expect(
+        ranked.some(
+          (result) =>
+            result.kind === 'settings' &&
+            result.sectionId === sectionId &&
+            result.targetSectionId === targetSectionId
+        ),
+        `query ${query}`
+      ).toBe(true)
+    }
+  })
+
+  it('aggregates install status by priority across merged children', () => {
+    expect(pickSettingsNavInstallStatus([undefined, 'install', 'checking'])).toBe('checking')
+    expect(pickSettingsNavInstallStatus(['install', 'installed', 'checking'])).toBe('installed')
+    expect(pickSettingsNavInstallStatus(['installed', 'update-available'])).toBe('update-available')
+    expect(pickSettingsNavInstallStatus(['update-available', 'needs-attention', 'installed'])).toBe(
+      'needs-attention'
+    )
+    expect(pickSettingsNavInstallStatus([undefined])).toBeUndefined()
   })
 })
