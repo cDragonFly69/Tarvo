@@ -1,0 +1,6 @@
+=== native/tavro-rust/target/release/tavro-rust ===
+native/tavro-rust/target/release/tavro-rust: Mach-O 64-bit executable arm64
+implemented=109 unique=109 ok=true
+=== native/tavro-rust/.build/darwin-arm64/tavro-rust ===
+native/tavro-rust/.build/darwin-arm64/tavro-rust: Mach-O 64-bit executable arm64
+implemented=109 unique=109 ok=true
