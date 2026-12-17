@@ -4,7 +4,7 @@
  * selects whole lines, as in IDEA. A press without a drag is left to the
  * gutter's own click handling (e.g. toggling a breakpoint).
  */
-import { EditorSelection, type EditorState } from '@codemirror/state'
+import { EditorSelection, type Extension, type EditorState } from '@codemirror/state'
 import { EditorView, ViewPlugin } from '@codemirror/view'
 
 /** The lines from `start` to `end` (1-based, either order), the head at the far line boundary. */
@@ -29,7 +29,7 @@ export function inLineSelectArea(target: EventTarget | null): boolean {
   return t.classList.contains('cm-gutterElement') && t.childElementCount === 0
 }
 
-export const gutterLineDrag = ViewPlugin.fromClass(
+export const gutterLineDrag: Extension = ViewPlugin.fromClass(
   class {
     private stop: (() => void) | null = null
 

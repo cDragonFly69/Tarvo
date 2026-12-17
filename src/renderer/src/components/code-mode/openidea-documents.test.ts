@@ -1,3 +1,4 @@
+import { bindCodeNavigation, useCodeNavigation } from './code-navigation'
 import { describe, expect, it } from 'vitest'
 import { initialTabsState } from '@/vendor/openidea/editor/core/model/tabs'
 import { createDocuments, type Documents } from './openidea-documents'
@@ -116,4 +117,31 @@ describe('OpenIDEA document ownership', () => {
     expect([...dirty]).toEqual([path])
     expect(errors.get(path)).toBe('disk conflict')
   })
+})
+
+it('keeps split drafts under the same save and header navigation guards', async () => {
+  const docs = createDocuments(
+    {
+      read: async () => ({ content: 'one', signature: 'disk' }),
+      write: async () => ({ signature: 'written' })
+    },
+    initialTabsState()
+  )
+  const release = bindCodeNavigation(docs)
+  try {
+    await docs.replace(['a.txt', 'b.txt'], 'one', 'two')
+    const secondary = docs.model('a.txt')!
+    docs.edit(secondary, secondary.state.update({ changes: { from: 3, insert: '!' } }).state)
+    expect(docs.store.getState().dirty.size).toBe(2)
+    await expect(docs.replace(['a.txt'], 'one', 'three')).rejects.toThrow()
+    const nav = useCodeNavigation.getState
+    expect(nav()?.canGoBack).toBe(true)
+    nav()?.navigate('back')
+    expect(docs.store.getState().current?.state.sliceDoc()).toBe('two!')
+    expect(nav()?.canGoForward).toBe(true)
+    nav()?.navigate('forward')
+    expect(docs.store.getState().current?.state.sliceDoc()).toBe('two')
+  } finally {
+    release()
+  }
 })

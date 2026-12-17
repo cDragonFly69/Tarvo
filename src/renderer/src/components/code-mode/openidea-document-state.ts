@@ -1,3 +1,4 @@
+import type { TabsState } from '@/vendor/openidea/editor/core/model/tabs'
 import { EditorState, type Text } from '@codemirror/state'
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
@@ -14,6 +15,7 @@ export type FileAccess = {
 }
 
 export type Document = {
+  path: string
   state: EditorState
   baseline: Text
   signature: string
@@ -57,6 +59,7 @@ export async function createDocument(
     ]
   })
   return {
+    path,
     state: support ? state.update({ effects: language.reconfigure(support) }).state : state,
     baseline: state.doc,
     signature,
@@ -64,4 +67,20 @@ export async function createDocument(
     left: 0,
     languageName: languageInfo?.name
   }
+}
+
+export type Snapshot = {
+  canGoBack: boolean
+  canGoForward: boolean
+  tabs: TabsState
+  dirty: ReadonlySet<string>
+  pending: ReadonlySet<string>
+  errors: ReadonlyMap<string, string>
+  loading: boolean
+  current: Document | undefined
+  location: Location | undefined
+}
+export function fileFor(tabs: TabsState) {
+  const pane = tabs.panes[tabs.activePane]
+  return pane.tabs.find((tab) => tab.id === pane.active)
 }

@@ -1,5 +1,11 @@
 # 源码来源登记
 
+## 2026-12-17 TCode 编辑器与数据库
+
+按 R13、R97 从 [OpenIDEA](https://github.com/l0ng-ai/openidea/tree/145c8ad502fd000beb8b3e57deabdd70e1d60e24) 的 Apache-2.0 快照复用源码。编辑器使用 `editor/core/cm` 下的 highlight、inlineBg、indentGuides、spaceWidth、lineInset 和 rainbowBrackets，调整行内边距、类型与主题变量。数据库从 Grid、model、resultView、cellPreview 提取排序、预览、对齐与复制逻辑，放在 `src/renderer/src/vendor/openidea/features/database`。共享 SQL 词法、方言大小写处理及只读判断来自 `features/database/sql`，放在 `src/shared/vendor/openidea`，已适配 Tavro 的驱动类型。
+
+上游 LICENSE 与旧副本一致。保留 [NOTICE](../src/renderer/src/vendor/openidea/NOTICE) 和 [第三方许可](../src/renderer/src/vendor/openidea/THIRD_PARTY_LICENSES.md) 原文并追加修改与依赖说明。新增 CodeMirror Merge、Lezer Common、pg、mysql2 均为 MIT。未引入外部仓库或 Tauri 运行时。验证和未覆盖范围见[交付报告](reports/2026-12-17-tcode-openidea-1to1-deep-parity.md)。
+
 ## 2026-12-16 聊天工作日志
 
 T3 Code 92101d640217c40f0f7f32e76836700deb173ac5 的 WorkLog、TimelineRowParts 和 index.css 适配至 Tavro 工作日志行与文字微光。Orca 7803a6c4e23f815aa872e7a849497baf8b45993c 的流式槽位判定和补丁解析复用至对应文件。两者均为 MIT，原许可、文件和修改范围见[报告](reports/2026-12-16-timeline-t3code-orca-and-antigravity-classic.md)。

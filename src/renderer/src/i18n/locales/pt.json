@@ -1,4 +1,26 @@
 {
+  "codeMode": {
+    "gitDiff": "Diferenças do Git",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "Banco de dados",
+    "structure": "Estrutura",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "dbError": "Verifique a conexão, TLS e a consulta SELECT.",
+    "theme": "Tema de código",
+    "ligatures": "Ligaduras",
+    "split": "Dividir editor",
+    "commands": "Comandos",
+    "replace": "Substituir",
+    "drafts": "Substituir nos rascunhos",
+    "replaceError": "Verifique os arquivos não salvos e restrinja a busca.",
+    "diffLimit": "Diferença binária ou grande"
+  },
   "agentLaunch": {
     "connectSsh": "Conecte-se ao host SSH deste espaço de trabalho e tente novamente.",
     "sshUnavailable": "A inicialização no terminal não está disponível neste host SSH. Abra um terminal no espaço de trabalho e inicie o agente nele.",

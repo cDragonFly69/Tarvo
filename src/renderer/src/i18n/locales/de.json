@@ -1,4 +1,26 @@
 {
+  "codeMode": {
+    "gitDiff": "Git-Diff",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "Datenbank",
+    "structure": "Struktur",
+    "connect": "Verbinden",
+    "disconnect": "Trennen",
+    "dbError": "Verbindung, TLS und SELECT-Abfrage prüfen.",
+    "theme": "Code-Design",
+    "ligatures": "Ligaturen",
+    "split": "Editor teilen",
+    "commands": "Befehle",
+    "replace": "Ersetzen",
+    "drafts": "In Entwürfen ersetzen",
+    "replaceError": "Ungespeicherte Dateien prüfen und Suche eingrenzen.",
+    "diffLimit": "Binäre oder große Änderung"
+  },
   "agentLaunch": {
     "connectSsh": "Verbinde dich mit dem SSH-Host dieses Arbeitsbereichs und versuche es erneut.",
     "sshUnavailable": "Der Terminalstart ist auf diesem SSH-Host nicht verfügbar. Öffne ein Terminal im Arbeitsbereich und starte den Agenten dort.",

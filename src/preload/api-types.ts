@@ -1,3 +1,4 @@
+import type { DatabaseApi } from '../shared/code-workbench/database'
 import type {
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -104,6 +105,7 @@ import type {
 type Merged<T> = { [K in keyof T]: T[K] }
 
 export type PreloadApi = {
+  database?: DatabaseApi
   codeServer?: CodeServerApi
   ccSwitch?: CcSwitchApi
   tavroTools?: TavroToolsApi

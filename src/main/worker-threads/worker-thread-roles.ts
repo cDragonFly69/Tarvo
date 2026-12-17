@@ -8,6 +8,7 @@ export type WorkerThreadRole =
   | 'tavro-codex-history-disk-usage'
   | 'tavro-codex-project-trust'
   | 'tavro-codex-rollout-references'
+  | 'tavro-code-database'
   | 'tavro-command-path-directory'
   | 'tavro-environment-store'
   | 'tavro-foreign-sqlite-reader'

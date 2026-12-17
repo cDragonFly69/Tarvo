@@ -1,4 +1,5 @@
 {
+  "src/main/code-workbench/database-worker-entry.ts": "Dedicated TCode query thread. SQLite access runs outside Electron main.",
   "src/main/tavro-tools/tavro-tool-database-worker-entry.ts": "Dedicated worker thread; tool SQLite connections and complete write transactions stay off Electron main.",
   "src/main/plugins/panels/plugin-source-transpile-worker-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",
   "src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",

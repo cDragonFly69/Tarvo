@@ -1,4 +1,26 @@
 {
+  "codeMode": {
+    "gitDiff": "Git 差分",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "データベース",
+    "structure": "構造",
+    "connect": "接続",
+    "disconnect": "切断",
+    "dbError": "接続、TLS、SELECT 文を確認してください。",
+    "theme": "コードテーマ",
+    "ligatures": "合字",
+    "split": "エディターを分割",
+    "commands": "コマンド",
+    "replace": "置換",
+    "drafts": "下書きで置換",
+    "replaceError": "未保存のファイルを確認し、検索範囲を絞ってください。",
+    "diffLimit": "バイナリまたは大きな差分"
+  },
   "agentLaunch": {
     "connectSsh": "このワークスペースのSSHホストに接続してから、もう一度お試しください。",
     "sshUnavailable": "この SSH ホストではターミナル起動を利用できません。ワークスペースでターミナルを開き、そこで Agent を起動してください。",
