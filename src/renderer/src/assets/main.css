@@ -517,6 +517,12 @@
   padding-block: 0.75rem;
 }
 
+[data-work-log],
+[data-native-chat-activity-summary='thinking'],
+.native-chat-progress-prose {
+  --chat-foreground-faint: var(--chat-progress-ink);
+}
+
 /* Live activity preview under the merged summary row; collapses in pure CSS once settled. */
 .native-chat-activity-preview {
   display: grid;
@@ -1661,6 +1667,7 @@ body[data-modal-overlay-open]
       var(--chat-canvas)
     )
   );
+  --chat-progress-ink: color-mix(in srgb, var(--chat-foreground) 35%, var(--chat-foreground-faint));
   --chat-user-surface: var(
     --chat-user-message,
     color-mix(in srgb, var(--chat-source-foreground) var(--chat-user-mix), var(--chat-canvas))

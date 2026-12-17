@@ -6,7 +6,7 @@ import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { ChevronRight, CircleAlert, Brain, Wrench } from 'lucide-react'
+import { ChevronRight, Brain, Wrench } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -344,10 +344,8 @@ export function NativeChatToolRun({
               data-native-chat-tool-run-state={live ? 'live' : 'settled'}
               data-native-chat-activity-summary=""
               icon={
-                live || failedCallCount ? (
-                  failedCallCount ? (
-                    <CircleAlert aria-hidden className="size-3.5 text-destructive" />
-                  ) : thoughtCount ? (
+                live ? (
+                  thoughtCount ? (
                     <Brain aria-hidden className="size-3.5" />
                   ) : (
                     <Wrench aria-hidden className="size-3.5" />
