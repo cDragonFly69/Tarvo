@@ -1,0 +1,443 @@
+{
+  "checkedAt": "2026-12-17T09:36:13.883Z",
+  "results": [
+    {
+      "theme": "light",
+      "state": "default",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-default.light.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": false,
+        "authPanel": false,
+        "httpsHost": null,
+        "httpsPort": null,
+        "remoteDns": null,
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": null,
+        "hasCliInstall": true
+      }
+    },
+    {
+      "theme": "light",
+      "state": "advanced",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-advanced.light.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "http",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "http",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "https",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "https",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "ftp",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "ftp",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": true,
+        "authPanel": false,
+        "httpsHost": "127.0.0.1",
+        "httpsPort": "1080",
+        "remoteDns": "checked",
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": null,
+        "hasCliInstall": true
+      }
+    },
+    {
+      "theme": "light",
+      "state": "auth",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-auth.light.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "",
+            "left": 44,
+            "right": 374,
+            "clippedByTable": false
+          },
+          {
+            "field": "",
+            "left": 386,
+            "right": 716,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": false,
+        "authPanel": true,
+        "httpsHost": null,
+        "httpsPort": null,
+        "remoteDns": null,
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": "password",
+        "hasCliInstall": true
+      }
+    },
+    {
+      "theme": "dark",
+      "state": "default",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-default.dark.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": false,
+        "authPanel": false,
+        "httpsHost": null,
+        "httpsPort": null,
+        "remoteDns": null,
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": null,
+        "hasCliInstall": true
+      }
+    },
+    {
+      "theme": "dark",
+      "state": "advanced",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-advanced.dark.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "http",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "http",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "https",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "https",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "ftp",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "ftp",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": true,
+        "authPanel": false,
+        "httpsHost": "127.0.0.1",
+        "httpsPort": "1080",
+        "remoteDns": "checked",
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": null,
+        "hasCliInstall": true
+      }
+    },
+    {
+      "theme": "dark",
+      "state": "auth",
+      "path": "docs/reports/assets/2026-12-17-proxy-structured-table-ui/structured-auth.dark.png",
+      "metrics": {
+        "tableExists": true,
+        "headerSpans": [
+          {
+            "text": "网址协议",
+            "clipped": false
+          },
+          {
+            "text": "代理协议",
+            "clipped": false
+          },
+          {
+            "text": "代理服务器",
+            "clipped": false
+          },
+          {
+            "text": "代理端口",
+            "clipped": false
+          },
+          {
+            "text": "认证",
+            "clipped": false
+          }
+        ],
+        "tableOverflow": 0,
+        "inputs": [
+          {
+            "field": "default",
+            "left": 320,
+            "right": 557,
+            "clippedByTable": false
+          },
+          {
+            "field": "default",
+            "left": 565,
+            "right": 672,
+            "clippedByTable": false
+          },
+          {
+            "field": "",
+            "left": 44,
+            "right": 374,
+            "clippedByTable": false
+          },
+          {
+            "field": "",
+            "left": 386,
+            "right": 716,
+            "clippedByTable": false
+          }
+        ],
+        "defaultProtocol": "HTTP",
+        "defaultHost": "127.0.0.1",
+        "defaultPort": "7897",
+        "authConfigured": "true",
+        "advancedPanel": false,
+        "authPanel": true,
+        "httpsHost": null,
+        "httpsPort": null,
+        "remoteDns": null,
+        "bypassValue": "127.0.0.1\n::1\nlocalhost",
+        "passwordType": "password",
+        "hasCliInstall": true
+      }
+    }
+  ]
+}

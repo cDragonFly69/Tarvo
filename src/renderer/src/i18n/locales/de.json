@@ -2107,6 +2107,60 @@
           "cancelled": "Installation abgebrochen.",
           "unknown": "Installation fehlgeschlagen. Versuchen Sie es erneut."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "URL-Protokoll",
+          "proxyProtocol": "Proxy-Protokoll",
+          "proxyServer": "Proxy-Server",
+          "proxyPort": "Proxy-Port",
+          "auth": "Authentifizierung"
+        },
+        "defaultRow": "(Standard)",
+        "inheritDefault": "Übernehmen",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "Standard übernehmen",
+        "inheritPortPlaceholder": "Übernehmen",
+        "defaultProtocolAria": "Standard-Proxy-Protokoll",
+        "defaultServerAria": "Standard-Proxy-Server",
+        "defaultPortAria": "Standard-Proxy-Port",
+        "overrideProtocolAria": "Proxy-Protokoll für {{scheme}}",
+        "overrideServerAria": "Proxy-Server für {{scheme}}",
+        "overridePortAria": "Proxy-Port für {{scheme}}",
+        "auth": {
+          "configuredAria": "Proxy-Authentifizierung konfiguriert",
+          "configureAria": "Proxy-Authentifizierung konfigurieren",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "usernameAria": "Proxy-Benutzername",
+          "passwordAria": "Proxy-Passwort",
+          "usernamePlaceholder": "Optional",
+          "passwordPlaceholder": "Optional",
+          "hint": "Optional. Anmeldedaten werden in diesem Formular maskiert und aus Protokollen und Fehlern entfernt."
+        },
+        "advanced": {
+          "toggle": "Erweiterte Einstellungen anzeigen",
+          "overrideHint": "Leere Zeilen übernehmen den Standardproxy.",
+          "remoteDns": "DNS-Anfragen über SOCKS-Proxy remote auflösen",
+          "remoteDnsHint": "SOCKS5-Proxys verwenden socks5h://, damit Hostnamen remote aufgelöst werden."
+        },
+        "bypass": {
+          "title": "Adressen ohne Proxy",
+          "subtitle": "Hosts, die ohne Proxy verbunden werden (ein Host pro Zeile; Platzhalterregeln werden unterstützt):",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "Die Proxy-Konfiguration ist ungültig.",
+          "unsupportedProtocol": "Wählen Sie HTTP, HTTPS, SOCKS4 oder SOCKS5.",
+          "missingHost": "Geben Sie einen Proxy-Server-Host ein.",
+          "invalidHost": "Der Proxy-Server-Host enthält nicht unterstützte Zeichen.",
+          "invalidPort": "Geben Sie einen Port von 1 bis 65535 ein.",
+          "invalidCredentials": "Benutzername oder Passwort enthält nicht unterstützte Zeichen.",
+          "invalidOverride": "Füllen Sie Server und Port für eine Protokollüberschreibung vollständig aus oder lassen Sie die Zeile leer.",
+          "tooLong": "Die Proxy-Konfiguration ist zu lang."
+        },
+        "hint": "Standardzeile leer lassen, um System-Proxy-Einstellungen und geerbte Umgebungsvariablen zu verwenden."
       }
     }
   },

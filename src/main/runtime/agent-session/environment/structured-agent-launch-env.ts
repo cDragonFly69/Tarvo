@@ -9,7 +9,7 @@ import { captureProxyEnvironmentForChannel } from '../../../network/managed/capt
 
 export type StructuredAgentLaunchEnvSettings = Pick<
   GlobalSettings,
-  'agentDefaultEnv' | 'httpProxyUrl' | 'httpProxyBypassRules'
+  'agentDefaultEnv' | 'httpProxyUrl' | 'httpProxyBypassRules' | 'httpProxyConfig'
 >
 
 /** The configured proxy minus every spelling of a variable an override sets; proxy readers prefer

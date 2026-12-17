@@ -36,6 +36,7 @@ import {
 import { backfillFolderScopeConnectionIds } from '../../restoring-sessions/folder-scope-migration'
 import { prepareLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import { prepareLoadedProfileSettings } from './prepare-loaded-profile-settings'
+import { decryptLoadedHttpProxyConfig } from './loaded-http-proxy-config'
 import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
@@ -145,6 +146,12 @@ export class LoadedStateParsingOperations {
             this.runtime.protectedSecrets.removeRetainedBlob(PROTECTED_SECRET_SLOT.httpProxyUrl)
             this.runtime.loadNeedsSave = true
           }
+        }
+        if (
+          parsed.settings &&
+          decryptLoadedHttpProxyConfig(parsed.settings, this.runtime.protectedSecrets)
+        ) {
+          this.runtime.loadNeedsSave = true
         }
         if (parsed.ui?.browserKagiSessionLink) {
           parsed.ui.browserKagiSessionLink = this.runtime.protectedSecrets.decrypt(

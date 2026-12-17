@@ -1,7 +1,9 @@
 import {
   buildConfiguredProxyEnv,
+  buildStructuredProxyServerUrl,
   normalizeProxyUrl,
   parseManualProxyInput,
+  parseStructuredProxyConfig,
   redactProxyUrl,
   type NetworkProxySettings
 } from './network-proxy'
@@ -111,6 +113,29 @@ export function validateProxyCliInstallUrl(value: unknown): ProxyCliInstallUrlVa
   return { ok: true, value: parsed.value }
 }
 
+type ProxyCliInstallUrlSettings = Pick<NetworkProxySettings, 'httpProxyUrl' | 'httpProxyConfig'>
+
+function structuredDefaultProxyUrl(settings: ProxyCliInstallUrlSettings | null | undefined) {
+  const structured = parseStructuredProxyConfig(settings?.httpProxyConfig)
+  return structured
+    ? buildStructuredProxyServerUrl(structured.defaultServer, structured.proxyDnsViaSocks)
+    : null
+}
+
+/** Validates the effective proxy URL from structured settings, falling back to the legacy URL field. */
+export function resolveCliInstallProxyUrl(
+  settings: ProxyCliInstallUrlSettings | null | undefined
+): ProxyCliInstallUrlValidation {
+  return validateProxyCliInstallUrl(structuredDefaultProxyUrl(settings) ?? settings?.httpProxyUrl)
+}
+
+/** Credential-bearing URL to scrub from errors/logs, preferring the structured profile. */
+export function resolveCliInstallProxyRedactionUrl(
+  settings: ProxyCliInstallUrlSettings | null | undefined
+): string | null {
+  return structuredDefaultProxyUrl(settings) ?? settings?.httpProxyUrl ?? null
+}
+
 export function redactProxyCliInstallUrl(value: string | null | undefined): string | null {
   if (!value) {
     return null
@@ -195,7 +220,7 @@ export function resolveCliInstallProxyEnvironment(
   settings: NetworkProxySettings | null | undefined,
   baseEnv: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env
 ): CliInstallProxyEnvironment {
-  const validated = validateProxyCliInstallUrl(settings?.httpProxyUrl)
+  const validated = resolveCliInstallProxyUrl(settings)
   if (!validated.ok) {
     return { ok: false, code: validated.code, message: validated.message }
   }
@@ -204,16 +229,16 @@ export function resolveCliInstallProxyEnvironment(
     return { ok: true, env, viaProxy: false, proxyUrl: null, proxyLabel: null }
   }
   const configured = buildConfiguredProxyEnv({
-    httpProxyUrl: validated.value,
-    httpProxyBypassRules: settings?.httpProxyBypassRules
+    ...settings,
+    httpProxyUrl: validated.value
   })
   return {
     ok: true,
     env: {
       ...env,
       ...configured,
-      npm_config_proxy: validated.value,
-      npm_config_https_proxy: validated.value
+      npm_config_proxy: configured.HTTP_PROXY ?? validated.value,
+      npm_config_https_proxy: configured.HTTPS_PROXY ?? validated.value
     },
     viaProxy: true,
     proxyUrl: validated.value,

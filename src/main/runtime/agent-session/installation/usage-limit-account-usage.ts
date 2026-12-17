@@ -62,6 +62,7 @@ type AccountSettings = Partial<
     | 'agentDefaultEnv'
     | 'httpProxyUrl'
     | 'httpProxyBypassRules'
+    | 'httpProxyConfig'
   >
 >
 

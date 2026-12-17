@@ -1430,6 +1430,60 @@
           "cancelled": "설치가 취소되었습니다.",
           "unknown": "설치에 실패했습니다. 다시 시도하세요."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "URL 프로토콜",
+          "proxyProtocol": "프록시 프로토콜",
+          "proxyServer": "프록시 서버",
+          "proxyPort": "프록시 포트",
+          "auth": "인증"
+        },
+        "defaultRow": "(기본)",
+        "inheritDefault": "상속",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "기본값 상속",
+        "inheritPortPlaceholder": "상속",
+        "defaultProtocolAria": "기본 프록시 프로토콜",
+        "defaultServerAria": "기본 프록시 서버",
+        "defaultPortAria": "기본 프록시 포트",
+        "overrideProtocolAria": "{{scheme}} 프록시 프로토콜",
+        "overrideServerAria": "{{scheme}} 프록시 서버",
+        "overridePortAria": "{{scheme}} 프록시 포트",
+        "auth": {
+          "configuredAria": "프록시 인증이 구성됨",
+          "configureAria": "프록시 인증 구성",
+          "username": "사용자 이름",
+          "password": "비밀번호",
+          "usernameAria": "프록시 사용자 이름",
+          "passwordAria": "프록시 비밀번호",
+          "usernamePlaceholder": "선택 사항",
+          "passwordPlaceholder": "선택 사항",
+          "hint": "선택 사항. 자격 증명은 이 양식에서 마스킹되며 로그와 오류에서 삭제됩니다."
+        },
+        "advanced": {
+          "toggle": "고급 설정 표시",
+          "overrideHint": "비워 두면 기본 프록시를 상속합니다.",
+          "remoteDns": "SOCKS 프록시를 통해 DNS 원격 확인",
+          "remoteDnsHint": "SOCKS5 프록시는 socks5h://를 사용하여 호스트 이름을 원격으로 확인합니다."
+        },
+        "bypass": {
+          "title": "프록시하지 않을 주소 목록",
+          "subtitle": "프록시를 거치지 않고 연결할 호스트(한 줄에 하나의 호스트, 와일드카드 규칙 지원):",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "프록시 구성이 잘못되었습니다.",
+          "unsupportedProtocol": "HTTP, HTTPS, SOCKS4 또는 SOCKS5를 선택하세요.",
+          "missingHost": "프록시 서버 호스트를 입력하세요.",
+          "invalidHost": "프록시 서버 호스트에 지원되지 않는 문자가 있습니다.",
+          "invalidPort": "1–65535 사이의 포트를 입력하세요.",
+          "invalidCredentials": "사용자 이름 또는 비밀번호에 지원되지 않는 문자가 있습니다.",
+          "invalidOverride": "프로토콜 재정의의 서버와 포트를 모두 입력하거나 행을 비워 두세요.",
+          "tooLong": "프록시 구성이 너무 깁니다."
+        },
+        "hint": "기본 행을 비워 두면 시스템 프록시 설정과 상속된 환경 변수를 사용합니다."
       }
     }
   },

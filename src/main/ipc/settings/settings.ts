@@ -205,10 +205,9 @@ export function registerSettingsHandlers(
         enabled: result.experimentalAgentDashboardPopout === true
       })
     }
-    const proxySettingsChanged =
-      ('httpProxyUrl' in sanitizedArgs && before.httpProxyUrl !== result.httpProxyUrl) ||
-      ('httpProxyBypassRules' in sanitizedArgs &&
-        before.httpProxyBypassRules !== result.httpProxyBypassRules)
+    const proxySettingsChanged = (
+      ['httpProxyUrl', 'httpProxyBypassRules', 'httpProxyConfig'] as const
+    ).some((key) => key in sanitizedArgs && before[key] !== result[key])
     if (proxySettingsChanged) {
       // Start every authority before yielding so requests cannot enter between their barriers.
       const [defaultSessionResult, browserSessionsResult] = await Promise.allSettled([

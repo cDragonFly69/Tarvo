@@ -14,6 +14,8 @@ import { sessionProxyUsesCapture } from './capture-session-coverage'
 import type { ProxySession } from './electron-default-proxy-session'
 import { getElectronProxyCredentialsForChallenge } from './electron-proxy-credentials'
 import { resolveAndApplySessionProxy } from './proxy-session-application'
+import { resolveProxyPolicyWithoutSession } from './proxy-policy-resolution'
+import { serializeStructuredProxyConfig } from '../../shared/network/network-proxy'
 import { getSessionProxyApplicationState } from './proxy-session-application-state'
 
 function fakeSession(): { session: ProxySession; applied: unknown[] } {
@@ -132,4 +134,55 @@ test('webRequest observation stays enabled unless the applied session proxy is a
     mockState.captureEndpoint = undefined
     mockState.managedEndpoint = undefined
   }
+})
+
+test('structured proxy config applies per-protocol rules, bypass list and default credentials', async () => {
+  const settings = {
+    httpProxyConfig: serializeStructuredProxyConfig({
+      version: 1,
+      defaultServer: {
+        protocol: 'http',
+        host: 'proxy.corp.local',
+        port: 8080,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: { https: { protocol: 'socks5', host: '127.0.0.1', port: 1080 } },
+      proxyDnsViaSocks: true
+    }),
+    httpProxyBypassRules: '127.0.0.1\n::1\nlocalhost'
+  }
+  const expectedRules =
+    'http=http://proxy.corp.local:8080;https=socks5h://127.0.0.1:1080;ftp=http://proxy.corp.local:8080'
+  expect(resolveProxyPolicyWithoutSession(settings, {})).toEqual({
+    source: 'settings',
+    proxyRules: expectedRules,
+    proxyBypassRules: '127.0.0.1;::1;localhost'
+  })
+  const { session, applied } = fakeSession()
+  const result = await resolveAndApplySessionProxy(
+    session,
+    getSessionProxyApplicationState(session),
+    settings,
+    { managedSource: 'app' }
+  )
+  expect(result).toEqual({
+    source: 'settings',
+    proxyRules: expectedRules,
+    proxyBypassRules: '127.0.0.1;::1;localhost'
+  })
+  expect(applied).toEqual([
+    {
+      mode: 'fixed_servers',
+      proxyRules: expectedRules,
+      proxyBypassRules: '127.0.0.1;::1;localhost'
+    }
+  ])
+  expect(
+    getElectronProxyCredentialsForChallenge(session, {
+      isProxy: true,
+      host: 'proxy.corp.local',
+      port: 8080
+    })
+  ).toEqual({ host: 'proxy.corp.local', port: 8080, username: 'alice', password: 'secret' })
 })

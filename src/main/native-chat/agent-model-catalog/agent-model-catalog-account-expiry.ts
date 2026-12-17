@@ -38,6 +38,7 @@ type AgentLaunchSettings = Partial<
     | 'terminalWindowsPowerShellImplementation'
     | 'httpProxyUrl'
     | 'httpProxyBypassRules'
+    | 'httpProxyConfig'
   >
 >
 
@@ -89,7 +90,8 @@ export function createAgentModelCatalogSettingsExpiry(
         value.terminalWindowsShell,
         value.terminalWindowsPowerShellImplementation,
         value.httpProxyUrl,
-        value.httpProxyBypassRules
+        value.httpProxyBypassRules,
+        value.httpProxyConfig
       ])
     if (environment(launch) !== environment(settings)) {
       store.expireLaunchScopes()
