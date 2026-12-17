@@ -3,9 +3,9 @@ import type { NativeChatProviderChoices } from './native-chat-providers'
 export type NativeChatAppearanceSettings = {
   /** Absent: the system UI font while the IDE font is the default, else the IDE font. */
   fontFamily?: string
-  /** Chat text size in px, 12–20; absent = 15. Explicit user choices stay unchanged. */
+  /** Chat text size in px, 12–20; absent = 14 (T3 Code text-sm). Explicit user choices stay unchanged. */
   fontSize?: number
-  /** Code text size in px, 10–18; absent = 13. */
+  /** Code text size in px, 10–18; absent = 12 (T3 Code and Orca). */
   codeFontSize?: number
   /** Transcript and composer width; absent = comfortable (54rem). */
   width?: 'comfortable' | 'wide' | 'full'
@@ -80,8 +80,8 @@ export function nativeChatShowsCiResultLines(
   return settings?.nativeChatCiResultLines !== false
 }
 
-export const DEFAULT_NATIVE_CHAT_FONT_SIZE = 15
-export const DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE = 13
+export const DEFAULT_NATIVE_CHAT_FONT_SIZE = 14
+export const DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE = 12
 export const DEFAULT_NATIVE_CHAT_CONTRAST = 100
 
 function normalizeSize(value: unknown, min: number, max: number, fallback: number): number {

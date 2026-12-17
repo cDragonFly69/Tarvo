@@ -128,7 +128,7 @@ function ToolLineMeta({
     return null
   }
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 font-mono text-xs tabular-nums text-chat-foreground-faint">
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 font-mono text-chat-command tabular-nums text-chat-foreground-faint">
       {diffCounts ? (
         <>
           <span className="text-chat-diff-added">+{diffCounts.added}</span>
@@ -227,7 +227,7 @@ export function NativeChatToolLine({
         type="button"
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
-          'group/tool-line flex min-h-6.5 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          'group/tool-line flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-chat-preview focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           hasDetail ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default',
           command && hasDetail && 'hover:bg-foreground/[0.03]'
         )}
@@ -250,7 +250,7 @@ export function NativeChatToolLine({
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
-            command ? 'sr-only' : 'shrink-0 text-xs font-medium',
+            command ? 'sr-only' : 'shrink-0',
             failed ? 'text-destructive' : 'text-chat-foreground-faint',
             'transition-colors group-hover/tool-line:text-chat-foreground'
           )}
@@ -273,7 +273,7 @@ export function NativeChatToolLine({
           </span>
         ) : (label?.target ?? resultPreview) ? (
           <span
-            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
+            className="min-w-0 flex-1 truncate font-mono text-chat-command text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
             title={label?.title ?? resultPreview}
           >
             {label?.target ?? resultPreview}

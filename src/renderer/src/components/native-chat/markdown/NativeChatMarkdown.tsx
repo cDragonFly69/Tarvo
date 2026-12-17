@@ -122,8 +122,7 @@ function containsImage(children: ReactNode): boolean {
   )
 }
 
-// The chat's own text blocks: list items take the paragraphs' line height (the shared comment
-// renderer gives them leading-relaxed), 10px between blocks and 3px between items at 13px.
+// T3 Code `.chat-markdown` blocks: 10px between blocks (0.65rem at 14px prose) and 3px between items.
 const NATIVE_CHAT_TEXT_BLOCK_COMPONENTS: CommentMarkdownExtension['components'] = {
   p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0">{children}</p>,
   ul: ({ children }) => <ul className="my-2.5 ml-5 list-disc space-y-0.75">{children}</ul>,

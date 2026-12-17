@@ -540,7 +540,7 @@
 
 .native-chat-activity-preview-rows {
   display: flex;
-  max-height: calc(3 * 1.625em + 0.5rem);
+  max-height: calc(4.5 * var(--text-chat-preview, 0.75rem) + 0.5rem);
   flex-direction: column;
   overflow: hidden;
   padding-block: 0.25rem;
@@ -616,6 +616,13 @@
   --text-settings-heading--line-height: 1.4;
   --text-chat-code: 0.75rem;
   --text-chat-code--line-height: calc(1 / 0.75);
+  /* Activity tiers under T3 Code's 14px prose: summary, preview and command lines. */
+  --text-chat-summary: 0.8125rem;
+  --text-chat-summary--line-height: 1.45;
+  --text-chat-preview: 0.75rem;
+  --text-chat-preview--line-height: 1.5;
+  --text-chat-command: 0.71875rem;
+  --text-chat-command--line-height: 1.45;
 }
 
 @theme inline {
@@ -865,14 +872,14 @@
   --editor-surface: #ffffff;
   --foreground: #0a0a0a;
   --chat-canvas-mix: 0%;
-  --chat-foreground-mix: 88%;
+  --chat-foreground-mix: 90%;
   --chat-strong-mix: 98%;
   --chat-faint-mix: 100%;
   --chat-user-mix: 4%;
   --chat-user-border-mix: 7%;
   --chat-code-mix: 2%;
   --chat-code-base: var(--chat-canvas);
-  --chat-inline-code-mix: 4%;
+  --chat-inline-code-mix: 10%;
   --chat-inline-code-base: var(--chat-canvas);
   --chat-inline-code-border-mix: 9%;
   --chat-composer-mix: 0%;
@@ -1043,7 +1050,7 @@
   --chat-user-border-mix: 8%;
   --chat-code-mix: 4.5%;
   --chat-code-base: transparent;
-  --chat-inline-code-mix: 7%;
+  --chat-inline-code-mix: 10%;
   --chat-inline-code-base: transparent;
   --chat-inline-code-border-mix: 10%;
   --chat-composer-mix: 7%;

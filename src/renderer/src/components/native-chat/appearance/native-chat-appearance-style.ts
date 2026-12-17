@@ -54,12 +54,12 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif'
 
-/** Keep the prose ratio when the user changes text size. */
+/** T3 Code leading-relaxed (1.625): 23px at the 14px default, scaled with text size. */
 function nativeChatLineHeightPx(fontSize: number): number {
-  return Math.round((fontSize * 20) / 13)
+  return Math.round((fontSize * 26) / 16)
 }
 
-/** Controls follow text size, retaining the previous 14px floor at the default. */
+/** Controls follow text size, retaining the 14px floor at the T3 Code default. */
 function nativeChatUiFontSize(fontSize: number): number {
   return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE
     ? Math.max(14, fontSize)
@@ -100,11 +100,11 @@ export function selectNativeChatAppearanceSettings(
   }
 }
 
-/** Body text mix: 88% at 100; 50 and 150 keep their earlier ends. */
+/** Body text mix: T3 Code's 90% at 100; 50 and 150 keep their earlier ends. */
 export function nativeChatContrastMix(contrast: number, light: boolean): number {
   const value = Number.isFinite(contrast) ? Math.min(150, Math.max(50, contrast)) : 100
   const lowest = light ? 64 : 56
-  return value < 100 ? 88 - ((100 - value) * (88 - lowest)) / 50 : 88 + ((value - 100) * 12) / 50
+  return value < 100 ? 90 - ((100 - value) * (90 - lowest)) / 50 : 90 + ((value - 100) * 10) / 50
 }
 
 /** Chat surfaces in the terminal's colors; the app theme already paints them under Match Terminal. */
@@ -170,7 +170,7 @@ function applyTerminalChatColors(
     '--chat-user-border-mix': light ? '7%' : '6%',
     '--chat-code-mix': light ? '2%' : '3.5%',
     '--chat-code-base': light ? 'var(--chat-canvas)' : 'transparent',
-    '--chat-inline-code-mix': light ? '4%' : '6%',
+    '--chat-inline-code-mix': light ? '8%' : '10%',
     '--chat-inline-code-base': light ? 'var(--chat-canvas)' : 'transparent',
     '--chat-inline-code-border-mix': light ? '9%' : '8%',
     '--chat-composer-mix': light ? '0%' : '4%',
