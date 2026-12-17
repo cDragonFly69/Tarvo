@@ -156,7 +156,7 @@ export function useNativeChatReplyTranslation(reply: Reply | null, latest: boole
           ) : skipped ? (
             t('chatTranslation.noTranslationNeeded', 'No translation needed.')
           ) : (
-            <span className="motion-safe:shimmer shimmer-steps-12">{label}</span>
+            <span className="motion-safe:shimmer">{label}</span>
           )}
         </div>
       ) : null

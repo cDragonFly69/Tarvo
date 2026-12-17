@@ -15,17 +15,26 @@ function cssRule(source: string, opening: string): string {
   return source.slice(start, source.indexOf('}', start) + 1)
 }
 
-it('caps the habitat glow breath to stepped compositor frames', () => {
+it('keeps the foreground habitat glow breath continuously smooth', () => {
   const animationRule = /animation:ag-prism-hab-breath[^;}]+/.exec(rig.HABITAT_LIGHT_CSS)?.[0] ?? ''
-  expect(animationRule).toContain('steps(8,end) infinite')
-  expect(animationRule).not.toContain('ease-in-out')
+  expect(animationRule).toContain('ease-in-out infinite')
+  expect(animationRule).not.toContain('steps(')
+  expect(rig.HABITAT_LIGHT_CSS).toMatch(
+    /@media \(prefers-reduced-motion:reduce\)\{html:not\(\[data-ag-cs-ignore-rm="1"\]\) [^}]*animation:none!important/
+  )
 })
 
-it('moves pixel companion actors on the 100ms tick without CSS transform tweening', () => {
-  expect(cssRule(mascotCss, '.ag-cs-dual-stage .ag-v2-mascot-actor {')).not.toMatch(
-    /transition:\s*transform/
+it('smooths foreground companion actors and keeps direct drags untweened', () => {
+  expect(cssRule(mascotCss, '.ag-cs-dual-stage .ag-v2-mascot-actor {')).toContain(
+    'transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);'
   )
-  expect(cssRule(mascotCss, '.ag-cs-dual-stage .ag-v2-mini-crab-canvas {')).not.toMatch(
-    /transition:\s*transform/
+  expect(cssRule(mascotCss, '.ag-cs-dual-stage .ag-v2-mini-crab-canvas {')).toContain(
+    'transition: transform 0.1s linear;'
   )
+  expect(
+    cssRule(
+      mascotCss,
+      ".ag-cs-dual-stage :is(.ag-v2-mascot-actor, .ag-v2-mini-crab-canvas):is(:active, [data-direct='1']) {"
+    )
+  ).toContain('transition: none !important;')
 })

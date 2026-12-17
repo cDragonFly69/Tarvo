@@ -39,6 +39,7 @@
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   outline: 0;
 }
 
@@ -93,6 +94,7 @@ html[data-ag-cs-theme='light'] .ag-cs-dual-stage .ag-v2-mascot-actor::after {
   height: 32px;
   image-rendering: pixelated;
   pointer-events: none;
+  transition: transform 0.1s linear;
 }
 
 .ag-cs-dual-stage :is(.ag-v2-mascot-actor, .ag-v2-mini-crab-canvas):is(:active, [data-direct='1']) {

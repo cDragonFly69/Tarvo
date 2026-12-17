@@ -33,7 +33,7 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
     <div
       {...lineProps}
       className={cn(
-        'flex min-h-6 min-w-0 gap-1.5 font-normal text-chat-summary select-none [&_*]:select-none',
+        'flex min-h-6 min-w-0 gap-1.5 text-chat-summary select-none [&_*]:select-none',
         wrapLabel ? 'items-start' : 'items-center',
         lineProps.role === 'button' && focusRingClassName
       )}
