@@ -5,7 +5,6 @@
  */
 import { session, type Session } from 'electron'
 import type { MuyuEnvironmentRoute } from '../../../shared/muyu/environment-check/environment-check-types'
-import { getMainHttpClient } from '../../network/http-client'
 
 export const ENVIRONMENT_PROBE_PARTITION = 'tavro-muyu-env-probe'
 const DEFAULT_TIMEOUT_MS = 8_000
@@ -32,7 +31,7 @@ export async function prepareEnvironmentProbeSession(
       probeSession = session.fromPartition(ENVIRONMENT_PROBE_PARTITION, { cache: false })
     }
     const target = probeSession
-    await target.clearStorageData({ storages: ['cookies'] }).catch(() => undefined)
+    await target.clearStorageData({ storages: ['cookies'] })
     const key = routeProxyKey(route)
     if (key !== appliedProxyKey) {
       if (key.startsWith('fixed:')) {
@@ -56,7 +55,7 @@ export async function prepareEnvironmentProbeSession(
   }
 }
 
-/** 探测请求：优先走匿名分区会话，取不到会话时退回主进程 HTTP 客户端。 */
+/** 探测失败时不能切换到其他出口。 */
 export async function probeFetch(
   url: string,
   init: RequestInit = {},
@@ -67,19 +66,14 @@ export async function probeFetch(
     credentials: 'omit',
     cache: 'no-store',
     referrerPolicy: 'no-referrer',
-    signal: init.signal ?? AbortSignal.timeout(timeoutMs)
+    signal: init.signal
+      ? AbortSignal.any([init.signal, AbortSignal.timeout(timeoutMs)])
+      : AbortSignal.timeout(timeoutMs)
   }
   if (probeSession) {
-    try {
-      return await probeSession.fetch(url, request)
-    } catch (error) {
-      // 分区会话不可用（例如策略刚变更）时退回主客户端；两者都失败才抛错。
-      if (init.signal?.aborted) {
-        throw error
-      }
-    }
+    return probeSession.fetch(url, request)
   }
-  return getMainHttpClient().fetch(url, request)
+  throw new Error('Anonymous probe session unavailable')
 }
 
 export function resetEnvironmentProbeSession(): void {

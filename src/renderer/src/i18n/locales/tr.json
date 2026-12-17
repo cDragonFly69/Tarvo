@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "Ortam denetimi",
+      "description": "Ağ · Konum hizmetleri · Saat dilimi · Bölge · Sistem dili · Yapay zekâ bağlantısı",
+      "unavailableValue": "Kullanılamıyor",
+      "recheck": "Yeniden denetle",
+      "checking": "Denetleniyor…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "Ağ · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "Proxy yok",
+      "routeDirect": "Doğrudan bağlantı",
+      "item": {
+        "proxyIp": "Proxy konumu",
+        "dnsLeak": "DNS sızıntısı",
+        "locationServices": "Konum hizmetleri",
+        "timezone": "Saat dilimi",
+        "locationMatch": "Bölge",
+        "systemLanguage": "Sistem dili",
+        "aiConnectivity": "Yapay zekâ bağlantısı",
+        "ipStability": "IP kararlılığı"
+      },
+      "note": {
+        "shellConflict": "Shell · Uyumsuz · Ayarları kontrol edip yeniden deneyin.",
+        "wslBridge": "WSL · Proxy · Erişilemiyor",
+        "mainlandChinaAndMismatch": "Çin ana karası · Uyumsuz",
+        "mainlandChina": "Çin ana karası",
+        "restrictedRegion": "Bölge engelli",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "Proxy yok",
+        "aiRegionBlocked": "Bölge engelli",
+        "aiUnreachable": "Erişilemiyor",
+        "aiDnsLeak": "DNS sızıntısı",
+        "mismatch": "Uyumsuz",
+        "dnsMismatch": "DNS · Uyumsuz",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "Bölge ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "Çin ana karası",
+        "mismatch": "Uyumsuz",
+        "unavailable": "Kullanılamıyor",
+        "normal": "Normal"
+      },
+      "aiStatus": {
+        "reachable": "Erişilebilir",
+        "regionBlocked": "Bölge engelli",
+        "unreachable": "Erişilemiyor"
+      },
+      "state": {
+        "enabled": "Açık",
+        "disabled": "Kapalı"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "Yapay zekâ bağlantısı · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "Çin ana karası",
+        "mainlandChinaBody": "{{items}} · Desteklenen bir bölgede sabit bir proxy seçin.",
+        "warningTitle": "Sorun bulundu",
+        "warningBody": "Ayarları kontrol edip yeniden deneyin.",
+        "partialTitle": "Denetim eksik",
+        "partialBody": "Ayarları kontrol edip yeniden deneyin.",
+        "passTitle": "Tüm denetimler başarılı",
+        "passBody": "Yapay zekâ bağlantısı · Erişilebilir"
+      },
+      "oneClickFix": "Onar",
+      "fixing": "Onarılıyor…",
+      "fixCancelled": "Onar · Denetim eksik. Ayarları kontrol edip yeniden deneyin.",
+      "restartHint": "Sistem dili · Yeniden denetle (↻)",
+      "action": {
+        "openNetwork": "Ağ",
+        "openLocation": "Konum hizmetleri",
+        "openTimezone": "Saat dilimi",
+        "openRegion": "Bölge",
+        "openLanguage": "Sistem dili"
+      },
+      "guide": {
+        "proxyNoProxy": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "proxyMainland": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "proxyRestrictedRegion": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "proxyDatacenterIp": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "proxyUnreachable": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "locationMac": "Konum hizmetleri · Ayarları kontrol edip yeniden deneyin.",
+        "locationWin": "Konum hizmetleri · Ayarları kontrol edip yeniden deneyin.",
+        "locationLinux": "Konum hizmetleri · Ayarları kontrol edip yeniden deneyin.",
+        "locationGeoMismatch": "Konum hizmetleri · Ayarları kontrol edip yeniden deneyin.",
+        "clockSkew": "Sistem saatini eşitleyin.",
+        "timezoneAuto": "Saat dilimi · {{timezone}}",
+        "timezoneManual": "Saat dilimi · Ayarları kontrol edip yeniden deneyin.",
+        "regionAuto": "Bölge · {{region}}",
+        "regionManual": "Bölge · Ayarları kontrol edip yeniden deneyin.",
+        "languageAuto": "Sistem dili · {{language}}",
+        "languageWinTarget": "Sistem dili · {{language}}",
+        "languageManual": "Sistem dili · Ayarları kontrol edip yeniden deneyin.",
+        "externalClaudeDesktop": "Claude Desktop uygulamasını kapatın.",
+        "aiRegionBlocked": "{{providers}} · Desteklenen bir bölgede sabit bir proxy seçin.",
+        "aiUnreachable": "{{providers}} · Ayarları kontrol edip yeniden deneyin.",
+        "proxyDnsMismatch": "DNS · Desteklenen bir bölgede sabit bir proxy seçin.",
+        "aiDnsLeak": "DNS · Desteklenen bir bölgede sabit bir proxy seçin.",
+        "dnsUnavailable": "DNS · Ayarları kontrol edip yeniden deneyin.",
+        "ipStabilityRotating": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "ipStabilityDualStack": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "ipStabilityCountryJump": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "ipStabilityFrequent": "Desteklenen bir bölgede sabit bir proxy seçin.",
+        "ipStabilityUnavailable": "Ayarları kontrol edip yeniden deneyin."
+      },
+      "modal": {
+        "startupDescription": "Ağ · Konum hizmetleri · Saat dilimi · Bölge · Sistem dili · Yapay zekâ bağlantısı",
+        "enterMuyu": "Gir",
+        "continueAnyway": "Yine de devam et",
+        "skipNextLaunch": "Sonraki açılışta atla",
+        "close": "Kapat"
+      },
+      "copy": "Raporu kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Kopyalanamadı"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Bu çalışma alanının SSH ana bilgisayarına bağlanıp tekrar deneyin.",
     "sshUnavailable": "Bu SSH ana bilgisayarında aracıyı terminalde başlatma seçeneği kullanılamıyor. Çalışma alanında bir terminal açıp aracıyı orada başlatın.",

@@ -61,6 +61,10 @@ export function reasonNoteKey(reason: MuyuEnvironmentCheckReason): string | null
       return 'muyu.environmentCheck.note.aiUnreachable'
     case 'ai-dns-leak':
       return 'muyu.environmentCheck.note.aiDnsLeak'
+    case 'shell-dotfile-conflict':
+      return 'muyu.environmentCheck.note.shellConflict'
+    case 'wsl-proxy-bridge':
+      return 'muyu.environmentCheck.note.wslBridge'
     case 'mismatch':
       return 'muyu.environmentCheck.note.mismatch'
     case 'dns-mismatch':

@@ -1,3 +1,5 @@
+import { shellProxyConflicts } from './shell-proxy-conflicts'
+import type { MuyuEnvironmentRoute } from '../../../shared/muyu/environment-check/environment-check-types'
 /**
  * 复刻 Muyu main bundle 的本地环境采集（shn / chn / dhn / fhn / mhn / hhn / ahn）：
  * 时区、地区、系统语言、定位服务状态、定位坐标，以及"外部官方 Claude 桌面端是否在跑"。
@@ -274,7 +276,9 @@ async function collectLinux(base: LocaleBase): Promise<MuyuLocalEnvironment> {
   }
 }
 
-export async function collectLocalEnvironment(): Promise<MuyuLocalEnvironment> {
+export async function collectLocalEnvironment(
+  route?: MuyuEnvironmentRoute
+): Promise<MuyuLocalEnvironment> {
   const base = readLocaleBase()
   const collected =
     process.platform === 'darwin'
@@ -282,11 +286,12 @@ export async function collectLocalEnvironment(): Promise<MuyuLocalEnvironment> {
       : process.platform === 'win32'
         ? collectWin32(base)
         : collectLinux(base)
-  const [environment, externalClaudeDesktopRunning] = await Promise.all([
+  const [environment, externalClaudeDesktopRunning, conflicts] = await Promise.all([
     collected,
-    detectExternalClaudeDesktop()
+    detectExternalClaudeDesktop(),
+    shellProxyConflicts(route)
   ])
-  return { ...environment, externalClaudeDesktopRunning }
+  return { ...environment, externalClaudeDesktopRunning, ...conflicts }
 }
 
 export function isIpLiteral(value: string): boolean {

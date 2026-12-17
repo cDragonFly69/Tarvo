@@ -9,27 +9,12 @@ const CANDIDATE_PORTS = [
   7890, 7891, 7892, 7893, 7897, 7898, 7899, 1080, 1081, 1087, 1088, 2080, 8118, 8888, 8889, 9090,
   6152, 6153, 10808, 10809, 20171, 33210, 7777
 ]
-const CONNECT_TIMEOUT_MS = 700
 const HANDSHAKE_TIMEOUT_MS = 1_500
 const HANDSHAKE_TARGET = 'claude.ai:443'
 
-function canConnect(port: number): Promise<boolean> {
+export function completesHandshake(port: number, host = '127.0.0.1'): Promise<boolean> {
   return new Promise((resolve) => {
-    const socket = connect({ host: '127.0.0.1', port })
-    const finish = (ok: boolean): void => {
-      clearTimeout(timer)
-      socket.destroy()
-      resolve(ok)
-    }
-    const timer = setTimeout(() => finish(false), CONNECT_TIMEOUT_MS)
-    socket.once('connect', () => finish(true))
-    socket.once('error', () => finish(false))
-  })
-}
-
-function completesHandshake(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = connect({ host: '127.0.0.1', port })
+    const socket = connect({ host, port })
     let buffer = ''
     const finish = (ok: boolean): void => {
       clearTimeout(timer)
@@ -53,13 +38,13 @@ function completesHandshake(port: number): Promise<boolean> {
   })
 }
 
-/** 依次探测候选端口，返回第一个完成 CONNECT 握手的本机代理地址。 */
+const PORT_BATCH_SIZE = 4
 export async function detectLocalHttpProxy(): Promise<string | null> {
-  for (const port of CANDIDATE_PORTS) {
-    if (!(await canConnect(port))) {
-      continue
-    }
-    if (await completesHandshake(port)) {
+  for (let start = 0; start < CANDIDATE_PORTS.length; start += PORT_BATCH_SIZE) {
+    const ports = CANDIDATE_PORTS.slice(start, start + PORT_BATCH_SIZE)
+    const results = await Promise.all(ports.map((port) => completesHandshake(port)))
+    const port = ports.find((_, index) => results[index])
+    if (port) {
       return `http://127.0.0.1:${port}`
     }
   }

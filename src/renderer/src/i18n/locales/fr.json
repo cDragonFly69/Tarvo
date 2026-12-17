@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "Diagnostic de l’environnement",
+      "description": "Réseau · Localisation · Fuseau horaire · Région · Langue du système · Connexion IA",
+      "unavailableValue": "Indisponible",
+      "recheck": "Revérifier",
+      "checking": "Vérification…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "Réseau · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "Aucun proxy",
+      "routeDirect": "Connexion directe",
+      "item": {
+        "proxyIp": "Localisation du proxy",
+        "dnsLeak": "Fuite DNS",
+        "locationServices": "Localisation",
+        "timezone": "Fuseau horaire",
+        "locationMatch": "Région",
+        "systemLanguage": "Langue du système",
+        "aiConnectivity": "Connexion IA",
+        "ipStability": "Stabilité IP"
+      },
+      "note": {
+        "shellConflict": "Shell · Incohérence · Vérifiez les réglages et réessayez.",
+        "wslBridge": "WSL · Proxy · Inaccessible",
+        "mainlandChinaAndMismatch": "Chine continentale · Incohérence",
+        "mainlandChina": "Chine continentale",
+        "restrictedRegion": "Région bloquée",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "Aucun proxy",
+        "aiRegionBlocked": "Région bloquée",
+        "aiUnreachable": "Inaccessible",
+        "aiDnsLeak": "Fuite DNS",
+        "mismatch": "Incohérence",
+        "dnsMismatch": "DNS · Incohérence",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "Région ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "Chine continentale",
+        "mismatch": "Incohérence",
+        "unavailable": "Indisponible",
+        "normal": "Normal"
+      },
+      "aiStatus": {
+        "reachable": "Accessible",
+        "regionBlocked": "Région bloquée",
+        "unreachable": "Inaccessible"
+      },
+      "state": {
+        "enabled": "Activé",
+        "disabled": "Désactivé"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "Connexion IA · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "Chine continentale",
+        "mainlandChinaBody": "{{items}} · Choisissez un proxy stable dans une région prise en charge.",
+        "warningTitle": "Anomalies détectées",
+        "warningBody": "Vérifiez les réglages et réessayez.",
+        "partialTitle": "Vérification incomplète",
+        "partialBody": "Vérifiez les réglages et réessayez.",
+        "passTitle": "Tous les tests ont réussi",
+        "passBody": "Connexion IA · Accessible"
+      },
+      "oneClickFix": "Réparer",
+      "fixing": "Réparation…",
+      "fixCancelled": "Réparer · Vérification incomplète. Vérifiez les réglages et réessayez.",
+      "restartHint": "Langue du système · Revérifier (↻)",
+      "action": {
+        "openNetwork": "Réseau",
+        "openLocation": "Localisation",
+        "openTimezone": "Fuseau horaire",
+        "openRegion": "Région",
+        "openLanguage": "Langue du système"
+      },
+      "guide": {
+        "proxyNoProxy": "Choisissez un proxy stable dans une région prise en charge.",
+        "proxyMainland": "Choisissez un proxy stable dans une région prise en charge.",
+        "proxyRestrictedRegion": "Choisissez un proxy stable dans une région prise en charge.",
+        "proxyDatacenterIp": "Choisissez un proxy stable dans une région prise en charge.",
+        "proxyUnreachable": "Choisissez un proxy stable dans une région prise en charge.",
+        "locationMac": "Localisation · Vérifiez les réglages et réessayez.",
+        "locationWin": "Localisation · Vérifiez les réglages et réessayez.",
+        "locationLinux": "Localisation · Vérifiez les réglages et réessayez.",
+        "locationGeoMismatch": "Localisation · Vérifiez les réglages et réessayez.",
+        "clockSkew": "Synchronisez l’horloge système.",
+        "timezoneAuto": "Fuseau horaire · {{timezone}}",
+        "timezoneManual": "Fuseau horaire · Vérifiez les réglages et réessayez.",
+        "regionAuto": "Région · {{region}}",
+        "regionManual": "Région · Vérifiez les réglages et réessayez.",
+        "languageAuto": "Langue du système · {{language}}",
+        "languageWinTarget": "Langue du système · {{language}}",
+        "languageManual": "Langue du système · Vérifiez les réglages et réessayez.",
+        "externalClaudeDesktop": "Fermez Claude Desktop.",
+        "aiRegionBlocked": "{{providers}} · Choisissez un proxy stable dans une région prise en charge.",
+        "aiUnreachable": "{{providers}} · Vérifiez les réglages et réessayez.",
+        "proxyDnsMismatch": "DNS · Choisissez un proxy stable dans une région prise en charge.",
+        "aiDnsLeak": "DNS · Choisissez un proxy stable dans une région prise en charge.",
+        "dnsUnavailable": "DNS · Vérifiez les réglages et réessayez.",
+        "ipStabilityRotating": "Choisissez un proxy stable dans une région prise en charge.",
+        "ipStabilityDualStack": "Choisissez un proxy stable dans une région prise en charge.",
+        "ipStabilityCountryJump": "Choisissez un proxy stable dans une région prise en charge.",
+        "ipStabilityFrequent": "Choisissez un proxy stable dans une région prise en charge.",
+        "ipStabilityUnavailable": "Vérifiez les réglages et réessayez."
+      },
+      "modal": {
+        "startupDescription": "Réseau · Localisation · Fuseau horaire · Région · Langue du système · Connexion IA",
+        "enterMuyu": "Entrer",
+        "continueAnyway": "Continuer quand même",
+        "skipNextLaunch": "Ignorer au prochain démarrage",
+        "close": "Fermer"
+      },
+      "copy": "Copier le rapport",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Connectez-vous à l’hôte SSH de cet espace de travail, puis réessayez.",
     "sshUnavailable": "Le lancement dans un terminal est indisponible sur cet hôte SSH. Ouvrez un terminal dans l’espace de travail et démarrez-y l’agent.",

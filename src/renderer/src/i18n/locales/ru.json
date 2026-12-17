@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "Проверка среды",
+      "description": "Сеть · Геолокация · Часовой пояс · Регион · Язык системы · Доступ к ИИ",
+      "unavailableValue": "Нет данных",
+      "recheck": "Повторить",
+      "checking": "Проверка…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "Сеть · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "Нет прокси",
+      "routeDirect": "Прямое подключение",
+      "item": {
+        "proxyIp": "Регион прокси",
+        "dnsLeak": "Утечка DNS",
+        "locationServices": "Геолокация",
+        "timezone": "Часовой пояс",
+        "locationMatch": "Регион",
+        "systemLanguage": "Язык системы",
+        "aiConnectivity": "Доступ к ИИ",
+        "ipStability": "Стабильность IP"
+      },
+      "note": {
+        "shellConflict": "Shell · Несовпадение · Проверьте настройки и повторите попытку.",
+        "wslBridge": "WSL · Proxy · Нет доступа",
+        "mainlandChinaAndMismatch": "Материковый Китай · Несовпадение",
+        "mainlandChina": "Материковый Китай",
+        "restrictedRegion": "Регион заблокирован",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "Нет прокси",
+        "aiRegionBlocked": "Регион заблокирован",
+        "aiUnreachable": "Нет доступа",
+        "aiDnsLeak": "Утечка DNS",
+        "mismatch": "Несовпадение",
+        "dnsMismatch": "DNS · Несовпадение",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "Регион ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "Материковый Китай",
+        "mismatch": "Несовпадение",
+        "unavailable": "Нет данных",
+        "normal": "Норма"
+      },
+      "aiStatus": {
+        "reachable": "Доступно",
+        "regionBlocked": "Регион заблокирован",
+        "unreachable": "Нет доступа"
+      },
+      "state": {
+        "enabled": "Включено",
+        "disabled": "Выключено"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "Доступ к ИИ · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "Материковый Китай",
+        "mainlandChinaBody": "{{items}} · Выберите стабильный прокси в поддерживаемом регионе.",
+        "warningTitle": "Обнаружены проблемы",
+        "warningBody": "Проверьте настройки и повторите попытку.",
+        "partialTitle": "Проверка не завершена",
+        "partialBody": "Проверьте настройки и повторите попытку.",
+        "passTitle": "Все проверки пройдены",
+        "passBody": "Доступ к ИИ · Доступно"
+      },
+      "oneClickFix": "Исправить",
+      "fixing": "Исправление…",
+      "fixCancelled": "Исправить · Проверка не завершена. Проверьте настройки и повторите попытку.",
+      "restartHint": "Язык системы · Повторить (↻)",
+      "action": {
+        "openNetwork": "Сеть",
+        "openLocation": "Геолокация",
+        "openTimezone": "Часовой пояс",
+        "openRegion": "Регион",
+        "openLanguage": "Язык системы"
+      },
+      "guide": {
+        "proxyNoProxy": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "proxyMainland": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "proxyRestrictedRegion": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "proxyDatacenterIp": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "proxyUnreachable": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "locationMac": "Геолокация · Проверьте настройки и повторите попытку.",
+        "locationWin": "Геолокация · Проверьте настройки и повторите попытку.",
+        "locationLinux": "Геолокация · Проверьте настройки и повторите попытку.",
+        "locationGeoMismatch": "Геолокация · Проверьте настройки и повторите попытку.",
+        "clockSkew": "Синхронизируйте системное время.",
+        "timezoneAuto": "Часовой пояс · {{timezone}}",
+        "timezoneManual": "Часовой пояс · Проверьте настройки и повторите попытку.",
+        "regionAuto": "Регион · {{region}}",
+        "regionManual": "Регион · Проверьте настройки и повторите попытку.",
+        "languageAuto": "Язык системы · {{language}}",
+        "languageWinTarget": "Язык системы · {{language}}",
+        "languageManual": "Язык системы · Проверьте настройки и повторите попытку.",
+        "externalClaudeDesktop": "Закройте Claude Desktop.",
+        "aiRegionBlocked": "{{providers}} · Выберите стабильный прокси в поддерживаемом регионе.",
+        "aiUnreachable": "{{providers}} · Проверьте настройки и повторите попытку.",
+        "proxyDnsMismatch": "DNS · Выберите стабильный прокси в поддерживаемом регионе.",
+        "aiDnsLeak": "DNS · Выберите стабильный прокси в поддерживаемом регионе.",
+        "dnsUnavailable": "DNS · Проверьте настройки и повторите попытку.",
+        "ipStabilityRotating": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "ipStabilityDualStack": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "ipStabilityCountryJump": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "ipStabilityFrequent": "Выберите стабильный прокси в поддерживаемом регионе.",
+        "ipStabilityUnavailable": "Проверьте настройки и повторите попытку."
+      },
+      "modal": {
+        "startupDescription": "Сеть · Геолокация · Часовой пояс · Регион · Язык системы · Доступ к ИИ",
+        "enterMuyu": "Войти",
+        "continueAnyway": "Всё равно продолжить",
+        "skipNextLaunch": "Пропустить при следующем запуске",
+        "close": "Закрыть"
+      },
+      "copy": "Копировать отчёт",
+      "copied": "Скопировано",
+      "copyFailed": "Ошибка копирования"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Подключитесь к SSH-хосту этого рабочего пространства и повторите попытку.",
     "sshUnavailable": "Запуск в терминале недоступен на этом SSH-хосте. Откройте терминал в рабочем пространстве и запустите агент там.",

@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "Umgebungsprüfung",
+      "description": "Netzwerk · Ortungsdienste · Zeitzone · Region · Systemsprache · KI-Verbindung",
+      "unavailableValue": "Nicht verfügbar",
+      "recheck": "Erneut prüfen",
+      "checking": "Prüfung läuft…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "Netzwerk · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "Kein Proxy",
+      "routeDirect": "Direktverbindung",
+      "item": {
+        "proxyIp": "Proxy-Standort",
+        "dnsLeak": "DNS-Leck",
+        "locationServices": "Ortungsdienste",
+        "timezone": "Zeitzone",
+        "locationMatch": "Region",
+        "systemLanguage": "Systemsprache",
+        "aiConnectivity": "KI-Verbindung",
+        "ipStability": "IP-Stabilität"
+      },
+      "note": {
+        "shellConflict": "Shell · Abweichung · Einstellungen prüfen und erneut versuchen.",
+        "wslBridge": "WSL · Proxy · Nicht erreichbar",
+        "mainlandChinaAndMismatch": "Festlandchina · Abweichung",
+        "mainlandChina": "Festlandchina",
+        "restrictedRegion": "Region gesperrt",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "Kein Proxy",
+        "aiRegionBlocked": "Region gesperrt",
+        "aiUnreachable": "Nicht erreichbar",
+        "aiDnsLeak": "DNS-Leck",
+        "mismatch": "Abweichung",
+        "dnsMismatch": "DNS · Abweichung",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "Region ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "Festlandchina",
+        "mismatch": "Abweichung",
+        "unavailable": "Nicht verfügbar",
+        "normal": "OK"
+      },
+      "aiStatus": {
+        "reachable": "Erreichbar",
+        "regionBlocked": "Region gesperrt",
+        "unreachable": "Nicht erreichbar"
+      },
+      "state": {
+        "enabled": "Aktiviert",
+        "disabled": "Deaktiviert"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "KI-Verbindung · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "Festlandchina",
+        "mainlandChinaBody": "{{items}} · Stabilen Proxy in einer unterstützten Region wählen.",
+        "warningTitle": "Probleme erkannt",
+        "warningBody": "Einstellungen prüfen und erneut versuchen.",
+        "partialTitle": "Prüfung unvollständig",
+        "partialBody": "Einstellungen prüfen und erneut versuchen.",
+        "passTitle": "Alle Prüfungen bestanden",
+        "passBody": "KI-Verbindung · Erreichbar"
+      },
+      "oneClickFix": "Reparieren",
+      "fixing": "Reparatur läuft…",
+      "fixCancelled": "Reparieren · Prüfung unvollständig. Einstellungen prüfen und erneut versuchen.",
+      "restartHint": "Systemsprache · Erneut prüfen (↻)",
+      "action": {
+        "openNetwork": "Netzwerk",
+        "openLocation": "Ortungsdienste",
+        "openTimezone": "Zeitzone",
+        "openRegion": "Region",
+        "openLanguage": "Systemsprache"
+      },
+      "guide": {
+        "proxyNoProxy": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "proxyMainland": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "proxyRestrictedRegion": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "proxyDatacenterIp": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "proxyUnreachable": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "locationMac": "Ortungsdienste · Einstellungen prüfen und erneut versuchen.",
+        "locationWin": "Ortungsdienste · Einstellungen prüfen und erneut versuchen.",
+        "locationLinux": "Ortungsdienste · Einstellungen prüfen und erneut versuchen.",
+        "locationGeoMismatch": "Ortungsdienste · Einstellungen prüfen und erneut versuchen.",
+        "clockSkew": "Systemzeit synchronisieren.",
+        "timezoneAuto": "Zeitzone · {{timezone}}",
+        "timezoneManual": "Zeitzone · Einstellungen prüfen und erneut versuchen.",
+        "regionAuto": "Region · {{region}}",
+        "regionManual": "Region · Einstellungen prüfen und erneut versuchen.",
+        "languageAuto": "Systemsprache · {{language}}",
+        "languageWinTarget": "Systemsprache · {{language}}",
+        "languageManual": "Systemsprache · Einstellungen prüfen und erneut versuchen.",
+        "externalClaudeDesktop": "Claude Desktop beenden.",
+        "aiRegionBlocked": "{{providers}} · Stabilen Proxy in einer unterstützten Region wählen.",
+        "aiUnreachable": "{{providers}} · Einstellungen prüfen und erneut versuchen.",
+        "proxyDnsMismatch": "DNS · Stabilen Proxy in einer unterstützten Region wählen.",
+        "aiDnsLeak": "DNS · Stabilen Proxy in einer unterstützten Region wählen.",
+        "dnsUnavailable": "DNS · Einstellungen prüfen und erneut versuchen.",
+        "ipStabilityRotating": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "ipStabilityDualStack": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "ipStabilityCountryJump": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "ipStabilityFrequent": "Stabilen Proxy in einer unterstützten Region wählen.",
+        "ipStabilityUnavailable": "Einstellungen prüfen und erneut versuchen."
+      },
+      "modal": {
+        "startupDescription": "Netzwerk · Ortungsdienste · Zeitzone · Region · Systemsprache · KI-Verbindung",
+        "enterMuyu": "Weiter",
+        "continueAnyway": "Trotzdem fortfahren",
+        "skipNextLaunch": "Beim nächsten Start überspringen",
+        "close": "Schließen"
+      },
+      "copy": "Bericht kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Verbinde dich mit dem SSH-Host dieses Arbeitsbereichs und versuche es erneut.",
     "sshUnavailable": "Der Terminalstart ist auf diesem SSH-Host nicht verfügbar. Öffne ein Terminal im Arbeitsbereich und starte den Agenten dort.",

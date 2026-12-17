@@ -15,7 +15,7 @@ export async function detectExternalClaudeDesktop(): Promise<boolean> {
       if (result.code !== 0) {
         return false
       }
-      return result.stdout.split(/\r?\n/).some((line) => /,"?claude(?:\.exe)?"?,/i.test(line))
+      return result.stdout.split(/\r?\n/).some((line) => /^"?claude(?:\.exe)?"?,/i.test(line))
     }
     if (process.platform === 'darwin') {
       const result = await runProcess({

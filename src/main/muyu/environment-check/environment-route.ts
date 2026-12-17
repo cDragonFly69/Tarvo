@@ -71,3 +71,16 @@ export async function resolveEnvironmentRoute(): Promise<MuyuEnvironmentRoute> {
   }
   return { kind: 'none', takeover: strictProxy }
 }
+
+export function publicRoute(route: MuyuEnvironmentRoute): MuyuEnvironmentRoute {
+  const { proxyUrl, ...rest } = route
+  if (!proxyUrl) {
+    return rest
+  }
+  try {
+    const url = new URL(proxyUrl)
+    return url.host ? { ...rest, proxyUrl: `${url.protocol}//${url.host}` } : rest
+  } catch {
+    return rest
+  }
+}
