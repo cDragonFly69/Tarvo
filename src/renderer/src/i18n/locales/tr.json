@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "Yerel Claude Code",
+      "inspect": "Oturumu denetle",
+      "pending": "Denetleniyor…",
+      "failed": "Yerel bir proje seçip yeniden deneyin.",
+      "cost": "Bu hesapla {{model}} için kısa bir test gönderilsin mi? Kota kullanılabilir veya ücret alınabilir.",
+      "send": "Test gönder",
+      "cancel": "İptal",
+      "start": "Claude başlat",
+      "test": "Yanıtı test et",
+      "account": "Giriş yap veya hesap değiştir",
+      "settings": "Proxy ve CLI kurulumu",
+      "signedIn": "Oturum açık. Model yanıtını test edin.",
+      "signedOut": "Claude Code oturumu açıp tekrar denetleyin.",
+      "missing": "Claude Code kurun veya güncelleyin ve yolu denetleyin.",
+      "auth": "API anahtarını kontrol edin veya yeniden giriş yapın.",
+      "quota": "Kullanımı ve bakiyeyi kontrol edin. Kotayı bekleyin veya hesap değiştirin.",
+      "model": "Erişimi kontrol edin veya başka model seçin.",
+      "restricted": "Hizmet burada kullanılamıyor. Anthropic bölgelerini kontrol edin.",
+      "network": "Proxy, DNS ve sertifikaları denetleyin.",
+      "service": "Hizmet meşgul. Sonra tekrar deneyin.",
+      "timeout": "Zaman aşımı. Ağı denetleyin.",
+      "unknown": "Yanıt doğrulanamadı. CLI ve hesabı denetleyin.",
+      "ready": "Seçilen modelin yanıtı doğrulandı."
+    },
     "environmentCheck": {
       "title": "Ortam denetimi",
       "description": "Ağ · Konum hizmetleri · Saat dilimi · Bölge · Sistem dili · Yapay zekâ bağlantısı",
@@ -74,7 +99,7 @@
       "oneClickFix": "Onar",
       "fixing": "Onarılıyor…",
       "fixCancelled": "Onar · Denetim eksik. Ayarları kontrol edip yeniden deneyin.",
-      "restartHint": "Sistem dili · Yeniden denetle (↻)",
+      "restartHint": "Diğer uygulamalar yeniden açıldığında yeni sistem dilini kullanır.",
       "action": {
         "openNetwork": "Ağ",
         "openLocation": "Konum hizmetleri",

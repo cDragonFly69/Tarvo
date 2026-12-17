@@ -32965,6 +32965,31 @@
     }
   },
   "muyu": {
+    "claude": {
+      "local": "Local Claude Code",
+      "inspect": "Check login",
+      "pending": "Checking…",
+      "failed": "Could not open. Select a local project and retry.",
+      "cost": "Send a short test to {{model}} using this account? This can incur charges or use quota.",
+      "send": "Send test",
+      "cancel": "Cancel",
+      "start": "Start Claude",
+      "test": "Test reply",
+      "account": "Sign in or switch account",
+      "settings": "Proxy and CLI installation",
+      "signedIn": "Signed in. Test a model to verify replies.",
+      "signedOut": "Sign in to Claude Code, then check again.",
+      "missing": "Install or update Claude Code and check its command path.",
+      "auth": "Check the API key or sign in again.",
+      "quota": "Check usage and billing. Wait for the limit to reset or switch accounts.",
+      "model": "Check model access or select another model.",
+      "restricted": "Service unavailable in this region. Check Anthropic’s supported regions.",
+      "network": "Check proxy, DNS and certificates, then retry.",
+      "service": "Service busy. Retry later.",
+      "timeout": "Timed out. Check the network and retry.",
+      "unknown": "No verified reply. Check the CLI and account, then retry.",
+      "ready": "Test reply verified for the selected model."
+    },
     "environmentCheck": {
       "title": "Environment check",
       "description": "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity.",

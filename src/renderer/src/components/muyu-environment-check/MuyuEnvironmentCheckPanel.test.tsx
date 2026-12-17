@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { evaluateMuyuEnvironmentCheck } from '../../../../shared/muyu/environment-check/evaluate-environment-check'
 import type { MuyuEnvironmentBackupSummary } from '../../../../shared/muyu/environment-check/environment-check-types'
+import { ClaudeReadinessCard } from './ClaudeReadinessCard'
 import { diagnosticText } from './environment-report-details'
 import { MuyuEnvironmentCheckPanel } from './MuyuEnvironmentCheckPanel'
 
@@ -210,4 +211,27 @@ it('disables one-click fix while a restore is running', async () => {
     requiresLogoutOrRestart: false
   })
   await waitFor(() => expect(fixButton.hasAttribute('disabled')).toBe(false))
+})
+
+it('requires confirmation before each paid test and invalidates success when changing models', async () => {
+  const requests: unknown[] = []
+  vi.stubGlobal('api', {
+    environmentCheck: {
+      checkClaude: async (model?: string) => {
+        requests.push(model)
+        return { status: model ? 'ready' : 'signedIn' }
+      }
+    }
+  })
+  const ui = render(<ClaudeReadinessCard onClose={() => {}} />)
+  fireEvent.click(await ui.findByText('Test reply'))
+  fireEvent.click(ui.getByText('Cancel'))
+  expect(requests).toEqual([undefined])
+  fireEvent.click(ui.getByText('Test reply'))
+  fireEvent.click(ui.getByText('Send test'))
+  await ui.findByText('Start Claude')
+  expect(requests).toEqual([undefined, 'sonnet'])
+  fireEvent.change(ui.getByRole('combobox'), { target: { value: 'haiku' } })
+  expect(ui.queryByText('Start Claude')).toBeNull()
+  expect(requests).toEqual([undefined, 'sonnet'])
 })

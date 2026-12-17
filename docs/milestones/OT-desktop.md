@@ -2180,3 +2180,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-17 环境检测更新
 
 对应 [R97](../requirements.md#r97-agent-environment-20261201)。按本机 Muyu 2.1.14 核对八项判定，统一账号菜单与高级设置弹窗，补齐 Shell 和 WSL 信号、DNS 数组解析、单项重测与脱敏复制。见[交付报告及明暗截图](../reports/2026-12-17-environment-check-muyu-parity.md)。
+
+## 2026-12-17 Claude 可用性检查
+
+对应 [R97](../requirements.md#r97-agent-environment-20261201)。手动环境检测新增本机 Claude 账号、安装和模型回复验证，确认后可发起测试并打开对话。系统修改复用预览和还原流程。见[交付报告](../reports/2026-12-17-claude-readiness.md)。

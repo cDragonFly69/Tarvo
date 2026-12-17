@@ -1,3 +1,4 @@
+import { resolveClaudeCheckInvocation } from './claude-check-invocation'
 import { codexQuotaSnapshotFromRateLimits } from '../../../codex/structured/catalog/codex-quota-reserve-seed'
 import { ensureStructuredAgentModelCatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentModelCatalogDeps } from './structured-agent-runtime-registration-types'
@@ -229,6 +230,9 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
     }
   }
 
+  resolveClaudeCheckInvocation(signal: AbortSignal) {
+    return resolveClaudeCheckInvocation(this.structuredAgentCatalogDependencies(), signal)
+  }
   async structuredAgentModelCatalog() {
     return (await ensureStructuredAgentModelCatalogOwner(this.structuredAgentCatalogDependencies()))
       .modelCatalog

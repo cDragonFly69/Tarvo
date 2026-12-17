@@ -1,3 +1,4 @@
+import { createClaudeCheck } from './claude-readiness'
 import {
   MUYU_ENVIRONMENT_CHECK_ITEM_IDS,
   type MuyuEnvironmentCheckItemId
@@ -60,7 +61,14 @@ export type MuyuEnvironmentCheckApi = {
   resetIpStability: (scope?: string) => Promise<void>
 }
 
-export function registerMuyuEnvironmentCheckHandlers(): void {
+export function registerMuyuEnvironmentCheckHandlers(
+  resolve: Parameters<typeof createClaudeCheck>[0]
+): void {
+  const checkClaude = createClaudeCheck(resolve)
+  ipcMain.handle('muyu:environmentCheck:claude', (event, model: unknown) => {
+    assertTrustedWindow(event)
+    return checkClaude(model)
+  })
   ipcMain.handle('muyu:environmentCheck:run', async (event, id: unknown) => {
     assertTrustedWindow(event)
     const item = MUYU_ENVIRONMENT_CHECK_ITEM_IDS.find((key) => key === id)

@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "本機 Claude Code",
+      "inspect": "檢查登入",
+      "pending": "檢查中…",
+      "failed": "開啟失敗，請選擇本機專案後再試。",
+      "cost": "使用目前帳號傳送簡短測試訊息給 {{model}}？可能消耗額度或產生費用。",
+      "send": "傳送測試",
+      "cancel": "取消",
+      "start": "開始 Claude 對話",
+      "test": "測試回覆",
+      "account": "登入或切換帳號",
+      "settings": "代理與 CLI 安裝",
+      "signedIn": "已登入。請選擇模型測試回覆。",
+      "signedOut": "請先登入 Claude Code，再重新檢查。",
+      "missing": "請安裝或更新 Claude Code 並檢查命令路徑。",
+      "auth": "請檢查 API 金鑰或重新登入。",
+      "quota": "請查看用量與餘額，等待額度恢復或切換帳號。",
+      "model": "請確認模型權限或更換模型。",
+      "restricted": "服務在此地區無法使用，請確認 Anthropic 支援的地區。",
+      "network": "請檢查代理、DNS 和憑證後再試。",
+      "service": "服務忙碌，請稍後再試。",
+      "timeout": "請求逾時，請檢查網路後再試。",
+      "unknown": "無法驗證回覆，請檢查 CLI 和帳號。",
+      "ready": "已驗證所選模型的實際回覆。"
+    },
     "environmentCheck": {
       "title": "環境檢測",
       "description": "檢測代理 IP 所在地、電腦定位服務、時區、電腦位置信息、系統語言與匿名 AI 接口連通性。",
@@ -74,7 +99,7 @@
       "oneClickFix": "一鍵修復",
       "fixing": "正在修復…",
       "fixCancelled": "已取消管理員授權，未能自動修改系統時區。請再次點擊“一鍵修復”或前往系統設置手動修改。",
-      "restartHint": "系統首選語言已更新，電腦上其他應用將在下次打開時生效。",
+      "restartHint": "系統首選語言已更新，其他應用程式將在下次開啟時生效。",
       "action": {
         "openNetwork": "打開網絡設置",
         "openLocation": "打開定位設置",

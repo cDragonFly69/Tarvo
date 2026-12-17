@@ -32453,6 +32453,31 @@
     }
   },
   "muyu": {
+    "claude": {
+      "local": "本机 Claude Code",
+      "inspect": "检查登录",
+      "pending": "正在检查…",
+      "failed": "打开失败，请选择本机项目后重试。",
+      "cost": "用当前账号给 {{model}} 发一条简短测试消息？可能消耗额度或产生费用。",
+      "send": "发送测试",
+      "cancel": "取消",
+      "start": "开始 Claude 对话",
+      "test": "测试回复",
+      "account": "登录或切换账号",
+      "settings": "代理与 CLI 安装",
+      "signedIn": "已登录。选择模型测试能否正常回复。",
+      "signedOut": "请先登录 Claude Code，再重新检查。",
+      "missing": "请安装或更新 Claude Code，并检查命令路径。",
+      "auth": "请检查 API 密钥或重新登录。",
+      "quota": "请查看用量和余额，等待额度恢复或切换账号。",
+      "model": "请检查模型权限或改选其他模型。",
+      "restricted": "服务在此地区不可用，请核对 Anthropic 支持的地区。",
+      "network": "请检查代理、DNS 和证书后重试。",
+      "service": "服务繁忙，请稍后重试。",
+      "timeout": "请求超时，请检查网络后重试。",
+      "unknown": "未能验证回复，请检查 CLI 和账号后重试。",
+      "ready": "所选模型已通过真实回复验证。"
+    },
     "environmentCheck": {
       "title": "环境检测",
       "description": "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。",
