@@ -31,7 +31,11 @@ export function installWindowVisibilityInterval(args: {
   jitterFn?: () => number
   // Kept for callers that tuned it; inactive windows now pause completely instead of slowing.
   slowWhileUnfocused?: boolean
+  // Default pauses when unfocused too; pass false for background connections that must stay alive while merely unfocused.
+  pauseWhenUnfocused?: boolean
 }): () => void {
+  const pausesWhenUnfocused = args.pauseWhenUnfocused !== false
+  const isEligible = (): boolean => (pausesWhenUnfocused ? getWindowEngaged() : isWindowVisible())
   const setIntervalFn =
     args.setIntervalFn ??
     ((callback: () => void, intervalMs: number): WindowVisibilityIntervalTimer =>
@@ -79,20 +83,20 @@ export function installWindowVisibilityInterval(args: {
     runNow(args.run)
   }
   const start = (jitterVisibleRun: boolean, visibleRun: () => void): void => {
-    if (intervalId !== null || !getWindowEngaged()) {
+    if (intervalId !== null || !isEligible()) {
       return
     }
     if (jitterVisibleRun) {
       visibilityJitterId = setTimeout(() => {
         visibilityJitterId = null
-        if (getWindowEngaged()) {
+        if (isEligible()) {
           runNow(visibleRun)
         }
       }, visibilityJitterMs)
     } else {
       runNow(visibleRun)
     }
-    // Pause polling while hidden or unfocused; resuming on engagement runs once immediately.
+    // Pause polling while hidden (or unfocused unless opted out); resuming runs once immediately.
     intervalId = setIntervalFn(tick, args.intervalMs)
   }
   const catchUpOnFocus = (): void => {
@@ -108,15 +112,16 @@ export function installWindowVisibilityInterval(args: {
     start(false, args.run)
   }
   const reconcile = (): void => {
-    if (getWindowEngaged()) {
+    if (isEligible()) {
       start(args.jitterOnVisible === true, args.runOnVisible ?? args.run)
     } else {
       stop()
     }
   }
 
-  start(false, args.runOnVisible ?? args.run)
+  // Subscribe before the initial run so a state change cannot slip between install and scheduling.
   const unsubscribeEngagement = subscribeWindowEngaged(reconcile)
+  start(false, args.runOnVisible ?? args.run)
   const listensForFocus =
     args.slowWhileUnfocused === true &&
     typeof window !== 'undefined' &&
@@ -124,17 +129,11 @@ export function installWindowVisibilityInterval(args: {
   if (listensForFocus) {
     window.addEventListener('focus', catchUpOnFocus)
   }
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcile)
-  }
   return () => {
     stop()
     unsubscribeEngagement()
     if (listensForFocus) {
       window.removeEventListener('focus', catchUpOnFocus)
-    }
-    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
-      document.removeEventListener('visibilitychange', reconcile)
     }
   }
 }

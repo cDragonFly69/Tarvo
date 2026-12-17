@@ -109,11 +109,12 @@ Renderer 侧边栏与聊天面板的挂载策略由 `StructuredAgentSessionPaneO
 在仓库根执行（依赖已安装、e2e 构建已生成 `out/`）：
 
 ```sh
-# 1. 定向单元与集成测试（本次 14 个文件 80 项全部通过）
-node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts \
+# 1. 定向单元与集成测试（本次 15 个文件 86 项全部通过）
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
   src/main/native-chat/transcript-read-cache.test.ts \
   src/main/runtime/orchestration/db/worker-terminal/worker-terminal-auto-release.test.ts \
   src/renderer/src/lib/window-activity/window-engagement.test.ts \
+  src/renderer/src/web/runtime/client/web-runtime-connection-heartbeat.test.ts \
   src/renderer/src/components/native-chat/pane/routing/agent-session-pane-retention.test.tsx \
   src/renderer/src/assets/idle-animation-budget.test.ts \
   src/renderer/src/components/native-chat/messages/reasoning/native-chat-thinking-style.test.tsx \
@@ -147,9 +148,13 @@ node config/scripts/performance/renderer-gpu-idle/run-renderer-gpu-idle-benchmar
   --fps-probe-ms 3000 --skip-build --output /tmp/renderer-gpu-candidate.json
 ```
 
-门禁记录见 [gate-results.txt](assets/2026-12-17-perf-idle-memory-and-cpu-optimization/gate-results.txt) 与 [vitest-final.log](assets/2026-12-17-perf-idle-memory-and-cpu-optimization/vitest-final.log)。本机 pnpm 12.18.0 工具目录缺失导致 `packageManager` 自动切换失败，验证时直接调用同一 `node_modules` 下的 `vitest`、`tsc`、`oxfmt`、`oxlint` 可执行文件；工作区依赖通过指向同 commit 的已安装 `node_modules` 使用，未改锁文件。
+门禁记录见 [gate-results.txt](assets/2026-12-17-perf-idle-memory-and-cpu-optimization/gate-results.txt)。本机 pnpm 12.18.0 工具目录缺失导致 `packageManager` 自动切换失败，验证时直接调用同一 `node_modules` 下的 `vitest`、`tsc`、`oxfmt`、`oxlint` 可执行文件；工作区依赖通过指向同 commit 的已安装 `node_modules` 使用，未改锁文件。
 
-## 7. 参考
+## 7. 审查加固记录
+
+针对审查提出的 3 项 P1 与 4 项 P2 已追加加固：6 个基准 JSON 资产已通过 `oxfmt` 格式化并纳入全量格式检查；`main.css` 的 reduced-motion 块移到相关动画规则之后并新增顺序守卫测试；`window-engagement` 在无主进程活动通道时先检查 `document.hasFocus()`（并延迟一拍判定 blur），聚焦嵌入式 iframe 不再误暂停，同时用 `authoritativeActivity` 防止迟到的 `isWindowActive` 异步结果覆盖较新事件；`window-visibility-interval` 新增 `pauseWhenUnfocused?: boolean`，WebSocket 心跳显式传 `false` 保持可见但失焦窗口的连接活性，并补齐 visible+unfocused 心跳回归测试；轮询安装器改为先订阅再启动并移除重复的 `visibilitychange` 监听；`transcript-read-cache` 的字节预算变量改为 `const`；报告与门禁记录移除未提交日志死链。复跑结果：15 个测试文件 86 项全部通过，Node/Web 类型检查、全部改动文件（含资产 JSON）`oxfmt --check` 与 `oxlint --deny-warnings` 均通过。
+
+## 8. 参考
 
 - 现有空载基准：`config/scripts/performance/renderer-gpu-idle/run-renderer-gpu-idle-benchmark.mjs`
 - 新增思考动画基准：`config/scripts/performance/renderer-gpu-idle/run-thinking-motion-benchmark.mjs`

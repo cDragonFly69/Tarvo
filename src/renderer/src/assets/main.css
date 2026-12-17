@@ -350,15 +350,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track],
-  [data-model-trigger-meter][data-effort-tier='max'],
-  [data-task-step-dots] > span,
-  [data-task-working-shimmer] {
-    animation: none;
-  }
-}
-
 [data-task-step-dots] {
   display: grid;
   grid-template-columns: repeat(2, 3.5px);
@@ -423,6 +414,16 @@
   }
   100% {
     background-position: -120% 0;
+  }
+}
+
+/* Must follow the animated selectors above so reduced motion wins at equal specificity. */
+@media (prefers-reduced-motion: reduce) {
+  [data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track],
+  [data-model-trigger-meter][data-effort-tier='max'],
+  [data-task-step-dots] > span,
+  [data-task-working-shimmer] {
+    animation: none;
   }
 }
 

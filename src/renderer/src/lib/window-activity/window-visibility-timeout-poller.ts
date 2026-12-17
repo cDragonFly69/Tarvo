@@ -120,26 +120,15 @@ export function installWindowVisibilityTimeoutPoller(args: {
     }
   }
 
-  runAndSchedule('install')
+  // Subscribe before the initial run so a state change cannot slip between install and scheduling.
   const unsubscribeEngagement = subscribeWindowEngaged(reconcileFocus)
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('focus', reconcileFocus)
-  }
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcileVisibility)
-  }
+  runAndSchedule('install')
 
   const cleanup = (): void => {
     disposed = true
     visibilityPending = false
     clearScheduledPoll()
     unsubscribeEngagement()
-    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-      window.removeEventListener('focus', reconcileFocus)
-    }
-    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
-      document.removeEventListener('visibilitychange', reconcileVisibility)
-    }
   }
   return Object.assign(cleanup, {
     refresh: () => runAndSchedule('refresh'),

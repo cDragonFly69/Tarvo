@@ -7,11 +7,7 @@
     "platform": "darwin",
     "arch": "arm64",
     "cpus": 14,
-    "loadavg": [
-      30.68,
-      30.35,
-      32.01
-    ],
+    "loadavg": [30.68, 30.35, 32.01],
     "electron": "45.4.1"
   },
   "sparkleClass": "native-chat-thinking-pulse",

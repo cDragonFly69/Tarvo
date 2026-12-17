@@ -7,11 +7,7 @@
     "platform": "darwin",
     "arch": "arm64",
     "cpus": 14,
-    "loadavg": [
-      31.89,
-      30.55,
-      32.12
-    ],
+    "loadavg": [31.89, 30.55, 32.12],
     "electron": "45.4.1"
   },
   "sparkleClass": "animate-pulse",

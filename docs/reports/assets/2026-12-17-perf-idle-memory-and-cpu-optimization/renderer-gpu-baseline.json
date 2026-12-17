@@ -2,10 +2,7 @@
   "benchmark": "tavro-renderer-gpu-idle",
   "generatedAt": "2026-12-17T07:07:34.524Z",
   "options": {
-    "groups": [
-      "visible-idle",
-      "hidden-idle"
-    ],
+    "groups": ["visible-idle", "hidden-idle"],
     "rounds": 1,
     "roundNumbers": null,
     "warmupMs": 5000,
@@ -22,10 +19,7 @@
   "runOrder": [
     {
       "round": 1,
-      "order": [
-        "visible-idle",
-        "hidden-idle"
-      ]
+      "order": ["visible-idle", "hidden-idle"]
     }
   ],
   "rounds": [
@@ -43,16 +37,8 @@
         "node": "v26.12.1",
         "cpuModel": "Apple M4 Max",
         "logicalCpus": 14,
-        "loadavg": [
-          35.56,
-          31.45,
-          32.26
-        ],
-        "loadavgAfter": [
-          41.63,
-          33.2,
-          32.87
-        ],
+        "loadavg": [35.56, 31.45, 32.26],
+        "loadavgAfter": [41.63, 33.2, 32.87],
         "electron": "45.4.1",
         "chrome": "156.0.8078.100"
       },
@@ -235,11 +221,7 @@
           "cpuSampleCount": 7,
           "fps": {
             "frames": 43,
-            "buckets": [
-              17,
-              16,
-              10
-            ],
+            "buckets": [17, 16, 10],
             "meanFps": 14.33,
             "medianFps": 16,
             "p95Fps": 17,
@@ -351,10 +333,7 @@
         "counters": {
           "commits": 2,
           "renderedFibers": 342,
-          "commitTimes": [
-            16049.9,
-            16089.2
-          ],
+          "commitTimes": [16049.9, 16089.2],
           "domMutations": {
             "childList": 0,
             "attributes": 0,
@@ -383,16 +362,8 @@
         "node": "v26.12.1",
         "cpuModel": "Apple M4 Max",
         "logicalCpus": 14,
-        "loadavg": [
-          41.63,
-          33.2,
-          32.87
-        ],
-        "loadavgAfter": [
-          73.59,
-          41.92,
-          36.06
-        ],
+        "loadavg": [41.63, 33.2, 32.87],
+        "loadavgAfter": [73.59, 41.92, 36.06],
         "electron": "45.4.1",
         "chrome": "156.0.8078.100"
       },
@@ -574,11 +545,7 @@
           "cpuSampleCount": 7,
           "fps": {
             "frames": 43,
-            "buckets": [
-              15,
-              14,
-              14
-            ],
+            "buckets": [15, 14, 14],
             "meanFps": 14.33,
             "medianFps": 14,
             "p95Fps": 15,
@@ -636,14 +603,7 @@
             "counters": {
               "commits": 6,
               "renderedFibers": 1026,
-              "commitTimes": [
-                10140.7,
-                10169.5,
-                10250.7,
-                10366.7,
-                10997.9,
-                11031.8
-              ],
+              "commitTimes": [10140.7, 10169.5, 10250.7, 10366.7, 10997.9, 11031.8],
               "domMutations": {
                 "childList": 0,
                 "attributes": 24,
@@ -695,14 +655,7 @@
         "counters": {
           "commits": 6,
           "renderedFibers": 1026,
-          "commitTimes": [
-            10140.7,
-            10169.5,
-            10250.7,
-            10366.7,
-            10997.9,
-            11031.8
-          ],
+          "commitTimes": [10140.7, 10169.5, 10250.7, 10366.7, 10997.9, 11031.8],
           "domMutations": {
             "childList": 0,
             "attributes": 57,
@@ -774,11 +727,7 @@
       },
       "fps": {
         "frames": 43,
-        "buckets": [
-          17,
-          16,
-          10
-        ],
+        "buckets": [17, 16, 10],
         "meanFps": 14.33,
         "medianFps": 16,
         "p95Fps": 17,
@@ -881,11 +830,7 @@
       },
       "fps": {
         "frames": 43,
-        "buckets": [
-          15,
-          14,
-          14
-        ],
+        "buckets": [15, 14, 14],
         "meanFps": 14.33,
         "medianFps": 14,
         "p95Fps": 15,

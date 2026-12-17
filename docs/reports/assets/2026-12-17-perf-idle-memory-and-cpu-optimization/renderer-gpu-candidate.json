@@ -2,10 +2,7 @@
   "benchmark": "tavro-renderer-gpu-idle",
   "generatedAt": "2026-12-17T07:06:50.105Z",
   "options": {
-    "groups": [
-      "visible-idle",
-      "hidden-idle"
-    ],
+    "groups": ["visible-idle", "hidden-idle"],
     "rounds": 1,
     "roundNumbers": null,
     "warmupMs": 5000,
@@ -22,10 +19,7 @@
   "runOrder": [
     {
       "round": 1,
-      "order": [
-        "visible-idle",
-        "hidden-idle"
-      ]
+      "order": ["visible-idle", "hidden-idle"]
     }
   ],
   "rounds": [
@@ -43,16 +37,8 @@
         "node": "v26.12.1",
         "cpuModel": "Apple M4 Max",
         "logicalCpus": 14,
-        "loadavg": [
-          28.55,
-          30.05,
-          31.85
-        ],
-        "loadavgAfter": [
-          29.18,
-          30.04,
-          31.8
-        ],
+        "loadavg": [28.55, 30.05, 31.85],
+        "loadavgAfter": [29.18, 30.04, 31.8],
         "electron": "45.4.1",
         "chrome": "156.0.8078.100"
       },
@@ -232,11 +218,7 @@
           "cpuSampleCount": 7,
           "fps": {
             "frames": 7,
-            "buckets": [
-              3,
-              2,
-              2
-            ],
+            "buckets": [3, 2, 2],
             "meanFps": 2.33,
             "medianFps": 2,
             "p95Fps": 3,
@@ -371,16 +353,8 @@
         "node": "v26.12.1",
         "cpuModel": "Apple M4 Max",
         "logicalCpus": 14,
-        "loadavg": [
-          29.18,
-          30.04,
-          31.8
-        ],
-        "loadavgAfter": [
-          36.13,
-          31.49,
-          32.28
-        ],
+        "loadavg": [29.18, 30.04, 31.8],
+        "loadavgAfter": [36.13, 31.49, 32.28],
         "electron": "45.4.1",
         "chrome": "156.0.8078.100"
       },
@@ -560,11 +534,7 @@
           "cpuSampleCount": 7,
           "fps": {
             "frames": 7,
-            "buckets": [
-              3,
-              2,
-              2
-            ],
+            "buckets": [3, 2, 2],
             "meanFps": 2.33,
             "medianFps": 2,
             "p95Fps": 3,
@@ -670,10 +640,7 @@
         "counters": {
           "commits": 2,
           "renderedFibers": 342,
-          "commitTimes": [
-            15914.1,
-            15939.3
-          ],
+          "commitTimes": [15914.1, 15939.3],
           "domMutations": {
             "childList": 0,
             "attributes": 0,
@@ -745,11 +712,7 @@
       },
       "fps": {
         "frames": 7,
-        "buckets": [
-          3,
-          2,
-          2
-        ],
+        "buckets": [3, 2, 2],
         "meanFps": 2.33,
         "medianFps": 2,
         "p95Fps": 3,
@@ -852,11 +815,7 @@
       },
       "fps": {
         "frames": 7,
-        "buckets": [
-          3,
-          2,
-          2
-        ],
+        "buckets": [3, 2, 2],
         "meanFps": 2.33,
         "medianFps": 2,
         "p95Fps": 3,
