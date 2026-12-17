@@ -156,6 +156,7 @@ export type WorkerDispatchRow = {
   effects: string
   residual_resources: string
   start_options: string
+  handover_json: string | null
   last_error: string | null
   created_at: string
   updated_at: string

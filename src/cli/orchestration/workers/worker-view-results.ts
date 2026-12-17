@@ -1,4 +1,5 @@
 // What workerShow and workerList answer, as the CLI reads it; import-free so tsconfig.node.json can list it.
+import type { WorkerHandover } from '../../../shared/workers/worker-handover'
 
 export type WorkerProjection = {
   runId?: string
@@ -42,6 +43,9 @@ export type WorkerShowResult = {
   } | null
   /** The follow-up this worker's terminal went to. */
   handedOnTo?: string | null
+  /** Set when this worker was superseded and handed over to another worker. */
+  handover?: WorkerHandover | null
+  handedOverTo?: WorkerHandover['handedOverTo'] | null
   observation?: { agentWait?: { source: string; reason?: string } | null; reason?: string }
   /** Present only for a worker a paired server runs, which this Tavro's record answers. */
   server?: RemoteWorkerServer & { reachable?: boolean }

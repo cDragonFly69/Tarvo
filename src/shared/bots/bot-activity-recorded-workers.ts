@@ -37,6 +37,9 @@ export function clipActivityTitle(title: string): string {
 /** For clients without Crew's rules (the phone, the bot roll-up); the desktop draws the record itself.
  *  An open `ask` or gate is its coordinator's to answer, so it never reads as needing the owner. */
 function recordedWorkerDot(worker: OrchestrationSessionWorker): AgentDotState {
+  if (worker.handover) {
+    return 'done'
+  }
   switch (worker.state) {
     case 'completed':
       return 'done'
@@ -78,7 +81,7 @@ export function recordedWorkerRow(
 /** An open worker keeps its row up top, idle or not; anything settled is history. */
 export function workerRowIsRunning(row: BotWorkerRow): boolean {
   return row.worker
-    ? sessionWorkerIsRunning(row.worker)
+    ? !row.worker.handover && sessionWorkerIsRunning(row.worker)
     : row.dot !== 'done' && row.dot !== 'failed'
 }
 

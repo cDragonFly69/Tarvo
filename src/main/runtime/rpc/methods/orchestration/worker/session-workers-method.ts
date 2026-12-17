@@ -237,6 +237,7 @@ function sessionWorker(
       ? null
       : (epochMs(dispatch?.completed_at ?? null) ?? null)
   const chatSessionId = structured?.sessionId ?? chatAssigneeSessionId(durable.agentTerminalHandle)
+  const handover = db.getWorkerHandover(worker.dispatchId)
   return {
     dispatchId: worker.dispatchId,
     taskId: worker.taskId,
@@ -265,7 +266,8 @@ function sessionWorker(
         }
       : {}),
     startedAt: epochMs(dispatch?.dispatched_at ?? dispatch?.created_at ?? null) ?? Date.now(),
-    settledAt
+    settledAt,
+    ...(handover ? { handover } : {})
   }
 }
 

@@ -27814,6 +27814,17 @@
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。"
       }
+    },
+    "handover": {
+      "label": "已交接給",
+      "jump": "跳轉查看",
+      "replacement": "接替會話",
+      "reason": {
+        "quotaPaused": "額度暫停交接",
+        "waiting": "等待中交接",
+        "failed": "失敗交接",
+        "superseded": "已由新工作階段接替"
+      }
     }
   },
   "plugins": {

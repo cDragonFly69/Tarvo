@@ -20,6 +20,7 @@ import { useBotHostLabel } from './use-bot-host-label'
 import { WorkerActivityRow } from './WorkerActivityRow'
 import { useBotUsageLimitStopIndex } from './use-bot-usage-limit-stops'
 import { UsageLimitStopMark, usageLimitStopMeta } from './BotUsageLimitMark'
+import { workerHandoverOpener } from './worker-handover-open'
 
 export function WorkerStateIcon({
   state
@@ -182,7 +183,8 @@ export function BotChatTreeWorkerRow({
   const found = useBotUsageLimitStopIndex().byWorkspace.get(worktreeId ?? '')
   const stop = found && worker.state !== 'needs-you' ? found : null
   const onOpen = botChatTreeWorkerOpen(bot, worker)
-  const running = botChatTreeWorkerRunning(worker)
+  const running = !worker.handover && botChatTreeWorkerRunning(worker)
+  const handover = worker.handover ?? null
   return (
     <WorkerActivityRow
       dispatchId={dispatchId ?? ''}
@@ -219,6 +221,8 @@ export function BotChatTreeWorkerRow({
         ) : null
       }
       onOpen={onOpen}
+      handover={handover}
+      onOpenHandover={handover ? workerHandoverOpener(bot, handover) : null}
     />
   )
 }

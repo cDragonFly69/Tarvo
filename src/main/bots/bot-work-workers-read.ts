@@ -74,7 +74,8 @@ export async function readWorkers(
       hostName: federated?.environment_name ?? null,
       worktreeId: read?.worktreeId ?? durable?.worktree_id ?? null,
       startedAt: read?.startedAt ?? Date.now(),
-      settledAt: read?.settledAt ?? null
+      settledAt: read?.settledAt ?? null,
+      ...(read?.handover ? { handover: read.handover } : {})
     })
   }
   return workers

@@ -34,6 +34,8 @@ import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentity
 import { NO_ACTIVITY } from '../use-bot-activity'
 import { dispatchWorkers } from '../dispatches/bot-dispatches-model'
 import { drillIntoBotDispatch } from '../dispatches/bot-dispatch-navigation'
+import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
+import { workerHandoverOpener } from '../worker-handover-open'
 
 export const BotItemActivityContext = createContext(NO_ACTIVITY)
 
@@ -89,7 +91,9 @@ function WorkerRow({
   const [confirm, setConfirm] = useState(false)
   const agent = record?.worker?.agent ?? worker.agent
   const worktreeId = record?.workspaceId ?? null
-  const active = record?.worker ? record.worker.state === 'working' : link.state === 'working'
+  const handover = worker.handover ?? link.handover ?? null
+  const active =
+    !handover && (record?.worker ? record.worker.state === 'working' : link.state === 'working')
   const open =
     record && !worker.neverStarted
       ? () =>
@@ -108,104 +112,115 @@ function WorkerRow({
       ? Math.floor((end - worker.startedAt) / 60000)
       : null
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1 py-2.5 text-[13px]">
-      <HoverCard openDelay={400} closeDelay={100}>
-        <HoverCardTrigger asChild>
-          <button
-            type="button"
-            disabled={!open}
-            onClick={open}
-            className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md font-medium hover:bg-accent"
-          >
-            <WorkerStateIcon state={worker.state} />
-            <span className="truncate">
-              {agent ? formatAgentTypeLabel(agent) : t('bots.items.worker', 'Worker')}
-            </span>
-            <WorkerIdentityLabel
-              agent={agent}
+    <div className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 py-2.5 text-[13px]">
+        <HoverCard openDelay={400} closeDelay={100}>
+          <HoverCardTrigger asChild>
+            <button
+              type="button"
+              disabled={!open}
+              onClick={open}
+              className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md font-medium hover:bg-accent"
+            >
+              <WorkerStateIcon state={worker.state} />
+              <span className="truncate">
+                {agent ? formatAgentTypeLabel(agent) : t('bots.items.worker', 'Worker')}
+              </span>
+              <WorkerIdentityLabel
+                agent={agent}
+                routeProviderId={worker.routeProviderId}
+                model={worker.model}
+                effort={worker.effort}
+                startedAt={worker.startedAt > 0 ? worker.startedAt : null}
+                settledAt={
+                  worker.settledAt != null && worker.settledAt > 0 ? worker.settledAt : null
+                }
+                live={canStop}
+                workspaceId={worker.worktreeId ?? null}
+                task={worker.title}
+                excludeElapsed
+                className="max-w-[55%] min-w-0 shrink"
+              />
+              {elapsed !== null && (
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {elapsed === 0
+                    ? t('bots.items.shortRun', 'Under a minute')
+                    : t('bots.items.duration', '{{count}} min', { count: elapsed })}
+                </span>
+              )}
+            </button>
+          </HoverCardTrigger>
+          <HoverCardContent side="bottom" align="start" variant="workspace-details">
+            <WorkerActivityDetails
+              title={worker.title}
+              agent={agent ?? undefined}
               routeProviderId={worker.routeProviderId}
               model={worker.model}
               effort={worker.effort}
-              startedAt={worker.startedAt > 0 ? worker.startedAt : null}
-              settledAt={worker.settledAt != null && worker.settledAt > 0 ? worker.settledAt : null}
-              live={canStop}
-              workspaceId={worker.worktreeId ?? null}
-              task={worker.title}
-              excludeElapsed
-              className="max-w-[55%] min-w-0 shrink"
+              progressNote={record?.worker?.progressNote ?? undefined}
+              summary={worker.summary}
+              chat={chat}
+              workspaceId={worktreeId ?? worker.worktreeId ?? null}
             />
-            {elapsed !== null && (
-              <span className="truncate text-xs font-normal text-muted-foreground">
-                {elapsed === 0
-                  ? t('bots.items.shortRun', 'Under a minute')
-                  : t('bots.items.duration', '{{count}} min', { count: elapsed })}
-              </span>
-            )}
-          </button>
-        </HoverCardTrigger>
-        <HoverCardContent side="bottom" align="start" variant="workspace-details">
-          <WorkerActivityDetails
-            title={worker.title}
-            agent={agent ?? undefined}
-            routeProviderId={worker.routeProviderId}
-            model={worker.model}
-            effort={worker.effort}
-            progressNote={record?.worker?.progressNote ?? undefined}
-            summary={worker.summary}
-            chat={chat}
-            workspaceId={worktreeId ?? worker.worktreeId ?? null}
-          />
-        </HoverCardContent>
-      </HoverCard>
-      <Button type="button" size="sm" variant="ghost" disabled={!open} onClick={open}>
-        {t('bots.items.openSession', 'Open session')}
-        <ArrowUpRight />
-      </Button>
-      {canStop && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost-destructive"
-              size="icon-xs"
-              aria-label={t('bots.activity.stopWorker', 'Stop {{value0}}', {
-                value0: worker.title
-              })}
-              disabled={stopping}
-              onClick={() => setConfirm(true)}
-            >
-              <Square className="size-3 fill-current" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('bots.items.stopExecution', 'Stop worker')}</TooltipContent>
-        </Tooltip>
-      )}
-      {canStop && confirm && (
-        <Dialog open onOpenChange={setConfirm}>
-          <DialogContent surface="security" className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>{t('bots.items.stopConfirm', 'Stop this worker?')}</DialogTitle>
-              <DialogDescription className="[overflow-wrap:anywhere]">
-                {worker.title}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setConfirm(false)}>
-                {t('common.cancel', 'Cancel')}
-              </Button>
+          </HoverCardContent>
+        </HoverCard>
+        <Button type="button" size="sm" variant="ghost" disabled={!open} onClick={open}>
+          {t('bots.items.openSession', 'Open session')}
+          <ArrowUpRight />
+        </Button>
+        {canStop && (
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button
-                variant="destructive"
-                onClick={() => {
-                  setConfirm(false)
-                  stop()
-                }}
+                type="button"
+                variant="ghost-destructive"
+                size="icon-xs"
+                aria-label={t('bots.activity.stopWorker', 'Stop {{value0}}', {
+                  value0: worker.title
+                })}
+                disabled={stopping}
+                onClick={() => setConfirm(true)}
               >
-                {t('bots.items.stopExecution', 'Stop worker')}
+                <Square className="size-3 fill-current" />
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
+            </TooltipTrigger>
+            <TooltipContent>{t('bots.items.stopExecution', 'Stop worker')}</TooltipContent>
+          </Tooltip>
+        )}
+        {canStop && confirm && (
+          <Dialog open onOpenChange={setConfirm}>
+            <DialogContent surface="security" className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>{t('bots.items.stopConfirm', 'Stop this worker?')}</DialogTitle>
+                <DialogDescription className="[overflow-wrap:anywhere]">
+                  {worker.title}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setConfirm(false)}>
+                  {t('common.cancel', 'Cancel')}
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    setConfirm(false)
+                    stop()
+                  }}
+                >
+                  {t('bots.items.stopExecution', 'Stop worker')}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+      {handover ? (
+        <WorkerHandoverBanner
+          handover={handover}
+          onOpen={workerHandoverOpener(bot, handover)}
+          className="mb-2.5 ml-2 w-auto"
+        />
+      ) : null}
     </div>
   )
 }

@@ -28532,6 +28532,17 @@
         "expired": "O login expirou. Tente novamente.",
         "couldNotSignIn": "Não foi possível fazer login. Tente novamente."
       }
+    },
+    "handover": {
+      "label": "Passado para",
+      "jump": "Ir para a sessão",
+      "replacement": "Sessão substituta",
+      "reason": {
+        "quotaPaused": "Transferência por cota pausada",
+        "waiting": "Transferência em espera",
+        "failed": "Transferência por falha",
+        "superseded": "Substituído"
+      }
     }
   },
   "speechModelUpdate": {

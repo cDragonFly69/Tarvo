@@ -32260,6 +32260,17 @@
     "homeBanner": {
       "status": "Bot status",
       "openPanel": "Open bot overview"
+    },
+    "handover": {
+      "label": "Handed over to",
+      "jump": "Jump to session",
+      "replacement": "Replacement session",
+      "reason": {
+        "quotaPaused": "Quota paused handover",
+        "waiting": "Waiting handover",
+        "failed": "Failure handover",
+        "superseded": "Superseded"
+      }
     }
   },
   "plugins": {

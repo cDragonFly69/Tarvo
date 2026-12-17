@@ -2,6 +2,7 @@
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { OrchestrationSessionWorkerState } from '../../shared/orchestration-session-workers'
 import type { BotWorkPullRequest } from '../../shared/bots/bot-work-pull-request'
+import type { WorkerHandover } from '../../shared/workers/worker-handover'
 import type { BotWorkRemote } from './bot-work-ops'
 import type { BotWorkAddress, BotWorkHost, BotWorkRow } from './bot-work-store'
 
@@ -32,6 +33,8 @@ export type BotWorkWorker = {
   startedAt: number
   /** When it last finished; null while it runs or when unread. */
   settledAt: number | null
+  /** Set when this worker was handed over to a replacement. */
+  handover?: WorkerHandover | null
 }
 
 export type BotWorkWorkspace = {

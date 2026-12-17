@@ -28575,6 +28575,17 @@
         "expired": "El inicio de sesión caducó. Inténtalo de nuevo.",
         "couldNotSignIn": "No se pudo iniciar sesión. Inténtalo de nuevo."
       }
+    },
+    "handover": {
+      "label": "Transferido a",
+      "jump": "Ir a la sesión",
+      "replacement": "Sesión sustituta",
+      "reason": {
+        "quotaPaused": "Transferencia por cuota agotada",
+        "waiting": "Transferencia en espera",
+        "failed": "Transferencia por fallo",
+        "superseded": "Sustituido"
+      }
     }
   },
   "plugins": {

@@ -1823,6 +1823,14 @@
       "remoteUnknown": "Delivery unknown",
       "unavailableBot": "Unavailable bot"
     },
+    "handover": {
+      "reason": {
+        "failed": "Failure handover",
+        "quotaPaused": "Quota paused handover",
+        "superseded": "Superseded",
+        "waiting": "Waiting handover"
+      }
+    },
     "hover": {
       "itemsNeedYou_one": "{{count}} item it flagged for you",
       "itemsNeedYou_other": "{{count}} items it flagged for you",
@@ -3855,9 +3863,7 @@
   },
   "sidebar": {
     "accountQuota": {
-      "monthlyLabel": "Mo",
-      "shortLabel": "5h",
-      "weeklyLabel": "Wk"
+      "monthlyLabel": "Mo"
     },
     "accountSwitcher": {
       "active": "Active",

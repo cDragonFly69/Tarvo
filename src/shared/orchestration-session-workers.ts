@@ -1,3 +1,5 @@
+import type { WorkerHandover } from './workers/worker-handover'
+
 // The orchestration workers a native chat started, as its composer tray and side panel draw them.
 
 export const ORCHESTRATION_SESSION_WORKERS_METHOD = 'orchestration.sessionWorkers'
@@ -64,6 +66,8 @@ export type OrchestrationSessionWorker = {
   startedAt: number
   /** Epoch ms the Dispatch settled; null while it runs. */
   settledAt: number | null
+  /** Set when this worker was handed over to a replacement; the row links to it. */
+  handover?: WorkerHandover | null
 }
 
 export type OrchestrationSessionWorkersResult = {

@@ -24,6 +24,8 @@ import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/Nati
 import { setBotSettingsPlace } from '../settings-view/bot-settings-place'
 import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-route-identities'
+import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
+import { workerHandoverOpener } from '../worker-handover-open'
 
 export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
@@ -151,6 +153,13 @@ function DrawerGroupSection({
                   {entry.summary}
                 </p>
               )}
+              {entry.handover ? (
+                <WorkerHandoverBanner
+                  handover={entry.handover}
+                  onOpen={workerHandoverOpener(bot, entry.handover)}
+                  className="mt-1.5"
+                />
+              ) : null}
               {!history && (
                 <div className="mt-1 flex flex-wrap gap-2">
                   {uid && (

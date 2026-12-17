@@ -1,6 +1,7 @@
 // Bot items: what a bot is doing for its owner and what it needs from them. One list per host; each
 // item belongs to one bot and one of its chats. The host's store is the truth; this is the wire shape.
 import type { BotItemDecision } from './bot-item-ask'
+import type { WorkerHandover } from '../workers/worker-handover'
 
 /** Waiting: its work waits on something outside the bot and its owner; Needs you waits on the owner. */
 export const BOT_ITEM_STATUSES = [
@@ -91,7 +92,9 @@ export function isLiveBotItemWorker(state: BotItemWorkerState): boolean {
 
 /** An item with a linked worker that may still be working: its In progress glyph spins. */
 export function isBotItemLive(item: Pick<BotItem, 'links'>): boolean {
-  return item.links.some((link) => link.kind === 'dispatch' && isLiveBotItemWorker(link.state))
+  return item.links.some(
+    (link) => link.kind === 'dispatch' && !link.handover && isLiveBotItemWorker(link.state)
+  )
 }
 
 export type BotItemPullRequest =
@@ -140,6 +143,8 @@ export type BotItemLinkView =
       report: { subject: string; body: string | null } | null
       /** Why it ended, as the chat's worker strip shows it. Absent from older hosts. */
       reason?: string | null
+      /** Set when this worker was superseded and handed over to another worker. Absent from older hosts. */
+      handover?: WorkerHandover | null
       pr: BotItemPullRequest | null
     }
   | { kind: 'pr'; ref: string; pr: BotItemPullRequest | null }

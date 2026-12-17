@@ -27310,6 +27310,17 @@
         "expired": "La connexion a expiré. Réessayez.",
         "couldNotSignIn": "Connexion impossible. Réessayez."
       }
+    },
+    "handover": {
+      "label": "Transféré à",
+      "jump": "Ouvrir la session",
+      "replacement": "Session de remplacement",
+      "reason": {
+        "quotaPaused": "Transfert après quota épuisé",
+        "waiting": "Transfert en attente",
+        "failed": "Transfert après échec",
+        "superseded": "Remplacé"
+      }
     }
   },
   "plugins": {

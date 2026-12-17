@@ -30715,6 +30715,17 @@
         "incident-timeline": "Gelişmeleri saatleriyle kaydedin, ardından kişileri suçlamadan süreci açıklayan bir rapor taslağı hazırlayın.",
         "workspace-hygiene": "Bir çalışma alanının tamamlandığı veya terk edildiği nasıl anlaşılır ve kaldırılmadan önce neler kontrol edilir?"
       }
+    },
+    "handover": {
+      "label": "İşin devredildiği:",
+      "jump": "Oturuma git",
+      "replacement": "Yerine geçen oturum",
+      "reason": {
+        "quotaPaused": "Kota duraklatma devri",
+        "waiting": "Bekleme devri",
+        "failed": "Hata devri",
+        "superseded": "Değiştirildi"
+      }
     }
   },
   "plugins": {

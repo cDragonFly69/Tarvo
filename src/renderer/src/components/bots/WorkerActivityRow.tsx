@@ -28,6 +28,8 @@ import {
   type OrchestrationSessionWorker
 } from '../../../../shared/orchestration-session-workers'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import type { WorkerHandover } from '../../../../shared/workers/worker-handover'
+import { WorkerHandoverBanner } from './WorkerHandoverBanner'
 
 export type WorkerActivityRowProps = {
   dispatchId: string
@@ -65,6 +67,9 @@ export type WorkerActivityRowProps = {
   /** Hostless rows pass whether their elapsed should tick (open rows can rest without running). */
   liveClock?: boolean
   onStopped?: () => void
+  /** Handover to a replacement worker, shown as a clickable banner under this row. */
+  handover?: WorkerHandover | null
+  onOpenHandover?: (() => void) | null
 }
 
 function Elapsed({
@@ -222,6 +227,13 @@ export function WorkerActivityRow(props: WorkerActivityRowProps): React.JSX.Elem
           </span>
         ) : null}
       </div>
+      {props.handover ? (
+        <WorkerHandoverBanner
+          handover={props.handover}
+          onOpen={props.onOpenHandover ?? null}
+          className="mt-0.5 mb-1 ml-6 mr-1 w-auto"
+        />
+      ) : null}
       <HoverCardContent {...placement.content} variant="workspace-details">
         <WorkerActivityDetails
           title={props.title}
