@@ -1,7 +1,12 @@
 import SidebarNav from '@/components/sidebar/chrome/SidebarNav'
+import { useCodeMode } from '@/components/code-mode/code-project-session'
 import { DndContext } from '@dnd-kit/core'
 import type { CSSProperties } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
+import {
+  MAC_TITLEBAR_HEIGHT,
+  trafficLightPosition
+} from '../../../../shared/app-lifecycle/windows/mac-titlebar-metrics'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { ConfirmationDialogProvider } from '../../components/dismiss/confirmation/confirmation-dialog'
@@ -14,8 +19,18 @@ import { useAppChromeLayout } from './use-app-chrome-layout'
 const WORKSPACE = 'titlebar-spacing-workspace'
 const GROUP = 'titlebar-spacing-group'
 
-function HeaderFixture(): React.JSX.Element {
+function HeaderFixture({ code }: { code: boolean }): React.JSX.Element {
   const layout = useAppChromeLayout()
+  if (code) {
+    return (
+      <header className="titlebar shrink-0 gap-2 border-b border-border">
+        <TitlebarLeftControls
+          layout={layout}
+          codeSidebar={{ onToggle: () => {}, disabled: false }}
+        />
+      </header>
+    )
+  }
   return (
     <ConfirmationDialogProvider>
       <DndContext>
@@ -60,6 +75,7 @@ function HeaderFixture(): React.JSX.Element {
 }
 
 function fixture({
+  code = false,
   width = 1000,
   sidebarWidth = 280,
   sidebarOpen = true,
@@ -106,13 +122,26 @@ function fixture({
       },
       activeGroupIdByWorktree: { [WORKSPACE]: GROUP }
     },
-    render: () => <HeaderFixture />,
+    setup: () => {
+      useCodeMode.setState({ visible: code })
+    },
+    render: () => <HeaderFixture code={code} />,
     interact: (frame) => {
       if (frame.querySelector('[data-windows-titlebar-brand-slot]')) {
         return
       }
       const slider = frame.querySelector<HTMLElement>('[data-code-mode-slider]')!
       const controls = frame.querySelector<HTMLElement>('[data-titlebar-left-controls]')!
+      if (controls.querySelector('.titlebar-traffic-light-pad')) {
+        const header = controls.closest('.titlebar, .titlebar-left')!.getBoundingClientRect()
+        const center = header.top + trafficLightPosition(1).y + 6
+        for (const target of controls.querySelectorAll('button, [data-code-mode-slider]')) {
+          const rect = target.getBoundingClientRect()
+          if (header.height !== MAC_TITLEBAR_HEIGHT || rect.top + rect.height / 2 !== center) {
+            throw new Error(`Misaligned titlebar control: ${target.outerHTML}`)
+          }
+        }
+      }
       if (
         slider.offsetHeight !== 24 ||
         slider.getBoundingClientRect().right > controls.getBoundingClientRect().right + 1 ||
@@ -136,6 +165,8 @@ function fixture({
 }
 
 export const sidebar = fixture()
+export const codeSidebar = fixture({ code: true })
+export const codeCollapsed = fixture({ code: true, sidebarOpen: false })
 export const narrowSidebar = fixture({ sidebarWidth: 220 })
 export const collapsed = fixture({ sidebarOpen: false })
 export const legacy = fixture({ sidebarWidth: 220, rail: false })

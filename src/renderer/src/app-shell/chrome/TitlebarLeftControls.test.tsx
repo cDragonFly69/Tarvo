@@ -80,6 +80,19 @@ afterEach(() => {
 })
 
 describe('TitlebarLeftControls first row', () => {
+  it.each([true, false])('centers both modes in the full row when floating=%s', (isFloating) => {
+    const layout = makeLayout({ leftTitlebarChromeLayout: { isFloating, shouldMount: true } })
+    for (const codeSidebar of [undefined, { onToggle: vi.fn(), disabled: false }]) {
+      const { container, unmount } = renderControls(layout, codeSidebar)
+      const row = container.querySelector('[data-titlebar-left-controls]')!
+      expect(row.classList.contains('h-full')).toBe(true)
+      expect(row.classList.contains('items-center')).toBe(true)
+      expect(row.querySelector('.titlebar-traffic-light-pad')).not.toBeNull()
+      expect(screen.getByTestId('mode-slider').parentElement).toBe(row)
+      unmount()
+    }
+  })
+
   it('places mode switch after non-draggable history and sidebar controls', () => {
     const { container } = renderControls(makeLayout())
     const pad = container.querySelector('.titlebar-traffic-light-pad')
