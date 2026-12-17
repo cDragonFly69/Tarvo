@@ -1,0 +1,11 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/muyu/environment-check src/shared/muyu/environment-check src/renderer/src/components/muyu-environment-check --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-environment-check-one-click-restore
+
+
+ Test Files  5 passed (5)
+      Tests  36 passed (36)
+   Start at  19:57:34
+   Duration  1.08s (transform 46%, import 22%, tests 16%, environment 8%, setup 4%, worker 4%)
+
+exit=0

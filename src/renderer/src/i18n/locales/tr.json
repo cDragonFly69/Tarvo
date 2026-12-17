@@ -121,7 +121,19 @@
       },
       "copy": "Raporu kopyala",
       "copied": "Kopyalandı",
-      "copyFailed": "Kopyalanamadı"
+      "copyFailed": "Kopyalanamadı",
+      "restore": "Orijinali geri yükle",
+      "restoring": "Geri yükleniyor…",
+      "restoreTooltip": "{{time}} tarihinde yedeklendi · {{summary}}",
+      "restoreAllCount": "Tümünü geri yükle ({{count}})",
+      "restoringAll": "Tümü geri yükleniyor…",
+      "restoreAllConfirmTitle": "Yedeklenen {{count}} ayar geri yüklensin mi?",
+      "restoreAllConfirmBody": "Bu, tek tıkla düzeltmeden önce kaydedilen sistem yapılandırmasını geri alır. Sonradan elle yapılan değişiklikler de değiştirilir.",
+      "restoreAllConfirm": "Şimdi geri yükle",
+      "restoreCancel": "İptal",
+      "restoreDone": "{{items}} için orijinal yapılandırma geri yüklendi.",
+      "restoreFailed": "{{item}} geri yüklenemedi. Yedek korundu, yeniden deneyebilirsin.",
+      "restoreFailedGeneric": "Orijinal yapılandırma geri yüklenemedi: {{message}}"
     }
   },
   "agentLaunch": {
