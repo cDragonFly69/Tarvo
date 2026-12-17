@@ -60,6 +60,8 @@ it('keeps a neutral borderless shell file target clickable', () => {
   )
   const link = getByRole('link')
   const pill = link.parentElement!
+  expect(link.hasAttribute('data-native-chat-file-link')).toBe(true)
+  expect(link.className).not.toContain('underline')
   expect(pill.classList.contains('border')).toBe(false)
   expect(pill.className).toContain('text-muted-foreground')
   expect(pill.querySelector('svg')?.getAttribute('stroke')).toBe('currentColor')

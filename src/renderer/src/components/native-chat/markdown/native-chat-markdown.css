@@ -33,7 +33,6 @@
   overflow-wrap: anywhere;
   color: var(--chat-link);
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  /* Clears descenders; on file-link code chips it deliberately lands on the bottom border. */
   text-underline-offset: 0.25em;
 }
 
@@ -76,6 +75,17 @@
   .native-chat-markdown
   :is(h1, h2, h3, h4, h5, h6, [role='heading'], strong, a, code, pre) {
   color: inherit;
+}
+
+.native-chat-markdown a[data-native-chat-file-link],
+[role='link'][data-native-chat-file-link] {
+  color: var(--chat-file-link);
+  text-decoration: none;
+}
+
+.native-chat-markdown a[data-native-chat-file-link]:hover,
+[role='link'][data-native-chat-file-link]:hover {
+  color: color-mix(in srgb, var(--chat-file-link) 85%, var(--chat-foreground-strong));
 }
 
 /* Fade new words/blocks in place, preserving line geometry. */

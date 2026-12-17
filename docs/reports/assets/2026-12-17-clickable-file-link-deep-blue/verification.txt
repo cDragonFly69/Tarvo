@@ -1,0 +1,236 @@
+light links [
+  [
+    'CodeModeHost.tsx',
+    '#tavro-native-chat-file=%2Frepo%2FCodeModeHost.tsx%3A42',
+    'none',
+    'rgb(29, 78, 216)'
+  ],
+  [
+    'TitlebarLeftControls.tsx',
+    '/repo/TitlebarLeftControls.tsx',
+    'none',
+    'rgb(29, 78, 216)'
+  ],
+  [ 'main.css', 'src/main.css', 'none', 'rgb(29, 78, 216)' ],
+  [
+    '开发文档',
+    'https://example.org',
+    'underline',
+    'color(srgb 0.0364706 0.3 0.610196)'
+  ],
+  [
+    'CodeModeHost.tsx',
+    '/repo/CodeModeHost.tsx',
+    'none',
+    'rgb(29, 78, 216)'
+  ],
+  [
+    'main.css',
+    '#tavro-native-chat-file=%2Frepo%2Fmain.css',
+    'none',
+    'rgb(29, 78, 216)'
+  ],
+  [ 'TitlebarLeftControls.tsx', null, 'none', 'rgb(29, 78, 216)' ]
+]
+light rest {
+  text: 'CodeModeHost.tsx',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.7
+}
+light hover {
+  text: 'CodeModeHost.tsx',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 8.06
+}
+light rest {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.7
+}
+light hover {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 8.06
+}
+light rest {
+  text: 'main.css',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.15
+}
+light hover {
+  text: 'main.css',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.39
+}
+light rest {
+  text: 'CodeModeHost.tsx',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.15
+}
+light hover {
+  text: 'CodeModeHost.tsx',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.16
+}
+light rest {
+  text: 'main.css',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.15
+}
+light hover {
+  text: 'main.css',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.16
+}
+light rest {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'rgb(29, 78, 216)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.15
+}
+light hover {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.45
+}
+dark links [
+  [
+    'CodeModeHost.tsx',
+    '#tavro-native-chat-file=%2Frepo%2FCodeModeHost.tsx%3A42',
+    'none',
+    'rgb(96, 165, 250)'
+  ],
+  [
+    'TitlebarLeftControls.tsx',
+    '/repo/TitlebarLeftControls.tsx',
+    'none',
+    'rgb(96, 165, 250)'
+  ],
+  [ 'main.css', 'src/main.css', 'none', 'rgb(96, 165, 250)' ],
+  [
+    '开发文档',
+    'https://example.org',
+    'underline',
+    'color(srgb 0.471373 0.688235 0.971373)'
+  ],
+  [
+    'CodeModeHost.tsx',
+    '/repo/CodeModeHost.tsx',
+    'none',
+    'rgb(96, 165, 250)'
+  ],
+  [
+    'main.css',
+    '#tavro-native-chat-file=%2Frepo%2Fmain.css',
+    'none',
+    'rgb(96, 165, 250)'
+  ],
+  [ 'TitlebarLeftControls.tsx', null, 'none', 'rgb(96, 165, 250)' ]
+]
+dark rest {
+  text: 'CodeModeHost.tsx',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.73
+}
+dark hover {
+  text: 'CodeModeHost.tsx',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 8.74
+}
+dark rest {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.73
+}
+dark hover {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 8.74
+}
+dark rest {
+  text: 'main.css',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.76
+}
+dark hover {
+  text: 'main.css',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.64
+}
+dark rest {
+  text: 'CodeModeHost.tsx',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.76
+}
+dark hover {
+  text: 'CodeModeHost.tsx',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.27
+}
+dark rest {
+  text: 'main.css',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.76
+}
+dark hover {
+  text: 'main.css',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 7.27
+}
+dark rest {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'rgb(96, 165, 250)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.84
+}
+dark hover {
+  text: 'TitlebarLeftControls.tsx',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  anchorDecoration: 'none',
+  textDecoration: 'none',
+  contrast: 6.97
+}

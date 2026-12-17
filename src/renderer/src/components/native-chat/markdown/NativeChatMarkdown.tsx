@@ -39,12 +39,8 @@ import { AntigravityFileIcon } from '../antigravity/AntigravityFileIcon'
 import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import './native-chat-markdown.css'
 
-function antigravityFileLinkPath(href: string | undefined): string | null {
-  const route = routeNativeChatHref(href)
-  if (route.kind !== 'file') {
-    return null
-  }
-  const clean = route.pathText.split(/[?#]/)[0] ?? route.pathText
+function antigravityFileLinkPath(pathText: string): string | null {
+  const clean = pathText.split(/[?#]/)[0] ?? pathText
   // Only show file-type icon pills for paths that carry a file extension.
   return /\.[a-zA-Z0-9]{1,8}$/.test(clean) ? clean : null
 }
@@ -67,7 +63,7 @@ type NativeChatMarkdownProps = Omit<
   ComponentProps<typeof CommentMarkdown>,
   'fileLinkExists' | 'onLinkClick' | 'allowFileUriLinks' | 'singleTildeStrikethrough'
 > & {
-  /** Underline file paths in the text that exist in the chat's workspace, when the chat can open them. */
+  /** Link existing workspace paths when the chat can open them. */
   linkifyFilePaths?: boolean
   visualMessageId?: string
   /** The text is still arriving: it renders block by block, so an append re-parses only its tail. */
@@ -168,7 +164,9 @@ function createNativeChatImageExtension(
       ...base.components,
       img: ({ src, alt }) => <NativeChatDeferredMarkdownImage src={src} alt={alt} />,
       a: (props) => {
-        const filePillPath = isAntigravity ? antigravityFileLinkPath(props.href) : null
+        const route = routeNativeChatHref(props.href)
+        const filePillPath =
+          isAntigravity && route.kind === 'file' ? antigravityFileLinkPath(route.pathText) : null
         const renderAnchor = (children: ReactNode): ReactNode =>
           renderDocumentMarkdownLink(
             props.href,
@@ -182,7 +180,11 @@ function createNativeChatImageExtension(
             ),
             onLinkClick,
             (anchor, href) => (
-              <NativeChatLinkDestination href={href}>{anchor}</NativeChatLinkDestination>
+              <NativeChatLinkDestination href={href}>
+                {route.kind === 'file'
+                  ? cloneElement(anchor, { 'data-native-chat-file-link': true })
+                  : anchor}
+              </NativeChatLinkDestination>
             )
           )
         const renderChild = (child: ReactNode): ReactNode => {

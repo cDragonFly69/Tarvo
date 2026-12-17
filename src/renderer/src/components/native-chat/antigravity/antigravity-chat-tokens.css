@@ -60,16 +60,11 @@
 }
 
 /* Antigravity markdown links, inline file pills, and list markers. */
-.native-chat-appearance[data-native-chat-agent='antigravity'] .native-chat-markdown a {
-  color: var(--ag-accent);
-  text-decoration-color: color-mix(in srgb, var(--ag-accent) 42%, transparent);
-}
-
 .native-chat-appearance[data-native-chat-agent='antigravity']
   .native-chat-markdown
-  a:has([data-antigravity-file-pill]) {
-  color: var(--chat-foreground-strong);
-  text-decoration: none;
+  a:not([data-native-chat-file-link]) {
+  color: var(--ag-accent);
+  text-decoration-color: color-mix(in srgb, var(--ag-accent) 42%, transparent);
 }
 
 .native-chat-appearance[data-native-chat-agent='antigravity']
