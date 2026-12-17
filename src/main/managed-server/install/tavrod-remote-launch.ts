@@ -13,6 +13,7 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { tavrodFallbackHome } from '../host-state/tavrod-linux-home'
 import { TAVROD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/tavrod-server-launch-env'
 import {
   assertPosixTavrodHost as assertPosixHost,
@@ -100,7 +101,9 @@ export function tavrodLaunchCommand(
   ]
   // Capture in the launching shell; detached subshell variables do not return here.
   const recordSession = detach === 'nohup' && recordsTavrodLaunchSshSession(host)
+  const home = host.os === 'linux' && detach === 'nohup' && tavrodFallbackHome(spec.userDataDir)
   const launchEnv = [
+    ...(home ? [`HOME=${quotePosixShell(home)}`] : []),
     `TAVRO_VERSION=${quotePosixShell(spec.fullVersion)}`,
     `TAVRO_USER_DATA=${quotePosixShell(spec.userDataDir)}`,
     ...tavrodManagedLaunchEnv(spec).map(([name, value]) => `${name}=${quotePosixShell(value)}`)

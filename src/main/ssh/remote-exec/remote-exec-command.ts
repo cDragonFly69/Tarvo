@@ -50,7 +50,7 @@ export function isUnconfirmedSshCommandTermination(
 }
 
 /** stdout excludes quoted command text so classifiers see host output only. */
-type SshCommandExitError = Error & { exitCode: number; stdout: string }
+type SshCommandExitError = Error & { exitCode: number; stdout: string; diagnosticOutput?: string }
 
 export function isSshCommandExitError(error: unknown): error is SshCommandExitError {
   return (
@@ -71,6 +71,7 @@ export function sshCommandExitError(
   const message = `Command "${redactRelayInstallMarkerTokens(command)}" failed (exit ${code}): ${redactRelayInstallMarkerTokens(output)}`
   return Object.assign(new Error(message), {
     exitCode: code,
+    diagnosticOutput: redactRelayInstallMarkerTokens(output),
     stdout: redactRelayInstallMarkerTokens(stdout)
   })
 }

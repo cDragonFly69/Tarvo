@@ -1,6 +1,7 @@
 // Shared-home hosts need per-machine state and runtime GC: a PID can prove ownership only on the machine that issued it (#29059).
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { TAVROD_LINUX_HOME } from './tavrod-linux-home'
 import {
   machineKeyOf,
   namedMachineHome,
@@ -94,6 +95,7 @@ export function tavrodMachineHomeProbeCommand(host: RemoteHostPlatform): string 
   const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${TAVROD_MACHINE_HOMES_DIRNAME}`)}`
   const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${TAVROD_ACTIVATION_FILENAME}`)}`
   return [
+    host.os === 'linux' ? TAVROD_LINUX_HOME : '',
     `printf '%s\\n' "$HOME"; echo ${SECTION};`,
     host.os === 'darwin'
       ? // Try PATH first for relocated host tools before the standard macOS location.

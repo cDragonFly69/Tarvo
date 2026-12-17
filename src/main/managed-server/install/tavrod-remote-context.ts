@@ -1,4 +1,6 @@
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
+import { startSpan } from '../../observability/tracer'
+import { tavrodFallbackHome } from '../host-state/tavrod-linux-home'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { TavrodActivationRecord } from '../activation/tavrod-activation-record'
 import { readTavrodActivationRecord } from '../activation/tavrod-activation-record-store'
@@ -156,6 +158,9 @@ export async function resolveTavrodMachineHome(
     host
   )
   const { loginHome } = probe
+  if (host.os === 'linux' && tavrodFallbackHome(loginHome)) {
+    startSpan('ssh.managed-server.home-fallback').end()
+  }
   let decision = decideTavrodMachineHome(probe, host)
   if (decision.kind === 'unresolved') {
     throw new Error(
@@ -168,7 +173,10 @@ export async function resolveTavrodMachineHome(
   }
   if (decision.kind === 'claim') {
     const won = readTavrodMachineClaimAnswer(
-      await execTavrodRemote(remote, tavrodMachineClaimCommand(host, loginHome, decision.machineKey))
+      await execTavrodRemote(
+        remote,
+        tavrodMachineClaimCommand(host, loginHome, decision.machineKey)
+      )
     )
     if (won.state !== 'present') {
       throw new Error(won.message)

@@ -206,8 +206,12 @@ function tunnelUnavailableLine(t: Translate = translate): SshHostServerStatusLin
   }
 }
 
-function setupStoppedLine(code: string | undefined, t?: Translate): SshHostServerStatusLine {
-  const remedy = sshHostServerSetupRemedy(code)
+function setupStoppedLine(
+  code: string | undefined,
+  detail: string | undefined,
+  t?: Translate
+): SshHostServerStatusLine {
+  const remedy = sshHostServerSetupRemedy(code, detail)
   return {
     // Only a host-side fix the user must make reads as an error.
     tone: remedy === 'retry' || remedy === 'see-details' ? 'warning' : 'destructive',
@@ -316,7 +320,7 @@ function unservedLine(
             ? heldMoveLine(t)
             : status.contactLost
               ? contactLostLine(t)
-              : setupStoppedLine(status.code, t)),
+              : setupStoppedLine(status.code, status.detail, t)),
         ...withDetail(status.detail)
       }
     }

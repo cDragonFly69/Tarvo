@@ -12,9 +12,14 @@ const RETRYABLE_SETUP_CODES: ReadonlySet<string> = new Set([
   'tavrod_update_terminal_census_unavailable'
 ])
 
-export function sshHostServerSetupRemedy(code: string | undefined): SshHostServerSetupRemedy {
-  // No code: a thrown setup error, or a host that predates published codes.
-  if (code === undefined || RETRYABLE_SETUP_CODES.has(code)) {
+export function sshHostServerSetupRemedy(
+  code: string | undefined,
+  detail: string | undefined
+): SshHostServerSetupRemedy {
+  if (code === undefined) {
+    return detail?.trim() ? 'see-details' : 'retry'
+  }
+  if (RETRYABLE_SETUP_CODES.has(code)) {
     return 'retry'
   }
   switch (code) {

@@ -87,6 +87,6 @@ export function unservedHostServerMessage(decision: UnservedDecision): string {
       }
       return decision.nodeDownloadBlocked
         ? NODE_DOWNLOAD_BLOCKED_MESSAGES[decision.nodeDownloadBlocked.mirror]
-        : SETUP_REMEDY_MESSAGES[sshHostServerSetupRemedy(decision.code)]
+        : SETUP_REMEDY_MESSAGES[sshHostServerSetupRemedy(decision.code, decision.detail)]
   }
 }
