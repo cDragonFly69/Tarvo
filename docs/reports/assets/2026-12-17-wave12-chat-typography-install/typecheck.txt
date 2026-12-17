@@ -1,0 +1,8 @@
+v24.22.3
+12.18.0
+=== node ===
+NODE_EXIT:0
+=== web ===
+WEB_EXIT:0
+=== cli ===
+CLI_EXIT:0

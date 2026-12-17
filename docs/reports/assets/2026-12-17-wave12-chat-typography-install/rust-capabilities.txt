@@ -1,0 +1,4 @@
+=== tavro-rust capability checks ===
+native/tavro-rust/target/release/tavro-rust: implemented=109 unique=109
+native/tavro-rust/.build/darwin-arm64/tavro-rust: implemented=109 unique=109
+out/tavrod-prebuilds/darwin-arm64/bin/tavro-rust: implemented=109 unique=109

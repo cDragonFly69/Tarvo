@@ -1,0 +1,111 @@
+=== built app ===
+codesign_exit=0
+version: 1.4.217-local.1797506564549.91a3d09a88a2
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+packaged pg/mysql2:
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== running old process ===
+4862 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== staging copy ===
+ditto_exit=0
+staging verify_exit=0
+=== atomic swap ===
+moved old -> /Applications/.Tavro.app.wave12-old exit=0
+moved staging -> /Applications/Tavro.app exit=0
+installed codesign verify_exit=0
+removed old backup
+=== installed app ===
+codesign_exit=0
+version: 1.4.217-local.1797506564549.91a3d09a88a2
+/Applications/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: /Applications/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration//Applications/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json'
+Require stack:
+- /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/[eval]
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at [eval]:1:9
+    at runScriptInThisContext (node:internal/vm:219:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/[eval]'
+  ]
+}
+
+Node.js v24.22.3
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+packaged pg/mysql2:
+/Applications/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Applications/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== cleanup ===
+/Applications/Tavro.app
+installed app copies: /Applications/Tavro.app 
+workspace dist: not present (removed)
+workspace out/tavrod-template: not present (removed)
+workspace out/.tavrod-template-build: not present (removed)
+workspace out/.tavrod-template-targets.json: not present (removed)
+=== running old process ===
+4862 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== installed template manifest recheck ===
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+agent-identity-worker-entry.js
+bots-db-worker-entry.js
+claude-conversation-fork-worker-entry.js
+claude-profile-setup-worker-entry.js
+codex-project-trust-worker-entry.js
+command-path-directory-worker-entry.js
+computer-sidecar.js
+computer-use-linux
+computer-use-windows
+daemon-entry.js
+foreign-sqlite-reader-entry.js
+google-pdf-text-worker-entry.js
+journal-sql-reader-entry.js
+journal-sql-worker-entry.js
+native-chat-visuals
+node_modules
+orchestration-reader-entry.js
+out
+parcel-watcher-process-entry.js
+port-scan-command-worker-entry.js
+profile-state-backup-worker-entry.js
+profile-state-writer-worker-entry.js
+ripgrep
+runtime-environment-store-worker-entry.js
+session-scanner-service-entry.js
+session-search-worker-entry.js
+stt-worker.js
+targets
+tavrod-server.js
+tavrod-template.json
+tavrod.js
+usage-scan-worker-entry.js
+worker-thread-child-process-entry.js
