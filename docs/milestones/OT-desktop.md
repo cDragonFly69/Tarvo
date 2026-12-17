@@ -2184,3 +2184,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-17 Claude 可用性检查
 
 对应 [R97](../requirements.md#r97-agent-environment-20261201)。手动环境检测新增本机 Claude 账号、安装和模型回复验证，确认后可发起测试并打开对话。系统修改复用预览和还原流程。见[交付报告](../reports/2026-12-17-claude-readiness.md)。
+
+## 2026-12-17 聊天进度对比度
+
+工作摘要不再显示工具错误感叹号，保留展开明细与发送失败重试。进度文字和命令预览随主题增强对比度。见[验证记录与截图](../reports/2026-12-17-chat-progress-contrast.md)。
