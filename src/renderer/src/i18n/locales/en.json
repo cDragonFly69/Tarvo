@@ -32760,6 +32760,8 @@
         "ipStability": "IP stability"
       },
       "note": {
+        "shellConflict": "Check proxy and time zone overrides in the listed shell startup files, then restart the terminal.",
+        "wslBridge": "WSL cannot reach the local proxy. Check its bridge or enable mirrored networking.",
         "mainlandChinaAndMismatch": "Mainland China signals found, and they disagree with the proxy IP.",
         "mainlandChina": "Mainland China signals found. Adjust these before using AI services.",
         "restrictedRegion": "This proxy region is restricted by Claude and similar AI services. Switch to a supported region.",
@@ -32853,7 +32855,10 @@
         "continueAnyway": "Continue anyway",
         "skipNextLaunch": "Do not check on next launch",
         "close": "Close"
-      }
+      },
+      "copy": "Copy report",
+      "copied": "Copied",
+      "copyFailed": "Copy failed"
     }
   }
 }

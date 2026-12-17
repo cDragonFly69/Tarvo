@@ -1,5 +1,4 @@
 import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdateReviewHost'
-import { AgentEnvironmentStartup } from './components/agent-environment/AgentEnvironmentStartup'
 import { MuyuEnvironmentCheckStartup } from './components/muyu-environment-check/MuyuEnvironmentCheckStartup'
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -130,9 +129,6 @@ function App(): React.JSX.Element {
           <AddToChatPointMenuHost />
           <LinkRoutingPreferenceDialogProvider>
             <AppBackgroundServices />
-            <AgentEnvironmentStartup
-              ready={onboardingGate.onboarding !== null && !onboardingGate.shouldRender}
-            />
             <MuyuEnvironmentCheckStartup
               ready={onboardingGate.onboarding !== null && !onboardingGate.shouldRender}
             />

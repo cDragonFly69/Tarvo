@@ -2176,3 +2176,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 验证命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts` 运行 10 个网络相关测试文件，44 项通过；另以 Node 直接运行 `network-capture.test.ts` 4 项通过，其中包含本机非回环地址的真实 HTTP 捕获、上游 CONNECT 代理转发的代理路线与凭证脱敏，以及主进程 `http.setGlobalProxyFromEnv` 下的真实全局 `fetch` 捕获。`tsc -p config/tsconfig.node.json --noEmit` 与 `tsc -p config/tsconfig.tc.web.json --noEmit` 退出码为 0；29 个改动 TypeScript 文件 `oxfmt --check` 和 `oxlint --deny-warnings` 通过。[测试](../reports/assets/2026-12-15-network-monitor-capture/vitest.txt) · [类型检查](../reports/assets/2026-12-15-network-monitor-capture/typecheck.txt) · [格式与 lint](../reports/assets/2026-12-15-network-monitor-capture/lint-format.txt)
 
 本轮未打包、未替换 `/Applications/Tavro.app`、未推送；系统 PAC／SOCKS 上游模式和真实 Electron 窗口端到端呈现尚未验证。`npm run tc:web` 因当前工作树共享 `node_modules` 为符号链接被脚本拒绝（`ERR_PNPM_UNSAFE_TASK_RUN_STATE_PATH`），已用本地 `tsc` 直接检查 Web 配置。
+
+## 2026-12-17 环境检测更新
+
+对应 [R97](../requirements.md#r97-agent-environment-20261201)。按本机 Muyu 2.1.14 核对八项判定，统一账号菜单与高级设置弹窗，补齐 Shell 和 WSL 信号、DNS 数组解析、单项重测与脱敏复制。见[交付报告及明暗截图](../reports/2026-12-17-environment-check-muyu-parity.md)。
