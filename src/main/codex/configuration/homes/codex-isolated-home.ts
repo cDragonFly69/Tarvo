@@ -71,7 +71,7 @@ export function prepareTavroIsolatedCodexHomeForLaunch(options?: {
   }
   syncIsolatedCodexHomeFiles(sourceHome, targetHome)
   try {
-    syncSystemCodexResourcesIntoManagedHome(targetHome)
+    syncSystemCodexResourcesIntoManagedHome(targetHome, sourceHome)
   } catch (error) {
     console.warn('[codex-isolated-home] Could not sync Codex user resources:', error)
   }

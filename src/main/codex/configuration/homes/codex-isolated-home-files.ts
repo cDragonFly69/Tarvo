@@ -121,6 +121,7 @@ export function readSyncState(): IsolatedHomeSyncState {
 
 export function writeSyncState(state: IsolatedHomeSyncState): void {
   try {
+    // writeFileAtomically publishes a unique sibling temp file, then renames it over the state file.
     writeFileAtomically(getSyncStatePath(), `${JSON.stringify(state, null, 2)}\n`, {
       mode: 0o600
     })
@@ -129,19 +130,36 @@ export function writeSyncState(state: IsolatedHomeSyncState): void {
   }
 }
 
-export function readRegularSourceFile(filePath: string): string | null {
+export type RegularSourceFileObservation =
+  | { kind: 'present'; contents: string }
+  | { kind: 'absent' }
+  | { kind: 'indeterminate' }
+
+export function observeRegularSourceFile(filePath: string): RegularSourceFileObservation {
   try {
     const info = lstatSync(filePath)
-    if (!info.isFile()) {
-      return null
+    if (!info.isFile() || info.isSymbolicLink()) {
+      return { kind: 'indeterminate' }
     }
-    return readFileSync(filePath, 'utf-8')
+    try {
+      return { kind: 'present', contents: readFileSync(filePath, 'utf-8') }
+    } catch (error) {
+      return isDefinitiveAbsence(error) ? { kind: 'absent' } : { kind: 'indeterminate' }
+    }
   } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
-      console.warn('[codex-isolated-home] Could not read shared Codex file:', filePath)
-    }
-    return null
+    return isDefinitiveAbsence(error) ? { kind: 'absent' } : { kind: 'indeterminate' }
   }
+}
+
+export function readRegularSourceFile(filePath: string): string | null {
+  const observation = observeRegularSourceFile(filePath)
+  if (observation.kind === 'present') {
+    return observation.contents
+  }
+  if (observation.kind === 'indeterminate') {
+    console.warn('[codex-isolated-home] Could not read shared Codex file:', filePath)
+  }
+  return null
 }
 
 /** Reads a managed file in the isolated home; a symlink there is dropped rather than followed. */
@@ -188,4 +206,20 @@ export function writeIsolatedManagedFile(
   }
   writeFileAtomically(filePath, contents, { mode })
   return true
+}
+
+export function removeIsolatedManagedFile(filePath: string): boolean {
+  try {
+    const info = lstatSync(filePath)
+    if (info.isSymbolicLink()) {
+      return removeLinkEntrySync(filePath)
+    }
+    if (!info.isFile()) {
+      return false
+    }
+    unlinkSync(filePath)
+    return true
+  } catch {
+    return false
+  }
 }

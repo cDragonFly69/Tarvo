@@ -20,6 +20,8 @@ Tavro 现在会为所有未指定独立托管账号的 Codex 会话分配自己�
 
 **隔离历史可恢复，旧历史向下兼容。** 会话扫描根、文件解析器、使用量统计、清理、CLI 会话候选与可信恢复目录都已纳入隔离目录，同时保留对旧默认目录历史的只读扫描；恢复旧会话时会把对应 rollout 复制到隔离目录而不是硬链接，终端恢复、结构化恢复和会话历史采纳都改写到隔离目录，原始旧历史保持可读且不被修改。相关改动位于 `src/main/ai-vault/discovery/session-scanner-roots.ts`、`src/main/native-chat/session-file-resolver.ts`、`src/main/codex/history/resume/` 等文件。
 
+**审查发现的边界问题已全部加固。** CC Switch 的 `codex/system` 订阅路径现在也指向隔离目录，原生账号识别与模型目录指纹保持一致，恢复会话不会再向默认目录写入 rollout。旧会话迁移只接受系统默认目录、旧共享镜像或隔离目录本身，明确拒绝托管账号与 WSL 来源。系统默认隔离模式下迁移异常或无法映射会直接失败，不再回退到共享默认目录启动。不可信托管账号的只读回退改为返回隔离目录；资源同步使用指定的源目录；并发创建相同符号链接遇到 `EEXIST` 时先确认目标一致再接受；登出或隔离 `auth.json` 损坏时会相应清理并从源自愈。
+
 **问题已登记。** 现象、根因、修复方案、回归测试与永久防回归约束已写入 `docs/bug-checklist.md` 的 `BUG-054`，并关联 `BUG-018`。
 
 ## 3. 没做完什么
@@ -34,36 +36,35 @@ Tavro 现在会为所有未指定独立托管账号的 Codex 会话分配自己�
 
 ### 测试
 
-使用仓库工具链中的 Node `24.22.3` 与本地 Vitest 5.1.0，运行新增回归与相关既有测试共 9 个文件、55 项用例，全部通过。完整输出见 [vitest-targeted.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/vitest-targeted.txt)。
+使用仓库工具链中的 Node `24.22.3` 与本地 Vitest 5.1.0，通过仓库统一的 Vitest 运行器执行新增回归与相关既有测试共 14 个文件、68 项用例，全部通过。完整输出见 [vitest-targeted.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/vitest-targeted.txt)。
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin:$PATH"
-node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts \
-  src/main/codex/configuration/homes/codex-isolated-home.test.ts \
-  src/main/codex/configuration/homes/codex-isolated-session-launch.test.ts \
-  src/main/codex-accounts/runtime-home/credentials/runtime-home-system-default-snapshot.test.ts \
-  src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.test.ts \
-  src/main/codex-accounts/runtime-home/legacy-host/runtime-home-legacy-migration.test.ts \
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
+  src/main/codex/configuration/homes \
+  src/main/codex-accounts/runtime-home \
+  src/main/codex/history/resume/codex-session-resume-home.test.ts \
   src/main/codex/structured/turns/codex-project-context-isolation.test.ts \
   src/main/ai-vault/discovery/session-scanner-root-aliases.test.ts \
-  src/main/codex/history/resume/codex-session-resume-home.test.ts \
-  src/main/codex/configuration/homes/sta-4823-shared-state-survives-a-failed-read.test.ts \
+  src/main/cc-switch/cc-switch-subscription.test.ts \
+  src/main/cc-switch/cc-switch-session-policy.test.ts \
+  src/main/bots/bot-worker-routes.test.ts \
   --maxWorkers=2
 ```
 
-其中新增的 8 项用例验证了系统默认启动返回权限 `0700` 的隔离目录、共享登录态与配置且不复制或软链会话文件、合法 token 刷新写回与损坏凭据保护、禁止符号链接穿越、普通 Codex 与 Bot Worker 启动注入隔离 `CODEX_HOME`、旧记录强制隔离、扫描器同时发现隔离与旧历史并解析恢复，以及旧会话复制而非硬链接恢复。
+新增的 16 项用例覆盖首次交付的隔离目录、共享凭据与配置、符号链接防护、启动注入、扫描恢复与复制迁移，也覆盖审查加固的 CC Switch `codex/system` 路径与指纹一致、托管账号/WSL 来源防劫持、迁移失败 fail-closed 不回退默认目录、不可信托管账号只读回退、`sourceCodexHome` 透传、登出清理与损坏凭据自愈，以及并发 EEXIST 符号链接接受和状态文件临时文件原子 rename。
 
 ### 类型检查与静态检查
 
-- Node 类型检查与 Web 类型检查在 `--composite false` 下均退出 0，完整输出见 [typecheck.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/typecheck.txt)。
-- 全部 29 个改动或新增 TypeScript 文件通过 `oxfmt --check` 与 `oxlint --deny-warnings`，完整输出见 [format-lint.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/format-lint.txt)。
+- Node 类型检查与 Web 类型检查均退出 0，完整输出见 [typecheck.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/typecheck.txt)。
+- 相对基线 `5760257c7` 的 37 个改动或新增 TypeScript/Markdown 文件通过 `oxfmt --check`，35 个改动或新增 TypeScript 文件通过 `oxlint --deny-warnings`，完整输出见 [format-lint.txt](assets/2026-12-17-isolate-tavro-codex-sessions/verification/format-lint.txt)。
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin:$PATH"
-node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.node.json --composite false
-node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --composite false
-git ls-files --modified --others --exclude-standard | rg '\.ts$' | xargs node_modules/.bin/oxfmt --check
-git ls-files --modified --others --exclude-standard | rg '\.ts$' | xargs node_modules/.bin/oxlint --deny-warnings
+node_modules/.bin/tsc -p config/tsconfig.node.json --noEmit
+node_modules/.bin/tsc -p config/tsconfig.tc.web.json --noEmit --composite false --declaration false
+git diff --name-only --diff-filter=ACMR 5760257c7 -- '*.ts' '*.md' | xargs node_modules/.bin/oxfmt --check
+git diff --name-only --diff-filter=ACMR 5760257c7 -- '*.ts' | xargs node_modules/.bin/oxlint --deny-warnings
 ```
 
 ### 未包含的验证
@@ -81,19 +82,18 @@ git ls-files --modified --others --exclude-standard | rg '\.ts$' | xargs node_mo
 ```sh
 cd /Users/dragonfly/tavro/workspaces/Tavro/fix-isolate-tavro-codex-sessions
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin:$PATH"
-node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts \
-  src/main/codex/configuration/homes/codex-isolated-home.test.ts \
-  src/main/codex/configuration/homes/codex-isolated-session-launch.test.ts \
-  src/main/codex-accounts/runtime-home/credentials/runtime-home-system-default-snapshot.test.ts \
-  src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.test.ts \
-  src/main/codex-accounts/runtime-home/legacy-host/runtime-home-legacy-migration.test.ts \
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
+  src/main/codex/configuration/homes \
+  src/main/codex-accounts/runtime-home \
+  src/main/codex/history/resume/codex-session-resume-home.test.ts \
   src/main/codex/structured/turns/codex-project-context-isolation.test.ts \
   src/main/ai-vault/discovery/session-scanner-root-aliases.test.ts \
-  src/main/codex/history/resume/codex-session-resume-home.test.ts \
-  src/main/codex/configuration/homes/sta-4823-shared-state-survives-a-failed-read.test.ts \
+  src/main/cc-switch/cc-switch-subscription.test.ts \
+  src/main/cc-switch/cc-switch-session-policy.test.ts \
+  src/main/bots/bot-worker-routes.test.ts \
   --maxWorkers=2
-node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.node.json --composite false
-node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --composite false
+node_modules/.bin/tsc -p config/tsconfig.node.json --noEmit
+node_modules/.bin/tsc -p config/tsconfig.tc.web.json --noEmit --composite false --declaration false
 ```
 
 ## 7. 参考
@@ -102,7 +102,8 @@ node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --c
 - 隔离目录实现：`src/main/codex/configuration/homes/codex-isolated-home.ts`、`codex-isolated-home-sync.ts`、`codex-isolated-home-files.ts`
 - 启动路由：`src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts`、`src/main/codex/structured/launch/codex-structured-launch-resolution.ts`
 - 历史扫描与恢复：`src/main/ai-vault/discovery/session-scanner-roots.ts`、`src/main/native-chat/session-file-resolver.ts`、`src/main/codex/history/resume/codex-isolated-session-resume.ts`、`src/main/codex/history/resume/codex-resume-rollout-install.ts`
-- 回归测试：`src/main/codex/configuration/homes/codex-isolated-home.test.ts`、`src/main/codex/configuration/homes/codex-isolated-session-launch.test.ts`
+- 回归测试：`src/main/codex/configuration/homes/codex-isolated-home.test.ts`、`codex-isolated-session-launch.test.ts`、`codex-isolated-home-hardening.test.ts`、`codex-isolated-home-race.test.ts`
+- 审查加固：`src/main/cc-switch/cc-switch-subscription-home.ts`、`cc-switch-native-account.ts`、`src/main/codex/history/resume/codex-isolated-session-resume.ts`、`codex-session-resume-launch-preparation.ts`、`codex-ai-vault-session-resume.ts`、`src/main/codex/configuration/homes/codex-isolated-home-sync.ts`
 - 呈现规范：`docs/reporting.md`
 
 ---

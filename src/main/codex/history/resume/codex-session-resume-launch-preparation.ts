@@ -114,7 +114,15 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
           if (error instanceof ManagedCodexHomeTemporarilyUnavailableError) {
             throw error
           }
-          // Failed migration can still resume from the verified origin home.
+          if (systemDefaultIsolated) {
+            // Fail closed: a failed migration must never resume on the shared ~/.codex home.
+            console.warn(
+              '[codex-session-resume] Legacy rollout migration failed; refusing shared-home launch:',
+              error
+            )
+            throw error
+          }
+          // Failed migration can still resume from the verified origin home outside system-default isolation.
           console.warn(
             '[codex-session-resume] Legacy rollout migration failed; using origin home:',
             error
@@ -135,6 +143,15 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
             : migrated.useRealCodexHome
               ? systemHomePath
               : sessionSource.homePath
+        if (
+          systemDefaultIsolated &&
+          normalizeRuntimePathForComparison(resumeHome) ===
+            normalizeRuntimePathForComparison(systemHomePath)
+        ) {
+          throw new Error(
+            'Tavro refused to resume this Codex session on the shared ~/.codex home while isolation is active.'
+          )
+        }
         if (isTavroIsolatedCodexHomePath(resumeHome)) {
           prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
         }

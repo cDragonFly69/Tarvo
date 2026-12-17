@@ -138,7 +138,43 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
     writeFileSync(join(isolatedHome(), 'auth.json'), '{not valid json')
     prepareTavroIsolatedCodexHomeForLaunch()
     expect(readFileSync(join(getSystemCodexHomePath(), 'auth.json'), 'utf8')).toBe(refreshed)
-    expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe('{not valid json')
+    expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(refreshed)
+  })
+
+  it('clears isolated auth after ~/.codex logout and restores it on the next login', () => {
+    seedSystemHome()
+    prepareTavroIsolatedCodexHomeForLaunch()
+    expect(existsSync(join(isolatedHome(), 'auth.json'))).toBe(true)
+
+    rmSync(join(getSystemCodexHomePath(), 'auth.json'), { force: true })
+    prepareTavroIsolatedCodexHomeForLaunch()
+    expect(existsSync(join(isolatedHome(), 'auth.json'))).toBe(false)
+
+    const relogin = createCodexAuthJson('system@example.com', 'acct-system', 'refresh-3', 3_000)
+    writeFileSync(join(getSystemCodexHomePath(), 'auth.json'), relogin)
+    prepareTavroIsolatedCodexHomeForLaunch()
+    expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(relogin)
+  })
+
+  it('uses options.sourceCodexHome for shared files and resources', () => {
+    seedSystemHome()
+    const sourceHome = join(testState.userDataDir, 'alternate-codex')
+    mkdirSync(join(sourceHome, 'skills', 'alt'), { recursive: true })
+    writeFileSync(join(sourceHome, 'skills', 'alt', 'SKILL.md'), '# alt skill\n')
+    const altAuth = createCodexAuthJson('alt@example.com', 'acct-alt', 'alt-refresh', 5_000)
+    writeFileSync(join(sourceHome, 'auth.json'), altAuth)
+    writeFileSync(join(sourceHome, 'config.toml'), 'model = "alt-model"\n')
+    writeFileSync(join(sourceHome, 'AGENTS.md'), '# Alt instructions\n')
+
+    prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: sourceHome })
+
+    expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(altAuth)
+    expect(readFileSync(join(isolatedHome(), 'config.toml'), 'utf8')).toBe('model = "alt-model"\n')
+    expect(readFileSync(join(isolatedHome(), 'AGENTS.md'), 'utf8')).toBe('# Alt instructions\n')
+    expect(readFileSync(join(isolatedHome(), 'skills', 'alt', 'SKILL.md'), 'utf8')).toBe(
+      '# alt skill\n'
+    )
+    expect(existsSync(join(isolatedHome(), 'skills', 'demo'))).toBe(false)
   })
 
   it('removes forbidden session symlinks and refuses to follow a symlinked auth target', () => {

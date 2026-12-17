@@ -1,8 +1,8 @@
-$ node_modules/.bin/oxfmt --check <changed TS and docs files>
+$ node_modules/.bin/oxfmt --check <all changed TS and docs files vs 5760257c7>
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 11ms on 31 files using 14 threads.
+Finished in 9ms on 37 files using 14 threads.
 OXFMT_EXIT:0
-$ node_modules/.bin/oxlint --deny-warnings <changed TS files>
+$ node_modules/.bin/oxlint --deny-warnings <all changed TS files vs 5760257c7>
 OXLINT_EXIT:0

@@ -1,4 +1,4 @@
-$ node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.node.json --composite false
+$ node_modules/.bin/tsc -p config/tsconfig.node.json --noEmit
 NODE_TSC_EXIT:0
-$ node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --composite false
+$ node_modules/.bin/tsc -p config/tsconfig.tc.web.json --noEmit --composite false --declaration false
 WEB_TSC_EXIT:0
