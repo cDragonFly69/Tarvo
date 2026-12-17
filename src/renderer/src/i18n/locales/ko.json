@@ -27298,6 +27298,34 @@
     "openDiff": "차이 열기"
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "탭 닫기",
+        "actionReopen": "대화 보기 / 세션 다시 열기",
+        "actionReturn": "{{name}}(으)로 돌아가기",
+        "descCompleted": "결과가 봇에 보고되었습니다. 리소스 확보를 위해 자동으로 닫혔습니다.",
+        "descFailed": "오류 세부 정보가 봇과 오른쪽 작업 카드에 동기화되었습니다.",
+        "descStopped": "기록과 워크스페이스 변경 사항은 유지됩니다.",
+        "elapsed": "소요 시간 {{duration}}",
+        "metaExecutor": "실행자",
+        "metaStatus": "상태",
+        "metaTask": "작업",
+        "metaUsage": "사용량 및 캐시",
+        "metaWorkspace": "워크스페이스",
+        "statusCompleted": "완료됨",
+        "statusFailed": "실패",
+        "statusStopped": "중지됨",
+        "titleCompleted": "하위 세션이 완료되어 보관되었습니다",
+        "titleFailed": "하위 세션이 오류로 종료되어 닫혔습니다",
+        "titleStopped": "하위 세션이 중지되어 닫혔습니다",
+        "usageCacheRead": "캐시 읽기 {{value}} tok",
+        "usageCacheWrite": "캐시 쓰기 {{value}} tok",
+        "usageInput": "입력 {{value}} tok",
+        "usageOutput": "출력 {{value}} tok",
+        "usageTotal": "총 사용량 {{total}} tok",
+        "usageTotalWithCache": "총 사용량 {{total}} tok · 캐시 적중 {{percent}}%"
+      }
+    },
     "deepLink": {
       "missing": "이 대화는 이 컴퓨터에서 열려 있지 않습니다."
     },

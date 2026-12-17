@@ -1696,6 +1696,14 @@
     "dispatches": {
       "attention_one": "{{count}} awaiting approval",
       "attention_other": "{{count}} awaiting approval",
+      "closed": {
+        "descCompleted": "The result was reported to the bot. It was closed automatically to free resources.",
+        "descFailed": "The error details were synced to the bot and the item card on the right.",
+        "descStopped": "The transcript and workspace changes are still kept.",
+        "titleCompleted": "Subsession completed and archived",
+        "titleFailed": "Subsession ended with an error and was closed",
+        "titleStopped": "Subsession stopped and closed"
+      },
       "more_one": "Show {{count}} more",
       "more_other": "Show {{count}} more",
       "workers_one": "Workers {{count}}",
@@ -3855,9 +3863,7 @@
   },
   "sidebar": {
     "accountQuota": {
-      "monthlyLabel": "Mo",
-      "shortLabel": "5h",
-      "weeklyLabel": "Wk"
+      "monthlyLabel": "Mo"
     },
     "accountSwitcher": {
       "active": "Active",

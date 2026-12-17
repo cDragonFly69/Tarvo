@@ -6,6 +6,7 @@ import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-c
 import type { Bot } from '../../../../../shared/bot-types'
 import type { WorkerAutoCloseState } from '../../../../../shared/orchestration/workers/worker-auto-close'
 import { BannerLiveRegion } from '../../terminal-pane/appearance/pane-top-banner/PaneTopWarningBanner'
+import type { SubsessionClosedOutcome } from './subsession-closed-model'
 import { workerAutoCloseCopy } from '../../terminal-pane/worker-lifetime/worker-auto-close-banner'
 import { useNativeChatWorkerAutoClose } from '../../native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
 import type { NativeChatStructuredViewProps } from '../../native-chat/native-chat-view-types'
@@ -100,10 +101,45 @@ export function SubsessionLifecyclePill({
   )
 }
 
+export function SubsessionClosedPill({
+  outcome
+}: {
+  outcome: SubsessionClosedOutcome
+}): React.JSX.Element {
+  const t = useTranslate()
+  const label =
+    outcome === 'completed'
+      ? t('bots.dispatches.closed.statusCompleted', 'Completed')
+      : outcome === 'stopped'
+        ? t('bots.dispatches.closed.statusStopped', 'Stopped')
+        : t('bots.dispatches.closed.statusFailed', 'Failed')
+  const dotClassName =
+    outcome === 'completed'
+      ? 'bg-status-success'
+      : outcome === 'stopped'
+        ? 'bg-subsession-status-kept'
+        : 'bg-destructive'
+  return (
+    <span
+      data-bot-subsession-lifecycle="closed"
+      data-bot-subsession-closed-outcome={outcome}
+      className="inline-flex h-6 min-w-0 shrink items-center gap-1 rounded-full border border-subsession-pill-border bg-subsession-pill-background px-2 text-2xs font-medium text-subsession-pill-foreground"
+    >
+      <span
+        data-bot-subsession-status-dot={outcome}
+        className={`size-1.5 shrink-0 rounded-full ${dotClassName}`}
+        aria-hidden="true"
+      />
+      <span className="min-w-0 truncate">{label}</span>
+    </span>
+  )
+}
+
 export type BotSubsessionUnifiedHeaderViewProps = {
   bot: Bot
   origin: BotReturnOrigin | null
   state: WorkerAutoCloseState | null
+  closedOutcome?: SubsessionClosedOutcome | null
   nowMs: number
   environmentId?: string | null
   onKeepOpen: () => void
@@ -117,6 +153,7 @@ export function BotSubsessionUnifiedHeaderView({
   bot,
   origin,
   state,
+  closedOutcome = null,
   nowMs,
   environmentId = null,
   onKeepOpen,
@@ -170,13 +207,17 @@ export function BotSubsessionUnifiedHeaderView({
           ) : null}
         </div>
         <div className="flex min-w-0 items-center gap-1.5 @max-[520px]:gap-1">
-          <SubsessionLifecyclePill
-            state={state}
-            nowMs={nowMs}
-            environmentId={environmentId}
-            onKeepOpen={onKeepOpen}
-          />
-          {state ? (
+          {closedOutcome ? (
+            <SubsessionClosedPill outcome={closedOutcome} />
+          ) : (
+            <SubsessionLifecyclePill
+              state={state}
+              nowMs={nowMs}
+              environmentId={environmentId}
+              onKeepOpen={onKeepOpen}
+            />
+          )}
+          {(state || closedOutcome) && actions ? (
             <span
               data-bot-subsession-separator=""
               aria-hidden="true"

@@ -27109,6 +27109,34 @@
     "terminalUnverifiable": "Tavro konnte nicht prüfen, ob die WSL-Distribution {{distro}} läuft, und hat dieses Terminal daher nicht gestartet. Starte die Distribution und versuche es dann erneut."
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "Tab schließen",
+        "actionReopen": "Verlauf anzeigen / Sitzung wieder öffnen",
+        "actionReturn": "Zurück zu {{name}}",
+        "descCompleted": "Das Ergebnis wurde an den Bot gemeldet. Die Sitzung wurde automatisch geschlossen, um Ressourcen freizugeben.",
+        "descFailed": "Die Fehlerdetails wurden an den Bot und die Aufgabenkarte rechts synchronisiert.",
+        "descStopped": "Verlauf und Änderungen im Arbeitsbereich bleiben erhalten.",
+        "elapsed": "Dauer {{duration}}",
+        "metaExecutor": "Ausführung",
+        "metaStatus": "Status",
+        "metaTask": "Aufgabe",
+        "metaUsage": "Nutzung & Cache",
+        "metaWorkspace": "Arbeitsbereich",
+        "statusCompleted": "Abgeschlossen",
+        "statusFailed": "Fehlgeschlagen",
+        "statusStopped": "Gestoppt",
+        "titleCompleted": "Untersitzung abgeschlossen und archiviert",
+        "titleFailed": "Untersitzung mit Fehler beendet und geschlossen",
+        "titleStopped": "Untersitzung gestoppt und geschlossen",
+        "usageCacheRead": "Cache-Lesen {{value}} tok",
+        "usageCacheWrite": "Cache-Schreiben {{value}} tok",
+        "usageInput": "Eingabe {{value}} tok",
+        "usageOutput": "Ausgabe {{value}} tok",
+        "usageTotal": "Gesamt {{total}} tok",
+        "usageTotalWithCache": "Gesamt {{total}} tok · Cache-Treffer {{percent}}%"
+      }
+    },
     "activity": {
       "title": "Aktivität",
       "waitsOnBackground": "Wartet auf seine Hintergrundaufgabe"

@@ -27476,6 +27476,34 @@
     "terminalUnverifiable": "Tavro, WSL dağıtımı {{distro}} öğesinin çalışıp çalışmadığını denetleyemediği için bu terminali başlatmadı. Dağıtımı başlatıp yeniden deneyin."
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "Sekmeyi kapat",
+        "actionReopen": "Dökümü görüntüle / Oturumu yeniden aç",
+        "actionReturn": "{{name}} botuna dön",
+        "descCompleted": "Sonuç bota bildirildi. Kaynakları serbest bırakmak için otomatik olarak kapatıldı.",
+        "descFailed": "Hata ayrıntıları bota ve sağdaki görev kartına eşitlendi.",
+        "descStopped": "Döküm ve çalışma alanı değişiklikleri korunur.",
+        "elapsed": "Süre {{duration}}",
+        "metaExecutor": "Yürütücü",
+        "metaStatus": "Durum",
+        "metaTask": "Görev",
+        "metaUsage": "Kullanım ve önbellek",
+        "metaWorkspace": "Çalışma alanı",
+        "statusCompleted": "Tamamlandı",
+        "statusFailed": "Başarısız",
+        "statusStopped": "Durduruldu",
+        "titleCompleted": "Alt oturum tamamlandı ve arşivlendi",
+        "titleFailed": "Alt oturum hatayla sonlandı ve kapatıldı",
+        "titleStopped": "Alt oturum durduruldu ve kapatıldı",
+        "usageCacheRead": "Önbellek okuma {{value}} tok",
+        "usageCacheWrite": "Önbellek yazma {{value}} tok",
+        "usageInput": "Giriş {{value}} tok",
+        "usageOutput": "Çıkış {{value}} tok",
+        "usageTotal": "Toplam {{total}} tok",
+        "usageTotalWithCache": "Toplam {{total}} tok · Önbellek isabeti {{percent}}%"
+      }
+    },
     "activity": {
       "title": "Etkinlik",
       "completed": "Tamamlandı",

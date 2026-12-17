@@ -26932,6 +26932,34 @@
     "terminalUnverifiable": "Tavro 無法確認 WSL 發行版 {{distro}} 是否正在執行，因此沒有啟動此終端機。請啟動該發行版後重試。"
   },
   "bots": {
+    "dispatches": {
+      "closed": {
+        "actionCloseTab": "關閉分頁",
+        "actionReopen": "查看完整記錄 / 重新開啟會話",
+        "actionReturn": "返回 {{name}}",
+        "descCompleted": "結果已回報給對應 Bot，為釋放資源按規則自動關閉。",
+        "descFailed": "錯誤詳情已同步至對應 Bot 與右側任務卡片。",
+        "descStopped": "歷史記錄與工作區變更仍保留。",
+        "elapsed": "耗時 {{duration}}",
+        "metaExecutor": "執行器",
+        "metaStatus": "狀態",
+        "metaTask": "任務",
+        "metaUsage": "用量與快取",
+        "metaWorkspace": "工作區",
+        "statusCompleted": "已完成",
+        "statusFailed": "異常結束",
+        "statusStopped": "已停止",
+        "titleCompleted": "子會話已完成並自動歸檔",
+        "titleFailed": "子會話因異常結束並已關閉",
+        "titleStopped": "子會話已停止並關閉",
+        "usageCacheRead": "快取讀取 {{value}} tok",
+        "usageCacheWrite": "快取寫入 {{value}} tok",
+        "usageInput": "輸入 {{value}} tok",
+        "usageOutput": "輸出 {{value}} tok",
+        "usageTotal": "總用量 {{total}} tok",
+        "usageTotalWithCache": "總用量 {{total}} tok · 快取命中 {{percent}}%"
+      }
+    },
     "whoCanAsk": {
       "caption": "誰可以提問"
     },
