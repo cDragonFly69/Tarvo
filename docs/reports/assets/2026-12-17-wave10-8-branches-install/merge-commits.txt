@@ -1,0 +1,25 @@
+=== merge commits (git log --oneline --merges 5760257c7..HEAD) ===
+8d9f23a05 Merge commit '7b27fed26a1eb649f68688728c42f41a66fd391a' into cDragonFly69/rust-all-fixes-and-perf-integration
+c80d76994 Merge commit '0001a8737cc71e172f99a183fc255b2c9a39b061' into cDragonFly69/rust-all-fixes-and-perf-integration
+ffac52da9 Merge commit 'efdad4fe43809cd9338b8341f757233898fda0de' into cDragonFly69/rust-all-fixes-and-perf-integration
+2446233c7 Merge commit 'bb9411d4439a50cfbeac0cbb3faeda94c6f29430' into cDragonFly69/rust-all-fixes-and-perf-integration
+50673a56e Merge commit 'd6412c1393f46fbfb3940c939a685e00afb93db5' into cDragonFly69/rust-all-fixes-and-perf-integration
+ce786246a Merge commit '3d87a0696649ced8306c56dce68c329ea1ff332f' into cDragonFly69/rust-all-fixes-and-perf-integration
+4276ab9cd Merge commit '7ec32b72df0e0adbb928ada76c063dc2ffdb76f3' into cDragonFly69/rust-all-fixes-and-perf-integration
+f90c9e3e7 Merge commit '6bb7547e72d1716ac365d642d3b496de36662a2e' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+=== follow-up commits ===
+19a6306af fix(packaging): copy pg and mysql2 for the TCode database worker
+feeed1893 fix(i18n): keep branch runtime catalog keys while covering en.json
+e52d2ae0f chore(i18n): resync runtime English catalog after wave10 merges
+7b27fed26 feat(proxy): download and install agent CLIs in-app through the proxy
+0001a8737 feat(sidebar): show account card only when accounts are added
+efdad4fe4 fix(codex): harden isolated CODEX_HOME review findings (BUG-054)
+069ef6f6f fix(codex): isolate all Tavro-started Codex sessions (BUG-054)
+d6412c139 fix(perf): harden window engagement, reduced motion, and evidence gates
+bb9411d44 fix(native-chat): harden activity summary edge cases
+68e60cbed perf: pause idle animations and trim worker and chat memory
+83b55d44a feat(native-chat): merge activity summary and collapse live preview
+3d87a0696 fix(bots): default look-around off and warn about quota use
+7ec32b72d feat(tcode): restore OpenIDEA editor parity with database explorer and themes
+6bb7547e7 feat(environment): align local diagnostics with Muyu 2.1.14 and add private reports and scoped retries
