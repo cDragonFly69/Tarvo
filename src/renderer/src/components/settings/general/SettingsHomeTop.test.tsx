@@ -1,0 +1,86 @@
+// @vitest-environment happy-dom
+
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { setRendererUiLanguage } from '@/i18n/i18n'
+import { useAppStore } from '@/store'
+import { SettingsHomeTop } from './SettingsHomeTop'
+
+function installUpdaterApi() {
+  const check = vi.fn().mockResolvedValue(undefined)
+  Object.assign(window, {
+    api: {
+      preflight: {},
+      updater: {
+        getVersion: vi.fn().mockResolvedValue('1.5.0'),
+        check,
+        download: vi.fn().mockResolvedValue(undefined),
+        quitAndInstall: vi.fn().mockResolvedValue(undefined)
+      }
+    }
+  })
+  return { check }
+}
+
+function countOccurrences(text: string, needle: string): number {
+  return text.split(needle).length - 1
+}
+
+beforeEach(() => {
+  installUpdaterApi()
+  useAppStore.setState({
+    tavroProfileAuthStatus: {
+      activeProfileId: 'local-default',
+      configured: true,
+      state: 'local',
+      persistence: 'none'
+    },
+    fetchTavroProfileAuthStatus: vi.fn().mockResolvedValue(undefined),
+    forceCheckAgentCliUpdates: vi.fn().mockResolvedValue(undefined)
+  } as never)
+})
+
+afterEach(async () => {
+  cleanup()
+  await setRendererUiLanguage('en')
+  useAppStore.setState(useAppStore.getInitialState(), true)
+})
+
+describe('SettingsHomeTop update center', () => {
+  it('opens the update center inline on the page without a modal overlay or duplicate title', async () => {
+    const { check } = installUpdaterApi()
+    const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
+    useAppStore.setState({ forceCheckAgentCliUpdates } as never)
+    const { container } = render(
+      <TooltipProvider>
+        <SettingsHomeTop />
+      </TooltipProvider>
+    )
+    const entry = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-settings-row]')
+    ).find((row) => row.textContent?.includes('更新中心'))
+    expect(entry).toBeDefined()
+
+    await act(async () => {
+      fireEvent.click(entry!)
+    })
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-settings-update-center-card] [data-agent-cli-update-center]')
+      ).not.toBeNull()
+    )
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull()
+    expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
+    const center = document.querySelector('[data-agent-cli-update-center]')!
+    expect(countOccurrences(center.textContent ?? '', '更新中心')).toBe(1)
+    expect(check).toHaveBeenCalledWith({})
+    expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
+
+    await act(async () => {
+      fireEvent.click(entry!)
+    })
+    expect(document.querySelector('[data-settings-update-center-card]')).toBeNull()
+  })
+})

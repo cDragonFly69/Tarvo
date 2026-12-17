@@ -1,0 +1,269 @@
+{
+  "generatedAt": "2026-12-17T03:22:40.937Z",
+  "results": [
+    {
+      "name": "sidebar-menu-update-popover",
+      "theme": "light",
+      "fixtureState": "ready",
+      "card": {
+        "x": 49,
+        "y": 192,
+        "width": 358,
+        "height": 409,
+        "top": 192,
+        "right": 407,
+        "bottom": 601,
+        "left": 49
+      },
+      "popover": {
+        "x": 48,
+        "y": 191,
+        "width": 360,
+        "height": 411,
+        "top": 191,
+        "right": 408,
+        "bottom": 602,
+        "left": 48
+      },
+      "settingsCard": null,
+      "popoverRole": "region",
+      "popoverHasRegionLabel": true,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": null,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 528,
+        "height": 680
+      }
+    },
+    {
+      "name": "sidebar-menu-update-popover",
+      "theme": "dark",
+      "fixtureState": "ready",
+      "card": {
+        "x": 49,
+        "y": 192,
+        "width": 358,
+        "height": 409,
+        "top": 192,
+        "right": 407,
+        "bottom": 601,
+        "left": 49
+      },
+      "popover": {
+        "x": 48,
+        "y": 191,
+        "width": 360,
+        "height": 411,
+        "top": 191,
+        "right": 408,
+        "bottom": 602,
+        "left": 48
+      },
+      "settingsCard": null,
+      "popoverRole": "region",
+      "popoverHasRegionLabel": true,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": null,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 528,
+        "height": 680
+      }
+    },
+    {
+      "name": "sidebar-icon-update-popover",
+      "theme": "light",
+      "fixtureState": "ready",
+      "card": {
+        "x": 9,
+        "y": 196,
+        "width": 358,
+        "height": 409,
+        "top": 196,
+        "right": 367,
+        "bottom": 605,
+        "left": 9
+      },
+      "popover": {
+        "x": 8,
+        "y": 195,
+        "width": 360,
+        "height": 411,
+        "top": 195,
+        "right": 368,
+        "bottom": 606,
+        "left": 8
+      },
+      "settingsCard": null,
+      "popoverRole": "region",
+      "popoverHasRegionLabel": true,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": null,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 528,
+        "height": 680
+      }
+    },
+    {
+      "name": "sidebar-icon-update-popover",
+      "theme": "dark",
+      "fixtureState": "ready",
+      "card": {
+        "x": 9,
+        "y": 196,
+        "width": 358,
+        "height": 409,
+        "top": 196,
+        "right": 367,
+        "bottom": 605,
+        "left": 9
+      },
+      "popover": {
+        "x": 8,
+        "y": 195,
+        "width": 360,
+        "height": 411,
+        "top": 195,
+        "right": 368,
+        "bottom": 606,
+        "left": 8
+      },
+      "settingsCard": null,
+      "popoverRole": "region",
+      "popoverHasRegionLabel": true,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": null,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 528,
+        "height": 680
+      }
+    },
+    {
+      "name": "settings-inline-update-card",
+      "theme": "light",
+      "fixtureState": "ready",
+      "card": {
+        "x": 51,
+        "y": 818,
+        "width": 718,
+        "height": 409,
+        "top": 818,
+        "right": 769,
+        "bottom": 1227,
+        "left": 51
+      },
+      "popover": null,
+      "settingsCard": {
+        "x": 50,
+        "y": 817,
+        "width": 720,
+        "height": 411,
+        "top": 817,
+        "right": 770,
+        "bottom": 1228,
+        "left": 50
+      },
+      "popoverRole": null,
+      "popoverHasRegionLabel": false,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": true,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 828,
+        "height": 1276
+      }
+    },
+    {
+      "name": "settings-inline-update-card",
+      "theme": "dark",
+      "fixtureState": "ready",
+      "card": {
+        "x": 51,
+        "y": 818,
+        "width": 718,
+        "height": 409,
+        "top": 818,
+        "right": 769,
+        "bottom": 1227,
+        "left": 51
+      },
+      "popover": null,
+      "settingsCard": {
+        "x": 50,
+        "y": 817,
+        "width": 720,
+        "height": 411,
+        "top": 817,
+        "right": 770,
+        "bottom": 1228,
+        "left": 50
+      },
+      "popoverRole": null,
+      "popoverHasRegionLabel": false,
+      "dialogCount": 0,
+      "dialogOverlayCount": 0,
+      "fixedFullViewportCount": 0,
+      "titleCount": 1,
+      "hasCheckButton": true,
+      "hasLastChecked": true,
+      "hasViewInSettings": true,
+      "hasProducts": true,
+      "hasVersions": true,
+      "inlineInsideSettingsCard": true,
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 828,
+        "height": 1276
+      }
+    }
+  ]
+}

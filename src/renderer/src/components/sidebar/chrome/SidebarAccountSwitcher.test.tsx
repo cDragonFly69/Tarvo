@@ -102,6 +102,22 @@ function installUpdaterApi(overrides: { check?: () => Promise<unknown> } = {}) {
   return { updater, check }
 }
 
+function countOccurrences(text: string, needle: string): number {
+  return text.split(needle).length - 1
+}
+
+function expectAnchoredUpdateCenter() {
+  const center = document.querySelector('[data-agent-cli-update-center]')!
+  expect(center).not.toBeNull()
+  expect(document.querySelector('[data-update-center-popover]')).not.toBeNull()
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+  expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull()
+  expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
+  expect(document.querySelectorAll('[data-agent-cli-update-center]')).toHaveLength(1)
+  expect(countOccurrences(center.textContent ?? '', '更新中心')).toBe(1)
+  return center
+}
+
 async function openUpdateCenterFromMenu() {
   const { container } = render(
     <TooltipProvider>
@@ -127,9 +143,34 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
 
     expect(check).toHaveBeenCalledWith({})
     expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
-    const center = document.querySelector('[data-agent-cli-update-center]')!
+    const center = expectAnchoredUpdateCenter()
     expect(center.querySelector('button[disabled] .animate-spin')).not.toBeNull()
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
+  })
+
+  it('opens the fine update icon panel as a non-modal anchored popover without a duplicate title', async () => {
+    installUpdaterApi()
+    const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
+    useAppStore.setState({
+      updateStatus: { state: 'available', version: '2.1.0', changelog: null },
+      forceCheckAgentCliUpdates,
+      checkAgentCliUpdatesOnOpen: vi.fn().mockResolvedValue(undefined)
+    } as never)
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')!
+    expect(trigger).not.toBeNull()
+    await act(async () => {
+      fireEvent.click(trigger)
+    })
+    await waitFor(() =>
+      expect(document.querySelector('[data-agent-cli-update-center]')).not.toBeNull()
+    )
+    expectAnchoredUpdateCenter()
+    expect(container.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
   it('opens the existing update list immediately when a cached CLI update marks the menu with 1', async () => {
@@ -170,10 +211,9 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
       expect(document.querySelector('[data-agent-cli-update-center]')).not.toBeNull()
     )
     expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
-    expect(document.querySelector('[data-agent-cli-update-center]')?.textContent).toContain(
-      'Claude Code'
-    )
-    expect(document.querySelector('[data-agent-cli-update-center]')?.textContent).toContain('2.0.0')
+    const center = expectAnchoredUpdateCenter()
+    expect(center.textContent).toContain('Claude Code')
+    expect(center.textContent).toContain('2.0.0')
   })
 
   it('shows a visible failure message when the update check rejects', async () => {
