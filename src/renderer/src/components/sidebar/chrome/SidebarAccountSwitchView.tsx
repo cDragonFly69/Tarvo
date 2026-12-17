@@ -35,12 +35,12 @@ type SwitchProps = {
 
 export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element {
   const t = useTranslate()
-  const [expanded, setExpanded] = useState<Provider | null | undefined>()
-  const selected =
-    expanded === null || props.providers.some((p) => p.provider === expanded)
-      ? expanded
+  const [collapsedProviders, setCollapsedProviders] = useState<readonly Provider[]>([])
+  const [addProviderSelection, setAddProviderSelection] = useState<Provider | null>(null)
+  const addProvider =
+    addProviderSelection && props.providers.some((p) => p.provider === addProviderSelection)
+      ? addProviderSelection
       : props.activeProvider
-  const addProvider = selected ?? props.activeProvider
   const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
     provider: getProviderDisplayName(addProvider)
   })
@@ -95,20 +95,25 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
         </div>
       </div>
 
-      <div className="max-h-[min(70vh,520px,calc(var(--radix-popover-content-available-height)-4.5rem))] overflow-y-auto scrollbar-sleek">
+      <div className="flex max-h-[min(70vh,520px,calc(var(--radix-popover-content-available-height)-4.5rem))] flex-col overflow-y-auto scrollbar-sleek">
         {props.providers.length === 0 && <EmptyAccounts />}
         {props.providers.map(({ provider }) => {
           const accounts = props.accountsByProvider[provider]
           const current = accounts?.find((entry) => entry.isActive)
           const remaining = current ? resolvePrimaryRemainingPercent(current.rateLimits) : null
-          const open = selected === provider
+          const open = !collapsedProviders.includes(provider)
           return (
-            <section key={provider} className="border-t border-border/60">
+            <section key={provider} className="shrink-0 border-t border-border/60">
               <button
                 type="button"
                 data-account-provider={provider}
                 aria-expanded={open}
-                onClick={() => setExpanded(open ? null : provider)}
+                onClick={() => {
+                  setCollapsedProviders((current) =>
+                    open ? [...current, provider] : current.filter((item) => item !== provider)
+                  )
+                  setAddProviderSelection(open ? null : provider)
+                }}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs hover:bg-accent"
               >
                 <ProviderIcon provider={provider} size={16} />
@@ -150,7 +155,7 @@ function EmptyAccounts(): React.JSX.Element {
   return (
     <div
       data-sidebar-account-empty=""
-      className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
+      className="shrink-0 rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
     >
       {t('sidebar.accountSwitcher.empty', '暂无可用账号，请在设置中添加或登录账号。')}
     </div>
@@ -201,7 +206,7 @@ function AccountList(
           }
         }}
         className={cn(
-          'flex flex-col gap-2 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,opacity]',
+          'flex shrink-0 flex-col gap-2 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,opacity]',
           entry.isActive
             ? 'border-foreground/15 bg-foreground/[0.04]'
             : clickable
@@ -279,7 +284,7 @@ function AccountList(
     <div
       data-sidebar-account-list=""
       data-account-list-count={props.providerAccounts.length}
-      className="flex flex-col gap-1.5"
+      className="flex shrink-0 flex-col gap-1.5"
     >
       {available.map(renderAccountCard)}
       {exhausted.length > 0 ? (
@@ -287,7 +292,7 @@ function AccountList(
           <div
             data-weekly-exhausted-divider=""
             data-weekly-exhausted-count={exhausted.length}
-            className="flex items-center gap-2 px-0.5 pt-1 text-[11px] leading-4 font-semibold text-destructive"
+            className="flex shrink-0 items-center gap-2 px-0.5 pt-1 text-[11px] leading-4 font-semibold text-destructive"
           >
             <span aria-hidden className="h-px flex-1 bg-destructive/25" />
             <span>

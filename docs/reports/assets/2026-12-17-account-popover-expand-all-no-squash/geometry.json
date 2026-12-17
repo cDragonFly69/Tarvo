@@ -1,0 +1,204 @@
+{
+  "viewport": {
+    "width": 1320,
+    "height": 760
+  },
+  "results": [
+    {
+      "language": "Zh",
+      "theme": "light",
+      "headers": {
+        "claude": "true",
+        "codex": "true",
+        "antigravity": "true"
+      },
+      "scrollAreaCount": 1,
+      "nestedScrollAreas": 0,
+      "scroller": {
+        "display": "flex",
+        "flexDirection": "column",
+        "overflowY": "auto",
+        "clientHeight": 498,
+        "scrollHeight": 814,
+        "scrollTop": 0
+      },
+      "cardCount": 9,
+      "codexCardCount": 1,
+      "antigravityCardCount": 7,
+      "cardHeights": {
+        "min": 51.375,
+        "max": 138.875,
+        "noClipping": true,
+        "byProvider": {
+          "codex": [
+            110.375
+          ],
+          "antigravity": [
+            138.875,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375
+          ]
+        }
+      },
+      "antigravityShiftOnCodexCollapse": 110.375,
+      "scrollMetrics": {
+        "scrollTop": 316,
+        "scrollHeight": 814,
+        "clientHeight": 498,
+        "headerShift": 0,
+        "lastVisible": true
+      }
+    },
+    {
+      "language": "Zh",
+      "theme": "dark",
+      "headers": {
+        "claude": "true",
+        "codex": "true",
+        "antigravity": "true"
+      },
+      "scrollAreaCount": 1,
+      "nestedScrollAreas": 0,
+      "scroller": {
+        "display": "flex",
+        "flexDirection": "column",
+        "overflowY": "auto",
+        "clientHeight": 498,
+        "scrollHeight": 814,
+        "scrollTop": 0
+      },
+      "cardCount": 9,
+      "codexCardCount": 1,
+      "antigravityCardCount": 7,
+      "cardHeights": {
+        "min": 51.375,
+        "max": 138.875,
+        "noClipping": true,
+        "byProvider": {
+          "codex": [
+            110.375
+          ],
+          "antigravity": [
+            138.875,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375
+          ]
+        }
+      },
+      "antigravityShiftOnCodexCollapse": 110.375,
+      "scrollMetrics": {
+        "scrollTop": 316,
+        "scrollHeight": 814,
+        "clientHeight": 498,
+        "headerShift": 0,
+        "lastVisible": true
+      }
+    },
+    {
+      "language": "En",
+      "theme": "light",
+      "headers": {
+        "claude": "true",
+        "codex": "true",
+        "antigravity": "true"
+      },
+      "scrollAreaCount": 1,
+      "nestedScrollAreas": 0,
+      "scroller": {
+        "display": "flex",
+        "flexDirection": "column",
+        "overflowY": "auto",
+        "clientHeight": 498,
+        "scrollHeight": 814,
+        "scrollTop": 0
+      },
+      "cardCount": 9,
+      "codexCardCount": 1,
+      "antigravityCardCount": 7,
+      "cardHeights": {
+        "min": 51.375,
+        "max": 138.875,
+        "noClipping": true,
+        "byProvider": {
+          "codex": [
+            110.375
+          ],
+          "antigravity": [
+            138.875,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375
+          ]
+        }
+      },
+      "antigravityShiftOnCodexCollapse": 110.375,
+      "scrollMetrics": {
+        "scrollTop": 316,
+        "scrollHeight": 814,
+        "clientHeight": 498,
+        "headerShift": 0,
+        "lastVisible": true
+      }
+    },
+    {
+      "language": "En",
+      "theme": "dark",
+      "headers": {
+        "claude": "true",
+        "codex": "true",
+        "antigravity": "true"
+      },
+      "scrollAreaCount": 1,
+      "nestedScrollAreas": 0,
+      "scroller": {
+        "display": "flex",
+        "flexDirection": "column",
+        "overflowY": "auto",
+        "clientHeight": 498,
+        "scrollHeight": 814,
+        "scrollTop": 0
+      },
+      "cardCount": 9,
+      "codexCardCount": 1,
+      "antigravityCardCount": 7,
+      "cardHeights": {
+        "min": 51.375,
+        "max": 138.875,
+        "noClipping": true,
+        "byProvider": {
+          "codex": [
+            110.375
+          ],
+          "antigravity": [
+            138.875,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375,
+            51.375
+          ]
+        }
+      },
+      "antigravityShiftOnCodexCollapse": 110.375,
+      "scrollMetrics": {
+        "scrollTop": 316,
+        "scrollHeight": 814,
+        "clientHeight": 498,
+        "headerShift": 0,
+        "lastVisible": true
+      }
+    }
+  ]
+}
