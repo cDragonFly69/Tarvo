@@ -69,7 +69,7 @@ function renderCard(
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
-  it('expands all provider groups by default, toggles each header, and routes switches to the displayed provider', () => {
+  it('shows only provider groups with added accounts, expands them by default, toggles headers, and routes switches', () => {
     const onSwitchAccount = vi.fn()
     const providers = (['antigravity', 'codex', 'claude', 'kimi'] as const).map((provider) => ({
       ...reading,
@@ -89,30 +89,71 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
       </TooltipProvider>
     )
     const headers = Array.from(document.querySelectorAll('[data-account-provider]'))
-    expect(headers).toHaveLength(4)
-    expect(headers.map((header) => header.getAttribute('aria-expanded'))).toEqual([
-      'true',
-      'true',
-      'true',
-      'true'
+    expect(headers.map((header) => header.getAttribute('data-account-provider'))).toEqual([
+      'codex',
+      'claude'
     ])
+    expect(headers.map((header) => header.getAttribute('aria-expanded'))).toEqual(['true', 'true'])
     expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(2)
 
-    fireEvent.click(headers[1])
-    expect(headers[1].getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(headers[0])
+    expect(headers[0].getAttribute('aria-expanded')).toBe('false')
     expect(document.querySelector('[data-sidebar-account-card="me"]')).toBeNull()
     expect(document.querySelector('[data-sidebar-account-card="other"]')).not.toBeNull()
 
-    fireEvent.click(headers[1])
-    expect(headers[1].getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(headers[0])
+    expect(headers[0].getAttribute('aria-expanded')).toBe('true')
     expect(document.querySelector('[data-sidebar-account-card="me"]')).not.toBeNull()
 
-    fireEvent.click(headers[2])
-    expect(headers[2].getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(headers[1])
+    expect(headers[1].getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByText('other')).toBeNull()
-    fireEvent.click(headers[2])
+    fireEvent.click(headers[1])
     fireEvent.click(screen.getByText('other'))
     expect(onSwitchAccount).toHaveBeenCalledWith('claude', 'other')
+  })
+
+  it('omits empty provider groups and lets Add account choose any addable provider', () => {
+    const onAddAccount = vi.fn()
+    const providers = (['antigravity', 'codex', 'claude', 'kimi', 'minimax', 'grok'] as const).map(
+      (provider) => ({
+        ...reading,
+        provider
+      })
+    )
+    render(
+      <TooltipProvider>
+        <SidebarAccountPopoverCard
+          {...shared}
+          providers={providers}
+          accountsByProvider={{
+            codex: [entry('me', 'me', true)],
+            claude: [],
+            minimax: []
+          }}
+          onAddAccount={onAddAccount}
+        />
+      </TooltipProvider>
+    )
+    const headers = Array.from(document.querySelectorAll('[data-account-provider]'))
+    expect(headers.map((header) => header.getAttribute('data-account-provider'))).toEqual(['codex'])
+    expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(1)
+    expect(document.querySelector('[data-sidebar-account-empty]')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add account' }))
+    const options = Array.from(document.querySelectorAll('[data-add-account-provider]'))
+    expect(options.map((option) => option.getAttribute('data-add-account-provider'))).toEqual([
+      'claude',
+      'codex',
+      'antigravity',
+      'opencode-go',
+      'minimax',
+      'grok',
+      'cursor',
+      'zcode'
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'Add Claude Account' }))
+    expect(onAddAccount).toHaveBeenCalledWith('claude')
   })
 
   it('keeps Codex and Antigravity expanded together without flex-shrinking cards or adding a second scroll area', () => {
@@ -192,7 +233,10 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
       Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
         item.getAttribute('data-account-menu-item')
       )
-    ).toEqual(['settings', 'pet', 'environment', 'updates', 'about'])
+    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about'])
+    expect(document.querySelector('[data-account-menu-item="add-account"]')?.textContent).toContain(
+      'Add account'
+    )
 
     fireEvent.click(document.querySelector('[data-account-menu-item="settings"]')!)
     expect(onOpenSettings).toHaveBeenCalledTimes(1)
@@ -278,6 +322,16 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
 
     expect(document.querySelector('[data-account-switch-back]')).toBeNull()
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
+  })
+
+  it('opens Settings on the AI provider accounts pane from the Add account row', () => {
+    const openSettingsPage = vi.fn()
+    const openSettingsTarget = vi.fn()
+    useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
+    renderCard([entry('system', 'me@example.com', true)], vi.fn(), vi.fn(), true)
+    fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
+    expect(openSettingsPage).toHaveBeenCalledTimes(1)
+    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
   })
 
   it('opens Settings on the general home pane so the account card and quick entries share the first screen', () => {

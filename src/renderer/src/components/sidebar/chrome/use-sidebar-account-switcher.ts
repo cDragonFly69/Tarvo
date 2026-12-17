@@ -27,6 +27,7 @@ import {
   useSystemDefaultQuotaEmails
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
 import { useTranslate } from '@/i18n/use-translate'
+import { filterProvidersWithAddedAccounts } from './sidebar-account-presence'
 
 const EMPTY_PROVIDERS: readonly ProviderRateLimits[] = []
 
@@ -46,7 +47,13 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   )
   const { activeSessionId, accounts: sessionActiveAccounts } = useActiveSessionQuotaAccounts()
 
-  const providers = controller?.accountProviders ?? EMPTY_PROVIDERS
+  const allProviders = controller?.accountProviders ?? EMPTY_PROVIDERS
+  const hasAntigravitySnapshot = allProviders.some((item) => item.provider === 'antigravity')
+  const providers = filterProvidersWithAddedAccounts(allProviders, {
+    settings,
+    rateLimits: controller?.ownerUsage.rateLimits,
+    antigravityAccounts
+  })
   const hasAntigravity = providers.some((item) => item.provider === 'antigravity')
   const hasCodex = providers.some((item) => item.provider === 'codex')
   const hasClaude = providers.some((item) => item.provider === 'claude')
@@ -59,19 +66,19 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   }, [])
 
   useEffect(() => {
-    if (hasAntigravity) {
+    if (hasAntigravitySnapshot) {
       loadAntigravityAccounts()
     }
-  }, [hasAntigravity, activeSessionId, loadAntigravityAccounts])
+  }, [hasAntigravitySnapshot, activeSessionId, loadAntigravityAccounts])
 
   useEffect(() => {
-    if (!hasAntigravity) {
+    if (!hasAntigravitySnapshot) {
       return
     }
     return subscribeAntigravityAccountState((next) => {
       setAntigravityAccounts(next)
     })
-  }, [hasAntigravity])
+  }, [hasAntigravitySnapshot])
 
   const handleOpenChange = (nextOpen: boolean): void => {
     setOpen(nextOpen)
@@ -168,7 +175,7 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
       .finally(() => setSwitchingProvider(null))
   }
 
-  const hasRoster = Boolean(controller && providers.length > 0)
+  const hasAccounts = Boolean(controller && providers.length > 0)
   const fallbackRateLimits: ProviderRateLimits = {
     provider: 'codex',
     session: null,
@@ -199,7 +206,7 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   const activeProviderRateLimits =
     providers.find((p) => p.provider === activeProvider) ?? providers[0] ?? fallbackRateLimits
   const providerAccounts = accountsByProvider[activeProvider]
-  const currentAccount: ProviderQuotaAccountEntry = hasRoster
+  const currentAccount: ProviderQuotaAccountEntry = hasAccounts
     ? (providerAccounts?.find((entry) => entry.isActive) ??
       providerAccounts?.[0] ?? {
         id: activeProvider,
@@ -219,7 +226,7 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
     now,
     controller,
     providers,
-    hasRoster,
+    hasAccounts,
     activeProvider,
     accountsByProvider,
     currentAccount,
