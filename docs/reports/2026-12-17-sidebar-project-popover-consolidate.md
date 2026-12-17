@@ -18,7 +18,9 @@
 
 **浮层配色统一为中性石墨语义。** 触发按钮激活态、搜索框焦点下划线、选中项目圆圈对勾和已选项目标签都去掉了亮紫色，改为边框、前景透明度与 `primary`/`ring` 语义色。明暗截图中的对比度与层级保持一致。
 
-**旧筛选链路的组件和翻译键已同步清理。** 删除不再引用的旧菜单组件、卡片选项项与无效导出，并从 11 个语种目录及本地化覆盖文件移除旧筛选菜单相关的失引键；新增的 10 个项目浮层键已补齐到所有语种，`en-runtime-required.json` 已按脚本重新同步。
+**旧筛选链路的组件和翻译键已同步清理。** 删除不再引用的旧菜单组件、卡片选项项与无效导出，并从 11 个语种目录及本地化覆盖文件移除旧筛选菜单相关的失引键；新增的 10 个项目浮层键已补齐到所有语种，`en-runtime-required.json` 已按脚本重新同步。复查后还清理了 11 个语种中残留的空 `sidebar.cardProperties` 对象，并把排序标签映射收拢到共享的 `sortChoiceLabel` 函数，避免 UI 与 toast 两处重复维护键。
+
+**Focus-read 棘轮已恢复通过。** 将 `config/focus-setting-read-baseline.txt` 中已删除文件 `workspace-options-menu-items.tsx` 的计数迁移到接替它的 `SidebarProjectDisplayControls.tsx`，同时补回基线中遗漏的既有 `GitHubCliSignIn.tsx` 读取条目；`check-focus-read-ratchet.mjs` 现在以 783 条读取、退出码 0 通过。
 
 ## 3. 没做完什么
 
@@ -30,13 +32,14 @@
 
 ### 测试与检查
 
-侧边栏 26 个测试文件共 119 项全部通过，其中新增的 `SidebarProjectFilterPopover.test.tsx` 有 5 项，覆盖滑块按钮移除、排序与隐藏休眠真实写入 store、多主机显示与单主机隐藏、项目搜索和选择；头部布局与 Bot 选项菜单的 9 项相关测试也通过。Web 类型检查、改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0，详见 [检查记录](assets/2026-12-17-sidebar-project-popover-consolidate/verification.txt)。
+侧边栏 26 个测试文件与 Bot 选项菜单测试共 27 个文件 120 项全部通过，其中新增的 `SidebarProjectFilterPopover.test.tsx` 有 5 项，覆盖滑块按钮移除、排序与隐藏休眠真实写入 store、多主机显示与单主机隐藏、项目搜索和选择。Web 类型检查、改动文件 `oxfmt --check`、`oxlint --deny-warnings` 与 `check-focus-read-ratchet.mjs` 均退出 0，详见 [检查记录](assets/2026-12-17-sidebar-project-popover-consolidate/verification.txt)。
 
 ```sh
-node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar --maxWorkers=2
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar src/renderer/src/components/bots/BotSidebarOptionsMenu.test.tsx --maxWorkers=2
 node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
 pnpm exec oxlint --deny-warnings <changed ts/tsx/mjs files>
 pnpm exec oxfmt --check <changed ts/tsx/json/mjs files>
+node config/scripts/static-analysis/ratchets/renderer-state/check-focus-read-ratchet.mjs
 node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs
 ```
 
@@ -62,8 +65,9 @@ node config/scripts/localization/catalog-validation/generate-runtime-required-en
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin:$PATH"
-node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar --maxWorkers=2
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar src/renderer/src/components/bots/BotSidebarOptionsMenu.test.tsx --maxWorkers=2
 node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+node config/scripts/static-analysis/ratchets/renderer-state/check-focus-read-ratchet.mjs
 node config/scripts/component-fixtures/fixtures-shot.mjs 'sidebar/chrome/SidebarProjectFilterPopover:*' --theme both --scale 2 --out docs/reports/assets/2026-12-17-sidebar-project-popover-consolidate
 ```
 

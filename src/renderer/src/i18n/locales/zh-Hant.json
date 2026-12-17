@@ -374,7 +374,6 @@
       "hideIdleChildren": "隱藏 {{count}} 個閒置的子代理程式",
       "showIdleChildren": "顯示 {{count}} 個閒置的子代理程式"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "將 {{distro}} 作為主機執行（建議）",
       "why": "Git、檔案和終端機將在 Linux 中原生執行，而不是透過 Windows 檔案共用。",

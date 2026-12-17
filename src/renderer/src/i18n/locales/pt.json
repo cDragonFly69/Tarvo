@@ -687,7 +687,6 @@
       "hideIdleChildren": "Ocultar {{count}} agentes filhos inativos",
       "showIdleChildren": "Mostrar {{count}} agentes filhos ociosos"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "Executar {{distro}} como host (recomendado)",
       "why": "Git, arquivos e terminais passam a rodar nativamente no Linux em vez de pelo compartilhamento de arquivos do Windows.",

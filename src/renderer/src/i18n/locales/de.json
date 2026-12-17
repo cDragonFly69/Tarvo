@@ -264,7 +264,6 @@
       "hideIdleChildren": "{{count}} inaktive untergeordnete Agenten ausblenden",
       "showIdleChildren": "{{count}} inaktive untergeordnete Agenten anzeigen"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "{{distro}} als Host ausführen (empfohlen)",
       "why": "Git, Dateien und Terminals laufen dann nativ in Linux statt über die Windows-Dateifreigabe.",

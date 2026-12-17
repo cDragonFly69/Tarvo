@@ -300,7 +300,6 @@
         "needsAttention_many": "Все {{count}} агентов требуют внимания"
       }
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "Запустить {{distro}} как хост (рекомендуется)",
       "why": "Git, файлы и терминалы будут работать нативно в Linux, а не через общий ресурс Windows.",

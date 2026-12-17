@@ -25114,7 +25114,6 @@
       "hideIdleChildren": "隐藏 {{count}} 个空闲子智能体",
       "showIdleChildren": "显示 {{count}} 个空闲子智能体"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "将 {{distro}} 作为主机运行（推荐）",
       "why": "Git、文件和终端将在 Linux 中原生运行，而不是通过 Windows 文件共享。",

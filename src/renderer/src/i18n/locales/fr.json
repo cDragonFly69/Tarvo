@@ -23619,7 +23619,6 @@
       "hideIdleChildren": "Masquer les agents enfants inactifs ({{count}})",
       "showIdleChildren": "Afficher les agents enfants inactifs ({{count}})"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "Exécuter {{distro}} comme hôte (recommandé)",
       "why": "Git, les fichiers et les terminaux s’exécutent alors nativement sous Linux plutôt qu’à travers le partage de fichiers Windows.",

@@ -926,7 +926,6 @@
       "hideIdleChildren": "Hide {{count}} idle child agents",
       "showIdleChildren": "Show {{count}} idle child agents"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "Run {{distro}} as a host (recommended)",
       "why": "Git, files and terminals then run natively in Linux instead of across the Windows file share.",

@@ -17,6 +17,10 @@ import {
   resolveVisibleWorkspaceHostIds
 } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-host-label'
+import {
+  SORT_DISPLAY_ORDER,
+  sortChoiceLabel
+} from '../worktree-list/controls/sidebar-workspace-option-items'
 
 const hostChipClass = (active: boolean): string =>
   cn(
@@ -37,13 +41,7 @@ export function SidebarProjectDisplayControls(): React.JSX.Element {
   const workspaceHostScope = useAppStore((s) => s.workspaceHostScope)
   const setVisibleWorkspaceHostIds = useAppStore((s) => s.setVisibleWorkspaceHostIds)
   const { hostOptions } = useSidebarHostScopeOptions()
-  const sortChoices = [
-    { id: 'recent', label: t('sidebar.projectPicker.sortRecent', 'Recent') },
-    { id: 'name', label: t('sidebar.projectPicker.sortName', 'Name') },
-    { id: 'smart', label: t('sidebar.projectPicker.sortSmart', 'Smart') },
-    { id: 'repo', label: t('sidebar.projectPicker.sortProject', 'Project') },
-    { id: 'manual', label: t('sidebar.projectPicker.sortManual', 'Manual') }
-  ] as const
+  const sortChoices = SORT_DISPLAY_ORDER.map((id) => ({ id, label: sortChoiceLabel(id, t) }))
 
   const hosts = useMemo(() => pickerExecutionHosts(hostOptions), [hostOptions])
   const showHosts = hosts.length >= 2

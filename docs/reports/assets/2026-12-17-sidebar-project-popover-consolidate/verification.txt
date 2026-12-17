@@ -31,3 +31,17 @@ result: 4 shots; files:
 - sidebar__chrome__SidebarProjectFilterPopover--multiHost.dark.png
 - sidebar__chrome__SidebarProjectFilterPopover--singleHost.light.png
 - sidebar__chrome__SidebarProjectFilterPopover--singleHost.dark.png
+
+Follow-up review fixes (commit after 0727c559d)
+Focus-read ratchet
+command: node config/scripts/static-analysis/ratchets/renderer-state/check-focus-read-ratchet.mjs
+result: Focus-read ratchet OK — 783 read(s). exit 0
+baseline changes: migrated 1 read from deleted workspace-options-menu-items.tsx to SidebarProjectDisplayControls.tsx; restored pre-existing missing GitHubCliSignIn.tsx allowance.
+
+Sidebar + Bot options Vitest rerun
+command: node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar src/renderer/src/components/bots/BotSidebarOptionsMenu.test.tsx --maxWorkers=2
+result: Test Files 27 passed (27); Tests 120 passed (120); Duration 16.59s
+
+Follow-up checks
+tc:web exit 0; changed-file oxlint --deny-warnings exit 0; changed-file oxfmt --check exit 0; runtime catalog generator exit 0.
+Removed empty sidebar.cardProperties object from all 11 locale catalogs; shared sortChoiceLabel now feeds both popover sort controls and manual-sort toast.

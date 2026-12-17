@@ -251,7 +251,6 @@
       "hideIdleChildren": "Boştaki {{count}} alt ajanı gizle",
       "showIdleChildren": "Boştaki {{count}} alt ajanı göster"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "{{distro}} dağıtımını ana makine olarak çalıştır (önerilir)",
       "why": "Git, dosyalar ve terminaller Windows dosya paylaşımı yerine doğrudan Linux'ta çalışır.",

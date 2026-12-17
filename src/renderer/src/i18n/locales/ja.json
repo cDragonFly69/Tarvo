@@ -23655,7 +23655,6 @@
       "hideIdleChildren": "アイドル状態の子 Agent {{count}} 個を非表示",
       "showIdleChildren": "アイドル状態の子 Agent {{count}} 個を表示"
     },
-    "cardProperties": {},
     "wslHostOffer": {
       "title": "{{distro}} をホストとして実行（推奨）",
       "why": "Git、ファイル、ターミナルが Windows のファイル共有を経由せず、Linux 上でネイティブに動作します。",
