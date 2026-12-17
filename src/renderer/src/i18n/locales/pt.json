@@ -691,9 +691,6 @@
       "hideIdleChildren": "Ocultar {{count}} agentes filhos inativos",
       "showIdleChildren": "Mostrar {{count}} agentes filhos ociosos"
     },
-    "cardProperties": {
-      "agentModel": "Modelo do agente"
-    },
     "wslHostOffer": {
       "title": "Executar {{distro}} como host (recomendado)",
       "why": "Git, arquivos e terminais passam a rodar nativamente no Linux em vez de pelo compartilhamento de arquivos do Windows.",
@@ -739,9 +736,20 @@
       "needYouCount": "{{count}} precisam de você",
       "needsYou": "Precisa de você",
       "failed": "Falhou",
-      "detailsRow": "Linha de detalhes",
       "workspaceUnread": "Não lido neste espaço de trabalho",
       "unreadTab": "Aba não lida"
+    },
+    "projectPicker": {
+      "displaySection": "Ordenação e exibição",
+      "sortLabel": "Ordenar",
+      "sortRecent": "Recente",
+      "sortName": "Nome",
+      "sortSmart": "Inteligente",
+      "sortProject": "Projeto",
+      "sortManual": "Manual",
+      "hostFilterLabel": "Hosts",
+      "allHosts": "Todos os hosts",
+      "hideSleeping": "Ocultar em suspensão"
     }
   },
   "tray": {
@@ -12890,62 +12898,13 @@
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "Hosts",
-          "selectionSection": "Seleção",
           "allHostsDetail": "Mostrar todos os hosts",
           "configuredSshHost": "SSH configurado",
           "projectSshHost": "SSH do projeto",
           "activeRuntimeHost": "Servidor ativo",
           "projectRuntimeHost": "Servidor do projeto",
-          "95c9754653": "Layout de atividade do agente",
-          "3d4b9c4997": "Passar o mouse",
-          "ba87080fb7": "Mostrar propriedades",
-          "320b675c9a": "Layout do cartão",
-          "newCardDisplay": {
-            "title": "Exibição do cartão"
-          },
-          "09faabd875": "Ordem do projeto",
-          "7bada3b1ab": "Ordenar por",
-          "dc0bb670bc": "Agrupar por",
-          "9919ae1082": "Opções do espaço de trabalho",
-          "af9249c505": "Atividade mais recente do espaço de trabalho",
-          "b451c8b162": "Recente",
-          "6664282a7b": "Arraste os projetos para organizá-los",
-          "7b316bdd51": "Manual",
-          "7153d07485": "Arraste os espaços de trabalho para organizá-los dentro de cada grupo.",
-          "2170d553cf": "Projeto",
-          "b759bb87ee": "Agentes que precisam de atenção, depois a atividade mais recente.",
-          "503462f2b4": "Atividade do Agente",
-          "3728165cdd": "Nome",
-          "2a81e07366": "Lista completa",
           "25105b28cb": "Compacto",
-          "d7084e8bc8": "Atividade do agente",
-          "automation": "Automação",
-          "b64d8bcca0": "Portas",
-          "26c71e536c": "Notas",
-          "b8dcc6f321": "Link de PR/MR",
-          "ca4d3c522e": "Issue do Linear",
-          "jiraIssue": "Issue do Jira",
-          "91dfc653e8": "Ticket do GitHub",
-          "bdd23b4e07": "Issues do GitHub",
-          "44713a5d04": "Issues do Linear",
-          "jiraIssues": "Issues do Jira",
-          "cc17bd443b": "Detalhado",
-          "0f9b959b31": "PR",
-          "e029a2d775": "Status",
-          "c2c7a45cda": "Nenhum",
-          "8d62c68b35": "Notas",
-          "2d74665a56": "Portas",
-          "65a9820bd1": "Status dos agentes",
-          "219ebf1961": "Nome da branch",
-          "folderPathIdentity": "Branch / caminho da pasta",
-          "cli": "CLI do Tavro",
-          "host": "Host",
-          "optionsActiveFilters_one": "Opções do espaço de trabalho ({{count}} filtro ativo)",
-          "optionsActiveFilters_other": "Opções do espaço de trabalho ({{count}} filtros ativos)",
-          "optionsActiveFilters_many": "Opções do espaço de trabalho ({{count}} filtros ativos)",
-          "optionsFilterCount_one": "Opções do espaço de trabalho ({{count}} filtro)",
-          "optionsFilterCount_other": "Opções do espaço de trabalho ({{count}} filtros)",
-          "optionsFilterCount_many": "Opções do espaço de trabalho ({{count}} filtros)"
+          "cc17bd443b": "Detalhado"
         },
         "WorktreeList": {
           "7a8b9c0d1e": "Atualização necessária",
@@ -13652,18 +13611,6 @@
           "selectedProjects_one": "{{count}} projeto",
           "selectedProjects_other": "{{count}} projetos",
           "selectedProjects_many": "{{count}} projetos"
-        },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "Ocultar branch padrão",
-          "ed1611b65b": "Ocultar em suspensão",
-          "82594419ba": "Filtros",
-          "automationCreated": "Ocultar criados por automação",
-          "cliCreated": "Ocultar criados por CLI",
-          "detachedHead": "Ocultar HEAD desanexado",
-          "keepDefaultBranch": "Exceto a branch padrão",
-          "keepDefaultBranchAria": "Manter a branch padrão visível ao ocultar espaços de trabalho em suspensão",
-          "otherClients": "Ocultar espaços de trabalho de outros clientes",
-          "otherClientsAria": "Ocultar espaços de trabalho criados por outros clientes Tavro em servidores remotos compartilhados"
         },
         "PreservedBranchBatchReviewDialog": {
           "f21976c9a8": "Selecione as branches locais que você quer forçar a exclusão. As branches não selecionadas permanecem em seus repositórios.",

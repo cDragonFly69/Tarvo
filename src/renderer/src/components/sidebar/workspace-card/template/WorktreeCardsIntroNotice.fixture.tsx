@@ -1,7 +1,6 @@
 import { getDefaultSettings } from '../../../../../../shared/tavro-profiles/constants'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { WorktreeCardsIntroNotice } from './WorktreeCardsIntroNotice'
-import SidebarWorkspaceOptionsMenu from '../../worktree-list/controls/SidebarWorkspaceOptionsMenu'
 
 const settings = { ...getDefaultSettings('/home/fixture'), experimentalNewWorktreeCardStyle: false }
 
@@ -35,18 +34,4 @@ export const narrow = defineFixture({
   width: 420,
   store: { settings, worktreeCardsIntroNoticeSeen: true, worktreeCardsIntroChoice: 'new' },
   render
-})
-
-// After Keep: the pointer under Workspace options.
-export const keptHint = defineFixture({
-  width: 280,
-  store: {
-    settings: { ...settings, experimentalNewWorktreeCardStyle: true },
-    worktreeCardsIntroKeptHintOpen: true
-  },
-  render: () => (
-    <div className="flex h-28 items-start justify-end bg-worktree-sidebar p-2">
-      <SidebarWorkspaceOptionsMenu />
-    </div>
-  )
 })

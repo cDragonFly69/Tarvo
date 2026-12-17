@@ -378,9 +378,6 @@
       "hideIdleChildren": "隱藏 {{count}} 個閒置的子代理程式",
       "showIdleChildren": "顯示 {{count}} 個閒置的子代理程式"
     },
-    "cardProperties": {
-      "agentModel": "代理程式模型"
-    },
     "wslHostOffer": {
       "title": "將 {{distro}} 作為主機執行（建議）",
       "why": "Git、檔案和終端機將在 Linux 中原生執行，而不是透過 Windows 檔案共用。",
@@ -427,9 +424,20 @@
       "needYouCount": "{{count}} 個需要你",
       "needsYou": "需要你",
       "failed": "失敗",
-      "detailsRow": "詳細資訊列",
       "workspaceUnread": "此工作區有未讀內容",
       "unreadTab": "未讀分頁"
+    },
+    "projectPicker": {
+      "displaySection": "排序與顯示",
+      "sortLabel": "排序",
+      "sortRecent": "最近活躍",
+      "sortName": "名稱",
+      "sortSmart": "智慧",
+      "sortProject": "專案",
+      "sortManual": "手動",
+      "hostFilterLabel": "主機",
+      "allHosts": "所有主機",
+      "hideSleeping": "隱藏休眠項"
     }
   },
   "app": {
@@ -7461,18 +7469,6 @@
           "a30e34eb5c": "關閉工作區看板",
           "49f62c5665": "工作區看板"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "隱藏預設分支",
-          "ed1611b65b": "隱藏休眠項",
-          "82594419ba": "篩選條件",
-          "automationCreated": "隱藏自動化建立的工作區",
-          "cliCreated": "隱藏透過 CLI 建立的工作區",
-          "detachedHead": "隱藏分離 HEAD",
-          "keepDefaultBranch": "預設分支除外",
-          "keepDefaultBranchAria": "隱藏休眠工作區時仍顯示預設分支",
-          "otherClients": "隱藏其他用戶端工作區",
-          "otherClientsAria": "隱藏共用遠端伺服器上其他 Tavro 用戶端建立的工作區"
-        },
         "sidebarHostOptions": {
           "3e102f111c": "所有主機",
           "hosts": "主機",
@@ -7480,58 +7476,13 @@
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "主機",
-          "selectionSection": "顯示範圍",
           "allHostsDetail": "顯示所有主機",
           "configuredSshHost": "已設定 SSH",
           "projectSshHost": "專案 SSH",
           "activeRuntimeHost": "新專案的預設主機",
           "projectRuntimeHost": "專案伺服器",
-          "95c9754653": "代理程式活動版面配置",
-          "3d4b9c4997": "游標暫留",
-          "ba87080fb7": "顯示屬性",
-          "320b675c9a": "卡片版面配置",
-          "newCardDisplay": {
-            "title": "卡片顯示"
-          },
-          "09faabd875": "專案排序",
-          "7bada3b1ab": "排序方式",
-          "dc0bb670bc": "分組依據",
-          "9919ae1082": "工作區選項",
-          "af9249c505": "最近的工作區活動",
-          "b451c8b162": "最近的",
-          "6664282a7b": "拖曳專案進行排列",
-          "7b316bdd51": "手動的",
-          "7153d07485": "拖曳工作區，即可在各群組內調整順序。",
-          "2170d553cf": "專案",
-          "b759bb87ee": "需要關注的代理程式，然後是最近的活動。",
-          "503462f2b4": "代理程式活動",
-          "3728165cdd": "名稱",
-          "2a81e07366": "完整清單",
           "25105b28cb": "精簡",
-          "d7084e8bc8": "代理程式活動",
-          "automation": "自動化",
-          "b64d8bcca0": "連接埠",
-          "26c71e536c": "筆記",
-          "b8dcc6f321": "PR/MR 連結",
-          "ca4d3c522e": "Linear 議題",
-          "jiraIssue": "Jira 議題",
-          "91dfc653e8": "GitHub 議題",
-          "bdd23b4e07": "GitHub 議題",
-          "44713a5d04": "Linear 議題",
-          "jiraIssues": "Jira 議題",
-          "host": "主機",
-          "cc17bd443b": "詳細的",
-          "0f9b959b31": "PR",
-          "e029a2d775": "狀態",
-          "c2c7a45cda": "無",
-          "8d62c68b35": "筆記",
-          "2d74665a56": "連接埠",
-          "65a9820bd1": "代理程式狀態",
-          "219ebf1961": "分支名稱",
-          "folderPathIdentity": "分支 / 資料夾路徑",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_other": "工作區選項（{{count}} 個篩選條件已啟用）",
-          "optionsFilterCount_other": "工作區選項（{{count}} 個篩選條件）"
+          "cc17bd443b": "詳細的"
         },
         "SshTargetRow": {
           "4677394048": "正在連線…",

@@ -6633,72 +6633,15 @@
           "a30e34eb5c": "ワークスペースボードを閉じる",
           "49f62c5665": "ワークスペースボード"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "デフォルトのブランチを非表示にする",
-          "ed1611b65b": "スリープ中を非表示",
-          "82594419ba": "フィルター",
-          "automationCreated": "自動化で作成されたワークスペースを非表示",
-          "cliCreated": "CLI が作成したものを非表示",
-          "detachedHead": "分離 HEAD を非表示",
-          "keepDefaultBranch": "デフォルトのブランチを除く",
-          "keepDefaultBranchAria": "スリープ中のワークスペースを非表示にしてもデフォルトのブランチは表示したままにする",
-          "otherClients": "他のクライアントのワークスペースを非表示にする",
-          "otherClientsAria": "共有リモートサーバー上の他の Tavro クライアントから作成されたワークスペースを非表示にする"
-        },
         "SidebarWorkspaceOptionsMenu": {
-          "95c9754653": "Agent アクティビティのレイアウト",
-          "3d4b9c4997": "ホバー",
-          "ba87080fb7": "プロパティを表示する",
-          "320b675c9a": "カードのレイアウト",
-          "newCardDisplay": {
-            "title": "カード表示"
-          },
-          "09faabd875": "プロジェクトの順序",
-          "7bada3b1ab": "並べ替え",
-          "dc0bb670bc": "グループ化",
-          "9919ae1082": "ワークスペースのオプション",
-          "af9249c505": "最新のワークスペースアクティビティ",
-          "b451c8b162": "最近",
-          "6664282a7b": "プロジェクトをドラッグして配置します",
-          "7b316bdd51": "手動",
-          "7153d07485": "ワークスペースをドラッグして、各グループ内に配置します。",
-          "2170d553cf": "プロジェクト",
-          "b759bb87ee": "注意が必要な Agent、次に最新のアクティビティ。",
-          "503462f2b4": "Agent のアクティビティ",
-          "3728165cdd": "名前",
-          "2a81e07366": "完全なリスト",
           "25105b28cb": "コンパクト",
-          "d7084e8bc8": "Agent のアクティビティ",
-          "b64d8bcca0": "ポート",
-          "26c71e536c": "ノート",
-          "b8dcc6f321": "PR/MR リンク",
-          "ca4d3c522e": "Linear Issue",
-          "jiraIssue": "Jira Issue",
-          "91dfc653e8": "GitHub チケット",
-          "bdd23b4e07": "GitHub Issue",
-          "44713a5d04": "Linear Issue",
-          "jiraIssues": "Jira Issue",
-          "host": "ホスト",
           "cc17bd443b": "詳細",
-          "0f9b959b31": "PR",
-          "e029a2d775": "状態",
-          "c2c7a45cda": "なし",
           "hosts": "ホスト",
-          "selectionSection": "選択",
           "allHostsDetail": "すべてのホストを表示",
           "configuredSshHost": "設定済み SSH",
           "projectSshHost": "プロジェクト SSH",
           "activeRuntimeHost": "新規プロジェクトの既定",
-          "projectRuntimeHost": "プロジェクトサーバー",
-          "8d62c68b35": "ノート",
-          "2d74665a56": "ポート",
-          "65a9820bd1": "Agent ステータス",
-          "219ebf1961": "ブランチ名",
-          "automation": "オートメーション",
-          "folderPathIdentity": "ブランチ / フォルダーパス",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_other": "ワークスペースのオプション（{{count}} 個のフィルターが有効）",
-          "optionsFilterCount_other": "ワークスペースのオプション（{{count}} 個のフィルター）"
+          "projectRuntimeHost": "プロジェクトサーバー"
         },
         "SshTargetRow": {
           "4677394048": "接続中…",
@@ -23716,9 +23659,6 @@
       "hideIdleChildren": "アイドル状態の子 Agent {{count}} 個を非表示",
       "showIdleChildren": "アイドル状態の子 Agent {{count}} 個を表示"
     },
-    "cardProperties": {
-      "agentModel": "Agent のモデル"
-    },
     "wslHostOffer": {
       "title": "{{distro}} をホストとして実行（推奨）",
       "why": "Git、ファイル、ターミナルが Windows のファイル共有を経由せず、Linux 上でネイティブに動作します。",
@@ -23764,9 +23704,20 @@
       "needYouCount": "要対応 {{count}} 件",
       "needsYou": "要対応",
       "failed": "失敗",
-      "detailsRow": "詳細行",
       "workspaceUnread": "このワークスペースに未読あり",
       "unreadTab": "未読のタブ"
+    },
+    "projectPicker": {
+      "displaySection": "並べ替えと表示",
+      "sortLabel": "並べ替え",
+      "sortRecent": "最近",
+      "sortName": "名前",
+      "sortSmart": "スマート",
+      "sortProject": "プロジェクト",
+      "sortManual": "手動",
+      "hostFilterLabel": "ホスト",
+      "allHosts": "すべてのホスト",
+      "hideSleeping": "スリープ中を非表示"
     }
   },
   "editor": {

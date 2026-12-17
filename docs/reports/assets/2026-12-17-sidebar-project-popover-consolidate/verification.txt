@@ -1,0 +1,47 @@
+Sidebar Vitest suites
+command: node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar --maxWorkers=2
+result: Test Files 26 passed (26); Tests 119 passed (119); Duration 19.22s
+new suite: src/renderer/src/components/sidebar/chrome/SidebarProjectFilterPopover.test.tsx (5 tests)
+
+Related header/options tests
+command: ... src/renderer/src/components/sidebar/chrome/SidebarProjectFilterPopover.test.tsx src/renderer/src/components/sidebar/chrome/sidebar-nav-header-layout.test.tsx src/renderer/src/components/bots/BotSidebarOptionsMenu.test.tsx
+result: Test Files 3 passed (3); Tests 9 passed (9)
+
+Web typecheck
+command: node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+result: exit 0
+
+Changed-file format check
+command: pnpm exec oxfmt --check <28 changed/new ts, tsx, json, mjs files>
+result: All matched files use the correct format.
+
+Changed-file lint
+command: pnpm exec oxlint --deny-warnings <15 changed/new ts, tsx, mjs files>
+result: exit 0
+
+Localization runtime catalog
+command: node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs
+result: en-runtime-required.json covers en.json: 3084 of 26308 English entries; exit 0
+locale check: all 11 locale catalogs contain the 10 new sidebar.projectPicker keys; removed menu/filter keys no longer appear in source or locale catalogs.
+
+Headless Chromium screenshots
+command: node config/scripts/component-fixtures/fixtures-shot.mjs 'sidebar/chrome/SidebarProjectFilterPopover:*' --theme both --scale 2 --out docs/reports/assets/2026-12-17-sidebar-project-popover-consolidate
+result: 4 shots; files:
+- sidebar__chrome__SidebarProjectFilterPopover--multiHost.light.png
+- sidebar__chrome__SidebarProjectFilterPopover--multiHost.dark.png
+- sidebar__chrome__SidebarProjectFilterPopover--singleHost.light.png
+- sidebar__chrome__SidebarProjectFilterPopover--singleHost.dark.png
+
+Follow-up review fixes (commit after 0727c559d)
+Focus-read ratchet
+command: node config/scripts/static-analysis/ratchets/renderer-state/check-focus-read-ratchet.mjs
+result: Focus-read ratchet OK — 783 read(s). exit 0
+baseline changes: migrated 1 read from deleted workspace-options-menu-items.tsx to SidebarProjectDisplayControls.tsx; restored pre-existing missing GitHubCliSignIn.tsx allowance.
+
+Sidebar + Bot options Vitest rerun
+command: node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar src/renderer/src/components/bots/BotSidebarOptionsMenu.test.tsx --maxWorkers=2
+result: Test Files 27 passed (27); Tests 120 passed (120); Duration 16.59s
+
+Follow-up checks
+tc:web exit 0; changed-file oxlint --deny-warnings exit 0; changed-file oxfmt --check exit 0; runtime catalog generator exit 0.
+Removed empty sidebar.cardProperties object from all 11 locale catalogs; shared sortChoiceLabel now feeds both popover sort controls and manual-sort toast.

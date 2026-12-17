@@ -2,7 +2,6 @@ import React, { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { SidebarHeaderActions } from './sidebar-header-actions'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
@@ -14,7 +13,6 @@ import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarP
 
 type SidebarHeaderProps = {
   activityBadgeTarget?: React.Ref<HTMLSpanElement>
-  onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   activityOptionsTarget?: React.Ref<HTMLDivElement>
   /** Only with Bots present, so the sidebar never folds down to nothing. */
   collapsible?: boolean
@@ -23,7 +21,6 @@ type SidebarHeaderProps = {
 
 const SidebarHeader = React.memo(function SidebarHeader({
   activityBadgeTarget,
-  onWorkspaceBoardMenuOpenChange,
   activityOptionsTarget,
   collapsible = false,
   projectsCollapseTarget
@@ -96,7 +93,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
           />
         }
         actions={
-          <>
+          <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
             <SidebarProjectFilterButton compact />
             <Tooltip>
               <TooltipTrigger asChild>
@@ -192,12 +189,10 @@ const SidebarHeader = React.memo(function SidebarHeader({
                 </div>
               </PopoverContent>
             </Popover>
-            <SidebarHeaderActions
-              onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
-              agentsViewActive={agentsViewActive}
-              activityOptionsTarget={activityOptionsTarget}
-            />
-          </>
+            {agentsViewActive ? (
+              <div ref={activityOptionsTarget} className="flex shrink-0 items-center" />
+            ) : null}
+          </div>
         }
       />
       <div className="px-2 pb-1 empty:hidden">

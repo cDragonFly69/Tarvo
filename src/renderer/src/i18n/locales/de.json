@@ -268,9 +268,6 @@
       "hideIdleChildren": "{{count}} inaktive untergeordnete Agenten ausblenden",
       "showIdleChildren": "{{count}} inaktive untergeordnete Agenten anzeigen"
     },
-    "cardProperties": {
-      "agentModel": "Agentenmodell"
-    },
     "wslHostOffer": {
       "title": "{{distro}} als Host ausführen (empfohlen)",
       "why": "Git, Dateien und Terminals laufen dann nativ in Linux statt über die Windows-Dateifreigabe.",
@@ -316,9 +313,20 @@
       "needYouCount": "{{count}} brauchen dich",
       "needsYou": "Braucht dich",
       "failed": "Fehlgeschlagen",
-      "detailsRow": "Detailzeile",
       "workspaceUnread": "Ungelesenes in diesem Arbeitsbereich",
       "unreadTab": "Ungelesener Tab"
+    },
+    "projectPicker": {
+      "displaySection": "Sortierung & Anzeige",
+      "sortLabel": "Sortieren",
+      "sortRecent": "Zuletzt aktiv",
+      "sortName": "Name",
+      "sortSmart": "Intelligent",
+      "sortProject": "Projekt",
+      "sortManual": "Manuell",
+      "hostFilterLabel": "Hosts",
+      "allHosts": "Alle Hosts",
+      "hideSleeping": "Ruhende Arbeitsbereiche ausblenden"
     }
   },
   "app": {
@@ -7460,18 +7468,6 @@
           "a30e34eb5c": "Arbeitsbereichsübersicht schließen",
           "49f62c5665": "Arbeitsbereichsübersicht"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "Standard-Branch ausblenden",
-          "ed1611b65b": "Ruhende Arbeitsbereiche ausblenden",
-          "82594419ba": "Filter",
-          "automationCreated": "Durch Automatisierungen erstellte Arbeitsbereiche ausblenden",
-          "cliCreated": "Per CLI erstellte Arbeitsbereiche ausblenden",
-          "detachedHead": "Losgelösten HEAD ausblenden",
-          "keepDefaultBranch": "Außer Standard-Branch",
-          "keepDefaultBranchAria": "Standard-Branch sichtbar lassen, während ruhende Arbeitsbereiche ausgeblendet werden",
-          "otherClients": "Arbeitsbereiche anderer Clients ausblenden",
-          "otherClientsAria": "Arbeitsbereiche ausblenden, die von anderen Tavro-Clients auf gemeinsam genutzten entfernten Servern erstellt wurden"
-        },
         "sidebarHostOptions": {
           "3e102f111c": "Alle Hosts",
           "hosts": "Hosts",
@@ -7480,60 +7476,13 @@
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "Hosts",
-          "selectionSection": "Auswahl",
           "allHostsDetail": "Alle Hosts anzeigen",
           "configuredSshHost": "Konfigurierter SSH-Host",
           "projectSshHost": "Projekt-SSH-Host",
           "activeRuntimeHost": "Standard für neue Projekte",
           "projectRuntimeHost": "Projektserver",
-          "95c9754653": "Layout der Agentenaktivität",
-          "3d4b9c4997": "Bei Mauszeigerkontakt",
-          "ba87080fb7": "Eigenschaften anzeigen",
-          "320b675c9a": "Kartenlayout",
-          "newCardDisplay": {
-            "title": "Kartendarstellung"
-          },
-          "09faabd875": "Projektreihenfolge",
-          "7bada3b1ab": "Sortieren nach",
-          "dc0bb670bc": "Gruppieren nach",
-          "9919ae1082": "Arbeitsbereichsoptionen",
-          "af9249c505": "Letzte Arbeitsbereichsaktivität",
-          "b451c8b162": "Zuletzt aktiv",
-          "6664282a7b": "Projekte zum Anordnen ziehen",
-          "7b316bdd51": "Manuell",
-          "7153d07485": "Arbeitsbereiche ziehen, um sie innerhalb der jeweiligen Gruppe anzuordnen.",
-          "2170d553cf": "Projekt",
-          "b759bb87ee": "Zuerst Agenten, die Aufmerksamkeit erfordern, dann nach letzter Aktivität.",
-          "503462f2b4": "Agentenaktivität",
-          "3728165cdd": "Name",
-          "2a81e07366": "Vollständige Liste",
           "25105b28cb": "Kompakt",
-          "d7084e8bc8": "Agentenaktivität",
-          "automation": "Automatisierung",
-          "b64d8bcca0": "Ports",
-          "26c71e536c": "Notizen",
-          "b8dcc6f321": "PR/MR-Link",
-          "ca4d3c522e": "Linear-Issue",
-          "jiraIssue": "Jira-Issue",
-          "91dfc653e8": "GitHub-Ticket",
-          "bdd23b4e07": "GitHub-Issues",
-          "44713a5d04": "Linear-Issues",
-          "jiraIssues": "Jira-Issues",
-          "host": "Host",
-          "cc17bd443b": "Detailliert",
-          "0f9b959b31": "PR",
-          "e029a2d775": "Status",
-          "c2c7a45cda": "Keine",
-          "8d62c68b35": "Notizen",
-          "2d74665a56": "Ports",
-          "65a9820bd1": "Agentenstatus",
-          "219ebf1961": "Branch-Name",
-          "folderPathIdentity": "Branch / Ordnerpfad",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_one": "Arbeitsbereichsoptionen ({{count}} Filter aktiv)",
-          "optionsActiveFilters_other": "Arbeitsbereichsoptionen ({{count}} Filter aktiv)",
-          "optionsFilterCount_one": "Arbeitsbereichsoptionen ({{count}} Filter)",
-          "optionsFilterCount_other": "Arbeitsbereichsoptionen ({{count}} Filter)"
+          "cc17bd443b": "Detailliert"
         },
         "SshTargetRow": {
           "4677394048": "Verbindung wird hergestellt…",

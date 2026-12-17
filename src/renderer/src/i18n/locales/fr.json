@@ -6603,18 +6603,6 @@
           "a30e34eb5c": "Fermer le tableau des espaces de travail",
           "49f62c5665": "Tableau des espaces de travail"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "Masquer la branche par défaut",
-          "ed1611b65b": "Masquer les espaces en veille",
-          "82594419ba": "Filtres",
-          "automationCreated": "Masquer ceux créés par l'automatisation",
-          "cliCreated": "Masquer ceux créés par le CLI",
-          "detachedHead": "Masquer les HEAD détachés",
-          "keepDefaultBranch": "Sauf la branche par défaut",
-          "keepDefaultBranchAria": "Garder la branche par défaut visible tout en masquant les espaces de travail en veille",
-          "otherClients": "Masquer les espaces de travail d'autres clients",
-          "otherClientsAria": "Masquer les espaces de travail créés depuis d'autres clients Tavro sur des serveurs distants partagés"
-        },
         "sidebarHostOptions": {
           "3e102f111c": "Tous les hôtes",
           "hosts": "Hôtes",
@@ -6624,62 +6612,13 @@
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "Hôtes",
-          "selectionSection": "Sélection",
           "allHostsDetail": "Afficher tous les hôtes",
           "configuredSshHost": "SSH configuré",
           "projectSshHost": "SSH du projet",
           "activeRuntimeHost": "Par défaut pour les nouveaux projets",
           "projectRuntimeHost": "Serveur du projet",
-          "95c9754653": "Disposition de l'activité des agents",
-          "3d4b9c4997": "Survol",
-          "ba87080fb7": "Afficher les propriétés",
-          "320b675c9a": "Disposition en cartes",
-          "newCardDisplay": {
-            "title": "Affichage des cartes"
-          },
-          "09faabd875": "Ordre des projets",
-          "7bada3b1ab": "Trier par",
-          "dc0bb670bc": "Grouper par",
-          "9919ae1082": "Options des espaces de travail",
-          "af9249c505": "Activité d'espace de travail la plus récente",
-          "b451c8b162": "Récents",
-          "6664282a7b": "Glissez les projets pour les ranger",
-          "7b316bdd51": "Manuel",
-          "7153d07485": "Glissez les espaces de travail pour les ranger au sein de chaque groupe.",
-          "2170d553cf": "Projet",
-          "b759bb87ee": "Agents nécessitant une attention, puis activité la plus récente.",
-          "503462f2b4": "Activité des agents",
-          "3728165cdd": "Nom",
-          "2a81e07366": "Liste complète",
           "25105b28cb": "Compact",
-          "d7084e8bc8": "Activité des agents",
-          "automation": "Automatisation",
-          "b64d8bcca0": "Ports",
-          "26c71e536c": "Notes",
-          "b8dcc6f321": "Lien PR/MR",
-          "ca4d3c522e": "Ticket Linear",
-          "jiraIssue": "Ticket Jira",
-          "91dfc653e8": "Ticket GitHub",
-          "bdd23b4e07": "Issues GitHub",
-          "44713a5d04": "Issues Linear",
-          "jiraIssues": "Tickets Jira",
-          "host": "Hôte",
-          "cc17bd443b": "Détaillé",
-          "0f9b959b31": "PR",
-          "e029a2d775": "Statut",
-          "c2c7a45cda": "Aucun",
-          "8d62c68b35": "Notes",
-          "2d74665a56": "Ports",
-          "65a9820bd1": "Statuts des agents",
-          "219ebf1961": "Nom de branche",
-          "folderPathIdentity": "Branche / chemin de dossier",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_one": "Options de l’espace de travail ({{count}} filtre actif)",
-          "optionsActiveFilters_other": "Options de l’espace de travail ({{count}} filtres actifs)",
-          "optionsActiveFilters_many": "Options de l’espace de travail ({{count}} filtres actifs)",
-          "optionsFilterCount_one": "Options de l’espace de travail ({{count}} filtre)",
-          "optionsFilterCount_other": "Options de l’espace de travail ({{count}} filtres)",
-          "optionsFilterCount_many": "Options de l’espace de travail ({{count}} filtres)"
+          "cc17bd443b": "Détaillé"
         },
         "SshTargetRow": {
           "4677394048": "Connexion…",
@@ -23684,9 +23623,6 @@
       "hideIdleChildren": "Masquer les agents enfants inactifs ({{count}})",
       "showIdleChildren": "Afficher les agents enfants inactifs ({{count}})"
     },
-    "cardProperties": {
-      "agentModel": "Modèle de l’agent"
-    },
     "wslHostOffer": {
       "title": "Exécuter {{distro}} comme hôte (recommandé)",
       "why": "Git, les fichiers et les terminaux s’exécutent alors nativement sous Linux plutôt qu’à travers le partage de fichiers Windows.",
@@ -23732,9 +23668,20 @@
       "needYouCount": "{{count}} à traiter",
       "needsYou": "À traiter",
       "failed": "Échec",
-      "detailsRow": "Ligne de détails",
       "workspaceUnread": "Non lu dans cet espace de travail",
       "unreadTab": "Onglet non lu"
+    },
+    "projectPicker": {
+      "displaySection": "Tri et affichage",
+      "sortLabel": "Trier",
+      "sortRecent": "Récents",
+      "sortName": "Nom",
+      "sortSmart": "Intelligent",
+      "sortProject": "Projet",
+      "sortManual": "Manuel",
+      "hostFilterLabel": "Hôtes",
+      "allHosts": "Tous les hôtes",
+      "hideSleeping": "Masquer les espaces en veille"
     }
   },
   "editor": {

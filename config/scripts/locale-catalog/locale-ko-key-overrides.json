@@ -3479,12 +3479,6 @@
   "auto.components.sidebar.SidebarWorkspaceOptionsMenu.allHostsDetail": {
     "ko": "모든 호스트 표시"
   },
-  "auto.components.sidebar.SidebarWorkspaceOptionsMenu.automation": {
-    "ko": "자동화"
-  },
-  "auto.components.sidebar.SidebarWorkspaceOptionsMenu.b451c8b162": {
-    "ko": "최근"
-  },
   "auto.components.sidebar.SidebarWorkspaceOptionsMenu.configuredSshHost": {
     "ko": "구성된 SSH"
   },

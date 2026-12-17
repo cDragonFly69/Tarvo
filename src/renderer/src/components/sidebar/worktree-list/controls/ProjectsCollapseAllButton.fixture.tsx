@@ -22,7 +22,7 @@ function AnnouncedProjects() {
   const announceProjectCollapse = useProjectsCollapseAllAnnouncement(Boolean(target))
   return (
     <div className="h-80 w-80 bg-worktree-sidebar">
-      <SidebarHeader onWorkspaceBoardMenuOpenChange={() => {}} projectsCollapseTarget={setTarget} />
+      <SidebarHeader projectsCollapseTarget={setTarget} />
       {target && sidebarBody !== 'agents' ? createPortal(<CollapseControl />, target) : null}
       <Button
         variant="ghost"

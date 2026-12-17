@@ -6740,74 +6740,15 @@
           "a30e34eb5c": "워크스페이스 보드 닫기",
           "49f62c5665": "워크스페이스 보드"
         },
-        "SidebarWorkspaceFilterSection": {
-          "c3fa13dc2e": "기본 브랜치 숨기기",
-          "ed1611b65b": "절전 중인 항목 숨기기",
-          "82594419ba": "필터",
-          "automationCreated": "자동화로 생성된 워크스페이스 숨기기",
-          "cliCreated": "CLI로 생성된 워크스페이스 숨기기",
-          "detachedHead": "분리된 HEAD 숨기기",
-          "keepDefaultBranch": "기본 브랜치는 제외",
-          "keepDefaultBranchAria": "절전 중인 워크스페이스를 숨겨도 기본 브랜치는 계속 표시",
-          "otherClients": "다른 클라이언트 워크스페이스 숨기기",
-          "otherClientsAria": "공유 원격 서버의 다른 Tavro 클라이언트에서 생성된 워크스페이스 숨기기"
-        },
         "SidebarWorkspaceOptionsMenu": {
-          "95c9754653": "에이전트 활동 레이아웃",
-          "3d4b9c4997": "호버",
-          "ba87080fb7": "속성 표시",
-          "320b675c9a": "카드 레이아웃",
-          "newCardDisplay": {
-            "title": "카드 표시"
-          },
-          "09faabd875": "프로젝트 순서",
-          "7bada3b1ab": "정렬 기준",
-          "dc0bb670bc": "그룹화 기준",
-          "9919ae1082": "워크스페이스 옵션",
-          "af9249c505": "가장 최근의 워크스페이스 활동",
-          "b451c8b162": "최근",
-          "6664282a7b": "프로젝트를 드래그하여 정렬하세요.",
-          "7b316bdd51": "수동",
-          "7153d07485": "워크스페이스를 드래그하여 각 그룹 내에서 정렬하세요.",
-          "2170d553cf": "프로젝트",
-          "b759bb87ee": "주의가 필요한 에이전트, 가장 최근 활동 순입니다.",
-          "503462f2b4": "에이전트 활동",
-          "3728165cdd": "이름",
-          "2a81e07366": "전체 목록",
           "25105b28cb": "콤팩트",
-          "d7084e8bc8": "에이전트 활동",
-          "b64d8bcca0": "포트",
-          "26c71e536c": "메모",
-          "b8dcc6f321": "PR/MR 링크",
-          "ca4d3c522e": "Linear 이슈",
-          "jiraIssue": "Jira 이슈",
-          "91dfc653e8": "GitHub 티켓",
-          "bdd23b4e07": "GitHub 이슈",
-          "44713a5d04": "Linear 이슈",
-          "jiraIssues": "Jira 이슈",
-          "host": "호스트",
           "cc17bd443b": "상세한",
-          "0f9b959b31": "PR",
-          "e029a2d775": "상태",
-          "c2c7a45cda": "없음",
           "hosts": "호스트",
-          "selectionSection": "선택",
           "allHostsDetail": "모든 호스트 표시",
           "configuredSshHost": "구성된 SSH",
           "projectSshHost": "프로젝트 SSH",
           "activeRuntimeHost": "새 프로젝트 기본값",
-          "projectRuntimeHost": "프로젝트 서버",
-          "8d62c68b35": "메모",
-          "2d74665a56": "포트",
-          "65a9820bd1": "에이전트 상태",
-          "219ebf1961": "브랜치 이름",
-          "automation": "자동화",
-          "folderPathIdentity": "브랜치 / 폴더 경로",
-          "cli": "Tavro CLI",
-          "optionsActiveFilters_one": "워크스페이스 옵션 (필터 {{count}}개 적용 중)",
-          "optionsActiveFilters_other": "워크스페이스 옵션(필터 {{count}}개 활성)",
-          "optionsFilterCount_one": "워크스페이스 옵션 (필터 {{count}}개)",
-          "optionsFilterCount_other": "워크스페이스 옵션(필터 {{count}}개)"
+          "projectRuntimeHost": "프로젝트 서버"
         },
         "SshTargetRow": {
           "4677394048": "연결 중…",
@@ -24111,9 +24052,6 @@
       "hideIdleChildren": "유휴 하위 에이전트 {{count}}개 숨기기",
       "showIdleChildren": "유휴 하위 에이전트 {{count}}개 표시"
     },
-    "cardProperties": {
-      "agentModel": "에이전트 모델"
-    },
     "wslHostOffer": {
       "title": "{{distro}}을(를) 호스트로 실행(권장)",
       "why": "Git, 파일, 터미널이 Windows 파일 공유를 거치지 않고 Linux에서 기본으로 실행됩니다.",
@@ -24159,9 +24097,20 @@
       "needYouCount": "확인 필요 {{count}}개",
       "needsYou": "확인 필요",
       "failed": "실패",
-      "detailsRow": "상세 정보 줄",
       "workspaceUnread": "이 워크스페이스의 읽지 않은 항목",
       "unreadTab": "읽지 않은 탭"
+    },
+    "projectPicker": {
+      "displaySection": "정렬 및 표시",
+      "sortLabel": "정렬",
+      "sortRecent": "최근",
+      "sortName": "이름",
+      "sortSmart": "스마트",
+      "sortProject": "프로젝트",
+      "sortManual": "수동",
+      "hostFilterLabel": "호스트",
+      "allHosts": "모든 호스트",
+      "hideSleeping": "절전 중인 항목 숨기기"
     }
   },
   "editor": {
