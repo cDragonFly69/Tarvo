@@ -21484,9 +21484,7 @@
         "runLiveAgent_other": "正在运行 {{count}} 个智能体",
         "runLivePlan_other": "正在更新计划（{{count}} 次）",
         "runLiveTool_other": "正在使用 {{count}} 个工具",
-        "stepCount": "第 {{value0}} 步",
-        "expandPassed": "展开 {{count}} 个已通过的步骤",
-        "stepsCount_other": "{{count}} 步"
+        "expandPassed": "展开 {{count}} 个已通过的步骤"
       },
       "status": {
         "responding": "正在回复",
@@ -21502,6 +21500,7 @@
         "reasonedFor": "已思考 {{duration}}",
         "workingFor": "已处理 {{value0}}",
         "workedFor": "用时 {{value0}}",
+        "workedForSummary": "已用时 {{value0}}",
         "interruptedAfter": "{{value0}} 后中断",
         "failedAfter": "{{value0}} 后失败",
         "toggleDetails": "展开或收起本轮详情",

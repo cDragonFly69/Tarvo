@@ -512,6 +512,55 @@
   padding-block: 0.75rem;
 }
 
+/* Live activity preview under the merged summary row; collapses in pure CSS once settled. */
+.native-chat-activity-preview {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.native-chat-activity-preview[data-state='closed'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.native-chat-activity-preview-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.native-chat-activity-preview-rows {
+  display: flex;
+  max-height: calc(3 * 1.625em + 0.5rem);
+  flex-direction: column;
+  overflow: hidden;
+  padding-block: 0.25rem;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 0.45rem,
+    black calc(100% - 0.45rem),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 0.45rem,
+    black calc(100% - 0.45rem),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-chat-activity-preview {
+    transition: none;
+  }
+}
+
 [data-model-trigger-status] {
   border-inline-start: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }

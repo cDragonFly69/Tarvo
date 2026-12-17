@@ -29,6 +29,8 @@ import { useNativeChatSlackMirrorPost } from '../../slack-mirror/NativeChatSlack
 import { slackMirrorPostLine } from '../../../../../../shared/connectors/slack-mirror-post-line'
 import { nativeChatRowEndsInOwnBubbleMeta } from './native-chat-own-bubble-meta'
 import type { NativeChatNewRowsMarkerState } from '../../viewport/new-rows/native-chat-new-rows-marker'
+import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 
 /** Memoize shared context so unchanged rows keep their props during transcript updates. */
 export type NativeChatTranscriptRowContext = {
@@ -44,6 +46,11 @@ export type NativeChatTranscriptRowContext = {
   revealedDiff: NativeChatDiffReveal | null
   taskListPredecessors: ReadonlyMap<string, NativeChatTaskListPredecessors>
   expandedTurnIds: ReadonlySet<string>
+  /** Turn clocks and statuses, so a turn's trailing run summary can show its elapsed time. */
+  turnStatuses?: {
+    active: NativeChatTurnStatus | null
+    completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
+  }
   /** The conversation's newest turn, the only one an agent that forks at its tip can fork. */
   latestTurnKey?: string
   /** Keyed by message id: the user messages that did not go through, each with its own words. */
@@ -133,6 +140,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
   const fork = useContext(NativeChatForkContext)
+  const isAntigravity = useIsAntigravityNativeChat()
   if (slot.kind === 'subagent') {
     return (
       <NativeChatSubagentHead
@@ -167,18 +175,21 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   ) : null
   // A settling quiet turn's bar fades alone, or with its whole row when nothing else draws in it.
   const leavesWhole = nativeChatSlotLeavesWhole(slot)
-  const bar = status ? (
-    <NativeChatWorkingStatus
-      bot={context.turnBot}
-      startedAt={status.startedAt}
-      workedSeconds={status.workedSeconds}
-      verdict={status.verdict}
-      expanded={expanded === true}
-      onToggleExpanded={
-        slot.turnFolds && turnKey ? () => context.onToggleExpandedTurn(turnKey) : undefined
-      }
-    />
-  ) : null
+  // Non-Antigravity timelines fold the turn clock into the single activity summary row.
+  const showStatusBar = isAntigravity || context.turnBot != null
+  const bar =
+    status && showStatusBar ? (
+      <NativeChatWorkingStatus
+        bot={context.turnBot}
+        startedAt={status.startedAt}
+        workedSeconds={status.workedSeconds}
+        verdict={status.verdict}
+        expanded={expanded === true}
+        onToggleExpanded={
+          slot.turnFolds && turnKey ? () => context.onToggleExpandedTurn(turnKey) : undefined
+        }
+      />
+    ) : null
   const statusRow =
     bar && slot.leaving === 'bar' && !leavesWhole ? (
       <NativeChatQuietTurnLeave gap={slot.statusAbove ? 'below' : 'above'}>
@@ -187,7 +198,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     ) : (
       bar
     )
-  const turnSummary = (
+  const hasTurnSummary = Boolean(statusRow || turnTasks || turnDiff)
+  const turnSummary = hasTurnSummary ? (
     <div className="space-y-1.5" data-native-chat-turn-summary="">
       {statusRow}
       {turnTasks ? (
@@ -199,7 +211,16 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       ) : null}
       {turnDiff ? <NativeChatTurnDiffRollup diff={turnDiff} /> : null}
     </div>
-  )
+  ) : null
+  const turnStatus =
+    slot.turnKey === undefined
+      ? undefined
+      : slot.activeTurnIsWorking
+        ? context.turnStatuses?.active
+        : context.turnStatuses?.completedByTurn[slot.turnKey]
+  const splitRunTiming = slot.trailingWorkRun && turnStatus
+  const turnStartedAt = splitRunTiming ? turnStatus.startedAt : undefined
+  const turnWorkedSeconds = splitRunTiming ? (turnStatus.workedSeconds ?? undefined) : undefined
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up.
     // A row that holds its response's actions keeps the gap whole: they stay in flow above the
@@ -219,7 +240,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     >
       {newRowsMarker?.place === 'above-row' ? marker : null}
       {/* A turn with no user bubble carries its bar above its first row. */}
-      {slot.statusAbove && (statusRow || turnTasks || turnDiff) ? turnSummary : null}
+      {slot.statusAbove && turnSummary ? turnSummary : null}
       {!slot.drawsMessage ? null : itemNotes ? (
         <div className="flex flex-col gap-1.5">
           {itemNotes.map((note) => (
@@ -244,6 +265,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
         <MessageRow
           message={message}
           agentName={context.agentName}
+          turnStartedAt={turnStartedAt}
+          turnWorkedSeconds={turnWorkedSeconds}
           previousTodoWrite={predecessors?.todowrite}
           previousUpdatePlan={predecessors?.update_plan}
           revealedDiff={
@@ -286,7 +309,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
         />
       )}
       {newRowsMarker?.place === 'above-turn-bar' ? marker : null}
-      {!slot.statusAbove && (statusRow || turnTasks || turnDiff) ? turnSummary : null}
+      {!slot.statusAbove && turnSummary ? turnSummary : null}
       {openedPullRequests ? (
         <NativeChatOpenedPullRequestCard
           pullRequests={openedPullRequests}

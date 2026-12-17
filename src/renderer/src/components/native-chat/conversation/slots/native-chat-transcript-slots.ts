@@ -97,7 +97,7 @@ export function buildNativeChatTranscript(
   )
   // Without settled turns no row can fold; avoid deriving the entire history just to discard it.
   const { foldedRows, foldableTurnKeys } =
-    settledTurnKeys.size === 0
+    input.foldSettledTurns === false || settledTurnKeys.size === 0
       ? NATIVE_CHAT_EMPTY_TURN_FOLD
       : nativeChatTurnFold({
           rows: messages.map((message, index) =>

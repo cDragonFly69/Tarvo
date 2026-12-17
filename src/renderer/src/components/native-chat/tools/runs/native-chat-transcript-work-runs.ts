@@ -83,13 +83,47 @@ export function nativeChatTranscriptWorkRuns(
     }
   }
   const result: NativeChatTranscriptSlot[] = []
+  const runCandidates: boolean[] = []
   for (const [index, slot] of slots.entries()) {
     const members = runAt.get(index)
     if (members) {
       result.push(workRunSlot(members, rows[index]?.member === 'lead', typography))
+      runCandidates.push(true)
     } else if (!joined.has(index)) {
       result.push(slot)
+      const member = rows[index]?.member
+      runCandidates.push(member === 'tool' || member === 'lead')
     }
   }
-  return result
+  const lastRunByTurn = new Map<string, number>()
+  for (const [index, slot] of result.entries()) {
+    if (slot.kind === 'message' && slot.turnKey !== undefined && runCandidates[index]) {
+      lastRunByTurn.set(slot.turnKey, index)
+    }
+  }
+  return result.map((slot, index) =>
+    slot.kind === 'message' &&
+    slot.turnKey !== undefined &&
+    runCandidates[index] &&
+    lastRunByTurn.get(slot.turnKey) === index
+      ? { ...slot, trailingWorkRun: true }
+      : slot
+  )
+}
+
+/** True while a non-Antigravity trailing work run is drawing its own merged summary row. */
+export function nativeChatTranscriptShowsLiveWorkRun(
+  slots: readonly NativeChatTranscriptSlot[],
+  isAntigravity: boolean
+): boolean {
+  return (
+    !isAntigravity &&
+    slots.some(
+      (slot) =>
+        slot.kind === 'message' &&
+        slot.trailingWorkRun === true &&
+        slot.activeTurnIsWorking &&
+        slot.trailingRun
+    )
+  )
 }
