@@ -1,0 +1,11 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 6 files using 14 threads.
+oxfmt source exit: 0
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 18ms on 11 files using 14 threads.
+oxfmt locales exit: 0
+oxlint exit: 0

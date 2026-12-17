@@ -1,0 +1,12 @@
+de.json optInHint ok
+en.json optInHint ok
+es.json optInHint ok
+fr.json optInHint ok
+ja.json optInHint ok
+ko.json optInHint ok
+pt.json optInHint ok
+ru.json optInHint ok
+tr.json optInHint ok
+zh-Hant.json optInHint ok
+zh.json optInHint ok
+11/11 desktop locales contain settings.bots.lookAround.optInHint with {{agent}}

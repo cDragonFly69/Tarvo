@@ -2632,7 +2632,8 @@
       },
       "teamDisabled": "Os bots foram desativados pela sua equipe.",
       "lookAround": {
-        "title": "Dar uma olhada"
+        "title": "Dar uma olhada",
+        "optInHint": "Desativado por padrão. Quando ativado, é executado em segundo plano conforme o agendamento e usa a cota do seu plano {{agent}}."
       },
       "tools": {
         "hostMcpNone": "Nenhum neste host ainda",
