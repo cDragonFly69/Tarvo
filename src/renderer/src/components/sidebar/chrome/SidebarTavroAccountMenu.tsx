@@ -7,7 +7,8 @@ import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvat
 import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
-import { SettingsUpdateCenterDialog } from '@/components/settings/general/SettingsUpdateCenterDialog'
+import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
+import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 import { AboutTavroDialog } from './AboutTavroDialog'
 import { openSettingsFromAccountMenu, openTavroAccountSettings } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
@@ -17,7 +18,11 @@ import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
-  const [surface, setSurface] = useState<'environment' | 'about' | 'updates' | null>(null)
+  const [popoverView, setPopoverView] = useState<'menu' | 'updates'>('menu')
+  const updateCenterState = useAgentCliUpdateCenterState(open && popoverView === 'updates', {
+    forceCheckOnOpen: true
+  })
+  const [surface, setSurface] = useState<'environment' | 'about' | null>(null)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -34,6 +39,12 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const show = (next: typeof surface): void => {
     setOpen(false)
     setSurface(next)
+  }
+  const handleOpenChange = (nextOpen: boolean): void => {
+    setOpen(nextOpen)
+    if (!nextOpen) {
+      setPopoverView('menu')
+    }
   }
   const confirmSignOut = async (): Promise<void> => {
     if (signingOut) {
@@ -52,7 +63,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>
             <button
               ref={triggerRef}
@@ -87,24 +98,46 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               </span>
             </button>
           </PopoverTrigger>
-          <PopoverContent side="top" align="start" sideOffset={8} className="w-72">
-            <SidebarAccountMenuContent
-              onOpenSettings={() => {
-                setOpen(false)
-                openSettingsFromAccountMenu()
-              }}
-              onOpenEnvironment={() => show('environment')}
-              onOpenAbout={() => show('about')}
-              onOpenUpdates={() => show('updates')}
-              onOpenTavroAccount={() => {
-                setOpen(false)
-                openTavroAccountSettings()
-              }}
-              onSignOut={() => {
-                setOpen(false)
-                setSignOutOpen(true)
-              }}
-            />
+          <PopoverContent
+            side="top"
+            align="start"
+            sideOffset={8}
+            collisionPadding={popoverView === 'updates' ? 8 : undefined}
+            role={popoverView === 'updates' ? 'region' : undefined}
+            aria-label={
+              popoverView === 'updates' ? t('agentCliUpdate.centerTitle', '更新中心') : undefined
+            }
+            data-update-center-popover={popoverView === 'updates' ? '' : undefined}
+            className={
+              popoverView === 'updates'
+                ? 'w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl'
+                : 'w-72'
+            }
+          >
+            {popoverView === 'updates' ? (
+              <UpdateCenterPanel
+                state={updateCenterState}
+                onBeforeOpenSettings={() => handleOpenChange(false)}
+              />
+            ) : (
+              <SidebarAccountMenuContent
+                onOpenSettings={() => {
+                  handleOpenChange(false)
+                  openSettingsFromAccountMenu()
+                }}
+                onOpenEnvironment={() => show('environment')}
+                onOpenAbout={() => show('about')}
+                onOpenUpdates={() => setPopoverView('updates')}
+                onOpenTavroAccount={() => {
+                  handleOpenChange(false)
+                  openTavroAccountSettings()
+                }}
+                onSignOut={() => {
+                  handleOpenChange(false)
+                  setSignOutOpen(true)
+                }}
+              />
+            )}
           </PopoverContent>
         </Popover>
         <SidebarUpdateIconButton />
@@ -124,15 +157,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             setSurface(null)
           }
         }}
-      />
-      <SettingsUpdateCenterDialog
-        open={surface === 'updates'}
-        onOpenChange={(value) => {
-          if (!value) {
-            setSurface(null)
-          }
-        }}
-        forceCheckOnOpen
       />
       <TavroProfileSignOutConfirmDialog
         open={signOutOpen}
