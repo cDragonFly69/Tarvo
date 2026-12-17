@@ -86,7 +86,8 @@ const SETTINGS_ALIASES: Record<string, string[]> = {
   voice: ['dictation'],
   'computer-use': ['computer use'],
   stats: ['usage'],
-  privacy: ['telemetry']
+  privacy: ['telemetry'],
+  'network-proxy': ['network proxy', 'http proxy', '网络代理', '网络与代理', '代理']
 }
 
 export const CMD_J_PALETTE_QUERY_MAX_BYTES = 2 * 1024
@@ -161,6 +162,8 @@ export function buildCmdJSettingsResults(
         order: order + (entryIndex + 1) / 100,
         configKeywords: uniqueNormalizedCmdJPaletteKeywords([
           ...targetEntryKeywordParts(entry.title, t),
+          // Merged child sections keep their old aliases on the child result that scrolls to that subarea.
+          ...(SETTINGS_ALIASES[entry.targetSectionId ?? ''] ?? []),
           ...(entry.cmdJKeywords ?? entry.keywords ?? [])
         ])
       }))

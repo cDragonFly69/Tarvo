@@ -86,15 +86,6 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
 
 export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
   (): SettingsSearchEntry[] => [
-    {
-      targetSectionId: 'network-proxy',
-      title: translate('settings.ia.networkProxy.groupTitle', 'Network proxy'),
-      description: translate(
-        'settings.ia.networkProxy.groupDescription',
-        'Proxy settings for Tavro network requests, managed routing, and local terminal children.'
-      ),
-      keywords: ['network proxy', 'http proxy', '网络代理', '网络与代理', '代理', 'proxy']
-    },
     ...getAdvancedNetworkSearchEntries(),
     getManagedNetworkSearchEntry(),
     {

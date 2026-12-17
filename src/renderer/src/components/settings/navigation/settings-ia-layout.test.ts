@@ -7,6 +7,7 @@ import {
 } from './settings-ia-layout'
 import {
   getSettingsSectionId,
+  resolveSettingsNavigationMcpServerId,
   resolveSettingsNavigationTarget
 } from './settings-navigation-foundations'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
@@ -75,6 +76,44 @@ describe('settings IA layout', () => {
       expect(getSettingsSectionId(legacyId as never, null, new Map())).toBe(parentId)
     }
   )
+
+  it('keeps merged child anchors out of bot pages and MCP server sub-pages', () => {
+    const repos = new Map<string, string>()
+    expect(getSettingsSectionId('bots', null, repos, 'automations')).toBe('bots')
+    expect(
+      resolveSettingsNavigationTarget(
+        { pane: 'bots', repoId: null, sectionId: 'automations' },
+        repos
+      )
+    ).toEqual({
+      sectionId: 'bots',
+      scrollTargetId: 'automations',
+      generalSubPage: undefined
+    })
+    expect(getSettingsSectionId('bots', null, repos, 'real-bot-id')).toBe('bot-real-bot-id')
+    expect(
+      resolveSettingsNavigationTarget(
+        { pane: 'bots', repoId: null, sectionId: 'real-bot-id' },
+        repos
+      )
+    ).toEqual({
+      sectionId: 'bot-real-bot-id',
+      scrollTargetId: 'bot-real-bot-id',
+      generalSubPage: undefined
+    })
+    expect(
+      resolveSettingsNavigationTarget(
+        { pane: 'mcp-servers', repoId: null, sectionId: 'plugins' },
+        repos
+      )
+    ).toEqual({
+      sectionId: 'mcp-servers',
+      scrollTargetId: 'plugins',
+      generalSubPage: undefined
+    })
+    expect(resolveSettingsNavigationMcpServerId('mcp-servers', 'plugins')).toBeNull()
+    expect(resolveSettingsNavigationMcpServerId('mcp-servers', 'real-server')).toBe('real-server')
+  })
 
   it('resolves legacy deep links to the merged pane and its child anchor', () => {
     const repos = new Map<string, string>()

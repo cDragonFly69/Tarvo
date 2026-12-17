@@ -29,6 +29,33 @@ import { GENERAL_SUB_PAGE_ENTRY_ANCHORS } from '../general/general-setting-ancho
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { translate } from '@/i18n/i18n'
 
+const SETTINGS_NAV_INSTALL_STATUS_PRIORITY: Record<SettingsNavInstallStatus, number> = {
+  'needs-attention': 5,
+  'update-available': 4,
+  installed: 3,
+  'up-to-date': 3,
+  checking: 2,
+  install: 1
+}
+
+export function pickSettingsNavInstallStatus(
+  statuses: readonly (SettingsNavInstallStatus | undefined)[]
+): SettingsNavInstallStatus | undefined {
+  let picked: SettingsNavInstallStatus | undefined
+  let pickedRank = 0
+  for (const status of statuses) {
+    if (!status) {
+      continue
+    }
+    const rank = SETTINGS_NAV_INSTALL_STATUS_PRIORITY[status]
+    if (rank > pickedRank) {
+      picked = status
+      pickedRank = rank
+    }
+  }
+  return picked
+}
+
 export function useSettingsNavigationModel(
   model: SettingsStoreModel,
   interactions: SettingsInteractionController
@@ -134,11 +161,12 @@ export function useSettingsNavigationModel(
   const navSections = useMemo(
     () =>
       baseNavSections.map((section) => {
-        const installStatus =
-          capabilityInstallStatusBySectionId.get(section.id) ??
-          section.childIds
-            ?.map((childId) => capabilityInstallStatusBySectionId.get(childId))
-            .find((status) => status !== undefined)
+        const installStatus = pickSettingsNavInstallStatus([
+          capabilityInstallStatusBySectionId.get(section.id),
+          ...(section.childIds ?? []).map((childId) =>
+            capabilityInstallStatusBySectionId.get(childId)
+          )
+        ])
         return installStatus ? { ...section, installStatus } : section
       }),
     [baseNavSections, capabilityInstallStatusBySectionId]
@@ -169,9 +197,19 @@ export function useSettingsNavigationModel(
         ([page, anchor]) => [getGeneralSubPageTitle(page, translate), anchor] as const
       )
     ])
-    return buildSettingsSearchResults(navSections, (section, entry) =>
-      section.id === 'general' ? generalAnchorByTitle.get(entry.title) : undefined
-    )
+    return buildSettingsSearchResults(navSections, (section, entry) => {
+      if (section.id === 'general') {
+        return generalAnchorByTitle.get(entry.title)
+      }
+      // Primary child titles are pane-level keywords in Cmd+J; in sidebar search they open the merged pane top.
+      if (
+        !entry.targetSectionId &&
+        section.childSearchEntries?.[section.id]?.[0]?.title === entry.title
+      ) {
+        return section.id
+      }
+      return undefined
+    })
   }, [navSections])
   const getSectionSearchEntries = (sectionId: string) => {
     const childEntries = childSearchEntriesById.get(sectionId)

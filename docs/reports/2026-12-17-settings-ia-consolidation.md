@@ -1,8 +1,8 @@
 # 设置页信息架构大瘦身与重新归类报告
 
 日期：2026-12-17
-范围：设置页导航从零散 Tab 收敛为 5 个分组、15 个核心入口，并清理「通用」页重复与非设置杂项
-结论：设置页新架构与旧入口兼容已完成并通过定向测试、Web 类型检查与 lint，可在独立分支上审阅。
+范围：设置页导航从零散 Tab 收敛为 5 个分组、15 个核心入口，清理「通用」页重复与非设置杂项，并完成审查提出的 2 项 P1 与 2 项 P2 加固
+结论：设置页新架构、旧入口兼容与 Cmd+J 跳转加固均已完成并通过定向测试、Web 类型检查与 lint，可在独立分支上审阅。
 
 ## 1. 一句话结论
 
@@ -20,6 +20,8 @@
 
 **搜索与文案同步完成。** 顶部 `/` 设置搜索保留对「语音」「快捷命令」「SSH」「工作区清理」「网络代理」「统计」「macOS 权限」「实验性」等旧关键词的命中，点击结果直达新页面或对应子区。11 个 locale 文件都补充了 `settings.ia` 与 `settings.quickEntries` 共 54 个新键；`zh.json` 把「代理」改为「智能体」，把旧「初始设置」改为「常规」，会话搜索标题改为「会话搜索」。`en-runtime-required.json` 已补齐新键并保留原有分支条目。
 
+**审查提出的 P1 与 P2 已一次性修复。** Cmd+J 打开 `plugins` 时不再把 `plugins` 当成 MCP Server ID 打开空白子页，打开 `automations` 时也不再生成不存在的 `bot-automations`，两者分别定位到「MCP 与插件」的插件区和「Bots 与自动化」的自动化区；只有真实的 bot 页面才继续走 `bot-<id>`。Cmd+J 现在把旧子区别名（`dictation`、`phone`、`telemetry`、`usage` 等）挂到对应子区结果上，同时主项自身不再重复产出带 `targetSectionId` 的结果。合并入口的安装状态改为按 `needs-attention` 高于 `update-available` 高于 `installed` 高于 `checking` 高于 `install` 聚合，并删除了重复的架构边界注释。
+
 ## 3. 没做完什么
 
 **没有在打包后的 Electron 窗口里逐项点击验收。** 当前验证覆盖了 22 个设置测试文件、真实组件离屏截图、类型检查与静态检查，没有启动打包应用做端到端点击，也没有连接真实代理服务器测试下载。需要你在审阅后自行重启应用并按常用路径点一遍。
@@ -30,7 +32,7 @@
 
 ### 测试
 
-在最终代码上复跑设置目录下全部 Vitest，22 个文件 121 项测试全部通过，耗时约 10 秒。其中新增了导航布局、中文搜索命中、旧 sectionId 重定向、合并页渲染与「通用」页去冗余用例。
+在最终代码上复跑设置目录下全部 Vitest，22 个文件 124 项测试全部通过，耗时约 7 秒。其中新增了导航布局、中文搜索命中、旧 sectionId 重定向、合并页渲染、「通用」页去冗余、Cmd+J 的 `plugins` 与 `automations` 跳转、旧别名命中、一级入口结果去重以及安装状态优先级聚合用例。
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:$PATH"
@@ -42,7 +44,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
 
 ### 类型、格式与静态检查
 
-Web 类型检查退出 0，34 个改动代码文件通过 `oxfmt --check` 与 `oxlint --deny-warnings`，`en-runtime-required` 校验退出 0，`focus-read` ratchet 通过（782 处读取，基线删除已消失的侧边栏 1 处读取）。新增 54 个键在 11 个 locale 中均为 54/54 存在，且通过了本地化术语表与通用词检查。
+Web 类型检查退出 0，分支内 35 个改动代码文件通过 `oxfmt --check` 与 `oxlint --deny-warnings`，`en-runtime-required` 校验退出 0，`focus-read` ratchet 通过（782 处读取，基线删除已消失的侧边栏 1 处读取）。新增 54 个键在 11 个 locale 中均为 54/54 存在，且通过了本地化术语表与通用词检查。
 
 ```sh
 export PATH="/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin:$PATH"

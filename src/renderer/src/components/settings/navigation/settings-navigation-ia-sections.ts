@@ -138,7 +138,7 @@ function buildMergedIaSection(
     const fullEntries = getSettingsSectionSearchEntries(child)
     childSearchEntries[child.id] = fullEntries
     fullEntries.forEach((entry, index) => {
-      if (index === 0) {
+      if (index === 0 && child.id !== id) {
         pushEntry({ ...entry, targetSectionId: child.id })
       } else {
         pushEntry(entry)

@@ -1,14 +1,15 @@
+== hardening commit verification ==
 == web tsc ==
 exit 0 (see web-tsc.txt)
 
-== oxfmt --check ==
+== oxfmt --check (all 35 branch ts/tsx files) ==
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 23ms on 34 files using 14 threads.
+Finished in 3ms on 35 files using 14 threads.
 exit 0
 
-== oxlint --deny-warnings ==
+== oxlint --deny-warnings (all 35 branch ts/tsx files) ==
 exit 0
 
 == en-runtime-required ==

@@ -18,6 +18,7 @@ import {
 import type { SettingsStoreModel } from './use-settings-store-model'
 import type { SettingsInteractionController } from './use-settings-interaction-controller'
 import {
+  resolveSettingsNavigationMcpServerId,
   resolveSettingsNavigationTarget,
   SHORTCUTS_ESCAPE_CONFIRM_TOAST_ID,
   SHORTCUTS_ESCAPE_CONFIRM_WINDOW_MS
@@ -233,7 +234,10 @@ export function useSettingsPageEffects(
       setGeneralSubPage(resolvedTarget.generalSubPage)
     }
     if (settingsNavigationTarget.pane === 'mcp-servers') {
-      const serverId = settingsNavigationTarget.sectionId
+      const serverId = resolveSettingsNavigationMcpServerId(
+        settingsNavigationTarget.pane,
+        settingsNavigationTarget.sectionId
+      )
       const host = settingsNavigationTarget.hostScope ?? settingsHostScope.target
       setMcpServerSubPage(
         serverId ? { id: serverId, title: '', host: runtimeTargetEnvironmentId(host) } : null
