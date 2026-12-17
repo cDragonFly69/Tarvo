@@ -181,3 +181,33 @@ it('keeps the restore button and shows an error when restore fails', async () =>
   await waitFor(() => expect(ui.getByRole('alert').textContent).toContain('permission denied'))
   expect(ui.getByRole('button', { name: 'Restore original · timezone' })).toBeTruthy()
 })
+
+it('disables one-click fix while a restore is running', async () => {
+  let resolveRestore!: (value: unknown) => void
+  const fixableReport = { ...report, hasAutoFixableItems: true }
+  stubApi({
+    latest: async () => fixableReport,
+    restore: () =>
+      new Promise((resolve) => {
+        resolveRestore = resolve
+      })
+  })
+  const ui = render(<MuyuEnvironmentCheckPanel />)
+  const fixButton = await waitFor(() => ui.getByRole('button', { name: 'One-click fix' }))
+  expect(fixButton.hasAttribute('disabled')).toBe(false)
+  const restoreButton = await waitFor(() =>
+    ui.getByRole('button', { name: 'Restore original · timezone' })
+  )
+  fireEvent.click(restoreButton)
+  await waitFor(() => expect(ui.getByRole('button', { name: /Restoring…/ })).toBeTruthy())
+  expect(fixButton.hasAttribute('disabled')).toBe(true)
+  resolveRestore({
+    report: fixableReport,
+    restoredItems: ['timezone'],
+    failures: [],
+    backups: backups.filter((backup) => backup.itemId !== 'timezone'),
+    cancelledByUser: false,
+    requiresLogoutOrRestart: false
+  })
+  await waitFor(() => expect(fixButton.hasAttribute('disabled')).toBe(false))
+})

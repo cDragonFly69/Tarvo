@@ -12,6 +12,8 @@ import type {
 } from './environment-check-backup-model'
 import {
   TARGET_SPECS,
+  backupTargetKey,
+  collectEarliestTargets,
   isItemId,
   resolveDeps,
   withStoreLock
@@ -29,18 +31,23 @@ export type {
   MuyuProcessRunner
 } from './environment-check-backup-model'
 
-/** 保留最初快照：已有该检测项快照时完全跳过读取与覆盖。 */
+export type MuyuFixBackupPreparation = {
+  createdItemIds: MuyuEnvironmentCheckItemId[]
+}
+
+/** 保留最初快照：按底层目标唯一键去重，已有快照的检测项或目标跳过读取与覆盖。 */
 export async function prepareFixBackups(
   mutations: MuyuFixMutation[],
   deps: EnvironmentBackupDeps = {},
   context: EnvironmentBackupContext = {}
-): Promise<void> {
+): Promise<MuyuFixBackupPreparation> {
   if (mutations.length === 0) {
-    return
+    return { createdItemIds: [] }
   }
   return withStoreLock(async () => {
     const resolved = resolveDeps(deps)
     const entries = await readEntries(resolved.backupRoot)
+    const earliestTargets = collectEarliestTargets(entries)
     const grouped = new Map<MuyuEnvironmentCheckItemId, MuyuFixMutationOp[]>()
     for (const mutation of mutations) {
       if (!isItemId(mutation.itemId) || !(mutation.op in TARGET_SPECS)) {
@@ -52,21 +59,22 @@ export async function prepareFixBackups(
       }
       grouped.set(mutation.itemId, ops)
     }
+    const createdItemIds: MuyuEnvironmentCheckItemId[] = []
     let changed = false
     for (const [itemId, ops] of grouped) {
       if (entries.some((entry) => entry.itemId === itemId)) {
         continue
       }
       const targets: BackupTarget[] = []
-      const seen = new Set<string>()
       for (const op of ops) {
         const spec = TARGET_SPECS[op]
-        const targetKey = `${spec.kind}:${spec.path}`
-        if (seen.has(targetKey)) {
+        const targetKey = backupTargetKey(spec)
+        if (earliestTargets.has(targetKey)) {
           continue
         }
-        seen.add(targetKey)
-        targets.push(await captureTarget(op, resolved.platform, resolved, context))
+        const target = await captureTarget(op, resolved.platform, resolved, context)
+        earliestTargets.set(targetKey, target)
+        targets.push(target)
       }
       if (targets.length === 0) {
         continue
@@ -77,10 +85,31 @@ export async function prepareFixBackups(
         summary: targets.map((target) => target.summary).join(' · '),
         targets
       })
+      createdItemIds.push(itemId)
       changed = true
     }
     if (changed) {
       await writeEntries(resolved.backupRoot, entries)
+    }
+    return { createdItemIds }
+  })
+}
+
+/** 清理本次修复未生效时新增的残留备份，已有快照不受影响。 */
+export async function removeBackupEntries(
+  itemIds: MuyuEnvironmentCheckItemId[],
+  deps: EnvironmentBackupDeps = {}
+): Promise<void> {
+  if (itemIds.length === 0) {
+    return
+  }
+  return withStoreLock(async () => {
+    const resolved = resolveDeps(deps)
+    const entries = await readEntries(resolved.backupRoot)
+    const remove = new Set(itemIds)
+    const remaining = entries.filter((entry) => !remove.has(entry.itemId))
+    if (remaining.length !== entries.length) {
+      await writeEntries(resolved.backupRoot, remaining)
     }
   })
 }

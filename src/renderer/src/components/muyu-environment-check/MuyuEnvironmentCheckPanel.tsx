@@ -276,7 +276,7 @@ export function MuyuEnvironmentCheckPanel({
             </Button>
             <Button
               size="sm"
-              disabled={fixing || checking || !report?.hasAutoFixableItems}
+              disabled={fixing || checking || restoring !== null || !report?.hasAutoFixableItems}
               onClick={() => {
                 setCopy(null)
                 setConfirmRestoreAll(false)

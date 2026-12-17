@@ -18,17 +18,22 @@ import {
   parseRegistryTarget
 } from './environment-check-backup-model'
 import { describeTarget } from './environment-check-backup-store'
+import {
+  GSETTINGS_MISSING_RE,
+  LOCALE_MISSING_RE,
+  REGISTRY_MISSING_RE,
+  parseDefaultArray,
+  parseZoneinfoPath
+} from './environment-check-capture-parsing'
 
-function parseZoneinfoPath(output: string): string | null {
-  const match = /\/zoneinfo\/([^\s]+)/.exec(output.trim())
-  const zone = (match?.[1] ?? output.trim()).replace(/^(?:posix|right)\//, '')
-  return IANA_TIMEZONE_RE.test(zone) ? zone : null
-}
-
-function parseDefaultArray(output: string): string[] {
-  return [...output.matchAll(/"((?:\\.|[^"\\])*)"/g)].map((match) =>
-    match[1].replace(/\\(.)/g, '$1')
-  )
+function absentTarget(spec: TargetSpec): BackupTarget {
+  return {
+    kind: spec.kind,
+    path: spec.path,
+    existed: false,
+    value: null,
+    summary: describeTarget(spec, false, null)
+  }
 }
 
 function escapeRegExp(value: string): string {
@@ -166,13 +171,11 @@ async function captureRegistry(deps: ResolvedBackupDeps, spec: TargetSpec): Prom
     }
     throw new Error(`Could not parse ${spec.label} from the registry`)
   }
-  return {
-    kind: spec.kind,
-    path: spec.path,
-    existed: false,
-    value: null,
-    summary: describeTarget(spec, false, null)
+  const output = `${result.stderr}\n${result.stdout}`.trim()
+  if (REGISTRY_MISSING_RE.test(output)) {
+    return absentTarget(spec)
   }
+  throw new Error(`Could not read ${spec.label} from the registry: ${output || result.code}`)
 }
 
 async function captureGsettings(deps: ResolvedBackupDeps, spec: TargetSpec): Promise<BackupTarget> {
@@ -194,13 +197,11 @@ async function captureGsettings(deps: ResolvedBackupDeps, spec: TargetSpec): Pro
       summary: describeTarget(spec, true, value)
     }
   }
-  return {
-    kind: spec.kind,
-    path: spec.path,
-    existed: false,
-    value: null,
-    summary: describeTarget(spec, false, null)
+  const output = `${result.stderr}\n${result.stdout}`.trim()
+  if (GSETTINGS_MISSING_RE.test(output)) {
+    return absentTarget(spec)
   }
+  throw new Error(`Could not read ${spec.label}: ${output || result.code}`)
 }
 
 async function captureLocale(
@@ -213,7 +214,14 @@ async function captureLocale(
     args: ['status'],
     timeoutMs: READ_TIMEOUT_MS
   })
-  const match = result.code === 0 ? /LANG=([^\s"']+)/.exec(result.stdout) : null
+  if (result.code !== 0) {
+    const output = `${result.stderr}\n${result.stdout}`.trim()
+    if (LOCALE_MISSING_RE.test(output)) {
+      return absentTarget(spec)
+    }
+    throw new Error(`Could not read ${spec.label}: ${output || result.code}`)
+  }
+  const match = /LANG=([^\s"']+)/.exec(result.stdout)
   let value = match?.[1] ?? null
   if (!value && context.fallbackLocale && LOCALE_RE.test(context.fallbackLocale)) {
     value = context.fallbackLocale
@@ -227,13 +235,7 @@ async function captureLocale(
       summary: describeTarget(spec, true, value)
     }
   }
-  return {
-    kind: spec.kind,
-    path: spec.path,
-    existed: false,
-    value: null,
-    summary: describeTarget(spec, false, null)
-  }
+  return absentTarget(spec)
 }
 
 export async function captureTarget(

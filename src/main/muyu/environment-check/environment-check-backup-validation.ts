@@ -33,6 +33,9 @@ export function validateBackupTarget(target: BackupTarget): void {
     if (value !== null) {
       throw new Error('Backup target marked absent must not carry a value')
     }
+    if (kind === 'macos-timezone' || kind === 'windows-timezone' || kind === 'linux-timezone') {
+      throw new Error('Time zone backup target must have existed')
+    }
     return
   }
   const safeString = (candidate: unknown): candidate is string =>
