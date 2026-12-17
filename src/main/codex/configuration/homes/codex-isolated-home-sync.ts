@@ -6,14 +6,25 @@ import {
 } from '../../../codex-accounts/credentials/codex-auth-identity'
 import {
   digestContents,
+  observeRegularSourceFile,
   readIsolatedManagedFile,
   readRegularSourceFile,
   readSyncState,
   removeForbiddenIsolatedSymlinks,
+  removeIsolatedManagedFile,
   writeIsolatedManagedFile,
   writeSyncState,
   type IsolatedHomeSyncState
 } from './codex-isolated-home-files'
+
+function isAuthJsonObject(contents: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(contents)
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+  } catch {
+    return false
+  }
+}
 
 function isSafeCodexAuthRefresh(candidate: string, baseline: string): boolean {
   if (candidate === baseline) {
@@ -54,10 +65,17 @@ function syncIsolatedAuth(
 ): void {
   const sourcePath = join(sourceHome, 'auth.json')
   const targetPath = join(targetHome, 'auth.json')
-  const sourceContents = readRegularSourceFile(sourcePath)
-  if (sourceContents === null) {
+  const sourceObservation = observeRegularSourceFile(sourcePath)
+  if (sourceObservation.kind === 'absent') {
+    // Official Codex logout deletes ~/.codex/auth.json; drop the isolated credential too.
+    removeIsolatedManagedFile(targetPath)
+    delete state.auth
     return
   }
+  if (sourceObservation.kind === 'indeterminate') {
+    return
+  }
+  const sourceContents = sourceObservation.contents
   const targetContents = readIsolatedManagedFile(targetPath)
   if (targetContents === null) {
     if (writeIsolatedManagedFile(targetPath, sourceContents)) {
@@ -69,6 +87,14 @@ function syncIsolatedAuth(
   if (targetContents === sourceContents) {
     const sourceDigest = digestContents(sourceContents)
     state.auth = { sourceDigest, isolatedDigest: sourceDigest }
+    return
+  }
+  if (!isAuthJsonObject(targetContents)) {
+    // A truncated or otherwise invalid isolated auth file is healed from the source copy.
+    if (writeIsolatedManagedFile(targetPath, sourceContents)) {
+      const sourceDigest = digestContents(sourceContents)
+      state.auth = { sourceDigest, isolatedDigest: sourceDigest }
+    }
     return
   }
   const sourceDigest = digestContents(sourceContents)

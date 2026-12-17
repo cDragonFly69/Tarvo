@@ -124,9 +124,9 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
         throw new ManagedCodexHomeTemporarilyUnavailableError()
       }
       // Predict launch's route after deselection while leaving the selection untouched.
-      return !hasCustomCodexHomeOverrideForLaunch(launchEnv)
-        ? null
-        : resolveTavroManagedCodexHomePath()
+      return hasCustomCodexHomeOverrideForLaunch(launchEnv)
+        ? resolveTavroManagedCodexHomePath()
+        : resolveTavroIsolatedCodexHomePath()
     }
     // Avoid getRuntimeHomePath(), which creates the mirror directory.
     return this.isHostSystemDefaultRealHomeSelected(launchEnv)

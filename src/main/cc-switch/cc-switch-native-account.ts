@@ -4,6 +4,7 @@ import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/ma
 import { getManagedAccountDisplayName } from '../../shared/agent-accounts/managed-account-display-names'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../codex/configuration/homes/codex-isolated-home'
 import { projectCcSwitchNativeAccountViaRust } from '../rate-limits/rust-account-projection-client'
 import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
@@ -32,11 +33,18 @@ export function accountSource(
       normalizeRuntimePathForComparison(home) === normalizeRuntimePathForComparison(path)
     )
   })
-  const system = app === 'codex' ? getSystemCodexHomePath() : router?.systemDefaultHome()
+  const systemHomes =
+    app === 'codex'
+      ? [getSystemCodexHomePath(), resolveTavroIsolatedCodexHomePath()]
+      : router?.systemDefaultHome()
+        ? [router.systemDefaultHome()]
+        : []
   const isSystem =
     home &&
-    system &&
-    normalizeRuntimePathForComparison(system) === normalizeRuntimePathForComparison(home)
+    systemHomes.some(
+      (system) =>
+        normalizeRuntimePathForComparison(system) === normalizeRuntimePathForComparison(home)
+    )
   return {
     providerId:
       providerId ?? (account ? `account:${account.id}` : isSystem ? 'account:system' : undefined),
@@ -62,7 +70,13 @@ export async function readCcSwitchNativeAccount(
 ): Promise<CcSwitchNativeAccount> {
   const settings = readers.getSettings()
   const normalized = normalizeRuntimePathForComparison(home)
-  const normalizedSystem = normalizeRuntimePathForComparison(getSystemCodexHomePath())
+  const systemHomes = [getSystemCodexHomePath(), resolveTavroIsolatedCodexHomePath()]
+  const matchedSystemHome = systemHomes.find(
+    (candidate) => normalizeRuntimePathForComparison(candidate) === normalized
+  )
+  const normalizedSystem = normalizeRuntimePathForComparison(
+    matchedSystemHome ?? getSystemCodexHomePath()
+  )
   const managedAccounts = settings.codexManagedAccounts.map((entry) => ({
     id: entry.id,
     email: entry.email,

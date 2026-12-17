@@ -2,7 +2,10 @@ import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/ag
 import type { LegacyAgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
-import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
+import {
+  prepareTavroIsolatedCodexHomeForLaunch,
+  resolveTavroIsolatedCodexHomePath
+} from '../codex/configuration/homes/codex-isolated-home'
 import { CodexManagedHomePath } from '../codex-accounts/managed-homes/codex-managed-home-path'
 import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 
@@ -27,7 +30,13 @@ export async function subscriptionHomeForAccount(
 ): Promise<LegacyAgentSessionAccountHome> {
   if (provider === 'codex') {
     if (id === 'system') {
-      return { variable: 'CODEX_HOME', path: getSystemCodexHomePath() }
+      // System-default Codex chats run in Tavro's isolated home, never the shared ~/.codex.
+      return {
+        variable: 'CODEX_HOME',
+        path: prepare
+          ? prepareTavroIsolatedCodexHomeForLaunch()
+          : resolveTavroIsolatedCodexHomePath()
+      }
     }
     const account = settings.codexManagedAccounts?.find((entry) => entry.id === id)
     if (!account || account.managedHomeRuntime === 'wsl') {
