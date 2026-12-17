@@ -23,7 +23,6 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
       if (action === 'confirm') {
         await window.api?.environmentCheck.confirm()
       }
-      await window.api?.environmentCheck.run().catch(() => null)
     })().finally(() => {
       onDismiss()
     })
@@ -31,19 +30,8 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col gap-3 rounded-lg border border-border bg-popover p-4 shadow-floating">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold">
-            {t('muyu.environmentCheck.title', 'Environment check')}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'muyu.environmentCheck.modal.startupDescription',
-              'Startup pre-check (nothing calls the backend before you confirm). Enter once every item is free of mainland China signals and the checks pass.'
-            )}
-          </p>
-        </div>
-        <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="flex max-h-[min(780px,calc(100vh-3rem))] w-full max-w-xl flex-col gap-3 rounded-lg border border-border bg-popover p-4 shadow-floating">
+        <div className="flex min-h-0 flex-col">
           <MuyuEnvironmentCheckPanel
             extraFooter={
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -76,13 +64,14 @@ export function MuyuEnvironmentCheckStartup({
   ready: boolean
 }): React.JSX.Element | null {
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
+  const disabled = useAppStore((s) => s.settings?.agentEnvironmentStartupDisabled === true)
   const activeModal = useAppStore((s) => s.activeModal)
   const [visible, setVisible] = useState(false)
   const probedRef = useRef(false)
   const dismiss = (): void => setVisible(false)
 
   useEffect(() => {
-    if (!ready || !persistedUIReady || probedRef.current || isWebClientLocation()) {
+    if (disabled || !ready || !persistedUIReady || probedRef.current || isWebClientLocation()) {
       return
     }
     probedRef.current = true
@@ -97,9 +86,9 @@ export function MuyuEnvironmentCheckStartup({
       }
       setVisible(true)
     })
-  }, [persistedUIReady, ready])
+  }, [disabled, persistedUIReady, ready])
 
-  if (!visible || Boolean(activeModal)) {
+  if (disabled || !visible || Boolean(activeModal)) {
     return null
   }
   return <StartupGate onDismiss={dismiss} />

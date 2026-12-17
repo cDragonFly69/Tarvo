@@ -201,7 +201,7 @@ export function SidebarAccountMenuContent({
         <MenuRow
           item="environment"
           icon={<ShieldCheck className="size-3.5" aria-hidden />}
-          label={t('agentEnvironment.open', 'Environment check')}
+          label={t('muyu.environmentCheck.title', 'Environment check')}
           onClick={onOpenEnvironment}
         />
         <MenuRow

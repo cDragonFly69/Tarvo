@@ -1,3 +1,7 @@
+import {
+  MUYU_ENVIRONMENT_CHECK_ITEM_IDS,
+  type MuyuEnvironmentCheckItemId
+} from '../../../shared/muyu/environment-check/environment-check-types'
 /**
  * IPC 契约与 Muyu 1:1 对齐：
  *   muyu:environmentCheck:run / :latest / :fix / :confirm / :confirmed / :openSystemPane
@@ -34,7 +38,7 @@ function assertTrustedWindow(event: IpcMainInvokeEvent): void {
 }
 
 export type MuyuEnvironmentCheckApi = {
-  run: () => Promise<MuyuEnvironmentCheckReport>
+  run: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentCheckReport>
   latest: () => Promise<MuyuEnvironmentCheckReport | null>
   fix: () => Promise<MuyuEnvironmentFixResult>
   confirm: () => Promise<boolean>
@@ -49,9 +53,13 @@ export type MuyuEnvironmentCheckApi = {
 }
 
 export function registerMuyuEnvironmentCheckHandlers(): void {
-  ipcMain.handle('muyu:environmentCheck:run', async (event) => {
+  ipcMain.handle('muyu:environmentCheck:run', async (event, id: unknown) => {
     assertTrustedWindow(event)
-    return runEnvironmentCheckOnce()
+    const item = MUYU_ENVIRONMENT_CHECK_ITEM_IDS.find((key) => key === id)
+    if (id !== undefined && !item) {
+      throw new Error('Invalid environment check item')
+    }
+    return runEnvironmentCheckOnce(item)
   })
   ipcMain.handle('muyu:environmentCheck:latest', async (event) => {
     assertTrustedWindow(event)

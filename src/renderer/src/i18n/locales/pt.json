@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "Diagnóstico do ambiente",
+      "description": "Rede · Localização · Fuso horário · Região · Idioma do sistema · Conexão com IA",
+      "unavailableValue": "Indisponível",
+      "recheck": "Repetir",
+      "checking": "Verificando…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "Rede · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "Sem proxy",
+      "routeDirect": "Conexão direta",
+      "item": {
+        "proxyIp": "Localização do proxy",
+        "dnsLeak": "Vazamento de DNS",
+        "locationServices": "Localização",
+        "timezone": "Fuso horário",
+        "locationMatch": "Região",
+        "systemLanguage": "Idioma do sistema",
+        "aiConnectivity": "Conexão com IA",
+        "ipStability": "Estabilidade do IP"
+      },
+      "note": {
+        "shellConflict": "Shell · Divergência · Revise as configurações e tente novamente.",
+        "wslBridge": "WSL · Proxy · Inacessível",
+        "mainlandChinaAndMismatch": "China continental · Divergência",
+        "mainlandChina": "China continental",
+        "restrictedRegion": "Região bloqueada",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "Sem proxy",
+        "aiRegionBlocked": "Região bloqueada",
+        "aiUnreachable": "Inacessível",
+        "aiDnsLeak": "Vazamento de DNS",
+        "mismatch": "Divergência",
+        "dnsMismatch": "DNS · Divergência",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "Região ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "China continental",
+        "mismatch": "Divergência",
+        "unavailable": "Indisponível",
+        "normal": "Normal"
+      },
+      "aiStatus": {
+        "reachable": "Acessível",
+        "regionBlocked": "Região bloqueada",
+        "unreachable": "Inacessível"
+      },
+      "state": {
+        "enabled": "Ativado",
+        "disabled": "Desativado"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "Conexão com IA · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "China continental",
+        "mainlandChinaBody": "{{items}} · Selecione um proxy estável em uma região compatível.",
+        "warningTitle": "Problemas detectados",
+        "warningBody": "Revise as configurações e tente novamente.",
+        "partialTitle": "Verificação incompleta",
+        "partialBody": "Revise as configurações e tente novamente.",
+        "passTitle": "Todos os testes passaram",
+        "passBody": "Conexão com IA · Acessível"
+      },
+      "oneClickFix": "Corrigir",
+      "fixing": "Corrigindo…",
+      "fixCancelled": "Corrigir · Verificação incompleta. Revise as configurações e tente novamente.",
+      "restartHint": "Idioma do sistema · Repetir (↻)",
+      "action": {
+        "openNetwork": "Rede",
+        "openLocation": "Localização",
+        "openTimezone": "Fuso horário",
+        "openRegion": "Região",
+        "openLanguage": "Idioma do sistema"
+      },
+      "guide": {
+        "proxyNoProxy": "Selecione um proxy estável em uma região compatível.",
+        "proxyMainland": "Selecione um proxy estável em uma região compatível.",
+        "proxyRestrictedRegion": "Selecione um proxy estável em uma região compatível.",
+        "proxyDatacenterIp": "Selecione um proxy estável em uma região compatível.",
+        "proxyUnreachable": "Selecione um proxy estável em uma região compatível.",
+        "locationMac": "Localização · Revise as configurações e tente novamente.",
+        "locationWin": "Localização · Revise as configurações e tente novamente.",
+        "locationLinux": "Localização · Revise as configurações e tente novamente.",
+        "locationGeoMismatch": "Localização · Revise as configurações e tente novamente.",
+        "clockSkew": "Sincronize o relógio do sistema.",
+        "timezoneAuto": "Fuso horário · {{timezone}}",
+        "timezoneManual": "Fuso horário · Revise as configurações e tente novamente.",
+        "regionAuto": "Região · {{region}}",
+        "regionManual": "Região · Revise as configurações e tente novamente.",
+        "languageAuto": "Idioma do sistema · {{language}}",
+        "languageWinTarget": "Idioma do sistema · {{language}}",
+        "languageManual": "Idioma do sistema · Revise as configurações e tente novamente.",
+        "externalClaudeDesktop": "Feche o Claude Desktop.",
+        "aiRegionBlocked": "{{providers}} · Selecione um proxy estável em uma região compatível.",
+        "aiUnreachable": "{{providers}} · Revise as configurações e tente novamente.",
+        "proxyDnsMismatch": "DNS · Selecione um proxy estável em uma região compatível.",
+        "aiDnsLeak": "DNS · Selecione um proxy estável em uma região compatível.",
+        "dnsUnavailable": "DNS · Revise as configurações e tente novamente.",
+        "ipStabilityRotating": "Selecione um proxy estável em uma região compatível.",
+        "ipStabilityDualStack": "Selecione um proxy estável em uma região compatível.",
+        "ipStabilityCountryJump": "Selecione um proxy estável em uma região compatível.",
+        "ipStabilityFrequent": "Selecione um proxy estável em uma região compatível.",
+        "ipStabilityUnavailable": "Revise as configurações e tente novamente."
+      },
+      "modal": {
+        "startupDescription": "Rede · Localização · Fuso horário · Região · Idioma do sistema · Conexão com IA",
+        "enterMuyu": "Entrar",
+        "continueAnyway": "Continuar mesmo assim",
+        "skipNextLaunch": "Ignorar na próxima inicialização",
+        "close": "Fechar"
+      },
+      "copy": "Copiar relatório",
+      "copied": "Copiado",
+      "copyFailed": "Falha ao copiar"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Conecte-se ao host SSH deste espaço de trabalho e tente novamente.",
     "sshUnavailable": "A inicialização no terminal não está disponível neste host SSH. Abra um terminal no espaço de trabalho e inicie o agente nele.",

@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "環境檢測",
+      "description": "檢測代理 IP 所在地、電腦定位服務、時區、電腦位置信息、系統語言與匿名 AI 接口連通性。",
+      "unavailableValue": "無法獲取",
+      "recheck": "重新檢測",
+      "checking": "正在檢測本機環境…",
+      "routeManual": "手動代理 {{address}}",
+      "routeSystem": "系統代理 {{address}}",
+      "routeLocal": "本機代理 {{address}}",
+      "routeTunnel": "VPN 隧道（{{via}}）",
+      "routeNoneBlocked": "未找到代理",
+      "routeDirect": "直連網絡",
+      "item": {
+        "proxyIp": "代理 IP 所在地",
+        "dnsLeak": "DNS 洩漏檢測",
+        "locationServices": "電腦定位服務",
+        "timezone": "電腦時區與 IP 一致性",
+        "locationMatch": "電腦位置信息與 IP 一致性",
+        "systemLanguage": "系統語言與 IP 當地語言一致性",
+        "aiConnectivity": "AI 接口連通性",
+        "ipStability": "IP 穩定性"
+      },
+      "note": {
+        "shellConflict": "Shell 啟動檔會覆寫代理或時區。請檢查下列變數後重新啟動終端機。",
+        "wslBridge": "WSL 無法使用本機代理，請檢查代理橋或啟用鏡像網路。",
+        "mainlandChinaAndMismatch": "包含中國大陸信息，且與代理 IP 不一致。",
+        "mainlandChina": "包含中國大陸信息，請調整後再使用 AI 服務。",
+        "restrictedRegion": "當前代理所在地區受 Claude 等 AI 服務限制，請切換至受支持地區的節點。",
+        "datacenterIp": "檢測到數據中心機房 IP，建議使用靜態住宅 ISP 節點以提升 Claude 賬號長期穩定性。",
+        "clockSkew": "系統時鐘與網絡時間偏差超過 5 分鐘，可能觸發認證失敗或異常風控。",
+        "externalClaudeDesktop": "檢測到本機正在運行外部官方 Claude 桌面客戶端，其後台流量不受 Tavro 代理保護。",
+        "noProxy": "未檢測到代理或 VPN，請開啓代理軟件後重新檢測。",
+        "aiRegionBlocked": "部分 AI 接口限制當前代理 IP 所在地區訪問。",
+        "aiUnreachable": "當前網絡線路無法連通部分 AI 接口。",
+        "aiDnsLeak": "AI 接口訪問存在 DNS 洩漏：DNS 解析地區與代理 IP 地區不一致。",
+        "mismatch": "與代理 IP 所在地不一致。",
+        "dnsMismatch": "DNS 出口地區與代理 IP 地區不一致，請將 DNS 與代理統一到同一地區節點。",
+        "rotatingIp": "連續連接出現了不同的出口 IP。輪換或負載均衡代理會增加 AI 賬號風控風險。",
+        "dualStackFlap": "連接在 IPv4 與 IPv6 出口地址之間交替切換，在 AI 服務端可能表現為 IP 頻繁跳變。",
+        "countryJump": "近期檢測到出口 IP 所在地區發生變化，頻繁跨地區跳變會提高 AI 賬號封禁風險。",
+        "frequentIpChange": "近期出口 IP 變動較為頻繁，建議固定到單一靜態節點以保持 AI 穩定訪問。"
+      },
+      "badge": {
+        "mainlandChina": "中國大陸告警",
+        "mismatch": "不一致",
+        "unavailable": "無法獲取",
+        "normal": "正常"
+      },
+      "aiStatus": {
+        "reachable": "正常",
+        "regionBlocked": "地區受限",
+        "unreachable": "不可達"
+      },
+      "state": {
+        "enabled": "本機已開啓定位服務",
+        "disabled": "本機已關閉定位服務"
+      },
+      "detail": {
+        "compare": "本機：{{local}} · 代理 IP：{{ip}}",
+        "aiAnonymous": "匿名連通性探測 · 不攜帶任何用戶憑證或賬號信息"
+      },
+      "summary": {
+        "mainlandChinaTitle": "檢測到中國大陸信息",
+        "mainlandChinaBody": "涉及項目：{{items}}。網絡或系統設置中出現中國大陸信息可能觸發 AI 服務風控。",
+        "warningTitle": "檢測到環境或連通性異常",
+        "warningBody": "部分檢測項未通過，請點擊“一鍵修復”或按下方指引調整。",
+        "partialTitle": "部分檢測項未能完成",
+        "partialBody": "部分項目無法獲取檢測結果，請按下方指引檢查後重新檢測。",
+        "passTitle": "全部檢測通過",
+        "passBody": "未發現中國大陸信息，AI 接口連通正常，且本機設置與代理 IP 一致。"
+      },
+      "oneClickFix": "一鍵修復",
+      "fixing": "正在修復…",
+      "fixCancelled": "已取消管理員授權，未能自動修改系統時區。請再次點擊“一鍵修復”或前往系統設置手動修改。",
+      "restartHint": "系統首選語言已更新，電腦上其他應用將在下次打開時生效。",
+      "action": {
+        "openNetwork": "打開網絡設置",
+        "openLocation": "打開定位設置",
+        "openTimezone": "打開日期與時間",
+        "openRegion": "打開地區設置",
+        "openLanguage": "打開語言設置"
+      },
+      "guide": {
+        "proxyNoProxy": "請開啓代理或 VPN 軟件（如 Clash、Surge、V2Ray 等）並選擇非中國大陸節點，或在網絡設置中填寫手動代理後點擊“重新檢測”。",
+        "proxyMainland": "當前代理 IP 位於中國大陸。請將 VPN 或代理軟件節點切換至非中國大陸地區（如美國、新加坡、日本、中國台灣等），然後點擊“重新檢測”。",
+        "proxyRestrictedRegion": "當前代理 IP 所在地區（如中國香港、中國澳門、俄羅斯等）不在 Claude 支持範圍內。請將代理切換至美國、新加坡、日本或中國台灣等支持地區後點擊“重新檢測”。",
+        "proxyDatacenterIp": "萬人共用的雲機房 IP 封號風險較高，建議綁定靜態住宅 ISP 節點（或在網絡設置中為 Claude 指定固定單節點專用代理端口）。",
+        "proxyUnreachable": "暫時無法識別代理 IP 所在地（可能是檢測服務暫時不可用）。這不會阻止正常聯網，可點擊“重新檢測”或直接繼續進入。",
+        "locationMac": "請打開“系統設置 → 隱私與安全性 → 定位服務”，關閉定位服務後點擊“重新檢測”。",
+        "locationWin": "請點擊上方“一鍵修復”，或打開“Windows 設置 → 隱私和安全性 → 位置”並關閉定位服務。",
+        "locationLinux": "請點擊上方“一鍵修復”，或在“系統設置 → 隱私”中關閉定位服務。",
+        "locationGeoMismatch": "請關閉本機定位服務，避免本機坐標與代理 IP 所在地衝突，完成後點擊“重新檢測”。",
+        "clockSkew": "請打開系統“日期與時間”設置並開啓自動網絡對時（NTP），確保系統時間準確後點擊“重新檢測”。",
+        "timezoneAuto": "可點擊“一鍵修復”自動將電腦時區設為 {{timezone}}（可能需要管理員授權），或前往“日期與時間”手動修改。",
+        "timezoneManual": "請先連接非中國大陸的代理 IP，或前往“日期與時間”將時區修改為與代理 IP 一致的非中國大陸時區。",
+        "regionAuto": "可點擊“一鍵修復”自動將電腦地區設為 {{region}}，或前往“語言與地區”手動修改。",
+        "regionManual": "請先連接非中國大陸的代理 IP，或前往“語言與地區”將地區修改為與代理 IP 一致的地區。",
+        "languageAuto": "可點擊“一鍵修復”自動將系統首選語言設為 {{language}}，或在“語言與地區”中將其移至首選語言首位。",
+        "languageWinTarget": "請打開“Windows 設置 → 時間和語言 → 語言和區域”，將 Windows 顯示語言設為 {{language}}，註銷重新登錄後再次檢測。",
+        "languageManual": "請先連接非中國大陸的代理 IP，或前往系統語言設置將首選語言調整為代理 IP 當地語言。",
+        "externalClaudeDesktop": "使用 Tavro 期間建議退出獨立運行的官方 Claude 桌面客戶端，避免其後台請求繞過 Tavro 代理導致出口 IP 衝突。",
+        "aiRegionBlocked": "{{providers}} 限制了當前代理 IP 所在地區訪問。請將代理節點切換至受支持的地區（如美國、新加坡、日本等），然後點擊“重新檢測”。",
+        "aiUnreachable": "當前網絡線路無法連通 {{providers}}。請檢查代理節點是否可用，或在網絡設置中調整代理後點擊“重新檢測”。",
+        "proxyDnsMismatch": "Tavro 自己解析的 DNS 出口和連接出口不在同一個國家/地區（例如連接在美國、DNS 在新加坡）。請把代理的默認節點改到同一個地區，不要給 DNS 地址單獨分流，然後點擊“重新檢測”。",
+        "aiDnsLeak": "AI 接口訪問的 DNS 解析從不同地區或受限地區發出。請將代理的默認節點與 DNS 流量統一路由到同一個受支持的非中國大陸節點（或開啓全局模式 / 關閉本地 DNS 回退），然後點擊“重新檢測”。",
+        "dnsUnavailable": "暫時無法檢測 DNS 出口地區（可能是檢測服務暫時不可用）。請檢查代理連接後點擊“重新檢測”。",
+        "ipStabilityRotating": "請在代理軟件中關閉負載均衡或自動測速（URL-Test）切換並固定單一靜態節點，或在網絡設置中綁定固定專用代理。",
+        "ipStabilityDualStack": "請在代理節點中關閉 IPv6（或強制僅使用 IPv4 出口），避免連接在 IPv4 和 IPv6 地址之間來回切換。",
+        "ipStabilityCountryJump": "使用 AI 服務時請盡量保持在同一地區的固定節點。切換穩定節點後，可在網絡設置中重置 IP 穩定性記錄。",
+        "ipStabilityFrequent": "避免頻繁切換節點或使用動態輪換網絡。固定單一靜態節點後，可在網絡設置中重置 IP 穩定性記錄。",
+        "ipStabilityUnavailable": "暫時無法通過連續連接採樣出口 IP，請檢查代理連接後重試。"
+      },
+      "modal": {
+        "startupDescription": "啓動前置檢測（確認進入前不會調用任何後端接口）。建議所有項目不含中國大陸信息且檢測通過後再進入應用。",
+        "enterMuyu": "確認進入",
+        "continueAnyway": "繼續進入",
+        "skipNextLaunch": "下次啓動不再檢測",
+        "close": "關閉"
+      },
+      "copy": "複製報告",
+      "copied": "已複製",
+      "copyFailed": "複製失敗"
+    }
+  },
   "t3Usage": {
     "source": {
       "usage": "用量",

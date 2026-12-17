@@ -176,12 +176,19 @@ export function evaluateAiConnectivityItem(
       settingsPane: 'network'
     }
   }
-  if (local?.externalClaudeDesktopRunning === true) {
+  const conflict = local?.externalClaudeDesktopRunning
+    ? 'external-claude-desktop'
+    : local?.wslProxyBridgeUnavailable
+      ? 'wsl-proxy-bridge'
+      : local?.shellDotfileConflicts?.length
+        ? 'shell-dotfile-conflict'
+        : null
+  if (conflict) {
     return {
       id: 'ai-connectivity',
       status: 'warn',
       mainlandChina: false,
-      reason: 'external-claude-desktop',
+      reason: conflict,
       fixKind: 'manual',
       settingsPane: 'network'
     }

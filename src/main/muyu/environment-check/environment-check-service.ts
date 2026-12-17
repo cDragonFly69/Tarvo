@@ -6,16 +6,15 @@ import { BrowserWindow } from 'electron'
 import { evaluateMuyuEnvironmentCheck } from '../../../shared/muyu/environment-check/evaluate-environment-check'
 import type {
   MuyuAiConnectivity,
-  MuyuDnsLeak,
   MuyuEnvironmentCheckItemId,
   MuyuEnvironmentCheckReport,
   MuyuEnvironmentFixResult,
   MuyuIpStability
 } from '../../../shared/muyu/environment-check/environment-check-types'
 import { probeAiConnectivity, MUYU_AI_ENDPOINTS } from './ai-connectivity'
-import { resolveDnsLeak } from './dns-leak'
+import { pickDnsCountryCode, resolveDnsLeak } from './dns-leak'
 import { applyEnvironmentFixes } from './environment-check-fix'
-import { resolveEnvironmentRoute } from './environment-route'
+import { publicRoute, resolveEnvironmentRoute } from './environment-route'
 import { resolveProxyIp, readCloudflareTrace } from './ip-geo'
 import {
   readIpStability,
@@ -75,51 +74,71 @@ export function onIpStabilityProgress(
   return () => progressListeners.delete(listener)
 }
 
-async function runEnvironmentCheck(): Promise<MuyuEnvironmentCheckReport> {
-  const route = await resolveEnvironmentRoute()
-  // 探测请求走独立匿名会话：清 cookie、按本次路由显式设代理（Muyu 的 omn）。
-  await prepareEnvironmentProbeSession(route)
-  const [local, dohTrace] = await Promise.all([
-    collectLocalEnvironment(),
-    readCloudflareTrace(DOH_TRACE_URLS)
-  ])
+const SAMPLE_BUDGET_MS = 22_000
+async function runEnvironmentCheck(
+  item?: MuyuEnvironmentCheckItemId
+): Promise<MuyuEnvironmentCheckReport> {
+  const resolved = await resolveEnvironmentRoute()
+  const route = publicRoute(resolved)
+  const previous =
+    item && latestReport && JSON.stringify(route) === JSON.stringify(latestReport.route)
+      ? latestReport
+      : null
   const noProxy = route.kind === 'none' && route.takeover
-  const [proxyIp, aiProbes, samples] = await Promise.all([
-    noProxy ? Promise.resolve(null) : resolveProxyIp({ dohTrace }),
-    probeAiConnectivity({ takeoverWithoutProxy: noProxy }),
-    noProxy
-      ? Promise.resolve({ samples: [], cancelled: false })
-      : collectExitIpSamples({ onProgress: broadcastProgress })
-  ])
-  const primaryExitIp = proxyIp?.ip ?? samples.samples[0]?.ip ?? null
-  const dnsLeak: MuyuDnsLeak | null = noProxy
-    ? null
-    : await resolveDnsLeak({ route, primaryExitIp, dohTrace })
-  const aiConnectivity: MuyuAiConnectivity = dnsLeak ? { ...aiProbes, dnsLeak } : aiProbes
-  let ipStability: MuyuIpStability | null = null
-  if (!noProxy) {
-    if (samples.samples.length > 0 && !samples.cancelled) {
-      ipStability = await recordIpSamples({
-        samples: samples.samples,
-        source: 'env-check',
-        scope: 'default'
-      })
-    } else if (proxyIp?.ip) {
-      ipStability = await recordIpObservation({
-        ip: proxyIp.ip,
-        countryCode: proxyIp.countryCode,
-        source: 'env-check',
-        scope: 'default'
-      })
-    } else {
-      ipStability = await readIpStability('default')
+  const refreshIp = !previous || item === 'proxy-ip'
+  const refreshDns = refreshIp || item === 'dns-leak'
+  const refreshAi = !previous || item === 'ai-connectivity' || item === 'timezone'
+  const refreshSamples = !previous || item === 'ip-stability'
+  const refreshLocal =
+    !previous ||
+    item === 'location-services' ||
+    item === 'location-match' ||
+    item === 'system-language' ||
+    refreshAi
+  if (!noProxy && (refreshDns || refreshSamples || refreshAi)) {
+    if (!(await prepareEnvironmentProbeSession(resolved))) {
+      throw new Error('Anonymous probe session unavailable')
     }
   }
-  const dnsCountryCode = dnsLeak ? pickDnsCountryCode(proxyIp?.countryCode ?? null, dnsLeak) : null
-  if (proxyIp && dnsCountryCode) {
-    proxyIp.dnsCountryCode = dnsCountryCode
+  const trace = !noProxy && refreshDns ? readCloudflareTrace(DOH_TRACE_URLS) : Promise.resolve(null)
+  const ip = noProxy
+    ? null
+    : refreshIp
+      ? resolveProxyIp({ dohTrace: trace })
+      : (previous?.proxyIp ?? null)
+  const dns = trace.then((dohTrace) =>
+    noProxy ? null : refreshDns ? resolveDnsLeak({ route, dohTrace }) : (previous?.dnsLeak ?? null)
+  )
+  const [local, rawIp, dnsLeak, aiProbes, samples] = await Promise.all([
+    refreshLocal ? collectLocalEnvironment(route) : previous.local,
+    ip,
+    dns,
+    refreshAi ? probeAiConnectivity({ takeoverWithoutProxy: noProxy }) : previous.aiConnectivity,
+    !noProxy && refreshSamples
+      ? collectExitIpSamples({
+          quick: true,
+          signal: AbortSignal.timeout(SAMPLE_BUDGET_MS),
+          onProgress: broadcastProgress
+        })
+      : null
+  ])
+  const aiConnectivity: MuyuAiConnectivity | null = aiProbes ? { ...aiProbes, dnsLeak } : null
+  let ipStability = previous?.ipStability ?? null
+  if (samples) {
+    ipStability = samples.samples.length
+      ? await recordIpSamples({ samples: samples.samples, source: 'env-check', scope: 'default' })
+      : rawIp?.ip && !previous
+        ? await recordIpObservation({
+            ip: rawIp.ip,
+            countryCode: rawIp.countryCode,
+            source: 'env-check',
+            scope: 'default'
+          })
+        : null
   }
-  if (dnsLeak) {
+  const dnsCountryCode = dnsLeak ? pickDnsCountryCode(rawIp?.countryCode ?? null, dnsLeak) : null
+  const proxyIp = rawIp ? { ...rawIp, dnsCountryCode } : null
+  if (refreshDns && dnsLeak) {
     await recordDnsLeak(dnsLeak, dnsCountryCode)
   }
   const report = evaluateMuyuEnvironmentCheck({
@@ -136,30 +155,18 @@ async function runEnvironmentCheck(): Promise<MuyuEnvironmentCheckReport> {
   return report
 }
 
-/** Muyu bhn()：DNS 出口国家与连接出口国家不一致时，挑一个最可信的地区码。 */
-function pickDnsCountryCode(proxyCountry: string | null, dnsLeak: MuyuDnsLeak): string | null {
-  const signals = [
-    ...(dnsLeak.resolvers ?? []).map((resolver) => ({
-      code: resolver.countryCode,
-      name: resolver.countryName
-    })),
-    ...(dnsLeak.dohCountryCode ? [{ code: dnsLeak.dohCountryCode, name: null }] : [])
-  ]
-  for (const signal of signals) {
-    if (signal.code === 'CN') {
-      return 'CN'
+let pendingItem: MuyuEnvironmentCheckItemId | undefined
+export function runEnvironmentCheckOnce(
+  item?: MuyuEnvironmentCheckItemId
+): Promise<MuyuEnvironmentCheckReport> {
+  if (pendingRun) {
+    if (!pendingItem || pendingItem === item) {
+      return pendingRun
     }
+    return pendingRun.then(() => runEnvironmentCheckOnce(item))
   }
-  for (const signal of signals) {
-    if (signal.code && signal.code !== proxyCountry) {
-      return signal.code
-    }
-  }
-  return dnsLeak.dohCountryCode ?? null
-}
-
-export function runEnvironmentCheckOnce(): Promise<MuyuEnvironmentCheckReport> {
-  pendingRun ??= runEnvironmentCheck().finally(() => {
+  pendingItem = item
+  pendingRun = runEnvironmentCheck(item).finally(() => {
     pendingRun = null
   })
   return pendingRun
@@ -176,7 +183,7 @@ export async function fixEnvironmentOnce(): Promise<MuyuEnvironmentFixResult> {
       .filter((item) => item.status !== 'pass')
       .map((item) => item.id)
     const outcome = await applyEnvironmentFixes(before)
-    const report = await runEnvironmentCheck()
+    const report = await runEnvironmentCheckOnce()
     return {
       report,
       fixedItems: unfixed.filter(
@@ -196,6 +203,13 @@ export async function fixEnvironmentOnce(): Promise<MuyuEnvironmentFixResult> {
 async function observeForMonitor(scope: 'default' | 'claude-dedicated'): Promise<void> {
   const lastObservedAt = await readLastObservedAt(scope)
   if (lastObservedAt !== null && Date.now() - lastObservedAt < MONITOR_MIN_INTERVAL_MS) {
+    return
+  }
+  const route = await resolveEnvironmentRoute()
+  if (route.takeover && route.kind === 'none') {
+    return
+  }
+  if (pendingRun || activeTestController || !(await prepareEnvironmentProbeSession(route))) {
     return
   }
   const host = scope === 'claude-dedicated' ? 'claude.ai' : 'cloudflare.com'
@@ -249,10 +263,11 @@ export function startIpStabilityMonitor(): void {
   if (monitorTimer) {
     return
   }
-  const debounce = setTimeout(() => {
+  monitorTimer = setTimeout(() => {
+    monitorTimer = null
     void monitorTick()
   }, MONITOR_DEBOUNCE_MS)
-  debounce.unref?.()
+  monitorTimer.unref?.()
 }
 
 export function stopIpStabilityMonitor(): void {
@@ -270,6 +285,13 @@ export async function runActiveIpStabilityTest(
   const controller = new AbortController()
   activeTestController = controller
   try {
+    const route = await resolveEnvironmentRoute()
+    if (route.takeover && route.kind === 'none') {
+      return null
+    }
+    if (!(await prepareEnvironmentProbeSession(route))) {
+      throw new Error('Anonymous probe session unavailable')
+    }
     const { samples, cancelled } = await collectExitIpSamples({
       signal: controller.signal,
       onProgress: broadcastProgress

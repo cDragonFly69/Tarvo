@@ -10,14 +10,8 @@ import {
 } from '../../../shared/muyu/environment-check/evaluate-ip-stability-item'
 import { readCloudflareTrace } from './ip-geo'
 
-const STABILITY_HOSTS = [
-  'claude.ai',
-  'api.anthropic.com',
-  'cloudflare.com',
-  'claude.ai',
-  'api.anthropic.com',
-  'cloudflare.com'
-]
+const CHECK_HOSTS = ['cloudflare.com', 'api.anthropic.com', 'cloudflare.com']
+const STABILITY_HOSTS = [...CHECK_HOSTS, 'claude.ai', 'cloudflare.com', 'cloudflare.com']
 const SAMPLE_GAP_MS = 2_500
 const BLOCKED_GAP_MS = 450
 
@@ -34,7 +28,8 @@ export function buildProgress(
   samples: MuyuIpSample[],
   running: boolean,
   completed: number,
-  cancelled: boolean
+  cancelled: boolean,
+  total = STABILITY_HOSTS.length
 ): IpStabilityProgress {
   const summary = summarizeBurstSamples(samples)
   const latest = samples.at(-1) ?? null
@@ -56,7 +51,7 @@ export function buildProgress(
   return {
     running,
     completed,
-    total: STABILITY_HOSTS.length,
+    total,
     samples: [...samples],
     cancelled,
     verdict
@@ -81,9 +76,9 @@ function waitUnlessAborted(ms: number, signal?: AbortSignal): Promise<boolean> {
   })
 }
 
-async function sampleHost(host: string): Promise<MuyuIpSample | null> {
+async function sampleHost(host: string, signal?: AbortSignal): Promise<MuyuIpSample | null> {
   const startedAt = Date.now()
-  const trace = await readCloudflareTrace([`https://${host}/cdn-cgi/trace`], 8_000, 450)
+  const trace = await readCloudflareTrace([`https://${host}/cdn-cgi/trace`], 8_000, 450, signal)
   if (!trace) {
     return null
   }
@@ -99,19 +94,24 @@ async function sampleHost(host: string): Promise<MuyuIpSample | null> {
 
 export async function collectExitIpSamples(input: {
   signal?: AbortSignal
+  quick?: boolean
   onProgress?: (progress: IpStabilityProgress) => void
 }): Promise<{ samples: MuyuIpSample[]; cancelled: boolean }> {
+  const hosts = input.quick ? [...CHECK_HOSTS] : [...STABILITY_HOSTS]
   const samples: MuyuIpSample[] = []
   const report = (running: boolean, completed: number, cancelled: boolean): void => {
-    input.onProgress?.(buildProgress(samples, running, completed, cancelled))
+    input.onProgress?.(buildProgress(samples, running, completed, cancelled, hosts.length))
   }
   report(true, 0, false)
-  for (let index = 0; index < STABILITY_HOSTS.length; index += 1) {
-    if (index > 0 && !(await waitUnlessAborted(SAMPLE_GAP_MS, input.signal))) {
+  for (let index = 0; index < hosts.length; index += 1) {
+    if (
+      index > 0 &&
+      !(await waitUnlessAborted(input.quick ? BLOCKED_GAP_MS : SAMPLE_GAP_MS, input.signal))
+    ) {
       report(false, index, true)
       return { samples, cancelled: true }
     }
-    const sample = await sampleHost(STABILITY_HOSTS[index]!)
+    const sample = await sampleHost(hosts[index]!, input.signal)
     if (input.signal?.aborted) {
       report(false, index, true)
       return { samples, cancelled: true }
@@ -119,7 +119,10 @@ export async function collectExitIpSamples(input: {
     if (sample) {
       samples.push(sample)
     }
-    report(index + 1 < STABILITY_HOSTS.length, index + 1, false)
+    if (input.quick && index + 1 === CHECK_HOSTS.length && !samples.length) {
+      hosts.push(...CHECK_HOSTS.map(() => 'cloudflare.com'))
+    }
+    report(index + 1 < hosts.length, index + 1, false)
   }
   return { samples, cancelled: false }
 }

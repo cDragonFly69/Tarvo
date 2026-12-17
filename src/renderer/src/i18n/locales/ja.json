@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "環境チェック",
+      "description": "ネットワーク · 位置情報サービス · タイムゾーン · 地域 · システム言語 · AI 接続",
+      "unavailableValue": "取得不可",
+      "recheck": "再チェック",
+      "checking": "確認中…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "ネットワーク · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "プロキシなし",
+      "routeDirect": "直接接続",
+      "item": {
+        "proxyIp": "プロキシの所在地",
+        "dnsLeak": "DNS 漏洩",
+        "locationServices": "位置情報サービス",
+        "timezone": "タイムゾーン",
+        "locationMatch": "地域",
+        "systemLanguage": "システム言語",
+        "aiConnectivity": "AI 接続",
+        "ipStability": "IP の安定性"
+      },
+      "note": {
+        "shellConflict": "Shell · 不一致 · 設定を確認して再試行してください。",
+        "wslBridge": "WSL · Proxy · 接続不可",
+        "mainlandChinaAndMismatch": "中国本土 · 不一致",
+        "mainlandChina": "中国本土",
+        "restrictedRegion": "地域制限",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "プロキシなし",
+        "aiRegionBlocked": "地域制限",
+        "aiUnreachable": "接続不可",
+        "aiDnsLeak": "DNS 漏洩",
+        "mismatch": "不一致",
+        "dnsMismatch": "DNS · 不一致",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "地域 ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "中国本土",
+        "mismatch": "不一致",
+        "unavailable": "取得不可",
+        "normal": "正常"
+      },
+      "aiStatus": {
+        "reachable": "接続可能",
+        "regionBlocked": "地域制限",
+        "unreachable": "接続不可"
+      },
+      "state": {
+        "enabled": "有効",
+        "disabled": "無効"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "AI 接続 · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "中国本土",
+        "mainlandChinaBody": "{{items}} · 対応地域の安定したプロキシを選択してください。",
+        "warningTitle": "問題を検出",
+        "warningBody": "設定を確認して再試行してください。",
+        "partialTitle": "一部未完了",
+        "partialBody": "設定を確認して再試行してください。",
+        "passTitle": "すべて正常",
+        "passBody": "AI 接続 · 接続可能"
+      },
+      "oneClickFix": "一括修正",
+      "fixing": "修正中…",
+      "fixCancelled": "一括修正 · 一部未完了. 設定を確認して再試行してください。",
+      "restartHint": "システム言語 · 再チェック (↻)",
+      "action": {
+        "openNetwork": "ネットワーク",
+        "openLocation": "位置情報サービス",
+        "openTimezone": "タイムゾーン",
+        "openRegion": "地域",
+        "openLanguage": "システム言語"
+      },
+      "guide": {
+        "proxyNoProxy": "対応地域の安定したプロキシを選択してください。",
+        "proxyMainland": "対応地域の安定したプロキシを選択してください。",
+        "proxyRestrictedRegion": "対応地域の安定したプロキシを選択してください。",
+        "proxyDatacenterIp": "対応地域の安定したプロキシを選択してください。",
+        "proxyUnreachable": "対応地域の安定したプロキシを選択してください。",
+        "locationMac": "位置情報サービス · 設定を確認して再試行してください。",
+        "locationWin": "位置情報サービス · 設定を確認して再試行してください。",
+        "locationLinux": "位置情報サービス · 設定を確認して再試行してください。",
+        "locationGeoMismatch": "位置情報サービス · 設定を確認して再試行してください。",
+        "clockSkew": "システム時刻を同期してください。",
+        "timezoneAuto": "タイムゾーン · {{timezone}}",
+        "timezoneManual": "タイムゾーン · 設定を確認して再試行してください。",
+        "regionAuto": "地域 · {{region}}",
+        "regionManual": "地域 · 設定を確認して再試行してください。",
+        "languageAuto": "システム言語 · {{language}}",
+        "languageWinTarget": "システム言語 · {{language}}",
+        "languageManual": "システム言語 · 設定を確認して再試行してください。",
+        "externalClaudeDesktop": "Claude Desktop を終了してください。",
+        "aiRegionBlocked": "{{providers}} · 対応地域の安定したプロキシを選択してください。",
+        "aiUnreachable": "{{providers}} · 設定を確認して再試行してください。",
+        "proxyDnsMismatch": "DNS · 対応地域の安定したプロキシを選択してください。",
+        "aiDnsLeak": "DNS · 対応地域の安定したプロキシを選択してください。",
+        "dnsUnavailable": "DNS · 設定を確認して再試行してください。",
+        "ipStabilityRotating": "対応地域の安定したプロキシを選択してください。",
+        "ipStabilityDualStack": "対応地域の安定したプロキシを選択してください。",
+        "ipStabilityCountryJump": "対応地域の安定したプロキシを選択してください。",
+        "ipStabilityFrequent": "対応地域の安定したプロキシを選択してください。",
+        "ipStabilityUnavailable": "設定を確認して再試行してください。"
+      },
+      "modal": {
+        "startupDescription": "ネットワーク · 位置情報サービス · タイムゾーン · 地域 · システム言語 · AI 接続",
+        "enterMuyu": "開始",
+        "continueAnyway": "そのまま続行",
+        "skipNextLaunch": "次回起動時はスキップ",
+        "close": "閉じる"
+      },
+      "copy": "レポートをコピー",
+      "copied": "コピー済み",
+      "copyFailed": "コピー失敗"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "このワークスペースのSSHホストに接続してから、もう一度お試しください。",
     "sshUnavailable": "この SSH ホストではターミナル起動を利用できません。ワークスペースでターミナルを開き、そこで Agent を起動してください。",

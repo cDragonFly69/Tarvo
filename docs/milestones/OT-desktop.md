@@ -1160,7 +1160,7 @@ Any 主站的两个来源均返回 18 个模型，其中 3 个 Gemini；旧地�
 
 最终桌面 `pnpm run build:electron-vite` 19.917 秒、Web 构建 3.253 秒均退出 0。[桌面](../reports/assets/2026-11-29-codex-account-add/verification/final-electron-build.txt)及[Web](../reports/assets/2026-11-29-codex-account-add/verification/final-web-build.txt)。首次最终打包在 node-gyp 下载 Node 24.22.3 头文件时超时，[失败保留](../reports/assets/2026-11-29-codex-account-add/verification/final-package-build.txt)。复用本机匹配头文件后，标准 electron-builder、终端 PTY 自检和签名通过，耗时 50.168 秒。
 
-最终打包命令为 `env npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3 ORCA_LOCAL_BUILD_VERSION=1.4.214-local.20261129.codex-account-add pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --config.directories.output=.dravion/codex-account-add/package --config.electronDist=node_modules/electron/dist --config.mac.identity=- --config.mac.timestamp=none`，由隔离 runner 执行。[完整打包输出](../reports/assets/2026-11-29-codex-account-add/verification/final-package-local-headers.txt)
+最终打包命令为 `env npm_package_config_node_gyp_nodedir=/Users/developer/Library/Caches/node-gyp/24.22.3 ORCA_LOCAL_BUILD_VERSION=1.4.214-local.20261129.codex-account-add pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --config.directories.output=.dravion/codex-account-add/package --config.electronDist=node_modules/electron/dist --config.mac.identity=- --config.mac.timestamp=none`，由隔离 runner 执行。[完整打包输出](../reports/assets/2026-11-29-codex-account-add/verification/final-package-local-headers.txt)
 
 独立包位于 `.dravion/codex-account-add/package/mac-arm64/Dravion.app`，版本 `1.4.214-local.20261129.codex-account-add`，ARM64、ad hoc 签名。静态检查 2.101 秒退出 0，名称／图标正确，1,339 renderer／468 main／1 preload 与构建一致；ASAR SHA256 `caff3c6b20a9837beb845fc259c936fc8daa08da7140f295cd643eb73e01d49f`。[包回执](../reports/assets/2026-11-29-codex-account-add/package-result.json)
 
@@ -1539,7 +1539,7 @@ Electron 主进程、preload 与 renderer 生产构建通过，输出为 `out/`�
 
 按 R97 追加要求，将截图中的 Orca 品牌与窗口标题改为共享 Dravion 名称；Code／Dravion 协作复用同一个左上角按钮，并删除右侧返回入口。协作层隐藏且 inert，保留状态，避免背景提示卡和悬浮按钮遮挡代码。[交付报告](../reports/2026-11-27-code-mode-refinement.md)
 
-目录选择复用系统 picker、仓库登记与工作树 catalog。新增 auto 类型检测，支持普通文件夹、Git 工作树和子目录；所选路径与权威工作树绑定，显示真实路径、分支和主机。当前开发目录分支为 `desktop/scheduler-visuals`，另一目录 `/Users/dragonfly/orca/workspaces/Dravion/Dravion` 为 `dragonfly/Dravion`，两者未提交内容不会互相替代。[路径证据](../reports/assets/2026-11-27-code-mode-refinement/verification/project-paths.json)
+目录选择复用系统 picker、仓库登记与工作树 catalog。新增 auto 类型检测，支持普通文件夹、Git 工作树和子目录；所选路径与权威工作树绑定，显示真实路径、分支和主机。当前开发目录分支为 `desktop/scheduler-visuals`，另一目录 `/Users/developer/orca/workspaces/Dravion/Dravion` 为 `dragonfly/Dravion`，两者未提交内容不会互相替代。[路径证据](../reports/assets/2026-11-27-code-mode-refinement/verification/project-paths.json)
 
 保留文件观察器和保存签名保护，在进入 Code、窗口恢复及手动刷新时重读未修改文档；模式切换保留 iframe 与草稿，未保存时拦截换目录。嵌入工作台的 OpenFolderWorkspaceSupportContext 已启用，File: Open Folder 命令交给同一系统选择器；未改第三方依赖源码。
 
@@ -2176,3 +2176,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 验证命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts` 运行 10 个网络相关测试文件，44 项通过；另以 Node 直接运行 `network-capture.test.ts` 4 项通过，其中包含本机非回环地址的真实 HTTP 捕获、上游 CONNECT 代理转发的代理路线与凭证脱敏，以及主进程 `http.setGlobalProxyFromEnv` 下的真实全局 `fetch` 捕获。`tsc -p config/tsconfig.node.json --noEmit` 与 `tsc -p config/tsconfig.tc.web.json --noEmit` 退出码为 0；29 个改动 TypeScript 文件 `oxfmt --check` 和 `oxlint --deny-warnings` 通过。[测试](../reports/assets/2026-12-15-network-monitor-capture/vitest.txt) · [类型检查](../reports/assets/2026-12-15-network-monitor-capture/typecheck.txt) · [格式与 lint](../reports/assets/2026-12-15-network-monitor-capture/lint-format.txt)
 
 本轮未打包、未替换 `/Applications/Tavro.app`、未推送；系统 PAC／SOCKS 上游模式和真实 Electron 窗口端到端呈现尚未验证。`npm run tc:web` 因当前工作树共享 `node_modules` 为符号链接被脚本拒绝（`ERR_PNPM_UNSAFE_TASK_RUN_STATE_PATH`），已用本地 `tsc` 直接检查 Web 配置。
+
+## 2026-12-17 环境检测更新
+
+对应 [R97](../requirements.md#r97-agent-environment-20261201)。按本机 Muyu 2.1.14 核对八项判定，统一账号菜单与高级设置弹窗，补齐 Shell 和 WSL 信号、DNS 数组解析、单项重测与脱敏复制。见[交付报告及明暗截图](../reports/2026-12-17-environment-check-muyu-parity.md)。

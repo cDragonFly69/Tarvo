@@ -1,4 +1,129 @@
 {
+  "muyu": {
+    "environmentCheck": {
+      "title": "환경 검사",
+      "description": "네트워크 · 위치 서비스 · 시간대 · 지역 · 시스템 언어 · AI 연결",
+      "unavailableValue": "사용 불가",
+      "recheck": "다시 검사",
+      "checking": "검사 중…",
+      "routeManual": "Proxy {{address}}",
+      "routeSystem": "네트워크 · Proxy {{address}}",
+      "routeLocal": "Proxy (localhost) {{address}}",
+      "routeTunnel": "VPN ({{via}})",
+      "routeNoneBlocked": "프록시 없음",
+      "routeDirect": "직접 연결",
+      "item": {
+        "proxyIp": "프록시 위치",
+        "dnsLeak": "DNS 유출",
+        "locationServices": "위치 서비스",
+        "timezone": "시간대",
+        "locationMatch": "지역",
+        "systemLanguage": "시스템 언어",
+        "aiConnectivity": "AI 연결",
+        "ipStability": "IP 안정성"
+      },
+      "note": {
+        "shellConflict": "Shell · 불일치 · 설정을 확인하고 다시 시도하세요.",
+        "wslBridge": "WSL · Proxy · 연결 불가",
+        "mainlandChinaAndMismatch": "중국 본토 · 불일치",
+        "mainlandChina": "중국 본토",
+        "restrictedRegion": "지역 차단",
+        "datacenterIp": "IP · Datacenter",
+        "clockSkew": "UTC ± >5 min",
+        "externalClaudeDesktop": "Claude Desktop",
+        "noProxy": "프록시 없음",
+        "aiRegionBlocked": "지역 차단",
+        "aiUnreachable": "연결 불가",
+        "aiDnsLeak": "DNS 유출",
+        "mismatch": "불일치",
+        "dnsMismatch": "DNS · 불일치",
+        "rotatingIp": "IP ↻",
+        "dualStackFlap": "IPv4 / IPv6",
+        "countryJump": "지역 ↻",
+        "frequentIpChange": "IP ↻"
+      },
+      "badge": {
+        "mainlandChina": "중국 본토",
+        "mismatch": "불일치",
+        "unavailable": "사용 불가",
+        "normal": "정상"
+      },
+      "aiStatus": {
+        "reachable": "연결 가능",
+        "regionBlocked": "지역 차단",
+        "unreachable": "연결 불가"
+      },
+      "state": {
+        "enabled": "켜짐",
+        "disabled": "꺼짐"
+      },
+      "detail": {
+        "compare": "{{local}} · Proxy IP {{ip}}",
+        "aiAnonymous": "AI 연결 · HTTP"
+      },
+      "summary": {
+        "mainlandChinaTitle": "중국 본토",
+        "mainlandChinaBody": "{{items}} · 지원 지역에서 안정적인 프록시를 선택하세요.",
+        "warningTitle": "문제 발견",
+        "warningBody": "설정을 확인하고 다시 시도하세요.",
+        "partialTitle": "검사 미완료",
+        "partialBody": "설정을 확인하고 다시 시도하세요.",
+        "passTitle": "모든 검사 통과",
+        "passBody": "AI 연결 · 연결 가능"
+      },
+      "oneClickFix": "자동 수정",
+      "fixing": "수정 중…",
+      "fixCancelled": "자동 수정 · 검사 미완료. 설정을 확인하고 다시 시도하세요.",
+      "restartHint": "시스템 언어 · 다시 검사 (↻)",
+      "action": {
+        "openNetwork": "네트워크",
+        "openLocation": "위치 서비스",
+        "openTimezone": "시간대",
+        "openRegion": "지역",
+        "openLanguage": "시스템 언어"
+      },
+      "guide": {
+        "proxyNoProxy": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "proxyMainland": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "proxyRestrictedRegion": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "proxyDatacenterIp": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "proxyUnreachable": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "locationMac": "위치 서비스 · 설정을 확인하고 다시 시도하세요.",
+        "locationWin": "위치 서비스 · 설정을 확인하고 다시 시도하세요.",
+        "locationLinux": "위치 서비스 · 설정을 확인하고 다시 시도하세요.",
+        "locationGeoMismatch": "위치 서비스 · 설정을 확인하고 다시 시도하세요.",
+        "clockSkew": "시스템 시간을 동기화하세요.",
+        "timezoneAuto": "시간대 · {{timezone}}",
+        "timezoneManual": "시간대 · 설정을 확인하고 다시 시도하세요.",
+        "regionAuto": "지역 · {{region}}",
+        "regionManual": "지역 · 설정을 확인하고 다시 시도하세요.",
+        "languageAuto": "시스템 언어 · {{language}}",
+        "languageWinTarget": "시스템 언어 · {{language}}",
+        "languageManual": "시스템 언어 · 설정을 확인하고 다시 시도하세요.",
+        "externalClaudeDesktop": "Claude Desktop을 종료하세요.",
+        "aiRegionBlocked": "{{providers}} · 지원 지역에서 안정적인 프록시를 선택하세요.",
+        "aiUnreachable": "{{providers}} · 설정을 확인하고 다시 시도하세요.",
+        "proxyDnsMismatch": "DNS · 지원 지역에서 안정적인 프록시를 선택하세요.",
+        "aiDnsLeak": "DNS · 지원 지역에서 안정적인 프록시를 선택하세요.",
+        "dnsUnavailable": "DNS · 설정을 확인하고 다시 시도하세요.",
+        "ipStabilityRotating": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "ipStabilityDualStack": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "ipStabilityCountryJump": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "ipStabilityFrequent": "지원 지역에서 안정적인 프록시를 선택하세요.",
+        "ipStabilityUnavailable": "설정을 확인하고 다시 시도하세요."
+      },
+      "modal": {
+        "startupDescription": "네트워크 · 위치 서비스 · 시간대 · 지역 · 시스템 언어 · AI 연결",
+        "enterMuyu": "시작",
+        "continueAnyway": "계속 진행",
+        "skipNextLaunch": "다음 시작 시 건너뛰기",
+        "close": "닫기"
+      },
+      "copy": "보고서 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사 실패"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "이 작업 공간의 SSH 호스트에 연결한 후 다시 시도하세요.",
     "sshUnavailable": "이 SSH 호스트에서는 터미널 실행을 사용할 수 없습니다. 작업 공간에서 터미널을 열고 에이전트를 시작하세요.",
