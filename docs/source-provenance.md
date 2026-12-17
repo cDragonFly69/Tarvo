@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-17 聊天排版对齐 T3 Code 与 Orca
+
+对照 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）的 `apps/web/src/index.css`、`apps/web/src/components/ChatMarkdown.tsx`、`apps/web/src/components/chat/WorkLog.tsx` 与 `TimelineWorkGroupRows.tsx`，以及 Orca `7803a6c4e23f815aa872e7a849497baf8b45993c`（MIT）的 `native-chat-appearance.css`、`native-chat-markdown.css` 和 `NativeChatTurnActivityLine.tsx`，复用 14px `text-sm` 正文、行内代码相对句子缩放、单字重活动流摘要与配色体系；按主人审阅的方案 B 进一步采用 SF Pro Text / PingFang SC 精工无衬线栈、14/13/12.5/12px 紧凑阶梯、0.88em 行内代码与暖炭黑前景，适配至 `src/renderer/src/assets/main.css`、`native-chat-appearance.css`、`native-chat-markdown.css` 及聊天活动流组件。两份上游许可沿用仓内 `resources/licenses/t3-code/LICENSE` 与既有 Orca 声明；完整来源与改动范围见[交付报告](reports/2026-12-17-chat-typography-t3code-orca-reuse.md)。
+
 ## 2026-12-17 TCode 编辑器与数据库
 
 按 R13、R97 从 [OpenIDEA](https://github.com/l0ng-ai/openidea/tree/145c8ad502fd000beb8b3e57deabdd70e1d60e24) 的 Apache-2.0 快照复用源码。编辑器使用 `editor/core/cm` 下的 highlight、inlineBg、indentGuides、spaceWidth、lineInset 和 rainbowBrackets，调整行内边距、类型与主题变量。数据库从 Grid、model、resultView、cellPreview 提取排序、预览、对齐与复制逻辑，放在 `src/renderer/src/vendor/openidea/features/database`。共享 SQL 词法、方言大小写处理及只读判断来自 `features/database/sql`，放在 `src/shared/vendor/openidea`，已适配 Tavro 的驱动类型。

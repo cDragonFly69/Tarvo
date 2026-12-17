@@ -1,4 +1,8 @@
 /* Shared markdown also renders sidebar comments, so chat styling stays opt-in. */
+.native-chat-markdown {
+  letter-spacing: -0.011em;
+}
+
 /* Bold and headings stand out by weight alone, in the text color around them (body text in
    replies, the bubble's color in user messages); a theme may still color bold. :where keeps this
    below the link-label rule, so bold link text takes the link color. */
@@ -6,9 +10,9 @@
   color: var(--chat-bold-foreground, currentColor);
 }
 
-/* Match chat headings' semibold; inherited `bolder` resolved to 700 and outweighed them. */
+/* T3 Code `.chat-markdown strong`: 700, matching headings' 600 step below it. */
 .native-chat-markdown :is(strong, b) {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .native-chat-markdown h1 {
@@ -21,6 +25,10 @@
 
 .native-chat-markdown h3 {
   font-size: 1.0714285714em;
+}
+
+.native-chat-markdown :is(h1, h2, h3, h4, h5, h6, [role='heading']) {
+  letter-spacing: -0.015em;
 }
 
 /* A step under body text; em follows Text size the way headings do. */
@@ -46,13 +54,17 @@
   overflow-wrap: break-word;
 }
 
+/* T3 Code inline code relative to its sentence: 0.88em mono, no border, compact and never taller than prose. */
 .native-chat-markdown code {
-  border: 1px solid var(--chat-inline-code-border);
-  border-radius: var(--radius-sm, 0.375rem);
+  border: 0;
+  border-radius: 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   background: var(--chat-inline-code-surface);
-  padding: 0.0625rem 0.3125rem;
-  color: var(--chat-inline-code-foreground, var(--chat-code-foreground));
-  font-size: var(--chat-inline-code-ratio, 0.8571428571em);
+  padding: 0.1em 0.35em;
+  color: var(--chat-inline-code-foreground, var(--chat-foreground));
+  font-size: 0.88em;
+  line-height: 1.35;
 }
 
 .native-chat-markdown pre:not([data-native-chat-code-content]) {
@@ -69,6 +81,7 @@
   padding: 0;
   color: inherit;
   font-size: inherit;
+  line-height: inherit;
 }
 
 [data-native-chat-message-tone='faint']

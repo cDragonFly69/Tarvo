@@ -33,18 +33,16 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
     <div
       {...lineProps}
       className={cn(
-        'flex min-h-6 min-w-0 gap-1.5 text-sm leading-relaxed select-none [&_*]:select-none',
+        'flex min-h-6 min-w-0 gap-1.5 font-normal text-chat-summary select-none [&_*]:select-none',
         wrapLabel ? 'items-start' : 'items-center',
         lineProps.role === 'button' && focusRingClassName
       )}
     >
-      <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+      <div
+        className={cn('flex min-w-0 flex-1 gap-1.5', wrapLabel ? 'items-start' : 'items-center')}
+      >
         {icon ? (
-          <span className="relative min-w-6 shrink-0 leading-0">
-            <span className="inline-block h-6 min-w-6 overflow-hidden align-[calc(0.5cap_-_0.75rem)]">
-              <span className="flex size-full items-center justify-center">{icon}</span>
-            </span>
-          </span>
+          <span className="flex size-6 shrink-0 items-center justify-center">{icon}</span>
         ) : null}
         <div
           className={cn(
@@ -80,7 +78,7 @@ export function WorkLogButton({
 }: RowContent & Omit<ComponentProps<'button'>, 'className' | 'style' | 'children'>) {
   const className = useRowClassName(true)
   return (
-    <button {...buttonProps} type="button" className={className}>
+    <button {...buttonProps} type="button" className={cn(className, 'text-chat-summary')}>
       <WorkLogLine icon={icon} label={label} trailing={trailing} wrapLabel={wrapLabel} />
     </button>
   )
