@@ -948,4 +948,30 @@
 
 Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证的私有目录。安装、状态、启动和标准输入输出隧道共用选址规则。主进程记录脱敏错误，未分类错误有细节时引导查看主机详情。
 
-回归测试覆盖真实 shell 声明、重复连接、只读目录、符号链接、退出码脱敏及提示分类。重构时禁止绕过已有状态、锁和机器声明，禁止将完整 SSH 命令写进诊断日志。详见[交付报告](reports/2026-12-17-fix-tavrod-start-server-on-host.md)。
+回归测试覆盖真实 shell 声明、重复连接、只读目录、符号链接、退出码脱敏及提示分类。重构时禁止绕过已有状态、锁和机器声明，禁止将完整 SSH 命令写进诊断日志。fnOS 上 `/var/tmp` 不满足该严格校验时由 [BUG-052](#bug-052fnos-连接-ssh-主机报tavro-unsafe-vartmp) 的回退链继续处理。详见[交付报告](reports/2026-12-17-fix-tavrod-start-server-on-host.md)。
+
+### BUG-052：fnOS 连接 SSH 主机报错「Tavro: Unsafe /var/tmp」
+
+- **状态**：已修复，fnOS 实机重连待验证
+- **分类**：Linux SSH 登录目录回退 / 候选目录安全校验 / 诊断信息
+- **关联**：[BUG-051](#bug-051linux-ssh-登录目录缺失时-tavro-无法启动服务器)
+- **现象**：在 fnOS（`chlos@192.168.0.103`）连接 SSH 主机时，弹窗输出 `SSH command failed (exit 1): Could not chdir to home directory /home/fnos: No such file or directory` 与 `Tavro: Unsafe /var/tmp`。登录目录缺失时的回退逻辑已接入，但 `$HOME` 不可用时只检查了 `/var/tmp` 一个候选，fnOS 上 `/var/tmp` 不满足脚本要求的严格组合（例如为符号链接、指向其他挂载卷、权限不是 `1777` 或属主不是 `root`）就直接失败退出，既不尝试用户私有的 `$XDG_RUNTIME_DIR`，也不回退到 `/tmp`。
+- **根因**：
+  1. `tavrod-linux-home.ts` 只能选择 `/var/tmp/tavro-<uid>`，探测失败即输出 `Unsafe /var/tmp`，没有候选链。
+  2. 目录属性探测只依赖 `ls -ldn` 的一条固定模式，缺少对 GNU/BusyBox `stat` 输出差异和 `ls -ldn` 带 SELinux `.`/`+` 后缀的显式兼容与回退。
+  3. 所有候选均失败时只给出笼统错误，无法判断是类型、模式还是属主不满足要求。
+- **修复方案**：
+  - 在 `src/main/managed-server/host-state/tavrod-linux-home.ts` 中把单一 `/var/tmp` 改为有序候选链：先探测 `$XDG_RUNTIME_DIR`（非空、绝对路径且无危险路径段、真实目录非符号链接、属主为当前 `id -u`、权限 `0700`），再探测 `/var/tmp`，最后探测 `/tmp`；后两者要求真实目录、非符号链接、属主 `0`、粘滞位 `1777`。前一个候选不合格时按顺序继续。
+  - 属性探测优先使用 `stat -c '%f %a %u'`（兼容 GNU coreutils 与 BusyBox 的十六进制 raw mode、八进制权限和数字属主，兼容前导零与大小写差异），失败或格式不识别时回退 `ls -ldn` 并用 `substr($1,1,10)` 取权限串，自动忽略 SELinux `.` 与 ACL `+` 后缀。
+  - 选中候选后仍严格执行 `umask 077` 创建 `tavro-<uid>`，再次校验非符号链接、属主为当前 `uid`、权限 `0700`；已有恶意符号链接或错误属主目录时拒绝继续，不静默换目录。
+  - 所有候选都不安全时保持 fail-closed，错误信息附带固定候选标签及脱敏后的 `type/mode/owner` 检查结果，不输出环境中的真实目录路径。
+  - 更新 `tavrodFallbackHome` 识别 `/var/tmp`、`/tmp` 与任意合法 `XDG_RUNTIME_DIR` 下的回退目录（含 `.tavro` 与 `.tavro-<8位十六进制>` 状态后缀），拒绝路径穿越和无关目录；`tavrodMachineHomeProbeCommand` 增加可选测试命令参数，生产默认不变。
+- **回归测试**：
+  - 新增 `src/main/managed-server/host-state/tavrod-linux-home.test.ts`（8 项）及隔离 shell 夹具 `src/main/managed-server/testing/tavrod-linux-home-shell.fixture.ts`：验证优先使用合法 `XDG_RUNTIME_DIR` 并在其中创建 `0700` 私有目录、XDG 权限或属主不符时回退 `/var/tmp`、`/var/tmp` 为符号链接/非 `1777`/不存在时回退 `/tmp`、无 `stat` 时 `ls -ldn` 带 SELinux `.` 后缀仍判定合法、BusyBox 风格补零八进制与大写十六进制 raw mode 兼容、全部候选不安全时退出码 1 且输出脱敏逐项原因、`tavrodFallbackHome` 路径识别与穿越拒绝。
+  - 更新 `src/main/managed-server/host-state/tavrod-machine-home.test.ts` 走隔离候选根：缺失 `HOME` 时在候选根创建私有目录并完成机器声明、拒绝预置符号链接、只读 `HOME` 已有 Tavro 状态时拒绝。
+  - 相关定向 6 个测试文件 31 项全部通过；Node、Web 类型检查退出 0；5 个改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均通过。详见[交付报告](reports/2026-12-17-fix-fnos-unsafe-var-tmp-fallback.md)。
+- **重构注意事项**：
+  - 候选顺序固定为 `XDG_RUNTIME_DIR` → `/var/tmp` → `/tmp`，不得为了“能连上”放宽符号链接、属主、权限或粘滞位校验；私有目录的 `umask 077` 与非符号链接/属主/`0700` 复核不可省略。
+  - 属性探测必须同时保留 `stat` 与 `ls -ldn` 回退，解析权限串时不能直接比较完整字段，以免 SELinux `.`/`+` 后缀误判合法目录。
+  - 全部候选失败时必须 fail-closed，诊断只输出固定候选标签和类型/模式/属主，不得把完整 SSH 命令或真实用户目录写入日志。
+  - 新增回退根时同步更新 `tavrodFallbackHome` 与启动/状态目录路径推断，避免远端上下文选中了新目录但 detached 启动没有传入 `HOME`。
