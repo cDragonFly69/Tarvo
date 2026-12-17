@@ -2209,6 +2209,60 @@
           "cancelled": "已取消安裝。",
           "unknown": "安裝失敗，請重試。"
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "網址協定",
+          "proxyProtocol": "代理協定",
+          "proxyServer": "代理伺服器",
+          "proxyPort": "代理連接埠",
+          "auth": "驗證"
+        },
+        "defaultRow": "(預設)",
+        "inheritDefault": "繼承 (預設)",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "繼承預設",
+        "inheritPortPlaceholder": "繼承",
+        "defaultProtocolAria": "預設代理協定",
+        "defaultServerAria": "預設代理伺服器",
+        "defaultPortAria": "預設代理連接埠",
+        "overrideProtocolAria": "{{scheme}} 代理協定",
+        "overrideServerAria": "{{scheme}} 代理伺服器",
+        "overridePortAria": "{{scheme}} 代理連接埠",
+        "auth": {
+          "configuredAria": "已設定代理驗證",
+          "configureAria": "設定代理驗證",
+          "username": "使用者名稱",
+          "password": "密碼",
+          "usernameAria": "代理使用者名稱",
+          "passwordAria": "代理密碼",
+          "usernamePlaceholder": "選填",
+          "passwordPlaceholder": "選填",
+          "hint": "選填。憑據在此表單中以遮罩顯示，並在日誌與錯誤中遮蔽。"
+        },
+        "advanced": {
+          "toggle": "顯示進階設定",
+          "overrideHint": "留空則繼承 (預設) 代理。",
+          "remoteDns": "透過 SOCKS 代理遠端解析 DNS",
+          "remoteDnsHint": "勾選後，SOCKS5 代理使用 socks5h:// 由代理遠端解析網域名稱。"
+        },
+        "bypass": {
+          "title": "不代理的位址清單",
+          "subtitle": "不經過代理連線的主機清單：（每行一個主機，支援萬用字元比對規則）",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "代理設定無效。",
+          "unsupportedProtocol": "請選擇 HTTP、HTTPS、SOCKS4 或 SOCKS5。",
+          "missingHost": "請輸入代理伺服器位址。",
+          "invalidHost": "代理伺服器位址包含不支援的字元。",
+          "invalidPort": "請輸入 1–65535 之間的連接埠。",
+          "invalidCredentials": "使用者名稱或密碼包含不支援的字元。",
+          "invalidOverride": "請為協定覆寫同時填寫伺服器與連接埠，或留空繼承預設。",
+          "tooLong": "代理設定過長。"
+        },
+        "hint": "預設列留空時，自動使用系統代理設定與繼承的代理環境變數。"
       }
     }
   },

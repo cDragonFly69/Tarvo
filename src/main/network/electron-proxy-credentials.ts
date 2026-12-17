@@ -18,7 +18,8 @@ const DEFAULT_PROXY_PORTS: Record<string, number> = {
   'https:': 443,
   'socks:': 1080,
   'socks4:': 1080,
-  'socks5:': 1080
+  'socks5:': 1080,
+  'socks5h:': 1080
 }
 
 let proxyCredentialsBySession = new WeakMap<ProxySession, ElectronProxyCredentials>()

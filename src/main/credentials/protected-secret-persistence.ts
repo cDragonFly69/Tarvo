@@ -3,6 +3,7 @@ import { getSecretStore } from '../../shared/secure-storage/secret-store'
 export const PROTECTED_SECRET_SLOT = {
   opencodeSessionCookie: 'settings.opencodeSessionCookie',
   httpProxyUrl: 'settings.httpProxyUrl',
+  httpProxyConfig: 'settings.httpProxyConfig',
   browserKagiSessionLink: 'ui.browserKagiSessionLink'
 } as const
 

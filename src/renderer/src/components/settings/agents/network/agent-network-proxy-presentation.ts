@@ -1,8 +1,10 @@
 import {
   PROXY_URL_FAILURE_COPY,
+  STRUCTURED_PROXY_FAILURE_COPY,
   normalizeProxyUrl,
   type ProxyProbeResult,
-  type ProxyUrlFailureCode
+  type ProxyUrlFailureCode,
+  type StructuredProxyFailureCode
 } from '../../../../../../shared/network/network-proxy'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -89,4 +91,46 @@ export function describeProbeRoute(probe: ProxyProbeResult, t: Translate): strin
   return probe.source === 'none'
     ? t('settings.agentProxy.routeDirect', 'No proxy detected')
     : t('settings.agentProxy.checkFailed', 'Could not check the proxy. Try again.')
+}
+
+export function structuredProxyErrorText(code: StructuredProxyFailureCode, t: Translate): string {
+  switch (code) {
+    case 'invalidConfig':
+      return t(
+        'settings.agentProxy.form.errors.invalidConfig',
+        STRUCTURED_PROXY_FAILURE_COPY.invalidConfig
+      )
+    case 'unsupportedProtocol':
+      return t(
+        'settings.agentProxy.form.errors.unsupportedProtocol',
+        STRUCTURED_PROXY_FAILURE_COPY.unsupportedProtocol
+      )
+    case 'missingHost':
+      return t(
+        'settings.agentProxy.form.errors.missingHost',
+        STRUCTURED_PROXY_FAILURE_COPY.missingHost
+      )
+    case 'invalidHost':
+      return t(
+        'settings.agentProxy.form.errors.invalidHost',
+        STRUCTURED_PROXY_FAILURE_COPY.invalidHost
+      )
+    case 'invalidPort':
+      return t(
+        'settings.agentProxy.form.errors.invalidPort',
+        STRUCTURED_PROXY_FAILURE_COPY.invalidPort
+      )
+    case 'invalidCredentials':
+      return t(
+        'settings.agentProxy.form.errors.invalidCredentials',
+        STRUCTURED_PROXY_FAILURE_COPY.invalidCredentials
+      )
+    case 'invalidOverride':
+      return t(
+        'settings.agentProxy.form.errors.invalidOverride',
+        STRUCTURED_PROXY_FAILURE_COPY.invalidOverride
+      )
+    case 'tooLong':
+      return t('settings.agentProxy.form.errors.tooLong', STRUCTURED_PROXY_FAILURE_COPY.tooLong)
+  }
 }

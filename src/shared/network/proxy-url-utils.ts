@@ -1,0 +1,184 @@
+export type NetworkProxySettings = {
+  httpProxyUrl?: string | null
+  httpProxyBypassRules?: string | null
+  /** JSON-encoded StructuredProxyConfig; the structured source of truth when present. */
+  httpProxyConfig?: string | null
+}
+
+export type ProxyRouteSource = 'manual' | 'system' | 'env' | 'local' | 'none'
+
+export type ProxyProbeCandidate = {
+  source: 'system' | 'env' | 'local'
+  endpoint: string
+}
+
+export type ProxyProbeResult = {
+  source: ProxyRouteSource
+  /** Redacted proxy URL (credentials masked) when a proxy is active or tested. */
+  endpoint: string | null
+  /** Whether TCP connect to the target proxy succeeded (null when source === 'none'). */
+  reachable: boolean | null
+  latencyMs: number | null
+  /** Auto-detected candidate when manual mode is off or when hinting an available local proxy. */
+  detectedCandidate: ProxyProbeCandidate | null
+  error?: string
+}
+
+// One English table: `message` stays English; the settings UI translates by code.
+export const PROXY_URL_FAILURE_COPY = {
+  tooLong: 'Proxy URL is too long.',
+  invalid: 'Enter a valid proxy URL.',
+  unsupportedProtocol: 'Use an http, https, socks, socks4, or socks5 proxy URL.',
+  missingHost: 'Proxy URL must include a host.'
+} as const
+
+export type ProxyUrlFailureCode = keyof typeof PROXY_URL_FAILURE_COPY
+
+export type ProxyUrlValidationResult =
+  | { ok: true; value: string; message?: undefined }
+  | { ok: false; value: ''; message: string; code: ProxyUrlFailureCode }
+
+function proxyUrlFailure(code: ProxyUrlFailureCode): ProxyUrlValidationResult {
+  return { ok: false, value: '', message: PROXY_URL_FAILURE_COPY[code], code }
+}
+
+const PROXY_URL_MAX_LENGTH = 2048
+const PROXY_BYPASS_RULES_MAX_LENGTH = 4096
+const PROXY_PROTOCOLS = new Set(['http:', 'https:', 'socks:', 'socks4:', 'socks5:', 'socks5h:'])
+export const PROXY_ENV_KEYS = [
+  'HTTPS_PROXY',
+  'https_proxy',
+  'ALL_PROXY',
+  'all_proxy',
+  'HTTP_PROXY',
+  'http_proxy'
+] as const
+const NO_PROXY_ENV_KEYS = ['NO_PROXY', 'no_proxy'] as const
+/** Every variable the environment proxy readers below consult. */
+export const PROXY_ENVIRONMENT_KEYS: readonly string[] = [...PROXY_ENV_KEYS, ...NO_PROXY_ENV_KEYS]
+export const MANAGED_CLAUDE_PROXY_ENV = 'TAVRO_MANAGED_CLAUDE_PROXY'
+export const MANAGED_PROXY_LOOPBACK = 'localhost,127.0.0.1,::1'
+export const CAPTURE_PROXY_NO_PROXY =
+  'localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,*.local,.local'
+
+function formatProxyUrl(url: URL): string {
+  const auth =
+    url.username || url.password ? `${url.username}${url.password ? `:${url.password}` : ''}@` : ''
+  return `${url.protocol}//${auth}${url.host}`
+}
+
+export function normalizeProxyUrl(value: unknown): ProxyUrlValidationResult {
+  if (typeof value !== 'string') {
+    return { ok: true, value: '' }
+  }
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return { ok: true, value: '' }
+  }
+  if (trimmed.length > PROXY_URL_MAX_LENGTH) {
+    return proxyUrlFailure('tooLong')
+  }
+
+  let parsed: URL
+  try {
+    parsed = new URL(trimmed)
+  } catch {
+    return proxyUrlFailure('invalid')
+  }
+  if (!PROXY_PROTOCOLS.has(parsed.protocol)) {
+    return proxyUrlFailure('unsupportedProtocol')
+  }
+  if (!parsed.hostname) {
+    return proxyUrlFailure('missingHost')
+  }
+  if (
+    parsed.port === '0' ||
+    !URL_SCHEME_PATTERN.test(trimmed) ||
+    /^[^:]+:\/\/[^/?#]*:(?:[/?#]|$)/.test(trimmed)
+  ) {
+    return proxyUrlFailure('invalid')
+  }
+  return { ok: true, value: formatProxyUrl(parsed) }
+}
+
+export function normalizeProxyBypassRules(value: unknown): string {
+  if (typeof value !== 'string') {
+    return ''
+  }
+  return value
+    .slice(0, PROXY_BYPASS_RULES_MAX_LENGTH)
+    .split(/[;,\n]/)
+    .map((rule) => rule.trim())
+    .filter(Boolean)
+    .join(';')
+}
+
+export function getProxyUrlFromEnvironment(
+  env: Record<string, string | undefined>
+): ProxyUrlValidationResult {
+  for (const key of PROXY_ENV_KEYS) {
+    if (env[key]) {
+      return normalizeProxyUrl(env[key])
+    }
+  }
+  return { ok: true, value: '' }
+}
+
+export function getProxyBypassRulesFromEnvironment(
+  env: Record<string, string | undefined>
+): string {
+  for (const key of NO_PROXY_ENV_KEYS) {
+    if (env[key]) {
+      return normalizeProxyBypassRules(env[key])
+    }
+  }
+  return ''
+}
+
+export function redactProxyUrl(value: string): string {
+  const parsed = normalizeProxyUrl(value)
+  if (!parsed.ok || !parsed.value) {
+    return parsed.value
+  }
+  const url = new URL(parsed.value)
+  if (url.username || url.password) {
+    url.username = '***'
+    url.password = url.password ? '***' : ''
+  }
+  return formatProxyUrl(url)
+}
+
+const URL_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//
+const BARE_HOST_PORT_PATTERN = /^(?:\[[^\]]+\]|[^/\s:@]+):\d{1,5}$/
+
+/** Accepts full proxy URLs or bare `host:port` corporate proxy inputs (defaulting to `http://`). */
+export function parseManualProxyInput(value: unknown): ProxyUrlValidationResult {
+  if (typeof value !== 'string') {
+    return { ok: true, value: '' }
+  }
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return { ok: true, value: '' }
+  }
+  const candidate =
+    !URL_SCHEME_PATTERN.test(trimmed) && BARE_HOST_PORT_PATTERN.test(trimmed)
+      ? `http://${trimmed}`
+      : trimmed
+  return normalizeProxyUrl(candidate)
+}
+
+export function parseProxyBypassList(value: unknown): string[] {
+  const normalized = normalizeProxyBypassRules(value)
+  if (!normalized) {
+    return []
+  }
+  return [...new Set(normalized.split(';').filter(Boolean))]
+}
+
+export function formatProxyBypassList(hosts: readonly string[]): string {
+  return [...new Set(hosts.map((host) => host.trim()).filter(Boolean))].join(';')
+}
+
+export function formatProxyBypassText(value: unknown): string {
+  return parseProxyBypassList(value).join('\n')
+}

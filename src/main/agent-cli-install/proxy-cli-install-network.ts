@@ -3,7 +3,7 @@
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import {
   redactProxyCliInstallUrl,
-  validateProxyCliInstallUrl,
+  resolveCliInstallProxyUrl,
   type ProxyCliInstallUrlFailureCode
 } from '../../shared/network/proxy-cli-install'
 import {
@@ -39,13 +39,14 @@ export function createProxyCliInstallNetwork(
   settings: NetworkProxySettings | null | undefined,
   options: ProxyCliInstallNetworkOptions = {}
 ): ProxyCliInstallNetworkResult {
-  const validated = validateProxyCliInstallUrl(settings?.httpProxyUrl)
+  const validated = resolveCliInstallProxyUrl(settings)
   if (!validated.ok) {
     return { ok: false, code: validated.code, message: validated.message }
   }
   const env = options.env ?? process.env
   if (validated.value) {
     const proxySettings: NetworkProxySettings = {
+      ...settings,
       httpProxyUrl: validated.value,
       httpProxyBypassRules: settings?.httpProxyBypassRules ?? ''
     }
