@@ -104,7 +104,7 @@ function makeChatTab(id = 'tab-1', sessionId = 'session-1'): Tab {
     sortOrder: 0,
     createdAt: 1,
     isPinned: false
-  } as Tab
+  }
 }
 
 const GROUP: TabGroup = {
@@ -154,10 +154,7 @@ describe('BotSubsessionClosedPage', () => {
       expect(
         container
           .querySelector('[data-bot-subsession-closed]')
-          ?.getAttribute('data-bot-subsession-closed') ??
-          container
-            .querySelector('[data-bot-subsession-closed]')
-            ?.getAttribute('data-bot-subsession-closed')
+          ?.getAttribute('data-bot-subsession-closed')
       ).toBe(outcome)
       expect(container.querySelector('[data-bot-subsession-closed-title]')?.textContent).toBe(
         expected[outcome].title
@@ -236,7 +233,7 @@ describe('BotSubsessionClosedPage', () => {
         origin={ORIGIN}
         state={null}
         closedOutcome="failed"
-        nowMs={Date.now()}
+        nowMs={0}
         onKeepOpen={vi.fn()}
         onReturn={vi.fn()}
         actions={null}
@@ -319,7 +316,7 @@ describe('subsession closed model and selectors', () => {
         reopened: true
       })
     ).toBe(false)
-    const terminalTab = { ...tab, contentType: 'terminal' } as unknown as Tab
+    const terminalTab: Tab = { ...tab, contentType: 'terminal' }
     expect(
       subsessionShowsClosedPage({
         outcome: 'completed',
@@ -389,6 +386,20 @@ describe('subsession closed model and selectors', () => {
     }
     expect(findSubsessionDispatchEntry(dispatches, 'wt-sub')?.id).toBe('d1')
     expect(findSubsessionDispatchEntry(dispatches, 'wt-other')).toBeNull()
+    expect(findSubsessionDispatchEntry(dispatches, 'wt-sub', 'unrelated')).toBeNull()
+    const running = {
+      ...entry,
+      id: 'd2',
+      startedAt: 3,
+      worker: recordedWorkerRow(
+        { ...record, dispatchId: 'd2', state: 'working', chatSessionId: 'session-2' },
+        { kind: 'chat' },
+        null
+      )
+    }
+    const shared = { ...dispatches, active: [running] }
+    expect(findSubsessionDispatchEntry(shared, 'wt-sub')).toBe(running)
+    expect(findSubsessionDispatchEntry(shared, 'wt-sub', 'session-1')).toBe(entry)
   })
 
   it('summarizes token usage and hides missing or zero data', () => {
