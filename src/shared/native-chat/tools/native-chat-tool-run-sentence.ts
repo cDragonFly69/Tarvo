@@ -73,7 +73,11 @@ export function nativeChatToolRunClauses(
 const LOWERCASE_CONTINUATION_LANGUAGES = new Set(['en', 'es', 'fr', 'pt', 'ru', 'tr'])
 
 export function continueNativeChatToolRunClause(clause: string, locale: string): string {
-  return LOWERCASE_CONTINUATION_LANGUAGES.has(locale.split('-')[0].toLowerCase())
+  const language = locale.split('-')[0].toLowerCase()
+  if (language === 'zh') {
+    return clause.replace(/^(?:正在|已)/, '')
+  }
+  return LOWERCASE_CONTINUATION_LANGUAGES.has(language)
     ? `${clause.charAt(0).toLocaleLowerCase(locale)}${clause.slice(1)}`
     : clause
 }

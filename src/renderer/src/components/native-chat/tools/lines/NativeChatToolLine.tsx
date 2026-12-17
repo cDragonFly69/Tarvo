@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Terminal } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -136,14 +136,7 @@ function ToolLineMeta({
         </>
       ) : null}
       {exitCode !== undefined ? (
-        <span
-          className={cn(
-            'rounded-md px-1.5 py-0.5 font-medium',
-            exitCode === 0
-              ? 'bg-chat-code-surface text-chat-foreground-faint'
-              : 'bg-destructive/10 text-destructive'
-          )}
-        >
+        <span className={exitCode === 0 ? undefined : 'text-destructive'}>
           {t('components.native-chat.tool.exitCode', 'exit {{value0}}', { value0: exitCode })}
         </span>
       ) : null}
@@ -201,14 +194,14 @@ export function NativeChatToolLine({
   const fullCommand = label?.commandDetail ?? null
   const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
 
-  if (isGemini) {
+  const command = isCall && label?.command === true && label.target.length > 0
+  if (isGemini && !command) {
     return (
       <NativeChatClassicToolLine
         block={block}
         isCall={isCall}
         name={name}
         label={label}
-        body={body}
         resultPreview={resultPreview}
         failed={failed}
         hasDetail={hasDetail}
@@ -235,13 +228,16 @@ export function NativeChatToolLine({
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
           'group/tool-line flex min-h-6.5 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          hasDetail ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default'
+          hasDetail ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default',
+          command && hasDetail && 'hover:bg-foreground/[0.03]'
         )}
         data-native-chat-tool-line=""
         data-native-chat-tool-category={categoryBucket}
         aria-expanded={hasDetail ? expanded : undefined}
       >
-        {isCall ? (
+        {command ? (
+          <Terminal aria-hidden strokeWidth={1.5} className={cn('size-4 shrink-0', iconColor)} />
+        ) : isCall ? (
           <NativeChatToolRunIcon
             iconName={nativeChatToolCategoryIconName(category)}
             className={cn('size-4 shrink-0', iconColor)}
@@ -254,7 +250,7 @@ export function NativeChatToolLine({
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
-            'shrink-0 text-xs font-medium',
+            command ? 'sr-only' : 'shrink-0 text-xs font-medium',
             failed ? 'text-destructive' : 'text-chat-foreground-faint',
             'transition-colors group-hover/tool-line:text-chat-foreground'
           )}
