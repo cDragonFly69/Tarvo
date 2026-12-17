@@ -23,7 +23,7 @@ export type MuyuIpStabilityProgress = {
 }
 
 export type MuyuEnvironmentCheckApi = {
-  run: () => Promise<MuyuEnvironmentCheckReport>
+  run: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentCheckReport>
   latest: () => Promise<MuyuEnvironmentCheckReport | null>
   fix: () => Promise<MuyuEnvironmentFixResult>
   confirm: () => Promise<boolean>
@@ -40,7 +40,7 @@ export type MuyuEnvironmentCheckApi = {
 }
 
 export const muyuEnvironmentCheckApi: MuyuEnvironmentCheckApi = {
-  run: () => ipcRenderer.invoke('muyu:environmentCheck:run'),
+  run: (item) => ipcRenderer.invoke('muyu:environmentCheck:run', item),
   latest: () => ipcRenderer.invoke('muyu:environmentCheck:latest'),
   fix: () => ipcRenderer.invoke('muyu:environmentCheck:fix'),
   confirm: () => ipcRenderer.invoke('muyu:environmentCheck:confirm'),

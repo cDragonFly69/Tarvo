@@ -23,10 +23,15 @@ export function anonymousFetch(
 
 export async function fetchText(
   url: string,
-  timeoutMs = DEFAULT_TIMEOUT_MS
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  signal?: AbortSignal
 ): Promise<string | null> {
   try {
-    const response = await anonymousFetch(url, { headers: { accept: 'text/plain' } }, timeoutMs)
+    const response = await anonymousFetch(
+      url,
+      { signal, headers: { accept: 'text/plain' } },
+      timeoutMs
+    )
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined)
       return null
@@ -39,22 +44,30 @@ export async function fetchText(
 
 export async function fetchJson(
   url: string,
-  timeoutMs = DEFAULT_TIMEOUT_MS
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  signal?: AbortSignal
 ): Promise<Record<string, unknown> | null> {
+  const parsed = await fetchJsonPayload(url, timeoutMs, signal)
+  return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+    ? (parsed as Record<string, unknown>)
+    : null
+}
+export async function fetchJsonPayload(
+  url: string,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  signal?: AbortSignal
+): Promise<unknown> {
   try {
     const response = await anonymousFetch(
       url,
-      { headers: { accept: 'application/json' } },
+      { signal, headers: { accept: 'application/json' } },
       timeoutMs
     )
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined)
       return null
     }
-    const parsed: unknown = await response.json()
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null
+    return await response.json()
   } catch {
     return null
   }

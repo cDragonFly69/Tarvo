@@ -294,3 +294,41 @@ describe('environment check report', () => {
     expect(ai?.mainlandChina).toBe(true)
   })
 })
+
+it('prioritizes WSL bridge failure over shell overrides when all endpoints respond', () => {
+  const local = localEnvironment({ shellDotfileConflicts: ['~/.zshrc · TZ'] })
+  expect(evaluateAiConnectivityItem(directRoute, proxyIp(), aiConnectivity(), local).reason).toBe(
+    'shell-dotfile-conflict'
+  )
+  expect(
+    evaluateAiConnectivityItem(directRoute, proxyIp(), aiConnectivity(), {
+      ...local,
+      wslProxyBridgeUnavailable: true
+    }).reason
+  ).toBe('wsl-proxy-bridge')
+})
+
+it('reports missing local data separately from blocked network checks', () => {
+  const report = evaluateMuyuEnvironmentCheck({
+    route: blockedRoute,
+    proxyIp: null,
+    local: localEnvironment({
+      locationServicesState: 'unavailable',
+      timezone: null,
+      regionCode: null,
+      systemLanguage: null,
+      systemLocale: null
+    }),
+    aiConnectivity: null
+  })
+  expect(report.items.map((entry) => entry.status)).toEqual([
+    'warn',
+    'warn',
+    'warn',
+    'unavailable',
+    'unavailable',
+    'unavailable',
+    'unavailable',
+    'warn'
+  ])
+})

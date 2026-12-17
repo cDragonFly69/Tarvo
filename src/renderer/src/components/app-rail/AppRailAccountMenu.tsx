@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { Loader2, LogIn, LogOut, Settings, TriangleAlert, UserRound } from 'lucide-react'
-import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
+import { Loader2, LogIn, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
+import { EnvironmentCheckDialog } from '@/components/muyu-environment-check/MuyuEnvironmentCheckPanel'
 import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
@@ -21,8 +21,6 @@ import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/Ta
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { refocusTriggerIfFocusLost } from './AppRailCustomizeMenu'
 import { AppRailButton } from './AppRailButton'
-
-const LOCAL_ENVIRONMENT_TARGET = { kind: 'local' } as const
 
 export type AppRailAccount = ReturnType<typeof resolveTavroAccountIdentity>
 
@@ -243,8 +241,8 @@ export function AppRailAccountMenu({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setEnvironmentOpen(true)}>
-            <TriangleAlert className="size-3.5 text-status-warning-text" />
-            {t('agentEnvironment.open', 'Environment check')}
+            <ShieldCheck className="size-3.5" />
+            {t('muyu.environmentCheck.title', 'Environment check')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {help.items}
@@ -260,12 +258,7 @@ export function AppRailAccountMenu({
         </DropdownMenuContent>
       </DropdownMenu>
       {environmentOpen ? (
-        <AgentEnvironmentSheet
-          agent="claude"
-          target={LOCAL_ENVIRONMENT_TARGET}
-          allowAgentSelection
-          onClose={() => setEnvironmentOpen(false)}
-        />
+        <EnvironmentCheckDialog onClose={() => setEnvironmentOpen(false)} />
       ) : null}
       <TavroProfileSignOutConfirmDialog
         open={signOutOpen}

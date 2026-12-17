@@ -50,6 +50,8 @@ export type MuyuEnvironmentCheckReason =
   | 'ai-unreachable'
   | 'ai-dns-leak'
   | 'external-claude-desktop'
+  | 'shell-dotfile-conflict'
+  | 'wsl-proxy-bridge'
 
 export type MuyuEnvironmentSettingsPane =
   | 'network'
@@ -113,6 +115,8 @@ export type MuyuLocalEnvironment = {
   systemLanguage: string | null
   systemLocale: string | null
   externalClaudeDesktopRunning?: boolean
+  shellDotfileConflicts?: string[]
+  wslProxyBridgeUnavailable?: boolean
 }
 
 export type MuyuAiEndpointStatus = 'reachable' | 'region-blocked' | 'unreachable'

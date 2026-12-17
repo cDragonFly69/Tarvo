@@ -32247,12 +32247,14 @@
         "ipStability": "IP 稳定性"
       },
       "note": {
+        "shellConflict": "Shell 启动文件会覆盖代理或时区。请检查下列变量后重启终端。",
+        "wslBridge": "WSL 无法使用本机代理，请检查代理桥或启用镜像网络。",
         "mainlandChinaAndMismatch": "包含中国大陆信息，且与代理 IP 不一致。",
         "mainlandChina": "包含中国大陆信息，请调整后再使用 AI 服务。",
         "restrictedRegion": "当前代理所在地区受 Claude 等 AI 服务限制，请切换至受支持地区的节点。",
         "datacenterIp": "检测到数据中心机房 IP，建议使用静态住宅 ISP 节点以提升 Claude 账号长期稳定性。",
         "clockSkew": "系统时钟与网络时间偏差超过 5 分钟，可能触发认证失败或异常风控。",
-        "externalClaudeDesktop": "检测到本机正在运行外部官方 Claude 桌面客户端，其后台流量不受 Muyu 代理保护。",
+        "externalClaudeDesktop": "检测到本机正在运行外部官方 Claude 桌面客户端，其后台流量不受 Tavro 代理保护。",
         "noProxy": "未检测到代理或 VPN，请开启代理软件后重新检测。",
         "aiRegionBlocked": "部分 AI 接口限制当前代理 IP 所在地区访问。",
         "aiUnreachable": "当前网络线路无法连通部分 AI 接口。",
@@ -32322,10 +32324,10 @@
         "languageAuto": "可点击“一键修复”自动将系统首选语言设为 {{language}}，或在“语言与地区”中将其移至首选语言首位。",
         "languageWinTarget": "请打开“Windows 设置 → 时间和语言 → 语言和区域”，将 Windows 显示语言设为 {{language}}，注销重新登录后再次检测。",
         "languageManual": "请先连接非中国大陆的代理 IP，或前往系统语言设置将首选语言调整为代理 IP 当地语言。",
-        "externalClaudeDesktop": "使用 Muyu 期间建议退出独立运行的官方 Claude 桌面客户端，避免其后台请求绕过 Muyu 代理导致出口 IP 冲突。",
+        "externalClaudeDesktop": "使用 Tavro 期间建议退出独立运行的官方 Claude 桌面客户端，避免其后台请求绕过 Tavro 代理导致出口 IP 冲突。",
         "aiRegionBlocked": "{{providers}} 限制了当前代理 IP 所在地区访问。请将代理节点切换至受支持的地区（如美国、新加坡、日本等），然后点击“重新检测”。",
         "aiUnreachable": "当前网络线路无法连通 {{providers}}。请检查代理节点是否可用，或在网络设置中调整代理后点击“重新检测”。",
-        "proxyDnsMismatch": "Muyu 自己解析的 DNS 出口和连接出口不在同一个国家/地区（例如连接在美国、DNS 在新加坡）。请把代理的默认节点改到同一个地区，不要给 DNS 地址单独分流，然后点击“重新检测”。",
+        "proxyDnsMismatch": "Tavro 自己解析的 DNS 出口和连接出口不在同一个国家/地区（例如连接在美国、DNS 在新加坡）。请把代理的默认节点改到同一个地区，不要给 DNS 地址单独分流，然后点击“重新检测”。",
         "aiDnsLeak": "AI 接口访问的 DNS 解析从不同地区或受限地区发出。请将代理的默认节点与 DNS 流量统一路由到同一个受支持的非中国大陆节点（或开启全局模式 / 关闭本地 DNS 回退），然后点击“重新检测”。",
         "dnsUnavailable": "暂时无法检测 DNS 出口地区（可能是检测服务暂时不可用）。请检查代理连接后点击“重新检测”。",
         "ipStabilityRotating": "请在代理软件中关闭负载均衡或自动测速（URL-Test）切换并固定单一静态节点，或在网络设置中绑定固定专用代理。",
@@ -32340,7 +32342,10 @@
         "continueAnyway": "继续进入",
         "skipNextLaunch": "下次启动不再检测",
         "close": "关闭"
-      }
+      },
+      "copy": "复制报告",
+      "copied": "已复制",
+      "copyFailed": "复制失败"
     }
   }
 }

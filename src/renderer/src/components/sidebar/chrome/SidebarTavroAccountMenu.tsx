@@ -6,7 +6,7 @@ import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
+import { EnvironmentCheckDialog } from '@/components/muyu-environment-check/MuyuEnvironmentCheckPanel'
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 import { AboutTavroDialog } from './AboutTavroDialog'
@@ -143,12 +143,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
         <SidebarUpdateIconButton />
       </div>
       {surface === 'environment' ? (
-        <AgentEnvironmentSheet
-          agent="claude"
-          target={{ kind: 'local' }}
-          allowAgentSelection
-          onClose={() => setSurface(null)}
-        />
+        <EnvironmentCheckDialog onClose={() => setSurface(null)} />
       ) : null}
       <AboutTavroDialog
         open={surface === 'about'}
