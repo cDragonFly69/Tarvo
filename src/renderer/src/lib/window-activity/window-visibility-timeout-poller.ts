@@ -1,4 +1,4 @@
-import { isWindowVisible } from './window-visibility-interval'
+import { getWindowEngaged, subscribeWindowEngaged } from './window-engagement'
 
 export type WindowVisibilityTimeoutPollerTimer = ReturnType<typeof setTimeout>
 
@@ -41,7 +41,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
 
   const schedulePoll = (remainingMs?: number): void => {
     clearScheduledPoll()
-    if (disposed || !isWindowVisible()) {
+    if (disposed || !getWindowEngaged()) {
       return
     }
     const delayMs = args.getDelayMs()
@@ -55,7 +55,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
   }
 
   function runAndSchedule(trigger: WindowVisibilityPollerTrigger): void {
-    if (disposed || !isWindowVisible()) {
+    if (disposed || !getWindowEngaged()) {
       return
     }
     if (inFlight) {
@@ -97,7 +97,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
   }
 
   const reconcileVisibility = (): void => {
-    if (isWindowVisible()) {
+    if (getWindowEngaged()) {
       const delayMs = args.getDelayMs()
       const elapsedMs = Date.now() - lastRunAt
       if (args.cooldownMs && delayMs !== null && elapsedMs < delayMs) {
@@ -120,24 +120,15 @@ export function installWindowVisibilityTimeoutPoller(args: {
     }
   }
 
+  // Subscribe before the initial run so a state change cannot slip between install and scheduling.
+  const unsubscribeEngagement = subscribeWindowEngaged(reconcileFocus)
   runAndSchedule('install')
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('focus', reconcileFocus)
-  }
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcileVisibility)
-  }
 
   const cleanup = (): void => {
     disposed = true
     visibilityPending = false
     clearScheduledPoll()
-    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-      window.removeEventListener('focus', reconcileFocus)
-    }
-    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
-      document.removeEventListener('visibilitychange', reconcileVisibility)
-    }
+    unsubscribeEngagement()
   }
   return Object.assign(cleanup, {
     refresh: () => runAndSchedule('refresh'),

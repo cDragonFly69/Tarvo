@@ -1,0 +1,882 @@
+{
+  "benchmark": "tavro-renderer-gpu-idle",
+  "generatedAt": "2026-12-17T07:07:34.524Z",
+  "options": {
+    "groups": ["visible-idle", "hidden-idle"],
+    "rounds": 1,
+    "roundNumbers": null,
+    "warmupMs": 5000,
+    "sampleMs": 6000,
+    "intervalMs": 1000,
+    "fpsProbeMs": 3000,
+    "eventIntervalMs": 250,
+    "output": "/tmp/renderer-gpu-baseline.json",
+    "resultsJsonl": null,
+    "aggregate": null,
+    "skipBuild": true
+  },
+  "commit": "f7edbd2c7168f6c408ce976ade2da557ad8bbed1",
+  "runOrder": [
+    {
+      "round": 1,
+      "order": ["visible-idle", "hidden-idle"]
+    }
+  ],
+  "rounds": [
+    {
+      "benchmark": "tavro-renderer-gpu-idle",
+      "group": "visible-idle",
+      "groupLabel": "前台静止 × 无工具事件",
+      "round": 1,
+      "startedAt": "2026-12-17T07:06:54.683Z",
+      "commit": "f7edbd2c7168f6c408ce976ade2da557ad8bbed1",
+      "dirty": false,
+      "host": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "node": "v26.12.1",
+        "cpuModel": "Apple M4 Max",
+        "logicalCpus": 14,
+        "loadavg": [35.56, 31.45, 32.26],
+        "loadavgAfter": [41.63, 33.2, 32.87],
+        "electron": "45.4.1",
+        "chrome": "156.0.8078.100"
+      },
+      "fixture": {
+        "repoPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-wI3naN",
+        "sessionId": "renderer-gpu-visible-idle-1-1797491214683",
+        "transcriptPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-U3c4jq/home/transcript.jsonl",
+        "initialTranscriptRecords": 49,
+        "finalTranscriptRecords": 49,
+        "windowMode": "visible",
+        "windowBounds": {
+          "x": 40,
+          "y": 40,
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "processPids": {
+        "main": 71964,
+        "renderer": 72007,
+        "gpu": 71987
+      },
+      "processInventory": {
+        "electronVersion": "45.4.1",
+        "chromeVersion": "156.0.8078.100",
+        "mainPid": 71964,
+        "browserPid": 71964,
+        "rendererPid": 72007,
+        "gpuPid": 71987,
+        "windows": [
+          {
+            "title": "Tavro",
+            "url": "file:///private/tmp/tavro-baseline-src/out/renderer/index.html",
+            "visible": true
+          }
+        ]
+      },
+      "setup": {
+        "workspace": {
+          "repoId": "63d9e190-4ea3-4963-aad6-287c0a651930",
+          "worktreeId": "63d9e190-4ea3-4963-aad6-287c0a651930::/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-wI3naN",
+          "tabId": "f4fd5e0b-4ecb-4747-991e-9c472942f6c4"
+        },
+        "descriptor": {
+          "ready": true,
+          "tabId": "f4fd5e0b-4ecb-4747-991e-9c472942f6c4",
+          "leafId": "154cecf1-6956-4993-8221-fcac94ebace9",
+          "paneKey": "f4fd5e0b-4ecb-4747-991e-9c472942f6c4:154cecf1-6956-4993-8221-fcac94ebace9",
+          "activeWorktreeId": "63d9e190-4ea3-4963-aad6-287c0a651930::/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-wI3naN"
+        },
+        "windowStateBefore": {
+          "visible": true,
+          "minimized": false,
+          "focused": false,
+          "focusable": false,
+          "bounds": {
+            "x": 40,
+            "y": 40,
+            "width": 1280,
+            "height": 800
+          },
+          "opacity": 0.01
+        },
+        "probeStart": {
+          "capturedAt": "2026-12-17T07:07:02.781Z",
+          "performanceNow": 6838.4,
+          "visibilityState": "visible",
+          "hasFocus": true,
+          "viewport": {
+            "innerWidth": 1280,
+            "innerHeight": 800,
+            "devicePixelRatio": 1
+          },
+          "chat": {
+            "rootPresent": true,
+            "rootVisible": true,
+            "messageRows": 11,
+            "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-wI3naN"
+          },
+          "runningAnimationCount": 3,
+          "runningAnimationCounts": {
+            "ag-prism-hab-breath": 2,
+            "ag-cs-caret-blink": 1
+          },
+          "activeStatus": 1,
+          "counters": {
+            "commits": 0,
+            "renderedFibers": 0,
+            "commitTimes": [],
+            "domMutations": {
+              "childList": 0,
+              "attributes": 0,
+              "characterData": 0,
+              "total": 0
+            },
+            "longTasks": {
+              "count": 0,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          }
+        }
+      },
+      "phases": {
+        "sample": {
+          "requestedDurationMs": 6000,
+          "durationMs": 6001,
+          "samplerStartedAt": "2026-12-17T07:07:02.786Z",
+          "cpu": {
+            "samples": 6,
+            "main": {
+              "count": 6,
+              "mean": 2.51,
+              "median": 2.07,
+              "p95": 4.03,
+              "min": 1.67,
+              "max": 4.03
+            },
+            "renderer": {
+              "count": 6,
+              "mean": 2.9,
+              "median": 2.78,
+              "p95": 3.8,
+              "min": 2.38,
+              "max": 3.8
+            },
+            "gpu": {
+              "count": 6,
+              "mean": 3.64,
+              "median": 3.44,
+              "p95": 4.88,
+              "min": 2.55,
+              "max": 4.88
+            }
+          },
+          "cpuSeries": [
+            {
+              "at": "2026-12-17T07:07:03.788Z",
+              "elapsedMs": 1002,
+              "main": 1.83,
+              "renderer": 3.21,
+              "gpu": 4.86
+            },
+            {
+              "at": "2026-12-17T07:07:04.789Z",
+              "elapsedMs": 1001,
+              "main": 1.67,
+              "renderer": 2.38,
+              "gpu": 2.68
+            },
+            {
+              "at": "2026-12-17T07:07:05.789Z",
+              "elapsedMs": 1000,
+              "main": 4.03,
+              "renderer": 2.46,
+              "gpu": 2.99
+            },
+            {
+              "at": "2026-12-17T07:07:06.789Z",
+              "elapsedMs": 1000,
+              "main": 3.41,
+              "renderer": 2.52,
+              "gpu": 2.55
+            },
+            {
+              "at": "2026-12-17T07:07:07.789Z",
+              "elapsedMs": 1000,
+              "main": 2.31,
+              "renderer": 3.03,
+              "gpu": 3.89
+            },
+            {
+              "at": "2026-12-17T07:07:08.789Z",
+              "elapsedMs": 1000,
+              "main": 1.82,
+              "renderer": 3.8,
+              "gpu": 4.88
+            }
+          ],
+          "cpuSampleCount": 7,
+          "fps": {
+            "frames": 43,
+            "buckets": [17, 16, 10],
+            "meanFps": 14.33,
+            "medianFps": 16,
+            "p95Fps": 17,
+            "minFps": 10,
+            "maxFps": 17,
+            "fps": 14.33,
+            "framesReported": 43,
+            "elapsedMs": 3001,
+            "error": null
+          },
+          "events": {
+            "enabled": false,
+            "intervalMs": null,
+            "appended": 0,
+            "errors": 0,
+            "ratePerSecond": 0,
+            "firstAt": null,
+            "lastAt": null
+          },
+          "metrics": {
+            "commits": 0,
+            "renderedFibers": 0,
+            "domMutations": {
+              "total": 0,
+              "childList": 0,
+              "attributes": 0,
+              "characterData": 0
+            },
+            "longTasks": {
+              "count": 0,
+              "totalMs": 0
+            }
+          },
+          "snapshot": {
+            "capturedAt": "2026-12-17T07:07:08.800Z",
+            "performanceNow": 12857.5,
+            "visibilityState": "visible",
+            "hasFocus": true,
+            "viewport": {
+              "innerWidth": 1280,
+              "innerHeight": 800,
+              "devicePixelRatio": 1
+            },
+            "chat": {
+              "rootPresent": true,
+              "rootVisible": true,
+              "messageRows": 11,
+              "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-wI3naN"
+            },
+            "runningAnimationCount": 3,
+            "runningAnimationCounts": {
+              "ag-prism-hab-breath": 2,
+              "ag-cs-caret-blink": 1
+            },
+            "activeStatus": 1,
+            "counters": {
+              "commits": 0,
+              "renderedFibers": 0,
+              "commitTimes": [],
+              "domMutations": {
+                "childList": 0,
+                "attributes": 0,
+                "characterData": 0,
+                "total": 0
+              },
+              "longTasks": {
+                "count": 0,
+                "totalMs": 0,
+                "maxMs": 0
+              }
+            }
+          }
+        }
+      },
+      "windowStateAfter": {
+        "visible": true,
+        "minimized": false,
+        "focused": false,
+        "bounds": {
+          "x": 40,
+          "y": 40,
+          "width": 1280,
+          "height": 800
+        },
+        "opacity": 0.01
+      },
+      "finalProbe": {
+        "capturedAt": "2026-12-17T07:07:12.225Z",
+        "performanceNow": 16282.1,
+        "visibilityState": "visible",
+        "hasFocus": true,
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "devicePixelRatio": 1
+        },
+        "chat": {
+          "rootPresent": true,
+          "rootVisible": true,
+          "messageRows": 11,
+          "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-wI3naN"
+        },
+        "runningAnimationCount": 3,
+        "runningAnimationCounts": {
+          "ag-prism-hab-breath": 2,
+          "ag-cs-caret-blink": 1
+        },
+        "activeStatus": 1,
+        "counters": {
+          "commits": 2,
+          "renderedFibers": 342,
+          "commitTimes": [16049.9, 16089.2],
+          "domMutations": {
+            "childList": 0,
+            "attributes": 0,
+            "characterData": 0,
+            "total": 0
+          },
+          "longTasks": {
+            "count": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "tavro-renderer-gpu-idle",
+      "group": "hidden-idle",
+      "groupLabel": "隐藏/最小化 × 无工具事件",
+      "round": 1,
+      "startedAt": "2026-12-17T07:07:14.409Z",
+      "commit": "f7edbd2c7168f6c408ce976ade2da557ad8bbed1",
+      "dirty": false,
+      "host": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "node": "v26.12.1",
+        "cpuModel": "Apple M4 Max",
+        "logicalCpus": 14,
+        "loadavg": [41.63, 33.2, 32.87],
+        "loadavgAfter": [73.59, 41.92, 36.06],
+        "electron": "45.4.1",
+        "chrome": "156.0.8078.100"
+      },
+      "fixture": {
+        "repoPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-mFpeBr",
+        "sessionId": "renderer-gpu-hidden-idle-1-1797491234409",
+        "transcriptPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-4M4uVF/home/transcript.jsonl",
+        "initialTranscriptRecords": 49,
+        "finalTranscriptRecords": 49,
+        "windowMode": "hidden",
+        "windowBounds": {
+          "x": 40,
+          "y": 40,
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "processPids": {
+        "main": 73713,
+        "renderer": 73825,
+        "gpu": 73748
+      },
+      "processInventory": {
+        "electronVersion": "45.4.1",
+        "chromeVersion": "156.0.8078.100",
+        "mainPid": 73713,
+        "browserPid": 73713,
+        "rendererPid": 73825,
+        "gpuPid": 73748,
+        "windows": [
+          {
+            "title": "Tavro",
+            "url": "file:///private/tmp/tavro-baseline-src/out/renderer/index.html",
+            "visible": false
+          }
+        ]
+      },
+      "setup": {
+        "workspace": {
+          "repoId": "3fa6368f-630b-431c-952b-6628e7ab240b",
+          "worktreeId": "3fa6368f-630b-431c-952b-6628e7ab240b::/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-mFpeBr",
+          "tabId": "234d71bc-8bb9-47c5-8f9f-5b4529301b59"
+        },
+        "descriptor": {
+          "ready": true,
+          "tabId": "234d71bc-8bb9-47c5-8f9f-5b4529301b59",
+          "leafId": "b9441be8-9ba6-4898-b6e0-817128b063ee",
+          "paneKey": "234d71bc-8bb9-47c5-8f9f-5b4529301b59:b9441be8-9ba6-4898-b6e0-817128b063ee",
+          "activeWorktreeId": "3fa6368f-630b-431c-952b-6628e7ab240b::/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-renderer-gpu-idle-repo-mFpeBr"
+        },
+        "windowStateBefore": {
+          "visible": false,
+          "minimized": false,
+          "focused": false,
+          "focusable": true,
+          "bounds": {
+            "x": 40,
+            "y": 40,
+            "width": 1280,
+            "height": 800
+          },
+          "opacity": 1
+        },
+        "probeStart": {
+          "capturedAt": "2026-12-17T07:07:22.929Z",
+          "performanceNow": 7297.6,
+          "visibilityState": "visible",
+          "hasFocus": true,
+          "viewport": {
+            "innerWidth": 1280,
+            "innerHeight": 800,
+            "devicePixelRatio": 1
+          },
+          "chat": {
+            "rootPresent": true,
+            "rootVisible": true,
+            "messageRows": 11,
+            "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-mFpeBr"
+          },
+          "runningAnimationCount": 1,
+          "runningAnimationCounts": {
+            "ag-cs-caret-blink": 1
+          },
+          "activeStatus": 1,
+          "counters": {
+            "commits": 0,
+            "renderedFibers": 0,
+            "commitTimes": [],
+            "domMutations": {
+              "childList": 0,
+              "attributes": 0,
+              "characterData": 0,
+              "total": 0
+            },
+            "longTasks": {
+              "count": 0,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          }
+        }
+      },
+      "phases": {
+        "sample": {
+          "requestedDurationMs": 6000,
+          "durationMs": 6002,
+          "samplerStartedAt": "2026-12-17T07:07:22.959Z",
+          "cpu": {
+            "samples": 6,
+            "main": {
+              "count": 6,
+              "mean": 2.7,
+              "median": 1.88,
+              "p95": 6.39,
+              "min": 1.64,
+              "max": 6.39
+            },
+            "renderer": {
+              "count": 6,
+              "mean": 3.78,
+              "median": 3.46,
+              "p95": 6.91,
+              "min": 2.14,
+              "max": 6.91
+            },
+            "gpu": {
+              "count": 6,
+              "mean": 3.36,
+              "median": 3.33,
+              "p95": 4.45,
+              "min": 2.45,
+              "max": 4.45
+            }
+          },
+          "cpuSeries": [
+            {
+              "at": "2026-12-17T07:07:23.961Z",
+              "elapsedMs": 1002,
+              "main": 1.79,
+              "renderer": 2.19,
+              "gpu": 2.73
+            },
+            {
+              "at": "2026-12-17T07:07:24.966Z",
+              "elapsedMs": 1005,
+              "main": 1.92,
+              "renderer": 2.14,
+              "gpu": 2.45
+            },
+            {
+              "at": "2026-12-17T07:07:25.966Z",
+              "elapsedMs": 1000,
+              "main": 6.39,
+              "renderer": 6.91,
+              "gpu": 3.09
+            },
+            {
+              "at": "2026-12-17T07:07:26.967Z",
+              "elapsedMs": 1001,
+              "main": 2.64,
+              "renderer": 4.51,
+              "gpu": 3.85
+            },
+            {
+              "at": "2026-12-17T07:07:27.969Z",
+              "elapsedMs": 1002,
+              "main": 1.64,
+              "renderer": 3.11,
+              "gpu": 3.56
+            },
+            {
+              "at": "2026-12-17T07:07:28.969Z",
+              "elapsedMs": 1000,
+              "main": 1.84,
+              "renderer": 3.81,
+              "gpu": 4.45
+            }
+          ],
+          "cpuSampleCount": 7,
+          "fps": {
+            "frames": 43,
+            "buckets": [15, 14, 14],
+            "meanFps": 14.33,
+            "medianFps": 14,
+            "p95Fps": 15,
+            "minFps": 14,
+            "maxFps": 15,
+            "fps": 14.33,
+            "framesReported": 43,
+            "elapsedMs": 3000,
+            "error": null
+          },
+          "events": {
+            "enabled": false,
+            "intervalMs": null,
+            "appended": 0,
+            "errors": 0,
+            "ratePerSecond": 0,
+            "firstAt": null,
+            "lastAt": null
+          },
+          "metrics": {
+            "commits": 6,
+            "renderedFibers": 1026,
+            "domMutations": {
+              "total": 24,
+              "childList": 0,
+              "attributes": 24,
+              "characterData": 0
+            },
+            "longTasks": {
+              "count": 0,
+              "totalMs": 0
+            }
+          },
+          "snapshot": {
+            "capturedAt": "2026-12-17T07:07:29.018Z",
+            "performanceNow": 13385.9,
+            "visibilityState": "visible",
+            "hasFocus": true,
+            "viewport": {
+              "innerWidth": 1280,
+              "innerHeight": 800,
+              "devicePixelRatio": 1
+            },
+            "chat": {
+              "rootPresent": true,
+              "rootVisible": true,
+              "messageRows": 11,
+              "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-mFpeBr"
+            },
+            "runningAnimationCount": 1,
+            "runningAnimationCounts": {
+              "ag-cs-caret-blink": 1
+            },
+            "activeStatus": 1,
+            "counters": {
+              "commits": 6,
+              "renderedFibers": 1026,
+              "commitTimes": [10140.7, 10169.5, 10250.7, 10366.7, 10997.9, 11031.8],
+              "domMutations": {
+                "childList": 0,
+                "attributes": 24,
+                "characterData": 0,
+                "total": 24
+              },
+              "longTasks": {
+                "count": 0,
+                "totalMs": 0,
+                "maxMs": 0
+              }
+            }
+          }
+        }
+      },
+      "windowStateAfter": {
+        "visible": false,
+        "minimized": false,
+        "focused": false,
+        "bounds": {
+          "x": 40,
+          "y": 40,
+          "width": 1280,
+          "height": 800
+        },
+        "opacity": 1
+      },
+      "finalProbe": {
+        "capturedAt": "2026-12-17T07:07:32.410Z",
+        "performanceNow": 16778.3,
+        "visibilityState": "visible",
+        "hasFocus": true,
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "devicePixelRatio": 1
+        },
+        "chat": {
+          "rootPresent": true,
+          "rootVisible": true,
+          "messageRows": 11,
+          "tail": "nished.IDLE-READY-MARKER Chat fixture is idle.UsageDec 15, 6:00 PM防泄漏已开ModelStandardAnthropic · StandardDragonFly的MacBook Protavro-renderer-gpu-idle-repo-mFpeBr"
+        },
+        "runningAnimationCount": 1,
+        "runningAnimationCounts": {
+          "ag-cs-caret-blink": 1
+        },
+        "activeStatus": 1,
+        "counters": {
+          "commits": 6,
+          "renderedFibers": 1026,
+          "commitTimes": [10140.7, 10169.5, 10250.7, 10366.7, 10997.9, 11031.8],
+          "domMutations": {
+            "childList": 0,
+            "attributes": 57,
+            "characterData": 0,
+            "total": 57
+          },
+          "longTasks": {
+            "count": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "visible-idle": {
+      "label": "前台静止 × 无工具事件",
+      "rounds": 1,
+      "roundsDetail": [
+        {
+          "group": "visible-idle",
+          "round": 1,
+          "durationMs": 6001,
+          "mainMedian": 2.07,
+          "mainP95": 4.03,
+          "rendererMedian": 2.78,
+          "rendererP95": 3.8,
+          "gpuMedian": 3.44,
+          "gpuP95": 4.88,
+          "fpsMean": 14.33,
+          "fpsMedian": 16,
+          "fpsCompleteBucketCount": 3,
+          "commits": 0,
+          "renderedFibers": 0,
+          "domMutations": {
+            "total": 0,
+            "childList": 0,
+            "attributes": 0,
+            "characterData": 0
+          },
+          "runningAnimationCount": 3,
+          "eventsAppended": 0
+        }
+      ],
+      "main": {
+        "count": 6,
+        "mean": 2.51,
+        "median": 2.07,
+        "p95": 4.03,
+        "min": 1.67,
+        "max": 4.03
+      },
+      "renderer": {
+        "count": 6,
+        "mean": 2.9,
+        "median": 2.78,
+        "p95": 3.8,
+        "min": 2.38,
+        "max": 3.8
+      },
+      "gpu": {
+        "count": 6,
+        "mean": 3.64,
+        "median": 3.44,
+        "p95": 4.88,
+        "min": 2.55,
+        "max": 4.88
+      },
+      "fps": {
+        "frames": 43,
+        "buckets": [17, 16, 10],
+        "meanFps": 14.33,
+        "medianFps": 16,
+        "p95Fps": 17,
+        "minFps": 10,
+        "maxFps": 17
+      },
+      "fpsRoundMean": {
+        "count": 1,
+        "mean": 14.33,
+        "median": 14.33,
+        "p95": 14.33,
+        "min": 14.33,
+        "max": 14.33
+      },
+      "commitsPerSample": {
+        "count": 1,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "renderedFibersPerSample": {
+        "count": 1,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "runningAnimationCount": {
+        "count": 1,
+        "mean": 3,
+        "median": 3,
+        "p95": 3,
+        "min": 3,
+        "max": 3
+      },
+      "eventsAppended": {
+        "count": 1,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "hidden-idle": {
+      "label": "隐藏/最小化 × 无工具事件",
+      "rounds": 1,
+      "roundsDetail": [
+        {
+          "group": "hidden-idle",
+          "round": 1,
+          "durationMs": 6002,
+          "mainMedian": 1.88,
+          "mainP95": 6.39,
+          "rendererMedian": 3.46,
+          "rendererP95": 6.91,
+          "gpuMedian": 3.33,
+          "gpuP95": 4.45,
+          "fpsMean": 14.33,
+          "fpsMedian": 14,
+          "fpsCompleteBucketCount": 3,
+          "commits": 6,
+          "renderedFibers": 1026,
+          "domMutations": {
+            "total": 24,
+            "childList": 0,
+            "attributes": 24,
+            "characterData": 0
+          },
+          "runningAnimationCount": 1,
+          "eventsAppended": 0
+        }
+      ],
+      "main": {
+        "count": 6,
+        "mean": 2.7,
+        "median": 1.88,
+        "p95": 6.39,
+        "min": 1.64,
+        "max": 6.39
+      },
+      "renderer": {
+        "count": 6,
+        "mean": 3.78,
+        "median": 3.46,
+        "p95": 6.91,
+        "min": 2.14,
+        "max": 6.91
+      },
+      "gpu": {
+        "count": 6,
+        "mean": 3.36,
+        "median": 3.33,
+        "p95": 4.45,
+        "min": 2.45,
+        "max": 4.45
+      },
+      "fps": {
+        "frames": 43,
+        "buckets": [15, 14, 14],
+        "meanFps": 14.33,
+        "medianFps": 14,
+        "p95Fps": 15,
+        "minFps": 14,
+        "maxFps": 15
+      },
+      "fpsRoundMean": {
+        "count": 1,
+        "mean": 14.33,
+        "median": 14.33,
+        "p95": 14.33,
+        "min": 14.33,
+        "max": 14.33
+      },
+      "commitsPerSample": {
+        "count": 1,
+        "mean": 6,
+        "median": 6,
+        "p95": 6,
+        "min": 6,
+        "max": 6
+      },
+      "renderedFibersPerSample": {
+        "count": 1,
+        "mean": 1026,
+        "median": 1026,
+        "p95": 1026,
+        "min": 1026,
+        "max": 1026
+      },
+      "runningAnimationCount": {
+        "count": 1,
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "min": 1,
+        "max": 1
+      },
+      "eventsAppended": {
+        "count": 1,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  }
+}

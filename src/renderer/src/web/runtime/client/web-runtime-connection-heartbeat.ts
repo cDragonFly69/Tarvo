@@ -35,7 +35,9 @@ export class WebRuntimeConnectionHeartbeat {
     this.cleanup = installWindowVisibilityInterval({
       run: () => this.runTick(),
       runOnVisible: () => this.rebaseline(),
-      intervalMs: HEARTBEAT_INTERVAL_MS
+      intervalMs: HEARTBEAT_INTERVAL_MS,
+      // A visible-but-unfocused window (for example on a second display) still needs its socket alive.
+      pauseWhenUnfocused: false
     })
   }
 

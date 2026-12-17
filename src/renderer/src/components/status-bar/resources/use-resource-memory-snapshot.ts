@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useAppStore } from '../../../store/index'
 import { isResourceViewInactive } from '../../../../../shared/diagnostics/resource-view-admission'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
 export function useResourceMemorySnapshot(active: boolean): () => Promise<void> {
   const lifetime = useRef<{
@@ -55,14 +56,14 @@ export function useResourceMemorySnapshot(active: boolean): () => Promise<void> 
     if (!active) {
       return
     }
-    void refresh()
-    const timer = window.setInterval(() => {
-      void refresh()
-    }, 2_000)
+    const stopPolling = installWindowVisibilityInterval({
+      run: () => void refresh(),
+      intervalMs: 2_000
+    })
     return () => {
       current.active = false
       current.epoch++
-      window.clearInterval(timer)
+      stopPolling()
     }
   }, [active, refresh])
   return refresh

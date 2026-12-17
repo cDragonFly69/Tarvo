@@ -1,4 +1,5 @@
 import { isTavroWindowForegroundFocused } from '@/attention/tavro-window-foreground-focus'
+import { getWindowEngaged, subscribeWindowEngaged } from './window-engagement'
 
 export type WindowVisibilityIntervalTimer = ReturnType<typeof setInterval>
 export type WindowVisibilityJitterTimer = ReturnType<typeof setTimeout>
@@ -28,9 +29,13 @@ export function installWindowVisibilityInterval(args: {
   clearIntervalFn?: (handle: WindowVisibilityIntervalTimer) => void
   jitterOnVisible?: boolean
   jitterFn?: () => number
-  // Stretch the cadence by UNFOCUSED_POLL_SLOWDOWN while unfocused; overdue runs catch up on focus.
+  // Kept for callers that tuned it; inactive windows now pause completely instead of slowing.
   slowWhileUnfocused?: boolean
+  // Default pauses when unfocused too; pass false for background connections that must stay alive while merely unfocused.
+  pauseWhenUnfocused?: boolean
 }): () => void {
+  const pausesWhenUnfocused = args.pauseWhenUnfocused !== false
+  const isEligible = (): boolean => (pausesWhenUnfocused ? getWindowEngaged() : isWindowVisible())
   const setIntervalFn =
     args.setIntervalFn ??
     ((callback: () => void, intervalMs: number): WindowVisibilityIntervalTimer =>
@@ -78,20 +83,20 @@ export function installWindowVisibilityInterval(args: {
     runNow(args.run)
   }
   const start = (jitterVisibleRun: boolean, visibleRun: () => void): void => {
-    if (intervalId !== null || !isWindowVisible()) {
+    if (intervalId !== null || !isEligible()) {
       return
     }
     if (jitterVisibleRun) {
       visibilityJitterId = setTimeout(() => {
         visibilityJitterId = null
-        if (isWindowVisible()) {
+        if (isEligible()) {
           runNow(visibleRun)
         }
       }, visibilityJitterMs)
     } else {
       runNow(visibleRun)
     }
-    /** Pause expensive IPC/process intervals only while unpresentable; visible unfocused windows still need fresh status on other displays. */
+    // Pause polling while hidden (or unfocused unless opted out); resuming runs once immediately.
     intervalId = setIntervalFn(tick, args.intervalMs)
   }
   const catchUpOnFocus = (): void => {
@@ -107,13 +112,15 @@ export function installWindowVisibilityInterval(args: {
     start(false, args.run)
   }
   const reconcile = (): void => {
-    if (isWindowVisible()) {
+    if (isEligible()) {
       start(args.jitterOnVisible === true, args.runOnVisible ?? args.run)
     } else {
       stop()
     }
   }
 
+  // Subscribe before the initial run so a state change cannot slip between install and scheduling.
+  const unsubscribeEngagement = subscribeWindowEngaged(reconcile)
   start(false, args.runOnVisible ?? args.run)
   const listensForFocus =
     args.slowWhileUnfocused === true &&
@@ -122,16 +129,11 @@ export function installWindowVisibilityInterval(args: {
   if (listensForFocus) {
     window.addEventListener('focus', catchUpOnFocus)
   }
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcile)
-  }
   return () => {
     stop()
+    unsubscribeEngagement()
     if (listensForFocus) {
       window.removeEventListener('focus', catchUpOnFocus)
-    }
-    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
-      document.removeEventListener('visibilitychange', reconcile)
     }
   }
 }

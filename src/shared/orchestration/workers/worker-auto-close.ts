@@ -53,7 +53,7 @@ function readBoundWorker(value: unknown): BoundWorker | null {
 }
 
 /** How long after a temporary worker finishes its host closes it; the banner's copy and progress follow it. */
-export const WORKER_AUTO_CLOSE_GRACE_MS = 2 * 60_000
+export const WORKER_AUTO_CLOSE_GRACE_MS = 20_000
 
 /** m:ss until the host's deadline, never below 0:00. */
 export function formatWorkerAutoCloseCountdown(closesAt: string, nowMs: number): string {
@@ -63,7 +63,7 @@ export function formatWorkerAutoCloseCountdown(closesAt: string, nowMs: number):
 
 // A temporary worker is re-read to follow its finish and follow-ups; its countdown ticks locally. Kept,
 // unanswered and not-yet-temporary states are re-read rarely, so another client's change or a turned-on setting shows.
-const TEMPORARY_POLL_MS = 15_000
+const TEMPORARY_POLL_MS = 5_000
 const SETTLED_POLL_MS = 60_000
 
 /** Reads now and again until the returned stop is called. */
