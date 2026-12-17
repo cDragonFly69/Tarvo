@@ -238,9 +238,6 @@ export function renderSharedLinksSettingsSection(
   t: Translate = translate
 ): React.JSX.Element | null {
   const { navigation, view } = context
-  if (!navigation.navSections.some((section) => section.id === 'shared-links')) {
-    return null
-  }
   return (
     <SettingsSection
       id="shared-links"
@@ -261,7 +258,7 @@ export function renderSessionHistorySettingsSection(
   return (
     <SettingsSection
       id="session-history"
-      title={t('sessionHistory.settings.title', 'Agent Session Search')}
+      title={t('sessionHistory.settings.title', 'Session search')}
       description={t(
         'sessionHistory.settings.description',
         'Search everything your agents have said and done, on this computer and on any paired Tavro server.'

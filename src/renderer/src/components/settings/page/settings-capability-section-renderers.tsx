@@ -187,48 +187,66 @@ export function renderLinearSettingsSection(
   ) : null
 }
 
-export function renderDesktopCapabilitySettingsSections(
+export function renderComputerUseSettingsSection(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element | null {
+  const { model, navigation, view } = context
+  return model.showDesktopOnlySettings ? (
+    <SettingsSection
+      id="computer-use"
+      title={t('auto.components.settings.Settings.3f3e11cb5d', 'Computer use')}
+      description={t(
+        'auto.components.settings.Settings.7118953f14',
+        'Enable agents to control any app on your computer.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('computer-use')}
+    >
+      {view.isSectionMounted('computer-use') ? <ComputerUsePane /> : null}
+    </SettingsSection>
+  ) : null
+}
+
+export function renderVoiceSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
   return model.showDesktopOnlySettings ? (
-    <>
-      <SettingsSection
-        id="computer-use"
-        title={t('auto.components.settings.Settings.3f3e11cb5d', 'Computer use')}
-        description={t(
-          'auto.components.settings.Settings.7118953f14',
-          'Enable agents to control any app on your computer.'
-        )}
-        searchEntries={navigation.getSectionSearchEntries('computer-use')}
-      >
-        {view.isSectionMounted('computer-use') ? <ComputerUsePane /> : null}
-      </SettingsSection>
-
-      <SettingsSection
-        id="voice"
-        title={t('auto.components.settings.Settings.5063bb47a5', 'Voice')}
-        description={
-          serverName === null
-            ? t('components.settings.voice.pageDescription', 'Talk instead of typing in any pane.')
-            : t(
-                'components.settings.voice.localOnlyNotice',
-                'Talk instead of typing in any pane. These settings apply to this computer only; {{host}} keeps its own.',
-                { host: serverName }
-              )
-        }
-        searchEntries={navigation.getSectionSearchEntries('voice')}
-      >
-        {view.isSectionMounted('voice') ? (
-          <VoicePane
-            settings={model.settings}
-            updateSettings={model.updateSettings}
-            writeSourceControlAiSettings={context.interactions.writeSourceControlAiSettingsOrThrow}
-          />
-        ) : null}
-      </SettingsSection>
-    </>
+    <SettingsSection
+      id="voice"
+      title={t('auto.components.settings.Settings.5063bb47a5', 'Voice')}
+      description={
+        serverName === null
+          ? t('components.settings.voice.pageDescription', 'Talk instead of typing in any pane.')
+          : t(
+              'components.settings.voice.localOnlyNotice',
+              'Talk instead of typing in any pane. These settings apply to this computer only; {{host}} keeps its own.',
+              { host: serverName }
+            )
+      }
+      searchEntries={navigation.getSectionSearchEntries('voice')}
+    >
+      {view.isSectionMounted('voice') ? (
+        <VoicePane
+          settings={model.settings}
+          updateSettings={model.updateSettings}
+          writeSourceControlAiSettings={context.interactions.writeSourceControlAiSettingsOrThrow}
+        />
+      ) : null}
+    </SettingsSection>
   ) : null
+}
+
+export function renderDesktopCapabilitySettingsSections(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element | null {
+  return (
+    <>
+      {renderComputerUseSettingsSection(context, t)}
+      {renderVoiceSettingsSection(context, t)}
+    </>
+  )
 }

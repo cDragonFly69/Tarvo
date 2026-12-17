@@ -5,8 +5,6 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '../../ui/button'
 import { Label } from '../../ui/label'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../ui/tooltip'
-import { AdvancedNetworkSettingsSection } from './network/AdvancedNetworkSettingsSection'
-import { ManagedNetworkSettingsSection } from './network/ManagedNetworkSettingsSection'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { Switch } from '@/components/ui/switch'
 import { getAdvancedSearchEntry } from './advanced-search'
@@ -133,17 +131,6 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
             </div>
           ) : null}
         </SearchableSetting>
-      </SettingsGroup>
-
-      <SettingsGroup
-        title={t('auto.components.settings.AdvancedPane.network', 'Network')}
-        description={t(
-          'auto.components.settings.AdvancedPane.networkDescription',
-          'App-level network routing for proxies and corporate environments.'
-        )}
-      >
-        <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
-        <ManagedNetworkSettingsSection />
       </SettingsGroup>
 
       {/* Hidden, not unmounted, so filtering mid-run keeps the run's progress. */}

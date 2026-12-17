@@ -1198,6 +1198,102 @@
         },
         "hint": "Laissez la ligne par défaut vide pour utiliser les paramètres proxy du système et les variables d'environnement héritées."
       }
+    },
+    "ia": {
+      "group": {
+        "general": "Général",
+        "agents": "Agents et IA",
+        "development": "Développement et connexions",
+        "system": "Compte et système"
+      },
+      "entries": {
+        "general": {
+          "title": "Général",
+          "description": "Langue, valeurs par défaut de l’espace de travail, mises à jour et maintenance."
+        },
+        "appearance": {
+          "title": "Apparence et notifications",
+          "description": "Thème, mise en page, notifications et espace de travail flottant."
+        },
+        "chat": {
+          "title": "Chat et saisie",
+          "description": "Apparence, comportement et saisie des chats."
+        },
+        "shortcuts": {
+          "title": "Raccourcis",
+          "description": "Raccourcis clavier pour les actions courantes."
+        },
+        "agents": {
+          "title": "Agents",
+          "description": "Paramètres des agents, orchestration, contrôle de l’ordinateur, voix et recherche de sessions."
+        },
+        "accounts": {
+          "title": "Comptes de fournisseurs IA",
+          "description": "Bascule de compte et configuration d’utilisation facultatives pour Claude, Codex, Antigravity, OpenCode Go, MiniMax et Grok."
+        },
+        "mcp-servers": {
+          "title": "MCP et plugins",
+          "description": "Serveurs MCP utilisables par les agents et plugins Tavro installés."
+        },
+        "bots": {
+          "title": "Bots et automatisation",
+          "description": "Bots, automatisations et travail d’agents planifié."
+        },
+        "network-proxy": {
+          "title": "Réseau et proxy",
+          "description": "Paramètres de proxy pour Tavro, routage réseau géré et téléchargements CLI dans l’application."
+        },
+        "git": {
+          "title": "Git et espaces de travail",
+          "description": "Contrôle de source, paramètres de commit IA et nettoyage des espaces de travail."
+        },
+        "terminal": {
+          "title": "Terminal",
+          "description": "Shell, apparence du terminal et commandes rapides enregistrées."
+        },
+        "ssh": {
+          "title": "Hôtes distants",
+          "description": "Hôtes SSH et serveurs Tavro distants."
+        },
+        "integrations": {
+          "title": "Intégrations et sources de tâches",
+          "description": "GitHub, GitLab, sources de tâches et configuration des fournisseurs connectés."
+        },
+        "tavro-account": {
+          "title": "Compte et utilisation Tavro",
+          "description": "Connexion au compte, statistiques, utilisation, artefacts et partage."
+        },
+        "advanced": {
+          "title": "Confidentialité et avancé",
+          "description": "Autorisations, diagnostics, compatibilité avancée, expériences et outils peu fréquents."
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "Proxy réseau",
+        "groupDescription": "Paramètres de proxy pour les requêtes réseau de Tavro, le routage géré et les processus locaux du terminal.",
+        "cliGroupTitle": "Outils CLI",
+        "cliGroupDescription": "Téléchargez et installez les CLI d’agents dans l’application via le proxy configuré.",
+        "cliInstallTitle": "Télécharger les outils CLI",
+        "cliInstallDescription": "Installez les CLI d’agents dans Tavro. Avec un proxy manuel, le téléchargement et l’installateur l’utilisent directement.",
+        "keywordCli": "cli",
+        "keywordDownload": "télécharger",
+        "keywordInstall": "installer",
+        "keywordProxy": "proxy"
+      },
+      "advanced": {
+        "moreSettingsTitle": "Plus de paramètres",
+        "moreSettingsDescription": "Mobile, navigateur intégré et émulateur mobile"
+      }
+    },
+    "quickEntries": {
+      "title": "Actions rapides",
+      "description": "Plugins, centre de mise à jour et diagnostics.",
+      "plugins": "Plugins et extensions",
+      "pluginsDescription": "Installez et gérez les plugins et extensions Tavro.",
+      "updateCenter": "Téléchargements et mises à jour",
+      "updateCenterDescription": "Recherchez les mises à jour de Tavro et des CLI d’agents.",
+      "diagnostics": "Confidentialité et diagnostics locaux",
+      "diagnosticsDescription": "Exportez les fichiers de diagnostic locaux et consultez les détails de confidentialité."
     }
   },
   "menu": {

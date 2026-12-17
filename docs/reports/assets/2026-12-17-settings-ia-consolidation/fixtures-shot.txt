@@ -1,0 +1,6 @@
+[fixtures] starting server (first run takes a few seconds)…
+.cache/fixtures/settings__settings-ia--general.dark.png
+.cache/fixtures/settings__settings-ia--general.light.png
+.cache/fixtures/settings__settings-ia--networkProxy.dark.png
+.cache/fixtures/settings__settings-ia--networkProxy.light.png
+[fixtures] 4 shot(s) in 46532ms (cold start)

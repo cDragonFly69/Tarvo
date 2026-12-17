@@ -11,11 +11,6 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { cn } from '@/lib/class-names'
 import { RepoIconGlyph } from '../../repo/repo-icon'
 import { RepoForkIndicator } from '../../repo/repo-fork-indicator'
-import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
-import {
-  useSettingsSetupGuideProgress,
-  type SettingsSetupGuideProgress
-} from '../setup-guide/settings-setup-guide-progress'
 
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -73,54 +68,6 @@ function isVisibleInstallStatus(
   status: SettingsNavInstallStatus | undefined
 ): status is VisibleInstallStatus {
   return status === 'update-available' || status === 'needs-attention'
-}
-
-type SettingsSetupGuideRowProps = {
-  progress: SettingsSetupGuideProgress
-  setupActive: boolean
-  onSelect: () => void
-}
-
-function SettingsSetupGuideNavRow({
-  progress,
-  setupActive,
-  onSelect
-}: SettingsSetupGuideRowProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <button
-      type="button"
-      aria-current={setupActive ? 'page' : undefined}
-      aria-label={t(
-        'auto.components.settings.SettingsSidebar.82db1b7de4',
-        'Onboarding checklist, {{value0}} of {{value1}} done. Show setup guide.',
-        { value0: progress.doneCount, value1: progress.total }
-      )}
-      onClick={() => onSelect()}
-      className={cn(
-        'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
-        setupActive
-          ? 'bg-primary/12 font-medium text-foreground'
-          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-      )}
-    >
-      <SetupGuideProgressRing
-        done={progress.doneCount}
-        total={progress.total}
-        sizeClassName="size-4"
-        tooltipLabel={t(
-          'auto.components.settings.SettingsSidebar.progressComplete',
-          '{{value0}}/{{value1}} complete',
-          { value0: progress.doneCount, value1: progress.total }
-        )}
-      />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium leading-5">
-          {t('auto.components.settings.SettingsSidebar.6503182299', 'Onboarding checklist')}
-        </span>
-      </span>
-    </button>
-  )
 }
 
 export function SettingsSidebar({
@@ -199,8 +146,6 @@ export function SettingsSidebar({
       pickResult(selectedResult)
     }
   }
-  const setupGuideProgress = useSettingsSetupGuideProgress(true)
-  const setupActive = activeSectionId === 'setup-guide'
   // Match T3 Code: pressing `/` outside inputs focuses the settings search input.
   useEffect(() => {
     const handleSlashFocus = (event: globalThis.KeyboardEvent) => {
@@ -227,9 +172,6 @@ export function SettingsSidebar({
     window.addEventListener('keydown', handleSlashFocus)
     return () => window.removeEventListener('keydown', handleSlashFocus)
   }, [searchInputRef])
-  // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
-  const showSetupGuideTopRow =
-    setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
   const navItemClassName = (isActive: boolean): string =>
     cn(
       'flex h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -280,66 +222,49 @@ export function SettingsSidebar({
         />
       ) : null}
 
-      {!isSearching && showSetupGuideTopRow ? (
-        <div className="px-2 pb-1">
-          <SettingsSetupGuideNavRow
-            progress={setupGuideProgress}
-            setupActive={setupActive}
-            onSelect={() => onSelectSection('setup-guide')}
-          />
-        </div>
-      ) : null}
-
       {/* Not rendered while searching so typing never re-renders every project row. */}
       {isSearching ? null : (
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2 py-1.5">
           <div className="space-y-4">
-            {generalGroups.map((group, groupIndex) => (
+            {generalGroups.map((group) => (
               <div key={group.id} className="space-y-1">
-                {groupIndex > 0 ? (
-                  <p className="px-2.5 pb-0.5 text-xs font-medium text-muted-foreground/75">
-                    {group.title}
-                  </p>
-                ) : null}
+                <p className="px-2.5 pb-0.5 text-xs font-medium text-muted-foreground/75">
+                  {group.title}
+                </p>
                 <div className="space-y-0.5">
-                  {group.sections
-                    .filter((section) => section.id !== 'setup-guide')
-                    .map((section) => {
-                      const Icon = section.icon
-                      const isActive = activeSectionId === section.id
+                  {group.sections.map((section) => {
+                    const Icon = section.icon
+                    const isActive = activeSectionId === section.id
 
-                      return (
-                        <button
-                          key={section.id}
-                          aria-current={isActive ? 'page' : undefined}
-                          data-current={isActive ? 'true' : undefined}
-                          onClick={() => onSelectSection(section.id)}
-                          className={navItemClassName(isActive)}
-                        >
-                          {section.bot ? (
-                            <BotAvatar
-                              bot={section.bot}
-                              className="size-4 rounded-[4px] text-3xs"
-                            />
-                          ) : (
-                            <Icon className="size-4 shrink-0 stroke-[1.75]" />
-                          )}
-                          <span className="truncate">{section.title}</span>
-                          {section.id === 'workspace-cleanup' ? (
-                            <WorkspaceCleanupNavProgress />
-                          ) : null}
-                          {isVisibleInstallStatus(section.installStatus) ? (
-                            <span className={installStatusClassName}>
-                              {installStatusLabel(section.installStatus)}
-                            </span>
-                          ) : section.badge ? (
-                            <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-                              {section.badge}
-                            </span>
-                          ) : null}
-                        </button>
-                      )
-                    })}
+                    return (
+                      <button
+                        key={section.id}
+                        aria-current={isActive ? 'page' : undefined}
+                        data-current={isActive ? 'true' : undefined}
+                        onClick={() => onSelectSection(section.id)}
+                        className={navItemClassName(isActive)}
+                      >
+                        {section.bot ? (
+                          <BotAvatar bot={section.bot} className="size-4 rounded-[4px] text-3xs" />
+                        ) : (
+                          <Icon className="size-4 shrink-0 stroke-[1.75]" />
+                        )}
+                        <span className="truncate">{section.title}</span>
+                        {section.id === 'git' || section.id === 'workspace-cleanup' ? (
+                          <WorkspaceCleanupNavProgress />
+                        ) : null}
+                        {isVisibleInstallStatus(section.installStatus) ? (
+                          <span className={installStatusClassName}>
+                            {installStatusLabel(section.installStatus)}
+                          </span>
+                        ) : section.badge ? (
+                          <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+                            {section.badge}
+                          </span>
+                        ) : null}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             ))}

@@ -65,7 +65,8 @@ export const GENERAL_SETTING_OWNERS: Readonly<Record<string, GeneralSubPage | nu
   [GENERAL_SETTING_ANCHORS.markdownView]: 'editor',
   [GENERAL_SETTING_ANCHORS.spellcheck]: 'editor',
   [GENERAL_SETTING_ANCHORS.reviewNotes]: 'editor',
-  'general-editor-settings': 'editor'
+  'general-editor-settings': 'editor',
+  'setup-guide': 'setup-guide'
 }
 
 export type GeneralSearchDescriptor = {

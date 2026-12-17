@@ -10,6 +10,7 @@ import {
   cancelPendingSettingsDeepLinkTargetWatch,
   getSettingsNavGroupDefinitionsForSearch
 } from '../navigation/settings-navigation-foundations'
+import { resolveSettingsIaSectionRedirect } from '../navigation/settings-ia-layout'
 import { cancelPendingSettingsTargetFocus } from '../navigation/settings-target-focus'
 import type { SettingsSearchResult } from '../navigation/settings-search-results'
 
@@ -51,7 +52,11 @@ export function useSettingsNavigationActions(
   } = interactions
   const scrollToSection = useCallback(
     async (sectionId: string): Promise<void> => {
-      if (sectionId !== activeSectionId && !(await confirmDiscardSourceControlAiPromptChanges())) {
+      const targetSectionId = resolveSettingsIaSectionRedirect(sectionId)?.sectionId ?? sectionId
+      if (
+        targetSectionId !== activeSectionId &&
+        !(await confirmDiscardSourceControlAiPromptChanges())
+      ) {
         return
       }
       cancelSettingsListReveal()
@@ -72,7 +77,7 @@ export function useSettingsNavigationActions(
       setGeneralSubPage(null)
       setMcpServerSubPage(null)
       releaseNativeAccounts()
-      setActiveSectionId(sectionId)
+      setActiveSectionId(targetSectionId)
     },
     [
       activeSectionId,
@@ -128,7 +133,7 @@ export function useSettingsNavigationActions(
       return
     }
     cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
-    pendingNavSectionRef.current = 'computer-use'
+    pendingNavSectionRef.current = 'agents'
     pendingScrollTargetRef.current = 'computer-use'
     if (settingsSearchQuery !== '') {
       setSettingsSearchQuery('')
@@ -153,7 +158,10 @@ export function useSettingsNavigationActions(
 export type SettingsNavigationActions = ReturnType<typeof useSettingsNavigationActions>
 
 export function buildSettingsViewModel(
-  model: Pick<SettingsStoreModel, 'repos' | 'settingsSearchQuery' | 'activeSectionId'>,
+  model: Pick<
+    SettingsStoreModel,
+    'repos' | 'settingsSearchQuery' | 'activeSectionId' | 'generalSubPage'
+  >,
   navigation: Pick<SettingsNavigationModel, 'visibleNavSections' | 'neededSectionIds'>,
   t: Translate = translate
 ) {
@@ -170,7 +178,7 @@ export function buildSettingsViewModel(
       title: t(group.titleKey, group.titleDefault),
       sections: generalNavSections.filter((section) => section.group === group.id)
     }))
-    .filter((group) => group.sections.length > 0 || group.id === 'setup')
+    .filter((group) => group.sections.length > 0)
   const repoNavSections = navigation.visibleNavSections
     .filter((section) => section.group === 'repositories')
     .map((section) => {
@@ -183,16 +191,25 @@ export function buildSettingsViewModel(
         upstream: repo?.upstream
       }
     })
-  const isSectionMounted = (sectionId: string): boolean =>
-    navigation.neededSectionIds.has(sectionId)
+  const isSectionMounted = (sectionId: string): boolean => {
+    if (navigation.neededSectionIds.has(sectionId)) {
+      return true
+    }
+    const redirect = resolveSettingsIaSectionRedirect(sectionId)
+    return redirect ? navigation.neededSectionIds.has(redirect.sectionId) : false
+  }
   const isFocusedShortcutsPane =
     model.activeSectionId === 'shortcuts' && model.settingsSearchQuery.trim() === ''
   const isFocusedSetupGuidePane =
-    model.activeSectionId === 'setup-guide' && model.settingsSearchQuery.trim() === ''
+    (model.activeSectionId === 'setup-guide' ||
+      (model.activeSectionId === 'general' && model.generalSubPage === 'setup-guide')) &&
+    model.settingsSearchQuery.trim() === ''
   // Why no query check: search still shows only the active section.
   const isWidePluginsPane =
+    model.activeSectionId === 'mcp-servers' ||
     model.activeSectionId === 'plugins' ||
     model.activeSectionId === 'accounts' ||
+    model.activeSectionId === 'tavro-account' ||
     model.activeSectionId === 'stats'
 
   return {
