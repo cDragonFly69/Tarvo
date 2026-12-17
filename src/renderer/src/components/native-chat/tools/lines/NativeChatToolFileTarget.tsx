@@ -34,9 +34,10 @@ export function NativeChatToolFileTarget({
       role="link"
       tabIndex={0}
       data-native-chat-link-href={href}
+      data-native-chat-file-link
       className={cn(
         className,
-        'cursor-pointer rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        'cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       )}
       title={path}
       aria-label={path}

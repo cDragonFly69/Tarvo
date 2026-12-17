@@ -1,0 +1,22 @@
+== vitest ==
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-clickable-file-link-deep-blue
+
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  09:56:15
+   Duration  11.50s (transform 76%, import 21%, environment 2%)
+
+vitest exit=0
+== tc:web ==
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+tc:web exit=0
+== oxfmt --check ==
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 10 files using 14 threads.
+oxfmt exit=0
+== oxlint --deny-warnings ==
+oxlint exit=0
