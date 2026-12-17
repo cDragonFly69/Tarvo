@@ -69,7 +69,8 @@ function renderCard(
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
-  it('expands the session group, collapses it and routes switches to the displayed provider', () => {
+  it('keeps expanded groups independent and targets the most recently opened group', () => {
+    const onAddAccount = vi.fn()
     const onSwitchAccount = vi.fn()
     const providers = (['antigravity', 'codex', 'claude', 'kimi'] as const).map((provider) => ({
       ...reading,
@@ -84,6 +85,7 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
             codex: [entry('me', 'me', true)],
             claude: [entry('other', 'other')]
           }}
+          onAddAccount={onAddAccount}
           onSwitchAccount={onSwitchAccount}
         />
       </TooltipProvider>
@@ -91,9 +93,18 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     const headers = document.querySelectorAll('[data-account-provider]')
     expect(headers).toHaveLength(4)
     expect(headers[1].getAttribute('aria-expanded')).toBe('true')
-    fireEvent.click(headers[1])
-    expect(document.querySelector('[data-sidebar-account-card]')).toBeNull()
+    const add = document.querySelector('[data-sidebar-account-switch-view] button')!
     fireEvent.click(headers[2])
+    expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(2)
+    fireEvent.click(add)
+    expect(onAddAccount).toHaveBeenLastCalledWith('claude')
+    fireEvent.click(headers[2])
+    expect(headers[1].getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(add)
+    expect(onAddAccount).toHaveBeenLastCalledWith('codex')
+    fireEvent.click(headers[2])
+    fireEvent.click(headers[1])
+    expect(headers[2].getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(screen.getByText('other'))
     expect(onSwitchAccount).toHaveBeenCalledWith('claude', 'other')
   })

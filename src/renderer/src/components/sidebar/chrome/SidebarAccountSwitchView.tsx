@@ -35,12 +35,21 @@ type SwitchProps = {
 
 export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element {
   const t = useTranslate()
-  const [expanded, setExpanded] = useState<Provider | null | undefined>()
-  const selected =
-    expanded === null || props.providers.some((p) => p.provider === expanded)
-      ? expanded
-      : props.activeProvider
-  const addProvider = selected ?? props.activeProvider
+  const [expanded, setExpanded] = useState<readonly Provider[]>()
+  const openProviders = expanded ?? [props.activeProvider]
+  const addProvider =
+    openProviders.findLast((id) => props.providers.some((p) => p.provider === id)) ??
+    props.activeProvider
+
+  function toggleProvider(provider: Provider): void {
+    setExpanded((previous) => {
+      const current = previous ?? [props.activeProvider]
+      return current.includes(provider)
+        ? current.filter((id) => id !== provider)
+        : [...current, provider]
+    })
+  }
+
   const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
     provider: getProviderDisplayName(addProvider)
   })
@@ -101,14 +110,14 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
           const accounts = props.accountsByProvider[provider]
           const current = accounts?.find((entry) => entry.isActive)
           const remaining = current ? resolvePrimaryRemainingPercent(current.rateLimits) : null
-          const open = selected === provider
+          const open = openProviders.includes(provider)
           return (
             <section key={provider} className="border-t border-border/60">
               <button
                 type="button"
                 data-account-provider={provider}
                 aria-expanded={open}
-                onClick={() => setExpanded(open ? null : provider)}
+                onClick={() => toggleProvider(provider)}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs hover:bg-accent"
               >
                 <ProviderIcon provider={provider} size={16} />
@@ -122,7 +131,10 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
                 {remaining !== null && <span className="tabular-nums text-2xs">{remaining}%</span>}
                 <ChevronDown
                   aria-hidden
-                  className={cn('size-3.5 shrink-0 text-muted-foreground', open && 'rotate-180')}
+                  className={cn(
+                    'size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform',
+                    open && 'rotate-180'
+                  )}
                 />
               </button>
               {open &&
@@ -279,7 +291,7 @@ function AccountList(
     <div
       data-sidebar-account-list=""
       data-account-list-count={props.providerAccounts.length}
-      className="flex flex-col gap-1.5"
+      className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-150"
     >
       {available.map(renderAccountCard)}
       {exhausted.length > 0 ? (

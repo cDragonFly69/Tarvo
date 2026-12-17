@@ -45,6 +45,10 @@ try {
       await page.evaluate(() => document.fonts.ready)
       const view = page.locator('[data-sidebar-account-switch-view]')
       const provider = view.locator('[data-account-provider="antigravity"]')
+      const codex = view.locator('[data-account-provider="codex"]')
+      if ((await codex.getAttribute('aria-expanded')) === 'true') {
+        await codex.click()
+      }
       if ((await provider.getAttribute('aria-expanded')) !== 'true') {
         await provider.click()
       }
@@ -108,7 +112,29 @@ try {
           (l) => l.inside && l.nowrap && l.clientWidth > 0 && l.scrollWidth <= l.clientWidth
         )
       )
-      results.push({ language, theme, ...metrics })
+      const list = view.locator('.overflow-y-auto')
+      const before = await list.evaluate((el) => {
+        el.scrollTop = 30
+        return { height: el.clientHeight, scrollTop: el.scrollTop }
+      })
+      await codex.click()
+      await view.screenshot({
+        path: `${dir}/${language.toLowerCase()}-${theme}-multiple.png`,
+        animations: 'disabled'
+      })
+      const after = await list.evaluate((el) => ({
+        height: el.clientHeight,
+        scrollTop: el.scrollTop
+      }))
+      assert.deepEqual(after, before)
+      assert.equal(await provider.getAttribute('aria-expanded'), 'true')
+      assert.equal(await codex.getAttribute('aria-expanded'), 'true')
+      assert.equal(await view.locator('[data-sidebar-account-card]').count(), 8)
+      await codex.click()
+      assert.equal(await provider.getAttribute('aria-expanded'), 'true')
+      assert.equal(await view.locator('[data-sidebar-account-card]').count(), 7)
+      assert.deepEqual(errors, [])
+      results.push({ language, theme, ...metrics, before, after })
       await page.close()
     }
   }
