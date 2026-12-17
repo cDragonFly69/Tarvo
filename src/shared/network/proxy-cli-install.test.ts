@@ -4,8 +4,11 @@ import {
   redactProxyCliInstallText,
   redactProxyCliInstallUrl,
   resolveCliInstallProxyEnvironment,
+  resolveCliInstallProxyRedactionUrl,
+  resolveCliInstallProxyUrl,
   validateProxyCliInstallUrl
 } from './proxy-cli-install'
+import { serializeStructuredProxyConfig } from './network-proxy'
 
 describe('proxy CLI install URL validation and redaction', () => {
   it('accepts http, https, socks5, socks5h and bare host:port proxy addresses', () => {
@@ -74,6 +77,53 @@ describe('proxy CLI install URL validation and redaction', () => {
     expect(redacted).not.toContain('s3cr')
     expect(redacted).not.toContain('secret')
   })
+
+  it('keeps redacting raw credentials when a password contains an invalid percent sequence', () => {
+    const raw = 'http://alice:bad%zz@proxy.corp.local:8080'
+    const redacted = redactProxyCliInstallText(
+      `connect failed for alice using bad%zz at ${raw}`,
+      raw
+    )
+    expect(redacted).not.toContain('alice')
+    expect(redacted).not.toContain('bad%zz')
+    expect(redacted).toContain('***')
+  })
+
+  it('rejects unsupported or invalid protocol overrides before CLI downloads start', () => {
+    const baseConfig = {
+      version: 1 as const,
+      defaultServer: {
+        protocol: 'http' as const,
+        host: '127.0.0.1',
+        port: 7897,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: { https: { protocol: 'socks4' as const, host: 'proxy.corp.local', port: 1080 } },
+      proxyDnsViaSocks: false
+    }
+    const settings = {
+      httpProxyConfig: serializeStructuredProxyConfig(baseConfig),
+      httpProxyUrl: 'http://127.0.0.1:7897'
+    }
+    expect(resolveCliInstallProxyUrl(settings)).toMatchObject({
+      ok: false,
+      code: 'unsupportedProtocol'
+    })
+    const envResult = resolveCliInstallProxyEnvironment(settings, { PATH: '/usr/bin' })
+    expect(envResult).toMatchObject({ ok: false, code: 'unsupportedProtocol' })
+    expect(JSON.stringify(envResult)).not.toContain('secret')
+    const invalidConfig = JSON.stringify({
+      ...baseConfig,
+      overrides: { https: { protocol: 'http', host: 'bad host', port: 8080 } }
+    })
+    const invalid = resolveCliInstallProxyUrl({
+      httpProxyConfig: invalidConfig,
+      httpProxyUrl: 'http://127.0.0.1:7897'
+    })
+    expect(invalid).toMatchObject({ ok: false, code: 'invalid' })
+    expect(JSON.stringify(invalid)).not.toContain('secret')
+  })
 })
 
 describe('proxy CLI install child environment', () => {
@@ -111,6 +161,45 @@ describe('proxy CLI install child environment', () => {
       proxyUrl: null,
       proxyLabel: null
     })
+  })
+
+  it('uses structured profiles for CLI downloads, remote DNS and NO_PROXY', () => {
+    const httpProxyConfig = serializeStructuredProxyConfig({
+      version: 1,
+      defaultServer: {
+        protocol: 'socks5',
+        host: '127.0.0.1',
+        port: 1080,
+        username: 'alice',
+        password: 'secret'
+      },
+      overrides: { https: { protocol: 'http', host: 'proxy.corp.local', port: 8080 } },
+      proxyDnsViaSocks: true
+    })
+    const settings = {
+      httpProxyUrl: '',
+      httpProxyConfig,
+      httpProxyBypassRules: '127.0.0.1\n::1\nlocalhost'
+    }
+    expect(resolveCliInstallProxyUrl(settings)).toEqual({
+      ok: true,
+      value: 'socks5h://alice:secret@127.0.0.1:1080'
+    })
+    expect(resolveCliInstallProxyRedactionUrl(settings)).toBe(
+      'socks5h://alice:secret@127.0.0.1:1080'
+    )
+    const resolved = resolveCliInstallProxyEnvironment(settings, { PATH: '/usr/bin' })
+    expect(resolved.ok).toBe(true)
+    if (!resolved.ok) {
+      return
+    }
+    expect(resolved.viaProxy).toBe(true)
+    expect(resolved.proxyLabel).toBe('socks5h://***:***@127.0.0.1:1080')
+    expect(resolved.env.HTTPS_PROXY).toBe('http://proxy.corp.local:8080')
+    expect(resolved.env.HTTP_PROXY).toBe('socks5h://alice:secret@127.0.0.1:1080')
+    expect(resolved.env.ALL_PROXY).toBe('socks5h://alice:secret@127.0.0.1:1080')
+    expect(resolved.env.NO_PROXY).toBe('127.0.0.1,::1,localhost')
+    expect(resolved.env.no_proxy).toBe('127.0.0.1,::1,localhost')
   })
 
   it('reports invalid configured proxy URLs without echoing credentials', () => {

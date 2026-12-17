@@ -3,6 +3,7 @@ import type {
   ProxyCliInstallEntry,
   ProxyCliInstallOperation
 } from '../../../../../../shared/network/proxy-cli-install'
+import { serializeStructuredProxyConfig } from '../../../../../../shared/network/network-proxy'
 import { setProxyCliInstallSnapshotForPreview } from '@/lib/agent-cli-install/proxy-cli-install-store'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { AgentNetworkProxySection } from './AgentNetworkProxySection'
@@ -94,14 +95,14 @@ const directEntries = snapshot([
   entry({ agent: 'opencode' })
 ])
 
-function stubProxyProbe(source: 'manual' | 'none'): void {
+function stubProxyProbe(source: 'manual' | 'none', endpoint = configuredProxy): void {
   Object.assign(window.api.settings, {
     managedNetwork: {
       probeProxy: async () =>
         source === 'manual'
           ? {
               source: 'manual',
-              endpoint: configuredProxy,
+              endpoint,
               reachable: true,
               latencyMs: 18,
               detectedCandidate: null
@@ -115,6 +116,26 @@ function stubProxyProbe(source: 'manual' | 'none'): void {
             }
     }
   })
+}
+
+const structuredProxySettings = {
+  ...getDefaultSettings('/home/fixture'),
+  httpProxyConfig: serializeStructuredProxyConfig({
+    version: 1,
+    defaultServer: {
+      protocol: 'http',
+      host: '127.0.0.1',
+      port: 7897,
+      username: 'alice',
+      password: 'fixture-secret'
+    },
+    overrides: {
+      https: { protocol: 'socks5', host: '127.0.0.1', port: 1080 }
+    },
+    proxyDnsViaSocks: true
+  }),
+  httpProxyUrl: 'http://alice:fixture-secret@127.0.0.1:7897',
+  httpProxyBypassRules: '127.0.0.1;::1;localhost'
 }
 
 export const cliInstallProgress = defineFixture({
@@ -137,4 +158,13 @@ export const cliInstallDirect = defineFixture({
       settings={{ ...getDefaultSettings('/home/fixture'), httpProxyUrl: '' }}
     />
   )
+})
+
+export const structuredProxy = defineFixture({
+  width: 760,
+  setup: () => {
+    stubProxyProbe('manual', 'http://***:***@127.0.0.1:7897')
+    setProxyCliInstallSnapshotForPreview(directEntries)
+  },
+  render: () => <AgentNetworkProxySection settings={structuredProxySettings} />
 })

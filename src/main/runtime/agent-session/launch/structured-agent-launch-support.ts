@@ -42,6 +42,7 @@ export type LaunchEnvironmentSettings = Pick<
   | 'nativeChatShellEnvironmentVariables'
   | 'httpProxyUrl'
   | 'httpProxyBypassRules'
+  | 'httpProxyConfig'
 > &
   Partial<
     Pick<

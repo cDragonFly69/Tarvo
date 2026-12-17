@@ -1,6 +1,7 @@
 import { createServer, request as httpRequest, type Server } from 'node:http'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createProxyCliInstallNetwork } from './proxy-cli-install-network'
+import { serializeStructuredProxyConfig } from '../../shared/network/network-proxy'
 
 async function listen(server: Server): Promise<number> {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -82,5 +83,30 @@ describe('createProxyCliInstallNetwork', () => {
         { env: {} }
       )
     ).toMatchObject({ ok: false, code: 'unsupportedProtocol' })
+  })
+
+  it('rejects structured configs with unsupported protocol overrides before fetching', () => {
+    const defaultFetch = vi.fn(async () => new Response('direct', { status: 200 }))
+    const settings = {
+      httpProxyConfig: serializeStructuredProxyConfig({
+        version: 1,
+        defaultServer: {
+          protocol: 'http',
+          host: '127.0.0.1',
+          port: 7897,
+          username: 'alice',
+          password: 'secret'
+        },
+        overrides: {
+          https: { protocol: 'socks4', host: 'proxy.corp.local', port: 1080 }
+        },
+        proxyDnsViaSocks: false
+      }),
+      httpProxyUrl: 'http://127.0.0.1:7897'
+    }
+    const result = createProxyCliInstallNetwork(settings, { env: {}, defaultFetch })
+    expect(result).toMatchObject({ ok: false, code: 'unsupportedProtocol' })
+    expect(JSON.stringify(result)).not.toContain('secret')
+    expect(defaultFetch).not.toHaveBeenCalled()
   })
 })

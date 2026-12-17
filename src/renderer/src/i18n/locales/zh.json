@@ -780,6 +780,60 @@
           "cancelled": "已取消安装。",
           "unknown": "安装失败，请重试。"
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "网址协议",
+          "proxyProtocol": "代理协议",
+          "proxyServer": "代理服务器",
+          "proxyPort": "代理端口",
+          "auth": "认证"
+        },
+        "defaultRow": "(默认)",
+        "inheritDefault": "继承 (默认)",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "继承默认",
+        "inheritPortPlaceholder": "继承",
+        "defaultProtocolAria": "默认代理协议",
+        "defaultServerAria": "默认代理服务器",
+        "defaultPortAria": "默认代理端口",
+        "overrideProtocolAria": "{{scheme}} 代理协议",
+        "overrideServerAria": "{{scheme}} 代理服务器",
+        "overridePortAria": "{{scheme}} 代理端口",
+        "auth": {
+          "configuredAria": "已配置代理认证",
+          "configureAria": "配置代理认证",
+          "username": "用户名",
+          "password": "密码",
+          "usernameAria": "代理用户名",
+          "passwordAria": "代理密码",
+          "usernamePlaceholder": "可选",
+          "passwordPlaceholder": "可选",
+          "hint": "可选。凭据在此表单中以掩码显示，并在日志与错误中脱敏。"
+        },
+        "advanced": {
+          "toggle": "显示高级设置",
+          "overrideHint": "留空则继承 (默认) 代理。",
+          "remoteDns": "通过 SOCKS 代理远程解析 DNS",
+          "remoteDnsHint": "勾选后，SOCKS5 代理使用 socks5h:// 由代理远程解析域名。"
+        },
+        "bypass": {
+          "title": "不代理的地址列表",
+          "subtitle": "不经过代理连接的主机列表：（每行一个主机，支持通配符匹配规则）",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "代理配置无效。",
+          "unsupportedProtocol": "请选择 HTTP、HTTPS、SOCKS4 或 SOCKS5。",
+          "missingHost": "请输入代理服务器地址。",
+          "invalidHost": "代理服务器地址包含不支持的字符。",
+          "invalidPort": "请输入 1–65535 之间的端口。",
+          "invalidCredentials": "用户名或密码包含不支持的字符。",
+          "invalidOverride": "请为协议覆盖同时填写服务器和端口，或留空继承默认。",
+          "tooLong": "代理配置过长。"
+        },
+        "hint": "默认行留空时，自动使用系统代理设置与继承的代理环境变量。"
       }
     },
     "managedNetwork": {

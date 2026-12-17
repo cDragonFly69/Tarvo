@@ -1,4 +1,8 @@
 import {
+  encryptedProtectedSettings,
+  protectedSettingsPlaintexts
+} from './protected-settings-secrets'
+import {
   serializeCompleteProfileStateDomains,
   serializeSelectiveProfileStateDomains
 } from './profile-state-authority-writes'
@@ -229,18 +233,7 @@ export class StateSerializationSecretHandlingOperations {
         : null
     const writes = (domain: string): boolean => saved === null || saved.has(domain)
     return [
-      ...(writes('settings')
-        ? [
-            {
-              slot: PROTECTED_SECRET_SLOT.opencodeSessionCookie,
-              plaintext: state.settings.opencodeSessionCookie
-            },
-            {
-              slot: PROTECTED_SECRET_SLOT.httpProxyUrl,
-              plaintext: state.settings.httpProxyUrl ?? ''
-            }
-          ]
-        : []),
+      ...(writes('settings') ? protectedSettingsPlaintexts(state.settings) : []),
       ...(writes('ui')
         ? [
             {
@@ -316,17 +309,10 @@ export class StateSerializationSecretHandlingOperations {
     return {
       ...stripRetiredGlobalSettings(this.runtime.state.settings),
       ...this.runtime.originalExperimentalNativeChat,
-      opencodeSessionCookie: encrypt(
-        PROTECTED_SECRET_SLOT.opencodeSessionCookie,
-        this.runtime.state.settings.opencodeSessionCookie
-      ),
+      ...encryptedProtectedSettings(this.runtime.state.settings, encrypt),
       ...(this.runtime.protectedSecrets.sealedBlob(LEGACY_OPENCODE_GO_API_KEY_SLOT)
         ? { opencodeGoApiKey: encrypt(LEGACY_OPENCODE_GO_API_KEY_SLOT, '') }
-        : {}),
-      httpProxyUrl: encrypt(
-        PROTECTED_SECRET_SLOT.httpProxyUrl,
-        this.runtime.state.settings.httpProxyUrl ?? ''
-      )
+        : {})
     }
   }
 }

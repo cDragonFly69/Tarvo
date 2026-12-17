@@ -1597,6 +1597,60 @@
           "cancelled": "Installation cancelled.",
           "unknown": "Installation failed. Try again."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "URL protocol",
+          "proxyProtocol": "Proxy protocol",
+          "proxyServer": "Proxy server",
+          "proxyPort": "Proxy port",
+          "auth": "Authentication"
+        },
+        "defaultRow": "(Default)",
+        "inheritDefault": "Inherit",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "Inherit default",
+        "inheritPortPlaceholder": "Inherit",
+        "defaultProtocolAria": "Default proxy protocol",
+        "defaultServerAria": "Default proxy server",
+        "defaultPortAria": "Default proxy port",
+        "overrideProtocolAria": "{{scheme}} proxy protocol",
+        "overrideServerAria": "{{scheme}} proxy server",
+        "overridePortAria": "{{scheme}} proxy port",
+        "auth": {
+          "configuredAria": "Proxy authentication configured",
+          "configureAria": "Configure proxy authentication",
+          "username": "Username",
+          "password": "Password",
+          "usernameAria": "Proxy username",
+          "passwordAria": "Proxy password",
+          "usernamePlaceholder": "Optional",
+          "passwordPlaceholder": "Optional",
+          "hint": "Optional. Credentials stay masked in this form and are redacted from logs and errors."
+        },
+        "advanced": {
+          "toggle": "Show advanced settings",
+          "overrideHint": "Leave a row empty to inherit the default proxy.",
+          "remoteDns": "Proxy DNS requests via SOCKS proxy",
+          "remoteDnsHint": "SOCKS5 proxies use socks5h:// so hostnames resolve remotely."
+        },
+        "bypass": {
+          "title": "Do not proxy these addresses",
+          "subtitle": "Hosts connected without the proxy (one host per line; wildcard matching rules are supported):",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "The proxy configuration is invalid.",
+          "unsupportedProtocol": "Choose HTTP, HTTPS, SOCKS4, or SOCKS5.",
+          "missingHost": "Enter a proxy server host.",
+          "invalidHost": "Proxy server host contains unsupported characters.",
+          "invalidPort": "Enter a port from 1 to 65535.",
+          "invalidCredentials": "Username or password contains unsupported characters.",
+          "invalidOverride": "Complete both the server and port for a protocol override, or leave the row empty.",
+          "tooLong": "The proxy configuration is too long."
+        },
+        "hint": "Leave the default row empty to use system proxy settings and inherited environment variables."
       }
     },
     "managedNetwork": {

@@ -1,4 +1,7 @@
-import { normalizeProxyUrl } from '../../shared/network/network-proxy'
+import {
+  normalizeElectronProxyRulesUrl,
+  normalizeProxyUrl
+} from '../../shared/network/network-proxy'
 import type { ProxySession } from './electron-default-proxy-session'
 
 export type ElectronProxyCredentials = {
@@ -18,7 +21,8 @@ const DEFAULT_PROXY_PORTS: Record<string, number> = {
   'https:': 443,
   'socks:': 1080,
   'socks4:': 1080,
-  'socks5:': 1080
+  'socks5:': 1080,
+  'socks5h:': 1080
 }
 
 let proxyCredentialsBySession = new WeakMap<ProxySession, ElectronProxyCredentials>()
@@ -49,7 +53,10 @@ export function separateElectronProxyCredentials(proxyUrl: string): ElectronProx
   url.username = ''
   url.password = ''
   const normalized = normalizeProxyUrl(url.toString())
-  return { proxyRules: normalized.ok ? normalized.value : '', credentials }
+  return {
+    proxyRules: normalized.ok ? normalizeElectronProxyRulesUrl(normalized.value) : '',
+    credentials
+  }
 }
 
 export function haveSameElectronProxyCredentials(

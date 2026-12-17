@@ -1143,6 +1143,60 @@
           "cancelled": "Installation annulée.",
           "unknown": "L’installation a échoué. Réessayez."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "Protocole d'URL",
+          "proxyProtocol": "Protocole du proxy",
+          "proxyServer": "Serveur proxy",
+          "proxyPort": "Port du proxy",
+          "auth": "Authentification"
+        },
+        "defaultRow": "(Par défaut)",
+        "inheritDefault": "Hériter",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "Hériter par défaut",
+        "inheritPortPlaceholder": "Hériter",
+        "defaultProtocolAria": "Protocole proxy par défaut",
+        "defaultServerAria": "Serveur proxy par défaut",
+        "defaultPortAria": "Port proxy par défaut",
+        "overrideProtocolAria": "Protocole proxy pour {{scheme}}",
+        "overrideServerAria": "Serveur proxy pour {{scheme}}",
+        "overridePortAria": "Port proxy pour {{scheme}}",
+        "auth": {
+          "configuredAria": "Authentification proxy configurée",
+          "configureAria": "Configurer l'authentification proxy",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "usernameAria": "Nom d’utilisateur du proxy",
+          "passwordAria": "Mot de passe du proxy",
+          "usernamePlaceholder": "Facultatif",
+          "passwordPlaceholder": "Facultatif",
+          "hint": "Facultatif. Les identifiants restent masqués dans ce formulaire et sont retirés des journaux et des erreurs."
+        },
+        "advanced": {
+          "toggle": "Afficher les paramètres avancés",
+          "overrideHint": "Laissez une ligne vide pour hériter du proxy par défaut.",
+          "remoteDns": "Résoudre DNS via le proxy SOCKS",
+          "remoteDnsHint": "Les proxys SOCKS5 utilisent socks5h:// pour résoudre les noms d'hôte à distance."
+        },
+        "bypass": {
+          "title": "Adresses sans proxy",
+          "subtitle": "Hôtes connectés sans proxy (un hôte par ligne ; règles avec jokers prises en charge) :",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "La configuration du proxy est invalide.",
+          "unsupportedProtocol": "Choisissez HTTP, HTTPS, SOCKS4 ou SOCKS5.",
+          "missingHost": "Saisissez un hôte de serveur proxy.",
+          "invalidHost": "L'hôte du serveur proxy contient des caractères non pris en charge.",
+          "invalidPort": "Saisissez un port entre 1 et 65535.",
+          "invalidCredentials": "Le nom d’utilisateur ou le mot de passe contient des caractères non pris en charge.",
+          "invalidOverride": "Renseignez le serveur et le port pour une dérogation de protocole, ou laissez la ligne vide.",
+          "tooLong": "La configuration du proxy est trop longue."
+        },
+        "hint": "Laissez la ligne par défaut vide pour utiliser les paramètres proxy du système et les variables d'environnement héritées."
       }
     }
   },
