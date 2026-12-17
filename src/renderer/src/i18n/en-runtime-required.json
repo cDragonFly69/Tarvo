@@ -4189,6 +4189,16 @@
         },
         "hint": "Leave the default row empty to use system proxy settings and inherited environment variables."
       }
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "keywordAccount": "account",
+        "keywordHandover": "handover",
+        "keywordLimit": "limit",
+        "keywordPolicy": "policy",
+        "keywordQuota": "quota",
+        "keywordSwitch": "switch"
+      }
     }
   },
   "sidebar": {

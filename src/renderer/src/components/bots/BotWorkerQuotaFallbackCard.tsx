@@ -1,56 +1,36 @@
-// A Needs-You confirmation card for a bot worker stopped on quota: the blocked task and original
-// configuration, a provider/account list with remaining quota, model and effort picks, and the
-// structured selection that continues the worker on the new configuration.
-import { useState } from 'react'
-import { Check } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
+// A quota-blocked worker's switch card: one-click recommendations, any provider/account/model picker,
+// and the wait-for-reset / stop actions, all wired to the real worker handover endpoint.
+import { useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
-import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
-import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import { useNow } from '@/lib/window-activity/use-now'
 import { cn } from '@/lib/class-names'
-import type { CcSwitchApp } from '../../../../shared/cc-switch/cc-switch-types'
 import type {
   BotWorkerQuotaFallbackBlock,
   BotWorkerQuotaFallbackChoice
 } from '../../../../shared/bots/bot-worker-quota-fallback'
 import {
-  formatProviderSourceQuotaNumbers,
-  resolveProviderSourceRateLimits,
-  type ProviderSourceQuotaNumber
-} from '../native-chat/session/options/controls/provider-source-account-quota'
-import { clientModelBrand } from '../native-chat/session/options/controls/native-chat-model-brand'
-import {
-  defaultQuotaFallbackEffort,
-  orderQuotaFallbackProviders,
-  quotaFallbackAccountId,
-  quotaFallbackAgentLabel,
-  quotaFallbackEffortOptions,
-  quotaFallbackModelOptions,
-  type QuotaFallbackProviderEntry
-} from './bot-worker-quota-fallback-options'
+  rankWorkerQuotaCandidates,
+  workerQuotaCandidateAvailable,
+  workerQuotaSwitchChoice,
+  type WorkerQuotaSwitchCandidate
+} from '../../../../shared/bots/worker-quota-switch'
 import {
   BotWorkerQuotaFallbackContext,
-  BotWorkerQuotaFallbackFooter,
   BotWorkerQuotaFallbackHeader
 } from './BotWorkerQuotaFallbackChrome'
-import {
-  BotWorkerQuotaFallbackProviderList,
-  quotaRemainingText,
-  type QuotaFallbackProviderStatus
-} from './BotWorkerQuotaFallbackProviderList'
+import type {
+  WorkerQuotaSwitchAccountOption,
+  WorkerQuotaSwitchEngineOption
+} from './worker-quota-switch-catalog'
+import { useWorkerQuotaSwitchCatalog } from './use-worker-quota-switch-catalog'
+import { WorkerQuotaSwitchQuickList } from './WorkerQuotaSwitchQuickList'
+import { WorkerQuotaSwitchFreePicker } from './WorkerQuotaSwitchFreePicker'
+import { WorkerQuotaSwitchCardStatus } from './WorkerQuotaSwitchCardStatus'
+import { WorkerQuotaSwitchSecondaryActions } from './WorkerQuotaSwitchSecondaryActions'
+import { quotaFallbackAgentLabel } from './bot-worker-quota-fallback-options'
 import { botErrorMessage } from './bot-presentation'
-
-const FIELD = 'flex min-w-0 flex-col gap-1'
-const FIELD_LABEL = 'flex items-center justify-between text-2xs font-medium text-muted-foreground'
 
 function resetCountdown(resetsAt: number, now: number): string {
   const minutes = Math.max(0, Math.floor((resetsAt - now) / 60_000))
@@ -59,189 +39,106 @@ function resetCountdown(resetsAt: number, now: number): string {
   return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`
 }
 
+function preferredAccount(
+  engine: WorkerQuotaSwitchEngineOption | undefined,
+  block: BotWorkerQuotaFallbackBlock
+): WorkerQuotaSwitchAccountOption | undefined {
+  if (!engine) {
+    return undefined
+  }
+  return (
+    engine.accounts.find((account) => account.current) ??
+    engine.accounts.find(
+      (account) => !account.exhausted && account.agent === block.agent && account.models.length > 0
+    ) ??
+    engine.accounts.find((account) => !account.exhausted) ??
+    engine.accounts[0]
+  )
+}
+
+export type BotWorkerQuotaFallbackCardProps = {
+  block: BotWorkerQuotaFallbackBlock
+  /** Sends the picked configuration to the backend handover; resolves once the new worker started. */
+  onConfirm: (choice: BotWorkerQuotaFallbackChoice) => void | Promise<void>
+  onDismiss?: (blockId: string) => void
+  /** Enables quota-reset auto-continue and leaves the task paused instead of switching now. */
+  onWait?: (block: BotWorkerQuotaFallbackBlock) => void | Promise<void>
+  /** Stops and closes the paused worker/task. */
+  onStop?: (block: BotWorkerQuotaFallbackBlock) => void | Promise<void>
+  className?: string
+}
+
 export function BotWorkerQuotaFallbackCard({
   block,
   onConfirm,
-  onDismiss
-}: {
-  block: BotWorkerQuotaFallbackBlock
-  /** Sends the picked configuration to the bot; resolves once the bot is told to continue. */
-  onConfirm: (choice: BotWorkerQuotaFallbackChoice) => void | Promise<void>
-  onDismiss?: (blockId: string) => void
-}): React.JSX.Element | null {
+  onDismiss,
+  onWait,
+  onStop,
+  className
+}: BotWorkerQuotaFallbackCardProps): React.JSX.Element | null {
   const t = useTranslate()
-  const rateLimits = useAppStore((state) => state.rateLimits)
-  const settings = useAppStore((state) => state.settings)
   const now = useNow(60_000)
-  const claudeCatalog = useCcSwitchProviders('claude')
-  const codexCatalog = useCcSwitchProviders('codex')
-  const antigravityCatalog = useCcSwitchProviders('antigravity')
+  const catalog = useWorkerQuotaSwitchCatalog(block)
   const [dismissed, setDismissed] = useState(false)
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [engineAgent, setEngineAgent] = useState<string | null>(null)
+  const [accountKey, setAccountKey] = useState<string | null>(null)
   const [modelChoice, setModelChoice] = useState<string | null>(null)
   const [effortChoice, setEffortChoice] = useState<string | null>(null)
-  const [manualModel, setManualModel] = useState(() => block.model ?? '')
-  const [busy, setBusy] = useState(false)
-  const [saved, setSaved] = useState<BotWorkerQuotaFallbackChoice | null>(null)
+  const [manualModel, setManualModel] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [saved, setSaved] = useState<{
+    choice: BotWorkerQuotaFallbackChoice
+    label: string
+  } | null>(null)
+  const [completed, setCompleted] = useState<'wait' | 'stop' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const entries: QuotaFallbackProviderEntry[] = [
-    ...orderQuotaFallbackProviders(codexCatalog.providers).map((provider) => ({
-      key: `codex:${provider.id}`,
-      app: 'codex' as const,
-      provider
-    })),
-    ...orderQuotaFallbackProviders(claudeCatalog.providers).map((provider) => ({
-      key: `claude:${provider.id}`,
-      app: 'claude' as const,
-      provider
-    })),
-    ...orderQuotaFallbackProviders(antigravityCatalog.providers).map((provider) => ({
-      key: `antigravity:${provider.id}`,
-      app: 'antigravity' as const,
-      provider
-    }))
-  ]
-  const quotaFor = (
-    app: CcSwitchApp,
-    provider: QuotaFallbackProviderEntry['provider']
-  ): ProviderSourceQuotaNumber[] =>
-    formatProviderSourceQuotaNumbers(
-      resolveProviderSourceRateLimits({ app, provider, rateLimits, settings }),
-      t
-    )
-  const statusOf = (entry: QuotaFallbackProviderEntry): QuotaFallbackProviderStatus => {
-    const quota = quotaFor(entry.app, entry.provider)
-    const remaining =
-      quota.length > 0 ? Math.min(...quota.map((item) => item.remainingPercent)) : null
-    return {
-      quota,
-      remaining,
-      exhausted: remaining !== null && remaining <= 0,
-      api: entry.provider.subscription !== true
-    }
-  }
-  const fallbackEntry =
-    entries.find(
-      (entry) => !statusOf(entry).exhausted && entry.app === block.agent && entry.provider.current
-    ) ??
-    entries.find((entry) => !statusOf(entry).exhausted) ??
-    entries[0]
-  const selectedEntry = entries.find((entry) => entry.key === selectedKey) ?? fallbackEntry
-  const selectedStatus = selectedEntry ? statusOf(selectedEntry) : null
-  const selectedApp: CcSwitchApp | undefined = selectedEntry?.app
-  const agent = selectedApp ?? block.agent
-  const official = useOfficialModelCatalog(
-    selectedApp,
-    selectedApp ? clientModelBrand(selectedApp) : undefined
-  )
-  const provider = selectedEntry?.provider
-  const modelOptions = quotaFallbackModelOptions(
-    agent,
-    provider,
-    block.model,
-    provider && provider.models.length === 0 ? official.models : []
-  )
-  const sameOriginal = agent === block.agent
-  const model =
-    modelOptions.find((option) => option.value === modelChoice)?.value ??
-    (sameOriginal && block.model
-      ? modelOptions.find((option) => option.value === block.model)?.value
+  const blockAgentLabel = block.agent
+    ? quotaFallbackAgentLabel(block.agent)
+    : t('bots.quotaSwitch.worker', 'Worker')
+  const providerLabel = block.providerLabel?.trim() || blockAgentLabel
+  const orderedEngines = catalog.engines
+  const activeEngine =
+    orderedEngines.find((engine) => engine.agent === engineAgent) ??
+    orderedEngines.find((engine) => engine.agent === block.agent) ??
+    orderedEngines[0]
+  const activeAccount =
+    activeEngine?.accounts.find((account) => account.key === accountKey) ??
+    preferredAccount(activeEngine, block)
+  const models = activeAccount?.models ?? []
+  const activeModel =
+    models.find((model) => model.id === modelChoice) ??
+    (activeAccount?.agent === block.agent
+      ? models.find((model) => model.id === block.model)
       : undefined) ??
-    modelOptions[0]?.value ??
-    ''
-  const effectiveModel = modelOptions.length > 0 ? model : manualModel.trim()
-  const effortOptions = quotaFallbackEffortOptions(
-    agent,
-    provider,
-    effectiveModel,
-    sameOriginal && effectiveModel === block.model ? block.effort : null
-  )
+    models[0]
+  const effortOptions = activeModel?.efforts ?? []
   const effort =
     effortChoice && effortOptions.some((option) => option.value === effortChoice)
       ? effortChoice
-      : defaultQuotaFallbackEffort(
-          agent,
-          effectiveModel,
-          { agent: block.agent, model: block.model, effort: block.effort },
-          effortOptions
-        )
-  const locked = busy || saved !== null
-  const catalogLoading = claudeCatalog.loading || codexCatalog.loading || antigravityCatalog.loading
-  const catalogError = [claudeCatalog.error, codexCatalog.error, antigravityCatalog.error]
-    .filter(Boolean)
-    .join('\n')
-  const changeEntry = (entry: QuotaFallbackProviderEntry): void => {
-    setSelectedKey(entry.key)
-    setModelChoice(null)
-    setEffortChoice(null)
-    setManualModel(entry.app === block.agent ? (block.model ?? '') : '')
-    setError(null)
-  }
-  const dismiss = (): void => {
-    setDismissed(true)
-    onDismiss?.(block.id)
-  }
-  const buildChoice = (): BotWorkerQuotaFallbackChoice => {
-    const accountId =
-      selectedEntry?.app && selectedEntry.provider.id
-        ? quotaFallbackAccountId(selectedEntry.provider.id)
-        : undefined
-    return {
-      agent,
-      ...(selectedEntry ? { providerId: selectedEntry.provider.id } : {}),
-      ...(selectedEntry ? { providerName: selectedEntry.provider.name } : {}),
-      ...(accountId ? { accountId } : {}),
-      ...(selectedEntry?.provider.subscription ? { accountName: selectedEntry.provider.name } : {}),
-      model: effectiveModel,
-      ...(effort !== 'default' ? { effort } : {})
-    }
-  }
-  const confirm = async (): Promise<void> => {
-    if (locked || !effectiveModel || selectedStatus?.exhausted) {
-      return
-    }
-    const choice = buildChoice()
-    setBusy(true)
-    setError(null)
-    try {
-      await onConfirm(choice)
-      setSaved(choice)
-    } catch (cause: unknown) {
-      setError(botErrorMessage(cause))
-    } finally {
-      setBusy(false)
-    }
-  }
+      : (activeModel?.efforts.find((option) => option.value === activeModel.defaultEffort)?.value ??
+        effortOptions[0]?.value ??
+        'default')
+  const effectiveModel = models.length > 0 ? (activeModel?.id ?? '') : manualModel.trim()
+  const locked = busy !== null || saved !== null || completed !== null
+
+  const quickCandidates = useMemo(
+    () =>
+      rankWorkerQuotaCandidates({
+        blockAgent: block.agent,
+        candidates: catalog.candidates
+      }).filter(
+        (candidate) =>
+          !candidate.current && workerQuotaCandidateAvailable(candidate) && !candidate.exhausted
+      ),
+    [block.agent, catalog.candidates]
+  )
+
   if (dismissed) {
     return null
   }
-  const confirmed = saved !== null
-  const modelLabel =
-    modelOptions.find((option) => option.value === effectiveModel)?.label ?? effectiveModel
-  const effortLabel =
-    effort === 'default'
-      ? t('modelRoute.defaultEffort', 'Default')
-      : (effortOptions.find((option) => option.value === effort)?.label ?? effort)
-  const preview = [
-    selectedEntry?.provider.name ?? (block.agent ? quotaFallbackAgentLabel(block.agent) : null),
-    modelLabel || null,
-    effort !== 'default' ? effortLabel : null
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const savedConfig = saved
-    ? [
-        quotaFallbackAgentLabel(saved.agent),
-        saved.providerName ?? saved.providerId,
-        modelOptions.find((option) => option.value === saved.model)?.label ?? saved.model,
-        saved.effort
-          ? (effortOptions.find((option) => option.value === saved.effort)?.label ?? saved.effort)
-          : undefined
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : null
+
   const resetLabel =
     block.resetsAt !== undefined
       ? block.autoContinue
@@ -252,156 +149,236 @@ export function BotWorkerQuotaFallbackCard({
             time: resetCountdown(block.resetsAt, now)
           })
       : t('bots.quotaFallback.waiting', 'Needs you')
+
+  const buildChoice = (account: WorkerQuotaSwitchAccountOption): BotWorkerQuotaFallbackChoice => ({
+    agent: account.agent,
+    ...(account.providerId ? { providerId: account.providerId } : {}),
+    ...(account.accountId ? { accountId: account.accountId } : {}),
+    ...(account.providerName ? { providerName: account.providerName } : {}),
+    ...(account.accountName ? { accountName: account.accountName } : {}),
+    model: effectiveModel,
+    ...(effort !== 'default' ? { effort } : {})
+  })
+
+  const runChoice = async (
+    actionKey: string,
+    choice: BotWorkerQuotaFallbackChoice,
+    label: string
+  ): Promise<void> => {
+    if (locked || !choice.model) {
+      return
+    }
+    setBusy(actionKey)
+    setError(null)
+    try {
+      await onConfirm(choice)
+      setSaved({ choice, label })
+    } catch (cause: unknown) {
+      setError(botErrorMessage(cause))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const confirmFree = async (): Promise<void> => {
+    if (!activeAccount || !effectiveModel) {
+      return
+    }
+    const modelLabel = activeModel?.label ?? effectiveModel
+    const effortLabel =
+      effort === 'default'
+        ? null
+        : (effortOptions.find((option) => option.value === effort)?.label ?? effort)
+    const label = [
+      quotaFallbackAgentLabel(activeAccount.agent),
+      activeAccount.providerName,
+      modelLabel,
+      effortLabel
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    await runChoice('free', buildChoice(activeAccount), label)
+  }
+
+  const runQuick = async (candidate: WorkerQuotaSwitchCandidate): Promise<void> => {
+    const account = catalog.engines
+      .find((engine) => engine.agent === candidate.agent)
+      ?.accounts.find((entry) => entry.key === candidate.key)
+    const model = account?.models.find((entry) => entry.id === candidate.model)
+    const effortOption = model?.efforts.find((entry) => entry.value === candidate.effort)
+    const label = [
+      quotaFallbackAgentLabel(candidate.agent),
+      candidate.providerName,
+      model?.label ?? candidate.model,
+      effortOption?.label ?? candidate.effort
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    await runChoice(`quick:${candidate.key}`, workerQuotaSwitchChoice(candidate), label)
+  }
+
+  const runSecondary = async (action: 'wait' | 'stop'): Promise<void> => {
+    if (locked) {
+      return
+    }
+    setBusy(action)
+    setError(null)
+    try {
+      await (action === 'wait' ? onWait?.(block) : onStop?.(block))
+      setCompleted(action)
+    } catch (cause: unknown) {
+      setError(botErrorMessage(cause))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const dismiss = (): void => {
+    setDismissed(true)
+    onDismiss?.(block.id)
+  }
+
+  const modelLabel = activeModel?.label ?? effectiveModel
+  const effortLabel =
+    effort === 'default'
+      ? t('modelRoute.defaultEffort', 'Default')
+      : (effortOptions.find((option) => option.value === effort)?.label ?? effort)
+  const preview = [
+    activeAccount?.providerName ?? (block.agent ? quotaFallbackAgentLabel(block.agent) : null),
+    modelLabel || null,
+    effort !== 'default' ? effortLabel : null
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <article
       data-bot-quota-fallback={block.id}
-      aria-label={t('bots.quotaFallback.card', 'Quota fallback for {{task}}', {
+      data-worker-quota-switch-card=""
+      aria-label={t('bots.quotaSwitch.card', 'Quota switch for {{task}}', {
         task: block.taskTitle
       })}
       className={cn(
         'mx-1 overflow-hidden rounded-xl border bg-card shadow-xs',
-        confirmed ? 'border-status-success-border' : 'border-status-warning-border'
+        saved || completed ? 'border-status-success-border' : 'border-status-warning-border',
+        className
       )}
     >
-      <BotWorkerQuotaFallbackHeader confirmed={confirmed} resetLabel={resetLabel} />
+      <BotWorkerQuotaFallbackHeader
+        confirmed={saved !== null}
+        resetLabel={
+          saved
+            ? t('bots.quotaFallback.running', 'Running')
+            : completed === 'wait'
+              ? t('bots.quotaSwitch.waitingForReset', 'Waiting for reset')
+              : completed === 'stop'
+                ? t('bots.quotaSwitch.stopped', 'Stopped')
+                : resetLabel
+        }
+        agentLabel={providerLabel}
+      />
       <BotWorkerQuotaFallbackContext block={block} />
-      {confirmed && savedConfig ? (
-        <div role="status" className="flex items-center gap-2 px-3 py-2.5 text-xs text-foreground">
-          <Check className="size-3.5 shrink-0 text-status-success" aria-hidden />
-          <span className="min-w-0">
-            {t(
-              'bots.quotaFallback.confirmedText',
-              'Switched to {{config}}. The bot is continuing the task.',
-              { config: savedConfig }
-            )}
-          </span>
-        </div>
+      {saved ? (
+        <WorkerQuotaSwitchCardStatus kind="saved" label={saved.label} />
+      ) : completed ? (
+        <WorkerQuotaSwitchCardStatus kind={completed} />
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-3 px-3 py-3 @min-[520px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-            <div className={FIELD}>
-              <span className={FIELD_LABEL}>
-                <span>
-                  {t('bots.quotaFallback.chooseProvider', '1. Choose provider / account')}
-                </span>
-              </span>
-              <BotWorkerQuotaFallbackProviderList
-                entries={entries}
-                selectedKey={selectedEntry?.key ?? null}
-                locked={locked}
-                loading={catalogLoading}
-                error={catalogError}
-                blockAgent={block.agent}
-                statusOf={statusOf}
-                onSelect={changeEntry}
-              />
-              {selectedStatus && selectedStatus.quota.length > 0 ? (
-                <span className="text-2xs text-muted-foreground tabular-nums">
-                  {t('bots.quotaFallback.remaining', 'Remaining: {{quota}}', {
-                    quota: quotaRemainingText(selectedStatus.quota)
-                  })}
-                </span>
-              ) : null}
-            </div>
-            <div className="flex min-w-0 flex-col gap-3">
-              <div className={FIELD}>
-                <span className={FIELD_LABEL}>
-                  <span>{t('bots.quotaFallback.chooseModel', '2. Choose model')}</span>
-                </span>
-                {modelOptions.length > 0 ? (
-                  <Select
-                    value={model}
-                    onValueChange={(next) => {
-                      setModelChoice(next)
-                      setEffortChoice(null)
-                      setError(null)
-                    }}
-                    disabled={locked}
-                  >
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label={t('bots.quotaFallback.model', 'Model')}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {modelOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Input
-                    density="compact"
-                    value={manualModel}
-                    disabled={locked}
-                    aria-label={t('bots.quotaFallback.model', 'Model')}
-                    onChange={(event) => {
-                      setManualModel(event.target.value)
-                      setError(null)
-                    }}
-                  />
-                )}
-              </div>
-              <div className={FIELD}>
-                <span className={FIELD_LABEL}>
-                  <span>{t('bots.quotaFallback.chooseEffort', '3. Reasoning level')}</span>
-                </span>
-                {effortOptions.length > 0 ? (
-                  <div
-                    role="radiogroup"
-                    aria-label={t('bots.quotaFallback.effort', 'Reasoning level')}
-                    className="flex w-full gap-0.5 rounded-md border border-border bg-muted p-0.5"
-                  >
-                    {effortOptions.map((option) => {
-                      const active = option.value === effort
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          disabled={locked}
-                          onClick={() => {
-                            setEffortChoice(option.value)
-                            setError(null)
-                          }}
-                          className={cn(
-                            'flex-1 rounded-sm px-1.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed',
-                            active
-                              ? 'bg-background text-foreground shadow-xs'
-                              : 'text-muted-foreground hover:text-foreground'
-                          )}
-                        >
-                          {option.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                ) : (
-                  <span className="text-2xs text-muted-foreground">
-                    {t('modelRoute.defaultEffort', 'Default')}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-          <BotWorkerQuotaFallbackFooter
-            preview={preview}
+        <div className="flex flex-col gap-3 p-3">
+          <WorkerQuotaSwitchQuickList
+            candidates={quickCandidates}
+            loading={catalog.loading}
+            busyKey={busy}
             locked={locked}
-            busy={busy}
-            confirmDisabled={!effectiveModel || Boolean(selectedStatus?.exhausted)}
-            onDismiss={dismiss}
-            onConfirm={() => void confirm()}
+            onPick={(candidate) => void runQuick(candidate)}
           />
-        </>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-quota-free-toggle=""
+              aria-expanded={expanded}
+              disabled={locked}
+              onClick={() => {
+                setExpanded((value) => !value)
+                setError(null)
+              }}
+            >
+              <ChevronDown
+                className={cn('size-3.5 transition-transform', expanded && 'rotate-180')}
+                aria-hidden
+              />
+              {t('bots.quotaSwitch.freeToggle', 'Choose another provider / account / model…')}
+            </Button>
+          </div>
+          {expanded ? (
+            <WorkerQuotaSwitchFreePicker
+              engines={orderedEngines}
+              engine={activeEngine}
+              account={activeAccount}
+              models={models}
+              model={activeModel}
+              effortOptions={effortOptions}
+              effort={effort}
+              manualModel={manualModel}
+              preview={preview}
+              locked={locked}
+              busy={busy === 'free'}
+              loading={catalog.loading}
+              onEngineChange={(next) => {
+                const engine = orderedEngines.find((entry) => entry.agent === next)
+                setEngineAgent(next)
+                setAccountKey(preferredAccount(engine, block)?.key ?? null)
+                setModelChoice(null)
+                setEffortChoice(null)
+                setError(null)
+              }}
+              onAccountChange={(next) => {
+                setAccountKey(next)
+                setModelChoice(null)
+                setEffortChoice(null)
+                setError(null)
+              }}
+              onModelChange={(next) => {
+                setModelChoice(next)
+                setEffortChoice(null)
+                setError(null)
+              }}
+              onEffortChange={(next) => {
+                setEffortChoice(next)
+                setError(null)
+              }}
+              onManualModelChange={(next) => {
+                setManualModel(next)
+                setError(null)
+              }}
+              onConfirm={() => void confirmFree()}
+            />
+          ) : null}
+        </div>
       )}
       {error ? (
         <p role="alert" className="px-3 pb-2.5 text-xs text-destructive">
           {error}
         </p>
+      ) : null}
+      {saved || completed ? null : (
+        <WorkerQuotaSwitchSecondaryActions
+          locked={locked}
+          busy={busy === 'wait' || busy === 'stop' ? busy : null}
+          onWait={() => void runSecondary('wait')}
+          onStop={onStop ? () => void runSecondary('stop') : undefined}
+          onDismiss={onDismiss ? dismiss : undefined}
+        />
+      )}
+      {completed ? (
+        <div className="flex justify-end border-t border-border bg-muted/40 px-3 py-2">
+          {onDismiss ? (
+            <Button type="button" variant="outline" size="sm" onClick={dismiss}>
+              {t('common.close', 'Close')}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </article>
   )
