@@ -6,6 +6,7 @@ import { resolveAbsoluteDirOverride } from '../../../shared/file-access/absolute
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { WSL_CODEX_RUNTIME_HOME_SEGMENTS } from '../../pty/shell-startup/codex-home-wsl-env'
 import { ompProfileSessionsDirs, resolveOmpSessionsDir } from '../scanners/omp/omp-session-root'
+import { resolveTavroIsolatedCodexHomePath } from '../../codex/configuration/homes/codex-isolated-home'
 
 /** Where each transcript agent's session tree sits under a home dir (host or WSL guest). */
 export const AGENT_SESSION_HOME_SEGMENTS = {
@@ -35,6 +36,11 @@ export function codexHomeSessionsDir(): string {
     resolveAbsoluteDirOverride(process.env.CODEX_HOME, join(homedir(), '.codex')),
     'sessions'
   )
+}
+
+/** Tavro's persistent isolated CODEX_HOME sessions; scanned beside legacy ~/.codex history. */
+export function codexIsolatedHomeSessionsDir(): string {
+  return join(resolveTavroIsolatedCodexHomePath(), 'sessions')
 }
 
 // Discovery and transcript path validation must agree on local, account and WSL roots.

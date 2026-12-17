@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { getSystemCodexHomePath } from './codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from './codex-isolated-home'
 import {
   readBashStartupEnvVar,
   readShellStartupEnvVar
@@ -17,7 +18,8 @@ export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env)
   return Boolean(
     normalizedCodexHome &&
     normalizedCodexHome !== normalizedTavroCodexHome &&
-    normalizedCodexHome !== normalizePathForComparison(getSystemCodexHomePath())
+    normalizedCodexHome !== normalizePathForComparison(getSystemCodexHomePath()) &&
+    normalizedCodexHome !== normalizePathForComparison(resolveTavroIsolatedCodexHomePath())
   )
 }
 

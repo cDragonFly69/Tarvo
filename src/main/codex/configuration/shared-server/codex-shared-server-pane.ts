@@ -10,6 +10,7 @@ import { getProcessTableSnapshot } from '../../../../shared/process-observation/
 import { readWindowsProcessTable } from '../../../windows/windows-process-table'
 import { fishArgsSkipConfig } from '../../../pty/shell-startup/fish-xdg-data-dirs-handoff'
 import { getSystemCodexHomePath } from '../homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../homes/codex-isolated-home'
 import { getCodexPaneAccount } from '../homes/codex-pane-account-registry'
 import { probeCodexSharedServer } from './codex-shared-server-probe'
 
@@ -68,6 +69,8 @@ export function resolveCodexPaneHome(ptyId: string): string | null {
     // Custom CODEX_HOME uses the mirror; real-home always means the system home.
     case 'real-home':
       return getSystemCodexHomePath()
+    case 'isolated-home':
+      return resolveTavroIsolatedCodexHomePath()
     // Only probe real-home panes; fallback or untracked homes could target the wrong server.
     case 'shared-home':
     case 'account-home':

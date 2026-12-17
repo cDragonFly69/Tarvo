@@ -1,11 +1,15 @@
 import { dirname, resolve } from 'node:path'
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 
 export function codexHomeForSessionsDir(
   sessionsDir: string,
   defaultCodexHomeDir: string
 ): string | null {
   const codexHome = dirname(sessionsDir)
-  return codexHome === defaultCodexHomeDir ? null : codexHome
+  return normalizeRuntimePathForComparison(codexHome) ===
+    normalizeRuntimePathForComparison(defaultCodexHomeDir)
+    ? null
+    : codexHome
 }
 
 export function uniqueCodexSessionsDirs(paths: readonly string[]): string[] {

@@ -5,6 +5,7 @@ import {
   getCodexSelectionTargetForAccount,
   getSelectedCodexAccountIdForTarget
 } from '../../../codex-accounts/account-management/runtime-selection'
+import { isTavroIsolatedCodexHomePath } from './codex-isolated-home'
 import {
   getCodexSelectionLaneKey,
   type CodexAccountSelectionTarget
@@ -46,6 +47,9 @@ function resolveCodexPaneHomeRoute(args: {
   settings: CodexPaneLaunchAccountSettings
   target: CodexAccountSelectionTarget
 }): CodexPaneHomeRoute {
+  if (args.target.runtime === 'host' && isTavroIsolatedCodexHomePath(args.launchCodexHomePath)) {
+    return 'isolated-home'
+  }
   if (
     !args.launchCodexHomePath ||
     normalizeRuntimePathForComparison(args.launchCodexHomePath) ===
