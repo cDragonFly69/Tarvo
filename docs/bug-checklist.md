@@ -961,17 +961,17 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   2. 目录属性探测只依赖 `ls -ldn` 的一条固定模式，缺少对 GNU/BusyBox `stat` 输出差异的兼容与回退，也未区分 SELinux `.` 与扩展 POSIX ACL `+` 后缀。
   3. 所有候选均失败时只给出笼统错误，无法判断是类型、模式还是属主不满足要求。
 - **修复方案**：
-  - 在 `src/main/managed-server/host-state/tavrod-linux-home.ts` 中把单一 `/var/tmp` 改为有序候选链：先探测系统标准用户运行时目录 `/run/user/<uid>`（即 systemd/fnOS 的 `XDG_RUNTIME_DIR` 路径；不读取单次 SSH 会话的环境变量，避免某条链路有环境变量而另一条没有导致目录错位；要求真实目录、非符号链接、属主为当前 `id -u`、权限 `0700`），再探测 `/var/tmp`，最后探测 `/tmp`；后两者要求真实目录、非符号链接、属主 `0`、粘滞位 `1777`。前一个候选不合格时按顺序继续。
+  - 在 `src/main/managed-server/host-state/tavrod-linux-home.ts` 中把单一 `/var/tmp` 改为有序候选链：先探测持久化的 `/var/tmp`，再探测 `/tmp`，最后才探测系统标准用户运行时目录 `/run/user/<uid>`（即 systemd/fnOS 的 `XDG_RUNTIME_DIR` 路径；不读取单次 SSH 会话的环境变量，避免某条链路有环境变量而另一条没有导致目录错位；要求真实目录、非符号链接、属主为当前 `id -u`、权限 `0700`）。`/var/tmp` 与 `/tmp` 要求真实目录、非符号链接、属主 `0`、粘滞位 `1777`；把 `/var/tmp` 放在首位保留跨会话持久化目录，避免未开启 linger 时 systemd-logind 在会话退出后销毁 `/run/user/<uid>` 影响 detached tavrod。前一个候选不合格时按顺序继续。
   - 属性探测优先使用 `stat -c '%f %a %u'`（兼容 GNU coreutils 与 BusyBox 的十六进制 raw mode、八进制权限和数字属主，兼容前导零与大小写差异），失败或格式不识别时回退 `ls -ldn`，仅剥离末尾单个 `.`（SELinux），保留并严格拒绝带 `+` 的扩展 POSIX ACL 权限串；解析 `stat`/`ls` 输出前临时 `set -f` 关闭路径名展开，解析后恢复。
   - 选中候选后仍严格执行 `umask 077` 创建 `tavro-<uid>`，再次校验非符号链接、属主为当前 `uid`、权限 `0700`；已有恶意符号链接或错误属主目录时拒绝继续，不静默换目录。
   - 所有候选都不安全时保持 fail-closed，错误信息附带固定候选标签及脱敏后的 `type/mode/owner` 检查结果，不输出环境中的真实目录路径。
-  - 更新 `tavrodFallbackHome` 仅识别 `/run/user/<uid>/tavro-<uid>`（要求两处 uid 一致）、`/var/tmp/tavro-<uid>` 与 `/tmp/tavro-<uid>` 及其 `.tavro`、`.tavro-<8位十六进制>` 状态后缀，拒绝 `/home/tavro-<uid>` 等普通路径、uid 不匹配和路径穿越；`tavrodMachineHomeProbeCommand` 增加可选测试命令参数，生产默认不变。
+  - 更新 `tavrodFallbackHome` 仅识别 `/var/tmp/tavro-<uid>`、`/tmp/tavro-<uid>` 与 `/run/user/<uid>/tavro-<uid>`（运行时目录要求两处 uid 一致）及其 `.tavro`、`.tavro-<8位十六进制>` 状态后缀，拒绝 `/home/tavro-<uid>` 等普通路径、uid 不匹配和路径穿越；`tavrodMachineHomeProbeCommand` 增加可选测试命令参数，生产默认不变。
 - **回归测试**：
-  - 新增 `src/main/managed-server/host-state/tavrod-linux-home.test.ts`（15 项）及隔离 shell 夹具 `src/main/managed-server/testing/tavrod-linux-home-shell.fixture.ts`：验证优先使用标准 `/run/user/<uid>` 私有目录并在其中创建 `0700` 回退目录、导出或未导出 `XDG_RUNTIME_DIR` 时选中同一目录、运行时目录权限或属主不符时回退 `/var/tmp`、`/var/tmp` 为符号链接/非 `1777`/不存在时回退 `/tmp`、无 `stat` 时 `ls -ldn` 带 SELinux `.` 后缀仍判定合法、`ls -ldn` 带 ACL `+` 的候选目录与私有目录均被拒绝、畸形 `stat` 元数据不会被当前目录通配符展开、BusyBox 风格补零八进制与大写十六进制 raw mode 兼容、全部候选不安全时退出码 1 且输出脱敏逐项原因、`tavrodFallbackHome` 路径识别与普通路径/uid 不匹配/穿越拒绝。
+  - 新增 `src/main/managed-server/host-state/tavrod-linux-home.test.ts`（15 项）及隔离 shell 夹具 `src/main/managed-server/testing/tavrod-linux-home-shell.fixture.ts`：验证优先使用持久化 `/var/tmp`（即使 `/tmp` 与 `/run/user/<uid>` 可用）并在其中创建 `0700` 回退目录、`/var/tmp` 为符号链接/非 `1777`/不存在时回退 `/tmp`、持久化候选均不安全时才使用标准 `/run/user/<uid>` 且不随 `XDG_RUNTIME_DIR` 导出与否变化、运行时目录权限或属主不符时保持 fail-closed、无 `stat` 时 `ls -ldn` 带 SELinux `.` 后缀仍判定合法、`ls -ldn` 带 ACL `+` 的候选目录与私有目录均被拒绝、畸形 `stat` 元数据不会被当前目录通配符展开、BusyBox 风格补零八进制与大写十六进制 raw mode 兼容、全部候选不安全时退出码 1 且输出脱敏逐项原因、`tavrodFallbackHome` 路径识别与普通路径/uid 不匹配/穿越拒绝。
   - 更新 `src/main/managed-server/host-state/tavrod-machine-home.test.ts` 走隔离候选根：缺失 `HOME` 时在候选根创建私有目录并完成机器声明、拒绝预置符号链接、只读 `HOME` 已有 Tavro 状态时拒绝。
   - 相关定向 6 个测试文件 36 项全部通过；Node、Web 类型检查退出 0；5 个改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 均通过。详见[交付报告](reports/2026-12-17-fix-fnos-unsafe-var-tmp-fallback.md)。
 - **重构注意事项**：
-  - 候选顺序固定为标准用户运行时目录 `/run/user/<uid>` → `/var/tmp` → `/tmp`，且不得改为依赖单次 SSH 会话的 `XDG_RUNTIME_DIR` 环境变量，否则部署、启动与 stdio 隧道可能选中不同目录；不得为了“能连上”放宽符号链接、属主、权限或粘滞位校验，私有目录的 `umask 077` 与非符号链接/属主/`0700` 复核不可省略。
+  - 候选顺序固定为持久化 `/var/tmp` → `/tmp` → 标准用户运行时目录 `/run/user/<uid>`，保留 `/var/tmp` 优先并只把会话化目录作为最后兜底：未开启 linger 时 systemd-logind 会在会话退出后销毁 `/run/user/<uid>`，提前优先会破坏 detached tavrod；同时不得改为依赖单次 SSH 会话的 `XDG_RUNTIME_DIR` 环境变量，否则部署、启动与 stdio 隧道可能选中不同目录。不得为了“能连上”放宽符号链接、属主、权限或粘滞位校验，私有目录的 `umask 077` 与非符号链接/属主/`0700` 复核不可省略。
   - 属性探测必须同时保留 `stat` 与 `ls -ldn` 回退；解析权限串时只允许剥离末尾单个 SELinux `.`，必须保留并拒绝 `+` 扩展 ACL 权限串，不得用 `substr($1,1,10)` 截断吞掉 ACL 标记；解析前需关闭路径名展开（`set -f`）并在解析后恢复。
   - 全部候选失败时必须 fail-closed，诊断只输出固定候选标签和类型/模式/属主，不得把完整 SSH 命令或真实用户目录写入日志。
   - 新增回退根时同步更新 `tavrodFallbackHome` 与启动/状态目录路径推断，避免远端上下文选中了新目录但 detached 启动没有传入 `HOME`。
