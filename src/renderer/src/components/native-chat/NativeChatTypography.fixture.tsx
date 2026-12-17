@@ -115,10 +115,11 @@ const EXPANDED_STARTED_AT = Date.now() - 8_000
 
 function Showcase(): React.JSX.Element {
   const store = useNativeChatDisclosures()
+  const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   return (
     <div
       className="native-chat-appearance grid gap-6 bg-chat-canvas p-6 text-chat-foreground"
-      style={nativeChatAppearanceStyle(null)}
+      style={nativeChatAppearanceStyle({ theme })}
       data-native-chat-typography-showcase=""
     >
       <NativeChatAgentContext value="codex">

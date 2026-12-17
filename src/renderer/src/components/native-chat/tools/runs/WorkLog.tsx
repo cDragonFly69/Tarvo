@@ -38,7 +38,9 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
         lineProps.role === 'button' && focusRingClassName
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div
+        className={cn('flex min-w-0 flex-1 gap-1.5', wrapLabel ? 'items-start' : 'items-center')}
+      >
         {icon ? (
           <span className="flex size-6 shrink-0 items-center justify-center">{icon}</span>
         ) : null}
@@ -76,7 +78,7 @@ export function WorkLogButton({
 }: RowContent & Omit<ComponentProps<'button'>, 'className' | 'style' | 'children'>) {
   const className = useRowClassName(true)
   return (
-    <button {...buttonProps} type="button" className={className}>
+    <button {...buttonProps} type="button" className={cn(className, 'text-chat-summary')}>
       <WorkLogLine icon={icon} label={label} trailing={trailing} wrapLabel={wrapLabel} />
     </button>
   )

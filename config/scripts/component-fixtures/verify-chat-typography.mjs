@@ -50,6 +50,10 @@ function px(value) {
   return Number.parseFloat(value)
 }
 
+function assertClose(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 0.011, `${message}: ${actual} != ${expected}`)
+}
+
 async function render(page, id, theme) {
   await page.evaluate(
     ([fixtureId, fixtureTheme]) =>
@@ -95,6 +99,10 @@ try {
           fontSize: style.fontSize,
           lineHeight: style.lineHeight,
           fontWeight: style.fontWeight,
+          letterSpacing: style.letterSpacing,
+          fontFamily: style.fontFamily,
+          webkitFontSmoothing: style.webkitFontSmoothing,
+          textRendering: style.textRendering,
           color: style.color,
           backgroundColor: style.backgroundColor,
           borderTopColor: style.borderTopColor,
@@ -124,13 +132,31 @@ try {
         )
         .map((element) => {
           const style = getComputedStyle(element)
-          return { fontSize: style.fontSize, fontWeight: style.fontWeight }
+          return {
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+            letterSpacing: style.letterSpacing
+          }
         })
       const previewRows = document.querySelector('.native-chat-activity-preview-rows')
       assertExists(previewRows, '.native-chat-activity-preview-rows')
+      const markdown = document.querySelector(
+        '[data-showcase-section="prose"] .native-chat-markdown'
+      )
+      assertExists(markdown, '.native-chat-markdown')
+      const heading = document.createElement('h2')
+      heading.textContent = '排版标题'
+      markdown.prepend(heading)
+      const headingStyle = getComputedStyle(heading)
+      const headingMetrics = {
+        fontSize: headingStyle.fontSize,
+        letterSpacing: headingStyle.letterSpacing
+      }
+      heading.remove()
       return {
         canvas,
         summaryTextNodes,
+        heading: headingMetrics,
         previewRowsMaxHeight: getComputedStyle(previewRows).maxHeight,
         body: pick('[data-showcase-section="prose"] p'),
         strong: pick('[data-showcase-section="prose"] strong'),
@@ -159,39 +185,61 @@ try {
     const bodyRatio = px(metrics.body.lineHeight) / px(metrics.body.fontSize)
     assert.ok(bodyRatio >= 1.6 && bodyRatio <= 1.65, `body line-height ratio ${bodyRatio}`)
     assert.equal(metrics.body.fontWeight, '400')
+    assertClose(px(metrics.body.letterSpacing), -0.154, 'body tracking')
+    assert.ok(metrics.body.fontFamily.startsWith('"SF Pro Text"'))
+    assert.ok(metrics.body.fontFamily.includes('"PingFang SC"'))
+    assert.ok(metrics.body.fontFamily.includes('"Hiragino Sans GB"'))
+    assert.equal(metrics.body.webkitFontSmoothing, 'antialiased')
+    assert.equal(metrics.body.textRendering, 'optimizelegibility')
     assert.equal(metrics.strong.fontWeight, '700')
+    assertClose(
+      px(metrics.heading.letterSpacing),
+      px(metrics.heading.fontSize) * -0.015,
+      'heading tracking'
+    )
 
-    assert.equal(metrics.inlineCode.fontSize, '12px')
+    assertClose(px(metrics.inlineCode.fontSize), 12.32, 'inline code size')
+    assertClose(px(metrics.inlineCode.lineHeight), 16.632, 'inline code line height')
     assert.equal(metrics.inlineCode.fontWeight, '400')
-    assert.equal(metrics.inlineCode.borderTopWidth, '1px')
-    assert.match(metrics.inlineCode.borderTopColor, /rgba?\([^)]*,\s*0\)|transparent/)
+    assert.equal(metrics.inlineCode.borderTopWidth, '0px')
     assert.equal(metrics.inlineCode.borderRadius, '4px')
-    assert.equal(metrics.inlineCode.padding, '1.2px 4.2px')
+    assert.equal(metrics.inlineCode.padding, '1.232px 4.312px')
     assert.ok(
       metrics.inlineCode.height < metrics.listItemHeight,
       'inline code chip must not stretch the prose line box'
     )
 
     assert.equal(metrics.summary.fontSize, '13px')
+    assert.equal(metrics.summary.lineHeight, '19px')
     assert.equal(metrics.summary.fontWeight, '400')
+    assertClose(px(metrics.summary.letterSpacing), -0.065, 'summary tracking')
     assert.deepEqual(
-      new Set(metrics.summaryTextNodes.map((entry) => `${entry.fontSize}/${entry.fontWeight}`)),
-      new Set(['13px/400'])
+      new Set(
+        metrics.summaryTextNodes.map(
+          (entry) => `${entry.fontSize}/${entry.fontWeight}/${entry.letterSpacing}`
+        )
+      ),
+      new Set(['13px/400/-0.065px'])
     )
-    assert.equal(metrics.previewRowsMaxHeight, '62px')
+    assert.equal(metrics.previewRowsMaxHeight, '63.5px')
 
-    assert.equal(metrics.previewThought.fontSize, '12px')
-    assert.equal(metrics.previewThought.lineHeight, '18px')
+    assert.equal(metrics.previewThought.fontSize, '12.5px')
+    assert.equal(metrics.previewThought.lineHeight, '18.5px')
     assert.equal(metrics.previewThought.fontWeight, '400')
-    assert.equal(metrics.previewCommand.fontSize, '11.5px')
+    assert.equal(metrics.previewCommand.fontSize, '12px')
+    assert.equal(metrics.previewCommand.lineHeight, '17.5px')
     assert.equal(metrics.previewCommand.fontWeight, '400')
-    assert.equal(metrics.previewRead.fontSize, '12px')
+    assert.equal(metrics.previewCommand.textRendering, 'optimizelegibility')
+    assert.equal(metrics.previewRead.fontSize, '12.5px')
+    assert.equal(metrics.previewRead.lineHeight, '18.5px')
     assert.equal(metrics.previewRead.fontWeight, '400')
 
-    assert.equal(metrics.expandedRow.fontSize, '12px')
-    assert.equal(metrics.expandedRow.lineHeight, '18px')
+    assert.equal(metrics.expandedRow.fontSize, '12.5px')
+    assert.equal(metrics.expandedRow.lineHeight, '18.5px')
     assert.equal(metrics.expandedRow.fontWeight, '400')
-    assert.equal(metrics.expandedTarget.fontSize, '11.5px')
+    assert.equal(metrics.expandedRow.textRendering, 'optimizelegibility')
+    assert.equal(metrics.expandedTarget.fontSize, '12px')
+    assert.equal(metrics.expandedTarget.lineHeight, '17.5px')
     assert.equal(metrics.expandedTarget.fontWeight, '400')
 
     const sizes = [
@@ -201,11 +249,19 @@ try {
       px(metrics.previewCommand.fontSize)
     ]
     assert.ok(sizes.every((size, index) => index === 0 || sizes[index - 1] > size))
-    assert.ok(contrast(metrics.body.color, metrics.canvas, metrics.canvas) >= 7)
+    assert.equal(px(metrics.previewThought.fontSize) - px(metrics.previewCommand.fontSize), 0.5)
+    assert.ok(
+      contrast(metrics.body.color, metrics.canvas, metrics.canvas) >= 7,
+      `${mode} body contrast`
+    )
     assert.ok(contrast(metrics.summary.color, metrics.canvas, metrics.canvas) >= 4.5)
     assert.ok(
       contrast(metrics.inlineCode.color, metrics.inlineCode.backgroundColor, metrics.canvas) >= 4.5
     )
+    if (mode === 'light') {
+      const [r, g, b] = parseColor(metrics.body.color).channels
+      assert.ok(r > g && g > b, `light body should be warm charcoal, got ${metrics.body.color}`)
+    }
   }
 
   await render(
@@ -223,7 +279,9 @@ try {
     const labelStyle = label ? getComputedStyle(label) : rowStyle
     return {
       rowFontSize: rowStyle.fontSize,
+      rowLineHeight: rowStyle.lineHeight,
       rowFontWeight: rowStyle.fontWeight,
+      rowLetterSpacing: rowStyle.letterSpacing,
       labelFontSize: labelStyle.fontSize,
       labelFontWeight: labelStyle.fontWeight
     }
@@ -231,7 +289,9 @@ try {
   console.log('== thinking summary ==')
   console.log(thinking)
   assert.equal(thinking.rowFontSize, '13px')
+  assert.equal(thinking.rowLineHeight, '19px')
   assert.equal(thinking.rowFontWeight, '400')
+  assertClose(px(thinking.rowLetterSpacing), -0.065, 'thinking summary tracking')
   assert.equal(thinking.labelFontSize, '13px')
   assert.equal(thinking.labelFontWeight, '400')
 
