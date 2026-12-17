@@ -27,7 +27,14 @@ export type HostAvailableMemorySource = 'memory-pressure' | 'proc-meminfo' | 'fr
 export type AppMemory = UsageValues & {
   main: UsageValues
   renderer: UsageValues
+  /** Every non-main, non-renderer app process; kept for clients that predate the breakdown. */
   other: UsageValues
+  /** GPU/helper-process breakdown of `other`; absent from older hosts. */
+  gpu?: UsageValues
+  /** Utility, Network and other Chromium helper processes in `other`; absent from older hosts. */
+  backgroundServices?: UsageValues
+  /** tavro-rust engine children in `other`; absent from older hosts. */
+  rustEngines?: UsageValues
   /** Oldest-first memory samples (bytes) for the whole Tavro app; empty before the first snapshot. */
   history: number[]
 }

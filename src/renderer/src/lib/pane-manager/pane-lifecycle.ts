@@ -29,6 +29,10 @@ import { attachInlineImages, detachInlineImages } from './terminal-rendering/pan
 import { installTerminalImeCandidateAnchor } from './terminal-input/terminal-ime-candidate-anchor'
 import { cancelPendingTerminalViewportPresents } from './terminal-rendering/pane-viewport-present'
 import { releaseReplayGuardsForDisposedTerminal } from '@/components/terminal-pane/snapshots/replay-guard'
+import {
+  attachTerminalCursorBlinkSuspension,
+  detachTerminalCursorBlinkSuspension
+} from './pane-focus/pane-cursor-blink-suspension'
 
 import './pane-dom-creation'
 
@@ -52,6 +56,7 @@ export function openTerminal(
   } = pane
 
   terminal.open(xtermContainer)
+  attachTerminalCursorBlinkSuspension(terminal)
   // Pane-level tooltips reach the true corner; terminal.element sits inside xterm padding.
   container.appendChild(linkTooltip)
 
@@ -230,6 +235,7 @@ export function disposePane(
     // Drop renderer selection state before a recovery remount replaces the surface.
     pane.terminal.clearSelection()
   } catch {}
+  detachTerminalCursorBlinkSuspension(pane.terminal)
   try {
     pane.terminal.dispose()
   } catch {}

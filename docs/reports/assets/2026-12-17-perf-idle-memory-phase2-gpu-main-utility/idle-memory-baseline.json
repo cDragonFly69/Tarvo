@@ -1,0 +1,271 @@
+{
+  "benchmark": "tavro-idle-memory",
+  "root": "/tmp/tavro-idle-baseline",
+  "generatedAt": "2026-12-17T10:08:17.343Z",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 14,
+    "loadavg": [6.1, 12.72, 21.39]
+  },
+  "build": null,
+  "rendererProbe": {
+    "windowInactive": true,
+    "runningAnimations": 0,
+    "visibilityState": "visible"
+  },
+  "samples": [
+    {
+      "at": "2026-12-17T10:08:04.965Z",
+      "roles": {
+        "main": 280,
+        "renderer": 263,
+        "gpu": 462,
+        "backgroundServices": 62.3,
+        "rustEngines": 14.5
+      },
+      "processes": [
+        {
+          "pid": 9999,
+          "type": "Browser",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 280
+        },
+        {
+          "pid": 10014,
+          "type": "GPU",
+          "serviceName": "GPU",
+          "name": null,
+          "footprintMb": 462
+        },
+        {
+          "pid": 10015,
+          "type": "Utility",
+          "serviceName": "network.mojom.NetworkService",
+          "name": "Network Service",
+          "footprintMb": 8.3
+        },
+        {
+          "pid": 10027,
+          "type": "Tab",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 263
+        },
+        {
+          "pid": 10032,
+          "type": "Utility",
+          "serviceName": "node.mojom.NodeService",
+          "name": "Tavro chat reader",
+          "footprintMb": 54
+        }
+      ],
+      "mainHeapUsedMb": 109.1,
+      "mainHeapTotalMb": 145.6
+    },
+    {
+      "at": "2026-12-17T10:08:08.067Z",
+      "roles": {
+        "main": 280,
+        "renderer": 263,
+        "gpu": 462,
+        "backgroundServices": 62.3,
+        "rustEngines": 14.5
+      },
+      "processes": [
+        {
+          "pid": 9999,
+          "type": "Browser",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 280
+        },
+        {
+          "pid": 10014,
+          "type": "GPU",
+          "serviceName": "GPU",
+          "name": null,
+          "footprintMb": 462
+        },
+        {
+          "pid": 10015,
+          "type": "Utility",
+          "serviceName": "network.mojom.NetworkService",
+          "name": "Network Service",
+          "footprintMb": 8.3
+        },
+        {
+          "pid": 10027,
+          "type": "Tab",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 263
+        },
+        {
+          "pid": 10032,
+          "type": "Utility",
+          "serviceName": "node.mojom.NodeService",
+          "name": "Tavro chat reader",
+          "footprintMb": 54
+        }
+      ],
+      "mainHeapUsedMb": 109.5,
+      "mainHeapTotalMb": 145.6
+    },
+    {
+      "at": "2026-12-17T10:08:11.120Z",
+      "roles": {
+        "main": 280,
+        "renderer": 263,
+        "gpu": 462,
+        "backgroundServices": 62.3,
+        "rustEngines": 14.5
+      },
+      "processes": [
+        {
+          "pid": 9999,
+          "type": "Browser",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 280
+        },
+        {
+          "pid": 10014,
+          "type": "GPU",
+          "serviceName": "GPU",
+          "name": null,
+          "footprintMb": 462
+        },
+        {
+          "pid": 10015,
+          "type": "Utility",
+          "serviceName": "network.mojom.NetworkService",
+          "name": "Network Service",
+          "footprintMb": 8.3
+        },
+        {
+          "pid": 10027,
+          "type": "Tab",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 263
+        },
+        {
+          "pid": 10032,
+          "type": "Utility",
+          "serviceName": "node.mojom.NodeService",
+          "name": "Tavro chat reader",
+          "footprintMb": 54
+        }
+      ],
+      "mainHeapUsedMb": 109.9,
+      "mainHeapTotalMb": 145.6
+    },
+    {
+      "at": "2026-12-17T10:08:14.214Z",
+      "roles": {
+        "main": 280,
+        "renderer": 263,
+        "gpu": 462,
+        "backgroundServices": 62.3,
+        "rustEngines": 14.5
+      },
+      "processes": [
+        {
+          "pid": 9999,
+          "type": "Browser",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 280
+        },
+        {
+          "pid": 10014,
+          "type": "GPU",
+          "serviceName": "GPU",
+          "name": null,
+          "footprintMb": 462
+        },
+        {
+          "pid": 10015,
+          "type": "Utility",
+          "serviceName": "network.mojom.NetworkService",
+          "name": "Network Service",
+          "footprintMb": 8.3
+        },
+        {
+          "pid": 10027,
+          "type": "Tab",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 263
+        },
+        {
+          "pid": 10032,
+          "type": "Utility",
+          "serviceName": "node.mojom.NodeService",
+          "name": "Tavro chat reader",
+          "footprintMb": 54
+        }
+      ],
+      "mainHeapUsedMb": 110.3,
+      "mainHeapTotalMb": 145.6
+    },
+    {
+      "at": "2026-12-17T10:08:17.341Z",
+      "roles": {
+        "main": 259,
+        "renderer": 246,
+        "gpu": 462,
+        "backgroundServices": 56.3,
+        "rustEngines": 14.5
+      },
+      "processes": [
+        {
+          "pid": 9999,
+          "type": "Browser",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 259
+        },
+        {
+          "pid": 10014,
+          "type": "GPU",
+          "serviceName": "GPU",
+          "name": null,
+          "footprintMb": 462
+        },
+        {
+          "pid": 10015,
+          "type": "Utility",
+          "serviceName": "network.mojom.NetworkService",
+          "name": "Network Service",
+          "footprintMb": 8.3
+        },
+        {
+          "pid": 10027,
+          "type": "Tab",
+          "serviceName": null,
+          "name": null,
+          "footprintMb": 246
+        },
+        {
+          "pid": 10032,
+          "type": "Utility",
+          "serviceName": "node.mojom.NodeService",
+          "name": "Tavro chat reader",
+          "footprintMb": 48
+        }
+      ],
+      "mainHeapUsedMb": 80.6,
+      "mainHeapTotalMb": 89.4
+    }
+  ],
+  "medianFootprintMb": {
+    "main": 280,
+    "renderer": 263,
+    "gpu": 462,
+    "backgroundServices": 62,
+    "rustEngines": 15
+  }
+}

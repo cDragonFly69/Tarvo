@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/perf-idle-memory-phase2-gpu-main-utility
+
+
+ Test Files  15 passed (15)
+      Tests  52 passed (52)
+   Start at  18:15:28
+   Duration  1.01s (transform 44%, environment 16%, import 15%, setup 12%, tests 11%, worker 2%)
+
+    Isolate  10 workers spawned · ~95ms startup each (spawn + environment, per file)
+             at least ~381ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,46 @@
+{
+  "benchmark": "tavro-utility-heap-policy",
+  "generatedAt": "2026-12-17T10:12:18.615Z",
+  "candidateExecArgv": ["--js-flags=--max-old-space-size=512 --max-semi-space-size=8 --expose_gc"],
+  "idleGcDelayMs": 10000,
+  "results": [
+    {
+      "mode": "baseline",
+      "samples": [
+        {
+          "phase": "after-load",
+          "footprintMb": 228,
+          "heapLimitMb": 4192,
+          "usedHeapMb": 157,
+          "totalHeapMb": 207
+        },
+        {
+          "phase": "after-14s",
+          "footprintMb": 228
+        }
+      ]
+    },
+    {
+      "mode": "candidate",
+      "samples": [
+        {
+          "phase": "after-load",
+          "footprintMb": 201,
+          "heapLimitMb": 536,
+          "usedHeapMb": 157,
+          "totalHeapMb": 167
+        },
+        {
+          "phase": "after-idle-gc",
+          "footprintMb": 191,
+          "usedHeapMb": 2,
+          "totalHeapMb": 18
+        },
+        {
+          "phase": "after-14s",
+          "footprintMb": 191
+        }
+      ]
+    }
+  ]
+}

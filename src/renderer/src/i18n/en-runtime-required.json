@@ -1285,6 +1285,19 @@
           "workspaceSpaceFormat": {
             "scanningRepos_one": "Scanning {{scanned}} of {{count}} repo · {{current}}",
             "scanningRepos_other": "Scanning {{scanned}} of {{count}} repos · {{current}}"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU process",
+                    "cd0b1a0da9": "Background services",
+                    "eaff72cc81": "Rust engines"
+                  }
+                }
+              }
+            }
           }
         }
       },
