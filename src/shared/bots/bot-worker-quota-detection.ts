@@ -72,7 +72,7 @@ const QUOTA_PATTERNS: readonly {
     kind: 'balance-insufficient',
     detail: () => 'Insufficient balance',
     pattern:
-      /insufficient[_ ]?balance|balance (?:is )?(?:insufficient|too low)|(?:余额|账户余额|额度)不足/i
+      /insufficient[_ ]?balance|balance (?:is )?(?:insufficient|too low)|(?:\u4f59\u989d|\u8d26\u6237\u4f59\u989d|\u989d\u5ea6)\u4e0d\u8db3/i
   },
   {
     kind: 'insufficient-quota',
@@ -90,7 +90,7 @@ const QUOTA_PATTERNS: readonly {
     detail: (text) =>
       /individual quota reached/i.test(text) ? 'Individual quota reached' : 'Quota exceeded',
     pattern:
-      /individual quota reached|resource_exhausted|quota (?:has been |was |is )?(?:exceeded|exhausted|reached)|quota_exceeded|out of quota|配额(?:已)?(?:用尽|耗尽|达到上限|超限|超出)|额度(?:已)?(?:用尽|耗尽|达到上限)/i
+      /individual quota reached|resource_exhausted|quota (?:has been |was |is )?(?:exceeded|exhausted|reached)|quota_exceeded|out of quota|\u914d\u989d(?:\u5df2)?(?:\u7528\u5c3d|\u8017\u5c3d|\u8fbe\u5230\u4e0a\u9650|\u8d85\u9650|\u8d85\u51fa)|\u989d\u5ea6(?:\u5df2)?(?:\u7528\u5c3d|\u8017\u5c3d|\u8fbe\u5230\u4e0a\u9650)/i
   },
   {
     kind: 'usage-limit',
