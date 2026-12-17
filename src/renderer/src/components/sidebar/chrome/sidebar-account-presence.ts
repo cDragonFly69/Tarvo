@@ -4,6 +4,7 @@ import type {
   RateLimitState
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { isProviderConfigured } from '@/components/status-bar/composition/status-bar-provider-visibility'
 
 export const SIDEBAR_ADD_ACCOUNT_PROVIDERS = [
   'claude',
@@ -24,6 +25,8 @@ type AccountPresenceSettings = Pick<
 type AccountPresenceRateLimits = Partial<
   Pick<
     RateLimitState,
+    | 'claude'
+    | 'codex'
     | 'opencodeGoApiKeyConfigured'
     | 'minimaxCookieConfigured'
     | 'minimaxApiKeyConfigured'
@@ -39,16 +42,34 @@ export type AccountPresenceInput = {
   antigravityAccounts?: AntigravityAccountState | null
 }
 
-/** Whether the user has added at least one account for a provider (saved or configured). */
+// Signed-out system defaults settle as 'unavailable' (Codex) or missing-credentials; placeholders describe another host.
+function hasSignedInSystemDefaultAccount(snapshot: ProviderRateLimits | null | undefined): boolean {
+  if (!isProviderConfigured(snapshot) || snapshot.status === 'idle') {
+    return false
+  }
+  const metadata = snapshot.usageMetadata
+  if (metadata?.ownerNotSetUp !== undefined || metadata?.unverifiableOwner === true) {
+    return false
+  }
+  return metadata?.failureKind !== 'missing-credentials'
+}
+
+/** Whether the user has at least one account for a provider (managed, signed-in system default, saved, or configured). */
 export function providerHasAddedAccounts(
   provider: ProviderRateLimits['provider'],
   { settings, rateLimits, antigravityAccounts }: AccountPresenceInput
 ): boolean {
   switch (provider) {
     case 'codex':
-      return (settings?.codexManagedAccounts?.length ?? 0) > 0
+      return (
+        (settings?.codexManagedAccounts?.length ?? 0) > 0 ||
+        hasSignedInSystemDefaultAccount(rateLimits?.codex)
+      )
     case 'claude':
-      return (settings?.claudeManagedAccounts?.length ?? 0) > 0
+      return (
+        (settings?.claudeManagedAccounts?.length ?? 0) > 0 ||
+        hasSignedInSystemDefaultAccount(rateLimits?.claude)
+      )
     case 'antigravity':
       return (antigravityAccounts?.accounts?.length ?? 0) > 0
     case 'opencode-go':
