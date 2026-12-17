@@ -10,6 +10,7 @@ const args = process.argv.slice(3)
 const path = args.at(-1) ?? ''
 const roots = (process.env.TAVRO_TEST_ROOT_PATHS ?? '').split(':')
 const overrides = JSON.parse(process.env.TAVRO_TEST_OWNER_OVERRIDES ?? '{}')
+const aclPaths = (process.env.TAVRO_TEST_LS_ACL_PATHS ?? '').split(':')
 
 function ownerFor(stat) {
   if (Object.hasOwn(overrides, path)) return overrides[path]
@@ -39,6 +40,10 @@ function permString(mode) {
 
 if (tool === 'stat') {
   if (process.env.TAVRO_TEST_STAT_UNAVAILABLE === '1' || args[0] !== '-c' || args[1] !== '%f %a %u') process.exit(1)
+  if (process.env.TAVRO_TEST_STAT_RAW_PATH === path && process.env.TAVRO_TEST_STAT_RAW_META) {
+    process.stdout.write(process.env.TAVRO_TEST_STAT_RAW_META + '\\n')
+    process.exit(0)
+  }
   let stat
   try { stat = lstatSync(path) } catch { process.exit(1) }
   let hex = stat.mode.toString(16)
@@ -52,7 +57,7 @@ if (tool === 'stat') {
   if (args[0] !== '-ldn') process.exit(1)
   let stat
   try { stat = lstatSync(path) } catch { process.exit(1) }
-  const suffix = process.env.TAVRO_TEST_LS_SUFFIX === '1' ? '.' : ''
+  const suffix = (process.env.TAVRO_TEST_LS_SUFFIX === '1' ? '.' : '') + (aclPaths.includes(path) ? '+' : '')
   process.stdout.write(permString(stat.mode) + suffix + ' 1 ' + ownerFor(stat) + ' ' + stat.gid + ' 0 Jan 1 00:00 ' + path + '\\n')
 } else {
   process.exit(1)
@@ -65,10 +70,11 @@ function shellQuote(value: string): string {
 
 export type TavrodLinuxHomeShellFixture = {
   root: string
+  runUserRoot: string
   varTmp: string
   tmp: string
   missingHome: string
-  run(command: string, env?: NodeJS.ProcessEnv): string
+  run(command: string, env?: NodeJS.ProcessEnv, cwd?: string): string
   cleanup(): void
 }
 
@@ -76,9 +82,11 @@ export type TavrodLinuxHomeShellFixture = {
 export function createTavrodLinuxHomeShellFixture(): TavrodLinuxHomeShellFixture {
   const root = mkdtempSync(join(tmpdir(), 'tavro-linux-home-'))
   const bin = join(root, 'bin')
+  const runUserRoot = join(root, 'run', 'user')
   const varTmp = join(root, 'var-tmp')
   const tmp = join(root, 'tmp')
   mkdirSync(bin)
+  mkdirSync(runUserRoot, { recursive: true })
   mkdirSync(varTmp)
   mkdirSync(tmp)
   chmodSync(varTmp, 0o1777)
@@ -104,13 +112,15 @@ export function createTavrodLinuxHomeShellFixture(): TavrodLinuxHomeShellFixture
   })
   return {
     root,
+    runUserRoot,
     varTmp,
     tmp,
     missingHome: join(root, 'missing-home'),
-    run(command, env = {}) {
+    run(command, env = {}, cwd) {
       return execFileSync('/bin/sh', ['-c', command], {
         encoding: 'utf8',
         env: { ...defaultEnv(), ...env },
+        ...(cwd ? { cwd } : {}),
         stdio: 'pipe'
       })
     },

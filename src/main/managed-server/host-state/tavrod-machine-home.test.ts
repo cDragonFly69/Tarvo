@@ -16,7 +16,11 @@ it.skipIf(process.platform === 'win32')(
     const fallback = join(fixture.varTmp, `tavro-${process.getuid!()}`)
     const command = tavrodMachineHomeProbeCommand(
       host,
-      tavrodLinuxHomeCommand({ varTmp: fixture.varTmp, tmp: fixture.tmp })
+      tavrodLinuxHomeCommand({
+        runUserRoot: fixture.runUserRoot,
+        varTmp: fixture.varTmp,
+        tmp: fixture.tmp
+      })
     )
     const run = (shell: string) => fixture.run(shell, { HOME: home })
     const probe = () => parseTavrodMachineHomeProbe(run(command), host)
