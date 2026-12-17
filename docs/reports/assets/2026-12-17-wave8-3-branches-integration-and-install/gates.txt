@@ -1,0 +1,9 @@
+=== typecheck web ===
+timeout 900 node  --project=config/tsconfig.tc.web.json  8.70s user 2.96s system 361% cpu 3.229 total
+tc_web_exit=0
+=== typecheck node ===
+timeout 900 node  --project=config/tsconfig.node.json  23.07s user 3.69s system 492% cpu 5.439 total
+tc_node_exit=0
+=== typecheck cli ===
+timeout 900 node  --project=config/tsconfig.tc.cli.json  0.37s user 0.61s system 459% cpu 0.214 total
+tc_cli_exit=0

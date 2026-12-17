@@ -1,0 +1,14 @@
+== merge commits (00ac59b5a..HEAD) ==
+d8972b0f7 Merge commit 'd3cac7c11' into cDragonFly69/rust-all-fixes-and-perf-integration
+bae117fde Merge commit '7b01b5121' into cDragonFly69/rust-all-fixes-and-perf-integration
+0d556bb38 Merge commit '57f6a481c' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+== merged source tips ==
+57f6a481c fix(tavrod): prefer persistent fallback roots before runtime dir
+d3cac7c11 fix(native-chat): keep tool file rows muted and markdown file links blue
+5647035bf fix(tavrod): harden Linux fallback home review findings
+7b01b5121 fix(updates): open update center in anchored card and inline settings card
+3f4d02d2d fix(tavrod): fall back to XDG_RUNTIME_DIR and /tmp for Linux homes
+
+== HEAD ==
+d8972b0f78401409f29ee09e6a3d5caa0a0271c2

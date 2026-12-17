@@ -1,0 +1,34 @@
+=== oxfmt --check (26 files) ===
+config/scripts/component-fixtures/verify-tool-file-vs-markdown-links.mjs
+config/scripts/component-fixtures/verify-update-center-inline-popover.mjs
+src/main/managed-server/host-state/tavrod-linux-home.test.ts
+src/main/managed-server/host-state/tavrod-linux-home.ts
+src/main/managed-server/host-state/tavrod-machine-home.test.ts
+src/main/managed-server/host-state/tavrod-machine-home.ts
+src/main/managed-server/testing/tavrod-linux-home-shell.fixture.ts
+src/renderer/src/components/app-rail/AppRailUpdateCenterButton.tsx
+src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx
+src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx
+src/renderer/src/components/native-chat/markdown/native-chat-markdown.css
+src/renderer/src/components/native-chat/tools/diffs/NativeChatDiffCard.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatClassicToolLine.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatToolFileTarget.fixture.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatToolFileTarget.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatToolLine.tsx
+src/renderer/src/components/settings/general/SettingsHomeTop.fixture.tsx
+src/renderer/src/components/settings/general/SettingsHomeTop.test.tsx
+src/renderer/src/components/settings/general/SettingsHomeTop.tsx
+src/renderer/src/components/settings/general/SettingsUpdateCenterCard.tsx
+src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx
+src/renderer/src/components/sidebar/chrome/SidebarToolbar.fixture.tsx
+src/renderer/src/components/sidebar/chrome/SidebarUpdateIconButton.tsx
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx
+src/renderer/src/components/status-bar/updates/UpdateCenterPanel.tsx
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 2ms on 26 files using 14 threads.
+oxfmt_exit=0
+=== oxlint --deny-warnings ===
+oxlint_exit=0
