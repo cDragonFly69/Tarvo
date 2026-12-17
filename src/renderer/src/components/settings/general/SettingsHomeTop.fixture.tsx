@@ -76,7 +76,8 @@ const store = {
 async function openInlineUpdateCenter(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 250))
   const entry = Array.from(frame.querySelectorAll<HTMLButtonElement>('[data-settings-row]')).find(
-    (row) => row.textContent?.includes('更新中心')
+    (row) =>
+      row.textContent?.includes('Downloads & updates') || row.textContent?.includes('更新中心')
   )
   entry?.click()
   await new Promise((resolve) => setTimeout(resolve, 450))

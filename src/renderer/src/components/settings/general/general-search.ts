@@ -239,6 +239,20 @@ type GeneralPaneSearchOptions = {
   includeProjectRuntime?: boolean
 }
 
+export const getGeneralOnboardingSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  targetSectionId: 'general-setup-guide-link',
+  title: translate('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),
+  description: translate(
+    'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
+    'Finish the onboarding checklist for core Tavro workflows.'
+  ),
+  keywords: [
+    translate('auto.hooks.useSettingsNavigationMetadata.ea0b1bc7b8', 'setup guide'),
+    translate('auto.hooks.useSettingsNavigationMetadata.0505d0df29', 'get started with Tavro'),
+    translate('auto.hooks.useSettingsNavigationMetadata.724c440e72', 'getting started')
+  ]
+}))
+
 export function getGeneralPaneSearchEntries(
   options: GeneralPaneSearchOptions = {}
 ): SettingsSearchEntry[] {
@@ -251,7 +265,8 @@ export function getGeneralPaneSearchEntries(
     ...getGeneralEditorSearchEntries(),
     ...getGeneralCliSearchEntries(),
     ...getGeneralUpdateSearchEntries(),
-    ...getGeneralSupportSearchEntries()
+    ...getGeneralSupportSearchEntries(),
+    getGeneralOnboardingSearchEntry()
   ]
 }
 

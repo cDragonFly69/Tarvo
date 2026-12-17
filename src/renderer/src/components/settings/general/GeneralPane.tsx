@@ -36,6 +36,7 @@ import { GeneralSearchResults } from './GeneralSearchResults'
 import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages'
 import { useOpenInMenuDraft } from './OpenInMenuSetting'
 import { SettingsHomeTop } from './SettingsHomeTop'
+import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
 
 export function getDesktopPlatformFromUserAgent(userAgent: string): 'darwin' | 'win32' | 'other' {
   if (userAgent.includes('Mac')) {
@@ -118,7 +119,11 @@ function GeneralPaneView({
   const sourceDefaultsSupported =
     defaultsSupported && (target.kind === 'local' || target.environmentId === sourceRuntimeId)
   if (query.trim() === '' && subPage) {
-    return subPage === 'editor' ? (
+    return subPage === 'setup-guide' ? (
+      <div id="setup-guide">
+        <SettingsSetupGuidePane />
+      </div>
+    ) : subPage === 'editor' ? (
       <GeneralEditorSettingsSection {...props} />
     ) : (
       <GeneralWorkspaceSettingsSection
@@ -310,6 +315,18 @@ function GeneralRootSettings({
           <GeneralSupportSection hasPrecedingSections={false} inline />
         </GeneralUpdateSettingsSection>
       ) : null}
+      <SettingsGroup>
+        <div id="general-setup-guide-link">
+          <SettingsNavigationRow
+            title={t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist')}
+            description={t(
+              'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
+              'Finish the onboarding checklist for core Tavro workflows.'
+            )}
+            onClick={() => onSelectSubPage('setup-guide')}
+          />
+        </div>
+      </SettingsGroup>
     </>
   )
 }

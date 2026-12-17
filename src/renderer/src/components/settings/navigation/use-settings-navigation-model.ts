@@ -12,7 +12,11 @@ import {
   getLinearAgentSkillNavInstallStatus
 } from '@/components/settings/navigation/agent-skill-nav-install-status'
 import { getProjectHostSetupProjectionFromState } from '../../../store/projects/project-host-setup-selector'
-import { getSettingsSectionSearchEntries, rankSettingsSearchItems } from '../search/settings-search'
+import {
+  getSettingsSectionSearchEntries,
+  rankSettingsSearchItems,
+  type SettingsSearchEntry
+} from '../search/settings-search'
 import { deriveNeededSectionIds } from '../page/settings-load-performance'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROW_PRESETS as SCROLLBACK_PRESETS_ROWS } from '../../../../../shared/terminal/replay/terminal-scrollback-policy'
 import type { SettingsStoreModel } from '../page/use-settings-store-model'
@@ -24,6 +28,33 @@ import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-sear
 import { GENERAL_SUB_PAGE_ENTRY_ANCHORS } from '../general/general-setting-anchors'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { translate } from '@/i18n/i18n'
+
+const SETTINGS_NAV_INSTALL_STATUS_PRIORITY: Record<SettingsNavInstallStatus, number> = {
+  'needs-attention': 5,
+  'update-available': 4,
+  installed: 3,
+  'up-to-date': 3,
+  checking: 2,
+  install: 1
+}
+
+export function pickSettingsNavInstallStatus(
+  statuses: readonly (SettingsNavInstallStatus | undefined)[]
+): SettingsNavInstallStatus | undefined {
+  let picked: SettingsNavInstallStatus | undefined
+  let pickedRank = 0
+  for (const status of statuses) {
+    if (!status) {
+      continue
+    }
+    const rank = SETTINGS_NAV_INSTALL_STATUS_PRIORITY[status]
+    if (rank > pickedRank) {
+      picked = status
+      pickedRank = rank
+    }
+  }
+  return picked
+}
 
 export function useSettingsNavigationModel(
   model: SettingsStoreModel,
@@ -130,7 +161,12 @@ export function useSettingsNavigationModel(
   const navSections = useMemo(
     () =>
       baseNavSections.map((section) => {
-        const installStatus = capabilityInstallStatusBySectionId.get(section.id)
+        const installStatus = pickSettingsNavInstallStatus([
+          capabilityInstallStatusBySectionId.get(section.id),
+          ...(section.childIds ?? []).map((childId) =>
+            capabilityInstallStatusBySectionId.get(childId)
+          )
+        ])
         return installStatus ? { ...section, installStatus } : section
       }),
     [baseNavSections, capabilityInstallStatusBySectionId]
@@ -139,6 +175,18 @@ export function useSettingsNavigationModel(
     () => new Map(navSections.map((section) => [section.id, section] as const)),
     [navSections]
   )
+  const childSearchEntriesById = useMemo(() => {
+    const entries = new Map<string, SettingsSearchEntry[]>()
+    for (const section of navSections) {
+      if (!section.childSearchEntries) {
+        continue
+      }
+      for (const [childId, childEntries] of Object.entries(section.childSearchEntries)) {
+        entries.set(childId, childEntries)
+      }
+    }
+    return entries
+  }, [navSections])
   const searchCandidates = useMemo(() => {
     // General sub-page rows carry anchors in descriptors, not in their search entries.
     const generalAnchorByTitle = new Map<string, string>([
@@ -149,11 +197,25 @@ export function useSettingsNavigationModel(
         ([page, anchor]) => [getGeneralSubPageTitle(page, translate), anchor] as const
       )
     ])
-    return buildSettingsSearchResults(navSections, (section, entry) =>
-      section.id === 'general' ? generalAnchorByTitle.get(entry.title) : undefined
-    )
+    return buildSettingsSearchResults(navSections, (section, entry) => {
+      if (section.id === 'general') {
+        return generalAnchorByTitle.get(entry.title)
+      }
+      // Primary child titles are pane-level keywords in Cmd+J; in sidebar search they open the merged pane top.
+      if (
+        !entry.targetSectionId &&
+        section.childSearchEntries?.[section.id]?.[0]?.title === entry.title
+      ) {
+        return section.id
+      }
+      return undefined
+    })
   }, [navSections])
   const getSectionSearchEntries = (sectionId: string) => {
+    const childEntries = childSearchEntriesById.get(sectionId)
+    if (childEntries) {
+      return childEntries
+    }
     const section = navSectionById.get(sectionId)
     return section ? getSettingsSectionSearchEntries(section) : []
   }

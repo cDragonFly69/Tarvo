@@ -20,6 +20,7 @@ export type SettingsNavInstallStatus =
 
 const SETTINGS_NAV_TARGETS = [
   'general',
+  'network-proxy',
   'workspace-cleanup',
   'integrations',
   'accounts',
@@ -140,6 +141,10 @@ export type SettingsNavSection = {
   installStatus?: SettingsNavInstallStatus
   /** A bot's page: its nav row shows the bot's avatar in place of the icon. */
   bot?: Pick<Bot, 'id' | 'name' | 'avatar' | 'hostId'>
+  /** Merged IA entry: available legacy child sections rendered inside this pane. */
+  childIds?: string[]
+  /** Merged IA entry: full search entries for each legacy child, including its title. */
+  childSearchEntries?: Readonly<Record<string, SettingsSearchEntry[]>>
 }
 
 export type SettingsNavGroup = {

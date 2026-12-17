@@ -5,6 +5,7 @@ import {
 } from '../agents/agent-settings-navigation'
 import { cancelSettingsListReveal } from '../section-layout/settings-list-scroll'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
+import { isSettingsIaSectionId } from './settings-ia-layout'
 import { useEffect, useRef, useState } from 'react'
 import type { TavroHooks } from '../../../../../shared/workspace-setup/tavro-yaml-hook-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -179,11 +180,11 @@ export function useSettingsRepoScrollEffects(
         targetId
       )
 
-    // Subsection links clear filters that could hide their rows; pane links retain filtering to force the pane open.
+    // Subsection and merged-page links clear filters that could hide their rows.
     if (
       scrollTargetId &&
       pendingNavSectionId &&
-      scrollTargetId !== pendingNavSectionId &&
+      (scrollTargetId !== pendingNavSectionId || isSettingsIaSectionId(pendingNavSectionId)) &&
       settingsSearchQuery.trim() !== ''
     ) {
       setSettingsSearchQuery('')

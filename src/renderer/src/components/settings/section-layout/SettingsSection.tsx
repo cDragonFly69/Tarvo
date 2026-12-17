@@ -10,6 +10,9 @@ const ActiveSettingsSectionContext = createContext<string | null>(null)
 
 export const ActiveSettingsSectionProvider = ActiveSettingsSectionContext.Provider
 
+// A merged page renders its primary legacy pane inline: no second section id or header.
+export const MergedSettingsParentIdContext = createContext<string | null>(null)
+
 type SettingsSectionProps = {
   id: string
   title: string
@@ -52,6 +55,10 @@ export function SettingsSection({
 }: SettingsSectionProps): React.JSX.Element | null {
   const query = useAppStore((state) => state.settingsSearchQuery)
   const activeFromContext = useContext(ActiveSettingsSectionContext)
+  const mergedParentId = useContext(MergedSettingsParentIdContext)
+  if (mergedParentId === id) {
+    return <>{children}</>
+  }
   const sectionIsActive = isActive ?? activeFromContext === id
   const hasQuery = query.trim() !== ''
   const matchesQuery = !searchEntries || matchesSettingsSearch(query, searchEntries)

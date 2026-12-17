@@ -1476,6 +1476,102 @@
         },
         "hint": "デフォルト行を空欄にすると、システムのプロキシ設定と継承された環境変数を使用します。"
       }
+    },
+    "ia": {
+      "group": {
+        "general": "一般",
+        "agents": "エージェントと AI",
+        "development": "開発と接続",
+        "system": "アカウントとシステム"
+      },
+      "entries": {
+        "general": {
+          "title": "一般",
+          "description": "言語、ワークスペースの既定値、更新とメンテナンス。"
+        },
+        "appearance": {
+          "title": "外観と通知",
+          "description": "テーマ、レイアウト、通知、フローティングワークスペース。"
+        },
+        "chat": {
+          "title": "チャットと入力",
+          "description": "チャットの見た目、動作、入力方法。"
+        },
+        "shortcuts": {
+          "title": "ショートカット",
+          "description": "よく使う操作のキーボードショートカット。"
+        },
+        "agents": {
+          "title": "エージェント",
+          "description": "エージェントの既定値、オーケストレーション、コンピュータ操作、音声、セッション検索。"
+        },
+        "accounts": {
+          "title": "AI プロバイダーアカウント",
+          "description": "Claude、Codex、Antigravity、OpenCode Go、MiniMax、Grok の任意のアカウント切り替えと使用量設定。"
+        },
+        "mcp-servers": {
+          "title": "MCP とプラグイン",
+          "description": "エージェントが使える MCP サーバーとインストール済みの Tavro プラグイン。"
+        },
+        "bots": {
+          "title": "Bots と自動化",
+          "description": "Bots、自動化、スケジュールされたエージェント作業。"
+        },
+        "network-proxy": {
+          "title": "ネットワークとプロキシ",
+          "description": "Tavro のネットワーク要求、管理されたルーティング、アプリ内 CLI ダウンロードのプロキシ設定。"
+        },
+        "git": {
+          "title": "Git とワークスペース",
+          "description": "ソース管理、AI コミット設定、ワークスペースのクリーンアップ。"
+        },
+        "terminal": {
+          "title": "ターミナル",
+          "description": "シェル、ターミナルの外観、保存済みのクイックコマンド。"
+        },
+        "ssh": {
+          "title": "リモートホスト",
+          "description": "SSH ホストとリモート Tavro サーバー。"
+        },
+        "integrations": {
+          "title": "連携とタスクソース",
+          "description": "GitHub、GitLab、タスクソース、接続済みプロバイダーの設定。"
+        },
+        "tavro-account": {
+          "title": "Tavro アカウントと使用量",
+          "description": "アカウントサインイン、統計、使用量、成果物、共有。"
+        },
+        "advanced": {
+          "title": "プライバシーと詳細設定",
+          "description": "権限、診断、詳細な互換性、実験的機能、使用頻度の低いツール。"
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "ネットワークプロキシ",
+        "groupDescription": "Tavro のネットワーク要求、管理ルーティング、ローカルターミナル子プロセスのプロキシ設定。",
+        "cliGroupTitle": "CLI ツール",
+        "cliGroupDescription": "設定されたプロキシを使用して、アプリ内でエージェント CLI をダウンロードしてインストールします。",
+        "cliInstallTitle": "CLI ツールをダウンロード",
+        "cliInstallDescription": "Tavro 内でエージェント CLI をインストールします。手動プロキシを設定すると、ダウンロードとインストーラーが直接使用します。",
+        "keywordCli": "cli",
+        "keywordDownload": "ダウンロード",
+        "keywordInstall": "インストール",
+        "keywordProxy": "プロキシ"
+      },
+      "advanced": {
+        "moreSettingsTitle": "その他の設定",
+        "moreSettingsDescription": "モバイル、内蔵ブラウザー、モバイルエミュレーター"
+      }
+    },
+    "quickEntries": {
+      "title": "クイック操作",
+      "description": "プラグイン、更新センター、診断。",
+      "plugins": "プラグインと拡張機能",
+      "pluginsDescription": "Tavro のプラグインと拡張機能をインストールして管理します。",
+      "updateCenter": "ダウンロードと更新",
+      "updateCenterDescription": "Tavro デスクトップアプリとエージェント CLI の更新を確認します。",
+      "diagnostics": "プライバシーとローカル診断",
+      "diagnosticsDescription": "ローカル診断ファイルをエクスポートし、プライバシーの詳細を確認します。"
     }
   },
   "menu": {
