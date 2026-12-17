@@ -1,3 +1,4 @@
+import { useCodeNavigation } from '@/components/code-mode/code-navigation'
 import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
@@ -105,6 +106,7 @@ export function TitlebarLeftControls({
 }): React.JSX.Element {
   const t = useTranslate()
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
+  const codeNavigation = useCodeNavigation()
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
   const canGoForwardWorktree = useAppStore(canGoForwardWorktreeHistory)
   const leftSidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
@@ -138,7 +140,7 @@ export function TitlebarLeftControls({
     }
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
-  const showHistoryControls = !codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView)
+  const showHistoryControls = !!codeSidebar || shouldShowWorktreeHistoryControls(layout.activeView)
 
   // Windows moves navigation, menu and window controls into the dedicated 34px titlebar row.
   if (hasWindowsNativeTitleBar) {
@@ -242,8 +244,12 @@ export function TitlebarLeftControls({
                 variant="titlebar-navigation"
                 size="icon-xs"
                 className="titlebar-compact-icon"
-                onClick={() => useAppStore.getState().goBackWorktree()}
-                disabled={!canGoBackWorktree}
+                onClick={() =>
+                  codeNavigation
+                    ? codeNavigation.navigate('back')
+                    : useAppStore.getState().goBackWorktree()
+                }
+                disabled={!(codeNavigation?.canGoBack ?? canGoBackWorktree)}
                 ref={backButtonRef}
                 aria-label={t('auto.App.064bd07810', 'Go back')}
               >
@@ -263,8 +269,12 @@ export function TitlebarLeftControls({
                 variant="titlebar-navigation"
                 size="icon-xs"
                 className="titlebar-compact-icon"
-                onClick={() => useAppStore.getState().goForwardWorktree()}
-                disabled={!canGoForwardWorktree}
+                onClick={() =>
+                  codeNavigation
+                    ? codeNavigation.navigate('forward')
+                    : useAppStore.getState().goForwardWorktree()
+                }
+                disabled={!(codeNavigation?.canGoForward ?? canGoForwardWorktree)}
                 ref={forwardButtonRef}
                 aria-label={t('auto.App.cf9099fe98', 'Go forward')}
               >

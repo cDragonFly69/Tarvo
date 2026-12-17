@@ -19,10 +19,13 @@ import {
   type FileAccess,
   type Location
 } from './openidea-document-state'
+import { createFileHistory } from './code-navigation'
 
 export type { Location } from './openidea-document-state'
 
 type Snapshot = {
+  canGoBack: boolean
+  canGoForward: boolean
   tabs: TabsState
   dirty: ReadonlySet<string>
   pending: ReadonlySet<string>
@@ -40,6 +43,8 @@ function fileFor(tabs: TabsState): Tab | undefined {
 export function createDocuments(files: FileAccess, tabs: TabsState) {
   const store = createStore<Snapshot>(() => ({
     tabs,
+    canGoBack: false,
+    canGoForward: false,
     dirty: new Set(),
     pending: new Set(),
     errors: new Map(),
@@ -137,6 +142,8 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
     }
   }
 
+  const history = createFileHistory(fileFor(tabs)?.input.key)
+
   function select(next: TabsState, location?: Location): void {
     const open = openKeys(next)
     const path = fileFor(next)?.input.key
@@ -152,7 +159,14 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
       stale.delete(old)
     }
     const current = path ? documents.get(path) : undefined
-    store.setState({ tabs: next, errors, current, location, loading: !!path && !current })
+    store.setState({
+      ...history.visit(path),
+      tabs: next,
+      errors,
+      current,
+      location,
+      loading: !!path && !current
+    })
     if (path && (!current || stale.has(path)) && !reads.has(path)) {
       stale.delete(path)
       void load(path)
@@ -217,6 +231,14 @@ export function createDocuments(files: FileAccess, tabs: TabsState) {
     store,
     save,
     refresh,
+    navigate(direction: 'back' | 'forward') {
+      const path = history.move(direction)
+      const { tabs } = store.getState()
+      if (!path) {
+        return
+      }
+      select(openTab(tabs, tabs.activePane, { key: path }, { preview: true }).state)
+    },
     start() {
       lifetime = new AbortController()
       select(store.getState().tabs)

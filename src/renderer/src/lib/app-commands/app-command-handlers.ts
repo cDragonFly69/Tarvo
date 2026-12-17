@@ -1,3 +1,4 @@
+import { useCodeNavigation } from '@/components/code-mode/code-navigation'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
@@ -128,27 +129,28 @@ export function createAppCommandHandlers(
         })
       : false
 
+  const navigate = (direction: 'back' | 'forward'): boolean => {
+    const code = useCodeNavigation.getState()
+    const store = useAppStore.getState()
+    const { activeModal } = store
+    if (code) {
+      return (
+        activeModal === 'none' &&
+        claim(`worktree.history.${direction}`, () => code.navigate(direction))
+      )
+    }
+    if (creationLayoutActive || !canNavigateWorktreeHistory({ activeView, activeModal })) {
+      return false
+    }
+    return claim(
+      `worktree.history.${direction}`,
+      direction === 'back' ? store.goBackWorktree : store.goForwardWorktree
+    )
+  }
+
   return new Map<KeybindingActionId, () => boolean>([
-    [
-      'worktree.history.back',
-      () => {
-        const { activeModal } = useAppStore.getState()
-        if (creationLayoutActive || !canNavigateWorktreeHistory({ activeView, activeModal })) {
-          return false
-        }
-        return claim('worktree.history.back', () => useAppStore.getState().goBackWorktree())
-      }
-    ],
-    [
-      'worktree.history.forward',
-      () => {
-        const { activeModal } = useAppStore.getState()
-        if (creationLayoutActive || !canNavigateWorktreeHistory({ activeView, activeModal })) {
-          return false
-        }
-        return claim('worktree.history.forward', () => useAppStore.getState().goForwardWorktree())
-      }
-    ],
+    ['worktree.history.back', () => navigate('back')],
+    ['worktree.history.forward', () => navigate('forward')],
     [
       'sidebar.left.toggle',
       () =>

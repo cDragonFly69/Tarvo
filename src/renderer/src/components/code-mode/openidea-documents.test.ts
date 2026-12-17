@@ -22,6 +22,37 @@ function insert(documents: Documents, text: string): void {
 }
 
 describe('OpenIDEA document ownership', () => {
+  it('replays replaced previews, preserves edits and truncates forward visits on a new branch', async () => {
+    const docs = createDocuments(
+      {
+        read: async () => ({ content: '', signature: 'a' }),
+        write: async () => ({ signature: 'b' })
+      },
+      initialTabsState()
+    )
+    const state = docs.store.getState
+    await loaded(docs)
+    insert(docs, 'draft')
+    docs.open('b.txt', true)
+    docs.open('c.txt', true)
+    docs.navigate('back')
+    expect(state().tabs.panes[state().tabs.activePane].tabs.map((tab) => tab.input.key)).toEqual([
+      path,
+      'b.txt'
+    ])
+    docs.navigate('back')
+    expect(state().current?.state.doc.toString()).toBe('draft')
+    expect(state().canGoBack).toBe(false)
+    docs.navigate('forward')
+    expect(state().canGoForward).toBe(true)
+    docs.open('d.txt')
+    expect(state().canGoForward).toBe(false)
+    docs.navigate('back')
+    const { tabs } = state()
+    const pane = tabs.panes[tabs.activePane]
+    expect(pane.tabs.find((tab) => tab.id === pane.active)?.input.key).toBe('b.txt')
+  })
+
   it('keeps later edits dirty and saves against the accepted CRLF snapshot', async () => {
     const first = Promise.withResolvers<{ signature: string }>()
     const writes: { content: string; signature: string }[] = []
