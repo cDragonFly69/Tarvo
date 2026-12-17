@@ -3868,8 +3868,6 @@
       "monthlyLabel": "Mo"
     },
     "accountSwitcher": {
-      "addShort": "Add account",
-      "refreshShort": "Refresh",
       "active": "Active",
       "settings": "Settings",
       "settingsWithShortcut": "Settings ({{shortcut}})"
