@@ -65,14 +65,15 @@ function renderRun(live: boolean): ReturnType<typeof render> {
 }
 
 describe('NativeChatToolRun', () => {
-  it('collapses live work, exposes details on demand and marks failure', () => {
-    const view = renderRun(true)
+  it.each([true, false])('keeps tool errors in the details (live=%s)', (live) => {
+    const view = renderRun(live)
     const button = view.container.querySelector('button[data-native-chat-tool-run-header]')!
     expect(button.getAttribute('aria-expanded')).toBe('false')
-    expect(button.querySelector('.text-destructive')).not.toBeNull()
-    expect(button.querySelector('.live-activity-focus')).not.toBeNull()
+    expect(button.querySelector('.text-destructive')).toBeNull()
+    expect(Boolean(button.querySelector('.live-activity-focus'))).toBe(live)
     fireEvent.click(button)
     expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(view.container.querySelector('.text-destructive')).not.toBeNull()
     expect(view.container.querySelector('.work-log-scroll-fade')).not.toBeNull()
     fireEvent.click(button)
     expect(button.getAttribute('aria-expanded')).toBe('false')

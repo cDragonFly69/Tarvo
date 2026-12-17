@@ -128,7 +128,7 @@ export function NativeChatAssistantMessageRow({
               (isIntermediateProcess
                 ? thinkingStyle === 'gemini'
                   ? 'text-chat-foreground'
-                  : 'text-chat-foreground-faint'
+                  : 'native-chat-progress-prose text-chat-foreground-faint'
                 : 'text-chat-foreground-strong')
           )}
         >
