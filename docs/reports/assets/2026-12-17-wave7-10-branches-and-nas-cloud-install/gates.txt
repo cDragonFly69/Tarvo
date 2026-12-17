@@ -1,0 +1,35 @@
+== typecheck (web, node, cli) on b1f412887 ==
+config/tsconfig.tc.web.json exit=0
+config/tsconfig.node.json exit=0
+config/tsconfig.tc.cli.json exit=0
+
+== format check (125 changed source/script files) ==
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 125 files using 14 threads.
+oxfmt exit=0
+
+== lint (125 changed source/script files) ==
+oxlint --deny-warnings exit=0 (0 bytes output)
+
+== localization runtime catalog ==
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3094 of 26339 English entries must ship in the boot bundle.
+i18n-runtime exit=0
+
+== focus-read ratchet ==
+Focus-read ratchet OK — 783 read(s).
+focus-read exit=0
+
+== tavro-rust release binary capabilities ==
+native/tavro-rust/target/release/tavro-rust capabilities: implemented=109 unique=109
+out/tavrod-prebuilds/darwin-arm64/bin/tavro-rust capabilities: implemented=109 unique=109
+
+== build outputs ==
+[pnpm run build:desktop:assets] exit=0 (CLI, main, preload, renderer, web, mobile-web)
+[build-tavrod-template --targets linux-x64-glibc,linux-arm64-glibc,darwin-arm64] exit=0
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[build-tavrod-template] ok — 3 targets
+[pnpm run build:rust-runtime] exit=0
+[pnpm run ensure:electron-runtime] exit=0
+[node config/scripts/desktop-distribution/macos/build-mac-local.mjs --dir --arm64 --publish never] exit=0

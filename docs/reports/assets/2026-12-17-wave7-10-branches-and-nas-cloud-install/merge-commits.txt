@@ -1,0 +1,17 @@
+10 merge commits into cDragonFly69/rust-all-fixes-and-perf-integration (base f4524b0c8):
+
+6e3769ce0 Merge commit 'b2fb3eddd' (fix-account-popover-single-scroll-header)
+a06d5011b Merge commit '9fce2f323' (fix-tavrod-start-server-on-host)
+c653b96a0 Merge commit '51db7a315' (feat-tcode-header-back-forward-parity)
+f5320acfb Merge commit '3a6b43161' (polish-timeline-command-and-copy)
+c86d1b3fd Merge commit 'f303035ee' (fix-titlebar-traffic-light-align)
+2887a7e29 Merge commit 'e49dcea51' (fix-clickable-file-link-deep-blue)
+ba3a45b74 Merge commit 'a157bbcf2' (feat-subsession-closed-state-page)
+241901ec1 Merge commit '6a1cce65f' (feat-sidebar-project-popover-consolidate)
+ce21dc34b Merge commit 'ee98dcc5e' (fix-composer-footer-metrics-strip)
+0c2373a08 Merge commit 'ea4c68e28' (feat-worker-handover-banner-and-cleanup)
+
+Follow-up local commits:
+591619775 chore(i18n): sync runtime required catalog after wave7 merges
+0b5436c49 feat(cloud): point packaged auth and relay origins at self-hosted NAS
+b1f412887 fix(tavrod): escape non-ASCII quota regex literals for ASCII server bundle

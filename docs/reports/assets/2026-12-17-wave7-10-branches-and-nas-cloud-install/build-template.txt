@@ -1,0 +1,9 @@
+[verify-packaged-mobile-web-bundle] OK — buildId 639efd138c94c8e4736ea83158223e4a755908e69ea8b0b4400cce6148cf83e5, 220 asset(s), 16584159 bytes
+[build-tavrod] ok — 0.1.0+27624a768e28, 18.95 MB, 11994 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId 639efd138c94c8e4736ea83158223e4a755908e69ea8b0b4400cce6148cf83e5, 220 asset(s), 16584159 bytes
+[build-tavrod] ok — 0.1.0+34362945b774, 18.95 MB, 11994 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId 639efd138c94c8e4736ea83158223e4a755908e69ea8b0b4400cce6148cf83e5, 220 asset(s), 16584159 bytes
+[build-tavrod] ok — 0.1.0+8819a2279863, 18.95 MB, 11994 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod-template] skipping compat target linux-x64-glibc217: linux-x64-glibc217: not built
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[build-tavrod-template] ok — 3 targets

@@ -1,0 +1,16 @@
+== installed app ==
+codesign verify: OK
+version: 1.4.217-local.1797475838463.b1f412887bfe
+/Applications/Tavro.app/Contents/MacOS/Tavro:      Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+tavro-rust capabilities: implemented=109 unique=109
+template manifest: /Applications/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ==
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+== cleanup and running process ==
+installed app copies: /Applications/Tavro.app
+workspace dist: not present (removed)
+running old process (not killed by task): PID 14930 /Applications/Tavro.app/Contents/MacOS/Tavro

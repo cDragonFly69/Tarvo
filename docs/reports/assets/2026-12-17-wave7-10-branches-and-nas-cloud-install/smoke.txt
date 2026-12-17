@@ -1,0 +1,32 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 61ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 9ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 7ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 25ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:52:47
+   Duration  5.26s (transform 69%, import 28%, tests 2%, environment 1%)
+
