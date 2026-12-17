@@ -1029,3 +1029,30 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 凭据同步不得在日志、状态文件或错误信息中输出 `auth.json` 明文；只允许在内容合法、身份一致且刷新时间更新时原子写回，任何解析或写入冲突必须保持原 `auth.json` 不变；源登出删除时需清理隔离副本，隔离副本损坏时从源自愈。
   - 旧会话迁移的来源白名单必须同时拒绝托管账号布局与 WSL UNC 路径；系统默认隔离模式下迁移异常、安全校验失败或无法映射 rollout 时必须 fail-closed，禁止静默回退以 `~/.codex` 启动；AI Vault 与启动准备两条恢复链路都要保持这一约束。
   - CC Switch `codex/system`、原生账号识别与模型目录指纹必须继续解析到同一隔离 `CODEX_HOME`；资源同步必须使用调用方给出的 `sourceCodexHome`，并发创建相同符号链接遇 `EEXIST` 只能接受已指向同一来源的链接，状态文件必须经临时文件原子 rename 写入，禁止直接覆盖。
+
+---
+
+## 十九、侧边栏账号卡片按需显示边界（Sidebar Account Presence）
+
+### BUG-055：侧边栏账号按需显示误隐藏系统默认已登录 Codex / Claude 账号
+
+- **状态**：已修复
+- **分类**：侧边栏账号卡片 / 系统默认账号 / 账号存在性判定 / 用量快照
+- **现象**：用户已登录系统默认 Codex 账号（例如 `c1762035794`，`~/.codex/auth.json` 与隔离 `codex-home/auth.json` 均完好），但 Wave 10 引入「侧边栏账号卡片按需显示」后，该账号从切换账号浮层与侧边栏底部账号卡片中消失；只登录系统默认 Claude 账号且未添加托管账号时同样被隐藏。
+- **根因**：
+  1. `src/renderer/src/components/sidebar/chrome/sidebar-account-presence.ts` 的 `providerHasAddedAccounts` 对 `codex` / `claude` 只检查 `settings.codexManagedAccounts.length > 0` / `settings.claudeManagedAccounts.length > 0`，完全忽略没有 settings 行、只存在于 `rateLimits` / `providers` 中的已登录系统默认账号。只登录系统默认账号时托管列表长度为 0，于是被误判为「无账号」，`filterProvidersWithAddedAccounts` 把对应 provider 从 `providers` 中过滤掉，`hasAccounts` 变为 false，整个底部卡片和浮层分组一起消失。
+  2. 渲染层系统默认登录态与托管账号的字段不同：Codex 已登录时 `rateLimits.codex` 为 `status: 'ok'`（瞬时失败可为 `status: 'error'`，成功时有 `session`/`weekly` 窗口与 `usageMetadata.authProvenance`）；未登录时主进程探测 `auth.json` 缺失后返回 `status: 'unavailable'`、`error: 'Codex not signed in'`，不进入状态栏可见 provider。Claude 已登录时 `rateLimits.claude` 为 `status: 'ok'` 或可恢复的 `status: 'error'`（附带 `usageMetadata.authProvenance: 'system'` / 窗口数据）；未登录时返回 `status: 'unavailable'`、`error: 'No subscription plan — API key billing'`、`usageMetadata.failureKind: 'missing-credentials'`，或 `error: 'Sign in again to use this account.'` 且 `failureKind: 'missing-credentials'`。`ccSwitch.accounts` 的 `account:system` 条目在未登录时也会存在（名称回退为 `ChatGPT` / `Claude`），Claude 的 `systemDefaultEmail` 在零托管账号时也不会填充，因此不能用 accounts 列表判断登录态。
+  3. 旧组件夹具把「零账号」写成「无托管账号但 `rateLimits.codex` 仍是 `status: 'ok'` 的读取快照」，把「无 Claude 账号」写成「无托管账号但 `rateLimits.claude` 是 `status: 'ok'`」，实际上编码了同一误判前提。
+- **修复方案**：
+  - 在 `src/renderer/src/components/sidebar/chrome/sidebar-account-presence.ts` 中把 `AccountPresenceRateLimits` 扩展到 `claude` 与 `codex` 的 `ProviderRateLimits` 快照，并新增 `hasSignedInSystemDefaultAccount`：复用 `status-bar-provider-visibility.ts` 的 `isProviderConfigured` 判定快照已配置，同时排除 `status: 'idle'`、`usageMetadata.failureKind === 'missing-credentials'`、以及远端占位/不可验证快照（`ownerNotSetUp`、`unverifiableOwner`）。
+  - `providerHasAddedAccounts` 的 `codex` / `claude` 分支改为「托管账号数量 > 0 **或** 已登录系统默认账号快照存在」；其余提供商判定保持不变，既无托管账号也无已登录系统默认账号时仍返回 false，隐藏空分组和底部卡片的行为不变。
+  - `use-sidebar-account-switcher.ts` 继续把完整的 `controller?.ownerUsage.rateLimits` 传入过滤；`SidebarAccountSwitcher.tsx`、`SidebarAccountSwitchView.tsx`、`SidebarToolbar.tsx` 和 `buildProviderQuotaAccountMap` 沿用过滤后的 `providers` / `accountsByProvider`，系统默认条目由现有 `HOST_SYSTEM_DEFAULT_USAGE_IDS` 逻辑生成（`codex-system-default` / `claude-system-default`），无需改渲染结构。
+  - 更新 `SidebarToolbar.fixture.tsx`：`accountCardZeroAccounts` 使用未登录的 Codex `unavailable` 快照，`accountCardFilteredPopover` 的 Claude 快照改为未登录 `unavailable` / `missing-credentials`，与真实未登录字段一致；没有新增 Zustand 或 `useSyncExternalStore` selector，零 React #185 风险。
+- **回归测试**：
+  - `src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts`：覆盖 `codexManagedAccounts: []` + 已登录系统默认 Codex 只显示 `codex`、`claudeManagedAccounts: []` + 已登录系统默认 Claude 只显示 `claude`、两者均未登录返回空且全部提供商隐藏，以及 `missing-credentials`、远端占位、不可验证占位和 `idle` 快照不误判为已登录。
+  - 新增 `src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx`：渲染真实 `SidebarAccountSwitcher`，验证零托管账号时系统默认 Codex / Claude 分别显示对应分组标题与 `codex-system-default` / `claude-system-default` 账号卡片；未登录 Codex 不渲染卡片，全部提供商无账号时整个切换器不渲染。
+  - 相关 30 个测试文件 153 项全部通过（含侧边栏目录、`active-session-provider-account-sync.test.ts`、`session-quota-accounts.test.ts`）；Web 类型检查退出 0；改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 通过。详见[交付报告](reports/2026-12-17-fix-sidebar-account-show-system-codex-claude.md)。
+- **重构注意事项**：
+  - Codex / Claude 的账号存在性判定必须同时覆盖托管账号列表与系统默认登录快照，不能只数 `codexManagedAccounts` / `claudeManagedAccounts`；否则只登录系统默认账号的用户会再次失去侧边栏账号卡片和切换入口。
+  - 不要把 `ccSwitch.accounts` 中存在 `account:system` 当作登录证明，也不要依赖 `systemDefaultEmail` 在零托管账号时存在；判定系统默认登录必须读取 `rateLimits.codex` / `rateLimits.claude` 的真实状态字段，并继续排除 `unavailable`、`missing-credentials`、远端占位和 `idle` 快照，保持「真正无账号时隐藏分组与卡片」的边界。
+  - 远端账号主机（SSH / 配对主机 / WSL）仍通过 `ownerUsage.rateLimits` 透传快照，修改侧边栏过滤时不得改用本机 `settings` 代替归属主机的用量状态；新增夹具必须使用与主进程一致的已登录 / 未登录快照形状，防止旧夹具重新固化误判假设。
