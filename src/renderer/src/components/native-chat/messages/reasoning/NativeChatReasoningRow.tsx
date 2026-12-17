@@ -79,7 +79,7 @@ export function NativeChatReasoningRow({
                   className={
                     thinkingStyle === 'gemini'
                       ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
-                      : 'flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint'
+                      : 'flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint'
                   }
                 >
                   <NativeChatThinkingGlyph

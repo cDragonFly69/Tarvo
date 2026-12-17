@@ -2188,3 +2188,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-17 聊天进度对比度
 
 工作摘要不再显示工具错误感叹号，保留展开明细与发送失败重试。进度文字和命令预览随主题增强对比度。见[验证记录与截图](../reports/2026-12-17-chat-progress-contrast.md)。
+
+## 2026-12-17 聊天排版与思考动效
+
+聊天默认正文增至 15px，思考主行改用细线星芒，活动文字连续扫光并保留后台暂停。见[实测记录与截图](../reports/2026-12-17-chat-motion.md)。

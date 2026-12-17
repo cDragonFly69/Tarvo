@@ -1,3 +1,4 @@
+import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
 import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
@@ -6,10 +7,9 @@ import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { ChevronRight, Brain, Wrench } from 'lucide-react'
+import { ChevronRight, Wrench } from 'lucide-react'
 import { cn } from '@/lib/class-names'
-import { getIntlLocale } from '@/i18n/i18n'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
 import {
   isToolCallBlock,
@@ -119,6 +119,7 @@ export function NativeChatToolRun({
   runtimeContext?: RuntimeFileOperationArgs | null
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const thinkingStyle = useNativeChatThinkingStyle()
   const isAntigravity = thinkingStyle === 'gemini'
   // This row owns the language subscription for its tool, diff, and task labels.
@@ -253,9 +254,7 @@ export function NativeChatToolRun({
     : recordedTurnSeconds != null
       ? formatNativeChatDuration(recordedTurnSeconds)
       : durationLabel
-  const liveLabelText = `${runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)}${
-    liveDurationLabel ? ` · ${liveDurationLabel}` : ''
-  }`
+  const liveLabelText = runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)
   const settledDuration = turnIsWorking
     ? formatNativeChatDuration(liveElapsedSeconds)
     : recordedTurnSeconds != null
@@ -268,7 +267,7 @@ export function NativeChatToolRun({
     : t('components.native-chat.status.worked', 'Worked')
   const settledDetail = runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)
   const settledLabelText = `${settledTitle} · ${
-    getIntlLocale().toLowerCase().startsWith('zh')
+    locale.toLowerCase().startsWith('zh')
       ? settledDetail.replace(/^(?:正在|已)/u, '')
       : settledDetail
   }`
@@ -346,18 +345,26 @@ export function NativeChatToolRun({
               icon={
                 live ? (
                   thoughtCount ? (
-                    <Brain aria-hidden className="size-3.5" />
+                    <ThinkingIcon />
                   ) : (
-                    <Wrench aria-hidden className="size-3.5" />
+                    <Wrench aria-hidden strokeWidth={1.7} className="size-4.5" />
                   )
                 ) : undefined
               }
               label={
                 live ? (
-                  <span className="relative inline-block overflow-hidden align-bottom">
-                    {liveLabelText}
-                    <ActivityShimmerOverlay>{liveLabelText}</ActivityShimmerOverlay>
-                  </span>
+                  <>
+                    <span className="relative inline-block overflow-hidden align-bottom">
+                      {liveLabelText}
+                      <ActivityShimmerOverlay>{liveLabelText}</ActivityShimmerOverlay>
+                    </span>
+                    {liveDurationLabel && (
+                      <span className="font-normal text-chat-time tabular-nums">
+                        {' '}
+                        · {liveDurationLabel}
+                      </span>
+                    )}
+                  </>
                 ) : (
                   <span>{settledLabelText}</span>
                 )
