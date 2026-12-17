@@ -9,7 +9,6 @@ import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButto
 import { NativeChatToolFileTarget } from '../lines/NativeChatToolFileTarget'
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
-import { AntigravityFileIcon } from '../../antigravity/AntigravityFileIcon'
 import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolRowVerb } from '../lines/native-chat-tool-line-label'
 import { nativeChatEditFilePatchText } from '../../../../../../shared/native-chat/tools/native-chat-edit-cards'
@@ -187,12 +186,15 @@ export function NativeChatDiffCard({
                   <span className="shrink-0 text-chat-foreground-faint">→</span>
                 </>
               ) : null}
-              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong">
-                <AntigravityFileIcon filePath={file.path} className="size-3.5" />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 bg-transparent text-muted-foreground transition-colors group-hover/diff-card:text-foreground">
+                <FileLanguageIcon
+                  filePath={file.path}
+                  className="size-3.5 text-muted-foreground transition-colors group-hover/diff-card:text-foreground"
+                />
                 <NativeChatToolFileTarget
                   path={file.path}
                   label={nativeChatEditFileBaseName(file.path)}
-                  className="min-w-0 truncate text-chat-foreground-strong"
+                  className="min-w-0 truncate group-hover/diff-card:text-foreground"
                   openable={file.changeKind !== 'deleted'}
                 />
               </span>
@@ -218,11 +220,14 @@ export function NativeChatDiffCard({
                   <span className="shrink-0 text-chat-foreground-faint">→</span>
                 </>
               ) : null}
-              <FileLanguageIcon filePath={file.path} className="size-3.5" />
+              <FileLanguageIcon
+                filePath={file.path}
+                className="size-3.5 text-muted-foreground transition-colors group-hover/diff-card:text-foreground"
+              />
               <NativeChatToolFileTarget
                 path={file.path}
                 label={nativeChatEditFileBaseName(file.path)}
-                className="min-w-0 truncate font-mono text-chat-code text-chat-foreground transition-colors group-hover/diff-card:text-chat-foreground-strong"
+                className="min-w-0 truncate font-mono text-chat-code group-hover/diff-card:text-foreground"
                 // A deleted file has nothing left to open.
                 openable={file.changeKind !== 'deleted'}
               />

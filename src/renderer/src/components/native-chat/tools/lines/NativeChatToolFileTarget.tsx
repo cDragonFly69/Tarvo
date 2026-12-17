@@ -21,7 +21,11 @@ export function NativeChatToolFileTarget({
   if (!onLinkClick) {
     return (
       <>
-        <span className={className} title={path} aria-hidden="true">
+        <span
+          className={cn(className, 'bg-transparent text-muted-foreground')}
+          title={path}
+          aria-hidden="true"
+        >
           {label}
         </span>
         <span className="sr-only">{path}</span>
@@ -37,7 +41,7 @@ export function NativeChatToolFileTarget({
       data-native-chat-file-link
       className={cn(
         className,
-        'cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        'cursor-pointer rounded-sm border-0 bg-transparent no-underline text-muted-foreground transition-colors hover:text-foreground group-hover/tool-target:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       )}
       title={path}
       aria-label={path}
@@ -79,7 +83,7 @@ export function NativeChatToolFilePill({
   icon?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md bg-[rgba(128,128,128,0.08)] px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground dark:bg-white/[0.06] dark:hover:bg-white/10">
+    <span className="group/tool-target inline-flex min-w-0 max-w-full items-center gap-1.5 bg-transparent text-muted-foreground transition-colors hover:text-foreground">
       {icon ?? (
         <FileText aria-hidden="true" className="size-3 shrink-0 opacity-70" strokeWidth={1.5} />
       )}

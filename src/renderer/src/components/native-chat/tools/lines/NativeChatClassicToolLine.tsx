@@ -130,7 +130,7 @@ export function NativeChatClassicToolLine({
           <NativeChatToolFileTarget
             path={label.filePath}
             label={label.target}
-            className={CLASSIC_TARGET_CLASS}
+            className="min-w-0 truncate group-hover/tool-line:text-foreground"
           />
         ) : (label?.target ?? resultPreview) ? (
           <span className={CLASSIC_TARGET_CLASS} title={label?.title ?? resultPreview}>

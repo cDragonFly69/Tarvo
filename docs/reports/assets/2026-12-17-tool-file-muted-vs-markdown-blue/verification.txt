@@ -1,0 +1,156 @@
+== light tool rows ==
+light rest {
+  text: 'bot-item-status-name.ts',
+  color: 'rgb(105, 105, 105)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(105, 105, 105)'
+}
+light hover {
+  text: 'bot-item-status-name.ts',
+  color: 'rgb(10, 10, 10)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(10, 10, 10)'
+}
+light rest {
+  text: 'tmp-review-item176-spec.md',
+  color: 'rgb(105, 105, 105)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(105, 105, 105)'
+}
+light hover {
+  text: 'tmp-review-item176-spec.md',
+  color: 'rgb(10, 10, 10)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(10, 10, 10)'
+}
+== light markdown links ==
+light rest {
+  text: 'bot-item-status-name.ts',
+  href: '/repo/src/bot-item-status-name.ts',
+  color: 'rgb(29, 78, 216)',
+  decoration: 'none'
+}
+light hover {
+  text: 'bot-item-status-name.ts',
+  href: '/repo/src/bot-item-status-name.ts',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  decoration: 'none'
+}
+light rest {
+  text: 'tmp-review-item176-spec.md',
+  href: '/repo/tmp-review-item176-spec.md',
+  color: 'rgb(29, 78, 216)',
+  decoration: 'none'
+}
+light hover {
+  text: 'tmp-review-item176-spec.md',
+  href: '/repo/tmp-review-item176-spec.md',
+  color: 'color(srgb 0.105431 0.268765 0.728765)',
+  decoration: 'none'
+}
+light web link {
+  decoration: 'underline',
+  color: 'color(srgb 0.0364706 0.3 0.610196)'
+}
+== dark tool rows ==
+dark rest {
+  text: 'bot-item-status-name.ts',
+  color: 'rgb(161, 161, 170)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(161, 161, 170)'
+}
+dark hover {
+  text: 'bot-item-status-name.ts',
+  color: 'rgb(242, 242, 247)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(242, 242, 247)'
+}
+dark rest {
+  text: 'tmp-review-item176-spec.md',
+  color: 'rgb(161, 161, 170)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(161, 161, 170)'
+}
+dark hover {
+  text: 'tmp-review-item176-spec.md',
+  color: 'rgb(242, 242, 247)',
+  decoration: 'none',
+  background: 'rgba(0, 0, 0, 0)',
+  borderWidth: '0px',
+  shellBackground: 'rgba(0, 0, 0, 0)',
+  shellBorderWidth: '0px',
+  shellBoxShadow: 'none',
+  shellPaddingInline: '0px',
+  iconColor: 'rgb(242, 242, 247)'
+}
+== dark markdown links ==
+dark rest {
+  text: 'bot-item-status-name.ts',
+  href: '/repo/src/bot-item-status-name.ts',
+  color: 'rgb(96, 165, 250)',
+  decoration: 'none'
+}
+dark hover {
+  text: 'bot-item-status-name.ts',
+  href: '/repo/src/bot-item-status-name.ts',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  decoration: 'none'
+}
+dark rest {
+  text: 'tmp-review-item176-spec.md',
+  href: '/repo/tmp-review-item176-spec.md',
+  color: 'rgb(96, 165, 250)',
+  decoration: 'none'
+}
+dark hover {
+  text: 'tmp-review-item176-spec.md',
+  href: '/repo/tmp-review-item176-spec.md',
+  color: 'color(srgb 0.459635 0.689635 0.975886)',
+  decoration: 'none'
+}
+dark web link {
+  decoration: 'underline',
+  color: 'color(srgb 0.471373 0.688235 0.971373)'
+}
