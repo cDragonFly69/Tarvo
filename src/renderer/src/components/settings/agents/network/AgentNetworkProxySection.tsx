@@ -16,6 +16,7 @@ import { Label } from '../../../ui/label'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { AgentNetworkBypassRulesEditor } from './AgentNetworkBypassRulesEditor'
+import { ProxyCliInstallSection } from './ProxyCliInstallSection'
 import {
   describeProbeRoute,
   proxyErrorText,
@@ -193,7 +194,10 @@ export function AgentNetworkProxySection({
           'socks5',
           'intranet',
           'corporate',
-          'bypass'
+          'bypass',
+          'cli',
+          'download',
+          'install'
         ]}
         className="space-y-4 py-2"
       >
@@ -393,6 +397,7 @@ export function AgentNetworkProxySection({
           bypassValue={settings.httpProxyBypassRules}
           onCommit={(httpProxyBypassRules) => saveProxy({ httpProxyBypassRules })}
         />
+        <ProxyCliInstallSection settings={settings} />
       </SearchableSetting>
     </SettingsGroup>
   )

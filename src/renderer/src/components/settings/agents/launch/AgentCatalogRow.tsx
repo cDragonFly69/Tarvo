@@ -80,6 +80,10 @@ export type AgentCatalogRowProps = {
   chatRuntime?: React.ReactNode
   /** Update for the user's own CLI, shown while a newer release is out. */
   cliUpdate?: React.ReactNode
+  /** In-app CLI download control for an undetected agent on this computer. */
+  cliInstall?: React.ReactNode
+  /** Starts the in-app CLI download from the row's action menu. */
+  onInstallInApp?: () => void
   environmentCheck?: React.ReactNode
   launchChoiceEditor?: (permissionControlRef: React.Ref<HTMLDivElement>) => React.ReactNode
 }
@@ -119,6 +123,8 @@ export function AgentCatalogRow({
   reserveOpensAsSlot = false,
   chatRuntime,
   cliUpdate,
+  cliInstall,
+  onInstallInApp,
   environmentCheck,
   expanded: cmdOpen,
   onExpandedChange: setCmdOpen
@@ -235,6 +241,7 @@ export function AgentCatalogRow({
               </div>
             )
           )}
+          {cliInstall}
           {environmentCheck}
           {cliUpdate}
           <Switch
@@ -272,19 +279,23 @@ export function AgentCatalogRow({
                   : t('auto.components.settings.AgentsPane.5f986a9b92', 'Set as default')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <a
-                  href={homepageUrl}
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                >
-                  {isDetected
-                    ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
-                    : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
-                  <ExternalLink className="ml-auto size-3" />
-                </a>
-              </DropdownMenuItem>
+              {!isDetected && onInstallInApp ? (
+                <DropdownMenuItem onSelect={() => onInstallInApp()}>
+                  {t('settings.agentProxy.cliInstall.installInApp', 'Install in app')}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem asChild>
+                  <a
+                    href={homepageUrl}
+                    target="_blank"
+                    onClick={openAppHttpLinkFromAnchor}
+                    rel="noopener noreferrer"
+                  >
+                    {t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')}
+                    <ExternalLink className="ml-auto size-3" />
+                  </a>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           <AgentRowDetailsToggle

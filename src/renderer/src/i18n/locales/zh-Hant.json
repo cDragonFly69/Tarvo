@@ -2162,6 +2162,54 @@
       "keywordDelay": "延遲",
       "keywordCooldown": "等待",
       "keywordSecurity": "安全性"
+    },
+    "agentProxy": {
+      "cliInstall": {
+        "title": "下載 CLI 工具",
+        "description": "直接在 Tavro 內安裝各代理 CLI。上方設定手動代理後，下載與安裝會直接走該代理，不再跳轉瀏覽器下載網頁。",
+        "proxyActive": "下載將使用 {{proxy}}",
+        "proxyDirect": "未設定手動代理。下載將使用系統網路。",
+        "proxyInvalid": "已儲存的代理位址無法用於 CLI 下載。",
+        "loading": "正在檢查已安裝的 CLI…",
+        "empty": "此平台沒有可用的 CLI 安裝程式。",
+        "notInstalled": "未安裝",
+        "install": "安裝",
+        "reinstall": "重新安裝",
+        "retry": "重試",
+        "cancel": "取消",
+        "installInApp": "應用程式內安裝",
+        "progressLabel": "{{agent}} 下載",
+        "installed": "已安裝",
+        "installedWithVersion": "已安裝 · {{version}}",
+        "phasePreparing": "準備中…",
+        "phaseDownloadingProxy": "正在透過代理下載…",
+        "phaseDownloading": "正在下載…",
+        "downloadingProxyOf": "正在透過代理下載… {{done}} MB / {{total}} MB",
+        "downloadingOf": "正在下載… {{done}} MB / {{total}} MB",
+        "phaseInstallingProxy": "正在透過代理安裝…",
+        "phaseInstalling": "安裝中…",
+        "phaseVerifying": "正在檢查安裝…",
+        "phaseSucceeded": "已安裝",
+        "phaseFailed": "安裝失敗",
+        "phaseCancelled": "已取消",
+        "proxyUrlErrors": {
+          "tooLong": "代理 URL 過長。",
+          "invalid": "請輸入有效的代理 URL。",
+          "unsupportedProtocol": "請使用 http、https、socks5 或 socks5h 代理 URL。",
+          "missingHost": "代理 URL 必須包含主機名稱。",
+          "unsafeCharacters": "代理 URL 包含不支援的字元。"
+        },
+        "errors": {
+          "invalidProxy": "代理位址無效。請檢查上方的網路代理設定後重試。",
+          "unsupportedPlatform": "此平台不支援此 CLI 安裝程式。",
+          "downloadFailed": "下載失敗。請檢查代理與網路後重試。",
+          "installFailed": "安裝程式執行失敗。請查看詳情後重試。",
+          "verificationFailed": "安裝程式已完成，但找不到該 CLI。請檢查 PATH 或重試。",
+          "timedOut": "安裝逾時。請檢查代理後重試。",
+          "cancelled": "已取消安裝。",
+          "unknown": "安裝失敗，請重試。"
+        }
+      }
     }
   },
   "menu": {

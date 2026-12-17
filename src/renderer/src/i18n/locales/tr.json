@@ -2326,6 +2326,54 @@
         "files": "Bu reponun dosyalarından",
         "open": "{{file}} dosyasını aç"
       }
+    },
+    "agentProxy": {
+      "cliInstall": {
+        "title": "CLI araçlarını indir",
+        "description": "Ajan CLI'larını Tavro içinde yükleyin. Yukarıda manuel bir proxy ayarlıysa indirme ve yükleyici onu doğrudan kullanır; tarayıcıda indirme sayfası açılmaz.",
+        "proxyActive": "İndirmeler {{proxy}} üzerinden yapılır",
+        "proxyDirect": "Manuel proxy ayarlı değil. İndirmeler sistem ağını kullanır.",
+        "proxyInvalid": "Kayıtlı proxy adresi CLI indirmeleri için kullanılamaz.",
+        "loading": "Yüklü CLI'lar denetleniyor…",
+        "empty": "Bu platformda kullanılabilir CLI yükleyicisi yok.",
+        "notInstalled": "Yüklü değil",
+        "install": "Yükle",
+        "reinstall": "Yeniden yükle",
+        "retry": "Tekrar dene",
+        "cancel": "İptal",
+        "installInApp": "Uygulama içinde yükle",
+        "progressLabel": "{{agent}} indirmesi",
+        "installed": "Yüklendi",
+        "installedWithVersion": "Yüklendi · {{version}}",
+        "phasePreparing": "Hazırlanıyor…",
+        "phaseDownloadingProxy": "Proxy üzerinden indiriliyor…",
+        "phaseDownloading": "İndiriliyor…",
+        "downloadingProxyOf": "Proxy üzerinden indiriliyor… {{done}} MB / {{total}} MB",
+        "downloadingOf": "İndiriliyor… {{done}} MB / {{total}} MB",
+        "phaseInstallingProxy": "Proxy üzerinden yükleniyor…",
+        "phaseInstalling": "Yükleniyor…",
+        "phaseVerifying": "Yükleme doğrulanıyor…",
+        "phaseSucceeded": "Yüklendi",
+        "phaseFailed": "Yükleme başarısız",
+        "phaseCancelled": "İptal edildi",
+        "proxyUrlErrors": {
+          "tooLong": "Proxy URL'si çok uzun.",
+          "invalid": "Geçerli bir proxy URL'si girin.",
+          "unsupportedProtocol": "http, https, socks5 veya socks5h proxy URL'si kullanın.",
+          "missingHost": "Proxy URL'si bir ana bilgisayar içermelidir.",
+          "unsafeCharacters": "Proxy URL'si desteklenmeyen karakterler içeriyor."
+        },
+        "errors": {
+          "invalidProxy": "Proxy adresi geçersiz. Yukarıdaki ağ proxy ayarlarını kontrol edip tekrar deneyin.",
+          "unsupportedPlatform": "Bu CLI yükleyicisi bu platformda kullanılamıyor.",
+          "downloadFailed": "İndirme başarısız oldu. Proxy ve ağı kontrol edip tekrar deneyin.",
+          "installFailed": "Yükleyici başarısız oldu. Ayrıntıları kontrol edip tekrar deneyin.",
+          "verificationFailed": "Yükleyici tamamlandı ancak CLI bulunamadı. PATH'i kontrol edin veya tekrar deneyin.",
+          "timedOut": "Yükleme zaman aşımına uğradı. Proxy'yi kontrol edip tekrar deneyin.",
+          "cancelled": "Yükleme iptal edildi.",
+          "unknown": "Yükleme başarısız. Tekrar deneyin."
+        }
+      }
     }
   },
   "menu": {

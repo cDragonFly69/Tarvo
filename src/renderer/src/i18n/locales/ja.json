@@ -1374,6 +1374,54 @@
         "files": "このリポジトリのファイルから",
         "open": "{{file}} を開く"
       }
+    },
+    "agentProxy": {
+      "cliInstall": {
+        "title": "CLI ツールをダウンロード",
+        "description": "エージェントの CLI を Tavro 内でインストールします。上で手動プロキシを設定している場合、ダウンロードとインストールはそのプロキシを直接使用し、ブラウザのダウンロードページは開きません。",
+        "proxyActive": "ダウンロードは {{proxy}} を使用します",
+        "proxyDirect": "手動プロキシは設定されていません。ダウンロードはシステムのネットワークを使用します。",
+        "proxyInvalid": "保存されたプロキシアドレスは CLI のダウンロードに使用できません。",
+        "loading": "インストール済みの CLI を確認中…",
+        "empty": "このプラットフォームで利用できる CLI インストーラーはありません。",
+        "notInstalled": "未インストール",
+        "install": "インストール",
+        "reinstall": "再インストール",
+        "retry": "再試行",
+        "cancel": "キャンセル",
+        "installInApp": "アプリ内でインストール",
+        "progressLabel": "{{agent}} のダウンロード",
+        "installed": "インストール済み",
+        "installedWithVersion": "インストール済み · {{version}}",
+        "phasePreparing": "準備中…",
+        "phaseDownloadingProxy": "プロキシ経由でダウンロード中…",
+        "phaseDownloading": "ダウンロード中…",
+        "downloadingProxyOf": "プロキシ経由でダウンロード中… {{done}} MB / {{total}} MB",
+        "downloadingOf": "ダウンロード中… {{done}} MB / {{total}} MB",
+        "phaseInstallingProxy": "プロキシ経由でインストール中…",
+        "phaseInstalling": "インストール中…",
+        "phaseVerifying": "インストールを確認中…",
+        "phaseSucceeded": "インストール済み",
+        "phaseFailed": "インストールに失敗しました",
+        "phaseCancelled": "キャンセルされました",
+        "proxyUrlErrors": {
+          "tooLong": "プロキシ URL が長すぎます。",
+          "invalid": "有効なプロキシ URL を入力してください。",
+          "unsupportedProtocol": "http、https、socks5、または socks5h のプロキシ URL を使用してください。",
+          "missingHost": "プロキシ URL にはホストを含める必要があります。",
+          "unsafeCharacters": "プロキシ URL に使用できない文字が含まれています。"
+        },
+        "errors": {
+          "invalidProxy": "プロキシアドレスが無効です。上記のネットワークプロキシ設定を確認してから再試行してください。",
+          "unsupportedPlatform": "この CLI インストーラーはこのプラットフォームでは利用できません。",
+          "downloadFailed": "ダウンロードに失敗しました。プロキシとネットワークを確認して再試行してください。",
+          "installFailed": "インストーラーに失敗しました。詳細を確認して再試行してください。",
+          "verificationFailed": "インストーラーは完了しましたが、CLI が見つかりませんでした。PATH を確認するか再試行してください。",
+          "timedOut": "インストールがタイムアウトしました。プロキシを確認して再試行してください。",
+          "cancelled": "インストールをキャンセルしました。",
+          "unknown": "インストールに失敗しました。もう一度お試しください。"
+        }
+      }
     }
   },
   "menu": {
