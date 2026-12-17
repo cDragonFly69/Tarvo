@@ -2,10 +2,7 @@ import './native-chat-appearance.css'
 import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import {
-  DEFAULT_NATIVE_CHAT_FONT_SIZE,
-  resolveNativeChatAppearanceSettings
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { resolveNativeChatAppearanceSettings } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { isDefaultAppFontFamily } from '../../../../../shared/app-lifecycle/appearance/app-font-family'
 import { resolveConfiguredTerminalColors } from '../../../../../shared/terminal-themes/terminal-theme-selection'
 import { MATCH_TERMINAL_APP_THEME } from '../../../../../shared/plugins/appearance/plugin-theme-settings'
@@ -51,18 +48,10 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 
 /** The chat's own default face; a chosen chat or IDE font replaces it. */
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
-  '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif'
+  '-apple-system, BlinkMacSystemFont, "PingFang SC", "Inter Variable", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif'
 
-/** Comfortable prose ratio (1.65): 23px at the 14px default, scaled with text size. */
 function nativeChatLineHeightPx(fontSize: number): number {
-  return Math.round((fontSize * 33) / 20)
-}
-
-/** Controls follow text size, retaining the 14px floor at the T3 Code default. */
-function nativeChatUiFontSize(fontSize: number): number {
-  return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE
-    ? Math.max(14, fontSize)
-    : Math.max(12, Math.min(20, fontSize))
+  return Math.round(fontSize * 1.6)
 }
 
 export function usesNativeChatSystemFont(
@@ -195,9 +184,7 @@ export function nativeChatAppearanceStyle(
   const fontSize = matching ? terminalFontSize : appearance.fontSize
   const codeFontSize = matching ? terminalFontSize : appearance.codeFontSize
   // Message text follows the terminal (10-24); labels, controls and spacing stay in the chat's 12-20.
-  const uiFontSize = matching
-    ? Math.max(12, Math.min(20, fontSize))
-    : nativeChatUiFontSize(fontSize)
+  const uiFontSize = Math.max(12, Math.min(20, fontSize))
   const maxWidthPx = width === 'wide' ? 1088 : width === 'full' ? Number.POSITIVE_INFINITY : 864
   const measuredWidth = nativeChatColumnWidthBucket(measuredColumnWidthPx)
   const columnWidthPx = Math.min(

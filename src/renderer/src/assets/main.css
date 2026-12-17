@@ -477,7 +477,7 @@
     transparent 100%
   );
   mask-repeat: no-repeat;
-  animation: live-activity-focus 2.2s steps(12) infinite;
+  animation: live-activity-focus 2.2s linear infinite;
   animation-play-state: var(--visible-animation-state, running);
   will-change: var(--visible-animation-will-change, auto);
 
@@ -490,7 +490,7 @@
 
 @utility live-activity-focus-counter {
   width: 100%;
-  animation: live-activity-focus-counter 2.2s steps(12) infinite;
+  animation: live-activity-focus-counter 2.2s linear infinite;
   animation-play-state: var(--visible-animation-state, running);
   will-change: var(--visible-animation-will-change, auto);
 
@@ -517,14 +517,19 @@
   padding-block: 0.75rem;
 }
 
-[data-work-log],
-[data-native-chat-activity-summary='thinking'],
 .native-chat-progress-prose {
   --chat-foreground-faint: var(--chat-progress-ink);
 }
 
+[data-native-chat-activity-summary][data-native-chat-tool-run-state='live'],
+[data-native-chat-activity-summary='thinking'] {
+  --chat-foreground-faint: var(--chat-activity-ink);
+  font-weight: 500;
+}
+
 /* Live activity preview under the merged summary row; collapses in pure CSS once settled. */
 .native-chat-activity-preview {
+  --chat-foreground-faint: var(--chat-preview-ink);
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
@@ -546,7 +551,9 @@
 
 .native-chat-activity-preview-rows {
   display: flex;
-  max-height: calc(3 * 1.48 * var(--text-chat-preview, 0.78125rem) + 0.5rem);
+  max-height: calc(
+    3 * var(--text-chat-preview--line-height) * var(--text-chat-preview, 0.875rem) + 0.5rem
+  );
   flex-direction: column;
   overflow: hidden;
   padding-block: 0.25rem;
@@ -623,13 +630,12 @@
   --text-settings-heading--line-height: 1.4;
   --text-chat-code: 0.75rem;
   --text-chat-code--line-height: calc(1 / 0.75);
-  /* Activity tiers under 14px prose: 13px summary, 12.5px preview, 12px mono command. */
-  --text-chat-summary: 0.8125rem;
-  --text-chat-summary--line-height: 1.4615384615;
-  --text-chat-preview: 0.78125rem;
-  --text-chat-preview--line-height: 1.48;
-  --text-chat-command: 0.75rem;
-  --text-chat-command--line-height: 1.4583333333;
+  --text-chat-summary: 0.875rem;
+  --text-chat-summary--line-height: 1.625;
+  --text-chat-preview: 0.875rem;
+  --text-chat-preview--line-height: 1.625;
+  --text-chat-command: 0.8125rem;
+  --text-chat-command--line-height: 1.75;
 }
 
 @theme inline {
@@ -640,6 +646,7 @@
   --color-chat-sheet: var(--chat-sheet);
   --color-chat-foreground: var(--chat-foreground);
   --color-chat-foreground-strong: var(--chat-foreground-strong);
+  --color-chat-time: var(--chat-time-ink);
   --color-chat-foreground-faint: var(--chat-foreground-faint);
   --color-chat-unread: var(--chat-unread);
   --color-chat-user-surface: var(--chat-user-surface);
@@ -1667,7 +1674,10 @@ body[data-modal-overlay-open]
       var(--chat-canvas)
     )
   );
-  --chat-progress-ink: color-mix(in srgb, var(--chat-foreground) 35%, var(--chat-foreground-faint));
+  --chat-progress-ink: color-mix(in srgb, var(--chat-foreground) 62%, var(--chat-foreground-faint));
+  --chat-activity-ink: color-mix(in srgb, var(--chat-foreground) 43%, var(--chat-foreground-faint));
+  --chat-preview-ink: color-mix(in srgb, var(--chat-foreground) 25%, var(--chat-foreground-faint));
+  --chat-time-ink: var(--chat-foreground-faint);
   --chat-user-surface: var(
     --chat-user-message,
     color-mix(in srgb, var(--chat-source-foreground) var(--chat-user-mix), var(--chat-canvas))
