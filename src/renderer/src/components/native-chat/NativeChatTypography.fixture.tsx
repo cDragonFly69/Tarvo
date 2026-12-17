@@ -134,7 +134,7 @@ function Showcase(): React.JSX.Element {
         <NativeChatDisclosureContext.Provider value={store}>
           <section className="grid gap-2" data-showcase-section="prose">
             <div className="text-xs font-medium text-chat-foreground-faint">聊天正文与行内代码</div>
-            <div className="max-w-[42rem] select-text text-sm leading-relaxed text-chat-foreground">
+            <div className="max-w-[42rem] select-text text-sm font-medium leading-relaxed text-chat-foreground-strong">
               <NativeChatMarkdown variant="document" className="text-sm" content={BODY_MARKDOWN} />
             </div>
           </section>

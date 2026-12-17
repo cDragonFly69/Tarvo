@@ -1,9 +1,8 @@
 /* Text steps are ratios of the text size setting, so the tiers scale together. */
 .native-chat-appearance {
-  /* SF Pro Text 14px prose with 1.65 line height (23px default); Orca uses the same 14px prose. */
-  --text-sm: var(--chat-font-size, 0.875rem);
+  --text-sm: var(--chat-font-size, 0.9375rem);
   /* Prose and list items share the line height resolved from text size. */
-  --text-sm--line-height: var(--chat-line-height, 1.65);
+  --text-sm--line-height: var(--chat-line-height, 1.6);
   /* Labels and controls follow the chat's 12-20 range even when message text follows the terminal. */
   --chat-ui-size: var(--chat-ui-font-size, var(--text-sm));
   --text-xs: min(var(--text-sm), calc(var(--chat-ui-size) * 12 / 14));
@@ -11,10 +10,9 @@
   /* Floored so badges stay legible at the smallest setting. */
   --text-3xs: max(9px, calc(var(--chat-ui-size) * 10 / 14));
   --text-chat-code: var(--chat-code-font-size, 0.75rem);
-  /* Activity tiers: 13px summary, 12.5px preview, 12px mono command stay under prose. */
-  --text-chat-summary: min(var(--text-sm), calc(var(--chat-ui-size) * 13 / 14));
-  --text-chat-preview: min(var(--text-sm), calc(var(--chat-ui-size) * 12.5 / 14));
-  --text-chat-command: min(var(--text-sm), calc(var(--chat-ui-size) * 12 / 14));
+  --text-chat-summary: min(var(--text-sm), calc(var(--chat-ui-size) * 14 / 15));
+  --text-chat-preview: var(--text-chat-summary);
+  --text-chat-command: min(var(--text-sm), calc(var(--chat-ui-size) * 13 / 15));
   --ring: var(--chat-focus-ring);
   /* Icons, gaps and row heights scale with the UI text. */
   --spacing: calc(var(--chat-ui-size) / 3.5);
@@ -40,7 +38,7 @@
 
 /* Message prose (paragraphs, lists, quotes) follows Line height without stretching UI chrome. */
 .native-chat-appearance .native-chat-markdown.text-sm {
-  line-height: var(--chat-prose-line-height, var(--chat-line-height, 1.65));
+  line-height: var(--chat-prose-line-height, var(--chat-line-height, 1.6));
 }
 
 .native-chat-markdown pre {
