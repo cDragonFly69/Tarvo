@@ -13,6 +13,7 @@ import type {
 } from '../../../shared/muyu/environment-check/environment-check-types'
 import { probeAiConnectivity, MUYU_AI_ENDPOINTS } from './ai-connectivity'
 import { pickDnsCountryCode, resolveDnsLeak } from './dns-leak'
+import { listBackupSummaries } from './environment-check-backup'
 import { applyEnvironmentFixes } from './environment-check-fix'
 import { publicRoute, resolveEnvironmentRoute } from './environment-route'
 import { resolveProxyIp, readCloudflareTrace } from './ip-geo'
@@ -190,6 +191,7 @@ export async function fixEnvironmentOnce(): Promise<MuyuEnvironmentFixResult> {
         (id) => report.items.find((item) => item.id === id)?.status === 'pass'
       ),
       manualItems: report.items.filter((item) => item.status !== 'pass').map((item) => item.id),
+      backups: await listBackupSummaries(),
       cancelledByUser: outcome.cancelledByUser,
       requiresLogoutOrRestart: outcome.requiresLogoutOrRestart
     }

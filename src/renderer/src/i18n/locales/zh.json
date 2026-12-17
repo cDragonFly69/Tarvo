@@ -32574,7 +32574,19 @@
       },
       "copy": "复制报告",
       "copied": "已复制",
-      "copyFailed": "复制失败"
+      "copyFailed": "复制失败",
+      "restore": "恢复原配置",
+      "restoring": "正在恢复…",
+      "restoreTooltip": "备份于 {{time}} · {{summary}}",
+      "restoreAllCount": "一键恢复全部 ({{count}})",
+      "restoringAll": "正在全部恢复…",
+      "restoreAllConfirmTitle": "确认恢复 {{count}} 项已备份的配置？",
+      "restoreAllConfirmBody": "这会还原一键修复前保存的系统配置，之后手动修改的同类设置也会被替换。",
+      "restoreAllConfirm": "确认恢复",
+      "restoreCancel": "取消",
+      "restoreDone": "已恢复 {{items}} 的原始配置。",
+      "restoreFailed": "无法恢复 {{item}}，备份已保留，可重试。",
+      "restoreFailedGeneric": "恢复原配置失败：{{message}}"
     }
   }
 }

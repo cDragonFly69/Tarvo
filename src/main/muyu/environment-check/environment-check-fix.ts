@@ -17,11 +17,16 @@ import type {
   MuyuEnvironmentCheckReport,
   MuyuEnvironmentSettingsPane
 } from '../../../shared/muyu/environment-check/environment-check-types'
-import { runProcess, type MuyuProcessResult } from './run-process'
-import { REGION_TO_NATION_CODE, ianaTimezoneToWindows } from './timezone-tables'
+import { prepareFixBackups, type EnvironmentBackupDeps } from './environment-check-backup'
+import { planEnvironmentFixMutations } from './environment-check-fix-mutations'
+import {
+  applyDarwinFixes,
+  applyLinuxFixes,
+  applyWindowsFixes
+} from './environment-check-fix-platforms'
+import { runProcess } from './run-process'
 
 const FIX_TIMEOUT_MS = 8_000
-const ADMIN_FIX_TIMEOUT_MS = 60_000
 const IANA_TIMEZONE_RE = /^(?:UTC|[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)+)$/
 
 const MAC_PANES: Record<MuyuEnvironmentSettingsPane, string> = {
@@ -76,27 +81,20 @@ export async function openSystemSettingsPane(pane: MuyuEnvironmentSettingsPane):
   return true
 }
 
-function looksCancelled(output: MuyuProcessResult | null): boolean {
-  if (!output) {
-    return false
-  }
-  const text = `${output.stderr}\n${output.stdout}`.toLowerCase()
-  return (
-    text.includes('user canceled') ||
-    text.includes('user cancelled') ||
-    text.includes('(-128)') ||
-    text.includes('dismissed')
-  )
-}
-
 export type MuyuFixOutcome = {
   cancelledByUser: boolean
   requiresLogoutOrRestart: boolean
 }
 
+export type EnvironmentFixDeps = EnvironmentBackupDeps
+
 export async function applyEnvironmentFixes(
-  report: MuyuEnvironmentCheckReport
+  report: MuyuEnvironmentCheckReport,
+  deps: EnvironmentFixDeps = {}
 ): Promise<MuyuFixOutcome> {
+  const platform = deps.platform ?? process.platform
+  const run = deps.run ?? runProcess
+  const env = deps.env ?? process.env
   const byId = new Map(report.items.map((item) => [item.id, item]))
   const timezoneItem = byId.get('timezone')
   const locationMatchItem = byId.get('location-match')
@@ -129,15 +127,23 @@ export async function applyEnvironmentFixes(
   const fixLanguage = Boolean(
     languageItem && languageItem.status !== 'pass' && languageItem.fixKind === 'auto'
   )
-  const fixLocationServices = Boolean(
-    (locationServicesItem &&
-      locationServicesItem.status !== 'pass' &&
-      locationServicesItem.fixKind === 'auto') ||
-    (locationMatchItem &&
-      locationMatchItem.status !== 'pass' &&
-      locationMatchItem.fixKind === 'auto' &&
-      locationMatchItem.settingsPane === 'location-services')
-  )
+  const locationServiceItems: MuyuEnvironmentCheckItemId[] = []
+  if (
+    locationServicesItem &&
+    locationServicesItem.status !== 'pass' &&
+    locationServicesItem.fixKind === 'auto'
+  ) {
+    locationServiceItems.push('location-services')
+  }
+  if (
+    locationMatchItem &&
+    locationMatchItem.status !== 'pass' &&
+    locationMatchItem.fixKind === 'auto' &&
+    locationMatchItem.settingsPane === 'location-services'
+  ) {
+    locationServiceItems.push('location-match')
+  }
+  const fixLocationServices = locationServiceItems.length > 0
   const targetLocale: MuyuTargetLocale | null = proxyIsMainland
     ? null
     : targetLocaleForCountry(
@@ -145,154 +151,52 @@ export async function applyEnvironmentFixes(
         report.proxyIp?.languages,
         report.local.systemLanguage ?? report.local.systemLocale
       )
-  let cancelledByUser = false
-  let requiresLogoutOrRestart = false
-
-  if (process.platform === 'darwin') {
-    if ((fixRegion || fixLanguage) && targetLocale) {
-      await runProcess({
-        program: '/usr/bin/defaults',
-        args: ['write', 'NSGlobalDomain', 'AppleLocale', targetLocale.appleLocale],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-      await runProcess({
-        program: '/usr/bin/defaults',
-        args: ['write', 'NSGlobalDomain', 'Country', targetLocale.country],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-    }
-    if (fixLanguage && targetLocale) {
-      const result = await runProcess({
-        program: '/usr/bin/defaults',
-        args: [
-          'write',
-          'NSGlobalDomain',
-          'AppleLanguages',
-          '-array',
-          targetLocale.appleLanguageTag
-        ],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-      if (result?.code === 0) {
-        requiresLogoutOrRestart = true
-      }
-    }
-    if (fixTimezone && targetTimezone) {
-      const script = `do shell script "/usr/sbin/systemsetup -settimezone ${targetTimezone} >/dev/null 2>&1 || /bin/ln -sf /usr/share/zoneinfo/${targetTimezone} /etc/localtime" with administrator privileges`
-      const result = await runProcess({
-        program: '/usr/bin/osascript',
-        args: ['-e', script],
-        timeoutMs: ADMIN_FIX_TIMEOUT_MS
-      }).catch(() => null)
-      if (result && result.code === 0) {
-        process.env.TZ = targetTimezone
-      } else if (looksCancelled(result)) {
-        cancelledByUser = true
-      }
-    }
-    return { cancelledByUser, requiresLogoutOrRestart }
+  const mutations = planEnvironmentFixMutations({
+    platform,
+    fixTimezone,
+    fixRegion,
+    fixLanguage,
+    fixLocationServices,
+    locationServiceItems,
+    hasTargetTimezone: targetTimezone !== null,
+    hasTargetLocale: targetLocale !== null
+  })
+  await prepareFixBackups(mutations, deps, {
+    fallbackTimezone: report.local.timezone,
+    fallbackLocale: report.local.systemLocale ?? report.local.systemLanguage
+  })
+  if (platform === 'darwin') {
+    return applyDarwinFixes({
+      fixRegion,
+      fixLanguage,
+      fixTimezone,
+      targetLocale,
+      targetTimezone,
+      run,
+      env
+    })
   }
-
-  if (process.platform === 'win32') {
-    if (fixLocationServices) {
-      await runProcess({
-        program: 'reg.exe',
-        args: [
-          'add',
-          'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location',
-          '/v',
-          'Value',
-          '/t',
-          'REG_SZ',
-          '/d',
-          'Deny',
-          '/f'
-        ],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-    }
-    if (fixRegion && targetLocale) {
-      await runProcess({
-        program: 'reg.exe',
-        args: [
-          'add',
-          'HKCU\\Control Panel\\International\\Geo',
-          '/v',
-          'Name',
-          '/t',
-          'REG_SZ',
-          '/d',
-          targetLocale.country,
-          '/f'
-        ],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-      const nation = REGION_TO_NATION_CODE[targetLocale.country] ?? '244'
-      await runProcess({
-        program: 'reg.exe',
-        args: [
-          'add',
-          'HKCU\\Control Panel\\International\\Geo',
-          '/v',
-          'Nation',
-          '/t',
-          'REG_SZ',
-          '/d',
-          nation,
-          '/f'
-        ],
-        timeoutMs: FIX_TIMEOUT_MS
-      }).catch(() => null)
-    }
-    if (fixTimezone && targetTimezone) {
-      const windowsZone = ianaTimezoneToWindows(targetTimezone)
-      if (windowsZone) {
-        const result = await runProcess({
-          program: 'tzutil.exe',
-          args: ['/s', windowsZone],
-          timeoutMs: FIX_TIMEOUT_MS
-        }).catch(() => null)
-        if (result?.code === 0) {
-          process.env.TZ = targetTimezone
-        }
-      }
-    }
-    return { cancelledByUser, requiresLogoutOrRestart }
+  if (platform === 'win32') {
+    return applyWindowsFixes({
+      fixRegion,
+      fixLocationServices,
+      fixTimezone,
+      targetLocale,
+      targetTimezone,
+      run,
+      env
+    })
   }
-
-  if (fixLocationServices) {
-    await runProcess({
-      program: 'gsettings',
-      args: ['set', 'org.gnome.system.location', 'enabled', 'false'],
-      timeoutMs: FIX_TIMEOUT_MS
-    }).catch(() => null)
-  }
-  if (fixTimezone && targetTimezone) {
-    const result = await runProcess({
-      program: 'timedatectl',
-      args: ['set-timezone', targetTimezone],
-      timeoutMs: ADMIN_FIX_TIMEOUT_MS
-    }).catch(() => null)
-    if (result?.code === 0) {
-      process.env.TZ = targetTimezone
-    } else if (looksCancelled(result)) {
-      cancelledByUser = true
-    }
-  }
-  if ((fixRegion || fixLanguage) && targetLocale) {
-    const result = await runProcess({
-      program: 'localectl',
-      args: ['set-locale', `LANG=${targetLocale.posixLocale}`],
-      timeoutMs: ADMIN_FIX_TIMEOUT_MS
-    }).catch(() => null)
-    if (result?.code === 0) {
-      process.env.LANG = targetLocale.posixLocale
-      requiresLogoutOrRestart = true
-    } else if (looksCancelled(result)) {
-      cancelledByUser = true
-    }
-  }
-  return { cancelledByUser, requiresLogoutOrRestart }
+  return applyLinuxFixes({
+    fixRegion,
+    fixLanguage,
+    fixLocationServices,
+    fixTimezone,
+    targetLocale,
+    targetTimezone,
+    run,
+    env
+  })
 }
 
 export function fixableItemIds(report: MuyuEnvironmentCheckReport): MuyuEnvironmentCheckItemId[] {

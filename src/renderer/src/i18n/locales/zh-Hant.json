@@ -121,7 +121,19 @@
       },
       "copy": "複製報告",
       "copied": "已複製",
-      "copyFailed": "複製失敗"
+      "copyFailed": "複製失敗",
+      "restore": "還原原設定",
+      "restoring": "正在還原…",
+      "restoreTooltip": "備份於 {{time}} · {{summary}}",
+      "restoreAllCount": "一鍵還原全部 ({{count}})",
+      "restoringAll": "正在全部還原…",
+      "restoreAllConfirmTitle": "確認還原 {{count}} 項已備份的設定？",
+      "restoreAllConfirmBody": "這會還原一鍵修復前儲存的系統設定，之後手動修改的同類設定也會被取代。",
+      "restoreAllConfirm": "確認還原",
+      "restoreCancel": "取消",
+      "restoreDone": "已還原 {{items}} 的原始設定。",
+      "restoreFailed": "無法還原 {{item}}，備份已保留，可重試。",
+      "restoreFailedGeneric": "還原原設定失敗：{{message}}"
     }
   },
   "t3Usage": {
