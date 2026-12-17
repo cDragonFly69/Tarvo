@@ -307,7 +307,11 @@ export function ProviderQuotaRing({
         motionEffectClass,
         className
       )}
-      style={{ width: size, height: size, transform: 'translateZ(0)' }}
+      style={{
+        width: size,
+        height: size,
+        ...(motionEffectClass || isFetching ? { transform: 'translateZ(0)' } : {})
+      }}
     >
       <svg
         viewBox={`0 0 ${viewBox} ${viewBox}`}

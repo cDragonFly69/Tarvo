@@ -10,9 +10,24 @@ function block(opening: string): string {
   return css.slice(start, css.indexOf('}', start) + 1)
 }
 
-it('pauses all CSS animations while the window is hidden or unfocused', () => {
+it('pauses all CSS animations and backdrop blur while the window is hidden or unfocused', () => {
   const rule = block('html[data-window-inactive] *')
   expect(rule).toContain('animation-play-state: paused !important')
+  expect(rule).toContain('backdrop-filter: none !important')
+  expect(rule).toContain('-webkit-backdrop-filter: none !important')
+})
+
+it('keeps compositor hints only on elements that are actually moving or visible', () => {
+  expect(block('[data-model-trigger-marquee-track] {')).not.toContain('will-change')
+  expect(
+    block("[data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track] {")
+  ).toContain('will-change: transform')
+  expect(block('.ag-cs-smooth-caret {')).not.toContain('will-change')
+  expect(block(".ag-cs-smooth-caret[data-ag-cs-caret-visible='1'] {")).toContain(
+    'will-change: transform, opacity'
+  )
+  expect(block('.feature-wall-bubble {')).not.toContain('will-change')
+  expect(block('.feature-wall-bubble.in-flight {')).toContain('will-change:')
 })
 
 it('places the reduced-motion override after the shimmer and step-dot rules it disables', () => {

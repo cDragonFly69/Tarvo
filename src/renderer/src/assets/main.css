@@ -265,10 +265,11 @@
 [data-model-trigger-marquee-track] {
   display: inline-block;
   white-space: nowrap;
-  will-change: transform;
 }
 
 [data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track] {
+  /* Only an overflowing, actually moving track earns a compositor layer. */
+  will-change: transform;
   /* Stepped: a smooth marquee keeps the compositor ticking every refresh on an idle composer. */
   animation: model-trigger-marquee var(--marquee-duration, 5.2s) steps(48, end) infinite alternate;
 }
@@ -3394,6 +3395,9 @@ html[data-window-inactive] *,
 html[data-window-inactive] *::before,
 html[data-window-inactive] *::after {
   animation-play-state: paused !important;
+  /* Inactive windows need no live backdrop readback for static glass surfaces. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* Offscreen subtrees pause their loops; spinners drop their animation instead so reveal re-anchors phase. */
@@ -4663,7 +4667,6 @@ html[data-window-inactive] *::after {
   height: 20px;
   border-radius: 1px;
   contain: layout style;
-  will-change: transform, opacity;
   background: var(--chat-foreground-strong, var(--foreground));
   box-shadow: 0 0 6px
     color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 50%, transparent);
@@ -4679,6 +4682,7 @@ html[data-window-inactive] *::after {
 .ag-cs-smooth-caret[data-ag-cs-caret-visible='1'] {
   opacity: 1;
   visibility: visible;
+  will-change: transform, opacity;
   animation: ag-cs-caret-blink 1.05s step-end infinite;
 }
 
@@ -5084,7 +5088,6 @@ html[data-window-inactive] *::after {
   offset-rotate: 0deg;
   offset-distance: 0%;
   pointer-events: none;
-  will-change: offset-distance, opacity, transform;
   transform: translate(-12px, -12px) scale(0.7);
 }
 .feature-wall-bubble svg {
@@ -5093,6 +5096,7 @@ html[data-window-inactive] *::after {
 }
 .feature-wall-bubble.in-flight {
   opacity: 1;
+  will-change: offset-distance, opacity, transform;
   offset-distance: 100%;
   transform: translate(-12px, -12px) scale(1);
   transition:

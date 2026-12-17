@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const harness = vi.hoisted(() => ({
   reads: [] as string[],
@@ -26,7 +26,8 @@ vi.mock('./transcript-filesystem/wsl-transcript-fs-access', () => ({
 
 import {
   clearNativeChatTranscriptCache,
-  readNativeChatTranscriptCached
+  readNativeChatTranscriptCached,
+  TRANSCRIPT_CACHE_IDLE_TTL_MS
 } from './transcript-read-cache'
 
 const MIB = 1024 * 1024
@@ -35,6 +36,11 @@ beforeEach(() => {
   clearNativeChatTranscriptCache()
   harness.reads.length = 0
   harness.sizes.clear()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  clearNativeChatTranscriptCache()
 })
 
 describe('native chat transcript read cache budget', () => {
@@ -56,5 +62,19 @@ describe('native chat transcript read cache budget', () => {
     await readNativeChatTranscriptCached('claude', 'large')
     await readNativeChatTranscriptCached('claude', 'large')
     expect(harness.reads).toEqual(['large'])
+  })
+
+  it('drops an idle transcript cache entry after the idle TTL', async () => {
+    vi.useFakeTimers()
+    harness.sizes.set('/transcripts/idle.jsonl', MIB)
+    await readNativeChatTranscriptCached('claude', 'idle')
+    await Promise.resolve()
+    vi.advanceTimersByTime(TRANSCRIPT_CACHE_IDLE_TTL_MS - 1)
+    await readNativeChatTranscriptCached('claude', 'idle')
+    expect(harness.reads).toEqual(['idle'])
+
+    vi.advanceTimersByTime(TRANSCRIPT_CACHE_IDLE_TTL_MS)
+    await readNativeChatTranscriptCached('claude', 'idle')
+    expect(harness.reads).toEqual(['idle', 'idle'])
   })
 })

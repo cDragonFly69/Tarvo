@@ -3,6 +3,7 @@ import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal
 import { sampleUtilityWorkerHeaps } from './utility-worker-heap-sampler'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { setWorkerLargeSendLog } from '../worker-threads/worker-send-ledger'
+import { UTILITY_WORKER_IDLE_GC_DELAY_MS } from './utility-worker-host-v8-flags'
 import {
   UTILITY_WORKER_RELAY_EXPIRED,
   UTILITY_WORKER_RELAY_HOLD_LIMIT_MS,
@@ -43,6 +44,28 @@ const heaps = sampleUtilityWorkerHeaps(workers, (report) =>
   control.postMessage({ type: 'heap', report })
 )
 
+let idleGcTimer: ReturnType<typeof setTimeout> | undefined
+function collectGarbageWhenIdle(): void {
+  const collect = (globalThis as { gc?: () => void }).gc
+  if (typeof collect !== 'function') {
+    return
+  }
+  try {
+    collect()
+  } catch {
+    // Best-effort trimming; a GC failure must never stop the host.
+  }
+}
+function scheduleIdleGc(): void {
+  clearTimeout(idleGcTimer)
+  idleGcTimer = setTimeout(() => {
+    idleGcTimer = undefined
+    collectGarbageWhenIdle()
+  }, UTILITY_WORKER_IDLE_GC_DELAY_MS)
+  idleGcTimer.unref?.()
+}
+scheduleIdleGc()
+
 function failure(error: unknown): UtilityWorkerFailure {
   const value = error instanceof Error ? error : new Error(String(error))
   const code = 'code' in value && typeof value.code === 'string' ? value.code : undefined
@@ -58,6 +81,18 @@ function hostedEntrySource(filename: string): string {
   return `const { parentPort } = require('node:worker_threads')
 const { serialize } = require('node:v8')
 const post = parentPort.postMessage.bind(parentPort)
+let idleGcTimer
+const scheduleIdleGc = () => {
+  if (typeof globalThis.gc !== 'function') return
+  clearTimeout(idleGcTimer)
+  idleGcTimer = setTimeout(() => {
+    idleGcTimer = undefined
+    try { globalThis.gc() } catch {}
+  }, ${UTILITY_WORKER_IDLE_GC_DELAY_MS})
+  idleGcTimer.unref?.()
+}
+parentPort.on('message', scheduleIdleGc)
+scheduleIdleGc()
 Object.defineProperty(parentPort, 'postMessage', {
   configurable: true,
   writable: true,
@@ -65,10 +100,12 @@ Object.defineProperty(parentPort, 'postMessage', {
     const bytes = serialize(message)
     const owned = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
     post(bytes, owned ? [bytes.buffer] : [])
+    scheduleIdleGc()
   }
 })
 require(${JSON.stringify(filename)})
-post(${JSON.stringify(LOADED)})`
+post(${JSON.stringify(LOADED)})
+scheduleIdleGc()`
 }
 
 function relay(id: number, bytes: Uint8Array, seq?: number): void {
@@ -125,11 +162,14 @@ function host(
   const { id } = request
   ports.set(id, port)
   // Everything but replies waits behind this worker's own held replies, never another worker's.
-  worker.on('message', (bytes: Uint8Array | typeof LOADED) =>
-    bytes === LOADED
-      ? budget.after(id, () => send(port, { type: 'loaded' }))
-      : budget.offer(id, bytes)
-  )
+  worker.on('message', (bytes: Uint8Array | typeof LOADED) => {
+    scheduleIdleGc()
+    if (bytes === LOADED) {
+      budget.after(id, () => send(port, { type: 'loaded' }))
+    } else {
+      budget.offer(id, bytes)
+    }
+  })
   workers.set(id, worker)
   heaps.workersChanged()
   worker.on('error', (error) =>
@@ -146,6 +186,7 @@ function host(
     })
   })
   port.on('message', ({ data }) => {
+    scheduleIdleGc()
     if (data.type === 'post') {
       worker.postMessage(data.message)
     } else {
@@ -164,6 +205,7 @@ function host(
 }
 
 parent.on('message', ({ data, ports: transferred }) => {
+  scheduleIdleGc()
   if (data.type === 'budget') {
     budget.setLimit(data.bytes)
     return

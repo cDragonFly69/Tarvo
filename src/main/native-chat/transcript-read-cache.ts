@@ -30,10 +30,25 @@ const inFlightReads = new InFlightPromiseDedupe<ReadTranscriptResult>()
 let cacheEpoch = 0
 let nextReadOrder = 0
 
-const MAX_CACHE_ENTRIES = 50
+const MAX_CACHE_ENTRIES = 24
 // Count alone permits gigabytes of full transcripts; also cap bytes while retaining the active entry.
 // Parsed transcripts hold object graphs larger than disk bytes, so keep the idle budget modest.
-const MAX_CACHE_BYTES = 48 * 1024 * 1024
+const MAX_CACHE_BYTES = 24 * 1024 * 1024
+// An unused parsed transcript is pure idle cost; clear the cache once no read has touched it this long.
+export const TRANSCRIPT_CACHE_IDLE_TTL_MS = 5 * 60_000
+let idleClearTimer: ReturnType<typeof setTimeout> | undefined
+
+function clearIdleCache(): void {
+  idleClearTimer = undefined
+  cacheEpoch += 1
+  cache.clear()
+}
+
+function scheduleIdleClear(): void {
+  clearTimeout(idleClearTimer)
+  idleClearTimer = setTimeout(clearIdleCache, TRANSCRIPT_CACHE_IDLE_TTL_MS)
+  idleClearTimer.unref?.()
+}
 
 function setCached(key: string, value: CachedTranscript): void {
   cache.delete(key)
@@ -51,6 +66,7 @@ function setCached(key: string, value: CachedTranscript): void {
     totalBytes -= cache.get(oldest)?.bytes ?? 0
     cache.delete(oldest)
   }
+  scheduleIdleClear()
 }
 
 function cacheKey(agent: AgentType, filePath: string): string {
@@ -144,6 +160,8 @@ function isRetryableReadError(result: ReadTranscriptResult): boolean {
 }
 
 export function clearNativeChatTranscriptCache(): void {
+  clearTimeout(idleClearTimer)
+  idleClearTimer = undefined
   cacheEpoch += 1
   inFlightReads.clear()
   cache.clear()

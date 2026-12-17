@@ -137,6 +137,10 @@ export function MetricPair({
   )
 }
 
+function hasAppUsage(values: UsageValues): boolean {
+  return values.cpu > 0 || values.memory > 0
+}
+
 function AppSubRow({ label, values }: { label: string; values: UsageValues }): React.JSX.Element {
   return (
     <div className="px-3 py-1.5 pl-6 flex items-center justify-between gap-2">
@@ -209,11 +213,46 @@ export function AppSection({
             )}
             values={app.renderer}
           />
-          {(app.other.cpu > 0 || app.other.memory > 0) && (
-            <AppSubRow
-              label={t('auto.components.status.bar.ResourceUsageStatusSegment.0f9e50eb07', 'Other')}
-              values={app.other}
-            />
+          {app.gpu && app.backgroundServices && app.rustEngines ? (
+            <>
+              {hasAppUsage(app.gpu) && (
+                <AppSubRow
+                  label={t(
+                    'auto.components.status.bar.resources.popover.resource.usage.metrics.24ba625790',
+                    'GPU process'
+                  )}
+                  values={app.gpu}
+                />
+              )}
+              {hasAppUsage(app.backgroundServices) && (
+                <AppSubRow
+                  label={t(
+                    'auto.components.status.bar.resources.popover.resource.usage.metrics.cd0b1a0da9',
+                    'Background services'
+                  )}
+                  values={app.backgroundServices}
+                />
+              )}
+              {hasAppUsage(app.rustEngines) && (
+                <AppSubRow
+                  label={t(
+                    'auto.components.status.bar.resources.popover.resource.usage.metrics.eaff72cc81',
+                    'Rust engines'
+                  )}
+                  values={app.rustEngines}
+                />
+              )}
+            </>
+          ) : (
+            hasAppUsage(app.other) && (
+              <AppSubRow
+                label={t(
+                  'auto.components.status.bar.ResourceUsageStatusSegment.0f9e50eb07',
+                  'Other'
+                )}
+                values={app.other}
+              />
+            )
           )}
         </div>
       )}

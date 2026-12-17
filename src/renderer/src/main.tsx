@@ -38,11 +38,14 @@ import {
   trackWindowActivationForTerminalDragRegions
 } from './components/terminal-pane/input/focus/regular-terminal-focus-ownership'
 import { installWindowEngagement } from './lib/window-activity/window-engagement'
+import { installWindowIdleMemoryRelease } from './lib/window-activity/window-idle-memory-release'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeWindowEngagement = installWindowEngagement()
 import.meta.hot?.dispose(disposeWindowEngagement)
+const disposeWindowIdleMemoryRelease = installWindowIdleMemoryRelease()
+import.meta.hot?.dispose(disposeWindowIdleMemoryRelease)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
