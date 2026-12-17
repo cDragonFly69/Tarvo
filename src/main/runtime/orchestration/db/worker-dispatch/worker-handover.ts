@@ -21,6 +21,9 @@ export function recordWorkerHandover(
         WHERE dispatch_id = ? AND handover_json IS NULL`
     )
     .run(json, dispatchId)
+  if (result.changes > 0) {
+    this.workerDockSources?.changedDispatch(dispatchId)
+  }
   return result.changes > 0
 }
 
@@ -51,11 +54,15 @@ export function handoverReasonOf(
   >,
   explicit: boolean
 ): WorkerHandover['reason'] {
-  const quota = detectBotWorkerQuotaExhaustion({
-    error: candidate.lastError,
-    reason: candidate.lastFailure,
-    text: candidate.result
-  })
+  const succeeded =
+    candidate.workerState === 'succeeded' || candidate.dispatchStatus === 'completed'
+  const quota =
+    !succeeded &&
+    detectBotWorkerQuotaExhaustion({
+      error: candidate.lastError,
+      reason: candidate.lastFailure,
+      text: candidate.result
+    })
   if (quota) {
     return 'quota-paused'
   }
@@ -82,7 +89,7 @@ export function findItemHandoverCandidate(
     .prepare(
       `SELECT d.id AS dispatchId, d.status AS dispatchStatus, d.last_failure AS lastFailure,
               w.state AS workerState, w.last_error AS lastError, w.handover_json AS handoverJson,
-              t.result AS result
+              t.result AS result, t.status AS taskStatus
          FROM dispatch_contexts d
          LEFT JOIN worker_dispatches w ON w.dispatch_id = d.id
          LEFT JOIN tasks t ON t.id = d.task_id
@@ -98,9 +105,18 @@ export function findItemHandoverCandidate(
     lastError: string | null
     handoverJson: string | null
     result: string | null
+    taskStatus: string | null
   }[]
   for (const row of rows) {
     if (row.dispatchId === excludeDispatchId || row.handoverJson) {
+      continue
+    }
+    // A successful worker is history, even when its result text mentions quota.
+    if (
+      row.workerState === 'succeeded' ||
+      row.dispatchStatus === 'completed' ||
+      row.taskStatus === 'completed'
+    ) {
       continue
     }
     const quota = detectBotWorkerQuotaExhaustion({

@@ -147,6 +147,7 @@ describe('worker-start handover', () => {
       usageLimitContinue: { cancel: cancelContinue }
     } as unknown as Parameters<typeof setStructuredAgentSessionHost>[0])
     vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    const dockChanged = vi.spyOn(db.workerDockSources, 'changedDispatch')
     const replacement = await fixture.startTaskWorker('Replacement task', {
       agent: 'claude',
       supersede: old.dispatchId
@@ -168,6 +169,7 @@ describe('worker-start handover', () => {
     expect(oldWorker?.state).toBe('stopped')
     expect(oldWorker?.handover_json).toBe(JSON.stringify(stored))
     expect(vi.mocked(runtime.closeTerminal)).toHaveBeenCalledWith(old.terminalHandle)
+    expect(dockChanged).toHaveBeenCalledWith(old.dispatchId)
     expect(cancelContinue).toHaveBeenCalledWith({
       sessionId: 'chat-old',
       turnItemId: 'turn-old',
@@ -252,6 +254,60 @@ describe('worker-start handover', () => {
       dispatch: itemDispatch.id
     })
     expect(shown).toMatchObject({ handover: { reason: 'quota-paused' } })
+  })
+
+  it('ignores a succeeded worker whose result text mentions quota', async () => {
+    const fixture = createHandoverFixture()
+    dbs.push(fixture.db)
+    const { db, activeRunId } = fixture
+    const failedTask = db.createTask({ spec: 'Quota failed', runId: activeRunId })
+    const { dispatch: failed } = db.createStartingWorkerDispatch({
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      taskId: failedTask.id,
+      startOptions: {},
+      originRef: 'bot-item:uid-succeeded-skip'
+    })
+    db.failWorkerStart(failed.id, 'turn', 'insufficient_quota')
+    const succeededTask = db.createTask({ spec: 'Succeeded task', runId: activeRunId })
+    const { dispatch: succeeded } = db.createStartingWorkerDispatch({
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      taskId: succeededTask.id,
+      startOptions: {},
+      originRef: 'bot-item:uid-succeeded-skip'
+    })
+    db.markWorkerDispatchReady(succeeded.id)
+    expect(
+      db.settleWorkerReport({
+        taskId: succeededTask.id,
+        dispatchId: succeeded.id,
+        outcome: 'succeeded',
+        result: 'Checked usage limit behavior and quota fallback wording'
+      }).action
+    ).toBe('settled')
+    expect(db.getWorkerDispatch(succeeded.id)?.state).toBe('succeeded')
+    expect(db.findItemHandoverCandidate('bot-item:uid-succeeded-skip')).toMatchObject({
+      dispatchId: failed.id,
+      workerState: 'failed'
+    })
+    // With only a succeeded worker, there is no handover candidate at all.
+    const onlyTask = db.createTask({ spec: 'Only succeeded', runId: activeRunId })
+    const { dispatch: onlySucceeded } = db.createStartingWorkerDispatch({
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      taskId: onlyTask.id,
+      startOptions: {},
+      originRef: 'bot-item:uid-only-succeeded'
+    })
+    db.markWorkerDispatchReady(onlySucceeded.id)
+    db.settleWorkerReport({
+      taskId: onlyTask.id,
+      dispatchId: onlySucceeded.id,
+      outcome: 'succeeded',
+      result: 'Quota reset completed successfully'
+    })
+    expect(db.findItemHandoverCandidate('bot-item:uid-only-succeeded')).toBeNull()
   })
 
   it('rejects conflicting supersede flags and unknown old dispatches', () => {

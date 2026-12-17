@@ -32,12 +32,11 @@ export function WorkerHandoverBanner({
 }): React.JSX.Element {
   const t = useTranslate()
   const target = handover.handedOverTo
+  const title = target.title?.trim() ?? ''
   const name =
-    target.title?.trim() ||
-    target.model?.trim() ||
-    t('bots.handover.replacement', 'Replacement session')
+    title || target.model?.trim() || t('bots.handover.replacement', 'Replacement session')
   const identity = [target.providerLabel ?? target.providerId, target.model, target.effort]
-    .filter((part): part is string => Boolean(part && part !== target.title))
+    .filter((part): part is string => Boolean(part && part !== name && part !== title))
     .join(' · ')
   const reason = workerHandoverReasonLabel(t, handover.reason)
   const icon = target.agent ? (

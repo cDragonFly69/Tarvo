@@ -20,6 +20,7 @@ import {
 import { useBotChatTree } from '../use-bot-chat-tree'
 import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
 import { workerHandoverOpener } from '../worker-handover-open'
+import { subsessionWorkerHandover } from './subsession-handover'
 import './bot-subsession-header.css'
 
 export function SubsessionLifecyclePill({
@@ -227,22 +228,10 @@ export function BotSubsessionUnifiedHeader({
   const origin = useBotSubsessionReturnOrigin(worktreeId)
   const { state, nowMs, keepOpen, environmentId } = useNativeChatWorkerAutoClose({ pane })
   const tree = useBotChatTree(bot)
-  const handover = useMemo(() => {
-    for (const chat of tree.chats) {
-      for (const worker of [...chat.running, ...chat.finished]) {
-        if (!worker.handover) {
-          continue
-        }
-        if (
-          worker.worktreeId === worktreeId ||
-          (pane.sessionId && worker.chatSessionId === pane.sessionId)
-        ) {
-          return worker.handover
-        }
-      }
-    }
-    return null
-  }, [tree.chats, worktreeId, pane.sessionId])
+  const handover = useMemo(
+    () => subsessionWorkerHandover(tree.chats, { sessionId: pane.sessionId }),
+    [tree.chats, pane.sessionId]
+  )
   const openHandover = useMemo(
     () => (handover ? workerHandoverOpener(bot, handover) : null),
     [bot, handover]

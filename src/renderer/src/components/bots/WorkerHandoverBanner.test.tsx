@@ -23,6 +23,7 @@ import { BotItemActivityContext, BotItemWorkers } from './items/BotItemWorkers'
 import { WorkerHandoverBanner } from './WorkerHandoverBanner'
 import { workerHandoverOpener } from './worker-handover-open'
 import { BotSubsessionUnifiedHeaderView } from './dispatches/BotSubsessionUnifiedHeader'
+import { subsessionWorkerHandover } from './dispatches/subsession-handover'
 
 const openWorker = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/open-orchestration-worker', () => ({
@@ -127,6 +128,23 @@ describe('WorkerHandoverBanner', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
+  it('shows a model-only replacement name once when the title is empty', () => {
+    const modelOnly: WorkerHandover = {
+      ...handover,
+      handedOverTo: {
+        ...handover.handedOverTo,
+        title: '   ',
+        model: 'gpt-5.5',
+        effort: 'high'
+      }
+    }
+    const { container } = render(<WorkerHandoverBanner handover={modelOnly} onOpen={() => {}} />)
+    const banner = container.querySelector<HTMLButtonElement>('[data-worker-handover="ctx_new"]')!
+    expect(banner.textContent).toContain('gpt-5.5')
+    expect(banner.textContent?.match(/gpt-5\.5/g)).toHaveLength(1)
+    expect(banner.textContent).toContain('Work account · high')
+  })
+
   it('is a disabled banner without a click handler', () => {
     render(<WorkerHandoverBanner handover={handover} />)
     const banner = screen.getByRole('button', { name: /Handed over to/ }) as HTMLButtonElement
@@ -225,6 +243,31 @@ describe('handover on worker surfaces', () => {
     expect(banner).not.toBeNull()
     fireEvent.click(banner)
     expect(openWorker).toHaveBeenCalledTimes(1)
+  })
+
+  it('never shows a self-referencing banner to a replacement in the old worker worktree', () => {
+    const shared = {
+      dispatchId: 'ctx_old',
+      chatSessionId: 'chat-old',
+      handover: {
+        ...handover,
+        handedOverTo: { ...handover.handedOverTo, sessionId: 'chat-new', dispatchId: 'ctx_new' }
+      }
+    }
+    const target = {
+      dispatchId: 'ctx_new',
+      chatSessionId: 'chat-new',
+      worktreeId: 'wt-old'
+    }
+    const chats = [{ running: [], finished: [target, shared] }]
+    expect(subsessionWorkerHandover(chats, { sessionId: 'chat-new' })).toBeNull()
+    expect(
+      subsessionWorkerHandover(chats, { sessionId: 'chat-new', dispatchId: 'ctx_new' })
+    ).toBeNull()
+    expect(subsessionWorkerHandover(chats, { sessionId: 'chat-old' })).toEqual(shared.handover)
+    expect(subsessionWorkerHandover(chats, { dispatchId: 'ctx_old' })).toEqual(shared.handover)
+    // Worktree alone is never proof: a different session in the same workspace gets no banner.
+    expect(subsessionWorkerHandover(chats, { sessionId: 'chat-other' })).toBeNull()
   })
 
   it('treats a handed-over worker as done and out of the active list', () => {

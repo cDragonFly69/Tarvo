@@ -20,6 +20,8 @@
 
 **i18n 与运行时英文目录。** 新增 `bots.handover.*` 文案，补齐 en、zh、zh-Hant、de、es、fr、ja、ko、pt、ru、tr 共 11 份语言目录并重新生成 `en-runtime-required.json`。本次没有新增 Zustand / `useSyncExternalStore` selector，也没有引入每次新建的 `[]` / `{}` 快照。
 
+**审查整改（1 项 P1 + 3 项 P2）。** 子会话交接提示改为按当前会话 / dispatch 身份精确匹配（`subsession-handover.ts`），不再仅凭 `worktreeId` 匹配，并显式跳过目标接替者自身，避免共享工作区的接替者看到指向自己的横幅；`recordWorkerHandover` 写入后通知 `workerDockSources.changedDispatch` 刷新；`findItemHandoverCandidate` 严格排除 worker 已 succeeded、dispatch 已 completed 或任务已 completed 的候选，避免成功结果里出现 quota 关键词时误判为额度暂停；交接提示在标题为空、用模型名兜底时不再重复渲染模型名。
+
 ## 3. 没做完什么
 
 **没有在真实桌面窗口里走完整额度暂停交接。** 后端交接与清理使用真实编排处理器、数据库和 worker 终端夹具验证；自动续跑取消针对 helper 用假结构化 host 验证调用参数，未启动真实结构化会话触发一次真实额度重置。前端通过组件级 happy-dom 测试和组件 fixture 明暗截图验证，未启动 Electron 或修改 `/Applications/Tavro.app`。
@@ -30,7 +32,7 @@
 
 ### 测试
 
-新增后端测试 `worker-handover.test.ts` 6 项、前端测试 `WorkerHandoverBanner.test.tsx` 7 项；与既有相关用例合并执行 13 个文件 54 项全部通过：
+新增后端测试 `worker-handover.test.ts` 7 项、前端测试 `WorkerHandoverBanner.test.tsx` 9 项；与既有相关用例合并执行 13 个文件 57 项全部通过：
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
@@ -49,7 +51,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/shared/bots/bot-activity-handed-agents.test.ts --maxWorkers=2
 ```
 
-覆盖：显式 `--supersede` 写入 `handedOverTo` 并停止/关闭旧工作者终端；`--retry-of` 额度失败自动交接并归类为 `quota-paused`；同 `--item` 停止工作者自动候选；参数冲突与未知旧 dispatch 拒绝；`worker-show` 暴露交接；自动续跑取消参数；交接提示渲染、提供方图标、禁用态、事项/聊天树/子会话头部挂载与点击跳转；旧工作者按完成态展示且不进入活跃列表。
+覆盖：显式 `--supersede` 写入 `handedOverTo`、停止/关闭旧工作者终端、通知 dock 刷新并取消自动续跑；`--retry-of` 额度失败自动交接并归类为 `quota-paused`；同 `--item` 停止工作者自动候选；succeeded 结果含 quota 文案不会被误选；参数冲突与未知旧 dispatch 拒绝；`worker-show` 暴露交接；交接提示渲染、提供方图标、标题为空时不重复模型名、禁用态、事项/聊天树/子会话头部挂载与点击跳转；同工作区接替者不显示自指横幅；旧工作者按完成态展示且不进入活跃列表。
 
 ### 类型、格式与 lint 门禁
 
@@ -64,7 +66,7 @@ git status --porcelain | awk '{print $2}' | grep -E '\.(json)$' | xargs ./node_m
 node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs --fix
 ```
 
-以上类型检查、RPC 参数目录校验、oxfmt（44 个 TS/TSX 文件与 12 个 JSON 文件）与 oxlint 均通过；`en-runtime-required.json` 已同步（3092 / 26362 条英文条目）。`verify-localization-catalog.mjs` 打印的是既有键复用提示，本次新增 `bots.handover.*` 未出现在报错中。
+以上类型检查、RPC 参数目录校验、oxfmt（改动 TS/TSX 与 12 个 JSON 文件）与 oxlint 均通过；`en-runtime-required.json` 已同步（3092 / 26362 条英文条目）。`verify-localization-catalog.mjs` 打印的是既有键复用提示，本次新增 `bots.handover.*` 未出现在报错中。
 
 ### 截图
 
