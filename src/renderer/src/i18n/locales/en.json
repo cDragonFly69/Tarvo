@@ -33086,7 +33086,19 @@
       },
       "copy": "Copy report",
       "copied": "Copied",
-      "copyFailed": "Copy failed"
+      "copyFailed": "Copy failed",
+      "restore": "Restore original",
+      "restoring": "Restoring…",
+      "restoreTooltip": "Backed up {{time}} · {{summary}}",
+      "restoreAllCount": "Restore all ({{count}})",
+      "restoringAll": "Restoring all…",
+      "restoreAllConfirmTitle": "Restore {{count}} backed-up settings?",
+      "restoreAllConfirmBody": "This reverts the system configuration saved before one-click fix. Changes made manually afterward are replaced too.",
+      "restoreAllConfirm": "Restore now",
+      "restoreCancel": "Cancel",
+      "restoreDone": "Restored the original configuration for {{items}}.",
+      "restoreFailed": "Could not restore {{item}}. The backup is kept so you can retry.",
+      "restoreFailedGeneric": "Could not restore the original configuration: {{message}}"
     }
   }
 }

@@ -121,7 +121,19 @@
       },
       "copy": "レポートをコピー",
       "copied": "コピー済み",
-      "copyFailed": "コピー失敗"
+      "copyFailed": "コピー失敗",
+      "restore": "元の設定に戻す",
+      "restoring": "復元中…",
+      "restoreTooltip": "{{time}} にバックアップ · {{summary}}",
+      "restoreAllCount": "すべて元に戻す ({{count}})",
+      "restoringAll": "すべて復元中…",
+      "restoreAllConfirmTitle": "バックアップ済みの {{count}} 件の設定を元に戻しますか？",
+      "restoreAllConfirmBody": "ワンクリック修復の前に保存したシステム設定を元に戻します。後から手動で変更した同じ項目も置き換わります。",
+      "restoreAllConfirm": "今すぐ元に戻す",
+      "restoreCancel": "キャンセル",
+      "restoreDone": "{{items}} の元の設定を復元しました。",
+      "restoreFailed": "{{item}} を復元できませんでした。バックアップは保持されているので再試行できます。",
+      "restoreFailedGeneric": "元の設定を復元できませんでした: {{message}}"
     }
   },
   "agentLaunch": {

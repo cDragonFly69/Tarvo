@@ -1,0 +1,28 @@
+$ node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3160 of 26514 English entries must ship in the boot bundle, 190 shipped entry/entries are no longer required (harmless; sync to drop them).
+runtime_exit=0
+$ node config/scripts/localization/catalog-validation/protected-copy-keys.mjs
+protected_exit=0
+$ node config/scripts/localization/catalog-validation/verify-localization-catalog.mjs
+Localization keys are reused for different fallback text; give each its own key.
+
+appRail.updates.availableHint
+  src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:51:15 "点击下载并自动安装重启"
+  src/renderer/src/components/app-rail/AppRailUpdateCenterButton.tsx:68:21 "点击下载并自动安装重启"
+  src/renderer/src/components/sidebar/chrome/SidebarUpdateIconButton.tsx:62:15 "查看更新详情"
+
+sidebar.cardSlot.needsYou
+  src/renderer/src/components/bots/BotActivityIndicator.tsx:70:27 "需要你"
+  src/renderer/src/components/bots/BotCollapsedPreview.tsx:83:11 "Needs you"
+  src/renderer/src/components/sidebar/workspace-card/slots/WorktreeCardSlot.tsx:107:15 "Needs you"
+
+bots.chats.unread
+  src/renderer/src/components/bots/BotActivityIndicator.tsx:71:25 "未读"
+  src/renderer/src/components/bots/BotChatTreeGroup.tsx:253:49 "Unread"
+  src/renderer/src/components/bots/BotCollapsedPreview.tsx:89:55 "Unread"
+  src/renderer/src/components/bots/bot-preview-indicators.tsx:37:11 "Unread"
+
+t3Usage.openOverview
+  src/renderer/src/components/sidebar/chrome/SidebarSettingsHelpMenu.tsx:135:22 "Usage overview"
+  src/renderer/src/components/status-bar/StatusBarUsageArea.tsx:334:29 "Open usage overview"
+catalog_exit=1

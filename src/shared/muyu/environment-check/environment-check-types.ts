@@ -212,10 +212,31 @@ export type MuyuEnvironmentCheckReport = {
   hasAutoFixableItems: boolean
 }
 
+export type MuyuEnvironmentBackupSummary = {
+  itemId: MuyuEnvironmentCheckItemId
+  backedUpAt: number
+  summary: string
+}
+
+export type MuyuEnvironmentRestoreFailure = {
+  itemId: MuyuEnvironmentCheckItemId
+  message: string
+}
+
+export type MuyuEnvironmentRestoreResult = {
+  report: MuyuEnvironmentCheckReport
+  restoredItems: MuyuEnvironmentCheckItemId[]
+  failures: MuyuEnvironmentRestoreFailure[]
+  backups: MuyuEnvironmentBackupSummary[]
+  cancelledByUser: boolean
+  requiresLogoutOrRestart: boolean
+}
+
 export type MuyuEnvironmentFixResult = {
   report: MuyuEnvironmentCheckReport
   fixedItems: MuyuEnvironmentCheckItemId[]
   manualItems: MuyuEnvironmentCheckItemId[]
+  backups: MuyuEnvironmentBackupSummary[]
   cancelledByUser: boolean
   requiresLogoutOrRestart: boolean
 }

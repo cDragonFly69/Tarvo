@@ -18,7 +18,7 @@ export function itemStatusTone(item: MuyuEnvironmentCheckItem): EnvironmentBadge
   return 'muted'
 }
 
-export function itemLabelKey(item: MuyuEnvironmentCheckItem): string {
+export function itemLabelKey(item: Pick<MuyuEnvironmentCheckItem, 'id'>): string {
   switch (item.id) {
     case 'proxy-ip':
       return 'muyu.environmentCheck.item.proxyIp'

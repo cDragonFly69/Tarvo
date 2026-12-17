@@ -1,0 +1,4 @@
+$ npx tsc -p config/tsconfig.node.json --noEmit
+node_exit=0
+$ npx tsc -p config/tsconfig.tc.web.json --noEmit --composite false --declaration false
+web_exit=0

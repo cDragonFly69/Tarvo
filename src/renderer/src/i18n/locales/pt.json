@@ -121,7 +121,19 @@
       },
       "copy": "Copiar relatório",
       "copied": "Copiado",
-      "copyFailed": "Falha ao copiar"
+      "copyFailed": "Falha ao copiar",
+      "restore": "Restaurar original",
+      "restoring": "Restaurando…",
+      "restoreTooltip": "Backup em {{time}} · {{summary}}",
+      "restoreAllCount": "Restaurar tudo ({{count}})",
+      "restoringAll": "Restaurando tudo…",
+      "restoreAllConfirmTitle": "Restaurar {{count}} configurações salvas?",
+      "restoreAllConfirmBody": "Isso reverte a configuração do sistema salva antes da correção em um clique. Alterações feitas manualmente depois também são substituídas.",
+      "restoreAllConfirm": "Restaurar agora",
+      "restoreCancel": "Cancelar",
+      "restoreDone": "Configuração original restaurada para {{items}}.",
+      "restoreFailed": "Não foi possível restaurar {{item}}. O backup foi mantido para você tentar novamente.",
+      "restoreFailedGeneric": "Não foi possível restaurar a configuração original: {{message}}"
     }
   },
   "agentLaunch": {
