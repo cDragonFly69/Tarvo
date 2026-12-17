@@ -40,6 +40,13 @@ function runtimeDir(target: TavrodLinuxHomeShellFixture): string {
   return join(target.runUserRoot, String(process.getuid!()))
 }
 
+function makeRuntimeDir(target: TavrodLinuxHomeShellFixture): string {
+  const runtime = runtimeDir(target)
+  mkdirSync(runtime)
+  chmodSync(runtime, 0o700)
+  return runtime
+}
+
 afterEach(() => {
   while (fixtures.length > 0) {
     fixtures.pop()!.cleanup()
@@ -47,21 +54,19 @@ afterEach(() => {
 })
 
 describe.runIf(process.platform !== 'win32')('the Linux fallback home selector', () => {
-  it('prefers the canonical per-user runtime directory and creates an owner-only home there', () => {
+  it('prefers persistent /var/tmp over /tmp and the runtime directory and creates an owner-only home there', () => {
     const target = fixture()
-    const runtime = runtimeDir(target)
-    mkdirSync(runtime)
-    chmodSync(runtime, 0o700)
-    const expected = join(runtime, `tavro-${process.getuid!()}`)
+    makeRuntimeDir(target)
+    const expected = join(target.varTmp, `tavro-${process.getuid!()}`)
     expect(selectedHome(target)).toBe(expected)
     expect(statSync(expected).mode & 0o777).toBe(0o700)
   })
 
-  it('selects the same canonical runtime home whether or not XDG_RUNTIME_DIR is exported', () => {
+  it('uses the canonical per-user runtime directory last and consistently whether or not XDG_RUNTIME_DIR is exported', () => {
     const target = fixture()
-    const runtime = runtimeDir(target)
-    mkdirSync(runtime)
-    chmodSync(runtime, 0o700)
+    const runtime = makeRuntimeDir(target)
+    chmodSync(target.varTmp, 0o777)
+    chmodSync(target.tmp, 0o777)
     const sessionXdg = join(target.root, 'session-xdg')
     mkdirSync(sessionXdg)
     chmodSync(sessionXdg, 0o700)
@@ -71,31 +76,23 @@ describe.runIf(process.platform !== 'win32')('the Linux fallback home selector',
     expect(selectedHome(target, { XDG_RUNTIME_DIR: sessionXdg })).toBe(expected)
   })
 
-  it('falls back to the same root when one SSH session exports XDG_RUNTIME_DIR and another does not', () => {
+  it('keeps the persistent /var/tmp root whether or not XDG_RUNTIME_DIR is exported', () => {
     const target = fixture()
+    makeRuntimeDir(target)
     const sessionXdg = join(target.root, 'session-xdg')
     mkdirSync(sessionXdg)
     chmodSync(sessionXdg, 0o700)
     const expected = join(target.varTmp, `tavro-${process.getuid!()}`)
-    expect(selectedHome(target, { XDG_RUNTIME_DIR: sessionXdg })).toBe(expected)
-    rmSync(expected, { recursive: true })
     expect(selectedHome(target, { XDG_RUNTIME_DIR: '' })).toBe(expected)
+    rmSync(expected, { recursive: true })
+    expect(selectedHome(target, { XDG_RUNTIME_DIR: sessionXdg })).toBe(expected)
   })
 
-  it('ignores a runtime directory with the wrong mode or owner and uses /var/tmp', () => {
+  it('prefers /tmp over the runtime directory when /var/tmp is unsafe', () => {
     const target = fixture()
-    const runtime = runtimeDir(target)
-    mkdirSync(runtime)
-    chmodSync(runtime, 0o755)
-    const expected = join(target.varTmp, `tavro-${process.getuid!()}`)
-    expect(selectedHome(target)).toBe(expected)
-    rmSync(expected, { recursive: true })
-    chmodSync(runtime, 0o700)
-    expect(
-      selectedHome(target, {
-        TAVRO_TEST_OWNER_OVERRIDES: JSON.stringify({ [runtime]: 4242 })
-      })
-    ).toBe(expected)
+    makeRuntimeDir(target)
+    chmodSync(target.varTmp, 0o777)
+    expect(selectedHome(target)).toBe(join(target.tmp, `tavro-${process.getuid!()}`))
   })
 
   it.each(['symlink', 'mode', 'missing'] as const)(
@@ -134,10 +131,7 @@ describe.runIf(process.platform !== 'win32')('the Linux fallback home selector',
 
   it('rejects an ACL-tagged private fallback directory through the stat fallback', () => {
     const target = fixture()
-    const runtime = runtimeDir(target)
-    mkdirSync(runtime)
-    chmodSync(runtime, 0o700)
-    const privateDir = join(runtime, `tavro-${process.getuid!()}`)
+    const privateDir = join(target.varTmp, `tavro-${process.getuid!()}`)
     const result = failure(target, {
       TAVRO_TEST_STAT_UNAVAILABLE: '1',
       TAVRO_TEST_LS_ACL_PATHS: privateDir
@@ -174,8 +168,7 @@ describe.runIf(process.platform !== 'win32')('the Linux fallback home selector',
   it('fails closed with desensitized per-candidate reasons when no root is safe', () => {
     const target = fixture()
     const uid = process.getuid!()
-    const runtime = runtimeDir(target)
-    mkdirSync(runtime)
+    const runtime = makeRuntimeDir(target)
     chmodSync(runtime, 0o755)
     rmSync(target.varTmp, { recursive: true })
     symlinkSync(target.tmp, target.varTmp)
@@ -189,6 +182,14 @@ describe.runIf(process.platform !== 'win32')('the Linux fallback home selector',
     expect(result.stderr).toContain('/var/tmp: type=symlink')
     expect(result.stderr).toContain('/tmp: type=directory mode=0777 owner=0')
     expect(result.stderr).not.toContain(runtime)
+    chmodSync(runtime, 0o700)
+    const ownerResult = failure(target, {
+      TAVRO_TEST_OWNER_OVERRIDES: JSON.stringify({ [runtime]: 4242 })
+    })
+    expect(ownerResult.status).toBe(1)
+    expect(ownerResult.stderr).toContain(
+      `XDG_RUNTIME_DIR: type=directory mode=0700 owner=4242 (expected directory mode=0700 owner=${uid})`
+    )
   })
 })
 
