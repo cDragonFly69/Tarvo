@@ -1,0 +1,136 @@
+{
+  "viewport": {
+    "width": 1320,
+    "height": 760
+  },
+  "results": [
+    {
+      "language": "Zh",
+      "theme": "light",
+      "labels": [
+        {
+          "text": "切换账号",
+          "scrollWidth": 56,
+          "clientWidth": 56,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "添加账号",
+          "scrollWidth": 78,
+          "clientWidth": 78,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "刷新",
+          "scrollWidth": 54,
+          "clientWidth": 54,
+          "inside": true,
+          "nowrap": true
+        }
+      ],
+      "scrollAreas": 1,
+      "cards": 7,
+      "headerShift": 0,
+      "scrollTop": 96,
+      "lastVisible": true
+    },
+    {
+      "language": "Zh",
+      "theme": "dark",
+      "labels": [
+        {
+          "text": "切换账号",
+          "scrollWidth": 56,
+          "clientWidth": 56,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "添加账号",
+          "scrollWidth": 78,
+          "clientWidth": 78,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "刷新",
+          "scrollWidth": 54,
+          "clientWidth": 54,
+          "inside": true,
+          "nowrap": true
+        }
+      ],
+      "scrollAreas": 1,
+      "cards": 7,
+      "headerShift": 0,
+      "scrollTop": 96,
+      "lastVisible": true
+    },
+    {
+      "language": "En",
+      "theme": "light",
+      "labels": [
+        {
+          "text": "Switch Account",
+          "scrollWidth": 105,
+          "clientWidth": 105,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "Add account",
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "Refresh",
+          "scrollWidth": 75,
+          "clientWidth": 75,
+          "inside": true,
+          "nowrap": true
+        }
+      ],
+      "scrollAreas": 1,
+      "cards": 7,
+      "headerShift": 0,
+      "scrollTop": 96,
+      "lastVisible": true
+    },
+    {
+      "language": "En",
+      "theme": "dark",
+      "labels": [
+        {
+          "text": "Switch Account",
+          "scrollWidth": 105,
+          "clientWidth": 105,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "Add account",
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "inside": true,
+          "nowrap": true
+        },
+        {
+          "text": "Refresh",
+          "scrollWidth": 75,
+          "clientWidth": 75,
+          "inside": true,
+          "nowrap": true
+        }
+      ],
+      "scrollAreas": 1,
+      "cards": 7,
+      "headerShift": 0,
+      "scrollTop": 96,
+      "lastVisible": true
+    }
+  ]
+}

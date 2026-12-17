@@ -84,7 +84,7 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
             title={fullAccountLabel}
             className={cn(
-              'group flex w-full items-center gap-2.5 rounded-xl border border-worktree-sidebar-foreground/10 bg-white dark:bg-white/5 dark:hover:bg-white/10 px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'group flex w-full items-center gap-2.5 rounded-xl border border-worktree-sidebar-foreground/10 bg-card dark:bg-white/5 dark:hover:bg-white/10 px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent dark:bg-white/10'
             )}
           >

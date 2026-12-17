@@ -23920,6 +23920,10 @@
     }
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "계정 추가",
+      "refreshShort": "새로고침"
+    },
     "projectsSection": {
       "collapse": "{{title}} 접기",
       "expand": "{{title}} 펼치기"

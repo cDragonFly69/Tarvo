@@ -212,6 +212,10 @@
     "failed": "無法開啟檔案。"
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "新增帳戶",
+      "refreshShort": "重新整理"
+    },
     "projectsSection": {
       "collapse": "收合 {{title}}",
       "expand": "展開 {{title}}"

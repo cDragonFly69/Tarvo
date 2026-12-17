@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { Check, ChevronDown, Plus, RefreshCw } from 'lucide-react'
 import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { Button } from '@/components/ui/button'
@@ -9,10 +9,8 @@ import { getProviderDisplayName } from '../../../../../shared/agent-usage/displa
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import {
-  ACCOUNT_LIST_GAP_PX,
   AccountAvatar,
   AccountQuotaBars,
-  resolveAccountListMaxHeight,
   resolvePrimaryRemainingPercent,
   splitAccountDisplay
 } from './SidebarAccountPopoverParts'
@@ -50,23 +48,22 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
   return (
     <div data-sidebar-account-switch-view="" className="p-3">
       <div className="flex items-center justify-between gap-2 pb-2">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[14px] font-semibold text-foreground">
-            {t('sidebar.accountSwitcher.title', 'Switch Account')}
-          </span>
-        </div>
-        <div className="flex items-center gap-0.5">
+        <span className="shrink-0 whitespace-nowrap text-[14px] font-semibold text-foreground">
+          {t('sidebar.accountSwitcher.title', 'Switch Account')}
+        </span>
+        <div className="flex shrink-0 items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="xs"
+                className="shrink-0 whitespace-nowrap"
                 aria-label={addAccountLabel}
                 onClick={() => props.onAddAccount(addProvider)}
               >
                 <Plus className="size-3.5" aria-hidden />
-                {t('components.native-chat.usageLimitActions.addAccount', 'Add account…')}
+                {t('sidebar.accountSwitcher.addShort', 'Add account')}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
@@ -79,6 +76,7 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
                 type="button"
                 variant="ghost"
                 size="xs"
+                className="shrink-0 whitespace-nowrap"
                 aria-label={refreshLabel}
                 disabled={props.isRefreshing}
                 onClick={props.onRefresh}
@@ -87,7 +85,7 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
                   className={cn('size-3.5', props.isRefreshing && 'animate-spin')}
                   aria-hidden
                 />
-                {refreshLabel}
+                {t('sidebar.accountSwitcher.refreshShort', 'Refresh')}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
@@ -97,7 +95,7 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
         </div>
       </div>
 
-      <div className="max-h-[min(65vh,calc(var(--radix-popover-content-available-height)-4.5rem))] overflow-y-auto scrollbar-sleek">
+      <div className="max-h-[min(70vh,520px,calc(var(--radix-popover-content-available-height)-4.5rem))] overflow-y-auto scrollbar-sleek">
         {props.providers.length === 0 && <EmptyAccounts />}
         {props.providers.map(({ provider }) => {
           const accounts = props.accountsByProvider[provider]
@@ -167,41 +165,7 @@ function AccountList(
 ): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const listRef = useRef<HTMLDivElement>(null)
-  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null)
-  const scrollable = props.providerAccounts.length > 4
-  const maxHeight = resolveAccountListMaxHeight(props.providerAccounts.length, measuredHeight)
   const { available, exhausted } = groupAccountsByWeeklyQuota(props.providerAccounts)
-
-  useLayoutEffect(() => {
-    if (!scrollable) {
-      setMeasuredHeight(null)
-      return
-    }
-    const list = listRef.current
-    if (!list) {
-      return
-    }
-    const visibleChildren: HTMLElement[] = []
-    let cardCount = 0
-    for (const child of Array.from(list.children) as HTMLElement[]) {
-      visibleChildren.push(child)
-      if (child.hasAttribute('data-sidebar-account-card')) {
-        cardCount += 1
-        if (cardCount >= 4) {
-          break
-        }
-      }
-    }
-    const gap = Number.parseFloat(getComputedStyle(list).rowGap) || ACCOUNT_LIST_GAP_PX
-    const visibleHeight = visibleChildren.reduce(
-      (sum, child) => sum + child.getBoundingClientRect().height,
-      0
-    )
-    setMeasuredHeight(
-      visibleHeight > 0 ? visibleHeight + gap * Math.max(0, visibleChildren.length - 1) : null
-    )
-  }, [scrollable, props.providerAccounts, props.now])
 
   const renderAccountCard = ({
     account: entry,
@@ -313,15 +277,9 @@ function AccountList(
 
   return (
     <div
-      ref={listRef}
       data-sidebar-account-list=""
       data-account-list-count={props.providerAccounts.length}
-      data-account-list-scrollable={scrollable ? 'true' : 'false'}
-      className={cn(
-        'flex flex-col gap-1.5',
-        scrollable && 'overflow-y-auto scrollbar-sleek pr-0.5'
-      )}
-      style={{ maxHeight: maxHeight ?? undefined }}
+      className="flex flex-col gap-1.5"
     >
       {available.map(renderAccountCard)}
       {exhausted.length > 0 ? (

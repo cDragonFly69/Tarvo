@@ -23466,6 +23466,10 @@
     }
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Ajouter un compte",
+      "refreshShort": "Actualiser"
+    },
     "projectsSection": {
       "collapse": "Réduire {{title}}",
       "expand": "Développer {{title}}"

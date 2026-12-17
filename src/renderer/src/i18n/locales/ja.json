@@ -23550,6 +23550,10 @@
     }
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "アカウントを追加",
+      "refreshShort": "更新"
+    },
     "projectsSection": {
       "collapse": "{{title}} を折りたたむ",
       "expand": "{{title}} を展開"

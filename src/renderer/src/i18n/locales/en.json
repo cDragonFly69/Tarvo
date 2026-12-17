@@ -1018,6 +1018,8 @@
       "toolsMenu": "Tools & pages"
     },
     "accountSwitcher": {
+      "addShort": "Add account",
+      "refreshShort": "Refresh",
       "title": "Switch Account",
       "active": "Active",
       "addAccount": "Add {{provider}} Account",

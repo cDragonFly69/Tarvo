@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
-import { resolveAccountListMaxHeight, SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
+import { SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
@@ -169,11 +169,9 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     renderCard(accounts)
 
     const list = document.querySelector<HTMLElement>('[data-sidebar-account-list]')!
-    expect(list.getAttribute('data-account-list-scrollable')).toBe('false')
     expect(list.style.maxHeight).toBe('')
     expect(list.className).not.toContain('overflow-y-auto')
     expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(4)
-    expect(resolveAccountListMaxHeight(4)).toBeNull()
 
     // Low quota warning stays visible in the account list.
     const low = entry('low', 'low@example.com')
@@ -186,19 +184,29 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     expect(screen.getByText(/2% left|剩余 2%/)).toBeTruthy()
   })
 
-  it('caps the account list at exactly four cards and scrolls when there are more than 4', () => {
-    const accounts = Array.from({ length: 6 }, (_, index) =>
-      entry(`id-${index}`, `user${index}@example.com`, index === 0)
+  it('keeps all seven Antigravity cards in the provider accordion scroll area', () => {
+    const provider = 'antigravity'
+    const accounts: ProviderQuotaAccountEntry[] = Array.from({ length: 7 }, (_, index) => ({
+      ...entry(`id-${index}`, `user${index}@example.com`, index === 0),
+      rateLimits: { ...reading, provider }
+    }))
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarAccountPopoverCard
+          {...shared}
+          providers={[{ ...reading, provider }]}
+          activeProvider={provider}
+          accountsByProvider={{ antigravity: accounts }}
+        />
+      </TooltipProvider>
     )
-    renderCard(accounts)
-
-    const list = document.querySelector<HTMLElement>('[data-sidebar-account-list]')!
-    expect(list.getAttribute('data-account-list-scrollable')).toBe('true')
-    expect(list.className).toContain('overflow-y-auto')
-    expect(list.style.maxHeight).toBe('402px')
-    expect(resolveAccountListMaxHeight(5)).toBe(402)
-    // All cards stay in the DOM for internal scrolling.
-    expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(6)
+    const scrollAreas = container.querySelectorAll('.overflow-y-auto, .overflow-y-scroll')
+    expect(scrollAreas).toHaveLength(1)
+    expect(scrollAreas[0].querySelector('[data-account-provider]')).toBeTruthy()
+    expect(scrollAreas[0].querySelectorAll('[data-sidebar-account-card]')).toHaveLength(7)
+    expect(
+      container.querySelector<HTMLElement>('[data-sidebar-account-list]')!.style.maxHeight
+    ).toBe('')
 
     expect(document.querySelector('[data-account-switch-back]')).toBeNull()
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()

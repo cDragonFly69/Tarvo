@@ -76,6 +76,10 @@
     "failed": "Die Datei konnte nicht geöffnet werden."
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Konto hinzufügen",
+      "refreshShort": "Aktualisieren"
+    },
     "projectsSection": {
       "collapse": "{{title}} zuklappen",
       "expand": "{{title}} aufklappen"

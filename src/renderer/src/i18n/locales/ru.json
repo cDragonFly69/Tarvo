@@ -76,6 +76,10 @@
     "failed": "Не удалось открыть файл."
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Добавить учётную запись",
+      "refreshShort": "Обновить"
+    },
     "worktreeCardsIntroNotice": {
       "title": "Попробуйте новые карточки",
       "dismiss": "Не сейчас",
