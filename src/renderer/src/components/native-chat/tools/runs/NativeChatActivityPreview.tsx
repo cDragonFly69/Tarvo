@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { Brain, Terminal } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
@@ -80,24 +80,21 @@ export function nativeChatActivityAsideText(
 function usePreviewPresence(open: boolean): { mounted: boolean; state: 'open' | 'closed' } {
   const reduceMotion = usePrefersReducedMotion()
   const [mounted, setMounted] = useState(open)
-  const wasOpen = useRef(open)
   useEffect(() => {
     if (open) {
-      wasOpen.current = true
       setMounted(true)
       return
     }
-    if (!wasOpen.current) {
+    if (!mounted) {
       return
     }
-    wasOpen.current = false
     if (reduceMotion) {
       setMounted(false)
       return
     }
     const timer = setTimeout(() => setMounted(false), COLLAPSE_CLEANUP_MS)
     return () => clearTimeout(timer)
-  }, [open, reduceMotion])
+  }, [mounted, open, reduceMotion])
   return { mounted: open || mounted, state: open ? 'open' : 'closed' }
 }
 

@@ -88,10 +88,12 @@ export function NativeChatToolRun({
   asides,
   runtimeContext,
   turnStartedAt,
-  turnWorkedSeconds
+  turnWorkedSeconds,
+  turnEndedAt
 }: {
   turnStartedAt?: number | null
   turnWorkedSeconds?: number | null
+  turnEndedAt?: number | null
   blocks: NativeChatBlock[]
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
@@ -193,9 +195,10 @@ export function NativeChatToolRun({
       : formatToolDuration(durationMs, (value0) =>
           t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
         )
+  const turnIsWorking = turnWorkedSeconds == null && (activeTurnIsWorking ?? live) === true
   const liveElapsedSeconds = useNativeChatElapsedSeconds(
     turnStartedAt ?? null,
-    !isAntigravity && (live || (turnStartedAt !== undefined && turnWorkedSeconds == null))
+    !isAntigravity && turnIsWorking
   )
   const streamedMembers = useContext(NativeChatWorkRunStreamedContext)
   const previewEntries = useMemo(() => {
@@ -235,14 +238,29 @@ export function NativeChatToolRun({
     previewEntries.findLast((entry) => entry.kind === 'thought')?.text ?? null
   const thinkingDetail =
     latestThoughtText ?? nativeChatThinkingLabel(thinkingStyle, live, t).replace(/\s*…\s*$/u, '')
-  const liveDurationLabel = formatNativeChatDuration(liveElapsedSeconds)
-  const liveLabelText = `${runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)} · ${liveDurationLabel}`
-  const settledDuration =
-    turnWorkedSeconds != null
-      ? formatNativeChatDuration(turnWorkedSeconds)
-      : turnStartedAt !== undefined
-        ? formatNativeChatDuration(liveElapsedSeconds)
-        : durationLabel
+  const recordedTurnSeconds =
+    typeof turnWorkedSeconds === 'number' && Number.isFinite(turnWorkedSeconds)
+      ? Math.max(0, turnWorkedSeconds)
+      : turnStartedAt != null &&
+          turnEndedAt != null &&
+          Number.isFinite(turnStartedAt) &&
+          Number.isFinite(turnEndedAt) &&
+          turnEndedAt >= turnStartedAt
+        ? Math.floor((turnEndedAt - turnStartedAt) / 1000)
+        : null
+  const liveDurationLabel = turnIsWorking
+    ? formatNativeChatDuration(liveElapsedSeconds)
+    : recordedTurnSeconds != null
+      ? formatNativeChatDuration(recordedTurnSeconds)
+      : durationLabel
+  const liveLabelText = `${runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)}${
+    liveDurationLabel ? ` · ${liveDurationLabel}` : ''
+  }`
+  const settledDuration = turnIsWorking
+    ? formatNativeChatDuration(liveElapsedSeconds)
+    : recordedTurnSeconds != null
+      ? formatNativeChatDuration(recordedTurnSeconds)
+      : durationLabel
   const settledTitle = settledDuration
     ? t('components.native-chat.status.workedForSummary', 'Worked for {{value0}}', {
         value0: settledDuration

@@ -19,6 +19,8 @@
 
 摘要与预览集中在 `NativeChatToolRun.tsx` 与新增的 `NativeChatActivityPreview.tsx`。预览时间取现有可见性共享时钟，完成态取该轮已记录的用时；手动展开状态由既有 disclosure key 保留。`NativeChatTurnActivityLine.tsx` 的非 Gemini 分支改为融合思考摘要。`NativeChatTranscriptRow.tsx` 在非 Antigravity 普通会话隐藏旧状态栏；带 `turnBot` 的机器人对话保留原身份栏。`use-native-chat-transcript-slots.ts` 为非 Antigravity 关闭整轮折叠并判断是否隐藏底部状态行。
 
+复审加固后，摘要计时只在回合仍处于进行中时每秒推进；完成态优先使用记录耗时，其次用起止时间戳计算，均不可用时回退到工具耗时或“已完成”，不再误显示 `0s` 或继续计秒。底部状态行只隐藏普通运行活动，`Stopping`（正在停止）保留显示；非 Antigravity 仅在正常完成态隐藏顶部状态栏，中断、取代或失败等异常终态仍显示终态栏。思考摘要行没有可展开正文时不再渲染右箭头；收起过渡期间切换减少动态效果会清理定时器并立即卸载预览 DOM。
+
 `main.css` 增加 `.native-chat-activity-preview` 样式，使用 `340ms cubic-bezier(0.22, 1, 0.36, 1)` 过渡 `grid-template-rows` 与 `opacity`；`prefers-reduced-motion: reduce` 下关闭过渡，预览立即卸载。收起动画结束后组件移除预览 DOM，完成态不渲染微光覆盖层。
 
 国际化新增 `components.native-chat.status.workedForSummary`，同步全部 11 个语种目录；移除已无引用的 `tool.stepCount` 与 `tool.stepsCount_*`（原仅存在于英文和简体中文目录），并重新生成 `en-runtime-required.json`（3092 / 26337 条）。所有改动文件未新增或修改 Zustand、`useSyncExternalStore` 选择器，未新增返回新建数组或对象的选择器。
@@ -40,13 +42,12 @@
 
 Node 24.22.3、pnpm 12.18.0，所有检查在独立工作树完成。
 
-- 相关 Vitest 共 12 个文件、47 项通过，其中新增 `native-chat-activity-preview.test.tsx` 10 项，覆盖三行复读消除、单一摘要头与最新 3 行预览、完成后自动收起与卸载、运行中手动展开后不强行收起、点击回看明细、纯思考摘要、减少动态效果，以及 Antigravity 经典路径不受影响。
-- `tsc --noEmit --composite false --declaration false -p config/tsconfig.tc.web.json` 退出码 0。
-- 改动源码与样式共 16 个文件通过 `oxfmt --check`；11 个语种目录与 `en-runtime-required.json` 格式化检查通过。
-- 改动 TS/TSX 共 15 个文件通过 `oxlint --deny-warnings`，退出码 0。
+- 相关 Vitest 通过 `node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts ... --maxWorkers=2` 运行，共 12 个文件、54 项通过；其中 `native-chat-activity-preview.test.tsx` 17 项，覆盖三行复读消除、单一摘要头与最新 3 行预览、完成态停止计秒与耗时兜底、`Stopping` 提示保留、中断/失败终态栏保留、运行中手动展开后不强行收起、点击回看明细、无明细时不渲染右箭头、纯思考摘要、减少动态效果（含收起过渡期切换）即时卸载，以及 Antigravity 经典路径不受影响。
+- `npx tsc -p config/tsconfig.tc.web.json --noEmit` 的默认 `composite` 配置仅在未修改的 `src/renderer/src/vendor/openidea/editor/core/cm/gutterDrag.ts` 报既有 TS4094；附加 `--composite false --declaration false` 后退出码 0。
+- 本次加固修改的 9 个 TS/TSX 文件通过 `oxfmt --check` 与 `oxlint --deny-warnings`，退出码 0；此前改动的样式、语种目录与英文运行时目录格式检查保持通过。
 - `generate-runtime-required-english-catalog.mjs` 无 `--fix` 校验退出码 0，报告 `3092 of 26337 English entries`。
 - 8 张 PNG 截图均由无头 Chromium 渲染，存放于同名资源目录。
 
 ## 边界
 
-本次只在独立分支 `cDragonFly69/feat-timeline-single-line-preview-collapse` 做本地提交，未推送、未打包，未修改 `/Applications/Tavro.app`。截图来自组件夹具与无头 Chromium，未启动已安装应用做真实服务对话验收；整仓 `pnpm check:changed` 全量门禁未运行。
+本次只在独立分支 `cDragonFly69/feat-timeline-single-line-preview-collapse` 做本地提交，未推送、未打包，未修改 `/Applications/Tavro.app`。截图来自组件夹具与无头 Chromium，未启动已安装应用做真实服务对话验收；整仓 `pnpm check:changed` 全量门禁未运行。新增与修改文件检索 `useSyncExternalStore`、`useStore`、`zustand`、`useShallow` 无命中，未引入会每次新建引用的选择器。

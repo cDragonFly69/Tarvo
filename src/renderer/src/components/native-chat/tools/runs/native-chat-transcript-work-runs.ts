@@ -16,6 +16,7 @@ import type {
   NativeChatMessageSlot,
   NativeChatTranscriptSlot
 } from '../../conversation/slots/native-chat-transcript-slots'
+import type { NativeChatLiveLine } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 
 function workRunRow(slot: NativeChatTranscriptSlot): NativeChatWorkRunRow {
   if (slot.kind !== 'message') {
@@ -125,5 +126,19 @@ export function nativeChatTranscriptShowsLiveWorkRun(
         slot.activeTurnIsWorking &&
         slot.trailingRun
     )
+  )
+}
+
+/** Hide the tail line only for plain live activity; stopping and live thinking stay visible. */
+export function nativeChatTranscriptHidesLiveLine(
+  liveLine: Pick<NativeChatLiveLine, 'stopping' | 'reasoning'> | null,
+  slots: readonly NativeChatTranscriptSlot[],
+  isAntigravity: boolean
+): boolean {
+  return (
+    liveLine !== null &&
+    !liveLine.stopping &&
+    liveLine.reasoning === null &&
+    nativeChatTranscriptShowsLiveWorkRun(slots, isAntigravity)
   )
 }

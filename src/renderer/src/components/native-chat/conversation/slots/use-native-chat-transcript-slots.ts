@@ -20,7 +20,7 @@ import {
   NO_LEAVING_TURNS,
   useNativeChatQuietTurnLeave
 } from '../turns/use-native-chat-quiet-turn-leave'
-import { nativeChatTranscriptShowsLiveWorkRun } from '../../tools/runs/native-chat-transcript-work-runs'
+import { nativeChatTranscriptHidesLiveLine } from '../../tools/runs/native-chat-transcript-work-runs'
 
 /** Choose slots/activity together so reasoning shown by the activity line never also gets a transcript row. */
 
@@ -174,9 +174,6 @@ export function useNativeChatTranscriptSlots({
     setLeaving: setLeavingTurnKeys
   })
   // A live work run's merged summary already speaks for the activity line.
-  const hideLiveLine =
-    liveLine !== null &&
-    liveLine.reasoning === null &&
-    nativeChatTranscriptShowsLiveWorkRun(slots, isAntigravity)
+  const hideLiveLine = nativeChatTranscriptHidesLiveLine(liveLine, slots, isAntigravity)
   return { slots, forkPoint, liveLine: hideLiveLine ? null : liveLine }
 }
