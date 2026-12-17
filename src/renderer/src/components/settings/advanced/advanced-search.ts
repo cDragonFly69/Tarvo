@@ -1,8 +1,5 @@
 import type { SettingsSearchEntry } from '../search/settings-search'
-import {
-  getAdvancedNetworkSearchEntries,
-  getManagedNetworkSearchEntry
-} from './network/advanced-network-search'
+import { getManagedNetworkSearchEntry } from './network/advanced-network-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
@@ -86,8 +83,42 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
 
 export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
   (): SettingsSearchEntry[] => [
-    ...getAdvancedNetworkSearchEntries(),
+    {
+      title: translate('settings.agentProxy.groupTitle', 'Network proxy'),
+      description: translate(
+        'settings.agentProxy.groupDescription',
+        'Configure a corporate or local proxy for AI agents, Tavro requests, and local terminals.'
+      ),
+      keywords: [
+        'proxy',
+        'http_proxy',
+        'https_proxy',
+        'no_proxy',
+        'socks',
+        'socks4',
+        'socks5',
+        'socks5h',
+        'bypass',
+        'network',
+        'network proxy',
+        'network and proxy',
+        '网络代理',
+        '网络代理设置',
+        '代理'
+      ]
+    },
     getManagedNetworkSearchEntry(),
+    {
+      title: translate(
+        'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorLabel',
+        'Node.js Download Mirror'
+      ),
+      description: translate(
+        'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorDescription',
+        'Optional. A copy of nodejs.org/dist that Tavro uses first when it installs Node on SSH and WSL servers. Each file is still checked against the release Tavro expects.'
+      ),
+      keywords: ['node', 'nodejs', 'mirror', 'download', 'proxy', 'network']
+    },
     {
       title: translate('settings.ia.networkProxy.cliInstallTitle', 'Download CLI tools'),
       description: translate(

@@ -1,10 +1,11 @@
 import type React from 'react'
-import { translate } from '@/i18n/i18n'
-import type { Translate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
-import { AdvancedNetworkSettingsSection } from '../advanced/network/AdvancedNetworkSettingsSection'
+import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { ManagedNetworkSettingsSection } from '../advanced/network/ManagedNetworkSettingsSection'
+import { NodeDistMirrorSettingField } from '../advanced/network/NodeDistMirrorSettingField'
+import { AgentNetworkProxySection } from '../agents/network/AgentNetworkProxySection'
 import { ProxyCliInstallSection } from '../agents/network/ProxyCliInstallSection'
 import { SshHostsHeaderSlot, SshHostsHeaderSlotProvider } from '../ssh/ssh-hosts-header-slot'
 import { SshPane } from '../ssh/SshPane'
@@ -28,12 +29,14 @@ import { renderLinearSettingsSection } from './settings-capability-section-rende
 export function NetworkProxySettingsPanel({
   settings,
   updateSettings,
-  t = translate
+  t: providedTranslate
 }: {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   t?: Translate
 }): React.JSX.Element {
+  const hookTranslate = useTranslate()
+  const t = providedTranslate ?? hookTranslate
   return (
     <>
       <SettingsGroup
@@ -43,8 +46,7 @@ export function NetworkProxySettingsPanel({
           'Proxy settings for Tavro network requests, managed routing, and local terminal children.'
         )}
       >
-        <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
-        <ManagedNetworkSettingsSection />
+        <AgentNetworkProxySection settings={settings} embedded showCliInstall={false} />
       </SettingsGroup>
       <SettingsGroup
         title={t('settings.ia.networkProxy.cliGroupTitle', 'CLI tools')}
@@ -54,6 +56,32 @@ export function NetworkProxySettingsPanel({
         )}
       >
         <ProxyCliInstallSection settings={settings} />
+      </SettingsGroup>
+      <SettingsGroup
+        title={t('settings.managedNetwork.title', 'Managed network')}
+        description={t(
+          'settings.managedNetwork.description',
+          'Strict proxy protection, Claude proxy and connections'
+        )}
+      >
+        <ManagedNetworkSettingsSection />
+        <SearchableSetting
+          title={t(
+            'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorLabel',
+            'Node.js Download Mirror'
+          )}
+          description={t(
+            'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorDescription',
+            'Optional. A copy of nodejs.org/dist that Tavro uses first when it installs Node on SSH and WSL servers. Each file is still checked against the release Tavro expects.'
+          )}
+          keywords={['node', 'nodejs', 'mirror', 'download', 'proxy', 'network']}
+          className="space-y-3 py-3"
+        >
+          <NodeDistMirrorSettingField
+            value={settings.nodeDistMirrorUrl}
+            onCommit={(nodeDistMirrorUrl) => updateSettings({ nodeDistMirrorUrl })}
+          />
+        </SearchableSetting>
       </SettingsGroup>
     </>
   )
