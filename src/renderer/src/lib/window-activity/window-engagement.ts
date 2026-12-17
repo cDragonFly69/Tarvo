@@ -12,6 +12,8 @@ type EngagementSnapshot = {
 }
 
 const INACTIVE_ATTRIBUTE = 'data-window-inactive'
+// Obsidian Prism's mascot rig watches this root attribute to park its heartbeat and canvas theater.
+const MASCOT_WIN_BLUR_ATTRIBUTE = 'data-ag-cs-win-blur'
 
 let authoritativeActivity = false
 let active = true
@@ -60,6 +62,7 @@ function publish(nextActive = active, nextVisible = readDocumentVisible()): void
   snapshot = { active: nextActive, visible: nextVisible, engaged }
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.toggleAttribute(INACTIVE_ATTRIBUTE, !engaged)
+    document.documentElement.toggleAttribute(MASCOT_WIN_BLUR_ATTRIBUTE, !engaged)
   }
   for (const listener of listeners) {
     listener()
@@ -159,6 +162,7 @@ export function installWindowEngagement(): () => void {
     snapshot = { active: true, visible, engaged: visible }
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.removeAttribute(INACTIVE_ATTRIBUTE)
+      document.documentElement.removeAttribute(MASCOT_WIN_BLUR_ATTRIBUTE)
     }
   }
 }

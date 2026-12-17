@@ -5464,6 +5464,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "Afficher l’utilisation restante",
             "showUsed": "Afficher l’utilisation consommée"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "Processus GPU",
+                    "cd0b1a0da9": "Services d'arrière-plan",
+                    "eaff72cc81": "Moteurs Rust"
+                  }
+                }
+              }
+            }
           }
         }
       },

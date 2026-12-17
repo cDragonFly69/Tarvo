@@ -7,6 +7,7 @@ import {
   type UtilityWorkerHostCrashCap
 } from './utility-worker-host-crash-loop'
 import { HostedWorker } from './hosted-worker'
+import { UTILITY_WORKER_HOST_EXEC_ARGV } from './utility-worker-host-v8-flags'
 import { asError, stopChild, type Host } from './utility-worker-host-process'
 import {
   recordUtilityWorkerHeapPressure,
@@ -144,7 +145,8 @@ export class UtilityWorkerHost {
     }
     const child = utilityProcess.fork(this.entryPath(), [], {
       serviceName: this.serviceName,
-      stdio: ['ignore', 'ignore', 'pipe']
+      stdio: ['ignore', 'ignore', 'pipe'],
+      execArgv: UTILITY_WORKER_HOST_EXEC_ARGV
     })
     const host: Host = {
       child,

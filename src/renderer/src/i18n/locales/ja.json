@@ -5619,6 +5619,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "残りの使用量を表示",
             "showUsed": "使用済みの使用量を表示"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU プロセス",
+                    "cd0b1a0da9": "バックグラウンドサービス",
+                    "eaff72cc81": "Rust エンジン"
+                  }
+                }
+              }
+            }
           }
         }
       },

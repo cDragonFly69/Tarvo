@@ -6424,6 +6424,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "顯示剩餘用量",
             "showUsed": "顯示已用用量"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU 行程",
+                    "cd0b1a0da9": "背景服務",
+                    "eaff72cc81": "Rust 引擎"
+                  }
+                }
+              }
+            }
           }
         }
       },

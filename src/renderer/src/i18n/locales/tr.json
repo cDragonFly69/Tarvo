@@ -6644,6 +6644,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "Kalan kullanımı göster",
             "showUsed": "Kullanılan miktarı göster"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU işlemi",
+                    "cd0b1a0da9": "Arka plan hizmetleri",
+                    "eaff72cc81": "Rust motorları"
+                  }
+                }
+              }
+            }
           }
         }
       },
