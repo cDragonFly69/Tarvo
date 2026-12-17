@@ -1,0 +1,65 @@
+=== built app ===
+codesign_exit=0
+version: 1.4.217-local.1797512620923.3a590e16f466
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+template_verify_exit=0
+packaged pg/mysql2:
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== dist artifacts ===
+total 3510352
+drwxr-xr-x@ 11 dragonfly  staff        352 Dec 17 21:05 .
+drwxr-xr-x@ 51 dragonfly  staff       1632 Dec 17 21:02 ..
+-rw-r--r--@  1 dragonfly  staff  599534768 Dec 17 20:56 Tavro-1.4.217-local.1797512100716.78a094b912ea-arm64-mac.zip
+-rw-r--r--@  1 dragonfly  staff     610805 Dec 17 20:57 Tavro-1.4.217-local.1797512100716.78a094b912ea-arm64-mac.zip.blockmap
+-rw-r--r--@  1 dragonfly  staff  599562127 Dec 17 21:05 Tavro-1.4.217-local.1797512620923.3a590e16f466-arm64-mac.zip
+-rw-r--r--@  1 dragonfly  staff     611985 Dec 17 21:05 Tavro-1.4.217-local.1797512620923.3a590e16f466-arm64-mac.zip.blockmap
+-rw-r--r--@  1 dragonfly  staff  591019714 Dec 17 21:04 Tavro-macos-arm64.dmg
+-rw-r--r--@  1 dragonfly  staff     616094 Dec 17 21:05 Tavro-macos-arm64.dmg.blockmap
+-rw-r--r--@  1 dragonfly  staff       2441 Dec 17 21:05 builder-debug.yml
+-rw-r--r--@  1 dragonfly  staff        604 Dec 17 21:05 latest-mac.yml
+drwxr-xr-x@  3 dragonfly  staff         96 Dec 17 21:03 mac-arm64
+=== old process (must survive) ===
+31668 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== atomic install into /Applications ===
+=== copy to staging ===
+ditto_exit=0
+staging_codesign_exit=0
+staging_version=1.4.217-local.1797512620923.3a590e16f466
+=== atomic swap ===
+mv_old_exit=0
+mv_new_exit=0
+=== verify installed ===
+installed_codesign_exit=0
+installed_version=1.4.217-local.1797512620923.3a590e16f466
+installed_rust=implemented=109 unique=109
+/Applications/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Applications/Tavro.app/Contents/Resources/node_modules/pg/package.json
+authOrigin=https://auth.pipimoew.asia relayOrigin=https://relay.pipimoew.asia
+=== old process survived ===
+31668 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== cleanup old backup ===
+rm_old_exit=0
+ls: /Applications/.Tavro.app.wave13-staging: No such file or directory
+ls: /Applications/Tavro.app.wave13-old: No such file or directory
+/Applications/Tavro.app
+=== final cleanup / single app check ===
+$ ls -d /Applications/Tavro*
+/Applications/Tavro.app
+$ test ! -e dist
+dist_removed=yes
+tavrod_template_removed=yes
+tavrod_template_build_removed=yes
+tavrod_template_targets_removed=yes
+final installed version: 1.4.217-local.1797512620923.3a590e16f466
+31668 /Applications/Tavro.app/Contents/MacOS/Tavro
