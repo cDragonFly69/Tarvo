@@ -5,8 +5,8 @@ import {
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
-import { useId } from 'react'
-import { Sparkles } from 'lucide-react'
+import { useId, useMemo } from 'react'
+import { Brain, Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -19,8 +19,16 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
-import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
 import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
+import { useNativeChatElapsedSeconds } from '../../conversation/turns/use-native-chat-elapsed-seconds'
+import { ActivityShimmerOverlay } from '../../tools/runs/WorkLog'
+import {
+  NativeChatActivityPreview,
+  nativeChatActivityFirstSentence,
+  nativeChatActivityThoughtLines,
+  type NativeChatActivityPreviewEntry
+} from '../../tools/runs/NativeChatActivityPreview'
+import { formatNativeChatDuration } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(key: 'stopping' | 'working', t: Translate = translate): string {
@@ -91,14 +99,20 @@ function providerActivityLabel(text: string, t: Translate = translate): string {
   }
 }
 
-/** Keep the clock in the turn bar; this tail shows activity or discloses open reasoning. */
+/** Live tail: the merged thinking summary, or the classic Antigravity starry line. */
 export function NativeChatTurnActivityLine({
   line,
-  context
+  context,
+  startedAt
 }: {
   line: NativeChatLiveLine
   /** The transcript's, so reasoning held while the window was hidden is drawn at once too. */
-  context?: Pick<NativeChatTranscriptRowContext, 'heldTextSession' | 'savesAsRepliesGrow'>
+  context?: Pick<
+    NativeChatTranscriptRowContext,
+    'heldTextSession' | 'savesAsRepliesGrow' | 'turnStatuses'
+  >
+  /** The live turn's start, for the merged summary row's elapsed clock. */
+  startedAt?: number | null
 }): React.JSX.Element {
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
@@ -120,6 +134,95 @@ export function NativeChatTurnActivityLine({
   // The body unmounts when collapsed; this line outlives it, so its reveal resumes on reopening.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
   const isGemini = thinkingStyle === 'gemini'
+  const clockStartedAt =
+    startedAt !== undefined ? startedAt : context?.turnStatuses?.active?.startedAt
+  const elapsedSeconds = useNativeChatElapsedSeconds(
+    clockStartedAt ?? null,
+    !isGemini && !line.stopping
+  )
+  const durationLabel =
+    !isGemini && !line.stopping ? formatNativeChatDuration(elapsedSeconds) : null
+  const reasoningSummary = reasoning ? nativeChatActivityFirstSentence(reasoning.markdown) : ''
+  const displayLabel =
+    resolved.source === 'status' && resolved.key === 'thinking'
+      ? reasoningSummary || label.replace(/\s*…\s*$/u, '')
+      : label
+  const thinkingPreviewEntries = useMemo<NativeChatActivityPreviewEntry[]>(() => {
+    if (isGemini || !reasoning) {
+      return []
+    }
+    return nativeChatActivityThoughtLines(reasoning.markdown).map((text, index) => ({
+      kind: 'thought',
+      key: `thinking:${index}`,
+      text
+    }))
+  }, [isGemini, reasoning])
+
+  if (isGemini) {
+    return (
+      <Collapsible
+        open={open}
+        onOpenChange={disclosure.setOpen}
+        data-native-chat-thinking={thinkingStyle}
+      >
+        {/* Keep one live region so label changes announce; overlay its trigger and place reasoning outside it. */}
+        <div
+          className={cn(
+            'group/reasoning relative flex min-h-7 items-center gap-2 rounded-md px-1 text-sm leading-relaxed text-chat-foreground-faint transition-colors',
+            reasoning && 'hover:bg-accent/20'
+          )}
+          data-native-chat-turn-activity="true"
+          data-state={open ? 'open' : 'closed'}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
+            <Sparkles
+              aria-hidden
+              className="native-chat-thinking-pulse size-3.5 motion-reduce:animate-none"
+            />
+          </span>
+          <span
+            id={labelId}
+            data-task-working-shimmer=""
+            className="min-w-0 truncate text-sm font-medium text-[var(--ag-accent)]"
+          >
+            {label}
+          </span>
+          {reasoning ? (
+            <>
+              <NativeChatReasoningChevron />
+              <CollapsibleTrigger asChild>
+                <button
+                  type="button"
+                  aria-labelledby={labelId}
+                  className="absolute inset-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                />
+              </CollapsibleTrigger>
+            </>
+          ) : null}
+        </div>
+        {reasoning ? (
+          <CollapsibleContent>
+            <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+              <NativeChatHeldTextSessionContext.Provider value={context?.heldTextSession}>
+                <NativeChatSaveFallbackContext.Provider
+                  value={context?.savesAsRepliesGrow ?? false}
+                >
+                  <NativeChatReasoningBody
+                    rowKey={disclosureKey}
+                    markdown={reasoning.markdown}
+                    streaming
+                    savedRevision={reasoning.message.journalRevision}
+                  />
+                </NativeChatSaveFallbackContext.Provider>
+              </NativeChatHeldTextSessionContext.Provider>
+            </NativeChatReplyRevealsContext.Provider>
+          </CollapsibleContent>
+        ) : null}
+      </Collapsible>
+    )
+  }
 
   return (
     <Collapsible
@@ -130,39 +233,31 @@ export function NativeChatTurnActivityLine({
       {/* Keep one live region so label changes announce; overlay its trigger and place reasoning outside it. */}
       <div
         className={cn(
-          'group/reasoning relative flex min-h-7 items-center gap-2 rounded-md px-1 text-sm leading-relaxed text-chat-foreground-faint transition-colors',
+          'group/reasoning relative flex min-h-7 min-w-0 items-center gap-2 rounded-md px-1 text-sm leading-relaxed text-chat-foreground-faint transition-colors',
           reasoning && 'hover:bg-accent/20'
         )}
         data-native-chat-turn-activity="true"
+        data-native-chat-activity-summary="thinking"
         data-state={open ? 'open' : 'closed'}
         aria-live="polite"
         aria-atomic="true"
       >
-        {isGemini ? (
-          <>
-            <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
-              <Sparkles
-                aria-hidden
-                className="native-chat-thinking-pulse size-3.5 motion-reduce:animate-none"
-              />
+        <span className="flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint">
+          <Brain aria-hidden className="size-3.5" />
+        </span>
+        <span id={labelId} className="min-w-0 truncate text-sm font-medium">
+          {line.stopping ? (
+            displayLabel
+          ) : (
+            <span className="relative inline-block overflow-hidden align-bottom">
+              {displayLabel}
+              <ActivityShimmerOverlay>{displayLabel}</ActivityShimmerOverlay>
             </span>
-            <span
-              id={labelId}
-              data-task-working-shimmer=""
-              className="min-w-0 truncate text-sm font-medium text-[var(--ag-accent)]"
-            >
-              {label}
-            </span>
-          </>
-        ) : (
-          <span id={labelId} className="min-w-0 truncate text-sm font-medium">
-            {line.stopping ? (
-              label
-            ) : (
-              <NativeChatThinkingMotion label={label} chevron={!reasoning} />
-            )}
-          </span>
-        )}
+          )}
+          {durationLabel ? (
+            <span className="ml-1 text-sm font-normal tabular-nums">· {durationLabel}</span>
+          ) : null}
+        </span>
         {reasoning ? (
           <>
             <NativeChatReasoningChevron />
@@ -176,6 +271,7 @@ export function NativeChatTurnActivityLine({
           </>
         ) : null}
       </div>
+      <NativeChatActivityPreview entries={thinkingPreviewEntries} open={!open} className="ps-7" />
       {reasoning ? (
         <CollapsibleContent>
           <NativeChatReplyRevealsContext.Provider value={heldReveals}>

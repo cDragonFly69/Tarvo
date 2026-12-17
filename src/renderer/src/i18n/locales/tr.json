@@ -21743,6 +21743,7 @@
         "thinking": "Düşünüyor",
         "workingFor": "{{value0}} süredir çalışıyor",
         "workedFor": "{{value0}} boyunca çalıştı",
+        "workedForSummary": "{{value0}} boyunca çalıştı",
         "interruptedAfter": "{{value0}} sonra kesildi",
         "failedAfter": "{{value0}} sonra başarısız oldu",
         "toggleDetails": "Tur ayrıntılarını aç/kapat"

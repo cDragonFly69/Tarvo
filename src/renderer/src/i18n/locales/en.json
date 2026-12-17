@@ -22808,10 +22808,7 @@
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
         "runLivePlan_one": "Updating the plan {{count}} time",
-        "stepCount": "Step {{value0}}",
-        "stepsCount_one": "{{count}} step",
-        "expandPassed": "Show {{count}} passed steps",
-        "stepsCount_other": "{{count}} steps"
+        "expandPassed": "Show {{count}} passed steps"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
@@ -22831,6 +22828,7 @@
         "reasonedFor": "Reasoned for {{duration}}",
         "workingFor": "Working for {{value0}}",
         "workedFor": "Worked for {{value0}}",
+        "workedForSummary": "Worked for {{value0}}",
         "interruptedAfter": "Interrupted after {{value0}}",
         "failedAfter": "Failed after {{value0}}",
         "toggleDetails": "Toggle turn details",
