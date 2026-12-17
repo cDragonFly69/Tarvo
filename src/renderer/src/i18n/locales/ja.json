@@ -24763,7 +24763,8 @@
     "cancel": "キャンセル",
     "unassigned": "未割り当て",
     "copy": "コピー",
-    "delete": "削除"
+    "delete": "削除",
+    "close": "閉じる"
   },
   "fileExplorer": {
     "root": {
@@ -28205,7 +28206,8 @@
       "waitConfirmed": "自動再開が有効です。クォータのリセット後にタスクが再開します。",
       "waitForReset": "クォータのリセットを待って再開",
       "waitingForReset": "リセット待ち",
-      "worker": "ワーカー"
+      "worker": "ワーカー",
+      "waitUnavailable": "このワーカーの自動再開を予約できませんでした。リセット時刻が分かったらチャットから有効にしてください。"
     }
   },
   "speechModelUpdate": {

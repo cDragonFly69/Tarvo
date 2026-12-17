@@ -3,12 +3,13 @@ import type { StructuredAgentSessionClientDelivery } from '../publication/subscr
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
 import { StructuredAgentSessionUsageLimitContinue } from './structured-agent-session-usage-limit-continue'
 import { readSavedUsageLimitCut } from './structured-agent-session-usage-limit-chain'
+import { withUsageLimitArm } from './structured-agent-session-usage-limit-arm'
 
 export function start(
   context: StructuredAgentSessionMutationContext,
   host: Pick<StructuredAgentSessionHost, 'send'>,
   delivery: Pick<StructuredAgentSessionClientDelivery, 'publishStatus' | 'readUsageLimitCut'>
-): StructuredAgentSessionUsageLimitContinue {
+): ReturnType<typeof withUsageLimitArm<StructuredAgentSessionUsageLimitContinue>> {
   const limit = new StructuredAgentSessionUsageLimitContinue({
     host: context.deps,
     sessions: context.sessions,
@@ -20,7 +21,7 @@ export function start(
     now: context.now
   })
   limit.start()
-  return limit
+  return withUsageLimitArm(limit)
 }
 
 /** A reopened chat re-reads its cut from the loaded journal. */

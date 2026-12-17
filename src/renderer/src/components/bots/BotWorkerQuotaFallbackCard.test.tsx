@@ -69,11 +69,21 @@ const zeroAccount = {
   subscription: true as const,
   models: [{ id: 'claude-zero', label: 'Claude Zero', reasoningLevels: ['low'] }]
 }
+const antigravityMain = {
+  id: 'antigravity-account:ag-main',
+  name: 'Antigravity Main',
+  current: true,
+  authentication: 'official' as const,
+  subscription: true as const,
+  models: [
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon', reasoningLevels: ['low', 'medium', 'high'] }
+  ]
+}
 
 const pointerShims = ['hasPointerCapture', 'setPointerCapture', 'releasePointerCapture'] as const
 
 function baseRateLimits() {
-  return createEmptyRateLimitState({
+  const limits = createEmptyRateLimitState({
     inactiveCodexAccounts: [
       {
         accountId: 'backup',
@@ -120,6 +130,15 @@ function baseRateLimits() {
       }
     ]
   })
+  limits.antigravity = {
+    provider: 'antigravity',
+    session: { usedPercent: 10, windowMinutes: 300, resetsAt: reset, resetDescription: null },
+    weekly: { usedPercent: 20, windowMinutes: 10_080, resetsAt: reset, resetDescription: null },
+    updatedAt: 1,
+    error: null,
+    status: 'ok'
+  }
+  return limits
 }
 
 beforeEach(() => {
@@ -146,7 +165,12 @@ beforeEach(() => {
     writable: true,
     value: {
       ccSwitch: {
-        list: async (app: string) => (app === 'codex' ? [apiOne, backupAccount, apiTwo] : []),
+        list: async (app: string) =>
+          app === 'codex'
+            ? [apiOne, backupAccount, apiTwo]
+            : app === 'antigravity'
+              ? [antigravityMain]
+              : [],
         accounts: async (app: string) => (app === 'claude' ? [zeroAccount] : []),
         officialModels: async () => ({ models: [], error: null, nextCheckAt: 0 })
       }
@@ -289,6 +313,36 @@ describe('BotWorkerQuotaFallbackCard', () => {
         accountName: 'System default',
         model: 'opencode/custom-model'
       })
+    )
+  })
+
+  it('keeps another engine active account in quick recommendations while Codex is exhausted', async () => {
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={() => {}} />)
+    const quick = await waitFor(() => {
+      const found = document.querySelector(
+        '[data-quota-quick-candidate="antigravity:antigravity-account:ag-main"]'
+      ) as HTMLButtonElement | null
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(quick.textContent).toContain('Antigravity Main')
+    expect(quick.textContent).toContain('90%')
+  })
+
+  it('reports a real not-scheduled wait outcome', async () => {
+    const onWait = vi.fn(async () => ({
+      action: 'wait' as const,
+      ok: true as const,
+      scheduled: false,
+      reason: 'no-cut'
+    }))
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={async () => {}} onWait={onWait} />)
+    fireEvent.click(document.querySelector('[data-quota-wait-reset]')!)
+    await waitFor(() => expect(onWait).toHaveBeenCalledWith(block))
+    await waitFor(() =>
+      expect(document.querySelector('[role="status"]')?.textContent).toContain(
+        'Auto-continue could not be scheduled'
+      )
     )
   })
 

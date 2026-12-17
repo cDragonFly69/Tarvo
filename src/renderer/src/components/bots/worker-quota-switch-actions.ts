@@ -18,6 +18,10 @@ export type WorkerQuotaSwitchResult = {
   state?: string
   ok?: boolean
   eventId?: string | null
+  scheduled?: boolean
+  resetsAt?: number
+  sessionId?: string
+  reason?: string
 }
 
 const autoClaims = new Set<string>()

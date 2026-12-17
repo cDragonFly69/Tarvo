@@ -8,6 +8,12 @@ import type {
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { BotWorkerQuotaFallbackBlock } from '../../../../shared/bots/bot-worker-quota-fallback'
 import type { WorkerQuotaSwitchCandidate } from '../../../../shared/bots/worker-quota-switch'
+import type {
+  WorkerQuotaSwitchAccountOption,
+  WorkerQuotaSwitchCatalog,
+  WorkerQuotaSwitchEngineOption,
+  WorkerQuotaSwitchModelOption
+} from './worker-quota-switch-catalog-types'
 import { workerQuotaCandidateCurrent } from '../../../../shared/bots/worker-quota-switch'
 import {
   formatProviderSourceQuotaNumbers,
@@ -19,44 +25,15 @@ import {
   quotaFallbackAccountId,
   quotaFallbackAgentLabel,
   quotaFallbackEffortOptions,
-  quotaFallbackModelOptions,
-  type QuotaFallbackOption
+  quotaFallbackModelOptions
 } from './bot-worker-quota-fallback-options'
 
-export type WorkerQuotaSwitchModelOption = {
-  id: string
-  label: string
-  efforts: readonly QuotaFallbackOption[]
-  defaultEffort: string
-}
-
-export type WorkerQuotaSwitchAccountOption = {
-  key: string
-  agent: string
-  providerId?: string
-  providerName: string
-  accountId?: string
-  accountName?: string
-  quota: readonly ProviderSourceQuotaNumber[]
-  remainingPercent: number | null
-  exhausted: boolean
-  current: boolean
-  models: readonly WorkerQuotaSwitchModelOption[]
-  manualModel: boolean
-}
-
-export type WorkerQuotaSwitchEngineOption = {
-  agent: string
-  label: string
-  accounts: readonly WorkerQuotaSwitchAccountOption[]
-}
-
-export type WorkerQuotaSwitchCatalog = {
-  engines: readonly WorkerQuotaSwitchEngineOption[]
-  candidates: readonly WorkerQuotaSwitchCandidate[]
-  loading: boolean
-  error: string
-}
+export type {
+  WorkerQuotaSwitchAccountOption,
+  WorkerQuotaSwitchCatalog,
+  WorkerQuotaSwitchEngineOption,
+  WorkerQuotaSwitchModelOption
+} from './worker-quota-switch-catalog-types'
 
 export const WORKER_QUOTA_SWITCH_ENGINES: readonly {
   agent: string
@@ -179,7 +156,7 @@ function defaultAccount(input: {
     quota,
     remainingPercent: remaining,
     exhausted: remaining !== null && remaining <= 0,
-    current: input.block?.agent === input.agent,
+    current: Boolean(input.block && input.block.agent === input.agent),
     models,
     manualModel: models.length === 0
   }
@@ -199,11 +176,14 @@ function providerAccount(input: {
   const accountId = quotaFallbackAccountId(provider.id)
   const accountName = provider.subscription ? provider.name : undefined
   const models = modelOptionsFor({ agent: app, provider, officialModels, block })
+  // Only the exhausted account of the same engine is current; another engine's active account
+  // must stay available for quick recommendations and the auto policy.
+  const sameEngine = Boolean(block && block.agent === app)
+  const labelMatches = block
+    ? workerQuotaCandidateCurrent(block, { agent: app, providerName: provider.name, accountName })
+    : false
   const current =
-    provider.current === true ||
-    (block
-      ? workerQuotaCandidateCurrent(block, { agent: app, providerName: provider.name, accountName })
-      : false)
+    sameEngine && (labelMatches || (provider.current === true && !block?.providerLabel?.trim()))
   return {
     key: `${app}:${provider.id}`,
     agent: app,
@@ -308,5 +288,11 @@ export function buildWorkerQuotaSwitchCatalog(input: {
       }
     }
   }
-  return { engines, candidates, loading: input.loading, error: input.error }
+  return {
+    blockId: block?.id ?? null,
+    engines,
+    candidates,
+    loading: input.loading,
+    error: input.error
+  }
 }

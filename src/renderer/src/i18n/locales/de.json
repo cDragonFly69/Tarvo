@@ -25167,7 +25167,8 @@
     "cancel": "Abbrechen",
     "unassigned": "Nicht zugewiesen",
     "copy": "Kopieren",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "close": "Schließen"
   },
   "terminal": {
     "recentImages": {
@@ -28376,7 +28377,8 @@
       "waitConfirmed": "Automatische Fortsetzung ist aktiv. Die Aufgabe läuft nach dem Reset weiter.",
       "waitForReset": "Auf Reset warten und fortsetzen",
       "waitingForReset": "Wartet auf Reset",
-      "worker": "Worker"
+      "worker": "Worker",
+      "waitUnavailable": "Die automatische Fortsetzung konnte für diesen Worker nicht geplant werden. Aktiviere sie im Chat, sobald die Rücksetzzeit bekannt ist."
     }
   },
   "plugins": {

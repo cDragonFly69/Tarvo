@@ -25003,7 +25003,8 @@
     "cancel": "取消",
     "unassigned": "未指派",
     "copy": "複製",
-    "delete": "刪除"
+    "delete": "刪除",
+    "close": "關閉"
   },
   "terminal": {
     "recentImages": {
@@ -28203,7 +28204,8 @@
       "waitConfirmed": "已開啟重置後自動續跑，額度重置後任務會繼續。",
       "waitForReset": "等待額度重置後自動續跑",
       "waitingForReset": "等待重置",
-      "worker": "工作者"
+      "worker": "工作者",
+      "waitUnavailable": "無法為這個工作者安排自動續跑，請在聊天中額度重置時間明確後開啟。"
     }
   },
   "plugins": {

@@ -6,6 +6,7 @@ import {
   type WorkerReleaseFixture
 } from '../runtime/rpc/methods/orchestration/worker/release/worker-release.test-fixture'
 import { BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD } from '../runtime/rpc/methods/bots-items-owner-quota-switch'
+import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RpcContext } from '../runtime/rpc/core'
 import { parseWorkerHandover } from '../../shared/workers/worker-handover'
 import type { BotItemsRemote } from './bot-items-ops'
@@ -18,6 +19,7 @@ const stores: BotItemsStore[] = []
 
 afterEach(() => {
   stores.splice(0).forEach((store) => store.dispose())
+  setStructuredAgentSessionHost(null)
   vi.restoreAllMocks()
 })
 
@@ -234,6 +236,170 @@ describe('bots.items.owner.quotaSwitch handover', () => {
     expect(replay).toMatchObject({ dispatchId: result.dispatchId, alreadyHandedOver: true })
   })
 
+  it('coalesces concurrent handover requests for one dispatch into a single replacement worker', async () => {
+    const fixture = createQuotaSwitchFixture()
+    const { db, runtime, store, context } = fixture
+    const old = await fixture.startOldWorker()
+    db.settleWorkerReport({
+      taskId: old.taskId,
+      dispatchId: old.dispatchId,
+      outcome: 'failed',
+      result: 'Codex usage limit reached'
+    })
+    const { uid } = store.add(
+      {
+        ownerBotId: BOT.botId,
+        chatId: BOT.chatId,
+        source: { kind: 'home', title: null },
+        title: 'Concurrent handover',
+        status: 'working',
+        links: []
+      },
+      BOT
+    )
+    store.usageLimitWait(uid, 'Codex usage resets Dec 15, 12:00 PM')
+    const terminalsBefore = vi.mocked(runtime.createTerminal).mock.calls.length
+    const request = (requestId: string) =>
+      BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD.handler(
+        {
+          botId: BOT.botId,
+          item: uid,
+          dispatchId: old.dispatchId,
+          requestId,
+          action: 'handover',
+          choice: { agent: 'claude', model: 'claude-sonnet-4-5', effort: 'high' }
+        },
+        context
+      ) as Promise<{ dispatchId: string; previousDispatchId: string }>
+    const [first, second] = await Promise.all([request('concurrent-1'), request('concurrent-2')])
+    expect(vi.mocked(runtime.createTerminal).mock.calls.length - terminalsBefore).toBe(1)
+    expect(first.dispatchId).toBe(second.dispatchId)
+    expect(first.dispatchId).not.toBe(old.dispatchId)
+    expect(first.previousDispatchId).toBe(old.dispatchId)
+  })
+
+  it('keeps --on and wakes the bot for a remote dispatch instead of throwing', async () => {
+    const fixture = createQuotaSwitchFixture()
+    const { db, store, context } = fixture
+    const run = db.createRun({
+      objective: 'Remote work run',
+      coordinatorHandle: 'term_coord',
+      coordinatorPaneKey: null
+    })
+    const task = db.createTask({ runId: run.id, spec: 'Remote work' })
+    const { dispatch } = db.createStartingWorkerDispatch({
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      taskId: task.id,
+      startOptions: { on: 'env_remote', serverName: 'build-mac', worktree: 'id:wt_remote' },
+      federation: {
+        environmentId: 'env_remote',
+        environmentName: 'build-mac',
+        peerFingerprint: 'fp_server',
+        protocolVersion: 1
+      }
+    })
+    db.recordWorkerStage({
+      dispatchId: dispatch.id,
+      stage: 'remote_input_accepted',
+      worktreeId: 'wt_remote'
+    })
+    const { uid } = store.add(
+      {
+        ownerBotId: BOT.botId,
+        chatId: BOT.chatId,
+        source: { kind: 'home', title: null },
+        title: 'Remote item',
+        status: 'working',
+        links: []
+      },
+      BOT
+    )
+    store.usageLimitWait(uid, 'Codex usage resets Dec 15, 12:00 PM')
+    const result = (await BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD.handler(
+      {
+        botId: BOT.botId,
+        item: uid,
+        dispatchId: dispatch.id,
+        requestId: 'remote-on-1',
+        action: 'handover',
+        choice: {
+          agent: 'codex',
+          providerId: 'account:work',
+          accountId: 'work',
+          model: 'gpt-5.5',
+          effort: 'high'
+        }
+      },
+      context
+    )) as { action: string; dispatchId: string | null; wokeBot?: boolean }
+    expect(result).toMatchObject({ action: 'handover', dispatchId: null, wokeBot: true })
+    const comment = store.events(uid, 0, 100).findLast((event) => event.kind === 'commented')
+    const text = String(comment?.data.text ?? '')
+    expect(text).toContain('--on build-mac')
+    expect(text).toContain('--worktree id:wt_remote')
+    expect(text).toContain(`--retry-of ${dispatch.id}`)
+  })
+
+  it('arms real auto-continue for the stopped worker through the wait action', async () => {
+    const fixture = createQuotaSwitchFixture()
+    const { db, store, context } = fixture
+    const old = await fixture.startOldWorker()
+    db.db
+      .prepare('UPDATE dispatch_contexts SET assignee_tavro_session_id = ? WHERE id = ?')
+      .run('chat-limited', old.dispatchId)
+    const arm = vi.fn(async (): Promise<{ armed: boolean; resetsAt?: number }> => ({
+      armed: true,
+      resetsAt: 1_900_000_000_000
+    }))
+    setStructuredAgentSessionHost({
+      usageLimitContinue: { arm }
+    } as unknown as Parameters<typeof setStructuredAgentSessionHost>[0])
+    const { uid } = store.add(
+      {
+        ownerBotId: BOT.botId,
+        chatId: BOT.chatId,
+        source: { kind: 'home', title: null },
+        title: 'Wait for reset',
+        status: 'working',
+        links: [{ kind: 'dispatch', ref: old.dispatchId }]
+      },
+      BOT
+    )
+    store.usageLimitWait(uid, 'Codex usage resets Dec 15, 12:00 PM')
+    const armed = (await BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD.handler(
+      {
+        botId: BOT.botId,
+        item: uid,
+        dispatchId: old.dispatchId,
+        requestId: 'wait-1',
+        action: 'wait'
+      },
+      context
+    )) as { action: string; scheduled: boolean; sessionId?: string; resetsAt?: number }
+    expect(armed).toMatchObject({
+      action: 'wait',
+      ok: true,
+      scheduled: true,
+      sessionId: 'chat-limited',
+      resetsAt: 1_900_000_000_000
+    })
+    expect(arm).toHaveBeenCalledWith('chat-limited')
+
+    arm.mockResolvedValueOnce({ armed: false })
+    const unarmed = (await BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD.handler(
+      {
+        botId: BOT.botId,
+        item: uid,
+        dispatchId: old.dispatchId,
+        requestId: 'wait-2',
+        action: 'wait'
+      },
+      context
+    )) as { scheduled: boolean; reason?: string }
+    expect(unarmed).toMatchObject({ scheduled: false, reason: 'no-cut' })
+  })
+
   it('stops the paused worker and cancels the item through the stop action', async () => {
     const fixture = createQuotaSwitchFixture()
     const { db, store, context } = fixture
@@ -311,6 +477,15 @@ describe('buildQuotaSwitchStartParams', () => {
       model: 'gpt-5.5',
       effort: 'high'
     })
+    const remoteParams = buildQuotaSwitchStartParams({
+      from: 'term_coord',
+      taskId: 'task_1',
+      dispatchId: 'ctx_old',
+      worktreeId: 'wt_remote',
+      on: 'build-mac',
+      choice: { agent: 'codex', model: 'gpt-5.5', effort: 'high' }
+    })
+    expect(remoteParams).toMatchObject({ on: 'build-mac', worktree: 'id:wt_remote' })
   })
 
   it('rejects a mismatched account or default effort before any worker starts', () => {

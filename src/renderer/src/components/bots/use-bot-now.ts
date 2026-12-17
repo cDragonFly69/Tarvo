@@ -23,6 +23,7 @@ import type {
 } from '../../../../shared/bots/bot-worker-quota-fallback'
 import { useBotItems } from './items/use-bot-items'
 import { useBotWorkerQuotaFallbacks } from './use-bot-worker-quota-fallbacks'
+import type { WorkerQuotaSwitchResult } from './worker-quota-switch-actions'
 
 const NO_ITEMS: readonly BotItem[] = []
 
@@ -31,7 +32,7 @@ export type BotNowView = BotNow<BotConnectorEntry, HostAccessRequest> & {
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
-  waitQuotaFallback: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  waitQuotaFallback: (block: BotWorkerQuotaFallbackBlock) => Promise<WorkerQuotaSwitchResult>
   stopQuotaFallback: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   dismissQuotaFallback: (blockId: string) => void
 }

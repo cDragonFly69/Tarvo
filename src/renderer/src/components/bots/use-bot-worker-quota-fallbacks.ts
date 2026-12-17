@@ -24,11 +24,12 @@ import {
   dismissBotQuotaFallback,
   useDismissedBotQuotaFallbacks
 } from './bot-quota-fallback-dismissals'
-import { useWorkerQuotaSwitchCatalog } from './use-worker-quota-switch-catalog'
+import { useWorkerQuotaSwitchCatalogs } from './use-worker-quota-switch-catalog'
 import {
   callWorkerQuotaSwitch,
   claimWorkerQuotaAutoSwitch,
-  workerQuotaSwitchRequestKey
+  workerQuotaSwitchRequestKey,
+  type WorkerQuotaSwitchResult
 } from './worker-quota-switch-actions'
 
 const NO_ITEMS: readonly BotItem[] = []
@@ -43,9 +44,10 @@ export function useBotWorkerQuotaFallbacks(
   fallbackNeedsYouCount: number
   submit: (
     block: BotWorkerQuotaFallbackBlock,
-    choice: BotWorkerQuotaFallbackChoice
+    choice: BotWorkerQuotaFallbackChoice,
+    options?: { automatic?: boolean }
   ) => Promise<void>
-  wait: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  wait: (block: BotWorkerQuotaFallbackBlock) => Promise<WorkerQuotaSwitchResult>
   stop: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   dismiss: (blockId: string) => void
 } {
@@ -114,7 +116,8 @@ export function useBotWorkerQuotaFallbacks(
   const submit = useCallback(
     async (
       block: BotWorkerQuotaFallbackBlock,
-      choice: BotWorkerQuotaFallbackChoice
+      choice: BotWorkerQuotaFallbackChoice,
+      options?: { automatic?: boolean }
     ): Promise<void> => {
       if (!bot) {
         throw new Error('No bot to continue the worker for.')
@@ -122,21 +125,25 @@ export function useBotWorkerQuotaFallbacks(
       await callWorkerQuotaSwitch(bot, block, {
         action: 'handover',
         choice,
+        ...(options?.automatic ? { automatic: true } : {}),
         requestId: requestIdFor(block, 'handover', choice)
       })
     },
     [bot, requestIdFor]
   )
   const wait = useCallback(
-    async (block: BotWorkerQuotaFallbackBlock): Promise<void> => {
+    async (block: BotWorkerQuotaFallbackBlock): Promise<WorkerQuotaSwitchResult> => {
       if (!bot) {
         throw new Error('No bot to continue the worker for.')
       }
-      await callWorkerQuotaSwitch(bot, block, {
+      const result = await callWorkerQuotaSwitch(bot, block, {
         action: 'wait',
         requestId: requestIdFor(block, 'wait')
       })
-      await useAppStore.getState().updateSettings({ nativeChatAutoContinueAfterUsageLimit: true })
+      if (result.scheduled !== false) {
+        await useAppStore.getState().updateSettings({ nativeChatAutoContinueAfterUsageLimit: true })
+      }
+      return result
     },
     [bot, requestIdFor]
   )
@@ -162,12 +169,17 @@ export function useBotWorkerQuotaFallbacks(
   )
 
   const policy = useAppStore((state) => resolveWorkerQuotaSwitchPolicy(state.settings))
-  const catalog = useWorkerQuotaSwitchCatalog(all[0] ?? null)
+  const catalogs = useWorkerQuotaSwitchCatalogs(all)
   useEffect(() => {
-    if (!bot) {
+    // Wait for the provider/model catalog before judging who has quota left.
+    if (!bot || catalogs.loading) {
       return
     }
     for (const block of all) {
+      const catalog = catalogs.byBlockId.get(block.id)
+      if (!catalog || catalog.blockId !== block.id || catalog.loading) {
+        continue
+      }
       const decision = decideWorkerQuotaSwitch({
         policy,
         blockAgent: block.agent,
@@ -180,11 +192,11 @@ export function useBotWorkerQuotaFallbacks(
         continue
       }
       const choice = workerQuotaSwitchChoice(decision.candidate)
-      void submit(block, choice).catch((error: unknown) => {
+      void submit(block, choice, { automatic: true }).catch((error: unknown) => {
         console.warn('[bots] automatic quota handover failed', error)
       })
     }
-  }, [all, bot, catalog.candidates, policy, submit])
+  }, [all, bot, catalogs, policy, submit])
 
   return { fallbacks, fallbackNeedsYouCount, submit, wait, stop, dismiss }
 }

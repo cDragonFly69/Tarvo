@@ -24554,7 +24554,8 @@
     "cancel": "Annuler",
     "unassigned": "Non assigné",
     "copy": "Copier",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "close": "Fermer"
   },
   "fileExplorer": {
     "root": {
@@ -27695,7 +27696,8 @@
       "waitConfirmed": "La reprise automatique est activée. La tâche reprendra après réinitialisation du quota.",
       "waitForReset": "Attendre la réinitialisation et continuer",
       "waitingForReset": "En attente de réinitialisation",
-      "worker": "Worker"
+      "worker": "Worker",
+      "waitUnavailable": "La reprise automatique n’a pas pu être planifiée pour ce worker. Activez-la depuis le chat lorsque l’heure de réinitialisation est connue."
     }
   },
   "plugins": {

@@ -26161,7 +26161,8 @@
     "cancel": "取消",
     "unassigned": "未分配",
     "copy": "复制",
-    "delete": "删除"
+    "delete": "删除",
+    "close": "关闭"
   },
   "fileExplorer": {
     "root": {
@@ -32089,7 +32090,8 @@
       "waitConfirmed": "已开启重置后自动续跑，额度重置后任务会继续。",
       "waitForReset": "等待额度重置后自动续跑",
       "waitingForReset": "等待重置",
-      "worker": "工作者"
+      "worker": "工作者",
+      "waitUnavailable": "无法为这个工作者安排自动续跑，请在聊天中额度重置时间明确后开启。"
     }
   },
   "speechModelUpdate": {

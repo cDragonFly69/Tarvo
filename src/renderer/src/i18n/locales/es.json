@@ -25450,7 +25450,8 @@
     "cancel": "Cancelar",
     "unassigned": "Sin asignar",
     "copy": "Copiar",
-    "delete": "Borrar"
+    "delete": "Borrar",
+    "close": "Cerrar"
   },
   "terminal": {
     "recentImages": {
@@ -28960,7 +28961,8 @@
       "waitConfirmed": "La continuación automática está activa. La tarea se reanuda al restablecerse la cuota.",
       "waitForReset": "Esperar el restablecimiento y continuar",
       "waitingForReset": "Esperando restablecimiento",
-      "worker": "Trabajador"
+      "worker": "Trabajador",
+      "waitUnavailable": "No se pudo programar la continuación automática para este trabajador. Actívala desde el chat cuando se conozca la hora de restablecimiento."
     }
   },
   "plugins": {

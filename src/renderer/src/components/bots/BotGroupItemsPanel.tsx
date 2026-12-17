@@ -269,6 +269,16 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
                           await entry.submit(entry.block, choice)
                         }
                       },
+                      onQuotaFallbackWait: async (block) => {
+                        const entry = quotaAsks.byKey.get(block.id)
+                        return entry ? entry.wait(entry.block) : undefined
+                      },
+                      onQuotaFallbackStop: async (block) => {
+                        const entry = quotaAsks.byKey.get(block.id)
+                        if (entry) {
+                          await entry.stop(entry.block)
+                        }
+                      },
                       onQuotaFallbackDismiss: (id: string) => {
                         const entry = quotaAsks.byKey.get(id)
                         if (entry) {
