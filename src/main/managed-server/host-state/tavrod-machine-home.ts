@@ -89,13 +89,16 @@ export type TavrodMachineHomeDecision =
 type TavrodMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
 
 /** Probe home ownership once, using the same machine identity sources as profile-state access. */
-export function tavrodMachineHomeProbeCommand(host: RemoteHostPlatform): string {
+export function tavrodMachineHomeProbeCommand(
+  host: RemoteHostPlatform,
+  linuxHome = TAVROD_LINUX_HOME
+): string {
   const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${TAVROD_MACHINE_CLAIM_FILENAME}`)}`
   const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
   const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${TAVROD_MACHINE_HOMES_DIRNAME}`)}`
   const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${TAVROD_ACTIVATION_FILENAME}`)}`
   return [
-    host.os === 'linux' ? TAVROD_LINUX_HOME : '',
+    host.os === 'linux' ? linuxHome : '',
     `printf '%s\\n' "$HOME"; echo ${SECTION};`,
     host.os === 'darwin'
       ? // Try PATH first for relocated host tools before the standard macOS location.
