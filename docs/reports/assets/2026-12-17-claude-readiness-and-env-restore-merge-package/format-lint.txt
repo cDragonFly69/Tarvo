@@ -1,0 +1,8 @@
+format files: 60
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 24ms on 56 files using 14 threads.
+FMT_EXIT:0
+lint files: 39
+LINT_EXIT:0

@@ -1,0 +1,80 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx src/main/muyu/environment-check src/shared/muyu/environment-check src/renderer/src/components/muyu-environment-check --maxWorkers=2 --reporter=verbose
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > omits addresses, credentials and query strings from diagnostics 2ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > renders all checks and differentiates a single retry from a full check 53ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > restores one backed-up item and refreshes its backup state 21ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > asks for confirmation before restoring all backed-up items 22ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > shows loading state and ignores repeat restore clicks while restoring 14ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > keeps the restore button and shows an error when restore fails 15ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > disables one-click fix while a restore is running 15ms
+ ✓ |bun| src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx > requires confirmation before each paid test and invalidates success when changing models 9ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > requires a successful structured reply and never treats authentication as chat success 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies 401 invalid api key without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies 429 without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies model not found without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies unsupported_country without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies ECONNREFUSED without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies overloaded without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies unknown option without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > classifies 403 without forwarding error text 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/claude-readiness.test.ts > checks auth without sending, coalesces confirmed requests and returns only safe fields 148ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > deduplicates shared targets across items and restores the original once 4ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > never captures an already-fixed shared target as the original on a later fix 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > keeps the earliest original when legacy duplicate snapshots share a target 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > parses quoted and unquoted AppleLanguages entries without dropping values 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > fails closed when registry capture fails for non-missing errors 5ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > fails closed for gsettings capture errors and marks absent only on missing schema 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > fails closed for locale capture errors and marks absent only for explicit missing output 3ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > rejects time zone backups marked as absent 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > removes newly written backups when administrator approval is cancelled 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup-hardening.test.ts > environment check backup hardening > removes residual backups for fixes that did not take effect without touching existing backups 3ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup.test.ts > environment check fix backup and restore > persists original values before fixes, keeps first snapshot on repeat fixes, and restores them 4ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup.test.ts > environment check fix backup and restore > removes settings that did not exist before the fix 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup.test.ts > environment check fix backup and restore > keeps the backup when restore fails so the user can retry 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup.test.ts > environment check fix backup and restore > rejects path traversal and non-allowlisted backup targets without touching settings 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-check-backup.test.ts > environment check fix backup and restore > does not change system settings when the backup cannot be captured 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-probes.test.ts > identifies overrides without returning shell values or expanding variables 0ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-probes.test.ts > accepts DNS resolver arrays and discards non-DNS records 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/environment-probes.test.ts > aborts an unresponsive preferred provider and preserves the completed result 22ms
+ ✓ |bun-shared| src/main/muyu/environment-check/ip-stability.test.ts > ip stability store > starts unavailable and holds a single observation as monitoring 2ms
+ ✓ |bun-shared| src/main/muyu/environment-check/ip-stability.test.ts > ip stability store > records a burst and reports the rotating verdict 1ms
+ ✓ |bun-shared| src/main/muyu/environment-check/ip-stability.test.ts > ip stability store > drops history on reset 1ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > treats an empty configuration and an unsaved agy login as no added accounts 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > keeps only providers with saved managed accounts, saved agy accounts, or configured credentials 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > shows Codex when only a signed-in system default Codex account exists 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > shows Claude when only a signed-in system default Claude account exists 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > hides Codex and Claude when neither managed nor signed-in system default accounts exist 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > does not treat missing credentials, placeholders, or an idle snapshot as a signed-in system default 0ms
+ ✓ |bun-shared| src/renderer/src/components/sidebar/chrome/sidebar-account-presence.test.ts > sidebar account presence > offers every provider that has a settings section in the Add account chooser 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > proxy ip item > passes for a residential US exit 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > proxy ip item > warns when there is no proxy under a takeover policy 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > proxy ip item > marks mainland China and Hong Kong independently 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > proxy ip item > warns on datacenter hosting and DNS mismatch 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > proxy ip item > treats restricted regions as unusable for auto fix 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > dns leak item > passes when every resolver matches the exit country 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > dns leak item > flags a mainland resolver as a mainland warning 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > dns leak item > flags a different country as a mismatch 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ip stability > classifies a rotating burst 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ip stability > classifies dual stack flapping ahead of rotation 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ip stability > keeps same-subnet drift out of the rotating verdict 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ai connectivity > reads an auth challenge as reachable 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ai connectivity > reads a region block as blocked 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > ai connectivity > warns when an external Claude desktop is running 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > environment check report > keeps the Muyu item order and aggregates flags 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > environment check report > flags a mainland local timezone against a US exit 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > environment check report > falls back to the AI connectivity DNS leak when no leak is passed 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > prioritizes WSL bridge failure over shell overrides when all endpoints respond 0ms
+ ✓ |bun-shared| src/shared/muyu/environment-check/evaluate-environment-check.test.ts > reports missing local data separately from blocked network checks 0ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > shows the Codex group and account card when no managed accounts exist but system default Codex is signed in 46ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > shows the Claude group and account card when no managed accounts exist but system default Claude is signed in 13ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > hides Codex when no managed account exists and system default Codex is signed out 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > hides the whole card when no provider has managed accounts or a signed-in system default 1ms
+
+ Test Files  9 passed (9)
+      Tests  69 passed (69)
+   Start at  20:57:49
+   Duration  3.12s (transform 64%, import 23%, tests 9%, environment 3%, setup 1%)
+
+TESTS_EXIT:0
