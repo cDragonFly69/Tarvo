@@ -8,6 +8,7 @@ import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpand
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
 import { ChevronRight, CircleAlert, Brain, Wrench } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
 import {
@@ -24,6 +25,8 @@ import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-
 import { nativeChatToolRunHeader } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-header'
 import { summarizeNativeChatToolRun } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 import { formatToolDuration } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
+import { pairNativeChatToolResults } from '../../../../../../shared/native-chat/tools/native-chat-tool-pairing'
+import { formatNativeChatDuration } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { nativeChatAskRunSubject } from '../../../../../../shared/native-chat/input/questions/native-chat-ask-row'
 import { NativeChatAwaitingInputRow } from '../../prompts/NativeChatAwaitingInputRow'
 import { NativeChatBackgroundTaskRun } from '../tasks/NativeChatBackgroundTaskRun'
@@ -33,8 +36,18 @@ import { NativeChatToolRunMemberList } from './NativeChatToolRunMemberList'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
+import {
+  nativeChatThinkingLabel,
+  useNativeChatThinkingStyle
+} from '../../messages/reasoning/native-chat-thinking-style'
 import { useNativeChatToolRunDisclosure } from './use-native-chat-tool-run-disclosure'
+import { useNativeChatElapsedSeconds } from '../../conversation/turns/use-native-chat-elapsed-seconds'
+import { NativeChatWorkRunStreamedContext } from './use-native-chat-work-run'
+import {
+  NativeChatActivityPreview,
+  nativeChatActivityAsideText,
+  type NativeChatActivityPreviewEntry
+} from './NativeChatActivityPreview'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -73,8 +86,14 @@ export function NativeChatToolRun({
   trailing,
   disclosureId,
   asides,
-  runtimeContext
+  runtimeContext,
+  turnStartedAt,
+  turnWorkedSeconds,
+  turnEndedAt
 }: {
+  turnStartedAt?: number | null
+  turnWorkedSeconds?: number | null
+  turnEndedAt?: number | null
   blocks: NativeChatBlock[]
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
@@ -169,17 +188,6 @@ export function NativeChatToolRun({
           count: callCount,
           defaultValue_one: '{{count}} tool call'
         })
-  const stepLabel =
-    summary.stepCount > 0
-      ? live
-        ? t('components.native-chat.tool.stepCount', 'Step {{value0}}', {
-            value0: summary.stepCount
-          })
-        : t('components.native-chat.tool.stepsCount', '{{count}} steps', {
-            count: summary.stepCount,
-            defaultValue_one: '{{count}} step'
-          })
-      : null
   const durationMs = summary.durationMs ?? asides?.thoughtDurationMs
   const durationLabel =
     durationMs === undefined
@@ -187,14 +195,83 @@ export function NativeChatToolRun({
       : formatToolDuration(durationMs, (value0) =>
           t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
         )
-  const title = live
-    ? t('components.native-chat.status.timelineWorking', 'Working')
-    : durationLabel
-      ? t('components.native-chat.status.workedFor', 'Worked for {{value0}}', {
-          value0: durationLabel
+  const turnIsWorking = turnWorkedSeconds == null && (activeTurnIsWorking ?? live) === true
+  const liveElapsedSeconds = useNativeChatElapsedSeconds(
+    turnStartedAt ?? null,
+    !isAntigravity && turnIsWorking
+  )
+  const streamedMembers = useContext(NativeChatWorkRunStreamedContext)
+  const previewEntries = useMemo(() => {
+    if (isAntigravity) {
+      return []
+    }
+    const { resultByCall } = pairNativeChatToolResults(headerBlocks)
+    const entries: NativeChatActivityPreviewEntry[] = []
+    let thoughtIndex = 0
+    const pushThought = (element: React.JSX.Element): void => {
+      const text = nativeChatActivityAsideText(element, streamedMembers)
+      if (text !== null) {
+        entries.push({ kind: 'thought', key: `thought:${thoughtIndex}`, text })
+      }
+      thoughtIndex += 1
+    }
+    for (const [blockIndex, block] of headerBlocks.entries()) {
+      for (const aside of asides?.before.get(block) ?? []) {
+        pushThought(aside)
+      }
+      if (isToolCallBlock(block)) {
+        const result = resultByCall.get(block)
+        entries.push({
+          kind: 'tool',
+          key: `tool:${blockIndex}:${block.callId ?? ''}`,
+          block,
+          ...(result !== undefined ? { result } : {})
         })
-      : t('components.native-chat.status.worked', 'Worked')
-  const detail = runSentence ?? (thoughtCount ? stepLabel : fallbackLabel)
+      }
+    }
+    for (const aside of asides?.after ?? []) {
+      pushThought(aside)
+    }
+    return entries.slice(-3)
+  }, [asides, headerBlocks, isAntigravity, streamedMembers])
+  const latestThoughtText =
+    previewEntries.findLast((entry) => entry.kind === 'thought')?.text ?? null
+  const thinkingDetail =
+    latestThoughtText ?? nativeChatThinkingLabel(thinkingStyle, live, t).replace(/\s*…\s*$/u, '')
+  const recordedTurnSeconds =
+    typeof turnWorkedSeconds === 'number' && Number.isFinite(turnWorkedSeconds)
+      ? Math.max(0, turnWorkedSeconds)
+      : turnStartedAt != null &&
+          turnEndedAt != null &&
+          Number.isFinite(turnStartedAt) &&
+          Number.isFinite(turnEndedAt) &&
+          turnEndedAt >= turnStartedAt
+        ? Math.floor((turnEndedAt - turnStartedAt) / 1000)
+        : null
+  const liveDurationLabel = turnIsWorking
+    ? formatNativeChatDuration(liveElapsedSeconds)
+    : recordedTurnSeconds != null
+      ? formatNativeChatDuration(recordedTurnSeconds)
+      : durationLabel
+  const liveLabelText = `${runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)}${
+    liveDurationLabel ? ` · ${liveDurationLabel}` : ''
+  }`
+  const settledDuration = turnIsWorking
+    ? formatNativeChatDuration(liveElapsedSeconds)
+    : recordedTurnSeconds != null
+      ? formatNativeChatDuration(recordedTurnSeconds)
+      : durationLabel
+  const settledTitle = settledDuration
+    ? t('components.native-chat.status.workedForSummary', 'Worked for {{value0}}', {
+        value0: settledDuration
+      })
+    : t('components.native-chat.status.worked', 'Worked')
+  const settledDetail = runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)
+  const settledLabelText = `${settledTitle} · ${
+    getIntlLocale().toLowerCase().startsWith('zh')
+      ? settledDetail.replace(/^(?:正在|已)/u, '')
+      : settledDetail
+  }`
 
   // Standalone rosters/tasks have no tool calls for a header to summarize.
   if (blocks.length === 0 && !thoughtCount) {
@@ -258,38 +335,52 @@ export function NativeChatToolRun({
           headerBlocks={headerBlocks}
         />
       ) : (
-        <div className="flex items-center gap-1 text-chat-foreground-faint" data-work-log="">
-          <WorkLogButton
-            aria-expanded={open}
-            onClick={toggle}
-            data-native-chat-tool-run-header=""
-            data-native-chat-tool-run-state={live ? 'live' : 'settled'}
-            icon={
-              failedCallCount ? (
-                <CircleAlert aria-hidden className="size-3.5 text-destructive" />
-              ) : thoughtCount ? (
-                <Brain aria-hidden className="size-3.5" />
-              ) : (
-                <Wrench aria-hidden className="size-3.5" />
-              )
-            }
-            label={
-              <>
-                <span className="relative inline-block overflow-hidden align-bottom">
-                  {title}
-                  {live && <ActivityShimmerOverlay>{title}</ActivityShimmerOverlay>}
-                </span>
-                {detail && <span> · {detail}</span>}
-              </>
-            }
-            trailing={
-              <ChevronRight
-                aria-hidden
-                className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-              />
-            }
+        <div className="flex min-w-0 flex-1 flex-col text-chat-foreground-faint" data-work-log="">
+          <div className="flex items-center gap-1">
+            <WorkLogButton
+              aria-expanded={open}
+              onClick={toggle}
+              data-native-chat-tool-run-header=""
+              data-native-chat-tool-run-state={live ? 'live' : 'settled'}
+              data-native-chat-activity-summary=""
+              icon={
+                live || failedCallCount ? (
+                  failedCallCount ? (
+                    <CircleAlert aria-hidden className="size-3.5 text-destructive" />
+                  ) : thoughtCount ? (
+                    <Brain aria-hidden className="size-3.5" />
+                  ) : (
+                    <Wrench aria-hidden className="size-3.5" />
+                  )
+                ) : undefined
+              }
+              label={
+                live ? (
+                  <span className="relative inline-block overflow-hidden align-bottom">
+                    {liveLabelText}
+                    <ActivityShimmerOverlay>{liveLabelText}</ActivityShimmerOverlay>
+                  </span>
+                ) : (
+                  <span>{settledLabelText}</span>
+                )
+              }
+              trailing={
+                <ChevronRight
+                  aria-hidden
+                  className={cn(
+                    'size-3.5 shrink-0 transition-transform motion-reduce:transition-none',
+                    open && 'rotate-90'
+                  )}
+                />
+              }
+            />
+            <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
+          </div>
+          <NativeChatActivityPreview
+            entries={previewEntries}
+            open={live && !open && showsHeader}
+            className="ps-8"
           />
-          <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
         </div>
       )}
       {/* A read's result is the image the agent saw, so it shows without opening the run. */}

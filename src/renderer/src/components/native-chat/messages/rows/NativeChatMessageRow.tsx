@@ -100,6 +100,12 @@ export type MessageRowProps = {
   fork?: NativeChatForkRowAction
   /** All messages in this work run, message first; preserve row identity when a message becomes a run. */
   workRun?: readonly NativeChatMessage[]
+  /** The owning turn's start, for a trailing run's live clock. */
+  turnStartedAt?: number | null
+  /** The owning turn's settled duration, for its trailing run summary. */
+  turnWorkedSeconds?: number | null
+  /** The trailing row's own completion stamp, when no settled duration was recorded. */
+  turnEndedAt?: number | null
 }
 
 function rowHasContent(content: ReturnType<typeof deriveNativeChatRowContent>): boolean {

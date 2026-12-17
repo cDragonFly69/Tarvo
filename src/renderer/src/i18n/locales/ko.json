@@ -20726,6 +20726,7 @@
         "thinking": "생각 중",
         "workingFor": "{{value0}} 작업 중",
         "workedFor": "{{value0}} 작업 완료",
+        "workedForSummary": "{{value0}} 작업 완료",
         "interruptedAfter": "{{value0}} 후 중단됨",
         "failedAfter": "{{value0}} 후 실패",
         "toggleDetails": "턴 세부정보 전환"

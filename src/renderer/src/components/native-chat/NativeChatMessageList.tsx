@@ -353,6 +353,7 @@ export function NativeChatMessageList({
     revealedDiff: navigationRequest.revealedDiff,
     taskListPredecessors,
     expandedTurnIds,
+    turnStatuses,
     latestTurnKey,
     deliveryNotices,
     runtimeContext,
