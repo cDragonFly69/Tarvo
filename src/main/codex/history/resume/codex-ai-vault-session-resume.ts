@@ -8,6 +8,7 @@ import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import type { CodexRuntimeHomeService } from '../../../codex-accounts/runtime-home-service'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import { prepareLegacySharedCodexSessionResume } from './codex-legacy-session-resume'
+import { isSystemOrLegacySharedCodexHome } from './codex-isolated-session-resume'
 import {
   resolveTrustedCodexSessionResumeHome,
   trustedCodexResumeHomes
@@ -50,13 +51,29 @@ export async function prepareCodexAiVaultSessionResume(
   args: AiVaultPrepareSessionResumeArgs,
   options: CodexAiVaultResumeOptions
 ): Promise<AiVaultPrepareSessionResumeResult> {
+  const systemDefaultSelected = options.runtimeHome?.isHostSystemDefaultRealHomeSelected() === true
   const result = await prepareLegacySharedCodexSessionResume(args, {
-    isHostSystemDefaultRealHomeSelected: () =>
-      options.runtimeHome?.isHostSystemDefaultRealHomeSelected() === true,
+    isHostSystemDefaultRealHomeSelected: () => systemDefaultSelected,
     getSelectedHostAccountCodexHomePath: () =>
       options.runtimeHome?.resolveSelectedHostAccountCodexHomePathForResume() ?? null,
     systemCodexHomePath: options.systemCodexHomePath
   })
+  const sourceCodexHome = args.codexHome?.trim() ?? null
+  if (
+    args.agent === 'codex' &&
+    args.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+    systemDefaultSelected &&
+    (sourceCodexHome === null ||
+      isSystemOrLegacySharedCodexHome(sourceCodexHome, {
+        systemCodexHomePath: options.systemCodexHomePath
+      })) &&
+    (result.useRealCodexHome || !result.substituteCodexHome)
+  ) {
+    // Fail closed: never let a legacy system session resume against the shared ~/.codex home.
+    throw new Error(
+      'Tavro could not prepare this legacy Codex session in its isolated home. Retry resume.'
+    )
+  }
   // Forks have no provider session to trigger spawn-time setup; ready retained row homes here.
   if (args.fork && !result.useRealCodexHome && !result.substituteCodexHome) {
     try {

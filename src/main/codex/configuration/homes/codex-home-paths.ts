@@ -85,9 +85,11 @@ export function getTavroUserDataPath(): string {
   return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'tavro')
 }
 
-export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
+export function syncSystemCodexResourcesIntoManagedHome(
+  managedHomePath?: string,
+  systemHomePath: string = getSystemCodexHomePath()
+): void {
   const targetHome = managedHomePath ?? getTavroManagedCodexHomePath()
-  const systemHomePath = getSystemCodexHomePath()
   for (const entryName of CODEX_SYSTEM_RESOURCE_ENTRIES) {
     linkSystemCodexResource(systemHomePath, targetHome, entryName)
   }
@@ -175,6 +177,11 @@ function linkSystemCodexResource(
     )
     clearCopiedResourceMarker(managedHomePath, entryName)
   } catch (error) {
+    // Another process may have created the same link after our check; accept it without replacing it.
+    if (isAlreadyExistsError(error) && targetAlreadyPointsToSource(targetPath, sourcePath)) {
+      clearCopiedResourceMarker(managedHomePath, entryName)
+      return
+    }
     // Windows may reject file symlinks; mark fallback copies so sync never replaces user-owned resources.
     copySystemCodexResourceAsOwnedFallback(
       sourcePath,
@@ -184,6 +191,10 @@ function linkSystemCodexResource(
       error
     )
   }
+}
+
+function isAlreadyExistsError(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | null)?.code === 'EEXIST'
 }
 
 function copySystemCodexResourceAsOwnedFallback(

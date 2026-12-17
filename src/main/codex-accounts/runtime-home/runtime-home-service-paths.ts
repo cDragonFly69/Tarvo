@@ -13,6 +13,7 @@ import {
   getTavroManagedCodexHomePath,
   getTavroUserDataPath
 } from '../../codex/configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../../codex/configuration/homes/codex-isolated-home'
 import type { CodexMirroredHomeStatus } from './runtime-home-service-types'
 import { CodexRuntimeHomeState } from './runtime-home-service-state'
 
@@ -33,7 +34,7 @@ export abstract class CodexRuntimeHomePaths extends CodexRuntimeHomeState {
       return { kind: 'ready', homePath: resolved.kind === 'owned' ? resolved.homePath : null }
     }
     if (this.isHostSystemDefaultRealHomeSelected()) {
-      return { kind: 'ready', homePath: null }
+      return { kind: 'ready', homePath: resolveTavroIsolatedCodexHomePath() }
     }
     return {
       kind: 'ready',

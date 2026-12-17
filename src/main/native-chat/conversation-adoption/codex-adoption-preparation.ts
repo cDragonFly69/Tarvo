@@ -6,6 +6,7 @@ import {
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { NativeCodexResumePreparation } from '../../codex/history/resume/codex-ai-vault-session-resume'
 import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
+import { isTavroIsolatedCodexHomePath } from '../../codex/configuration/homes/codex-isolated-home'
 import type { StructuredAgentSessionAdoption } from './structured-agent-session-history-adoption'
 import { admitTranscriptPath } from '../transcript-discovery/transcript-path-admission'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
@@ -40,6 +41,7 @@ export async function prepareCodexAdoption(
   }
   if (
     !result.useRealCodexHome &&
+    !isTavroIsolatedCodexHomePath(home) &&
     !recognizedHomes.some(
       (candidate) =>
         isLegacyAgentSessionAccountHome(candidate) &&

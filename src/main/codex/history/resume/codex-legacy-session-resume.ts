@@ -1,6 +1,4 @@
-import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import { link, lstat, mkdir } from 'node:fs/promises'
+import { lstat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
 import {
@@ -11,17 +9,10 @@ import {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
-import {
-  appendCodexSessionHealAuditRecord,
-  createCodexSessionBackfillAuditWriter
-} from '../backfill/codex-session-backfill-audit'
-import {
-  AtomicNoReplaceUnsupportedError,
-  copyCodexRolloutWithoutOverwrite
-} from '../rollouts/codex-rollout-copy'
 import { resolveCodexSessionBackfillPaths } from '../backfill/codex-session-backfill'
 import { codexDatedRolloutRelativePath } from './codex-session-resume-home'
-import { linkCodexRolloutUnlessHeld } from '../rollouts/codex-rollout-deletion-guard'
+import { migrateLegacyCodexResumeIntoIsolatedHome } from './codex-isolated-session-resume'
+import { materializeCodexRolloutForResume } from './codex-resume-rollout-install'
 import {
   settleLegacySessionCopyName,
   swapLegacySessionCopy
@@ -29,6 +20,8 @@ import {
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { legacyCopyLocks } from '../bridges/codex-legacy-session-copy-lock-holder'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
+import { isTavroIsolatedCodexHomePath } from '../../configuration/homes/codex-isolated-home'
 
 const RETRYABLE_RESUME_ERROR =
   'Tavro could not safely move this legacy Codex session into your system Codex home. Retry resume; if it still fails, check that both Codex session folders are readable and writable.'
@@ -70,6 +63,16 @@ export async function prepareLegacySharedCodexSessionResume(
   if (substituteCodexHome) {
     return { useRealCodexHome: false, substituteCodexHome }
   }
+  if (
+    args.agent === 'codex' &&
+    args.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+    options.isHostSystemDefaultRealHomeSelected()
+  ) {
+    const isolatedHome = await migrateLegacyCodexResumeIntoIsolatedHome(args, options)
+    if (isolatedHome) {
+      return { useRealCodexHome: false, substituteCodexHome: isolatedHome }
+    }
+  }
   const paths = resolveCodexSessionBackfillPaths(options.systemCodexHomePath)
   const legacyCodexHomePath = options.legacyCodexHomePath ?? dirname(paths.managedSessionsRoot)
   const managedSessionsRoot = join(legacyCodexHomePath, 'sessions')
@@ -98,16 +101,17 @@ export async function prepareLegacySharedCodexSessionResume(
   const key = `${normalizeRuntimePathForComparison(sourcePath)}\0${normalizeRuntimePathForComparison(targetPath)}`
   let task = materializations.get(key)
   if (!task) {
-    task = materializeLegacyRollout(sourcePath, targetPath, paths.auditLogPath)
-    materializations.set(key, task)
-    void task.then(
+    const created = materializeCodexRolloutForResume(sourcePath, targetPath, paths.auditLogPath)
+    task = created
+    materializations.set(key, created)
+    void created.then(
       () => {
-        if (materializations.get(key) === task) {
+        if (materializations.get(key) === created) {
           materializations.delete(key)
         }
       },
       () => {
-        if (materializations.get(key) === task) {
+        if (materializations.get(key) === created) {
           materializations.delete(key)
         }
       }
@@ -165,7 +169,16 @@ export async function prepareCodexAccountRestartResume(args: {
   ) {
     await swapLegacySessionCopyBeforeCodex({ managedHome: legacyCodexHomePath, relativePath })
   }
-  await materializeLegacyRollout(args.transcriptPath, targetPath, paths.auditLogPath)
+  const copyOnly =
+    isTavroIsolatedCodexHomePath(args.targetHome) ||
+    (sameRuntimePath(args.sourceHome, getSystemCodexHomePath()) &&
+      !sameRuntimePath(args.sourceHome, args.targetHome))
+  await materializeCodexRolloutForResume(
+    args.transcriptPath,
+    targetPath,
+    paths.auditLogPath,
+    copyOnly
+  )
   return args.targetHome
 }
 
@@ -212,93 +225,6 @@ async function resolveSelectedAccountCodexHomeForResume(
   }
 }
 
-async function materializeLegacyRollout(
-  sourcePath: string,
-  targetPath: string,
-  auditLogPath: string
-): Promise<void> {
-  const sourceStat = await lstat(sourcePath)
-  if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) {
-    throw new Error('Legacy rollout source is not a regular file.')
-  }
-  // A cleanup deleting every name of this rollout would miss one installed meanwhile.
-  if (
-    (await linkCodexRolloutUnlessHeld(sourcePath, () => installRollout(sourcePath, targetPath))) ===
-    'held'
-  ) {
-    throw new Error('This rollout is being deleted with its workspace.')
-  }
-
-  const summary = {
-    stopped: false,
-    scannedFiles: 1,
-    linkedFiles: 0,
-    copiedFiles: 0,
-    skippedExistingFiles: 0,
-    skippedUnexpectedFiles: 0,
-    skippedSymlinkFiles: 0,
-    skippedUnsupportedFilesystemFiles: 0,
-    failedDirectories: 0,
-    failedFiles: 0,
-    failedHealAuditRecords: 0
-  }
-  await appendCodexSessionHealAuditRecord(
-    createCodexSessionBackfillAuditWriter(auditLogPath),
-    summary,
-    { action: 'targeted-resume', source: sourcePath, target: targetPath }
-  )
-}
-
-async function installRollout(sourcePath: string, targetPath: string): Promise<void> {
-  await mkdir(dirname(targetPath), { recursive: true })
-  try {
-    await link(sourcePath, targetPath)
-  } catch (linkError) {
-    if (isExistsError(linkError)) {
-      await assertMatchingExistingTarget(sourcePath, targetPath)
-    } else {
-      try {
-        const outcome = await copyCodexRolloutWithoutOverwrite(sourcePath, targetPath)
-        if (outcome === 'existing') {
-          await assertMatchingExistingTarget(sourcePath, targetPath)
-        }
-      } catch (copyError) {
-        if (copyError instanceof AtomicNoReplaceUnsupportedError) {
-          throw new Error('The target filesystem cannot safely install this rollout.', {
-            cause: copyError
-          })
-        }
-        throw copyError
-      }
-    }
-  }
-}
-
-async function assertMatchingExistingTarget(sourcePath: string, targetPath: string): Promise<void> {
-  const [sourceStat, targetStat] = await Promise.all([lstat(sourcePath), lstat(targetPath)])
-  if (
-    !targetStat.isFile() ||
-    targetStat.isSymbolicLink() ||
-    sourceStat.size !== targetStat.size ||
-    ((sourceStat.dev !== targetStat.dev || sourceStat.ino !== targetStat.ino) &&
-      (await fileDigest(sourcePath)) !== (await fileDigest(targetPath)))
-  ) {
-    throw new Error('A different rollout already occupies the real-home target path.')
-  }
-}
-
-async function fileDigest(filePath: string): Promise<string> {
-  const hash = createHash('sha256')
-  for await (const chunk of createReadStream(filePath)) {
-    hash.update(chunk as Buffer)
-  }
-  return hash.digest('hex')
-}
-
 function sameRuntimePath(left: string, right: string): boolean {
   return normalizeRuntimePathForComparison(left) === normalizeRuntimePathForComparison(right)
-}
-
-function isExistsError(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException | null)?.code === 'EEXIST'
 }

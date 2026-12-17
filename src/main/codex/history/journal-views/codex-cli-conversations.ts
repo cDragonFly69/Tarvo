@@ -11,6 +11,7 @@ import {
   getTavroManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../../configuration/homes/codex-isolated-home'
 
 const CODEX_TRANSCRIPT_IMPORT = directoryTranscriptImport({
   conversationStore: ({ accountHomePath }) => join(accountHomePath, 'sessions'),
@@ -18,6 +19,7 @@ const CODEX_TRANSCRIPT_IMPORT = directoryTranscriptImport({
     selectedAccountHomePath,
     ...(settings.codexManagedAccounts ?? []).map((account) => account.managedHomePath),
     ...configuredAdditionalCodexHomePaths(),
+    resolveTavroIsolatedCodexHomePath(),
     getTavroManagedCodexHomePath(),
     getSystemCodexHomePath()
   ],
