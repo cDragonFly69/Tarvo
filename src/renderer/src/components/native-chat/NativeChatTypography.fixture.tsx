@@ -105,7 +105,15 @@ const liveAsides: NativeChatToolRunAsides = {
 }
 
 const expandedBlocks: NativeChatBlock[] = [
-  ...bashBlocks('expanded-status', 'git status --short', false, 800),
+  {
+    type: 'tool-call',
+    callId: 'expanded-search',
+    name: 'bash',
+    state: 'failed',
+    input: { command: 'rg obsolete src' },
+    durationMs: 800
+  },
+  { type: 'tool-result', callId: 'expanded-search', output: 'No matches', isError: true },
   ...bashBlocks('expanded-test', 'pnpm test src/renderer/src/components/native-chat', false, 4200),
   ...readBlocks('expanded-read', PREVIEW_FILE, false, 1200)
 ]
@@ -133,6 +141,9 @@ function Showcase(): React.JSX.Element {
           <section className="grid gap-2" data-showcase-section="live">
             <div className="text-xs font-medium text-chat-foreground-faint">
               活动流摘要行与实时预览
+            </div>
+            <div className="native-chat-progress-prose text-sm leading-relaxed text-chat-foreground-faint">
+              我会先核对命令结果，再检查消息发送状态。
             </div>
             <NativeChatToolRun
               blocks={liveBlocks}
