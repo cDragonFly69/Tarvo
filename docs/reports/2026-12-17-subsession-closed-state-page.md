@@ -18,14 +18,20 @@ Bot 派发的子会话在自动归档、手动停止或异常结束后，原本�
 
 明暗主题对比下面统一使用中文界面和相同固定时间；用量示例为总用量 1.2M tok、缓存命中 91%。
 
-| 场景 | 浅色 | 深色 |
-| --- | --- | --- |
-| 已完成并自动归档（含 Token/缓存统计） | ![浅色已完成](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsage.light.png) | ![深色已完成](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsage.dark.png) |
-| 已停止并关闭 | ![浅色已停止](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--stopped.light.png) | ![深色已停止](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--stopped.dark.png) |
-| 异常结束并已关闭 | ![浅色异常结束](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--failed.light.png) | ![深色异常结束](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--failed.dark.png) |
-| 480px 窄窗口（含用量统计） | ![浅色窄窗](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsageNarrow.light.png) | ![深色窄窗](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsageNarrow.dark.png) |
+| 场景                                  | 浅色                                                                                                                                      | 深色                                                                                                                                     |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 已完成并自动归档（含 Token/缓存统计） | ![浅色已完成](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsage.light.png)     | ![深色已完成](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsage.dark.png)     |
+| 已停止并关闭                          | ![浅色已停止](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--stopped.light.png)                | ![深色已停止](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--stopped.dark.png)                |
+| 异常结束并已关闭                      | ![浅色异常结束](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--failed.light.png)               | ![深色异常结束](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--failed.dark.png)               |
+| 480px 窄窗口（含用量统计）            | ![浅色窄窗](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsageNarrow.light.png) | ![深色窄窗](assets/2026-12-17-subsession-closed-state-page/bots__dispatches__BotSubsessionClosedPage--completedWithUsageNarrow.dark.png) |
 
 ## 验证记录
+
+仓库综合检查 `pnpm check:changed --base=f4524b0c8` 未通过。已修正本次测试中的类型断言和系统时间依赖、报告格式及内部诊断文案。其他路径仍触发焦点读取、布局写入、定时器、主进程阻塞 API、翻译与工作区读取、React Compiler 基线、进程导入等检查，例如 `GitHubCliSignIn.tsx` 和 `startup-time-to-type-readiness.ts`。未修改这些无关路径或放宽基线。
+
+接力提交 `a157bbcf2` 后复查时，补齐了最后一个标签移除后没有布局的工作区入口。休眠标签按派发记录中的会话 ID 匹配，空工作区只考虑最近启动的任务。关闭最后一个休眠标签直接返回 Bot，其他标签仍在时保留原工作区。长会话按游标读取到历史起点，离开页面后停止翻页，游标异常时隐藏不完整的用量并记录警告。
+
+复跑 7 个测试文件的 28 项测试通过，包含同工作区多次派发的身份校验。Web 类型检查、格式、静态检查和英文运行时目录检查通过。重新生成了 8 张无头 Chromium 截图并关闭夹具服务。真实主机的关闭、唤醒和长历史分页尚未做端到端验证。
 
 相关 Vitest 共 7 个文件 28 项全部通过，覆盖三态文案、Token/缓存行有数据展示与无数据隐藏、三个按钮回调、40px 顶栏关闭状态、selector 引用稳定性以及关闭状态映射。命令为 `node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx src/renderer/src/components/bots/dispatches/use-dispatch-route-identities.test.tsx src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts src/renderer/src/components/bots/dispatches/bot-error-summary.test.ts`。
 
