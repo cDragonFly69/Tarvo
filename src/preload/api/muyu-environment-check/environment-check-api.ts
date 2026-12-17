@@ -1,3 +1,4 @@
+import type { CheckClaude } from '../../../shared/muyu/environment-check/claude-readiness'
 /** Muyu 环境检测的渲染层桥：与 Muyu preload 的 `environmentCheck` 对象逐个方法对齐。 */
 import { ipcRenderer } from 'electron'
 import type {
@@ -23,6 +24,7 @@ export type MuyuIpStabilityProgress = {
 }
 
 export type MuyuEnvironmentCheckApi = {
+  checkClaude: CheckClaude
   run: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentCheckReport>
   latest: () => Promise<MuyuEnvironmentCheckReport | null>
   fix: () => Promise<MuyuEnvironmentFixResult>
@@ -40,6 +42,7 @@ export type MuyuEnvironmentCheckApi = {
 }
 
 export const muyuEnvironmentCheckApi: MuyuEnvironmentCheckApi = {
+  checkClaude: (model) => ipcRenderer.invoke('muyu:environmentCheck:claude', model),
   run: (item) => ipcRenderer.invoke('muyu:environmentCheck:run', item),
   latest: () => ipcRenderer.invoke('muyu:environmentCheck:latest'),
   fix: () => ipcRenderer.invoke('muyu:environmentCheck:fix'),

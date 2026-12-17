@@ -144,7 +144,14 @@ export function AgentEnvironmentPanel({
             className="space-y-3 rounded-lg border border-status-warning-border bg-status-warning-background p-4"
           >
             {error ? (
-              <p className="text-sm text-status-warning-text wrap-anywhere">{error}</p>
+              <p className="text-sm text-status-warning-text wrap-anywhere">
+                {error.includes('authorization was cancelled')
+                  ? t(
+                      'muyu.environmentCheck.fixCancelled',
+                      'Administrator approval was cancelled. Check saved settings before retrying.'
+                    )
+                  : error}
+              </p>
             ) : null}
             {status.reportError ? (
               <p className="text-sm text-status-warning-text wrap-anywhere">{status.reportError}</p>
@@ -181,6 +188,7 @@ export function AgentEnvironmentPanel({
               hostName={hostName}
               status={status}
               disabled={busy}
+              applying={pending === 'applying'}
               onApply={onApply}
               onRestore={onRestore}
             />

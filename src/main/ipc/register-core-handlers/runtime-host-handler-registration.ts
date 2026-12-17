@@ -1,3 +1,4 @@
+import type { TavroRuntimeService } from '../../runtime/tavro-runtime'
 import { app } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import {
@@ -10,10 +11,11 @@ import { registerMuyuEnvironmentCheckHandlers } from '../../muyu/environment-che
 
 export async function registerRuntimeHostHandlers(
   store: Store,
+  runtime: TavroRuntimeService,
   hostInitialization?: Promise<void>
 ): Promise<void> {
   registerDshPurgeHandlers(store)
-  registerMuyuEnvironmentCheckHandlers()
+  registerMuyuEnvironmentCheckHandlers((signal) => runtime.resolveClaudeCheckInvocation(signal))
   await Promise.all([
     registerRuntimeEnvironmentHandlers(store, hostInitialization),
     registerWslHostHandlers({
