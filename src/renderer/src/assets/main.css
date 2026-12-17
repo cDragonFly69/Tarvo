@@ -2328,6 +2328,12 @@ html.native-shell .app-layout {
   user-select: none;
 }
 
+/* Match the sidebar header without losing half a pixel to the bottom border. */
+.titlebar:has(.titlebar-traffic-light-pad) {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
 /* The header includes the 4px window-drag strip above the workspace tabs. */
 .titlebar-left {
   height: var(--app-header-height);

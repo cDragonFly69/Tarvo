@@ -42,11 +42,9 @@ import {
   forceRepaint,
   installMacosVisibilityRepaint,
   MIN_HEIGHT,
-  MIN_WIDTH,
-  TITLEBAR_CSS_CENTER,
-  TRAFFIC_LIGHT_RADIUS,
-  TRAFFIC_LIGHT_X
+  MIN_WIDTH
 } from './main-window/main-window-visual-lifecycle'
+import { trafficLightPosition } from '../../shared/app-lifecycle/windows/mac-titlebar-metrics'
 import { installMainWindowWebviewSecurity } from './security/main-window-webview-security'
 import { rectHasVisibleAreaOnAnyDisplay } from './presentation/window-bounds-validation'
 import { installWindowsPathRegistryChangeListener } from '../pty/environment/windows-path-registry-change'
@@ -158,14 +156,7 @@ export function createMainWindow(
     // Linux ignores hidden titleBarStyle; remove its native frame to avoid duplicate titlebars.
     ...(process.platform === 'linux' ? { frame: false } : {}),
     // Start at 1x traffic-light position; syncTrafficLightPosition follows zoom.
-    ...(process.platform === 'darwin'
-      ? {
-          trafficLightPosition: {
-            x: TRAFFIC_LIGHT_X,
-            y: TITLEBAR_CSS_CENTER - TRAFFIC_LIGHT_RADIUS
-          }
-        }
-      : {}),
+    ...(process.platform === 'darwin' ? { trafficLightPosition: trafficLightPosition(1) } : {}),
     icon: getAppIconPath(settings?.appIcon),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

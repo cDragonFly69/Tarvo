@@ -25,11 +25,13 @@ import {
   WINDOW_CONTROLS_HEIGHT,
   WINDOW_CONTROLS_WIDTH,
   hasCustomTitleBar,
+  hasMacTrafficLights,
   hasWindowsNativeTitleBar,
   shortcutPlatform,
   supportsLinuxTilingWindowMode
 } from './app-shell/chrome/app-window-chrome'
 import { WINDOWS_APP_ACTION_BAR_HEIGHT } from '../../shared/app-lifecycle/windows/windows-titlebar-metrics'
+import { MAC_TITLEBAR_HEIGHT } from '../../shared/app-lifecycle/windows/mac-titlebar-metrics'
 import { useAppChromeLayout } from './app-shell/chrome/use-app-chrome-layout'
 import { useAppSessionPersistence } from './app-shell/storage/use-app-session-persistence'
 import { useAppShellServices } from './app-shell/use-app-shell-services'
@@ -66,6 +68,7 @@ function App(): React.JSX.Element {
   const layoutStyle: React.CSSProperties & Record<`--${string}`, string> = {
     '--left-titlebar-overhang': `${layout.leftTitlebarOverhang}px`,
     ...(compactWorkspaceChrome && { '--app-header-height': windowControlsHeight }),
+    ...(hasMacTrafficLights && { '--app-header-height': `${MAC_TITLEBAR_HEIGHT}px` }),
     ...(hasWindowsNativeTitleBar && {
       '--app-header-height': `${WINDOWS_APP_ACTION_BAR_HEIGHT}px`
     })
