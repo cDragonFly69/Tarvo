@@ -75,6 +75,7 @@ export function AgentEnvironmentSystemChanges({
   status,
   hostName,
   disabled,
+  applying,
   onApply,
   onRestore
 }: {
@@ -82,6 +83,7 @@ export function AgentEnvironmentSystemChanges({
   status: AgentEnvironmentStatus
   hostName: string
   disabled: boolean
+  applying?: boolean
   onApply: () => void
   onRestore: () => void
 }): React.JSX.Element | null {
@@ -109,6 +111,15 @@ export function AgentEnvironmentSystemChanges({
                   'The original system settings are saved on this host and can be restored after switching agents or restarting Tavro.'
                 )}
           </p>
+          {restore.phase === 'applied' &&
+            restore.changes.some((change) => change.key === 'languages') && (
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'muyu.environmentCheck.restartHint',
+                  'The preferred system language changed; other apps pick it up the next time they open.'
+                )}
+              </p>
+            )}
           {restore.phase !== 'applied' ? (
             <p className="text-xs text-status-warning-text">
               {t(
@@ -200,7 +211,9 @@ export function AgentEnvironmentSystemChanges({
         <ChangePreview changes={report.changes} />
         <p className="mb-3 text-xs text-muted-foreground">{impact}</p>
         <Button type="button" size="sm" disabled={disabled} onClick={onApply}>
-          {t('agentEnvironment.apply', 'Apply listed changes')}
+          {applying
+            ? t('muyu.environmentCheck.fixing', 'Fixing…')
+            : t('agentEnvironment.apply', 'Apply listed changes')}
         </Button>
       </div>
     </SettingsGroup>

@@ -1,10 +1,11 @@
+import { lazy, Suspense, useState } from 'react'
+import { ClaudeReadinessCard } from './ClaudeReadinessCard'
 import { itemDetail, diagnosticText } from './environment-report-details'
-import { useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { environmentCheckGuidance } from './environment-check-guidance'
 /**
  * 环境检测面板 —— 功能与 Muyu 的 8 项检测 UI 1:1：
- * 摘要、逐项状态与徽标、原因说明、下一步指引、打开系统设置、一键修复、重新检测。
+ * 摘要、逐项状态与徽标、原因说明、下一步指引、打开系统设置、预览与还原、重新检测。
  */
 import {
   Activity,
@@ -107,7 +108,7 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
         <div className="mt-1 text-xs">
           {t(
             'muyu.environmentCheck.summary.warningBody',
-            'Some checks did not pass. Use One-click fix or follow the guidance below.'
+            'Some checks did not pass. Review changes or follow the guidance below.'
           )}
         </div>
       </div>
@@ -129,7 +130,7 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
     )
   }
   return (
-    <div className="rounded-md border border-status-success-border bg-status-success-background px-3 py-2 text-sm text-status-success-text">
+    <div className="rounded-md border border-status-success-border bg-status-success-background px-3 py-2 text-sm text-status-success">
       <div className="font-medium">
         {t('muyu.environmentCheck.summary.passTitle', 'All checks passed')}
       </div>
@@ -143,6 +144,9 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
   )
 }
 
+const RepairSheet = lazy(async () => ({
+  default: (await import('../agent-environment/AgentEnvironmentSheet')).AgentEnvironmentSheet
+}))
 export function EnvironmentCheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -177,20 +181,10 @@ export function MuyuEnvironmentCheckPanel({
 }: MuyuEnvironmentCheckPanelProps): React.JSX.Element {
   const t = useTranslate()
   const [copy, setCopy] = useState<'copied' | 'failed' | null>(null)
-  const {
-    progress,
-    retrying,
-    report,
-    checking,
-    fixing,
-    error,
-    fixResult,
-    check,
-    fix,
-    dismissFixNotice
-  } = useMuyuEnvironmentCheck()
-
-  const busy = checking || fixing
+  const [repair, setRepair] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const { progress, retrying, report, checking, error, check } = useMuyuEnvironmentCheck()
+  const busy = checking
   const handleOpenPane = (pane: NonNullable<MuyuEnvironmentCheckItem['settingsPane']>): void => {
     void window.api?.environmentCheck.openSystemPane(pane)
   }
@@ -235,7 +229,8 @@ export function MuyuEnvironmentCheckPanel({
 
       {report ? <SummaryBanner report={report} /> : null}
 
-      <div className="scrollbar-sleek min-h-0 overflow-y-auto rounded-lg border border-border divide-y divide-border empty:hidden">
+      <div className="scrollbar-sleek [overflow-anchor:none] min-h-0 overflow-y-auto rounded-lg border border-border divide-y divide-border empty:hidden">
+        {onClose && <ClaudeReadinessCard key={revision} onClose={onClose} />}
         {(report?.items ?? []).map((item) => {
           const noteKey = reasonNoteKey(item.reason)
           const context = {
@@ -315,25 +310,20 @@ export function MuyuEnvironmentCheckPanel({
         })}
       </div>
 
-      {fixResult?.cancelledByUser ? (
-        <div className="rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-xs text-status-warning-text">
-          {t(
-            'muyu.environmentCheck.fixCancelled',
-            'Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings.'
-          )}
-          <button type="button" className="ml-2 underline" onClick={dismissFixNotice}>
-            {t('muyu.environmentCheck.modal.close', 'Close')}
-          </button>
-        </div>
-      ) : null}
-      {fixResult?.requiresLogoutOrRestart ? (
-        <div className="rounded-md border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground">
-          {t(
-            'muyu.environmentCheck.restartHint',
-            'The preferred system language changed; other apps pick it up the next time they open.'
-          )}
-        </div>
-      ) : null}
+      {repair && (
+        <Suspense fallback={<Loader2 className="animate-spin" aria-hidden />}>
+          <RepairSheet
+            agent="claude"
+            target={{ kind: 'local' }}
+            freshOnOpen
+            onClose={() => {
+              setRepair(false)
+              setRevision((n) => n + 1)
+              check()
+            }}
+          />
+        </Suspense>
+      )}
       {error ? (
         <p className="text-xs text-destructive">
           {t(
@@ -351,24 +341,16 @@ export function MuyuEnvironmentCheckPanel({
             disabled={busy}
             onClick={() => {
               setCopy(null)
+              setRevision((n) => n + 1)
               check()
             }}
           >
             <RefreshCw className={checking ? 'animate-spin' : undefined} aria-hidden />
             {t('muyu.environmentCheck.recheck', 'Check again')}
           </Button>
-          <Button
-            size="sm"
-            disabled={fixing || checking || !report?.hasAutoFixableItems}
-            onClick={() => {
-              setCopy(null)
-              fix()
-            }}
-          >
-            {fixing ? <Loader2 className="animate-spin" aria-hidden /> : <Wrench aria-hidden />}
-            {fixing
-              ? t('muyu.environmentCheck.fixing', 'Fixing…')
-              : t('muyu.environmentCheck.oneClickFix', 'One-click fix')}
+          <Button size="sm" disabled={busy} onClick={() => setRepair(true)}>
+            <Wrench aria-hidden />
+            {t('muyu.environmentCheck.oneClickFix', 'Review or restore changes')}
           </Button>
         </div>
         <div className="flex items-center gap-2">

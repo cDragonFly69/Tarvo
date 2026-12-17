@@ -1,22 +1,17 @@
-/** 环境检测的渲染层状态：读最新报告、跑检测、一键修复、订阅主进程广播。 */
+/** 环境检测的渲染层状态：读最新报告、跑检测、订阅主进程广播。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   MuyuEnvironmentCheckItemId,
-  MuyuEnvironmentCheckReport,
-  MuyuEnvironmentFixResult
+  MuyuEnvironmentCheckReport
 } from '../../../../shared/muyu/environment-check/environment-check-types'
 
 export type MuyuEnvironmentCheckState = {
   report: MuyuEnvironmentCheckReport | null
   checking: boolean
-  fixing: boolean
   error: string | null
-  fixResult: MuyuEnvironmentFixResult | null
   progress: number | null
   retrying?: MuyuEnvironmentCheckItemId
   check: (id?: MuyuEnvironmentCheckItemId) => void
-  fix: () => void
-  dismissFixNotice: () => void
 }
 
 export function useMuyuEnvironmentCheck(
@@ -27,9 +22,7 @@ export function useMuyuEnvironmentCheck(
   const [progress, setProgress] = useState<number | null>(null)
   const [retrying, setRetrying] = useState<MuyuEnvironmentCheckItemId>()
   const [checking, setChecking] = useState(false)
-  const [fixing, setFixing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [fixResult, setFixResult] = useState<MuyuEnvironmentFixResult | null>(null)
   const mountedRef = useRef(true)
   const requestRef = useRef(0)
 
@@ -67,7 +60,6 @@ export function useMuyuEnvironmentCheck(
     const token = ++requestRef.current
     setChecking(true)
     setRetrying(id)
-    setFixResult(null)
     setError(null)
     void api
       .run(id)
@@ -85,33 +77,6 @@ export function useMuyuEnvironmentCheck(
         if (mountedRef.current && token === requestRef.current) {
           setChecking(false)
           setRetrying(undefined)
-        }
-      })
-  }, [])
-
-  const fix = useCallback(() => {
-    const api = window.api?.environmentCheck
-    if (!api) {
-      return
-    }
-    setFixing(true)
-    setError(null)
-    void api
-      .fix()
-      .then((result) => {
-        if (mountedRef.current) {
-          setReport(result.report)
-          setFixResult(result)
-        }
-      })
-      .catch((cause: unknown) => {
-        if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : String(cause))
-        }
-      })
-      .finally(() => {
-        if (mountedRef.current) {
-          setFixing(false)
         }
       })
   }, [])
@@ -151,21 +116,15 @@ export function useMuyuEnvironmentCheck(
     }
   }, [autoCheck, check])
 
-  const dismissFixNotice = useCallback(() => setFixResult(null), [])
-
   return useMemo(
     () => ({
       progress,
       retrying,
       report,
       checking,
-      fixing,
       error,
-      fixResult,
-      check,
-      fix,
-      dismissFixNotice
+      check
     }),
-    [progress, retrying, report, checking, fixing, error, fixResult, check, fix, dismissFixNotice]
+    [progress, retrying, report, checking, error, check]
   )
 }

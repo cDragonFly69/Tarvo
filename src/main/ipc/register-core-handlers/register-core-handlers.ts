@@ -27,7 +27,7 @@ import { registerStatsHandlers } from '../stats'
 import { registerMemoryHandlers } from '../memory'
 import { registerRateLimitHandlers } from '../rate-limits'
 import { registerRuntimeHandlers } from '../runtime'
-import { registerRuntimeHostHandlers } from './runtime-host-handler-registration'
+import { registerRuntimeHostHandlers as registerHosts } from './runtime-host-handler-registration'
 import { registerEphemeralVmHandlers } from '../ephemeral-vm/ephemeral-vm'
 import { registerAiVaultHandlers } from '../ai-vault/ai-vault'
 import { registerAiVaultSearchHandlers } from '../ai-vault/ai-vault-search'
@@ -243,7 +243,7 @@ export async function registerCoreHandlers(
     registerFilesystemHandlers(store, commitMessageAgentEnv)
     registerFilesystemWatcherHandlers()
     registerRuntimeHandlers(runtime)
-    const hostsReady = registerRuntimeHostHandlers(store, lifecycleOptions.hostInitialization)
+    const hostsReady = registerHosts(store, runtime, lifecycleOptions.hostInitialization)
     registerWslMoveWiring(store, runtime)
     registerWslDriveProjectHandlers(store, runtime)
     installProjectRuntimeGitRouter(store)
