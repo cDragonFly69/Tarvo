@@ -1028,7 +1028,8 @@
         "everyDescriptionAwake": "Si cet ordinateur est en veille à ce moment-là, le rangement a lieu dès qu’il est réveillé. Uniquement après les nuits avec de nouvelles discussions. Chaque rangement utilise ton forfait {{agent}}, comme une courte discussion."
       },
       "lookAround": {
-        "title": "Tour d’horizon"
+        "title": "Tour d’horizon",
+        "optInHint": "Désactivé par défaut. Une fois activé, il s’exécute en arrière-plan selon la planification et consomme le quota de votre forfait {{agent}}."
       },
       "skills": {
         "claudeOnly": "Claude uniquement",

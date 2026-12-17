@@ -1,0 +1,2 @@
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3094 of 26340 English entries must ship in the boot bundle.
+runtime catalog exit: 0

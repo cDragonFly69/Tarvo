@@ -2571,6 +2571,7 @@
         "took": "took {{value}} min",
         "suggestions": "{{value}} suggestions",
         "title": "Look around",
+        "optInHint": "Off by default. When turned on, it runs in the background on schedule and uses your {{agent}} plan quota.",
         "onDescription": "Reads connected apps and projects to suggest next steps. Read-only; it can’t post or change files.",
         "every": "How often",
         "everyDescription": "Each look uses your {{agent}} plan, like a short chat.",

@@ -1828,7 +1828,8 @@
       },
       "teamDisabled": "Bots wurden von deinem Team deaktiviert.",
       "lookAround": {
-        "title": "Umsehen"
+        "title": "Umsehen",
+        "optInHint": "Standardmäßig deaktiviert. Wenn aktiviert, läuft es nach Zeitplan im Hintergrund und verbraucht das Kontingent deines {{agent}}-Tarifs."
       },
       "tools": {
         "hostMcpNone": "Auf diesem Host noch keine",

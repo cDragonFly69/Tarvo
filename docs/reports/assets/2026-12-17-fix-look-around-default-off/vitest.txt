@@ -1,0 +1,10 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-look-around-default-off
+
+
+ Test Files  3 passed (3)
+      Tests  6 passed (6)
+   Start at  15:01:34
+   Duration  5.42s (transform 72%, import 24%, tests 2%, environment 1%, setup 1%)
+
+vitest exit: 0
