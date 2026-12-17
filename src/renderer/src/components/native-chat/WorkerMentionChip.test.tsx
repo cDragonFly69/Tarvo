@@ -51,7 +51,7 @@ it.each([
   )
 })
 
-it('keeps a neutral borderless shell file target clickable', () => {
+it('keeps tool-row file targets muted, unboxed, and clickable', () => {
   const open = vi.fn()
   const { getByRole } = render(
     <NativeChatLinkClickContext.Provider value={open}>
@@ -59,12 +59,19 @@ it('keeps a neutral borderless shell file target clickable', () => {
     </NativeChatLinkClickContext.Provider>
   )
   const link = getByRole('link')
-  const pill = link.parentElement!
+  const shell = link.parentElement!
   expect(link.hasAttribute('data-native-chat-file-link')).toBe(true)
-  expect(link.className).not.toContain('underline')
-  expect(pill.classList.contains('border')).toBe(false)
-  expect(pill.className).toContain('text-muted-foreground')
-  expect(pill.querySelector('svg')?.getAttribute('stroke')).toBe('currentColor')
+  expect(link.className).toContain('text-muted-foreground')
+  expect(link.className).toContain('hover:text-foreground')
+  expect(link.className).toContain('no-underline')
+  expect(link.className).toContain('bg-transparent')
+  expect(link.className).not.toContain('text-chat-file-link')
+  expect(shell.className).toContain('text-muted-foreground')
+  expect(shell.className).not.toMatch(/\bbg-(?!transparent\b)/)
+  expect(shell.className).not.toContain('border')
+  expect(shell.className).not.toContain('rounded-md')
+  expect(shell.className).not.toContain('px-')
+  expect(shell.querySelector('svg')?.getAttribute('stroke')).toBe('currentColor')
   fireEvent.click(link)
   expect(open).toHaveBeenCalledWith(
     expect.anything(),
