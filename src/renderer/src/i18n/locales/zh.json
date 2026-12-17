@@ -25235,6 +25235,8 @@
       "toolsMenu": "工具与页面"
     },
     "accountSwitcher": {
+      "addShort": "添加账号",
+      "refreshShort": "刷新",
       "title": "切换账号",
       "active": "当前使用",
       "addAccount": "添加 {{provider}} 账号",

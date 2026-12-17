@@ -1,6 +1,2 @@
 export { SidebarAccountSwitchView as SidebarAccountPopoverCard } from './SidebarAccountSwitchView'
-export {
-  AccountAvatar,
-  resolveAccountListMaxHeight,
-  splitAccountDisplay
-} from './SidebarAccountPopoverParts'
+export { AccountAvatar, splitAccountDisplay } from './SidebarAccountPopoverParts'

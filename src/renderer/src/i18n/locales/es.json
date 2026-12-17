@@ -24758,6 +24758,10 @@
     "failed": "No se pudo abrir el archivo."
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Añadir cuenta",
+      "refreshShort": "Actualizar"
+    },
     "projectsSection": {
       "collapse": "Contraer {{title}}",
       "expand": "Expandir {{title}}"

@@ -11,9 +11,6 @@ import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usag
 import { isWeeklyQuotaMetric, LOW_QUOTA_THRESHOLD_PERCENT } from './sidebar-account-weekly-quota'
 
 export { LOW_QUOTA_THRESHOLD_PERCENT }
-export const ACCOUNT_LIST_VISIBLE_CARDS = 4
-export const ACCOUNT_LIST_GAP_PX = 6
-export const ACCOUNT_CARD_FALLBACK_HEIGHT_PX = 96
 
 export function splitAccountDisplay(label: string): { primary: string; email: string | null } {
   const trimmed = label.trim()
@@ -38,22 +35,6 @@ export function resolvePrimaryRemainingPercent(rateLimits: ProviderRateLimits): 
     return null
   }
   return Math.max(0, Math.min(100, Math.round(100 - primaryUsed)))
-}
-
-/** With 4 or fewer accounts expand naturally; above 4 cap the list at exactly four cards. */
-export function resolveAccountListMaxHeight(
-  count: number,
-  measuredFourCardHeight: number | null = null
-): number | null {
-  if (count <= ACCOUNT_LIST_VISIBLE_CARDS) {
-    return null
-  }
-  const fourCardHeight =
-    measuredFourCardHeight && measuredFourCardHeight > 0
-      ? measuredFourCardHeight
-      : ACCOUNT_LIST_VISIBLE_CARDS * ACCOUNT_CARD_FALLBACK_HEIGHT_PX +
-        (ACCOUNT_LIST_VISIBLE_CARDS - 1) * ACCOUNT_LIST_GAP_PX
-  return Math.ceil(fourCardHeight)
 }
 
 export function AccountAvatar({

@@ -473,6 +473,10 @@
     }
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Adicionar conta",
+      "refreshShort": "Atualizar"
+    },
     "projectsSection": {
       "collapse": "Recolher {{title}}",
       "expand": "Expandir {{title}}"

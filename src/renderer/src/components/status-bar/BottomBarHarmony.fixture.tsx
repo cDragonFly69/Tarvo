@@ -220,84 +220,91 @@ export const floatingDock = defineFixture({
   render: () => <FloatingDockBoard />
 })
 
-export const accountAlignment = defineFixture({
-  width: 1260,
-  interact: async () => setRendererUiLanguage('zh'),
-  store: {
-    ...wide.store,
-    fetchInactiveClaudeAccountUsage: async () => {},
-    rateLimits: createEmptyRateLimitState({
-      codex: accountReading,
-      claude: { ...accountReading, provider: 'claude' },
-      antigravity: {
-        ...accountReading,
-        provider: 'antigravity',
-        session: null,
-        weekly: null,
-        buckets: ['Gemini Models · 5h', 'Gemini Models · Weekly', 'Claude and GPT Models · 5h'].map(
-          (name, i) => ({
+export const accountAlignment = accountFixture('zh', 1)
+export const accountScrollZh = accountFixture('zh', 7)
+export const accountScrollEn = accountFixture('en', 7)
+
+function accountFixture(language: 'zh' | 'en', count: number): ReturnType<typeof defineFixture> {
+  return defineFixture({
+    width: 1260,
+    interact: async () => setRendererUiLanguage(language),
+    store: {
+      ...wide.store,
+      settings: { ...settings, computerAwakeMode: 'auto', uiLanguage: language },
+      fetchInactiveClaudeAccountUsage: async () => {},
+      rateLimits: createEmptyRateLimitState({
+        codex: accountReading,
+        claude: { ...accountReading, provider: 'claude' },
+        antigravity: {
+          ...accountReading,
+          provider: 'antigravity',
+          session: null,
+          weekly: null,
+          buckets: [
+            'Gemini Models · 5h',
+            'Gemini Models · Weekly',
+            'Claude and GPT Models · 5h'
+          ].map((name, i) => ({
             name,
             usedPercent: [93, 25, 99][i],
             windowMinutes: i === 1 ? 10080 : 300,
             resetsAt: Date.now() + 6060000,
             resetDescription: null
-          })
-        )
-      }
-    })
-  },
-  setup: () => {
-    stubBots(
-      [fixtureCos],
-      {},
-      {
-        results: {
-          'accounts.antigravityList': {
-            selectedAccountId: 'preview',
-            activeAccountId: 'preview',
-            currentAccount: null,
-            accounts: [
-              {
-                id: 'preview',
-                subject: 'preview',
-                email: 'lin@example.invalid',
+          }))
+        }
+      })
+    },
+    setup: () => {
+      stubBots(
+        [fixtureCos],
+        {},
+        {
+          results: {
+            'accounts.antigravityList': {
+              selectedAccountId: 'preview',
+              activeAccountId: 'preview',
+              currentAccount: null,
+              accounts: Array.from({ length: count }, (_, i) => ({
+                id: i ? `preview-${i}` : 'preview',
+                subject: i ? `preview-${i}` : 'preview',
+                email: i ? `account-${i + 1}@example.invalid` : 'lin@example.invalid',
                 authMethod: 'consumer',
                 createdAt: 1,
                 updatedAt: 1
-              }
-            ]
+              }))
+            }
           }
         }
+      )
+      if (window.api && !window.api.preflight) {
+        Reflect.set(window.api, 'preflight', {})
       }
-    )
-    if (window.api && !window.api.preflight) {
-      Reflect.set(window.api, 'preflight', {})
-    }
-  },
-  render: () => (
-    <div className="grid h-[690px] grid-cols-[256px_1fr_350px] bg-background">
-      <div className="flex flex-col justify-end bg-worktree-sidebar">
-        <div className="relative">
-          <SidebarToolbar />
+    },
+    render: () => (
+      <div className="grid h-[690px] grid-cols-[256px_1fr_350px] bg-background">
+        <div className="flex flex-col justify-end bg-worktree-sidebar">
+          <div className="relative">
+            <SidebarToolbar />
+          </div>
+        </div>
+        <div className="native-chat-appearance flex min-w-0 flex-col justify-end bg-chat-pane px-3">
+          <NativeChatComposer
+            terminalTabId="harmony-preview-tab"
+            paneKey="preview"
+            targetPtyId="preview"
+            agent="codex"
+          />
+        </div>
+        <div className="right-sidebar-column flex min-w-0 flex-col justify-end border-l border-border bg-sidebar">
+          <BotItemCommentBox
+            bot={fixtureCos}
+            item={makeTestBotItem(7)}
+            attachTo={{ worktreeId: worktree.id, runtimeEnvironmentId: null }}
+            onSend={() => null}
+          />
+          <StatusBarSurface floatingTerminalOpen={false} placement="bottom" />
         </div>
       </div>
-      <div className="native-chat-appearance flex min-w-0 flex-col justify-end bg-chat-pane px-3">
-        <NativeChatComposer
-          terminalTabId="harmony-preview-tab"
-          paneKey="preview"
-          targetPtyId="preview"
-          agent="codex"
-        />
-      </div>
-      <div className="right-sidebar-column flex min-w-0 flex-col justify-end border-l border-border bg-sidebar">
-        <BotItemCommentBox
-          bot={fixtureCos}
-          item={makeTestBotItem(7)}
-          attachTo={{ worktreeId: worktree.id, runtimeEnvironmentId: null }}
-          onSend={() => null}
-        />
-        <StatusBarSurface floatingTerminalOpen={false} placement="bottom" />
-      </div>
-    </div>
-  )
-})
+    )
+  })
+}

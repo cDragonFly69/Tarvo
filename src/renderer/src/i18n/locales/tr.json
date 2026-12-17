@@ -76,6 +76,10 @@
     "failed": "Dosya açılamadı."
   },
   "sidebar": {
+    "accountSwitcher": {
+      "addShort": "Hesap ekle",
+      "refreshShort": "Yenile"
+    },
     "worktreeCardsIntroNotice": {
       "title": "Yeni kartları deneyin",
       "dismiss": "Şimdi değil",
