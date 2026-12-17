@@ -26,3 +26,9 @@ This repository vendors a modified subset of OpenIDEA for Tavro's TCode
 short notice at the top; the changes adapt the editor core, tabs, tree and
 messages to Tavro's React/Zustand UI and design tokens, and remove IDE
 platform features not used by Tavro.
+
+Modifications by Tavro contributors (2026-12-17):
+Adapted OpenIDEA 145c8ad502fd000beb8b3e57deabdd70e1d60e24 syntax styles,
+indentation, bracket scanning, cell previews, result sorting, grid extractors,
+SQL lexing and read-only checks. SQL modules also live in src/shared/vendor/openidea.
+Tavro supplies the Electron transport, database drivers and theme palette.

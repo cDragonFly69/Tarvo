@@ -31364,5 +31364,27 @@
       "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
       "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
+  },
+  "codeMode": {
+    "gitDiff": "Git farkı",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "Veritabanı",
+    "structure": "Yapı",
+    "connect": "Bağlan",
+    "disconnect": "Bağlantıyı kes",
+    "dbError": "Bağlantıyı, TLS ve SELECT sorgusunu kontrol edin.",
+    "theme": "Kod teması",
+    "ligatures": "Bitişik harfler",
+    "split": "Düzenleyiciyi böl",
+    "commands": "Komutlar",
+    "replace": "Değiştir",
+    "drafts": "Taslaklarda değiştir",
+    "replaceError": "Kaydedilmemiş dosyaları kontrol edin ve aramayı daraltın.",
+    "diffLimit": "İkili dosya veya büyük fark"
   }
 }

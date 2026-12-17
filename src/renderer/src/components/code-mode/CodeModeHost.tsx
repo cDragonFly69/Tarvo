@@ -1,37 +1,33 @@
+import { CodeCommands } from './CodeCommands'
+import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
+import { themes, editorStyle, readTheme, saveTheme } from './editor-themes'
+import { DatabaseExplorer } from './DatabaseExplorer'
+import { GitChanges } from './GitChanges'
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { useStore } from 'zustand'
 import {
+  Database,
+  Columns2,
+  CommandIcon,
+  Ligature,
   FileSearch,
   FolderTree,
-  FolderOpen,
   GitBranch,
   Loader2,
-  MessageSquare,
-  RefreshCw,
-  SaveAll,
   Search,
   SquareTerminal
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { CodeModeToolbar } from './CodeModeToolbar'
+import { ProjectToolbar } from './CodeModeToolbar'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
-import { hasWindowsNativeTitleBar } from '@/app-shell/chrome/app-window-chrome'
 import type { AppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
 import { CODE_PROJECT_SIDEBAR_TOGGLE_EVENT } from './code-project-sidebar-toggle'
-import { useAppStore } from '@/store'
-import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
-import { branchRefLabel } from '../../../../shared/git/refs/branch-ref-label'
 import type { WorkbenchChange } from '../../../../shared/code-workbench/workbench-protocol'
 import { useCodeProjectGuards } from './use-code-project-guards'
 import { CodeConversationPanel } from './CodeConversationPanel'
 import { ResizeHandle } from '@/components/pane-resize/PaneSplitResizeHandle'
-import {
-  useCodeMode,
-  openCodeFolder,
-  openCurrentCodeProject,
-  type CodeProjectSession
-} from './code-project-session'
+import { useCodeMode, type CodeProjectSession } from './code-project-session'
 import { projectFiles } from './project-runtime-operations'
 import { bindCodeNavigation } from './code-navigation'
 import { createDocuments } from './openidea-documents'
@@ -53,11 +49,6 @@ function CodeProject({
   const visible = useCodeMode((state) => state.visible)
   const conversations = useCodeMode((state) => state.conversationsOpen)
   const ratio = useCodeMode((state) => state.editorRatio)
-  const latest = useCodeMode((state) => state.latestPath)
-  const opening = useCodeMode((state) => state.openingFolder)
-  const branch = useAppStore(
-    (state) => selectKnownWorktreeById(state, session.worktreeId, session.executionHostId)?.branch
-  )
   const [initial] = useState(() => restoreLayout(session))
   const [files] = useState(() => projectFiles(session))
   const [documents] = useState(() =>
@@ -69,10 +60,11 @@ function CodeProject({
       initial.tabs
     )
   )
-  const { tabs, current, dirty, errors, pending, loading } = useStore(documents.store)
+  const { tabs, current, dirty, errors, loading } = useStore(documents.store)
   const [tool, setTool] = useState<Tool | null>(initial.tool)
   const [expanded, setExpanded] = useState(initial.expanded)
   const [treeRatio, setTreeRatio] = useState(initial.treeRatio)
+  const [split, setSplit] = useState<string>()
   const [revision, setRevision] = useState(0)
   const [resizing, setResizing] = useState(false)
   const pane = tabs.panes[tabs.activePane]
@@ -86,10 +78,10 @@ function CodeProject({
     () =>
       useCodeMode.subscribe((next, previous) => {
         if (next.session?.id === session.id && next.visible && !previous.visible) {
-          documents.refresh()
+          documents.refresh(undefined, split)
         }
       }),
-    [documents, session.id]
+    [documents, session.id, split]
   )
   useEffect(
     () => persistLayout(session, { tabs, tool, expanded, treeRatio }),
@@ -100,12 +92,12 @@ function CodeProject({
       if (!visible) {
         return
       }
-      documents.refresh(resync ? undefined : changes)
+      documents.refresh(resync ? undefined : changes, split)
       if (resync || changes.some((change) => change.kind !== 'update')) {
         setRevision((r) => r + 1)
       }
     },
-    [documents, visible]
+    [documents, visible, split]
   )
   useCodeProjectChanges(session, onChanges)
   const refresh = useCallback(() => onChanges([], true), [onChanges])
@@ -116,7 +108,47 @@ function CodeProject({
     window.addEventListener('focus', refresh)
     return () => window.removeEventListener('focus', refresh)
   }, [visible, refresh])
-  const actions = useCodeActions({ session, documents, visible, active, setTool })
+  const dark = useDocumentDarkTheme()
+  const [choice, setChoice] = useState<string>()
+  const scheme = choice ?? readTheme(dark)
+  const [ligatures, setLigatures] = useState(false)
+  const [panel, setPanel] = useState<'git' | 'database' | null>(null)
+  const [commands, setCommands] = useState(false)
+  const second = useStore(documents.store, () => (split ? documents.model(split) : undefined))
+  const other = pane.tabs.find((tab) => tab.input.key !== path && documents.model(tab.input.key))
+  const actions = useCodeActions({
+    session,
+    documents,
+    visible,
+    active,
+    setTool,
+    commands: () => setCommands(true)
+  })
+  const splitEditor = () => {
+    if (split && second && split !== path) {
+      setSplit(undefined)
+      return
+    }
+    if (!path || !other) {
+      return
+    }
+    documents.open(path)
+    setSplit(path)
+    documents.activate(other.id)
+  }
+  const choose = (name: string) => {
+    saveTheme(name)
+    setChoice(name)
+  }
+  const palette = [
+    [t('codeMode.files', 'Go to file'), actions.files],
+    [t('codeMode.text', 'Find in files'), actions.text],
+    [t('codeMode.saveAll', 'Save all'), actions.saveAll],
+    [t('codeMode.terminal', 'New terminal'), actions.terminal],
+    [t('codeMode.database', 'Database'), () => setPanel('database')],
+    [t('codeMode.gitDiff', 'Git Diff'), () => setPanel('git')],
+    ...themes.map((name) => [name, () => choose(name)] as const)
+  ] as const
   const toggle = (id: Tool) => setTool((old) => (old === id ? null : id))
   useEffect(() => {
     const onToggleProject = (): void => setTool((old) => (old === 'project' ? null : 'project'))
@@ -134,6 +166,7 @@ function CodeProject({
       className="absolute inset-0 z-20 flex min-h-0 flex-col overflow-hidden bg-background"
       style={{ display: visible ? undefined : 'none' }}
     >
+      <CodeCommands open={visible && commands} setCommands={setCommands} palette={palette} />
       <header
         data-code-titlebar=""
         className="titlebar-left shrink-0 gap-2 pr-(--window-controls-width)"
@@ -143,91 +176,41 @@ function CodeProject({
           codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
         />
       </header>
-      <CodeModeToolbar>
-        <div
-          className="flex min-w-0 flex-1 items-center gap-2 pr-2"
-          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+      <ProjectToolbar
+        session={session}
+        documents={documents}
+        refresh={refresh}
+        saveAll={actions.saveAll}
+      >
+        <select
+          className="max-w-36 rounded-md border bg-card px-2 py-1 text-xs"
+          aria-label={t('codeMode.theme', 'Code theme')}
+          value={scheme}
+          onChange={(e) => choose(e.target.value)}
         >
-          <ToolButton
-            label={t('codeMode.openFolder', 'Open folder…')}
-            disabled={opening}
-            onClick={() => void openCodeFolder()}
-          >
-            <FolderOpen />
-          </ToolButton>
-          {session.source === 'folder' ? (
-            <Button variant="ghost" size="sm" onClick={openCurrentCodeProject}>
-              {t('codeMode.currentWorkspace', 'Current workspace')}
-            </Button>
-          ) : null}
-          <span
-            data-code-project-root=""
-            title={session.root}
-            className="min-w-0 truncate font-mono text-xs text-muted-foreground"
-          >
-            {session.root}
-          </span>
-          {branch ? (
-            <span className="hidden max-w-48 shrink-0 items-center gap-1 text-xs text-muted-foreground md:flex">
-              <GitBranch className="size-3.5 shrink-0" />
-              <span className="truncate">{branchRefLabel(branch)}</span>
-            </span>
-          ) : null}
-          <span className="max-w-36 shrink-0 truncate text-xs text-muted-foreground">
-            {session.executionHostId === 'local'
-              ? t('codeMode.localHost', 'Local')
-              : session.executionHostId}
-          </span>
-          <span
-            className="min-w-0 flex-1 self-stretch"
-            style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
-          />
-          {latest ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              title={latest}
-              className="hidden min-w-0 max-w-56 lg:flex"
-              onClick={() => documents.open(latest)}
-            >
-              <span className="truncate">
-                {t('codeMode.latestChange', 'Latest change · {{path}}', { path: latest })}
-              </span>
-            </Button>
-          ) : null}
-          {dirty.size ? (
-            <span
-              data-code-unsaved=""
-              className="shrink-0 text-xs text-muted-foreground"
-              title={[...dirty].join('\n')}
-            >
-              {t('codeMode.unsaved', 'Unsaved: {{total}}', { total: dirty.size })}
-            </span>
-          ) : null}
-          <ToolButton
-            label={t('codeMode.saveAll', 'Save all')}
-            disabled={!dirty.size || pending.size > 0}
-            onClick={actions.saveAll}
-          >
-            <SaveAll />
-          </ToolButton>
-          <ToolButton
-            label={t('codeMode.refresh', 'Refresh')}
-            showLabel={hasWindowsNativeTitleBar}
-            onClick={refresh}
-          >
-            <RefreshCw />
-          </ToolButton>
-          <ToolButton
-            label={t('codeMode.conversations', 'Agent conversations')}
-            active={conversations}
-            showLabel={hasWindowsNativeTitleBar}
-            onClick={() => useCodeMode.setState({ conversationsOpen: !conversations })}
-          >
-            <MessageSquare />
-          </ToolButton>
-        </div>
-      </CodeModeToolbar>
+          {themes.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+        <ToolButton
+          label={t('codeMode.ligatures', 'Ligatures')}
+          active={ligatures}
+          onClick={() => setLigatures(!ligatures)}
+        >
+          <Ligature />
+        </ToolButton>
+        <ToolButton
+          label={t('codeMode.split', 'Split editor')}
+          disabled={!other}
+          active={!!second && split !== path}
+          onClick={splitEditor}
+        >
+          <Columns2 />
+        </ToolButton>
+        <ToolButton label={t('codeMode.commands', 'Commands')} onClick={() => setCommands(true)}>
+          <CommandIcon />
+        </ToolButton>
+      </ProjectToolbar>
       <div className="flex min-h-0 flex-1 gap-1 bg-muted/50 p-1.5">
         <nav className="flex shrink-0 flex-col items-center gap-1 py-1">
           <ToolButton
@@ -250,6 +233,20 @@ function CodeProject({
             onClick={() => toggle('text')}
           >
             <Search />
+          </ToolButton>
+          <ToolButton
+            label={t('codeMode.gitDiff', 'Git Diff')}
+            active={panel === 'git'}
+            onClick={() => setPanel(panel === 'git' ? null : 'git')}
+          >
+            <GitBranch />
+          </ToolButton>
+          <ToolButton
+            label={t('codeMode.database', 'Database')}
+            active={panel === 'database'}
+            onClick={() => setPanel(panel === 'database' ? null : 'database')}
+          >
+            <Database />
           </ToolButton>
           <span className="flex-1" />
           <ToolButton label={t('codeMode.terminal', 'New terminal')} onClick={actions.terminal}>
@@ -282,6 +279,7 @@ function CodeProject({
                     />
                   ) : (
                     <ProjectSearch
+                      replace={documents.replace}
                       key={tool}
                       {...tools}
                       tool={tool}
@@ -314,7 +312,7 @@ function CodeProject({
                   className="truncate border-b border-border px-3 py-1.5 font-mono text-xs text-muted-foreground"
                   title={path}
                 >
-                  {path}
+                  {path.split('/').join('  ›  ')}
                 </div>
               ) : null}
               {error && path ? (
@@ -338,12 +336,36 @@ function CodeProject({
                   </Button>
                 </div>
               ) : null}
-              {current ? (
-                <OpenIdeaEditor documents={documents} model={current} visible={visible} />
-              ) : loading ? (
-                <Loader2 className="m-auto size-4 animate-spin motion-reduce:animate-none" />
-              ) : !active ? (
-                <EmptyEditor actions={actions} showProject={tool !== 'project'} />
+              <div className="flex min-h-0 flex-1" style={editorStyle(scheme, ligatures)}>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  {current ? (
+                    <OpenIdeaEditor documents={documents} model={current} visible={visible} />
+                  ) : loading ? (
+                    <Loader2 className="m-auto size-4 animate-spin motion-reduce:animate-none" />
+                  ) : !active ? (
+                    <EmptyEditor actions={actions} showProject={tool !== 'project'} />
+                  ) : null}
+                </div>
+                {second && split !== path ? (
+                  <div data-secondary={split} className="flex min-w-0 flex-1 flex-col border-l">
+                    <div className="truncate px-3 py-1 text-xs">{split}</div>
+                    <OpenIdeaEditor
+                      documents={documents}
+                      visible={visible}
+                      model={second}
+                      secondary
+                    />
+                  </div>
+                ) : null}
+              </div>
+              {panel ? (
+                <div className="flex h-2/5 min-h-48 flex-col border-t bg-card">
+                  {panel === 'database' ? (
+                    <DatabaseExplorer />
+                  ) : (
+                    <GitChanges session={session} revision={revision} />
+                  )}
+                </div>
               ) : null}
             </div>
           </div>

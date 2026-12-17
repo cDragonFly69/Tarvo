@@ -8,7 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { assertWorkbenchRelativePath } from '../../../../shared/code-workbench/workbench-protocol'
 import type { ProjectFiles } from './project-runtime-operations'
 import type { Documents, Location } from './openidea-documents'
-import type { Tool } from './openidea-layout'
+import { toast } from 'sonner'
 
 type Entry = {
   path: string
@@ -177,10 +177,17 @@ export function ProjectSearch({
   files,
   open,
   onExit,
+  replace,
   revision
-}: ToolProps & { tool: Exclude<Tool, 'project'>; onExit: () => void }): React.JSX.Element {
+}: ToolProps & {
+  tool: 'files' | 'text'
+  replace: Documents['replace']
+  onExit: () => void
+}): React.JSX.Element {
   const t = useTranslate()
   const [query, setQuery] = useState('')
+  const [replacement, setReplacement] = useState('')
+  const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ hits: Hit[]; truncated: boolean; error?: string }>()
   const [index, setIndex] = useState(0)
   const label =
@@ -282,6 +289,33 @@ export function ProjectSearch({
           }}
         />
       </div>
+      {tool === 'text' && result?.hits.length && !result.truncated ? (
+        <div className="flex gap-1 px-2 pb-2">
+          <Input
+            className="h-8 min-w-0"
+            value={replacement}
+            onChange={(e) => setReplacement(e.target.value)}
+            placeholder={t('codeMode.replace', 'Replace')}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true)
+              void replace([...new Set(result.hits.map((hit) => hit.path))], query, replacement)
+                .catch(() =>
+                  toast.error(
+                    t('codeMode.replaceError', 'Check unsaved files and narrow the search.')
+                  )
+                )
+                .finally(() => setBusy(false))
+            }}
+          >
+            {t('codeMode.drafts', 'Replace in drafts')}
+          </Button>
+        </div>
+      ) : null}
       {query && !result ? (
         <Loader2 className="m-3 size-4 animate-spin motion-reduce:animate-none" />
       ) : null}

@@ -1,3 +1,4 @@
+import { indentGuides } from './indentGuides'
 // OpenIDEA (Apache-2.0), modified for Tavro. See vendor/openidea/NOTICE.
 import { Compartment, EditorState, type Extension, type Range } from '@codemirror/state'
 import {
@@ -101,6 +102,7 @@ export function baseExtensions(label: string, indent: EffectiveIndent): Extensio
   return [
     lineNumbers(),
     foldGutter(),
+    indentGuides,
     highlightActiveLineGutter(),
     highlightSpecialChars(),
     history(),

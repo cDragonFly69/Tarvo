@@ -1,3 +1,4 @@
+import { readTheme, saveTheme } from './editor-themes'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initialTabsState, openTab, togglePin } from '@/vendor/openidea/editor/core/model/tabs'
 import { persistLayout, restoreLayout } from './openidea-layout'
@@ -72,4 +73,15 @@ describe('OpenIDEA layout persistence', () => {
     expect(restored.tool).toBe('files')
     expect(restored.treeRatio).toBe(0.25)
   })
+})
+
+it('restores explicit theme across system appearance changes and rejects unknown palettes', () => {
+  const storage = memoryStorage()
+  vi.stubGlobal('localStorage', storage)
+  expect(readTheme(true)).toBe('One Dark Pro')
+  expect(readTheme(false)).toBe('GitHub Light')
+  saveTheme('Tokyo Night')
+  expect(readTheme(false)).toBe('Tokyo Night')
+  expect(() => saveTheme('unknown')).toThrow()
+  expect(readTheme(true)).toBe('Tokyo Night')
 })
