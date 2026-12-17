@@ -94,7 +94,7 @@ describe('settings IA navigation metadata', () => {
     ['quick commands', 'terminal', 'quick-commands'],
     ['ssh', 'ssh', 'ssh'],
     ['workspace cleanup', 'git', 'workspace-cleanup'],
-    ['network proxy', 'network-proxy', 'settings-title:Network'],
+    ['network proxy', 'network-proxy', 'settings-title:Network proxy'],
     ['stats', 'tavro-account', 'stats'],
     ['macOS permissions', 'advanced', 'developer-permissions'],
     ['experimental', 'advanced', 'experimental']
@@ -113,7 +113,7 @@ describe('settings IA navigation metadata', () => {
       ['快捷命令', 'terminal', 'quick-commands'],
       ['SSH', 'ssh', 'ssh'],
       ['工作区清理', 'git', 'workspace-cleanup'],
-      ['网络代理', 'network-proxy', 'settings-title:网络'],
+      ['网络代理', 'network-proxy', 'settings-title:网络代理'],
       ['统计', 'tavro-account', 'stats'],
       ['macOS 权限', 'advanced', 'developer-permissions'],
       ['实验性', 'advanced', 'experimental']

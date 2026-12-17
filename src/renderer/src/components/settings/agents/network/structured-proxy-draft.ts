@@ -10,6 +10,7 @@ import {
   resolveStructuredProxyConfig,
   serializeStructuredProxyConfig,
   type NetworkProxySettings,
+  type ProxyProbeResult,
   type StructuredProxyConfig,
   type StructuredProxyFailureCode,
   type StructuredProxyOverrideScheme,
@@ -217,5 +218,22 @@ export function applyDetectedCandidateToDraft(
       username: config.defaultServer.username,
       password: config.defaultServer.password
     }
+  }
+}
+
+export type ProxyDraftState = {
+  sourceKey: string
+  draft: StructuredProxyDraft
+  error: StructuredProxyFailureCode | null
+  savedFeedback: boolean
+  test?: { pending: boolean; result?: ProxyProbeResult | null }
+}
+
+export function createProxyDraftState(settings: NetworkProxySettings): ProxyDraftState {
+  return {
+    sourceKey: structuredProxySettingsKey(settings),
+    draft: createStructuredProxyDraft(settings),
+    error: null,
+    savedFeedback: false
   }
 }
