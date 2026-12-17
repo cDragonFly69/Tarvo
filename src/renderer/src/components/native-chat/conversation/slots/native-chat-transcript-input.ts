@@ -38,6 +38,8 @@ export type NativeChatTranscriptSlotsInput = {
   workers?: readonly OrchestrationSessionWorker[]
   /** Quiet turns that just settled here: still drawn, marked to fade out, until they go. */
   leavingTurnKeys?: ReadonlySet<string>
+  /** Fold settled turns behind their status bar, as the classic timeline does. */
+  foldSettledTurns?: boolean
   /** The open reasoning block the live activity line discloses: its row takes no slot meanwhile. */
   groupThoughts?: boolean
   liveReasoningId?: string | null

@@ -22199,6 +22199,7 @@
         "thinking": "Pensando",
         "workingFor": "Trabalhando há {{value0}}",
         "workedFor": "Trabalhou por {{value0}}",
+        "workedForSummary": "Trabalhou por {{value0}}",
         "toggleDetails": "Alternar detalhes do turno",
         "stopping": "Parando…",
         "queueAfterStop": "Colocar uma mensagem na fila para executar após a parada",

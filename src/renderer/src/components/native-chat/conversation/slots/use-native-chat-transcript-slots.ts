@@ -20,6 +20,7 @@ import {
   NO_LEAVING_TURNS,
   useNativeChatQuietTurnLeave
 } from '../turns/use-native-chat-quiet-turn-leave'
+import { nativeChatTranscriptShowsLiveWorkRun } from '../../tools/runs/native-chat-transcript-work-runs'
 
 /** Choose slots/activity together so reasoning shown by the activity line never also gets a transcript row. */
 
@@ -110,7 +111,8 @@ export function useNativeChatTranscriptSlots({
       working
     ]
   )
-  const groupThoughts = !useIsAntigravityNativeChat()
+  const isAntigravity = useIsAntigravityNativeChat()
+  const groupThoughts = !isAntigravity
   const liveReasoningId = liveLine?.reasoning?.message.id ?? null
   const [leavingTurnKeys, setLeavingTurnKeys] = useState(NO_LEAVING_TURNS)
   // Built from the saved rows, so a live window that only grows a reply rebuilds no structure.
@@ -130,6 +132,7 @@ export function useNativeChatTranscriptSlots({
       isWorking,
       lifecycleWorking,
       subagentHeads,
+      foldSettledTurns: isAntigravity,
       groupThoughts,
       liveReasoningId,
       forkOffer,
@@ -142,6 +145,7 @@ export function useNativeChatTranscriptSlots({
       expandedTurnKeys,
       imageSources,
       forkOffer,
+      isAntigravity,
       isWorking,
       lifecycleWorking,
       groupThoughts,
@@ -169,5 +173,10 @@ export function useNativeChatTranscriptSlots({
     leaving: leavingTurnKeys,
     setLeaving: setLeavingTurnKeys
   })
-  return { slots, forkPoint, liveLine }
+  // A live work run's merged summary already speaks for the activity line.
+  const hideLiveLine =
+    liveLine !== null &&
+    liveLine.reasoning === null &&
+    nativeChatTranscriptShowsLiveWorkRun(slots, isAntigravity)
+  return { slots, forkPoint, liveLine: hideLiveLine ? null : liveLine }
 }
