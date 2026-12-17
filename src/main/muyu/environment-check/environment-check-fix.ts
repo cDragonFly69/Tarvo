@@ -17,7 +17,11 @@ import type {
   MuyuEnvironmentCheckReport,
   MuyuEnvironmentSettingsPane
 } from '../../../shared/muyu/environment-check/environment-check-types'
-import { prepareFixBackups, type EnvironmentBackupDeps } from './environment-check-backup'
+import {
+  prepareFixBackups,
+  removeBackupEntries,
+  type EnvironmentBackupDeps
+} from './environment-check-backup'
 import { planEnvironmentFixMutations } from './environment-check-fix-mutations'
 import {
   applyDarwinFixes,
@@ -84,6 +88,7 @@ export async function openSystemSettingsPane(pane: MuyuEnvironmentSettingsPane):
 export type MuyuFixOutcome = {
   cancelledByUser: boolean
   requiresLogoutOrRestart: boolean
+  appliedItems: MuyuEnvironmentCheckItemId[]
 }
 
 export type EnvironmentFixDeps = EnvironmentBackupDeps
@@ -161,42 +166,53 @@ export async function applyEnvironmentFixes(
     hasTargetTimezone: targetTimezone !== null,
     hasTargetLocale: targetLocale !== null
   })
-  await prepareFixBackups(mutations, deps, {
+  const prepared = await prepareFixBackups(mutations, deps, {
     fallbackTimezone: report.local.timezone,
     fallbackLocale: report.local.systemLocale ?? report.local.systemLanguage
   })
-  if (platform === 'darwin') {
-    return applyDarwinFixes({
-      fixRegion,
-      fixLanguage,
-      fixTimezone,
-      targetLocale,
-      targetTimezone,
-      run,
-      env
-    })
+  const outcome =
+    platform === 'darwin'
+      ? await applyDarwinFixes({
+          fixRegion,
+          fixLanguage,
+          fixTimezone,
+          targetLocale,
+          targetTimezone,
+          run,
+          env
+        })
+      : platform === 'win32'
+        ? await applyWindowsFixes({
+            fixRegion,
+            fixLocationServices,
+            fixTimezone,
+            locationServiceItems,
+            targetLocale,
+            targetTimezone,
+            run,
+            env
+          })
+        : await applyLinuxFixes({
+            fixRegion,
+            fixLanguage,
+            fixLocationServices,
+            fixTimezone,
+            locationServiceItems,
+            targetLocale,
+            targetTimezone,
+            run,
+            env
+          })
+  const applied = new Set(outcome.appliedItemIds)
+  const staleItemIds = prepared.createdItemIds.filter((itemId) => !applied.has(itemId))
+  if (staleItemIds.length > 0) {
+    await removeBackupEntries(staleItemIds, deps)
   }
-  if (platform === 'win32') {
-    return applyWindowsFixes({
-      fixRegion,
-      fixLocationServices,
-      fixTimezone,
-      targetLocale,
-      targetTimezone,
-      run,
-      env
-    })
+  return {
+    cancelledByUser: outcome.cancelledByUser,
+    requiresLogoutOrRestart: outcome.requiresLogoutOrRestart,
+    appliedItems: outcome.appliedItemIds
   }
-  return applyLinuxFixes({
-    fixRegion,
-    fixLanguage,
-    fixLocationServices,
-    fixTimezone,
-    targetLocale,
-    targetTimezone,
-    run,
-    env
-  })
 }
 
 export function fixableItemIds(report: MuyuEnvironmentCheckReport): MuyuEnvironmentCheckItemId[] {

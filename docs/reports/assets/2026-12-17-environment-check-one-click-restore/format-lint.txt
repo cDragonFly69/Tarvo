@@ -2,7 +2,7 @@ $ npx oxfmt --check <changed files + locales + catalogs>
 Checking formatting...
 
 All matched files use the correct format.
-Finished in 37ms on 34 files using 14 threads.
+Finished in 21ms on 36 files using 14 threads.
 fmt_exit=0
 $ npx oxlint --deny-warnings <changed code files>
 lint_exit=0

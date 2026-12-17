@@ -17,6 +17,8 @@ import {
   ADMIN_TIMEOUT_MS,
   READ_TIMEOUT_MS,
   RestoreCancelledError,
+  backupTargetKey,
+  collectEarliestTargets,
   isItemId,
   parseRegistryTarget,
   resolveDeps,
@@ -230,6 +232,7 @@ export async function restoreEnvironmentBackups(
   return withStoreLock(async () => {
     const resolved = resolveDeps(deps)
     const entries = await readEntries(resolved.backupRoot)
+    const earliestTargets = collectEarliestTargets(entries)
     const selected = itemId ? entries.filter((entry) => entry.itemId === itemId) : entries
     if (itemId !== undefined && selected.length === 0) {
       throw new Error(`No saved backup exists for ${itemId}`)
@@ -237,6 +240,7 @@ export async function restoreEnvironmentBackups(
     let remaining = [...entries]
     const restoredItems: MuyuEnvironmentCheckItemId[] = []
     const failures: MuyuEnvironmentRestoreFailure[] = []
+    const restoredTargetKeys = new Set<string>()
     let cancelledByUser = false
     let requiresLogoutOrRestart = false
     for (const entry of selected) {
@@ -247,12 +251,26 @@ export async function restoreEnvironmentBackups(
         if (!isItemId(entry.itemId)) {
           throw new Error('Invalid backup item')
         }
+        const canonicalTargets: BackupTarget[] = []
+        const seen = new Set<string>()
         for (const target of entry.targets) {
           validateBackupTarget(target)
+          const key = backupTargetKey(target)
+          if (seen.has(key)) {
+            continue
+          }
+          seen.add(key)
+          if (itemId === undefined && restoredTargetKeys.has(key)) {
+            continue
+          }
+          const canonical = earliestTargets.get(key) ?? target
+          validateBackupTarget(canonical)
+          canonicalTargets.push(canonical)
         }
-        for (const target of entry.targets) {
+        for (const target of canonicalTargets) {
           const outcome = await restoreTarget(target, resolved)
           requiresLogoutOrRestart ||= outcome.requiresLogoutOrRestart
+          restoredTargetKeys.add(backupTargetKey(target))
         }
         remaining = remaining.filter((candidate) => candidate !== entry)
         await writeEntries(resolved.backupRoot, remaining)

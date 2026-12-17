@@ -1,6 +1,7 @@
 /**
  * 各平台的一键修复写入动作：macOS defaults/osascript，Windows reg/tzutil，Linux gsettings/timedatectl/localectl。
  */
+import type { MuyuEnvironmentCheckItemId } from '../../../shared/muyu/environment-check/environment-check-types'
 import type { MuyuTargetLocale } from '../../../shared/muyu/environment-check/target-locale'
 import type { MuyuProcessRunner } from './environment-check-backup-model'
 import type { MuyuProcessResult } from './run-process'
@@ -12,6 +13,7 @@ const ADMIN_FIX_TIMEOUT_MS = 60_000
 export type EnvironmentFixPlatformResult = {
   cancelledByUser: boolean
   requiresLogoutOrRestart: boolean
+  appliedItemIds: MuyuEnvironmentCheckItemId[]
 }
 
 function looksCancelled(output: MuyuProcessResult | null): boolean {
@@ -42,17 +44,21 @@ export async function applyDarwinFixes(input: {
   const { fixRegion, fixLanguage, fixTimezone, targetLocale, targetTimezone, run, env } = input
   let cancelledByUser = false
   let requiresLogoutOrRestart = false
+  const applied = new Set<MuyuEnvironmentCheckItemId>()
   if ((fixRegion || fixLanguage) && targetLocale) {
-    await run({
+    const localeResult = await run({
       program: '/usr/bin/defaults',
       args: ['write', 'NSGlobalDomain', 'AppleLocale', targetLocale.appleLocale],
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
-    await run({
+    const countryResult = await run({
       program: '/usr/bin/defaults',
       args: ['write', 'NSGlobalDomain', 'Country', targetLocale.country],
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
+    if (localeResult?.code === 0 || countryResult?.code === 0) {
+      applied.add(fixRegion ? 'location-match' : 'system-language')
+    }
   }
   if (fixLanguage && targetLocale) {
     const result = await run({
@@ -62,6 +68,7 @@ export async function applyDarwinFixes(input: {
     }).catch(() => null)
     if (result?.code === 0) {
       requiresLogoutOrRestart = true
+      applied.add('system-language')
     }
   }
   if (fixTimezone && targetTimezone) {
@@ -73,28 +80,39 @@ export async function applyDarwinFixes(input: {
     }).catch(() => null)
     if (result && result.code === 0) {
       env.TZ = targetTimezone
+      applied.add('timezone')
     } else if (looksCancelled(result)) {
       cancelledByUser = true
     }
   }
-  return { cancelledByUser, requiresLogoutOrRestart }
+  return { cancelledByUser, requiresLogoutOrRestart, appliedItemIds: [...applied] }
 }
 
 export async function applyWindowsFixes(input: {
   fixRegion: boolean
   fixLocationServices: boolean
   fixTimezone: boolean
+  locationServiceItems: MuyuEnvironmentCheckItemId[]
   targetLocale: MuyuTargetLocale | null
   targetTimezone: string | null
   run: PlatformRun
   env: PlatformEnv
 }): Promise<EnvironmentFixPlatformResult> {
-  const { fixRegion, fixLocationServices, fixTimezone, targetLocale, targetTimezone, run, env } =
-    input
+  const {
+    fixRegion,
+    fixLocationServices,
+    fixTimezone,
+    locationServiceItems,
+    targetLocale,
+    targetTimezone,
+    run,
+    env
+  } = input
   let cancelledByUser = false
   let requiresLogoutOrRestart = false
+  const applied = new Set<MuyuEnvironmentCheckItemId>()
   if (fixLocationServices) {
-    await run({
+    const result = await run({
       program: 'reg.exe',
       args: [
         'add',
@@ -109,9 +127,14 @@ export async function applyWindowsFixes(input: {
       ],
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
+    if (result?.code === 0) {
+      for (const itemId of locationServiceItems) {
+        applied.add(itemId)
+      }
+    }
   }
   if (fixRegion && targetLocale) {
-    await run({
+    const nameResult = await run({
       program: 'reg.exe',
       args: [
         'add',
@@ -127,7 +150,7 @@ export async function applyWindowsFixes(input: {
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
     const nation = REGION_TO_NATION_CODE[targetLocale.country] ?? '244'
-    await run({
+    const nationResult = await run({
       program: 'reg.exe',
       args: [
         'add',
@@ -142,6 +165,9 @@ export async function applyWindowsFixes(input: {
       ],
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
+    if (nameResult?.code === 0 || nationResult?.code === 0) {
+      applied.add('location-match')
+    }
   }
   if (fixTimezone && targetTimezone) {
     const windowsZone = ianaTimezoneToWindows(targetTimezone)
@@ -153,10 +179,11 @@ export async function applyWindowsFixes(input: {
       }).catch(() => null)
       if (result?.code === 0) {
         env.TZ = targetTimezone
+        applied.add('timezone')
       }
     }
   }
-  return { cancelledByUser, requiresLogoutOrRestart }
+  return { cancelledByUser, requiresLogoutOrRestart, appliedItemIds: [...applied] }
 }
 
 export async function applyLinuxFixes(input: {
@@ -164,6 +191,7 @@ export async function applyLinuxFixes(input: {
   fixLanguage: boolean
   fixLocationServices: boolean
   fixTimezone: boolean
+  locationServiceItems: MuyuEnvironmentCheckItemId[]
   targetLocale: MuyuTargetLocale | null
   targetTimezone: string | null
   run: PlatformRun
@@ -174,6 +202,7 @@ export async function applyLinuxFixes(input: {
     fixLanguage,
     fixLocationServices,
     fixTimezone,
+    locationServiceItems,
     targetLocale,
     targetTimezone,
     run,
@@ -181,12 +210,18 @@ export async function applyLinuxFixes(input: {
   } = input
   let cancelledByUser = false
   let requiresLogoutOrRestart = false
+  const applied = new Set<MuyuEnvironmentCheckItemId>()
   if (fixLocationServices) {
-    await run({
+    const result = await run({
       program: 'gsettings',
       args: ['set', 'org.gnome.system.location', 'enabled', 'false'],
       timeoutMs: FIX_TIMEOUT_MS
     }).catch(() => null)
+    if (result?.code === 0) {
+      for (const itemId of locationServiceItems) {
+        applied.add(itemId)
+      }
+    }
   }
   if (fixTimezone && targetTimezone) {
     const result = await run({
@@ -196,6 +231,7 @@ export async function applyLinuxFixes(input: {
     }).catch(() => null)
     if (result?.code === 0) {
       env.TZ = targetTimezone
+      applied.add('timezone')
     } else if (looksCancelled(result)) {
       cancelledByUser = true
     }
@@ -209,9 +245,15 @@ export async function applyLinuxFixes(input: {
     if (result?.code === 0) {
       env.LANG = targetLocale.posixLocale
       requiresLogoutOrRestart = true
+      if (fixRegion) {
+        applied.add('location-match')
+      }
+      if (fixLanguage) {
+        applied.add('system-language')
+      }
     } else if (looksCancelled(result)) {
       cancelledByUser = true
     }
   }
-  return { cancelledByUser, requiresLogoutOrRestart }
+  return { cancelledByUser, requiresLogoutOrRestart, appliedItemIds: [...applied] }
 }

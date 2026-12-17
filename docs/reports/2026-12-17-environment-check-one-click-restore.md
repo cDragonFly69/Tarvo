@@ -16,6 +16,8 @@
 
 **支持单项恢复与全部恢复，并带路径安全校验。** 新增 `backups` 与 `restore` 两个 IPC 方法和服务层编排；恢复时逐项检查快照目标是否在白名单中、路径是否包含 `..` 等穿越片段、时区与 locale 取值是否合法，避免执行任意命令或访问任意路径。原有设置存在时按原值精确写回，修复前不存在时删除或重置新增条目；成功后清除该项快照并重新检测该项，全部恢复成功后刷新完整报告；失败时保留快照并返回清晰错误信息。相关实现位于 `environment-check-backup-validation.ts`、`environment-check-backup-restore.ts`、`environment-check-restore-action.ts`、`environment-check-ipc.ts`、`environment-check-service.ts` 与 `src/preload/api/muyu-environment-check/environment-check-api.ts`。
 
+**审查加固已完成。** 修复了跨检测项共享底层目标会重复采集的问题：备份和恢复都按目标唯一键去重并只采用最早捕获的原始快照，后执行的修复不会再拿已修复值覆盖原值；macOS `AppleLanguages` 现在同时解析带引号和无引号数组元素；Windows 注册表、Linux gsettings 与 localectl 采集仅在明确匹配「不存在」输出时才记为缺失，权限不足、超时或工具缺失会直接报错中止修复；时区备份被标记为不存在时在恢复校验阶段拒绝；管理员授权取消或修复未生效时自动清理本次新增的残留备份且不影响此前已有备份；恢复进行中禁用一键修复按钮。回归测试位于 `src/main/muyu/environment-check/environment-check-backup-hardening.test.ts`，解析分离到 `environment-check-capture-parsing.ts`。
+
 **前端提供逐项与全部恢复入口，状态与文案完整。** 有备份的检测项在操作区显示「恢复原配置」按钮，tooltip 显示备份时间与脱敏摘要；底部操作栏在有可恢复项时显示「一键恢复全部 (N)」，点击后先出现包含恢复项数和影响说明的二次确认条。恢复过程中按钮进入 loading 并禁用重复点击，完成后弹出 toast 并自动刷新列表。状态逻辑在 `use-muyu-environment-check.ts`，界面在 `MuyuEnvironmentCheckPanel.tsx`、`MuyuEnvironmentRestoreControls.tsx` 与 `MuyuEnvironmentCheckBanners.tsx`；新增 12 条文案已同步到全部 11 个语种 locale、`en-runtime-required.json`，并通过 runtime 与 protected-copy 校验。新增状态只存在局部 hook 内，返回值继续用 `useMemo` 稳定引用，没有新增返回新数组或新对象的 Zustand 或外置 store selector。
 
 ## 3. 没做完什么
@@ -30,7 +32,7 @@
 
 ### 测试
 
-环境检测关联的 5 个 Vitest 文件共 36 项全部通过，耗时约 1.1 秒。后端 `environment-check-backup.test.ts` 覆盖修复前自动备份、重复修复保留初始快照、存在的原值精确还原、原本不存在干净删除、磁盘持久化与权限 `0600`、恢复失败保留快照与重试、路径穿越和非白名单目标拒绝、备份采集失败时不执行任何写入；前端 `MuyuEnvironmentCheckPanel.test.tsx` 覆盖单项恢复、恢复全部二次确认、loading 防重复点击与失败保留按钮提示。完整输出见 [测试记录](assets/2026-12-17-environment-check-one-click-restore/tests.txt)。
+环境检测关联的 6 个 Vitest 文件共 47 项全部通过，耗时约 0.9 秒。后端 `environment-check-backup.test.ts` 覆盖修复前自动备份、重复修复保留初始快照、存在的原值精确还原、原本不存在干净删除、磁盘持久化与权限 `0600`、恢复失败保留快照与重试、路径穿越和非白名单目标拒绝、备份采集失败时不执行任何写入；新增 `environment-check-backup-hardening.test.ts` 覆盖跨项共享目标去重与 restore-all 保留最初原值、历史重复快照去重、混合引号/无引号 `AppleLanguages` 解析、注册表/gsettings/localectl 缺失与权限或未知错误区分、时区不存在备份校验、取消与未生效修复的残留备份清理；前端 `MuyuEnvironmentCheckPanel.test.tsx` 覆盖单项恢复、恢复全部二次确认、loading 防重复点击、失败保留按钮提示与恢复中禁用一键修复按钮。完整输出见 [测试记录](assets/2026-12-17-environment-check-one-click-restore/tests.txt)。
 
 ```sh
 cd /Users/dragonfly/tavro/workspaces/Tavro/feat-environment-check-one-click-restore
@@ -40,7 +42,7 @@ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config co
   src/renderer/src/components/muyu-environment-check --maxWorkers=2
 ```
 
-Node 与 Web 类型检查均退出 0，全部改动文件的 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。`en-runtime-required` 校验与 protected-copy 校验退出 0，`verify-localization-catalog` 仅剩上文所述 4 条既有复用告警。完整输出见 [类型检查](assets/2026-12-17-environment-check-one-click-restore/typecheck.txt)、[格式与 lint](assets/2026-12-17-environment-check-one-click-restore/format-lint.txt) 与 [本地化校验](assets/2026-12-17-environment-check-one-click-restore/localization.txt)。
+Node 与 Web 类型检查均退出 0，全部改动文件的 `oxfmt --check` 与 `oxlint --deny-warnings` 均退出 0。`en-runtime-required` 校验与 protected-copy 校验退出 0；此前组合文案校验的 4 条既有复用告警本轮未改动。完整输出见 [类型检查](assets/2026-12-17-environment-check-one-click-restore/typecheck.txt)、[格式与 lint](assets/2026-12-17-environment-check-one-click-restore/format-lint.txt) 与 [本地化校验](assets/2026-12-17-environment-check-one-click-restore/localization.txt)。
 
 ```sh
 npx tsc -p config/tsconfig.node.json --noEmit
@@ -98,7 +100,7 @@ TAVRO_BACKGROUND_LAUNCH=1 TAVRO_FIXTURES_BROWSER="/Users/dragonfly/Library/Cache
 
 - 需求来源：用户在环境检测功能反馈中提出的「必须支持一键恢复之前的配置」
 - 备份与恢复入口：`src/main/muyu/environment-check/environment-check-backup.ts`
-- 测试：`src/main/muyu/environment-check/environment-check-backup.test.ts`、`src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx`
+- 测试：`src/main/muyu/environment-check/environment-check-backup.test.ts`、`src/main/muyu/environment-check/environment-check-backup-hardening.test.ts`、`src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.test.tsx`
 - 呈现规范：`docs/reporting.md`
 
 ---

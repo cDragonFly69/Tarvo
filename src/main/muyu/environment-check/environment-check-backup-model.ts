@@ -167,6 +167,25 @@ export function resolveDeps(deps: EnvironmentBackupDeps): ResolvedBackupDeps {
   }
 }
 
+export function backupTargetKey(target: { kind: string; path: string }): string {
+  return `${target.kind}:${target.path}`
+}
+
+/** 同一底层目标只保留最早捕获的原始快照，修复后的值不能覆盖它。 */
+export function collectEarliestTargets(entries: BackupEntry[]): Map<string, BackupTarget> {
+  const earliest = new Map<string, { backedUpAt: number; target: BackupTarget }>()
+  for (const entry of entries) {
+    for (const target of entry.targets) {
+      const key = backupTargetKey(target)
+      const current = earliest.get(key)
+      if (!current || entry.backedUpAt < current.backedUpAt) {
+        earliest.set(key, { backedUpAt: entry.backedUpAt, target })
+      }
+    }
+  }
+  return new Map([...earliest].map(([key, value]) => [key, value.target]))
+}
+
 export function parseRegistryTarget(path: string): { key: string; valueName: string } {
   const index = path.lastIndexOf('\\')
   return { key: path.slice(0, index), valueName: path.slice(index + 1) }
