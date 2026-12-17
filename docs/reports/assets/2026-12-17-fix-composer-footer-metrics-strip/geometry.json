@@ -1,0 +1,272 @@
+{
+  "viewport": {
+    "width": 1320,
+    "height": 760
+  },
+  "results": [
+    {
+      "theme": "light",
+      "surface": "git",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 688,
+        "clientWidth": 688,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 142,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "Tavro",
+        "title": "/preview/Tavro · main",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "Tavro",
+        "Tavro",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/Tavromain"
+    },
+    {
+      "theme": "light",
+      "surface": "folder",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 688,
+        "clientWidth": 688,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 142,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "notes",
+        "title": "/preview/notes",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "notes",
+        "notes",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/notes"
+    },
+    {
+      "theme": "light",
+      "surface": "narrow",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 268,
+        "clientWidth": 268,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 113,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "Tavro",
+        "title": "/preview/Tavro · main",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "Tavro",
+        "Tavro",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/Tavromain"
+    },
+    {
+      "theme": "dark",
+      "surface": "git",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 688,
+        "clientWidth": 688,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 142,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "Tavro",
+        "title": "/preview/Tavro · main",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "Tavro",
+        "Tavro",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/Tavromain"
+    },
+    {
+      "theme": "dark",
+      "surface": "folder",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 688,
+        "clientWidth": 688,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 142,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "notes",
+        "title": "/preview/notes",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "notes",
+        "notes",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/notes"
+    },
+    {
+      "theme": "dark",
+      "surface": "narrow",
+      "footer": {
+        "height": 25.7,
+        "scrollWidth": 268,
+        "clientWidth": 268,
+        "overflowY": "visible",
+        "styleHeight": "25.7031px",
+        "minHeight": 25.71,
+        "lineHeight": "17.1429px",
+        "fontSize": "11.7857px",
+        "spacing": "calc(15px / 3.5)",
+        "dpr": 1,
+        "bodyZoom": "1",
+        "hasRowClass": true,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      },
+      "machine": {
+        "text": "DragonFly的MacBook Pro",
+        "title": "DragonFly的MacBook Pro",
+        "scrollWidth": 142,
+        "clientWidth": 113,
+        "withinFooter": true
+      },
+      "identity": {
+        "count": 1,
+        "text": "Tavro",
+        "title": "/preview/Tavro · main",
+        "branchButtonPresent": false,
+        "withinFooter": true
+      },
+      "labels": [
+        "DragonFly的MacBook Pro",
+        "DragonFly的MacBook Pro",
+        "Tavro",
+        "Tavro",
+        "上下文 25%",
+        "上下文 25%",
+        "上下文 25%"
+      ],
+      "tooltip": "/preview/Tavromain"
+    }
+  ]
+}

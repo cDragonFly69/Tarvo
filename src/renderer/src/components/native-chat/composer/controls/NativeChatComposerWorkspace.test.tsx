@@ -12,7 +12,7 @@ const workspace = vi.hoisted(() => ({
     repoId: 'repo-1',
     hostId: 'ssh:build-mac',
     machine: 'Build Mac',
-    kind: 'worktree' as const,
+    kind: 'worktree' as 'folder' | 'main' | 'worktree',
     path: '/srv/Tavro',
     branch: 'main',
     head: 'abcdef1234567890'
@@ -90,7 +90,7 @@ function renderWorkspace() {
 }
 
 describe('NativeChatComposerWorkspace micro-metrics row', () => {
-  it('shows host, workspace, branch, cache and speed together in one row', () => {
+  it('shows host, one merged workspace name, cache and speed together in one row', () => {
     renderWorkspace()
 
     expect(
@@ -100,12 +100,60 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     ).not.toBeNull()
     expect(screen.getByTitle('Build Mac')).toBeTruthy()
     expect(screen.getByText('Build Mac')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Copy project folder path' })).toBeTruthy()
-    expect(screen.getByText('Tavro')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Copy main' })).toBeTruthy()
-    expect(screen.getByText('main')).toBeTruthy()
+    const identity = screen.getByRole('button', { name: 'Copy project folder path' })
+    expect(identity.textContent?.trim()).toBe('Tavro')
+    expect(identity.getAttribute('title')).toBe('/srv/Tavro · main')
+    expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Copy main' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Switch branch/ })).toBeNull()
+    expect(screen.queryByText('main')).toBeNull()
     expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
     expect(screen.getByText('68.4 tok/s')).toBeTruthy()
+  })
+
+  it('shows a full local machine name without a fixed truncation cap', () => {
+    workspace.value = {
+      worktreeId: 'worktree-1',
+      repoId: 'repo-1',
+      hostId: 'local',
+      machine: 'DragonFly的MacBook Pro',
+      kind: 'main',
+      path: '/Users/dragonfly/codeproject/Tavro',
+      branch: 'main',
+      head: 'abcdef1234567890'
+    }
+    renderWorkspace()
+
+    const label = screen.getByText('DragonFly的MacBook Pro')
+    const machine = document.querySelector<HTMLElement>('[data-composer-machine]')
+    expect(machine).not.toBeNull()
+    expect(label.getAttribute('title')).toBe('DragonFly的MacBook Pro')
+    expect(machine?.className).not.toMatch(/max-w-/)
+    expect(label.className).not.toMatch(/max-w-/)
+    expect(machine?.className).not.toContain('hidden')
+    expect(
+      screen.getByRole('button', { name: 'Copy project folder path' }).textContent?.trim()
+    ).toBe('Tavro')
+  })
+
+  it('shows only the folder name with its path on hover for plain folders', () => {
+    workspace.value = {
+      worktreeId: 'worktree-folder',
+      repoId: 'repo-folder',
+      hostId: 'local',
+      machine: 'DragonFly的MacBook Pro',
+      kind: 'folder',
+      path: '/Users/dragonfly/notes',
+      branch: '',
+      head: ''
+    }
+    renderWorkspace()
+
+    const identity = screen.getByRole('button', { name: 'Copy project folder path' })
+    expect(identity.textContent?.trim()).toBe('notes')
+    expect(identity.getAttribute('title')).toBe('/Users/dragonfly/notes')
+    expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /Copy |Switch branch/ })).toBe(identity)
   })
 
   it('keeps the context ring visible alone when only the context footer is shown', () => {
@@ -153,7 +201,7 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(row?.contains(ring)).toBe(true)
   })
 
-  it('copies the project folder path and branch from the micro-metrics row', async () => {
+  it('copies the merged workspace path from the micro-metrics row', async () => {
     renderWorkspace()
 
     await act(async () => {
@@ -161,11 +209,5 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
       await Promise.resolve()
     })
     expect(writeClipboardText).toHaveBeenLastCalledWith('/srv/Tavro')
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Copy main' }))
-      await Promise.resolve()
-    })
-    expect(writeClipboardText).toHaveBeenLastCalledWith('main')
   })
 })
