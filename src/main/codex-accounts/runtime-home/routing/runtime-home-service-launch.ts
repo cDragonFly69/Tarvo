@@ -13,6 +13,10 @@ import { normalizeCodexRuntimeSelection } from '../../account-management/runtime
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import {
+  prepareTavroIsolatedCodexHomeForLaunch,
+  resolveTavroIsolatedCodexHomePath
+} from '../../../codex/configuration/homes/codex-isolated-home'
+import {
   markCodexSessionBackfillMarkerNeedsFullScan,
   markCodexSessionBackfillMarkerPending
 } from '../../../codex/history/backfill/codex-session-backfill-marker'
@@ -69,10 +73,19 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
       preparedHome(null)
     }
     if (this.isHostSystemDefaultRealHomeSelected(launchEnv)) {
-      // Null leaves CODEX_HOME uninjected; refresh the retired mirror only for retained panes.
+      // System default launches use Tavro's persistent isolated CODEX_HOME instead of ~/.codex.
       this.copyMirrorLoginIntoEmptySystemHome()
       await this.reconcileLegacySharedHomeForRetainedPanes()
-      return preparedHome(null)
+      const isolatedHomePath = prepareTavroIsolatedCodexHomeForLaunch({
+        sourceCodexHome: getSystemCodexHomePath()
+      })
+      if (options?.deferConfigSync) {
+        options.deferConfigSync({
+          runtimeHomePath: isolatedHomePath,
+          systemHomePath: getSystemCodexHomePath()
+        })
+      }
+      return preparedHome(isolatedHomePath)
     }
     this.invalidateBackfillAfterManagedSystemDefaultLaunch(launchEnv)
     this.syncForCurrentSelection(target, launchEnv)
@@ -111,13 +124,13 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
         throw new ManagedCodexHomeTemporarilyUnavailableError()
       }
       // Predict launch's route after deselection while leaving the selection untouched.
-      return !hasCustomCodexHomeOverrideForLaunch(launchEnv)
-        ? null
-        : resolveTavroManagedCodexHomePath()
+      return hasCustomCodexHomeOverrideForLaunch(launchEnv)
+        ? resolveTavroManagedCodexHomePath()
+        : resolveTavroIsolatedCodexHomePath()
     }
     // Avoid getRuntimeHomePath(), which creates the mirror directory.
     return this.isHostSystemDefaultRealHomeSelected(launchEnv)
-      ? null
+      ? resolveTavroIsolatedCodexHomePath()
       : resolveTavroManagedCodexHomePath()
   }
 
@@ -167,36 +180,16 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
   }
 
   beginHostSystemDefaultSessionMigrationLaunch(
-    codexHomePath: string | null,
-    options: { reattached?: boolean; launchEnv?: NodeJS.ProcessEnv } = {}
+    _codexHomePath: string | null,
+    _options: { reattached?: boolean; launchEnv?: NodeJS.ProcessEnv } = {}
   ): boolean | null {
-    // A WSL source still reaches invalidation, which records the full scan its launch will owe.
-    if (
-      !this.isHostSystemDefaultSessionMigrationRouteSelected() ||
-      (!codexHomePath && !options.reattached) ||
-      (codexHomePath &&
-        normalizeRuntimePathForComparison(codexHomePath) !==
-          normalizeRuntimePathForComparison(this.getRuntimeHomePath()))
-    ) {
-      return null
-    }
-    // An older pass can clear launch preparation while PTY spawn awaits recovery.
-    return this.invalidateBackfillAfterManagedSystemDefaultLaunch(
-      options.reattached && !codexHomePath ? undefined : options.launchEnv
-    )
+    // System default sessions stay in the isolated home; publishing them into ~/.codex/sessions
+    // would recreate BUG-054 pollution in the official Codex App.
+    return null
   }
 
   isHostSystemDefaultSessionMigrationEligible(): boolean {
-    return (
-      this.isHostSystemDefaultSessionMigrationRouteSelected() && !this.isHostHistorySourceInWsl()
-    )
-  }
-
-  private isHostSystemDefaultSessionMigrationRouteSelected(): boolean {
-    return (
-      normalizeCodexRuntimeSelection(this.store.getSettings()).host === null &&
-      !hasCustomCodexHomeOverrideForLaunch()
-    )
+    return false
   }
 
   prepareHostSystemDefaultSessionMigrationPass(

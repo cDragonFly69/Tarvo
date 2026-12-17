@@ -23,6 +23,12 @@ import {
 } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import {
+  getTavroIsolatedCodexHomePath,
+  isTavroIsolatedCodexHomePath,
+  prepareTavroIsolatedCodexHomeForLaunch,
+  resolveTavroIsolatedCodexHomePath
+} from '../../../codex/configuration/homes/codex-isolated-home'
+import {
   hasRecordedLegacySharedCodexPane,
   getCodexPaneAccount
 } from '../../../codex/configuration/homes/codex-pane-account-registry'
@@ -34,10 +40,10 @@ import { CodexRuntimeHomeManagedHome } from './runtime-home-service-managed-home
 
 export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHome {
   getHostCodexHomePathsForSessionDiscovery(): string[] {
-    // Transcript polling must resolve the mirror path without creating it.
-    const homes = [resolveTavroManagedCodexHomePath()]
+    // Transcript polling must resolve the mirror and isolated paths without creating them.
+    const homes = [resolveTavroIsolatedCodexHomePath(), resolveTavroManagedCodexHomePath()]
     if (this.isHostSystemDefaultRealHomeSelected() || this.getSelfContainedManagedHostAccount()) {
-      // Include real-home history even when nested Tavro inherits a managed CODEX_HOME.
+      // Include legacy ~/.codex history even when nested Tavro inherits a managed CODEX_HOME.
       homes.push(getSystemCodexHomePath())
     }
     for (const perAccountHome of this.getManagedAccountHomesForSessionDiscovery()) {
@@ -90,6 +96,11 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     for (const ptyId of ptyIds) {
       const record = getCodexPaneAccount(ptyId)
       if (!record || record.selectionKey !== 'host') {
+        continue
+      }
+      if (record.homeRoute === 'isolated-home') {
+        const isolatedHome = getTavroIsolatedCodexHomePath()
+        homes.set(normalizeRuntimePathForComparison(isolatedHome), isolatedHome)
         continue
       }
       if (record.homeRoute === undefined || record.homeRoute === 'shared-home') {
@@ -269,8 +280,13 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
       if (hasRecordedLegacySharedCodexPane()) {
         this.syncLegacySharedSystemDefaultAuthForRetainedPanes()
       }
-      // Pin the native home so nested Tavro cannot inherit a managed-home OAuth conflict (#5370).
-      return { kind: 'ready', codexHomePath: getSystemCodexHomePath() }
+      // Pin the isolated home so quota probes read the same CODEX_HOME as launches.
+      return {
+        kind: 'ready',
+        codexHomePath: prepareTavroIsolatedCodexHomeForLaunch({
+          sourceCodexHome: getSystemCodexHomePath()
+        })
+      }
     }
     const expectedAccountId = normalizeCodexRuntimeSelection(this.store.getSettings()).host
     await this.syncMirrorForReadOnlyAppServer()
@@ -285,6 +301,10 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     homePath: string,
     launchEnv?: NodeJS.ProcessEnv
   ): Promise<void> {
+    if (isTavroIsolatedCodexHomePath(homePath)) {
+      prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: getSystemCodexHomePath() })
+      return
+    }
     const mirrorHome = resolveTavroManagedCodexHomePath()
     if (
       this.getSelfContainedManagedHostAccount() ||

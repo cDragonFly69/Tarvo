@@ -1,0 +1,13 @@
+$ node -v
+v24.22.3
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <target tests> --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-isolate-tavro-codex-sessions
+
+
+ Test Files  14 passed (14)
+      Tests  68 passed (68)
+   Start at  15:58:05
+   Duration  4.57s (transform 41%, tests 39%, import 18%, setup 1%)
+
+EXIT:0

@@ -5,6 +5,7 @@ import {
   getTavroManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../codex/configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../codex/configuration/homes/codex-isolated-home'
 import { getCodexAccountHomeSessionDirectories } from '../codex/history/rollouts/codex-account-home-discovery'
 import { listGuestCodexAccountHomes } from '../codex-accounts/managed-homes/guest-codex-account-homes'
 import { getLegacyCopiedCodexSessionBridgeScanPreference } from '../codex/history/bridges/codex-session-bridge'
@@ -81,6 +82,7 @@ function ownedSessionsDirectory(home: string): string[] {
 export function getCodexSessionDirectories(): string[] {
   // Include runtime, system and account homes to avoid undercounting multi-account usage.
   return [
+    join(resolveTavroIsolatedCodexHomePath(), 'sessions'),
     getCodexSessionsDirectory(),
     join(getSystemCodexHomePath(), 'sessions'),
     ...getCodexAccountHomeSessionDirectories(),

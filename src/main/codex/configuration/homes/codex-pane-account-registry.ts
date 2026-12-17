@@ -133,6 +133,7 @@ function readPaneHomeRoute(value: unknown): CodexPaneHomeRoute | undefined {
     return 'shared-home'
   }
   return value === 'real-home' ||
+    value === 'isolated-home' ||
     value === 'shared-home' ||
     value === 'account-home' ||
     value === 'wsl-home'
@@ -183,7 +184,12 @@ export function getCodexPaneAccount(ptyId: string): CodexPaneAccountRecord | nul
 export function isCodexPaneHomeRouteProvenAwayFromSharedHome(
   route: CodexPaneHomeRoute | undefined
 ): boolean {
-  return route === 'real-home' || route === 'account-home' || route === 'wsl-home'
+  return (
+    route === 'real-home' ||
+    route === 'isolated-home' ||
+    route === 'account-home' ||
+    route === 'wsl-home'
+  )
 }
 
 // Use actual spawn lanes for account-switch prompts; edited settings no longer describe retained panes.
@@ -260,6 +266,7 @@ export function hasRecordedManagedHostCodexPane(): boolean {
     (record) =>
       record.selectionKey === 'host' &&
       (record.homeRoute === undefined ||
+        record.homeRoute === 'isolated-home' ||
         record.homeRoute === 'shared-home' ||
         (record.homeRoute === 'account-home' && record.accountId !== null))
   )

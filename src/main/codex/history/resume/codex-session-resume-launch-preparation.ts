@@ -21,6 +21,11 @@ import {
   resolveTavroManagedCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import {
+  isTavroIsolatedCodexHomePath,
+  prepareTavroIsolatedCodexHomeForLaunch,
+  resolveTavroIsolatedCodexHomePath
+} from '../../configuration/homes/codex-isolated-home'
 import type { CodexRuntimeHomeService } from '../../../codex-accounts/runtime-home-service'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 
@@ -82,7 +87,13 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
       systemCodexHomePath: systemHomePath,
       sharedRuntimeCodexHomePath: getTavroManagedCodexHomePath(),
       resolveVerifiedResumeHome: async (sessionSource) => {
-        let migrated = { useRealCodexHome: false }
+        const systemDefaultIsolated =
+          runtimeHome.isHostSystemDefaultRealHomeSelected() &&
+          normalizeRuntimePathForComparison(systemHomePath) !==
+            normalizeRuntimePathForComparison(resolveTavroIsolatedCodexHomePath())
+        let migrated: Awaited<ReturnType<typeof prepareLegacySharedCodexSessionResume>> = {
+          useRealCodexHome: false
+        }
         try {
           migrated = await prepareLegacySharedCodexSessionResume(
             {
@@ -103,22 +114,47 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
           if (error instanceof ManagedCodexHomeTemporarilyUnavailableError) {
             throw error
           }
-          // Failed migration can still resume from the verified origin home.
+          if (systemDefaultIsolated) {
+            // Fail closed: a failed migration must never resume on the shared ~/.codex home.
+            console.warn(
+              '[codex-session-resume] Legacy rollout migration failed; refusing shared-home launch:',
+              error
+            )
+            throw error
+          }
+          // Failed migration can still resume from the verified origin home outside system-default isolation.
           console.warn(
             '[codex-session-resume] Legacy rollout migration failed; using origin home:',
             error
           )
         }
+        const systemDefaultTarget = systemDefaultIsolated
+          ? prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
+          : systemHomePath
         const resumeHome = args.useSelectedAccount
           ? await prepareCodexAccountRestartResume({
               sourceHome: sessionSource.homePath,
               transcriptPath: sessionSource.transcriptPath,
-              targetHome: selectedAccountCodexHome ?? systemHomePath,
+              targetHome: selectedAccountCodexHome ?? systemDefaultTarget,
               systemCodexHomePath: systemHomePath
             })
-          : migrated.useRealCodexHome
-            ? systemHomePath
-            : sessionSource.homePath
+          : migrated.substituteCodexHome
+            ? migrated.substituteCodexHome
+            : migrated.useRealCodexHome
+              ? systemHomePath
+              : sessionSource.homePath
+        if (
+          systemDefaultIsolated &&
+          normalizeRuntimePathForComparison(resumeHome) ===
+            normalizeRuntimePathForComparison(systemHomePath)
+        ) {
+          throw new Error(
+            'Tavro refused to resume this Codex session on the shared ~/.codex home while isolation is active.'
+          )
+        }
+        if (isTavroIsolatedCodexHomePath(resumeHome)) {
+          prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
+        }
         await prepareCodexPinnedLaunchHome(resumeHome, systemHomePath)
         return resumeHome
       }
