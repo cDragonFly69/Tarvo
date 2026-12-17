@@ -1398,6 +1398,54 @@
         "files": "De los archivos de este repositorio",
         "open": "Abrir {{file}}"
       }
+    },
+    "agentProxy": {
+      "cliInstall": {
+        "title": "Descargar herramientas CLI",
+        "description": "Instala CLIs de agentes dentro de Tavro. Si hay un proxy manual configurado arriba, la descarga y el instalador lo usan directamente, sin abrir una página de descarga en el navegador.",
+        "proxyActive": "Las descargas usan {{proxy}}",
+        "proxyDirect": "No hay ningún proxy manual configurado. Las descargas usan la red del sistema.",
+        "proxyInvalid": "La dirección de proxy guardada no se puede usar para descargar CLIs.",
+        "loading": "Comprobando CLIs instalados…",
+        "empty": "No hay instaladores de CLI disponibles en esta plataforma.",
+        "notInstalled": "No instalado",
+        "install": "Instalar",
+        "reinstall": "Reinstalar",
+        "retry": "Reintentar",
+        "cancel": "Cancelar",
+        "installInApp": "Instalar en la aplicación",
+        "progressLabel": "Descarga de {{agent}}",
+        "installed": "Instalado",
+        "installedWithVersion": "Instalado · {{version}}",
+        "phasePreparing": "Preparando…",
+        "phaseDownloadingProxy": "Descargando a través del proxy…",
+        "phaseDownloading": "Descargando…",
+        "downloadingProxyOf": "Descargando a través del proxy… {{done}} MB de {{total}} MB",
+        "downloadingOf": "Descargando… {{done}} MB de {{total}} MB",
+        "phaseInstallingProxy": "Instalando a través del proxy…",
+        "phaseInstalling": "Instalando…",
+        "phaseVerifying": "Verificando la instalación…",
+        "phaseSucceeded": "Instalado",
+        "phaseFailed": "Error de instalación",
+        "phaseCancelled": "Cancelado",
+        "proxyUrlErrors": {
+          "tooLong": "La URL del proxy es demasiado larga.",
+          "invalid": "Introduce una URL de proxy válida.",
+          "unsupportedProtocol": "Usa una URL de proxy http, https, socks5 o socks5h.",
+          "missingHost": "La URL del proxy debe incluir un host.",
+          "unsafeCharacters": "La URL del proxy contiene caracteres no admitidos."
+        },
+        "errors": {
+          "invalidProxy": "La dirección del proxy no es válida. Revisa la configuración de proxy de red arriba y vuelve a intentarlo.",
+          "unsupportedPlatform": "Este instalador de CLI no está disponible en esta plataforma.",
+          "downloadFailed": "La descarga falló. Revisa el proxy y la red y vuelve a intentarlo.",
+          "installFailed": "El instalador falló. Revisa los detalles y vuelve a intentarlo.",
+          "verificationFailed": "El instalador terminó, pero no se encontró la CLI. Revisa PATH o vuelve a intentarlo.",
+          "timedOut": "La instalación agotó el tiempo de espera. Revisa el proxy y vuelve a intentarlo.",
+          "cancelled": "Instalación cancelada.",
+          "unknown": "La instalación falló. Inténtalo de nuevo."
+        }
+      }
     }
   },
   "menu": {
