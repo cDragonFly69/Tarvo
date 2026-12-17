@@ -1,0 +1,11 @@
+$ node ... run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 NativeChatComposerWorkspace.test.tsx NativeChatComposerField.layout.test.tsx
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-composer-footer-metrics-strip
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  10:27:52
+   Duration  4.27s (transform 69%, import 25%, environment 4%, tests 2%, setup 1%)
+
+exit=0

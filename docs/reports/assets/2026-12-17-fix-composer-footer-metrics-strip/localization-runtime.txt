@@ -1,0 +1,3 @@
+$ node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3088 of 26353 English entries must ship in the boot bundle.
+exit=0

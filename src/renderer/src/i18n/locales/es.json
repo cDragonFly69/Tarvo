@@ -21624,10 +21624,8 @@
       "composerWorkspace": {
         "copyFailed": "No se pudo copiar",
         "copyProjectFolder": "Copiar la ruta de la carpeta del proyecto",
-        "copyIdentity": "Copiar {{value0}}",
         "detachedCommit": "Commit {{head}} (no es una rama)",
         "mainCheckout": "Checkout principal",
-        "turnWorking": "El agente de este chat está trabajando. Cambia de rama cuando termine su turno.",
         "worktree": "Worktree"
       },
       "creationChatNotOpened": "Tu worktree está listo, pero no se pudo abrir el chat. Reintenta para abrirlo con tu mensaje.",

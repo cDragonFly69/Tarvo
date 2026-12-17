@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Database, Folder, GitBranch, GitCommitHorizontal, Server, Zap } from 'lucide-react'
+import { Database, Folder, Server, Zap } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -9,12 +9,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { usePublishedMachineName } from '@/components/machine-identity/use-published-machine-name'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   createNativeChatComposerWorkspaceSelector,
   type NativeChatComposerWorkspaceTarget
 } from './native-chat-composer-workspace'
-import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker'
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
@@ -29,7 +27,6 @@ type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
-  isWorking?: boolean
   contextUsage?: NativeChatContextUsageSummary | null
   /** Render only the context ring in the footer (edit and launch prompt modes). */
   ring?: boolean
@@ -49,8 +46,7 @@ function NativeChatComposerWorkspaceMetrics({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  contextUsage,
-  isWorking = false
+  contextUsage
 }: NativeChatComposerWorkspaceProps): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -67,31 +63,20 @@ function NativeChatComposerWorkspaceMetrics({
       ),
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
-  const {
-    worktreeId: rowWorktreeId,
-    repoId,
-    hostId,
-    machine,
-    kind,
-    path,
-    branch,
-    head
-  } = useAppStore(useShallow(selector))
+  const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
 
   const identity = getWorktreeGitIdentityDisplay({ branch, head })
-  const label =
+  const branchName = identity?.kind === 'branch' ? identity.branchName : undefined
+  const identityLabel =
     identity?.kind === 'branch'
       ? identity.branchName
       : identity
         ? t(
             'components.native-chat.composerWorkspace.detachedCommit',
             'Commit {{head}} (not a branch)',
-            {
-              head: identity.shortHead
-            }
+            { head: identity.shortHead }
           )
         : undefined
-  const identityCopyValue = identity?.kind === 'branch' ? identity.branchName : head
   const kindDescription =
     kind === 'folder'
       ? undefined
@@ -110,36 +95,15 @@ function NativeChatComposerWorkspaceMetrics({
     }
   }
   const projectFolderName = path ? basename(path) || path : undefined
-
-  const copyIdentityButton =
-    identity && label ? (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="h-6 min-w-0 max-w-full shrink justify-start"
-            aria-label={t(
-              'components.native-chat.composerWorkspace.copyIdentity',
-              'Copy {{value0}}',
-              { value0: label }
-            )}
-            onClick={() => void copyValue(identityCopyValue)}
-          >
-            {identity.kind === 'branch' ? (
-              <GitBranch className="size-3" aria-hidden />
-            ) : (
-              <GitCommitHorizontal className="size-3" aria-hidden />
-            )}
-            <span className={`${FOOTER_TEXT} font-mono`}>{label}</span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {identity.kind === 'detached' ? identity.tooltip : label}
-        </TooltipContent>
-      </Tooltip>
-    ) : null
+  const workspaceLabel = projectFolderName ?? identityLabel
+  const workspaceLocation = path || projectFolderName
+  const workspaceCopyValue =
+    path ||
+    (identity?.kind === 'branch'
+      ? identity.branchName
+      : identity?.kind === 'detached'
+        ? (head ?? identity.shortHead)
+        : undefined)
 
   return (
     <div
@@ -149,7 +113,10 @@ function NativeChatComposerWorkspaceMetrics({
     >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
         {hostId && (
-          <span className="hidden h-6 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 @md:flex">
+          <span
+            data-composer-machine=""
+            className="flex h-6 min-w-0 shrink items-center gap-1 rounded-md px-1.5"
+          >
             <Server className="size-3 shrink-0 opacity-70" aria-hidden />
             {hostId === 'local' ? (
               <LocalMachineName name={machine ?? ''} />
@@ -160,7 +127,7 @@ function NativeChatComposerWorkspaceMetrics({
             )}
           </span>
         )}
-        {projectFolderName && (
+        {workspaceLabel && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -168,49 +135,31 @@ function NativeChatComposerWorkspaceMetrics({
                 variant="ghost"
                 data-project-folder-indicator=""
                 size="xs"
-                className={`h-6 min-w-0 max-w-64 justify-start ${projectFolderName.length > 16 ? 'shrink' : 'shrink-0'}`}
+                className={`h-6 min-w-0 max-w-64 justify-start ${workspaceLabel.length > 16 ? 'shrink' : 'shrink-0'}`}
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
                 )}
                 aria-description={kindDescription}
-                onClick={() => void copyValue(path)}
+                onClick={() => void copyValue(workspaceCopyValue)}
               >
                 <Folder className="size-3 shrink-0 opacity-70" aria-hidden />
-                <span className={`${FOOTER_TEXT} font-mono`}>{projectFolderName}</span>
+                <span className={`${FOOTER_TEXT} font-mono`}>{workspaceLabel}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
-              {path}
+              {workspaceLocation ? (
+                <span className="block font-mono">{workspaceLocation}</span>
+              ) : null}
+              {branchName ? (
+                <span className="mt-0.5 block font-mono opacity-80">{branchName}</span>
+              ) : identity?.kind === 'detached' ? (
+                <span className="mt-0.5 block opacity-80">{identity.tooltip}</span>
+              ) : null}
             </TooltipContent>
           </Tooltip>
         )}
         <NativeChatSlackMirrorItem />
-        {identity && (
-          <div className="flex min-w-0 shrink items-center">
-            {identity.kind === 'branch' &&
-            rowWorktreeId &&
-            repoId &&
-            hostId &&
-            path &&
-            // Direct SSH ids aren't served by the git switch route; those keep click-to-copy.
-            parseExecutionHostId(hostId)?.kind !== 'ssh' ? (
-              <NativeChatComposerBranchPicker
-                worktreeId={rowWorktreeId}
-                worktreePath={path}
-                hostId={hostId}
-                repoId={repoId}
-                branch={identity.branchName}
-                turnActive={isWorking}
-                textClassName={FOOTER_TEXT}
-                onCopyBranch={() => void copyValue(identity.branchName)}
-                fallback={copyIdentityButton}
-              />
-            ) : (
-              copyIdentityButton
-            )}
-          </div>
-        )}
         <span className="flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
           {structuredTransport?.turnTelemetry ? (
             <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />

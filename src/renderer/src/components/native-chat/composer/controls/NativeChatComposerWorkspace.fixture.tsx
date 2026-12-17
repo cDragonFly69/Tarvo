@@ -25,11 +25,11 @@ function workspaceFixture({
   machineName?: string
   fontSize?: number
 } = {}) {
-  const workspacePath = folder ? `/preview/${folderName}` : '/preview/tavro'
+  const workspacePath = folder ? `/preview/${folderName}` : `/preview/${checkout}`
   const repo: Repo = {
     id: 'composer-preview',
     path: workspacePath,
-    displayName: folder ? folderName : 'tavro',
+    displayName: folder ? folderName : checkout,
     badgeColor: '',
     addedAt: 1,
     kind: folder ? 'folder' : 'git',
@@ -88,9 +88,7 @@ function workspaceFixture({
     render: () => (
       <div
         className="native-chat-appearance bg-background py-3"
-        style={
-          fontSize ? nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } }) : undefined
-        }
+        style={nativeChatAppearanceStyle(fontSize ? { nativeChatAppearance: { fontSize } } : {})}
       >
         <NativeChatComposerWorkspace
           terminalTabId="composer-preview-tab"
@@ -108,100 +106,52 @@ function workspaceFixture({
       if (machineName) {
         const machine = frame.querySelector<HTMLElement>(`[title="${machineName}"]`)
         if (!machine || machine.getBoundingClientRect().width === 0) {
-          throw new Error('The large-text case must include the visible machine context')
+          throw new Error('The machine context must be visible')
         }
       }
-      if (folder) {
-        const folderButton = frame.querySelector<HTMLButtonElement>(
-          '[data-project-folder-indicator]'
-        )
-        if (!folderButton) {
-          throw new Error('The folder chip must be present')
-        }
-        if (folderButton.textContent?.trim() !== folderName) {
-          throw new Error('The footer must show only the project folder name')
-        }
-        const name = folderButton.querySelector('span')
-        const row = folderButton.closest<HTMLElement>('[class~="@container"]')
-        if (
-          !name ||
-          !row ||
-          folderButton.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
-        ) {
-          throw new Error('The folder chip must fit inside the composer footer')
-        }
-        if (folderName.length > 40 && name.scrollWidth <= name.clientWidth) {
-          throw new Error('A long folder name must truncate in a narrow composer')
-        }
-        return
+      const identityButtons = frame.querySelectorAll<HTMLButtonElement>(
+        '[data-project-folder-indicator]'
+      )
+      if (identityButtons.length !== 1) {
+        throw new Error('The footer must render exactly one workspace identity control')
       }
-      const button =
-        frame.querySelector<HTMLButtonElement>('[aria-label^="Switch branch:"]') ??
-        Array.from(frame.querySelectorAll<HTMLButtonElement>('button')).at(-1)
-      if (!button) {
-        throw new Error('The workspace identity control must be present')
+      if (frame.querySelector('[aria-label^="Switch branch:"]')) {
+        throw new Error('The footer must not render a separate branch picker')
       }
-      if (button) {
-        const expectedAction = !branch
-          ? 'Copy Commit a1b2c3d (not a branch)'
-          : hostId.startsWith('ssh:')
-            ? `Copy ${branch}`
-            : `Switch branch: ${branch}`
-        if (button.getAttribute('aria-label') !== expectedAction) {
-          throw new Error('The identity control must retain its switch or copy action')
-        }
-        const label = button.querySelector('span')
-        const icon = button.querySelector('svg')
-        const row = button.closest<HTMLElement>('[class~="@container"]')
-        if (
-          !label ||
-          !row ||
-          button.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
-        ) {
-          throw new Error('The branch control must fit inside the composer footer')
-        }
-        if (
-          (branch === 'master' || !branch) &&
-          button.getBoundingClientRect().right - label.getBoundingClientRect().right > 16
-        ) {
-          throw new Error('The branch hover target must end beside its short label')
-        }
-        if (width === 260 && label.scrollWidth <= label.clientWidth) {
-          throw new Error('A long branch name must truncate in a narrow composer')
-        }
-        if (
-          !icon ||
-          icon.getBoundingClientRect().width === 0 ||
-          icon.getBoundingClientRect().left < button.getBoundingClientRect().left ||
-          icon.getBoundingClientRect().right > button.getBoundingClientRect().right
-        ) {
-          throw new Error('The branch control must have room for its icon')
-        }
-        const checkoutButton = frame.querySelector<HTMLButtonElement>(
-          '[data-project-folder-indicator]'
-        )
-        const checkoutKind = checkoutButton?.lastElementChild
-        if (
-          checkoutButton &&
-          checkoutKind &&
-          checkoutButton.getBoundingClientRect().width > 0 &&
-          checkoutKind.getBoundingClientRect().right > button.getBoundingClientRect().left
-        ) {
-          throw new Error('The checkout label must not overlap the branch control')
-        }
-        if (
-          checkoutKind &&
-          checkoutKind.getBoundingClientRect().width > 0 &&
-          checkoutKind.scrollWidth > checkoutKind.clientWidth + 1
-        ) {
-          throw new Error('The checkout name must truncate before its ordinary kind label')
-        }
-        // Freeze the primitive's hover colours for a deterministic hover preview.
-        button.style.backgroundColor = frame.closest('.dark')
-          ? 'color-mix(in srgb, var(--accent) 50%, transparent)'
-          : 'var(--accent)'
-        button.style.color = 'var(--accent-foreground)'
+      const identityButton = identityButtons[0]
+      const expectedName = folder ? folderName : checkout
+      const identityLabel = identityButton.querySelector('span')
+      if (!identityLabel || identityLabel.textContent?.trim() !== expectedName) {
+        throw new Error('The footer must show one concise workspace name')
       }
+      if (identityButton.hasAttribute('title')) {
+        throw new Error('The workspace hover hint must use the Tooltip, not a native title')
+      }
+      const row = identityButton.closest<HTMLElement>('[class~="@container"]')
+      if (
+        !row ||
+        identityButton.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
+      ) {
+        throw new Error('The workspace identity control must fit inside the composer footer')
+      }
+      if (
+        frame.querySelector('[aria-label^="Copy main"]') ||
+        frame.querySelector('[aria-label^="Copy master"]')
+      ) {
+        throw new Error('The footer must not render a second copyable branch control')
+      }
+      if (
+        expectedName.length > 16 &&
+        width === 260 &&
+        identityLabel.scrollWidth <= identityLabel.clientWidth
+      ) {
+        throw new Error('A long workspace name must truncate in a narrow composer')
+      }
+      // Freeze the primitive's hover colours for a deterministic hover preview.
+      identityButton.style.backgroundColor = frame.closest('.dark')
+        ? 'color-mix(in srgb, var(--accent) 50%, transparent)'
+        : 'var(--accent)'
+      identityButton.style.color = 'var(--accent-foreground)'
     }
   })
 }
@@ -238,6 +188,24 @@ export const largeTextLongBranch = workspaceFixture({
 export const remoteBranch = workspaceFixture({ hostId: 'runtime:preview-server' })
 export const sshBranch = workspaceFixture({ hostId: 'ssh:preview-server' })
 export const detachedCommit = workspaceFixture({ branch: '' })
+export const dragonflyMachine = workspaceFixture({
+  width: 720,
+  checkout: 'Tavro',
+  branch: 'main',
+  machineName: 'DragonFly的MacBook Pro'
+})
+export const dragonflyFolder = workspaceFixture({
+  width: 720,
+  folder: true,
+  folderName: 'notes',
+  machineName: 'DragonFly的MacBook Pro'
+})
+export const dragonflyNarrow = workspaceFixture({
+  width: 300,
+  checkout: 'Tavro',
+  branch: 'main',
+  machineName: 'DragonFly的MacBook Pro'
+})
 export const folderWorkspace = workspaceFixture({ folder: true, width: 320 })
 export const narrowLongFolder = workspaceFixture({
   folder: true,

@@ -21420,10 +21420,8 @@
       "composerWorkspace": {
         "copyFailed": "복사하지 못했습니다",
         "copyProjectFolder": "프로젝트 폴더 경로 복사",
-        "copyIdentity": "{{value0}} 복사",
         "detachedCommit": "커밋 {{head}} (브랜치 아님)",
         "mainCheckout": "기본 체크아웃",
-        "turnWorking": "이 채팅의 에이전트가 작업 중입니다. 턴이 끝난 후 브랜치를 전환하세요.",
         "worktree": "작업 트리"
       },
       "creationChatNotOpened": "워크트리는 준비되었지만 채팅을 열지 못했습니다. 다시 시도하면 입력한 메시지와 함께 채팅이 열립니다.",

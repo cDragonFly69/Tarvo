@@ -1,0 +1,2 @@
+$ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+exit=0
