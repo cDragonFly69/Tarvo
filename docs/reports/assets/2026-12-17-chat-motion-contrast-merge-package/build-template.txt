@@ -1,0 +1,12 @@
+$ pnpm run build:tavrod-template --targets linux-x64-glibc,linux-arm64-glibc,darwin-arm64
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/template/build-tavrod-template.mjs --targets linux-x64-glibc,linux-arm64-glibc,darwin-arm64
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
+[build-tavrod] ok — 0.1.0+c8ff53252e6b, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
+[build-tavrod] ok — 0.1.0+8b104e194ab1, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
+[build-tavrod] ok — 0.1.0+c686cca6a54c, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod-template] skipping compat target linux-x64-glibc217: linux-x64-glibc217: not built
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[build-tavrod-template] ok — 3 targets

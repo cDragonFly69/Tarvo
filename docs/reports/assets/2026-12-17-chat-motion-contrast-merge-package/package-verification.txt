@@ -1,0 +1,33 @@
+=== built app ===
+codesign_exit=0
+1.4.217-local.1797517751177.aeb17229d930
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+template_verify_exit=0
+packaged pg/mysql2:
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== dist artifacts ===
+total 2336824
+drwxr-xr-x@  9 dragonfly  staff        288 Dec 17 22:31 .
+drwxr-xr-x@ 51 dragonfly  staff       1632 Dec 17 22:29 ..
+-rw-r--r--@  1 dragonfly  staff  599562864 Dec 17 22:30 Tavro-1.4.217-local.1797517751177.aeb17229d930-arm64-mac.zip
+-rw-r--r--@  1 dragonfly  staff     610293 Dec 17 22:31 Tavro-1.4.217-local.1797517751177.aeb17229d930-arm64-mac.zip.blockmap
+-rw-r--r--@  1 dragonfly  staff  591013595 Dec 17 22:30 Tavro-macos-arm64.dmg
+-rw-r--r--@  1 dragonfly  staff     614530 Dec 17 22:30 Tavro-macos-arm64.dmg.blockmap
+-rw-r--r--@  1 dragonfly  staff       2441 Dec 17 22:31 builder-debug.yml
+-rw-r--r--@  1 dragonfly  staff        604 Dec 17 22:31 latest-mac.yml
+drwxr-xr-x@  3 dragonfly  staff         96 Dec 17 22:29 mac-arm64
+=== installed app untouched ===
+4b3d97514852e1c6e8e4de077baacff211877e754ac10ca7ba67af445a6372ef  /Applications/Tavro.app/Contents/Info.plist
+1.4.217-local.1797512620923.3a590e16f466
+31668 /Applications/Tavro.app/Contents/MacOS/Tavro
