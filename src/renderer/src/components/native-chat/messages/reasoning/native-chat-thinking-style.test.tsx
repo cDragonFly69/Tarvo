@@ -49,7 +49,7 @@ describe('activity', () => {
       </NativeChatAgentContext>
     )
     const { getAllByText, rerender } = render(line(null))
-    expect(getAllByText('Working')).toBeDefined()
+    expect(getAllByText('Thinking')).toBeDefined()
     rerender(line('Editing files'))
     expect(getAllByText('Editing files')).toBeDefined()
     rerender(line('Editing files', true))

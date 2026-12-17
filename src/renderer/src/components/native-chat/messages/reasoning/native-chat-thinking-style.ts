@@ -31,9 +31,13 @@ export function nativeChatThinkingLabel(
   live: boolean,
   t: Translate,
   duration?: string
-): string | undefined {
+): string {
   switch (style) {
     case 'claude':
+    case 'gpt':
+    case 'gemini':
+    case 'grok':
+    case 'default':
       if (duration) {
         return t('components.native-chat.thoughtForDuration', 'Thought for {{duration}}', {
           duration
@@ -42,15 +46,6 @@ export function nativeChatThinkingLabel(
       return live
         ? t('components.native-chat.status.thinking', 'Thinking')
         : t('components.native-chat.thought', 'Thought')
-    case 'gpt':
-      if (duration) {
-        return t('components.native-chat.status.workedFor', 'Worked for {{value0}}', {
-          value0: duration
-        })
-      }
-      return live
-        ? t('components.native-chat.status.timelineWorking', 'Working')
-        : t('components.native-chat.status.worked', 'Worked')
     case 'deepseek':
       if (duration) {
         return t('components.native-chat.status.reasonedFor', 'Reasoned for {{duration}}', {
@@ -60,9 +55,5 @@ export function nativeChatThinkingLabel(
       return live
         ? t('components.native-chat.status.reasoning', 'Reasoning')
         : t('components.native-chat.status.reasoned', 'Reasoned')
-    case 'gemini':
-    case 'grok':
-    case 'default':
-      return undefined
   }
 }

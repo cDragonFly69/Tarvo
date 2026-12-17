@@ -13,10 +13,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { NativeChatLiveLine } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import { nativeChatReasoningDisclosureKey } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
-import {
-  describeNativeChatActiveTurnLabel,
-  type NativeChatActiveTurnLabel
-} from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { describeNativeChatActiveTurnLabel } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import {
   NativeChatReasoningBody,
   NativeChatReasoningChevron
@@ -26,13 +23,8 @@ import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
 import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
-function statusLabel(
-  key: Extract<NativeChatActiveTurnLabel, { source: 'status' }>['key'],
-  t: Translate = translate
-): string {
+function statusLabel(key: 'stopping' | 'working', t: Translate = translate): string {
   switch (key) {
-    case 'thinking':
-      return t('components.native-chat.status.thinking', 'Thinking')
     case 'stopping':
       return t('components.native-chat.status.stopping', 'Stopping…')
     case 'working':
@@ -114,9 +106,9 @@ export function NativeChatTurnActivityLine({
   const label =
     resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
-      : resolved.key === 'stopping'
+      : resolved.key !== 'thinking'
         ? statusLabel(resolved.key, t)
-        : (nativeChatThinkingLabel(thinkingStyle, true, t) ?? statusLabel(resolved.key, t))
+        : nativeChatThinkingLabel(thinkingStyle, true, t)
   const { reasoning } = line
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning

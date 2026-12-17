@@ -1,12 +1,11 @@
 import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { translate } from '@/i18n/i18n'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
+import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   nativeChatReasoningDisclosureKey,
-  nativeChatReasoningHeadline,
-  type NativeChatReasoningHeadline
+  nativeChatReasoningHeadline
 } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import {
   NativeChatReasoningBody,
@@ -19,20 +18,6 @@ import {
   NativeChatReplyRevealsContext,
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
-
-function translatedHeadline(
-  headline: NativeChatReasoningHeadline,
-  t: Translate = translate
-): string {
-  if (headline.kind === 'thoughtFor') {
-    return t('components.native-chat.thoughtForDuration', 'Thought for {{duration}}', {
-      duration: headline.duration
-    })
-  }
-  return headline.kind === 'thought'
-    ? t('components.native-chat.thought', 'Thought')
-    : t('components.native-chat.reasoning', 'Reasoning')
-}
 
 export function NativeChatReasoningRow({
   message,
@@ -60,16 +45,19 @@ export function NativeChatReasoningRow({
   const label = t('components.native-chat.reasoning', 'Reasoning')
   const fact = nativeChatReasoningHeadline(message, { live: turnIsWorking })
   const streaming = turnIsWorking && message.state !== 'completed'
-  const branded =
-    streaming || fact.kind !== 'reasoning'
-      ? nativeChatThinkingLabel(
+  const summary = streaming
+    ? ''
+    : agentMessagePreviewLine(markdown).line.split(/(?<=[。！？]|[.!?](?=\s))/u, 1)[0]
+  const headline =
+    summary ||
+    (!streaming && fact.kind === 'reasoning'
+      ? label
+      : nativeChatThinkingLabel(
           thinkingStyle,
           streaming,
           t,
           fact.kind === 'thoughtFor' ? fact.duration : undefined
-        )
-      : undefined
-  const headline = branded ?? translatedHeadline(fact, t)
+        ))
 
   return (
     <div
