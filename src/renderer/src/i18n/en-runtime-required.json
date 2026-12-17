@@ -2421,6 +2421,9 @@
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
+    },
+    "quotaSwitch": {
+      "waitUnavailable": "Auto-continue could not be scheduled for this worker. Enable it from the chat when its reset time is known."
     }
   },
   "browser": {
@@ -4226,6 +4229,16 @@
         },
         "hint": "Leave the default row empty to use system proxy settings and inherited environment variables."
       }
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "keywordAccount": "account",
+        "keywordHandover": "handover",
+        "keywordLimit": "limit",
+        "keywordPolicy": "policy",
+        "keywordQuota": "quota",
+        "keywordSwitch": "switch"
+      }
     }
   },
   "sidebar": {
@@ -4657,5 +4670,8 @@
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
     }
+  },
+  "common": {
+    "close": "Close"
   }
 }

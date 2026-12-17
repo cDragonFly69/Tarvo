@@ -1331,6 +1331,24 @@
       "updateCenterDescription": "Recherchez les mises à jour de Tavro et des CLI d’agents.",
       "diagnostics": "Confidentialité et diagnostics locaux",
       "diagnosticsDescription": "Exportez les fichiers de diagnostic locaux et consultez les détails de confidentialité."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Bascule de quota des workers",
+        "description": "Ce que fait Tavro lorsqu’un worker atteint sa limite de quota.",
+        "smartLabel": "Intelligent (recommandé)",
+        "autoLabel": "Toujours basculer automatiquement",
+        "askLabel": "Toujours me demander",
+        "smartDescription": "Bascule automatiquement vers un autre compte du même moteur tant qu’il reste du quota. Les bascules entre moteurs vous demandent d’abord.",
+        "autoDescription": "Bascule automatiquement d’abord vers le même moteur, puis vers toute autre route disponible. Ne demande que si rien n’est disponible.",
+        "askDescription": "Met toujours le worker en pause et vous laisse choisir le fournisseur, le compte, le modèle et le niveau de réflexion avant de basculer.",
+        "keywordQuota": "quota",
+        "keywordLimit": "limite",
+        "keywordSwitch": "basculer",
+        "keywordHandover": "transfert",
+        "keywordAccount": "compte",
+        "keywordPolicy": "politique"
+      }
     }
   },
   "menu": {
@@ -24573,7 +24591,8 @@
     "cancel": "Annuler",
     "unassigned": "Non assigné",
     "copy": "Copier",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "close": "Fermer"
   },
   "fileExplorer": {
     "root": {
@@ -27673,6 +27692,49 @@
         "failed": "Transfert après échec",
         "superseded": "Remplacé"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Tâche bloquée : {{task}}",
+      "cancel": "Pas maintenant",
+      "chooseEffort": "3. Niveau de réflexion",
+      "confirmedText": "Basculé vers {{config}}. Le bot poursuit la tâche.",
+      "continuesIn": "Reprise dans {{time}}",
+      "dispatching": "Envoi…",
+      "effort": "Niveau de réflexion",
+      "item": "Élément {{number}}",
+      "loadingProviders": "Chargement des fournisseurs…",
+      "model": "Modèle",
+      "originalConfig": "Configuration d’origine :",
+      "preview": "Sera envoyé à :",
+      "remaining": "Restant : {{quota}}",
+      "resetsIn": "Réinitialisation dans {{time}}",
+      "running": "En cours",
+      "waiting": "Vous attend"
+    },
+    "quotaSwitch": {
+      "account": "Compte / fournisseur API",
+      "card": "Changement de quota pour {{task}}",
+      "confirmHandover": "Confirmer le transfert",
+      "confirmedTitle": "Transféré et en cours",
+      "exhausted": "Quota atteint",
+      "freeSection": "Choisir un autre itinéraire",
+      "freeToggle": "Choisir un autre fournisseur / compte / modèle…",
+      "modelPlaceholder": "ID du modèle",
+      "noQuickCandidates": "Aucun compte de secours prêt n’a été signalé. Choisissez ci-dessous un fournisseur, un compte, un modèle et un niveau de réflexion.",
+      "provider": "Fournisseur",
+      "quickAction": "Basculer vers {{config}}",
+      "quickSection": "Bascules recommandé",
+      "quickTitle": "Recommandations rapides",
+      "stopConfirmed": "La tâche en pause a été arrêtée et fermée.",
+      "stopTask": "Arrêter la tâche",
+      "stopped": "Arrêtée",
+      "systemDefault": "Par défaut du système",
+      "title": "Quota de {{agent}} atteint · Choisissez comment basculer",
+      "waitConfirmed": "La reprise automatique est activée. La tâche reprendra après réinitialisation du quota.",
+      "waitForReset": "Attendre la réinitialisation et continuer",
+      "waitingForReset": "En attente de réinitialisation",
+      "worker": "Worker",
+      "waitUnavailable": "La reprise automatique n’a pas pu être planifiée pour ce worker. Activez-la depuis le chat lorsque l’heure de réinitialisation est connue."
     }
   },
   "plugins": {

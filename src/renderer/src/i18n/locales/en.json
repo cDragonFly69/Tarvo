@@ -3336,6 +3336,24 @@
       "updateCenterDescription": "Check for Tavro desktop and agent CLI updates.",
       "diagnostics": "Privacy & local diagnostics",
       "diagnosticsDescription": "Export local diagnostic files and review privacy details."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Worker quota switch",
+        "description": "What Tavro does when a worker reaches its quota limit.",
+        "smartLabel": "Smart (recommended)",
+        "autoLabel": "Always auto-switch",
+        "askLabel": "Always ask me",
+        "smartDescription": "Automatically hands over to another account on the same engine while one has quota left. Cross-engine switches ask you first.",
+        "autoDescription": "Automatically hands over to the same engine first, then to any other available route. Asks you only when nothing is available.",
+        "askDescription": "Always pauses the worker and lets you pick the provider, account, model and reasoning level before switching.",
+        "keywordQuota": "quota",
+        "keywordLimit": "limit",
+        "keywordSwitch": "switch",
+        "keywordHandover": "handover",
+        "keywordAccount": "account",
+        "keywordPolicy": "policy"
+      }
     }
   },
   "menu": {
@@ -26663,7 +26681,8 @@
     "cancel": "Cancel",
     "unassigned": "Unassigned",
     "copy": "Copy",
-    "delete": "Delete"
+    "delete": "Delete",
+    "close": "Close"
   },
   "terminal": {
     "recentImages": {
@@ -32472,6 +32491,49 @@
         "failed": "Failure handover",
         "superseded": "Superseded"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Blocked task: {{task}}",
+      "cancel": "Not now",
+      "chooseEffort": "3. Reasoning level",
+      "confirmedText": "Switched to {{config}}. The bot is continuing the task.",
+      "continuesIn": "Continues in {{time}}",
+      "dispatching": "Dispatching…",
+      "effort": "Reasoning level",
+      "item": "Item {{number}}",
+      "loadingProviders": "Loading providers…",
+      "model": "Model",
+      "originalConfig": "Original configuration:",
+      "preview": "Will dispatch to:",
+      "remaining": "Remaining: {{quota}}",
+      "resetsIn": "Resets in {{time}}",
+      "running": "Running",
+      "waiting": "Needs you"
+    },
+    "quotaSwitch": {
+      "account": "Account / API provider",
+      "card": "Quota switch for {{task}}",
+      "confirmHandover": "Confirm handover",
+      "confirmedTitle": "Handed over and running",
+      "exhausted": "Quota reached",
+      "freeSection": "Choose another route",
+      "freeToggle": "Choose another provider / account / model…",
+      "modelPlaceholder": "Model id",
+      "noQuickCandidates": "No ready backup account was reported. Pick any provider, account, model and reasoning level below.",
+      "provider": "Provider",
+      "quickAction": "Switch to {{config}}",
+      "quickSection": "Recommended switches",
+      "quickTitle": "Quick recommendations",
+      "stopConfirmed": "The paused task was stopped and closed.",
+      "stopTask": "Stop task",
+      "stopped": "Stopped",
+      "systemDefault": "System default",
+      "title": "{{agent}} quota reached · Choose how to switch",
+      "waitConfirmed": "Auto-continue is on. This task resumes when the quota resets.",
+      "waitForReset": "Wait for quota reset and continue",
+      "waitingForReset": "Waiting for reset",
+      "worker": "Worker",
+      "waitUnavailable": "Auto-continue could not be scheduled for this worker. Enable it from the chat when its reset time is known."
     }
   },
   "plugins": {

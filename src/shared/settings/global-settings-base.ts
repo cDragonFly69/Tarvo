@@ -37,6 +37,7 @@ import type { ChatDeleteSettings } from '../agent-session/chat-deletion/tavro-ch
 import type { AgentEnvironmentStartupSettings } from '../agent-environment/agent-environment-types'
 import type { DshPurgeSettings } from './dsh-purge-settings'
 import type { StructuredProxySetting } from '../network/structured-proxy-types'
+import type { WorkerQuotaSwitchSettings } from './worker-quota-switch-policy'
 
 type DesktopWindowSettings = {
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
@@ -87,4 +88,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
   DshPurgeSettings &
-  StructuredProxySetting
+  StructuredProxySetting &
+  WorkerQuotaSwitchSettings

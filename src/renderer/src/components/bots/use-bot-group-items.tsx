@@ -42,6 +42,8 @@ type MemberRead = {
   stoppedForSignIn: readonly StoppedForSignIn[]
   quotaFallbacks: readonly BotWorkerQuotaFallbackBlock[]
   submitQuotaFallback: BotNowView['submitQuotaFallback']
+  waitQuotaFallback: BotNowView['waitQuotaFallback']
+  stopQuotaFallback: BotNowView['stopQuotaFallback']
   dismissQuotaFallback: BotNowView['dismissQuotaFallback']
   /** Its whole Needs you count, as its own Items tab badge says it. */
   needsYou: number
@@ -130,6 +132,8 @@ const MemberReader = memo(function MemberReader({
       stoppedForSignIn,
       quotaFallbacks,
       submitQuotaFallback: botNow.submitQuotaFallback,
+      waitQuotaFallback: botNow.waitQuotaFallback,
+      stopQuotaFallback: botNow.stopQuotaFallback,
       dismissQuotaFallback: botNow.dismissQuotaFallback,
       needsYou,
       working,
@@ -140,6 +144,8 @@ const MemberReader = memo(function MemberReader({
     report,
     bot,
     botNow.submitQuotaFallback,
+    botNow.waitQuotaFallback,
+    botNow.stopQuotaFallback,
     botNow.dismissQuotaFallback,
     state,
     retry,
@@ -212,6 +218,8 @@ export type BotGroupItems = {
     bot: Bot
     block: BotWorkerQuotaFallbackBlock
     submit: BotNowView['submitQuotaFallback']
+    wait: BotNowView['waitQuotaFallback']
+    stop: BotNowView['stopQuotaFallback']
     dismiss: BotNowView['dismissQuotaFallback']
   }[]
   itemOf: (dispatchId: string) => BotItem | null
@@ -334,6 +342,8 @@ export function useBotGroupItems(
           bot: read.bot,
           block,
           submit: read.submitQuotaFallback,
+          wait: read.waitQuotaFallback,
+          stop: read.stopQuotaFallback,
           dismiss: read.dismissQuotaFallback
         }))
       ),
