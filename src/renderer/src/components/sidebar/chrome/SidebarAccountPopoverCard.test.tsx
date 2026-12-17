@@ -69,7 +69,7 @@ function renderCard(
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
-  it('expands the session group, collapses it and routes switches to the displayed provider', () => {
+  it('expands all provider groups by default, toggles each header, and routes switches to the displayed provider', () => {
     const onSwitchAccount = vi.fn()
     const providers = (['antigravity', 'codex', 'claude', 'kimi'] as const).map((provider) => ({
       ...reading,
@@ -88,14 +88,82 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
         />
       </TooltipProvider>
     )
-    const headers = document.querySelectorAll('[data-account-provider]')
+    const headers = Array.from(document.querySelectorAll('[data-account-provider]'))
     expect(headers).toHaveLength(4)
-    expect(headers[1].getAttribute('aria-expanded')).toBe('true')
+    expect(headers.map((header) => header.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'true'
+    ])
+    expect(document.querySelectorAll('[data-sidebar-account-card]')).toHaveLength(2)
+
     fireEvent.click(headers[1])
-    expect(document.querySelector('[data-sidebar-account-card]')).toBeNull()
+    expect(headers[1].getAttribute('aria-expanded')).toBe('false')
+    expect(document.querySelector('[data-sidebar-account-card="me"]')).toBeNull()
+    expect(document.querySelector('[data-sidebar-account-card="other"]')).not.toBeNull()
+
+    fireEvent.click(headers[1])
+    expect(headers[1].getAttribute('aria-expanded')).toBe('true')
+    expect(document.querySelector('[data-sidebar-account-card="me"]')).not.toBeNull()
+
+    fireEvent.click(headers[2])
+    expect(headers[2].getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('other')).toBeNull()
     fireEvent.click(headers[2])
     fireEvent.click(screen.getByText('other'))
     expect(onSwitchAccount).toHaveBeenCalledWith('claude', 'other')
+  })
+
+  it('keeps Codex and Antigravity expanded together without flex-shrinking cards or adding a second scroll area', () => {
+    const providers = (['codex', 'antigravity'] as const).map((provider) => ({
+      ...reading,
+      provider
+    }))
+    const codexAccounts = [
+      entry('codex-a', 'codex-a@example.com', true),
+      entry('codex-b', 'codex-b@example.com')
+    ]
+    const antigravityAccounts: ProviderQuotaAccountEntry[] = Array.from(
+      { length: 7 },
+      (_, index) => ({
+        ...entry(`ag-${index}`, `ag-${index}@example.com`, index === 0),
+        rateLimits: { ...reading, provider: 'antigravity' }
+      })
+    )
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarAccountPopoverCard
+          {...shared}
+          providers={providers}
+          activeProvider="codex"
+          accountsByProvider={{
+            codex: codexAccounts,
+            antigravity: antigravityAccounts
+          }}
+        />
+      </TooltipProvider>
+    )
+
+    const headers = Array.from(document.querySelectorAll('[data-account-provider]'))
+    expect(headers.map((header) => header.getAttribute('aria-expanded'))).toEqual(['true', 'true'])
+    const scrollAreas = container.querySelectorAll('.overflow-y-auto, .overflow-y-scroll')
+    expect(scrollAreas).toHaveLength(1)
+    expect(scrollAreas[0].className).toContain('flex-col')
+    expect(scrollAreas[0].querySelectorAll('[data-sidebar-account-card]')).toHaveLength(9)
+    const sections = Array.from(scrollAreas[0].querySelectorAll('section'))
+    expect(sections).toHaveLength(2)
+    for (const section of sections) {
+      expect(section.className).toContain('shrink-0')
+    }
+    const lists = Array.from(document.querySelectorAll('[data-sidebar-account-list]'))
+    expect(lists).toHaveLength(2)
+    for (const list of lists) {
+      expect(list.className).toContain('shrink-0')
+    }
+    for (const card of document.querySelectorAll('[data-sidebar-account-card]')) {
+      expect(card.className).toContain('shrink-0')
+    }
   })
   it('renders the signed-out prompt plus Preferences first, then pet, environment, updates, and about entries', () => {
     const accounts = [entry('system', 'me@example.com', true)]
