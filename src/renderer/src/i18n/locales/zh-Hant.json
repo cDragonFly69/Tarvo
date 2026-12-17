@@ -28391,5 +28391,27 @@
       "badJson": "請檢查貼上的 JSON：無法解析。",
       "none": "Tavro 找不到可新增的伺服器。不支援 SSE 伺服器、有自己的 OAuth 用戶端或工具篩選器的伺服器，以及從環境讀取的值（${VAR}）。"
     }
+  },
+  "codeMode": {
+    "gitDiff": "Git 差異",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "資料庫",
+    "structure": "資料表結構",
+    "connect": "連線",
+    "disconnect": "中斷連線",
+    "dbError": "請檢查連線、TLS 和 SELECT 查詢。",
+    "theme": "程式碼主題",
+    "ligatures": "連字",
+    "split": "分割編輯器",
+    "commands": "命令面板",
+    "replace": "取代",
+    "drafts": "在草稿中取代",
+    "replaceError": "請檢查未儲存的檔案並縮小搜尋範圍。",
+    "diffLimit": "二進位檔或差異過大"
   }
 }

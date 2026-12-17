@@ -29075,5 +29075,27 @@
       "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
       "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
+  },
+  "codeMode": {
+    "gitDiff": "Git 차이",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "데이터베이스",
+    "structure": "구조",
+    "connect": "연결",
+    "disconnect": "연결 해제",
+    "dbError": "연결, TLS 및 SELECT 쿼리를 확인하세요.",
+    "theme": "코드 테마",
+    "ligatures": "합자",
+    "split": "편집기 분할",
+    "commands": "명령",
+    "replace": "바꾸기",
+    "drafts": "초안에서 바꾸기",
+    "replaceError": "저장하지 않은 파일을 확인하고 검색 범위를 좁히세요.",
+    "diffLimit": "바이너리 또는 큰 차이"
   }
 }

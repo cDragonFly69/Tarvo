@@ -27696,5 +27696,27 @@
       "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
       "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
+  },
+  "codeMode": {
+    "gitDiff": "Diff Git",
+    "sqlite": "SQLite",
+    "postgres": "PostgreSQL",
+    "mysql": "MySQL",
+    "tls": "TLS",
+    "sql": "SQL",
+    "selectRows": "SELECT · 200",
+    "database": "Base de données",
+    "structure": "Structure",
+    "connect": "Connexion",
+    "disconnect": "Déconnexion",
+    "dbError": "Vérifiez la connexion, TLS et la requête SELECT.",
+    "theme": "Thème du code",
+    "ligatures": "Ligatures",
+    "split": "Scinder l’éditeur",
+    "commands": "Commandes",
+    "replace": "Remplacer",
+    "drafts": "Remplacer dans les brouillons",
+    "replaceError": "Vérifiez les fichiers non enregistrés et affinez la recherche.",
+    "diffLimit": "Différence binaire ou volumineuse"
   }
 }
