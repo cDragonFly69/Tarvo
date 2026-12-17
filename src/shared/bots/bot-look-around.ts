@@ -1,5 +1,5 @@
 // Look around: a bot reads what it can a few times a day and lists next steps under Up next.
-// The setting lives on the bot; absent means on with the defaults, so existing bots get it too.
+// The setting lives on the bot; absent means off (opt-in), so new and existing bots never spend quota until enabled.
 import type { BotFailure } from './bot-failure-copy'
 import * as z from 'zod'
 import { containsSecretLike } from '../crash-reporting/crash-report-redaction'
@@ -46,20 +46,21 @@ export const BotLookAroundSchema = z.object({
   weekdaysOnly: z.boolean(),
   /** What to look for, in the owner's words; empty means anything waiting on them. */
   focus: z.string().max(LOOK_AROUND_FOCUS_MAX_LENGTH),
-  /** When it was last turned on; a slot before it is never caught up. Absent: on all along. */
+  /** When it was last turned on; a slot before it is never caught up. Absent on older records saved as on. */
   since: z.number().optional()
 })
 
 export type BotLookAround = z.infer<typeof BotLookAroundSchema>
 
 export const LOOK_AROUND_DEFAULTS: BotLookAround = {
-  on: true,
+  // Opt-in: absent `lookAround` means off, so no bot is scheduled until the owner turns it on.
+  on: false,
   every: 'every-4h',
   weekdaysOnly: true,
   focus: ''
 }
 
-/** The bot's setting, or the defaults when it has never been changed. */
+/** The bot's setting, or the opt-in defaults when it has never been changed. */
 export function botLookAround(bot: { lookAround?: BotLookAround }): BotLookAround {
   return bot.lookAround ?? LOOK_AROUND_DEFAULTS
 }

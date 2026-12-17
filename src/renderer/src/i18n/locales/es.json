@@ -914,7 +914,8 @@
       },
       "teamDisabled": "Tu equipo desactivó los bots.",
       "lookAround": {
-        "title": "Revisión"
+        "title": "Revisión",
+        "optInHint": "Desactivado de forma predeterminada. Si lo activas, se ejecuta en segundo plano según la programación y consume la cuota de tu plan de {{agent}}."
       },
       "tools": {
         "hostMcpNone": "Aún no hay ninguno en este host",

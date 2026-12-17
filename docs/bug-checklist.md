@@ -975,3 +975,27 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 属性探测必须同时保留 `stat` 与 `ls -ldn` 回退；解析权限串时只允许剥离末尾单个 SELinux `.`，必须保留并拒绝 `+` 扩展 ACL 权限串，不得用 `substr($1,1,10)` 截断吞掉 ACL 标记；解析前需关闭路径名展开（`set -f`）并在解析后恢复。
   - 全部候选失败时必须 fail-closed，诊断只输出固定候选标签和类型/模式/属主，不得把完整 SSH 命令或真实用户目录写入日志。
   - 新增回退根时同步更新 `tavrodFallbackHome` 与启动/状态目录路径推断，避免远端上下文选中了新目录但 detached 启动没有传入 `HOME`。
+
+---
+
+## 十七、Bot 巡视默认关闭与额度提示
+
+### BUG-053：Bot「巡视（Look around）」默认开启，后台按计划自动消耗额度
+
+- **状态**：已修复
+- **分类**：Bot 后台任务 / 默认开关 / 额度提示 / 调度器
+- **现象**：新建 Bot 以及从未显式设置过 `lookAround` 的既有 Claude/Codex Bot，会在后台按工作日每 4 小时自动发起只读会话，在用户未主动开启的情况下消耗模型套餐额度。设置页只在关闭状态说明它只读，没有说明默认状态，也没有提示开启后会按计划在后台消耗额度。
+- **根因**：`src/shared/bots/bot-look-around.ts` 中 `LOOK_AROUND_DEFAULTS.on` 硬编码为 `true`，`botLookAround` 在字段缺失时回退到该默认值。`BotLookAroundRunner.tick`、Up next、Look now 与设置页都按 `botLookAround(bot).on` 判断，因此未配置过的 Bot 被默认纳入调度。
+- **修复方案**：
+  - 将 `LOOK_AROUND_DEFAULTS.on` 改为 `false`，字段缺失（`absent`）语义改为 opt-in：新建 Bot 与未显式设置 `lookAround` 的既有 Bot 一律默认关闭，调度器 tick、Look now 与 Up next 均不会自动触发。用户显式开启（`on: true`）后仍按原计划运行，`patchLookAround` 在从关到开时记录 `since = now`，不补跑开启前槽位。
+  - 在 `BotLookAroundSection` 开关下方新增常驻提示 `settings.bots.lookAround.optInHint`，说明默认关闭以及开启后会按计划在后台运行并消耗对应模型套餐额度。英文与全部 11 个桌面语种目录已同步，`en-runtime-required.json` 已运行同步与校验命令。
+  - 本次未改动任何 Zustand 或 `useSyncExternalStore` selector 与订阅形状，沿用 `useBotHostRead` 的稳定快照，没有新增 `React #185` 风险。
+- **回归测试**：
+  - `src/shared/bots/bot-look-around.test.ts`：验证 `LOOK_AROUND_DEFAULTS` 与缺省 Bot 返回 `on: false`，只修改其他字段仍保持关闭；显式 `on: true` 记录 `since` 且保持开启。
+  - `src/main/bots/bot-look-around-runner.test.ts`：验证缺省 `lookAround` 的 Bot 在 `tick()` 下不会读取会话或启动巡视（`hadConversation`、`startConversation`、`power.settled` 均未调用）；显式 `on: true` 的 Bot 在到期槽位正常启动一次巡视并完成记录。
+  - `src/renderer/src/components/settings/bots/BotLookAroundSection.test.tsx`：验证开关默认关闭且渲染包含默认关闭与后台额度消耗的提示，显式开启后开关为开且提示仍在。
+  - 相关 3 个测试文件 6 项全部通过；Node、Web 类型检查退出 0；改动源文件与全部桌面语种 JSON 通过 `oxfmt --check`，改动源文件通过 `oxlint --deny-warnings`，运行时英文目录校验通过。详见[交付报告](reports/2026-12-17-fix-look-around-default-off.md)。
+- **重构注意事项**：
+  - 禁止将 `LOOK_AROUND_DEFAULTS.on` 或缺失字段回退重新改回 `true`。合并上游分支时复查 `src/shared/bots/bot-look-around.ts`、`src/shared/bot-types.ts` 的注释以及 `BotLookAroundRunner.tick`，防止上游默认开启逻辑回流。
+  - 巡视是 opt-in 的后台消耗额度功能：默认关闭语义必须在共享类型、调度器、RPC（`bots.lookAround.set` 与 `lookNow`）和 UI 上保持一致。显式开启必须继续走 `patchLookAround` 写入 `since`，避免开启瞬间补跑当日历史槽位。
+  - 新增或调整巡视设置文案时，保持 11 个桌面语种目录与 `en-runtime-required.json` 校验通过，并保留开关附近关于默认关闭与后台额度消耗的提示。
