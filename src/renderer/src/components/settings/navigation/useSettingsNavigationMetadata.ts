@@ -27,20 +27,6 @@ import {
 import type { ProjectGroupingModel } from '../../../../../shared/sidebar-list/sections/project-section-grouping'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
 import type { Bot } from '../../../../../shared/bot-types'
-import {
-  buildCapabilitySettingsSections,
-  buildSetupSettingsSections
-} from './settings-navigation-capability-sections'
-import { buildInterfaceSettingsSections } from './settings-navigation-interface-sections'
-import {
-  buildBotSettingsSections,
-  buildBotsPageSettingsSections
-} from './settings-navigation-bots-sections'
-import {
-  buildProjectSettingsSections,
-  buildRemoteSettingsSections
-} from './settings-navigation-remote-sections'
-import { buildWorkflowSettingsSections } from './settings-navigation-workflow-sections'
 import { useWindowsTerminalCapabilityOwnerKey } from '../../../runtime/hosts/capabilities/useWindowsTerminalCapabilityOwnerKey'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useMcpServersAvailable } from './use-mcp-servers-available'
@@ -52,8 +38,9 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { useTranslate } from '@/i18n/use-translate'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+import { buildIaSettingsSections } from './settings-navigation-ia-sections'
+import type { Repo } from '../../../../../shared/repository/repo-types'
 
 // Share Settings/Cmd+J visibility without Settings pane UI imports; an architecture test enforces this boundary.
 // Share Settings/Cmd+J visibility without Settings pane UI imports; an architecture test enforces this boundary.
@@ -146,18 +133,13 @@ export function buildSettingsNavigationMetadata(
     projectGrouping
   }
 
-  // Match SETTINGS_NAV_GROUPS order so Settings and Cmd+J keep siblings together.
-  return [
-    ...buildCapabilitySettingsSections(options, t),
-    ...buildSetupSettingsSections(options, t),
-    ...buildBotsPageSettingsSections(options),
-    ...buildWorkflowSettingsSections(options, terminalPaneSearchEntries, t),
-    ...buildInterfaceSettingsSections(options, t),
-    ...buildRemoteSettingsSections(options, runtimeEnvironmentsSearchEntry, t),
-    // Directly above Projects, as bots sit above the projects in the sidebar.
-    ...buildBotSettingsSections(options),
-    ...buildProjectSettingsSections(options, reposById, t)
-  ]
+  return buildIaSettingsSections(
+    options,
+    terminalPaneSearchEntries,
+    runtimeEnvironmentsSearchEntry,
+    reposById,
+    t
+  )
 }
 
 const NO_SETTINGS_NAV_SECTIONS: SettingsNavSection[] = []

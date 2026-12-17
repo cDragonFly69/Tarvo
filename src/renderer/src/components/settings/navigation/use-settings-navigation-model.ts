@@ -12,7 +12,11 @@ import {
   getLinearAgentSkillNavInstallStatus
 } from '@/components/settings/navigation/agent-skill-nav-install-status'
 import { getProjectHostSetupProjectionFromState } from '../../../store/projects/project-host-setup-selector'
-import { getSettingsSectionSearchEntries, rankSettingsSearchItems } from '../search/settings-search'
+import {
+  getSettingsSectionSearchEntries,
+  rankSettingsSearchItems,
+  type SettingsSearchEntry
+} from '../search/settings-search'
 import { deriveNeededSectionIds } from '../page/settings-load-performance'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROW_PRESETS as SCROLLBACK_PRESETS_ROWS } from '../../../../../shared/terminal/replay/terminal-scrollback-policy'
 import type { SettingsStoreModel } from '../page/use-settings-store-model'
@@ -130,7 +134,11 @@ export function useSettingsNavigationModel(
   const navSections = useMemo(
     () =>
       baseNavSections.map((section) => {
-        const installStatus = capabilityInstallStatusBySectionId.get(section.id)
+        const installStatus =
+          capabilityInstallStatusBySectionId.get(section.id) ??
+          section.childIds
+            ?.map((childId) => capabilityInstallStatusBySectionId.get(childId))
+            .find((status) => status !== undefined)
         return installStatus ? { ...section, installStatus } : section
       }),
     [baseNavSections, capabilityInstallStatusBySectionId]
@@ -139,6 +147,18 @@ export function useSettingsNavigationModel(
     () => new Map(navSections.map((section) => [section.id, section] as const)),
     [navSections]
   )
+  const childSearchEntriesById = useMemo(() => {
+    const entries = new Map<string, SettingsSearchEntry[]>()
+    for (const section of navSections) {
+      if (!section.childSearchEntries) {
+        continue
+      }
+      for (const [childId, childEntries] of Object.entries(section.childSearchEntries)) {
+        entries.set(childId, childEntries)
+      }
+    }
+    return entries
+  }, [navSections])
   const searchCandidates = useMemo(() => {
     // General sub-page rows carry anchors in descriptors, not in their search entries.
     const generalAnchorByTitle = new Map<string, string>([
@@ -154,6 +174,10 @@ export function useSettingsNavigationModel(
     )
   }, [navSections])
   const getSectionSearchEntries = (sectionId: string) => {
+    const childEntries = childSearchEntriesById.get(sectionId)
+    if (childEntries) {
+      return childEntries
+    }
     const section = navSectionById.get(sectionId)
     return section ? getSettingsSectionSearchEntries(section) : []
   }

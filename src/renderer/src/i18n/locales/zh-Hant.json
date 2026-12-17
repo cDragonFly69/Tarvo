@@ -2210,6 +2210,102 @@
           "unknown": "安裝失敗，請重試。"
         }
       }
+    },
+    "ia": {
+      "group": {
+        "general": "一般",
+        "agents": "智慧代理與 AI",
+        "development": "開發與連線",
+        "system": "帳號與系統"
+      },
+      "entries": {
+        "general": {
+          "title": "一般",
+          "description": "語言、工作區預設值、更新與維護。"
+        },
+        "appearance": {
+          "title": "外觀與通知",
+          "description": "主題、版面、通知與浮動工作區。"
+        },
+        "chat": {
+          "title": "聊天與輸入",
+          "description": "聊天介面的顯示、行為與輸入方式。"
+        },
+        "shortcuts": {
+          "title": "快捷鍵",
+          "description": "常用操作的鍵盤快捷鍵。"
+        },
+        "agents": {
+          "title": "智慧代理",
+          "description": "智慧代理預設值、編排、電腦控制、語音與工作階段搜尋。"
+        },
+        "accounts": {
+          "title": "AI 供應商帳號",
+          "description": "Claude、Codex、Antigravity、OpenCode Go、MiniMax 與 Grok 的選用帳號切換與用量設定。"
+        },
+        "mcp-servers": {
+          "title": "MCP 與外掛",
+          "description": "智慧代理可用的 MCP 伺服器與已安裝的 Tavro 外掛。"
+        },
+        "bots": {
+          "title": "Bots 與自動化",
+          "description": "Bots、自動化與排程智慧代理工作。"
+        },
+        "network-proxy": {
+          "title": "網路與代理",
+          "description": "Tavro 網路請求的代理設定、託管網路路由與應用內 CLI 下載。"
+        },
+        "git": {
+          "title": "Git 與工作區",
+          "description": "原始碼控制、AI 提交設定與工作區清理。"
+        },
+        "terminal": {
+          "title": "終端機",
+          "description": "Shell、終端機外觀與儲存的快捷命令。"
+        },
+        "ssh": {
+          "title": "遠端主機",
+          "description": "SSH 主機與遠端 Tavro 伺服器。"
+        },
+        "integrations": {
+          "title": "整合與任務來源",
+          "description": "GitHub、GitLab、任務來源與已連線供應商設定。"
+        },
+        "tavro-account": {
+          "title": "Tavro 帳號與用量",
+          "description": "帳號登入、統計、用量、產物與分享。"
+        },
+        "advanced": {
+          "title": "隱私與進階",
+          "description": "權限、診斷、進階相容性、實驗性功能與低頻工具。"
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "網路代理",
+        "groupDescription": "Tavro 網路請求、託管路由與本地終端子程序的代理設定。",
+        "cliGroupTitle": "CLI 工具",
+        "cliGroupDescription": "透過已設定的代理在應用內下載並安裝智慧代理 CLI。",
+        "cliInstallTitle": "下載 CLI 工具",
+        "cliInstallDescription": "在 Tavro 內安裝智慧代理 CLI。設定手動代理後，下載與安裝程式會直接使用該代理。",
+        "keywordCli": "CLI",
+        "keywordDownload": "下載",
+        "keywordInstall": "安裝",
+        "keywordProxy": "代理"
+      },
+      "advanced": {
+        "moreSettingsTitle": "更多設定",
+        "moreSettingsDescription": "行動裝置、內建瀏覽器與行動模擬器"
+      }
+    },
+    "quickEntries": {
+      "title": "快捷入口",
+      "description": "外掛、更新中心與診斷工具。",
+      "plugins": "外掛與擴充",
+      "pluginsDescription": "安裝和管理 Tavro 外掛與擴充。",
+      "updateCenter": "下載 / 更新中心",
+      "updateCenterDescription": "檢查 Tavro 桌面應用程式和智慧代理 CLI 更新。",
+      "diagnostics": "隱私與本機診斷",
+      "diagnosticsDescription": "匯出本機診斷檔案並檢視隱私說明。"
     }
   },
   "menu": {
@@ -24748,7 +24844,7 @@
       "cleared": "搜尋資料已清除。",
       "clearError": "無法清除搜尋資料。請重試。",
       "webUnsupported": "請從該電腦的 Tavro 桌面 App 開啟工作階段搜尋。",
-      "title": "代理程式工作階段搜尋",
+      "title": "工作階段搜尋",
       "description": "搜尋此電腦及任何已配對 Tavro 伺服器上代理程式說過或做過的事。",
       "searchDescription": "啟用此電腦與已配對伺服器的工作階段搜尋，或清除搜尋資料。",
       "indexComputers": "搜尋工作階段內容",

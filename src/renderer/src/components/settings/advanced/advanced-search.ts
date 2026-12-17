@@ -84,9 +84,39 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
     }) satisfies Record<string, SettingsSearchEntry>
 )
 
+export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
+  (): SettingsSearchEntry[] => [
+    {
+      targetSectionId: 'network-proxy',
+      title: translate('settings.ia.networkProxy.groupTitle', 'Network proxy'),
+      description: translate(
+        'settings.ia.networkProxy.groupDescription',
+        'Proxy settings for Tavro network requests, managed routing, and local terminal children.'
+      ),
+      keywords: ['network proxy', 'http proxy', '网络代理', '网络与代理', '代理', 'proxy']
+    },
+    ...getAdvancedNetworkSearchEntries(),
+    getManagedNetworkSearchEntry(),
+    {
+      title: translate('settings.ia.networkProxy.cliInstallTitle', 'Download CLI tools'),
+      description: translate(
+        'settings.ia.networkProxy.cliInstallDescription',
+        'Install agent CLIs inside Tavro. When a manual proxy is set, the download and installer use it directly.'
+      ),
+      keywords: [
+        ...translateSearchKeyword('settings.ia.networkProxy.keywordCli', 'cli'),
+        ...translateSearchKeyword('settings.ia.networkProxy.keywordDownload', 'download'),
+        ...translateSearchKeyword('settings.ia.networkProxy.keywordInstall', 'install'),
+        ...translateSearchKeyword('settings.ia.networkProxy.keywordProxy', 'proxy'),
+        '网络代理',
+        '网络代理设置',
+        '代理'
+      ]
+    }
+  ]
+)
+
 export const getAdvancedPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  ...getAdvancedNetworkSearchEntries(),
-  getManagedNetworkSearchEntry(),
   getAdvancedSearchEntry().http1Compatibility,
   getAdvancedSearchEntry().uninstall
 ])

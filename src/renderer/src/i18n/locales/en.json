@@ -3186,6 +3186,102 @@
         "files": "From this repo’s files",
         "open": "Open {{file}}"
       }
+    },
+    "ia": {
+      "group": {
+        "general": "General",
+        "agents": "Agents & AI",
+        "development": "Development & Connections",
+        "system": "Account & System"
+      },
+      "entries": {
+        "general": {
+          "title": "General",
+          "description": "Language, workspace defaults, updates, and maintenance."
+        },
+        "appearance": {
+          "title": "Appearance & notifications",
+          "description": "Theme, layout, notifications, and floating workspace."
+        },
+        "chat": {
+          "title": "Chat & input",
+          "description": "How chats look, behave, and accept input."
+        },
+        "shortcuts": {
+          "title": "Shortcuts",
+          "description": "Keyboard shortcuts for common actions."
+        },
+        "agents": {
+          "title": "Agents",
+          "description": "Agent defaults, orchestration, computer use, voice, and session search."
+        },
+        "accounts": {
+          "title": "AI provider accounts",
+          "description": "Optional account switching and usage setup for Claude, Codex, Antigravity, OpenCode Go, MiniMax, and Grok."
+        },
+        "mcp-servers": {
+          "title": "MCP & plugins",
+          "description": "MCP servers your agents can use, plus installed Tavro plugins."
+        },
+        "bots": {
+          "title": "Bots & automation",
+          "description": "Bots, automations, and scheduled agent work."
+        },
+        "network-proxy": {
+          "title": "Network & proxy",
+          "description": "Proxy settings for Tavro, managed network routing, and in-app CLI downloads."
+        },
+        "git": {
+          "title": "Git & workspaces",
+          "description": "Source control, AI commit settings, and workspace cleanup."
+        },
+        "terminal": {
+          "title": "Terminal",
+          "description": "Shell, terminal appearance, and saved quick commands."
+        },
+        "ssh": {
+          "title": "Remote hosts",
+          "description": "SSH hosts and remote Tavro servers."
+        },
+        "integrations": {
+          "title": "Integrations & task sources",
+          "description": "GitHub, GitLab, task sources, and connected provider setup."
+        },
+        "tavro-account": {
+          "title": "Tavro account & usage",
+          "description": "Account sign-in, stats, usage, artifacts, and sharing."
+        },
+        "advanced": {
+          "title": "Privacy & advanced",
+          "description": "Permissions, diagnostics, advanced compatibility, experiments, and low-frequency tools."
+        }
+      },
+      "networkProxy": {
+        "groupTitle": "Network proxy",
+        "groupDescription": "Proxy settings for Tavro network requests, managed routing, and local terminal children.",
+        "cliGroupTitle": "CLI tools",
+        "cliGroupDescription": "Download and install agent CLIs in-app through the configured proxy.",
+        "cliInstallTitle": "Download CLI tools",
+        "cliInstallDescription": "Install agent CLIs inside Tavro. When a manual proxy is set, the download and installer use it directly.",
+        "keywordCli": "cli",
+        "keywordDownload": "download",
+        "keywordInstall": "install",
+        "keywordProxy": "proxy"
+      },
+      "advanced": {
+        "moreSettingsTitle": "More settings",
+        "moreSettingsDescription": "Mobile, built-in browser, and mobile emulator"
+      }
+    },
+    "quickEntries": {
+      "title": "Quick actions",
+      "description": "Plugins, update center, and diagnostics.",
+      "plugins": "Plugins & extensions",
+      "pluginsDescription": "Install and manage Tavro plugins and extensions.",
+      "updateCenter": "Downloads & updates",
+      "updateCenterDescription": "Check for Tavro desktop and agent CLI updates.",
+      "diagnostics": "Privacy & local diagnostics",
+      "diagnosticsDescription": "Export local diagnostic files and review privacy details."
     }
   },
   "menu": {
@@ -26425,7 +26521,7 @@
       "cleared": "Search data cleared.",
       "clearError": "Could not clear search data. Try again.",
       "webUnsupported": "Turn on session search from the Tavro desktop app on that computer.",
-      "title": "Agent Session Search",
+      "title": "Session search",
       "description": "Search everything your agents have said and done, on this computer and on any paired Tavro server.",
       "searchDescription": "Turn on session search for this computer and paired servers, or clear search data.",
       "indexComputers": "Search inside sessions",

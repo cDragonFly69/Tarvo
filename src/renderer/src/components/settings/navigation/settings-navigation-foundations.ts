@@ -6,55 +6,24 @@ import { normalizeSourceControlAiSettings } from '../../../../../shared/source-c
 import { getDefaultVoiceSettings } from '../../../../../shared/tavro-profiles/constants'
 import type {
   SettingsNavSection,
-  SettingsNavTarget
+  SettingsNavTarget,
+  SettingsNavigationTarget
 } from '@/components/settings/navigation/settings-navigation-types'
+import type { GeneralSubPage } from '../general/general-sub-pages'
+import { resolveGeneralSubPage } from '../general/general-sub-pages'
+import {
+  resolveSettingsIaSectionRedirect,
+  SETTINGS_IA_GROUPS,
+  type SettingsIaGroupDefinition
+} from './settings-ia-layout'
 import type { SettingsDeepLinkTargetWatch } from './settings-deep-link-target-watcher'
 import { botSettingsSectionId } from '../bots/bot-settings-section-ids'
 import { cancelSettingsListReveal } from '../section-layout/settings-list-scroll'
 import { parseSettingsTitleTargetId } from '../section-layout/settings-target-highlight'
 
-export const SETTINGS_NAV_GROUPS = [
-  {
-    id: 'capabilities',
-    titleKey: 'auto.components.settings.Settings.23c6874fdf',
-    titleDefault: 'AI Capabilities'
-  },
-  { id: 'setup', titleKey: 'auto.components.settings.Settings.9abb9be3bc', titleDefault: 'Set Up' },
-  {
-    id: 'workflows',
-    titleKey: 'auto.components.settings.Settings.e1578cd4bc',
-    titleDefault: 'Workflows'
-  },
-  {
-    id: 'interface',
-    titleKey: 'auto.components.settings.Settings.8bd117d669',
-    titleDefault: 'Interface'
-  },
-  {
-    id: 'remote',
-    titleKey: 'auto.components.settings.Settings.23931df7e8',
-    titleDefault: 'Remote Hosts'
-  },
-  {
-    id: 'security',
-    titleKey: 'auto.components.settings.Settings.084d8fac5b',
-    titleDefault: 'Privacy & Security'
-  },
-  {
-    id: 'advanced',
-    titleKey: 'auto.components.settings.Settings.1c87f8d024',
-    titleDefault: 'Advanced'
-  },
-  {
-    id: 'experimental',
-    titleKey: 'auto.components.settings.Settings.8b017f2506',
-    titleDefault: 'Experimental'
-  },
-  // Last, so it sits directly above Projects, as bots sit above the projects in the sidebar.
-  { id: 'bots', titleKey: 'settings.bots.title', titleDefault: 'Bots' }
-] as const
+export const SETTINGS_NAV_GROUPS = SETTINGS_IA_GROUPS
 
-export type SettingsNavGroupDefinition = (typeof SETTINGS_NAV_GROUPS)[number]
+export type SettingsNavGroupDefinition = SettingsIaGroupDefinition
 
 const SETTINGS_NAV_GROUP_BY_ID = new Map<string, SettingsNavGroupDefinition>(
   SETTINGS_NAV_GROUPS.map((group) => [group.id, group])
@@ -77,7 +46,51 @@ export function getSettingsSectionId(
     // Each project has one pane; map every host’s repo ID to its representative.
     return `repo-${repoIdToRepresentative.get(repoId) ?? repoId}`
   }
-  return pane
+  return resolveSettingsIaSectionRedirect(pane)?.sectionId ?? pane
+}
+
+export type ResolvedSettingsNavigationTarget = {
+  sectionId: string
+  scrollTargetId: string
+  /** undefined keeps the current sub-page; null returns to the General root. */
+  generalSubPage?: GeneralSubPage | null
+}
+
+export function resolveSettingsNavigationTarget(
+  target: Pick<SettingsNavigationTarget, 'pane' | 'repoId' | 'sectionId'>,
+  repoIdToRepresentative: Map<string, string>
+): ResolvedSettingsNavigationTarget {
+  const paneSectionId = getSettingsSectionId(
+    target.pane,
+    target.repoId,
+    repoIdToRepresentative,
+    target.sectionId
+  )
+  if (target.pane === 'bots' && target.sectionId) {
+    return { sectionId: paneSectionId, scrollTargetId: paneSectionId }
+  }
+  if (target.pane === 'repo' && target.repoId) {
+    return { sectionId: paneSectionId, scrollTargetId: target.sectionId ?? paneSectionId }
+  }
+  const redirect = resolveSettingsIaSectionRedirect(target.pane)
+  if (redirect) {
+    if (redirect.generalSubPage) {
+      return {
+        sectionId: redirect.sectionId,
+        scrollTargetId: target.sectionId ?? redirect.anchor ?? redirect.sectionId,
+        generalSubPage: redirect.generalSubPage
+      }
+    }
+    return {
+      sectionId: redirect.sectionId,
+      scrollTargetId: target.sectionId ?? redirect.anchor ?? redirect.sectionId
+    }
+  }
+  return {
+    sectionId: paneSectionId,
+    scrollTargetId: target.sectionId ?? paneSectionId,
+    generalSubPage: target.pane === 'general' ? resolveGeneralSubPage(target.sectionId) : undefined
+  }
 }
 
 export function getFallbackVisibleSection(

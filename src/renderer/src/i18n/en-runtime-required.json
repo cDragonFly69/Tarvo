@@ -687,6 +687,10 @@
         }
       },
       "settings": {
+        "AdvancedPane": {
+          "network": "Network",
+          "networkDescription": "App-level network routing for proxies and corporate environments."
+        },
         "AgentsPane": {
           "f95b5c79b8": "Install"
         },
@@ -770,7 +774,10 @@
           "e1578cd4bc": "Workflows"
         },
         "SettingsSidebar": {
-          "60f8a673a7": "Back to app"
+          "60f8a673a7": "Back to app",
+          "6503182299": "Onboarding checklist",
+          "82db1b7de4": "Onboarding checklist, {{value0}} of {{value1}} done. Show setup guide.",
+          "progressComplete": "{{value0}}/{{value1}} complete"
         },
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
@@ -3858,6 +3865,76 @@
         "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
+    "ia": {
+      "entries": {
+        "accounts": {
+          "description": "Optional account switching and usage setup for Claude, Codex, Antigravity, OpenCode Go, MiniMax, and Grok.",
+          "title": "AI provider accounts"
+        },
+        "advanced": {
+          "description": "Permissions, diagnostics, advanced compatibility, experiments, and low-frequency tools.",
+          "title": "Privacy & advanced"
+        },
+        "agents": {
+          "description": "Agent defaults, orchestration, computer use, voice, and session search.",
+          "title": "Agents"
+        },
+        "appearance": {
+          "description": "Theme, layout, notifications, and floating workspace.",
+          "title": "Appearance & notifications"
+        },
+        "bots": {
+          "description": "Bots, automations, and scheduled agent work.",
+          "title": "Bots & automation"
+        },
+        "chat": {
+          "description": "How chats look, behave, and accept input.",
+          "title": "Chat & input"
+        },
+        "general": {
+          "description": "Language, workspace defaults, updates, and maintenance.",
+          "title": "General"
+        },
+        "git": {
+          "description": "Source control, AI commit settings, and workspace cleanup.",
+          "title": "Git & workspaces"
+        },
+        "integrations": {
+          "description": "GitHub, GitLab, task sources, and connected provider setup.",
+          "title": "Integrations & task sources"
+        },
+        "mcp-servers": {
+          "description": "MCP servers your agents can use, plus installed Tavro plugins.",
+          "title": "MCP & plugins"
+        },
+        "network-proxy": {
+          "description": "Proxy settings for Tavro, managed network routing, and in-app CLI downloads.",
+          "title": "Network & proxy"
+        },
+        "shortcuts": {
+          "description": "Keyboard shortcuts for common actions.",
+          "title": "Shortcuts"
+        },
+        "ssh": {
+          "description": "SSH hosts and remote Tavro servers.",
+          "title": "Remote hosts"
+        },
+        "tavro-account": {
+          "description": "Account sign-in, stats, usage, artifacts, and sharing.",
+          "title": "Tavro account & usage"
+        },
+        "terminal": {
+          "description": "Shell, terminal appearance, and saved quick commands.",
+          "title": "Terminal"
+        }
+      },
+      "group": {
+        "agents": "Agents & AI",
+        "development": "Development & Connections",
+        "general": "General",
+        "system": "Account & System"
+      }
+    },
     "managedNetwork": {
       "sourceApp": "Tavro (window)"
     },
@@ -4018,7 +4095,8 @@
   },
   "sidebar": {
     "accountMenu": {
-      "fallbackLabel": "Tavro account menu"
+      "fallbackLabel": "Tavro account menu",
+      "settingsAccountTitle": "Tavro account sign-in"
     },
     "accountQuota": {
       "monthlyLabel": "Mo"
