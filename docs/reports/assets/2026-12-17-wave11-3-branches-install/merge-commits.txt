@@ -1,0 +1,7 @@
+# Wave 11 merge commits (--no-ff)
+439fa934c Merge commit '440bd5c72' into cDragonFly69/rust-all-fixes-and-perf-integration
+fd453a62b Merge commit 'abd099680' into cDragonFly69/rust-all-fixes-and-perf-integration
+3826a0e58 Merge commit '5629b7b78' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+# Integration commit
+79bd33ee603825d9f8653e4fbfc627b039b4e3d5 feat(settings): wire structured proxy table into network-proxy IA entry

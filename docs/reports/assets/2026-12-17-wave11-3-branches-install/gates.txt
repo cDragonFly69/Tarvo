@@ -1,0 +1,12 @@
+=== typecheck web ===
+web_tsc_exit=0
+=== typecheck node ===
+node_tsc_exit=0
+=== typecheck cli ===
+cli_tsc_exit=0
+=== en-runtime-required ===
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3160 of 26502 English entries must ship in the boot bundle, 178 shipped entry/entries are no longer required (harmless; sync to drop them).
+en_runtime_exit=0
+=== focus-read ratchet ===
+Focus-read ratchet OK — 782 read(s).
+focus_read_exit=0

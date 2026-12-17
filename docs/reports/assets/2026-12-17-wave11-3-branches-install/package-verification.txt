@@ -1,0 +1,88 @@
+=== built app ===
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-keyboard-layout
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-keyboard-layout
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-process-footprint
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-process-footprint
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-socket-owner
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-socket-owner
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-notification-status
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-notification-status
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Plugin).app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Plugin).app
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (GPU).app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (GPU).app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app
+dist/mac-arm64/Tavro.app: valid on disk
+dist/mac-arm64/Tavro.app: satisfies its Designated Requirement
+codesign_exit=0
+version: 1.4.217-local.1797504105520.79bd33ee6038
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+packaged pg/mysql2:
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== running old process ===
+79196 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== staging copy ===
+ditto_exit=0
+staging codesign verify: OK
+=== atomic swap ===
+moved old -> /Applications/.Tavro.app.wave11-old
+moved staging -> /Applications/Tavro.app
+installed codesign verify: OK
+removed old backup
+=== installed app ===
+codesign verify: OK
+version: 1.4.217-local.1797504105520.79bd33ee6038
+/Applications/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+/Applications/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== running old process ===
+79196 /Applications/Tavro.app/Contents/MacOS/Tavro
+=== cleanup and running process ===
+installed app copies: /Applications/Tavro.app 
+backup/staging copies in /Applications: 
+workspace dist: not present (removed)
+workspace out/tavrod-template: not present (removed)
+workspace out/.tavrod-template-build: not present (removed)
+workspace out/.tavrod-template-targets.json: not present (removed)
+running old process (not killed by task): 79196 /Applications/Tavro.app/Contents/MacOS/Tavro

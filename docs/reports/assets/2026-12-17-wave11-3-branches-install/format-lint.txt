@@ -1,0 +1,8 @@
+=== oxfmt --check (119 files) ===
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 30ms on 119 files using 14 threads.
+oxfmt_exit=0
+=== oxlint --deny-warnings (113 files) ===
+oxlint_exit=0

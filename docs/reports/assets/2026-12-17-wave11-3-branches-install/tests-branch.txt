@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  89 passed (89)
+      Tests  474 passed (474)
+   Start at  18:39:42
+   Duration  23.78s (transform 50%, import 33%, tests 13%, setup 2%, environment 2%)
+
+     Import  |bun| 3212 modules were evaluated 15995 times · 6.87s total, 38% of tracked time
+             ~2.19s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
