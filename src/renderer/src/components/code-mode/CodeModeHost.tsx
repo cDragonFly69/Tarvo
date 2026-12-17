@@ -33,6 +33,7 @@ import {
   type CodeProjectSession
 } from './code-project-session'
 import { projectFiles } from './project-runtime-operations'
+import { bindCodeNavigation } from './code-navigation'
 import { createDocuments } from './openidea-documents'
 import { restoreLayout, persistLayout, type Tool } from './openidea-layout'
 import { useCodeProjectChanges } from './use-code-project-changes'
@@ -79,6 +80,7 @@ function CodeProject({
   const path = active?.input.key
   const error = path ? errors.get(path) : undefined
   useCodeProjectGuards(session, documents)
+  useLayoutEffect(() => (visible ? bindCodeNavigation(documents) : undefined), [visible, documents])
   useLayoutEffect(() => documents.start(), [documents])
   useEffect(
     () =>
@@ -134,7 +136,7 @@ function CodeProject({
     >
       <header
         data-code-titlebar=""
-        className="titlebar shrink-0 gap-2 border-b border-border pr-(--window-controls-width)"
+        className="titlebar-left shrink-0 gap-2 pr-(--window-controls-width)"
       >
         <TitlebarLeftControls
           layout={layout}

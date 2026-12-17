@@ -1,3 +1,4 @@
+import { useCodeNavigation } from '@/components/code-mode/code-navigation'
 import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
 import { useCallback, useRef } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -37,6 +38,7 @@ const CAPTION_RESERVE_WIDTH = `max(${WINDOWS_CAPTION_CONTROLS_WIDTH}px, calc(100
 export function WindowsTitleBar(): React.JSX.Element {
   const t = useTranslate()
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
+  const codeNavigation = useCodeNavigation()
   const canGoBack = useAppStore(canGoBackWorktreeHistory)
   const canGoForward = useAppStore(canGoForwardWorktreeHistory)
   const sidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
@@ -100,8 +102,12 @@ export function WindowsTitleBar(): React.JSX.Element {
               variant="titlebar-navigation"
               size="icon-xs"
               className="[--icon-control-target:1.5rem] size-6"
-              onClick={() => useAppStore.getState().goBackWorktree()}
-              disabled={!canGoBack}
+              onClick={() =>
+                codeNavigation
+                  ? codeNavigation.navigate('back')
+                  : useAppStore.getState().goBackWorktree()
+              }
+              disabled={!(codeNavigation?.canGoBack ?? canGoBack)}
               aria-label={t('auto.App.064bd07810', 'Go back')}
             >
               <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
@@ -118,8 +124,12 @@ export function WindowsTitleBar(): React.JSX.Element {
               variant="titlebar-navigation"
               size="icon-xs"
               className="[--icon-control-target:1.5rem] size-6"
-              onClick={() => useAppStore.getState().goForwardWorktree()}
-              disabled={!canGoForward}
+              onClick={() =>
+                codeNavigation
+                  ? codeNavigation.navigate('forward')
+                  : useAppStore.getState().goForwardWorktree()
+              }
+              disabled={!(codeNavigation?.canGoForward ?? canGoForward)}
               aria-label={t('auto.App.cf9099fe98', 'Go forward')}
             >
               <ChevronRight size={16} strokeWidth={1.5} aria-hidden />

@@ -1,3 +1,4 @@
+import { useCodeNavigation } from '@/components/code-mode/code-navigation'
 import { TOGGLE_QUICK_COMMANDS_MENU_EVENT } from '@/lib/terminal/quick-commands/quick-commands-menu-events'
 import { TOGGLE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
 import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
@@ -113,6 +114,13 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
   unsubs.push(
     window.api.ui.onWorktreeHistoryNavigate((direction) => {
       const store = useAppStore.getState()
+      const code = useCodeNavigation.getState()
+      if (code) {
+        if (store.activeModal === 'none') {
+          runBuiltInOrReplacement(`worktree.history.${direction}`, () => code.navigate(direction))
+        }
+        return
+      }
       // Why: mirror button visibility — worktree history nav is only meaningful in the terminal view, so no-op elsewhere.
       if (store.activeView !== 'terminal' || !canNavigateWorktreeHistory(store)) {
         return
