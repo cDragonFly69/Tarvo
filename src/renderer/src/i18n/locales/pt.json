@@ -24956,7 +24956,7 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Manter aberto",
-        "bannerRunning": "Fecha {{minutes}} min após terminar",
+        "bannerRunning": "Fecha {{seconds}} s após terminar",
         "bannerFinished": "Concluído · fecha em {{countdown}}",
         "bannerFinishedStatus": "Worker concluído · fecha em breve",
         "boundRunning": "Fecha com {{worker}}",

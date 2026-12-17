@@ -1,0 +1,9 @@
+Final gate results (2026-12-17, candidate worktree)
+- node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts <14 affected test files> --maxWorkers=2
+  => 14 files passed, 80 tests passed (see vitest-final.log)
+- node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.node.json --composite false
+  => exit 0
+- node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --composite false
+  => exit 0
+- oxfmt --check <all changed/new files> => exit 0 ("All matched files use the correct format.")
+- oxlint --deny-warnings <all changed/new ts/tsx/mjs files> => exit 0 (no warnings/errors)

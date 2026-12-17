@@ -1,4 +1,4 @@
-import { isWindowVisible } from './window-visibility-interval'
+import { getWindowEngaged, subscribeWindowEngaged } from './window-engagement'
 
 export type WindowVisibilityTimeoutPollerTimer = ReturnType<typeof setTimeout>
 
@@ -41,7 +41,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
 
   const schedulePoll = (remainingMs?: number): void => {
     clearScheduledPoll()
-    if (disposed || !isWindowVisible()) {
+    if (disposed || !getWindowEngaged()) {
       return
     }
     const delayMs = args.getDelayMs()
@@ -55,7 +55,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
   }
 
   function runAndSchedule(trigger: WindowVisibilityPollerTrigger): void {
-    if (disposed || !isWindowVisible()) {
+    if (disposed || !getWindowEngaged()) {
       return
     }
     if (inFlight) {
@@ -97,7 +97,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
   }
 
   const reconcileVisibility = (): void => {
-    if (isWindowVisible()) {
+    if (getWindowEngaged()) {
       const delayMs = args.getDelayMs()
       const elapsedMs = Date.now() - lastRunAt
       if (args.cooldownMs && delayMs !== null && elapsedMs < delayMs) {
@@ -121,6 +121,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
   }
 
   runAndSchedule('install')
+  const unsubscribeEngagement = subscribeWindowEngaged(reconcileFocus)
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('focus', reconcileFocus)
   }
@@ -132,6 +133,7 @@ export function installWindowVisibilityTimeoutPoller(args: {
     disposed = true
     visibilityPending = false
     clearScheduledPoll()
+    unsubscribeEngagement()
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('focus', reconcileFocus)
     }

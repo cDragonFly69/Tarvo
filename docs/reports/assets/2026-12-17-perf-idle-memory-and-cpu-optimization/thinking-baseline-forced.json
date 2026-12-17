@@ -1,0 +1,180 @@
+{
+  "benchmark": "tavro-thinking-motion",
+  "mode": "forced",
+  "root": "/tmp/tavro-baseline-src",
+  "generatedAt": "2026-12-17T07:05:19.202Z",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 14,
+    "loadavg": [
+      31.89,
+      30.55,
+      32.12
+    ],
+    "electron": "45.4.1"
+  },
+  "sparkleClass": "animate-pulse",
+  "sampler": true,
+  "windowState": {
+    "windowInactiveAttribute": false,
+    "visibilityState": "visible"
+  },
+  "animationSummary": {
+    "total": 16,
+    "running": 16,
+    "names": [
+      "pulse",
+      "task-working-shimmer",
+      "live-activity-focus",
+      "live-activity-focus-counter",
+      "worker-dock-dot-wave"
+    ],
+    "targets": [
+      {
+        "tag": "svg",
+        "animationName": "pulse",
+        "timing": "cubic-bezier(0.4, 0, 0.6, 1)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "task-working-shimmer",
+        "timing": "linear",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "live-activity-focus",
+        "timing": "steps(30)",
+        "duration": "2.2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "live-activity-focus-counter",
+        "timing": "steps(30)",
+        "duration": "2.2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "ease-in-out",
+        "duration": "2s",
+        "playState": "running"
+      }
+    ]
+  },
+  "cpuSummary": {
+    "samples": 7,
+    "main": {
+      "count": 7,
+      "mean": 4.8,
+      "median": 1.71,
+      "p95": 22.37,
+      "min": 1.41,
+      "max": 22.37
+    },
+    "renderer": {
+      "count": 7,
+      "mean": 20.44,
+      "median": 17.82,
+      "p95": 36.4,
+      "min": 16.8,
+      "max": 36.4
+    },
+    "gpu": {
+      "count": 7,
+      "mean": 29.91,
+      "median": 26.87,
+      "p95": 60.17,
+      "min": 21.74,
+      "max": 60.17
+    }
+  },
+  "fps": {
+    "frames": 72,
+    "elapsedMs": 3001,
+    "fps": 23.99
+  }
+}

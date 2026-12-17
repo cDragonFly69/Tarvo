@@ -6,6 +6,7 @@ import { translate } from '@/i18n/i18n'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import type { BotTidyUpView } from '../../../../shared/bots/bot-tidy-up'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
 /** While a run is going, how often its end is looked for. */
 const RUNNING_POLL_MS = 5_000
@@ -72,8 +73,10 @@ export function useBotTidyUp(bot: BotRef): BotTidyUpControls {
     if (!running) {
       return
     }
-    const timer = setInterval(() => void load(), RUNNING_POLL_MS)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({
+      run: () => void load(),
+      intervalMs: RUNNING_POLL_MS
+    })
   }, [running, load])
 
   const tidyNow = useCallback(async (): Promise<void> => {

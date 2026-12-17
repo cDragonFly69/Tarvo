@@ -1,0 +1,180 @@
+{
+  "benchmark": "tavro-thinking-motion",
+  "mode": "forced",
+  "root": "/Users/dragonfly/tavro/workspaces/Tavro/perf-idle-memory-and-cpu-optimization",
+  "generatedAt": "2026-12-17T07:01:13.666Z",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 14,
+    "loadavg": [
+      28.1,
+      31.34,
+      32.91
+    ],
+    "electron": "45.4.1"
+  },
+  "sparkleClass": "native-chat-thinking-pulse",
+  "sampler": true,
+  "windowState": {
+    "windowInactiveAttribute": true,
+    "visibilityState": "visible"
+  },
+  "animationSummary": {
+    "total": 16,
+    "running": 16,
+    "names": [
+      "native-chat-thinking-pulse",
+      "task-working-shimmer",
+      "live-activity-focus",
+      "live-activity-focus-counter",
+      "worker-dock-dot-wave"
+    ],
+    "targets": [
+      {
+        "tag": "svg",
+        "animationName": "native-chat-thinking-pulse",
+        "timing": "steps(8)",
+        "duration": "2.2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "task-working-shimmer",
+        "timing": "steps(12)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "live-activity-focus",
+        "timing": "steps(12)",
+        "duration": "2.2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "live-activity-focus-counter",
+        "timing": "steps(12)",
+        "duration": "2.2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      },
+      {
+        "tag": "span",
+        "animationName": "worker-dock-dot-wave",
+        "timing": "steps(8)",
+        "duration": "2s",
+        "playState": "running"
+      }
+    ]
+  },
+  "cpuSummary": {
+    "samples": 6,
+    "main": {
+      "count": 6,
+      "mean": 2.13,
+      "median": 1.96,
+      "p95": 3.21,
+      "min": 1.36,
+      "max": 3.21
+    },
+    "renderer": {
+      "count": 6,
+      "mean": 10.03,
+      "median": 10.22,
+      "p95": 10.82,
+      "min": 8.83,
+      "max": 10.82
+    },
+    "gpu": {
+      "count": 6,
+      "mean": 7.3,
+      "median": 7.58,
+      "p95": 8.38,
+      "min": 5.84,
+      "max": 8.38
+    }
+  },
+  "fps": {
+    "frames": 73,
+    "elapsedMs": 3001,
+    "fps": 24.33
+  }
+}
