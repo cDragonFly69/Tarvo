@@ -75,7 +75,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
         item.getAttribute('data-account-menu-item')
       )
-    ).toEqual(['settings', 'pet', 'environment', 'updates', 'about', 'sign-out'])
+    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about', 'sign-out'])
     expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
       'Preferences'
     )
@@ -126,11 +126,27 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
         item.getAttribute('data-account-menu-item')
       )
-    ).toEqual(['settings', 'pet', 'environment', 'updates', 'about'])
+    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about'])
 
     fireEvent.click(document.querySelector('[data-account-menu-sign-in]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'tavro-account', repoId: null })
+  })
+
+  it('opens AI provider accounts settings from the user menu Add account row', () => {
+    const openSettingsPage = vi.fn()
+    const openSettingsTarget = vi.fn()
+    useAppStore.setState({
+      tavroProfileAuthStatus: { ...SIGNED_IN, state: 'local', cloud: undefined },
+      openSettingsPage,
+      openSettingsTarget
+    } as never)
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
+    fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
+    expect(openSettingsPage).toHaveBeenCalledTimes(1)
+    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
+    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
   it('uses 偏好设置 and 去登录 in the Chinese locale without duplicating the trigger label', async () => {

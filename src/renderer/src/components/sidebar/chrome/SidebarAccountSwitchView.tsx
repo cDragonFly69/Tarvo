@@ -19,6 +19,7 @@ import {
   LOW_QUOTA_THRESHOLD_PERCENT,
   type SidebarAccountListEntry
 } from './sidebar-account-weekly-quota'
+import { SIDEBAR_ADD_ACCOUNT_PROVIDERS } from './sidebar-account-presence'
 
 type Provider = ProviderRateLimits['provider']
 type SwitchProps = {
@@ -36,14 +37,11 @@ type SwitchProps = {
 export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element {
   const t = useTranslate()
   const [collapsedProviders, setCollapsedProviders] = useState<readonly Provider[]>([])
-  const [addProviderSelection, setAddProviderSelection] = useState<Provider | null>(null)
-  const addProvider =
-    addProviderSelection && props.providers.some((p) => p.provider === addProviderSelection)
-      ? addProviderSelection
-      : props.activeProvider
-  const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
-    provider: getProviderDisplayName(addProvider)
-  })
+  const [addChooserOpen, setAddChooserOpen] = useState(false)
+  const visibleProviders = props.providers.filter(
+    ({ provider }) => (props.accountsByProvider[provider]?.length ?? 0) > 0
+  )
+  const addAccountLabel = t('sidebar.accountSwitcher.addShort', 'Add account')
   const refreshLabel = t('t3Usage.source.refresh', 'Refresh usage')
   return (
     <div data-sidebar-account-switch-view="" className="p-3">
@@ -60,10 +58,11 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
                 size="xs"
                 className="shrink-0 whitespace-nowrap"
                 aria-label={addAccountLabel}
-                onClick={() => props.onAddAccount(addProvider)}
+                aria-expanded={addChooserOpen}
+                onClick={() => setAddChooserOpen((open) => !open)}
               >
                 <Plus className="size-3.5" aria-hidden />
-                {t('sidebar.accountSwitcher.addShort', 'Add account')}
+                {addAccountLabel}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
@@ -95,9 +94,40 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
         </div>
       </div>
 
+      {addChooserOpen && (
+        <div
+          data-sidebar-account-add-providers=""
+          className="flex shrink-0 flex-wrap gap-1.5 border-t border-border/60 py-2"
+        >
+          {SIDEBAR_ADD_ACCOUNT_PROVIDERS.map((provider) => {
+            const providerLabel = getProviderDisplayName(provider)
+            return (
+              <Button
+                key={provider}
+                type="button"
+                variant="outline"
+                size="xs"
+                data-add-account-provider={provider}
+                aria-label={t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
+                  provider: providerLabel
+                })}
+                className="gap-1.5"
+                onClick={() => {
+                  setAddChooserOpen(false)
+                  props.onAddAccount(provider)
+                }}
+              >
+                <ProviderIcon provider={provider} size={13} />
+                {providerLabel}
+              </Button>
+            )
+          })}
+        </div>
+      )}
+
       <div className="flex max-h-[min(70vh,520px,calc(var(--radix-popover-content-available-height)-4.5rem))] flex-col overflow-y-auto scrollbar-sleek">
-        {props.providers.length === 0 && <EmptyAccounts />}
-        {props.providers.map(({ provider }) => {
+        {visibleProviders.length === 0 && <EmptyAccounts />}
+        {visibleProviders.map(({ provider }) => {
           const accounts = props.accountsByProvider[provider]
           const current = accounts?.find((entry) => entry.isActive)
           const remaining = current ? resolvePrimaryRemainingPercent(current.rateLimits) : null
@@ -112,7 +142,6 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
                   setCollapsedProviders((current) =>
                     open ? [...current, provider] : current.filter((item) => item !== provider)
                   )
-                  setAddProviderSelection(open ? null : provider)
                 }}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs hover:bg-accent"
               >
