@@ -23,6 +23,7 @@ import { isOmpConversationDirectory } from '../scanners/omp/session-scanner-omp-
 import {
   claudeProjectsRootDirs,
   codexHomeSessionsDir,
+  codexIsolatedHomeSessionsDir,
   ompSessionsRootDirs,
   sessionRootDirs,
   wslHomeSessionDirs
@@ -126,6 +127,7 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     rootDirs: (options, wslHomeDirs) =>
       uniqueCodexSessionsDirs([
         options.codexSessionsDir ?? codexHomeSessionsDir(),
+        codexIsolatedHomeSessionsDir(),
         ...wslHomeSessionDirs('codex', wslHomeDirs),
         ...(options.additionalCodexSessionsDirs ?? [])
       ]),

@@ -18,6 +18,7 @@ import {
   getSystemCodexHomePath,
   resolveTavroManagedCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../../configuration/homes/codex-isolated-home'
 import { resolveHostCodexSessionSourceHome } from '../rollouts/codex-session-source-home'
 
 /** Each account folder in a root, before its ownership is checked (a sync read, so done off main). */
@@ -94,6 +95,7 @@ export async function listHostCodexRolloutHomeSources(
       dirname(codexHomeSessionsDir()),
       getSystemCodexHomePath(),
       resolveHostCodexSessionSourceHome(settings),
+      resolveTavroIsolatedCodexHomePath(),
       resolveTavroManagedCodexHomePath()
     ]),
     accounts: [
@@ -119,6 +121,7 @@ export async function listHostCodexRolloutHomes(
     homes: uniqueHostHomes([
       dirname(codexHomeSessionsDir()),
       getSystemCodexHomePath(),
+      resolveTavroIsolatedCodexHomePath(),
       resolveTavroManagedCodexHomePath(),
       ...ownedAccountHomes(accounts),
       ...configuredAdditionalCodexHomePaths()

@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/file-access/cross-platform-path'
 import { listCodexSessionRolloutFilesIncrementally } from '../rollouts/codex-session-file-listing'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+import { resolveTavroIsolatedCodexHomePath } from '../../configuration/homes/codex-isolated-home'
 
 // Only the dated rollout layout may establish credential provenance.
 const CLAIMED_CODEX_ROLLOUT_TAIL = String.raw`\d{4}/\d{2}/\d{2}/rollout-[^/]+\.jsonl(?:\.zst)?`
@@ -108,7 +109,13 @@ export function trustedCodexResumeHomes(
   systemHomePath: string
 ): string[] {
   // Import-only history sources cannot become CODEX_HOME or bypass account auth.
-  return [systemHomePath, ...runtimeHome.getHostCodexHomePathsForSessionDiscovery()]
+  return [
+    ...new Set([
+      systemHomePath,
+      resolveTavroIsolatedCodexHomePath(),
+      ...runtimeHome.getHostCodexHomePathsForSessionDiscovery()
+    ])
+  ]
 }
 
 export function resolveTrustedCodexSessionResumeHome(args: {

@@ -43,6 +43,9 @@ import {
   getTavroUserDataPath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
+import { prepareTavroIsolatedCodexHomeForLaunch } from '../../configuration/homes/codex-isolated-home'
+import { hasCustomCodexHomeOverrideForLaunch } from '../../configuration/homes/codex-real-home-path'
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { join } from 'node:path'
 import {
   CODEX_OPENAI_HTTP_PROVIDER,
@@ -195,7 +198,15 @@ export function codexStructuredLaunchPart(
     const developerInstructions = await basis.instructions(
       linkedSkillsSection(linkedSkills.projects, [])
     )
-    const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    const candidateCodexHome =
+      accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    // Any launch that would fall into ~/.codex is redirected to Tavro's persistent isolated home.
+    const codexHome =
+      !hasCustomCodexHomeOverrideForLaunch(environment) &&
+      normalizeRuntimePathForComparison(candidateCodexHome) ===
+        normalizeRuntimePathForComparison(getSystemCodexHomePath())
+        ? prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: candidateCodexHome })
+        : candidateCodexHome
     const preferHttp = !configuredProgram && environment?.TAVRO_CODEX_TRANSPORT !== 'websocket'
     const baseArgs = [
       ...prefixArgs,
@@ -285,7 +296,7 @@ export function codexStructuredLaunchPart(
         withSessionMcpToolsEnv(
           {
             ...(ccSwitch?.env ?? environment),
-            ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {})
+            CODEX_HOME: codexHome
           },
           tools
         ),

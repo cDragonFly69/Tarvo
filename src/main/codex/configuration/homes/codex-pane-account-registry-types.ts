@@ -1,4 +1,9 @@
-export type CodexPaneHomeRoute = 'real-home' | 'shared-home' | 'account-home' | 'wsl-home'
+export type CodexPaneHomeRoute =
+  | 'real-home'
+  | 'isolated-home'
+  | 'shared-home'
+  | 'account-home'
+  | 'wsl-home'
 
 export type CodexPaneAccountRecord = {
   /** Spawn selection lane: host or wsl:<distro>. */

@@ -1,0 +1,8 @@
+$ node_modules/.bin/oxfmt --check <changed TS and docs files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 31 files using 14 threads.
+OXFMT_EXIT:0
+$ node_modules/.bin/oxlint --deny-warnings <changed TS files>
+OXLINT_EXIT:0

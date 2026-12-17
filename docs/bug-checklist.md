@@ -975,3 +975,30 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 属性探测必须同时保留 `stat` 与 `ls -ldn` 回退；解析权限串时只允许剥离末尾单个 SELinux `.`，必须保留并拒绝 `+` 扩展 ACL 权限串，不得用 `substr($1,1,10)` 截断吞掉 ACL 标记；解析前需关闭路径名展开（`set -f`）并在解析后恢复。
   - 全部候选失败时必须 fail-closed，诊断只输出固定候选标签和类型/模式/属主，不得把完整 SSH 命令或真实用户目录写入日志。
   - 新增回退根时同步更新 `tavrodFallbackHome` 与启动/状态目录路径推断，避免远端上下文选中了新目录但 detached 启动没有传入 `HOME`。
+
+---
+
+## 十七、Codex 会话隔离与多账号安全（Codex Session Isolation）
+
+### BUG-054：Tavro 启动的 Codex 会话仍落盘到 `~/.codex/sessions/` 并污染官方 Codex App
+
+- **状态**：已修复
+- **分类**：Codex 会话隔离 / 系统默认账号 / 会话历史恢复 / 符号链接安全
+- **关联**：[BUG-018](#bug-018codex-后台辅助会话写入-codexsessions-且-tavro-project-context--污染官方-codex-app-侧边栏标题)
+- **现象**：选择默认系统账号（`account:system`）时，Tavro 普通项目/文件夹 Codex 聊天、Bot 主会话与 Bot 派发 Codex Worker、结构化会话、终端启动以及标题/提交信息等非交互调用均以 `~/.codex` 作为 `CODEX_HOME`；所有新建会话写入 `~/.codex/sessions/`，会直接出现在官方 Codex Desktop 侧边栏中，同时与官方 Codex App 的 SQLite state 和 history 争用同一目录。
+- **根因**：
+  1. 运行时服务 `CodexRuntimeHomeService.prepareForCodexLaunch` 对 `isHostSystemDefaultRealHomeSelected()` 直接返回 `null`，`resolveHostCodexHomePathForLaunchReadOnly`、配额探测与结构化账号目录解析也把系统默认账号映射到 `getSystemCodexHomePath()`，导致所有未指定独立托管账号的 Codex 启动都不注入 Tavro 自己的 `CODEX_HOME`。
+  2. 结构化会话启动层在缺少账号准备结果时直接回落到 `environment.CODEX_HOME || getSystemCodexHomePath()`，且环境变量仅在账号目录非空时注入 `CODEX_HOME`；旧记录或绕过账号准备时仍会落到 `~/.codex`。
+  3. 会话扫描器、文件解析器、使用量扫描、清理与历史恢复链路只覆盖 `~/.codex`、托管账号目录与旧共享镜像目录；若只改启动而不纳入扫描与 resume，重启后或旧会话恢复会丢失或重新写回 `~/.codex`。旧会话恢复路径还使用硬链接，会在恢复后把新写入传播回 `~/.codex/sessions/`。
+- **修复方案**：
+  - 新增 `src/main/codex/configuration/homes/codex-isolated-home.ts`、`codex-isolated-home-sync.ts` 与 `codex-isolated-home-files.ts`：在 `userData/codex-home` 建立权限 `0700` 的持久化隔离 `CODEX_HOME`，拒绝被符号链接替换，启动时清理 `sessions`、`archived_sessions`、`history.jsonl`、`rollout-migrations` 与 SQLite state 等禁止条目上的符号链接。
+  - 同步共享用户配置与资源：复制 `auth.json`（`0600`，仅接受常规文件，不跟随符号链接）、`config.toml`、`version.json`，并通过现有资源同步窄名单链接 `skills`、`hooks`、`plugins`、`AGENTS.md` 等；同步状态仅记录 SHA-256 摘要，不保存凭据明文，也不写日志。隔离副本的合法同身份且更新的 token 刷新经原子替换写回 `~/.codex/auth.json`，格式非法或身份不匹配的副本绝不覆盖原始 `auth.json`。
+  - 系统默认账号的启动、只读启动目录解析、配额探测与只读 app-server 准备统一返回隔离目录；禁止把系统默认会话回填到 `~/.codex/sessions/`（`isHostSystemDefaultSessionMigrationEligible` 返回 false，迁移启动入口返回 null）；保留自定义 `CODEX_HOME`/`TAVRO_CODEX_HOME` 与独立托管账号目录的原有路由。
+  - 结构化启动层在账号目录为空或旧记录仍指向 `~/.codex` 时强制重定向到隔离目录，并始终注入 `CODEX_HOME`；系统默认账号种类识别为 `system`；PTY 面板新增 `isolated-home` 路由，区分旧 `real-home` 遗留面板与隔离启动面板。
+  - 会话扫描根、解析器、使用量统计、历史清理、CLI 会话候选与可信恢复目录均纳入隔离目录，同时保留 `~/.codex` 旧历史只读扫描；旧会话恢复通过 `codex-isolated-session-resume.ts` 与 `codex-resume-rollout-install.ts` 把 rollout 复制进隔离 `sessions/`（不硬链接），终端恢复、结构化恢复与历史采纳均改写到隔离目录，原 `~/.codex` 历史保持可读且不被修改。
+- **回归测试**：`src/main/codex/configuration/homes/codex-isolated-home.test.ts` 与 `codex-isolated-session-launch.test.ts`（8 项，覆盖系统默认启动返回隔离目录且权限 `0700`、共享 auth/config/version/skills/AGENTS、绝不复制或软链 sessions/history/SQLite、合法 token 刷新写回与损坏 auth 保护、禁止 session 符号链接与符号链接 home 拒绝、普通 Codex 与 Bot Worker 启动注入隔离 `CODEX_HOME`、旧记录强制隔离、扫描器发现隔离与 `~/.codex` 历史并解析恢复、旧会话复制而非硬链接恢复）；相关 9 个测试文件 55 项全部通过。
+- **永久防回归约束与重构注意事项**：
+  - 以后任何新增或调整的本地 Codex 启动入口（PTY、结构化聊天、Bot 主会话、Bot Worker、自动化、文本生成、配额/目录探测、标题与后台任务）只要未指定独立托管账号，一律必须注入 Tavro 持久化隔离 `CODEX_HOME`，禁止向 `~/.codex/sessions/` 落盘、硬链接或回填，禁止热恢复/迁移时把会话写回 `~/.codex`。
+  - 隔离目录与 `~/.codex` 的共享只允许认证与用户资源，严禁以软链接、目录联接、硬链接或复制方式把 `sessions/`、`archived_sessions/`、`history.jsonl`、`rollout-migrations/`、`state*.sqlite*`、日志或临时目录引入隔离目录；共享写入前必须检查目标路径为真实目录、目标文件不是符号链接，禁止跟随符号链接穿越。
+  - 历史扫描与恢复链路必须同时注册隔离目录与旧 `~/.codex` 目录；恢复旧会话只能把 rollout 复制到隔离目录（复制产物必须与源 inode 独立），绝不可直接以 `CODEX_HOME=~/.codex` 启动或通过硬链接让新写入回写原目录。
+  - 凭据同步不得在日志、状态文件或错误信息中输出 `auth.json` 明文；只允许在内容合法、身份一致且刷新时间更新时原子写回，任何解析或写入冲突必须保持原 `auth.json` 不变。

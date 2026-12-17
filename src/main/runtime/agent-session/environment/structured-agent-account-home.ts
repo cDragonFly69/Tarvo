@@ -8,6 +8,7 @@ import {
   resolveTavroManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../../codex/configuration/homes/codex-home-paths'
+import { resolveTavroIsolatedCodexHomePath } from '../../../codex/configuration/homes/codex-isolated-home'
 import { resolveAbsoluteDirOverride } from '../../../../shared/file-access/absolute-dir-override'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -87,7 +88,7 @@ export function resolveStructuredCodexAccountKind(
   ) {
     return 'managed'
   }
-  if (same(getSystemCodexHomePath())) {
+  if (same(getSystemCodexHomePath()) || same(resolveTavroIsolatedCodexHomePath())) {
     return 'system'
   }
   if (same(resolveTavroManagedCodexHomePath())) {
