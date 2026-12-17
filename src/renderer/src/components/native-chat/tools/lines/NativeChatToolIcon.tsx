@@ -1,6 +1,6 @@
 import {
   Bot,
-  Brain,
+  Sparkles,
   Eye,
   Folder,
   Globe,
@@ -32,7 +32,7 @@ const NATIVE_CHAT_TOOL_GLYPHS: Record<NativeChatToolIconName, LucideIcon> = {
   'list-checks': ListChecks,
   wrench: Wrench,
   'message-square-more': MessageSquareMore,
-  brain: Brain
+  brain: Sparkles
 }
 
 /** Use the same fixed glyph slot for known and unknown categories to align rows. */

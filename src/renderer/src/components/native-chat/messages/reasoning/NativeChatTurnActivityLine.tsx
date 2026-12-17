@@ -1,3 +1,4 @@
+import { ThinkingIcon } from './NativeChatThinkingGlyph'
 import {
   NativeChatHeldTextSessionContext,
   NativeChatReplyRevealsContext,
@@ -6,7 +7,7 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useId, useMemo } from 'react'
-import { Brain, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -242,10 +243,10 @@ export function NativeChatTurnActivityLine({
         aria-live="polite"
         aria-atomic="true"
       >
-        <span className="flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint">
-          <Brain aria-hidden className="size-3.5" />
+        <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
+          <ThinkingIcon />
         </span>
-        <span id={labelId} className="min-w-0 truncate font-normal">
+        <span id={labelId} className="min-w-0 truncate">
           {line.stopping ? (
             displayLabel
           ) : (
@@ -254,7 +255,9 @@ export function NativeChatTurnActivityLine({
               <ActivityShimmerOverlay>{displayLabel}</ActivityShimmerOverlay>
             </span>
           )}
-          {durationLabel ? <span className="ml-1 tabular-nums">· {durationLabel}</span> : null}
+          {durationLabel ? (
+            <span className="ml-1 font-normal text-chat-time tabular-nums">· {durationLabel}</span>
+          ) : null}
         </span>
         {reasoning ? (
           <>

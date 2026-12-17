@@ -129,7 +129,7 @@ export function NativeChatAssistantMessageRow({
                 ? thinkingStyle === 'gemini'
                   ? 'text-chat-foreground'
                   : 'native-chat-progress-prose text-chat-foreground-faint'
-                : 'text-chat-foreground-strong')
+                : 'font-medium text-chat-foreground-strong')
           )}
         >
           <NativeChatPacedMarkdown

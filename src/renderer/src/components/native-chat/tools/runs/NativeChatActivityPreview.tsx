@@ -1,5 +1,6 @@
+import { NativeChatSparkleGlyph } from '../../messages/reasoning/NativeChatSparkleGlyph'
 import { useEffect, useState, type ReactElement } from 'react'
-import { Brain, Terminal } from 'lucide-react'
+import { Terminal } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { cn } from '@/lib/class-names'
@@ -106,7 +107,7 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
         className="flex min-h-4 min-w-0 items-center gap-1.5"
         data-native-chat-activity-preview-row="thought"
       >
-        <Brain aria-hidden className="size-3.5 shrink-0 text-chat-foreground-faint" />
+        <NativeChatSparkleGlyph className="size-4 shrink-0 text-chat-foreground-faint" />
         <span className="min-w-0 truncate text-chat-preview text-chat-foreground-faint">
           {entry.text}
         </span>
@@ -118,14 +119,14 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
   const verb = label?.verb ? nativeChatToolRowVerb(label.verb, t) : null
   const target = label?.target ?? view.resultPreview
   const icon = label?.command ? (
-    <Terminal aria-hidden className="size-3.5 shrink-0 text-chat-foreground-faint" />
+    <Terminal aria-hidden className="size-4 shrink-0 text-chat-foreground-faint" />
   ) : (
     <NativeChatToolRunIcon
       iconName={nativeChatToolCategoryIconName(
         nativeChatToolCategory(entry.block.name, entry.block.mcpIdentity, entry.block.input)
       )}
       className="size-4 shrink-0 text-chat-foreground-faint"
-      glyphClassName="size-3"
+      glyphClassName="size-3.5"
     />
   )
   return (

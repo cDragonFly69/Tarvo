@@ -1,5 +1,6 @@
+import { ThinkingIcon } from './NativeChatThinkingGlyph'
 import { createContext, useContext } from 'react'
-import { Brain, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { ActivityShimmerOverlay } from '../../tools/runs/WorkLog'
 export const ThinkingVisibleContext = createContext(true)
 export function NativeChatThinkingMotion({
@@ -12,7 +13,7 @@ export function NativeChatThinkingMotion({
   const visible = useContext(ThinkingVisibleContext)
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 text-chat-foreground-faint">
-      <Brain aria-hidden className="size-3.5 shrink-0" />
+      <ThinkingIcon />
       <span className="relative truncate">
         {label}
         {visible && <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay>}
