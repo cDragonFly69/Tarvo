@@ -11,13 +11,13 @@ The native chat uses these steps and no others. Never write an arbitrary size (`
 | `text-sm`           | 14px    | Message prose, expanded reasoning, card titles and bodies, the composer               |
 | `text-chat-summary` | 13px    | Activity summary rows: tool-run headers and the live thinking line, always one weight |
 | `text-xs`           | 12px    | Labels, timestamps, counters, secondary lines under a row                             |
-| `text-chat-preview` | 12px    | Activity preview rows (thoughts, tool reads) and expanded tool-line rows              |
-| `text-chat-command` | 11.5px  | Mono commands, tool targets and row durations inside activity details                 |
+| `text-chat-preview` | 12.5px  | Activity preview rows (thoughts, tool reads) and expanded tool-line rows              |
+| `text-chat-command` | 12px    | Mono commands, tool targets and row durations inside activity details                 |
 | `text-2xs`          | 11px    | Captions, attribution, uppercase category labels                                      |
 | `text-3xs`          | 10px    | Badges and mono pills                                                                 |
-| `text-chat-code`    | 12px    | Code blocks, diffs, commands and tool output                                          |
+| `text-chat-code`    | 12px    | Code blocks, diffs and tool output                                                    |
 
-The chat root (`.native-chat-appearance`) redefines these steps from the Text size setting, so every tier scales together; `text-chat-code` follows the Code text size setting. `text-sm` is the Text size itself, matching T3 Code's `text-sm leading-relaxed` (14px, 1.625 line height, 23px at the default) for prose and list items. The activity tiers stay one step under prose at the same scale: summary 13px, preview 12px, command 11.5px. Smaller steps, spacing, icons, padding and row heights follow the UI size. Explicit user font sizes remain unchanged.
+The chat root (`.native-chat-appearance`) redefines these steps from the Text size setting, so every tier scales together; `text-chat-code` follows the Code text size setting. `text-sm` is the Text size itself (14px, line height 23px / 1.65) for prose and list items. The activity tiers stay close in size and separate by weight, tracking and muted tone: summary 13px / 19px, preview 12.5px / 18.5px, command 12px / 17.5px. Inline code stays relative to its sentence at `0.88em` (about 12.3px at 14px). The chat stack prefers SF Pro Text, -apple-system and PingFang SC, renders antialiased with `text-rendering: optimizeLegibility`, and tracks prose at `-0.011em`, headings `-0.015em` and activity summaries `-0.005em`. Smaller steps, spacing, icons, padding and row heights follow the UI size. Explicit user font sizes remain unchanged.
 
 - Use spacing-scale utilities (`size-3.5`, `min-h-6.5`, `pl-3.25`), not pixel lengths (`min-h-[26px]`), or the element stays fixed while the rest scales.
 - Size an element with one of these utilities only: a CSS rule that sets `font-size` outside a layer silently overrides them.

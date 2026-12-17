@@ -1,9 +1,9 @@
 /* Text steps are ratios of the text size setting, so the tiers scale together. */
 .native-chat-appearance {
-  /* T3 Code text-sm (14px) with leading-relaxed (1.625); Orca uses the same 14px prose. */
+  /* SF Pro Text 14px prose with 1.65 line height (23px default); Orca uses the same 14px prose. */
   --text-sm: var(--chat-font-size, 0.875rem);
   /* Prose and list items share the line height resolved from text size. */
-  --text-sm--line-height: var(--chat-line-height, 1.625);
+  --text-sm--line-height: var(--chat-line-height, 1.65);
   /* Labels and controls follow the chat's 12-20 range even when message text follows the terminal. */
   --chat-ui-size: var(--chat-ui-font-size, var(--text-sm));
   --text-xs: min(var(--text-sm), calc(var(--chat-ui-size) * 12 / 14));
@@ -11,21 +11,36 @@
   /* Floored so badges stay legible at the smallest setting. */
   --text-3xs: max(9px, calc(var(--chat-ui-size) * 10 / 14));
   --text-chat-code: var(--chat-code-font-size, 0.75rem);
-  /* Activity tiers: summary, live preview, and mono commands stay under prose. */
+  /* Activity tiers: 13px summary, 12.5px preview, 12px mono command stay under prose. */
   --text-chat-summary: min(var(--text-sm), calc(var(--chat-ui-size) * 13 / 14));
-  --text-chat-preview: min(var(--text-sm), calc(var(--chat-ui-size) * 12 / 14));
-  --text-chat-command: min(var(--text-sm), calc(var(--chat-ui-size) * 11.5 / 14));
+  --text-chat-preview: min(var(--text-sm), calc(var(--chat-ui-size) * 12.5 / 14));
+  --text-chat-command: min(var(--text-sm), calc(var(--chat-ui-size) * 12 / 14));
   --ring: var(--chat-focus-ring);
   /* Icons, gaps and row heights scale with the UI text. */
   --spacing: calc(var(--chat-ui-size) / 3.5);
   --tavro-pane-title-height: calc(var(--spacing) * 8);
   font-family: var(--chat-font-family, var(--font-sans));
+  /* Claude Sans / Codex-style precision rendering for mixed Latin and CJK text. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   letter-spacing: 0;
+}
+
+/* Activity summary rows share T3 Code's restrained tracking across every label. */
+.native-chat-appearance [data-native-chat-activity-summary] {
+  letter-spacing: -0.005em;
+  text-rendering: optimizeLegibility;
+}
+
+/* Buttons reset text-rendering in Chromium; keep tool details on the chat root's legibility mode. */
+.native-chat-appearance [data-native-chat-tool-line] {
+  text-rendering: optimizeLegibility;
 }
 
 /* Message prose (paragraphs, lists, quotes) follows Line height without stretching UI chrome. */
 .native-chat-appearance .native-chat-markdown.text-sm {
-  line-height: var(--chat-prose-line-height, var(--chat-line-height, 1.625));
+  line-height: var(--chat-prose-line-height, var(--chat-line-height, 1.65));
 }
 
 .native-chat-markdown pre {

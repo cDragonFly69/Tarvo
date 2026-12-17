@@ -2,7 +2,7 @@
 
 ## 2026-12-17 聊天排版对齐 T3 Code 与 Orca
 
-对照 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）的 `apps/web/src/index.css`、`apps/web/src/components/ChatMarkdown.tsx`、`apps/web/src/components/chat/WorkLog.tsx` 与 `TimelineWorkGroupRows.tsx`，以及 Orca `7803a6c4e23f815aa872e7a849497baf8b45993c`（MIT）的 `native-chat-appearance.css`、`native-chat-markdown.css` 和 `NativeChatTurnActivityLine.tsx`，复用 14px `text-sm` 正文、1.625 行高、0.85em 行内代码与 13/12/11.5px 活动流阶梯，适配至 `src/renderer/src/assets/main.css`、`native-chat-appearance.css`、`native-chat-markdown.css` 及聊天活动流组件。两份上游许可沿用仓内 `resources/licenses/t3-code/LICENSE` 与既有 Orca 声明；完整来源与改动范围见[交付报告](reports/2026-12-17-chat-typography-t3code-orca-reuse.md)。
+对照 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）的 `apps/web/src/index.css`、`apps/web/src/components/ChatMarkdown.tsx`、`apps/web/src/components/chat/WorkLog.tsx` 与 `TimelineWorkGroupRows.tsx`，以及 Orca `7803a6c4e23f815aa872e7a849497baf8b45993c`（MIT）的 `native-chat-appearance.css`、`native-chat-markdown.css` 和 `NativeChatTurnActivityLine.tsx`，复用 14px `text-sm` 正文、行内代码相对句子缩放、单字重活动流摘要与配色体系；按主人审阅的方案 B 进一步采用 SF Pro Text / PingFang SC 精工无衬线栈、14/13/12.5/12px 紧凑阶梯、0.88em 行内代码与暖炭黑前景，适配至 `src/renderer/src/assets/main.css`、`native-chat-appearance.css`、`native-chat-markdown.css` 及聊天活动流组件。两份上游许可沿用仓内 `resources/licenses/t3-code/LICENSE` 与既有 Orca 声明；完整来源与改动范围见[交付报告](reports/2026-12-17-chat-typography-t3code-orca-reuse.md)。
 
 ## 2026-12-17 TCode 编辑器与数据库
 
