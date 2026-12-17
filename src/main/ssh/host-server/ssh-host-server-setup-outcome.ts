@@ -1,5 +1,6 @@
 /** How a managed-server setup that did not finish ends: with SSH's own reason, or as an unserved status. */
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { startSpan } from '../../observability/tracer'
 import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
@@ -20,7 +21,6 @@ export function setupFailed(
   error: unknown,
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
-  console.warn('[ssh] Managed Tavro server setup failed:', error)
   reportHostServerSetupError(deps.report, target, trace, error)
   if (isSshSessionStartFailure(error)) {
     return sshSessionStartFailed(target, deps, empty, error)
@@ -54,7 +54,6 @@ export function deferred(
   result: { code: string; reason: string },
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
-  console.warn(`[ssh] Managed Tavro server setup deferred (${result.code}):`, result.reason)
   const unavailable = classifyTavrodHostUnavailable({ code: result.code })
   return unfinished(target, deps, unavailable, empty, 'deferred', {
     detail: result.reason,
@@ -71,6 +70,9 @@ async function unfinished(
   reason: 'deferred' | 'failed' | 'refused',
   failure: SetupFailure
 ): Promise<HostServerOnConnectResult> {
+  const detail = boundedDetail(failure.detail)
+  startSpan('ssh.managed-server.setup', { attributes: { reason, code: failure.code } }).fail(detail)
+  console.warn('[ssh] Managed Tavro server setup', reason, detail)
   try {
     await (empty ? deps.abandonDeploy(target) : deps.abandonConversion(target))
   } catch (error) {
@@ -84,7 +86,7 @@ async function unfinished(
     return {
       route: 'unserved',
       reason,
-      detail: boundedDetail(failure.detail),
+      detail,
       ...(failure.code ? { code: failure.code } : {}),
       ...(failure.contactLost ? { contactLost: true as const } : {}),
       ...(failure.nodeDownloadBlocked ? { nodeDownloadBlocked: failure.nodeDownloadBlocked } : {}),

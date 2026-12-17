@@ -3,13 +3,17 @@ import {
   TavrodStdioBridgeUnavailableError
 } from '../../tavrod/diagnostics/tavrod-host-unavailable'
 import { resolveTavrodRemoteContext } from '../install/tavrod-remote-context'
+import { TAVROD_LINUX_HOME } from '../host-state/tavrod-linux-home'
 import { tavrodWindowsHomeOpCommand } from '../install/tavrod-remote-windows-node'
 import {
   tavrodBashStdioBridgeCommand,
   tavrodPosixStdioBridgeCommand,
   type TavrodStdioBridgeMode
 } from './tavrod-stdio-bridge-script'
-import { TavrodStdioBridgeDecoder, type TavrodStdioBridgeSignal } from './tavrod-stdio-bridge-stream'
+import {
+  TavrodStdioBridgeDecoder,
+  type TavrodStdioBridgeSignal
+} from './tavrod-stdio-bridge-stream'
 import { isWslTavrodHostTarget, type TavrodHostTransport } from '../install/tavrod-host-transport'
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
@@ -39,7 +43,12 @@ export async function resolveTavrodStdioBridge(
     throw new TavrodHostUnsupportedError('Tavro’s server doesn’t support this SSH host’s platform.')
   }
   if (!isWindowsRemoteHost(host)) {
-    return { command: tavrodPosixStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }
+    const command = tavrodPosixStdioBridgeCommand(port)
+    return {
+      command: host.os === 'linux' ? `${TAVROD_LINUX_HOME} ${command}` : command,
+      mode: 'raw',
+      wrapCommand: true
+    }
   }
   const target = conn.getTarget()
   // Stage this client's pinned node.exe/script because app updates may change them.
