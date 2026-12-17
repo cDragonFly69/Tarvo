@@ -233,7 +233,7 @@ export function NativeChatTurnActivityLine({
       {/* Keep one live region so label changes announce; overlay its trigger and place reasoning outside it. */}
       <div
         className={cn(
-          'group/reasoning relative flex min-h-7 min-w-0 items-center gap-2 rounded-md px-1 text-sm leading-relaxed text-chat-foreground-faint transition-colors',
+          'group/reasoning relative flex min-h-6 min-w-0 items-center gap-2 rounded-md px-1 text-chat-summary text-chat-foreground-faint transition-colors',
           reasoning && 'hover:bg-accent/20'
         )}
         data-native-chat-turn-activity="true"
@@ -245,7 +245,7 @@ export function NativeChatTurnActivityLine({
         <span className="flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint">
           <Brain aria-hidden className="size-3.5" />
         </span>
-        <span id={labelId} className="min-w-0 truncate text-sm font-medium">
+        <span id={labelId} className="min-w-0 truncate font-normal">
           {line.stopping ? (
             displayLabel
           ) : (
@@ -254,9 +254,7 @@ export function NativeChatTurnActivityLine({
               <ActivityShimmerOverlay>{displayLabel}</ActivityShimmerOverlay>
             </span>
           )}
-          {durationLabel ? (
-            <span className="ml-1 text-sm font-normal tabular-nums">· {durationLabel}</span>
-          ) : null}
+          {durationLabel ? <span className="ml-1 tabular-nums">· {durationLabel}</span> : null}
         </span>
         {reasoning ? (
           <>
