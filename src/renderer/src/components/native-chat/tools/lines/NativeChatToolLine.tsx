@@ -266,7 +266,7 @@ export function NativeChatToolLine({
               icon={
                 <FileLanguageIcon
                   filePath={label.filePath}
-                  className="size-3 shrink-0 opacity-80"
+                  className="size-3 shrink-0 text-muted-foreground transition-colors group-hover/tool-line:text-foreground"
                 />
               }
             />

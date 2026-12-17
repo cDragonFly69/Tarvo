@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { NativeChatLinkClickContext } from '../links/actions/native-chat-link-click-context'
 import { NativeChatAgentContext } from '../native-chat-agent-context'
+import { NativeChatToolFilePill } from '../tools/lines/NativeChatToolFileTarget'
 import { NativeChatMarkdown } from './NativeChatMarkdown'
 
 afterEach(cleanup)
@@ -44,4 +45,20 @@ it('keeps antigravity file pills marked as file links without underline', () => 
   expect(anchors).toHaveLength(2)
   expect(anchors.every((anchor) => anchor.hasAttribute('data-native-chat-file-link'))).toBe(true)
   expect(container.querySelectorAll('[data-antigravity-file-pill]')).toHaveLength(2)
+})
+
+it('keeps muted tool file targets distinct from deep-blue markdown links', () => {
+  const open = vi.fn()
+  const { container } = render(
+    <NativeChatLinkClickContext.Provider value={open}>
+      <NativeChatToolFilePill path="/repo/deploy.sh" label="deploy.sh" />
+      <NativeChatMarkdown variant="document" content="[spec.md](/repo/spec.md)" />
+    </NativeChatLinkClickContext.Provider>
+  )
+  const markdownLink = container.querySelector('a[data-native-chat-file-link]')
+  expect(markdownLink).not.toBeNull()
+  expect(markdownLink?.className).not.toContain('text-muted-foreground')
+  const toolLink = container.querySelector('[role="link"][data-native-chat-file-link]')
+  expect(toolLink?.className).toContain('text-muted-foreground')
+  expect(toolLink?.className).not.toContain('text-chat-foreground')
 })
