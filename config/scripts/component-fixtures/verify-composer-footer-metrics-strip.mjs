@@ -32,7 +32,6 @@ try {
         {
           machine: 'DragonFly的MacBook Pro',
           name: 'Tavro',
-          title: '/preview/Tavro · main',
           tooltipPath: '/preview/Tavro',
           tooltipBranch: 'main'
         }
@@ -43,7 +42,6 @@ try {
         {
           machine: 'DragonFly的MacBook Pro',
           name: 'notes',
-          title: '/preview/notes',
           tooltipPath: '/preview/notes',
           tooltipBranch: null
         }
@@ -54,7 +52,6 @@ try {
         {
           machine: 'DragonFly的MacBook Pro',
           name: 'Tavro',
-          title: '/preview/Tavro · main',
           tooltipPath: '/preview/Tavro',
           tooltipBranch: 'main',
           truncatesMachine: true
@@ -126,7 +123,7 @@ try {
             identity: {
               count: identities.length,
               text: identityLabel?.textContent ?? null,
-              title: identity?.getAttribute('title') ?? null,
+              nativeTitle: identity?.getAttribute('title') ?? null,
               branchButtonPresent: Boolean(footer.querySelector('[aria-label^="Switch branch:"]')),
               withinFooter: Boolean(identityBox) && identityBox.right <= footerBox.right + 1
             },
@@ -179,7 +176,7 @@ try {
       assert.equal(metrics.machine.withinFooter, true)
       assert.equal(metrics.identity.count, 1)
       assert.equal(metrics.identity.text, expected.name)
-      assert.equal(metrics.identity.title, expected.title)
+      assert.equal(metrics.identity.nativeTitle, null)
       assert.equal(metrics.identity.branchButtonPresent, false)
       assert.equal(metrics.identity.withinFooter, true)
       assert.equal(metrics.labels.includes(expected.name), true)

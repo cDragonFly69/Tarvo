@@ -21964,10 +21964,8 @@
       "composerWorkspace": {
         "copyFailed": "複製失敗",
         "copyProjectFolder": "複製專案資料夾路徑",
-        "copyIdentity": "複製 {{value0}}",
         "detachedCommit": "提交 {{head}}（非分支）",
         "mainCheckout": "主要工作副本",
-        "turnWorking": "此聊天的代理正在工作。請在其回合結束後再切換分支。",
         "worktree": "工作樹"
       },
       "creationChatNotOpened": "你的工作樹已就緒，但無法開啟聊天。請重試，以帶著你的訊息開啟聊天。",

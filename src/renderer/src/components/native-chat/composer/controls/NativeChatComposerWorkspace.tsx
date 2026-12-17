@@ -27,7 +27,6 @@ type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
-  isWorking?: boolean
   contextUsage?: NativeChatContextUsageSummary | null
   /** Render only the context ring in the footer (edit and launch prompt modes). */
   ring?: boolean
@@ -97,13 +96,14 @@ function NativeChatComposerWorkspaceMetrics({
   }
   const projectFolderName = path ? basename(path) || path : undefined
   const workspaceLabel = projectFolderName ?? identityLabel
-  const workspaceLocation = path ?? projectFolderName
-  const workspaceTitle =
-    identity?.kind === 'branch'
-      ? [workspaceLocation, identity.branchName].filter(Boolean).join(' · ')
-      : identity
-        ? [workspaceLocation, identity.tooltip].filter(Boolean).join(' · ')
-        : workspaceLocation
+  const workspaceLocation = path || projectFolderName
+  const workspaceCopyValue =
+    path ||
+    (identity?.kind === 'branch'
+      ? identity.branchName
+      : identity?.kind === 'detached'
+        ? (head ?? identity.shortHead)
+        : undefined)
 
   return (
     <div
@@ -136,13 +136,12 @@ function NativeChatComposerWorkspaceMetrics({
                 data-project-folder-indicator=""
                 size="xs"
                 className={`h-6 min-w-0 max-w-64 justify-start ${workspaceLabel.length > 16 ? 'shrink' : 'shrink-0'}`}
-                title={workspaceTitle}
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
                 )}
                 aria-description={kindDescription}
-                onClick={() => void copyValue(path ?? identityLabel)}
+                onClick={() => void copyValue(workspaceCopyValue)}
               >
                 <Folder className="size-3 shrink-0 opacity-70" aria-hidden />
                 <span className={`${FOOTER_TEXT} font-mono`}>{workspaceLabel}</span>

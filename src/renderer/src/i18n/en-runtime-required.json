@@ -3855,9 +3855,7 @@
   },
   "sidebar": {
     "accountQuota": {
-      "monthlyLabel": "Mo",
-      "shortLabel": "5h",
-      "weeklyLabel": "Wk"
+      "monthlyLabel": "Mo"
     },
     "accountSwitcher": {
       "active": "Active",

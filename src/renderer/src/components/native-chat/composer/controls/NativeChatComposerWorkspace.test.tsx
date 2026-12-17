@@ -75,7 +75,7 @@ afterEach(() => {
 
 function renderWorkspace() {
   return render(
-    <TooltipProvider>
+    <TooltipProvider delayDuration={0}>
       <NativeChatComposerWorkspace
         terminalTabId="tab-1"
         contextUsage={contextUsage}
@@ -90,7 +90,7 @@ function renderWorkspace() {
 }
 
 describe('NativeChatComposerWorkspace micro-metrics row', () => {
-  it('shows host, one merged workspace name, cache and speed together in one row', () => {
+  it('shows host, one merged workspace name, cache and speed together in one row', async () => {
     renderWorkspace()
 
     expect(
@@ -102,11 +102,14 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(screen.getByText('Build Mac')).toBeTruthy()
     const identity = screen.getByRole('button', { name: 'Copy project folder path' })
     expect(identity.textContent?.trim()).toBe('Tavro')
-    expect(identity.getAttribute('title')).toBe('/srv/Tavro · main')
+    expect(identity.hasAttribute('title')).toBe(false)
     expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Copy main' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Switch branch/ })).toBeNull()
     expect(screen.queryByText('main')).toBeNull()
+    fireEvent.pointerMove(identity, { pointerType: 'mouse' })
+    expect(await screen.findByText('/srv/Tavro')).toBeTruthy()
+    expect(screen.getByText('main')).toBeTruthy()
     expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
     expect(screen.getByText('68.4 tok/s')).toBeTruthy()
   })
@@ -136,7 +139,7 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     ).toBe('Tavro')
   })
 
-  it('shows only the folder name with its path on hover for plain folders', () => {
+  it('shows only the folder name with its path on hover for plain folders', async () => {
     workspace.value = {
       worktreeId: 'worktree-folder',
       repoId: 'repo-folder',
@@ -151,9 +154,12 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
 
     const identity = screen.getByRole('button', { name: 'Copy project folder path' })
     expect(identity.textContent?.trim()).toBe('notes')
-    expect(identity.getAttribute('title')).toBe('/Users/dragonfly/notes')
+    expect(identity.hasAttribute('title')).toBe(false)
     expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: /Copy |Switch branch/ })).toBe(identity)
+    expect(screen.queryByText('/Users/dragonfly/notes')).toBeNull()
+    fireEvent.pointerMove(identity, { pointerType: 'mouse' })
+    expect(await screen.findByText('/Users/dragonfly/notes')).toBeTruthy()
   })
 
   it('keeps the context ring visible alone when only the context footer is shown', () => {
@@ -209,5 +215,27 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
       await Promise.resolve()
     })
     expect(writeClipboardText).toHaveBeenLastCalledWith('/srv/Tavro')
+  })
+
+  it('copies the commit hash when a detached workspace has no folder path', async () => {
+    workspace.value = {
+      worktreeId: 'worktree-detached',
+      repoId: 'repo-detached',
+      hostId: 'local',
+      machine: 'DragonFly的MacBook Pro',
+      kind: 'main',
+      path: '',
+      branch: '',
+      head: 'abcdef1234567890'
+    }
+    renderWorkspace()
+
+    const identity = screen.getByRole('button', { name: 'Copy project folder path' })
+    expect(identity.textContent?.trim()).toBe('Commit abcdef1 (not a branch)')
+    await act(async () => {
+      fireEvent.click(identity)
+      await Promise.resolve()
+    })
+    expect(writeClipboardText).toHaveBeenLastCalledWith('abcdef1234567890')
   })
 })

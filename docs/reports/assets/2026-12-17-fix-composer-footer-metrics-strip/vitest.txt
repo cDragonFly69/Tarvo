@@ -4,7 +4,8 @@ $ node ... run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 Na
 
 
  Test Files  2 passed (2)
-      Tests  7 passed (7)
-   Start at  10:19:10
-   Duration  4.04s (transform 63%, import 30%, environment 4%, setup 2%, tests 1%)
+      Tests  8 passed (8)
+   Start at  10:27:52
+   Duration  4.27s (transform 69%, import 25%, environment 4%, tests 2%, setup 1%)
 
+exit=0

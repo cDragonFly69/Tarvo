@@ -23746,10 +23746,8 @@
       "composerWorkspace": {
         "copyFailed": "Failed to copy",
         "copyProjectFolder": "Copy project folder path",
-        "copyIdentity": "Copy {{value0}}",
         "detachedCommit": "Commit {{head}} (not a branch)",
         "mainCheckout": "Main checkout",
-        "turnWorking": "This chat's agent is working. Switch branches after its turn finishes.",
         "worktree": "Worktree",
         "cacheShort": "Cache {{tokens}}",
         "cacheTooltip": "Cache read: {{tokens}}",

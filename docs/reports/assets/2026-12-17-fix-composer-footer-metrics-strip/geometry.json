@@ -33,7 +33,7 @@
       "identity": {
         "count": 1,
         "text": "Tavro",
-        "title": "/preview/Tavro · main",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },
@@ -77,7 +77,7 @@
       "identity": {
         "count": 1,
         "text": "notes",
-        "title": "/preview/notes",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },
@@ -121,7 +121,7 @@
       "identity": {
         "count": 1,
         "text": "Tavro",
-        "title": "/preview/Tavro · main",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },
@@ -165,7 +165,7 @@
       "identity": {
         "count": 1,
         "text": "Tavro",
-        "title": "/preview/Tavro · main",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },
@@ -209,7 +209,7 @@
       "identity": {
         "count": 1,
         "text": "notes",
-        "title": "/preview/notes",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },
@@ -253,7 +253,7 @@
       "identity": {
         "count": 1,
         "text": "Tavro",
-        "title": "/preview/Tavro · main",
+        "nativeTitle": null,
         "branchButtonPresent": false,
         "withinFooter": true
       },

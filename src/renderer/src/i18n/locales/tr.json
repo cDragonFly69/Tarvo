@@ -22401,10 +22401,8 @@
       "composerWorkspace": {
         "copyFailed": "Kopyalanamadı",
         "copyProjectFolder": "Proje klasörünün yolunu kopyala",
-        "copyIdentity": "{{value0}} kopyala",
         "detachedCommit": "Commit {{head}} (dal değil)",
         "mainCheckout": "Ana çalışma kopyası",
-        "turnWorking": "Bu sohbetin ajanı çalışıyor. Dalı, sırası bittikten sonra değiştirin.",
         "worktree": "Worktree"
       },
       "explicitChatWindows": "Bu ajanın sohbeti henüz Windows'ta kullanılamıyor. Bunun yerine bir terminalde açın.",

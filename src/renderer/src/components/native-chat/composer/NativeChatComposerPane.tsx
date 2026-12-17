@@ -357,7 +357,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
-    const ws = { terminalTabId, structuredTransport, isWorking }
+    const ws = { terminalTabId, structuredTransport }
     const ring = Boolean(editSession || launchPrompt)
     const workspaceFooter = (
       <NativeChatComposerWorkspace {...ws} contextUsage={contextUsage} ring={ring} />

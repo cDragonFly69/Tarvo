@@ -124,13 +124,8 @@ function workspaceFixture({
       if (!identityLabel || identityLabel.textContent?.trim() !== expectedName) {
         throw new Error('The footer must show one concise workspace name')
       }
-      const expectedTitle = folder
-        ? `/preview/${folderName}`
-        : branch
-          ? `/preview/${checkout} · ${branch}`
-          : `/preview/${checkout} · Detached HEAD at a1b2c3d. You are viewing a commit, not a branch.`
-      if (identityButton.title !== expectedTitle) {
-        throw new Error(`The workspace hover hint must show the full location and branch`)
+      if (identityButton.hasAttribute('title')) {
+        throw new Error('The workspace hover hint must use the Tooltip, not a native title')
       }
       const row = identityButton.closest<HTMLElement>('[class~="@container"]')
       if (
