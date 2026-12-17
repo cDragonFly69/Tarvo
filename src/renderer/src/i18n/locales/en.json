@@ -25478,7 +25478,7 @@
       "workerAutoClose": {
         "bannerFinished": "Finished · closes in {{countdown}}",
         "bannerFinishedStatus": "Worker finished · closes soon",
-        "bannerRunning": "Closes {{minutes}} min after finishing",
+        "bannerRunning": "Closes {{seconds}}s after finishing",
         "boundFallbackName": "its worker",
         "boundFinished": "{{worker}} finished · Closes in {{countdown}}",
         "boundRunning": "Closes with {{worker}}",

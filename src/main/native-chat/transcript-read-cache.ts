@@ -32,8 +32,8 @@ let nextReadOrder = 0
 
 const MAX_CACHE_ENTRIES = 50
 // Count alone permits gigabytes of full transcripts; also cap bytes while retaining the active entry.
-const MAX_CACHE_BYTES = 128 * 1024 * 1024
-let maxCacheBytes = MAX_CACHE_BYTES
+// Parsed transcripts hold object graphs larger than disk bytes, so keep the idle budget modest.
+const MAX_CACHE_BYTES = 48 * 1024 * 1024
 
 function setCached(key: string, value: CachedTranscript): void {
   cache.delete(key)
@@ -43,7 +43,7 @@ function setCached(key: string, value: CachedTranscript): void {
     totalBytes += entry.bytes
   }
   // Keep the newest even over budget to avoid reparsing a single large active transcript on every read.
-  while (cache.size > 1 && (cache.size > MAX_CACHE_ENTRIES || totalBytes > maxCacheBytes)) {
+  while (cache.size > 1 && (cache.size > MAX_CACHE_ENTRIES || totalBytes > MAX_CACHE_BYTES)) {
     const oldest = cache.keys().next().value
     if (oldest === undefined) {
       break

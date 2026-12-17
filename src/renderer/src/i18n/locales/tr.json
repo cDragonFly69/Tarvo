@@ -24248,7 +24248,7 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Açık tut",
-        "bannerRunning": "Tamamlandıktan {{minutes}} dk sonra kapanır",
+        "bannerRunning": "Tamamlandıktan {{seconds}} sn sonra kapanır",
         "bannerFinished": "Tamamlandı · {{countdown}} içinde kapanır",
         "bannerFinishedStatus": "Çalışan tamamlandı · yakında kapanır",
         "boundRunning": "{{worker}} ile birlikte kapanır",

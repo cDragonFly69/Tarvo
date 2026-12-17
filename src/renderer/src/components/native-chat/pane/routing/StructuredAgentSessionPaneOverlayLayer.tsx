@@ -1,4 +1,4 @@
-import { Activity, memo, useCallback, useMemo, useState } from 'react'
+import { Activity, memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useAppStore } from '@/store'
@@ -15,6 +15,7 @@ import { NativeChatComposerEditorOwner } from '../../composer/editor/native-chat
 import { NativeChatHostOutageOwner } from '../../host-access/native-chat-host-outage-owner'
 import { NativeChatPaneLifetime } from '../ownership/native-chat-pane-lifetime'
 import { isStructuredTab } from '../../../../../../shared/agent-session/view/structured-agent-session-tab'
+import { retainAgentSessionPaneIds, sameRetainedIds } from './agent-session-pane-retention'
 
 type StructuredAgentSessionTab = Tab & {
   contentType: 'agent-session'
@@ -23,7 +24,7 @@ type StructuredAgentSessionTab = Tab & {
 
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
 const EMPTY_GROUPS: readonly TabGroup[] = []
-const NO_SHOWN_TAB_IDS: ReadonlySet<string> = new Set()
+const NO_RECENT_TAB_IDS: readonly string[] = []
 
 const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOverlaySlot({
   tab,
@@ -158,24 +159,28 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     const isActive = (tab: Tab) =>
       Boolean(isWorktreeActive && groupActiveTabById.get(tab.groupId) === tab.id)
     // Why: a chat holds no view state until it is first shown, and mounting every restored chat runs the renderer out of memory at thousands of tabs.
-    const [shownTabIds, setShownTabIds] = useState(NO_SHOWN_TAB_IDS)
-    const mountedTabs = useMemo(
+    // Keep only the active chats plus a short LRU of recently active ones so long sessions release old DOM.
+    const [recentTabIds, setRecentTabIds] = useState<readonly string[]>(NO_RECENT_TAB_IDS)
+    const retention = useMemo(
       () =>
-        structuredTabs.filter(
-          (tab) => shownTabIds.has(tab.id) || groupActiveTabById.get(tab.groupId) === tab.id
-        ),
-      [structuredTabs, shownTabIds, groupActiveTabById]
+        retainAgentSessionPaneIds({
+          tabIds: structuredTabs.map((tab) => tab.id),
+          activeTabIds: structuredTabs
+            .filter((tab) => groupActiveTabById.get(tab.groupId) === tab.id)
+            .map((tab) => tab.id),
+          previousRecentIds: recentTabIds
+        }),
+      [structuredTabs, groupActiveTabById, recentTabIds]
     )
-    let newlyShownCount = 0
-    for (const tab of mountedTabs) {
-      if (!shownTabIds.has(tab.id)) {
-        newlyShownCount++
+    const mountedTabs = useMemo(
+      () => structuredTabs.filter((tab) => retention.mountedIds.has(tab.id)),
+      [structuredTabs, retention]
+    )
+    useEffect(() => {
+      if (!sameRetainedIds(retention.recentIds, recentTabIds)) {
+        setRecentTabIds(retention.recentIds)
       }
-    }
-    // Recording exactly the mounted chats also drops closed ones, so a reopened tab waits to be shown.
-    if (newlyShownCount > 0 || mountedTabs.length - newlyShownCount < shownTabIds.size) {
-      setShownTabIds(new Set(mountedTabs.map((tab) => tab.id)))
-    }
+    }, [retention, recentTabIds])
 
     return (
       <>
