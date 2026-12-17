@@ -238,6 +238,7 @@ function toolRunProps(
     asides: run?.asides,
     runtimeContext: props.runtimeContext,
     turnStartedAt: props.turnStartedAt,
-    turnWorkedSeconds: props.turnWorkedSeconds
+    turnWorkedSeconds: props.turnWorkedSeconds,
+    turnEndedAt: props.turnEndedAt
   }
 }

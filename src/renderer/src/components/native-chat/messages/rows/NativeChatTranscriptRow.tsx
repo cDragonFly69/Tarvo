@@ -175,8 +175,10 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   ) : null
   // A settling quiet turn's bar fades alone, or with its whole row when nothing else draws in it.
   const leavesWhole = nativeChatSlotLeavesWhole(slot)
-  // Non-Antigravity timelines fold the turn clock into the single activity summary row.
-  const showStatusBar = isAntigravity || context.turnBot != null
+  // Non-Antigravity timelines fold the normal turn clock into the summary row, but keep
+  // abnormal terminal verdicts visible.
+  const abnormalTerminal = status?.verdict !== undefined && status.verdict !== 'success'
+  const showStatusBar = isAntigravity || context.turnBot != null || abnormalTerminal
   const bar =
     status && showStatusBar ? (
       <NativeChatWorkingStatus
@@ -221,6 +223,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   const splitRunTiming = slot.trailingWorkRun && turnStatus
   const turnStartedAt = splitRunTiming ? turnStatus.startedAt : undefined
   const turnWorkedSeconds = splitRunTiming ? (turnStatus.workedSeconds ?? undefined) : undefined
+  const turnEndedAt = splitRunTiming ? (message.completedAt ?? undefined) : undefined
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up.
     // A row that holds its response's actions keeps the gap whole: they stay in flow above the
@@ -267,6 +270,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           agentName={context.agentName}
           turnStartedAt={turnStartedAt}
           turnWorkedSeconds={turnWorkedSeconds}
+          turnEndedAt={turnEndedAt}
           previousTodoWrite={predecessors?.todowrite}
           previousUpdatePlan={predecessors?.update_plan}
           revealedDiff={

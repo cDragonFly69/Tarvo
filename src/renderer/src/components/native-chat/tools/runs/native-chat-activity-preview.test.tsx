@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import type {
   NativeChatBlock,
   NativeChatMessage
 } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import {
   NativeChatDisclosureContext,
   useNativeChatDisclosures
@@ -21,8 +22,12 @@ import {
   NativeChatTranscriptRow,
   type NativeChatTranscriptRowContext
 } from '../../messages/rows/NativeChatTranscriptRow'
+import { NativeChatActivityPreview } from './NativeChatActivityPreview'
 import { NativeChatToolRun, type NativeChatToolRunAsides } from './NativeChatToolRun'
-import { nativeChatTranscriptShowsLiveWorkRun } from './native-chat-transcript-work-runs'
+import {
+  nativeChatTranscriptHidesLiveLine,
+  nativeChatTranscriptShowsLiveWorkRun
+} from './native-chat-transcript-work-runs'
 
 beforeAll(async () => {
   await setRendererUiLanguage('zh')
@@ -48,6 +53,7 @@ function Harness({
   live,
   workedSeconds,
   startedAt,
+  endedAt,
   disclosureId = 'preview-run',
   asides
 }: {
@@ -55,6 +61,7 @@ function Harness({
   live: boolean
   workedSeconds?: number
   startedAt?: number
+  endedAt?: number
   disclosureId?: string
   asides?: NativeChatToolRunAsides
 }): React.JSX.Element {
@@ -72,6 +79,7 @@ function Harness({
             disclosureId={disclosureId}
             turnStartedAt={startedAt}
             turnWorkedSeconds={workedSeconds}
+            turnEndedAt={endedAt}
           />
         </NativeChatDisclosureContext.Provider>
       </NativeChatAgentContext>
@@ -137,6 +145,47 @@ describe('non-Antigravity activity summary', () => {
     })
   })
 
+  it('stops ticking after completion and avoids a bogus 0s duration', () => {
+    vi.useFakeTimers()
+    try {
+      const startedAt = Date.now() - 12_000
+      const view = render(<Harness live startedAt={startedAt} />)
+      const headerText = (): string =>
+        view.container.querySelector('[data-native-chat-tool-run-header]')?.textContent ?? ''
+      const liveText = headerText()
+      expect(liveText).toMatch(/正在运行 4 条命令 · \d+s/)
+      act(() => {
+        vi.advanceTimersByTime(3_000)
+      })
+      expect(headerText()).not.toBe(liveText)
+
+      view.rerender(<Harness live={false} startedAt={startedAt} workedSeconds={14} />)
+      expect(headerText()).toBe('已用时 14s · 运行 4 条命令')
+      act(() => {
+        vi.advanceTimersByTime(5_000)
+      })
+      expect(headerText()).toBe('已用时 14s · 运行 4 条命令')
+
+      view.rerender(<Harness live={false} startedAt={startedAt} endedAt={startedAt + 9_000} />)
+      expect(headerText()).toBe('已用时 9s · 运行 4 条命令')
+      act(() => {
+        vi.advanceTimersByTime(3_000)
+      })
+      expect(headerText()).toBe('已用时 9s · 运行 4 条命令')
+
+      view.rerender(<Harness live={false} startedAt={startedAt} />)
+      expect(headerText()).toMatch(/已用时 \d+s/)
+      expect(headerText()).not.toContain('已用时 0s')
+      const fallbackText = headerText()
+      act(() => {
+        vi.advanceTimersByTime(4_000)
+      })
+      expect(headerText()).toBe(fallbackText)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('removes the preview immediately when reduced motion is requested', () => {
     const original = window.matchMedia
     window.matchMedia = ((query: string) => ({
@@ -155,6 +204,54 @@ describe('non-Antigravity activity summary', () => {
       view.rerender(<Harness live={false} workedSeconds={12} />)
       expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
     } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('unmounts a closing preview immediately when reduced motion turns on', () => {
+    vi.useFakeTimers()
+    const original = window.matchMedia
+    let reduced = false
+    const listeners = new Set<(event: MediaQueryListEvent) => void>()
+    window.matchMedia = ((query: string) => ({
+      get matches() {
+        return query.includes('prefers-reduced-motion') ? reduced : false
+      },
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        if (query.includes('prefers-reduced-motion')) {
+          listeners.add(listener)
+        }
+      },
+      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        listeners.delete(listener)
+      },
+      dispatchEvent: () => false
+    })) as typeof window.matchMedia
+    try {
+      const entries = [{ kind: 'thought' as const, key: 'thought', text: '先检查。' }]
+      const view = render(<NativeChatActivityPreview entries={entries} open />)
+      expect(view.container.querySelector('[data-native-chat-activity-preview]')).not.toBeNull()
+      view.rerender(<NativeChatActivityPreview entries={entries} open={false} />)
+      expect(
+        view.container
+          .querySelector('[data-native-chat-activity-preview]')
+          ?.getAttribute('data-state')
+      ).toBe('closed')
+      expect(vi.getTimerCount()).toBeGreaterThan(0)
+      act(() => {
+        reduced = true
+        for (const listener of listeners) {
+          listener({ matches: true } as MediaQueryListEvent)
+        }
+      })
+      expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
       window.matchMedia = original
     }
   })
@@ -226,6 +323,7 @@ describe('pure thinking summary', () => {
     expect(activity.textContent).toContain('先检查现有时间线组件。')
     expect(activity.textContent).toMatch(/· \d+s/)
     expect(activity.querySelector('.live-activity-focus')).not.toBeNull()
+    expect(activity.querySelector('.lucide-chevron-right')).not.toBeNull()
     expect(view.container.querySelectorAll('[data-native-chat-activity-preview-row]')).toHaveLength(
       2
     )
@@ -244,6 +342,7 @@ describe('pure thinking summary', () => {
     expect(activity.textContent).toContain('思考中')
     expect(activity.textContent).not.toContain('…')
     expect(activity.textContent).toMatch(/· \d+s/)
+    expect(activity.querySelector('.lucide-chevron-right')).toBeNull()
     expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
   })
 })
@@ -334,6 +433,89 @@ describe('transcript duplication and Antigravity classic', () => {
     )
   }
 
+  const settledMessages: NativeChatMessage[] = messages.map((message, index) =>
+    index === 0
+      ? message
+      : {
+          ...message,
+          blocks: message.blocks.map((block) =>
+            block.type === 'tool-call' ? { ...block, state: 'completed' as const } : block
+          )
+        }
+  )
+
+  function completedSlots(verdict?: NativeChatTurnStatus['verdict']) {
+    const status: NativeChatTurnStatus = {
+      startedAt,
+      thinking: false,
+      workedSeconds: 12,
+      ...(verdict !== undefined ? { verdict } : {})
+    }
+    const statuses: {
+      active: NativeChatTurnStatus | null
+      completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
+    } = {
+      active: null,
+      completedByTurn: { request: status }
+    }
+    return {
+      statuses,
+      slots: buildNativeChatTranscriptSlots({
+        messages: settledMessages,
+        turnKeys: ['request', 'request'],
+        liveTurnKey: undefined,
+        receipts: new Map(),
+        turnStatuses: statuses,
+        turnDiffs: new Map(),
+        expandedTurnKeys: new Set(),
+        isWorking: false,
+        lifecycleWorking: false,
+        foldSettledTurns: false
+      })
+    }
+  }
+
+  function SettledRows({
+    slots,
+    statuses
+  }: {
+    slots: ReturnType<typeof buildNativeChatTranscriptSlots>
+    statuses: {
+      active: NativeChatTurnStatus | null
+      completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
+    }
+  }): React.JSX.Element {
+    const store = useNativeChatDisclosures()
+    const context: NativeChatTranscriptRowContext = {
+      expandSignal: false,
+      revealedDiff: null,
+      taskListPredecessors: new Map(),
+      expandedTurnIds: new Set(),
+      turnStatuses: statuses,
+      onToggleExpandedTurn: () => {},
+      onScrollMessageToTop: () => {},
+      readerAtEnd: () => true,
+      onRevealDiff: () => {}
+    }
+    return (
+      <TooltipProvider>
+        <NativeChatAgentContext value="codex">
+          <NativeChatDisclosureContext.Provider value={store}>
+            <div>
+              {slots.map((slot) => (
+                <NativeChatTranscriptRow
+                  key={nativeChatSlotKey(slot)}
+                  slot={slot}
+                  context={context}
+                />
+              ))}
+            </div>
+          </NativeChatDisclosureContext.Provider>
+        </NativeChatAgentContext>
+      </TooltipProvider>
+    )
+  }
+
   it('removes the duplicate turn bar and bottom live line for non-Antigravity', () => {
     const view = render(<TranscriptRows agent="codex" />)
     expect(view.container.querySelectorAll('[data-native-chat-tool-run-header]')).toHaveLength(1)
@@ -349,6 +531,53 @@ describe('transcript duplication and Antigravity classic', () => {
     expect(header.textContent).toMatch(/· \d+s/)
     expect(header.textContent).not.toContain('处理中')
     expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), false)).toBe(true)
+  })
+
+  it('keeps the Stopping notice while a live work run is on screen', () => {
+    const slots = slotsFor()
+    expect(
+      nativeChatTranscriptHidesLiveLine({ stopping: true, reasoning: null }, slots, false)
+    ).toBe(false)
+    expect(
+      nativeChatTranscriptHidesLiveLine({ stopping: false, reasoning: null }, slots, false)
+    ).toBe(true)
+    expect(
+      nativeChatTranscriptHidesLiveLine(
+        { stopping: false, reasoning: { message: messages[1]!, markdown: '检查中。' } },
+        slots,
+        false
+      )
+    ).toBe(false)
+    const line = render(
+      <NativeChatAgentContext value="codex">
+        <NativeChatTurnActivityLine
+          line={{ thinking: false, stopping: true, activityText: null, reasoning: null }}
+        />
+      </NativeChatAgentContext>
+    )
+    expect(line.container.textContent).toContain('正在停止')
+    expect(line.container.querySelector('.live-activity-focus')).toBeNull()
+    expect(line.container.querySelector('.lucide-chevron-right')).toBeNull()
+  })
+
+  it('hides the status bar for a normally completed turn', () => {
+    const normal = completedSlots('success')
+    const view = render(<SettledRows slots={normal.slots} statuses={normal.statuses} />)
+    expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
+    expect(view.container.querySelector('[data-native-chat-tool-run-header]')).not.toBeNull()
+    expect(view.container.textContent).toContain('已用时 12s')
+  })
+
+  it.each([
+    ['cancellation', '中断'],
+    ['superseded', '中断'],
+    ['failure', '失败']
+  ] as const)('keeps the %s terminal status bar visible', (verdict, wording) => {
+    const terminal = completedSlots(verdict)
+    const view = render(<SettledRows slots={terminal.slots} statuses={terminal.statuses} />)
+    const bar = view.container.querySelector('[data-native-chat-turn-status]')
+    expect(bar).not.toBeNull()
+    expect(bar?.textContent).toContain(wording)
   })
 
   it('leaves the Antigravity classic starry path untouched', () => {

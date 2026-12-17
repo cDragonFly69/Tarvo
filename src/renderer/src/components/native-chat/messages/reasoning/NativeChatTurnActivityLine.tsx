@@ -6,7 +6,7 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useId, useMemo } from 'react'
-import { Brain, ChevronRight, Sparkles } from 'lucide-react'
+import { Brain, Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -266,12 +266,7 @@ export function NativeChatTurnActivityLine({
               />
             </CollapsibleTrigger>
           </>
-        ) : (
-          <ChevronRight
-            aria-hidden
-            className="size-3.5 shrink-0 text-chat-foreground-faint opacity-70"
-          />
-        )}
+        ) : null}
       </div>
       <NativeChatActivityPreview entries={thinkingPreviewEntries} open={!open} className="ps-7" />
       {reasoning ? (
