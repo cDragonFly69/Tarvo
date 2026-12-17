@@ -47,19 +47,23 @@ it.each([
   [
     "[data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track] {",
     'model-trigger-marquee',
-    'steps(48, end)'
+    'ease-in-out infinite alternate'
   ],
   [
     "[data-model-trigger-meter][data-effort-tier='max'] {",
     'effort-meter-lumesec-breathe',
-    'steps(8, end)'
+    'ease-in-out infinite'
   ],
-  ['[data-task-step-dots] > span {', 'task-step-dot-pulse', 'steps(8, end)'],
-  ['[data-task-working-shimmer] {\n  background:', 'task-working-shimmer', 'steps(12, end)'],
-  ['.worker-dock-dot-grid > *,', 'worker-dock-dot-wave', 'steps(8, end)']
-])('steps %s animations to bounded frames', (selector, animationName, timing) => {
-  const rule = block(selector)
-  expect(rule).toContain(`animation: ${animationName}`)
-  expect(rule).toContain(timing)
-  expect(rule).not.toContain('ease-in-out infinite')
-})
+  ['[data-task-step-dots] > span {', 'task-step-dot-pulse', 'ease-in-out infinite'],
+  ['[data-task-working-shimmer] {\n  background:', 'task-working-shimmer', 'linear infinite'],
+  ['.worker-dock-dot-grid > *,', 'worker-dock-dot-wave', 'ease-in-out infinite both'],
+  ['\n.native-chat-thinking-pulse {', 'native-chat-thinking-pulse', 'ease-in-out infinite']
+])(
+  'keeps foreground %s animations smooth without stepped frames',
+  (selector, animationName, timing) => {
+    const rule = block(selector)
+    expect(rule).toContain(`animation: ${animationName}`)
+    expect(rule).toContain(timing)
+    expect(rule).not.toContain('steps(')
+  }
+)

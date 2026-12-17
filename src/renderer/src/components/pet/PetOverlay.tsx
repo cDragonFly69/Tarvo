@@ -362,7 +362,7 @@ export function PetOverlay(): React.JSX.Element {
           className="pointer-events-auto flex h-fit w-fit select-none"
           style={{
             cursor: dragging ? 'grabbing' : 'grab',
-            animation: 'pet-bob 1.2s steps(8, end) infinite',
+            animation: 'pet-bob 1.2s ease-in-out infinite',
             animationPlayState: bobAnimate ? 'running' : 'paused',
             touchAction: 'none',
             // Keep a minimum grab area while loading would otherwise collapse fit-content dimensions.

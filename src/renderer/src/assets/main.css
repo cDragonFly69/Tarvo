@@ -270,8 +270,7 @@
 [data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track] {
   /* Only an overflowing, actually moving track earns a compositor layer. */
   will-change: transform;
-  /* Stepped: a smooth marquee keeps the compositor ticking every refresh on an idle composer. */
-  animation: model-trigger-marquee var(--marquee-duration, 5.2s) steps(48, end) infinite alternate;
+  animation: model-trigger-marquee var(--marquee-duration, 5.2s) ease-in-out infinite alternate;
 }
 
 @keyframes model-trigger-marquee {
@@ -331,8 +330,7 @@
 
 [data-model-trigger-meter][data-effort-tier='max'] {
   color: var(--lumesec);
-  /* Filter animation repaints on the main thread; steps cap it at ~3 fps. */
-  animation: effort-meter-lumesec-breathe 2600ms steps(8, end) infinite;
+  animation: effort-meter-lumesec-breathe 2600ms ease-in-out infinite;
 }
 
 .dark [data-model-trigger-meter][data-effort-tier='max'] {
@@ -363,7 +361,7 @@
   height: 3.5px;
   border-radius: 9999px;
   background: currentColor;
-  animation: task-step-dot-pulse 1.2s steps(8, end) infinite;
+  animation: task-step-dot-pulse 1.2s ease-in-out infinite;
 }
 
 [data-task-step-dots] > span:nth-child(1) {
@@ -405,8 +403,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  /* Background-position repaints main-thread every frame; steps cap it at 6 paints/s. */
-  animation: task-working-shimmer 2s steps(12, end) infinite;
+  animation: task-working-shimmer 2s linear infinite;
 }
 
 @keyframes task-working-shimmer {
@@ -3461,7 +3458,7 @@ html[data-window-inactive] *::after {
 .worker-dock-dot-grid > *,
 .native-chat-activity-dots > * {
   opacity: 0.9;
-  animation: worker-dock-dot-wave 2s steps(8, end) infinite both;
+  animation: worker-dock-dot-wave 2s ease-in-out infinite both;
 }
 
 .native-chat-activity-dots > :nth-child(2) {
@@ -3491,9 +3488,9 @@ html[data-window-inactive] *::after {
   animation-play-state: paused;
 }
 
-/* Classic Gemini / Antigravity thinking glyph: stepped opacity instead of a smooth compositor pulse. */
+/* Classic Gemini / Antigravity thinking glyph: a smooth compositor pulse. */
 .native-chat-thinking-pulse {
-  animation: native-chat-thinking-pulse 2.2s steps(8, end) infinite;
+  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
 }
 
 @keyframes native-chat-thinking-pulse {
