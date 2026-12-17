@@ -144,7 +144,8 @@
     "cancel": "Cancelar",
     "unassigned": "Não atribuído",
     "copy": "Copiar",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "close": "Fechar"
   },
   "quickOpen": {
     "moreMatchesAvailable": "Mais resultados podem estar disponíveis. Refine sua busca para reduzir os resultados.",
@@ -28917,7 +28918,8 @@
       "waitConfirmed": "A continuação automática está ativa. A tarefa retoma quando a cota redefinir.",
       "waitForReset": "Aguardar redefinição e continuar",
       "waitingForReset": "Aguardando redefinição",
-      "worker": "Worker"
+      "worker": "Worker",
+      "waitUnavailable": "Não foi possível agendar a continuação automática para este worker. Ative-a no chat quando o horário de redefinição for conhecido."
     }
   },
   "speechModelUpdate": {

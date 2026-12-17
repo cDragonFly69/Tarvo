@@ -31,6 +31,7 @@ import { WorkerQuotaSwitchCardStatus } from './WorkerQuotaSwitchCardStatus'
 import { WorkerQuotaSwitchSecondaryActions } from './WorkerQuotaSwitchSecondaryActions'
 import { quotaFallbackAgentLabel } from './bot-worker-quota-fallback-options'
 import { botErrorMessage } from './bot-presentation'
+import type { WorkerQuotaSwitchResult } from './worker-quota-switch-actions'
 
 function resetCountdown(resetsAt: number, now: number): string {
   const minutes = Math.max(0, Math.floor((resetsAt - now) / 60_000))
@@ -62,7 +63,7 @@ export type BotWorkerQuotaFallbackCardProps = {
   onConfirm: (choice: BotWorkerQuotaFallbackChoice) => void | Promise<void>
   onDismiss?: (blockId: string) => void
   /** Enables quota-reset auto-continue and leaves the task paused instead of switching now. */
-  onWait?: (block: BotWorkerQuotaFallbackBlock) => void | Promise<void>
+  onWait?: (block: BotWorkerQuotaFallbackBlock) => void | Promise<WorkerQuotaSwitchResult | void>
   /** Stops and closes the paused worker/task. */
   onStop?: (block: BotWorkerQuotaFallbackBlock) => void | Promise<void>
   className?: string
@@ -92,6 +93,9 @@ export function BotWorkerQuotaFallbackCard({
     label: string
   } | null>(null)
   const [completed, setCompleted] = useState<'wait' | 'stop' | null>(null)
+  const [waitOutcome, setWaitOutcome] = useState<{ scheduled: boolean; resetsAt?: number } | null>(
+    null
+  )
   const [error, setError] = useState<string | null>(null)
 
   const blockAgentLabel = block.agent
@@ -224,7 +228,19 @@ export function BotWorkerQuotaFallbackCard({
     setBusy(action)
     setError(null)
     try {
-      await (action === 'wait' ? onWait?.(block) : onStop?.(block))
+      if (action === 'wait') {
+        const result = await onWait?.(block)
+        setWaitOutcome(
+          result && typeof result === 'object' && 'scheduled' in result
+            ? {
+                scheduled: result.scheduled !== false,
+                ...(typeof result.resetsAt === 'number' ? { resetsAt: result.resetsAt } : {})
+              }
+            : { scheduled: true }
+        )
+      } else {
+        await onStop?.(block)
+      }
       setCompleted(action)
     } catch (cause: unknown) {
       setError(botErrorMessage(cause))
@@ -270,7 +286,9 @@ export function BotWorkerQuotaFallbackCard({
           saved
             ? t('bots.quotaFallback.running', 'Running')
             : completed === 'wait'
-              ? t('bots.quotaSwitch.waitingForReset', 'Waiting for reset')
+              ? waitOutcome?.scheduled === false
+                ? t('bots.quotaFallback.waiting', 'Needs you')
+                : t('bots.quotaSwitch.waitingForReset', 'Waiting for reset')
               : completed === 'stop'
                 ? t('bots.quotaSwitch.stopped', 'Stopped')
                 : resetLabel
@@ -281,7 +299,7 @@ export function BotWorkerQuotaFallbackCard({
       {saved ? (
         <WorkerQuotaSwitchCardStatus kind="saved" label={saved.label} />
       ) : completed ? (
-        <WorkerQuotaSwitchCardStatus kind={completed} />
+        <WorkerQuotaSwitchCardStatus kind={completed} waitOutcome={waitOutcome} />
       ) : (
         <div className="flex flex-col gap-3 p-3">
           <WorkerQuotaSwitchQuickList
@@ -366,7 +384,7 @@ export function BotWorkerQuotaFallbackCard({
         <WorkerQuotaSwitchSecondaryActions
           locked={locked}
           busy={busy === 'wait' || busy === 'stop' ? busy : null}
-          onWait={() => void runSecondary('wait')}
+          onWait={onWait ? () => void runSecondary('wait') : undefined}
           onStop={onStop ? () => void runSecondary('stop') : undefined}
           onDismiss={onDismiss ? dismiss : undefined}
         />

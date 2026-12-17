@@ -12,24 +12,28 @@ export function WorkerQuotaSwitchSecondaryActions({
 }: {
   locked: boolean
   busy: 'wait' | 'stop' | null
-  onWait: () => void
+  onWait?: (() => void) | undefined
   onStop?: (() => void) | undefined
   onDismiss?: (() => void) | undefined
 }): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/40 px-3 py-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        data-quota-wait-reset=""
-        disabled={locked}
-        onClick={onWait}
-      >
-        {busy === 'wait' ? <Loader2 className="size-3 animate-spin" aria-hidden /> : null}
-        {t('bots.quotaSwitch.waitForReset', 'Wait for quota reset and continue')}
-      </Button>
+      {onWait ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-quota-wait-reset=""
+          disabled={locked}
+          onClick={onWait}
+        >
+          {busy === 'wait' ? <Loader2 className="size-3 animate-spin" aria-hidden /> : null}
+          {t('bots.quotaSwitch.waitForReset', 'Wait for quota reset and continue')}
+        </Button>
+      ) : (
+        <span />
+      )}
       <div className="ml-auto flex items-center gap-1.5">
         {onDismiss ? (
           <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={onDismiss}>

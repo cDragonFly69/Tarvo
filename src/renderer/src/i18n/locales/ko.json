@@ -25162,7 +25162,8 @@
     "cancel": "취소",
     "unassigned": "할당되지 않음",
     "copy": "복사",
-    "delete": "삭제"
+    "delete": "삭제",
+    "close": "닫기"
   },
   "fileExplorer": {
     "root": {
@@ -28989,7 +28990,8 @@
       "waitConfirmed": "자동 계속이 켜졌습니다. 할당량이 재설정되면 작업이 계속됩니다.",
       "waitForReset": "할당량 재설정 대기 후 계속",
       "waitingForReset": "재설정 대기 중",
-      "worker": "워커"
+      "worker": "워커",
+      "waitUnavailable": "이 워커의 자동 계속을 예약하지 못했습니다. 재설정 시간이 확인되면 채팅에서 활성화하세요."
     }
   },
   "plugins": {

@@ -26681,7 +26681,8 @@
     "cancel": "Cancel",
     "unassigned": "Unassigned",
     "copy": "Copy",
-    "delete": "Delete"
+    "delete": "Delete",
+    "close": "Close"
   },
   "terminal": {
     "recentImages": {
@@ -32531,7 +32532,8 @@
       "waitConfirmed": "Auto-continue is on. This task resumes when the quota resets.",
       "waitForReset": "Wait for quota reset and continue",
       "waitingForReset": "Waiting for reset",
-      "worker": "Worker"
+      "worker": "Worker",
+      "waitUnavailable": "Auto-continue could not be scheduled for this worker. Enable it from the chat when its reset time is known."
     }
   },
   "plugins": {

@@ -42,6 +42,7 @@ import type {
   BotWorkerQuotaFallbackBlock,
   BotWorkerQuotaFallbackChoice
 } from '../../../../../shared/bots/bot-worker-quota-fallback'
+import type { WorkerQuotaSwitchResult } from '../worker-quota-switch-actions'
 
 type ItemQuotaSwitch = {
   block: BotWorkerQuotaFallbackBlock
@@ -49,7 +50,7 @@ type ItemQuotaSwitch = {
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
-  wait: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  wait: (block: BotWorkerQuotaFallbackBlock) => Promise<WorkerQuotaSwitchResult>
   stop: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   dismiss: (blockId: string) => void
 }
@@ -76,13 +77,20 @@ export function BotItemWorkers({
     return null
   }
   const quotaSwitchFor = (
-    link: Extract<BotItemLinkView, { kind: 'dispatch' }>
+    link: Extract<BotItemLinkView, { kind: 'dispatch' }>,
+    record: BotWorkerRow | undefined
   ): ItemQuotaSwitch | null => {
-    const dispatchId = link.latest ?? link.ref
-    const block =
-      now.quotaFallbacks.find((candidate) => candidate.dispatchId === dispatchId) ??
-      now.quotaFallbacks.find((candidate) => candidate.dispatchId === link.ref) ??
-      now.quotaFallbacks.find((candidate) => candidate.itemUid === item.uid)
+    const dispatchIds = new Set(
+      [link.latest, link.ref, record?.worker?.dispatchId].filter((value): value is string =>
+        Boolean(value)
+      )
+    )
+    const sessionId = record?.worker?.chatSessionId ?? null
+    const block = now.quotaFallbacks.find(
+      (candidate) =>
+        dispatchIds.has(candidate.dispatchId) ||
+        (sessionId !== null && candidate.sessionId === sessionId)
+    )
     if (!block) {
       return null
     }
@@ -104,7 +112,7 @@ export function BotItemWorkers({
           record={byId.get(link.latest ?? link.ref)}
           itemUid={item.uid}
           chat={chat}
-          quotaSwitch={quotaSwitchFor(link)}
+          quotaSwitch={quotaSwitchFor(link, byId.get(link.latest ?? link.ref))}
         />
       ))}
     </div>
@@ -152,7 +160,7 @@ function WorkerRow({
       ? Math.floor((end - worker.startedAt) / 60000)
       : null
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" data-bot-item-worker={worker.dispatchId ?? link.latest ?? link.ref}>
       <div className="flex min-w-0 flex-wrap items-center gap-1 py-2.5 text-[13px]">
         <HoverCard openDelay={400} closeDelay={100}>
           <HoverCardTrigger asChild>

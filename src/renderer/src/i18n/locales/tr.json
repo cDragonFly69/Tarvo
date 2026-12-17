@@ -25502,7 +25502,8 @@
     "cancel": "İptal",
     "delete": "Sil",
     "unassigned": "Atanmamış",
-    "copy": "Kopyala"
+    "copy": "Kopyala",
+    "close": "Kapat"
   },
   "terminal": {
     "sessionSaveFailure": {
@@ -31102,7 +31103,8 @@
       "waitConfirmed": "Otomatik devam açık. Kota sıfırlandığında görev devam eder.",
       "waitForReset": "Kota sıfırlanmasını bekle ve devam et",
       "waitingForReset": "Sıfırlama bekleniyor",
-      "worker": "Çalışan"
+      "worker": "Çalışan",
+      "waitUnavailable": "Bu çalışan için otomatik devam planlanamadı. Sıfırlama zamanı bilindiğinde sohbetten etkinleştirin."
     }
   },
   "plugins": {

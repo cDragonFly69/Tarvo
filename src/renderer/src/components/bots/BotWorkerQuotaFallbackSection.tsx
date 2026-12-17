@@ -4,6 +4,7 @@ import type {
   BotWorkerQuotaFallbackChoice
 } from '../../../../shared/bots/bot-worker-quota-fallback'
 import { BotWorkerQuotaFallbackCard } from './BotWorkerQuotaFallbackCard'
+import type { WorkerQuotaSwitchResult } from './worker-quota-switch-actions'
 
 /** The Needs-You inputs a quota-blocked worker adds to a bot's asks. */
 export type BotQuotaFallbackNeedsYou = {
@@ -12,7 +13,9 @@ export type BotQuotaFallbackNeedsYou = {
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
-  onQuotaFallbackWait?: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  onQuotaFallbackWait?: (
+    block: BotWorkerQuotaFallbackBlock
+  ) => Promise<WorkerQuotaSwitchResult | void>
   onQuotaFallbackStop?: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   onQuotaFallbackDismiss?: (blockId: string) => void
 }
@@ -29,7 +32,7 @@ export function BotWorkerQuotaFallbackSection({
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
-  onWait?: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
+  onWait?: (block: BotWorkerQuotaFallbackBlock) => Promise<WorkerQuotaSwitchResult | void>
   onStop?: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   onDismiss?: (blockId: string) => void
 }): React.JSX.Element | null {
