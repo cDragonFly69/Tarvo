@@ -286,7 +286,17 @@ export const accountCardZeroAccounts = defineFixture({
   width: 420,
   store: {
     ...toolbarStore(reading(24, 57), signedInAuth, 'zh'),
-    settings: zeroAccountSettings
+    settings: zeroAccountSettings,
+    rateLimits: createEmptyRateLimitState({
+      codex: {
+        provider: 'codex',
+        status: 'unavailable',
+        session: null,
+        weekly: null,
+        updatedAt: 1,
+        error: 'Codex not signed in'
+      }
+    })
   } as never,
   setup: () => {
     if (window.api && !window.api.preflight) {
@@ -304,7 +314,15 @@ export const accountCardFilteredPopover = defineFixture({
     detectedAgentIds: ['codex', 'claude'] as const,
     rateLimits: createEmptyRateLimitState({
       codex: reading(24, 57),
-      claude: { ...reading(24, 57), provider: 'claude' }
+      claude: {
+        ...reading(24, 57),
+        provider: 'claude',
+        status: 'unavailable',
+        session: null,
+        weekly: null,
+        error: 'No subscription plan — API key billing',
+        usageMetadata: { failureKind: 'missing-credentials', attemptedSources: [] }
+      }
     }),
     fetchInactiveCodexAccountUsage: async () => {},
     fetchInactiveClaudeAccountUsage: async () => {}
