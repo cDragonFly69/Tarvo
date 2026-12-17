@@ -274,6 +274,53 @@ export const footerDefault = defineFixture({
 })
 
 export const footerNormalSignedIn = footerFixture(reading(24, 57), signedInAuth)
+export const accountCardWithAccount = footerFixture(reading(24, 57), signedInAuth, false, 'zh')
+
+const zeroAccountSettings = {
+  ...toolbarStore(reading(24, 57), signedInAuth, 'zh').settings,
+  codexManagedAccounts: [],
+  activeCodexManagedAccountId: null
+}
+
+export const accountCardZeroAccounts = defineFixture({
+  width: 420,
+  store: {
+    ...toolbarStore(reading(24, 57), signedInAuth, 'zh'),
+    settings: zeroAccountSettings
+  } as never,
+  setup: () => {
+    if (window.api && !window.api.preflight) {
+      Reflect.set(window.api, 'preflight', {})
+    }
+  },
+  render: () => <SidebarFooter width={256} />
+})
+
+export const accountCardFilteredPopover = defineFixture({
+  width: 420,
+  store: {
+    ...toolbarStore(reading(24, 57), signedInAuth, 'zh'),
+    statusBarItems: ['codex', 'claude'] as const,
+    detectedAgentIds: ['codex', 'claude'] as const,
+    rateLimits: createEmptyRateLimitState({
+      codex: reading(24, 57),
+      claude: { ...reading(24, 57), provider: 'claude' }
+    }),
+    fetchInactiveCodexAccountUsage: async () => {},
+    fetchInactiveClaudeAccountUsage: async () => {}
+  } as never,
+  setup: () => {
+    if (window.api && !window.api.preflight) {
+      Reflect.set(window.api, 'preflight', {})
+    }
+  },
+  interact: async (frame) => {
+    await waitForMs(250)
+    frame.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')?.click()
+    await waitForMs(200)
+  },
+  render: () => <SidebarFooter width={256} height={360} />
+})
 export const footerNormalSignedInMenu = footerFixture(reading(24, 57), signedInAuth, true)
 export const footerLowSignedOut = footerFixture(reading(97, 95), signedOutAuth)
 export const footerLowSignedOutMenu = footerFixture(reading(97, 95), signedOutAuth, true)

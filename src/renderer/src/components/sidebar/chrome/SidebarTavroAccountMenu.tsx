@@ -10,7 +10,11 @@ import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvir
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 import { AboutTavroDialog } from './AboutTavroDialog'
-import { openSettingsFromAccountMenu, openTavroAccountSettings } from './sidebar-account-navigation'
+import {
+  openProviderAccountsSettings,
+  openSettingsFromAccountMenu,
+  openTavroAccountSettings
+} from './sidebar-account-navigation'
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 
@@ -128,6 +132,10 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 onOpenEnvironment={() => show('environment')}
                 onOpenAbout={() => show('about')}
                 onOpenUpdates={() => setPopoverView('updates')}
+                onAddAccount={() => {
+                  handleOpenChange(false)
+                  openProviderAccountsSettings()
+                }}
                 onOpenTavroAccount={() => {
                   handleOpenChange(false)
                   openTavroAccountSettings()

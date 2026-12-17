@@ -13,3 +13,10 @@ export function openTavroAccountSettings(): void {
   store.openSettingsPage()
   store.openSettingsTarget({ pane: 'tavro-account', repoId: null })
 }
+
+/** Opens Settings on AI provider accounts so any provider account can be added. */
+export function openProviderAccountsSettings(): void {
+  const store = useAppStore.getState()
+  store.openSettingsPage()
+  store.openSettingsTarget({ pane: 'accounts', repoId: null })
+}

@@ -34,7 +34,7 @@ function baseState(): Record<string, unknown> {
     now: 1_700_000_000_000,
     controller: null,
     providers: [],
-    hasRoster: false,
+    hasAccounts: false,
     activeProvider: 'codex',
     accountsByProvider: {},
     currentAccount: {
@@ -70,7 +70,7 @@ function rosterState(): Record<string, unknown> {
   }
   return {
     ...baseState(),
-    hasRoster: true,
+    hasAccounts: true,
     providers: [reading],
     activeProvider: 'codex',
     accountsByProvider: { codex: [currentAccount] },
@@ -459,23 +459,28 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     ).toBe('周')
   })
 
-  it('renders a clean single-line fallback trigger without quota bars and still opens the full menu', () => {
-    const { trigger } = renderSwitcher()
-    expect(trigger).not.toBeNull()
-    expect(trigger.getAttribute('data-sidebar-account-fallback')).toBe('true')
-    expect(trigger.textContent).toContain('Tavro')
-    expect(trigger.textContent).not.toContain('account menu')
-    expect(trigger.querySelector('[data-sidebar-quota-percent]')).toBeNull()
-    expect(trigger.querySelector('[data-sidebar-quota-bars]')).toBeNull()
-    expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()
-    expect(trigger.querySelector('[data-sidebar-account-switch-indicator]')).not.toBeNull()
+  it('renders no account card and leaves no empty toolbar row when no account has been added', () => {
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    expect(container.querySelector('[data-sidebar-account-switcher]')).toBeNull()
+    const row = container.querySelector<HTMLElement>('[data-sidebar-toolbar-row]')!
+    expect(row.childElementCount).toBe(0)
+    expect(row.className).toContain('empty:hidden')
+    expect(container.querySelector('[data-sidebar-settings-button]')).not.toBeNull()
+  })
 
-    fireEvent.click(trigger)
-    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="updates"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="about"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="pet"]')).toBeNull()
+  it('renders the account card in the sidebar toolbar once at least one account has been added', () => {
+    mockState.current = rosterState()
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    const trigger = container.querySelector('[data-sidebar-account-switcher]')
+    expect(trigger).not.toBeNull()
+    expect(container.querySelector('[data-sidebar-toolbar-row]')?.contains(trigger!)).toBe(true)
   })
 })

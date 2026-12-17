@@ -4,6 +4,7 @@ import {
   Info,
   LogIn,
   LogOut,
+  Plus,
   RefreshCw,
   Settings,
   ShieldCheck,
@@ -17,7 +18,10 @@ import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { nativeChatShowsPixelCompanion } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
-import { openTavroAccountSettings } from './sidebar-account-navigation'
+import {
+  openProviderAccountsSettings,
+  openTavroAccountSettings
+} from './sidebar-account-navigation'
 
 function MenuRow({
   icon,
@@ -59,6 +63,7 @@ export function SidebarAccountMenuContent({
   onOpenAbout,
   onOpenUpdates,
   onOpenTavroAccount,
+  onAddAccount,
   onSignOut
 }: {
   onOpenSettings: () => void
@@ -66,6 +71,7 @@ export function SidebarAccountMenuContent({
   onOpenAbout: () => void
   onOpenUpdates: () => void
   onOpenTavroAccount?: () => void
+  onAddAccount?: () => void
   onSignOut?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -95,6 +101,7 @@ export function SidebarAccountMenuContent({
     void updateSettings({ nativeChatPixelCompanion: !showPet }).catch(() => {})
   }
   const openAccount = onOpenTavroAccount ?? openTavroAccountSettings
+  const openAddAccount = onAddAccount ?? openProviderAccountsSettings
 
   return (
     <div data-sidebar-settings-menu="" className="flex flex-col">
@@ -173,6 +180,12 @@ export function SidebarAccountMenuContent({
           </button>
         </div>
       )}
+      <MenuRow
+        item="add-account"
+        icon={<Plus className="size-3.5" aria-hidden />}
+        label={t('sidebar.accountSwitcher.addShort', 'Add account')}
+        onClick={openAddAccount}
+      />
       <MenuRow
         item="settings"
         icon={<Settings className="size-3.5" aria-hidden />}

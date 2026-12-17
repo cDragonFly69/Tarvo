@@ -1,0 +1,94 @@
+{
+  "viewport": {
+    "width": 560,
+    "height": 420
+  },
+  "results": [
+    {
+      "theme": "light",
+      "kind": "zero",
+      "switcherCount": 0,
+      "toolbarRowDisplay": "none",
+      "toolbarRowHeight": 0,
+      "toolbarRowEmpty": true,
+      "settingsVisible": true
+    },
+    {
+      "theme": "light",
+      "kind": "withAccount",
+      "switcherCount": 1,
+      "triggerName": "林舟",
+      "quotaBars": 2,
+      "triggerHeight": 73.75,
+      "popover": {
+        "headers": [
+          "codex"
+        ],
+        "cards": 1
+      }
+    },
+    {
+      "theme": "light",
+      "kind": "filteredPopover",
+      "headers": [
+        "codex"
+      ],
+      "cards": 1,
+      "claudeHeader": false,
+      "emptyNotices": 0,
+      "addProviders": [
+        "claude",
+        "codex",
+        "antigravity",
+        "opencode-go",
+        "minimax",
+        "grok",
+        "cursor",
+        "zcode"
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "zero",
+      "switcherCount": 0,
+      "toolbarRowDisplay": "none",
+      "toolbarRowHeight": 0,
+      "toolbarRowEmpty": true,
+      "settingsVisible": true
+    },
+    {
+      "theme": "dark",
+      "kind": "withAccount",
+      "switcherCount": 1,
+      "triggerName": "林舟",
+      "quotaBars": 2,
+      "triggerHeight": 73.75,
+      "popover": {
+        "headers": [
+          "codex"
+        ],
+        "cards": 1
+      }
+    },
+    {
+      "theme": "dark",
+      "kind": "filteredPopover",
+      "headers": [
+        "codex"
+      ],
+      "cards": 1,
+      "claudeHeader": false,
+      "emptyNotices": 0,
+      "addProviders": [
+        "claude",
+        "codex",
+        "antigravity",
+        "opencode-go",
+        "minimax",
+        "grok",
+        "cursor",
+        "zcode"
+      ]
+    }
+  ]
+}

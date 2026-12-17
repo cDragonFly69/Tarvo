@@ -8,7 +8,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
       data-sidebar-toolbar=""
       className="mt-auto flex shrink-0 flex-col gap-2 bg-worktree-sidebar px-2 pt-1.5 pb-1.5"
     >
-      <div data-sidebar-toolbar-row="" className="flex items-center gap-1">
+      <div data-sidebar-toolbar-row="" className="flex items-center gap-1 empty:hidden">
         <SidebarAccountSwitcher />
       </div>
       <SidebarTavroAccountMenu />
