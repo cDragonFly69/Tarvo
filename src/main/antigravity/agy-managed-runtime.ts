@@ -49,12 +49,29 @@ export function agyManifestPlatform(
 
 const agyCommand = (): string => (process.platform === 'win32' ? 'agy.exe' : 'agy')
 
-async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin | null> {
-  const platform = agyManifestPlatform()
-  if (!platform) {
+export type AgyReleaseFetch = (url: string, init?: RequestInit) => Promise<Response>
+
+/** Resolves Google's latest agy release through the caller's proxy-aware fetcher. */
+export async function fetchAgyReleasePin(
+  fetchImpl: AgyReleaseFetch,
+  signal?: AbortSignal,
+  options: {
+    platform?: NodeJS.Platform
+    arch?: string
+    musl?: boolean
+    downloadBytes?: (url: string, label: string, signal?: AbortSignal) => Promise<number>
+  } = {}
+): Promise<ManagedRuntimePin | null> {
+  const platform = options.platform ?? process.platform
+  const target = agyManifestPlatform(
+    platform,
+    options.arch ?? process.arch,
+    options.musl ?? isMuslHost()
+  )
+  if (!target) {
     return null
   }
-  const response = await fetchMainHttpClientProxied(`${MANIFESTS}/${platform}.json`, {
+  const response = await fetchImpl(`${MANIFESTS}/${target}.json`, {
     headers: { Accept: 'application/json' },
     signal
   })
@@ -64,22 +81,30 @@ async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin |
   }
   const { version, url, sha512 } = manifestSchema.parse(await response.json())
   // As Google's installer does, the download's name says what it is: a bare exe, or a tar.gz.
-  const format = new URL(url).pathname.endsWith(process.platform === 'win32' ? '.exe' : '.tar.gz')
-    ? process.platform === 'win32'
+  const format = new URL(url).pathname.endsWith(platform === 'win32' ? '.exe' : '.tar.gz')
+    ? platform === 'win32'
       ? 'file'
       : 'tar.gz'
     : null
   if (!format) {
     throw new Error(`${LABEL} ${version} is published in a form Tavro can't install: ${url}`)
   }
+  const measure =
+    options.downloadBytes ??
+    ((targetUrl, label, fetchSignal) =>
+      runtimeDownloadBytes(targetUrl, label, fetchSignal, { proxy: true }))
   return {
     version,
     url,
     archiveSha512: sha512,
-    archiveBytes: await runtimeDownloadBytes(url, LABEL, signal, { proxy: true }),
+    archiveBytes: await measure(url, LABEL, signal),
     format,
     executables: [agyCommand()]
   }
+}
+
+async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin | null> {
+  return fetchAgyReleasePin(fetchMainHttpClientProxied, signal)
 }
 
 const executable = (folder: string): string => join(folder, agyCommand())

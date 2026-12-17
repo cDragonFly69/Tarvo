@@ -1257,6 +1257,54 @@
         "files": "이 저장소 파일에 있는 서버",
         "open": "{{file}} 열기"
       }
+    },
+    "agentProxy": {
+      "cliInstall": {
+        "title": "CLI 도구 다운로드",
+        "description": "에이전트 CLI를 Tavro 안에서 설치합니다. 위에서 수동 프록시를 설정하면 다운로드와 설치 프로그램이 해당 프록시를 직접 사용하며 브라우저 다운로드 페이지를 열지 않습니다.",
+        "proxyActive": "다운로드에 {{proxy}} 사용",
+        "proxyDirect": "수동 프록시가 설정되지 않았습니다. 다운로드에 시스템 네트워크를 사용합니다.",
+        "proxyInvalid": "저장된 프록시 주소를 CLI 다운로드에 사용할 수 없습니다.",
+        "loading": "설치된 CLI 확인 중…",
+        "empty": "이 플랫폼에서 사용할 수 있는 CLI 설치 프로그램이 없습니다.",
+        "notInstalled": "설치되지 않음",
+        "install": "설치",
+        "reinstall": "다시 설치",
+        "retry": "재시도",
+        "cancel": "취소",
+        "installInApp": "앱에서 설치",
+        "progressLabel": "{{agent}} 다운로드",
+        "installed": "설치됨",
+        "installedWithVersion": "설치됨 · {{version}}",
+        "phasePreparing": "준비 중…",
+        "phaseDownloadingProxy": "프록시를 통해 다운로드 중…",
+        "phaseDownloading": "다운로드 중…",
+        "downloadingProxyOf": "프록시를 통해 다운로드 중… {{done}}MB / {{total}}MB",
+        "downloadingOf": "다운로드 중… {{done}}MB / {{total}}MB",
+        "phaseInstallingProxy": "프록시를 통해 설치 중…",
+        "phaseInstalling": "설치 중…",
+        "phaseVerifying": "설치 확인 중…",
+        "phaseSucceeded": "설치됨",
+        "phaseFailed": "설치 실패",
+        "phaseCancelled": "취소됨",
+        "proxyUrlErrors": {
+          "tooLong": "프록시 URL이 너무 깁니다.",
+          "invalid": "올바른 프록시 URL을 입력하세요.",
+          "unsupportedProtocol": "http, https, socks5 또는 socks5h 프록시 URL을 사용하세요.",
+          "missingHost": "프록시 URL에 호스트가 포함되어야 합니다.",
+          "unsafeCharacters": "프록시 URL에 지원되지 않는 문자가 있습니다."
+        },
+        "errors": {
+          "invalidProxy": "프록시 주소가 올바르지 않습니다. 위의 네트워크 프록시 설정을 확인한 후 다시 시도하세요.",
+          "unsupportedPlatform": "이 CLI 설치 프로그램은 이 플랫폼에서 사용할 수 없습니다.",
+          "downloadFailed": "다운로드에 실패했습니다. 프록시와 네트워크를 확인한 후 다시 시도하세요.",
+          "installFailed": "설치 프로그램이 실패했습니다. 세부 정보를 확인한 후 다시 시도하세요.",
+          "verificationFailed": "설치 프로그램이 완료되었지만 CLI를 찾을 수 없습니다. PATH를 확인하거나 다시 시도하세요.",
+          "timedOut": "설치 시간이 초과되었습니다. 프록시를 확인하고 다시 시도하세요.",
+          "cancelled": "설치가 취소되었습니다.",
+          "unknown": "설치에 실패했습니다. 다시 시도하세요."
+        }
+      }
     }
   },
   "menu": {

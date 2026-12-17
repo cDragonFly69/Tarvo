@@ -40,6 +40,9 @@
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice."
     }
   },
+  "agentPicker": {
+    "installAgent": "Install {{agent}}"
+  },
   "aiVault": {
     "scanIssues": {
       "invalidResultsSkipped_one": "Skipped {{count}} invalid Agent Session History result entry.",
@@ -388,6 +391,7 @@
       },
       "onboarding": {
         "AgentStep": {
+          "9c163bb0e0": "Install instructions",
           "showMoreAgents": "Show {{value0}} more agents →",
           "showMoreAgents_one": "Show {{count}} more agent →",
           "showMoreAgents_other": "Show {{count}} more agents →"
@@ -683,6 +687,9 @@
         }
       },
       "settings": {
+        "AgentsPane": {
+          "f95b5c79b8": "Install"
+        },
         "ComputerUsePane": {
           "07bbe4c4cb": "Screenshots",
           "0c9a33f468": "Capture app windows so agents can inspect visual state.",
@@ -3700,6 +3707,54 @@
     }
   },
   "settings": {
+    "agentProxy": {
+      "cliInstall": {
+        "title": "Download CLI tools",
+        "description": "Install agent CLIs inside Tavro. When a manual proxy is set above, the download and installer use it directly — no browser download page.",
+        "proxyActive": "Downloads use {{proxy}}",
+        "proxyDirect": "No manual proxy is set. Downloads use your system network.",
+        "proxyInvalid": "The saved proxy address cannot be used for CLI downloads.",
+        "loading": "Checking installed CLIs…",
+        "empty": "No CLI installers are available on this platform.",
+        "notInstalled": "Not installed",
+        "install": "Install",
+        "reinstall": "Reinstall",
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "installInApp": "Install in app",
+        "progressLabel": "{{agent}} download",
+        "installed": "Installed",
+        "installedWithVersion": "Installed · {{version}}",
+        "phasePreparing": "Preparing…",
+        "phaseDownloadingProxy": "Downloading through proxy…",
+        "phaseDownloading": "Downloading…",
+        "downloadingProxyOf": "Downloading through proxy… {{done}} MB of {{total}} MB",
+        "downloadingOf": "Downloading… {{done}} MB of {{total}} MB",
+        "phaseInstallingProxy": "Installing through proxy…",
+        "phaseInstalling": "Installing…",
+        "phaseVerifying": "Verifying installation…",
+        "phaseSucceeded": "Installed",
+        "phaseFailed": "Install failed",
+        "phaseCancelled": "Cancelled",
+        "proxyUrlErrors": {
+          "tooLong": "Proxy URL is too long.",
+          "invalid": "Enter a valid proxy URL.",
+          "unsupportedProtocol": "Use an http, https, socks5, or socks5h proxy URL.",
+          "missingHost": "Proxy URL must include a host.",
+          "unsafeCharacters": "Proxy URL contains unsupported characters."
+        },
+        "errors": {
+          "invalidProxy": "The proxy address is invalid. Check the network proxy settings above, then retry.",
+          "unsupportedPlatform": "This CLI installer is not available on this platform.",
+          "downloadFailed": "The download failed. Check the proxy and network, then retry.",
+          "installFailed": "The installer failed. Check the details and retry.",
+          "verificationFailed": "The installer finished, but the CLI could not be found. Check PATH or retry.",
+          "timedOut": "The installation timed out. Check the proxy and retry.",
+          "cancelled": "Installation cancelled.",
+          "unknown": "Installation failed. Try again."
+        }
+      }
+    },
     "agents": {
       "defaultSurfaceKeptChat_one": "{{agents}} stays as a chat, as you set.",
       "defaultSurfaceKeptChat_other": "{{agents}} stay as chats, as you set.",

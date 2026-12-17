@@ -24,6 +24,7 @@ import type { AppApi, E2EApi, PlatformApi } from './api/app-api'
 import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
+import type { ProxyCliInstallApi } from '../shared/network/proxy-cli-install'
 import type { TavroUninstallApi } from './api/tavro-uninstall/tavro-uninstall-api'
 import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
@@ -148,6 +149,8 @@ export type PreloadApi = {
   codexAccounts: CodexAccountsApi
   claudeAccounts: ClaudeAccountsApi
   cli: CliApi
+  /** Desktop-only in-app CLI downloads through the configured network proxy. */
+  proxyCliInstall?: ProxyCliInstallApi
   tavroUninstall: TavroUninstallApi
   codexConfigSync: CodexConfigSyncApi
   preflight: PreflightApi

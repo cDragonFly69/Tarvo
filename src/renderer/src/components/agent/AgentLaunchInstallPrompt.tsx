@@ -1,18 +1,14 @@
-import { ExternalLink } from 'lucide-react'
 import { ManagedRuntimeInstallRow } from '@/components/managed-runtime/ManagedRuntimeInstallRow'
-import { Button } from '@/components/ui/button'
+import { AgentInAppCliInstallControl } from '@/components/agent-cli-install/AgentInAppCliInstallControl'
 import { useTranslate } from '@/i18n/use-translate'
-import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { useManagedRuntimeInstall } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
-/** An agent the host lacks: installs in-app via Tavro's managed runtime when available, else links to its homepage. */
+/** An agent the host lacks: installs in-app through the managed runtime or the proxy-aware CLI downloader. */
 export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry }) {
   const t = useTranslate()
-  const homepageUrl = getAgentCatalog().find((agent) => agent.id === entry.agent)?.homepageUrl
   const parsedHost = parseExecutionHostId(entry.rows[0]?.executionHostId)
   const local = (parsedHost?.kind ?? 'local') === 'local'
   const target: RuntimeClientTarget =
@@ -45,20 +41,8 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
             </div>
           )}
         </ManagedRuntimeInstallRow>
-      ) : observation.kind === 'inactive' && homepageUrl ? (
-        <div>
-          <Button asChild variant="outline" size="xs">
-            <a
-              href={homepageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={openAppHttpLinkFromAnchor}
-            >
-              {t('agentPicker.installAgent', 'Install {{agent}}', { agent: entry.label })}
-              <ExternalLink className="size-3" />
-            </a>
-          </Button>
-        </div>
+      ) : observation.kind === 'inactive' && local ? (
+        <AgentInAppCliInstallControl agent={entry.agent} />
       ) : null}
     </div>
   )

@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2026-12-17T08:29:11.502Z",
+  "results": [
+    {
+      "fixture": "settings/agents/network/AgentNetworkProxySection:cliInstallProgress",
+      "theme": "light",
+      "path": "docs/reports/assets/2026-12-17-proxy-in-app-cli-download/cli-install-progress.light.png",
+      "proxy": "configured",
+      "proxyText": "下载将使用 http://proxy.corp.local:8080",
+      "statuses": {
+        "claude": "active",
+        "codex": "installed",
+        "antigravity": "failed",
+        "opencode": "idle"
+      },
+      "hasProgress": true,
+      "screenshotBytes": "736x892",
+      "pageErrors": []
+    },
+    {
+      "fixture": "settings/agents/network/AgentNetworkProxySection:cliInstallProgress",
+      "theme": "dark",
+      "path": "docs/reports/assets/2026-12-17-proxy-in-app-cli-download/cli-install-progress.dark.png",
+      "proxy": "configured",
+      "proxyText": "下载将使用 http://proxy.corp.local:8080",
+      "statuses": {
+        "claude": "active",
+        "codex": "installed",
+        "antigravity": "failed",
+        "opencode": "idle"
+      },
+      "hasProgress": true,
+      "screenshotBytes": "736x892",
+      "pageErrors": []
+    },
+    {
+      "fixture": "settings/agents/network/AgentNetworkProxySection:cliInstallDirect",
+      "theme": "light",
+      "path": "docs/reports/assets/2026-12-17-proxy-in-app-cli-download/cli-install-direct.light.png",
+      "proxy": "direct",
+      "proxyText": "未设置手动代理。下载将使用系统网络。",
+      "statuses": {
+        "claude": "idle",
+        "codex": "installed",
+        "antigravity": "idle",
+        "opencode": "idle"
+      },
+      "hasProgress": false,
+      "screenshotBytes": "736x660",
+      "pageErrors": []
+    },
+    {
+      "fixture": "settings/agents/network/AgentNetworkProxySection:cliInstallDirect",
+      "theme": "dark",
+      "path": "docs/reports/assets/2026-12-17-proxy-in-app-cli-download/cli-install-direct.dark.png",
+      "proxy": "direct",
+      "proxyText": "未设置手动代理。下载将使用系统网络。",
+      "statuses": {
+        "claude": "idle",
+        "codex": "installed",
+        "antigravity": "idle",
+        "opencode": "idle"
+      },
+      "hasProgress": false,
+      "screenshotBytes": "736x660",
+      "pageErrors": []
+    }
+  ]
+}
