@@ -5,10 +5,12 @@ const RENDERER_HEAP_ENV_VAR = 'TAVRO_RENDERER_HEAP_MB'
 const BYTES_PER_GIB = 1024 * 1024 * 1024
 // Heavy sessions exceed Chromium's ~RAM/4 default; reclaim headroom within V8's 4GB cage. Keep low-RAM defaults to avoid OS kills/swap; 7.5GiB includes 8GB Linux machines whose MemTotal excludes reserved RAM.
 const RENDERER_HEAP_MIN_TOTAL_GIB = 7.5
-const RENDERER_HEAP_RAM_FRACTION = 0.4
-const RENDERER_HEAP_FLOOR_MB = 3072
-// Pointer compression caps V8 at 4096MB even if the flag requests more.
-const RENDERER_HEAP_CAP_MB = 4096
+const RENDERER_HEAP_RAM_FRACTION = 0.3
+const RENDERER_HEAP_FLOOR_MB = 2560
+// Keep heavy sessions well below V8's 4GB pointer-compression cage so GC reclaims idle garbage earlier.
+const RENDERER_HEAP_CAP_MB = 3072
+// A smaller young generation lowers idle retained pages without reducing old-generation headroom.
+const RENDERER_YOUNG_SPACE_MB = 8
 
 type HeapOverride = number | 'disable' | undefined
 
@@ -70,11 +72,16 @@ export function enableRendererHeapHeadroom(
     return
   }
   const existing = app.commandLine.getSwitchValue('js-flags')
-  // Respect explicit heap flags rather than append an ignored duplicate.
-  if (existing.includes('--max-old-space-size')) {
+  const flags: string[] = []
+  if (!existing.includes('--max-old-space-size')) {
+    flags.push(`--max-old-space-size=${ceilingMb}`)
+  }
+  if (!existing.includes('--max-semi-space-size')) {
+    flags.push(`--max-semi-space-size=${RENDERER_YOUNG_SPACE_MB}`)
+  }
+  if (flags.length === 0) {
     return
   }
-  const flag = `--max-old-space-size=${ceilingMb}`
   // Set process-wide js-flags before ready so newly spawned V8 isolates inherit them.
-  app.commandLine.appendSwitch('js-flags', existing ? `${existing} ${flag}` : flag)
+  app.commandLine.appendSwitch('js-flags', [...(existing ? [existing] : []), ...flags].join(' '))
 }

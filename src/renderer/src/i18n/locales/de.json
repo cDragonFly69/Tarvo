@@ -6528,6 +6528,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "Verbleibende Nutzung anzeigen",
             "showUsed": "Verbrauchte Nutzung anzeigen"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU-Prozess",
+                    "cd0b1a0da9": "Hintergrunddienste",
+                    "eaff72cc81": "Rust-Engines"
+                  }
+                }
+              }
+            }
           }
         }
       },

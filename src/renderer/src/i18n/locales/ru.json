@@ -6125,6 +6125,19 @@
           "UsageDisplayToggle": {
             "showRemaining": "Показать оставшийся лимит",
             "showUsed": "Показать использованный лимит"
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "Процесс GPU",
+                    "cd0b1a0da9": "Фоновые службы",
+                    "eaff72cc81": "Движки Rust"
+                  }
+                }
+              }
+            }
           }
         }
       },

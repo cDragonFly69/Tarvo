@@ -6748,6 +6748,19 @@
               "a693f89572": "均已最新",
               "319c6e9155": "{{value0}} 项可更新"
             }
+          },
+          "resources": {
+            "popover": {
+              "resource": {
+                "usage": {
+                  "metrics": {
+                    "24ba625790": "GPU 进程",
+                    "cd0b1a0da9": "后台服务",
+                    "eaff72cc81": "Rust 引擎"
+                  }
+                }
+              }
+            }
           }
         }
       },

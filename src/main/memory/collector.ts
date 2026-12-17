@@ -1,6 +1,4 @@
-import { getAppEnvironment, type AppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type {
-  AppMemory,
   MemorySnapshot,
   SessionMemory,
   UsageValues,
@@ -9,8 +7,7 @@ import type {
 import { ORPHAN_WORKTREE_ID } from '../../shared/terminal/pty/orphan-worktree-id'
 import { listRegisteredPtys } from './pty-registry'
 import { collectHostMemory } from './host-memory'
-import { getLocalDaemonPid } from './local-daemon-pid'
-import { enumerateHostProcesses } from './host-process-index'
+import { enumerateHostProcesses, readExecutableNames } from './host-process-index'
 import { claimProcessTree, claimPtyProcessTrees } from './pty-process-trees'
 import {
   agentRegistrationMark,
@@ -18,7 +15,7 @@ import {
   listAgentProcessRoots,
   readAgentProcessChat
 } from './agent-process-registry'
-import type { ProcIndex, ProcRow } from './process-index'
+import type { ProcRow } from './process-index'
 import { recordPairedReplyParts } from './memory-snapshot-paired-reply'
 import {
   hasChatSeries,
@@ -41,6 +38,7 @@ import {
   optionalCommitField,
   snapshotCommitFields
 } from './memory-snapshot-values'
+import { bucketElectronMetrics } from './app-process-groups'
 
 export type { MemorySnapshotStore } from './memory-snapshot-buckets'
 export { collectSubtree, parsePsOutput } from './process-index'
@@ -61,73 +59,6 @@ export async function collectMemorySnapshot(store: MemorySnapshotStore): Promise
       inflight = null
     })
   return inflight
-}
-
-type AppBucketsRaw = Omit<AppMemory, 'history'>
-
-function electronMetricMemoryBytes(
-  proc: ReturnType<AppEnvironment['getAppMetrics']>[number],
-  processIndex: ProcIndex
-): number {
-  const hostMemory = processIndex.byPid.get(proc.pid)?.memory
-  if (typeof hostMemory === 'number' && Number.isFinite(hostMemory) && hostMemory > 0) {
-    return hostMemory
-  }
-  // Prefer host RSS over shared macOS Electron mappings; retain Electron fallback for vanished processes.
-  return clampMemoryMetric(proc.memory?.workingSetSize) * 1024
-}
-
-function bucketElectronMetrics(processIndex: ProcIndex): AppBucketsRaw {
-  const main = { cpu: 0, memory: 0, privateMemory: 0 }
-  const renderer = { cpu: 0, memory: 0, privateMemory: 0 }
-  const other = { cpu: 0, memory: 0, privateMemory: 0 }
-
-  const electronPids = new Set<number>()
-  for (const proc of getAppEnvironment().getAppMetrics()) {
-    electronPids.add(proc.pid)
-    const cpu = clampMemoryMetric(proc.cpu?.percentCPUUsage)
-    const memoryBytes = electronMetricMemoryBytes(proc, processIndex)
-    // Electron does not report helper-process commit; reuse the host sweep.
-    const privateBytes = clampMemoryMetric(processIndex.byPid.get(proc.pid)?.privateMemory)
-
-    const type = (typeof proc.type === 'string' ? proc.type : '').toLowerCase()
-    let target = other
-    if (type === 'browser') {
-      target = main
-    } else if (type === 'renderer' || type === 'tab') {
-      target = renderer
-    }
-
-    target.cpu += cpu
-    target.memory += memoryBytes
-    target.privateMemory += privateBytes
-  }
-
-  // The terminal daemon is detached from Electron, so getAppMetrics omits it; its PTY children stay with their worktrees.
-  const daemonPid = getLocalDaemonPid()
-  const daemon = daemonPid === null ? undefined : processIndex.byPid.get(daemonPid)
-  if (daemon && !electronPids.has(daemon.pid)) {
-    other.cpu += daemon.cpu
-    other.memory += daemon.memory
-    other.privateMemory += clampMemoryMetric(daemon.privateMemory)
-  }
-
-  const usage = (bucket: typeof main): UsageValues => ({
-    cpu: bucket.cpu,
-    memory: bucket.memory,
-    ...optionalCommitField(processIndex.hasPrivateMemory, bucket.privateMemory)
-  })
-
-  return {
-    main: usage(main),
-    renderer: usage(renderer),
-    other: usage(other),
-    ...usage({
-      cpu: main.cpu + renderer.cpu + other.cpu,
-      memory: main.memory + renderer.memory + other.memory,
-      privateMemory: main.privateMemory + renderer.privateMemory + other.privateMemory
-    })
-  }
 }
 
 type RowTotals = { cpu: number; memory: number; privateMemory: number }
@@ -160,11 +91,20 @@ async function runSnapshot(store: MemorySnapshotStore): Promise<MemorySnapshot> 
   const projectGroupName = createProjectGroupNameLookup(store)
   const agentMark = agentRegistrationMark()
   const [processIndex, host] = await Promise.all([
-    enumerateHostProcesses({ withStartTimes: hasAgentProcessRegistrations() }),
+    enumerateHostProcesses({
+      withStartTimes: hasAgentProcessRegistrations(),
+      withNames: true
+    }),
     collectHostMemory()
   ])
+  // Linux sweeps keep names out of ps; read only main's direct children, where Rust engines live.
+  await readExecutableNames(
+    (processIndex.childrenOf.get(process.pid) ?? []).flatMap((pid) => {
+      const row = processIndex.byPid.get(pid)
+      return row && row.name === undefined ? [row] : []
+    })
+  )
   const { hasPrivateMemory } = processIndex
-  const appBuckets = bucketElectronMetrics(processIndex)
   const claimed = new Set<number>()
   const ptyTrees = claimPtyProcessTrees(processIndex, listRegisteredPtys(), claimed)
   const agentTrees = listAgentProcessRoots(agentMark).map((root) => ({
@@ -172,6 +112,7 @@ async function runSnapshot(store: MemorySnapshotStore): Promise<MemorySnapshot> 
     // An agent's tree outlives its starting process, so a reused parent PID is ruled out by start order.
     rows: claimProcessTree(processIndex, root.pid, claimed, true)
   }))
+  const appBuckets = bucketElectronMetrics(processIndex, claimed)
 
   const orphan = createEmptyWorktreeMemoryBucket(
     ORPHAN_WORKTREE_ID,

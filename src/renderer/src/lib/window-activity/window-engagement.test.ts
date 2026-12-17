@@ -65,11 +65,13 @@ describe('window engagement', () => {
     await Promise.resolve()
     expect(getWindowEngaged()).toBe(false)
     expect(document.documentElement.hasAttribute('data-window-inactive')).toBe(true)
+    expect(document.documentElement.hasAttribute('data-ag-cs-win-blur')).toBe(true)
     expect(listener).toHaveBeenCalledTimes(1)
 
     window.dispatchEvent(new Event('focus'))
     expect(getWindowEngaged()).toBe(true)
     expect(document.documentElement.hasAttribute('data-window-inactive')).toBe(false)
+    expect(document.documentElement.hasAttribute('data-ag-cs-win-blur')).toBe(false)
     expect(listener).toHaveBeenCalledTimes(2)
 
     unsubscribe()
