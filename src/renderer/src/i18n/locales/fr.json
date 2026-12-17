@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "Claude Code local",
+      "inspect": "Vérifier la connexion",
+      "pending": "Vérification…",
+      "failed": "Sélectionnez un projet local et réessayez.",
+      "cost": "Envoyer un bref test à {{model}} avec ce compte ? Des frais ou un décompte du quota sont possibles.",
+      "send": "Envoyer le test",
+      "cancel": "Annuler",
+      "start": "Lancer Claude",
+      "test": "Tester la réponse",
+      "account": "Connexion ou changement de compte",
+      "settings": "Proxy et installation CLI",
+      "signedIn": "Connecté. Testez un modèle.",
+      "signedOut": "Connectez-vous à Claude Code et réessayez.",
+      "missing": "Installez ou mettez à jour Claude Code et vérifiez le chemin.",
+      "auth": "Vérifiez la clé API ou reconnectez-vous.",
+      "quota": "Vérifiez le solde et la consommation. Attendez ou changez de compte.",
+      "model": "Vérifiez les droits ou changez de modèle.",
+      "restricted": "Service indisponible ici. Vérifiez les régions prises en charge par Anthropic.",
+      "network": "Vérifiez le proxy, le DNS et les certificats.",
+      "service": "Service occupé. Réessayez plus tard.",
+      "timeout": "Délai dépassé. Vérifiez le réseau.",
+      "unknown": "Réponse non vérifiée. Vérifiez la CLI et le compte.",
+      "ready": "Réponse vérifiée pour le modèle sélectionné."
+    },
     "environmentCheck": {
       "title": "Diagnostic de l’environnement",
       "description": "Réseau · Localisation · Fuseau horaire · Région · Langue du système · Connexion IA",
@@ -74,7 +99,7 @@
       "oneClickFix": "Réparer",
       "fixing": "Réparation…",
       "fixCancelled": "Réparer · Vérification incomplète. Vérifiez les réglages et réessayez.",
-      "restartHint": "Langue du système · Revérifier (↻)",
+      "restartHint": "Les autres applications utiliseront la nouvelle langue à leur prochaine ouverture.",
       "action": {
         "openNetwork": "Réseau",
         "openLocation": "Localisation",

@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "Claude Code local",
+      "inspect": "Comprobar sesión",
+      "pending": "Comprobando…",
+      "failed": "Selecciona un proyecto local y vuelve a intentar.",
+      "cost": "¿Enviar una prueba breve a {{model}} con esta cuenta? Puede generar cargos o consumir cuota.",
+      "send": "Enviar prueba",
+      "cancel": "Cancelar",
+      "start": "Iniciar Claude",
+      "test": "Probar respuesta",
+      "account": "Iniciar sesión o cambiar cuenta",
+      "settings": "Proxy e instalación de CLI",
+      "signedIn": "Sesión iniciada. Prueba un modelo.",
+      "signedOut": "Inicia sesión en Claude Code y vuelve a comprobar.",
+      "missing": "Instala o actualiza Claude Code y revisa la ruta.",
+      "auth": "Revisa la clave API o vuelve a iniciar sesión.",
+      "quota": "Revisa el saldo y el uso. Espera o cambia de cuenta.",
+      "model": "Revisa el acceso o elige otro modelo.",
+      "restricted": "Servicio no disponible aquí. Consulta las regiones admitidas por Anthropic.",
+      "network": "Revisa el proxy, DNS y los certificados.",
+      "service": "Servicio ocupado. Inténtalo más tarde.",
+      "timeout": "Tiempo agotado. Revisa la red.",
+      "unknown": "Respuesta sin verificar. Revisa la CLI y la cuenta.",
+      "ready": "Respuesta verificada para el modelo seleccionado."
+    },
     "environmentCheck": {
       "title": "Comprobación del entorno",
       "description": "Red · Localización · Zona horaria · Región · Idioma del sistema · Conexión con IA",
@@ -74,7 +99,7 @@
       "oneClickFix": "Reparar",
       "fixing": "Reparando…",
       "fixCancelled": "Reparar · Comprobación incompleta. Revisa la configuración y vuelve a intentarlo.",
-      "restartHint": "Idioma del sistema · Repetir (↻)",
+      "restartHint": "Las demás aplicaciones usarán el nuevo idioma al volver a abrirse.",
       "action": {
         "openNetwork": "Red",
         "openLocation": "Localización",

@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "로컬 Claude Code",
+      "inspect": "로그인 확인",
+      "pending": "확인 중…",
+      "failed": "로컬 프로젝트를 선택하고 다시 시도하세요.",
+      "cost": "현재 계정으로 {{model}}에 짧은 테스트를 보낼까요? 한도가 차감되거나 요금이 발생할 수 있습니다.",
+      "send": "테스트 전송",
+      "cancel": "취소",
+      "start": "Claude 시작",
+      "test": "응답 테스트",
+      "account": "로그인 또는 계정 전환",
+      "settings": "프록시 및 CLI 설치",
+      "signedIn": "로그인했습니다. 모델 응답을 테스트하세요.",
+      "signedOut": "Claude Code에 로그인한 후 다시 확인하세요.",
+      "missing": "Claude Code를 설치 또는 업데이트하고 경로를 확인하세요.",
+      "auth": "API 키를 확인하거나 다시 로그인하세요.",
+      "quota": "사용량과 잔액을 확인하고 한도 갱신을 기다리거나 계정을 전환하세요.",
+      "model": "권한을 확인하거나 다른 모델을 선택하세요.",
+      "restricted": "이 지역에서 사용할 수 없습니다. Anthropic 지원 지역을 확인하세요.",
+      "network": "프록시, DNS 및 인증서를 확인하세요.",
+      "service": "서비스가 혼잡합니다. 나중에 다시 시도하세요.",
+      "timeout": "시간이 초과되었습니다. 네트워크를 확인하세요.",
+      "unknown": "응답 미확인. CLI와 계정을 확인하세요.",
+      "ready": "선택한 모델의 응답을 확인했습니다."
+    },
     "environmentCheck": {
       "title": "환경 검사",
       "description": "네트워크 · 위치 서비스 · 시간대 · 지역 · 시스템 언어 · AI 연결",
@@ -74,7 +99,7 @@
       "oneClickFix": "자동 수정",
       "fixing": "수정 중…",
       "fixCancelled": "자동 수정 · 검사 미완료. 설정을 확인하고 다시 시도하세요.",
-      "restartHint": "시스템 언어 · 다시 검사 (↻)",
+      "restartHint": "다른 앱은 다시 열 때 새 시스템 언어를 사용합니다.",
       "action": {
         "openNetwork": "네트워크",
         "openLocation": "위치 서비스",

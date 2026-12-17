@@ -1,5 +1,30 @@
 {
   "muyu": {
+    "claude": {
+      "local": "Lokaler Claude Code",
+      "inspect": "Anmeldung prüfen",
+      "pending": "Prüfung läuft…",
+      "failed": "Lokales Projekt auswählen und erneut versuchen.",
+      "cost": "Kurzen Test mit diesem Konto an {{model}} senden? Dies kann Kosten oder Kontingentverbrauch verursachen.",
+      "send": "Test senden",
+      "cancel": "Abbrechen",
+      "start": "Claude starten",
+      "test": "Antwort testen",
+      "account": "Anmelden oder Konto wechseln",
+      "settings": "Proxy und CLI-Installation",
+      "signedIn": "Angemeldet. Modellantwort testen.",
+      "signedOut": "Bei Claude Code anmelden und erneut prüfen.",
+      "missing": "Claude Code installieren oder aktualisieren und Pfad prüfen.",
+      "auth": "API-Schlüssel prüfen oder erneut anmelden.",
+      "quota": "Verbrauch und Guthaben prüfen. Auf neues Kontingent warten oder Konto wechseln.",
+      "model": "Zugriff prüfen oder anderes Modell wählen.",
+      "restricted": "Dienst in dieser Region nicht verfügbar. Unterstützte Regionen von Anthropic prüfen.",
+      "network": "Proxy, DNS und Zertifikate prüfen.",
+      "service": "Dienst ausgelastet. Später erneut versuchen.",
+      "timeout": "Zeitüberschreitung. Netzwerk prüfen.",
+      "unknown": "Keine bestätigte Antwort. CLI und Konto prüfen.",
+      "ready": "Testantwort des gewählten Modells bestätigt."
+    },
     "environmentCheck": {
       "title": "Umgebungsprüfung",
       "description": "Netzwerk · Ortungsdienste · Zeitzone · Region · Systemsprache · KI-Verbindung",
@@ -74,7 +99,7 @@
       "oneClickFix": "Reparieren",
       "fixing": "Reparatur läuft…",
       "fixCancelled": "Reparieren · Prüfung unvollständig. Einstellungen prüfen und erneut versuchen.",
-      "restartHint": "Systemsprache · Erneut prüfen (↻)",
+      "restartHint": "Die neue Systemsprache wird beim nächsten Öffnen anderer Apps übernommen.",
       "action": {
         "openNetwork": "Netzwerk",
         "openLocation": "Ortungsdienste",

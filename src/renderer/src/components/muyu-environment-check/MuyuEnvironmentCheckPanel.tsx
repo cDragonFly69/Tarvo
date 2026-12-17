@@ -1,5 +1,6 @@
 import { itemDetail, diagnosticText } from './environment-report-details'
 import { useState } from 'react'
+import { ClaudeReadinessCard } from './ClaudeReadinessCard'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { environmentCheckGuidance } from './environment-check-guidance'
 /**
@@ -63,6 +64,7 @@ export function MuyuEnvironmentCheckPanel({
   const t = useTranslate()
   const [copy, setCopy] = useState<'copied' | 'failed' | null>(null)
   const [confirmRestoreAll, setConfirmRestoreAll] = useState(false)
+  const [revision, setRevision] = useState(0)
   const {
     progress,
     retrying,
@@ -127,7 +129,8 @@ export function MuyuEnvironmentCheckPanel({
 
         {report ? <SummaryBanner report={report} /> : null}
 
-        <div className="scrollbar-sleek min-h-0 overflow-y-auto rounded-lg border border-border divide-y divide-border empty:hidden">
+        <div className="scrollbar-sleek [overflow-anchor:none] min-h-0 overflow-y-auto rounded-lg border border-border divide-y divide-border empty:hidden">
+          {onClose && <ClaudeReadinessCard key={revision} onClose={onClose} />}
           {(report?.items ?? []).map((item) => {
             const noteKey = reasonNoteKey(item.reason)
             const context = {
@@ -268,6 +271,7 @@ export function MuyuEnvironmentCheckPanel({
               disabled={busy}
               onClick={() => {
                 setCopy(null)
+                setRevision((n) => n + 1)
                 check()
               }}
             >
