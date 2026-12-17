@@ -3,9 +3,12 @@ import { fontFamilyListBuilder } from '../../../../shared/styles/font-family-lis
 
 // Match T3 Code's native system-first sans stack so every page renders SF Pro + PingFang SC cleanly on macOS.
 const APP_FONT_FALLBACKS = [
+  'SF Pro Text',
   '-apple-system',
   'BlinkMacSystemFont',
   'Inter Variable',
+  'PingFang SC',
+  'Hiragino Sans GB',
   'Segoe UI',
   'system-ui',
   'sans-serif'

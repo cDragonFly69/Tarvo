@@ -1,4 +1,5 @@
 import {
+  DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE,
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
   normalizeNativeChatAppearanceSettings,
   resetNativeChatAppearanceSettings,
@@ -96,7 +97,7 @@ export function AppearanceChatSection({
           label={entries.codeTextSize.title}
           description={matching ? chatTerminalControlledHint(t) : entries.codeTextSize.description}
           value={appearance.codeFontSize}
-          defaultValue={matching ? undefined : 12}
+          defaultValue={matching ? undefined : DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE}
           disabled={matching}
           disabledReason={chatTerminalControlledTooltip(t)}
           min={10}

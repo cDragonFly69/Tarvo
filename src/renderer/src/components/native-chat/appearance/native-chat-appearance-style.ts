@@ -37,7 +37,6 @@ export type NativeChatAppearanceStyle = CSSProperties &
     '--chat-line-height': string
     '--chat-code-font-size': string
     '--chat-content-max-width': string
-    '--chat-inline-code-ratio': string
     '--chat-estimated-line-height': number
     '--chat-estimated-chars-per-line': number
     '--chat-estimated-spacing-scale': number
@@ -52,14 +51,14 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 
 /** The chat's own default face; a chosen chat or IDE font replaces it. */
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif'
+  '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif'
 
-/** Keep the prose ratio when the user changes text size. */
+/** Comfortable prose ratio (1.65): 23px at the 14px default, scaled with text size. */
 function nativeChatLineHeightPx(fontSize: number): number {
-  return Math.round((fontSize * 20) / 13)
+  return Math.round((fontSize * 33) / 20)
 }
 
-/** Controls follow text size, retaining the previous 14px floor at the default. */
+/** Controls follow text size, retaining the 14px floor at the T3 Code default. */
 function nativeChatUiFontSize(fontSize: number): number {
   return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE
     ? Math.max(14, fontSize)
@@ -100,11 +99,14 @@ export function selectNativeChatAppearanceSettings(
   }
 }
 
-/** Body text mix: 88% at 100; 50 and 150 keep their earlier ends. */
+/** Body text mix: light crisp charcoal 96%, dark soft 90%; 50 and 150 keep their earlier ends. */
 export function nativeChatContrastMix(contrast: number, light: boolean): number {
   const value = Number.isFinite(contrast) ? Math.min(150, Math.max(50, contrast)) : 100
   const lowest = light ? 64 : 56
-  return value < 100 ? 88 - ((100 - value) * (88 - lowest)) / 50 : 88 + ((value - 100) * 12) / 50
+  const base = light ? 96 : 90
+  return value < 100
+    ? base - ((100 - value) * (base - lowest)) / 50
+    : base + ((value - 100) * (100 - base)) / 50
 }
 
 /** Chat surfaces in the terminal's colors; the app theme already paints them under Match Terminal. */
@@ -170,7 +172,7 @@ function applyTerminalChatColors(
     '--chat-user-border-mix': light ? '7%' : '6%',
     '--chat-code-mix': light ? '2%' : '3.5%',
     '--chat-code-base': light ? 'var(--chat-canvas)' : 'transparent',
-    '--chat-inline-code-mix': light ? '4%' : '6%',
+    '--chat-inline-code-mix': '10%',
     '--chat-inline-code-base': light ? 'var(--chat-canvas)' : 'transparent',
     '--chat-inline-code-border-mix': light ? '9%' : '8%',
     '--chat-composer-mix': light ? '0%' : '4%',
@@ -210,7 +212,6 @@ export function nativeChatAppearanceStyle(
     '--chat-line-height': `${nativeChatLineHeightPx(fontSize)}px`,
     '--chat-code-font-size': `${codeFontSize}px`,
     '--chat-content-max-width': width === 'full' ? 'none' : width === 'wide' ? '68rem' : '54rem',
-    '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`,
     '--chat-estimated-line-height': nativeChatLineHeightPx(fontSize) + 2,
     '--chat-estimated-chars-per-line': Math.max(
       1,
@@ -262,6 +263,9 @@ export function nativeChatAppearanceStyle(
   style['--chat-foreground-mix'] = `${bodyMix}%`
   // The lift hover, in-progress and the user bubble brighten to; chat bold text stays body-colored.
   style['--chat-strong-mix'] = `${Math.min(100, bodyMix + 10)}%`
+  if (matching || appMatchesTerminal) {
+    style['--chat-foreground-ink'] = 'var(--chat-source-foreground)'
+  }
   return style
 }
 

@@ -107,7 +107,7 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
         data-native-chat-activity-preview-row="thought"
       >
         <Brain aria-hidden className="size-3.5 shrink-0 text-chat-foreground-faint" />
-        <span className="min-w-0 truncate text-xs leading-relaxed text-chat-foreground-faint">
+        <span className="min-w-0 truncate text-chat-preview text-chat-foreground-faint">
           {entry.text}
         </span>
       </div>
@@ -135,9 +135,14 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
     >
       {icon}
       {verb && !label?.command ? (
-        <span className="shrink-0 text-xs font-medium text-chat-foreground-faint">{verb}</span>
+        <span className="shrink-0 text-chat-preview text-chat-foreground-faint">{verb}</span>
       ) : null}
-      <span className="min-w-0 flex-1 truncate font-mono text-xs leading-relaxed text-chat-foreground-faint">
+      <span
+        className={cn(
+          'min-w-0 flex-1 truncate font-mono text-chat-foreground-faint',
+          label?.command ? 'text-chat-command' : 'text-chat-preview'
+        )}
+      >
         {target}
       </span>
     </div>

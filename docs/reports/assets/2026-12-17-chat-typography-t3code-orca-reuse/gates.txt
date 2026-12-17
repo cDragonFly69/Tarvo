@@ -1,0 +1,28 @@
+## vitest
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-chat-typography-t3code-orca-reuse
+
+
+ Test Files  9 passed (9)
+      Tests  52 passed (52)
+   Start at  19:14:17
+   Duration  8.36s (transform 48%, import 41%, tests 7%, environment 3%, setup 1%)
+
+     Import  |bun| 4786 modules were evaluated 22419 times · 6.62s total, 41% of tracked time
+             ~1.92s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+exit=0
+
+## tsc web
+exit=0
+
+## oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 12ms on 19 files using 14 threads.
+exit=0
+
+## oxlint --deny-warnings
+exit=0
