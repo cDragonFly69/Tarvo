@@ -4,7 +4,7 @@ import type { GlobalSettings } from '../../../../../../shared/settings/global-se
 import {
   proxyCliInstallCommand,
   redactProxyCliInstallUrl,
-  validateProxyCliInstallUrl
+  resolveCliInstallProxyUrl
 } from '../../../../../../shared/network/proxy-cli-install'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -34,7 +34,7 @@ export function ProxyCliInstallSection({
   const t = useTranslate()
   const state = useProxyCliInstallState()
   useRefreshDetectionOnCliInstallSuccess(state.snapshot)
-  const proxyValidation = validateProxyCliInstallUrl(settings.httpProxyUrl)
+  const proxyValidation = resolveCliInstallProxyUrl(settings)
   const proxyLabel =
     proxyValidation.ok && proxyValidation.value
       ? redactProxyCliInstallUrl(proxyValidation.value)

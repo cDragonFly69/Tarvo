@@ -6,6 +6,7 @@ import {
   isProxyCliInstallAgent,
   PROXY_CLI_INSTALL_AGENTS,
   redactProxyCliInstallText,
+  resolveCliInstallProxyRedactionUrl,
   type ProxyCliInstallAgent,
   type ProxyCliInstallEntry,
   type ProxyCliInstallOperation,
@@ -175,6 +176,7 @@ export class ProxyCliInstallService {
     signal: AbortSignal
   ): Promise<void> {
     const settings = this.deps.getSettings()
+    const proxyRedactionUrl = resolveCliInstallProxyRedactionUrl(settings)
     try {
       const result = await executeProxyCliInstall({
         agent,
@@ -200,10 +202,7 @@ export class ProxyCliInstallService {
       if (signal.aborted) {
         operation.phase = 'cancelled'
         operation.errorCode = 'cancelled'
-        operation.error = redactProxyCliInstallText(
-          'Installation cancelled.',
-          settings.httpProxyUrl
-        )
+        operation.error = redactProxyCliInstallText('Installation cancelled.', proxyRedactionUrl)
         operation.finishedAt = this.now()
         this.publishNow()
         return
@@ -211,11 +210,11 @@ export class ProxyCliInstallService {
       const mapped = classifyProxyCliInstallError(error, operation.phase)
       operation.phase = 'failed'
       operation.errorCode = mapped.code
-      operation.error = redactProxyCliInstallText(mapped.message, settings.httpProxyUrl)
+      operation.error = redactProxyCliInstallText(mapped.message, proxyRedactionUrl)
       operation.finishedAt = this.now()
       console.warn(
         `[proxy-cli-install] ${agent} failed (${mapped.code}):`,
-        redactProxyCliInstallText(mapped.message, settings.httpProxyUrl)
+        redactProxyCliInstallText(mapped.message, proxyRedactionUrl)
       )
       this.publishNow()
     }

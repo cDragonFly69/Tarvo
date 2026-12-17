@@ -13,7 +13,12 @@ function defaultPortForProtocol(protocol: string): number {
   if (protocol === 'https:') {
     return 443
   }
-  if (protocol === 'socks:' || protocol === 'socks4:' || protocol === 'socks5:') {
+  if (
+    protocol === 'socks:' ||
+    protocol === 'socks4:' ||
+    protocol === 'socks5:' ||
+    protocol === 'socks5h:'
+  ) {
     return 1080
   }
   return 80

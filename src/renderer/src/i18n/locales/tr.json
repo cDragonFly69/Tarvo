@@ -2373,6 +2373,60 @@
           "cancelled": "Yükleme iptal edildi.",
           "unknown": "Yükleme başarısız. Tekrar deneyin."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "URL protokolü",
+          "proxyProtocol": "Proxy protokolü",
+          "proxyServer": "Proxy sunucusu",
+          "proxyPort": "Proxy portu",
+          "auth": "Kimlik doğrulama"
+        },
+        "defaultRow": "(Varsayılan)",
+        "inheritDefault": "Devral",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "Varsayılanı devral",
+        "inheritPortPlaceholder": "Devral",
+        "defaultProtocolAria": "Varsayılan proxy protokolü",
+        "defaultServerAria": "Varsayılan proxy sunucusu",
+        "defaultPortAria": "Varsayılan proxy portu",
+        "overrideProtocolAria": "{{scheme}} proxy protokolü",
+        "overrideServerAria": "{{scheme}} proxy sunucusu",
+        "overridePortAria": "{{scheme}} proxy portu",
+        "auth": {
+          "configuredAria": "Proxy kimlik doğrulaması yapılandırıldı",
+          "configureAria": "Proxy kimlik doğrulamasını yapılandır",
+          "username": "Kullanıcı adı",
+          "password": "Parola",
+          "usernameAria": "Proxy kullanıcı adı",
+          "passwordAria": "Proxy parolası",
+          "usernamePlaceholder": "İsteğe bağlı",
+          "passwordPlaceholder": "İsteğe bağlı",
+          "hint": "İsteğe bağlı. Kimlik bilgileri bu formda maskelenir ve günlükler ile hatalardan temizlenir."
+        },
+        "advanced": {
+          "toggle": "Gelişmiş ayarları göster",
+          "overrideHint": "Varsayılan proxy'yi devralmak için bir satırı boş bırakın.",
+          "remoteDns": "DNS isteklerini SOCKS proxy üzerinden uzaktan çöz",
+          "remoteDnsHint": "SOCKS5 proxyleri, ana bilgisayar adlarını uzaktan çözmek için socks5h:// kullanır."
+        },
+        "bypass": {
+          "title": "Proxy kullanılmayacak adresler",
+          "subtitle": "Proxy olmadan bağlanan ana bilgisayarlar (satır başına bir ana bilgisayar; joker karakter kuralları desteklenir):",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "Proxy yapılandırması geçersiz.",
+          "unsupportedProtocol": "HTTP, HTTPS, SOCKS4 veya SOCKS5 seçin.",
+          "missingHost": "Bir proxy sunucusu ana bilgisayar adı girin.",
+          "invalidHost": "Proxy sunucusu ana bilgisayar adı desteklenmeyen karakterler içeriyor.",
+          "invalidPort": "1 ile 65535 arasında bir port girin.",
+          "invalidCredentials": "Kullanıcı adı veya parola desteklenmeyen karakterler içeriyor.",
+          "invalidOverride": "Protokol geçersiz kılma için sunucu ve portun ikisini de doldurun veya satırı boş bırakın.",
+          "tooLong": "Proxy yapılandırması çok uzun."
+        },
+        "hint": "Sistem proxy ayarlarını ve devralınan ortam değişkenlerini kullanmak için varsayılan satırı boş bırakın."
       }
     }
   },

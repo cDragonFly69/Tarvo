@@ -2,9 +2,9 @@ import {
   getProxyBypassRulesFromEnvironment,
   getProxyUrlFromEnvironment,
   normalizeProxyBypassRules,
-  normalizeProxyUrl,
   type NetworkProxySettings
 } from '../../shared/network/network-proxy'
+import { resolveConfiguredSettingsProxy } from './configured-settings-proxy'
 import {
   haveSameElectronProxyCredentials,
   separateElectronProxyCredentials,
@@ -102,16 +102,14 @@ export async function resolveAndApplySessionProxy(
     )
   }
   const env = options.env ?? process.env
-  const configured = normalizeProxyUrl(settings.httpProxyUrl)
-  if (configured.ok && configured.value) {
-    const { proxyRules, credentials } = separateElectronProxyCredentials(configured.value)
-    const bypassRules = normalizeProxyBypassRules(settings.httpProxyBypassRules)
+  const configured = resolveConfiguredSettingsProxy(settings)
+  if (configured.status === 'configured') {
     const result: ProxyApplyResult = {
       source: 'settings',
-      proxyRules,
-      ...(bypassRules ? { proxyBypassRules: bypassRules } : {})
+      proxyRules: configured.proxyRules,
+      ...(configured.bypassRules ? { proxyBypassRules: configured.bypassRules } : {})
     }
-    return applySessionProxyResult(proxySession, state, result, credentials)
+    return applySessionProxyResult(proxySession, state, result, configured.credentials)
   }
 
   const envProxy = getProxyUrlFromEnvironment(env)
@@ -137,10 +135,10 @@ export async function resolveAndApplySessionProxy(
     return { source: 'system' }
   }
   if (!envProxy.ok) {
-    return { source: configured.ok ? 'invalid-env' : 'invalid-settings' }
+    return { source: configured.status === 'invalid' ? 'invalid-settings' : 'invalid-env' }
   }
   if (!envProxy.value) {
-    return { source: configured.ok ? 'none' : 'invalid-settings' }
+    return { source: configured.status === 'invalid' ? 'invalid-settings' : 'none' }
   }
 
   const { proxyRules, credentials } = separateElectronProxyCredentials(envProxy.value)

@@ -1445,6 +1445,60 @@
           "cancelled": "Instalación cancelada.",
           "unknown": "La instalación falló. Inténtalo de nuevo."
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "Protocolo de URL",
+          "proxyProtocol": "Protocolo del proxy",
+          "proxyServer": "Servidor proxy",
+          "proxyPort": "Puerto del proxy",
+          "auth": "Autenticación"
+        },
+        "defaultRow": "(Predeterminado)",
+        "inheritDefault": "Heredar",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "Heredar predeterminado",
+        "inheritPortPlaceholder": "Heredar",
+        "defaultProtocolAria": "Protocolo de proxy predeterminado",
+        "defaultServerAria": "Servidor proxy predeterminado",
+        "defaultPortAria": "Puerto de proxy predeterminado",
+        "overrideProtocolAria": "Protocolo de proxy para {{scheme}}",
+        "overrideServerAria": "Servidor proxy para {{scheme}}",
+        "overridePortAria": "Puerto de proxy para {{scheme}}",
+        "auth": {
+          "configuredAria": "Autenticación de proxy configurada",
+          "configureAria": "Configurar autenticación de proxy",
+          "username": "Usuario",
+          "password": "Contraseña",
+          "usernameAria": "Usuario del proxy",
+          "passwordAria": "Contraseña del proxy",
+          "usernamePlaceholder": "Opcional",
+          "passwordPlaceholder": "Opcional",
+          "hint": "Opcional. Las credenciales permanecen enmascaradas en este formulario y se ocultan en registros y errores."
+        },
+        "advanced": {
+          "toggle": "Mostrar configuración avanzada",
+          "overrideHint": "Deja una fila vacía para heredar el proxy predeterminado.",
+          "remoteDns": "Resolver DNS a través del proxy SOCKS",
+          "remoteDnsHint": "Los proxies SOCKS5 usan socks5h:// para resolver nombres de host de forma remota."
+        },
+        "bypass": {
+          "title": "Direcciones sin proxy",
+          "subtitle": "Hosts que se conectan sin el proxy (un host por línea; se admiten reglas comodín):",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "La configuración del proxy no es válida.",
+          "unsupportedProtocol": "Elige HTTP, HTTPS, SOCKS4 o SOCKS5.",
+          "missingHost": "Introduce un host de servidor proxy.",
+          "invalidHost": "El host del servidor proxy contiene caracteres no admitidos.",
+          "invalidPort": "Introduce un puerto entre 1 y 65535.",
+          "invalidCredentials": "El usuario o la contraseña contiene caracteres no admitidos.",
+          "invalidOverride": "Completa el servidor y el puerto de la anulación de protocolo o deja la fila vacía.",
+          "tooLong": "La configuración del proxy es demasiado larga."
+        },
+        "hint": "Deja la fila predeterminada vacía para usar la configuración de proxy del sistema y las variables de entorno heredadas."
       }
     }
   },

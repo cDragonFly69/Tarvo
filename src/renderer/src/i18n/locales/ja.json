@@ -1421,6 +1421,60 @@
           "cancelled": "インストールをキャンセルしました。",
           "unknown": "インストールに失敗しました。もう一度お試しください。"
         }
+      },
+      "form": {
+        "columns": {
+          "urlProtocol": "URL プロトコル",
+          "proxyProtocol": "プロキシプロトコル",
+          "proxyServer": "プロキシサーバー",
+          "proxyPort": "プロキシポート",
+          "auth": "認証"
+        },
+        "defaultRow": "(デフォルト)",
+        "inheritDefault": "継承",
+        "hostPlaceholder": "127.0.0.1",
+        "portPlaceholder": "7897",
+        "inheritHostPlaceholder": "デフォルトを継承",
+        "inheritPortPlaceholder": "継承",
+        "defaultProtocolAria": "デフォルトのプロキシプロトコル",
+        "defaultServerAria": "デフォルトのプロキシサーバー",
+        "defaultPortAria": "デフォルトのプロキシポート",
+        "overrideProtocolAria": "{{scheme}} のプロキシプロトコル",
+        "overrideServerAria": "{{scheme}} のプロキシサーバー",
+        "overridePortAria": "{{scheme}} のプロキシポート",
+        "auth": {
+          "configuredAria": "プロキシ認証が設定されています",
+          "configureAria": "プロキシ認証を設定",
+          "username": "ユーザー名",
+          "password": "パスワード",
+          "usernameAria": "プロキシのユーザー名",
+          "passwordAria": "プロキシのパスワード",
+          "usernamePlaceholder": "任意",
+          "passwordPlaceholder": "任意",
+          "hint": "任意。認証情報はこのフォームではマスクされ、ログやエラーでは伏せ字になります。"
+        },
+        "advanced": {
+          "toggle": "詳細設定を表示",
+          "overrideHint": "空欄の行はデフォルトのプロキシを継承します。",
+          "remoteDns": "SOCKS プロキシ経由で DNS をリモート解決する",
+          "remoteDnsHint": "SOCKS5 プロキシは socks5h:// を使用し、ホスト名をプロキシ側で解決します。"
+        },
+        "bypass": {
+          "title": "プロキシしないアドレスリスト",
+          "subtitle": "プロキシ経由せずに接続するホストの一覧（1 行に 1 ホスト、ワイルドカード規則に対応）：",
+          "placeholder": "127.0.0.1\n::1\nlocalhost"
+        },
+        "errors": {
+          "invalidConfig": "プロキシ設定が無効です。",
+          "unsupportedProtocol": "HTTP、HTTPS、SOCKS4、SOCKS5 のいずれかを選択してください。",
+          "missingHost": "プロキシサーバーのホストを入力してください。",
+          "invalidHost": "プロキシサーバーのホストに使用できない文字が含まれています。",
+          "invalidPort": "1～65535 のポートを入力してください。",
+          "invalidCredentials": "ユーザー名またはパスワードに使用できない文字が含まれています。",
+          "invalidOverride": "プロトコル上書きのサーバーとポートの両方を入力するか、行を空欄にしてください。",
+          "tooLong": "プロキシ設定が長すぎます。"
+        },
+        "hint": "デフォルト行を空欄にすると、システムのプロキシ設定と継承された環境変数を使用します。"
       }
     }
   },
