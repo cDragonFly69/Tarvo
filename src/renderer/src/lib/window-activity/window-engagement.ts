@@ -18,6 +18,7 @@ let active = true
 let visible = true
 let installed = false
 let cleanupActivity: (() => void) | null = null
+let focusCheckToken = 0
 const listeners = new Set<() => void>()
 let snapshot: EngagementSnapshot = { active: true, visible: true, engaged: true }
 
@@ -26,6 +27,23 @@ function readDocumentVisible(): boolean {
     return true
   }
   return document.visibilityState === 'visible' || isDocumentVisibilityProvenStale()
+}
+
+// Without main's activity channel, DOM blur can mean focus moved into an embedded iframe, not away from the app.
+function isFocusWithinDocument(): boolean {
+  if (typeof document === 'undefined') {
+    return true
+  }
+  if (typeof document.hasFocus === 'function') {
+    return document.hasFocus()
+  }
+  const activeElement = document.activeElement
+  return (
+    activeElement === null ||
+    activeElement === document.body ||
+    activeElement === document.documentElement ||
+    activeElement.tagName === 'IFRAME'
+  )
 }
 
 function publish(nextActive = active, nextVisible = readDocumentVisible()): void {
@@ -63,13 +81,20 @@ function install(): void {
 
   const onFocus = (): void => {
     if (!authoritativeActivity) {
+      focusCheckToken += 1
       publish(true)
     }
   }
   const onBlur = (): void => {
-    if (!authoritativeActivity) {
-      publish(false)
+    if (authoritativeActivity) {
+      return
     }
+    const token = ++focusCheckToken
+    queueMicrotask(() => {
+      if (token === focusCheckToken && !authoritativeActivity && !isFocusWithinDocument()) {
+        publish(false)
+      }
+    })
   }
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('focus', onFocus)
@@ -89,7 +114,8 @@ function install(): void {
     void ui
       .isWindowActive()
       .then((value) => {
-        if (!disposed) {
+        // An event may have arrived while the initial query was in flight; it is newer.
+        if (!disposed && !authoritativeActivity) {
           authoritativeActivity = true
           publish(value)
         }
@@ -99,6 +125,7 @@ function install(): void {
 
   cleanupActivity = () => {
     disposed = true
+    focusCheckToken += 1
     if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
