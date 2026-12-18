@@ -1,0 +1,61 @@
+=== launch installed app hidden with isolated user-data-dir ===
+profile=/tmp/tavro-sidebar-icon-verify.paHbIC
+launched_pid=46147
+alive_after_10s=yes
+pid_version_check:
+  PID ELAPSED COMMAND
+46147   00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-sidebar-icon-verify.paHbIC
+total 1856
+drwx------@ 66 dragonfly  wheel    2112 Dec 18 14:47 .
+drwxrwxrwt  31 root       wheel     992 Dec 18 14:47 ..
+drwx------@  4 dragonfly  wheel     128 Dec 18 14:47 .profile-state-access
+drwx------@  4 dragonfly  wheel     128 Dec 18 14:47 Cache
+drwx------@  5 dragonfly  wheel     160 Dec 18 14:47 Code Cache
+-rw-------@  1 dragonfly  wheel   20480 Dec 18 14:47 Cookies
+-rw-------@  1 dragonfly  wheel       0 Dec 18 14:47 Cookies-journal
+drwx------@  7 dragonfly  wheel     224 Dec 18 14:47 Crashpad
+-rw-------@  1 dragonfly  wheel    4096 Dec 18 14:47 DIPS
+=== terminate launched instance ===
+term_exit=0
+still_alive=no
+=== isolated launch log (first 40 lines) ===
+(node:46147) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Tavro --trace-warnings ...` to show where the warning was created)
+[ws-transport] Failed to bind port 6768 (listen EADDRINUSE: 127.0.0.1:6768 already answers), trying next candidate
+[ws-transport] Failed to bind port 6770 (listen EADDRINUSE: 127.0.0.1:6770 already answers), trying next candidate
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[updater] macos_installer_scheduling_configured {"processType":"Interactive"}
+(node:46147) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[skills] scan roots=24 present=9 walked=24 skills=1 ms=27 ids=home-codex,home-agents,home-claude,home-cursor,home-droid,home-continue,home-trae,home-grok,home-aug,home-zcode,home-codebuddy,home-kiro
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.5.32 is supported
+[pty:history] worktreeId=a301da33-7b39-4390-b29a-5725c2d7f9ca::/Users/dragonfly shell=zsh histFile=/private/tmp/tavro-sidebar-icon-verify.paHbIC/terminal-history/da0cbbd63f11af07/zsh_history fishSession=none
+[parcel-watcher-process] [tavro-rust file-watch] watcher fd budget exhausted before watching file /Users/dragonfly/codeproject/Tavro/out/web/assets/jinja-Dbv11rPB.js; emitting overflow refresh
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.2 is supported
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
