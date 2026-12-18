@@ -1,0 +1,22 @@
+node: v24.22.3  pnpm: 12.18.0  date: 2026-12-18T06:58:55Z
+--- targeted vitest ---
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  14:58:58
+   Duration  721ms (transform 57%, import 35%, tests 5%, setup 2%, worker 2%)
+
+targeted_exit:0
+--- typecheck all projects ---
+typecheck_exit:0
+--- oxfmt --check ---
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 6ms on 3 files using 14 threads.
+oxfmt_exit:0
+--- oxlint --deny-warnings ---
+oxlint_exit:0
