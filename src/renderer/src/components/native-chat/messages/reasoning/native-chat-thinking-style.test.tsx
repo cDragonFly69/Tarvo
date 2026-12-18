@@ -6,6 +6,10 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatTurnActivityLine } from './NativeChatTurnActivityLine'
+import {
+  resolveNativeChatLiveLinePhase,
+  resolveNativeChatToolRunPhase
+} from './native-chat-activity-phase'
 import { resolveNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 afterEach(cleanup)
@@ -54,6 +58,106 @@ describe('activity', () => {
     expect(getAllByText('Editing files')).toBeDefined()
     rerender(line('Editing files', true))
     expect(getAllByText('Stopping…')).toBeDefined()
+  })
+  it('maps live turn activities and tool categories to distinct phases', () => {
+    expect(resolveNativeChatLiveLinePhase({ source: 'status', key: 'thinking' })).toBe('reasoning')
+    expect(resolveNativeChatLiveLinePhase({ source: 'status', key: 'working' })).toBe('working')
+    expect(resolveNativeChatLiveLinePhase({ source: 'status', key: 'stopping' })).toBeNull()
+    expect(resolveNativeChatLiveLinePhase({ source: 'activity', text: 'Searching the web' })).toBe(
+      'searching'
+    )
+    expect(
+      resolveNativeChatLiveLinePhase({ source: 'activity', text: 'Compacting the conversation' })
+    ).toBe('compacting')
+    expect(
+      resolveNativeChatLiveLinePhase({
+        source: 'activity',
+        text: 'Coordinating with another agent'
+      })
+    ).toBe('background')
+    expect(resolveNativeChatLiveLinePhase({ source: 'activity', text: 'Waiting for 10s' })).toBe(
+      'waiting'
+    )
+    expect(
+      resolveNativeChatLiveLinePhase(
+        { source: 'activity', text: 'Inspecting auth flow' },
+        { thinking: true }
+      )
+    ).toBe('reasoning')
+    expect(
+      resolveNativeChatToolRunPhase([
+        {
+          type: 'tool-call',
+          callId: '1',
+          name: 'Grep',
+          state: 'running',
+          input: { pattern: 'foo' }
+        }
+      ])
+    ).toBe('searching')
+    expect(
+      resolveNativeChatToolRunPhase([
+        {
+          type: 'tool-call',
+          callId: '2',
+          name: 'bash',
+          state: 'running',
+          input: { command: 'tavro browser open https://example.com' }
+        }
+      ])
+    ).toBe('using')
+    expect(
+      resolveNativeChatToolRunPhase([
+        { type: 'tool-call', callId: '3', name: 'Task', state: 'running', input: {} }
+      ])
+    ).toBe('background')
+    expect(
+      resolveNativeChatToolRunPhase([
+        { type: 'tool-call', callId: '4', name: 'bash', state: 'running', input: { command: 'ls' } }
+      ])
+    ).toBe('working')
+    expect(resolveNativeChatToolRunPhase([])).toBe('reasoning')
+  })
+  it('switches Codex and Claude phase indicators across live stages', () => {
+    const { container, rerender } = render(
+      <NativeChatAgentContext value="codex">
+        <NativeChatTurnActivityLine
+          line={{
+            thinking: false,
+            stopping: false,
+            activityText: 'Searching the web',
+            reasoning: null
+          }}
+        />
+      </NativeChatAgentContext>
+    )
+    expect(container.querySelector('[data-thinking-orb-phase="searching"]')).not.toBeNull()
+    rerender(
+      <NativeChatAgentContext value="codex">
+        <NativeChatTurnActivityLine
+          line={{
+            thinking: false,
+            stopping: false,
+            activityText: 'Compacting the conversation',
+            reasoning: null
+          }}
+        />
+      </NativeChatAgentContext>
+    )
+    expect(container.querySelector('[data-thinking-orb-phase="compacting"]')).not.toBeNull()
+    rerender(
+      <NativeChatAgentContext value="claude">
+        <NativeChatTurnActivityLine
+          line={{
+            thinking: false,
+            stopping: false,
+            activityText: 'Waiting for 5s',
+            reasoning: null
+          }}
+        />
+      </NativeChatAgentContext>
+    )
+    expect(container.querySelector('[data-orbit-phase="waiting"]')).not.toBeNull()
   })
 })
 

@@ -1,4 +1,5 @@
 import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
+import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
 import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
@@ -272,6 +273,15 @@ export function NativeChatToolRun({
       : settledDetail
   }`
 
+  const usesPhasedActivityIcon = thinkingStyle === 'claude' || thinkingStyle === 'gpt'
+  const toolRunPhase = useMemo(
+    () =>
+      live && usesPhasedActivityIcon
+        ? resolveNativeChatToolRunPhase(headerBlocks, { activeTurnIsWorking })
+        : 'reasoning',
+    [activeTurnIsWorking, headerBlocks, live, usesPhasedActivityIcon]
+  )
+
   // Standalone rosters/tasks have no tool calls for a header to summarize.
   if (blocks.length === 0 && !thoughtCount) {
     return standaloneRows.length > 0 ? <div className={spacing}>{standaloneRows}</div> : null
@@ -344,7 +354,9 @@ export function NativeChatToolRun({
               data-native-chat-activity-summary=""
               icon={
                 live ? (
-                  thoughtCount ? (
+                  usesPhasedActivityIcon ? (
+                    <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} />
+                  ) : thoughtCount ? (
                     <ThinkingIcon agentStyle={thinkingStyle} />
                   ) : (
                     <Wrench aria-hidden strokeWidth={1.7} className="size-4.5" />

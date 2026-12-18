@@ -187,18 +187,40 @@ export const showcase = defineFixture({
   render: () => <Showcase />
 })
 
+const THINKING_PHASES = [
+  { phase: 'reasoning', label: '正在思考' },
+  { phase: 'searching', label: '搜索网页' },
+  { phase: 'working', label: '运行命令' },
+  { phase: 'using', label: '操作浏览器' },
+  { phase: 'background', label: '协作代理' },
+  { phase: 'compacting', label: '压缩对话' },
+  { phase: 'waiting', label: '等待中' }
+] as const
+
 export const thinking = defineFixture({
-  width: 360,
+  width: 520,
   store,
   render: () => (
-    <div className="grid gap-4 bg-background p-6 text-chat-summary text-foreground">
-      {['claude', 'codex'].map((agent) => (
-        <NativeChatAgentContext key={agent} value={agent}>
-          <div className="flex items-center gap-4">
-            <span className="w-16">{agent === 'claude' ? 'Claude' : 'Codex'}</span>
-            <NativeChatThinkingMotion label="正在思考" />
-          </div>
-        </NativeChatAgentContext>
+    <div className="grid gap-3 bg-background p-6 text-chat-summary text-foreground">
+      <div className="grid grid-cols-[72px_1fr_1fr] items-center gap-4 text-xs text-chat-foreground-faint">
+        <span>阶段</span>
+        <span>Claude</span>
+        <span>Codex</span>
+      </div>
+      {THINKING_PHASES.map(({ phase, label }) => (
+        <div
+          key={phase}
+          className="grid grid-cols-[72px_1fr_1fr] items-center gap-4"
+          data-thinking-phase-row={phase}
+        >
+          <span className="text-xs text-chat-foreground-faint">{phase}</span>
+          <NativeChatAgentContext value="claude">
+            <NativeChatThinkingMotion label={label} phase={phase} />
+          </NativeChatAgentContext>
+          <NativeChatAgentContext value="codex">
+            <NativeChatThinkingMotion label={label} phase={phase} />
+          </NativeChatAgentContext>
+        </div>
       ))}
     </div>
   )
