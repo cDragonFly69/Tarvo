@@ -6,6 +6,8 @@
 
 对比三套图标库在聊天状态行内的明暗效果，保留[候选与出处](reports/2026-12-18-thinking-icons.md)，暂不替换默认图标。
 
+同日用户指定 Claude 使用 Circle Loaders 的 Orbit，只显示运动圆点，隐藏轨迹。Codex 使用 Thinking Orbs。沿用现有 Agent 身份判定与后台节能策略，见[实施记录](reports/2026-12-18-agent-orbs.md)。
+
 <a id="r97-commercial-plan"></a>
 
 ### 2026-12-18 商业功能与会员权益规划（R97 补充）

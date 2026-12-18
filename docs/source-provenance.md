@@ -2207,3 +2207,9 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 ## 2026-12-18 思考图标静态样张
 
 仅在文档截图中展示 Phosphor、Lucide 和 Tabler 的图标，未引入运行时依赖。见[逐项源文件与修改说明](reports/2026-12-18-thinking-icons.md)及[许可原文](reports/assets/2026-12-18-thinking-icons/LICENSES.txt)。
+
+## 2026-12-18 Claude 与 Codex 思考动效
+
+Claude 的内联 SVG 与 CSS 参考 [Circle Loaders 的 Orbit](https://circleloaders.dominikakissi.com/)，页面结构化数据标注 CC0 1.0。保留三条轨道的角度、压缩比、反向补偿与周期，针对小尺寸加粗，使用主题前景色。
+
+Codex 使用 [Thinking Orbs](https://www.thinkingorbs.com/) 的 [React 组件](https://github.com/yogesharc/thinking-orbs)，依赖固定为 `@yogesharc/thinking-orbs@0.1.2`。保留 [MIT 许可和署名](reports/assets/2026-12-18-agent-orbs/Thinking-Orbs-LICENSE.txt)。

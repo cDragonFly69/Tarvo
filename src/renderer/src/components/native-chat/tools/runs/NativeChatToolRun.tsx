@@ -345,7 +345,7 @@ export function NativeChatToolRun({
               icon={
                 live ? (
                   thoughtCount ? (
-                    <ThinkingIcon />
+                    <ThinkingIcon agentStyle={thinkingStyle} />
                   ) : (
                     <Wrench aria-hidden strokeWidth={1.7} className="size-4.5" />
                   )

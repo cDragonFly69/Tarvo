@@ -244,7 +244,13 @@ export function NativeChatTurnActivityLine({
         aria-atomic="true"
       >
         <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
-          <ThinkingIcon />
+          <ThinkingIcon
+            agentStyle={
+              !line.stopping && resolved.source === 'status' && resolved.key === 'thinking'
+                ? thinkingStyle
+                : undefined
+            }
+          />
         </span>
         <span id={labelId} className="min-w-0 truncate">
           {line.stopping ? (
