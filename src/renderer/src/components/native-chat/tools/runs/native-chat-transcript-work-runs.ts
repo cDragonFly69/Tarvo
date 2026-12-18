@@ -112,20 +112,17 @@ export function nativeChatTranscriptWorkRuns(
   )
 }
 
-/** True while a non-Antigravity trailing work run is drawing its own merged summary row. */
+/** True while a trailing work run is drawing its own merged summary row. */
 export function nativeChatTranscriptShowsLiveWorkRun(
   slots: readonly NativeChatTranscriptSlot[],
-  isAntigravity: boolean
+  _isAntigravity = false
 ): boolean {
-  return (
-    !isAntigravity &&
-    slots.some(
-      (slot) =>
-        slot.kind === 'message' &&
-        slot.trailingWorkRun === true &&
-        slot.activeTurnIsWorking &&
-        slot.trailingRun
-    )
+  return slots.some(
+    (slot) =>
+      slot.kind === 'message' &&
+      slot.trailingWorkRun === true &&
+      slot.activeTurnIsWorking &&
+      slot.trailingRun
   )
 }
 
@@ -133,7 +130,7 @@ export function nativeChatTranscriptShowsLiveWorkRun(
 export function nativeChatTranscriptHidesLiveLine(
   liveLine: Pick<NativeChatLiveLine, 'stopping' | 'reasoning'> | null,
   slots: readonly NativeChatTranscriptSlot[],
-  isAntigravity: boolean
+  isAntigravity = false
 ): boolean {
   return (
     liveLine !== null &&

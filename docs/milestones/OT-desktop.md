@@ -2200,3 +2200,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-18 按 Agent 与阶段区分思考动效
 
 Claude 采用三点无轨迹动效并区分 7 种阶段节奏，Codex 接入 Thinking Orbs 的 7 个官方状态（reasoning、searching、working、using、background、compacting、waiting）。见[动图与验证](../reports/2026-12-18-agent-orbs.md)。
+
+## 2026-12-18 统一紧凑 WorkLog（方案 B）与 T3 Code 正文显示风格
+
+Antigravity 活动流切换为统一 WorkLog 摘要行与三行实时预览；全 Agent 正文对齐 T3 Code 标题/正文层级与行内文件芯片。见[明暗截图与验证](../reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。
