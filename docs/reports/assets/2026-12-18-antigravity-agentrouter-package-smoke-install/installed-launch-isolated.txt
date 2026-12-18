@@ -1,0 +1,81 @@
+=== launch installed app hidden with isolated user-data-dir ===
+profile=/tmp/tavro-item202-verify.RGKW65
+launched_pid=90970
+alive_after_10s=yes
+pid_version_check:
+53536    20:39 /Applications/Tavro.app/Contents/MacOS/tavro-rust terminal-daemon --socket /Users/dragonfly/Library/Application Support/Tavro/daemon/daemon-v63.sock --token /Users/dragonfly/Library/Application Support/Tavro/daemon/daemon-v63.token --pid-record /Users/dragonfly/Library/Application Support/Tavro/daemon/daemon-v63.pid --launch-nonce 370dd7d3-b8f6-4646-ab70-b3765e069e43 --entry-path /Applications/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797576272881.6d007f527eca --spawner-exec-path /Applications/Tavro.app/Contents/MacOS/Tavro --login-session-watch --spawn-admission enforce --log-file /Users/dragonfly/Library/Application Support/Tavro/logs/daemon.log --ready-stdout
+53656    20:35 /Applications/Tavro.app/Contents/MacOS/Tavro
+90970    00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-item202-verify.RGKW65
+90996    00:10 /Applications/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/private/tmp/tavro-item202-verify.RGKW65/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797577796380.478d44794634 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=19
+91002    00:10 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/private/tmp/tavro-item202-verify.RGKW65 --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,11339790205935901645,12023955258429235156,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,6263032776330157983,4204240479924787877,4 --trace-process-track-uuid=3190708988185955192 --seatbelt-client=37
+91004    00:10 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/private/tmp/tavro-item202-verify.RGKW65 --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --shared-files --field-trial-handle=1718379636,r,11339790205935901645,12023955258429235156,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,6263032776330157983,4204240479924787877,4 --trace-process-track-uuid=3190708989122997041 --seatbelt-client=35
+91025    00:09 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/private/tmp/tavro-item202-verify.RGKW65 --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --app-path=/Applications/Tavro.app/Contents/Resources/app.asar --enable-sandbox --allow-file-access-from-files --max-active-webgl-contexts=16 --js-flags=--max-old-space-size=3072 --max-semi-space-size=8 --lang=zh-CN --num-raster-threads=4 --enable-zero-copy --enable-gpu-memory-buffer-compositor-resources --enable-main-frame-before-activation --renderer-client-id=5 --launch-time-ticks=39853009127 --shared-files --field-trial-handle=1718379636,r,11339790205935901645,12023955258429235156,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,6263032776330157983,4204240479924787877,4 --trace-process-track-uuid=3190708990997080739 --tavro-browser-client-host-id=b8d5259b-3786-40b8-8ad0-5e20080eff97 --seatbelt-client=109
+91033    00:09 /private/tmp/tavro-item202-verify.RGKW65/daemon-host/macos/terminal-host-d959e64d25fdf98dd977607fff11b168aa4600f4e03e915b6a5ee48938c778ac/tavro-rust terminal-daemon --socket /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.sock --token /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.token --pid-record /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.pid --launch-nonce f197aadb-c35b-461b-8b30-896af2b3d6c9 --entry-path /Applications/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797577796380.478d44794634 --spawner-exec-path /private/tmp/tavro-item202-verify.RGKW65/daemon-host/macos/terminal-host-d959e64d25fdf98dd977607fff11b168aa4600f4e03e915b6a5ee48938c778ac/tavro-rust --login-session-watch --spawn-admission enforce --log-file /private/tmp/tavro-item202-verify.RGKW65/logs/daemon.log --ready-stdout
+91656    00:08 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --js-flags=--max-old-space-size=512 --max-semi-space-size=8 --expose_gc --user-data-dir=/private/tmp/tavro-item202-verify.RGKW65 --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --shared-files --field-trial-handle=1718379636,r,11339790205935901645,12023955258429235156,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,6263032776330157983,4204240479924787877,4 --trace-process-track-uuid=3190708991934122588
+profile_listing:
+Cache
+Code Cache
+Cookies
+Cookies-journal
+Crashpad
+DIPS
+DIPS-wal
+DawnGraphiteCache
+DawnWebGPUCache
+Extension State
+GPUCache
+GPUPersistentCache
+GraphiteDawnCache
+IndexedDB
+Local Storage
+Partitions
+Session Storage
+Shared Dictionary
+SingletonCookie
+SingletonLock
+term_exit=0
+still_alive=no
+=== isolated launch log (first 40 lines) ===
+(node:90970) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Tavro --trace-warnings ...` to show where the warning was created)
+[ws-transport] Failed to bind port 6768 (listen EADDRINUSE: 127.0.0.1:6768 already answers), trying next candidate
+[ws-transport] Failed to bind port 6770 (listen EADDRINUSE: 127.0.0.1:6770 already answers), trying next candidate
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[updater] macos_installer_scheduling_configured {"processType":"Interactive"}
+(node:90970) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[skills] scan roots=24 present=9 walked=24 skills=1 ms=23 ids=home-codex,home-agents,home-claude,home-cursor,home-droid,home-continue,home-trae,home-grok,home-aug,home-zcode,home-codebuddy,home-kiro
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
+[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.5.32 is supported
+[parcel-watcher-process] [tavro-rust file-watch] watcher fd budget exhausted before watching file /Users/dragonfly/codeproject/Tavro/out/web/assets/jinja-Dbv11rPB.js; emitting overflow refresh
+[pty:history] worktreeId=f85d0a1f-0bb6-4ab3-b36e-439732ee46a7::/Users/dragonfly shell=zsh histFile=/private/tmp/tavro-item202-verify.RGKW65/terminal-history/f53f0dfad0c86f75/zsh_history fishSession=none
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.2 is supported
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
+=== derived processes ===
+91033 /private/tmp/tavro-item202-verify.RGKW65/daemon-host/macos/terminal-host-d959e64d25fdf98dd977607fff11b168aa4600f4e03e915b6a5ee48938c778ac/tavro-rust terminal-daemon --socket /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.sock --token /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.token --pid-record /private/tmp/tavro-item202-verify.RGKW65/daemon/daemon-v63.pid --launch-nonce f197aadb-c35b-461b-8b30-896af2b3d6c9 --entry-path /Applications/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797577796380.478d44794634 --spawner-exec-path /private/tmp/tavro-item202-verify.RGKW65/daemon-host/macos/terminal-host-d959e64d25fdf98dd977607fff11b168aa4600f4e03e915b6a5ee48938c778ac/tavro-rust --login-session-watch --spawn-admission enforce --log-file /private/tmp/tavro-item202-verify.RGKW65/logs/daemon.log --ready-stdout
+cleanup=done

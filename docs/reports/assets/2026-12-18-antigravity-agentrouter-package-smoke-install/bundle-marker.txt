@@ -1,0 +1,2 @@
+mainBundleHits=["/out/main/chunks/native-chat-edit-patch-files-wZ9cUyPE.js"]
+iconBundleHits=["/out/renderer/assets/AgentsOrchestrationVisual-KKTGFJLE.js","/out/renderer/assets/App-CB8tmjqW.js","/out/renderer/assets/BotActivityPanel-CJefaZ3d.js"]
