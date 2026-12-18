@@ -13,6 +13,7 @@ vi.mock('./antigravity-chat-api-key-store', () => ({
 
 const { ANTIGRAVITY_LAUNCH_SPEC } = await import('./antigravity-acp-launch-spec')
 const { antigravityAgyTavroAccountHome } = await import('./antigravity-agy-tavro-home')
+const { antigravityHostAccountHome } = await import('./antigravity-host-acp')
 const { resolveAcpLaunchInvocation } =
   await import('../acp/launch/acp-structured-launch-resolution')
 
@@ -127,4 +128,23 @@ it('overrides antigravity auth to gemini-api-key and injects bridge env when ccS
   await expect(
     invocation.spec.account.prepare?.(invocation.env, invocation.antigravityChatAuth)
   ).resolves.toBeUndefined()
+})
+
+it('keeps an unbound Google-account chat on the host login without CCS credentials', async () => {
+  const home = folder()
+  const invocation = await resolveAcpLaunchInvocation(
+    ANTIGRAVITY_LAUNCH_SPEC,
+    antigravityHostAccountHome(home),
+    {
+      resolveEnvironment: async () => ({ PATH: '/usr/bin', HOME: home }),
+      resolveCommandSettings: () => ({ antigravityChatAuth: { method: 'oauth-personal' } }),
+      resolveCommand: () => '/opt/agy/bin/agy',
+      inheritedEnv: {},
+      dataDirectory: folder()
+    }
+  )
+  expect(invocation.antigravityChatAuth).toBeUndefined()
+  expect(invocation.env).not.toHaveProperty('GEMINI_API_KEY')
+  expect(invocation.env).not.toHaveProperty('GOOGLE_GEMINI_BASE_URL')
+  expect(invocation.spec.args({ fullAccess: false, pluginDirs: [] })).toEqual(['acp'])
 })

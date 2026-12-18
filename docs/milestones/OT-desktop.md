@@ -2196,3 +2196,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-17 聊天动效满帧质感与排版校验同步
 
 前台聚焦时扫光、思考星芒、工作脉动与宠物动效恢复连续平滑，后台失焦与隐藏窗口暂停、减少动态效果规则完整保留；同步排版校验脚本与聊天排版规范到 15px 默认正文与系统字体，修复活跃摘要字重继承。见[集成报告](../reports/2026-12-17-chat-motion-contrast-merge-package.md)。
+
+### 2026-12-18 Antigravity 原生网关接入兼容
+
+Google 登录与会话级 CC Switch 接入并存，限定 AgentRouter 无自定义头的 HTTPS 根地址走官方 agy 直连；其他渠道保留原桥接。[实现和验证](../reports/2026-12-18-antigravity-agentrouter-direct.md)。
