@@ -7,8 +7,13 @@ import { TEST_REPO } from '@/store/repos/repo.test-fixture'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { structuredAgentSessionPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import WorktreeCard from '../surface/WorktreeCard'
+import { useAppStore } from '@/store'
+import { seedWorkspaces } from '../../worktree-card-slot-fixture-seeds'
+import { seedWorktreeAgentExpansionStateForTests } from './worktree-card-agents-expansion-state'
+import WorktreeCardAgents from './WorktreeCardAgents'
 import {
   CompactAgentBranchSubtitle,
   CompactAgentBrandAvatar,
@@ -49,10 +54,17 @@ const ROWS: readonly RowSpec[] = [
   },
   {
     id: 'waiting',
+    agentType: 'antigravity',
+    title: '核对 Antigravity 品牌图标透明底显示',
+    state: 'waiting',
+    shortTime: '5m'
+  },
+  {
+    id: 'waiting-codex',
     agentType: 'codex',
     title: '确认发布版本号与回滚策略',
     state: 'waiting',
-    shortTime: '5m'
+    shortTime: '6m'
   },
   {
     id: 'done-unread',
@@ -173,7 +185,107 @@ export const allStates = defineFixture({
   )
 })
 
+const MATRIX_BRANDS = ['codex', 'claude', 'antigravity', 'unknown'] as const
+
+const MATRIX_SURFACES = [
+  { id: 'default', label: '默认', rowClassName: '' },
+  {
+    id: 'hover',
+    label: 'Hover（worktree-sidebar-accent）',
+    rowClassName: 'bg-worktree-sidebar-accent'
+  },
+  {
+    id: 'selected',
+    label: '选中（worktree-sidebar-accent）',
+    rowClassName: 'bg-worktree-sidebar-accent'
+  },
+  { id: 'accent', label: 'bg-accent 高亮', rowClassName: 'bg-accent' }
+] as const
+
+export const brandMatrix = defineFixture({
+  width: 300,
+  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
+  render: () => (
+    <div className="space-y-3 bg-worktree-sidebar p-3 text-worktree-sidebar-foreground">
+      {MATRIX_SURFACES.map((surface) => (
+        <section key={surface.id} data-brand-surface={surface.id}>
+          <div className="mb-1 px-1 text-[11px] leading-4 text-muted-foreground">
+            {surface.label}
+          </div>
+          <div className="space-y-0.5">
+            {MATRIX_BRANDS.map((agentType) => (
+              <div
+                key={agentType}
+                data-brand-row={agentType}
+                className={`flex min-h-8 items-center gap-2 rounded-md px-2 py-1 text-[13px] leading-5 text-muted-foreground ${surface.rowClassName}`}
+              >
+                <CompactAgentBrandAvatar agentType={agentType} state="idle" />
+                <span className="min-w-0 flex-1 truncate text-foreground/85">
+                  {formatAgentTypeLabel(agentType)}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground/60">2m</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+})
+
 const FIXTURE_NOW = Date.now()
+const COMPACT_SUMMARY_WORKTREE_ID = 'fixture-compact-summary'
+
+export const compactSummary = defineFixture({
+  width: 300,
+  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
+  setup: () => {
+    seedWorkspaces(
+      [
+        {
+          id: COMPACT_SUMMARY_WORKTREE_ID,
+          name: 'brand-row',
+          agents: [
+            {
+              agentType: 'codex',
+              state: 'working',
+              minutesAgo: 1,
+              prompt: 'Continue sidebar refactor'
+            },
+            {
+              agentType: 'claude',
+              state: 'working',
+              minutesAgo: 2,
+              prompt: 'Check type errors'
+            },
+            {
+              agentType: 'antigravity',
+              state: 'done',
+              minutesAgo: 4,
+              prompt: 'Verify transparent icons'
+            },
+            { agentType: 'codex', state: 'done', minutesAgo: 9, prompt: 'Review patch' }
+          ]
+        }
+      ],
+      FIXTURE_NOW
+    )
+    useAppStore.setState({ agentActivityDisplayMode: 'compact' })
+    seedWorktreeAgentExpansionStateForTests(COMPACT_SUMMARY_WORKTREE_ID, {
+      expandedLineageParents: new Set(),
+      expandedIdleChildGroups: new Set(),
+      compactRootListExpanded: false
+    })
+  },
+  render: () => (
+    <TooltipProvider>
+      <div className="bg-worktree-sidebar p-2 text-worktree-sidebar-foreground">
+        <WorktreeCardAgents worktreeId={COMPACT_SUMMARY_WORKTREE_ID} />
+      </div>
+    </TooltipProvider>
+  )
+})
+
 const KERNEX_REPO = {
   ...TEST_REPO,
   id: 'repo-kernex',
