@@ -43,9 +43,9 @@ export function CompactAgentBrandAvatar({
       data-compact-agent-avatar=""
       data-avatar-state={state ?? 'idle'}
       title={formatAgentTypeLabel(agentType)}
-      className="relative grid size-5 shrink-0 place-items-center rounded-md border border-border/60 bg-card/85 shadow-2xs"
+      className="relative grid size-[18px] shrink-0 place-items-center bg-transparent"
     >
-      <AgentTypeIcon agentType={agentType} size={13} />
+      <AgentTypeIcon agentType={agentType} size={14} />
     </span>
   )
 }
