@@ -1,4 +1,5 @@
 import { ThinkingIcon } from './NativeChatThinkingGlyph'
+import { resolveNativeChatLiveLinePhase } from './native-chat-activity-phase'
 import {
   NativeChatHeldTextSessionContext,
   NativeChatReplyRevealsContext,
@@ -118,6 +119,7 @@ export function NativeChatTurnActivityLine({
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
   const thinkingStyle = useNativeChatThinkingStyle()
+  const activityPhase = resolveNativeChatLiveLinePhase(resolved, { thinking: line.thinking })
   const label =
     resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
@@ -245,11 +247,8 @@ export function NativeChatTurnActivityLine({
       >
         <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
           <ThinkingIcon
-            agentStyle={
-              !line.stopping && resolved.source === 'status' && resolved.key === 'thinking'
-                ? thinkingStyle
-                : undefined
-            }
+            agentStyle={!line.stopping && activityPhase ? thinkingStyle : undefined}
+            phase={activityPhase ?? 'reasoning'}
           />
         </span>
         <span id={labelId} className="min-w-0 truncate">

@@ -2197,6 +2197,6 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 
 记录[会员权益及验收草案](../commercial-features.md)，另附[十二种思考图标明暗对比](../reports/2026-12-18-thinking-icons.md)。本次仅交付文档与样张。
 
-## 2026-12-18 按 Agent 区分思考动效
+## 2026-12-18 按 Agent 与阶段区分思考动效
 
-Claude 采用三轨道 Orbit，Codex 采用 Thinking Orbs 的推理球。见[动图与验证](../reports/2026-12-18-agent-orbs.md)。
+Claude 采用三点无轨迹动效并区分 7 种阶段节奏，Codex 接入 Thinking Orbs 的 7 个官方状态（reasoning、searching、working、using、background、compacting、waiting）。见[动图与验证](../reports/2026-12-18-agent-orbs.md)。
