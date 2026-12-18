@@ -30,7 +30,6 @@ import { slackMirrorPostLine } from '../../../../../../shared/connectors/slack-m
 import { nativeChatRowEndsInOwnBubbleMeta } from './native-chat-own-bubble-meta'
 import type { NativeChatNewRowsMarkerState } from '../../viewport/new-rows/native-chat-new-rows-marker'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 
 /** Memoize shared context so unchanged rows keep their props during transcript updates. */
 export type NativeChatTranscriptRowContext = {
@@ -140,7 +139,6 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
   const fork = useContext(NativeChatForkContext)
-  const isAntigravity = useIsAntigravityNativeChat()
   if (slot.kind === 'subagent') {
     return (
       <NativeChatSubagentHead
@@ -175,10 +173,9 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   ) : null
   // A settling quiet turn's bar fades alone, or with its whole row when nothing else draws in it.
   const leavesWhole = nativeChatSlotLeavesWhole(slot)
-  // Non-Antigravity timelines fold the normal turn clock into the summary row, but keep
-  // abnormal terminal verdicts visible.
+  // WorkLog folds the normal turn clock into the summary row, keeping abnormal verdicts visible.
   const abnormalTerminal = status?.verdict !== undefined && status.verdict !== 'success'
-  const showStatusBar = isAntigravity || context.turnBot != null || abnormalTerminal
+  const showStatusBar = context.turnBot != null || abnormalTerminal
   const bar =
     status && showStatusBar ? (
       <NativeChatWorkingStatus

@@ -1,13 +1,13 @@
 /* Shared markdown also renders sidebar comments, so chat styling stays opt-in. */
 .native-chat-markdown {
-  letter-spacing: -0.011em;
+  letter-spacing: 0;
 }
 
 /* Bold and headings stand out by weight alone, in the text color around them (body text in
    replies, the bubble's color in user messages); a theme may still color bold. :where keeps this
    below the link-label rule, so bold link text takes the link color. */
 .native-chat-markdown :where(strong) {
-  color: var(--chat-bold-foreground, currentColor);
+  color: var(--chat-bold-foreground, var(--chat-foreground-strong));
 }
 
 /* T3 Code `.chat-markdown strong`: 700, matching headings' 600 step below it. */
@@ -15,20 +15,41 @@
   font-weight: 700;
 }
 
+/* T3 Code `.chat-markdown` heading rhythm: 600 weight, generous top breath, tight 1.3 leading. */
+.native-chat-markdown :is(h1, h2, h3, h4, h5, h6, [role='heading']) {
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--chat-foreground-strong);
+}
+
+.native-chat-markdown > :is(h1, h2, h3, h4, h5, h6, [role='heading']):first-child {
+  margin-top: 0;
+}
+
 .native-chat-markdown h1 {
-  font-size: 1.2857142857em;
+  font-size: 1.25em;
 }
 
 .native-chat-markdown h2 {
-  font-size: 1.1428571429em;
+  font-size: 1.125em;
 }
 
 .native-chat-markdown h3 {
-  font-size: 1.0714285714em;
+  font-size: 1.0625em;
 }
 
-.native-chat-markdown :is(h1, h2, h3, h4, h5, h6, [role='heading']) {
-  letter-spacing: -0.015em;
+.native-chat-markdown :is(h4, h5, h6) {
+  font-size: 0.9375em;
+}
+
+.native-chat-markdown ul ul {
+  list-style-type: circle;
+}
+
+.native-chat-markdown ul ul ul {
+  list-style-type: square;
 }
 
 /* A step under body text; em follows Text size the way headings do. */
@@ -54,16 +75,16 @@
   overflow-wrap: break-word;
 }
 
-/* T3 Code inline code relative to its sentence: 0.88em mono, no border, compact and never taller than prose. */
+/* T3 Code inline code relative to its sentence: 0.85em mono, transparent border, compact. */
 .native-chat-markdown code {
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 0.25rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: var(--chat-inline-code-surface);
   padding: 0.1em 0.35em;
-  color: var(--chat-inline-code-foreground, var(--chat-foreground));
-  font-size: 0.88em;
+  color: var(--chat-inline-code-foreground, var(--chat-foreground-strong));
+  font-size: 0.85em;
   line-height: 1.35;
 }
 
@@ -90,14 +111,59 @@
   color: inherit;
 }
 
-/* Only final-reply Markdown links carry the deep blue file-link hue; tool rows stay muted. */
+/* T3 Code ContextChip style inline file link: colored language icon + strong foreground label, underline on hover. */
 .native-chat-markdown a[data-native-chat-file-link] {
   color: var(--chat-file-link);
   text-decoration: none;
 }
 
+.native-chat-markdown a[data-native-chat-file-link]:has([data-native-chat-file-chip]) {
+  color: var(--chat-foreground-strong);
+}
+
+.native-chat-markdown [data-native-chat-file-chip] {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.22em;
+  vertical-align: baseline;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--chat-foreground-strong);
+}
+
+.native-chat-markdown [data-native-chat-file-chip] > [data-file-language],
+.native-chat-markdown [data-native-chat-file-chip] > svg {
+  transform: translateY(0.08em);
+}
+
+.native-chat-markdown [data-native-chat-file-chip-label] {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 120ms ease;
+}
+
+.native-chat-markdown a[data-native-chat-file-link]:hover [data-native-chat-file-chip-label] {
+  text-decoration-color: currentColor;
+}
+
+.native-chat-markdown [data-native-chat-file-chip] code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 .native-chat-markdown a[data-native-chat-file-link]:hover {
   color: color-mix(in srgb, var(--chat-file-link) 85%, var(--chat-foreground-strong));
+}
+
+.native-chat-markdown a[data-native-chat-file-link]:has([data-native-chat-file-chip]):hover {
+  color: var(--chat-foreground-strong);
 }
 
 /* Fade new words/blocks in place, preserving line geometry. */

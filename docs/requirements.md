@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-t3-markdown-worklog-plan-b"></a>
+
+### 2026-12-18 统一紧凑 WorkLog（方案 B）与 T3 Code 正文样式（R97 补充）
+
+Antigravity 活动流统一到 WorkLog 单行摘要与三行实时预览，消除多条「思考中...」重复堆叠；全 Agent 消息正文复用 T3 Code（MIT）标题层级、400 Regular 正文、0.85em 行内代码与彩色图标行内文件芯片。见[交付报告](reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。
+
 <a id="r97-thinking-icons"></a>
 
 ### 2026-12-18 思考状态图标调研（R97 补充）

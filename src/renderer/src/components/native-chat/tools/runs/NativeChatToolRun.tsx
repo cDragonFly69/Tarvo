@@ -1,7 +1,6 @@
 import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
-import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
 import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
 import { useContext, useMemo } from 'react'
@@ -122,7 +121,6 @@ export function NativeChatToolRun({
   const t = useTranslate()
   const locale = useIntlLocale()
   const thinkingStyle = useNativeChatThinkingStyle()
-  const isAntigravity = thinkingStyle === 'gemini'
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
@@ -151,9 +149,6 @@ export function NativeChatToolRun({
     live,
     callCount,
     fallbackLabel: fallbackKey,
-    latestCallLabel,
-    iconName: settledHeaderIcon,
-    succeeded: runSucceeded,
     failedCallCount,
     interruptedCallCount
   } = useMemo(
@@ -170,10 +165,10 @@ export function NativeChatToolRun({
       }),
     [failedCallCount, headerBlocks, interruptedCallCount, thoughtCount]
   )
-  // Only classic runs auto-open while live. WorkLog follows the reader across state changes.
+  // WorkLog follows the reader across state changes instead of auto-opening a live tree.
   const { open, setOpen } = useNativeChatToolRunDisclosure({
     disclosureId,
-    live: isAntigravity && live,
+    live: false,
     expandSignal,
     revealedDiff
   })
@@ -198,15 +193,9 @@ export function NativeChatToolRun({
           t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
         )
   const turnIsWorking = turnWorkedSeconds == null && (activeTurnIsWorking ?? live) === true
-  const liveElapsedSeconds = useNativeChatElapsedSeconds(
-    turnStartedAt ?? null,
-    !isAntigravity && turnIsWorking
-  )
+  const liveElapsedSeconds = useNativeChatElapsedSeconds(turnStartedAt ?? null, turnIsWorking)
   const streamedMembers = useContext(NativeChatWorkRunStreamedContext)
   const previewEntries = useMemo(() => {
-    if (isAntigravity) {
-      return []
-    }
     const { resultByCall } = pairNativeChatToolResults(headerBlocks)
     const entries: NativeChatActivityPreviewEntry[] = []
     let thoughtIndex = 0
@@ -235,7 +224,7 @@ export function NativeChatToolRun({
       pushThought(aside)
     }
     return entries.slice(-3)
-  }, [asides, headerBlocks, isAntigravity, streamedMembers])
+  }, [asides, headerBlocks, streamedMembers])
   const latestThoughtText =
     previewEntries.findLast((entry) => entry.kind === 'thought')?.text ?? null
   const thinkingDetail =
@@ -289,9 +278,7 @@ export function NativeChatToolRun({
 
   const members = (
     <NativeChatExpandable open={open && showsHeader}>
-      <div
-        className={cn('mt-1', isAntigravity ? 'pl-2.5' : 'work-log-scroll-fade scrollbar-sleek')}
-      >
+      <div className="mt-1 work-log-scroll-fade scrollbar-sleek">
         <NativeChatToolRunMemberList
           blocks={blocks}
           headerBlocks={headerBlocks}
@@ -301,7 +288,7 @@ export function NativeChatToolRun({
           revealedDiff={revealedDiff}
           onRevealDiff={onRevealDiff}
           disclosureId={disclosureId}
-          classic={isAntigravity}
+          classic={false}
         />
       </div>
     </NativeChatExpandable>
@@ -329,21 +316,7 @@ export function NativeChatToolRun({
           listsQuestions={false}
         />
       ) : null}
-      {!showsHeader ? null : isAntigravity ? (
-        <NativeChatClassicToolRunHeader
-          isAntigravity
-          live={live}
-          open={open}
-          onToggle={toggle}
-          settledHeaderIcon={settledHeaderIcon}
-          title={runSentence ?? fallbackLabel}
-          latestCallLabel={latestCallLabel}
-          failedCallCount={failedCallCount}
-          interruptedCallCount={interruptedCallCount}
-          runSucceeded={runSucceeded}
-          headerBlocks={headerBlocks}
-        />
-      ) : (
+      {!showsHeader ? null : (
         <div className="flex min-w-0 flex-1 flex-col text-chat-foreground-faint" data-work-log="">
           <div className="flex items-center gap-1">
             <WorkLogButton
@@ -406,7 +379,7 @@ export function NativeChatToolRun({
         runtimeContext={runtimeContext}
         className="mb-0 mt-1"
       />
-      {isAntigravity ? members : <WorkLogList>{members}</WorkLogList>}
+      <WorkLogList>{members}</WorkLogList>
     </div>
   )
 }
