@@ -2203,3 +2203,7 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 - `src/ui/Tree.tsx`、`match.ts`、`src/workbench/EditorArea.tsx`：目录树虚拟滚动、键盘模型与模糊匹配，以及空编辑器快捷键引导，替换为 Tavro 组件与设计 token。
 
 渲染层新增 CodeMirror 依赖 `@codemirror/autocomplete`、`commands`、`language`、`language-data`、`search`、`state`、`view` 与 `@lezer/highlight`（均为 MIT，版本固定于 `package.json` / `pnpm-lock.yaml`），替代被移除的 `src/code-workbench/` 独立子包与基于 code-server iframe 的旧 TCode 视图；旧 code-server 主进程后端暂留但不再由渲染层启动。交付与验证记录见[报告](reports/2026-12-15-tcode-openidea-integration.md)。
+
+## 2026-12-18 思考图标静态样张
+
+仅在文档截图中展示 Phosphor、Lucide 和 Tabler 的图标，未引入运行时依赖。见[逐项源文件与修改说明](reports/2026-12-18-thinking-icons.md)及[许可原文](reports/assets/2026-12-18-thinking-icons/LICENSES.txt)。

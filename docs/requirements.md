@@ -1,5 +1,17 @@
 # 目标与需求追踪
 
+<a id="r97-thinking-icons"></a>
+
+### 2026-12-18 思考状态图标调研（R97 补充）
+
+对比三套图标库在聊天状态行内的明暗效果，保留[候选与出处](reports/2026-12-18-thinking-icons.md)，暂不替换默认图标。
+
+<a id="r97-commercial-plan"></a>
+
+### 2026-12-18 商业功能与会员权益规划（R97 补充）
+
+记录 Free 与 Pro 首期权益、Max 候选档、试用定价、存量用户保护与分阶段验收。本阶段仅交付[商业功能文档](commercial-features.md)，不启用付费限制。
+
 <a id="r97-empty-session-and-reply-translate-20261215"></a>
 
 ### 2026-12-15 新建会话与回复翻译（R97 补充）
