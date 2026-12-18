@@ -1,0 +1,5 @@
+$ grep -rnE 'useAppStore|useSyncExternalStore|useShallow|zustand|useStore\(' <changed source files>
+result=no matches (source_selector_hits=0)
+
+$ grep -nE 'bg-card|border|shadow|rounded-md' <avatar container + IconStack>
+result=no matches (avatar_or_stack_box_hits=0)
