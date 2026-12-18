@@ -212,7 +212,7 @@ export function CompactAgentSummaryButton({
               return (
                 <span
                   key={group.state}
-                  className="inline-flex min-w-0 shrink-0 items-center gap-0.5 rounded-sm bg-worktree-sidebar/70 px-1 py-0.5"
+                  className="inline-flex min-w-0 shrink-0 items-center gap-0.5 px-1 py-0.5"
                 >
                   <AgentStateDot state={group.state} size="sm" tooltipSide="right" />
                   {/* Overlap identities only within the same status cluster to save width. */}
