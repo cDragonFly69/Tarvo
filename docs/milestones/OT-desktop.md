@@ -2192,3 +2192,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-17 聊天排版与思考动效
 
 聊天默认正文增至 15px，思考主行改用细线星芒，活动文字连续扫光并保留后台暂停。见[实测记录与截图](../reports/2026-12-17-chat-motion.md)。
+
+## 2026-12-18 商业方案与思考图标调研
+
+记录[会员权益及验收草案](../commercial-features.md)，另附[十二种思考图标明暗对比](../reports/2026-12-18-thinking-icons.md)。本次仅交付文档与样张。

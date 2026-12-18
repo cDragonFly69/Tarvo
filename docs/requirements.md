@@ -1,5 +1,17 @@
 # 目标与需求追踪
 
+<a id="r97-thinking-icons"></a>
+
+### 2026-12-18 思考状态图标调研（R97 补充）
+
+对比三套图标库在聊天状态行内的明暗效果，保留[候选与出处](reports/2026-12-18-thinking-icons.md)，暂不替换默认图标。
+
+<a id="r97-commercial-plan"></a>
+
+### 2026-12-18 商业功能与会员权益规划（R97 补充）
+
+记录 Free 与 Pro 首期权益、Max 候选档、试用定价、存量用户保护与分阶段验收。本阶段仅交付[商业功能文档](commercial-features.md)，不启用付费限制。
+
 <a id="r97-empty-session-and-reply-translate-20261215"></a>
 
 ### 2026-12-15 新建会话与回复翻译（R97 补充）
@@ -1964,7 +1976,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 
 本文件是所有开发文档的**源头**。每个阶段文档（`docs/milestones/`）里的每一项任务都必须能追溯到这里的某个目标（G）或需求（R）；需求有变化时，先改这里，再改阶段文档。
 
-来源：2026-10-27《通用AI-Agent自动化基座讨论整理.md》、2026-10-28 的多轮需求对齐，以及 2026-11-01 用户确认的数字员工、群聊、后台工作流与同类项目能力采纳（原话引用保留在“原话”列）。新增范围的完整开发文档为 [E 数字员工与协作自动化](/Users/dragonfly/codeproject/Dravion/docs/milestones/E-digital-workforce.md)；后续“原有前端不变”的具体约束与增量界面见 [E 前端开发文档](/Users/dragonfly/codeproject/Dravion/docs/milestones/E-frontend-integration.md)。
+来源：2026-10-27《通用AI-Agent自动化基座讨论整理.md》、2026-10-28 的多轮需求对齐，以及 2026-11-01 用户确认的数字员工、群聊、后台工作流与同类项目能力采纳（原话引用保留在“原话”列）。新增范围的完整开发文档为 [E 数字员工与协作自动化](/Users/developer/codeproject/Dravion/docs/milestones/E-digital-workforce.md)；后续“原有前端不变”的具体约束与增量界面见 [E 前端开发文档](/Users/developer/codeproject/Dravion/docs/milestones/E-frontend-integration.md)。
 
 ## 1. 目标
 
@@ -2169,7 +2181,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 | D 桌面客户端                                   | R18、R03、G2、R06、G3、R48                                                                                                                                                                                                                               |
 | D+ 会话轨迹面板                                | R38；R37、R29 现有功能回归                                                                                                                                                                                                                               |
 | D+ 会话轨迹面板（移交纸飞机，2026-11-06）      | R38；R21 的结构化 `handoffFrom`；R29 现有功能回归                                                                                                                                                                                                        |
-| 群聊与会话合并（2026-11-06，已实现，第二期 A） | R38、R29、R30；[ADR-044](/Users/dragonfly/codeproject/Dravion/docs/decisions.md)；[阶段报告](/Users/dragonfly/codeproject/Dravion/docs/reports/2026-11-06-session-merge.md)                                                                              |
+| 群聊与会话合并（2026-11-06，已实现，第二期 A） | R38、R29、R30；[ADR-044](/Users/developer/codeproject/Dravion/docs/decisions.md)；[阶段报告](/Users/developer/codeproject/Dravion/docs/reports/2026-11-06-session-merge.md)                                                                              |
 | M8 交付与验收                                  | G6、G7、R05、全部回归                                                                                                                                                                                                                                    |
 | E0 契约、基线与复用登记                        | G2、G3、R13、R19、R21、R24、R28、R29                                                                                                                                                                                                                     |
 | E1 数字员工与执行器能力                        | G2、R19、R20、R26、R29                                                                                                                                                                                                                                   |
@@ -2192,7 +2204,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 | Pi 可见会话与工具轨迹                          | R86；复用 R65、R66、R71、R78、R82；工具参数、输出、状态和 native session 进入同一员工会话                                                                                                                                                                |
 | DSH0–DSH5 本地首版与可选个人服务器             | R96、G2、G3、G6、R05、R18–R29、R31、R77／78、R82、R84–R86、R92、R94／95；源码派生、功能迁移、长期协作、部署和发布分别验收                                                                                                                                |
 | FT1–FT6 FredTalk 借鉴功能                      | R18、R23、R26、R29、R33、R71、R78、R84、R91、R95；兼容修复证据保留，完整规格、阶段资料包、模块和多端能力归入 DSH2–DSH4，未验收业务 Pack 单列                                                                                                             |
-| Q 执行器契约与模块信任                         | R26、R41、R42、R45、R43；E1、E7、F1、F2、H2 的前置规范，不新增需求编号。文档：[Q 质量基线](/Users/dragonfly/codeproject/Dravion/docs/milestones/Q-executor-capability-and-module-trust.md)                                                               |
+| Q 执行器契约与模块信任                         | R26、R41、R42、R45、R43；E1、E7、F1、F2、H2 的前置规范，不新增需求编号。文档：[Q 质量基线](/Users/developer/codeproject/Dravion/docs/milestones/Q-executor-capability-and-module-trust.md)                                                               |
 
 ## 5. 2026-11-01 范围与完成语义确认
 
@@ -2210,7 +2222,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 
 ## 7. 2026-11-01 个人知识库确认
 
-- 用户确认知识库自动入库、不需要逐条确认；员工复用与用户随时使用并重。完整开发文档见 [K 个人知识库](/Users/dragonfly/codeproject/Dravion/docs/milestones/K-knowledge-base.md)。
+- 用户确认知识库自动入库、不需要逐条确认；员工复用与用户随时使用并重。完整开发文档见 [K 个人知识库](/Users/developer/codeproject/Dravion/docs/milestones/K-knowledge-base.md)。
 - 用户未单独指定的取值按 K 文档 §1.1 默认：Markdown＋SQLite 索引、先本机后账号同步、整理／嵌入／视觉模型均可配置。默认值可改，不冒充用户决定。
 - 本条为文档纳入；代码、导入与验收均未开始。
 
@@ -2219,7 +2231,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 - 用户提出把 Lancer 的 GitTree 引进来；核对结论：那是 Lancer 这个 fork 自己扩展的功能，上游 pi-gui 只提供会话轨迹数据，没有这张图（该 fork 的 `NOTICE` 标明衍生关系，上游全量文件树里检索 `process|relay-tree|gittree|video-learn` 零命中）。
 - 用户从三个落点里选了**任务会话右侧轨迹面板**：只读，车道＝你／规划／执行员工／质检／复审，节点＝现有事件，点节点跳到对应对话。范围最小。
 - 第一版只做单任务只读面板；返工分支（`attempts`／`round`）、项目群汇总与时间轴回放留待以后，用户没有要求现在就做。
-- 实现见 [D 桌面客户端](/Users/dragonfly/codeproject/Dravion/docs/milestones/D-desktop-client.md) 2026-11-01 一节；参考来源登记在 `docs/source-provenance.md`（MIT，重画而非拷贝代码）。
+- 实现见 [D 桌面客户端](/Users/developer/codeproject/Dravion/docs/milestones/D-desktop-client.md) 2026-11-01 一节；参考来源登记在 `docs/source-provenance.md`（MIT，重画而非拷贝代码）。
 
 ## 9. 2026-11-02 阅读工作台与轨迹增强
 
@@ -2230,7 +2242,7 @@ GitHub 今日榜单与总星榜继续使用原公开来源和系统网络设置�
 
 ## 10. 2026-11-02 EvoFlow 借鉴确认
 
-用户读过 EvoFlow 调研后，决定把调研 §4 的五件事全部做成桌面端的 H 阶段，并交给 DeepSeek 按开发文档逐期编码。完整开发文档见 [H 自主员工](/Users/dragonfly/codeproject/Dravion/docs/milestones/H-autonomous-employees.md)，决策见 ADR-040。
+用户读过 EvoFlow 调研后，决定把调研 §4 的五件事全部做成桌面端的 H 阶段，并交给 DeepSeek 按开发文档逐期编码。完整开发文档见 [H 自主员工](/Users/developer/codeproject/Dravion/docs/milestones/H-autonomous-employees.md)，决策见 ADR-040。
 
 - 员工值班（调研 §7 第 1 问）确认要做，对应 R47；先做 R43–R46 打底，再做值班。
 - 授权（调研 §7 第 2 问）不申请：EvoFlow 只做设计参考，不拷贝代码，来源登记为参考条目。
