@@ -2196,3 +2196,7 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 ## 2026-12-18 商业方案与思考图标调研
 
 记录[会员权益及验收草案](../commercial-features.md)，另附[十二种思考图标明暗对比](../reports/2026-12-18-thinking-icons.md)。本次仅交付文档与样张。
+
+## 2026-12-18 按 Agent 区分思考动效
+
+Claude 采用三轨道 Orbit，Codex 采用 Thinking Orbs 的推理球。见[动图与验证](../reports/2026-12-18-agent-orbs.md)。

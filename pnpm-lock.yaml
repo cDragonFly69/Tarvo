@@ -499,6 +499,9 @@ importers:
       '@xterm/xterm':
         specifier: 6.1.0-beta.336
         version: 6.1.0-beta.336(patch_hash=4f5ccdfa3c7919720fa969b8124192fc0bf6a6387b1f84fb1204844907e07055)
+      '@yogesharc/thinking-orbs':
+        specifier: 0.1.2
+        version: 0.1.2(@types/react@19.2.18)(react@19.2.9)
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -4963,6 +4966,17 @@ packages:
 
   '@xterm/xterm@6.1.0-beta.336':
     resolution: {integrity: sha512-QrvZZsffXsLW4Z3sba9GqimLvVwlb8b3W1NwZ+l6DdRnpH5pg5cFGWg2ceIburmfaGQ07YJHNekwxxlTcHZ3BA==}
+
+  '@yogesharc/thinking-orbs@0.1.2':
+    resolution: {integrity: sha512-RBUdEBdcIQEx+qO5vxT4OuvCG4zcKetXmSdL8uSKiOWqQx499td7N+LVEGMeYZI59VXxNVI88PzoMcIFzmhWTw==}
+    peerDependencies:
+      '@types/react': '*'
+      react: '>=18'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
 
   abbrev@4.0.0:
     resolution: {integrity: sha512-a1wflyaL0tHtJSmLSOVybYhy22vRih4eduhhrkcjgrWGnRfrZtovJ2FRjxuTtkkj47O/baf0R86QU5OuYpz8fA==}
@@ -12263,6 +12277,11 @@ snapshots:
   '@xterm/headless@6.1.0-beta.334': {}
 
   '@xterm/xterm@6.1.0-beta.336(patch_hash=4f5ccdfa3c7919720fa969b8124192fc0bf6a6387b1f84fb1204844907e07055)': {}
+
+  '@yogesharc/thinking-orbs@0.1.2(@types/react@19.2.18)(react@19.2.9)':
+    optionalDependencies:
+      '@types/react': 19.2.18
+      react: 19.2.9
 
   abbrev@4.0.0: {}
 

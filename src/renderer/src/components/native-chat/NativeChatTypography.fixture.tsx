@@ -7,6 +7,7 @@ import type {
 } from '../../../../shared/native-chat/native-chat-types'
 import { NativeChatMarkdown } from './markdown/NativeChatMarkdown'
 import { NativeChatAgentContext } from './native-chat-agent-context'
+import { NativeChatThinkingMotion } from './messages/reasoning/NativeChatThinkingMotion'
 import {
   NativeChatDisclosureContext,
   useNativeChatDisclosures
@@ -184,4 +185,21 @@ export const showcase = defineFixture({
   store,
   interact: () => setRendererUiLanguage('zh'),
   render: () => <Showcase />
+})
+
+export const thinking = defineFixture({
+  width: 360,
+  store,
+  render: () => (
+    <div className="grid gap-4 bg-background p-6 text-chat-summary text-foreground">
+      {['claude', 'codex'].map((agent) => (
+        <NativeChatAgentContext key={agent} value={agent}>
+          <div className="flex items-center gap-4">
+            <span className="w-16">{agent === 'claude' ? 'Claude' : 'Codex'}</span>
+            <NativeChatThinkingMotion label="正在思考" />
+          </div>
+        </NativeChatAgentContext>
+      ))}
+    </div>
+  )
 })

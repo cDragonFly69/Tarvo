@@ -1,0 +1,38 @@
+[data-orbit-motion] {
+  transform-origin: 0 0;
+  transform-box: view-box;
+  animation: thinking-orbit-spin var(--orbit-duration) linear infinite;
+}
+
+[data-orbit-motion='counter'] {
+  animation-name: thinking-orbit-undo;
+}
+
+[data-thinking-orbit][data-paused] g,
+[data-row-offscreen] [data-thinking-orbit] g {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-thinking-orbit] g {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes thinking-orbit-spin {
+  from {
+    transform: rotate(var(--orbit-start));
+  }
+  to {
+    transform: rotate(calc(var(--orbit-start) + var(--orbit-turn)));
+  }
+}
+
+@keyframes thinking-orbit-undo {
+  from {
+    transform: rotate(calc(-1 * var(--orbit-start)));
+  }
+  to {
+    transform: rotate(calc(-1 * (var(--orbit-start) + var(--orbit-turn))));
+  }
+}
