@@ -1,0 +1,19 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/code-mode/tcode-theme-container.test.tsx > TCode container theme application > applies dark theme variables to the TCode container only and shares them with portals 18ms
+ ✓ |bun| src/renderer/src/components/code-mode/tcode-theme-container.test.tsx > TCode container theme application > switches every variable when the theme selector changes and keeps the app root untouched 7ms
+ ✓ |bun| src/renderer/src/components/code-mode/tcode-theme-container.test.tsx > TCode container theme application > renders the app-mode fallback theme for a removed saved selection 3ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > defines a complete palette for every built-in theme 2ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > classifies every built-in theme as dark or light 0ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > maps every palette role onto scoped workbench and semantic variables 1ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > applies the matching editor palette and syntax colors 0ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > keeps text readable on every workbench surface 0ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > falls back to app-mode defaults for unknown or removed themes 0ms
+ ✓ |bun-shared| src/renderer/src/components/code-mode/editor-themes.test.ts > TCode workbench theme tokens > reads and saves known themes and rejects unknown ones 0ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  09:14:50
+   Duration  277ms (import 31%, environment 25%, tests 18%, transform 14%, setup 9%, worker 3%)
+
