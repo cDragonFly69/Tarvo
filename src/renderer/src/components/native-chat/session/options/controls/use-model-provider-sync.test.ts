@@ -437,6 +437,52 @@ describe('model and provider initial sync without opening picker', () => {
       expect(result.current.providers.some((entry) => entry.id === providerB.id)).toBe(true)
     })
   })
+  it('normalizes a missing routed effort after switching to a model without a saved value', () => {
+    const route = {
+      app: 'codex' as const,
+      providerId: `ccs-${'a'.repeat(64)}`,
+      model: 'gpt-6-astra'
+    }
+    const model: SessionOptionDescriptor = {
+      id: 'model',
+      label: 'Model',
+      category: 'model',
+      transport: 'agent-session',
+      valueSource: 'applied',
+      settable: true,
+      kind: {
+        type: 'select',
+        currentValue: 'custom-unlisted-model',
+        choices: [{ value: 'custom-unlisted-model', label: 'Custom Model' }]
+      }
+    }
+    const { result } = renderHook(() =>
+      useNativeChatModelEffort({
+        app: 'codex',
+        agent: 'codex',
+        providerId: undefined,
+        route,
+        provider: undefined,
+        selectedProviderLabel: 'Relay',
+        model,
+        options: [],
+        selection: { route, canChange: true, canChangeOptions: true },
+        currentModel: 'gpt-6-astra',
+        apiProviderRoute: false,
+        editingCurrentSource: true,
+        t: ((_key: string, fallback?: string) => fallback ?? _key) as never
+      })
+    )
+    expect(result.current.effort?.kind.type).toBe('select')
+    if (result.current.effort?.kind.type !== 'select') {
+      throw new Error('expected effort select')
+    }
+    expect(result.current.effort.kind.currentValue).toBe('low')
+    expect(result.current.effortLabel).toBe('Low')
+    expect(result.current.trigger.effortLabel).toBe('Low')
+    expect(result.current.trigger.meter.currentValue).toBe('low')
+  })
+
   it('normalizes native default effort when writing a Home Chat pick back to its bot', async () => {
     const selectMock = vi.fn(async () => ({
       route: null,

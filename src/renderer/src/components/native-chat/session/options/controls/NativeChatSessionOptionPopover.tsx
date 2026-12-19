@@ -33,13 +33,13 @@ import {
   nativeChatPickerAccessibleName,
   preventModelSearchEscape
 } from './NativeChatPickerTrigger'
-import { nativeChatModelRoute } from './native-chat-route-model-choices'
+import { buildNativeChatModelRoute } from './native-chat-route-model-choices'
 import {
   selectNativeChatModelOption,
   setNativeChatSessionOption
 } from './native-chat-session-option-set'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
-import { isProviderAccountAuth, resolveSessionProviderDisplay } from './provider-auth-mode'
+import { resolveSessionProviderDisplay } from './provider-auth-mode'
 export function NativeChatSessionOptionPopover(
   props: NativeChatSessionOptionPopoverProps
 ): React.JSX.Element {
@@ -86,7 +86,7 @@ export function NativeChatSessionOptionPopover(
     editingCurrentSource,
     t
   })
-  const { shownOptions, effort, speed, label: modelLabel, trigger } = modelEffort
+  const { shownOptions, effort, speed, label: modelLabel, trigger, effortValue } = modelEffort
   const canOpenModel =
     Boolean(route || ccSwitch.selection?.canChange || shownOptions.length || canBrowseSources) ||
     (model.settable &&
@@ -157,14 +157,18 @@ export function NativeChatSessionOptionPopover(
     close()
     props.onAction(descriptor)
   }
-  const routeFor = (v: string, s: CcSwitchProvider, app: CcSwitchApp, nextEffort?: string) => {
-    const applied =
-      browsingCurrent && effort?.valueSource === 'applied' ? effort.kind.currentValue : undefined
-    const official = isProviderAccountAuth(s)
-      ? (s.models.find((e) => e.id === v) ?? browser.catalog.models.find((e) => e.id === v))
-      : undefined
-    return nativeChatModelRoute(v, s, app, model, options, nextEffort ?? applied, official)
-  }
+  const routeFor = (v: string, s: CcSwitchProvider, app: CcSwitchApp, nextEffort?: string) =>
+    buildNativeChatModelRoute({
+      modelId: v,
+      provider: s,
+      app,
+      descriptor: model,
+      options,
+      catalogModels: browser.catalog.models,
+      nextEffort,
+      currentEffort: effortValue,
+      defaultEffort: ccSwitch.selection?.defaultEffort
+    })
   const onOpenChange = (next: boolean): void => {
     if (next) {
       setSourceBrowse(null)
@@ -276,6 +280,7 @@ export function NativeChatSessionOptionPopover(
       model,
       ccSwitch,
       routeFor,
+      effort: effortValue,
       onPickModel: props.onPickModel,
       notePick: modelFocus.notePick
     })
