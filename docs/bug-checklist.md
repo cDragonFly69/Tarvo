@@ -185,6 +185,27 @@
   - 模型弹窗在窄栏与窄视口必须同时满足可用宽高约束、内部滚动、来源名称可读；新增提供商来源时不得绕过 `NativeChatModelSourceList` 的紧凑可换行约束。
   - 给 `ccSwitch.select` 增加字段时必须同步更新主进程 IPC 校验与 `applySessionCcSwitchRoute` 的 effort 重置规则。
 
+
+### BUG-056：切换供应商与模型后思考等级滑块停在最低档且等级名称为空
+
+- **状态**：已修复
+- **分类**：模型选择器 / 供应商与模型切换 / 思考等级归一化与展示
+- **现象**：在模型/供应商选择弹窗中切换供应商（例如 Antigravity 的 `agentroute` 或其他 API 供应商）和模型后，底部「思考 / Thinking」区域的滑块停在最左侧最低档，标题栏「思考」后面的等级文字为空，连 `Low` / `Medium` / `High` 都没有显示。
+- **根因**：
+  1. `NativeChatSessionOptionPopover.routeFor` 仅在 `effort.valueSource === 'applied'` 时把当前思考等级传给 `nativeChatModelRoute`。原生/Antigravity ACP 会话的档位常是 `reported` / `default` / `dispatched`，切换供应商时被当作未设置丢弃；切回原生模型时 `selectNativeChatModelOption` 也没有透传 `nativeEffort`。
+  2. `nativeChatModelRoute` 只在传入的 effort 合法时计算目标模型允许的档位集合，导致 effort 为 `undefined`、`''` 或非法值时直接把 `route.effort` 留空。
+  3. `nativeChatModelSettings` 在路由缺少 effort 且没有默认档位时输出 `currentValue: undefined`；`NativeChatReasoningCard` 与 `EffortSlider` 未做防御性归一化，滑块索引变成 `-1` 并进入左侧扩展位，标题回退为 `—` 或空字符串。
+- **修复方案**：
+  - 在 `src/shared/agent-session/options/view/effort-level-order.ts` 新增 `effortCandidateValue`、`matchEffortChoice` 与 `resolveEffortChoice`：优先保留目标模型支持的档位，支持大小写匹配；已排名档位不受支持时按档位向下回退；仍无匹配时采用目标模型可用的默认档位，最后回退到最低正向有效档位，并丢弃空值及非法 unlisted 项。
+  - `nativeChatModelRoute` 始终按目标模型的允许集合归一化 effort，模型无思考能力时不写 effort；新增 `buildNativeChatModelRoute` 统一处理 official 模型与默认档位回退；Popover 的 `routeFor` 传递当前显示档位（不再限定 `valueSource === 'applied'`），`selectNativeChatModelOption` 切回原生模型时携带当前 `nativeEffort`。
+  - `nativeChatModelSettings` 的路由分支、原生官方分支与原生兜底分支统一归一化 `currentValue` 和 `choices`，保留 Codex 配置 `defaultEffort` 的既有展示；完全没有可调档位时清空档位并走不支持状态。`NativeChatReasoningCard` 归一化当前档位、保证标签非空，并在两种布局下对不可调模型显示说明而非空标签滑块。`EffortSlider` 抽取 `resolveEffortSliderSelection`，处理空白值回退、大小写匹配、空标签回退与索引对齐，未修改任何前台动效。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/native-chat-model-settings.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/native-chat-route-model-choices.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-set.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/use-model-provider-sync.test.ts`、`src/renderer/src/components/ui/effort-slider.test.ts`；定向运行 21 个测试文件 92 项全部通过，Web 类型检查退出 0。证据见[测试输出](reports/assets/2026-12-19-provider-model-switch-thinking-effort/unit-tests.txt)与[类型检查](reports/assets/2026-12-19-provider-model-switch-thinking-effort/typecheck-web.txt)，报告见[本次修复记录](reports/2026-12-19-provider-model-switch-thinking-effort.md)。
+- **重构注意事项**：
+  - 任何切换供应商或模型的路由构建都必须从目标模型声明的档位集合计算 effort，不能只依赖 `valueSource === 'applied'`，也不能在 effort 缺失、为空或非法时直接省略；不支持的旧档位必须归一化到当前模型接受的有效档位。
+  - 切回原生/客户端配置路由时必须携带当前思考等级作为 `nativeEffort`，避免 `applySessionCcSwitchRoute` 清除旧路由时一并丢失 `options.effort`。
+  - 展示层仍需保留防御性归一化：滑块索引、等级文案与 `aria-valuetext` 不得出现负索引、空标签或错位；修改动效时不要破坏该回退路径。
+  - 明确不支持思考等级的模型继续使用既有禁用说明或不支持提示，不得为其伪造可调滑块档位。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

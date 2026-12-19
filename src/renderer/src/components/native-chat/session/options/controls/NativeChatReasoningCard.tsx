@@ -6,7 +6,10 @@ import type {
   SessionOptionDescriptor,
   SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import {
+  orderEffortLevels,
+  resolveEffortChoice
+} from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import {
   nativeChatSessionChoiceLabel,
   nativeChatSessionChoiceShortLabel,
@@ -37,8 +40,11 @@ export function NativeChatReasoningCard(props: {
   const t = useTranslate()
   const { effort } = props
   const available = effort?.kind.type === 'select' ? effort.kind.choices : []
-  const choices = orderEffortLevels(available.filter((choice) => choice.value !== 'default'))
-  const current = effort?.kind.type === 'select' ? effort.kind.currentValue : undefined
+  const choices = orderEffortLevels(
+    available.filter((choice) => choice.value !== 'default' && choice.value.trim().length > 0)
+  )
+  const requestedCurrent = effort?.kind.type === 'select' ? effort.kind.currentValue : undefined
+  const current = resolveEffortChoice(choices, { requested: requestedCurrent })?.choice.value
   const disabled =
     props.disabled || !effort?.settable || props.pendingIds.has('effort') || choices.length < 2
   const disabledReason =
@@ -51,7 +57,10 @@ export function NativeChatReasoningCard(props: {
   const availabilityMessage = props.availabilityMessage ?? disabledReason
   const levels = choices.map((choice) => ({
     value: choice.value,
-    label: nativeChatSessionChoiceLabel(choice, say, 'effort'),
+    label:
+      nativeChatSessionChoiceLabel(choice, say, 'effort').trim() ||
+      choice.label.trim() ||
+      choice.value,
     shortLabel:
       choices.length > 5 ? nativeChatSessionChoiceShortLabel(choice, say, 'effort') : undefined
   }))
@@ -94,8 +103,13 @@ export function NativeChatReasoningCard(props: {
               props.compact && 'flex justify-center'
             )}
           >
-            {props.compact && !hasAdjustableEffort ? (
-              <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 px-3 py-2">
+            {!hasAdjustableEffort ? (
+              <div
+                className={cn(
+                  'flex min-w-0 items-center justify-between gap-2 px-3 py-2',
+                  props.compact && 'min-h-12'
+                )}
+              >
                 {props.speedControl}
                 <p
                   role={props.availabilityMessage ? 'status' : 'note'}
