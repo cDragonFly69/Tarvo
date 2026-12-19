@@ -69,7 +69,10 @@ export function EditorTabs({
     selected.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
   }, [pane.active])
   return (
-    <div className="scrollbar-sleek flex h-10 shrink-0 overflow-x-auto overflow-y-hidden border-b border-border bg-muted/40">
+    <div
+      data-editor-tabs=""
+      className="scrollbar-sleek flex h-10 shrink-0 overflow-x-auto overflow-y-hidden border-b border-border bg-muted/40"
+    >
       {pane.tabs.map((tab) => {
         const path = tab.input.key
         const active = tab.id === pane.active
