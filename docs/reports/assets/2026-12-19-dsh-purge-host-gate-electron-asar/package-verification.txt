@@ -1,0 +1,11 @@
+app=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app
+$ codesign --verify --deep --strict
+exit=0
+$ PlistBuddy version
+1.4.217-local.1797674166707.160bde4f098f
+$ lipo -archs
+arm64
+arm64
+$ asar main-runtime fix markers
+includes(app.asar) occurrences = 2
+old direct access of app.asar = false

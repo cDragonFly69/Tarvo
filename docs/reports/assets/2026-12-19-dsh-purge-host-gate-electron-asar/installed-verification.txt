@@ -1,0 +1,12 @@
+$ codesign --verify --deep --strict /Applications/Tavro.app
+exit=0
+$ version
+1.4.217-local.1797674166707.160bde4f098f
+$ asar sha256
+1e0889ef45e5ed9ad7494f2648aca3ff84b221599e9219905b375ea54422d823  /Applications/Tavro.app/Contents/Resources/app.asar
+$ main-runtime fix markers
+includes(app.asar) occurrences = 2
+old direct access of app.asar = false
+$ main process still running old build (not force-killed)
+  PID  ELAPSED COMMAND
+ 1183 14:02:21 /Applications/Tavro.app/Contents/MacOS/Tavro

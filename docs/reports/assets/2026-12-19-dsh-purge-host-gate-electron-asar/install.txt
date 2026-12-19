@@ -1,0 +1,8 @@
+before_pid=
+staging_sign_ok
+staging_version=1.4.217-local.1797674166707.160bde4f098f build_version=1.4.217-local.1797674166707.160bde4f098f
+installed_sign_ok
+installed_version=1.4.217-local.1797674166707.160bde4f098f
+backup_removed
+no_staging_leftovers
+after_pid=
