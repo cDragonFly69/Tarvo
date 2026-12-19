@@ -2,10 +2,15 @@ app=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/
 $ codesign --verify --deep --strict
 exit=0
 $ PlistBuddy version
-1.4.217-local.1797674166707.160bde4f098f
+1.4.217-local.1797674650609.c32503cef53e
 $ lipo -archs
 arm64
 arm64
 $ asar main-runtime fix markers
-includes(app.asar) occurrences = 2
+gate readdir marker occurrences = 2
 old direct access of app.asar = false
+apply sets DSH_SURFACE desktop = true
+apply writes unpacked stamp = true
+apply schedules sealed restart = true
+$ sha256 built app.asar
+7d40c24f368ba12c53c2bffebc199eb4a77b75efd67a81caf6a9528c48a760bd  /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

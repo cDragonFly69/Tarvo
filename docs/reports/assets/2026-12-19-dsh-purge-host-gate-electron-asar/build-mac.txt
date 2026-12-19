@@ -10,7 +10,7 @@ Built WSL browser network relay → /Users/dragonfly/tavro/workspaces/Tavro/rust
 WSL guest build complete.
 $ pnpm run build:packages && node config/scripts/cli-build/build-cli.mjs && pnpm run prepare:cli-output
 $ node config/scripts/workspace-package-build/build-workspace-packages.mjs
-✓ No type errors in 5,229 files [341.46ms]
+✓ No type errors in 5,229 files [346.54ms]
 $ node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json && node config/scripts/development/setup/install-dev-cli.mjs
 [cli-bin] verified out/cli/index.js (14417 bytes)
 ln: /usr/local/bin/tavro-dev: Permission denied
@@ -30,7 +30,7 @@ out/main/doc-preview-link-preload.js                                            
 out/main/tavro-extension-api.js                                                           57.68 kB
 out/main/browser-extension-preload.js                                                     61.80 kB
 out/main/browser-guest-preload.js                                                         70.42 kB
-out/main/main-runtime.js                                                               8,283.49 kB
+out/main/main-runtime.js                                                               8,283.96 kB
 out/main/worker-threads/worker-thread-roles.js                                             0.05 kB
 out/main/chunks/plugin-host-api-1-10-DKRtlN2x.js                                           0.08 kB │ map:      0.38 kB
 out/main/chunks/default-B2DBInF3.js                                                        0.09 kB │ map:      0.45 kB
@@ -163,7 +163,7 @@ out/main/chunks/wsl-browser-network-execution-route-DExoo2fE.js                 
 out/main/chunks/tavro-session-address-CRF2HRwf.js                                          1.20 kB │ map:      5.09 kB
 out/main/chunks/browser-route-session-policy-gR_jLumI.js                                   1.20 kB │ map:      4.45 kB
 out/main/chunks/windows-transient-lock-removal-B7_4cD2l.js                                 1.21 kB │ map:      5.27 kB
-out/main/index.js                                                                          1.24 kB │ map: 38,073.59 kB
+out/main/index.js                                                                          1.24 kB │ map: 38,075.82 kB
 out/main/chunks/rolldown-runtime-Cj7rkB0V.js                                               1.24 kB
 out/main/gitlab/projects/project-ref-parser.js                                             1.25 kB │ map:      5.11 kB
 out/main/chunks/wsl-transcript-fs-process-operations-DIwsGphm.js                           1.26 kB │ map:      5.47 kB
@@ -296,7 +296,7 @@ out/main/chunks/profile-state-backup-job-DpkBZaKW.js                            
 out/main/chunks/login-shell-environment-mNN73eDb.js                                        4.09 kB │ map:     17.09 kB
 out/main/chunks/sync-database-DNkvk2lq.js                                                  4.11 kB │ map:     15.80 kB
 out/main/chunks/agent-session-process-identity-probe-BcRKrYmw.js                           4.16 kB │ map:     16.54 kB
-out/main/chunks/ssh-host-server-on-connect-wiring-B96XSILm.js                              4.20 kB │ map:     23.99 kB
+out/main/chunks/ssh-host-server-on-connect-wiring-v8xuklOc.js                              4.20 kB │ map:     23.99 kB
 out/main/chunks/workspace-space-worktree-row-Bg27LsTc.js                                   4.22 kB │ map:     15.70 kB
 out/main/chunks/managed-hook-owner-identity-DAWYS-xU.js                                    4.23 kB │ map:     14.79 kB
 out/main/chunks/profile-state-writer-protocol-CJ5tKIQI.js                                  4.25 kB │ map:     14.83 kB
@@ -442,7 +442,7 @@ out/main/chunks/remote-install-lock--TnnH3Sg.js                                 
 out/main/chunks/heavy-worker-spawn-N0yHi34x.js                                            29.86 kB │ map:    134.99 kB
 out/main/chunks/plugin-host-api-cO_u3vQb.js                                               30.76 kB │ map:    121.17 kB
 out/main/chunks/wsl-transcript-fs-access-DrnC4_Pr.js                                      31.06 kB │ map:    139.48 kB
-out/main/chunks/bot-items-ops-DwjY75J_.js                                                 33.10 kB │ map:    147.05 kB
+out/main/chunks/bot-items-ops-CAbwd4wA.js                                                 33.10 kB │ map:    147.05 kB
 out/main/codex-project-trust-worker-entry.js                                              33.80 kB │ map:    203.43 kB
 out/main/chunks/constants-CLFodnuD.js                                                     35.26 kB │ map:    135.25 kB
 out/main/chunks/lib-CdvtCSlg.js                                                           40.32 kB │ map:    278.56 kB
@@ -503,22 +503,22 @@ out/main/daemon-entry.js                                                        
 out/main/chunks/queued-message-table-BzGjo-FP.js                                         226.68 kB │ map:  1,019.13 kB
 out/main/chunks/terminal-screen-projection-CEBpbhr0.js                                   460.15 kB │ map:  1,649.04 kB
 out/main/chunks/pdf-CIXxvsKZ.js                                                          486.15 kB │ map:  1,768.75 kB
-out/main/chunks/claude-stream-json-connection-M7BQK49w.js                                558.70 kB │ map:  2,675.37 kB
+out/main/chunks/claude-stream-json-connection-PL-wdmnH.js                                558.70 kB │ map:  2,675.37 kB
 out/main/chunks/browser-route-partition-retention-DHiqBXl9.js                            678.33 kB │ map:  2,040.91 kB
-out/main/chunks/bot-request-outcome-BluGWrlD.js                                          801.61 kB │ map:  3,494.33 kB
-out/main/chunks/native-chat-edit-patch-files-DUdYwK-z.js                                 831.89 kB │ map:  3,735.40 kB
-out/main/chunks/structured-agent-session-host-assembly-CUp_it9s.js                     1,017.10 kB │ map:  5,065.07 kB
+out/main/chunks/bot-request-outcome-NlddmUgD.js                                          801.61 kB │ map:  3,494.33 kB
+out/main/chunks/native-chat-edit-patch-files-CIsG89_-.js                                 831.89 kB │ map:  3,735.40 kB
+out/main/chunks/structured-agent-session-host-assembly-CAA-6XLX.js                     1,017.10 kB │ map:  5,065.07 kB
 out/main/chunks/pdf.worker-D1Wyw7Pp.js                                                 1,238.13 kB │ map:  4,018.08 kB
-out/main/chunks/tavrod-retained-source-CYZZxRGT.js                                     3,736.58 kB │ map: 15,762.36 kB
+out/main/chunks/tavrod-retained-source-SBgUT3Dn.js                                     3,736.58 kB │ map: 15,762.36 kB
 
-✓ built in 5.17s
+✓ built in 5.45s
 vite v8.3.6 building ssr environment for production...
 transforming...
 ✓ 458 modules transformed.
 rendering chunks...
 out/preload/index.js  568.33 kB
 
-✓ built in 36ms
+✓ built in 49ms
 vite v8.3.6 building client environment for production...
 transforming...
 [plugin rolldown:vite-resolve] Module "node:crypto" has been externalized for browser compatibility, imported by "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/agent-hook-listener/transport/agent-hook-relay.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
@@ -923,7 +923,7 @@ out/renderer/assets/terminal-DrXGsm9B.js                                        
 out/renderer/assets/workspace-file-drag-source-C28EVyOh.js                                    0.43 kB
 out/renderer/assets/settings-search-keywords-RXfMx7Tn.js                                      0.43 kB
 out/renderer/assets/artifact-link-actions-Bm25x59A.js                                         0.44 kB
-out/renderer/assets/SourceControl-CHS4rf57.js                                                 0.44 kB
+out/renderer/assets/SourceControl-DjiNGspW.js                                                 0.44 kB
 out/renderer/assets/unplug-BDmC8fea.js                                                        0.44 kB
 out/renderer/assets/server-off-_unw6gJJ.js                                                    0.45 kB
 out/renderer/assets/keyboard-DTslERTt.js                                                      0.45 kB
@@ -934,7 +934,7 @@ out/renderer/assets/star-vJMjvfyQ.js                                            
 out/renderer/assets/native-chat-draft-views-7PHBCCib.js                                       0.47 kB
 out/renderer/assets/native-chat-account-usage-modal-BpkM29iI.js                               0.48 kB
 out/renderer/assets/folder-tree-C-aE_MFq.js                                                   0.48 kB
-out/renderer/assets/editor-stale-view-edit-DtyJ1k_N.js                                        0.48 kB
+out/renderer/assets/editor-stale-view-edit-C5O4V6pV.js                                        0.48 kB
 out/renderer/assets/ssh-connect-verb-BJCMEWBx.js                                              0.49 kB
 out/renderer/assets/cable-cMdtLB5N.js                                                         0.49 kB
 out/renderer/assets/terminal-pty-input-transaction-UxbUbIqz.js                                0.49 kB
@@ -971,7 +971,7 @@ out/renderer/assets/agent-verdict-status-line-DueRAVUQ.js                       
 out/renderer/assets/bug-DCeQdXAo.js                                                           0.63 kB
 out/renderer/assets/section-viewport-presence-CE6hwCXm.js                                     0.63 kB
 out/renderer/assets/input-C8-qBp1p.js                                                         0.63 kB
-out/renderer/assets/activity-paired-client-change-cWCjN5lY.js                                 0.63 kB
+out/renderer/assets/activity-paired-client-change-uE__qcxm.js                                 0.63 kB
 out/renderer/assets/agent-send-disabled-reason-label-D763JeAN.js                              0.65 kB
 out/renderer/assets/use-active-skill-discovery-runtime-target-HP7xJBhI.js                     0.65 kB
 out/renderer/assets/infoDiagram-27XIBGKW-BsW_fI41.js                                          0.65 kB
@@ -1023,7 +1023,7 @@ out/renderer/assets/drop-indicator-Tcp26YVD.js                                  
 out/renderer/assets/protobuf-DTXxfw7v.js                                                      0.81 kB
 out/renderer/assets/native-chat-runtime-contract-BPrlCEzZ.js                                  0.82 kB
 out/renderer/assets/swimlanesDiagram-VR7AAH4N-BOgIJVm9.js                                     0.82 kB
-out/renderer/assets/PluginShotReplaySurface-3yY8vOtK.js                                       0.83 kB
+out/renderer/assets/PluginShotReplaySurface-CiOslvkx.js                                       0.83 kB
 out/renderer/assets/markdown-preview-links-DtOeRRAB.js                                        0.83 kB
 out/renderer/assets/html-derivative-jOd07wDr.js                                               0.84 kB
 out/renderer/assets/http-CLVgA2GD.js                                                          0.84 kB
@@ -1037,12 +1037,12 @@ out/renderer/assets/worktree-git-owner-target-BO2Vd0LC.js                       
 out/renderer/assets/sizeCapture-INFHLROL-DkjZbsC1.js                                          0.89 kB
 out/renderer/assets/bot-group-face-layout-Ca3SXAT5.js                                         0.90 kB
 out/renderer/assets/claude-actions-jIy9U3lW.js                                                0.90 kB
-out/renderer/assets/BotConnectorsPanel-Btir1-WJ.js                                            0.91 kB
+out/renderer/assets/BotConnectorsPanel-DeySyIJ5.js                                            0.91 kB
 out/renderer/assets/agent-row-presentation-BhNUWtuZ.js                                        0.91 kB
 out/renderer/assets/terminal-webgl-addon-loader-YXM-QfZQ.js                                   0.92 kB
 out/renderer/assets/focused-agent-row-highlight-im5m49nj.js                                   0.92 kB
 out/renderer/assets/use-removal-unsaved-files-DSJNNUel.js                                     0.92 kB
-out/renderer/assets/bot-agent-choices-D6PCYD4N.js                                             0.92 kB
+out/renderer/assets/bot-agent-choices-BOQDCc91.js                                             0.92 kB
 out/renderer/assets/primary-selection-9zUe3bBl.js                                             0.93 kB
 out/renderer/assets/diff-line-counts-KiVaQizS.js                                              0.93 kB
 out/renderer/assets/shield-question-mark-DX2DrG9Y.js                                          0.93 kB
@@ -1066,14 +1066,14 @@ out/renderer/assets/qmldir-DCQb3MpD.js                                          
 out/renderer/assets/web-runtime-terminal-rename-BEsPUzPM.js                                   1.00 kB
 out/renderer/assets/bot-connector-descriptions-CwGoMDzE.js                                    1.00 kB
 out/renderer/assets/window-visibility-timeout-poller-DxbIFaCK.js                              1.01 kB
-out/renderer/assets/SetupGuideTelemetryObserver-lI4rAX66.js                                   1.02 kB
+out/renderer/assets/SetupGuideTelemetryObserver-B3dSbtxc.js                                   1.02 kB
 out/renderer/assets/workspace-setup-trust-BqyUspTX.js                                         1.02 kB
 out/renderer/assets/web-runtime-client-capabilities-DdMTI71x.js                               1.03 kB
 out/renderer/assets/activity-thread-hover-card-root-vs5naL67.js                               1.03 kB
 out/renderer/assets/toml-BPTmHmyx.js                                                          1.04 kB
 out/renderer/assets/use-bot-purposes-BvyTflgg.js                                              1.07 kB
 out/renderer/assets/web-agent-session-handoff-rtHuHJV_.js                                     1.09 kB
-out/renderer/assets/AiVaultSidebarPanel-DfxP3izq.js                                           1.10 kB
+out/renderer/assets/AiVaultSidebarPanel-BY3lD7Lh.js                                           1.10 kB
 out/renderer/assets/BotNameSuggestion-AohklUDZ.js                                             1.11 kB
 out/renderer/assets/list-table-layout-Ct3_grzT.js                                             1.12 kB
 out/renderer/assets/agent-tab-shortcuts-B_vDdUwm.js                                           1.12 kB
@@ -1198,7 +1198,7 @@ out/renderer/assets/pascaligo-D-ptJ9y-.js                                       
 out/renderer/assets/ForkMarkedName-B2C_H5oR.js                                                1.86 kB
 out/renderer/assets/elm-Cshzl8qu.js                                                           1.86 kB
 out/renderer/assets/native-chat-selection-quote-draft-TvAdlvYM.js                             1.87 kB
-out/renderer/assets/recipe-persistence-KhhKCuCd.js                                            1.87 kB
+out/renderer/assets/recipe-persistence-CMy29m54.js                                            1.87 kB
 out/renderer/assets/hxml-Dcm88srW.js                                                          1.89 kB
 out/renderer/assets/quick-open-file-history-CCetwoNh.js                                       1.89 kB
 out/renderer/assets/RepositoryIconEmojiPicker-BEy1tIPO.js                                     1.89 kB
@@ -1233,7 +1233,7 @@ out/renderer/assets/ntriples-CzMBulkp.js                                        
 out/renderer/assets/bot-group-catalog-DTHNZ4qs.js                                             2.06 kB
 out/renderer/assets/virtualized-list-BflfMAvM.js                                              2.06 kB
 out/renderer/assets/ebnfDiagram-PWID7BFC-D3e2vlNH.js                                          2.06 kB
-out/renderer/assets/markdown-review-notes-D5jwYTNj.js                                         2.06 kB
+out/renderer/assets/markdown-review-notes-BnWCVOK9.js                                         2.06 kB
 out/renderer/assets/WslHostMark-BDTkuvuO.js                                                   2.09 kB
 out/renderer/assets/dtd-DTF72YNO.js                                                           2.09 kB
 out/renderer/assets/objective-c-FvmIjYaQ.js                                                   2.10 kB
@@ -1286,7 +1286,7 @@ out/renderer/assets/NetworkPanel-C-j_JqkR.js                                    
 out/renderer/assets/bot-settings-open-B5AMi7sH.js                                             2.45 kB
 out/renderer/assets/signed-in-tavro-account-CtMYZ4PR.js                                       2.48 kB
 out/renderer/assets/sophia-CRfGWb83.js                                                        2.48 kB
-out/renderer/assets/WorkerDockProviderDetailsDialog-B0JQTlwC.js                               2.48 kB
+out/renderer/assets/WorkerDockProviderDetailsDialog-DIMZBcZU.js                               2.48 kB
 out/renderer/assets/ai-vault-session-log-open-s6o70i2L.js                                     2.49 kB
 out/renderer/assets/pig-AF4Hwhju.js                                                           2.51 kB
 out/renderer/assets/puppet-BZyAS7I4.js                                                        2.51 kB
@@ -1298,7 +1298,7 @@ out/renderer/assets/runtime-environment-explicit-connect-C7J2kbr6.js            
 out/renderer/assets/gleam-CSRkHgEL.js                                                         2.57 kB
 out/renderer/assets/apl-CarHII-X.js                                                           2.58 kB
 out/renderer/assets/lazy-chunk-recovery-reload-zu3xuVXk.js                                    2.59 kB
-out/renderer/assets/MediaViewer-DEc_WWXf.js                                                   2.59 kB
+out/renderer/assets/MediaViewer-CipR0AbV.js                                                   2.59 kB
 out/renderer/assets/bot-connectors-C0gywMWr.js                                                2.60 kB
 out/renderer/assets/dist-BdV8kPye.js                                                          2.61 kB
 out/renderer/assets/OpenInContextSubmenu-CNmF6n3n.js                                          2.61 kB
@@ -1309,7 +1309,7 @@ out/renderer/assets/fsharp-C8Ef5oNN.js                                          
 out/renderer/assets/hy-UscDM2s_.js                                                            2.65 kB
 out/renderer/assets/workspace-cleanup-metadata-chip-Br7I8qKS.js                               2.66 kB
 out/renderer/assets/repo-slug-index-vuj-_OlK.js                                               2.68 kB
-out/renderer/assets/ai-commit-pr-picker-B8lNKy8C.js                                           2.70 kB
+out/renderer/assets/ai-commit-pr-picker-Dor-wIKz.js                                           2.70 kB
 out/renderer/assets/remote-repo-INJBFUMS.js                                                   2.70 kB
 out/renderer/assets/tui-agent-permission-lift-Bz04kP4s.js                                     2.70 kB
 out/renderer/assets/velocity-CqftRsjg.js                                                      2.70 kB
@@ -1348,12 +1348,12 @@ out/renderer/assets/redis-ClamHrr6.js                                           
 out/renderer/assets/quick-open-file-navigation-DxkKYOAt.js                                    3.03 kB
 out/renderer/assets/kotlin-BOotOW0E.js                                                        3.04 kB
 out/renderer/assets/cypher-CVaqCwHa.js                                                        3.04 kB
-out/renderer/assets/MonacoCodeExcerpt-CkoxvpzV.js                                             3.05 kB
+out/renderer/assets/MonacoCodeExcerpt-BekMpgIH.js                                             3.05 kB
 out/renderer/assets/powershell-DmHpPYUd.js                                                    3.05 kB
 out/renderer/assets/stex-DNzd62Q_.js                                                          3.09 kB
 out/renderer/assets/jsonc-CYpm1nAK.js                                                         3.10 kB
 out/renderer/assets/logo-Cluzi2Zq.js                                                          3.12 kB
-out/renderer/assets/ImageDiffViewer-gNgvrrXC.js                                               3.12 kB
+out/renderer/assets/ImageDiffViewer-CkO7t4X2.js                                               3.12 kB
 out/renderer/assets/terminal-agent-paste-bracketing-Ru3CSUFX.js                               3.12 kB
 out/renderer/assets/lua-DPCEkfD_.js                                                           3.12 kB
 out/renderer/assets/bots-changed-window-event-XUzDI-g3.js                                     3.14 kB
@@ -1373,7 +1373,7 @@ out/renderer/assets/AgentCliUpdateFailedDialog-QrE0Y9x3.js                      
 out/renderer/assets/rbs-C0MpOrj4.js                                                           3.30 kB
 out/renderer/assets/vhdl-kS471soi.js                                                          3.31 kB
 out/renderer/assets/space-DT20dMRs.js                                                         3.32 kB
-out/renderer/assets/dist-D783LUNG.js                                                          3.33 kB
+out/renderer/assets/dist-yphei4VS.js                                                          3.33 kB
 out/renderer/assets/sparql-Dz-mlCAC.js                                                        3.33 kB
 out/renderer/assets/native-chat-covered-pane-DcJYbLjp.js                                      3.33 kB
 out/renderer/assets/liquid-_r5GVlL_.js                                                        3.34 kB
@@ -1404,9 +1404,9 @@ out/renderer/assets/fluent-C03EYrpw.js                                          
 out/renderer/assets/ssh-config-BgfXC-Er.js                                                    3.61 kB
 out/renderer/assets/jsonnet-CJTPZ8u_.js                                                       3.61 kB
 out/renderer/assets/kdl-CsD5j6eV.js                                                           3.62 kB
-out/renderer/assets/DashboardPopoutBridge-gCy_tJzy.js                                         3.62 kB
+out/renderer/assets/DashboardPopoutBridge-hSoInghj.js                                         3.62 kB
 out/renderer/assets/vb-BthdM_4N.js                                                            3.65 kB
-out/renderer/assets/work-item-state-badge-Bm_Sm8Yz.js                                         3.65 kB
+out/renderer/assets/work-item-state-badge-BcD2fxgN.js                                         3.65 kB
 out/renderer/assets/rust-DdL9SqIa.js                                                          3.66 kB
 out/renderer/assets/tavro-chat-delete-CCveUuyV.js                                             3.66 kB
 out/renderer/assets/narrat-_X_XdTYD.js                                                        3.66 kB
@@ -1416,7 +1416,7 @@ out/renderer/assets/q-B9NhS7L_.js                                               
 out/renderer/assets/turtle-ByJddavk.js                                                        3.69 kB
 out/renderer/assets/ShellIcon-kYV9G5Rt.js                                                     3.69 kB
 out/renderer/assets/glsl-B-jbECi3.js                                                          3.69 kB
-out/renderer/assets/LinearAgentSkillSetupDialog-WzVN5bVM.js                                   3.73 kB
+out/renderer/assets/LinearAgentSkillSetupDialog-BF_C6DlO.js                                   3.73 kB
 out/renderer/assets/connector-connect-state-lDv6eSyt.js                                       3.74 kB
 out/renderer/assets/less-B9JPFI3C.js                                                          3.74 kB
 out/renderer/assets/restructuredtext-CQ-Su3jI.js                                              3.75 kB
@@ -1424,7 +1424,7 @@ out/renderer/assets/useWorktreeAgentRows-7DU7BigO.js                            
 out/renderer/assets/swift-8uO-G1eB.js                                                         3.77 kB
 out/renderer/assets/structured-agent-session-launch-surface-BXvrz74i.js                       3.80 kB
 out/renderer/assets/coffeescript-De_zI4J0.js                                                  3.84 kB
-out/renderer/assets/editor-final-newline-BK4u25GJ.js                                          3.84 kB
+out/renderer/assets/editor-final-newline-Cbi330Lr.js                                          3.84 kB
 out/renderer/assets/fortran-Bt6PBEDR.js                                                       3.86 kB
 out/renderer/assets/useModalReturnFocus-B5ZtoLuI.js                                           3.89 kB
 out/renderer/assets/zenscript-BnlCZFoB.js                                                     3.90 kB
@@ -1449,7 +1449,7 @@ out/renderer/assets/haskell-BRsoo5mP.js                                         
 out/renderer/assets/msdax-DauUninz.js                                                         4.27 kB
 out/renderer/assets/diagram-Z3DM3KII-DpgHmxpY.js                                              4.28 kB
 out/renderer/assets/mdx-CI-G74co.js                                                           4.32 kB
-out/renderer/assets/agent-list-verdict-publisher-CjqfrcER.js                                  4.35 kB
+out/renderer/assets/agent-list-verdict-publisher-DwMTfrdC.js                                  4.35 kB
 out/renderer/assets/css-DIMkf-bt.js                                                           4.36 kB
 out/renderer/assets/http-DMEgajCL.js                                                          4.41 kB
 out/renderer/assets/tcl-CZd0xW_V.js                                                           4.42 kB
@@ -1462,7 +1462,7 @@ out/renderer/assets/ecl-94qehhXe.js                                             
 out/renderer/assets/html-CslN7pKU.js                                                          4.51 kB
 out/renderer/assets/rosmsg-CAekHB0j.js                                                        4.51 kB
 out/renderer/assets/NodeDistMirrorDialog-koS8jDYD.js                                          4.52 kB
-out/renderer/assets/SetupGuideModal-VZavmBg6.js                                               4.53 kB
+out/renderer/assets/SetupGuideModal-B97rPWA0.js                                               4.53 kB
 out/renderer/assets/ipynb-kernel-store-B3ZXqIcI.js                                            4.53 kB
 out/renderer/assets/quick-open-path-search-DrAUOKo1.js                                        4.54 kB
 out/renderer/assets/gas-BHEdbvp9.js                                                           4.55 kB
@@ -1477,13 +1477,13 @@ out/renderer/assets/defaultLocale-BCp6Dafy.js                                   
 out/renderer/assets/polar-C7UOKdEL.js                                                         4.66 kB
 out/renderer/assets/bot-linear-state-rQP_gQmK.js                                              4.66 kB
 out/renderer/assets/typescript-Cp8Nbeei.js                                                    4.67 kB
-out/renderer/assets/OpenPlainSshTerminalButton-C9GoNElZ.js                                    4.70 kB
+out/renderer/assets/OpenPlainSshTerminalButton-CQ2deZhv.js                                    4.70 kB
 out/renderer/assets/source-control-ai-operation-resolution-CUf9-sZ8.js                        4.70 kB
 out/renderer/assets/BotPickList-Df8fnz4o.js                                                   4.72 kB
 out/renderer/assets/fennel-DnKM8KCJ.js                                                        4.76 kB
 out/renderer/assets/bot-template-text-dn6V6T23.js                                             4.77 kB
 out/renderer/assets/bibtex-Ci_nEsc7.js                                                        4.78 kB
-out/renderer/assets/AiVaultSessionHistoryDialog-Sj5-mVTw.js                                   4.80 kB
+out/renderer/assets/AiVaultSessionHistoryDialog-DwwRbkCD.js                                   4.80 kB
 out/renderer/assets/PaneSplitResizeHandle-Bvr2k4Mo.js                                         4.80 kB
 out/renderer/assets/lib-BLUAY5w6.js                                                           4.82 kB
 out/renderer/assets/mllike-B45xgp2S.js                                                        4.82 kB
@@ -1491,7 +1491,7 @@ out/renderer/assets/ttcn-PPSTk1ow.js                                            
 out/renderer/assets/ForgetSshWorkspaceDialog-D0ZQxNjP.js                                      4.88 kB
 out/renderer/assets/source-control-ai-operation-policy-CEFWuCIw.js                            4.89 kB
 out/renderer/assets/DiffCommentPopover-CfSxlsha.js                                            4.90 kB
-out/renderer/assets/dist-DDkaUAuH.js                                                          4.93 kB
+out/renderer/assets/dist-OPdN-ARW.js                                                          4.93 kB
 out/renderer/assets/crystal-Bl6YKCG_.js                                                       5.01 kB
 out/renderer/assets/BotSettingsRows-Df9G3dgL.js                                               5.01 kB
 out/renderer/assets/llvm-DqHOMS-s.js                                                          5.03 kB
@@ -1506,10 +1506,10 @@ out/renderer/assets/use-github-who-can-ask-CoM0PE5C.js                          
 out/renderer/assets/DiffCommentCard-M-hep2sc.js                                               5.25 kB
 out/renderer/assets/bot-session-open-i17cNuY_.js                                              5.26 kB
 out/renderer/assets/julia-CQfgDRfP.js                                                         5.26 kB
-out/renderer/assets/GoogleHostChoiceDialog-Cvbvp3aj.js                                        5.27 kB
+out/renderer/assets/GoogleHostChoiceDialog-BMiQCcT2.js                                        5.27 kB
 out/renderer/assets/gdresource-xMC7jr7x.js                                                    5.28 kB
 out/renderer/assets/vb-DV3o63ZY.js                                                            5.30 kB
-out/renderer/assets/folder-workspace-empty-state-CQvvqXOB.js                                  5.32 kB
+out/renderer/assets/folder-workspace-empty-state-BQ5D925P.js                                  5.32 kB
 out/renderer/assets/zig-CMLA9XwU.js                                                           5.33 kB
 out/renderer/assets/qml-3SxN2ugW.js                                                           5.33 kB
 out/renderer/assets/dax-BkyTk9wS.js                                                           5.35 kB
@@ -1530,14 +1530,14 @@ out/renderer/assets/jinja-Dbv11rPB.js                                           
 out/renderer/assets/RemoveFolderDialog-BQavPVUi.js                                            5.63 kB
 out/renderer/assets/text-control-paste-CwVtiXBl.js                                            5.66 kB
 out/renderer/assets/automation-schedule-parsing-D7xNX_4x.js                                   5.67 kB
-out/renderer/assets/useContextualCopySetup-CJFIMcBz.js                                        5.69 kB
+out/renderer/assets/useContextualCopySetup-Bj5Lt_5c.js                                        5.69 kB
 out/renderer/assets/ComposioAppLogo-CELQKjTT.js                                               5.70 kB
 out/renderer/assets/file-preview-DRUp-Poi.js                                                  5.72 kB
 out/renderer/assets/LinuxPenguinIcon-DPZm46RK.js                                              5.74 kB
 out/renderer/assets/twig-De2hgUGE.js                                                          5.78 kB
 out/renderer/assets/BotMentionHostBadge-BhZjul6y.js                                           5.78 kB
-out/renderer/assets/useDaemonActions-BmGaUfHU.js                                              5.79 kB
-out/renderer/assets/FolderWorkspaceWorktreesPanel-Bhh-9Yvd.js                                 5.82 kB
+out/renderer/assets/useDaemonActions-Dczu5BJ-.js                                              5.79 kB
+out/renderer/assets/FolderWorkspaceWorktreesPanel-LLX5IyU0.js                                 5.82 kB
 out/renderer/assets/lean-DWH9CpiN.js                                                          5.82 kB
 out/renderer/assets/chunk-PWAF6VOD-BXMcV0qZ.js                                                5.83 kB
 out/renderer/assets/web-runtime-session-tab-lifecycle-D5jVl_Mg.js                             5.89 kB
@@ -1551,7 +1551,7 @@ out/renderer/assets/vb-DOwzaHZ0.js                                              
 out/renderer/assets/diagram-UQ7AKVKN-E2RGEFvl.js                                              6.06 kB
 out/renderer/assets/moonbit-D9W784E_.js                                                       6.07 kB
 out/renderer/assets/ephemeral-vm-error-copy-rwiDp5KS.js                                       6.08 kB
-out/renderer/assets/BotGroupTranscriptOwner-BAkQk25q.js                                       6.10 kB
+out/renderer/assets/BotGroupTranscriptOwner-8Pnl2si4.js                                       6.10 kB
 out/renderer/assets/coq-B_GrBVMP.js                                                           6.10 kB
 out/renderer/assets/xquery-BKJx4mf9.js                                                        6.15 kB
 out/renderer/assets/connector-connect-parts-DquvsUHe.js                                       6.17 kB
@@ -1593,12 +1593,12 @@ out/renderer/assets/commit-message-generation-options-DJvUUoZG.js               
 out/renderer/assets/PreservedBranchBatchReviewModal-BERmk0Sq.js                               6.94 kB
 out/renderer/assets/st-CzZ_Z8PE.js                                                            6.95 kB
 out/renderer/assets/draft-agent-session-flow-CVJhWq9r.js                                      6.97 kB
-out/renderer/assets/BotToolAppRow-Do2C7E-z.js                                                 7.03 kB
+out/renderer/assets/BotToolAppRow-CJRF5Xjz.js                                                 7.03 kB
 out/renderer/assets/nsis-BXdkS5HT.js                                                          7.06 kB
 out/renderer/assets/terminal-view-attributes-publisher-CU8FBryG.js                            7.09 kB
 out/renderer/assets/scala-DHpiXF5c.js                                                         7.11 kB
 out/renderer/assets/active-agent-note-send-Bo9k3r82.js                                        7.14 kB
-out/renderer/assets/rename-file-CQJZ32L8.js                                                   7.15 kB
+out/renderer/assets/rename-file-BhZafSw7.js                                                   7.15 kB
 out/renderer/assets/scheme-DQCgrYNe.js                                                        7.16 kB
 out/renderer/assets/RemoteServerUpdateDialog-BLTOMWKW.js                                      7.16 kB
 out/renderer/assets/wgsl-DpFanUEy.js                                                          7.18 kB
@@ -1608,7 +1608,7 @@ out/renderer/assets/perl-oz_6vUea.js                                            
 out/renderer/assets/postiats-43DmfD33.js                                                      7.36 kB
 out/renderer/assets/nginx-C-ORUuei.js                                                         7.40 kB
 out/renderer/assets/qss-Fe1Jh2GI.js                                                           7.46 kB
-out/renderer/assets/SidebarAgentsList-zem7ALUH.js                                             7.47 kB
+out/renderer/assets/SidebarAgentsList-CWWev3-p.js                                             7.47 kB
 out/renderer/assets/skill-freshness-update-dialog-CNu_DoIy.js                                 7.52 kB
 out/renderer/assets/react-DvvP-0SR.js                                                         7.53 kB
 out/renderer/assets/use-native-chat-composer-reveal-focus-v6jr7sfK.js                         7.58 kB
@@ -1627,25 +1627,25 @@ out/renderer/assets/systemd-r2rA15rt.js                                         
 out/renderer/assets/typst.tmLanguage-CmRzvFnF.js                                              7.92 kB
 out/renderer/assets/erlang-CGQu5pRb.js                                                        7.95 kB
 out/renderer/assets/regexp-o7SpHBik.js                                                        8.05 kB
-out/renderer/assets/UnexpectedSignoutCard-DuEXrg6q.js                                         8.06 kB
+out/renderer/assets/UnexpectedSignoutCard-BE0fs-9Q.js                                         8.06 kB
 out/renderer/assets/use-github-textarea-images-DuVPZlOY.js                                    8.09 kB
-out/renderer/assets/editor-bytes-documents-CHbMj7t3.js                                        8.10 kB
+out/renderer/assets/editor-bytes-documents-BbuoHhh3.js                                        8.10 kB
 out/renderer/assets/razor-DzjkOlEx.js                                                         8.11 kB
-out/renderer/assets/ChatUiHereCornerCard-Cj5aRbq0.js                                          8.15 kB
+out/renderer/assets/ChatUiHereCornerCard-DnxUo7Te.js                                          8.15 kB
 out/renderer/assets/verilog-CjI9Y6RI.js                                                       8.18 kB
 out/renderer/assets/diagram-S7CK7UJ4-Da-6yiwZ.js                                              8.18 kB
 out/renderer/assets/sdbl-CbwTEixP.js                                                          8.19 kB
 out/renderer/assets/clojure-Cm7r79vr.js                                                       8.21 kB
 out/renderer/assets/ruby-DezsRK8O.js                                                          8.21 kB
-out/renderer/assets/BotShareReceiveFlow-DHtB-W4w.js                                           8.24 kB
+out/renderer/assets/BotShareReceiveFlow-D6h2OPxk.js                                           8.24 kB
 out/renderer/assets/haml-BtW95NFg.js                                                          8.33 kB
-out/renderer/assets/chat-ui-here-actions-SdeQZecD.js                                          8.34 kB
+out/renderer/assets/chat-ui-here-actions-pJw3G9Qb.js                                          8.34 kB
 out/renderer/assets/wsl-move-copy-CcrVt2nk.js                                                 8.36 kB
 out/renderer/assets/vue-html-DE5AnIpl.js                                                      8.47 kB
 out/renderer/assets/plsql-DGHpHOYJ.js                                                         8.50 kB
 out/renderer/assets/dart-CHZY9Xhz.js                                                          8.60 kB
 out/renderer/assets/bot-host-tavro-account-CYY_Wrvp.js                                        8.68 kB
-out/renderer/assets/CsvPagedViewer-BrvVqY0E.js                                                8.70 kB
+out/renderer/assets/CsvPagedViewer-Bz4BIGft.js                                                8.70 kB
 out/renderer/assets/text-generation-failure-copy-C-Kp7Ykw.js                                  8.70 kB
 out/renderer/assets/kotlin-DhhofPvG.js                                                        8.77 kB
 out/renderer/assets/sql-NEE52Syq.js                                                           8.84 kB
@@ -1661,18 +1661,18 @@ out/renderer/assets/native-chat-attachment-owner-DMr97ac8.js                    
 out/renderer/assets/sass-DXrisJhu.js                                                          9.28 kB
 out/renderer/assets/workspace-port-localhost-label-selector-tZvhZmBi.js                       9.31 kB
 out/renderer/assets/sas-C2OyD2Y6.js                                                           9.33 kB
-out/renderer/assets/AgentDefaultSurfacePreviews-CqAoKUt9.js                                   9.35 kB
+out/renderer/assets/AgentDefaultSurfacePreviews-RfCb8RVX.js                                   9.35 kB
 out/renderer/assets/clojure-BflJGmDX.js                                                       9.40 kB
 out/renderer/assets/NativeChatHighlightedCode-BOJu685L.js                                     9.41 kB
 out/renderer/assets/TavroYamlTrustDialog-DW04taNE.js                                          9.55 kB
-out/renderer/assets/BotPanelHeader-Dyaj3PWo.js                                                9.58 kB
+out/renderer/assets/BotPanelHeader-ClTHhmM1.js                                                9.58 kB
 out/renderer/assets/check-job-log-tail-RfBCy9gd.js                                            9.61 kB
 out/renderer/assets/mysql-SOo6toE5.js                                                         9.65 kB
 out/renderer/assets/chunk-L3NEJ4N5-C2NfkNRe.js                                                9.68 kB
 out/renderer/assets/jison-DA36iD3s.js                                                         9.71 kB
 out/renderer/assets/perl-BkSkiI9m.js                                                          9.73 kB
 out/renderer/assets/tex-CP8ZERdU.js                                                           9.73 kB
-out/renderer/assets/ImageViewer-BEQWdjhk.js                                                   9.73 kB
+out/renderer/assets/ImageViewer-wJWsWc-2.js                                                   9.73 kB
 out/renderer/assets/quick-open-file-list-BnSrdF8y.js                                          9.74 kB
 out/renderer/assets/idl-B9lvA2z1.js                                                           9.84 kB
 out/renderer/assets/cmake-Bj61d0ZC.js                                                         9.84 kB
@@ -1681,26 +1681,26 @@ out/renderer/assets/runtime-file-search-client-BRqViANE.js                      
 out/renderer/assets/open-standalone-terminal-CT3s4cmX.js                                      9.89 kB
 out/renderer/assets/light-plus-DVQuIRkW.js                                                    9.93 kB
 out/renderer/assets/cynefinDiagram-5FMLGOSQ-BP6uZp2e.js                                       9.96 kB
-out/renderer/assets/OrchestrationCrewPanel-CA6G2Iz9.js                                        9.96 kB
-out/renderer/assets/worktree-jump-palette-row-content-BnfICzRB.js                             9.97 kB
+out/renderer/assets/OrchestrationCrewPanel-BlTYnRMK.js                                        9.96 kB
+out/renderer/assets/worktree-jump-palette-row-content-D9eloghC.js                             9.97 kB
 out/renderer/assets/QuickOpen-BsuHUoUQ.js                                                    10.02 kB
 out/renderer/assets/hcl-Dh228itO.js                                                          10.04 kB
 out/renderer/assets/dist-YHIUmZ-V.js                                                         10.11 kB
 out/renderer/assets/elixir-6RTg0lbw.js                                                       10.11 kB
 out/renderer/assets/workspace-browser-tab-open-DzM3v-Us.js                                   10.24 kB
-out/renderer/assets/BotConnectorRow-BUTB_C8y.js                                              10.25 kB
+out/renderer/assets/BotConnectorRow-DEUaYtDs.js                                              10.25 kB
 out/renderer/assets/bot-automation-when-BpF9e4Ly.js                                          10.26 kB
 out/renderer/assets/keybinding-title-copy-DMgitN4y.js                                        10.27 kB
 out/renderer/assets/rst-DtAVMR3i.js                                                          10.30 kB
 out/renderer/assets/redshift-DT7zqm-g.js                                                     10.33 kB
 out/renderer/assets/pkl-ot-7Btpt.js                                                          10.36 kB
-out/renderer/assets/BotChatsPanel-BjvXtXQo.js                                                10.37 kB
-out/renderer/assets/DiffViewer-CbCfWRoi.js                                                   10.40 kB
+out/renderer/assets/BotChatsPanel-Ckli4KuJ.js                                                10.37 kB
+out/renderer/assets/DiffViewer-hEn9b_bC.js                                                   10.40 kB
 out/renderer/assets/dream-maker-DW3nJb8Q.js                                                  10.46 kB
 out/renderer/assets/raku-PHuWdWsY.js                                                         10.51 kB
 out/renderer/assets/nextflow-groovy-D7IRt6Pp.js                                              10.52 kB
 out/renderer/assets/yaml-CY-gsEHd.js                                                         10.57 kB
-out/renderer/assets/markdown-review-note-copy-DtHnHwW3.js                                    10.61 kB
+out/renderer/assets/markdown-review-note-copy-BuQffT7m.js                                    10.61 kB
 out/renderer/assets/stateDiagram-D77RDMKH-C5EM4P0x.js                                        10.65 kB
 out/renderer/assets/terminal-tab-actions-BPCiSexy.js                                         10.66 kB
 out/renderer/assets/diagram-VSXAHHWV-bOQeTsUF.js                                             10.66 kB
@@ -1708,35 +1708,35 @@ out/renderer/assets/use-owned-skill-shares-CpgxkzrZ.js                          
 out/renderer/assets/just-DscyiS69.js                                                         10.84 kB
 out/renderer/assets/MarkdownPreviewBody-GHOosf-7.js                                          10.84 kB
 out/renderer/assets/elm-DSldkUEV.js                                                          10.94 kB
-out/renderer/assets/task-page-jira-item-source-context-CkADtq8a.js                           10.95 kB
+out/renderer/assets/task-page-jira-item-source-context-C96VLbQO.js                           10.95 kB
 out/renderer/assets/dagre-GXQ25YYZ-B-FfyVKx.js                                               10.97 kB
 out/renderer/assets/automation-delete-confirm-preference-CK0FDTs2.js                         11.05 kB
-out/renderer/assets/NotesSendMenu-DUrtOiYG.js                                                11.32 kB
+out/renderer/assets/NotesSendMenu-CUFrgiFW.js                                                11.32 kB
 out/renderer/assets/prolog-iXnhIJG7.js                                                       11.34 kB
 out/renderer/assets/terraform-DswuEJGm.js                                                    11.38 kB
-out/renderer/assets/IntegrationsStep-CS63emm_.js                                             11.39 kB
+out/renderer/assets/IntegrationsStep-Bmqto1gd.js                                             11.39 kB
 out/renderer/assets/runtime-remote-file-download-zm6LXTPM.js                                 11.41 kB
 out/renderer/assets/puppet-DNBOsYuh.js                                                       11.43 kB
 out/renderer/assets/tab-agent-from-signals-ByRU4Hsz.js                                       11.50 kB
 out/renderer/assets/dist-BGwKlTXl.js                                                         11.56 kB
 out/renderer/assets/abap-08VXUWAP.js                                                         11.69 kB
-out/renderer/assets/SetProjectLocationDialog-Cg4VSzxw.js                                     11.80 kB
-out/renderer/assets/build-dashboard-snapshot-VE2tVpWA.js                                     11.88 kB
-out/renderer/assets/markdown-navigation-details-DpBKQL8A.js                                  11.91 kB
+out/renderer/assets/SetProjectLocationDialog-D64ScjGL.js                                     11.80 kB
+out/renderer/assets/build-dashboard-snapshot-BbZCK36g.js                                     11.88 kB
+out/renderer/assets/markdown-navigation-details-Dd4bP-lC.js                                  11.91 kB
 out/renderer/assets/pgsql-DTj74zXo.js                                                        11.91 kB
 out/renderer/assets/wasm-ByWQv1Qj.js                                                         12.00 kB
 out/renderer/assets/hjson-CxZEssPk.js                                                        12.04 kB
 out/renderer/assets/Landing-D0xb4okp.js                                                      12.09 kB
-out/renderer/assets/HandToBotFlow-BxpXXuiq.js                                                12.10 kB
+out/renderer/assets/HandToBotFlow-B1QzXzQd.js                                                12.10 kB
 out/renderer/assets/surrealql-Bxh1MYX5.js                                                    12.12 kB
-out/renderer/assets/use-bot-agent-choices-Bl8sMG6W.js                                        12.17 kB
+out/renderer/assets/use-bot-agent-choices-CBoQxlh7.js                                        12.17 kB
 out/renderer/assets/WebhookSecretDialog-BlcFDPyi.js                                          12.19 kB
 out/renderer/assets/jsonMode-PMt_8qUH.js                                                     12.19 kB
 out/renderer/assets/apache-U0d_L8uA.js                                                       12.44 kB
 out/renderer/assets/handlebars-DLqUXQgU.js                                                   12.48 kB
 out/renderer/assets/source-control-agent-picker-DSZZA_gM.js                                  12.74 kB
 out/renderer/assets/plugin-declarative-tree-BUQJTuxm.js                                      12.82 kB
-out/renderer/assets/AgentDashboardSidebarHost-17ce8nmf.js                                    12.84 kB
+out/renderer/assets/AgentDashboardSidebarHost-C-zsXSkq.js                                    12.84 kB
 out/renderer/assets/beancount-C2IN4Vk8.js                                                    12.84 kB
 out/renderer/assets/bat-qdxAdBWQ.js                                                          12.88 kB
 out/renderer/assets/branch-auto-rename-attempt-D6EkKLDx.js                                   12.92 kB
@@ -1746,13 +1746,13 @@ out/renderer/assets/color-picker-BOrRRC5M.js                                    
 out/renderer/assets/nsis-CjNLYCLg.js                                                         13.11 kB
 out/renderer/assets/v-DBj4K9d_.js                                                            13.32 kB
 out/renderer/assets/wsl-moved-chat-activation-CpDwYQQN.js                                    13.41 kB
-out/renderer/assets/jira-connect-dialog-B_Xai67O.js                                          13.59 kB
+out/renderer/assets/jira-connect-dialog-6IB1GThg.js                                          13.59 kB
 out/renderer/assets/PetOverlay-CNnouMQn.js                                                   13.84 kB
 out/renderer/assets/pug-DH7QWpVs.js                                                          13.84 kB
 out/renderer/assets/bot-catalog-cYhQsLQK.js                                                  13.85 kB
 out/renderer/assets/use-filters-BQfUEPaE.js                                                  13.91 kB
-out/renderer/assets/FolderWorkspaceSourceControlPanel-Dxu7PF_m.js                            13.95 kB
-out/renderer/assets/WorktreeVisibilitySourceList-BnvwJf42.js                                 13.98 kB
+out/renderer/assets/FolderWorkspaceSourceControlPanel-SB_hBy79.js                            13.95 kB
+out/renderer/assets/WorktreeVisibilitySourceList-C66lojYC.js                                 13.98 kB
 out/renderer/assets/web-runtime-browser-creation-BbPpqsIz.js                                 14.04 kB
 out/renderer/assets/smalltalk-BHpQb5nM.js                                                    14.11 kB
 out/renderer/assets/terminal-url-link-hit-testing-im5yCJBI.js                                14.16 kB
@@ -1767,11 +1767,11 @@ out/renderer/assets/scroll-area-BkOcxEtf.js                                     
 out/renderer/assets/PetStatusSegment-SADl1Vjg.js                                             15.07 kB
 out/renderer/assets/rust-DpiIf5JO.js                                                         15.16 kB
 out/renderer/assets/kusto-C7mF5XQf.js                                                        15.16 kB
-out/renderer/assets/PortsStatusSegment-BZ7R2lU4.js                                           15.20 kB
+out/renderer/assets/PortsStatusSegment-YYXa2FCb.js                                           15.20 kB
 out/renderer/assets/powerquery-D3hlyOfw.js                                                   15.34 kB
 out/renderer/assets/ssh-host-server-status-copy-CDH02v5D.js                                  15.43 kB
 out/renderer/assets/nix-IvuFDN5E.js                                                          15.50 kB
-out/renderer/assets/BotLinearSetupDialog-BwySXXj5.js                                         15.52 kB
+out/renderer/assets/BotLinearSetupDialog-BodgPeb6.js                                         15.52 kB
 out/renderer/assets/actionscript-3-Cs6JJXT5.js                                               15.53 kB
 out/renderer/assets/freemarker2-B8vs5pMV.js                                                  15.54 kB
 out/renderer/assets/lua-DLaqY5Dh.js                                                          15.60 kB
@@ -1780,7 +1780,7 @@ out/renderer/assets/chunk-SVP7TREG-D2js5zik.js                                  
 out/renderer/assets/diagram-VX7I27RA-Bo1LKUP4.js                                             15.78 kB
 out/renderer/assets/abap-CLvhMVsD.js                                                         15.84 kB
 out/renderer/assets/gherkin-D2CVcDei.js                                                      15.86 kB
-out/renderer/assets/FolderWorkspacePrChecksPanel-Bh-LVBCt.js                                 15.88 kB
+out/renderer/assets/FolderWorkspacePrChecksPanel-CcObD1h_.js                                 15.88 kB
 out/renderer/assets/solidity-BEEn4gHE.js                                                     15.99 kB
 out/renderer/assets/matlab-D7qyCx1q.js                                                       16.07 kB
 out/renderer/assets/BotHostSignInButton-C61PtTuA.js                                          16.14 kB
@@ -1789,42 +1789,42 @@ out/renderer/assets/cue-CE9AQfxI.js                                             
 out/renderer/assets/dist-D47py5Qn.js                                                         16.23 kB
 out/renderer/assets/elixir-mTlbrH0B.js                                                       16.26 kB
 out/renderer/assets/luau-VGWVLoqX.js                                                         16.29 kB
-out/renderer/assets/ActivityPrototypePage-_NWose6P.js                                        16.37 kB
+out/renderer/assets/ActivityPrototypePage-CPJ9Gyun.js                                        16.37 kB
 out/renderer/assets/solidity-Bj7E1mRn.js                                                     16.40 kB
-out/renderer/assets/DiffNotesSendMenu-DmKbvK0z.js                                            16.43 kB
+out/renderer/assets/DiffNotesSendMenu-DYPTzzvs.js                                            16.43 kB
 out/renderer/assets/odin-B1RWQWA5.js                                                         16.50 kB
 out/renderer/assets/ts-tags-BppzanQG.js                                                      16.54 kB
 out/renderer/assets/automation-run-wording-CcuYuYM2.js                                       16.56 kB
 out/renderer/assets/mermaid-parser.core-CN4hOuoH.js                                          16.87 kB
 out/renderer/assets/javascript-zmHwjiXx.js                                                   16.97 kB
-out/renderer/assets/KnowledgePage-BIFe0Xwh.js                                                16.98 kB
-out/renderer/assets/kept-surface-notice-BPgTczYs.js                                          17.03 kB
+out/renderer/assets/KnowledgePage-DHnklM0j.js                                                16.98 kB
+out/renderer/assets/kept-surface-notice-FUTCP-WG.js                                          17.03 kB
 out/renderer/assets/BotRowActivityLine-BrmJJtUL.js                                           17.29 kB
 out/renderer/assets/ishikawaDiagram-5VMMS53U-QVisGYt4.js                                     17.31 kB
 out/renderer/assets/ManagedNetworkConnections-ChUvTRon.js                                    17.34 kB
 out/renderer/assets/bot-presentation-CRGrjvU-.js                                             17.58 kB
 out/renderer/assets/move-BYnGhZoM.js                                                         17.65 kB
 out/renderer/assets/agent-paste-draft-CYPjH4Ca.js                                            17.67 kB
-out/renderer/assets/linear-api-key-dialog-BSycff8u.js                                        17.72 kB
+out/renderer/assets/linear-api-key-dialog-Cs72icWi.js                                        17.72 kB
 out/renderer/assets/native-chat-link-target-actions-CKeZO3vO.js                              17.90 kB
-out/renderer/assets/WorktreeCreationPanel-i0Z1ovkq.js                                        17.97 kB
+out/renderer/assets/WorktreeCreationPanel-BG46EzdQ.js                                        17.97 kB
 out/renderer/assets/graphql-TT1eNRCx.js                                                      18.08 kB
 out/renderer/assets/liquid-_5zpI4yo.js                                                       18.10 kB
 out/renderer/assets/svelte-Dmb-b8nX.js                                                       18.25 kB
-out/renderer/assets/WorktreeVisibilityDialog-CESGnJvX.js                                     18.39 kB
+out/renderer/assets/WorktreeVisibilityDialog-CMXkz4ix.js                                     18.39 kB
 out/renderer/assets/runtime-rpc-call-cTasrRbP.js                                             18.54 kB
 out/renderer/assets/window-visibility-interval-DlOwpgaG.js                                   18.64 kB
 out/renderer/assets/WorktreeOpenInMenu-CFwzQ_aK.js                                           18.77 kB
-out/renderer/assets/GitHubInstallMount-D0sWKTOE.js                                           18.84 kB
-out/renderer/assets/ImportBotDialog-DY8N_TTA.js                                              18.97 kB
+out/renderer/assets/GitHubInstallMount-C51mh8Xx.js                                           18.84 kB
+out/renderer/assets/ImportBotDialog-OkBe8OM_.js                                              18.97 kB
 out/renderer/assets/gherkin-DmxRazh3.js                                                      18.99 kB
-out/renderer/assets/BotShareReviewDialog-Du1ay_fX.js                                         19.02 kB
+out/renderer/assets/BotShareReviewDialog-CkRjW8tD.js                                         19.02 kB
 out/renderer/assets/gdscript-DYvRD3hg.js                                                     19.08 kB
 out/renderer/assets/groovy-CacY0gHj.js                                                       19.17 kB
 out/renderer/assets/use-bot-items-DpXJJcjx.js                                                19.32 kB
 out/renderer/assets/uri-Brlug6h-.js                                                          19.80 kB
 out/renderer/assets/GoogleAccountsChoice-DJYA42hu.js                                         19.94 kB
-out/renderer/assets/SkillFreshnessUpdateDialog-CfcbhWda.js                                   19.97 kB
+out/renderer/assets/SkillFreshnessUpdateDialog-Czq4Plnv.js                                   19.97 kB
 out/renderer/assets/main-DJLTzi20.js                                                         20.06 kB
 out/renderer/assets/glimmer-js-DGEqVrvr.js                                                   20.08 kB
 out/renderer/assets/glimmer-ts-uVdFq9bm.js                                                   20.08 kB
@@ -1832,31 +1832,31 @@ out/renderer/assets/mdc-BCTvPDEV.js                                             
 out/renderer/assets/open-agent-message-sender-CF3U-UBm.js                                    20.20 kB
 out/renderer/assets/powershell-U137wAJi.js                                                   20.22 kB
 out/renderer/assets/kanban-definition-UXKFOSKX-8XmBcdc7.js                                   20.26 kB
-out/renderer/assets/BotGroupMembersDialog-BXlzd-B8.js                                        20.31 kB
+out/renderer/assets/BotGroupMembersDialog-DXosWfXZ.js                                        20.31 kB
 out/renderer/assets/viml-DvXPmvsu.js                                                         20.35 kB
 out/renderer/assets/PanZoomImageDialog-DC-ZJebf.js                                           20.37 kB
-out/renderer/assets/use-bundled-skill-install-action-CNniusf6.js                             20.46 kB
-out/renderer/assets/dist-1Bi8R8M-.js                                                         20.69 kB
+out/renderer/assets/use-bundled-skill-install-action-CirfyOLB.js                             20.46 kB
+out/renderer/assets/dist-CGClCtpQ.js                                                         20.69 kB
 out/renderer/assets/wit-DdvCle-K.js                                                          21.46 kB
 out/renderer/assets/delete-worktree-failure-toast-D3YGMPHY.js                                21.71 kB
-out/renderer/assets/dist-WkuNiLSa.js                                                         21.74 kB
+out/renderer/assets/dist-sl08rq8C.js                                                         21.74 kB
 out/renderer/assets/nushell-CBmIV2JW.js                                                      21.76 kB
-out/renderer/assets/DictationController-DooYGX82.js                                          21.83 kB
+out/renderer/assets/DictationController-C-loZJBU.js                                          21.83 kB
 out/renderer/assets/tsMode-vEJyziO2.js                                                       21.85 kB
-out/renderer/assets/PluginPanel-6xvgjbzg.js                                                  21.99 kB
+out/renderer/assets/PluginPanel-Bt9vltrN.js                                                  21.99 kB
 out/renderer/assets/clike-_vXvSaqC.js                                                        22.08 kB
 out/renderer/assets/nim-gaGGjClz.js                                                          22.45 kB
-out/renderer/assets/fix-checks-agent-launch-CH97L4fV.js                                      22.45 kB
+out/renderer/assets/fix-checks-agent-launch-fLJvH6E5.js                                      22.45 kB
 out/renderer/assets/common-lisp-Cv5bFMCO.js                                                  22.57 kB
 out/renderer/assets/sankeyDiagram-P5KCCOFB-DyvZmNGC.js                                       22.78 kB
 out/renderer/assets/nim.tmLanguage-C_NvQ5yb.js                                               22.90 kB
 out/renderer/assets/dist-DAMtcYAj.js                                                         22.95 kB
 out/renderer/assets/journeyDiagram-3NMN7TZE-af-hDQaX.js                                      23.16 kB
-out/renderer/assets/plugin-view-request-handler-PsBW0IOt.js                                  23.16 kB
+out/renderer/assets/plugin-view-request-handler-BGhFv2H7.js                                  23.16 kB
 out/renderer/assets/WslMoveDialogModal-CUFl6mVk.js                                           23.22 kB
-out/renderer/assets/BotSharePartView-SOlan4BH.js                                             23.28 kB
-out/renderer/assets/BotTemplatesDialog-Dp_548qR.js                                           23.31 kB
-out/renderer/assets/SshStatusSegment-o9wOXlSb.js                                             23.35 kB
+out/renderer/assets/BotSharePartView-bY08OYDu.js                                             23.28 kB
+out/renderer/assets/BotTemplatesDialog-BM7fvZjt.js                                           23.31 kB
+out/renderer/assets/SshStatusSegment-DdBe0bkL.js                                             23.35 kB
 out/renderer/assets/stylus-0mtlnptT.js                                                       23.51 kB
 out/renderer/assets/cadence-CQ2zXKGN.js                                                      23.66 kB
 out/renderer/assets/mindmap-definition-YA3MSWOX-Fs7SjvJT.js                                  23.68 kB
@@ -1870,39 +1870,39 @@ out/renderer/assets/templ-DGlEd1Ya.js                                           
 out/renderer/assets/CreateProjectLocationField-CZJKZRk0.js                                   24.24 kB
 out/renderer/assets/angular-html-CvdtOcoI.js                                                 24.24 kB
 out/renderer/assets/vhdl-BroJfC0k.js                                                         24.25 kB
-out/renderer/assets/ReviewNotesSendMenuContent-7r8FAjH9.js                                   24.46 kB
-out/renderer/assets/activity-clear-completed-lBK_VhcJ.js                                     24.57 kB
+out/renderer/assets/ReviewNotesSendMenuContent-CGLL2lSI.js                                   24.46 kB
+out/renderer/assets/activity-clear-completed-C-AF9MfR.js                                     24.57 kB
 out/renderer/assets/css-CnaYoQib.js                                                          24.66 kB
 out/renderer/assets/purescript-BmP_KoMr.js                                                   24.75 kB
-out/renderer/assets/PendingNativeChatCreation-CMu3p-91.js                                    24.92 kB
+out/renderer/assets/PendingNativeChatCreation-DMcMblw6.js                                    24.92 kB
 out/renderer/assets/vue-DGlblYkK.js                                                          24.96 kB
 out/renderer/assets/twig-H1a2M23P.js                                                         24.97 kB
-out/renderer/assets/AgentSkillSetupPanel-MHv6NMJ6.js                                         25.04 kB
+out/renderer/assets/AgentSkillSetupPanel-DzAczG4w.js                                         25.04 kB
 out/renderer/assets/wardleyDiagram-VM6X3IG4-Bl7I_c7A.js                                      25.19 kB
 out/renderer/assets/fsharp-D13ZGOAj.js                                                       25.30 kB
 out/renderer/assets/use-reduce-visual-effects-dCydyzE6.js                                    25.71 kB
 out/renderer/assets/marko-C2LVqns8.js                                                        25.73 kB
-out/renderer/assets/checks-list-HWHslVoj.js                                                  25.85 kB
-out/renderer/assets/GitHubInstallSurface-DTfcShtD.js                                         26.06 kB
-out/renderer/assets/terminal-config-import-preview-BDqc7Rzz.js                               26.14 kB
+out/renderer/assets/checks-list-D3YPGMK5.js                                                  25.85 kB
+out/renderer/assets/GitHubInstallSurface-D-nAp8zz.js                                         26.06 kB
+out/renderer/assets/terminal-config-import-preview-Dll-IrYi.js                               26.14 kB
 out/renderer/assets/c3-D0apG41V.js                                                           26.37 kB
 out/renderer/assets/DictationIndicator-BieG8AL6.js                                           26.39 kB
 out/renderer/assets/system-verilog-Dh5ihWbf.js                                               26.54 kB
 out/renderer/assets/dist-D5lHkId7.js                                                         26.78 kB
-out/renderer/assets/WorktreeMetaDialog-TEd-r8oh.js                                           26.82 kB
+out/renderer/assets/WorktreeMetaDialog-fFPSL2yx.js                                           26.82 kB
 out/renderer/assets/codeql-oeQT6MSM.js                                                       26.87 kB
 out/renderer/assets/dist-C2xsVbuE.js                                                         26.98 kB
 out/renderer/assets/typespec-BGhR2SqG.js                                                     26.99 kB
 out/renderer/assets/rough.esm-CmeIqUnU.js                                                    27.12 kB
 out/renderer/assets/scss-ClHt7P0T.js                                                         27.26 kB
 out/renderer/assets/java-C01zvyMr.js                                                         27.28 kB
-out/renderer/assets/AppsCatalogFrame-H4yhT0mu.js                                             27.31 kB
+out/renderer/assets/AppsCatalogFrame-DShizpf0.js                                             27.31 kB
 out/renderer/assets/coffee-B6UGI299.js                                                       27.42 kB
 out/renderer/assets/razor-qufVmpfj.js                                                        27.45 kB
 out/renderer/assets/apl-C0xaEUd2.js                                                          27.48 kB
 out/renderer/assets/web-runtime-session-snapshot-BvKu3R7B.js                                 27.73 kB
 out/renderer/assets/tavro-cloud-team-policy-BmbR8mtI.js                                      28.34 kB
-out/renderer/assets/dist-CmOxjYyf.js                                                         28.46 kB
+out/renderer/assets/dist-tRlDLyaK.js                                                         28.46 kB
 out/renderer/assets/lspLanguageFeatures-AjsS9i47.js                                          28.50 kB
 out/renderer/assets/client-hosted-browser-row-state-B0WUSPZr.js                              28.58 kB
 out/renderer/assets/checks-panel-loading-announcement-ygOM0t9j.js                            28.76 kB
@@ -1910,143 +1910,143 @@ out/renderer/assets/scala-BiFt_7mu.js                                           
 out/renderer/assets/gitGraphDiagram-WWUBYQGX-DFVRMQoz.js                                     29.01 kB
 out/renderer/assets/worktree-card-compact-agent-row-DXICCa7U.js                              29.22 kB
 out/renderer/assets/crystal-x0PiV0lS.js                                                      29.41 kB
-out/renderer/assets/AiVaultSearchEvidence-D-uuHcwJ.js                                        29.41 kB
+out/renderer/assets/AiVaultSearchEvidence-Denwbk9x.js                                        29.41 kB
 out/renderer/assets/applescript-BwVUQ3hV.js                                                  29.65 kB
 out/renderer/assets/timeline-definition-24CTP7MA-BmX7iZJk.js                                 30.38 kB
-out/renderer/assets/plugin-syntax-editor-options-ClmCRSKp.js                                 30.49 kB
-out/renderer/assets/floating-terminal-trigger-keep-clear-lA-7lUoT.js                         30.60 kB
+out/renderer/assets/plugin-syntax-editor-options-Biwqdw3r.js                                 30.49 kB
+out/renderer/assets/floating-terminal-trigger-keep-clear-BLFOqpx4.js                         30.60 kB
 out/renderer/assets/erDiagram-RLTQ6QDP-CtwcDpyU.js                                           30.71 kB
-out/renderer/assets/PptxViewer-BdNwPpCl.js                                                   30.73 kB
+out/renderer/assets/PptxViewer-DWJoQ1t8.js                                                   30.73 kB
 out/renderer/assets/background-task-words-text-D2tKEaYU.js                                   30.86 kB
 out/renderer/assets/chunk-75Z2AOVW-Duz-KbyR.js                                               30.87 kB
 out/renderer/assets/requirementDiagram-BXWQKSXE-CKFimmFt.js                                  30.99 kB
 out/renderer/assets/stylus-B6D30XZt.js                                                       31.06 kB
-out/renderer/assets/use-plugin-frame-entry-BCKN7Mda.js                                       31.08 kB
-out/renderer/assets/dist-DQdhPNcL.js                                                         31.15 kB
+out/renderer/assets/use-plugin-frame-entry-CmlodzzQ.js                                       31.08 kB
+out/renderer/assets/dist-BjreZUYx.js                                                         31.15 kB
 out/renderer/assets/ahk-DwADkxyd.js                                                          31.44 kB
 out/renderer/assets/langs-BhphzL2v.js                                                        31.85 kB
-out/renderer/assets/dist-CNd1SV_K.js                                                         32.17 kB
+out/renderer/assets/dist-C5-lrwRe.js                                                         32.17 kB
 out/renderer/assets/structured-agent-session-host-support-BD_sqJvT.js                        32.70 kB
 out/renderer/assets/dist-Dsc0t0W9.js                                                         33.00 kB
 out/renderer/assets/quadrantDiagram-AXDQQJYC-Vpcv37SS.js                                     33.52 kB
 out/renderer/assets/AgentsOrchestrationVisual-KKTGFJLE.js                                    33.52 kB
-out/renderer/assets/NewBotDialog-CnETK4p1.js                                                 33.70 kB
-out/renderer/assets/BotItemCommentCard-DsJB-pVF.js                                           34.27 kB
-out/renderer/assets/emulator-opening-preferences-dRD3WdxC.js                                 34.69 kB
+out/renderer/assets/NewBotDialog-CfAP7cbp.js                                                 33.70 kB
+out/renderer/assets/BotItemCommentCard-D2fjlT7j.js                                           34.27 kB
+out/renderer/assets/emulator-opening-preferences-CTAlkrpL.js                                 34.69 kB
 out/renderer/assets/pane-webgl-renderer-vZconHIQ.js                                          35.10 kB
 out/renderer/assets/agent-catalog-CCi00qrK.js                                                35.32 kB
 out/renderer/assets/nginx-ibL7Bghy.js                                                        35.35 kB
 out/renderer/assets/haxe-C8oCnwJJ.js                                                         35.94 kB
 out/renderer/assets/org-A3OvrzzC.js                                                          36.26 kB
 out/renderer/assets/received-agent-sender-publications-OHQam7KK.js                           36.31 kB
-out/renderer/assets/MonacoEditor-B5R7W5Ge.js                                                 36.35 kB
+out/renderer/assets/MonacoEditor-CfBFn-RG.js                                                 36.35 kB
 out/renderer/assets/chunk-OSK3NFVY-eqwyPCmT.js                                               36.46 kB
-out/renderer/assets/SourceControlAgentActionDialog-UmIl3NNT.js                               36.69 kB
+out/renderer/assets/SourceControlAgentActionDialog-Dp0nL1uO.js                               36.69 kB
 out/renderer/assets/sql-DuQMFDvy.js                                                          36.83 kB
-out/renderer/assets/ContextualTourOverlay-B1o1KRaD.js                                        36.86 kB
+out/renderer/assets/ContextualTourOverlay-BSkiCKpI.js                                        36.86 kB
 out/renderer/assets/dagre-bv7JPREu.js                                                        36.87 kB
-out/renderer/assets/ArtifactsPage-BdcImfr0.js                                                36.99 kB
+out/renderer/assets/ArtifactsPage-BvgD5cE5.js                                                36.99 kB
 out/renderer/assets/tui-agent-startup-shell-BSFR4vfK.js                                      37.08 kB
 out/renderer/assets/structured-agent-session-launch-prompt-outcome-BP39GnM8.js               37.20 kB
 out/renderer/assets/erlang-Cphh6RMH.js                                                       37.47 kB
 out/renderer/assets/chunk-IMKFNOWR-BS4fAiua.js                                               37.72 kB
-out/renderer/assets/index-CofIOWXr.js                                                        38.06 kB
+out/renderer/assets/index-auY-Myqr.js                                                        38.06 kB
 out/renderer/assets/agent-session-history-modal-U5aRcVkg.js                                  38.13 kB
 out/renderer/assets/ProviderDetailsMenu-Dgga-rKj.js                                          38.14 kB
 out/renderer/assets/bird2-CYIUgYqB.js                                                        38.67 kB
 out/renderer/assets/cobol-KVm8Ba-V.js                                                        39.07 kB
 out/renderer/assets/julia-Dufz9nzX.js                                                        40.16 kB
 out/renderer/assets/markdown-github-callout-f9Xb3sj5.js                                      40.34 kB
-out/renderer/assets/BotConnectorsSection-BWBukZoE.js                                         40.44 kB
+out/renderer/assets/BotConnectorsSection-ChoFG3bF.js                                         40.44 kB
 out/renderer/assets/web-runtime-environment-DSIABsN7.js                                      40.63 kB
 out/renderer/assets/asm-Cmm7eHzH.js                                                          40.71 kB
-out/renderer/assets/BotUsageLimitMark-BwslOzGx.js                                            41.00 kB
+out/renderer/assets/BotUsageLimitMark-CPgx45J0.js                                            41.00 kB
 out/renderer/assets/lib-BNQm_7NA.js                                                          41.15 kB
 out/renderer/assets/vennDiagram-4TSXK5OY-CAw91PPp.js                                         41.17 kB
 out/renderer/assets/blockDiagram-I7D4REHJ-BOqzmrU1.js                                        41.46 kB
 out/renderer/assets/shellscript-ibIB7YH8.js                                                  41.54 kB
-out/renderer/assets/use-new-bot-generate-face-m8Qtjmjm.js                                    41.57 kB
+out/renderer/assets/use-new-bot-generate-face-My6ZtPrv.js                                    41.57 kB
 out/renderer/assets/haskell-BTQ96FO9.js                                                      41.57 kB
-out/renderer/assets/SshTargetCard-B8C-5b4c.js                                                42.35 kB
-out/renderer/assets/rich-markdown-spellcheck-DzZVjgTh.js                                     42.57 kB
+out/renderer/assets/SshTargetCard-geYFUtx8.js                                                42.35 kB
+out/renderer/assets/rich-markdown-spellcheck-BpslckN1.js                                     42.57 kB
 out/renderer/assets/perl-7u3DF7WU.js                                                         43.14 kB
 out/renderer/assets/d-qD-0Kul2.js                                                            43.78 kB
 out/renderer/assets/use-mobile-pairing-address-preference-B7dZ-N_8.js                        43.81 kB
 out/renderer/assets/button-BXw4yv2W.js                                                       43.98 kB
-out/renderer/assets/AddConnectorDialog-D_0Hbfq0.js                                           44.04 kB
-out/renderer/assets/dist-Bzmjnz-u.js                                                         44.06 kB
+out/renderer/assets/AddConnectorDialog-axf1MJZo.js                                           44.04 kB
+out/renderer/assets/dist-DgvqYnsG.js                                                         44.06 kB
 out/renderer/assets/xychartDiagram-S5SC5T6Z-plkAX2lS.js                                      44.16 kB
 out/renderer/assets/ProviderIdentityCard-D8CSgJBZ.js                                         44.97 kB
 out/renderer/assets/ahk2-_6rzW9BS.js                                                         45.05 kB
-out/renderer/assets/dist-D6Qdg6Yt.js                                                         45.11 kB
+out/renderer/assets/dist-DcdLNHOm.js                                                         45.11 kB
 out/renderer/assets/dist-BH0O91a4.js                                                         45.22 kB
-out/renderer/assets/use-onboarding-yolo-permissions-T7GuCR44.js                              45.46 kB
+out/renderer/assets/use-onboarding-yolo-permissions-Cxd0p8L6.js                              45.46 kB
 out/renderer/assets/src-Df7kVqqq.js                                                          45.70 kB
-out/renderer/assets/CsvViewer-kxguY8FL.js                                                    45.80 kB
+out/renderer/assets/CsvViewer-DS8Rb7uu.js                                                    45.80 kB
 out/renderer/assets/command-CHZVCG26.js                                                      46.55 kB
 out/renderer/assets/ruby-DZHjk5hX.js                                                         46.63 kB
 out/renderer/assets/go-rLFTqkRN.js                                                           46.81 kB
 out/renderer/assets/apex-KFGFyKwG.js                                                         47.88 kB
 out/renderer/assets/ada-X3Y2mlq2.js                                                          48.07 kB
 out/renderer/assets/chunk-TICWLB2K-BD8j-xFP.js                                               48.84 kB
-out/renderer/assets/bot-connector-entries-CFlvnke_.js                                        49.24 kB
-out/renderer/assets/BotChatTreeGroup-CmyrngPb.js                                             49.48 kB
+out/renderer/assets/bot-connector-entries-KON0O4si.js                                        49.24 kB
+out/renderer/assets/BotChatTreeGroup-DjaS94Ca.js                                             49.48 kB
 out/renderer/assets/imba-DsUTQ-LC.js                                                         49.92 kB
-out/renderer/assets/FloatingTerminalPanel-Rt5GDZlI.js                                        50.01 kB
+out/renderer/assets/FloatingTerminalPanel-C0vyD4tN.js                                        50.01 kB
 out/renderer/assets/agent-session-refusal-notice-BTmQ54zr.js                                 51.20 kB
 out/renderer/assets/chunk-GMAD6QVW-C3ldZy-0.js                                               51.69 kB
 out/renderer/assets/dist-39l4bfsf.js                                                         52.90 kB
 out/renderer/assets/css-tKIvd0CC.js                                                          53.43 kB
 out/renderer/assets/core-BSxL2b5b.js                                                         53.86 kB
 out/renderer/assets/mermaid-BxpfTIzt.js                                                      54.80 kB
-out/renderer/assets/BotShareFlow-CnpgAq3G.js                                                 55.21 kB
-out/renderer/assets/PortsPanel-VLSLRW-7.js                                                   55.70 kB
+out/renderer/assets/BotShareFlow-BpEIsSHo.js                                                 55.21 kB
+out/renderer/assets/PortsPanel-ohkvFlu3.js                                                   55.70 kB
 out/renderer/assets/wikitext-ClFFjSW2.js                                                     55.87 kB
-out/renderer/assets/ComposioCatalog-D84ibiAk.js                                              56.01 kB
+out/renderer/assets/ComposioCatalog-DHbMU9bw.js                                              56.01 kB
 out/renderer/assets/agent-session-option-launch-CwI33EC-.js                                  56.44 kB
 out/renderer/assets/stata-TIXME2ZZ.js                                                        56.99 kB
 out/renderer/assets/use-agent-dashboard-telemetry-DF-Nmz_3.js                                57.09 kB
 out/renderer/assets/store-patch-CyR9I6Ph.js                                                  57.50 kB
 out/renderer/assets/html-BLh8ltzS.js                                                         57.77 kB
-out/renderer/assets/PluginDeclarativeView-eYGb796F.js                                        58.35 kB
+out/renderer/assets/PluginDeclarativeView-C2IDDAj6.js                                        58.35 kB
 out/renderer/assets/ballerina-B7ZEbQpA.js                                                    58.68 kB
 out/renderer/assets/snapshot-api-qFp9DyhS.js                                                 58.71 kB
 out/renderer/assets/markdown-BYOwaDjH.js                                                     59.32 kB
-out/renderer/assets/use-monaco-theme-CBvQMPLe.js                                             59.51 kB
+out/renderer/assets/use-monaco-theme-CJfXTaqV.js                                             59.51 kB
 out/renderer/assets/BotAppBrandLogo-CCt8WGuD.js                                              59.69 kB
-out/renderer/assets/StatusBar-DdpnTdb6.js                                                    59.84 kB
-out/renderer/assets/CreateHostedReviewComposer-DNQbbsVn.js                                   60.80 kB
+out/renderer/assets/StatusBar-HEomUTve.js                                                    59.84 kB
+out/renderer/assets/CreateHostedReviewComposer-Ba49NwnG.js                                   60.80 kB
 out/renderer/assets/chunk-SHT3W25Y-DNzkzRik.js                                               61.28 kB
 out/renderer/assets/CommentMarkdown-Dz3v1OTK.js                                              61.57 kB
 out/renderer/assets/web-runtime-session-RSbu9l-t.js                                          61.74 kB
 out/renderer/assets/ocaml-O90oeIOV.js                                                        62.44 kB
-out/renderer/assets/IpynbViewer-CVmmGvps.js                                                  63.88 kB
+out/renderer/assets/IpynbViewer-B-9RWWmh.js                                                  63.88 kB
 out/renderer/assets/c4Diagram-7LVT6UL2-BKLy0wKY.js                                           64.75 kB
 out/renderer/assets/structured-agent-session-launch-create-message-DgQZUfP6.js               67.52 kB
-out/renderer/assets/combined-diff-file-tree-navigation-Cs7N1H8V.js                           67.71 kB
-out/renderer/assets/ImageStudioPage-CIDZl2Sr.js                                              67.82 kB
+out/renderer/assets/combined-diff-file-tree-navigation-DqghHKlf.js                           67.71 kB
+out/renderer/assets/ImageStudioPage-BGfc-kY7.js                                              67.82 kB
 out/renderer/assets/DeleteWorktreeDialog-O4X4g4Ll.js                                         68.14 kB
-out/renderer/assets/MarkdownPreview-DNrxVdoF.js                                              68.81 kB
-out/renderer/assets/CombinedDiffViewer-B5CSKotq.js                                           69.09 kB
+out/renderer/assets/MarkdownPreview-nEsahj_W.js                                              68.81 kB
+out/renderer/assets/CombinedDiffViewer-Dqzn-2vV.js                                           69.09 kB
 out/renderer/assets/workspace-browser-tab-presentation-Cs3dyZWC.js                           69.31 kB
 out/renderer/assets/ganttDiagram-EL5Y4UJY-CWXuPmj2.js                                        69.38 kB
 out/renderer/assets/mojo-fg40_ntQ.js                                                         69.51 kB
 out/renderer/assets/python-gzcpVVnB.js                                                       69.94 kB
 out/renderer/assets/bsl-QfnUS7yu.js                                                          70.92 kB
-out/renderer/assets/OnboardingFlow-BJrkhleQ.js                                               71.53 kB
+out/renderer/assets/OnboardingFlow-DHayZhdE.js                                               71.53 kB
 out/renderer/assets/c-B4Rjyc5l.js                                                            72.17 kB
 out/renderer/assets/latex-CesAw6IO.js                                                        73.24 kB
 out/renderer/assets/BotSlackSetupDialog-C2_mw_8R.js                                          73.30 kB
 out/renderer/assets/vyper-CgoNMtux.js                                                        74.64 kB
 out/renderer/assets/ime-overlay-escape-CGYE6GKh.js                                           75.17 kB
-out/renderer/assets/BotWhoCanAskList-BgNm9tgt.js                                             77.24 kB
-out/renderer/assets/BotPicturePicker-Bb7-Bqm6.js                                             79.15 kB
+out/renderer/assets/BotWhoCanAskList-BeitR2Xq.js                                             77.24 kB
+out/renderer/assets/BotPicturePicker-Dyjp1XMa.js                                             79.15 kB
 out/renderer/assets/hack-CeYfNWLj.js                                                         81.19 kB
 out/renderer/assets/cose-bilkent-JH36ORCC-BPTQGS4P.js                                        81.24 kB
-out/renderer/assets/activity-thread-list-pane-BoCPPilG.js                                    82.93 kB
+out/renderer/assets/activity-thread-list-pane-CjDnvxtv.js                                    82.93 kB
 out/renderer/assets/dist-CtNBivnN.js                                                         83.68 kB
-out/renderer/assets/dist-DbmOYcLt.js                                                         84.59 kB
-out/renderer/assets/AiVaultSessionSurfaceSwitchMenuItems-DhiPeVEA.js                         85.69 kB
+out/renderer/assets/dist-C3tf94N7.js                                                         84.59 kB
+out/renderer/assets/AiVaultSessionSurfaceSwitchMenuItems-BB46fqPK.js                         85.69 kB
 out/renderer/assets/WorkspaceSpacePage-ZH6Jljq7.js                                           86.45 kB
 out/renderer/assets/swift-DrCPDT_S.js                                                        88.90 kB
 out/renderer/assets/fortran-free-form-CYNrtFtB.js                                            88.96 kB
@@ -2054,7 +2054,7 @@ out/renderer/assets/csharp-dmMxLVLW.js                                          
 out/renderer/assets/racket-Cv_AwwSo.js                                                       92.41 kB
 out/renderer/assets/addon-image-Bk2PxMn9.js                                                  92.99 kB
 out/renderer/assets/editor.main-BB8BtHR0.js                                                  97.02 kB
-out/renderer/assets/dist-B2lBiPdQ.js                                                         98.14 kB
+out/renderer/assets/dist-B2GRe6ze.js                                                         98.14 kB
 out/renderer/assets/less-DJv4f4WV.js                                                         98.77 kB
 out/renderer/assets/schemas-oeicqOFz.js                                                     101.06 kB
 out/renderer/assets/mermaid.core-D2O-ljCX.js                                                103.22 kB
@@ -2062,32 +2062,32 @@ out/renderer/assets/dist-Bsb1LmkD.js                                            
 out/renderer/assets/chunk-4HAMMTFA-C5A-scmz.js                                              104.90 kB
 out/renderer/assets/objective-c-D1A_Heim.js                                                 105.40 kB
 out/renderer/assets/blade-BWOuSZ52.js                                                       105.51 kB
-out/renderer/assets/NativeChatCodeBlock-BKG_qDHT.js                                         109.14 kB
-out/renderer/assets/MobilePage-Cjs0uK3_.js                                                  110.31 kB
+out/renderer/assets/NativeChatCodeBlock-DrGIBSEg.js                                         109.14 kB
+out/renderer/assets/MobilePage-BcAcmAZG.js                                                  110.31 kB
 out/renderer/assets/swimlanes-42K2YHIH-BA4qP9o3.js                                          111.06 kB
 out/renderer/assets/php-MiTWO2p-.js                                                         113.12 kB
-out/renderer/assets/ResourceUsageStatusSegment-DYrDEhXq.js                                  113.51 kB
+out/renderer/assets/ResourceUsageStatusSegment-Cpqvrtbv.js                                  113.51 kB
 out/renderer/assets/sequenceDiagram-WJ2MYXX4-CF8wzQ2x.js                                    115.77 kB
-out/renderer/assets/host-model-listing-waits-HP5WMEoI.js                                    118.58 kB
-out/renderer/assets/FeatureWallSetupChecklist-BelscJnb.js                                   121.08 kB
+out/renderer/assets/host-model-listing-waits-CsUyxeuF.js                                    118.58 kB
+out/renderer/assets/FeatureWallSetupChecklist-BueoQHdD.js                                   121.08 kB
 out/renderer/assets/status-bar-agent-gating-DBdIxTL1.js                                     121.33 kB
-out/renderer/assets/FeatureTipsModal-De8VS15d.js                                            121.93 kB
-out/renderer/assets/AddRepoDialog-CIlHelnn.js                                               125.91 kB
+out/renderer/assets/FeatureTipsModal-DKNDnxs_.js                                            121.93 kB
+out/renderer/assets/AddRepoDialog-c-PbGQN-.js                                               125.91 kB
 out/renderer/assets/workspace-space-issue-freshness-CiqkvUSt.js                             127.29 kB
-out/renderer/assets/RichMarkdownEditor-Dhoa1Dp5.js                                          128.40 kB
-out/renderer/assets/AgentLaunchPickerMenu-PhwQnjRs.js                                       128.72 kB
-out/renderer/assets/AiVaultPanel-xygtmw4w.js                                                131.72 kB
-out/renderer/assets/Terminal-DGG2AaBw.js                                                    133.27 kB
-out/renderer/assets/ComposioKeyForm-B-OdnQVi.js                                             135.57 kB
+out/renderer/assets/RichMarkdownEditor-DRqdPAca.js                                          128.40 kB
+out/renderer/assets/AgentLaunchPickerMenu-NWdKustG.js                                       128.72 kB
+out/renderer/assets/AiVaultPanel-CNhHpVmY.js                                                131.72 kB
+out/renderer/assets/Terminal-CMXDMqMd.js                                                    133.27 kB
+out/renderer/assets/ComposioKeyForm-CozLn4KX.js                                             135.57 kB
 out/renderer/assets/asciidoc-DplqUMxP.js                                                    136.04 kB
 out/renderer/assets/mdx-DQZ5AkYe.js                                                         136.10 kB
 out/renderer/assets/architectureDiagram-5GKGNRK7-miR-8laE.js                                148.90 kB
-out/renderer/assets/FileExplorer-DT6OESIg.js                                                156.16 kB
-out/renderer/assets/web-D5qV4TYl.js                                                         156.98 kB
-out/renderer/assets/BotSettingsView-Bl4Gk60b.js                                             159.14 kB
-out/renderer/assets/SkillsPage-HOjvjRl4.js                                                  163.30 kB
+out/renderer/assets/FileExplorer-DUaKdqgS.js                                                156.16 kB
+out/renderer/assets/web-DUm1jjbi.js                                                         156.98 kB
+out/renderer/assets/BotSettingsView-Dwsgq4_h.js                                             159.14 kB
+out/renderer/assets/SkillsPage-CgRyH6ZU.js                                                  163.30 kB
 out/renderer/assets/typst-BYM-wzth.js                                                       163.79 kB
-out/renderer/assets/WorkspaceCleanupDialog-CBGrx7m5.js                                      167.19 kB
+out/renderer/assets/WorkspaceCleanupDialog-BiL3oEvu.js                                      167.19 kB
 out/renderer/assets/objective-cpp-BsSzOQcm.js                                               171.96 kB
 out/renderer/assets/workspace-emoji-shortcodes-BDJMCVQ7.js                                  172.82 kB
 out/renderer/assets/javascript-BkSav-TN.js                                                  174.89 kB
@@ -2096,49 +2096,49 @@ out/renderer/assets/markdown-code-languages-4eJt_rnq.js                         
 out/renderer/assets/jsx-BDs5xMVS.js                                                         177.85 kB
 out/renderer/assets/worktree-card-model-DaxeLG4K.js                                         178.74 kB
 out/renderer/assets/typescript-DVxQOp9E.js                                                  181.14 kB
-out/renderer/assets/AddToChatMenu-CV_rme4a.js                                               182.77 kB
+out/renderer/assets/AddToChatMenu-8pyb1Ae_.js                                               182.77 kB
 out/renderer/assets/angular-ts-BEsOzBKv.js                                                  183.73 kB
-out/renderer/assets/WorktreeJumpPalette-D8QbjY4q.js                                         186.27 kB
+out/renderer/assets/WorktreeJumpPalette-C5DbjKpY.js                                         186.27 kB
 out/renderer/assets/worktree-activation-BT9nWI-G.js                                         188.60 kB
 out/renderer/assets/vue-vine-C1bUFnMH.js                                                    190.05 kB
-out/renderer/assets/rich-markdown-extensions-B_RU32Rc.js                                    206.14 kB
+out/renderer/assets/rich-markdown-extensions-B4z6K0lw.js                                    206.14 kB
 out/renderer/assets/chunk-DU6HZSFF-CVk5RHxM.js                                              208.80 kB
-out/renderer/assets/worktree-card-surface-CfCzgBmC.js                                       218.78 kB
-out/renderer/assets/ChecksPanel-zXEH1D45.js                                                 226.89 kB
-out/renderer/assets/CodeModeHost-ByoNcZ0I.js                                                228.59 kB
-out/renderer/assets/FeatureWallModal-7s2CFfHU.js                                            237.30 kB
+out/renderer/assets/worktree-card-surface-lEPmgNZj.js                                       218.78 kB
+out/renderer/assets/ChecksPanel-COrlC2i2.js                                                 226.89 kB
+out/renderer/assets/CodeModeHost-DsgansCh.js                                                228.59 kB
+out/renderer/assets/FeatureWallModal-5r1xUWBD.js                                            237.30 kB
 out/renderer/assets/addon-webgl-xquld98z.js                                                 254.06 kB
 out/renderer/assets/wolfram-DLL8P-h_.js                                                     262.38 kB
 out/renderer/assets/katex-Dp80Pdey.js                                                       265.48 kB
-out/renderer/assets/useSettingsNavigationMetadata-B-tpQKPg.js                               277.15 kB
+out/renderer/assets/useSettingsNavigationMetadata-Dr10Sasr.js                               277.15 kB
 out/renderer/assets/i18n-CMYaxVmA.js                                                        281.44 kB
 out/renderer/assets/client-BkrrTYeZ.js                                                      291.40 kB
-out/renderer/assets/BotGroupTabIcon-D4YJhsmI.js                                             302.75 kB
+out/renderer/assets/BotGroupTabIcon-CBZ7TYri.js                                             302.75 kB
 out/renderer/assets/BotAvatar-Wp7uEN1d.js                                                   306.88 kB
 out/renderer/assets/dist-CLlIKgKv.js                                                        310.84 kB
-out/renderer/assets/EditorPanel-BNMVc6A_.js                                                 322.50 kB
-out/renderer/assets/BotActivityPanel-CarH984o.js                                            328.96 kB
+out/renderer/assets/EditorPanel-CJqUTcx6.js                                                 322.50 kB
+out/renderer/assets/BotActivityPanel-B8-SR4pC.js                                            328.96 kB
 out/renderer/assets/emoji-picker-react.esm-BMo-NzzQ.js                                      333.03 kB
 out/renderer/assets/dist-TipH5gWe.js                                                        362.46 kB
 out/renderer/assets/cytoscape.esm-8KCtVjmm.js                                               434.83 kB
-out/renderer/assets/AutomationsPage-nCwBX4bB.js                                             467.69 kB
-out/renderer/assets/panel-9Zr642qC.js                                                       475.38 kB
-out/renderer/assets/PdfViewer-jvvpLkzx.js                                                   663.36 kB
+out/renderer/assets/AutomationsPage-BbkJd_f7.js                                             467.69 kB
+out/renderer/assets/panel-PV74cLFy.js                                                       475.38 kB
+out/renderer/assets/PdfViewer-9qXjzhrK.js                                                   663.36 kB
 out/renderer/assets/chunk-FOHPRMQF-DQcMpp5w.js                                              663.45 kB
 out/renderer/assets/repo-removal-2KhOGa3N.js                                                674.57 kB
 out/renderer/assets/cpp-5urU9zpL.js                                                         785.54 kB
 out/renderer/assets/emacs-lisp-zBuXjXZK.js                                                  790.01 kB
 out/renderer/assets/terminal-right-click-paste-gesture-F_HlbZax.js                          848.72 kB
-out/renderer/assets/WorkspacePaneOverlayLayers-BdZAfBoi.js                                1,176.05 kB
-out/renderer/assets/use-new-tab-agent-menu-rows-C1Ft5bHc.js                               1,225.10 kB
-out/renderer/assets/TaskPage-D7_PepWr.js                                                  1,317.40 kB
+out/renderer/assets/WorkspacePaneOverlayLayers-CuEctJe6.js                                1,176.05 kB
+out/renderer/assets/use-new-tab-agent-menu-rows-_LcK0mQc.js                               1,225.10 kB
+out/renderer/assets/TaskPage-DraCbptL.js                                                  1,317.40 kB
 out/renderer/assets/store-Dd2KL3Uu.js                                                     1,731.23 kB
-out/renderer/assets/integration-status-pill-CDGdAIaA.js                                   2,159.44 kB
-out/renderer/assets/Settings-CnAkvkAZ.js                                                  2,267.39 kB
-out/renderer/assets/App-Dkabuxb7.js                                                       2,839.53 kB
+out/renderer/assets/integration-status-pill-CZf50i4J.js                                   2,159.44 kB
+out/renderer/assets/Settings-DOWTtDMo.js                                                  2,267.39 kB
+out/renderer/assets/App-CiV-WbuQ.js                                                       2,839.53 kB
 out/renderer/assets/workers-DZGS_qRE.js                                                   3,619.71 kB
 
-✓ built in 4.99s
+✓ built in 5.08s
 Sandbox preload verified: index.js; imports=electron
 Renderer boot graph: 448 chunks, 12073.1 KB minified.
 $ node config/scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs out
@@ -2153,17 +2153,13 @@ $ node config/scripts/native-build/macos/build-computer-macos.mjs
 [0/1] Planning build
 Building for production...
 [0/2] Write swift-version--58304C5D6DBC2206.txt
-[2/3] Compiling TavroComputerUseMacOSCore AccessibilityWindowIdentity.swift
-[3/4] Compiling TavroComputerUseMacOS main.swift
-Build complete! (8.71s)
+Build complete! (0.18s)
 warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
 [0/1] Planning build
 Building for production...
 [0/3] Write swift-version--58304C5D6DBC2206.txt
-[2/4] Compiling TavroComputerUseMacOSCore AccessibilityWindowIdentity.swift
-[3/5] Compiling TavroComputerUseMacOS main.swift
-[3/4] Linking tavro-computer-use-macos
-Build complete! (8.91s)
+[1/2] Linking tavro-computer-use-macos
+Build complete! (0.53s)
 warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/native/computer-use-macos/.build/release/Tavro Computer Use.app: replacing existing signature
 $ node config/scripts/native-build/macos/build-keyboard-layout-macos.mjs
@@ -2174,7 +2170,7 @@ $ node config/scripts/native-build/macos/build-doubao-macos.mjs
 $ node config/scripts/native-build/build-rust-runtime.mjs
 [rust-runtime] ready: /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/native/tavro-rust/.build/darwin-arm64/tavro-rust
 $ node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
-(node:78037) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+(node:90463) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -2190,7 +2186,7 @@ gyp info spawn args 'binding.gyp',
 gyp info spawn args '-f',
 gyp info spawn args 'make',
 gyp info spawn args '-I',
-gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-U2Mqob/build/config.gypi',
+gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-M9IgDN/build/config.gypi',
 gyp info spawn args '-I',
 gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
 gyp info spawn args '-I',
@@ -2200,7 +2196,7 @@ gyp info spawn args '-Dvisibility=default',
 gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3',
 gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
 gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/24.22.3/<(target_arch)/node.lib',
-gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-U2Mqob',
+gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-M9IgDN',
 gyp info spawn args '-Dnode_engine=v8',
 gyp info spawn args '--depth=.',
 gyp info spawn args '--no-parallel',
@@ -2213,22 +2209,22 @@ gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
   CXX(target) Release/obj.target/tavro_menu_dead_key/menu-dead-key.o
   SOLINK_MODULE(target) Release/tavro_menu_dead_key.node
 gyp info ok 
-(node:78299) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+(node:90597) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-[build:mac] local update version 1.4.217-local.1797674166707.160bde4f098f
+[build:mac] local update version 1.4.217-local.1797674650609.c32503cef53e
 [tavrod-template] building local targets linux-x64-glibc, linux-arm64-glibc, darwin-arm64
-(node:78348) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+(node:90689) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 [verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
-[build-tavrod] ok — 0.1.0+723f9c293c3c, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod] ok — 0.1.0+bd8a48f6fb28, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
 [verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
-[build-tavrod] ok — 0.1.0+6e44de639715, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod] ok — 0.1.0+81350127257f, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
 [verify-packaged-mobile-web-bundle] OK — buildId ad63c2c6d48d736a819f799e53927005b963bfc14d9ac6572c79f6775c103ab6, 220 asset(s), 16584193 bytes
-[build-tavrod] ok — 0.1.0+99c9bbeb9369, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[build-tavrod] ok — 0.1.0+33ad75a33886, 18.98 MB, 12013 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
 [build-tavrod-template] skipping compat target linux-x64-glibc217: linux-x64-glibc217: not built
 [verify-packaged-tavrod-template] OK — verified 3 Node targets
 [build-tavrod-template] ok — 3 targets
@@ -2246,14 +2242,14 @@ To ensure your native dependencies are always matched electron version, simply a
 [rebuild] Skipping optional Electron rebuild modules: cpu-features
 [rebuild] Forcing native rebuild for darwin-arm64.
 [rebuild] Reusing the shared node-pty build at /Users/dragonfly/Library/pnpm/store/v11/links/@/node-pty/1.1.0/856a9189a5dbee6fd1020688cc51c89eba20e8f047d74b8fb3dbcc3c1d88b8b3/node_modules/node-pty/build/tavro-napi-darwin-arm64.
-(node:78723) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+(node:91271) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
   • packaging       platform=darwin arch=arm64 electron=45.4.1 appOutDir=dist/mac-arm64
   • downloaded      label=electron progress=100%
   • downloaded electron zip extracted successfully  output=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64
-/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-xWtSJf/Tavro: replacing existing signature
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-uFR3iP/Tavro: replacing existing signature
 [macos-executable-uuid] Tavro cpu 16777228: 4C4C44A8-5555-3144-A1F2-5BAF2B080485 -> 57694595-F6A7-8465-B30D-0B5FC4452625
 gyp info it worked if it ends with ok
 gyp info using node-gyp@12.4.0
@@ -2267,7 +2263,7 @@ gyp info spawn args 'binding.gyp',
 gyp info spawn args '-f',
 gyp info spawn args 'make',
 gyp info spawn args '-I',
-gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-7T1Bj0/build/config.gypi',
+gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-6LOdXc/build/config.gypi',
 gyp info spawn args '-I',
 gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
 gyp info spawn args '-I',
@@ -2277,7 +2273,7 @@ gyp info spawn args '-Dvisibility=default',
 gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3',
 gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
 gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/24.22.3/<(target_arch)/node.lib',
-gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-7T1Bj0',
+gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-6LOdXc',
 gyp info spawn args '-Dnode_engine=v8',
 gyp info spawn args '--depth=.',
 gyp info spawn args '--no-parallel',
@@ -2303,7 +2299,7 @@ gyp info spawn args 'binding.gyp',
 gyp info spawn args '-f',
 gyp info spawn args 'make',
 gyp info spawn args '-I',
-gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-gj1atJ/build/config.gypi',
+gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-pqjK5c/build/config.gypi',
 gyp info spawn args '-I',
 gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
 gyp info spawn args '-I',
@@ -2313,7 +2309,7 @@ gyp info spawn args '-Dvisibility=default',
 gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3',
 gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
 gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/24.22.3/<(target_arch)/node.lib',
-gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-gj1atJ',
+gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-pqjK5c',
 gyp info spawn args '-Dnode_engine=v8',
 gyp info spawn args '--depth=.',
 gyp info spawn args '--no-parallel',
@@ -2351,11 +2347,11 @@ gyp info ok
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge: replacing existing signature
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec: replacing existing signature
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: replacing existing signature
-(node:78647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
+(node:91085) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-qj17Yz/Tavro Agents: replacing existing signature
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-uX1m4T/Tavro Agents: replacing existing signature
 [macos-executable-uuid] Tavro Agents cpu 16777228: A46022D7-8AFC-36E5-83BE-0E29CC1736D4 -> 57694595-F6A7-8465-B30D-0B5FC4452625
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/pty.node: replacing existing signature
 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
@@ -2363,9 +2359,9 @@ To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/worksp
 [verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
 [macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
   • executing custom sign  file=dist/mac-arm64/Tavro.app platform=darwin type=development identityName=Apple Development: 8615085084938 (AMS33SRKPH) identityHash=A77F94A409470DB39D17639678DDAC3DB1BE6FDE provisioningProfile=none
-[mac-sign] batched signing completed in 8762ms
+[mac-sign] batched signing completed in 8157ms
   • skipped macOS notarization  reason=`notarize` options were set explicitly `false`
-  • building        target=macOS zip arch=arm64 file=dist/Tavro-1.4.217-local.1797674166707.160bde4f098f-arm64-mac.zip
+  • building        target=macOS zip arch=arm64 file=dist/Tavro-1.4.217-local.1797674650609.c32503cef53e-arm64-mac.zip
   • building        target=DMG arch=arm64 file=dist/Tavro-macos-arm64.dmg
   • building block map  blockMapFile=dist/Tavro-macos-arm64.dmg.blockmap
-  • building block map  blockMapFile=dist/Tavro-1.4.217-local.1797674166707.160bde4f098f-arm64-mac.zip.blockmap
+  • building block map  blockMapFile=dist/Tavro-1.4.217-local.1797674650609.c32503cef53e-arm64-mac.zip.blockmap

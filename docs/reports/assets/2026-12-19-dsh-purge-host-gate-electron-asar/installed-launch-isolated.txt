@@ -1,32 +1,17 @@
-profile=/tmp/tavro-dsh-purge-verify.odggjR
-launched_pid=82288
+profile=/tmp/tavro-dsh-purge-verify.kzZGg4
+launched_pid=94337
 alive_after_10s=yes
 pid_version_check:
-82288   00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-dsh-purge-verify.odggjR
+94337   00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-dsh-purge-verify.kzZGg4
 graceful_exit=yes
-=== launch log (first 25 lines) ===
-(node:82288) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+=== launch log (filtered first 12 lines) ===
+(node:94337) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 (Use `Tavro --trace-warnings ...` to show where the warning was created)
 (electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
 [updater] macos_installer_scheduling_configured {"processType":"Interactive"}
-(node:82288) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
-[skills] scan roots=24 present=9 walked=24 skills=1 ms=29 ids=home-codex,home-agents,home-claude,home-cursor,home-droid,home-continue,home-trae,home-grok,home-aug,home-zcode,home-codebuddy,home-kiro
-[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
-[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
-[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
-[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
-[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
-[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
-[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
-[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
-[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
-[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
-[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
-[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
-[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
-[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
-[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
-[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
-[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.2 is supported
+(node:94337) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 [parcel-watcher-process] [tavro-rust file-watch] watcher fd budget exhausted before watching file /Users/dragonfly/codeproject/Tavro/out/web/assets/jinja-Dbv11rPB.js; emitting overflow refresh
+[pty:history] worktreeId=34d46e73-2947-48ca-a425-84014c9434d2::/Users/dragonfly shell=zsh histFile=/private/tmp/tavro-dsh-purge-verify.kzZGg4/terminal-history/2bd29cf2b0df3a7c/zsh_history fishSession=none
 [agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[updater] release feed deferred: current=1.4.217-local.1797674650609.c32503cef53e includePrerelease=true; newest release assets are not ready
+[updater] benign check failure: Latest release artifacts are not ready
