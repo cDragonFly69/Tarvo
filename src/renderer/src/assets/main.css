@@ -69,7 +69,7 @@
 }
 
 /* A matching chat can use a different scheme from the document; portaled menus stay outside it. */
-@custom-variant dark (&:is(.dark *:not(:where([data-native-chat-scheme='light'], [data-native-chat-scheme='light'] *)), [data-native-chat-scheme='dark'], [data-native-chat-scheme='dark'] *));
+@custom-variant dark (&:is(.dark *:not(:where([data-native-chat-scheme='light'], [data-native-chat-scheme='light'] *, [data-tcode-theme-kind='light'], [data-tcode-theme-kind='light'] *)), :is([data-native-chat-scheme='dark'], [data-native-chat-scheme='dark'] *):not(:where([data-tcode-theme-kind='light'], [data-tcode-theme-kind='light'] *)), [data-tcode-theme-kind='dark'], [data-tcode-theme-kind='dark'] *));
 
 /* Gate hover hiding behind can-hover so touch controls remain visible. */
 @custom-variant can-hover (@media (hover: hover));
@@ -3666,6 +3666,234 @@ html[data-window-inactive] *::after {
 
 .dark [data-compact-agent-list='true'] .worktree-agent-lineage-children {
   border-left-color: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* TCode workbench follows the selected code theme through variables scoped to the editor shell. */
+[data-code-mode][data-openidea] {
+  color: var(--tcode-text);
+  background-color: var(--tcode-surface);
+}
+
+[data-code-mode][data-openidea][data-tcode-theme-kind='light'] {
+  color-scheme: light;
+}
+
+[data-code-mode][data-openidea][data-tcode-theme-kind='dark'] {
+  color-scheme: dark;
+}
+
+[data-code-mode][data-openidea] [data-code-titlebar],
+[data-code-mode][data-openidea] [data-code-mode-brand-row] {
+  background-color: var(--tcode-header);
+  color: var(--tcode-text);
+  box-shadow: inset 0 -1px 0 var(--tcode-border);
+}
+
+[data-code-mode][data-openidea] [data-code-mode-slider] {
+  background-color: color-mix(in srgb, var(--tcode-text) 12%, var(--tcode-header));
+}
+
+[data-code-mode][data-openidea] [data-code-mode-slider] > span[aria-hidden='true'] {
+  background-color: var(--tcode-tab-active);
+  box-shadow:
+    0 0 0 1px var(--tcode-border),
+    0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+[data-code-mode][data-openidea] [data-code-activity] {
+  background-color: var(--tcode-activity);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--tcode-border);
+}
+
+[data-code-mode][data-openidea]
+  [data-slot='button']:is(
+    [data-variant='ghost-inset'],
+    [data-variant='ghost'],
+    [data-variant='titlebar'],
+    [data-variant='outline']
+  ):hover {
+  background-color: var(--tcode-hover);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea]
+  [data-slot='button'][data-variant='ghost-inset'][aria-pressed='true'],
+[data-code-mode][data-openidea]
+  [data-slot='button'][data-variant='ghost-inset'][aria-pressed='true']:hover {
+  background-color: var(--tcode-accent);
+  color: var(--tcode-accent-foreground);
+}
+
+[data-code-mode][data-openidea]
+  :is(
+    [data-code-titlebar],
+    [data-code-mode-brand-row],
+    aside[data-tool],
+    [data-editor-area],
+    [data-code-panel]
+  )
+  :is(input[data-slot='input'], textarea) {
+  background-color: var(--tcode-input-bg);
+  border-color: var(--tcode-input-border);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea]
+  :is(
+    [data-code-titlebar],
+    [data-code-mode-brand-row],
+    aside[data-tool],
+    [data-editor-area],
+    [data-code-panel]
+  )
+  :is(input, textarea)::placeholder {
+  color: var(--tcode-text-muted);
+}
+
+[data-code-mode][data-openidea]
+  :is(
+    [data-code-titlebar],
+    [data-code-mode-brand-row],
+    aside[data-tool],
+    [data-editor-area],
+    [data-code-panel]
+  )
+  :is(input, textarea, select):focus-visible {
+  border-color: var(--tcode-focus-ring);
+}
+
+[data-code-mode][data-openidea]
+  :is([data-code-mode-brand-row], aside[data-tool], [data-code-panel])
+  select {
+  background-color: var(--tcode-input-bg);
+  border-color: var(--tcode-input-border);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] select option {
+  background-color: var(--tcode-popover);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] aside[data-tool] {
+  background-color: var(--tcode-sidebar);
+  border-color: var(--tcode-border);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-openidea-row] {
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-openidea-row]:hover {
+  background-color: var(--tcode-hover);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-openidea-row][data-current] {
+  background-color: var(--tcode-accent);
+  color: var(--tcode-accent-foreground);
+}
+
+[data-code-mode][data-openidea] [data-editor-area] {
+  background-color: var(--tcode-editor);
+  border-color: var(--tcode-border);
+}
+
+[data-code-mode][data-openidea] [data-editor-tabs] {
+  background-color: var(--tcode-tabbar);
+  border-bottom-color: var(--tcode-border);
+  color: var(--tcode-text-muted);
+}
+
+[data-code-mode][data-openidea] [data-editor-tabs] > div {
+  border-right-color: var(--tcode-border);
+  color: var(--tcode-text-muted);
+}
+
+[data-code-mode][data-openidea] [data-editor-tabs] > div:hover {
+  background-color: var(--tcode-hover);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-editor-tabs] > div[data-current],
+[data-code-mode][data-openidea] [data-editor-tabs] > div[data-current]:hover {
+  background-color: var(--tcode-tab-active);
+  color: var(--tcode-text);
+  box-shadow: inset 0 2px 0 var(--tcode-focus-ring);
+}
+
+[data-code-mode][data-openidea] [data-editor-breadcrumb] {
+  background-color: var(--tcode-editor);
+  border-bottom-color: var(--tcode-border);
+  color: var(--tcode-text-muted);
+}
+
+[data-code-mode][data-openidea] [data-tcode-statusbar] {
+  background-color: var(--tcode-statusbar);
+  border-top-color: var(--tcode-border);
+  color: var(--tcode-text-muted);
+}
+
+[data-code-mode][data-openidea] [data-code-panel] {
+  background-color: var(--tcode-panel);
+  border-top-color: var(--tcode-border);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-code-conversations] {
+  background-color: var(--tcode-panel);
+  border-color: var(--tcode-border);
+  color: var(--tcode-text);
+  --tab-bar: var(--tcode-tabbar);
+}
+
+[data-code-mode][data-openidea] [data-code-conversations-header] {
+  background-color: var(--tcode-header);
+  border-bottom-color: var(--tcode-border);
+  color: var(--tcode-text);
+}
+
+[data-code-mode][data-openidea] [data-code-conversations] .native-chat-appearance {
+  color-scheme: inherit;
+  --chat-source-background: var(--tcode-panel);
+}
+
+[data-code-mode][data-openidea][data-tcode-theme-kind='light']
+  [data-code-conversations]
+  .native-chat-appearance {
+  --destructive: #e40014;
+  --destructive-foreground: #ffffff;
+  --status-success: #147638;
+  --status-warning: #ca8a04;
+  --callout-note: #0969da;
+  --chat-file-link: #1d4ed8;
+}
+
+[data-code-mode][data-openidea][data-tcode-theme-kind='dark']
+  [data-code-conversations]
+  .native-chat-appearance {
+  --destructive: #ff6568;
+  --destructive-foreground: #450a0a;
+  --status-success: #86efac;
+  --status-warning: #eab308;
+  --callout-note: #4493f8;
+  --chat-file-link: #60a5fa;
+}
+
+[data-code-mode][data-openidea] :where(.scrollbar-sleek, .scrollbar-editor) {
+  scrollbar-color: var(--tcode-scrollbar) transparent;
+}
+
+[data-code-mode][data-openidea]
+  :where(.scrollbar-sleek, .scrollbar-editor)::-webkit-scrollbar-thumb {
+  background-color: var(--tcode-scrollbar);
+}
+
+[data-code-mode][data-openidea]
+  :where(.scrollbar-sleek, .scrollbar-editor)::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--tcode-scrollbar) 72%, var(--tcode-text));
 }
 
 /* TCode docks the native workbench inside a narrow card, so its chrome compacts to match the editor. */

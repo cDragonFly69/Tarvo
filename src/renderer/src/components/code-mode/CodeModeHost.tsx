@@ -1,6 +1,6 @@
 import { CodeCommands } from './CodeCommands'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
-import { themes, editorStyle, readTheme, saveTheme } from './editor-themes'
+import { themes, editorStyle, readTheme, saveTheme, workbenchStyle } from './editor-themes'
 import { DatabaseExplorer } from './DatabaseExplorer'
 import { GitChanges } from './GitChanges'
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
@@ -18,6 +18,7 @@ import {
   SquareTerminal
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PortalContainerContext } from '@/components/ui/portal-container-context'
 import { useTranslate } from '@/i18n/use-translate'
 import { ProjectToolbar } from './CodeModeToolbar'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
@@ -108,9 +109,11 @@ function CodeProject({
     window.addEventListener('focus', refresh)
     return () => window.removeEventListener('focus', refresh)
   }, [visible, refresh])
+  const [root, setRoot] = useState<HTMLElement | null>(null)
   const dark = useDocumentDarkTheme()
   const [choice, setChoice] = useState<string>()
   const scheme = choice ?? readTheme(dark)
+  const theme = workbenchStyle(scheme, dark)
   const [ligatures, setLigatures] = useState(false)
   const [panel, setPanel] = useState<'git' | 'database' | null>(null)
   const [commands, setCommands] = useState(false)
@@ -157,231 +160,236 @@ function CodeProject({
   }, [])
   const tools = { open: documents.open, files, revision }
   return (
-    <section
-      data-code-mode=""
-      data-openidea=""
-      aria-label={t('codeMode.title', 'Code mode')}
-      inert={!visible}
-      aria-hidden={!visible || undefined}
-      className="absolute inset-0 z-20 flex min-h-0 flex-col overflow-hidden bg-background"
-      style={{ display: visible ? undefined : 'none' }}
-    >
-      <CodeCommands open={visible && commands} setCommands={setCommands} palette={palette} />
-      <header
-        data-code-titlebar=""
-        className="titlebar-left shrink-0 gap-2 pr-(--window-controls-width)"
+    <PortalContainerContext value={root ?? undefined}>
+      <section
+        ref={setRoot}
+        data-code-mode=""
+        data-openidea=""
+        data-tcode-theme-kind={theme.colorScheme}
+        aria-label={t('codeMode.title', 'Code mode')}
+        inert={!visible}
+        aria-hidden={!visible || undefined}
+        className="absolute inset-0 z-20 flex min-h-0 flex-col overflow-hidden bg-background"
+        style={{ display: visible ? undefined : 'none', ...theme }}
       >
-        <TitlebarLeftControls
-          layout={layout}
-          codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
-        />
-      </header>
-      <ProjectToolbar
-        session={session}
-        documents={documents}
-        refresh={refresh}
-        saveAll={actions.saveAll}
-      >
-        <select
-          className="max-w-36 rounded-md border bg-card px-2 py-1 text-xs"
-          aria-label={t('codeMode.theme', 'Code theme')}
-          value={scheme}
-          onChange={(e) => choose(e.target.value)}
+        <CodeCommands open={visible && commands} setCommands={setCommands} palette={palette} />
+        <header
+          data-code-titlebar=""
+          className="titlebar-left shrink-0 gap-2 pr-(--window-controls-width)"
         >
-          {themes.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <ToolButton
-          label={t('codeMode.ligatures', 'Ligatures')}
-          active={ligatures}
-          onClick={() => setLigatures(!ligatures)}
+          <TitlebarLeftControls
+            layout={layout}
+            codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
+          />
+        </header>
+        <ProjectToolbar
+          session={session}
+          documents={documents}
+          refresh={refresh}
+          saveAll={actions.saveAll}
         >
-          <Ligature />
-        </ToolButton>
-        <ToolButton
-          label={t('codeMode.split', 'Split editor')}
-          disabled={!other}
-          active={!!second && split !== path}
-          onClick={splitEditor}
-        >
-          <Columns2 />
-        </ToolButton>
-        <ToolButton label={t('codeMode.commands', 'Commands')} onClick={() => setCommands(true)}>
-          <CommandIcon />
-        </ToolButton>
-      </ProjectToolbar>
-      <div className="flex min-h-0 flex-1 gap-1 bg-muted/50 p-1.5">
-        <nav className="flex shrink-0 flex-col items-center gap-1 py-1">
-          <ToolButton
-            label={t('codeMode.project', 'Project')}
-            active={tool === 'project'}
-            onClick={() => toggle('project')}
+          <select
+            className="max-w-36 rounded-md border bg-card px-2 py-1 text-xs"
+            aria-label={t('codeMode.theme', 'Code theme')}
+            value={scheme}
+            onChange={(e) => choose(e.target.value)}
           >
-            <FolderTree />
+            {themes.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <ToolButton
+            label={t('codeMode.ligatures', 'Ligatures')}
+            active={ligatures}
+            onClick={() => setLigatures(!ligatures)}
+          >
+            <Ligature />
           </ToolButton>
           <ToolButton
-            label={t('codeMode.files', 'Go to file')}
-            active={tool === 'files'}
-            onClick={() => toggle('files')}
+            label={t('codeMode.split', 'Split editor')}
+            disabled={!other}
+            active={!!second && split !== path}
+            onClick={splitEditor}
           >
-            <FileSearch />
+            <Columns2 />
           </ToolButton>
-          <ToolButton
-            label={t('codeMode.text', 'Find in files')}
-            active={tool === 'text'}
-            onClick={() => toggle('text')}
-          >
-            <Search />
+          <ToolButton label={t('codeMode.commands', 'Commands')} onClick={() => setCommands(true)}>
+            <CommandIcon />
           </ToolButton>
-          <ToolButton
-            label={t('codeMode.gitDiff', 'Git Diff')}
-            active={panel === 'git'}
-            onClick={() => setPanel(panel === 'git' ? null : 'git')}
-          >
-            <GitBranch />
-          </ToolButton>
-          <ToolButton
-            label={t('codeMode.database', 'Database')}
-            active={panel === 'database'}
-            onClick={() => setPanel(panel === 'database' ? null : 'database')}
-          >
-            <Database />
-          </ToolButton>
-          <span className="flex-1" />
-          <ToolButton label={t('codeMode.terminal', 'New terminal')} onClick={actions.terminal}>
-            <SquareTerminal />
-          </ToolButton>
-        </nav>
-        <div className="flex min-w-0 flex-1">
-          <div
-            className="flex min-w-0 gap-1"
-            style={{ flex: conversations ? `${ratio} 1 0%` : '1 1 0%' }}
-          >
-            {tool && visible ? (
-              <>
-                <aside
-                  data-tool={tool}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card px-1 text-card-foreground motion-safe:animate-in motion-safe:fade-in"
-                  style={{
-                    flex: `${treeRatio} 1 0%`,
-                    minWidth: 'min(40%, 180px)',
-                    maxWidth: '55%'
-                  }}
-                >
-                  {tool === 'project' ? (
-                    <ProjectTree
-                      {...tools}
-                      name={session.name}
-                      selected={path}
-                      expanded={expanded}
-                      onExpandedChange={setExpanded}
-                    />
-                  ) : (
-                    <ProjectSearch
-                      replace={documents.replace}
-                      key={tool}
-                      {...tools}
-                      tool={tool}
-                      onExit={() => setTool('project')}
-                    />
-                  )}
-                </aside>
-                <ResizeHandle
-                  thin
-                  direction="horizontal"
-                  onResizeStart={() => setResizing(true)}
-                  onResizeEnd={() => setResizing(false)}
-                  onRatioChange={(value) => setTreeRatio(Math.min(0.55, Math.max(0.14, value)))}
-                />
-              </>
-            ) : null}
-            <div
-              data-editor-area=""
-              className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-editor-surface"
-              style={{
-                flex: tool ? `${1 - treeRatio} 1 0%` : '1 1 0%',
-                pointerEvents: resizing ? 'none' : undefined
-              }}
+        </ProjectToolbar>
+        <div className="flex min-h-0 flex-1 gap-1 bg-muted/50 p-1.5">
+          <nav data-code-activity="" className="flex shrink-0 flex-col items-center gap-1 py-1">
+            <ToolButton
+              label={t('codeMode.project', 'Project')}
+              active={tool === 'project'}
+              onClick={() => toggle('project')}
             >
-              {active ? (
-                <EditorTabs documents={documents} close={actions.close} revert={actions.revert} />
-              ) : null}
-              {path ? (
-                <div
-                  className="truncate border-b border-border px-3 py-1.5 font-mono text-xs text-muted-foreground"
-                  title={path}
-                >
-                  {path.split('/').join('  ›  ')}
-                </div>
-              ) : null}
-              {error && path ? (
-                <div
-                  role="alert"
-                  className="flex items-center justify-between gap-2 border-b border-border p-2 text-xs break-all text-destructive"
-                >
-                  {error}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      active && dirty.has(path)
-                        ? actions.revert(active)
-                        : void documents.reload(path)
-                    }
+              <FolderTree />
+            </ToolButton>
+            <ToolButton
+              label={t('codeMode.files', 'Go to file')}
+              active={tool === 'files'}
+              onClick={() => toggle('files')}
+            >
+              <FileSearch />
+            </ToolButton>
+            <ToolButton
+              label={t('codeMode.text', 'Find in files')}
+              active={tool === 'text'}
+              onClick={() => toggle('text')}
+            >
+              <Search />
+            </ToolButton>
+            <ToolButton
+              label={t('codeMode.gitDiff', 'Git Diff')}
+              active={panel === 'git'}
+              onClick={() => setPanel(panel === 'git' ? null : 'git')}
+            >
+              <GitBranch />
+            </ToolButton>
+            <ToolButton
+              label={t('codeMode.database', 'Database')}
+              active={panel === 'database'}
+              onClick={() => setPanel(panel === 'database' ? null : 'database')}
+            >
+              <Database />
+            </ToolButton>
+            <span className="flex-1" />
+            <ToolButton label={t('codeMode.terminal', 'New terminal')} onClick={actions.terminal}>
+              <SquareTerminal />
+            </ToolButton>
+          </nav>
+          <div className="flex min-w-0 flex-1">
+            <div
+              className="flex min-w-0 gap-1"
+              style={{ flex: conversations ? `${ratio} 1 0%` : '1 1 0%' }}
+            >
+              {tool && visible ? (
+                <>
+                  <aside
+                    data-tool={tool}
+                    className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card px-1 text-card-foreground motion-safe:animate-in motion-safe:fade-in"
+                    style={{
+                      flex: `${treeRatio} 1 0%`,
+                      minWidth: 'min(40%, 180px)',
+                      maxWidth: '55%'
+                    }}
                   >
-                    {dirty.has(path)
-                      ? t('codeMode.revert', 'Revert file')
-                      : t('codeMode.retry', 'Retry')}
-                  </Button>
-                </div>
+                    {tool === 'project' ? (
+                      <ProjectTree
+                        {...tools}
+                        name={session.name}
+                        selected={path}
+                        expanded={expanded}
+                        onExpandedChange={setExpanded}
+                      />
+                    ) : (
+                      <ProjectSearch
+                        replace={documents.replace}
+                        key={tool}
+                        {...tools}
+                        tool={tool}
+                        onExit={() => setTool('project')}
+                      />
+                    )}
+                  </aside>
+                  <ResizeHandle
+                    thin
+                    direction="horizontal"
+                    onResizeStart={() => setResizing(true)}
+                    onResizeEnd={() => setResizing(false)}
+                    onRatioChange={(value) => setTreeRatio(Math.min(0.55, Math.max(0.14, value)))}
+                  />
+                </>
               ) : null}
-              <div className="flex min-h-0 flex-1" style={editorStyle(scheme, ligatures)}>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  {current ? (
-                    <OpenIdeaEditor documents={documents} model={current} visible={visible} />
-                  ) : loading ? (
-                    <Loader2 className="m-auto size-4 animate-spin motion-reduce:animate-none" />
-                  ) : !active ? (
-                    <EmptyEditor actions={actions} showProject={tool !== 'project'} />
+              <div
+                data-editor-area=""
+                className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-editor-surface"
+                style={{
+                  flex: tool ? `${1 - treeRatio} 1 0%` : '1 1 0%',
+                  pointerEvents: resizing ? 'none' : undefined
+                }}
+              >
+                {active ? (
+                  <EditorTabs documents={documents} close={actions.close} revert={actions.revert} />
+                ) : null}
+                {path ? (
+                  <div
+                    data-editor-breadcrumb=""
+                    className="truncate border-b border-border px-3 py-1.5 font-mono text-xs text-muted-foreground"
+                    title={path}
+                  >
+                    {path.split('/').join('  ›  ')}
+                  </div>
+                ) : null}
+                {error && path ? (
+                  <div
+                    role="alert"
+                    className="flex items-center justify-between gap-2 border-b border-border p-2 text-xs break-all text-destructive"
+                  >
+                    {error}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        active && dirty.has(path)
+                          ? actions.revert(active)
+                          : void documents.reload(path)
+                      }
+                    >
+                      {dirty.has(path)
+                        ? t('codeMode.revert', 'Revert file')
+                        : t('codeMode.retry', 'Retry')}
+                    </Button>
+                  </div>
+                ) : null}
+                <div className="flex min-h-0 flex-1" style={editorStyle(scheme, ligatures)}>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    {current ? (
+                      <OpenIdeaEditor documents={documents} model={current} visible={visible} />
+                    ) : loading ? (
+                      <Loader2 className="m-auto size-4 animate-spin motion-reduce:animate-none" />
+                    ) : !active ? (
+                      <EmptyEditor actions={actions} showProject={tool !== 'project'} />
+                    ) : null}
+                  </div>
+                  {second && split !== path ? (
+                    <div data-secondary={split} className="flex min-w-0 flex-1 flex-col border-l">
+                      <div className="truncate px-3 py-1 text-xs">{split}</div>
+                      <OpenIdeaEditor
+                        documents={documents}
+                        visible={visible}
+                        model={second}
+                        secondary
+                      />
+                    </div>
                   ) : null}
                 </div>
-                {second && split !== path ? (
-                  <div data-secondary={split} className="flex min-w-0 flex-1 flex-col border-l">
-                    <div className="truncate px-3 py-1 text-xs">{split}</div>
-                    <OpenIdeaEditor
-                      documents={documents}
-                      visible={visible}
-                      model={second}
-                      secondary
-                    />
+                {panel ? (
+                  <div data-code-panel="" className="flex h-2/5 min-h-48 flex-col border-t bg-card">
+                    {panel === 'database' ? (
+                      <DatabaseExplorer />
+                    ) : (
+                      <GitChanges session={session} revision={revision} />
+                    )}
                   </div>
                 ) : null}
               </div>
-              {panel ? (
-                <div className="flex h-2/5 min-h-48 flex-col border-t bg-card">
-                  {panel === 'database' ? (
-                    <DatabaseExplorer />
-                  ) : (
-                    <GitChanges session={session} revision={revision} />
-                  )}
-                </div>
-              ) : null}
             </div>
+            {conversations ? (
+              <ResizeHandle
+                thin
+                direction="horizontal"
+                onResizeStart={() => setResizing(true)}
+                onResizeEnd={() => setResizing(false)}
+                onRatioChange={(editorRatio) => useCodeMode.setState({ editorRatio })}
+              />
+            ) : null}
+            <CodeConversationPanel session={session} />
           </div>
-          {conversations ? (
-            <ResizeHandle
-              thin
-              direction="horizontal"
-              onResizeStart={() => setResizing(true)}
-              onResizeEnd={() => setResizing(false)}
-              onRatioChange={(editorRatio) => useCodeMode.setState({ editorRatio })}
-            />
-          ) : null}
-          <CodeConversationPanel session={session} />
         </div>
-      </div>
-    </section>
+      </section>
+    </PortalContainerContext>
   )
 }
 

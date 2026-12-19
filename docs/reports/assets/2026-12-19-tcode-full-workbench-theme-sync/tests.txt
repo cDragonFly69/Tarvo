@@ -1,0 +1,21 @@
+$ vitest run editor-themes.test.ts tcode-theme-container.test.tsx openidea-layout.test.ts openidea-documents.test.ts SidebarModeChrome.test.tsx
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-tcode-full-workbench-theme-sync
+
+
+ Test Files  5 passed (5)
+      Tests  18 passed (18)
+   Start at  09:00:22
+   Duration  999ms (transform 36%, import 30%, environment 22%, setup 7%, tests 4%, worker 2%)
+
+
+$ vitest run workbench-render-smoke.test.tsx
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-tcode-full-workbench-theme-sync
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:00:26
+   Duration  14.04s (transform 81%, import 17%, environment 1%, tests 1%)
+
