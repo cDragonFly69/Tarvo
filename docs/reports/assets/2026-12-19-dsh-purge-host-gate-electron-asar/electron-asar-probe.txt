@@ -1,0 +1,5 @@
+access FAIL /Applications/DeepSeek Harness.app/Contents/Resources/app.asar code=ENOENT
+access OK   /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js
+readdir(Resources) includes app.asar = true
+old gate (access app.asar) => host accepted = false
+new gate (readdir entry)  => host accepted = true
