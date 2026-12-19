@@ -120,16 +120,12 @@ export function NativeChatAssistantMessageRow({
         <NativeChatTranslationWipe
           translated={translated}
           messageId={message.id}
-          thinkingStyle={
-            isIntermediateProcess && thinkingStyle !== 'gemini' ? thinkingStyle : undefined
-          }
+          thinkingStyle={isIntermediateProcess ? thinkingStyle : undefined}
           className={cn(
             !isSystem &&
               (isIntermediateProcess
-                ? thinkingStyle === 'gemini'
-                  ? 'text-chat-foreground'
-                  : 'native-chat-progress-prose text-chat-foreground-faint'
-                : 'font-medium text-chat-foreground-strong')
+                ? 'native-chat-progress-prose text-chat-foreground-faint'
+                : 'font-normal text-chat-foreground')
           )}
         >
           <NativeChatPacedMarkdown
@@ -138,11 +134,7 @@ export function NativeChatAssistantMessageRow({
             savedRevision={message.journalRevision}
             content={translation?.text ?? shownWords}
             variant="document"
-            className={
-              isIntermediateProcess && thinkingStyle !== 'gemini'
-                ? 'text-sm leading-relaxed'
-                : 'text-sm'
-            }
+            className="text-sm leading-relaxed"
             renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
             linkifyFilePaths
             {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}

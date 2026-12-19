@@ -580,13 +580,14 @@ describe('transcript duplication and Antigravity classic', () => {
     expect(bar?.textContent).toContain(wording)
   })
 
-  it('leaves the Antigravity classic starry path untouched', () => {
+  it('unifies Antigravity onto the compact WorkLog summary and live preview', () => {
     const view = render(<TranscriptRows agent="antigravity" />)
-    expect(view.container.querySelector('[data-antigravity-tool-run]')).not.toBeNull()
-    expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
-    expect(view.container.querySelector('[data-native-chat-turn-status]')).not.toBeNull()
-    expect(view.container.querySelector('.live-activity-focus')).toBeNull()
-    expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), true)).toBe(false)
+    expect(view.container.querySelector('[data-antigravity-tool-run]')).toBeNull()
+    expect(view.container.querySelector('[data-native-chat-tool-run-header]')).not.toBeNull()
+    expect(view.container.querySelector('[data-native-chat-activity-preview]')).not.toBeNull()
+    expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
+    expect(view.container.querySelector('.live-activity-focus')).not.toBeNull()
+    expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), true)).toBe(true)
     const activity = render(
       <NativeChatAgentContext value="antigravity">
         <NativeChatTurnActivityLine
@@ -594,7 +595,6 @@ describe('transcript duplication and Antigravity classic', () => {
         />
       </NativeChatAgentContext>
     )
-    expect(activity.container.querySelector('.lucide-sparkles')).not.toBeNull()
-    expect(activity.container.querySelector('.live-activity-focus')).toBeNull()
+    expect(activity.container.querySelector('.live-activity-focus')).not.toBeNull()
   })
 })

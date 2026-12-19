@@ -35,13 +35,13 @@ import type { SlackPeople } from '../../../../../shared/connectors/slack-message
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { useIsAntigravityNativeChat } from '../native-chat-agent-context'
-import { AntigravityFileIcon } from '../antigravity/AntigravityFileIcon'
+import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import './native-chat-markdown.css'
 
-function antigravityFileLinkPath(pathText: string): string | null {
-  const clean = pathText.split(/[?#]/)[0] ?? pathText
-  // Only show file-type icon pills for paths that carry a file extension.
+function inlineFileChipPath(pathText: string): string | null {
+  const clean = (pathText.split(/[?#]/)[0] ?? pathText).replace(/:\d+(?:-\d+)?(?::\d+)?$/, '')
+  // Only show file-type icon chips for paths that carry a file extension.
   return /\.[a-zA-Z0-9]{1,8}$/.test(clean) ? clean : null
 }
 
@@ -164,15 +164,17 @@ function createNativeChatImageExtension(
       img: ({ src, alt }) => <NativeChatDeferredMarkdownImage src={src} alt={alt} />,
       a: (props) => {
         const route = routeNativeChatHref(props.href)
-        const filePillPath =
-          isAntigravity && route.kind === 'file' ? antigravityFileLinkPath(route.pathText) : null
+        const fileChipPath = route.kind === 'file' ? inlineFileChipPath(route.pathText) : null
         const renderAnchor = (children: ReactNode): ReactNode =>
           renderDocumentMarkdownLink(
             props.href,
-            filePillPath ? (
-              <span data-antigravity-file-pill="true">
-                <AntigravityFileIcon filePath={filePillPath} className="size-3.5" />
-                <span>{children}</span>
+            fileChipPath ? (
+              <span
+                data-native-chat-file-chip="true"
+                data-antigravity-file-pill={isAntigravity ? 'true' : undefined}
+              >
+                <FileLanguageIcon filePath={fileChipPath} className="size-[1em]" />
+                <span data-native-chat-file-chip-label="true">{children}</span>
               </span>
             ) : (
               children
