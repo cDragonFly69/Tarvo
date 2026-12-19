@@ -14,7 +14,11 @@ import {
   nativeChatModelPillLabel,
   nativeChatSessionChoiceLabel
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
-import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import {
+  effortCandidateValue,
+  matchEffortChoice,
+  orderEffortLevels
+} from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { nativeChatFastModeState } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
 import { nativeChatModelSettings } from './native-chat-model-settings'
@@ -27,6 +31,7 @@ import {
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
+import { currentEffortDisplayValue } from './native-chat-effort-descriptors'
 
 const DEFAULT_TRIGGER_METER_CHOICES = [
   { value: 'low' },
@@ -131,6 +136,11 @@ export function useNativeChatModelEffort(args: {
         ? t('modelRoute.nativeSource', 'Client configuration')
         : brand || t('modelRoute.nativeSource', 'Client configuration'))
   const { effort, effortLabel, speed } = settings
+  const effortValue = currentEffortDisplayValue(
+    effort,
+    effectiveRoute?.effort,
+    selection?.defaultEffort
+  )
   const orderedEffortChoices =
     effort?.kind.type === 'select'
       ? orderEffortLevels(
@@ -138,11 +148,7 @@ export function useNativeChatModelEffort(args: {
         )
       : []
   const explicitEffortValue =
-    effort?.kind.type === 'select' &&
-    effort.kind.currentValue &&
-    effort.kind.currentValue !== 'default'
-      ? effort.kind.currentValue
-      : undefined
+    effort?.kind.type === 'select' ? effortCandidateValue(effort.kind.currentValue) : undefined
   const activeMeterValue = orderedEffortChoices.length >= 2 ? explicitEffortValue : undefined
   const meter =
     orderedEffortChoices.length >= 2
@@ -186,7 +192,7 @@ export function useNativeChatModelEffort(args: {
   ]
     .filter(Boolean)
     .join(' ')
-  return { ...settings, label, trigger, summary, catalog, message }
+  return { ...settings, label, trigger, summary, catalog, message, effortValue }
 }
 
 function effortCatalogMessage(args: {
@@ -260,10 +266,15 @@ export function buildBrowsedEffortDescriptor(args: {
   if (args.editingCurrentSource) {
     return args.effort
   }
-  const levels =
-    args.browsedEfforts && args.browsedEfforts.length >= 2
-      ? args.browsedEfforts
-      : ['low', 'medium', 'high']
+  const browsed = (args.browsedEfforts ?? [])
+    .map((value) => value.trim())
+    .filter((value, index, list) => value.length > 0 && list.indexOf(value) === index)
+  const levels = orderEffortLevels(
+    (browsed.length >= 2 ? browsed : ['low', 'medium', 'high']).map((value) => ({ value }))
+  ).map((choice) => choice.value)
+  const choices = levels.map((value) => ({ value, label: value }))
+  const currentValue =
+    matchEffortChoice(choices, args.pendingEffort)?.value ?? levels[1] ?? levels[0]
   return {
     id: 'effort',
     category: 'thought_level',
@@ -273,8 +284,8 @@ export function buildBrowsedEffortDescriptor(args: {
     valueSource: 'applied',
     kind: {
       type: 'select',
-      currentValue: levels.includes(args.pendingEffort) ? args.pendingEffort : levels[1]!,
-      choices: levels.map((value) => ({ value, label: value }))
+      ...(currentValue ? { currentValue } : {}),
+      choices
     }
   }
 }

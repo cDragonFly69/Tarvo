@@ -7,6 +7,7 @@ import { resolveEffortTier } from './effort-tier'
 import { useEffortSliderMotion } from './use-effort-slider-motion'
 import styles from './effort-slider.module.css'
 import { EFFORT_SLIDER_THUMB_WIDTH as THUMB_WIDTH } from './effort-slider-trail'
+import { resolveEffortSliderSelection } from './effort-slider-selection'
 
 type EffortSliderLevel = { value: string; label: string; shortLabel?: string }
 type EffortSliderCopy = { faster: string; smarter: string; help: string; note: string }
@@ -64,7 +65,7 @@ export function EffortSlider({
   const panel = useRef<HTMLDivElement>(null)
   const noteId = useId()
   const reasonId = useId()
-  const confirmed = levels.findIndex((level) => level.value === value)
+  const { confirmed, shownValue } = resolveEffortSliderSelection(levels, value)
   const locked = disabled || levels.length < 2
   if (pendingCommit && value !== pendingCommit.fromValue) {
     setPendingCommit(null)
@@ -107,7 +108,6 @@ export function EffortSlider({
   const min = confirmed === -1 && !locked ? -1 : 0
   const max = Math.max(1, levels.length - 1)
   const extended = min < 0
-  const shownValue = current?.label ?? value ?? '—'
   const motion = useEffortSliderMotion({
     panel,
     track,
