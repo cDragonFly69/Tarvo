@@ -7,6 +7,7 @@ import type {
 } from '../../../../shared/native-chat/native-chat-types'
 import { NativeChatMarkdown } from './markdown/NativeChatMarkdown'
 import { NativeChatAgentContext } from './native-chat-agent-context'
+import { NativeChatThinkingMotion } from './messages/reasoning/NativeChatThinkingMotion'
 import {
   NativeChatDisclosureContext,
   useNativeChatDisclosures
@@ -16,11 +17,19 @@ import type { NativeChatToolRunAsides } from './tools/runs/NativeChatToolRun'
 import { NativeChatToolRun } from './tools/runs/NativeChatToolRun'
 import { nativeChatAppearanceStyle } from './appearance/native-chat-appearance-style'
 
-const BODY_MARKDOWN = `**排版核对完成。** 正文、行内代码与活动流现在采用 T3 Code / Orca 的三级层次：
+const BODY_MARKDOWN = `我先说明一点：下面是根据仓库时间线与回执核对的最近两项工作。
 
-1. 正文使用 \`text-sm\` 与 \`leading-relaxed\`，中英文混排保持锐利清晰；
+### 最近一项：项目协作派发确认
+
+证据和文档也在：[verification.json](/repo/verification.json) 记录了类型检查通过、渲染层 4 项测试通过等结果；需求和 [DSH-local-first.md](/repo/docs/milestones/DSH-local-first.md) 的完成记录已写入。
+
+但按项目**代码、证据、报告三件齐全**的标准，这一项还缺独立的 \`docs/reports/2026-11-26-*.md\` 报告与签名安装包验收。
+
+### 再上一项：排版与活动流
+
+1. 正文使用 400 Regular 与 \`leading-relaxed\`，标题 600 与加粗 700 层次分明；
 2. 合并分支前运行 \`git merge --no-ff\`，并复查 \`pnpm verify\` 的输出；
-3. 摘要行、实时预览与 \`NativeChatActivityPreview\` 逐级收敛，避免与正文争抢注意力。`
+3. Antigravity 与 Codex、Claude 统一使用 WorkLog 摘要行与三行实时预览。`
 
 const PREVIEW_FILE =
   'src/renderer/src/components/native-chat/tools/runs/NativeChatActivityPreview.tsx'
@@ -134,8 +143,12 @@ function Showcase(): React.JSX.Element {
         <NativeChatDisclosureContext.Provider value={store}>
           <section className="grid gap-2" data-showcase-section="prose">
             <div className="text-xs font-medium text-chat-foreground-faint">聊天正文与行内代码</div>
-            <div className="max-w-[42rem] select-text text-sm font-medium leading-relaxed text-chat-foreground-strong">
-              <NativeChatMarkdown variant="document" className="text-sm" content={BODY_MARKDOWN} />
+            <div className="max-w-[42rem] select-text text-sm font-normal leading-relaxed text-chat-foreground">
+              <NativeChatMarkdown
+                variant="document"
+                className="text-sm leading-relaxed"
+                content={BODY_MARKDOWN}
+              />
             </div>
           </section>
           <section className="grid gap-2" data-showcase-section="live">
@@ -184,4 +197,43 @@ export const showcase = defineFixture({
   store,
   interact: () => setRendererUiLanguage('zh'),
   render: () => <Showcase />
+})
+
+const THINKING_PHASES = [
+  { phase: 'reasoning', label: '正在思考' },
+  { phase: 'searching', label: '搜索网页' },
+  { phase: 'working', label: '运行命令' },
+  { phase: 'using', label: '操作浏览器' },
+  { phase: 'background', label: '协作代理' },
+  { phase: 'compacting', label: '压缩对话' },
+  { phase: 'waiting', label: '等待中' }
+] as const
+
+export const thinking = defineFixture({
+  width: 520,
+  store,
+  render: () => (
+    <div className="grid gap-3 bg-background p-6 text-chat-summary text-foreground">
+      <div className="grid grid-cols-[72px_1fr_1fr] items-center gap-4 text-xs text-chat-foreground-faint">
+        <span>阶段</span>
+        <span>Claude</span>
+        <span>Codex</span>
+      </div>
+      {THINKING_PHASES.map(({ phase, label }) => (
+        <div
+          key={phase}
+          className="grid grid-cols-[72px_1fr_1fr] items-center gap-4"
+          data-thinking-phase-row={phase}
+        >
+          <span className="text-xs text-chat-foreground-faint">{phase}</span>
+          <NativeChatAgentContext value="claude">
+            <NativeChatThinkingMotion label={label} phase={phase} />
+          </NativeChatAgentContext>
+          <NativeChatAgentContext value="codex">
+            <NativeChatThinkingMotion label={label} phase={phase} />
+          </NativeChatAgentContext>
+        </div>
+      ))}
+    </div>
+  )
 })

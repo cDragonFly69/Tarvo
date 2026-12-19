@@ -1,5 +1,25 @@
 # 目标与需求追踪
 
+<a id="r97-t3-markdown-worklog-plan-b"></a>
+
+### 2026-12-18 统一紧凑 WorkLog（方案 B）与 T3 Code 正文样式（R97 补充）
+
+Antigravity 活动流统一到 WorkLog 单行摘要与三行实时预览，消除多条「思考中...」重复堆叠；全 Agent 消息正文复用 T3 Code（MIT）标题层级、400 Regular 正文、0.85em 行内代码与彩色图标行内文件芯片。见[交付报告](reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。
+
+<a id="r97-thinking-icons"></a>
+
+### 2026-12-18 思考状态图标调研（R97 补充）
+
+对比三套图标库在聊天状态行内的明暗效果，保留[候选与出处](reports/2026-12-18-thinking-icons.md)，暂不替换默认图标。
+
+同日用户指定 Claude 使用 Circle Loaders 的 Orbit，只显示运动圆点，隐藏轨迹。Codex 使用 Thinking Orbs。随后补充按执行阶段切换动效：Codex 映射至 Thinking Orbs 7 个官方状态（reasoning、searching、working、using、background、compacting、waiting），Claude 保持三点无轨迹语言并区分 7 种节奏。沿用现有 Agent 身份判定与后台节能策略，见[实施记录](reports/2026-12-18-agent-orbs.md)。
+
+<a id="r97-commercial-plan"></a>
+
+### 2026-12-18 商业功能与会员权益规划（R97 补充）
+
+记录 Free 与 Pro 首期权益、Max 候选档、试用定价、存量用户保护与分阶段验收。本阶段仅交付[商业功能文档](commercial-features.md)，不启用付费限制。
+
 <a id="r97-empty-session-and-reply-translate-20261215"></a>
 
 ### 2026-12-15 新建会话与回复翻译（R97 补充）

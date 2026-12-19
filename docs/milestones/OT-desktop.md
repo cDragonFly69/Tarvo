@@ -2202,3 +2202,15 @@ timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/pe
 Google 登录与会话级 CC Switch 接入并存，限定 AgentRouter 无自定义头的 HTTPS 根地址走官方 agy 直连；其他渠道保留原桥接。[实现和验证](../reports/2026-12-18-antigravity-agentrouter-direct.md)。
 
 合入集成分支 `cDragonFly69/rust-all-fixes-and-perf-integration`，合并提交 `7e2976cee`（父提交 `90e895cd0` 与 `29c1b0097`），仅 `docs/milestones/OT-desktop.md` 追加段落冲突并保留双方内容。定向 Vitest 2 文件 5 项通过；全类型工程退出 0；3 个改动 TypeScript 文件 `oxfmt --check` 与 `oxlint --deny-warnings` 通过；`check:changed --base=HEAD~1` 27 项中 17 项通过、10 项既有未改文件 ratchet 失败（`daemon-blocking-call-ratchet`、`layout-writer-ratchets`、`main-sync-spawn-ratchet`、`main-sync-fs-ratchet`、`recurring-timer-ratchet`、`repo-host-read-ratchet`、`main-blocking-api-ratchet`、`zod-prefer-lazy-ratchet`、`import boundaries`、`main-blocking-helper-ratchet`）；完整 `pnpm test` 1965 文件 1917 通过、32 失败、16 跳过，10136 项测试 9968 通过、89 失败、79 跳过，4 个错误来自 `src/main/automations/automation-wake-settle.test.ts`，32 个失败文件与报错完整清单见[摘要](../reports/assets/2026-12-18-antigravity-agentrouter-merge-gates/full-test-summary.txt)，均不在合并差异内。Rust 工作区 `cargo test --workspace --offline` 47 组 435 项通过。真实 `agy 1.5.32` 双会话验收：Google 官方账号使用复制到隔离 HOME 的原 OAuth 登录，参数仅 `acp`，无 CCS 凭据 env，默认模型 `gemini-4-hydrogen-high` 返回 `OK`/`end_turn`；CCS Neon 无自定义头渠道 `https://ps.air-outer.com` 使用自身 Key 直连、隔离 home 无 OAuth token，选择 `gemini-4-neon` 返回 `OK`/`end_turn`；带 `originator` 头的 agentroute 与 `anyrouter.top` 渠道 `nativeAgyGatewayBaseURL` 为 `null` 仍走桥接。证据见[改动门禁](../reports/assets/2026-12-18-antigravity-agentrouter-merge-gates/gates-targeted.txt)、[变更门禁](../reports/assets/2026-12-18-antigravity-agentrouter-merge-gates/check-changed.txt)、[双会话回执](../reports/assets/2026-12-18-antigravity-agentrouter-merge-gates/dual-session-acceptance.json)与[合并报告](../reports/2026-12-18-antigravity-agentrouter-merge-gates.md)。未打包安装、未推送。
+
+## 2026-12-18 商业方案与思考图标调研
+
+记录[会员权益及验收草案](../commercial-features.md)，另附[十二种思考图标明暗对比](../reports/2026-12-18-thinking-icons.md)。本次仅交付文档与样张。
+
+## 2026-12-18 按 Agent 与阶段区分思考动效
+
+Claude 采用三点无轨迹动效并区分 7 种阶段节奏，Codex 接入 Thinking Orbs 的 7 个官方状态（reasoning、searching、working、using、background、compacting、waiting）。见[动图与验证](../reports/2026-12-18-agent-orbs.md)。
+
+## 2026-12-18 统一紧凑 WorkLog（方案 B）与 T3 Code 正文显示风格
+
+Antigravity 活动流切换为统一 WorkLog 摘要行与三行实时预览；全 Agent 正文对齐 T3 Code 标题/正文层级与行内文件芯片。见[明暗截图与验证](../reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。

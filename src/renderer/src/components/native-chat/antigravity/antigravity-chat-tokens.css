@@ -59,48 +59,12 @@
   --ag-file-media: #f472b6;
 }
 
-/* Antigravity markdown links, inline file pills, and list markers. */
+/* Antigravity markdown links and list markers; inline file chips share T3 Code style globally. */
 .native-chat-appearance[data-native-chat-agent='antigravity']
   .native-chat-markdown
   a:not([data-native-chat-file-link]) {
   color: var(--ag-accent);
   text-decoration-color: color-mix(in srgb, var(--ag-accent) 42%, transparent);
-}
-
-.native-chat-appearance[data-native-chat-agent='antigravity']
-  .native-chat-markdown
-  [data-antigravity-file-pill] {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  vertical-align: baseline;
-  border: 1px solid var(--chat-inline-code-border);
-  border-radius: var(--radius-sm, 0.375rem);
-  background: var(--chat-inline-code-surface);
-  padding: 0.0625rem 0.375rem 0.0625rem 0.25rem;
-  font-weight: 500;
-  line-height: 1.35;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.native-chat-appearance[data-native-chat-agent='antigravity']
-  .native-chat-markdown
-  a:hover
-  [data-antigravity-file-pill] {
-  border-color: var(--ag-accent-border);
-  background: var(--ag-accent-soft);
-}
-
-.native-chat-appearance[data-native-chat-agent='antigravity']
-  .native-chat-markdown
-  [data-antigravity-file-pill]
-  code {
-  border: none;
-  background: transparent;
-  padding: 0;
-  color: inherit;
 }
 
 .native-chat-appearance[data-native-chat-agent='antigravity']

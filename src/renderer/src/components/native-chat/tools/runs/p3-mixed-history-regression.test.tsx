@@ -47,10 +47,8 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
     for (const runtimeId of agentRuntimeIds) {
       const slot = container.querySelector(`[data-mixed-slot="${runtimeId}"]`)
       expect(slot?.querySelector(`[data-agent-runtime="${runtimeId}"]`)).not.toBeNull()
-      expect(Boolean(slot?.querySelector('[data-work-log]'))).toBe(runtimeId !== 'antigravity')
-      expect(Boolean(slot?.querySelector('[data-antigravity-tool-run]'))).toBe(
-        runtimeId === 'antigravity'
-      )
+      expect(Boolean(slot?.querySelector('[data-work-log]'))).toBe(true)
+      expect(Boolean(slot?.querySelector('[data-antigravity-tool-run]'))).toBe(false)
     }
   })
 

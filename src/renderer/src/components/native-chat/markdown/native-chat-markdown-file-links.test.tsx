@@ -24,6 +24,7 @@ it('marks workspace file links, including inline code, while leaving web links p
     anchors.slice(0, 3).every((anchor) => anchor.hasAttribute('data-native-chat-file-link'))
   ).toBe(true)
   expect(anchors[3].hasAttribute('data-native-chat-file-link')).toBe(false)
+  expect(container.querySelectorAll('[data-native-chat-file-chip]')).toHaveLength(3)
   expect(anchors[2].querySelector('code')?.textContent).toBe('main.css')
   fireEvent.click(anchors[0])
   expect(open).toHaveBeenCalledWith(

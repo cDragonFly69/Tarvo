@@ -2203,3 +2203,17 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 - `src/ui/Tree.tsx`、`match.ts`、`src/workbench/EditorArea.tsx`：目录树虚拟滚动、键盘模型与模糊匹配，以及空编辑器快捷键引导，替换为 Tavro 组件与设计 token。
 
 渲染层新增 CodeMirror 依赖 `@codemirror/autocomplete`、`commands`、`language`、`language-data`、`search`、`state`、`view` 与 `@lezer/highlight`（均为 MIT，版本固定于 `package.json` / `pnpm-lock.yaml`），替代被移除的 `src/code-workbench/` 独立子包与基于 code-server iframe 的旧 TCode 视图；旧 code-server 主进程后端暂留但不再由渲染层启动。交付与验证记录见[报告](reports/2026-12-15-tcode-openidea-integration.md)。
+
+## 2026-12-18 思考图标静态样张
+
+仅在文档截图中展示 Phosphor、Lucide 和 Tabler 的图标，未引入运行时依赖。见[逐项源文件与修改说明](reports/2026-12-18-thinking-icons.md)及[许可原文](reports/assets/2026-12-18-thinking-icons/LICENSES.txt)。
+
+## 2026-12-18 Claude 与 Codex 思考动效
+
+Claude 的内联 SVG 与 CSS 参考 [Circle Loaders 的 Orbit](https://circleloaders.dominikakissi.com/)，页面结构化数据标注 CC0 1.0。保留三条轨道的角度、压缩比、反向补偿与周期，针对小尺寸加粗，使用主题前景色。
+
+Codex 使用 [Thinking Orbs](https://www.thinkingorbs.com/) 的 [React 组件](https://github.com/yogesharc/thinking-orbs)，依赖固定为 `@yogesharc/thinking-orbs@0.1.2`。保留 [MIT 许可和署名](reports/assets/2026-12-18-agent-orbs/Thinking-Orbs-LICENSE.txt)。
+
+## 2026-12-18 T3 Code 正文层级与行内文件芯片风格
+
+继续复用已登记的 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）中 `apps/web/src/index.css` 的 `.chat-markdown` 标题/正文/行内代码规则，以及 `ContextChip.tsx`、`MarkdownFileLink.tsx`、`PierreEntryIcon.tsx` 的行内文件芯片视觉规范，结合仓内既有 `FileLanguageIcon` 扩展至全部 Agent；原 MIT 许可保留在 `resources/licenses/t3-code/LICENSE`，未新增依赖。见[交付报告](reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。

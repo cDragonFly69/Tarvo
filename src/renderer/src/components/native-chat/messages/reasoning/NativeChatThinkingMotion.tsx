@@ -1,19 +1,24 @@
-import { ThinkingIcon } from './NativeChatThinkingGlyph'
-import { createContext, useContext } from 'react'
+import { ThinkingIcon, ThinkingVisibleContext } from './NativeChatThinkingGlyph'
+import type { NativeChatActivityPhase } from './native-chat-activity-phase'
+import { useNativeChatThinkingStyle } from './native-chat-thinking-style'
+import { useContext } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { ActivityShimmerOverlay } from '../../tools/runs/WorkLog'
-export const ThinkingVisibleContext = createContext(true)
+export { ThinkingVisibleContext }
 export function NativeChatThinkingMotion({
   label,
+  phase = 'reasoning',
   chevron = false
 }: {
   label: string
+  phase?: NativeChatActivityPhase
   chevron?: boolean
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
+  const style = useNativeChatThinkingStyle()
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 text-chat-foreground-faint">
-      <ThinkingIcon />
+      <ThinkingIcon agentStyle={style} phase={phase} />
       <span className="relative truncate">
         {label}
         {visible && <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay>}
