@@ -185,7 +185,6 @@
   - 模型弹窗在窄栏与窄视口必须同时满足可用宽高约束、内部滚动、来源名称可读；新增提供商来源时不得绕过 `NativeChatModelSourceList` 的紧凑可换行约束。
   - 给 `ccSwitch.select` 增加字段时必须同步更新主进程 IPC 校验与 `applySessionCcSwitchRoute` 的 effort 重置规则。
 
-
 ### BUG-056：切换供应商与模型后思考等级滑块停在最低档且等级名称为空
 
 - **状态**：已修复
