@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { isStructuredAgentSessionThinking } from './structured-agent-session-live-turn'
 import type { AgentJournalRenderItem } from '../journal/agent-session-journal-types'
 import {
   noteStreamedTextDerivation,
@@ -14,6 +15,26 @@ const reply = (text: string): AgentJournalRenderItem => ({
   sequence: 1,
   observedAt: 1,
   body: { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text }] }
+})
+
+it('keeps reasoning live through an empty reply and invalidates the layout on first content', () => {
+  const latestTurn = {
+    itemId: 'turn',
+    observedAt: 1,
+    turn: { turnId: 'turn', state: 'running' as const }
+  }
+  const thought: AgentJournalRenderItem = {
+    ...reply(''),
+    itemId: 'thought',
+    sequence: 0,
+    body: { kind: 'message', role: 'reasoning', blocks: [{ type: 'text', text: 'Checking' }] }
+  }
+  const thinking = (text: string) =>
+    isStructuredAgentSessionThinking({ items: [thought, reply(text)], latestTurn })
+  expect(thinking('')).toBe(true)
+  expect(onlyStreamedTextChanged(reply(''), reply('A'))).toBe(false)
+  expect(thinking('A')).toBe(false)
+  expect(onlyStreamedTextChanged(reply('A'), reply('AB'))).toBe(true)
 })
 
 it("gives a projection's consumers the first projection while only a reply's text grows", () => {

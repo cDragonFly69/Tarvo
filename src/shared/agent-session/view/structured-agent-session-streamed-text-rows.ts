@@ -39,6 +39,10 @@ export function onlyStreamedTextChanged(
         return true
       }
       if (block.type === 'text' && other.type === 'text') {
+        // First content can insert a row and end the live reasoning disclosure.
+        if ((block.text.length === 0) !== (other.text.length === 0)) {
+          return false
+        }
         const { text: _before, ...kept } = block
         const { text: _after, ...next } = other
         return JSON.stringify(kept) === JSON.stringify(next)
