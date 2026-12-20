@@ -59,6 +59,7 @@ export async function selectNativeChatModelOption(args: {
   model: SessionOptionDescriptor
   ccSwitch: NativeChatCcSwitchControl
   routeFor: (value: string, supplier: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute
+  effort?: string
   onPickModel: (value: string) => Promise<unknown>
   notePick: () => void
 }): Promise<void> {
@@ -72,6 +73,7 @@ export async function selectNativeChatModelOption(args: {
     model,
     ccSwitch,
     routeFor,
+    effort,
     onPickModel,
     notePick
   } = args
@@ -98,7 +100,7 @@ export async function selectNativeChatModelOption(args: {
     await (ccSwitchSupplier && ccSwitch.app
       ? ccSwitch.select(routeFor(value, ccSwitchSupplier, ccSwitch.app), undefined, explicitPick)
       : route
-        ? ccSwitch.select(null, value, explicitPick)
+        ? ccSwitch.select(null, value, explicitPick, effort)
         : onPickModel(value))
   }
   notePick()

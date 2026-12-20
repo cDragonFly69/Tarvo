@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-12-18T07:00:30.847Z",
+  "agyPath": "/Users/dragonfly/.local/bin/agy",
+  "providerResolution": {
+    "cleanProvider": {
+      "baseURL": "https://ps.air-outer.com",
+      "bearer": false,
+      "customHeaderNames": [],
+      "nativeAgyGatewayBaseURL": "https://ps.air-outer.com",
+      "launchEnvBaseURL": "https://ps.air-outer.com",
+      "launchUsesProviderKey": true
+    },
+    "realProviders": [
+      {
+        "name": "AgentRouter Neon 测试（无自定义头）",
+        "baseURL": "https://ps.air-outer.com",
+        "bearer": false,
+        "customHeaderNames": [],
+        "nativeAgyGatewayBaseURL": "https://ps.air-outer.com"
+      },
+      {
+        "name": "agentroute",
+        "baseURL": "https://ps.air-outer.com",
+        "bearer": false,
+        "customHeaderNames": ["originator"],
+        "nativeAgyGatewayBaseURL": null
+      },
+      {
+        "name": "any",
+        "baseURL": "https://anyrouter.top",
+        "bearer": false,
+        "customHeaderNames": [],
+        "nativeAgyGatewayBaseURL": null
+      }
+    ]
+  },
+  "sessions": {
+    "google": {
+      "label": "google-official-new-session",
+      "passed": true,
+      "accountLogin": "copied original host OAuth login",
+      "command": "/Users/dragonfly/.local/bin/agy",
+      "args": ["acp"],
+      "envSummary": {
+        "hasGeminiApiKey": false,
+        "geminiBaseURL": null,
+        "geminiHome": null,
+        "hasHostOAuthTokenInIsolatedHome": true
+      },
+      "usesProviderKey": false,
+      "prepareRan": false,
+      "agentVersion": "1.5.32",
+      "authMethods": ["oauth-personal", "gemini-api-key", "agent-platform"],
+      "modelState": {
+        "currentModelId": "gemini-4-hydrogen-high",
+        "availableModelIds": [
+          "gemini-4-hydrogen-high",
+          "gemini-4-hydrogen-xhigh",
+          "gemini-4-hydrogen-medium",
+          "gemini-4-hydrogen-low"
+        ]
+      },
+      "selectedModel": "gemini-4-hydrogen-high",
+      "setModelOk": true,
+      "stopReason": "end_turn",
+      "reply": "OK"
+    },
+    "ccs": {
+      "label": "ccs-neon-clean-new-session",
+      "passed": true,
+      "accountLogin": "isolated key-only home (no Google token)",
+      "command": "/Users/dragonfly/.local/bin/agy",
+      "args": [
+        "acp",
+        "--gemini-dir",
+        "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-ccs-neon-data-5BX7hO/antigravity-agy-chat",
+        "--app-data-dir",
+        "antigravity-acp"
+      ],
+      "envSummary": {
+        "hasGeminiApiKey": true,
+        "geminiBaseURL": "https://ps.air-outer.com",
+        "geminiHome": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-ccs-neon-data-5BX7hO/antigravity-agy-chat",
+        "hasHostOAuthTokenInIsolatedHome": false
+      },
+      "usesProviderKey": true,
+      "prepareRan": true,
+      "agentVersion": "1.5.32",
+      "authMethods": ["oauth-personal", "gemini-api-key", "agent-platform"],
+      "modelState": {
+        "currentModelId": "gemini-3.1-pro-low",
+        "availableModelIds": [
+          "gemini-4-neon-high",
+          "gemini-4-neon-xhigh",
+          "gemini-4-neon-medium",
+          "gemini-4-neon-low",
+          "gemini-4-carbon-high",
+          "gemini-4-carbon-medium",
+          "gemini-4-carbon-low",
+          "gemini-4-hydrogen-high",
+          "gemini-4-hydrogen-xhigh",
+          "gemini-4-hydrogen-medium",
+          "gemini-4-hydrogen-low",
+          "gemini-4-argon-high",
+          "gemini-4-argon-medium",
+          "gemini-4-argon-low",
+          "gemini-3.8-flash-high",
+          "gemini-3.8-flash-medium",
+          "gemini-3.8-flash-low",
+          "gemini-3.7-flash-high",
+          "gemini-3.7-flash-medium",
+          "gemini-3.7-flash-low",
+          "gemini-3.6-flash-high",
+          "gemini-3.6-flash-medium",
+          "gemini-3.6-flash-low",
+          "gemini-3.1-pro-high",
+          "gemini-3.1-pro-low"
+        ]
+      },
+      "selectedModel": "gemini-4-neon",
+      "setModelOk": true,
+      "stopReason": "end_turn",
+      "reply": "OK"
+    }
+  },
+  "checks": {
+    "googleUsesHostLogin": true,
+    "ccsUsesDirectNative": true,
+    "otherProvidersStayOnBridge": true
+  },
+  "passed": true
+}

@@ -1,0 +1,61 @@
+=== merge commits
+8917832de78042bd5bd295eff9aee8031f8d4bf9
+parents: 06d9aa19c91cb5b5cae97e7a766e556f7267beb1 e1a4f33c2c824aa5252b6acf2717499964b26d3e
+subject: Merge branch 'cDragonFly69/feat-environment-check-muyu-1to1-parity' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+10a4a34a3e2d1efb68edfc136180407b8b45e270
+parents: 8917832de78042bd5bd295eff9aee8031f8d4bf9 1d2896efc540d2732a46e130883b014026d67ad9
+subject: Merge branch 'fix-provider-model-switch-thinking-effort' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+32088ca76a4b6dbdee78415cfaa73cb255fdce77
+parents: 10a4a34a3e2d1efb68edfc136180407b8b45e270 2dbd025d70a5d419307b5e4f965601117be846a4
+subject: Merge branch 'cDragonFly69/feat-tcode-full-workbench-theme-sync' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+61f70bb560a8ce5e0baa059dc46769787fff6161
+parents: 32088ca76a4b6dbdee78415cfaa73cb255fdce77
+subject: fix(chat): drop stale antigravity memo dep and format bug checklist
+
+=== conflicts from merge 1
+docs/milestones/OT-desktop.md
+src/renderer/src/components/native-chat/NativeChatTypography.fixture.tsx
+src/renderer/src/components/native-chat/messages/reasoning/NativeChatThinkingGlyph.tsx
+src/renderer/src/components/native-chat/messages/reasoning/NativeChatThinkingMotion.tsx
+src/renderer/src/components/native-chat/messages/reasoning/NativeChatTurnActivityLine.tsx
+src/renderer/src/components/native-chat/messages/rows/NativeChatAssistantMessageRow.tsx
+src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx
+=== main.css merge 1 vs pre-merge HEAD
+(empty means unchanged at merge 1)
+=== main.css final added lines containing steps(
+none
+=== main.css final existing steps lines
+3416:  animation: agent-spinner-rotate 86400s steps(1036800, end) infinite;
+3421:  animation: agent-spinner-rotate 86400s steps(1036800, end) infinite;
+4977:  animation-timing-function: steps(1, end);
+5157:  animation: cli-tip-caret 0.9s steps(1, end) infinite;
+=== smooth shimmer rule
+[data-task-working-shimmer] {
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--muted-foreground) 38%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 62%,
+    var(--muted-foreground) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: task-working-shimmer 2s linear infinite;
+}
+
+@keyframes task-working-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+=== thinking style test coverage summary
+5: Test Files  13 passed (13)
+6:      Tests  97 passed (97)

@@ -1,0 +1,4 @@
+new_version=1.4.217-local.1797693190887.61f70bb560a8
+staging_version=1.4.217-local.1797693190887.61f70bb560a8
+installed_ok
+install_done

@@ -1,0 +1,22 @@
+=== rpc params catalog ===
+$ node config/scripts/plugin-authoring/rpc-catalog/generate-rpc-params-catalog.mjs --check
+RPC_CATALOG_EXIT:0
+=== protected copy ===
+$ node config/scripts/localization/catalog-validation/protected-copy-keys.mjs
+PROTECTED_COPY_EXIT:0
+=== en runtime required ===
+$ node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs --check
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3167 of 26591 English entries must ship in the boot bundle, 214 shipped entry/entries are no longer required (harmless; sync to drop them).
+RUNTIME_CATALOG_EXIT:0
+=== locale files ===
+src/renderer/src/i18n/locales/de.json
+src/renderer/src/i18n/locales/en.json
+src/renderer/src/i18n/locales/es.json
+src/renderer/src/i18n/locales/fr.json
+src/renderer/src/i18n/locales/ja.json
+src/renderer/src/i18n/locales/ko.json
+src/renderer/src/i18n/locales/pt.json
+src/renderer/src/i18n/locales/ru.json
+src/renderer/src/i18n/locales/tr.json
+src/renderer/src/i18n/locales/zh-Hant.json
+src/renderer/src/i18n/locales/zh.json

@@ -8,24 +8,24 @@ The native chat uses these steps and no others. Never write an arbitrary size (`
 
 | Step                | Default | Use it for                                                                            |
 | ------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `text-sm`           | 14px    | Message prose, expanded reasoning, card titles and bodies, the composer               |
-| `text-chat-summary` | 13px    | Activity summary rows: tool-run headers and the live thinking line, always one weight |
+| `text-sm`           | 15px    | Message prose, expanded reasoning, card titles and bodies, the composer               |
+| `text-chat-summary` | 14px    | Activity summary rows: tool-run headers and the live thinking line, always one weight |
 | `text-xs`           | 12px    | Labels, timestamps, counters, secondary lines under a row                             |
-| `text-chat-preview` | 12.5px  | Activity preview rows (thoughts, tool reads) and expanded tool-line rows              |
-| `text-chat-command` | 12px    | Mono commands, tool targets and row durations inside activity details                 |
+| `text-chat-preview` | 14px    | Activity preview rows (thoughts, tool reads) and expanded tool-line rows              |
+| `text-chat-command` | 13px    | Mono commands, tool targets and row durations inside activity details                 |
 | `text-2xs`          | 11px    | Captions, attribution, uppercase category labels                                      |
 | `text-3xs`          | 10px    | Badges and mono pills                                                                 |
 | `text-chat-code`    | 12px    | Code blocks, diffs and tool output                                                    |
 
-The chat root (`.native-chat-appearance`) redefines these steps from the Text size setting, so every tier scales together; `text-chat-code` follows the Code text size setting. `text-sm` is the Text size itself (14px, line height 23px / 1.65) for prose and list items. The activity tiers stay close in size and separate by weight, tracking and muted tone: summary 13px / 19px, preview 12.5px / 18.5px, command 12px / 17.5px. Inline code stays relative to its sentence at `0.88em` (about 12.3px at 14px). The chat stack prefers SF Pro Text, -apple-system and PingFang SC, renders antialiased with `text-rendering: optimizeLegibility`, and tracks prose at `-0.011em`, headings `-0.015em` and activity summaries `-0.005em`. Smaller steps, spacing, icons, padding and row heights follow the UI size. Explicit user font sizes remain unchanged.
+The chat root (`.native-chat-appearance`) redefines these steps from the Text size setting, so every tier scales together; `text-chat-code` follows the Code text size setting. `text-sm` is the Text size itself (15px, line height 24px / 1.6) for prose and list items. The activity tiers stay close in size and separate by weight, tracking and layered ink: summary and preview 14px / 22.75px, command 13px / 22.75px. Inline code stays relative to its sentence at `0.88em` (about 13.2px at 15px). The chat stack uses the system UI font with PingFang SC and Hiragino Sans GB fallbacks rather than a bundled face, renders antialiased with `text-rendering: optimizeLegibility`, and tracks prose at `-0.011em`, headings `-0.015em` and activity summaries `-0.005em`. Smaller steps, spacing, icons, padding and row heights follow the UI size. Explicit user font sizes remain unchanged.
 
 - Use spacing-scale utilities (`size-3.5`, `min-h-6.5`, `pl-3.25`), not pixel lengths (`min-h-[26px]`), or the element stays fixed while the rest scales.
 - Size an element with one of these utilities only: a CSS rule that sets `font-size` outside a layer silently overrides them.
 
 ## Text colour, hover and focus
 
-- **Primary text on the chat canvas** uses `text-chat-foreground`, and `text-chat-foreground-strong` for titles, hover and emphasis; both follow the Contrast setting. Markdown bold and headings keep the surrounding text color and stand out by weight. Don't soften `text-foreground` by hand (`text-foreground/85`). `text-foreground` is for text on a lifted surface inside the chat.
-- **Secondary text on the chat canvas** (transcript rows, notices, labels between messages) uses `text-chat-foreground-faint`. `text-muted-foreground` is for text on a lifted surface inside the chat: cards, menus, popovers and the docks above the composer.
+- **Primary text on the chat canvas** uses `text-chat-foreground`, and `text-chat-foreground-strong` for message prose, titles, hover and emphasis; both follow the Contrast setting. Markdown bold and headings keep the surrounding text color and stand out by weight. Don't soften `text-foreground` by hand (`text-foreground/85`). `text-foreground` is for text on a lifted surface inside the chat.
+- **Secondary text on the chat canvas** (transcript rows, notices, labels between messages) uses `text-chat-foreground-faint`. Live progress and activity tiers layer that ink instead of switching hue: `--chat-progress-ink` for progress prose, `--chat-activity-ink` for the live summary, `--chat-preview-ink` for live preview rows, and `text-chat-time` for durations. `text-muted-foreground` is for text on a lifted surface inside the chat: cards, menus, popovers and the docks above the composer.
 - **Row hover** in the transcript is `hover:bg-accent/20`. Buttons, menu items and card controls use `hover:bg-accent`.
 - **Focus rings:** full-width transcript rows use the inset ring (`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`) so it isn't clipped by the scroll container; standalone controls use `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`. Inside the chat `--ring` is `--chat-focus-ring`, which clears 3:1 on the canvas; don't lower its opacity.
 - **Theme overrides:** plugin themes can set `--chat-bold-foreground`, `--chat-muted-foreground`, `--chat-inline-code`, `--chat-inline-code-foreground`, `--chat-code-block`, `--chat-selection` and `--chat-selection-foreground`. They feed `text-chat-foreground-faint`, `bg-chat-inline-code-surface`, `bg-chat-code-surface` and the chat root's `::selection`, so use those rather than reading the theme tokens directly.

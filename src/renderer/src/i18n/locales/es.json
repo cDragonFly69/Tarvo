@@ -96,9 +96,9 @@
         "passTitle": "Todo correcto",
         "passBody": "Conexión con IA · Accesible"
       },
-      "oneClickFix": "Revisar o revertir cambios",
+      "oneClickFix": "Reparar",
       "fixing": "Reparando…",
-      "fixCancelled": "Autorización cancelada. Revisa los ajustes guardados antes de reintentar.",
+      "fixCancelled": "Reparar · Comprobación incompleta. Revisa la configuración y vuelve a intentarlo.",
       "restartHint": "Las demás aplicaciones usarán el nuevo idioma al volver a abrirse.",
       "action": {
         "openNetwork": "Red",
@@ -146,7 +146,19 @@
       },
       "copy": "Copiar informe",
       "copied": "Copiado",
-      "copyFailed": "Error al copiar"
+      "copyFailed": "Error al copiar",
+      "restore": "Restaurar original",
+      "restoring": "Restaurando…",
+      "restoreTooltip": "Copia del {{time}} · {{summary}}",
+      "restoreAllCount": "Restaurar todo ({{count}})",
+      "restoringAll": "Restaurando todo…",
+      "restoreAllConfirmTitle": "¿Restaurar {{count}} ajustes guardados?",
+      "restoreAllConfirmBody": "Esto revierte la configuración del sistema guardada antes de la reparación con un clic. Los cambios hechos manualmente después también se reemplazan.",
+      "restoreAllConfirm": "Restaurar ahora",
+      "restoreCancel": "Cancelar",
+      "restoreDone": "Se restauró la configuración original de {{items}}.",
+      "restoreFailed": "No se pudo restaurar {{item}}. La copia se conserva para que puedas intentarlo de nuevo.",
+      "restoreFailedGeneric": "No se pudo restaurar la configuración original: {{message}}"
     }
   },
   "agentLaunch": {
@@ -1621,6 +1633,24 @@
       "updateCenterDescription": "Busque actualizaciones de Tavro y de las CLI de agentes.",
       "diagnostics": "Privacidad y diagnósticos locales",
       "diagnosticsDescription": "Exporte archivos de diagnóstico local y revise detalles de privacidad."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Cambio de cuota del trabajador",
+        "description": "Qué hace Tavro cuando un trabajador alcanza su límite de cuota.",
+        "smartLabel": "Inteligente (recomendado)",
+        "autoLabel": "Cambiar siempre automáticamente",
+        "askLabel": "Preguntarme siempre",
+        "smartDescription": "Hace el traspaso automáticamente a otra cuenta del mismo motor mientras quede cuota. Los cambios entre motores te preguntan primero.",
+        "autoDescription": "Hace el traspaso automáticamente primero al mismo motor y luego a cualquier otra ruta disponible. Solo pregunta cuando no hay ninguna.",
+        "askDescription": "Siempre pausa al trabajador y te deja elegir proveedor, cuenta, modelo y nivel de razonamiento antes de cambiar.",
+        "keywordQuota": "cuota",
+        "keywordLimit": "límite",
+        "keywordSwitch": "cambio",
+        "keywordHandover": "traspaso",
+        "keywordAccount": "cuenta",
+        "keywordPolicy": "política"
+      }
     }
   },
   "menu": {
@@ -25457,7 +25487,8 @@
     "cancel": "Cancelar",
     "unassigned": "Sin asignar",
     "copy": "Copiar",
-    "delete": "Borrar"
+    "delete": "Borrar",
+    "close": "Cerrar"
   },
   "terminal": {
     "recentImages": {
@@ -28926,6 +28957,49 @@
         "failed": "Transferencia por fallo",
         "superseded": "Sustituido"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Tarea bloqueada: {{task}}",
+      "cancel": "Ahora no",
+      "chooseEffort": "3. Nivel de razonamiento",
+      "confirmedText": "Cambiado a {{config}}. El bot continúa la tarea.",
+      "continuesIn": "Continúa en {{time}}",
+      "dispatching": "Despachando…",
+      "effort": "Nivel de razonamiento",
+      "item": "Elemento {{number}}",
+      "loadingProviders": "Cargando proveedores…",
+      "model": "Modelo",
+      "originalConfig": "Configuración original:",
+      "preview": "Se despachará a:",
+      "remaining": "Restante: {{quota}}",
+      "resetsIn": "Se restablece en {{time}}",
+      "running": "En ejecución",
+      "waiting": "Te necesita"
+    },
+    "quotaSwitch": {
+      "account": "Cuenta / proveedor de API",
+      "card": "Cambio de cuota para {{task}}",
+      "confirmHandover": "Confirmar traspaso",
+      "confirmedTitle": "Traspasado y en ejecución",
+      "exhausted": "Cuota agotada",
+      "freeSection": "Elegir otra ruta",
+      "freeToggle": "Elegir otro proveedor / cuenta / modelo…",
+      "modelPlaceholder": "ID del modelo",
+      "noQuickCandidates": "No se informó ninguna cuenta de respaldo lista. Elige abajo proveedor, cuenta, modelo y nivel de razonamiento.",
+      "provider": "Proveedor",
+      "quickAction": "Cambiar a {{config}}",
+      "quickSection": "Cambios recomendados",
+      "quickTitle": "Recomendaciones rápidas",
+      "stopConfirmed": "La tarea pausada se detuvo y cerró.",
+      "stopTask": "Detener tarea",
+      "stopped": "Detenida",
+      "systemDefault": "Predeterminado del sistema",
+      "title": "Cuota de {{agent}} agotada · Elige cómo cambiar",
+      "waitConfirmed": "La continuación automática está activa. La tarea se reanuda al restablecerse la cuota.",
+      "waitForReset": "Esperar el restablecimiento y continuar",
+      "waitingForReset": "Esperando restablecimiento",
+      "worker": "Trabajador",
+      "waitUnavailable": "No se pudo programar la continuación automática para este trabajador. Actívala desde el chat cuando se conozca la hora de restablecimiento."
     }
   },
   "plugins": {

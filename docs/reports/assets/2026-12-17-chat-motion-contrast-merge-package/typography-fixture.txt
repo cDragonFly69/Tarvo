@@ -1,0 +1,353 @@
+== light typography ==
+{
+  "canvas": "color(srgb 1 1 1)",
+  "summaryTextNodes": [
+    {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "letterSpacing": "-0.07px"
+    },
+    {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "letterSpacing": "-0.07px"
+    },
+    {
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "letterSpacing": "-0.07px"
+    }
+  ],
+  "heading": {
+    "fontSize": "17.1429px",
+    "letterSpacing": "-0.257143px"
+  },
+  "previewRowsMaxHeight": "76.25px",
+  "body": {
+    "fontSize": "15px",
+    "lineHeight": "24px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.0392157 0.0392157 0.0392157)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 24
+  },
+  "strong": {
+    "fontSize": "15px",
+    "lineHeight": "24px",
+    "fontWeight": "700",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.0392157 0.0392157 0.0392157)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 18
+  },
+  "inlineCode": {
+    "fontSize": "13.2px",
+    "lineHeight": "17.82px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.115294 0.107765 0.100235)",
+    "backgroundColor": "color(srgb 0.903922 0.903922 0.903922)",
+    "borderTopColor": "color(srgb 0.115294 0.107765 0.100235)",
+    "borderTopWidth": "0px",
+    "borderRadius": "4px",
+    "padding": "1.32px 4.62px",
+    "height": 17.625
+  },
+  "listItemHeight": 24,
+  "summary": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.07px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.284282 0.281045 0.277807)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewThought": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.337647 0.335765 0.333882)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewCommand": {
+    "fontSize": "13px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.337647 0.335765 0.333882)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewRead": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.337647 0.335765 0.333882)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "expandedRow": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.115294 0.107765 0.100235)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "8px",
+    "padding": "0px 6.42857px",
+    "height": 25.703125
+  },
+  "expandedTarget": {
+    "fontSize": "13px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.115294 0.107765 0.100235)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgb(229, 229, 229)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  }
+}
+== dark typography ==
+{
+  "canvas": "color(srgb 0.0431373 0.0431373 0.054902)",
+  "summaryTextNodes": [
+    {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "letterSpacing": "-0.07px"
+    },
+    {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "letterSpacing": "-0.07px"
+    },
+    {
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "letterSpacing": "-0.07px"
+    }
+  ],
+  "heading": {
+    "fontSize": "17.1429px",
+    "letterSpacing": "-0.257143px"
+  },
+  "previewRowsMaxHeight": "76.25px",
+  "body": {
+    "fontSize": "15px",
+    "lineHeight": "24px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.94902 0.94902 0.968627)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 24
+  },
+  "strong": {
+    "fontSize": "15px",
+    "lineHeight": "24px",
+    "fontWeight": "700",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.94902 0.94902 0.968627)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 18
+  },
+  "inlineCode": {
+    "fontSize": "13.2px",
+    "lineHeight": "17.82px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.165px",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.858431 0.858431 0.877255)",
+    "backgroundColor": "color(srgb 0.94902 0.94902 0.968627 / 0.1)",
+    "borderTopColor": "color(srgb 0.858431 0.858431 0.877255)",
+    "borderTopWidth": "0px",
+    "borderRadius": "4px",
+    "padding": "1.32px 4.62px",
+    "height": 17.625
+  },
+  "listItemHeight": 24,
+  "summary": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "500",
+    "letterSpacing": "-0.07px",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.70889 0.70889 0.736297)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewThought": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.661667 0.661667 0.691784)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewCommand": {
+    "fontSize": "13px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.661667 0.661667 0.691784)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "previewRead": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.661667 0.661667 0.691784)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  },
+  "expandedRow": {
+    "fontSize": "14px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "-apple-system, \"system-ui\", \"PingFang SC\", \"Inter Variable\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.858431 0.858431 0.877255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "8px",
+    "padding": "0px 6.42857px",
+    "height": 25.703125
+  },
+  "expandedTarget": {
+    "fontSize": "13px",
+    "lineHeight": "22.75px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "fontFamily": "\"SF Mono\", Menlo, Monaco, \"Cascadia Mono\", Consolas, \"DejaVu Sans Mono\", \"Liberation Mono\", \"Tavro Nerd Font Symbols\", \"Symbols Nerd Font Mono\", \"MesloLGS Nerd Font\", \"JetBrainsMono Nerd Font\", \"Hack Nerd Font\", monospace",
+    "webkitFontSmoothing": "antialiased",
+    "textRendering": "optimizelegibility",
+    "color": "color(srgb 0.858431 0.858431 0.877255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopWidth": "0px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "height": 22.75
+  }
+}
+== thinking summary ==
+{
+  rowFontSize: '14px',
+  rowLineHeight: '22.75px',
+  rowFontWeight: '500',
+  rowLetterSpacing: '-0.07px',
+  labelFontSize: '14px',
+  labelFontWeight: '500'
+}
+== Antigravity classic ==
+{ classicHeader: true, fusedPreview: false }

@@ -12,7 +12,7 @@ export function IconStack({ items }: { items: readonly IconStackItem[] }): React
       {items.map((item) => (
         <span
           key={item.key}
-          className="inline-flex size-4 items-center justify-center rounded-full border border-worktree-sidebar-border/70 bg-worktree-sidebar"
+          className="inline-flex size-4 items-center justify-center rounded-full bg-transparent"
         >
           {item.icon}
         </span>

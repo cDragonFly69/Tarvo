@@ -1,0 +1,11 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run ...
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  14:43:12
+   Duration  2.79s (transform 47%, tests 27%, import 20%, environment 5%, setup 1%)
+
+exit=0

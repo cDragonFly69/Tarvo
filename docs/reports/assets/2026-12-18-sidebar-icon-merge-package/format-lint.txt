@@ -1,0 +1,7 @@
+$ npx oxfmt --check ... && npx oxlint --deny-warnings ...
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 1ms on 6 files using 14 threads.
+oxfmt_exit=0
+oxlint_exit=0

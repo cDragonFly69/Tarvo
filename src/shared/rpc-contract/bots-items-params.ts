@@ -260,5 +260,35 @@ export const BotItemsOwnerQuotaFallback = lazyZodSchema(() =>
   })
 )
 
+const BotItemsOwnerQuotaSwitchAction = z.enum(['handover', 'wait', 'stop'])
+
+/** Owner switches, waits on, or stops a quota-blocked worker. Handover really starts the replacement
+ *  with `--supersede` and converges the old worker; wait/stop keep the existing flows. */
+export const BotItemsOwnerQuotaSwitch = lazyZodSchema(() =>
+  z
+    .object({
+      ...Owner,
+      botId: requiredString('Missing bot'),
+      item: Item,
+      dispatchId: OptionalString,
+      worktreeId: OptionalString,
+      taskTitle: OptionalString,
+      requestId: requiredString('Missing request id'),
+      action: BotItemsOwnerQuotaSwitchAction,
+      choice: BotWorkerQuotaFallbackChoiceSchema.optional(),
+      /** Auto policy handover marks the request as system-triggered rather than a card click. */
+      automatic: z.boolean().optional()
+    })
+    .superRefine((value, ctx) => {
+      if (value.action === 'handover' && !value.choice) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['choice'],
+          message: 'A handover needs the selected provider, model and effort.'
+        })
+      }
+    })
+)
+
 export type BotItemsAddParams = z.infer<typeof BotItemsAdd>
 export type BotItemsListParams = z.infer<typeof BotItemsList>

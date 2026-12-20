@@ -1,0 +1,8 @@
+node v24.22.3
+pnpm 12.18.0
+=== node ===
+node_EXIT:0
+=== tc.web ===
+tc.web_EXIT:0
+=== tc.cli ===
+tc.cli_EXIT:0

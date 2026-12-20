@@ -145,7 +145,6 @@ export function useNativeChatTranscriptSlots({
       expandedTurnKeys,
       imageSources,
       forkOffer,
-      isAntigravity,
       isWorking,
       lifecycleWorking,
       groupThoughts,

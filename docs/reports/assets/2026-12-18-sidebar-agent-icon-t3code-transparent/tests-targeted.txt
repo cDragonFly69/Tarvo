@@ -1,0 +1,10 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-sidebar-agent-icon-t3code-transparent
+
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  14:22:24
+   Duration  3.79s (transform 52%, import 23%, tests 20%, environment 4%, setup 1%)
+
+exit=0

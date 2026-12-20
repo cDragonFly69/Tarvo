@@ -3336,6 +3336,24 @@
       "updateCenterDescription": "Check for Tavro desktop and agent CLI updates.",
       "diagnostics": "Privacy & local diagnostics",
       "diagnosticsDescription": "Export local diagnostic files and review privacy details."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Worker quota switch",
+        "description": "What Tavro does when a worker reaches its quota limit.",
+        "smartLabel": "Smart (recommended)",
+        "autoLabel": "Always auto-switch",
+        "askLabel": "Always ask me",
+        "smartDescription": "Automatically hands over to another account on the same engine while one has quota left. Cross-engine switches ask you first.",
+        "autoDescription": "Automatically hands over to the same engine first, then to any other available route. Asks you only when nothing is available.",
+        "askDescription": "Always pauses the worker and lets you pick the provider, account, model and reasoning level before switching.",
+        "keywordQuota": "quota",
+        "keywordLimit": "limit",
+        "keywordSwitch": "switch",
+        "keywordHandover": "handover",
+        "keywordAccount": "account",
+        "keywordPolicy": "policy"
+      }
     }
   },
   "menu": {
@@ -26663,7 +26681,8 @@
     "cancel": "Cancel",
     "unassigned": "Unassigned",
     "copy": "Copy",
-    "delete": "Delete"
+    "delete": "Delete",
+    "close": "Close"
   },
   "terminal": {
     "recentImages": {
@@ -32472,6 +32491,49 @@
         "failed": "Failure handover",
         "superseded": "Superseded"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Blocked task: {{task}}",
+      "cancel": "Not now",
+      "chooseEffort": "3. Reasoning level",
+      "confirmedText": "Switched to {{config}}. The bot is continuing the task.",
+      "continuesIn": "Continues in {{time}}",
+      "dispatching": "Dispatching…",
+      "effort": "Reasoning level",
+      "item": "Item {{number}}",
+      "loadingProviders": "Loading providers…",
+      "model": "Model",
+      "originalConfig": "Original configuration:",
+      "preview": "Will dispatch to:",
+      "remaining": "Remaining: {{quota}}",
+      "resetsIn": "Resets in {{time}}",
+      "running": "Running",
+      "waiting": "Needs you"
+    },
+    "quotaSwitch": {
+      "account": "Account / API provider",
+      "card": "Quota switch for {{task}}",
+      "confirmHandover": "Confirm handover",
+      "confirmedTitle": "Handed over and running",
+      "exhausted": "Quota reached",
+      "freeSection": "Choose another route",
+      "freeToggle": "Choose another provider / account / model…",
+      "modelPlaceholder": "Model id",
+      "noQuickCandidates": "No ready backup account was reported. Pick any provider, account, model and reasoning level below.",
+      "provider": "Provider",
+      "quickAction": "Switch to {{config}}",
+      "quickSection": "Recommended switches",
+      "quickTitle": "Quick recommendations",
+      "stopConfirmed": "The paused task was stopped and closed.",
+      "stopTask": "Stop task",
+      "stopped": "Stopped",
+      "systemDefault": "System default",
+      "title": "{{agent}} quota reached · Choose how to switch",
+      "waitConfirmed": "Auto-continue is on. This task resumes when the quota resets.",
+      "waitForReset": "Wait for quota reset and continue",
+      "waitingForReset": "Waiting for reset",
+      "worker": "Worker",
+      "waitUnavailable": "Auto-continue could not be scheduled for this worker. Enable it from the chat when its reset time is known."
     }
   },
   "plugins": {
@@ -33055,15 +33117,15 @@
         "mainlandChinaTitle": "Mainland China signals detected",
         "mainlandChinaBody": "Affected items: {{items}}. Mainland China signals in the network or system settings can trigger AI service risk controls.",
         "warningTitle": "Environment or connectivity problems detected",
-        "warningBody": "Some checks did not pass. Review changes or follow the guidance below.",
+        "warningBody": "Some checks did not pass. Use One-click fix or follow the guidance below.",
         "partialTitle": "Some checks could not finish",
         "partialBody": "Some checks returned no result. Follow the guidance below and check again.",
         "passTitle": "All checks passed",
         "passBody": "No mainland China signals, AI endpoints are reachable, and this computer matches the proxy IP."
       },
-      "oneClickFix": "Review or restore changes",
+      "oneClickFix": "One-click fix",
       "fixing": "Fixing…",
-      "fixCancelled": "Administrator approval was cancelled. Check saved settings before retrying.",
+      "fixCancelled": "Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings.",
       "restartHint": "The preferred system language changed; other apps pick it up the next time they open.",
       "action": {
         "openNetwork": "Open network settings",
@@ -33079,15 +33141,15 @@
         "proxyDatacenterIp": "Shared cloud datacenter IPs carry higher ban risk. Bind a static residential ISP node, or give Claude a fixed single-node proxy port.",
         "proxyUnreachable": "The proxy IP location could not be identified right now (the lookup service may be down). This does not block networking; check again or continue.",
         "locationMac": "Open System Settings → Privacy & Security → Location Services, turn location services off, then check again.",
-        "locationWin": "Open Windows Settings → Privacy & security → Location and turn location services off.",
-        "locationLinux": "Turn location services off in Settings → Privacy.",
+        "locationWin": "Use One-click fix above, or open Windows Settings → Privacy & security → Location and turn location services off.",
+        "locationLinux": "Use One-click fix above, or turn location services off in Settings → Privacy.",
         "locationGeoMismatch": "Turn off this computer's location services so its coordinates stop conflicting with the proxy IP, then check again.",
         "clockSkew": "Open Date & Time settings and enable automatic network time (NTP), then check again.",
-        "timezoneAuto": "Review changes before setting this computer's time zone to {{timezone}} (administrator approval may be needed), or change it in Date & Time.",
+        "timezoneAuto": "Use One-click fix to set this computer's time zone to {{timezone}} (administrator approval may be needed), or change it in Date & Time.",
         "timezoneManual": "Connect to a non-mainland proxy IP first, or set the time zone in Date & Time to a non-mainland zone that matches the proxy IP.",
-        "regionAuto": "Review changes before setting this computer's region to {{region}}, or change it in Language & Region.",
+        "regionAuto": "Use One-click fix to set this computer's region to {{region}}, or change it in Language & Region.",
         "regionManual": "Connect to a non-mainland proxy IP first, or set the region in Language & Region to match the proxy IP.",
-        "languageAuto": "Review changes before making {{language}} the preferred system language, or move it to the top in Language & Region.",
+        "languageAuto": "Use One-click fix to make {{language}} the preferred system language, or move it to the top in Language & Region.",
         "languageWinTarget": "Open Windows Settings → Time & language → Language & region, set the Windows display language to {{language}}, sign out and back in, then check again.",
         "languageManual": "Connect to a non-mainland proxy IP first, or set the preferred system language to the proxy IP's local language.",
         "externalClaudeDesktop": "Quit the standalone official Claude desktop client while using this app, so its background requests cannot bypass the proxy and shift the exit IP.",
@@ -33111,7 +33173,19 @@
       },
       "copy": "Copy report",
       "copied": "Copied",
-      "copyFailed": "Copy failed"
+      "copyFailed": "Copy failed",
+      "restore": "Restore original",
+      "restoring": "Restoring…",
+      "restoreTooltip": "Backed up {{time}} · {{summary}}",
+      "restoreAllCount": "Restore all ({{count}})",
+      "restoringAll": "Restoring all…",
+      "restoreAllConfirmTitle": "Restore {{count}} backed-up settings?",
+      "restoreAllConfirmBody": "This reverts the system configuration saved before one-click fix. Changes made manually afterward are replaced too.",
+      "restoreAllConfirm": "Restore now",
+      "restoreCancel": "Cancel",
+      "restoreDone": "Restored the original configuration for {{items}}.",
+      "restoreFailed": "Could not restore {{item}}. The backup is kept so you can retry.",
+      "restoreFailedGeneric": "Could not restore the original configuration: {{message}}"
     }
   }
 }

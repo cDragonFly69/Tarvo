@@ -1,0 +1,13 @@
+$ pnpm tc:web
+exit=0
+output:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+$ pnpm exec oxfmt --check <changed-text-files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 14ms on 56 files using 14 threads.
+exit=0
+$ pnpm exec oxlint --deny-warnings <changed-code-files>
+exit=0

@@ -1,0 +1,58 @@
+pnpm test (full repository Vitest suite)
+exit: 1
+
+ Test Files  32 failed | 1917 passed | 16 skipped (1965)
+      Tests  89 failed | 9968 passed | 79 skipped (10136)
+     Errors  4 errors
+   Duration  141.17s (tests 54%, import 25%, transform 18%, setup 2%, environment 1%)
+
+Failed test files (32):
+  config/scripts/desktop-distribution/macos/sign-mac-app.test.mjs
+  src/cli/automations/automation-watch-pr.test.ts
+  src/cli/runtime/profile/metadata.test.ts
+  src/main/ai-vault-search/indexing/session-search-root-aliases.test.ts
+  src/main/ai-vault-search/indexing/session-search-unchanged-reread.test.ts
+  src/main/ai-vault/scanners/cursor/session-scanner-cursor-acp-sessions.test.ts
+  src/main/bots/bot-run-turn-watch.test.ts
+  src/main/bots/bot-typed-in-tavro.test.ts
+  src/main/bots/sharing/bot-package-archive.test.ts
+  src/main/browser/routing/partitions/browser-route-identity.test.ts
+  src/main/code-workbench/code-server-process.test.ts
+  src/main/codex/history/shared-store/codex-account-history-links.test.ts
+  src/main/codex/trust/hooks/codex-hook-event-hash.test.ts
+  src/main/native-chat/agent-session-wire/publication/subscribers/agent-session-delta-prefix.test.ts
+  src/main/plugins/catalog/plugin-marketplace-team-policy.test.ts
+  src/main/plugins/installation/plugin-install-trust.test.ts
+  src/main/plugins/installation/plugin-install.test.ts
+  src/main/providers/shell-launch/windows/windows-interactive-login-spawn.test.ts
+  src/main/rate-limits/providers/cursor/cursor-auth.test.ts
+  src/main/runtime/push/push-host-proof-vector.test.ts
+  src/renderer/src/app-shell/chrome/AppShellLeftColumn.test.tsx
+  src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.test.tsx
+  src/renderer/src/components/native-chat/prompts/NativeChatStructuredQuestionCard.test.tsx
+  src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.test.tsx
+  src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.stop-check.test.tsx
+  src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.test.tsx
+  src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts
+  src/shared/agent-session/view/structured-agent-session-waiting-agent-mail.test.ts
+  src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts
+  src/shared/remote-runtime/e2ee/node/mobile-e2ee-v2-node-key-schedule.test.ts
+  src/shared/repository/appearance/repo-monogram.test.ts
+  tests/e2e/cross-version-wire/workspace-identity/cross-version-worktree-identity-downgrade.unit.test.ts
+
+Unhandled-error origins (1):
+  src/main/automations/automation-wake-settle.test.ts
+
+Representative errors:
+  Error: Cannot use test outside of the test runner. Run "bun test" to run tests.
+  Error: Cross-version harness could not resolve ref "v1.4.199" to a commit: Error: Command failed: git rev-parse v1.4.199^{commit}
+  Error: `Tooltip` must be used within `TooltipProvider`
+  Error: Could not verify that every Code server process exited.
+  Error: Rust multiplex request (tools-policy-ops/call) timed out after 120000 ms
+
+Changed files in merge diff:
+docs/milestones/OT-desktop.md
+docs/reports/2026-12-18-antigravity-agentrouter-direct.md
+src/main/antigravity/antigravity-agy-tavro-home-launch-env.test.ts
+src/main/cc-switch/cc-switch-antigravity-launch.test.ts
+src/main/cc-switch/cc-switch-antigravity-launch.ts

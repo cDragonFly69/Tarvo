@@ -1,0 +1,24 @@
+=== built app ===
+codesign_exit=0
+version: 1.4.217-local.1797512100716.78a094b912ea
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                          Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                     Mach-O 64-bit executable arm64
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: Mach-O 64-bit executable arm64
+tavro-rust capabilities:
+implemented=109 unique=109
+template manifest: /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/tavrod-template.json
+template targets: linux-x64-glibc, linux-arm64-glibc, darwin-arm64
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+packaged pg/mysql2:
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== packaged cloud deployment config (app.asar out/shared/product/tavro-cloud.json) ===
+authOrigin=https://auth.pipimoew.asia
+relayOrigin=https://relay.pipimoew.asia
+=== dist artifacts ===
+drwxr-xr-x@ 3 dragonfly  staff         96 Dec 17 20:55 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app
+-rw-r--r--@ 1 dragonfly  staff  599534768 Dec 17 20:56 dist/Tavro-1.4.217-local.1797512100716.78a094b912ea-arm64-mac.zip
+-rw-r--r--@ 1 dragonfly  staff  590949874 Dec 17 20:56 dist/Tavro-macos-arm64.dmg
+=== installed /Applications/Tavro.app untouched ===
+MD5 (/Applications/Tavro.app/Contents/Info.plist) = 36a96d659c1993a23548d58dfc7d590e
+installed version: 1.4.217-local.1797506564549.91a3d09a88a2

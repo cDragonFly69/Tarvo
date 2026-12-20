@@ -19,7 +19,7 @@ import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
 import { getMainHttpClient } from '../../network/http-client'
 import { openToolDatabase } from '../tavro-tool-db'
 import { ChatTranslationService } from './chat-translation-service'
-import { readCompletedTranslationReply } from './translation-journal-read'
+import { readCompletedTranslationReply, waitForTranslationReply } from './translation-journal-read'
 import { translationProtocolForCcSwitch } from './translation-cc-switch-protocol'
 import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
 import { assertTavroToolAdmission, registerTavroToolShutdown } from '../tavro-tool-shutdown'
@@ -141,7 +141,7 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   handle('incoming', async (event, raw): Promise<TranslationResult> => {
     const input = incomingTranslationRequest.parse(raw)
     const translation = await service()
-    const text = await readCompletedTranslationReply(input)
+    const text = await waitForTranslationReply(input)
     if (!text) {
       return { state: 'not-completed' }
     }

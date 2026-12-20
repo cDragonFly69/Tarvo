@@ -1,0 +1,11 @@
+== tcodeTheme
+  --tcode-surface => 1 /out/renderer/assets/CodeModeHost-CbjMLflP.js
+  data-tcode-theme-kind => 1 /out/renderer/assets/CodeModeHost-CbjMLflP.js
+== thinkingOrbs
+  data-thinking-orbit => 1 /out/renderer/assets/integration-status-pill--K8mdLyz.js
+  data-thinking-orb => 1 /out/renderer/assets/integration-status-pill--K8mdLyz.js
+== effortFix
+  native-chat-effort-descriptors => 0 
+  effortCandidateValue => 0 
+  matchEffortChoice => 0 
+  resolveEffortChoice => 0 

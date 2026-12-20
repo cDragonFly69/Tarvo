@@ -1,0 +1,17 @@
+profile=/tmp/tavro-dsh-purge-verify.kzZGg4
+launched_pid=94337
+alive_after_10s=yes
+pid_version_check:
+94337   00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-dsh-purge-verify.kzZGg4
+graceful_exit=yes
+=== launch log (filtered first 12 lines) ===
+(node:94337) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Tavro --trace-warnings ...` to show where the warning was created)
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[updater] macos_installer_scheduling_configured {"processType":"Interactive"}
+(node:94337) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[parcel-watcher-process] [tavro-rust file-watch] watcher fd budget exhausted before watching file /Users/dragonfly/codeproject/Tavro/out/web/assets/jinja-Dbv11rPB.js; emitting overflow refresh
+[pty:history] worktreeId=34d46e73-2947-48ca-a425-84014c9434d2::/Users/dragonfly shell=zsh histFile=/private/tmp/tavro-dsh-purge-verify.kzZGg4/terminal-history/2bd29cf2b0df3a7c/zsh_history fishSession=none
+[agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[updater] release feed deferred: current=1.4.217-local.1797674650609.c32503cef53e includePrerelease=true; newest release assets are not ready
+[updater] benign check failure: Latest release artifacts are not ready

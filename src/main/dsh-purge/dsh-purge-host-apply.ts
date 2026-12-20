@@ -13,11 +13,22 @@ import { assertHarnessBundle } from './dsh-purge-gate'
  */
 type PatchRow = { status: string }
 
+type AsarIdentity = { size: number; mtimeMs: number }
+
+type SealedHandoff = {
+  asar?: string
+  archive?: AsarIdentity | null
+}
+
 type DshPurgeCore = {
   resolveOfficialAiBase(
     aiBase: string | null,
     options: { forApply?: boolean }
-  ): Promise<{ aiBase: string | null }>
+  ): Promise<{ aiBase: string | null; handoff?: SealedHandoff | null; extracted?: boolean }>
+  writeUnpackedAsarStamp(identity: AsarIdentity): void
+  scheduleSealedDesktopRestart(
+    handoff: SealedHandoff
+  ): { renamed?: boolean; pending?: boolean } | undefined
   backupAll(aiBase: string): Promise<void>
   applyPatches(
     aiBase: string,
@@ -25,7 +36,6 @@ type DshPurgeCore = {
     options?: { preserveClientBundles?: boolean; forApply?: boolean }
   ): Promise<PatchRow[]>
   revertAll(aiBase: string): Promise<{ reverted?: string[]; errors?: unknown[] }>
-  restartSealedDesktopIfNeeded(input?: Record<string, never>): { needed: boolean }
   hostCleanMarkersPresent(aiBase: string): boolean
   ALL_PATCHES: readonly unknown[]
 }
@@ -36,17 +46,27 @@ async function importCore(pkgRoot: string): Promise<DshPurgeCore> {
   return loaded
 }
 
-/** 插件按 process.env.DSH_DESKTOP_INSTALL 找 bundle；给完就还回去，别污染主进程环境。 */
-async function withDesktopInstall<T>(bundle: string, run: () => Promise<T>): Promise<T> {
-  const previous = process.env.DSH_DESKTOP_INSTALL
+/**
+ * 插件看 DSH_SURFACE 判断走桌面还是 web；在 Tavro 主进程里 execPath/resourcesPath 都是 Tavro 自己的，
+ * 不显式给桌面面，resolveOfficialAiBase 会直接返回空宿主根。两个变量一起给，给完还原。
+ */
+async function withDesktopHostEnv<T>(bundle: string, run: () => Promise<T>): Promise<T> {
+  const previousInstall = process.env.DSH_DESKTOP_INSTALL
+  const previousSurface = process.env.DSH_SURFACE
   process.env.DSH_DESKTOP_INSTALL = bundle
+  process.env.DSH_SURFACE = 'desktop'
   try {
     return await run()
   } finally {
-    if (previous === undefined) {
+    if (previousInstall === undefined) {
       delete process.env.DSH_DESKTOP_INSTALL
     } else {
-      process.env.DSH_DESKTOP_INSTALL = previous
+      process.env.DSH_DESKTOP_INSTALL = previousInstall
+    }
+    if (previousSurface === undefined) {
+      delete process.env.DSH_SURFACE
+    } else {
+      process.env.DSH_SURFACE = previousSurface
     }
   }
 }
@@ -84,8 +104,18 @@ export async function applyDshPurgeToHarness(
     path.join(bundle, 'Contents', 'Resources', 'app', 'dsh', 'node_modules', '@deepseek-ai')
   )
   const core = await importCore(pkgRoot)
-  return withDesktopInstall(bundle, async () => {
-    const opened = await core.resolveOfficialAiBase(null, { forApply: true })
+  return withDesktopHostEnv(bundle, async () => {
+    const unpackedAiBase = path.join(
+      bundle,
+      'Contents',
+      'Resources',
+      'app',
+      'dsh',
+      'node_modules',
+      '@deepseek-ai'
+    )
+    // 封包时插件自己解包；已解开（asar 已挪走）时原样返回这个根，再点一次不出错。
+    const opened = await core.resolveOfficialAiBase(unpackedAiBase, { forApply: true })
     const aiBase = opened.aiBase
     if (!aiBase) {
       return { ok: false, output: '解包后仍拿不到宿主根，未写入任何补丁。' }
@@ -93,6 +123,9 @@ export async function applyDshPurgeToHarness(
     // 解包结果必须还落在同一个 bundle，否则说明定位被别的树顶替了。
     await assertHarnessBundle(aiBase)
     const launcherRestoredEarly = await restoreLauncherMode(bundle)
+    if (opened.extracted && opened.handoff?.archive) {
+      core.writeUnpackedAsarStamp(opened.handoff.archive)
+    }
     await core.backupAll(aiBase)
     const report = await core.applyPatches(aiBase, core.ALL_PATCHES, {
       preserveClientBundles: false,
@@ -106,7 +139,16 @@ export async function applyDshPurgeToHarness(
      * 不以 hostCleanMarkersPresent 判定成败：它只认 dsh-system-prompt 里一处旧文案，
      * 宿主升版后那处文案消失，这个启发式就会假阴性，而补丁其实已经齐了。
      */
-    const ok = blocking === 0 && launcherRestored
+    const patchesWritten = blocking === 0 && launcherRestored
+    // 封包还在时 Electron 与 CLI 仍先读 app.asar；补丁写进 resources/app 后必须把归档挪开才对下一次启动生效。
+    const swapped =
+      patchesWritten && opened.handoff?.asar
+        ? core.scheduleSealedDesktopRestart(opened.handoff)
+        : undefined
+    const asarMoved = opened.handoff?.asar
+      ? swapped?.renamed === true || swapped?.pending === true
+      : true
+    const ok = patchesWritten && asarMoved
     return {
       ok,
       output: [
@@ -114,6 +156,7 @@ export async function applyDshPurgeToHarness(
         countByStatus(report),
         `markersWritten: ${core.hostCleanMarkersPresent(aiBase)}`,
         `launcherExecutable: ${launcherRestored}`,
+        `asarMoved: ${asarMoved}${swapped?.pending === true ? ' (pending)' : ''}`,
         ok
           ? '补丁已写入；下次 spawn 生效（Tavro 重开会话即可）。'
           : '有补丁没写进去，宿主状态未确认。'
@@ -137,7 +180,7 @@ export async function revertDshPurgeOnHarness(
   )
   await assertHarnessBundle(aiBase)
   const core = await importCore(pkgRoot)
-  return withDesktopInstall(bundle, async () => {
+  return withDesktopHostEnv(bundle, async () => {
     const result = await core.revertAll(aiBase)
     const reverted = result.reverted?.length ?? 0
     const failed = result.errors?.length ?? 0

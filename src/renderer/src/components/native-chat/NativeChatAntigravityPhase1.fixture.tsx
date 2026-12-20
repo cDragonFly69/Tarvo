@@ -171,3 +171,22 @@ export const phase1 = defineFixture({
   width: 760,
   render: () => <AntigravityPhase1Showcase />
 })
+
+const proseWithFilePaths = `I traced it to [\`src/renderer/src/components/native-chat/translation/NativeChatReplyTranslation.tsx\`](file:///repo/src/renderer/src/components/native-chat/translation/NativeChatReplyTranslation.tsx):
+
+- The reply translation starts as soon as the message's controls appear (\`showControls\` in \`NativeChatAssistantMessageRow.tsx:92\`).
+- On the main-process side, \`readCompletedTranslationReply\` ([\`src/main/tavro-tools/translation/translation-journal-read.ts\`](file:///repo/src/main/tavro-tools/translation/translation-journal-read.ts)) refuses to translate unless three things are true.`
+
+export const filePathsInProse = defineFixture({
+  width: 640,
+  render: () => (
+    <div
+      className="native-chat-appearance bg-background p-6 text-chat-foreground"
+      data-native-chat-agent="antigravity"
+    >
+      <NativeChatAgentContext.Provider value="antigravity">
+        <NativeChatMarkdown variant="document" className="text-sm" content={proseWithFilePaths} />
+      </NativeChatAgentContext.Provider>
+    </div>
+  )
+})

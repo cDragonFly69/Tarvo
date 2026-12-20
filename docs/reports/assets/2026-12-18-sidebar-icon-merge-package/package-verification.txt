@@ -1,0 +1,34 @@
+=== before install ===
+1.4.217-local.1797517751177.aeb17229d930
+fca8ca101421e4a7780b33c037cb145142f32eb20aeab059e68311fea72fa788  /Applications/Tavro.app/Contents/Info.plist
+=== old process (must survive) ===
+none running
+=== copy to staging ===
+ditto_exit=0
+staging_codesign_exit=0
+staging_version=1.4.217-local.1797576272881.6d007f527eca
+=== atomic swap ===
+mv_old_exit=0
+mv_new_exit=0
+=== verify installed ===
+installed_codesign_exit=0
+installed_version=1.4.217-local.1797576272881.6d007f527eca
+built_version=1.4.217-local.1797576272881.6d007f527eca
+installed_rust=implemented=109 unique=109
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+installed_template_exit=0
+/Applications/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Applications/Tavro.app/Contents/Resources/node_modules/pg/package.json
+authOrigin=https://auth.pipimoew.asia relayOrigin=https://relay.pipimoew.asia
+installed_avatar_size18=true installed_avatar_transparent=true installed_old_card=false
+=== old process survived ===
+none running
+=== cleanup old backup ===
+rm_old_exit=0
+ls: /Applications/.Tavro.app.sidebar-icon-staging: No such file or directory
+ls: /Applications/Tavro.app.sidebar-icon-old: No such file or directory
+/Applications/Tavro.app
+/Applications/Tavro.app
+=== clarification after install ===
+existing old-version main process PID 59408 (started 13:38:10, old package 1.4.217-local.1797517751177.aeb17229d930) was still running throughout the atomic swap and was not killed.
+first launch attempt of new installed binary exited via single-instance handoff to PID 59408; isolated-profile launch (--user-data-dir temp) stayed alive 10s and terminated cleanly (see installed-launch-isolated.txt).

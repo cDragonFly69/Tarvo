@@ -1,0 +1,22 @@
+$ pnpm tc:web
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+EXIT=0
+
+$ oxlint --deny-warnings <changed ts/tsx>
+EXIT=0
+
+$ oxfmt --check <changed files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 10ms on 11 files using 14 threads.
+EXIT=0
+
+$ node config/scripts/web-build/execution/run-vite-web-build.mjs
+out/web/assets/integration-status-pill-D5fSbvnn.js                                   2,169.00 kB
+out/web/assets/Settings-67QpNo_k.js                                                  2,271.41 kB
+out/web/assets/App-BdRi_wd7.js                                                       2,967.49 kB
+out/web/assets/workers-dglP9obp.js                                                   3,616.93 kB
+
+✓ built in 6.36s
+EXIT=0

@@ -96,9 +96,9 @@
         "passTitle": "Alle Prüfungen bestanden",
         "passBody": "KI-Verbindung · Erreichbar"
       },
-      "oneClickFix": "Änderungen prüfen oder zurücksetzen",
+      "oneClickFix": "Reparieren",
       "fixing": "Reparatur läuft…",
-      "fixCancelled": "Administratorfreigabe abgebrochen. Gespeicherte Einstellungen vor dem nächsten Versuch prüfen.",
+      "fixCancelled": "Reparieren · Prüfung unvollständig. Einstellungen prüfen und erneut versuchen.",
       "restartHint": "Die neue Systemsprache wird beim nächsten Öffnen anderer Apps übernommen.",
       "action": {
         "openNetwork": "Netzwerk",
@@ -146,7 +146,19 @@
       },
       "copy": "Bericht kopieren",
       "copied": "Kopiert",
-      "copyFailed": "Kopieren fehlgeschlagen"
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "restore": "Original wiederherstellen",
+      "restoring": "Wird wiederhergestellt…",
+      "restoreTooltip": "Gesichert am {{time}} · {{summary}}",
+      "restoreAllCount": "Alle wiederherstellen ({{count}})",
+      "restoringAll": "Alle werden wiederhergestellt…",
+      "restoreAllConfirmTitle": "{{count}} gesicherte Einstellungen wiederherstellen?",
+      "restoreAllConfirmBody": "Dadurch wird die vor der Ein-Klick-Reparatur gesicherte Systemkonfiguration wiederhergestellt. Später manuell geänderte Einstellungen werden ebenfalls ersetzt.",
+      "restoreAllConfirm": "Jetzt wiederherstellen",
+      "restoreCancel": "Abbrechen",
+      "restoreDone": "Die ursprüngliche Konfiguration für {{items}} wurde wiederhergestellt.",
+      "restoreFailed": "{{item}} konnte nicht wiederhergestellt werden. Die Sicherung bleibt erhalten, damit du es erneut versuchen kannst.",
+      "restoreFailedGeneric": "Die ursprüngliche Konfiguration konnte nicht wiederhergestellt werden: {{message}}"
     }
   },
   "agentLaunch": {
@@ -2283,6 +2295,24 @@
       "updateCenterDescription": "Nach Aktualisierungen für Tavro und Agenten-CLIs suchen.",
       "diagnostics": "Datenschutz & lokale Diagnose",
       "diagnosticsDescription": "Lokale Diagnosedateien exportieren und Datenschutzhinweise prüfen."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Kontingentwechsel für Worker",
+        "description": "Was Tavro tut, wenn ein Worker sein Kontingentlimit erreicht.",
+        "smartLabel": "Smart (empfohlen)",
+        "autoLabel": "Immer automatisch wechseln",
+        "askLabel": "Immer fragen",
+        "smartDescription": "Wechselt automatisch zu einem anderen Konto derselben Engine, solange eins Kontingent hat. Engine-übergreifende Wechsel fragen zuerst.",
+        "autoDescription": "Wechselt automatisch zuerst zur gleichen Engine, dann zu jeder anderen verfügbaren Route. Fragt nur, wenn nichts verfügbar ist.",
+        "askDescription": "Pausiert den Worker immer und lässt dich Anbieter, Konto, Modell und Denkstufe wählen.",
+        "keywordQuota": "kontingent",
+        "keywordLimit": "limit",
+        "keywordSwitch": "wechsel",
+        "keywordHandover": "übergabe",
+        "keywordAccount": "konto",
+        "keywordPolicy": "richtlinie"
+      }
     }
   },
   "menu": {
@@ -25174,7 +25204,8 @@
     "cancel": "Abbrechen",
     "unassigned": "Nicht zugewiesen",
     "copy": "Kopieren",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "close": "Schließen"
   },
   "terminal": {
     "recentImages": {
@@ -28342,6 +28373,49 @@
         "failed": "Übergabe nach Fehler",
         "superseded": "Ersetzt"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Blockierte Aufgabe: {{task}}",
+      "cancel": "Nicht jetzt",
+      "chooseEffort": "3. Denkstufe",
+      "confirmedText": "Gewechselt zu {{config}}. Der Bot setzt die Aufgabe fort.",
+      "continuesIn": "Fortsetzung in {{time}}",
+      "dispatching": "Wird dispatchet…",
+      "effort": "Denkstufe",
+      "item": "Eintrag {{number}}",
+      "loadingProviders": "Anbieter werden geladen…",
+      "model": "Modell",
+      "originalConfig": "Originalkonfiguration:",
+      "preview": "Wird dispatcht an:",
+      "remaining": "Übrig: {{quota}}",
+      "resetsIn": "Zurücksetzung in {{time}}",
+      "running": "Läuft",
+      "waiting": "Braucht dich"
+    },
+    "quotaSwitch": {
+      "account": "Konto / API-Anbieter",
+      "card": "Kontingentwechsel für {{task}}",
+      "confirmHandover": "Übergabe bestätigen",
+      "confirmedTitle": "Übergeben und gestartet",
+      "exhausted": "Kontingent erreicht",
+      "freeSection": "Andere Route wählen",
+      "freeToggle": "Anderen Anbieter / Account / Modell wählen…",
+      "modelPlaceholder": "Modell-ID",
+      "noQuickCandidates": "Kein einsatzbereites Ersatzkonto gemeldet. Wähle unten Anbieter, Konto, Modell und Denkstufe.",
+      "provider": "Anbieter",
+      "quickAction": "Zu {{config}} wechseln",
+      "quickSection": "Empfohlene Wechsel",
+      "quickTitle": "Schnellempfehlungen",
+      "stopConfirmed": "Die pausierte Aufgabe wurde gestoppt und geschlossen.",
+      "stopTask": "Aufgabe stoppen",
+      "stopped": "Gestoppt",
+      "systemDefault": "Systemstandard",
+      "title": "Kontingent von {{agent}} erreicht · Wechsel wählen",
+      "waitConfirmed": "Automatische Fortsetzung ist aktiv. Die Aufgabe läuft nach dem Reset weiter.",
+      "waitForReset": "Auf Reset warten und fortsetzen",
+      "waitingForReset": "Wartet auf Reset",
+      "worker": "Worker",
+      "waitUnavailable": "Die automatische Fortsetzung konnte für diesen Worker nicht geplant werden. Aktiviere sie im Chat, sobald die Rücksetzzeit bekannt ist."
     }
   },
   "plugins": {

@@ -39,6 +39,7 @@ export function tavrodProfilePreflightCommand(
   host: RemoteHostPlatform,
   directory: string,
   nonce: string,
+  remoteHome: string,
   probeDaemonsUnder?: string
 ): string {
   assertPosixTavrodHost(host)
@@ -47,6 +48,8 @@ export function tavrodProfilePreflightCommand(
     joinRemotePath(host, directory, TAVROD_NODE_RUNTIME_MARKER_FILENAME)
   )
   const launch = [
+    // Match production launch: SSH can leave HOME pointing at a nonexistent NAS directory.
+    `HOME=${quotePosixShell(remoteHome)}`,
     'TAVRO_BACKGROUND_LAUNCH=1',
     '"$tavrod_runtime"',
     '"$tavrod_entry"',
@@ -62,6 +65,7 @@ export async function preflightInstalledTavrod(options: {
   conn: TavrodHostTransport
   host: RemoteHostPlatform
   remoteInstallDir: string
+  remoteHome: string
   probeDaemonsUnder?: string
   fullVersion: string
   signal?: AbortSignal
@@ -73,6 +77,7 @@ export async function preflightInstalledTavrod(options: {
         options.host,
         options.remoteInstallDir,
         nonce,
+        options.remoteHome,
         options.probeDaemonsUnder
       )
   const output = await execPreflightCommand(options.conn, command, {
@@ -80,7 +85,12 @@ export async function preflightInstalledTavrod(options: {
     timeoutMs: TAVROD_PROFILE_PREFLIGHT_TIMEOUT_MS,
     wrapCommand: !isWindowsRemoteHost(options.host)
   })
-  return parseTavrodProfilePreflight(output, nonce, TAVROD_NODE_RUNTIME_IDENTITY, options.fullVersion)
+  return parseTavrodProfilePreflight(
+    output,
+    nonce,
+    TAVROD_NODE_RUNTIME_IDENTITY,
+    options.fullVersion
+  )
 }
 
 async function execPreflightCommand(

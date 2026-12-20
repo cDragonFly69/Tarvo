@@ -2507,6 +2507,24 @@
       "updateCenterDescription": "检查 Tavro 桌面应用和智能体 CLI 更新。",
       "diagnostics": "隐私与本地诊断",
       "diagnosticsDescription": "导出本地诊断文件并查看隐私说明。"
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "工作者额度切换",
+        "description": "当工作者触达额度上限时 Tavro 的处理方式。",
+        "smartLabel": "智能切换（推荐）",
+        "autoLabel": "总是自动切换",
+        "askLabel": "总是提醒我选",
+        "smartDescription": "同引擎还有可用余量的备用账号时自动交接；需要跨引擎切换时先询问你。",
+        "autoDescription": "优先自动切换到同引擎备用账号，其次切换到任意可用路由；全部不可用时再询问你。",
+        "askDescription": "每次都暂停工作者，由你选择提供商、账号、模型和思考等级后再交接。",
+        "keywordQuota": "额度",
+        "keywordLimit": "上限",
+        "keywordSwitch": "切换",
+        "keywordHandover": "交接",
+        "keywordAccount": "账号",
+        "keywordPolicy": "策略"
+      }
     }
   },
   "menu": {
@@ -26143,7 +26161,8 @@
     "cancel": "取消",
     "unassigned": "未分配",
     "copy": "复制",
-    "delete": "删除"
+    "delete": "删除",
+    "close": "关闭"
   },
   "fileExplorer": {
     "root": {
@@ -32030,6 +32049,49 @@
         "failed": "失败交接",
         "superseded": "已由新会话接替"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "受阻任务：{{task}}",
+      "cancel": "暂不处理",
+      "chooseEffort": "3. 思考等级",
+      "confirmedText": "已切换至 {{config}}，机器人正在继续任务。",
+      "continuesIn": "{{time}} 后继续",
+      "dispatching": "正在派发…",
+      "effort": "思考等级",
+      "item": "事项 {{number}}",
+      "loadingProviders": "正在加载提供商…",
+      "model": "模型",
+      "originalConfig": "原配置：",
+      "preview": "将派发至：",
+      "remaining": "剩余：{{quota}}",
+      "resetsIn": "{{time}} 后重置",
+      "running": "运行中",
+      "waiting": "需要你"
+    },
+    "quotaSwitch": {
+      "account": "账号 / API 提供商",
+      "card": "{{task}} 的额度切换",
+      "confirmHandover": "确认交接",
+      "confirmedTitle": "已交接并开始运行",
+      "exhausted": "额度已用尽",
+      "freeSection": "选择其他路由",
+      "freeToggle": "选择其他提供商 / 账号 / 模型…",
+      "modelPlaceholder": "模型 ID",
+      "noQuickCandidates": "暂时没有报告可用的备用账号，请在下方自由选择任意提供商、账号、模型和思考等级。",
+      "provider": "提供商",
+      "quickAction": "切换到 {{config}}",
+      "quickSection": "推荐切换",
+      "quickTitle": "快捷推荐",
+      "stopConfirmed": "已停止并关闭当前暂停的任务。",
+      "stopTask": "停止任务",
+      "stopped": "已停止",
+      "systemDefault": "系统默认",
+      "title": "{{agent}} 额度已达上限，请选择切换方式",
+      "waitConfirmed": "已开启重置后自动续跑，额度重置后任务会继续。",
+      "waitForReset": "等待额度重置后自动续跑",
+      "waitingForReset": "等待重置",
+      "worker": "工作者",
+      "waitUnavailable": "无法为这个工作者安排自动续跑，请在聊天中额度重置时间明确后开启。"
     }
   },
   "speechModelUpdate": {
@@ -32543,15 +32605,15 @@
         "mainlandChinaTitle": "检测到中国大陆信息",
         "mainlandChinaBody": "涉及项目：{{items}}。网络或系统设置中出现中国大陆信息可能触发 AI 服务风控。",
         "warningTitle": "检测到环境或连通性异常",
-        "warningBody": "部分检测项未通过，请点击“预览或还原修改”或按下方指引调整。",
+        "warningBody": "部分检测项未通过，请点击“一键修复”或按下方指引调整。",
         "partialTitle": "部分检测项未能完成",
         "partialBody": "部分项目无法获取检测结果，请按下方指引检查后重新检测。",
         "passTitle": "全部检测通过",
         "passBody": "未发现中国大陆信息，AI 接口连通正常，且本机设置与代理 IP 一致。"
       },
-      "oneClickFix": "预览或还原修改",
+      "oneClickFix": "一键修复",
       "fixing": "正在修复…",
-      "fixCancelled": "已取消管理员授权。请核对已保存的设置后重试。",
+      "fixCancelled": "已取消管理员授权，未能自动修改系统时区。请再次点击“一键修复”或前往系统设置手动修改。",
       "restartHint": "系统首选语言已更新，电脑上其他应用将在下次打开时生效。",
       "action": {
         "openNetwork": "打开网络设置",
@@ -32567,15 +32629,15 @@
         "proxyDatacenterIp": "万人共用的云机房 IP 封号风险较高，建议绑定静态住宅 ISP 节点（或在网络设置中为 Claude 指定固定单节点专用代理端口）。",
         "proxyUnreachable": "暂时无法识别代理 IP 所在地（可能是检测服务暂时不可用）。这不会阻止正常联网，可点击“重新检测”或直接继续进入。",
         "locationMac": "请打开“系统设置 → 隐私与安全性 → 定位服务”，关闭定位服务后点击“重新检测”。",
-        "locationWin": "打开“Windows 设置 → 隐私和安全性 → 位置”并关闭定位服务。",
-        "locationLinux": "在“系统设置 → 隐私”中关闭定位服务。",
+        "locationWin": "请点击上方“一键修复”，或打开“Windows 设置 → 隐私和安全性 → 位置”并关闭定位服务。",
+        "locationLinux": "请点击上方“一键修复”，或在“系统设置 → 隐私”中关闭定位服务。",
         "locationGeoMismatch": "请关闭本机定位服务，避免本机坐标与代理 IP 所在地冲突，完成后点击“重新检测”。",
         "clockSkew": "请打开系统“日期与时间”设置并开启自动网络对时（NTP），确保系统时间准确后点击“重新检测”。",
-        "timezoneAuto": "可点击“预览或还原修改”，确认后将电脑时区设为 {{timezone}}（可能需要管理员授权），或前往“日期与时间”手动修改。",
+        "timezoneAuto": "可点击“一键修复”自动将电脑时区设为 {{timezone}}（可能需要管理员授权），或前往“日期与时间”手动修改。",
         "timezoneManual": "请先连接非中国大陆的代理 IP，或前往“日期与时间”将时区修改为与代理 IP 一致的非中国大陆时区。",
-        "regionAuto": "可点击“预览或还原修改”，确认后将电脑地区设为 {{region}}，或前往“语言与地区”手动修改。",
+        "regionAuto": "可点击“一键修复”自动将电脑地区设为 {{region}}，或前往“语言与地区”手动修改。",
         "regionManual": "请先连接非中国大陆的代理 IP，或前往“语言与地区”将地区修改为与代理 IP 一致的地区。",
-        "languageAuto": "可点击“预览或还原修改”，确认后将系统首选语言设为 {{language}}，或在“语言与地区”中将其移至首选语言首位。",
+        "languageAuto": "可点击“一键修复”自动将系统首选语言设为 {{language}}，或在“语言与地区”中将其移至首选语言首位。",
         "languageWinTarget": "请打开“Windows 设置 → 时间和语言 → 语言和区域”，将 Windows 显示语言设为 {{language}}，注销重新登录后再次检测。",
         "languageManual": "请先连接非中国大陆的代理 IP，或前往系统语言设置将首选语言调整为代理 IP 当地语言。",
         "externalClaudeDesktop": "使用 Tavro 期间建议退出独立运行的官方 Claude 桌面客户端，避免其后台请求绕过 Tavro 代理导致出口 IP 冲突。",
@@ -32599,7 +32661,19 @@
       },
       "copy": "复制报告",
       "copied": "已复制",
-      "copyFailed": "复制失败"
+      "copyFailed": "复制失败",
+      "restore": "恢复原配置",
+      "restoring": "正在恢复…",
+      "restoreTooltip": "备份于 {{time}} · {{summary}}",
+      "restoreAllCount": "一键恢复全部 ({{count}})",
+      "restoringAll": "正在全部恢复…",
+      "restoreAllConfirmTitle": "确认恢复 {{count}} 项已备份的配置？",
+      "restoreAllConfirmBody": "这会还原一键修复前保存的系统配置，之后手动修改的同类设置也会被替换。",
+      "restoreAllConfirm": "确认恢复",
+      "restoreCancel": "取消",
+      "restoreDone": "已恢复 {{items}} 的原始配置。",
+      "restoreFailed": "无法恢复 {{item}}，备份已保留，可重试。",
+      "restoreFailedGeneric": "恢复原配置失败：{{message}}"
     }
   }
 }
