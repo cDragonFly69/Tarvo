@@ -17,6 +17,34 @@ const MAX_PENDING = 32
 const MAX_REQUEST_BYTES = 16 * 1024 * 1024
 const MAX_FRAME_BYTES = 193 * 1024 * 1024
 const REQUEST_TIMEOUT_MS = 60_000
+const INVALID_PARAMS_CODE = -32602
+
+function createValidationError(message: string): RustKnowledgeRuntimeError {
+  return Object.assign(new Error(message), { code: INVALID_PARAMS_CODE })
+}
+
+function assertWellFormedUnicode(value: unknown): void {
+  if (typeof value === 'string') {
+    if (!value.isWellFormed()) {
+      throw createValidationError('知识输入包含无效的孤立 UTF-16 代理项。')
+    }
+    return
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      assertWellFormedUnicode(item)
+    }
+    return
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) {
+      if (!key.isWellFormed()) {
+        throw createValidationError('知识输入包含无效的孤立 UTF-16 代理项。')
+      }
+      assertWellFormedUnicode(entry)
+    }
+  }
+}
 
 type PendingRequest = {
   method: KnowledgeRpcMethod
@@ -67,7 +95,12 @@ export class RustKnowledgeRuntime {
     database: string
     spawnProcess?: PipedProcessSpawner
   }) {
-    if (!isAbsolute(options.executable) || !isAbsolute(options.database)) {
+    if (
+      !options.executable.isWellFormed() ||
+      !options.database.isWellFormed() ||
+      !isAbsolute(options.executable) ||
+      !isAbsolute(options.database)
+    ) {
       throw new Error('Rust executable and knowledge database must have absolute paths.')
     }
     this.child = (options.spawnProcess ?? spawnProcess)({
@@ -104,6 +137,11 @@ export class RustKnowledgeRuntime {
     }
     if (this.pending.size >= MAX_PENDING) {
       return Promise.reject(new Error('Rust knowledge request queue is full.'))
+    }
+    try {
+      assertWellFormedUnicode(params)
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)))
     }
     const id = String(++this.sequence)
     const frame = `${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`

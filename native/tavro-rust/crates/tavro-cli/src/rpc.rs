@@ -167,3 +167,24 @@ pub fn serve(database: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::respond;
+    use serde_json::Value;
+    use tavro_knowledge::KnowledgeStore;
+
+    #[test]
+    fn lone_surrogate_json_rpc_frame_returns_parse_error_and_store_stays_healthy() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = KnowledgeStore::open(dir.path().join("knowledge.sqlite")).unwrap();
+        let bad = br#"{"jsonrpc":"2.0","id":"1","method":"knowledge.search","params":{"query":"\ud800"}}"#;
+        let err_reply: Value = serde_json::from_str(&respond(&mut store, bad)).unwrap();
+        assert_eq!(err_reply["error"]["code"], -32700);
+
+        let good = br#"{"jsonrpc":"2.0","id":"2","method":"knowledge.search","params":{"query":""}}"#;
+        let ok_reply: Value = serde_json::from_str(&respond(&mut store, good)).unwrap();
+        assert_eq!(ok_reply["id"], "2");
+        assert_eq!(ok_reply["result"]["total"], 0);
+    }
+}

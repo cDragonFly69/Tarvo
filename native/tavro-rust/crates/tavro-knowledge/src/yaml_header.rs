@@ -40,8 +40,80 @@ fn scalar_kind(handle: &str, suffix: &str) -> Option<String> {
     matches!(kind, "int" | "float" | "bool" | "null").then(|| kind.to_owned())
 }
 
+fn is_unsupported_yaml_extension_tag(handle: &str, suffix: &str) -> bool {
+    let kind = if handle == "!!" {
+        Some(suffix)
+    } else if handle.is_empty() {
+        suffix.strip_prefix("tag:yaml.org,2002:")
+    } else {
+        None
+    };
+    matches!(
+        kind,
+        Some("timestamp" | "binary" | "set" | "omap" | "pairs")
+    )
+}
+
+fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
+    if let Some(hex) = value.strip_prefix("0x") {
+        if u64::from_str_radix(hex, 16).is_ok() {
+            return None;
+        }
+        let mut number = 0.0_f64;
+        for byte in hex.bytes() {
+            let digit = match byte {
+                b'0'..=b'9' => (byte - b'0') as f64,
+                b'a'..=b'f' => (byte - b'a' + 10) as f64,
+                b'A'..=b'F' => (byte - b'A' + 10) as f64,
+                _ => return None,
+            };
+            number = number * 16.0 + digit;
+        }
+        return Some(if number.is_finite() {
+            format!("{number:e}")
+        } else {
+            ".inf".to_owned()
+        });
+    }
+    if let Some(octal) = value.strip_prefix("0o") {
+        if u64::from_str_radix(octal, 8).is_ok() {
+            return None;
+        }
+        let mut number = 0.0_f64;
+        for byte in octal.bytes() {
+            number = number * 8.0 + (byte - b'0') as f64;
+        }
+        return Some(if number.is_finite() {
+            format!("{number:e}")
+        } else {
+            ".inf".to_owned()
+        });
+    }
+    let digits = value.trim_start_matches(['+', '-']);
+    let trimmed = digits.trim_start_matches('0');
+    let normalized = if trimmed.is_empty() {
+        "0".to_owned()
+    } else if value.starts_with('-') {
+        format!("-{trimmed}")
+    } else {
+        trimmed.to_owned()
+    };
+    if normalized.parse::<i64>().is_ok() || normalized.parse::<u64>().is_ok() {
+        return None;
+    }
+    let number: f64 = normalized.parse().unwrap_or(f64::INFINITY);
+    Some(if number.is_finite() {
+        format!("{number:e}")
+    } else if value.starts_with('-') {
+        "-.inf".to_owned()
+    } else {
+        ".inf".to_owned()
+    })
+}
+
 // The legacy YAML core schema treats unknown tagged scalars as strings, including numbers.
 pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
+    let header_chars: Vec<char> = header.chars().collect();
     let offsets: Vec<_> = header
         .char_indices()
         .map(|(offset, _)| offset)
@@ -49,16 +121,20 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
         .collect();
     let lines: Vec<_> = std::iter::once(0)
         .chain(
-            header
-                .chars()
+            header_chars
+                .iter()
                 .enumerate()
                 .filter_map(|(index, c)| matches!(c, '\r' | '\n').then_some(index + 1)),
         )
         .collect();
     let mut scanner = Scanner::new(header.chars());
+    let tokens: Vec<_> = scanner.by_ref().collect();
+    if let Some(error) = scanner.get_error() {
+        return Err(invalid(format!("YAML 数据无效：{error}")));
+    }
     let mut edits = Vec::new();
     let mut tag = None;
-    for token in scanner.by_ref() {
+    for (token_index, token) in tokens.iter().enumerate() {
         // yaml-rust2 counts block-scalar UTF-8 bytes in index(); line/column stays usable afterward.
         let start = || {
             lines
@@ -67,22 +143,28 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
                 .filter(|index| *index < offsets.len())
                 .ok_or_else(|| invalid("YAML 标记位置超出原文。"))
         };
-        match token.1 {
+        match &token.1 {
             TokenType::Alias(_) => return Err(invalid("知识卡片 YAML 头不允许别名。")),
             TokenType::Tag(handle, suffix) => {
+                if is_unsupported_yaml_extension_tag(handle, suffix) {
+                    return Err(invalid(
+                        "知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。",
+                    ));
+                }
                 let start = start()?;
-                tag = Some((start, scalar_kind(&handle, &suffix)));
+                tag = Some((start, scalar_kind(handle, suffix)));
                 if handle == "!" || (handle.is_empty() && suffix == "!") {
                     edits.push((start, None, STRING_TAG.to_owned()));
                 }
             }
             TokenType::Anchor(_) => {}
             TokenType::Scalar(style, value) => {
+                let style = *style;
                 let start = start()?;
                 let tagged = tag.take();
                 let kind = tagged.as_ref().and_then(|(_, kind)| kind.as_deref());
                 if let Some((tag_start, Some(kind))) = &tagged {
-                    if !core_scalar(kind, &value) {
+                    if !core_scalar(kind, value) {
                         edits.push((*tag_start, None, STRING_TAG.to_owned()));
                         continue;
                     }
@@ -90,37 +172,69 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
                     && style == TScalarStyle::Plain
                     && !["int", "float", "bool", "null"]
                         .iter()
-                        .any(|kind| core_scalar(kind, &value))
+                        .any(|kind| core_scalar(kind, value))
                 {
                     edits.push((start, Some(0), "!!str ".to_owned()));
                     continue;
                 }
-                let digits = value.trim_start_matches(['+', '-']);
-                if (kind == Some("int") || (tagged.is_none() && style == TScalarStyle::Plain))
-                    && matches!(
-                        style,
-                        TScalarStyle::Plain
-                            | TScalarStyle::SingleQuoted
-                            | TScalarStyle::DoubleQuoted
-                    )
-                    && digits.len() > 1
-                    && digits.starts_with('0')
-                    && digits.bytes().all(|byte| byte.is_ascii_digit())
-                {
-                    let number = digits.trim_start_matches('0');
-                    let sign = if value.starts_with('-') { "-" } else { "" };
-                    edits.push((
-                        start,
-                        Some(scalar_length(&header[offsets[start]..], style, &value)),
-                        format!("{sign}{}", if number.is_empty() { "0" } else { number }),
-                    ));
+                let scalar_len = || match style {
+                    TScalarStyle::Plain => value.chars().count(),
+                    TScalarStyle::SingleQuoted | TScalarStyle::DoubleQuoted => {
+                        scalar_length(&header[offsets[start]..], style, value)
+                    }
+                    TScalarStyle::Literal | TScalarStyle::Folded => {
+                        block_scalar_length(&header_chars, &lines, &tokens, token_index, start)
+                    }
+                };
+                match kind {
+                    Some("null") if style != TScalarStyle::Plain => {
+                        edits.push((start, Some(scalar_len()), "null".to_owned()));
+                    }
+                    Some("bool") if style != TScalarStyle::Plain => {
+                        edits.push((start, Some(scalar_len()), value.to_ascii_lowercase()));
+                    }
+                    Some("float") => {
+                        if let Some(overflow) = normalize_overflowing_float(value) {
+                            edits.push((start, Some(scalar_len()), overflow));
+                        } else if style != TScalarStyle::Plain {
+                            edits.push((start, Some(scalar_len()), value.clone()));
+                        }
+                    }
+                    Some("int") => {
+                        if let Some(float_repr) = parse_huge_int_as_yaml_float(value) {
+                            if let Some((tag_start, _)) = &tagged {
+                                edits.push((*tag_start, None, "!!float".to_owned()));
+                            }
+                            edits.push((start, Some(scalar_len()), float_repr));
+                        } else if let Some(normalized_int) = normalize_decimal_leading_zero(value) {
+                            edits.push((start, Some(scalar_len()), normalized_int));
+                        } else if style != TScalarStyle::Plain {
+                            edits.push((start, Some(scalar_len()), value.clone()));
+                        }
+                    }
+                    None if tagged.is_none()
+                        && style == TScalarStyle::Plain
+                        && core_scalar("int", value) =>
+                    {
+                        if let Some(float_repr) = parse_huge_int_as_yaml_float(value) {
+                            edits.push((start, Some(scalar_len()), float_repr));
+                        } else if let Some(normalized_int) = normalize_decimal_leading_zero(value) {
+                            edits.push((start, Some(scalar_len()), normalized_int));
+                        }
+                    }
+                    None if tagged.is_none()
+                        && style == TScalarStyle::Plain
+                        && core_scalar("float", value) =>
+                    {
+                        if let Some(overflow) = normalize_overflowing_float(value) {
+                            edits.push((start, Some(scalar_len()), overflow));
+                        }
+                    }
+                    _ => {}
                 }
             }
             _ => tag = None,
         }
-    }
-    if let Some(error) = scanner.get_error() {
-        return Err(invalid(format!("YAML 数据无效：{error}")));
     }
     if edits.is_empty() {
         return Ok(Cow::Borrowed(header));
@@ -147,6 +261,58 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
     }
     normalized.push_str(&header[cursor..]);
     Ok(Cow::Owned(normalized))
+}
+
+fn normalize_overflowing_float(value: &str) -> Option<String> {
+    let lower = value.to_ascii_lowercase();
+    if lower.contains("inf") || lower.contains("nan") {
+        return None;
+    }
+    let parsed: f64 = value.parse().ok()?;
+    if parsed.is_infinite() {
+        return Some(if value.starts_with('-') {
+            "-.inf".to_owned()
+        } else {
+            ".inf".to_owned()
+        });
+    }
+    None
+}
+
+fn normalize_decimal_leading_zero(value: &str) -> Option<String> {
+    let digits = value.trim_start_matches(['+', '-']);
+    if digits.len() > 1
+        && digits.starts_with('0')
+        && digits.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        let number = digits.trim_start_matches('0');
+        let sign = if value.starts_with('-') { "-" } else { "" };
+        return Some(format!(
+            "{sign}{}",
+            if number.is_empty() { "0" } else { number }
+        ));
+    }
+    None
+}
+
+fn block_scalar_length(
+    header_chars: &[char],
+    lines: &[usize],
+    tokens: &[yaml_rust2::scanner::Token],
+    token_index: usize,
+    start: usize,
+) -> usize {
+    let mut end = match tokens.get(token_index + 1) {
+        Some(next) if !matches!(next.1, TokenType::StreamEnd) => lines
+            .get(next.0.line().saturating_sub(1))
+            .copied()
+            .unwrap_or(header_chars.len()),
+        _ => header_chars.len(),
+    };
+    if end > start && header_chars.get(end - 1) == Some(&'\n') {
+        end -= 1;
+    }
+    end.saturating_sub(start)
 }
 
 fn scalar_length(raw: &str, style: TScalarStyle, value: &str) -> usize {

@@ -1,8 +1,10 @@
+use std::borrow::Cow;
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use rusqlite::{Connection, OpenFlags};
+use unicode_normalization::UnicodeNormalization;
 
 use crate::{Result, invalid};
 
@@ -88,6 +90,7 @@ fn assert_regular_file(path: &Path, optional: bool) -> Result<()> {
 pub fn read_tool_file(root: &Path, relative: &str, limit: usize) -> Result<Vec<u8>> {
     let segments: Vec<&str> = relative.split(['/', '\\']).collect();
     if Path::new(relative).is_absolute()
+        || has_windows_drive_prefix(relative)
         || segments
             .iter()
             .any(|part| part.is_empty() || *part == "." || *part == ".." || part.contains('\0'))
@@ -97,7 +100,10 @@ pub fn read_tool_file(root: &Path, relative: &str, limit: usize) -> Result<Vec<u
     let boundary = fs::canonicalize(root)?;
     let target = scoped_target(&boundary, &segments)?;
     let canonical = fs::canonicalize(&target)?;
-    if !canonical.starts_with(&boundary) {
+    if !canonical.starts_with(&boundary)
+        || normalize_path_for_comparison(&target.to_string_lossy())
+            != normalize_path_for_comparison(&canonical.to_string_lossy())
+    {
         return Err(invalid("文件路径或生成时间无法核实。"));
     }
     let mut file = open_regular(&canonical)?;
@@ -207,4 +213,137 @@ pub(crate) fn legacy_root(file: &Path, workspace: bool) -> Result<PathBuf> {
         return Err(invalid("旧版知识库目录必须是真实目录。"));
     }
     Ok(root)
+}
+
+fn has_windows_drive_prefix(path: &str) -> bool {
+    let bytes = path.as_bytes();
+    bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'
+}
+
+fn strip_windows_verbatim_prefix(value: &str) -> Cow<'_, str> {
+    if let Some(rest) = value
+        .strip_prefix(r"\\?\UNC\")
+        .or_else(|| value.strip_prefix(r"\\?\unc\"))
+    {
+        return Cow::Owned(format!(r"\\{rest}"));
+    }
+    if let Some(rest) = value.strip_prefix(r"\\?\") {
+        return Cow::Borrowed(rest);
+    }
+    Cow::Borrowed(value)
+}
+
+fn is_windows_absolute_path_like(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    (bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'\\' | b'/'))
+        || value.starts_with(r"\\")
+        || value.starts_with("//")
+}
+
+pub(crate) fn normalize_path_for_comparison(raw: &str) -> String {
+    let stripped = strip_windows_verbatim_prefix(raw);
+    let nfc: String = stripped.nfc().collect();
+    let is_windows = is_windows_absolute_path_like(&nfc);
+    let replaced = if is_windows && nfc.contains('\\') {
+        nfc.replace('\\', "/")
+    } else {
+        nfc
+    };
+    let is_unc = is_windows && replaced.starts_with("//");
+    let mut collapsed = String::with_capacity(replaced.len());
+    let mut prev_slash = false;
+    for ch in replaced.chars() {
+        if ch == '/' {
+            if !prev_slash {
+                collapsed.push('/');
+                prev_slash = true;
+            }
+        } else {
+            collapsed.push(ch);
+            prev_slash = false;
+        }
+    }
+    let mut normalized = if is_unc {
+        format!("//{}", collapsed.trim_start_matches('/'))
+    } else {
+        collapsed
+    };
+    while normalized.ends_with('/') && normalized.len() > 1 {
+        let bytes = normalized.as_bytes();
+        if bytes.len() == 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+            break;
+        }
+        normalized.pop();
+    }
+    if is_unc {
+        let lower = normalized.to_ascii_lowercase();
+        let rest = lower
+            .strip_prefix("//wsl.localhost/")
+            .map(|_| &normalized["//wsl.localhost/".len()..])
+            .or_else(|| {
+                lower
+                    .strip_prefix("//wsl$/")
+                    .map(|_| &normalized["//wsl$/".len()..])
+            });
+        if let Some(rest) = rest {
+            return match rest.find('/') {
+                Some(idx) => format!("//wsl/{}{}", rest[..idx].to_lowercase(), &rest[idx..]),
+                None => format!("//wsl/{}", rest.to_lowercase()),
+            };
+        }
+    }
+    if is_windows {
+        normalized.to_lowercase()
+    } else {
+        normalized
+    }
+}
+
+#[cfg(test)]
+mod path_normalization_tests {
+    use super::{has_windows_drive_prefix, normalize_path_for_comparison};
+
+    #[test]
+    fn windows_drive_prefix_detection_covers_absolute_and_drive_relative() {
+        assert!(has_windows_drive_prefix(r"C:\notes\card.md"));
+        assert!(has_windows_drive_prefix("C:/notes/card.md"));
+        assert!(has_windows_drive_prefix("d:card.md"));
+        assert!(!has_windows_drive_prefix("notes/card.md"));
+        assert!(!has_windows_drive_prefix("1:card.md"));
+    }
+
+    #[test]
+    fn comparison_normalization_matches_platform_case_and_nfc_rules() {
+        // POSIX/macOS stays case-sensitive while normalizing NFC/NFD
+        assert_eq!(
+            normalize_path_for_comparison("/Users/dev/笔记/cafe\u{0301}.md"),
+            normalize_path_for_comparison("/Users/dev/笔记/caf\u{00e9}.md")
+        );
+        assert_ne!(
+            normalize_path_for_comparison("/Users/dev/notes/card.md"),
+            normalize_path_for_comparison("/Users/dev/notes/Card.md")
+        );
+        // Windows drive and verbatim paths fold case and slashes
+        assert_eq!(
+            normalize_path_for_comparison(r"\\?\C:\Users\Dev\Notes\Card.md"),
+            normalize_path_for_comparison("c:/users/dev/notes/card.md")
+        );
+        // Windows UNC folds case
+        assert_eq!(
+            normalize_path_for_comparison(r"\\?\UNC\Server\Share\Notes\Card.md"),
+            normalize_path_for_comparison(r"\\server\share\notes\card.md")
+        );
+        // WSL UNC folds distro name only; Linux tail stays case-sensitive
+        assert_eq!(
+            normalize_path_for_comparison(r"\\wsl.localhost\Ubuntu\home\Dev\Card.md"),
+            normalize_path_for_comparison(r"\\wsl$\ubuntu\home\Dev\Card.md")
+        );
+        assert_ne!(
+            normalize_path_for_comparison(r"\\wsl.localhost\Ubuntu\home\Dev\card.md"),
+            normalize_path_for_comparison(r"\\wsl.localhost\Ubuntu\home\Dev\Card.md")
+        );
+    }
 }
