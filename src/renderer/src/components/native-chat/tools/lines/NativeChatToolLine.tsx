@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronRight, Terminal } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -128,7 +128,7 @@ function ToolLineMeta({
     return null
   }
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 font-mono text-chat-command tabular-nums text-chat-foreground-faint">
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 text-chat-command tabular-nums text-chat-foreground-faint">
       {diffCounts ? (
         <>
           <span className="text-chat-diff-added">+{diffCounts.added}</span>
@@ -181,7 +181,7 @@ export function NativeChatToolLine({
   const name = isCall
     ? block.name
     : t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
-  const { label: sharedLabel, body, resultPreview, failed, results, hasDetail } = view
+  const { label: sharedLabel, body, resultPreview, failed, results } = view
   const label = sharedLabel && {
     ...sharedLabel,
     verb: sharedLabel.verb === null ? null : nativeChatToolRowVerb(sharedLabel.verb, t)
@@ -190,8 +190,8 @@ export function NativeChatToolLine({
     ? nativeChatToolCategory(block.name, block.mcpIdentity, block.input)
     : null
   const categoryBucket = nativeChatToolCategoryBucket(category)
-  // A call opens to its output; its arguments are the row's own words, bar a shortened command.
-  const fullCommand = label?.commandDetail ?? null
+  const fullCommand = label?.commandDetail ?? label?.fullCommand ?? null
+  const hasDetail = view.hasDetail || Boolean(fullCommand)
   const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
 
   const command = isCall && label?.command === true && label.target.length > 0
@@ -227,7 +227,7 @@ export function NativeChatToolLine({
         type="button"
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
-          'group/tool-line flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-chat-preview focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          'group/tool-line flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-chat-preview focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           hasDetail ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default',
           command && hasDetail && 'hover:bg-foreground/[0.03]'
         )}
@@ -235,9 +235,7 @@ export function NativeChatToolLine({
         data-native-chat-tool-category={categoryBucket}
         aria-expanded={hasDetail ? expanded : undefined}
       >
-        {command ? (
-          <Terminal aria-hidden strokeWidth={1.5} className={cn('size-4 shrink-0', iconColor)} />
-        ) : isCall ? (
+        {isCall ? (
           <NativeChatToolRunIcon
             iconName={nativeChatToolCategoryIconName(category)}
             className={cn('size-4 shrink-0', iconColor)}
@@ -250,7 +248,7 @@ export function NativeChatToolLine({
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
-            command ? 'sr-only' : 'shrink-0',
+            'shrink-0',
             failed ? 'text-destructive' : 'text-chat-foreground-faint',
             'transition-colors group-hover/tool-line:text-chat-foreground'
           )}
@@ -273,7 +271,7 @@ export function NativeChatToolLine({
           </span>
         ) : (label?.target ?? resultPreview) ? (
           <span
-            className="min-w-0 flex-1 truncate font-mono text-chat-command text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong"
+            className="min-w-0 flex-1 truncate text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground"
             title={label?.title ?? resultPreview}
           >
             {label?.target ?? resultPreview}
