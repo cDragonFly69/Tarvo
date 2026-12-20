@@ -1269,6 +1269,7 @@ dependencies = [
  "tavro-history",
  "tavro-knowledge",
  "tavro-usage",
+ "tavro-workspace",
  "tempfile",
  "tokio",
 ]
@@ -1286,6 +1287,19 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror",
+]
+
+[[package]]
+name = "tavro-workspace"
+version = "0.1.0"
+dependencies = [
+ "icu_collator",
+ "icu_locale",
+ "memchr",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "unicode-normalization",
 ]
 
 [[package]]
