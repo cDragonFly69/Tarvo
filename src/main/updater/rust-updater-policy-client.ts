@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -86,9 +85,6 @@ export function invokeUpdaterPolicySync(
   executable?: string
 ): UpdaterPolicyResponse {
   const binaryPath = resolveUpdaterPolicyRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new UpdaterPolicyRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

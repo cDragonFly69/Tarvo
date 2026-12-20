@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -49,9 +48,6 @@ export function invokeUpdaterVerifySync(
   timeoutMs: number = UPDATER_VERIFY_BRIDGE_TIMEOUT_MS
 ): UpdaterVerifyResponse {
   const binaryPath = resolveUpdaterVerifyRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new UpdaterVerifyRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

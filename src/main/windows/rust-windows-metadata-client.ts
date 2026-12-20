@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -88,9 +87,6 @@ function invokeWindowsMetadataSync(
   executable?: string
 ): WindowsMetadataResponse {
   const binaryPath = resolveWindowsMetadataRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new WindowsMetadataRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

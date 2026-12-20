@@ -38,14 +38,14 @@ export function studioCodexAccounts(state: CodexRateLimitAccountsState): StudioC
   ]
 }
 
-export function studioCodexAccountHome(
+export async function studioCodexAccountHome(
   account: StudioCodexAccount,
   settings: Pick<GlobalSettings, 'codexManagedAccounts'>
-): string {
+): Promise<string> {
   const homes = new CodexManagedHomePath()
   if (account.source === 'system') {
     const identity = new CodexAccountIdentity((path, id) => homes.assert(path, id))
-    if (systemAccount(identity.resolveSystemDefault(null))?.id !== account.id) {
+    if (systemAccount(await identity.resolveSystemDefault(null))?.id !== account.id) {
       throw new Error('客户端登录账号已变更，请重新检测并选择账号。')
     }
     return getSystemCodexHomePath()

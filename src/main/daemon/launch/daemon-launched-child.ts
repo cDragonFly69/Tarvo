@@ -1,3 +1,4 @@
+import { resolveRustTerminalDaemonExecutable } from './rust-daemon-host'
 import type { ChildProcess } from 'node:child_process'
 import { isDurableDaemonScopeSupported } from '../process-scopes/daemon-cgroup-scope'
 import { DAEMON_EXIT_ENDPOINT_OCCUPIED } from '../endpoint/publication/daemon-endpoint-ownership'
@@ -71,7 +72,11 @@ async function launchDaemonChildAttempt(
   useDurableScope: boolean
 ): Promise<LaunchedDaemonChild> {
   const { pidPath, launchNonce } = options
-  const child = spawnDaemonChildProcess(options, useDurableScope)
+  const child = spawnDaemonChildProcess(
+    options,
+    useDurableScope,
+    await resolveRustTerminalDaemonExecutable()
+  )
 
   // Bound startup stderr while retaining the crash tail.
   let startupStderr = ''

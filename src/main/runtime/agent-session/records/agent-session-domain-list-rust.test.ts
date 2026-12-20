@@ -22,12 +22,14 @@ import {
   type AgentSessionDomainListRow
 } from './agent-session-domain-list-projection-test-reference'
 import {
-  AgentSessionDomainCursorReader,
   AgentSessionDomainRustSession,
-  AgentSessionDomainRustUnavailableError,
+  AgentSessionDomainRustUnavailableError
+} from '../../../rust-runtime/rust-agent-session-domain-client'
+import {
+  AgentSessionDomainCursorReader,
   invokeAgentSessionDomainList,
   queryAllAgentSessionDomainList
-} from '../../../rust-runtime/rust-agent-session-domain-client'
+} from '../../../rust-runtime/agent-session-domain-test-reference'
 
 const MISSING_BINARY = '/nonexistent/tavro-rust-session-domain-missing'
 const roots: string[] = []
@@ -587,13 +589,15 @@ describe('agent-session-domain.db session list projection (real tavro-rust binar
       } finally {
         await session.close()
       }
-      expect(
-        () =>
-          new AgentSessionDomainRustSession({
-            databasePath: dbPath,
-            executable: MISSING_BINARY
-          })
-      ).toThrow(AgentSessionDomainRustUnavailableError)
+      const missing = new AgentSessionDomainRustSession({
+        databasePath: dbPath,
+        executable: MISSING_BINARY
+      })
+      try {
+        await expect(missing.listPages()).rejects.toThrow(AgentSessionDomainRustUnavailableError)
+      } finally {
+        await missing.dispose()
+      }
     } finally {
       db.close()
     }

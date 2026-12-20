@@ -1,7 +1,7 @@
 import { chmodSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from '../../../../src/main/sqlite/sync-database.ts'
-import { queryAllAgentSessionDomainList } from '../../../../src/main/rust-runtime/rust-agent-session-domain-client.ts'
+import { queryAllAgentSessionDomainList } from '../../../../src/main/rust-runtime/agent-session-domain-test-reference.ts'
 import { AgentSessionDomainResidentProjection } from '../../../../src/main/rust-runtime/agent-session-domain-resident-projection.ts'
 
 const SyncDatabaseCtor = (Database as unknown as { default?: typeof Database }).default ?? Database

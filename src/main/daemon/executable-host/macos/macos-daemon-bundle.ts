@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { chmodSync, copyFileSync, existsSync, readFileSync } from 'node:fs'
-import { mkdtemp, rename } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { chmod, copyFile, mkdtemp, readFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { rm } from '../../../filesystem/asar-transparent-fs'
 import { ensurePrivateDir } from '../../endpoint/publication/daemon-private-file-modes'
@@ -26,8 +26,10 @@ export async function materializeMacDaemonBundle(
   signal: AbortSignal
 ): Promise<MacDaemonBundle> {
   signal.throwIfAborted()
-  const source = resolveRustTerminalDaemonExecutable()
-  const hash = createHash('sha256').update(readFileSync(source)).digest('hex')
+  const source = await resolveRustTerminalDaemonExecutable()
+  const hash = createHash('sha256')
+    .update(await readFile(source, { signal }))
+    .digest('hex')
   const name = `${MAC_DAEMON_COPY_PREFIX}${hash}`
   const directory = join(root, name)
   const execPath = join(directory, 'tavro-rust')
@@ -41,8 +43,8 @@ export async function materializeMacDaemonBundle(
   try {
     signal.throwIfAborted()
     const stagedExec = join(staging, 'tavro-rust')
-    copyFileSync(source, stagedExec)
-    chmodSync(stagedExec, 0o755)
+    await copyFile(source, stagedExec)
+    await chmod(stagedExec, 0o755)
     await rename(staging, directory).catch((error: unknown) => {
       // A competing publisher copied the same binary before publishing.
       if (!existsSync(execPath)) {

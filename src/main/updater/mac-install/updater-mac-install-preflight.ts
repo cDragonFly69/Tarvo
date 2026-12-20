@@ -123,7 +123,7 @@ export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery 
 
     let preflight
     try {
-      preflight = evaluateHostInstallPreflight({
+      preflight = await evaluateHostInstallPreflight({
         platform: 'darwin',
         installPath: process.execPath,
         version: pendingVersion,

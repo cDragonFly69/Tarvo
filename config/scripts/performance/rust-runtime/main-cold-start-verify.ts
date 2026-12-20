@@ -3,10 +3,8 @@ import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import Database from '../../../../src/main/sqlite/sync-database.ts'
 import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agent-session/records/agent-session-domain-list-projection-test-reference.ts'
-import {
-  AgentSessionDomainRustSession,
-  invokeAgentSessionDomainList
-} from '../../../../src/main/rust-runtime/rust-agent-session-domain-client.ts'
+import { AgentSessionDomainRustSession } from '../../../../src/main/rust-runtime/rust-agent-session-domain-client.ts'
+import { invokeAgentSessionDomainList } from '../../../../src/main/rust-runtime/agent-session-domain-test-reference.ts'
 import {
   clearPrimedDesktopStartupHandshakeForTests,
   primeDesktopStartupHandshake,
@@ -194,7 +192,7 @@ export async function verifySpawnCounts(workRoot: string): Promise<Record<string
   try {
     clearPrimedDesktopStartupHandshakeForTests()
     const beforeBatch = count()
-    primeDesktopStartupHandshake(requests)
+    await primeDesktopStartupHandshake(requests)
     rustEvaluateMenuState(menuInput)
     rustRectHasVisibleAreaOnAnyDisplay(rect, 440, 280, displays)
     const batchSpawns = count() - beforeBatch

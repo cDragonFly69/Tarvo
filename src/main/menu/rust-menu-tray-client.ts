@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -141,9 +140,6 @@ function invokeMenuTraySync(
     return primed as unknown as MenuTrayResponse
   }
   const binaryPath = resolveMenuTrayRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new MenuTrayRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../../rust-runtime/rust-runtime-path'
@@ -89,9 +88,6 @@ export function invokeWindowBoundsSync(
     return primed as unknown as WindowBoundsResponse
   }
   const binaryPath = resolveWindowBoundsRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new WindowBoundsRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

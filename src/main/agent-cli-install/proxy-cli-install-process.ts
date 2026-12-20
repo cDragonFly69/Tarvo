@@ -1,6 +1,6 @@
 // Downloads installer scripts through the proxy-aware fetcher and runs installer child processes.
 
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { runProcess } from '@tavro/process-host'
 import type { ProcessResult, ProcessSpec } from '@tavro/process-host/process-spec'
@@ -181,7 +181,13 @@ export async function runInstallerScript(
           'powershell.exe',
           ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', input.scriptPath]
         ] as const)
-      : ([existsSync('/bin/bash') ? '/bin/bash' : 'sh', [input.scriptPath]] as const)
+      : ([
+          await access('/bin/bash').then(
+            () => '/bin/bash',
+            () => 'sh'
+          ),
+          [input.scriptPath]
+        ] as const)
   await runProcessStep(
     {
       program,

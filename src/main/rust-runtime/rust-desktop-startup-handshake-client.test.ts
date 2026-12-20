@@ -71,7 +71,7 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
     )
   })
 
-  it('returns the same responses as standalone window, menu and notification handlers', () => {
+  it('returns the same responses as standalone window, menu and notification handlers', async () => {
     const standaloneMenu = rustEvaluateMenuState(menuInput)
     const standaloneVisible = rustRectHasVisibleAreaOnAnyDisplay(rect, 200, 100, displays)
     const standaloneAway = rustComputeDesktopAway('idle', 100, 50)
@@ -103,7 +103,7 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
         }
       }
     ]
-    const results = primeDesktopStartupHandshake(requests)
+    const results = await primeDesktopStartupHandshake(requests)
     expect(results.get('window')).toMatchObject({ ok: true, visible: standaloneVisible })
     expect(results.get('menu')?.menuState).toEqual(standaloneMenu)
     expect(results.get('notification')).toMatchObject({ ok: true, away: standaloneAway })
@@ -113,8 +113,8 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
     })
   })
 
-  it('serves primed startup queries without spawning and fails closed on unprimed or missing binary', () => {
-    primeDesktopStartupHandshake([
+  it('serves primed startup queries without spawning and fails closed on unprimed or missing binary', async () => {
+    await primeDesktopStartupHandshake([
       {
         id: 'menu',
         command: 'menu-tray',
@@ -143,7 +143,7 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
       expect(() => rustComputeDesktopAway('idle', 100, 50)).toThrow(
         NotificationPolicyRustUnavailableError
       )
-      expect(() =>
+      await expect(
         runDesktopStartupHandshake([
           {
             id: 'menu',
@@ -151,8 +151,8 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
             payload: { op: 'evaluate_menu_state', input: menuInput }
           }
         ])
-      ).toThrow(DesktopStartupHandshakeRustUnavailableError)
-      expect(() =>
+      ).rejects.toThrow(DesktopStartupHandshakeRustUnavailableError)
+      await expect(
         primeDesktopStartupHandshake([
           {
             id: 'menu',
@@ -160,7 +160,7 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
             payload: { op: 'evaluate_menu_state', input: menuInput }
           }
         ])
-      ).toThrow(DesktopStartupHandshakeRustUnavailableError)
+      ).rejects.toThrow(DesktopStartupHandshakeRustUnavailableError)
       expect(
         readPrimedDesktopStartupHandshake('menu-tray', {
           op: 'evaluate_menu_state',
@@ -176,11 +176,11 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
     }
   })
 
-  it('rejects malformed batches and unknown commands explicitly', () => {
-    expect(() => runDesktopStartupHandshake([])).toThrow(
+  it('rejects malformed batches and unknown commands explicitly', async () => {
+    await expect(runDesktopStartupHandshake([])).rejects.toThrow(
       DesktopStartupHandshakeRustUnavailableError
     )
-    expect(() =>
+    await expect(
       runDesktopStartupHandshake([
         {
           id: 'bad',
@@ -189,8 +189,8 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
           payload: {}
         }
       ])
-    ).toThrow(DesktopStartupHandshakeRustUnavailableError)
-    expect(() =>
+    ).rejects.toThrow(DesktopStartupHandshakeRustUnavailableError)
+    await expect(
       runDesktopStartupHandshake(
         Array.from({ length: 17 }, (_, index) => ({
           id: `op-${index}`,
@@ -198,6 +198,6 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
           payload: { op: 'evaluate_menu_state', input: menuInput }
         }))
       )
-    ).toThrow(DesktopStartupHandshakeRustUnavailableError)
+    ).rejects.toThrow(DesktopStartupHandshakeRustUnavailableError)
   })
 })

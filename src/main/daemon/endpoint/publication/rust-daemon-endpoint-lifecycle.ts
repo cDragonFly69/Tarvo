@@ -1,4 +1,4 @@
-import { chmodSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmod, unlink, writeFile } from 'node:fs/promises'
 import type { DaemonFileLog } from '../../observability/daemon-file-log'
 import type { ParsedDaemonPid } from '../identity/daemon-pid-file-parse'
 import { DaemonEndpointUnavailableError } from './daemon-endpoint-ownership'
@@ -108,20 +108,20 @@ export class RustDaemonEndpointLifecycle {
     return bindPathViaRust(this.client, this.options.socketPath)
   }
 
-  secureBindPath(bindPath: string): void {
+  async secureBindPath(bindPath: string): Promise<void> {
     try {
-      chmodSync(bindPath, 0o600)
+      await chmod(bindPath, 0o600)
     } catch {
       // Best-effort on platforms that support it.
     }
   }
 
-  abandonBindPath(bindPath: string): void {
+  async abandonBindPath(bindPath: string): Promise<void> {
     if (process.platform === 'win32') {
       return
     }
     try {
-      unlinkSync(bindPath)
+      await unlink(bindPath)
     } catch {
       // Already consumed by publication, or never created.
     }
@@ -142,7 +142,7 @@ export class RustDaemonEndpointLifecycle {
     try {
       this.options.publishEndpointOwnership()
       publishedOwnership = true
-      writeFileSync(this.options.tokenPath, this.options.token, { mode: 0o600 })
+      await writeFile(this.options.tokenPath, this.options.token, { mode: 0o600 })
     } catch (error) {
       if (publishedOwnership && this.options.pidPath && this.options.launchNonce) {
         unlinkOwnedDaemonPidFile(this.options.pidPath, process.pid, this.options.launchNonce)

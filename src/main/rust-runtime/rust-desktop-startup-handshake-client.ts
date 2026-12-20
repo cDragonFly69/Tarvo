@@ -1,6 +1,5 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
+import { runProcess } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from './rust-runtime-path'
 
 const HANDSHAKE_TIMEOUT_MS = 5_000
@@ -77,9 +76,11 @@ function handshakeCacheKey(command: string, payload: Record<string, unknown>): s
   return `${command}:${stableStartupHandshakeJson(payload)}`
 }
 
+let generation = 0
 const primedResults = new Map<string, Record<string, unknown>>()
 
 export function clearPrimedDesktopStartupHandshakeForTests(): void {
+  generation++
   primedResults.clear()
 }
 
@@ -90,10 +91,10 @@ export function readPrimedDesktopStartupHandshake(
   return primedResults.get(handshakeCacheKey(command, payload))
 }
 
-export function runDesktopStartupHandshake(
+export async function runDesktopStartupHandshake(
   requests: readonly DesktopStartupHandshakeRequest[],
   executable?: string
-): Map<string, Record<string, unknown>> {
+): Promise<Map<string, Record<string, unknown>>> {
   if (requests.length === 0) {
     throw new DesktopStartupHandshakeRustUnavailableError('requires at least one request')
   }
@@ -103,12 +104,9 @@ export function runDesktopStartupHandshake(
     )
   }
   const binaryPath = resolveDesktopStartupHandshakeRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new DesktopStartupHandshakeRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
   let result
   try {
-    result = runProcessSync({
+    result = await runProcess({
       program: binaryPath,
       args: ['desktop-startup-handshake'],
       input: `${JSON.stringify({ requests })}\n`,
@@ -181,12 +179,16 @@ export function runDesktopStartupHandshake(
 }
 
 /** Runs one batch and keeps its responses for the matching startup queries only. */
-export function primeDesktopStartupHandshake(
+export async function primeDesktopStartupHandshake(
   requests: readonly DesktopStartupHandshakeRequest[],
   executable?: string
-): Map<string, Record<string, unknown>> {
+): Promise<Map<string, Record<string, unknown>>> {
   primedResults.clear()
-  const results = runDesktopStartupHandshake(requests, executable)
+  const requestGeneration = ++generation
+  const results = await runDesktopStartupHandshake(requests, executable)
+  if (requestGeneration !== generation) {
+    return results
+  }
   for (const request of requests) {
     const response = results.get(request.id)
     if (response) {

@@ -1,4 +1,5 @@
-import { accessSync, constants } from 'node:fs'
+import { constants } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { dirname, isAbsolute, win32 } from 'node:path'
 import { rustEvaluateInstallPreflight } from '../rust-updater-verify-client'
 import type {
@@ -34,13 +35,13 @@ export type HostInstallPreflightInput = {
 
 type InstallPathAccess = { writable: boolean; readOnlyVolume: boolean }
 
-function inspectInstallPathAccess(
+async function inspectInstallPathAccess(
   installPath: string,
   platform: NodeJS.Platform
-): InstallPathAccess {
+): Promise<InstallPathAccess> {
   const directory = platform === 'win32' ? win32.dirname(installPath) : dirname(installPath)
   try {
-    accessSync(directory, constants.W_OK)
+    await access(directory, constants.W_OK)
     return { writable: true, readOnlyVolume: false }
   } catch (error) {
     const code = (error as NodeJS.ErrnoException)?.code
@@ -70,10 +71,10 @@ export function resolveHostInstallTargetPath(
   return execPath
 }
 
-export function evaluateHostInstallPreflight(
+export async function evaluateHostInstallPreflight(
   input: HostInstallPreflightInput,
   executable?: string
-): RustInstallPreflightResult {
+): Promise<RustInstallPreflightResult> {
   const verification = getDownloadedArtifactVerification(input.version)
   const artifactVerified =
     input.artifactVerified ?? (verification ? verification.verified : undefined)
@@ -82,7 +83,7 @@ export function evaluateHostInstallPreflight(
     (verification && !verification.verified ? (verification.failureKind ?? 'unknown') : undefined)
   const needsAccess = input.pathWritable === undefined || input.readOnlyVolume === undefined
   const access = needsAccess
-    ? inspectInstallPathAccess(input.installPath, input.platform)
+    ? await inspectInstallPathAccess(input.installPath, input.platform)
     : { writable: false, readOnlyVolume: false }
   const pathWritable = input.pathWritable ?? access.writable
   const readOnlyVolume = input.readOnlyVolume ?? access.readOnlyVolume
@@ -155,13 +156,13 @@ export function describeInstallPreflightBlock(result: RustInstallPreflightResult
   }
 }
 
-export function evaluateNonMacInstallPreflight(
+export async function evaluateNonMacInstallPreflight(
   pendingVersion: string,
   executable?: string
-): UpdateStatus | null {
+): Promise<UpdateStatus | null> {
   let result: RustInstallPreflightResult
   try {
-    result = evaluateHostInstallPreflight(
+    result = await evaluateHostInstallPreflight(
       {
         platform: process.platform,
         installPath: resolveHostInstallTargetPath(process.platform),

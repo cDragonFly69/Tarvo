@@ -1,4 +1,5 @@
-import { accessSync, constants, statSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
 import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
 
 /** Fail-closed: the daemon host never falls back to Node daemon-entry.js when this is unavailable. */
@@ -9,7 +10,7 @@ export class RustTerminalDaemonUnavailableError extends Error {
   }
 }
 
-export function resolveRustTerminalDaemonExecutable(): string {
+export async function resolveRustTerminalDaemonExecutable(): Promise<string> {
   let executable: string
   try {
     executable = resolveRustRuntimePath()
@@ -20,12 +21,12 @@ export function resolveRustTerminalDaemonExecutable(): string {
     )
   }
   try {
-    const stats = statSync(executable)
+    const stats = await stat(executable)
     if (!stats.isFile()) {
       throw new Error('path is not a regular file')
     }
     if (process.platform !== 'win32') {
-      accessSync(executable, constants.X_OK)
+      await access(executable, constants.X_OK)
     }
   } catch (error) {
     throw new RustTerminalDaemonUnavailableError(

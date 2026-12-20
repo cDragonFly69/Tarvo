@@ -61,7 +61,7 @@ export async function prepareStudioCodexLaunch(
   settings: GlobalSettings,
   cwd: string
 ): Promise<{ launch: CodexAppServerLaunch; home: string }> {
-  const home = studioCodexAccountHome(account, settings)
+  const home = await studioCodexAccountHome(account, settings)
   const command = await resolveCodexCommandForSpawn()
   const env = Object.fromEntries(
     Object.entries(

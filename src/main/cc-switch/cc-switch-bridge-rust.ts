@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { spawnProcess } from '@tavro/process-host'
 import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
@@ -44,9 +44,12 @@ export class RustCcSwitchBridgeProcess {
 
   async start(): Promise<string> {
     const executable = this.options.executable ?? resolveRustRuntimePath()
-    if (!existsSync(executable)) {
+    try {
+      await access(executable)
+    } catch (cause) {
       throw new Error(
-        `tavro-rust models-ccswitch-bridge binary was not found at ${executable}; Rust forwarding is required.`
+        `tavro-rust models-ccswitch-bridge binary was not found at ${executable}; Rust forwarding is required.`,
+        { cause }
       )
     }
     let child: ChildProcessWithoutNullStreams

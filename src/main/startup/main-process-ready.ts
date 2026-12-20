@@ -25,8 +25,8 @@ export async function initializeMainProcessReady(
     await initializeReadyFoundation()
     await state.wslMoveStartupRewriteReady
     await initializeReadyRuntimeServices()
-    // Converge startup menu/window Rust queries into one synchronous handshake before the parallel branches spawn.
-    primeDesktopStartupQueries()
+    // Converge startup menu/window Rust queries into one handshake before the parallel branches spawn.
+    await primeDesktopStartupQueries()
     // Window creation can proceed while translations and the native menu initialize.
     const i18nAndMenuReady = initializeMainProcessI18nAndMenu()
     state.mainProcessI18nReady = i18nAndMenuReady.catch(() => {})

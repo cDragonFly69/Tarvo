@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import {
   AgentSessionDomainRustSession,
   AgentSessionDomainRustUnavailableError
@@ -63,8 +62,7 @@ export class AgentSessionDomainResidentProjection {
         : {}),
       ...(options.closeTimeoutMs !== undefined ? { closeTimeoutMs: options.closeTimeoutMs } : {})
     }
-    this.session = new AgentSessionDomainRustSession(this.sessionOptions)
-    this.fileIdentity = readDatabaseFileIdentity(options.databasePath)
+    this.fileIdentity = null
   }
 
   /** Cached rows for synchronous snapshots; runtime failures are retried by refresh without poisoning reads. */
@@ -137,18 +135,18 @@ export class AgentSessionDomainResidentProjection {
     if (this.closed) {
       throw new Error('agent-session-domain resident projection is closed')
     }
-    if (!existsSync(this.databasePath)) {
+    const identity = await readDatabaseFileIdentity(this.databasePath)
+    if (identity === null) {
       await this.clearForMissingDatabase()
       return null
     }
-    const identity = readDatabaseFileIdentity(this.databasePath)
-    if (this.fileIdentity !== null && identity !== null && identity !== this.fileIdentity) {
+    if (this.fileIdentity !== null && identity !== this.fileIdentity) {
       this.resetState()
       this.fileIdentity = identity
       await this.replaceSession()
       return await this.fullSync()
     }
-    if (this.fileIdentity === null && identity !== null) {
+    if (this.fileIdentity === null) {
       this.fileIdentity = identity
     }
     if (this.rowsSnapshot === null) {

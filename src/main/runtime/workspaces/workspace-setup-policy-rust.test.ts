@@ -64,10 +64,17 @@ describe('workspace setup policy & POSIX shell resolution via real tavro-rust bi
     }
   })
 
-  it('fails explicitly when tavro-rust binary is missing instead of falling back silently', () => {
-    expect(() =>
-      createRustWorkspaceSetupPolicyClient({ executable: '/nonexistent/tavro-rust-missing' })
-    ).toThrow(WorkspaceSetupPolicyRustUnavailableError)
+  it('fails explicitly when tavro-rust binary is missing instead of falling back silently', async () => {
+    const client = createRustWorkspaceSetupPolicyClient({
+      executable: '/nonexistent/tavro-rust-missing'
+    })
+    try {
+      await expect(client.resolvePosixShell({})).rejects.toThrow(
+        WorkspaceSetupPolicyRustUnavailableError
+      )
+    } finally {
+      client.dispose()
+    }
   })
 
   it.skipIf(process.platform === 'win32')(

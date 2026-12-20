@@ -461,7 +461,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toThrow(UpdaterVerifyRustUnavailableError)
   })
 
-  it('propagates missing-binary, nonzero-exit, and invalid-JSON failures explicitly from host entry points', () => {
+  it('propagates missing-binary, nonzero-exit, and invalid-JSON failures explicitly from host entry points', async () => {
     const root = tempDir()
     const filePath = join(root, 'Tavro-1.4.273.AppImage')
     const payload = Buffer.from('tavro-host-entry-payload')
@@ -471,7 +471,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     const previous = process.env.TAVRO_RUST_RUNTIME_PATH
     process.env.TAVRO_RUST_RUNTIME_PATH = MISSING_BINARY
     try {
-      expect(() =>
+      await expect(
         evaluateHostInstallPreflight({
           platform: 'darwin',
           installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
@@ -479,7 +479,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
           pathWritable: true,
           artifactVerified: true
         })
-      ).toThrow(UpdaterVerifyRustUnavailableError)
+      ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
       const event = verifyDownloadedUpdateEvent({
         version: '1.4.273',
         downloadedFile: filePath,
@@ -517,7 +517,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     }
   })
 
-  it('closes download verification into the install preflight ledger and reports explicit failures', () => {
+  it('closes download verification into the install preflight ledger and reports explicit failures', async () => {
     const root = tempDir()
     const payload = Buffer.from('tavro-closed-loop-payload')
     const digest = sha512Base64(payload)
@@ -534,7 +534,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       })
     ).toEqual({ ok: true })
     expect(
-      evaluateHostInstallPreflight({
+      await evaluateHostInstallPreflight({
         platform: 'darwin',
         installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
         version: '1.4.273',
@@ -564,7 +564,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
         'digest-mismatch'
       )
     }
-    const blocked = evaluateHostInstallPreflight({
+    const blocked = await evaluateHostInstallPreflight({
       platform: 'darwin',
       installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
       version: '1.4.273',
@@ -595,7 +595,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       )
     }
     expect(
-      evaluateHostInstallPreflight({
+      await evaluateHostInstallPreflight({
         platform: 'darwin',
         installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
         version: '1.4.274',
@@ -605,7 +605,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toMatchObject({ decision: 'block', reason: 'artifact-not-verified' })
   })
 
-  it('evaluates host install preflight through the Rust bridge and resolves Linux AppImage targets', () => {
+  it('evaluates host install preflight through the Rust bridge and resolves Linux AppImage targets', async () => {
     clearDownloadedArtifactVerifications()
     expect(
       resolveHostInstallTargetPath(
@@ -626,7 +626,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toBe('/Applications/Tavro.app/Contents/MacOS/Tavro')
 
     expect(
-      evaluateHostInstallPreflight({
+      await evaluateHostInstallPreflight({
         platform: 'darwin',
         installPath:
           '/private/var/folders/aa/T/AppTranslocation/UUID/d/Tavro.app/Contents/MacOS/Tavro',
@@ -641,7 +641,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       allowed: false
     })
     expect(
-      evaluateHostInstallPreflight({
+      await evaluateHostInstallPreflight({
         platform: 'win32',
         installPath: 'C:\\Program Files\\Tavro\\Tavro.exe',
         version: '9.9.9',
@@ -650,7 +650,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
         installDirectoryStatus: 'dedicated'
       })
     ).toMatchObject({ decision: 'proceed', allowed: true })
-    expect(() =>
+    await expect(
       evaluateHostInstallPreflight(
         {
           platform: 'darwin',
@@ -661,9 +661,9 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
         },
         MISSING_BINARY
       )
-    ).toThrow(UpdaterVerifyRustUnavailableError)
+    ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
 
-    const unavailable = evaluateNonMacInstallPreflight('9.9.10', MISSING_BINARY)
+    const unavailable = await evaluateNonMacInstallPreflight('9.9.10', MISSING_BINARY)
     expect(unavailable).toMatchObject({
       state: 'error',
       version: '9.9.10',
@@ -674,12 +674,12 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
 
   it.runIf(process.platform !== 'win32' && process.getuid?.() !== 0)(
     'reads real directory permissions for install path preflight',
-    () => {
+    async () => {
       clearDownloadedArtifactVerifications()
       const root = tempDir()
       const installPath = join(root, 'Tavro')
       expect(
-        evaluateHostInstallPreflight({
+        await evaluateHostInstallPreflight({
           platform: 'darwin',
           installPath,
           version: '9.9.11'
@@ -688,7 +688,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       try {
         chmodSync(root, 0o555)
         expect(
-          evaluateHostInstallPreflight({
+          await evaluateHostInstallPreflight({
             platform: 'darwin',
             installPath,
             version: '9.9.11'

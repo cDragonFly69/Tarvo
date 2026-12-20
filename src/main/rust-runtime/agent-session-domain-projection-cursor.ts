@@ -1,14 +1,21 @@
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 
 export const MAX_SYNC_PAGES = 20
 export const EMPTY_CHANGES_CURSOR = 'chg:0:0'
 
-export function readDatabaseFileIdentity(path: string): string | null {
+export async function readDatabaseFileIdentity(path: string): Promise<string | null> {
   try {
-    const stat = statSync(path, { bigint: true })
-    return `${stat.dev}:${stat.ino}`
-  } catch {
-    return null
+    const info = await stat(path, { bigint: true })
+    return `${info.dev}:${info.ino}`
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+    ) {
+      return null
+    }
+    throw error
   }
 }
 

@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -85,9 +84,6 @@ type PasswordVaultResponse = {
 
 function invokePasswordVaultSync(payload: Record<string, unknown>, executable?: string): unknown {
   const binaryPath = resolvePasswordVaultRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new PasswordVaultRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {

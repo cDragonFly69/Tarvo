@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { win32 } from 'node:path'
 
 const UNINSTALLER_NAME = 'Uninstall Tavro.exe'
@@ -20,14 +20,14 @@ const INSTALL_RUNTIME_BINARY = /\.(?:dll|pak)$/i
 
 // The pinned folder becomes InstallLocation, which later updates and uninstalls wipe with RMDir /r;
 // pin only a folder holding nothing but an installed Tavro layout so no unrelated files are ever deleted.
-function isDedicatedTavroInstallDirectory(directory: string): boolean {
+function classifyInstallDirectory(directory: string): WindowsInstallDirectoryStatus {
   if (win32.parse(directory).root === directory) {
-    return false
+    return 'not-dedicated'
   }
   try {
     const entries = readdirSync(directory, { withFileTypes: true })
     if (!entries.some((entry) => entry.isFile() && entry.name === UNINSTALLER_NAME)) {
-      return false
+      return 'not-dedicated'
     }
     return entries.every((entry) =>
       entry.isDirectory()
@@ -35,8 +35,10 @@ function isDedicatedTavroInstallDirectory(directory: string): boolean {
         : entry.isFile() &&
           (INSTALL_FILES.has(entry.name.toLowerCase()) || INSTALL_RUNTIME_BINARY.test(entry.name))
     )
-  } catch {
-    return false
+      ? 'dedicated'
+      : 'not-dedicated'
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'not-dedicated'
   }
 }
 
@@ -58,13 +60,7 @@ export function inspectWindowsUpdateInstallDirectory(
   if (/\s/.test(installDirectory)) {
     return { directory: installDirectory, status: 'contains-whitespace' }
   }
-  if (!existsSync(installDirectory)) {
-    return { directory: installDirectory, status: 'missing' }
-  }
-  if (!isDedicatedTavroInstallDirectory(installDirectory)) {
-    return { directory: installDirectory, status: 'not-dedicated' }
-  }
-  return { directory: installDirectory, status: 'dedicated' }
+  return { directory: installDirectory, status: classifyInstallDirectory(installDirectory) }
 }
 
 // NSIS updates install to the registry's InstallLocation, which a moved install leaves pointing at the

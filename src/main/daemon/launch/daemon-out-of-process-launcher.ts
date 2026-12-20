@@ -99,7 +99,7 @@ export function createOutOfProcessLauncher(
     // Prove endpoint directories private and ours before adoption or health probes.
     ensureDaemonSocketDir(socketPath)
     // Fail closed: validate the pure Rust daemon binary before adopting or launching anything.
-    const entryPath = resolveRustTerminalDaemonExecutable()
+    const entryPath = await resolveRustTerminalDaemonExecutable()
     // Adoption and preflight share one absolute recovery budget.
     const launchStartedAtMs = Date.now()
     const recoveryDeadlineMs = launchStartedAtMs + DAEMON_RECOVERY_BUDGET_MS

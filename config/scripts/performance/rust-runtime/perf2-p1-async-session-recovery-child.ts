@@ -3,7 +3,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { spawnProcess } from '@tavro/process-host'
 import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import Database from '../../../../src/main/sqlite/sync-database.ts'
-import { queryAllAgentSessionDomainList } from '../../../../src/main/rust-runtime/rust-agent-session-domain-client.ts'
+import { queryAllAgentSessionDomainList } from '../../../../src/main/rust-runtime/agent-session-domain-test-reference.ts'
 import { AgentSessionDomainResidentProjection } from '../../../../src/main/rust-runtime/agent-session-domain-resident-projection.ts'
 
 const SyncDatabaseCtor = (Database as unknown as { default?: typeof Database }).default ?? Database

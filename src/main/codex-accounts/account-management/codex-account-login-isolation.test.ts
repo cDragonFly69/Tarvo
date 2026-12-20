@@ -59,7 +59,7 @@ function registration(login: (home: string) => Promise<void>) {
     accounts: settings.codexManagedAccounts,
     activeAccountId: settings.activeCodexManagedAccountId,
     activeAccountIdsByRuntime: settings.activeCodexManagedAccountIdsByRuntime,
-    systemDefault: identity.resolveSystemDefault('custom')
+    systemDefault: await identity.resolveSystemDefault('custom')
   })
   return {
     store,

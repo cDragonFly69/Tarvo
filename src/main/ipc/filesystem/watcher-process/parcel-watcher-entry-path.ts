@@ -8,7 +8,7 @@ import {
 
 export function watcherProcessEntryExists(entryPath: string): boolean {
   try {
-    if (existsSync(entryPath) && statSync(entryPath).isFile()) {
+    if (statSync(entryPath).isFile()) {
       if (process.platform === 'win32') {
         return true
       }
@@ -43,24 +43,6 @@ export function resolveWatcherProcessEntryPath(
         ]
       : [join(basePath, 'bin', binary), join(basePath, binary)]
   return candidates.find((candidate) => pathExists(candidate)) ?? candidates[0]
-}
-
-export function resolveWatcherProcessEntryPathWithoutApp(
-  cwd: string,
-  resourcesPath: string | undefined,
-  pathExists: (candidate: string) => boolean = existsSync
-): string {
-  const binary = rustRuntimeBinaryName()
-  if (resourcesPath) {
-    const packaged =
-      process.platform === 'darwin'
-        ? join(resourcesPath, '..', 'MacOS', binary)
-        : join(resourcesPath, 'bin', binary)
-    if (pathExists(packaged)) {
-      return packaged
-    }
-  }
-  return resolveWatcherProcessEntryPath(cwd, false, pathExists)
 }
 
 export function getWatcherProcessEntryPath(): string {

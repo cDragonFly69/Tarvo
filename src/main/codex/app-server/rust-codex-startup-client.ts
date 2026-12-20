@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import type { spawnProcess } from '@tavro/process-host'
 import { RustNdjsonWorker } from '../../rust-runtime/rust-ndjson-worker'
 import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
@@ -161,19 +160,12 @@ let sharedWorker: RustNdjsonWorker<CodexStartupWorkerRequest, CodexStartupWorker
   null
 let sharedWorkerExecutable: string | null = null
 
-function assertRustBinaryPresent(executable: string): void {
-  if (!existsSync(executable)) {
-    throw new CodexRustStartupUnavailableError(executable)
-  }
-}
-
 function getWorker(options: CodexStartupClientOptions = {}): {
   worker: RustNdjsonWorker<CodexStartupWorkerRequest, CodexStartupWorkerResponse>
   executable: string
   ephemeral: boolean
 } {
   const executable = options.executable ?? resolveRustRuntimePath()
-  assertRustBinaryPresent(executable)
   if (options.executable !== undefined || options.spawn !== undefined) {
     return {
       worker: new RustNdjsonWorker<CodexStartupWorkerRequest, CodexStartupWorkerResponse>({

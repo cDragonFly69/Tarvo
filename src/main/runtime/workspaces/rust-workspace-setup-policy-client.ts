@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import type { spawnProcess } from '@tavro/process-host'
 import { RustNdjsonWorker } from '../../rust-runtime/rust-ndjson-worker'
 import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
@@ -75,19 +74,11 @@ let sharedWorker: RustNdjsonWorker<
 > | null = null
 let sharedWorkerExecutable: string | null = null
 
-function resolveRequiredBinary(executable?: string): string {
-  const path = executable ?? resolveRustRuntimePath()
-  if (!existsSync(path)) {
-    throw new WorkspaceSetupPolicyRustUnavailableError(`binary not found at ${path}`)
-  }
-  return path
-}
-
 function getSharedWorker(): RustNdjsonWorker<
   WorkspaceSetupPolicyRequest,
   WorkspaceSetupPolicyResponse
 > {
-  const executable = resolveRequiredBinary()
+  const executable = resolveRustRuntimePath()
   if (!sharedWorker || sharedWorkerExecutable !== executable) {
     sharedWorker?.dispose()
     sharedWorker = new RustNdjsonWorker<WorkspaceSetupPolicyRequest, WorkspaceSetupPolicyResponse>({
@@ -108,17 +99,32 @@ export function createRustWorkspaceSetupPolicyClient(options?: {
     executable || options?.spawn
       ? new RustNdjsonWorker<WorkspaceSetupPolicyRequest, WorkspaceSetupPolicyResponse>({
           subcommand: 'runtime-workspace-setup-policy',
-          executable: resolveRequiredBinary(executable),
+          executable: executable ?? resolveRustRuntimePath(),
           ...(options?.spawn ? { spawn: options.spawn } : {})
         })
       : getSharedWorker()
+
+  async function request(input: WorkspaceSetupPolicyRequest, signal?: AbortSignal) {
+    try {
+      return await worker.request(input, signal)
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        (error.code === 'ENOENT' || error.code === 'EACCES')
+      ) {
+        throw new WorkspaceSetupPolicyRustUnavailableError(error.message)
+      }
+      throw error
+    }
+  }
 
   return {
     async evaluatePolicy(
       input: WorkspaceSetupPolicyInput,
       signal?: AbortSignal
     ): Promise<WorkspaceSetupPolicyDecision> {
-      const res = await worker.request({ op: 'evaluate_policy', ...input }, signal)
+      const res = await request({ op: 'evaluate_policy', ...input }, signal)
       if (!res.decision) {
         throw new Error('tavro-rust runtime-workspace-setup-policy returned empty decision')
       }
@@ -129,7 +135,7 @@ export function createRustWorkspaceSetupPolicyClient(options?: {
       input: PosixSetupShellInput = {},
       signal?: AbortSignal
     ): Promise<PosixSetupShellResolution> {
-      const res = await worker.request({ op: 'resolve_posix_shell', ...input }, signal)
+      const res = await request({ op: 'resolve_posix_shell', ...input }, signal)
       if (!res.shell) {
         throw new Error('tavro-rust runtime-workspace-setup-policy returned empty shell resolution')
       }
@@ -140,7 +146,7 @@ export function createRustWorkspaceSetupPolicyClient(options?: {
       input: PosixSetupCommandInput,
       signal?: AbortSignal
     ): Promise<PosixSetupCommandResult> {
-      const res = await worker.request({ op: 'build_posix_setup_command', ...input }, signal)
+      const res = await request({ op: 'build_posix_setup_command', ...input }, signal)
       if (!res.setupCommand) {
         throw new Error('tavro-rust runtime-workspace-setup-policy returned empty setup command')
       }

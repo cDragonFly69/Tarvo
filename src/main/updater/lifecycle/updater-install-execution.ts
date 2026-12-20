@@ -78,7 +78,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       return
     }
     if (process.platform !== 'darwin') {
-      const preflightFailure = evaluateNonMacInstallPreflight(pendingVersion)
+      const preflightFailure = await evaluateNonMacInstallPreflight(pendingVersion)
       if (preflightFailure) {
         this.sendToMainWindow('updater:quitAndInstallAborted')
         this.sendInstallFailureStatus(preflightFailure)

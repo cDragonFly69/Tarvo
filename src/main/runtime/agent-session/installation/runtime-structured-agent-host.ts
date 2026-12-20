@@ -27,7 +27,6 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources } from './usage-limit-account-usage'
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { journalDomainDatabasePath } from '../../../native-chat/agent-session-journal/database/journal-host-database'
 import { AgentSessionDomainResidentProjection } from '../../../rust-runtime/agent-session-domain-resident-projection'
@@ -51,12 +50,8 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
     | { databasePath: string; projection: AgentSessionDomainResidentProjection }
     | undefined
 
-  private conversationProjectionForProfile(): AgentSessionDomainResidentProjection | null {
+  private conversationProjectionForProfile(): AgentSessionDomainResidentProjection {
     const databasePath = journalDomainDatabasePath(getProfileUserDataPath())
-    if (!existsSync(databasePath)) {
-      this.releaseConversationProjection()
-      return null
-    }
     if (this.conversationProjection?.databasePath !== databasePath) {
       this.releaseConversationProjection()
       this.conversationProjection = {
@@ -78,12 +73,11 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
   }
 
   protected conversationProjectionRows(): readonly AgentSessionDomainListRow[] | null {
-    return this.conversationProjectionForProfile()?.rows() ?? null
+    return this.conversationProjectionForProfile().rows()
   }
 
   protected refreshConversationProjection(): Promise<readonly AgentSessionDomainListRow[] | null> {
-    const projection = this.conversationProjectionForProfile()
-    return projection ? projection.refresh() : Promise.resolve(null)
+    return this.conversationProjectionForProfile().refresh()
   }
 
   protected disposeConversationProjection(): Promise<void> {

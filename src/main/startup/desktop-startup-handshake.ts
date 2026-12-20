@@ -11,7 +11,7 @@ import { getAppMenuQuitHandlers } from './main-window/main-window-actions'
 import { mainProcessState as state } from './main-process-state'
 
 /** One batch replaces the startup menu and window-bounds tavro-rust spawns; payloads match the standalone callers byte for byte. */
-export function primeDesktopStartupQueries(): void {
+export async function primeDesktopStartupQueries(): Promise<void> {
   const requests: DesktopStartupHandshakeRequest[] = []
   const quitHandlers = getAppMenuQuitHandlers()
   requests.push({
@@ -49,7 +49,7 @@ export function primeDesktopStartupQueries(): void {
     })
   }
   const startedAt = performance.now()
-  primeDesktopStartupHandshake(requests)
+  await primeDesktopStartupHandshake(requests)
   logStartupMilestone('desktop-startup-handshake', {
     ops: requests.length,
     durationMs: Number((performance.now() - startedAt).toFixed(2))

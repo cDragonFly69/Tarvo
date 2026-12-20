@@ -11,10 +11,7 @@ import type { AppImageGenerationDaemonLaunch } from '../executable-host/linux/da
 import { daemonLogArgs } from './daemon-launch-paths'
 import { TERMINAL_SPAWN_ADMISSION_ARG } from '../admission/terminal-spawn-admission-mode'
 import { FD_CLOSING_EXEC_ARGS } from './daemon-fd-closing-exec'
-import {
-  buildRustTerminalDaemonArgs,
-  resolveRustTerminalDaemonExecutable
-} from './rust-daemon-host'
+import { buildRustTerminalDaemonArgs } from './rust-daemon-host'
 
 export type DaemonChildSpawnOptions = {
   entryPath: string
@@ -76,10 +73,10 @@ export function buildDaemonScriptArgs(
 /** Launch the pure Rust daemon binary; the self-reported identity matches hello, not any scope wrapper PID. */
 export function spawnDaemonChildProcess(
   options: DaemonChildSpawnOptions,
-  useDurableScope: boolean
+  useDurableScope: boolean,
+  rustExecutable: string
 ): ChildProcess {
   const { userDataPath, launchNonce, fdClosingExec } = options
-  const rustExecutable = resolveRustTerminalDaemonExecutable()
   const scriptArgs = buildDaemonScriptArgs(options)
   const scopeArgs = useDurableScope ? ['--fresh-daemon-scope'] : []
   const rustArgs = buildRustTerminalDaemonArgs(scriptArgs, scopeArgs)

@@ -7,7 +7,7 @@ import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agen
 import {
   invokeAgentSessionDomainList,
   queryAllAgentSessionDomainList
-} from '../../../../src/main/rust-runtime/rust-agent-session-domain-client.ts'
+} from '../../../../src/main/rust-runtime/agent-session-domain-test-reference.ts'
 import {
   clearPrimedDesktopStartupHandshakeForTests,
   primeDesktopStartupHandshake,
@@ -58,12 +58,13 @@ type MeasuredResult = {
   processSpawns: number
 }
 
-function measureMemory(
+type Sample = { count: number; spawns?: number }
+async function measureMemory(
   arm: string,
   reps: number,
-  operation: () => { count: number; spawns?: number },
+  operation: () => Sample | Promise<Sample>,
   warmups = 2
-): MeasuredResult {
+): Promise<MeasuredResult> {
   const gc = globalThis.gc
   const collect = (): void => {
     if (typeof gc === 'function') {
@@ -72,7 +73,7 @@ function measureMemory(
     }
   }
   for (let index = 0; index < warmups; index += 1) {
-    operation()
+    await operation()
   }
   collect()
   const durations: number[] = []
@@ -86,7 +87,7 @@ function measureMemory(
     const heapBefore = process.memoryUsage().heapUsed
     const rssBefore = process.memoryUsage().rss
     const startedAt = performance.now()
-    const result = operation()
+    const result = await operation()
     durations.push(performance.now() - startedAt)
     resultCount = result.count
     spawns = result.spawns ?? 0
@@ -156,11 +157,10 @@ const handshakeRequests: DesktopStartupHandshakeRequest[] = [
   }
 ]
 
-function runHandshake(mode: 'separate' | 'batch'): { count: number; spawns: number } {
-  clearPrimedDesktopStartupHandshakeForTests()
+async function runHandshake(mode: 'separate' | 'batch'): Promise<Sample> {
   clearPrimedDesktopStartupHandshakeForTests()
   if (mode === 'batch') {
-    primeDesktopStartupHandshake(handshakeRequests)
+    await primeDesktopStartupHandshake(handshakeRequests)
   }
   const menu = rustEvaluateMenuState(menuInput)
   const visible = rustRectHasVisibleAreaOnAnyDisplay(rect, 440, 280, displays)
@@ -175,116 +175,119 @@ const dbPath = arg('--db')
 const binary = arg('--binary')
 process.env.TAVRO_RUST_RUNTIME_PATH = binary
 
-let output: MeasuredResult
-switch (arm) {
-  case 'baseline-records':
-    output = measureMemory(
-      arm,
-      5,
-      () => {
-        const db = new SyncDatabaseCtor(dbPath, { readonly: true })
-        try {
-          const state = loadAgentSessionStoreRows(db)
-          return { count: state.records.size + state.unreadableRecords.size }
-        } finally {
-          db.close()
-        }
-      },
-      1
-    )
-    break
-  case 'ts-list-page': {
-    const db = new SyncDatabaseCtor(dbPath, { readonly: true })
-    output = measureMemory(
-      arm,
-      10,
-      () => {
-        const result = projectAgentSessionDomainList(db, { id: 1, op: 'list', limit: 200 })
-        if (!result.ok) {
-          throw new Error(result.error)
-        }
-        return { count: result.sessions.length }
-      },
-      2
-    )
-    db.close()
-    break
+async function main(): Promise<void> {
+  let output: MeasuredResult
+  switch (arm) {
+    case 'baseline-records':
+      output = await measureMemory(
+        arm,
+        5,
+        () => {
+          const db = new SyncDatabaseCtor(dbPath, { readonly: true })
+          try {
+            const state = loadAgentSessionStoreRows(db)
+            return { count: state.records.size + state.unreadableRecords.size }
+          } finally {
+            db.close()
+          }
+        },
+        1
+      )
+      break
+    case 'ts-list-page': {
+      const db = new SyncDatabaseCtor(dbPath, { readonly: true })
+      output = await measureMemory(
+        arm,
+        10,
+        () => {
+          const result = projectAgentSessionDomainList(db, { id: 1, op: 'list', limit: 200 })
+          if (!result.ok) {
+            throw new Error(result.error)
+          }
+          return { count: result.sessions.length }
+        },
+        2
+      )
+      db.close()
+      break
+    }
+    case 'rust-list-page':
+      output = await measureMemory(
+        arm,
+        10,
+        () => ({
+          count: invokeAgentSessionDomainList(dbPath, { id: 1, op: 'list', limit: 200 }).sessions
+            .length,
+          spawns: 1
+        }),
+        2
+      )
+      break
+    case 'ts-list-all': {
+      const db = new SyncDatabaseCtor(dbPath, { readonly: true })
+      output = await measureMemory(arm, 6, () => ({ count: listAllTsReference(db) }), 1)
+      db.close()
+      break
+    }
+    case 'rust-list-all':
+      output = await measureMemory(
+        arm,
+        6,
+        () => ({
+          count: queryAllAgentSessionDomainList({ databasePath: dbPath, limit: 500 }).length,
+          spawns: 4
+        }),
+        1
+      )
+      break
+    case 'ts-changes': {
+      const db = new SyncDatabaseCtor(dbPath, { readonly: true })
+      output = await measureMemory(
+        arm,
+        10,
+        () => {
+          const result = projectAgentSessionDomainList(db, {
+            id: 1,
+            op: 'changes',
+            limit: 200,
+            cursor: 'chg:5000:0'
+          })
+          if (!result.ok) {
+            throw new Error(result.error)
+          }
+          return { count: result.sessions.length }
+        },
+        2
+      )
+      db.close()
+      break
+    }
+    case 'rust-changes':
+      output = await measureMemory(
+        arm,
+        10,
+        () => ({
+          count: invokeAgentSessionDomainList(dbPath, {
+            id: 1,
+            op: 'changes',
+            limit: 200,
+            cursor: 'chg:5000:0'
+          }).sessions.length,
+          spawns: 1
+        }),
+        2
+      )
+      break
+    case 'handshake-separate':
+      output = await measureMemory(arm, 30, () => runHandshake('separate'), 2)
+      break
+    case 'handshake-batch':
+      output = await measureMemory(arm, 30, () => runHandshake('batch'), 2)
+      break
+    default:
+      throw new Error(`unknown arm: ${arm}`)
   }
-  case 'rust-list-page':
-    output = measureMemory(
-      arm,
-      10,
-      () => ({
-        count: invokeAgentSessionDomainList(dbPath, { id: 1, op: 'list', limit: 200 }).sessions
-          .length,
-        spawns: 1
-      }),
-      2
-    )
-    break
-  case 'ts-list-all': {
-    const db = new SyncDatabaseCtor(dbPath, { readonly: true })
-    output = measureMemory(arm, 6, () => ({ count: listAllTsReference(db) }), 1)
-    db.close()
-    break
-  }
-  case 'rust-list-all':
-    output = measureMemory(
-      arm,
-      6,
-      () => ({
-        count: queryAllAgentSessionDomainList({ databasePath: dbPath, limit: 500 }).length,
-        spawns: 4
-      }),
-      1
-    )
-    break
-  case 'ts-changes': {
-    const db = new SyncDatabaseCtor(dbPath, { readonly: true })
-    output = measureMemory(
-      arm,
-      10,
-      () => {
-        const result = projectAgentSessionDomainList(db, {
-          id: 1,
-          op: 'changes',
-          limit: 200,
-          cursor: 'chg:5000:0'
-        })
-        if (!result.ok) {
-          throw new Error(result.error)
-        }
-        return { count: result.sessions.length }
-      },
-      2
-    )
-    db.close()
-    break
-  }
-  case 'rust-changes':
-    output = measureMemory(
-      arm,
-      10,
-      () => ({
-        count: invokeAgentSessionDomainList(dbPath, {
-          id: 1,
-          op: 'changes',
-          limit: 200,
-          cursor: 'chg:5000:0'
-        }).sessions.length,
-        spawns: 1
-      }),
-      2
-    )
-    break
-  case 'handshake-separate':
-    output = measureMemory(arm, 30, () => runHandshake('separate'), 2)
-    break
-  case 'handshake-batch':
-    output = measureMemory(arm, 30, () => runHandshake('batch'), 2)
-    break
-  default:
-    throw new Error(`unknown arm: ${arm}`)
-}
 
-process.stdout.write(`${JSON.stringify(output)}\n`)
+  process.stdout.write(`${JSON.stringify(output)}\n`)
+}
+void main()

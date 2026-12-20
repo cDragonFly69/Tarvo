@@ -381,13 +381,15 @@ describe('resident async session-domain projection (real tavro-rust binary)', ()
       } catch {}
     }
 
-    expect(
-      () =>
-        new AgentSessionDomainResidentProjection({
-          databasePath: dbPath,
-          executable: MISSING_BINARY
-        })
-    ).toThrow(AgentSessionDomainRustUnavailableError)
+    const missing = new AgentSessionDomainResidentProjection({
+      databasePath: dbPath,
+      executable: MISSING_BINARY
+    })
+    try {
+      await expect(missing.refresh()).rejects.toThrow(AgentSessionDomainRustUnavailableError)
+    } finally {
+      await missing.dispose()
+    }
   })
 
   it('coalesces concurrent refreshes into one in-flight and one trailing run', async () => {

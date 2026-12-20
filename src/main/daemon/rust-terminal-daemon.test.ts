@@ -12,7 +12,7 @@ import {
 import { connect, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
 import { DaemonClient } from './transport/client/daemon-client'
@@ -33,22 +33,8 @@ function makeTempDir(prefix: string): string {
   return dir
 }
 
-async function waitFor<T>(
-  probe: () => T | null | undefined | false,
-  timeoutMs = 15_000,
-  label = 'condition'
-): Promise<T> {
-  const deadline = Date.now() + timeoutMs
-  for (;;) {
-    const value = probe()
-    if (value) {
-      return value
-    }
-    if (Date.now() >= deadline) {
-      throw new Error(`Timed out waiting for ${label}`)
-    }
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 25))
-  }
+async function waitFor(probe: () => boolean, timeout: number, label: string): Promise<void> {
+  await vi.waitFor(() => expect(probe(), label).toBe(true), { timeout, interval: 25 })
 }
 
 function isPidAlive(pid: number): boolean {
@@ -348,7 +334,6 @@ describe.skipIf(process.platform === 'win32')(
       expect(created.isNew).toBe(true)
       expect(created.pid).toBeGreaterThan(1)
       expect(created.shellState).toBe('ready')
-      await new Promise((resolveDelay) => setTimeout(resolveDelay, 150))
       expect(
         client.notify('write', {
           sessionId: 'session-1',
@@ -432,9 +417,10 @@ describe.skipIf(process.platform === 'win32')(
       expect(existsSync(launched.pidPath)).toBe(false)
     })
 
+    // Two real PTY floods and a stalled subscriber eviction run sequentially.
     it(
       'sustains high-throughput output with bounded memory and evicts a stalled stream client',
-      { timeout: 90_000 },
+      { timeout: 55_000 },
       async () => {
         const launched = await launchDaemon()
         const client = createClient(launched)
@@ -465,10 +451,8 @@ describe.skipIf(process.platform === 'win32')(
           shellOverride: '/bin/sh'
         })
         expect(started.isNew).toBe(true)
-        await new Promise((resolveDelay) => setTimeout(resolveDelay, 200))
 
         // Flood 8 MB through a fast reader; queue and scrollback must stay bounded.
-        const floodStartedAt = Date.now()
         client.notify('write', {
           sessionId: 'flood',
           data: 'head -c 8000000 /dev/zero | tr "\\0" x; M1=Z; echo COMPLETE_$M1\n'
@@ -476,11 +460,9 @@ describe.skipIf(process.platform === 'win32')(
         await waitFor(
           () => receivedBytes >= 8_000_000 && tailText.includes('COMPLETE_Z'),
           25_000,
-          '16 MiB flood completion'
+          '8 MB flood completion'
         )
-        const elapsedMs = Date.now() - floodStartedAt
         expect(receivedBytes).toBeGreaterThanOrEqual(8_000_000)
-        expect(elapsedMs).toBeLessThan(25_000)
         expect((await client.request<{ pong: boolean }>('ping', undefined)).pong).toBe(true)
         const snapshot = await client.request<{ snapshot: { scrollbackAnsi: string } }>(
           'getSnapshot',
@@ -497,9 +479,10 @@ describe.skipIf(process.platform === 'win32')(
         // Attach a stalled stream client, then flood again: the producer pauses and the client is evicted.
         const slow = await openRawRpcClient(launched, 'slow-client', { pauseStream: true })
         cleanups.push(async () => slow.close())
-        const slowControlClosed = new Promise<boolean>((resolveClosed) => {
-          slow.control.once('close', () => resolveClosed(true))
-          setTimeout(() => resolveClosed(false), 20_000)
+        const evictionDeadline = AbortSignal.timeout(20_000)
+        let evicted = false
+        slow.control.once('close', () => {
+          evicted = !evictionDeadline.aborted
         })
         await slow.rpc('createOrAttach', {
           sessionId: 'flood',
@@ -517,7 +500,8 @@ describe.skipIf(process.platform === 'win32')(
           25_000,
           'second flood with slow client'
         )
-        expect(await slowControlClosed).toBe(true)
+        await vi.waitUntil(() => evicted || evictionDeadline.aborted, { timeout: 20_000 })
+        expect(evicted).toBe(true)
         expect((await client.request<{ pong: boolean }>('ping', undefined)).pong).toBe(true)
         expect(daemonRssKb(launched.daemonPid)).toBeLessThan(200 * 1024)
         await client.request('kill', { sessionId: 'flood', immediate: true })
@@ -585,22 +569,26 @@ describe.skipIf(process.platform === 'win32')(
         }
       )
       cleanups.push(async () => {
-        if (child.exitCode === null) {
-          child.kill('SIGTERM')
-          await new Promise((resolveDelay) => setTimeout(resolveDelay, 200))
-        }
-        if (child.exitCode === null) {
-          child.kill('SIGKILL')
+        if (child.exitCode === null && child.signalCode === null) {
+          const grace = AbortSignal.timeout(200)
+          const force = () => child.kill('SIGKILL')
+          grace.addEventListener('abort', force, { once: true })
+          await new Promise<void>((resolveExit) => {
+            child.once('exit', () => {
+              grace.removeEventListener('abort', force)
+              resolveExit()
+            })
+            child.kill('SIGTERM')
+          })
         }
       })
       const ready = await new Promise<{ pid: number; launchNonce: string }>(
         (resolveReady, rejectReady) => {
           let buffer = ''
           let stderr = ''
-          const timer = setTimeout(
-            () => rejectReady(new Error(`daemon ready timeout: ${stderr}`)),
-            10_000
-          )
+          const deadline = AbortSignal.timeout(10_000)
+          const expire = () => rejectReady(new Error(`daemon ready timeout: ${stderr}`))
+          deadline.addEventListener('abort', expire, { once: true })
           child.stderr?.on('data', (chunk: Buffer) => {
             stderr += chunk.toString('utf8')
           })
@@ -618,7 +606,7 @@ describe.skipIf(process.platform === 'win32')(
                     launchNonce?: string
                   }
                   if (message.type === 'ready' && message.pid && message.launchNonce) {
-                    clearTimeout(timer)
+                    deadline.removeEventListener('abort', expire)
                     resolveReady({ pid: message.pid, launchNonce: message.launchNonce })
                   }
                 } catch {
@@ -629,7 +617,7 @@ describe.skipIf(process.platform === 'win32')(
             }
           })
           child.once('exit', (code) => {
-            clearTimeout(timer)
+            deadline.removeEventListener('abort', expire)
             rejectReady(new Error(`daemon exited during startup: ${code} ${stderr}`))
           })
         }
@@ -719,23 +707,23 @@ describe.skipIf(process.platform === 'win32')(
       client.disconnect()
       const next = createClient(launched)
       await next.ensureConnected()
-      const deadline = Date.now() + 2_000
-      let transferId: string | undefined
-      while (Date.now() < deadline) {
-        try {
-          const started = await next.request<{ transferId: string }>(
-            'startHistorySeedTransfer',
-            manifest
-          )
-          transferId = started.transferId
-          break
-        } catch (error) {
-          if (!String(error).includes('Too many terminal history seed transfers')) {
-            throw error
+      const transferId = await vi.waitUntil(
+        async () => {
+          try {
+            const started = await next.request<{ transferId: string }>(
+              'startHistorySeedTransfer',
+              manifest
+            )
+            return started.transferId
+          } catch (error) {
+            if (!String(error).includes('Too many terminal history seed transfers')) {
+              throw error
+            }
+            return undefined
           }
-          await new Promise((resolveDelay) => setTimeout(resolveDelay, 25))
-        }
-      }
+        },
+        { timeout: 2_000, interval: 25 }
+      )
       expect(transferId).toHaveLength(36)
     })
 
@@ -766,7 +754,9 @@ describe.skipIf(process.platform === 'win32')(
       const dir = makeTempDir('tavro-rust-missing-')
       const missing = join(dir, 'missing-tavro-rust')
       process.env.TAVRO_RUST_RUNTIME_PATH = missing
-      expect(() => resolveRustTerminalDaemonExecutable()).toThrow(/missing or not executable/)
+      await expect(resolveRustTerminalDaemonExecutable()).rejects.toThrow(
+        /missing or not executable/
+      )
       const launcher = createOutOfProcessLauncher(join(dir, 'runtime'))
       const socketPath = join(dir, 'daemon.sock')
       const tokenPath = join(dir, 'daemon.token')
@@ -781,7 +771,9 @@ describe.skipIf(process.platform === 'win32')(
       writeFileSync(nonExecutable, 'not executable\n')
       chmodSync(nonExecutable, 0o644)
       process.env.TAVRO_RUST_RUNTIME_PATH = nonExecutable
-      expect(() => resolveRustTerminalDaemonExecutable()).toThrow(/missing or not executable/)
+      await expect(resolveRustTerminalDaemonExecutable()).rejects.toThrow(
+        /missing or not executable/
+      )
       await expect(
         launcher(
           join(dir, 'daemon2.sock'),

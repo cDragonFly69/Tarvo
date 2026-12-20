@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
@@ -55,9 +54,6 @@ type CodeWorkbenchResponse = {
 
 function invokeCodeWorkbenchSync(payload: Record<string, unknown>, executable?: string): unknown {
   const binaryPath = resolveCodeWorkbenchRustExecutable(executable)
-  if (!existsSync(binaryPath)) {
-    throw new CodeWorkbenchRustUnavailableError(`binary not found at ${binaryPath}`)
-  }
 
   let result
   try {
