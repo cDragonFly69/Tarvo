@@ -7,7 +7,7 @@ import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/s
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Sparkles, Bell, SquarePen } from 'lucide-react'
+import { Sparkles, Bell } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
 
@@ -49,13 +49,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
     (s) => collapsible && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
-  const openModal = useAppStore((s) => s.openModal)
-  const filterRepoIds = useAppStore((s) => s.filterRepoIds)
-  const handleNewSession = React.useCallback((): void => {
-    const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
-    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
-  }, [filterRepoIds, openModal])
-  const newSessionLabel = t('sidebar.nav.newSession', 'New session')
   const sidebarTitle =
     groupBy === 'repo'
       ? t('dashboard.sidebar.projects', 'Projects')
@@ -95,24 +88,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
         actions={
           <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
             <SidebarProjectFilterButton compact />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  data-sidebar-new-session=""
-                  className="border border-transparent text-muted-foreground hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={newSessionLabel}
-                  onClick={handleNewSession}
-                >
-                  <SquarePen className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {newSessionLabel}
-              </TooltipContent>
-            </Tooltip>
             <Popover
               open={introOpen}
               onOpenChange={(open) => {

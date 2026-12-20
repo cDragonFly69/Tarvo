@@ -1,16 +1,13 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronsUpDown } from 'lucide-react'
+import { formatPlanLabel } from '@/components/status-bar/usage/usage-roster-formatting'
+import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { getUsageProviderAccountsSectionId } from '@/components/status-bar/usage/usage-provider-settings-target'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import {
-  AccountAvatar,
-  SidebarAccountPopoverCard,
-  splitAccountDisplay
-} from './SidebarAccountPopoverCard'
+import { SidebarAccountPopoverCard, splitAccountDisplay } from './SidebarAccountPopoverCard'
 import { SidebarAccountQuotaBars } from './SidebarAccountQuotaBars'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
 import { selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
@@ -51,7 +48,12 @@ function SidebarAccountSwitcherInner({
     handleRefresh
   } = state
   const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
-  const { primary: primaryAccountName } = splitAccountDisplay(fullAccountLabel)
+  const { email } = splitAccountDisplay(fullAccountLabel)
+  const plan = formatPlanLabel(
+    currentAccount.planType || currentAccount.rateLimits.planType,
+    activeProvider
+  )
+  const providerName = getProviderDisplayName(activeProvider)
   const quotaBars = useMemo(
     () => selectSidebarQuotaBars(currentAccount.rateLimits),
     [currentAccount.rateLimits]
@@ -82,26 +84,26 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-switcher=""
             title={fullAccountLabel}
             className={cn(
-              'group flex w-full items-center gap-2.5 rounded-xl border border-worktree-sidebar-foreground/10 bg-card dark:bg-white/5 dark:hover:bg-white/10 px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'group @container flex w-full flex-col gap-1.5 rounded-xl border border-worktree-sidebar-foreground/10 bg-card dark:bg-white/5 dark:hover:bg-white/10 px-2.5 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent dark:bg-white/10'
             )}
           >
-            <AccountAvatar entry={currentAccount} size="sm" />
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span
-                data-sidebar-account-name=""
-                className="min-w-0 truncate text-[13px] font-medium leading-tight text-worktree-sidebar-foreground"
-              >
-                {primaryAccountName}
-              </span>
-              {quotaBars.length > 0 && (
-                <span className="flex items-center gap-2">
-                  <SidebarAccountQuotaBars bars={quotaBars} />
-                  <SwitchIndicator />
+            <span className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-worktree-sidebar-foreground">
+              <ProviderIcon provider={activeProvider} size={13} />
+              <span className="max-w-[45%] truncate font-semibold">{providerName}</span>
+              {plan && (
+                <span className="max-w-[30%] truncate text-worktree-sidebar-foreground/65">
+                  · {plan}
                 </span>
               )}
+              <span
+                data-sidebar-account-name=""
+                className="ml-auto min-w-0 truncate text-worktree-sidebar-foreground/65"
+              >
+                {email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)}
+              </span>
             </span>
-            {quotaBars.length === 0 && <SwitchIndicator />}
+            <SidebarAccountQuotaBars bars={quotaBars} now={now} />
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -125,14 +127,5 @@ function SidebarAccountSwitcherInner({
         </PopoverContent>
       </Popover>
     </div>
-  )
-}
-function SwitchIndicator(): React.JSX.Element {
-  return (
-    <ChevronsUpDown
-      data-sidebar-account-switch-indicator=""
-      className="size-3.5 shrink-0 text-worktree-sidebar-foreground/45 transition-colors group-hover:text-worktree-sidebar-foreground/80"
-      aria-hidden
-    />
   )
 }

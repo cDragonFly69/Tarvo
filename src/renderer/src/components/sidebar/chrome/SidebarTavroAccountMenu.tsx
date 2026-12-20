@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { UserRound } from 'lucide-react'
+import { Settings, UserRound } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
@@ -100,6 +100,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               >
                 {triggerLabel}
               </span>
+              <Settings aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             </button>
           </PopoverTrigger>
           <PopoverContent

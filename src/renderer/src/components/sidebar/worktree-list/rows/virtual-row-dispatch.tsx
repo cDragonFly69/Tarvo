@@ -131,9 +131,12 @@ export function renderWorktreeVirtualRow(
   }
 
   if (row.type === 'header') {
+    const next = ctx.renderRows[vItem.index + 1]
     return renderWorktreeSectionHeaderRow(
       {
         ctx: ctx.header,
+        sessions:
+          next?.type === 'project-sessions' && next.sectionKey === row.key ? next : undefined,
         row,
         vItem,
         isActiveStickyHeader: ctx.activeStickyHeaderIndexRef.current === vItem.index,
@@ -192,7 +195,7 @@ export function renderWorktreeVirtualRow(
         className="absolute left-0 right-0 top-0"
         style={{ transform: getVirtualRowTransform(vItem.start) }}
       >
-        <ProjectFlatSessionList row={row} />
+        <ProjectFlatSessionList row={row} header={ctx.renderRows[vItem.index - 1]} />
       </div>
     )
   }

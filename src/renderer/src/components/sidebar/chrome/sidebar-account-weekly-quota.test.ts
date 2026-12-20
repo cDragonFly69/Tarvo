@@ -324,3 +324,12 @@ describe('selectSidebarQuotaBars', () => {
     ])
   })
 })
+
+it('pairs each remaining quota with its own reset time, including the monthly fallback', () => {
+  const session = windowWithUsed(65, 300, 1800000000000)
+  const monthly = windowWithUsed(79, 43200, 1802000000000)
+  expect(selectSidebarQuotaBars(reading({ session, weekly: null, monthly }))).toEqual([
+    { window: 'short', remainingPercent: 35, status: 'normal', resetsAt: 1800000000000 },
+    { window: 'monthly', remainingPercent: 21, status: 'normal', resetsAt: 1802000000000 }
+  ])
+})

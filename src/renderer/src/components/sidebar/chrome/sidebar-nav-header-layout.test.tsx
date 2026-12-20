@@ -82,6 +82,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
     expect(brand?.classList.contains('titlebar-app-name-brand')).toBe(true)
     expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
 
+    expect(row?.querySelector('[data-sidebar-new-session]')).not.toBeNull()
     const searchTrigger = container.querySelector<HTMLButtonElement>(
       '[data-sidebar-search-trigger]'
     )
@@ -105,13 +106,12 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
     expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
   })
 
-  it('keeps the Projects header filter/add controls in place', () => {
+  it('keeps the Projects header filter in place', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarHeader />
       </TooltipProvider>
     )
     expect(container.querySelector('[data-sidebar-project-filter]')).not.toBeNull()
-    expect(container.querySelector('[data-sidebar-new-session]')).not.toBeNull()
   })
 })

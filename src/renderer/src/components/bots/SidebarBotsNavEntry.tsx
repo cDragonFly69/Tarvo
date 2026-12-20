@@ -107,13 +107,13 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
                 onClick={() => handleOpenBot(bot)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'group flex h-[30px] w-full min-w-0 items-center gap-2 rounded-lg px-1.5 text-left text-[13px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'group flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
                     ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
                     : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/[0.06] hover:text-worktree-sidebar-foreground'
                 )}
               >
-                <BotAvatar bot={bot} className="size-4 shrink-0 rounded-[4px]" />
+                <BotAvatar bot={bot} className="size-5 shrink-0 rounded-md" />
                 <span className="min-w-0 flex-1 truncate">{bot.name}</span>
                 <BotActivityIndicator
                   ownStatus={fact.own}

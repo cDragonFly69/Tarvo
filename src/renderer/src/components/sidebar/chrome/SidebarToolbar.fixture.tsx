@@ -91,17 +91,18 @@ const signedOutAuth: TavroProfileAuthStatus = {
 function reading(sessionUsed: number, weeklyUsed: number): ProviderRateLimits {
   return {
     provider: 'codex',
+    planType: 'plus',
     status: 'ok',
     session: {
       usedPercent: sessionUsed,
       windowMinutes: 300,
-      resetsAt: null,
+      resetsAt: Date.now() + 134 * 60000,
       resetDescription: null
     },
     weekly: {
       usedPercent: weeklyUsed,
       windowMinutes: 10_080,
-      resetsAt: null,
+      resetsAt: Date.now() + 4832 * 60000,
       resetDescription: null
     },
     updatedAt: 1,
@@ -249,7 +250,7 @@ function footerFixture(
       }
     },
     interact: openMenu ? openAccountMenu : undefined,
-    render: () => <SidebarFooter width={256} />
+    render: () => <SidebarFooter width={304} />
   })
 }
 

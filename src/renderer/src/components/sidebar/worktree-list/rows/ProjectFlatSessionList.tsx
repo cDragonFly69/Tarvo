@@ -1,3 +1,5 @@
+import { useProjectSessionOwner } from './ProjectSessionOwner'
+import type { RenderRow } from '../listing/render-row'
 import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useStore } from 'zustand'
@@ -107,15 +109,17 @@ function useProjectWorktreeRootSessions(
 
 const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
   item,
-  now
+  now,
+  groupedOwner
 }: {
+  groupedOwner: boolean
   item: ProjectFlatSessionInput<DashboardAgentRow>
   now: number
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktree, session, paneKey, isBotOwned, isBotHistory } = item
   const botsEnabled = useBotsEnabled()
-  const bot = useWorktreeBot(worktree, botsEnabled)
+  const bot = useWorktreeBot(worktree, botsEnabled && !groupedOwner)
   const onActivate = useWorktreeAgentActivation(worktree.id, worktree.hostId)
   const focusedPaneKey = useFocusedAgentPaneKey(worktree.id)
   const acknowledgedAt = useAppStore((s) => s.acknowledgedAgentsByPaneKey[paneKey] ?? 0)
@@ -185,11 +189,16 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
  * Eliminates all per-worktree wrapper divs, empty worktree placeholders, and stacked virtual row margins.
  */
 export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList({
-  row
+  row,
+  header
 }: {
+  header?: RenderRow
   row: ProjectSessionsRow & { repo: Repo }
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const owner = useProjectSessionOwner(
+    header?.type === 'header' && header.key === row.sectionKey ? row : undefined
+  )
   const now = useNow(30_000)
   const botsEnabled = useBotsEnabled()
   const liveBots = useBots(botsEnabled)
@@ -230,7 +239,7 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
       className="flex min-w-0 flex-col gap-0.5 pl-2 pr-1.5 pb-1"
     >
       {projection.visibleSessions.map((item) => (
-        <ProjectFlatSessionItem key={item.paneKey} item={item} now={now} />
+        <ProjectFlatSessionItem groupedOwner={!!owner} key={item.paneKey} item={item} now={now} />
       ))}
       {projection.hasMore ? (
         <button

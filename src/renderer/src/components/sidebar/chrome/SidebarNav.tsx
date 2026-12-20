@@ -1,5 +1,6 @@
 import React from 'react'
-import { Search } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Search, SquarePen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
@@ -46,6 +47,12 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
   const openModal = useAppStore((s) => s.openModal)
+  const filterRepoIds = useAppStore((s) => s.filterRepoIds)
+  const handleNewSession = React.useCallback((): void => {
+    const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
+    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
+  }, [filterRepoIds, openModal])
+  const newSessionLabel = t('sidebar.nav.newSession', 'New session')
   const searchLabel = botsEnabled
     ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
     : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
@@ -72,6 +79,24 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
             {searchTooltip}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              data-sidebar-new-session=""
+              className="border border-transparent text-muted-foreground hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={newSessionLabel}
+              onClick={handleNewSession}
+            >
+              <SquarePen className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6}>
+            {newSessionLabel}
           </TooltipContent>
         </Tooltip>
       </div>

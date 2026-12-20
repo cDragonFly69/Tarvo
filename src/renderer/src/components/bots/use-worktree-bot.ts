@@ -26,7 +26,15 @@ export function useWorktreeBot(worktree: BotWorkerRow, botsEnabled: boolean): Bo
   if (!botsEnabled) {
     return null
   }
-  return botOfFolders(folders, bots) ?? botOfTag(bots, botTag)
+  return resolveWorktreeOwner(worktree, folders, bots)
+}
+
+export function resolveWorktreeOwner(
+  worktree: BotWorkerRow,
+  folders: readonly FolderWorkspace[] = NO_FOLDERS,
+  bots: readonly Bot[]
+): Bot | null {
+  return botOfFolders(folders, bots) ?? botOfTag(bots, worktree.bot ?? '')
 }
 
 /** The live bot a workspace's `bot` tag names: its id, or its display name ignoring case. */
@@ -74,7 +82,7 @@ let lastFolderAncestors: {
 } | null = null
 
 // One index over the sidebar's parents, shared by every card.
-function selectFolderAncestorsByIdentity(
+export function selectFolderAncestorsByIdentity(
   state: AppState,
   statuses: RuntimeStatuses
 ): ReadonlyMap<string, readonly FolderWorkspace[]> {

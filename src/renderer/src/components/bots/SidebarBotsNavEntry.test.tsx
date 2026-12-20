@@ -65,20 +65,17 @@ describe('SidebarBotsNavEntry', () => {
     cleanup()
   })
 
-  it('renders slim rows and the compact worker badge beside the working spinner', () => {
+  it('renders the worker count beside the working spinner', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarBotsNavEntry />
       </TooltipProvider>
     )
     const row = container.querySelector<HTMLButtonElement>('[data-sidebar-bot-row="bot-1"]')!
-    expect(row.className).toContain('h-[30px]')
-    expect(row.className).toContain('rounded-lg')
-    expect(row.className).not.toContain('rounded-full')
     const name = row.querySelector('span.min-w-0.flex-1')
     expect(name?.className).toContain('truncate')
     expect(name?.textContent).toBe('Release Bot')
-    expect(row.querySelector('[data-bot-worker-badge]')?.textContent).toBe('3')
+    expect(row.querySelector('[data-bot-worker-count]')?.textContent).toBe('3')
     expect(row.querySelector('[data-bot-activity-spinner]')).not.toBeNull()
   })
 })

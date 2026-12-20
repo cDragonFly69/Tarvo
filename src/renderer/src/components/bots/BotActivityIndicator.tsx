@@ -29,26 +29,6 @@ export function resolveBotRowStatusMark(activity: {
   return activity.unread ? 'unread' : null
 }
 
-const GRID_CELLS = Array.from({ length: 9 }, (_, index) => index)
-
-function WorkerGridGlyph(): React.JSX.Element {
-  return (
-    <span
-      data-bot-worker-grid=""
-      aria-hidden="true"
-      className="grid size-[10px] shrink-0 grid-cols-3 grid-rows-3 gap-px"
-    >
-      {GRID_CELLS.map((index) => (
-        <span
-          key={index}
-          className="rounded-[0.5px] bg-amber-500 motion-safe:animate-pulse"
-          style={{ animationDelay: `${index * 90}ms`, animationDuration: '1.2s' }}
-        />
-      ))}
-    </span>
-  )
-}
-
 /** Status cluster at the right edge of a Bot row: worker badge, then the bot's own status mark. */
 export function BotActivityIndicator({
   ownStatus,
@@ -78,10 +58,10 @@ export function BotActivityIndicator({
               data-bot-worker-badge=""
               role="img"
               aria-label={workerLabel}
-              className="inline-flex h-4 shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-1 text-[10px] font-medium leading-none text-amber-600 tabular-nums dark:text-amber-300"
+              className="inline-flex h-4 shrink-0 items-center gap-1 text-2xs text-muted-foreground tabular-nums"
             >
-              <WorkerGridGlyph />
               <span data-bot-worker-count="">{workerCount}</span>
+              {t('sidebar.activityFilter.active', 'Active')}
             </span>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={6}>

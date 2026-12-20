@@ -1,3 +1,5 @@
+import { ProjectSessionOwner } from './ProjectSessionOwner'
+import type { ProjectSessionsRow } from '../listing/project-sessions-projection'
 import {
   getRootProjectHeaderKey,
   getRootProjectHeaderOccurrenceKey
@@ -51,6 +53,7 @@ import type { Translate } from '@/i18n/use-translate'
 
 export function renderWorktreeSectionHeaderRow(
   args: {
+    sessions?: ProjectSessionsRow
     ctx: SectionHeaderRowContext
     row: GroupHeaderRow
     vItem: VirtualItem
@@ -312,6 +315,15 @@ export function renderWorktreeSectionHeaderRow(
                 'cursor-grab active:cursor-grabbing'
             )}
           >
+            {isRepoHeader && expanded !== undefined && (
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  'size-3 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+                  isHeaderCollapsed && '-rotate-90'
+                )}
+              />
+            )}
             <ProjectHeaderIdentity
               row={row}
               label={label}
@@ -325,6 +337,7 @@ export function renderWorktreeSectionHeaderRow(
               isRepoHeader={isRepoHeader}
               unreadCount={ctx.unreadCountBySectionKey?.get(row.key) ?? 0}
             />
+            {args.sessions && <ProjectSessionOwner row={args.sessions} />}
           </div>
 
           <ProjectHeaderActions>

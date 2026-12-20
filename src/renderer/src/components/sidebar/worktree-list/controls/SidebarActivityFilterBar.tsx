@@ -53,13 +53,13 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
       <div
         role="tablist"
         aria-label={t('sidebar.activityFilter.ariaLabel', 'Sidebar task filter')}
-        className="relative grid grid-cols-3 rounded-lg border border-worktree-sidebar-border/60 bg-background/45 p-0.5 text-xs"
+        className="relative grid grid-cols-3 rounded-lg bg-worktree-sidebar-foreground/5 p-0.5 text-xs"
       >
         <div
           aria-hidden="true"
           data-sidebar-activity-filter-thumb=""
           className={cn(
-            'pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(33.333%-1.5px)] rounded-md border border-border/60 bg-worktree-sidebar-accent shadow-2xs transition-transform duration-200 ease-out motion-reduce:transition-none',
+            'pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(33.333%-1.5px)] rounded-md border border-border/40 bg-card dark:bg-worktree-sidebar-accent shadow-2xs transition-transform duration-200 ease-out motion-reduce:transition-none',
             thumbTranslate
           )}
         />
@@ -95,12 +95,7 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
           {unreadCount > 0 ? (
             <span
               data-sidebar-filter-unread-count=""
-              className={cn(
-                'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-4 tabular-nums',
-                mode === 'unread'
-                  ? 'bg-sky-500/20 text-sky-600 dark:text-sky-400'
-                  : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
-              )}
+              className="shrink-0 text-2xs tabular-nums text-muted-foreground"
             >
               {unreadCount}
             </span>
@@ -123,12 +118,7 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
           {activeCount > 0 ? (
             <span
               data-sidebar-filter-count=""
-              className={cn(
-                'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-4 tabular-nums',
-                mode === 'active'
-                  ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                  : 'bg-foreground/10 text-muted-foreground'
-              )}
+              className="shrink-0 text-2xs tabular-nums text-muted-foreground"
             >
               {activeCount}
             </span>

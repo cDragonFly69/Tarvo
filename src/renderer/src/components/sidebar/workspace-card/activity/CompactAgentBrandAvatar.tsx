@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  CircleAlert,
-  Loader2,
-  MessageCircleQuestion,
-  PauseCircle,
-  PenLine,
-  ShieldAlert
-} from 'lucide-react'
+import { CircleAlert, MessageCircleQuestion, PauseCircle, PenLine, ShieldAlert } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { agentStateLabel, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -72,11 +65,15 @@ function renderExecutionStatusGlyph({
   }
   if (kind === 'working' || kind === 'monitoring') {
     return (
-      <Loader2
+      <span
         aria-hidden="true"
         data-compact-status-icon={kind}
-        className="size-3.5 shrink-0 text-sky-500 motion-safe:animate-spin"
-      />
+        className="inline-flex h-3.5 shrink-0 items-center gap-0.5 text-unread"
+      >
+        <span className="h-1.5 w-0.5 rounded-full bg-current motion-safe:animate-[sidebar-wave_720ms_ease-in-out_infinite_alternate]" />
+        <span className="h-3 w-0.5 rounded-full bg-current motion-safe:animate-[sidebar-wave_720ms_ease-in-out_-500ms_infinite_alternate]" />
+        <span className="h-2 w-0.5 rounded-full bg-current motion-safe:animate-[sidebar-wave_720ms_ease-in-out_-250ms_infinite_alternate]" />
+      </span>
     )
   }
   if (kind === 'permission' || kind === 'input' || kind === 'unconfirmed') {
@@ -173,7 +170,7 @@ export function CompactAgentStatusPill({
       aria-label={t('sidebar.sessionStatus.unread', 'Unread')}
       data-compact-unread-dot=""
       className={cn(
-        'size-2 shrink-0 rounded-full bg-blue-600',
+        'size-1.5 shrink-0 rounded-full bg-unread',
         settling && 'sidebar-status-settle'
       )}
     />
@@ -236,12 +233,12 @@ export function CompactAgentStatusPill({
       {shortTime ? (
         <span
           className={cn(
-            'shrink-0 text-xs tabular-nums',
+            'min-w-6 shrink-0 text-right text-xs tabular-nums',
             showUnreadDot
               ? 'font-medium text-blue-600 dark:text-blue-400'
               : highlighted
                 ? 'text-foreground/75'
-                : 'text-muted-foreground/60'
+                : 'text-muted-foreground/80'
           )}
         >
           {shortTime}

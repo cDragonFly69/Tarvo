@@ -62,6 +62,11 @@ export function isWeeklyQuotaMetric(metric: {
  * or has not been fetched yet, which callers must treat as usable rather than exhausted.
  */
 export function extractWeeklyRemainingPercent(limits: ProviderRateLimits): number | null {
+  const reading = selectWeeklyWindow(limits)
+  return reading ? remainingPercentFromUsed(reading.usedPercent) : null
+}
+
+function selectWeeklyWindow(limits: ProviderRateLimits) {
   if (limits.status === 'unavailable' || !hasUsageData(limits)) {
     return null
   }
@@ -70,15 +75,13 @@ export function extractWeeklyRemainingPercent(limits: ProviderRateLimits): numbe
     const pool = gemini.length > 0 ? gemini : limits.buckets
     const weeklyBucket = pool.find(isWeeklyBucket)
     if (weeklyBucket) {
-      return getDisplayedUsagePercentage(weeklyBucket.usedPercent, 'remaining')
+      return weeklyBucket
     }
   }
   const weeklySection = getUsageWindowSections(limits).find(
     (section) => section.kind === 'weekly' && section.window
   )
-  return weeklySection?.window
-    ? getDisplayedUsagePercentage(weeklySection.window.usedPercent, 'remaining')
-    : null
+  return weeklySection?.window ?? null
 }
 
 export function classifyRemainingQuota(remainingPercent: number | null): WeeklyQuotaStatus {
@@ -156,6 +159,11 @@ function remainingPercentFromUsed(usedPercent: number): number {
 
 /** Short-term (5h) remaining percent; null when the account has no short window. */
 export function extractShortRemainingPercent(limits: ProviderRateLimits): number | null {
+  const reading = selectShortWindow(limits)
+  return reading ? remainingPercentFromUsed(reading.usedPercent) : null
+}
+
+function selectShortWindow(limits: ProviderRateLimits) {
   if (limits.status === 'unavailable' || !hasUsageData(limits)) {
     return null
   }
@@ -165,43 +173,49 @@ export function extractShortRemainingPercent(limits: ProviderRateLimits): number
       pool.find(isFiveHourBucket) ??
       pool.find((bucket) => isShortDurationWindow(bucket.windowMinutes))
     if (fiveHour) {
-      return remainingPercentFromUsed(fiveHour.usedPercent)
+      return fiveHour
     }
   }
   if (limits.session) {
-    return remainingPercentFromUsed(limits.session.usedPercent)
+    return limits.session
   }
   const shortBucket =
     pool.find(isFiveHourBucket) ??
     pool.find((bucket) => isShortDurationWindow(bucket.windowMinutes))
-  return shortBucket ? remainingPercentFromUsed(shortBucket.usedPercent) : null
+  return shortBucket ?? null
 }
 
 /** Monthly remaining percent, used as the lower bar when an account has no weekly window. */
 export function extractMonthlyRemainingPercent(limits: ProviderRateLimits): number | null {
+  const reading = selectMonthlyWindow(limits)
+  return reading ? remainingPercentFromUsed(reading.usedPercent) : null
+}
+
+function selectMonthlyWindow(limits: ProviderRateLimits) {
   if (limits.status === 'unavailable' || !hasUsageData(limits)) {
     return null
   }
   if (limits.provider === 'antigravity' && limits.buckets && limits.buckets.length > 0) {
     const monthlyBucket = pooledBuckets(limits).find(isMonthlyBucket)
     if (monthlyBucket) {
-      return remainingPercentFromUsed(monthlyBucket.usedPercent)
+      return monthlyBucket
     }
   }
   const monthlySection = getUsageWindowSections(limits).find(
     (section) => (section.kind === 'monthly' || section.kind === 'plan') && section.window !== null
   )
   if (monthlySection?.window) {
-    return remainingPercentFromUsed(monthlySection.window.usedPercent)
+    return monthlySection.window
   }
   const monthlyBucket = pooledBuckets(limits).find(isMonthlyBucket)
-  return monthlyBucket ? remainingPercentFromUsed(monthlyBucket.usedPercent) : null
+  return monthlyBucket ?? null
 }
 
 export type SidebarQuotaBarWindow = 'short' | 'weekly' | 'monthly'
 
 export type SidebarQuotaBar = {
   window: SidebarQuotaBarWindow
+  resetsAt?: number
   remainingPercent: number
   status: WeeklyQuotaStatus
 }
@@ -213,26 +227,25 @@ export const EMPTY_SIDEBAR_QUOTA_BARS: readonly SidebarQuotaBar[] = Object.freez
  * weekly window. Missing windows are omitted rather than rendered empty.
  */
 export function selectSidebarQuotaBars(limits: ProviderRateLimits): readonly SidebarQuotaBar[] {
-  const shortPercent = extractShortRemainingPercent(limits)
-  const weeklyPercent = extractWeeklyRemainingPercent(limits)
-  const lowerPercent =
-    weeklyPercent !== null ? weeklyPercent : extractMonthlyRemainingPercent(limits)
-  const lowerWindow: SidebarQuotaBarWindow | null =
-    weeklyPercent !== null ? 'weekly' : lowerPercent !== null ? 'monthly' : null
   const bars: SidebarQuotaBar[] = []
-  if (shortPercent !== null) {
+  const add = (window: SidebarQuotaBarWindow, reading: ProviderRateLimits['session']) => {
+    if (!reading) {
+      return
+    }
+    const remainingPercent = remainingPercentFromUsed(reading.usedPercent)
     bars.push({
-      window: 'short',
-      remainingPercent: shortPercent,
-      status: classifyRemainingQuota(shortPercent)
+      window,
+      remainingPercent,
+      status: classifyRemainingQuota(remainingPercent),
+      ...(reading.resetsAt != null ? { resetsAt: reading.resetsAt } : {})
     })
   }
-  if (lowerWindow !== null && lowerPercent !== null) {
-    bars.push({
-      window: lowerWindow,
-      remainingPercent: lowerPercent,
-      status: classifyRemainingQuota(lowerPercent)
-    })
+  add('short', selectShortWindow(limits))
+  const week = selectWeeklyWindow(limits)
+  if (week) {
+    add('weekly', week)
+  } else {
+    add('monthly', selectMonthlyWindow(limits))
   }
   return bars.length > 0 ? bars : EMPTY_SIDEBAR_QUOTA_BARS
 }

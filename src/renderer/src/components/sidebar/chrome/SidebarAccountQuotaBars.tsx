@@ -1,16 +1,39 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
-import { useTranslate } from '@/i18n/use-translate'
+import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
 import type {
   SidebarQuotaBar,
   SidebarQuotaBarWindow,
   WeeklyQuotaStatus
 } from './sidebar-account-weekly-quota'
 
-const LABEL_KEYS: Record<SidebarQuotaBarWindow, { key: string; fallback: string }> = {
-  short: { key: 'sidebar.accountQuota.shortLabel', fallback: '5h' },
-  weekly: { key: 'sidebar.accountQuota.weeklyLabel', fallback: 'Wk' },
-  monthly: { key: 'sidebar.accountQuota.monthlyLabel', fallback: 'Mo' }
+const labels: Record<SidebarQuotaBarWindow, string> = {
+  short: '5h limit',
+  weekly: 'Weekly limit',
+  monthly: 'Monthly limit'
+}
+const time = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+})
+const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+function resetLabel(bar: SidebarQuotaBar, now: number) {
+  const at = bar.resetsAt
+  const duration = formatLocalizedResetDuration(at, now, 'en')
+  if (!duration || at == null) {
+    return null
+  }
+  const today =
+    bar.window === 'short' && new Date(at).toDateString() === new Date(now).toDateString()
+  const prefix = today ? 'Resets at ' : 'Resets '
+  const countdown = `Resets in ${duration}`
+  return (
+    <span className="min-w-0 truncate text-worktree-sidebar-foreground/60" title={countdown}>
+      <span className="@[238px]:inline hidden">{prefix}</span>
+      {today ? time.format(at) : `${date.format(at)}, ${time.format(at)}`}
+    </span>
+  )
 }
 
 const CRITICAL_REMAINING = 2
@@ -46,56 +69,53 @@ function percentClass(percent: number): string {
 }
 
 export function SidebarAccountQuotaBars({
-  bars
+  bars,
+  now
 }: {
+  now: number
   bars: readonly SidebarQuotaBar[]
 }): React.JSX.Element | null {
-  const t = useTranslate()
   if (bars.length === 0) {
     return null
   }
   return (
     <span data-sidebar-quota-bars="" className="flex min-w-0 flex-1 flex-col gap-1.5">
       {bars.map((bar) => {
-        const label = LABEL_KEYS[bar.window]
         const width = bar.status === 'exhausted' ? 0 : bar.remainingPercent
         return (
           <span
             key={bar.window}
             data-sidebar-quota-bar={bar.window}
             data-sidebar-quota-tone={bar.status}
-            className="flex min-w-0 items-center gap-1.5 text-2xs leading-tight"
+            className="flex min-w-0 flex-col gap-1 text-xs leading-4"
           >
-            <span
-              data-sidebar-quota-label=""
-              className="w-4 shrink-0 text-worktree-sidebar-foreground/55"
-            >
-              {t(label.key, label.fallback)}
+            <span className="flex items-center gap-1.5 tabular-nums">
+              <span
+                data-sidebar-quota-label=""
+                className="shrink-0 text-worktree-sidebar-foreground/80"
+              >
+                {labels[bar.window]}
+              </span>
+              {resetLabel(bar, now)}
+              <span
+                data-sidebar-quota-percent=""
+                className={cn('ml-auto shrink-0', percentClass(bar.remainingPercent))}
+              >
+                {bar.remainingPercent}%
+              </span>
             </span>
             <span
               data-sidebar-quota-track=""
-              className={cn(
-                'h-[4.5px] min-w-0 flex-1 overflow-hidden rounded-full',
-                trackClass(bar.status)
-              )}
+              className={cn('h-1 w-full overflow-hidden rounded-full', trackClass(bar.status))}
             >
               <span
                 data-sidebar-quota-fill=""
                 className={cn(
                   'block h-full rounded-full transition-[width]',
-                  quotaFillClass(bar.remainingPercent, bar.window !== 'short')
+                  quotaFillClass(bar.remainingPercent, true)
                 )}
                 style={{ width: `${width}%` }}
               />
-            </span>
-            <span
-              data-sidebar-quota-percent=""
-              className={cn(
-                'w-8 shrink-0 text-right tabular-nums',
-                percentClass(bar.remainingPercent)
-              )}
-            >
-              {bar.remainingPercent}%
             </span>
           </span>
         )

@@ -232,17 +232,16 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       statusDetail={statusLine}
     />
   )
-  // Selection changes row background only; title weight/contrast reflects unread, active work, and drafts.
   const isLive = statusPresentation.kind === 'working' || statusPresentation.kind === 'monitoring'
   const leadClassName = statusPresentation.boldTitle
     ? 'font-semibold text-foreground'
     : isLive
       ? 'font-medium text-foreground'
       : highlighted
-        ? 'font-normal text-foreground'
+        ? 'font-semibold text-foreground'
         : draft.hasDraft
           ? 'font-normal text-foreground/90'
-          : 'font-normal text-muted-foreground'
+          : 'font-normal text-worktree-sidebar-foreground/80'
   const modelChip =
     !sessionList && showModel && model ? (
       <span
@@ -384,6 +383,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       className={cn(
         'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-md px-2 py-1 text-[13px] leading-5',
         'text-muted-foreground worktree-agent-row-hover',
+        sessionList && 'text-[13.5px]',
         hasChildDisclosure && 'worktree-agent-lineage-parent-row',
         isLineageChild && 'worktree-agent-lineage-child-row',
         'flex min-h-8 pointer-coarse:min-h-11 gap-2',

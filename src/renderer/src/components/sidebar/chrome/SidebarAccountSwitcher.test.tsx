@@ -298,46 +298,26 @@ function renderSwitcher() {
 }
 
 describe('SidebarAccountSwitcher minimal account row', () => {
-  it('renders the roster row with original avatar, name, dual quota bars and switch indicator without the ring or email line', () => {
+  it('keeps both remaining quota windows on the current account', () => {
     mockState.current = rosterState()
     const { trigger } = renderSwitcher()
     expect(trigger).not.toBeNull()
     expect(trigger.getAttribute('data-sidebar-account-fallback')).toBeNull()
     expect(trigger.getAttribute('title')).toBe('林舟 (lin@example.com)')
     expect(trigger.className).toContain('px-2.5 py-2')
-    expect(trigger.textContent).toContain('林舟')
-    expect(trigger.textContent).not.toContain('lin@example.com')
-    expect(trigger.querySelector('[data-quota-ring-state]')).toBeNull()
-    const arrow = trigger.querySelector('[data-sidebar-account-switch-indicator]')!
-    expect(arrow.parentElement).toBe(
-      trigger.querySelector('[data-sidebar-quota-bars]')?.parentElement
+    expect(trigger.querySelector('[data-sidebar-account-name]')?.textContent).toBe(
+      'lin@example.com'
     )
-    expect(arrow.parentElement?.className).toContain('flex items-center gap-2')
-    // The provider avatar keeps its existing official styling.
-    const avatar = trigger.querySelector('[aria-hidden].bg-sky-500\\/15')
-    expect(avatar).not.toBeNull()
-    expect(avatar?.textContent).toBe('林')
-    expect(avatar?.className).not.toContain('rounded-lg')
-
     const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
     expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual([
       'short',
       'weekly'
     ])
-    expect(bars.map((bar) => bar.querySelector('[data-sidebar-quota-label]')?.textContent)).toEqual(
-      ['5h', 'Wk']
-    )
     expect(
       bars.map((bar) => bar.querySelector('[data-sidebar-quota-percent]')?.textContent)
     ).toEqual(['76%', '43%'])
     expect(trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('76%')
     expect(bars[0]?.getAttribute('data-sidebar-quota-tone')).toBe('normal')
-    expect(bars[0]?.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
-      'bg-foreground'
-    )
-    expect(bars[1]?.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
-      'bg-muted-foreground'
-    )
     const fillClasses = bars
       .map((bar) => bar.querySelector('[data-sidebar-quota-fill]')?.className ?? '')
       .join(' ')
@@ -441,22 +421,7 @@ describe('SidebarAccountSwitcher minimal account row', () => {
     const { trigger } = renderSwitcher()
     const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
     expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual(['monthly'])
-    expect(bars[0]?.querySelector('[data-sidebar-quota-label]')?.textContent).toBe('Mo')
     expect(bars[0]?.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('20%')
-  })
-
-  it('uses the 周 short label in the Chinese locale for the weekly bar', async () => {
-    await setRendererUiLanguage('zh')
-    mockState.current = rosterState()
-    const { trigger } = renderSwitcher()
-    expect(
-      trigger.querySelector('[data-sidebar-quota-bar="short"] [data-sidebar-quota-label]')
-        ?.textContent
-    ).toBe('5h')
-    expect(
-      trigger.querySelector('[data-sidebar-quota-bar="weekly"] [data-sidebar-quota-label]')
-        ?.textContent
-    ).toBe('周')
   })
 
   it('renders no account card and leaves no empty toolbar row when no account has been added', () => {

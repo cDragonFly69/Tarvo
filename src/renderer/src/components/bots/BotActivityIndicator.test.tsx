@@ -53,21 +53,18 @@ describe('BotActivityIndicator', () => {
     expect(resolveBotRowStatusMark({ ...idle, ownStatus: 'monitoring' })).toBe('working')
   })
 
-  it('shows an amber 3x3 grid and count when worker conversations are running', () => {
+  it('shows the count when worker conversations are running', () => {
     const { container } = renderIndicator({ ...idle, activeWorkerCount: 3 })
     const badge = container.querySelector('[data-bot-worker-badge]')
     expect(badge).not.toBeNull()
     expect(badge?.getAttribute('title')).toBeNull()
     expect(badge?.getAttribute('aria-label')).toBe('3 个工作对话运行中')
-    expect(badge?.querySelector('[data-bot-worker-grid]')).not.toBeNull()
-    expect(badge?.querySelectorAll('[data-bot-worker-grid] > span')).toHaveLength(9)
     expect(badge?.querySelector('[data-bot-worker-count]')?.textContent).toBe('3')
   })
 
   it('hides the worker badge when the count is zero', () => {
     const { container } = renderIndicator({ ...idle, activeWorkerCount: 0 })
     expect(container.querySelector('[data-bot-worker-badge]')).toBeNull()
-    expect(container.querySelector('[data-bot-worker-grid]')).toBeNull()
     expect(container.querySelector('[data-bot-activity-spinner]')).toBeNull()
     expect(container.querySelector('[data-sidebar-bot-status-dot]')).toBeNull()
   })
@@ -83,7 +80,6 @@ describe('BotActivityIndicator', () => {
     expect(cluster.children).toHaveLength(2)
     expect(cluster.children[0]?.getAttribute('data-bot-worker-badge')).not.toBeNull()
     expect(cluster.children[1]?.getAttribute('data-bot-activity-spinner')).not.toBeNull()
-    expect(cluster.textContent).toBe('3')
   })
 
   it('keeps static dots for unread and needs-you when the bot itself is idle', () => {
