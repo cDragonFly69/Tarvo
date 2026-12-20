@@ -122,19 +122,22 @@
 }
 
 .native-chat-markdown [data-native-chat-file-chip] {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.22em;
-  vertical-align: baseline;
-  font-weight: 500;
-  line-height: normal;
+  display: inline;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
   color: var(--chat-foreground-strong);
+}
+
+.native-chat-markdown [data-native-chat-file-chip]:has(code) {
+  font-size: 0.85em;
 }
 
 .native-chat-markdown [data-native-chat-file-chip] > [data-file-language],
 .native-chat-markdown [data-native-chat-file-chip] > svg {
-  transform: translateY(0.08em);
+  display: inline-block;
+  margin-inline-end: 0.22em;
+  vertical-align: -0.125em;
 }
 
 .native-chat-markdown [data-native-chat-file-chip-label] {

@@ -174,6 +174,7 @@ function createNativeChatImageExtension(
                 data-antigravity-file-pill={isAntigravity ? 'true' : undefined}
               >
                 <FileLanguageIcon filePath={fileChipPath} className="size-[1em]" />
+                {'\u2060'}
                 <span data-native-chat-file-chip-label="true">{children}</span>
               </span>
             ) : (
