@@ -93,7 +93,7 @@ export function useNativeChatReplyTranslation(reply: Reply | null, latest: boole
   const error =
     result?.state === 'failed'
       ? result.error
-      : result?.state === 'not-completed' && result.manual
+      : result?.state === 'not-completed'
         ? t('chatTranslation.notCompleted', 'Only complete, successful replies can be translated.')
         : null
   const label = pending
