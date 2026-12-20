@@ -324,9 +324,8 @@ describe('pure thinking summary', () => {
     expect(activity.textContent).toMatch(/· \d+s/)
     expect(activity.querySelector('.live-activity-focus')).not.toBeNull()
     expect(activity.querySelector('.lucide-chevron-right')).not.toBeNull()
-    expect(view.container.querySelectorAll('[data-native-chat-activity-preview-row]')).toHaveLength(
-      2
-    )
+    const rows = view.container.querySelectorAll('[data-native-chat-activity-preview-row]')
+    expect(Array.from(rows, (row) => row.textContent)).toEqual(['再合并重复的摘要行。'])
   })
 
   it('falls back to the compact thinking label without a reasoning summary', () => {

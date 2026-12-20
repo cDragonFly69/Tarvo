@@ -20,7 +20,11 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
-import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
+import {
+  hasPhasedThinkingIcon,
+  nativeChatThinkingLabel,
+  useNativeChatThinkingStyle
+} from './native-chat-thinking-style'
 import { useNativeChatElapsedSeconds } from '../../conversation/turns/use-native-chat-elapsed-seconds'
 import { ActivityShimmerOverlay } from '../../tools/runs/WorkLog'
 import {
@@ -118,6 +122,7 @@ export function NativeChatTurnActivityLine({
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
   const thinkingStyle = useNativeChatThinkingStyle()
+  const plainThought = hasPhasedThinkingIcon(thinkingStyle)
   const activityPhase = resolveNativeChatLiveLinePhase(resolved, { thinking: line.thinking })
   const label =
     resolved.source === 'activity'
@@ -148,12 +153,14 @@ export function NativeChatTurnActivityLine({
     if (!reasoning) {
       return []
     }
-    return nativeChatActivityThoughtLines(reasoning.markdown).map((text, index) => ({
+    const lines = nativeChatActivityThoughtLines(reasoning.markdown)
+    const start = plainThought && lines[0] === displayLabel ? 1 : 0
+    return lines.slice(start).map((text, index) => ({
       kind: 'thought',
       key: `thinking:${index}`,
       text
     }))
-  }, [reasoning])
+  }, [displayLabel, plainThought, reasoning])
 
   return (
     <Collapsible
@@ -175,7 +182,8 @@ export function NativeChatTurnActivityLine({
       >
         <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
           <ThinkingIcon
-            agentStyle={!line.stopping && activityPhase ? thinkingStyle : undefined}
+            agentStyle={thinkingStyle}
+            live={!line.stopping && activityPhase !== null}
             phase={activityPhase ?? 'reasoning'}
           />
         </span>
@@ -205,7 +213,12 @@ export function NativeChatTurnActivityLine({
           </>
         ) : null}
       </div>
-      <NativeChatActivityPreview entries={thinkingPreviewEntries} open={!open} className="ps-7" />
+      <NativeChatActivityPreview
+        entries={thinkingPreviewEntries}
+        open={!open}
+        plainThought={plainThought}
+        className={plainThought ? 'ps-7.5' : 'ps-7'}
+      />
       {reasoning ? (
         <CollapsibleContent>
           <NativeChatReplyRevealsContext.Provider value={heldReveals}>

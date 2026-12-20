@@ -25,7 +25,42 @@ export function NativeChatThinkingGlyph({
   if (style === 'gemini') {
     return <NativeChatSparkleGlyph className={sparkleClassName} />
   }
-  return <ThinkingIcon agentStyle={live ? style : undefined} phase={phase} />
+  return <ThinkingIcon agentStyle={style} phase={phase} live={live === true} />
+}
+
+// History can contain hundreds of rows. Keep it free of animation clocks and orb observers.
+function StillThinkingIcon({ style }: { style: 'claude' | 'gpt' }): React.JSX.Element {
+  return (
+    <svg
+      aria-hidden
+      data-thinking-still={style}
+      viewBox="0 0 20 20"
+      className="size-4.5 shrink-0 text-chat-foreground-faint"
+    >
+      {style === 'claude' ? (
+        <g fill="currentColor">
+          <circle cx="4" cy="7" r="1.55" />
+          <circle cx="10" cy="14" r="1.55" />
+          <circle cx="16" cy="6" r="1.55" />
+        </g>
+      ) : (
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.65">
+          <circle cx="10" cy="10" r="8" pathLength="18" strokeDasharray="0 1" opacity=".55" />
+          <circle
+            cx="10"
+            cy="10"
+            r="5.4"
+            pathLength="12"
+            strokeDasharray="0 1"
+            strokeDashoffset=".5"
+            opacity=".75"
+          />
+          <circle cx="10" cy="10" r="2.7" pathLength="6" strokeDasharray="0 1" />
+          <circle cx="10" cy="10" r="1" fill="currentColor" stroke="none" />
+        </g>
+      )}
+    </svg>
+  )
 }
 
 const REASONING_TRACKS = [
@@ -231,17 +266,27 @@ function CodexOrb({
 
 export function ThinkingIcon({
   agentStyle,
+  live = true,
   phase = 'reasoning'
 }: {
   agentStyle?: NativeChatThinkingStyle
+  live?: boolean
   phase?: NativeChatActivityPhase
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
   if (agentStyle === 'claude') {
-    return <ClaudeOrbit visible={visible} phase={phase} />
+    return live ? (
+      <ClaudeOrbit visible={visible} phase={phase} />
+    ) : (
+      <StillThinkingIcon style={agentStyle} />
+    )
   }
   if (agentStyle === 'gpt') {
-    return <CodexOrb visible={visible} phase={phase} />
+    return live ? (
+      <CodexOrb visible={visible} phase={phase} />
+    ) : (
+      <StillThinkingIcon style={agentStyle} />
+    )
   }
   return <Sparkles aria-hidden strokeWidth={1.7} className="size-4.5 shrink-0" />
 }

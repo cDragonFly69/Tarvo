@@ -37,6 +37,7 @@ import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAt
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import {
+  hasPhasedThinkingIcon,
   nativeChatThinkingLabel,
   useNativeChatThinkingStyle
 } from '../../messages/reasoning/native-chat-thinking-style'
@@ -262,7 +263,7 @@ export function NativeChatToolRun({
       : settledDetail
   }`
 
-  const usesPhasedActivityIcon = thinkingStyle === 'claude' || thinkingStyle === 'gpt'
+  const usesPhasedActivityIcon = hasPhasedThinkingIcon(thinkingStyle)
   const toolRunPhase = useMemo(
     () =>
       live && usesPhasedActivityIcon
@@ -326,10 +327,10 @@ export function NativeChatToolRun({
               data-native-chat-tool-run-state={live ? 'live' : 'settled'}
               data-native-chat-activity-summary=""
               icon={
-                live ? (
-                  usesPhasedActivityIcon ? (
-                    <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} />
-                  ) : thoughtCount ? (
+                usesPhasedActivityIcon && (live || thoughtCount > 0) ? (
+                  <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live={live} />
+                ) : live ? (
+                  thoughtCount ? (
                     <ThinkingIcon agentStyle={thinkingStyle} />
                   ) : (
                     <Wrench aria-hidden strokeWidth={1.7} className="size-4.5" />
@@ -369,7 +370,11 @@ export function NativeChatToolRun({
           <NativeChatActivityPreview
             entries={previewEntries}
             open={live && !open && showsHeader}
-            className="ps-5.5"
+            className={cn(
+              'ps-5.5',
+              usesPhasedActivityIcon && '[&_[data-native-chat-activity-preview-row=thought]]:ps-2.5'
+            )}
+            plainThought={usesPhasedActivityIcon}
           />
         </div>
       )}

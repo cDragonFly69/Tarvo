@@ -98,7 +98,13 @@ function usePreviewPresence(open: boolean): { mounted: boolean; state: 'open' | 
   return { mounted: open || mounted, state: open ? 'open' : 'closed' }
 }
 
-function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React.JSX.Element {
+function PreviewRow({
+  entry,
+  plainThought
+}: {
+  entry: NativeChatActivityPreviewEntry
+  plainThought: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   if (entry.kind === 'thought') {
     return (
@@ -106,7 +112,9 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
         className="flex min-w-0 items-center gap-1.5"
         data-native-chat-activity-preview-row="thought"
       >
-        <NativeChatSparkleGlyph className="size-4 shrink-0 text-chat-foreground-faint" />
+        {!plainThought && (
+          <NativeChatSparkleGlyph className="size-4 shrink-0 text-chat-foreground-faint" />
+        )}
         <span className="min-w-0 truncate text-chat-preview text-chat-foreground-faint">
           {entry.text}
         </span>
@@ -143,9 +151,11 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
 export function NativeChatActivityPreview({
   entries,
   open,
+  plainThought = false,
   className
 }: {
   entries: readonly NativeChatActivityPreviewEntry[]
+  plainThought?: boolean
   open: boolean
   className?: string
 }): React.JSX.Element | null {
@@ -164,7 +174,7 @@ export function NativeChatActivityPreview({
       <div className="native-chat-activity-preview-clip">
         <div className="native-chat-activity-preview-rows">
           {entries.map((entry) => (
-            <PreviewRow key={entry.key} entry={entry} />
+            <PreviewRow key={entry.key} entry={entry} plainThought={plainThought} />
           ))}
         </div>
       </div>

@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-thinking-history"></a>
+
+### 2026-12-20 思考图标在各状态下保持一致（R97 补充）
+
+Claude 使用无轨迹圆点，Codex 使用点阵球。停止与历史记录保留相应轮廓，预览移除星形和重复首行。DeepSeek 暂缓。见[验证报告](reports/2026-12-20-thinking-history.md)。
+
 <a id="r97-chat-worklog-contrast"></a>
 
 ### 2026-12-20 聊天正文与工具记录层次（R97 补充）
