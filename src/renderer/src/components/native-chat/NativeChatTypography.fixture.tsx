@@ -27,7 +27,7 @@ const BODY_MARKDOWN = `我先说明一点：下面是根据仓库时间线与回
 
 ### 再上一项：排版与活动流
 
-1. 正文使用 400 Regular 与 \`leading-relaxed\`，标题 600 与加粗 700 层次分明；
+1. 正文使用 500 Medium 与 \`leading-relaxed\`，标题 600 与加粗 700 层次分明；
 2. 合并分支前运行 \`git merge --no-ff\`，并复查 \`pnpm verify\` 的输出；
 3. Antigravity 与 Codex、Claude 统一使用 WorkLog 摘要行与三行实时预览。`
 
@@ -116,6 +116,20 @@ const liveAsides: NativeChatToolRunAsides = {
 const expandedBlocks: NativeChatBlock[] = [
   {
     type: 'tool-call',
+    callId: 'expanded-list',
+    name: 'List',
+    state: 'completed',
+    input: { path: 'src/renderer' }
+  },
+  {
+    type: 'tool-call',
+    callId: 'expanded-grep',
+    name: 'Grep',
+    state: 'completed',
+    input: { pattern: 'NativeChatActivityPreview', path: 'src/renderer' }
+  },
+  {
+    type: 'tool-call',
     callId: 'expanded-search',
     name: 'bash',
     state: 'failed',
@@ -143,7 +157,7 @@ function Showcase(): React.JSX.Element {
         <NativeChatDisclosureContext.Provider value={store}>
           <section className="grid gap-2" data-showcase-section="prose">
             <div className="text-xs font-medium text-chat-foreground-faint">聊天正文与行内代码</div>
-            <div className="max-w-[42rem] select-text text-sm font-normal leading-relaxed text-chat-foreground">
+            <div className="max-w-[42rem] select-text text-sm font-medium leading-relaxed text-chat-foreground">
               <NativeChatMarkdown
                 variant="document"
                 className="text-sm leading-relaxed"
@@ -155,7 +169,7 @@ function Showcase(): React.JSX.Element {
             <div className="text-xs font-medium text-chat-foreground-faint">
               活动流摘要行与实时预览
             </div>
-            <div className="native-chat-progress-prose text-sm leading-relaxed text-chat-foreground-faint">
+            <div className="text-sm font-medium leading-relaxed text-chat-foreground">
               我会先核对命令结果，再检查消息发送状态。
             </div>
             <NativeChatToolRun

@@ -278,7 +278,7 @@ export function NativeChatToolRun({
 
   const members = (
     <NativeChatExpandable open={open && showsHeader}>
-      <div className="mt-1 work-log-scroll-fade scrollbar-sleek">
+      <div className="work-log-scroll-fade scrollbar-sleek">
         <NativeChatToolRunMemberList
           blocks={blocks}
           headerBlocks={headerBlocks}
@@ -369,7 +369,7 @@ export function NativeChatToolRun({
           <NativeChatActivityPreview
             entries={previewEntries}
             open={live && !open && showsHeader}
-            className="ps-8"
+            className="ps-5.5"
           />
         </div>
       )}
