@@ -85,6 +85,13 @@ export function parseAntigravityUsageStdout(
       })
       .sort((left, right) => left.windowMinutes - right.windowMinutes)
   )
+  return antigravityQuotaReading(buckets, now)
+}
+
+export function antigravityQuotaReading(
+  buckets: RateLimitBucket[],
+  now: number
+): ProviderRateLimits {
   return {
     provider: 'antigravity',
     session: null,

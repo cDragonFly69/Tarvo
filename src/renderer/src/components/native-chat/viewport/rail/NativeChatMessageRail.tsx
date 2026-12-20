@@ -233,10 +233,10 @@ export const NativeChatMessageRail = memo(function NativeChatMessageRail({
               onReaderScroll?.(event.deltaY * scale)
               element.scrollTop += event.deltaY * scale
             }}
-            // Dimmed at rest; hover, keyboard focus or scrolling light it, and it fades back once idle.
+            // Quiet at rest; hover, keyboard focus or scrolling light it, and it fades back once idle.
             className={cn(
               'absolute top-1/2 right-2.5 z-10 flex w-6 -translate-y-1/2 flex-col',
-              'opacity-40 transition-opacity delay-700 duration-500 ease-out motion-reduce:transition-none',
+              'opacity-15 transition-opacity delay-700 duration-500 ease-out motion-reduce:transition-none',
               'hover:opacity-100 hover:delay-0 hover:duration-150',
               // The preview card is portaled, so the pointer on it leaves the rail's :hover.
               'data-[state=open]:opacity-100 data-[state=open]:delay-0 data-[state=open]:duration-150',

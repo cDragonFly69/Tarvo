@@ -13,6 +13,7 @@ import { botToolsOffInstruction } from '../../bots/bot-launch-tools'
 import { withSessionMcpToolsEnv } from '../../mcp-servers/session-mcp-tools'
 import { deliverHostMcpServersBesideConfig } from '../../mcp-servers/session-host-mcp-delivery'
 import { acpBotMcpServers } from '../../bots/bot-tools-acp'
+import { resolveAcpMcpServerCommands } from './acp-mcp-server'
 import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
 import {
   assertStructuredAgentResolutionCurrent,
@@ -215,10 +216,16 @@ export function acpStructuredLaunchPart(
     const fullAccess = basis.permissionMode === 'full-access'
     const botServers = toolsOff ? [] : acpBotMcpServers(tools)
     // On a shared name the bot's server wins; the host list's never shares one (above).
-    const mcpServers = [
-      ...botServers,
-      ...ownServers.filter((own) => !botServers.some((bot) => bot.name === own.name))
-    ]
+    const mcpServers = await resolveAcpMcpServerCommands(
+      [
+        ...botServers,
+        ...ownServers.filter((own) => !botServers.some((bot) => bot.name === own.name))
+      ],
+      {
+        env: childEnvironmentView(env, inherited, envToDelete),
+        cwd
+      }
+    )
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     // A load restores the conversation's own model, and a stale role there would stop the agent
     // before it opens; resumed chats apply their model through the session instead.

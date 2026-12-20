@@ -117,6 +117,7 @@ export function NativeChatSessionOptionPopover(
     setSeenRequest(props.request)
     if (props.request && canOpenModel) {
       setSourceBrowse(null)
+      setSourcesOpen(Boolean(props.request.sources && canBrowseSources))
       setView('models')
       setRequestedOptionId(props.request.id === model.id ? null : props.request.id)
     }
@@ -167,7 +168,9 @@ export function NativeChatSessionOptionPopover(
     const applied =
       browsingCurrent && effort?.valueSource === 'applied' ? effort.kind.currentValue : undefined
     const official =
-      s.authentication === 'official' ? catalog.models.find((e) => e.id === v) : undefined
+      s.authentication === 'official'
+        ? (s.models.find((e) => e.id === v) ?? catalog.models.find((e) => e.id === v))
+        : undefined
     return nativeChatModelRoute(v, s, app, model, options, nextEffort ?? applied, official)
   }
   const onOpenChange = (next: boolean): void => {
@@ -225,8 +228,9 @@ export function NativeChatSessionOptionPopover(
         }}
         onBrowse={async (target) => {
           setRequestedOptionId(null)
-          await browser.selectSource(target, routeFor)
+          const switching = browser.selectSource(target, routeFor)
           setSourcesOpen(false)
+          await switching
         }}
       />
     ) : undefined
@@ -240,7 +244,7 @@ export function NativeChatSessionOptionPopover(
       browsedEfforts={
         selectedClient === 'antigravity'
           ? antigravityCatalog.modelCatalog.models
-              .find((m) => m.efforts.length > 0)
+              .find((m) => m.id === currentModel)
               ?.efforts.map((c) => c.value)
           : undefined
       }
@@ -251,7 +255,7 @@ export function NativeChatSessionOptionPopover(
       modelId={model.id}
       providerUnavailable={Boolean(provider?.unavailableReason)}
       disabledReason={footerReadOnlyReason}
-      error={ccSwitch.error ?? optionsReason}
+      error={browser.sourceError ?? optionsReason}
       availabilityMessage={modelEffort.message}
       onRefreshCatalog={
         modelEffort.catalog.error && modelEffort.message ? modelEffort.catalog.refresh : undefined
@@ -286,10 +290,6 @@ export function NativeChatSessionOptionPopover(
     currentClientApp === 'antigravity'
       ? (route?.providerId ?? antigravityCatalog.activeProviderId)
       : route?.providerId
-  const sourceBusy =
-    !browsingCurrent &&
-    browser.selectedSource.loading &&
-    browser.selectedSource.providers.length === 0
   const modelPicker = (
     <NativeChatModelRoutePicker
       surface="models"
@@ -319,9 +319,9 @@ export function NativeChatSessionOptionPopover(
       canChangeCurrentRouteOptions={canChangeCurrentOptions}
       nativeReadOnlyReason={modelReason}
       readOnlyReason={ccSwitch.available ? sourceControls.routeReason : modelReason}
-      sourceError={browsingCurrent ? ccSwitch.error : browser.selectedSource.error}
+      sourceError={browser.sourceError}
       onRefresh={canBrowseSources ? refreshSources : () => props.onDemandModels?.(true)}
-      busy={pendingIds.has(model.id) || ccSwitch.busy || sourceBusy}
+      busy={pendingIds.has(model.id) || browser.sourceBusy}
       onStartChat={handleStartChat}
       onSelect={handleSelectModel}
       cliUpdate={props.cliUpdate}

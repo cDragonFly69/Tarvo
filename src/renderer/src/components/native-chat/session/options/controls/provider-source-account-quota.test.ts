@@ -135,6 +135,32 @@ describe('provider-source-account-quota', () => {
         rateLimits
       })
     ).toBe(inactive)
+    const switching = {
+      id: 'account:acct-2',
+      name: 'second',
+      current: true,
+      subscription: true as const,
+      models: []
+    }
+    expect(resolveProviderSourceRateLimits({ app: 'codex', provider: switching, rateLimits })).toBe(
+      inactive
+    )
+    expect(
+      resolveProviderSourceRateLimits({
+        app: 'codex',
+        provider: switching,
+        rateLimits: {
+          ...rateLimits,
+          inactiveCodexAccounts: [],
+          codex: {
+            ...active,
+            usageMetadata: {
+              readingAccount: { accountId: 'acct-1', runtime: 'host', wslDistro: null }
+            }
+          }
+        }
+      })
+    ).toBeNull()
 
     expect(
       resolveProviderSourceRateLimits({
@@ -243,6 +269,13 @@ describe('provider-source-account-quota', () => {
       rateLimits
     })
     expect(resolved).toBe(failedAntigravity)
+    expect(
+      resolveProviderSourceRateLimits({
+        app: 'antigravity',
+        provider: { ...inactiveProvider, current: true },
+        rateLimits
+      })
+    ).toBe(failedAntigravity)
     expect(isRateLimitRefreshFailedWithoutQuota(resolved)).toBe(true)
     expect(getCcSwitchSourceStatusKey({ provider: inactiveProvider, rateLimits: resolved })).toBe(
       'error'

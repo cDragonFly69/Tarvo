@@ -200,7 +200,7 @@ export function NativeChatModelSourceList(props: {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-sm leading-tight font-medium text-foreground">
+            <span className="truncate text-sm leading-tight font-normal text-foreground">
               {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
             </span>
             {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
@@ -215,7 +215,7 @@ export function NativeChatModelSourceList(props: {
               <span className="truncate">{failure.reason}</span>
             </span>
           ) : subtitle ? (
-            <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
+            <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
               {subtitle}
             </span>
           ) : null}

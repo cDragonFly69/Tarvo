@@ -5,6 +5,10 @@ import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
+import {
+  CODEX_CLIENT_RESTRICTION,
+  codexClientRestricted
+} from '../../shared/cc-switch/codex-client-restriction'
 import { readFetchResponseTextWithinLimit } from '../../shared/network/fetch-response-body'
 import { assertJsonTextStructureWithinLimits } from '../../shared/json-stream/json-text-structure-limit'
 import { readModelRequest } from './protocol/model-request-read'
@@ -212,6 +216,9 @@ export class CcSwitchProtocolBridge {
       })
       if (!upstream.ok) {
         const detail = await readFetchResponseTextWithinLimit(upstream, MAX_ERROR_BYTES)
+        if (provider.app === 'codex' && codexClientRestricted(upstream.status, detail)) {
+          throw new ModelProtocolError(CODEX_CLIENT_RESTRICTION, 403)
+        }
         throw new ModelProtocolError(
           `Model API returned HTTP ${upstream.status}: ${detail}`,
           upstream.status

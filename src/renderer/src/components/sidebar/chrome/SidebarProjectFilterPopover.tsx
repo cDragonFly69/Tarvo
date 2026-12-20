@@ -80,10 +80,10 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
           aria-label={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           title={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           className={cn(
-            'relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors',
+            'relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             open || !allSelected
-              ? 'bg-purple-500/14 text-foreground dark:bg-purple-400/20'
-              : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+              ? 'border-purple-400/35 bg-purple-500/14 text-foreground dark:bg-purple-400/20'
+              : 'border-transparent text-worktree-sidebar-foreground/75 hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground'
           )}
         >
           {selectedRepo ? (

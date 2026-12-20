@@ -40,7 +40,7 @@ export function launchBrowsedModel(
 }
 
 export async function switchCompatibleModelSource(
-  control: NativeChatCcSwitchControl,
+  control: Pick<NativeChatCcSwitchControl, 'selection' | 'select'>,
   app: CcSwitchApp,
   provider: CcSwitchProvider,
   currentModel: string | undefined,
@@ -52,17 +52,21 @@ export async function switchCompatibleModelSource(
   if (provider.id === control.selection.route?.providerId) {
     return true
   }
-  const api = window.api.ccSwitch
-  const models =
-    api && currentModel && !provider.models.some((entry) => entry.id === currentModel)
-      ? await api.models({ app, providerId: provider.id })
-      : provider.models
+  // A missing match opens the target list. Network discovery belongs to the picker.
+  const models = provider.models
   const nextModel = currentModel
     ? models.find((entry) => entry.id === currentModel)
     : (models.find((entry) => entry.configured) ?? models[0])
   if (!nextModel) {
     return false
   }
-  await control.select(routeFor(nextModel.id, { ...provider, models }, app))
+  await control.select(
+    routeFor(
+      nextModel.id,
+      provider,
+      app,
+      currentModel ? control.selection.route?.effort : undefined
+    )
+  )
   return true
 }

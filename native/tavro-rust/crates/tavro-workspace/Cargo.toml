@@ -8,7 +8,7 @@ publish.workspace = true
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 icu_collator = "2"
 icu_locale = "2"
 memchr = "2.8.4"

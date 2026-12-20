@@ -159,7 +159,7 @@ export function ModelPickerItem({
       <div className="flex w-full min-w-0 items-center gap-2.5">
         {icon ? <span className="grid size-4 shrink-0 place-items-center">{icon}</span> : null}
         <span
-          className="min-w-0 truncate text-[13px] leading-5 font-medium tracking-tight"
+          className="min-w-0 truncate text-sm leading-5 font-normal"
           translate="no"
           title={description ? undefined : label}
         >
@@ -198,7 +198,7 @@ export function ModelPickerItem({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-1.5">
           <span
-            className="wrap-anywhere whitespace-normal text-sm leading-5 font-medium tracking-tight"
+            className="wrap-anywhere whitespace-normal text-sm leading-5 font-normal"
             translate="no"
           >
             {label}
@@ -206,7 +206,7 @@ export function ModelPickerItem({
           {current ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
         </span>
         {description ? (
-          <span className="wrap-anywhere whitespace-normal text-2xs leading-snug text-muted-foreground">
+          <span className="wrap-anywhere whitespace-normal text-xs leading-snug text-muted-foreground">
             {description}
           </span>
         ) : null}

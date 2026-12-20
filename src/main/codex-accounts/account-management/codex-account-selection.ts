@@ -193,7 +193,8 @@ export class CodexAccountSelection {
     // Keep System default's last reading on its row, as an outgoing saved account's is kept.
     this.startQuotaRefresh(
       outgoingAccountId ?? hostSystemDefaultUsageId('codex', effectiveTarget),
-      effectiveTarget
+      effectiveTarget,
+      accountId ?? undefined
     )
     return this.snapshot()
   }
@@ -260,10 +261,11 @@ export class CodexAccountSelection {
 
   private startQuotaRefresh(
     outgoingAccountId: string | null | undefined,
-    target: CodexAccountSelectionTarget | undefined
+    target: CodexAccountSelectionTarget | undefined,
+    incomingId?: string
   ): void {
     void this.dependencies.rateLimits
-      .refreshForCodexAccountChange(outgoingAccountId, target)
+      .refreshForCodexAccountChange(outgoingAccountId, target, incomingId)
       .catch((error) => {
         console.error('[codex-accounts] Quota refresh after account change failed:', error)
       })

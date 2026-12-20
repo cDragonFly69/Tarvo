@@ -239,15 +239,16 @@ export class HistoryReader {
         return { restoreInfo: null, readFailed: true }
       }
       const log = decodeTerminalHistoryLog(logBuffer)
-      if (!log || log.batches.length === 0) {
-        return { restoreInfo: null, readFailed: true }
+      // Only a decoded batch marker identifies an unrelated log we can safely ignore.
+      if (
+        log &&
+        checkpoint &&
+        log.generation !== checkpoint.generation &&
+        (log.batches.length > 0 || log.tornFirstBatch)
+      ) {
+        return { restoreInfo: null, readFailed: false }
       }
-      // A mismatched generation cannot extend this checkpoint; replay would duplicate or corrupt output.
-      if (checkpoint) {
-        if (typeof checkpoint.generation !== 'number' || log.generation !== checkpoint.generation) {
-          return { restoreInfo: null, readFailed: false }
-        }
-      } else if (log.generation !== 0) {
+      if (!log || log.batches.length === 0 || (!checkpoint && log.generation !== 0)) {
         return { restoreInfo: null, readFailed: true }
       }
 
@@ -295,7 +296,8 @@ export class HistoryReader {
         const cwd = snapshot.cwd ?? checkpoint?.cwd ?? null
         return {
           restoreInfo: coldRestoreInfoFromSnapshot(
-            { ...snapshot, pendingOutputSeq: lastBatch.seq },
+            // Replay complete frames, but never use a torn log to prove warm continuity.
+            log.truncatedTail ? snapshot : { ...snapshot, pendingOutputSeq: lastBatch.seq },
             cwd,
             meta
           ),

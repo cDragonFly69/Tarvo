@@ -39,6 +39,33 @@ it('keeps a reply whose item id a provider reuses in a later turn as its own row
   expect(bodyJson('codex:t:turn-b:1')).toContain('second answer')
 })
 
+it('keeps official-client refusals distinct from quota and strips local routes and trailing SSE', () => {
+  const rows: AgentJournalStatusItem[] = []
+  const failures = new CodexTurnFailures({
+    activeTurn: () => null,
+    append: (_threadId, _payload, frame) => {
+      rows.push(frame.body)
+      return CODEX_JOURNAL_ADMITTED
+    }
+  })
+  const message =
+    'unexpected status 403 Forbidden: Model API returned HTTP 403: {"error":{"message":"This account only allows Codex official clients"}}event: response.failed\ndata: {"error":"upstream_error"}, url: http://127.0.0.1:1234/bridge/private-route/v1/responses'
+  const error = { message, codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 403 } } }
+  const payload = { turnId: 'turn', threadId: 'thread', error, willRetry: false }
+  failures.appendTerminal('notification:error', payload, payload, 'thread')
+  failures.appendCompletion(
+    { threadId: 'thread', turn: { id: 'turn', status: 'failed', error } },
+    'thread',
+    () => {}
+  )
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.failure).toMatchObject({
+    kind: 'providerResponseFailed',
+    detail: { text: 'This account only allows Codex official clients' }
+  })
+  expect(JSON.stringify(rows)).not.toMatch(/private-route|response.failed|upstream_error/)
+})
+
 it('journals Codex throttles as provider unavailability and quota errors as usage limits', () => {
   const rows: AgentJournalStatusItem[] = []
   const failures = new CodexTurnFailures({

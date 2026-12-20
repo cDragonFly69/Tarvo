@@ -7,6 +7,7 @@ mod antigravity_journal;
 mod antigravity_models;
 mod antigravity_protobuf;
 mod antigravity_protocol;
+pub mod antigravity_quota;
 mod antigravity_sqlite;
 mod claude_aggregation;
 mod claude_json;

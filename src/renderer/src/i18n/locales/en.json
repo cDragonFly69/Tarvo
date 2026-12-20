@@ -22482,6 +22482,7 @@
       },
       "notices": {
         "contextCleared": "Context cleared",
+        "codexClientRestricted": "This account only accepts official Codex clients (403). Choose a provider that supports Tavro or use the official Codex CLI.",
         "modelSelectionDefault": "Client default model",
         "modelSelectionClient": "Client configuration",
         "modelSelectionNext": "Next messages use {{model}} · {{provider}}",

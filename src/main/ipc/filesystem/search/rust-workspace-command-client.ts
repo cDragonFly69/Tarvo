@@ -14,10 +14,7 @@ import {
   ripgrepMissingCwdError,
   RipgrepUnavailableError
 } from '../../../../shared/ripgrep/ripgrep-process-availability'
-import {
-  MAX_STDERR_BYTES,
-  terminateRustWorkspaceChild
-} from './rust-workspace-path-search-protocol'
+import { observeRustWorkspaceChild, terminateRustWorkspaceChild } from './rust-workspace-child'
 
 const CANCEL_GRACE_MS = 1_000
 
@@ -43,6 +40,7 @@ type Command<T> = {
   parseResponse: (raw: Buffer) => T
   pipe: {
     hostManaged?: boolean
+    framedText?: boolean
     args: string[]
     prefix?: readonly string[]
     onStderr?: (chunk: Buffer) => void
@@ -71,8 +69,10 @@ export async function runRustWorkspaceCommand<T>(
     throw command.onAbortError(signal)
   }
   const piped = Boolean(distro || command.pipe.hostManaged)
+  const framedText = piped && command.pipe.framedText
+  // A new source tag makes old CLIs reject the request rather than silently accepting a bad tail.
   const source = piped
-    ? { kind: 'stdin' }
+    ? { kind: framedText ? 'stdin_framed' : 'stdin' }
     : { ...command.source, kind: 'rg', program, waitForCancelOnStdin: true }
   const header = `${JSON.stringify({ ...command.request, wslDistroForOutput: distro, source })}\n`
   const cwd = command.request.rootPath
@@ -89,12 +89,10 @@ export async function runRustWorkspaceCommand<T>(
     let done = false
     let closed = false
     let timedOut = false
+    let outputEnded = false
+    let textInputEnded = false
     let cancellation: Error | undefined
     let scanTimer: ReturnType<typeof setTimeout> | undefined
-    const stdout: Buffer[] = []
-    let bytes = 0
-    const stderr: Buffer[] = []
-    let remaining = MAX_STDERR_BYTES
     let timer = setTimeout(() => cancel(command.onTimeoutError()), command.safetyTimeoutMs)
 
     function cleanup(): void {
@@ -104,6 +102,9 @@ export async function runRustWorkspaceCommand<T>(
       signal?.removeEventListener('abort', abort)
       release?.()
       if (rg) {
+        if (framedText) {
+          rg.stdout?.off('end', onOutputEnd)
+        }
         rg.stdout?.unpipe(child.stdin)
         if (!rgExit) {
           stopBundledRipgrep(rg, Boolean(distro))
@@ -139,12 +140,45 @@ export async function runRustWorkspaceCommand<T>(
         cancel(command.onAbortError(signal))
       }
     }
+    function onOutputEnd(): void {
+      outputEnded = true
+      finishTextInput()
+    }
+    function finishTextInput(): void {
+      if (
+        !framedText ||
+        !rgExit ||
+        textInputEnded ||
+        done ||
+        closed ||
+        child.stdin.destroyed ||
+        child.stdin.writableEnded
+      ) {
+        return
+      }
+      const clean = !timedOut && !rgExit.signal && (rgExit.code === 0 || rgExit.code === 1)
+      if (clean && !outputEnded) {
+        return
+      }
+      textInputEnded = true
+      // Forced termination may close the process without a readable end. Drop any late bytes.
+      rg?.stdout?.unpipe(child.stdin)
+      try {
+        if (clean) {
+          child.stdin.end('\n')
+        } else {
+          child.stdin.end()
+        }
+      } catch (error) {
+        output.onStdinError(error)
+      }
+    }
     function complete(): void {
       if (done || !closed || (rg && !rgExit)) {
         return
       }
       try {
-        const result = command.parseResponse(Buffer.concat(stdout, bytes))
+        const result = command.parseResponse(output.response())
         const value = rgExit
           ? command.pipe.complete(result, rgExit.code, rgExit.signal, timedOut)
           : result
@@ -154,30 +188,13 @@ export async function runRustWorkspaceCommand<T>(
         fail(error)
       }
     }
-    child.stdout.on('error', fail)
-    child.stderr.on('error', fail)
-    child.stdout.on('data', (chunk: Buffer) => {
-      if (done || cancellation) {
-        return
-      }
-      bytes += chunk.length
-      if (bytes > command.maxResponseBytes) {
-        cancel(command.onOversizeError())
-        return
-      }
-      stdout.push(chunk)
-    })
-    child.stderr.on('data', (chunk: Buffer) => {
-      if (remaining > 0) {
-        stderr.push(chunk.subarray(0, remaining))
-        remaining -= chunk.length
-      }
-    })
-    child.stdin.on('error', (error: NodeJS.ErrnoException) => {
-      if (error.code !== 'EPIPE') {
-        fail(error)
-      }
-    })
+    const output = observeRustWorkspaceChild(
+      child,
+      command,
+      () => done || Boolean(cancellation),
+      cancel,
+      fail
+    )
     child.on('error', (error) => fail(new Error(`${label} failed to start: ${error.message}`)))
     child.once('close', (code, exitSignal) => {
       closed = true
@@ -189,13 +206,7 @@ export async function runRustWorkspaceCommand<T>(
         return
       }
       if (exitSignal || code !== 0) {
-        fail(
-          new Error(
-            `${label} exited with ${exitSignal ?? code}: ${Buffer.concat(stderr)
-              .toString('utf8')
-              .trim()}`
-          )
-        )
+        fail(new Error(`${label} exited with ${exitSignal ?? code}: ${output.diagnostic()}`))
         return
       }
       if (rg && !rgExit && !rg.stdout?.readableEnded) {
@@ -219,6 +230,9 @@ export async function runRustWorkspaceCommand<T>(
       }
       const launcher = rg
       rg.stdout?.on('error', fail)
+      if (framedText) {
+        rg.stdout?.once('end', onOutputEnd)
+      }
       rg.stderr?.on('error', fail)
       rg.on('error', (error) => {
         if (
@@ -250,6 +264,7 @@ export async function runRustWorkspaceCommand<T>(
           fail(new RipgrepUnavailableError())
           return
         }
+        finishTextInput()
         complete()
       })
       if (command.pipe.onStderr) {
@@ -277,7 +292,11 @@ export async function runRustWorkspaceCommand<T>(
       if (prefix?.length) {
         child.stdin.write(`${prefix.join('\0')}\0`)
       }
-      rg?.stdout?.pipe(child.stdin)
+      if (framedText) {
+        rg?.stdout?.pipe(child.stdin, { end: false })
+      } else {
+        rg?.stdout?.pipe(child.stdin)
+      }
     } catch (error) {
       fail(error)
     }

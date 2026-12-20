@@ -1,4 +1,8 @@
 import { createHash } from 'node:crypto'
+import {
+  CODEX_CLIENT_RESTRICTION,
+  codexClientRestricted
+} from '../../../../shared/cc-switch/codex-client-restriction'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import type { AgentSessionAuthenticationSource } from '../../../../shared/agent-session/failures/agent-session-authentication-failure'
@@ -87,13 +91,28 @@ export class CodexTurnFailures {
     errorPayload: unknown,
     threadId: string
   ): CodexJournalTranslationAdmission {
-    const translated = unhandledProviderFrameJournalItem('codex', kind, payload, undefined, {
-      reportsFailure: true
-    })
+    const error = readRecord(readRecord(errorPayload).error)
+    const status = errorStatus(errorPayload)
+    const restricted =
+      codexClientRestricted(status, error.message) ||
+      codexClientRestricted(status, error.additionalDetails)
+    const translated = unhandledProviderFrameJournalItem(
+      'codex',
+      kind,
+      restricted ? { error: { message: CODEX_CLIENT_RESTRICTION, status: 403 } } : payload,
+      undefined,
+      {
+        reportsFailure: true
+      }
+    )
     if (!translated) {
       return CODEX_JOURNAL_ADMITTED
     }
-    const failure = this.failure(errorPayload, threadId, this.deps.account?.())
+    const failure = restricted
+      ? agentSessionFailureFact('providerResponseFailed', {
+          detail: { text: CODEX_CLIENT_RESTRICTION, audience: 'person' }
+        })
+      : this.failure(errorPayload, threadId, this.deps.account?.())
     const admission = this.deps.append(threadId, payload, {
       ...translated,
       body: {

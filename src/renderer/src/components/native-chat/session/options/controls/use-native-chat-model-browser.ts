@@ -6,7 +6,7 @@ import {
   type ModelRouteBuilder
 } from './model-source-selection'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
-import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
+import { cachedProviderModels, useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import type {
   CcSwitchApp,
   CcSwitchProvider
@@ -151,59 +151,53 @@ export function useNativeChatModelBrowser(
       })
     )
   }
-  const selectSource = async (requested: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
-    const currentProviders =
-      currentClient === 'antigravity' ? antigravityCcsProviders : control.providers
-    const compatibleProvider =
-      currentClient && currentClient !== 'dsh'
-        ? currentProviders.find((entry) => entry.id === requested.providerId)
-        : undefined
+  const selectSource = async (target: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
+    const gateway =
+      target.app === 'antigravity' &&
+      (currentClient === 'claude' || currentClient === 'codex') &&
+      target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
+    const pool = gateway
+      ? antigravityCatalog.providers
+      : target.app === currentClient
+        ? control.providers
+        : []
+    const compatibleProvider = pool.find((entry) => entry.id === target.providerId)
     if (compatibleProvider && currentClient && currentClient !== 'dsh') {
+      const cached = compatibleProvider.models.length
+        ? undefined
+        : cachedProviderModels(currentClient, compatibleProvider.id)
       const switched = await switchCompatibleModelSource(
         control,
         currentClient,
-        compatibleProvider,
+        cached ? { ...compatibleProvider, models: cached } : compatibleProvider,
         currentModel,
         routeFor
       )
-      setBrowse(switched ? null : { ...requested, app: currentClient })
+      setBrowse(
+        switched
+          ? null
+          : gateway
+            ? {
+                ...target,
+                app: currentClient,
+                brand: currentClient === 'claude' ? 'anthropic' : 'google'
+              }
+            : target
+      )
       return switched
     }
-    const target = requested
     if (target.app === 'antigravity') {
       if (currentClient === 'antigravity') {
+        if (control.selection?.route) {
+          if (!control.selection.canChange) {
+            return false
+          }
+          await control.select(null)
+        }
         setBrowse(null)
-        if (control.selection?.route && control.selection.canChange) {
-          void control.select(null).catch(() => undefined)
-        }
-        void antigravityCatalog
-          .selectAccount(target.providerId)
-          .then(() => {
-            onRelist?.()
-          })
-          .catch(() => undefined)
+        await antigravityCatalog.selectAccount(target.providerId)
+        onRelist?.()
         return true
-      }
-      if (
-        (currentClient === 'claude' || currentClient === 'codex') &&
-        target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
-      ) {
-        const agyProvider = antigravityCatalog.providers.find(
-          (entry) => entry.id === target.providerId
-        )
-        if (agyProvider && currentModel && control.selection?.canChange) {
-          setBrowse(null)
-          void control
-            .select(routeFor(currentModel, agyProvider, currentClient))
-            .catch(() => undefined)
-          return true
-        }
-        setBrowse({
-          app: currentClient,
-          providerId: target.providerId,
-          brand: currentClient === 'claude' ? 'anthropic' : 'google'
-        })
-        return false
       }
       setBrowse({ ...target, brand: 'google' })
       return false
@@ -290,7 +284,13 @@ export function useNativeChatModelBrowser(
     codexAccount,
     codexCatalog,
     antigravityCatalog: mergedAntigravityCatalog,
-    selectedSource,
+    sourceError: browsingCurrent
+      ? (control.error ?? (selectedClient === 'antigravity' ? antigravityCatalog.error : null))
+      : selectedSource.error,
+    sourceBusy:
+      control.busy ||
+      (selectedClient === 'antigravity' && antigravityCatalog.switching) ||
+      (!browsingCurrent && selectedSource.loading && selectedSource.providers.length === 0),
     catalog,
     providers,
     availableBrands,

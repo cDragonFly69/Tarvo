@@ -207,6 +207,44 @@ it('forwards native Gemini requests for Antigravity with custom headers and real
   expect(receivedBody).toBe(payload)
 })
 
+it('keeps an official-client restriction at 403 without echoing a second upstream frame', async () => {
+  const baseURL = await listen(
+    createServer((req, res) => {
+      req.resume()
+      res.writeHead(403, { 'content-type': 'application/json' })
+      res.end(
+        '{"error":{"message":"This account only allows Codex official clients"}}event: response.failed\ndata: {"error":"upstream_error"}'
+      )
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'codex',
+    providerId: 'fixture',
+    name: 'Fixture',
+    baseURL,
+    model: 'test-model',
+    protocol: 'responses',
+    key: 'fixture-secret',
+    bearer: true,
+    identity: 'fixture',
+    endpointIdentity: 'fixture',
+    reasoningLevels: []
+  })
+  const response = await fetch(`${endpoint.baseURL}/responses`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${endpoint.key}` },
+    body: JSON.stringify({ model: 'test-model', input: 'fixture' })
+  })
+  expect(response.status).toBe(403)
+  const result = await response.text()
+  expect(result).toContain('This account only allows Codex official clients')
+  expect(result).not.toMatch(/response.failed|upstream_error|fixture-secret/)
+})
+
 it('preserves Codex official client headers on native responses passthrough', async () => {
   let receivedHeaders: Record<string, string | string[] | undefined> = {}
   const upstream = await listen(

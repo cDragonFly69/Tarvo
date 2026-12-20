@@ -21773,6 +21773,7 @@
       },
       "notices": {
         "contextCleared": "上下文已清除",
+        "codexClientRestricted": "当前账号仅允许 Codex 官方客户端访问（403）。请切换到支持 Tavro 的供应商，或使用官方 Codex 命令行。",
         "modelSelectionDefault": "客户端默认模型",
         "modelSelectionClient": "客户端配置",
         "modelSelectionNext": "后续消息使用 {{model}} · {{provider}}",

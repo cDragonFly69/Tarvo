@@ -1,4 +1,9 @@
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
+import {
+  CODEX_CLIENT_RESTRICTION,
+  codexClientRestricted
+} from '../../../../../../shared/cc-switch/codex-client-restriction'
+import { NativeChatCodexClientRestriction } from './NativeChatCodexClientRestriction'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import * as Fallback from '../../../../../../shared/native-chat/transcript/notices/claude-model-fallback'
@@ -17,10 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import {
-  AGENT_SESSION_HOST_STATUS_COPY as HOST_STATUS_COPY,
-  type AgentSessionHostStatusPresentation
-} from '../../../../../../shared/agent-session/view/agent-session-host-status-rows'
+import { HOST_STATUS_WORDS } from './native-chat-host-status-words'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   NATIVE_CHAT_NOTICE_COPY,
@@ -56,34 +58,6 @@ import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSi
 import { nativeChatSignInHostWords } from '../../host-access/native-chat-sign-in-notice'
 import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
-
-const HOST_STATUS_WORDS: Record<AgentSessionHostStatusPresentation, () => string> = {
-  'project-memory-skipped': () =>
-    translate(
-      'components.native-chat.notices.projectMemorySkipped',
-      'Project memory was unavailable. This message was sent without shared project context.'
-    ),
-  'history-repaired': () =>
-    translate(
-      'components.native-chat.notices.historyRepaired',
-      HOST_STATUS_COPY['history-repaired']
-    ),
-  'history-item-too-large': () =>
-    translate(
-      'components.native-chat.notices.historyItemTooLarge',
-      HOST_STATUS_COPY['history-item-too-large']
-    ),
-  'continued-outside': () =>
-    translate(
-      'components.native-chat.notices.continuedOutside',
-      HOST_STATUS_COPY['continued-outside']
-    ),
-  'continued-outside-rewound': () =>
-    translate(
-      'components.native-chat.notices.continuedOutsideRewound',
-      HOST_STATUS_COPY['continued-outside-rewound']
-    )
-}
 
 const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   soul: () => translate('components.native-chat.botContext.soul', BOT_CONTEXT_NOTE_COPY.soul),
@@ -264,6 +238,14 @@ export function NativeChatNoticeRow({
   const continueOffered =
     tavroStop?.turnItemId !== undefined && tavroStop.turnItemId === tavroStopView.offeredTurnItemId
   const failure = readWholeAgentSessionFailureFact(block.failure)
+  if (
+    failure?.kind === 'providerResponseFailed' &&
+    block.providerFrame?.provider === 'codex' &&
+    (failure.detail?.text === CODEX_CLIENT_RESTRICTION ||
+      codexClientRestricted(undefined, failure.detail?.text))
+  ) {
+    return <NativeChatCodexClientRestriction />
+  }
   // Reword only text fully described by its fact; other host text may carry command advice.
   const factSurface =
     failure &&

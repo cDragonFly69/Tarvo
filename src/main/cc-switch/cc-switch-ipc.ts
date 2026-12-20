@@ -1,7 +1,13 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
 import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
-import { subscriptionProviders } from '../../shared/cc-switch/cc-switch-subscriptions'
+import { subscriptionHomeForAccount } from './cc-switch-subscription-home'
+import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent-model-catalog-store'
+import { agentModelCatalogFingerprint } from '../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
+import {
+  subscriptionAccountId,
+  subscriptionProviders
+} from '../../shared/cc-switch/cc-switch-subscriptions'
 import { bundledOfficialModelCatalogs } from '../../shared/cc-switch/cc-switch-official-catalog-snapshot'
 import { isAgentSessionId } from '../../shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -68,9 +74,50 @@ export function registerCcSwitchHandlers(
     if (app === 'antigravity') {
       return []
     }
-    return subscriptionProviders(
+    const providers = subscriptionProviders(
       app,
       app === 'codex' ? await accountService.listAccounts() : claudeAccounts.listAccounts()
+    )
+    const config = settings.getSettings()
+    return Promise.all(
+      providers.map(async (provider) => {
+        const id = subscriptionAccountId(provider.id)
+        if (!id) {
+          return provider
+        }
+        try {
+          const accountHome = await subscriptionHomeForAccount(app, id, config)
+          const entry = agentModelCatalogStore.observation(
+            agentModelCatalogFingerprint({
+              agent: app,
+              accountHome,
+              wslDistro: null
+            })
+          )
+          if (!entry || entry.unverified) {
+            return provider
+          }
+          const latest = [entry.live, entry.discovered]
+            .filter((row) => row !== null)
+            .sort((a, b) => b.at - a.at)[0]
+          if (!latest) {
+            return provider
+          }
+          return {
+            ...provider,
+            models: latest.models.map((model) => ({
+              id: model.id,
+              label: model.label,
+              reasoningLevels: model.efforts.map((level) => level.value)
+            }))
+          }
+        } catch (cause) {
+          return {
+            ...provider,
+            unavailableReason: cause instanceof Error ? cause.message : String(cause)
+          }
+        }
+      })
     )
   })
   ipcMain.handle('ccSwitch:list', (event, app: unknown) => {

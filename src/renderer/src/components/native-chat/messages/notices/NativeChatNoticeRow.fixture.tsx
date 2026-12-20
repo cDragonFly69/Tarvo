@@ -8,11 +8,50 @@ import type {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatEventPlan } from '../../../../../../shared/native-chat/transcript/events/native-chat-event-plan'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import { UsageLimitActionsContext } from '../../usage/NativeChatUsageLimitActions'
 import {
   AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
   agentSessionModelSelectionText,
   type AgentSessionModelSelection
 } from '../../../../../../shared/agent-session/options/agent-session-model-selection'
+
+const restrictionActions = {
+  account: null,
+  disabled: false,
+  preparing: false,
+  chooseProvider: () => {}
+}
+export const codexClientRestriction = defineFixture({
+  width: 440,
+  interact: async () => {
+    await i18n.changeLanguage('zh')
+  },
+  render: () => (
+    <UsageLimitActionsContext.Provider value={restrictionActions}>
+      <NativeChatNoticeRow
+        agentName="Codex"
+        block={{
+          type: 'text',
+          tone: 'failure',
+          ...agentSessionFailureWords(
+            agentSessionFailureFact('providerResponseFailed', {
+              detail: {
+                audience: 'person',
+                text: 'unexpected status 403 Forbidden: This account only allows Codex official clients, url: http://127.0.0.1/bridge/fixture'
+              }
+            }),
+            { agentName: 'Codex', surface: 'row' }
+          ),
+          providerFrame: {
+            provider: 'codex',
+            kind: 'notification:error',
+            payload: { head: '{}', byteLength: 2, digest: 'fixture', truncated: false }
+          }
+        }}
+      />
+    </UsageLimitActionsContext.Provider>
+  )
+})
 
 export const codexFailures = defineFixture({
   width: 440,

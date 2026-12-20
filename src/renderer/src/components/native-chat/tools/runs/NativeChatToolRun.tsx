@@ -167,10 +167,10 @@ export function NativeChatToolRun({
         <div
           data-antigravity-tool-run={isAntigravity ? 'true' : undefined}
           className={cn(
-            'flex items-start gap-1 rounded-lg transition-colors hover:bg-accent/20',
+            'flex items-start gap-1 rounded-xl transition-colors hover:bg-accent/25',
             isAntigravity
               ? 'border-transparent bg-transparent'
-              : 'border border-chat-code-border bg-chat-code-surface'
+              : 'border border-chat-code-border bg-chat-code-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]'
           )}
         >
           {/* Keep one header across live/settled states; leading chevron signals expandability. */}

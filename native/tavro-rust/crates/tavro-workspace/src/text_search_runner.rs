@@ -2,7 +2,11 @@ use crate::path_policy::{
     normalize_relative_path, relative_to_search_root, resolve_search_result_path,
     to_windows_wsl_path,
 };
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize, Deserializer, Serialize,
+    de::{SeqAccess, Visitor},
+};
+use serde_json::value::RawValue;
 use std::{
     collections::{HashMap, HashSet},
     fs,
@@ -42,6 +46,8 @@ pub enum TextSearchSource {
         wait_for_cancel_on_stdin: bool,
     },
     Stdin,
+    /// Only LF-terminated records count; the host commits a final fragment on clean rg exit.
+    StdinFramed,
 }
 
 #[derive(Debug, Deserialize)]
@@ -140,19 +146,20 @@ impl WorkspaceTextSearchResponse {
 }
 
 #[derive(Debug, Deserialize)]
-struct RgJsonMessage {
+struct RgJsonMessage<'a> {
     #[serde(rename = "type")]
     msg_type: Option<String>,
-    data: Option<RgJsonData>,
+    #[serde(borrow)]
+    data: Option<RgJsonData<'a>>,
 }
 
 #[derive(Debug, Deserialize)]
-struct RgJsonData {
+struct RgJsonData<'a> {
     path: Option<RgJsonTextOrBytes>,
     lines: Option<RgJsonTextOrBytes>,
     line_number: Option<u64>,
-    #[serde(default)]
-    submatches: Vec<RgJsonSubmatch>,
+    #[serde(default, borrow, deserialize_with = "present_submatches")]
+    submatches: Option<&'a RawValue>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -165,6 +172,69 @@ struct RgJsonTextOrBytes {
 struct RgJsonSubmatch {
     start: Option<usize>,
     end: Option<usize>,
+}
+
+// Missing means no ranges. A present null must still fail sequence validation.
+fn present_submatches<'de, D: Deserializer<'de>>(
+    input: D,
+) -> Result<Option<&'de RawValue>, D::Error> {
+    <&RawValue>::deserialize(input).map(Some)
+}
+
+#[derive(Default)]
+struct ValidatedRanges {
+    hits: Vec<(usize, usize)>,
+    skipped: bool,
+}
+
+struct RangeReader<'a> {
+    offsets: Utf8OffsetReader<'a>,
+    remaining: usize,
+}
+
+impl<'de> Visitor<'de> for RangeReader<'_> {
+    type Value = ValidatedRanges;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("an array of ripgrep submatches")
+    }
+
+    fn visit_seq<S: SeqAccess<'de>>(mut self, mut seq: S) -> Result<Self::Value, S::Error> {
+        let mut ranges = ValidatedRanges::default();
+        // Decode the entire typed sequence before publishing any hit from this record.
+        while let Some(sub) = seq.next_element::<RgJsonSubmatch>()? {
+            if ranges.hits.len() >= self.remaining {
+                continue;
+            }
+            let (Some(start), Some(end)) = (sub.start, sub.end) else {
+                ranges.skipped = true;
+                continue;
+            };
+            let start = self.offsets.read_offset(start);
+            let end = self.offsets.read_offset(end);
+            if let (Some(start), Some(end)) = (start, end) {
+                ranges.hits.push((start, end.saturating_sub(start)));
+            } else {
+                ranges.skipped = true;
+            }
+        }
+        Ok(ranges)
+    }
+}
+
+// Borrow the array until the line is available, even if submatches precedes lines.
+fn read_ranges(
+    raw: Option<&RawValue>,
+    offsets: Utf8OffsetReader<'_>,
+    remaining: usize,
+) -> serde_json::Result<ValidatedRanges> {
+    let Some(raw) = raw else {
+        return Ok(ValidatedRanges::default());
+    };
+    let mut input = serde_json::Deserializer::from_str(raw.get());
+    let ranges = input.deserialize_seq(RangeReader { offsets, remaining })?;
+    input.end()?;
+    Ok(ranges)
 }
 
 struct SearchAccumulator {
@@ -475,28 +545,26 @@ fn ingest_rg_json_line(
     if line.is_empty() {
         return false;
     }
-    let msg: RgJsonMessage = match serde_json::from_str(line) {
+    let msg: RgJsonMessage<'_> = match serde_json::from_str(line) {
         Ok(msg) => msg,
         Err(_) => {
             acc.truncated = true;
             return false;
         }
     };
-    if msg.msg_type.as_deref() != Some("match") {
-        return false;
-    }
     let Some(data) = msg.data else {
         return false;
     };
-    let Some(raw_path) = data.path.and_then(|p| p.text) else {
-        acc.truncated = true;
+    let is_match = msg.msg_type.as_deref() == Some("match");
+    let path = data.path.and_then(|p| p.text);
+    let Some(raw_path) = path.filter(|p| {
+        is_match && (wsl_distro_for_output.is_none() || !p.contains('\\'))
+    }) else {
+        let malformed = read_ranges(data.submatches, Utf8OffsetReader::from_str(""), 0).is_err();
+        acc.truncated |= is_match || malformed;
         return false;
     };
     let mapped_path = if let Some(distro) = wsl_distro_for_output {
-        if raw_path.contains('\\') {
-            acc.truncated = true;
-            return false;
-        }
         if raw_path.starts_with('/') {
             to_windows_wsl_path(&raw_path, distro)
         } else {
@@ -515,7 +583,7 @@ fn ingest_rg_json_line(
 
     let owned_raw_bytes: Vec<u8>;
     let line_content_owned: String;
-    let (line_content, mut reader) = match data.lines {
+    let (line_content, reader) = match data.lines {
         Some(RgJsonTextOrBytes {
             text: Some(text), ..
         }) => {
@@ -545,7 +613,13 @@ fn ingest_rg_json_line(
         }
     };
 
-    if data.submatches.is_empty() {
+    let remaining = max_results - acc.total_matches;
+    let Ok(ranges) = read_ranges(data.submatches, reader, remaining) else {
+        acc.truncated = true;
+        return false;
+    };
+    acc.truncated |= ranges.skipped;
+    if ranges.hits.is_empty() && !ranges.skipped {
         let first_len = line_content.chars().next().map_or(0, |ch| ch.len_utf16());
         return acc.push_match(
             &abs_path,
@@ -558,27 +632,17 @@ fn ingest_rg_json_line(
         );
     }
 
-    for sub in &data.submatches {
-        let (Some(raw_start), Some(raw_end)) = (sub.start, sub.end) else {
-            acc.truncated = true;
-            continue;
-        };
-        let start = reader.read_offset(raw_start);
-        let end = reader.read_offset(raw_end);
-        if let (Some(s), Some(e)) = (start, end) {
-            if acc.push_match(
-                &abs_path,
-                &rel_path,
-                line_content,
-                s,
-                e.saturating_sub(s),
-                line_number,
-                max_results,
-            ) {
-                return true;
-            }
-        } else {
-            acc.truncated = true;
+    for (start, length) in ranges.hits {
+        if acc.push_match(
+            &abs_path,
+            &rel_path,
+            line_content,
+            start,
+            length,
+            line_number,
+            max_results,
+        ) {
+            return true;
         }
     }
     false
@@ -778,17 +842,19 @@ pub fn execute_workspace_search_text<R: BufRead + Send + 'static>(
         .min(SEARCH_SUBPROCESS_MAX_LINE_BYTES);
 
     match &request.source {
-        TextSearchSource::Stdin => {
+        TextSearchSource::Stdin | TextSearchSource::StdinFramed => {
             let mut acc = SearchAccumulator::new();
-            consume_ndjson_stream(
+            if let Err(error) = consume_ndjson_stream(
                 stdin_reader,
                 &request.result_root_path,
                 request.wsl_distro_for_output.as_deref(),
                 &mut acc,
                 max_results,
                 max_line_bytes,
-                true,
-            );
+                matches!(&request.source, TextSearchSource::Stdin),
+            ) {
+                return output_read_failure(error);
+            }
             acc.finalize()
         }
         TextSearchSource::Rg {
@@ -821,7 +887,15 @@ pub fn execute_workspace_search_text<R: BufRead + Send + 'static>(
     }
 }
 
-/// Returns true if stopped early due to hitting `max_results`.
+fn output_read_failure(error: io::Error) -> WorkspaceTextSearchResponse {
+    WorkspaceTextSearchResponse::failure(
+        TextSearchFailureKind::SearchFailed,
+        format!("failed reading ripgrep search output: {error}"),
+    )
+}
+
+/// Only a clean EOF can promote an unterminated tail to a complete record.
+/// The boolean marks an intentional early stop at the match cap.
 fn consume_ndjson_stream<R: Read>(
     mut reader: R,
     result_root_path: &str,
@@ -830,15 +904,17 @@ fn consume_ndjson_stream<R: Read>(
     max_results: usize,
     max_line_bytes: usize,
     process_tail: bool,
-) -> (bool, Option<Vec<u8>>) {
+) -> io::Result<(bool, Option<Vec<u8>>)> {
     let mut chunk = vec![0_u8; STREAM_READ_CHUNK_BYTES];
     let mut pending: Vec<u8> = Vec::with_capacity(4096);
     let mut discarding = false;
 
     loop {
         let n = match reader.read(&mut chunk) {
-            Ok(0) | Err(_) => break,
+            Ok(0) => break,
             Ok(n) => n,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
         };
         let slice = &chunk[..n];
         let mut cursor = 0;
@@ -893,7 +969,7 @@ fn consume_ndjson_stream<R: Read>(
                     res
                 };
                 if stop {
-                    return (true, None);
+                    return Ok((true, None));
                 }
                 cursor = pos + 1;
             } else {
@@ -915,14 +991,14 @@ fn consume_ndjson_stream<R: Read>(
             acc,
             max_results,
         );
-        return (false, None);
+        return Ok((false, None));
     }
     let tail = if pending.is_empty() {
         None
     } else {
         Some(pending)
     };
-    (false, tail)
+    Ok((false, tail))
 }
 
 fn is_cwd_usable(root_path: &str) -> bool {
@@ -1069,7 +1145,7 @@ fn run_rg_text_search<R: BufRead + Send + 'static>(
     }
 
     let mut acc = SearchAccumulator::new();
-    let (stopped_early, tail) = consume_ndjson_stream(
+    let stream = consume_ndjson_stream(
         stdout,
         &request.result_root_path,
         request.wsl_distro_for_output.as_deref(),
@@ -1079,7 +1155,8 @@ fn run_rg_text_search<R: BufRead + Send + 'static>(
         false,
     );
 
-    if stopped_early && let Ok(mut guard) = shared_child.lock() {
+    // A failed pipe, like a capped search, must retire the child before reporting its result.
+    if !matches!(&stream, Ok((false, _))) && let Ok(mut guard) = shared_child.lock() {
         let _ = guard.kill();
     }
 
@@ -1108,6 +1185,10 @@ fn run_rg_text_search<R: BufRead + Send + 'static>(
         acc.truncated = true;
         return acc.finalize();
     }
+    let (stopped_early, tail) = match stream {
+        Ok(result) => result,
+        Err(error) => return output_read_failure(error),
+    };
     if stopped_early {
         acc.truncated = true;
         return acc.finalize();
@@ -1175,5 +1256,28 @@ fn run_rg_text_search<R: BufRead + Send + 'static>(
         message,
         code: None,
         exit_code: code,
+    }
+}
+
+#[cfg(test)]
+mod bounded_ranges {
+    use super::{RgJsonMessage, Utf8OffsetReader, read_ranges};
+
+    #[test]
+    fn borrows_the_original_array_and_stages_only_the_remaining_hits() {
+        let row = concat!(
+            r#"{"data":{"submatches":[{"start":0,"end":1},{"start":2,"end":3},"#,
+            r#"{"start":4,"end":5}],"lines":{"text":"a a a"}},"type":"match"}"#
+        );
+        let msg: RgJsonMessage<'_> = serde_json::from_str(row).unwrap();
+        let raw = msg.data.unwrap().submatches.unwrap();
+        let start = row.find('[').unwrap();
+        assert_eq!(raw.get().as_ptr(), row[start..].as_ptr());
+        for remaining in 0..=3 {
+            let offsets = Utf8OffsetReader::from_str("a a a");
+            let ranges = read_ranges(Some(raw), offsets, remaining).unwrap();
+            assert_eq!(ranges.hits.as_slice(), &[(0, 1), (2, 1), (4, 1)][..remaining]);
+            assert!(!ranges.skipped);
+        }
     }
 }

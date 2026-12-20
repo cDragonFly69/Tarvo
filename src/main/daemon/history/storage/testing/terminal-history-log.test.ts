@@ -53,6 +53,32 @@ describe('terminal history log codec', () => {
     }
   })
 
+  it.each([0, 1])('keeps only recorded batches after a tear, prefix: %i', (prefix) => {
+    const batches = prefix ? [{ seq: 1, records: [{ kind: 'clear' as const }] }] : []
+    const before = buildLog(3, batches)
+    const next = encodeLogBatch(prefix + 1, [{ kind: 'output', data: 'x' }])
+    // Includes a partial marker, an exact marker, partial record header and missing payload.
+    for (let end = 1; end < next.length; end++) {
+      const cut = Buffer.concat([before, next.subarray(0, end)])
+      expect(decodeTerminalHistoryLog(cut)).toEqual({
+        generation: 3,
+        batches,
+        truncatedTail: true,
+        ...(prefix === 0 && end >= 9 ? { tornFirstBatch: true } : {})
+      })
+    }
+    expect(decodeTerminalHistoryLog(before)).toEqual({
+      generation: 3,
+      batches,
+      truncatedTail: false
+    })
+    expect(decodeTerminalHistoryLog(Buffer.concat([before, next]))).toEqual({
+      generation: 3,
+      batches: [...batches, { seq: prefix + 1, records: [{ kind: 'output', data: 'x' }] }],
+      truncatedTail: false
+    })
+  })
+
   it('treats a record frame before any batch frame as unreadable', () => {
     const orphanRecord = Buffer.concat([
       encodeLogHeader(0),

@@ -58,8 +58,8 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
       className="flex flex-col gap-1 px-2 pt-2 pb-1.5"
       data-contextual-tour-target="sidebar-navigation"
     >
-      {/* 1:1 T3 Code top bar: Search + Project Filter Popover + New Session */}
-      <div className="flex items-center gap-1">
+      {/* Search + Project Filter Popover + New Session */}
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => openModal('worktree-palette')}
@@ -71,10 +71,10 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
                   'Search worktrees and browser tabs'
                 )
           }
-          className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-[13.5px] font-medium tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+          className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/[0.035] px-2.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:border-worktree-sidebar-border hover:bg-worktree-sidebar-foreground/[0.06] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Search
-            className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            className={`size-3.5 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
             strokeWidth={1.75}
           />
           <span className="truncate">
@@ -88,9 +88,9 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
           onClick={handleNewSession}
           aria-label={t('sidebar.nav.newSession', 'New session')}
           title={t('sidebar.nav.newSession', 'New session')}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-worktree-sidebar-foreground/75 transition-colors hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <SquarePen className="size-[17px]" strokeWidth={1.75} aria-hidden />
+          <SquarePen className="size-[16px]" strokeWidth={1.75} aria-hidden />
         </button>
       </div>
       <SidebarActiveProjectChip />

@@ -1,4 +1,6 @@
-import { useCallback, useContext, useMemo } from 'react'
+import { useCallback, useContext, useMemo, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
 import type {
   NativeChatBlock,
   NativeChatToolCallBlock
@@ -11,6 +13,16 @@ import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
+
+const MIN_PASSED_ROWS_TO_COLLAPSE = 4
+
+function isFailedLineRow(row: NativeChatToolRunRow): boolean {
+  return row.kind === 'line' && row.result?.isError === true
+}
+
+function isPassedLineRow(row: NativeChatToolRunRow): boolean {
+  return row.kind === 'line' && row.result !== undefined && !row.result.isError
+}
 
 /** Mount only while expanded so collapsed runs avoid member pairing and diff work. */
 export function NativeChatToolRunMemberList({
@@ -34,6 +46,8 @@ export function NativeChatToolRunMemberList({
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
 }): React.JSX.Element {
+  const t = useTranslate()
+  const [showPassedRows, setShowPassedRows] = useState(false)
   const taskListInSummary = useContext(NativeChatTurnTaskSummaryContext)
   // One flat keyed row list with or without asides, so a row gaining its first never remounts a line.
   const rows = useMemo(
@@ -48,6 +62,22 @@ export function NativeChatToolRunMemberList({
       }),
     [asides, blocks, headerBlocks, taskListInSummary, previousTodoWrite, previousUpdatePlan]
   )
+
+  const { visibleRows, collapsedPassedCount } = useMemo(() => {
+    if (showPassedRows || revealedDiff) {
+      return { visibleRows: rows, collapsedPassedCount: 0 }
+    }
+    const failedRows = rows.filter(isFailedLineRow)
+    const passedRows = rows.filter(isPassedLineRow)
+    if (failedRows.length === 0 || passedRows.length < MIN_PASSED_ROWS_TO_COLLAPSE) {
+      return { visibleRows: rows, collapsedPassedCount: 0 }
+    }
+    const otherRows = rows.filter((row) => !isFailedLineRow(row) && !isPassedLineRow(row))
+    return {
+      visibleRows: [...failedRows, ...otherRows],
+      collapsedPassedCount: passedRows.length
+    }
+  }, [revealedDiff, rows, showPassedRows])
 
   const renderRow = useCallback(
     (row: NativeChatToolRunRow): React.ReactNode => {
@@ -97,11 +127,28 @@ export function NativeChatToolRunMemberList({
   )
 
   return (
-    <NativeChatToolRunMembers
-      rows={rows}
-      renderRow={renderRow}
-      measurementKey={disclosureId}
-      revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
-    />
+    <>
+      <NativeChatToolRunMembers
+        rows={visibleRows}
+        renderRow={renderRow}
+        measurementKey={disclosureId}
+        revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
+      />
+      {collapsedPassedCount > 0 ? (
+        <button
+          type="button"
+          onClick={() => setShowPassedRows(true)}
+          data-native-chat-tool-run-expand-passed=""
+          className="ml-5 mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-chat-foreground-faint transition-colors hover:bg-accent/25 hover:text-chat-foreground"
+        >
+          <ChevronRight className="size-3 shrink-0" aria-hidden />
+          <span>
+            {t('components.native-chat.tool.expandPassed', '已折叠 {{count}} 条通过项，点击展开', {
+              count: collapsedPassedCount
+            })}
+          </span>
+        </button>
+      ) : null}
+    </>
   )
 }

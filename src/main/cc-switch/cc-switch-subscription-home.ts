@@ -16,7 +16,16 @@ export async function ccSwitchSubscriptionHome(
   if (id === undefined) {
     return null
   }
-  if (record.provider === 'codex') {
+  return subscriptionHomeForAccount(record.provider, id, settings, prepare)
+}
+
+export async function subscriptionHomeForAccount(
+  provider: string,
+  id: string,
+  settings: Partial<Pick<GlobalSettings, 'codexManagedAccounts' | 'claudeManagedAccounts'>>,
+  prepare = false
+): Promise<LegacyAgentSessionAccountHome> {
+  if (provider === 'codex') {
     if (id === 'system') {
       return { variable: 'CODEX_HOME', path: getSystemCodexHomePath() }
     }
@@ -29,7 +38,7 @@ export async function ccSwitchSubscriptionHome(
     const home = new CodexManagedHomePath().assertHostOwnership(account.managedHomePath, id)
     return { variable: 'CODEX_HOME', path: home }
   }
-  if (record.provider !== 'claude') {
+  if (provider !== 'claude') {
     throw new Error('Unsupported subscription client.')
   }
   const router = getClaudeProfileRouter()

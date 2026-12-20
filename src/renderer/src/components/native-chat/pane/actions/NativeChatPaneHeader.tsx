@@ -80,7 +80,7 @@ export function NativeChatPaneHeader({
       style={HEADER_STYLE}
     >
       {homeBot ? <BotHomeBanner bot={homeBot} /> : null}
-      <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0">
+      <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0.5 rounded-full border border-border/60 bg-floating-surface/80 px-1 py-0.5 opacity-25 shadow-xs backdrop-blur-md transition-opacity duration-200 hover:opacity-100 focus-within:opacity-100">
         {handOff && focused ? (
           <Tooltip>
             <TooltipTrigger asChild>

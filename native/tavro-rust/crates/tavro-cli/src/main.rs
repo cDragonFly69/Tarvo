@@ -29,6 +29,8 @@ enum Command {
     },
     /// Read and merge Antigravity SQLite/protobuf usage databases or journal turns.
     AntigravityUsage,
+    /// Decode quota responses on a bounded private stream.
+    AntigravityQuota,
     /// Select the active Pi transcript branch through a bounded private stream.
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
@@ -201,6 +203,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.read.antigravity-sqlite",
                 "usage.merge.antigravity-usage",
                 "usage.read.antigravity-journal",
+                "usage.parse.antigravity-quota",
                 "history.pi-active-branch",
                 "history.codex-local-history",
                 "history.hermes-sqlite-history",
@@ -248,6 +251,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                     "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
                 }),
             )?
+        }
+        Command::AntigravityQuota => {
+            return Ok(tavro_usage::antigravity_quota::serve(
+                io::stdin().lock(),
+                &mut stdout,
+            )?);
         }
         Command::AntigravityUsage => {
             return Ok(tavro_usage::serve_antigravity_usage(

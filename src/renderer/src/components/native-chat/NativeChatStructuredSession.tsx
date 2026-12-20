@@ -205,9 +205,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   )
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
-    target: props.target,
-    agent: props.agent,
-    sessionId: props.sessionId,
+    pane: props,
+    directory: fileLinkContext,
+    composerTransport,
     isWorking: controller.isWorking || hostHeld,
     reportComposerError,
     focusComposer,
@@ -392,7 +392,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     steerHead={
                       bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead
                     }
-                    structuredTransport={composerTransport}
+                    structuredTransport={continuation.composerTransport}
                     recallSource={{ messages: session.messages, withoutImageMarkers: true }}
                   />
                 ) : null}
