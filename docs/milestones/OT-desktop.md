@@ -2214,3 +2214,7 @@ Claude 采用三点无轨迹动效并区分 7 种阶段节奏，Codex 接入 Thi
 ## 2026-12-18 统一紧凑 WorkLog（方案 B）与 T3 Code 正文显示风格
 
 Antigravity 活动流切换为统一 WorkLog 摘要行与三行实时预览；全 Agent 正文对齐 T3 Code 标题/正文层级与行内文件芯片。见[明暗截图与验证](../reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。
+
+## 2026-12-20 聊天正文与工具记录
+
+正文统一中等字重，工具明细恢复动作描述、统一系统字体并拉开行距。见[实测记录](../reports/2026-12-20-chat-worklog.md)。

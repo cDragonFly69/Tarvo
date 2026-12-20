@@ -121,12 +121,7 @@ export function NativeChatAssistantMessageRow({
           translated={translated}
           messageId={message.id}
           thinkingStyle={isIntermediateProcess ? thinkingStyle : undefined}
-          className={cn(
-            !isSystem &&
-              (isIntermediateProcess
-                ? 'native-chat-progress-prose text-chat-foreground-faint'
-                : 'font-normal text-chat-foreground')
-          )}
+          className={cn(!isSystem && 'font-medium text-chat-foreground')}
         >
           <NativeChatPacedMarkdown
             key={translated ? 'translation' : 'original'}
