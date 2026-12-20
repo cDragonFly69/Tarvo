@@ -8,11 +8,18 @@ import {
   readCodexLocalHistory,
   type CodexHistoryRecord
 } from '../../transcript-history/codex/codex-local-history'
+import {
+  readProviderLocalHistory,
+  type ProviderHistorySummary,
+  type ProviderRustHistoryEvent,
+  type RustJsonlHistoryProvider
+} from '../../transcript-history/provider/rust-provider-history'
 
 export async function readLegacyImportTranscript(
   input: {
     filePath: string
     codex: boolean
+    provider?: RustJsonlHistoryProvider
     roots?: readonly string[]
     drain?: () => Promise<void>
     signal?: AbortSignal
@@ -22,30 +29,42 @@ export async function readLegacyImportTranscript(
     fallbackId: string,
     recordId?: string,
     selected?: boolean,
-    lineIndex?: number
+    lineIndex?: number,
+    providerEvent?: ProviderRustHistoryEvent
   ) => null,
   visitRecord?: (record: CodexHistoryRecord) => void
-): Promise<{ consumedBytes: number }> {
-  return input.codex
-    ? {
-        consumedBytes: await readCodexLocalHistory({
-          ...input,
-          mode: 'import',
-          visitRecord,
-          visit: (line, fallbackId, selected, recordId, lineIndex) =>
-            visit(line, fallbackId, recordId, selected, lineIndex)
-        })
-      }
-    : decodeTranscriptStream(
-        createReadStream(input.filePath),
-        input.filePath,
-        0,
-        visit,
-        true,
-        16 * 1024 * 1024,
-        false,
-        input.drain
-      )
+): Promise<{ consumedBytes: number; providerSummary?: ProviderHistorySummary }> {
+  if (input.codex) {
+    return {
+      consumedBytes: await readCodexLocalHistory({
+        ...input,
+        mode: 'import',
+        visitRecord,
+        visit: (line, fallbackId, selected, recordId, lineIndex) =>
+          visit(line, fallbackId, recordId, selected, lineIndex)
+      })
+    }
+  }
+  if (input.provider) {
+    const summary = await readProviderLocalHistory({
+      provider: input.provider,
+      filePath: input.filePath,
+      signal: input.signal,
+      visit: (event, fallbackId) =>
+        visit(event.line, fallbackId, event.recordId ?? undefined, true, event.lineIndex, event)
+    })
+    return { consumedBytes: summary.consumedBytes, providerSummary: summary }
+  }
+  return decodeTranscriptStream(
+    createReadStream(input.filePath),
+    input.filePath,
+    0,
+    visit,
+    true,
+    16 * 1024 * 1024,
+    false,
+    input.drain
+  )
 }
 
 export const TRANSCRIPT_DECODERS = {

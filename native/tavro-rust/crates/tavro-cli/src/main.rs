@@ -27,6 +27,10 @@ enum Command {
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
     CodexHistory,
+    /// Filter and stream JSONL provider history (Claude, OMP, Grok, Antigravity) through a bounded private stream.
+    ProviderHistory,
+    /// Read Hermes and OpenCode/OpenCode2/ZCode SQLite session history through a read-only connection.
+    SqliteHistory,
     /// Run bounded Quick-Open file path filtering and ranking for an authorized workspace root.
     WorkspaceSearchPaths,
     /// Merge Claude file totals or aggregate attributed report events.
@@ -128,7 +132,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             &serde_json::json!({
                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
                 "desktopReplacementComplete": false,
-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "workspace.search-paths", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "history.provider-jsonl", "history.sqlite-hermes-opencode", "workspace.search-paths", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
                 "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
             }),
         )?,
@@ -146,6 +150,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::CodexHistory => {
             return Ok(tavro_history::serve_codex_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::ProviderHistory => {
+            return Ok(tavro_history::serve_provider_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::SqliteHistory => {
+            return Ok(tavro_history::serve_sqlite_history(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

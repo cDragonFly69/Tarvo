@@ -17,6 +17,7 @@ pub(crate) struct FramedLine {
 /// - Replaces oversized `compacted` checkpoint lines via `COMPACTED_RECORD_HEAD` without buffering.
 pub(crate) struct CodexLineFramer {
     max_record_bytes: usize,
+    allow_compacted_stand_in: bool,
     pending_utf8: [u8; 4],
     pending_utf8_len: usize,
     decoded_line: String,
@@ -27,8 +28,17 @@ pub(crate) struct CodexLineFramer {
 
 impl CodexLineFramer {
     pub(crate) fn new(max_record_bytes: usize) -> Self {
+        Self::with_options(max_record_bytes, true)
+    }
+
+    pub(crate) fn new_strict(max_record_bytes: usize) -> Self {
+        Self::with_options(max_record_bytes, false)
+    }
+
+    fn with_options(max_record_bytes: usize, allow_compacted_stand_in: bool) -> Self {
         Self {
             max_record_bytes,
+            allow_compacted_stand_in,
             pending_utf8: [0; 4],
             pending_utf8_len: 0,
             decoded_line: String::new(),
@@ -180,14 +190,18 @@ impl CodexLineFramer {
         }
         self.decoded_bytes += text.len();
         if self.decoded_bytes > self.max_record_bytes {
-            let mut head = String::new();
-            for ch in self.decoded_line.chars().chain(text.chars()).take(HEAD_CAPTURE_CHARS) {
-                head.push(ch);
-            }
-            self.decoded_line.clear();
-            if let Some(replacement) = replace_oversized_compacted(&head) {
-                self.stand_in = Some(replacement);
-                return Ok(());
+            if self.allow_compacted_stand_in {
+                let mut head = String::new();
+                for ch in self.decoded_line.chars().chain(text.chars()).take(HEAD_CAPTURE_CHARS) {
+                    head.push(ch);
+                }
+                self.decoded_line.clear();
+                if let Some(replacement) = replace_oversized_compacted(&head) {
+                    self.stand_in = Some(replacement);
+                    return Ok(());
+                }
+            } else {
+                self.decoded_line.clear();
             }
             return Err(format!(
                 "Session transcript record exceeds {} byte limit",

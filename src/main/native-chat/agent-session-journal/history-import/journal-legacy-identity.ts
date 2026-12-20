@@ -4,10 +4,67 @@
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { NativeChatTranscriptAgent } from '../../../../shared/native-chat/native-chat-agent-support'
+import type { ProviderRustHistoryEvent } from '../../transcript-history/provider/rust-provider-history'
 
 export type LegacyIdentityTracker = {
   /** Observe every raw line, including discarded ones, to keep decoder identities aligned. */
   identify(line: string, lineIndex: number): AgentJournalItemIdentity
+}
+
+export function resolveLegacyImportIdentity(input: {
+  transcriptAgent: NativeChatTranscriptAgent
+  agent: AgentType
+  sessionId: string
+  decodedMessageIdentities?: true
+  recordId?: string
+  messageId: string
+  line: string
+  lineIndex: number
+  providerEvent?: ProviderRustHistoryEvent
+  tracker: LegacyIdentityTracker
+}): AgentJournalItemIdentity {
+  if (input.transcriptAgent === 'codex') {
+    if (input.recordId || input.decodedMessageIdentities) {
+      return {
+        provider: 'legacy',
+        agent: input.agent,
+        sessionId: input.sessionId,
+        recordId: input.recordId ?? input.messageId
+      }
+    }
+    return input.tracker.identify(input.line, input.lineIndex)
+  }
+  if (input.decodedMessageIdentities) {
+    return {
+      provider: 'legacy',
+      agent: input.agent,
+      sessionId: input.sessionId,
+      recordId: input.messageId
+    }
+  }
+  if (input.providerEvent && input.transcriptAgent === 'claude') {
+    return input.providerEvent.claudeUuid
+      ? {
+          provider: 'claude',
+          sessionId: input.providerEvent.claudeSessionId ?? input.sessionId,
+          uuid: input.providerEvent.claudeUuid
+        }
+      : {
+          provider: 'legacy',
+          agent: input.agent,
+          sessionId: input.sessionId,
+          recordId: `#${input.lineIndex}`
+        }
+  }
+  if (input.providerEvent) {
+    return {
+      provider: 'legacy',
+      agent: input.agent,
+      sessionId: input.sessionId,
+      recordId: input.providerEvent.recordId ?? `#${input.lineIndex}`
+    }
+  }
+  return input.tracker.identify(input.line, input.lineIndex)
 }
 
 export function createLegacyIdentityTracker(input: {
@@ -15,9 +72,6 @@ export function createLegacyIdentityTracker(input: {
   agent: AgentType
   sessionId: string
 }): LegacyIdentityTracker {
-  if (input.transcriptAgent === 'claude') {
-    return { identify: (line, index) => claudeIdentity(line, index, input.agent, input.sessionId) }
-  }
   return {
     identify: (line, index) => ({
       provider: 'legacy',
@@ -26,21 +80,6 @@ export function createLegacyIdentityTracker(input: {
       recordId: legacyRecordId(line, index, input.transcriptAgent === 'codex')
     })
   }
-}
-
-function claudeIdentity(
-  line: string,
-  lineIndex: number,
-  agent: AgentType,
-  sessionId: string
-): AgentJournalItemIdentity {
-  const record = parseRecord(line)
-  const uuid = stringField(record, 'uuid')
-  if (!uuid) {
-    return { provider: 'legacy', agent, sessionId, recordId: `#${lineIndex}` }
-  }
-  // Forks retain original item UUIDs; using the fork session ID would duplicate identities.
-  return { provider: 'claude', sessionId: stringField(record, 'sessionId') ?? sessionId, uuid }
 }
 
 /** Line position is stable only within a given import; prefer stored IDs when available. */

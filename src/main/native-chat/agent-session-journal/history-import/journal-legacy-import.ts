@@ -1,4 +1,4 @@
-import { createImportedForkTip, observeOmpForkTip } from './imported-fork-tip'
+import { createImportedForkTip } from './imported-fork-tip'
 import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   adoptedTranscriptSourceObserver,
@@ -15,8 +15,7 @@ import { readOpenCodeNativeChatTranscriptFull } from '../../transcript-history/o
 import { prepareHermesImport } from './journal-hermes-import'
 import { prepareAntigravityImport } from './journal-antigravity-import'
 import { replacementItem, replacementItems } from './journal-replacement-items'
-import { mayBeClaudeConversationRecord } from '../../transcript-decoding/transcript-line-decoders-claude'
-import { createLegacyIdentityTracker } from './journal-legacy-identity'
+import { createLegacyIdentityTracker, resolveLegacyImportIdentity } from './journal-legacy-identity'
 import { createPiTranscriptCollector } from './journal-pi-active-branch'
 import { createNewestItemWindow } from './journal-newest-item-window'
 import { createCodexHistoryCollector } from './journal-codex-history'
@@ -231,17 +230,19 @@ async function decodeReplacementItems(input: {
   let lineIndex = 0
   // A Claude file of metadata alone is one nothing was sent in; an undecodable turn still counts.
   let conversation = input.transcriptAgent !== 'claude'
+  const rustProvider = !pi && input.transcriptAgent !== 'codex' ? input.transcriptAgent : undefined
   try {
-    const { consumedBytes } = await readLegacyImportTranscript(
+    const { consumedBytes, providerSummary } = await readLegacyImportTranscript(
       {
         filePath: input.filePath,
         codex: input.transcriptAgent === 'codex',
+        provider: rustProvider,
         roots: input.codexSessionsDirs,
         drain: pi?.drain,
         signal: input.signal
       },
-      (line, fallbackId, recordId, selected = true, visitLineIndex) => {
-        if (selected) {
+      (line, fallbackId, recordId, selected = true, visitLineIndex, providerEvent) => {
+        if (selected && !rustProvider) {
           source?.observe(line)
         }
         if (paginated) {
@@ -253,21 +254,38 @@ async function decodeReplacementItems(input: {
           return null
         }
         const message = TRANSCRIPT_DECODERS[input.transcriptAgent](line, fallbackId)
-        conversation ||= !!message || mayBeClaudeConversationRecord(line)
+        conversation ||= !!message
         if (message) {
-          const identity =
-            recordId || input.decodedMessageIdentities
-              ? {
-                  provider: 'legacy' as const,
-                  agent: input.agent,
-                  sessionId: input.sessionId,
-                  recordId: recordId ?? message.id
-                }
-              : tracker.identify(line, currentLineIndex)
-          retained.push(toItem(message, identity))
+          retained.push(
+            toItem(
+              message,
+              resolveLegacyImportIdentity({
+                transcriptAgent: input.transcriptAgent,
+                agent: input.agent,
+                sessionId: input.sessionId,
+                decodedMessageIdentities: input.decodedMessageIdentities,
+                recordId,
+                messageId: message.id,
+                line,
+                lineIndex: currentLineIndex,
+                providerEvent,
+                tracker
+              })
+            )
+          )
         }
-        if (input.transcriptAgent === 'omp') {
-          observeOmpForkTip(forkTip, line, tracker.identify(line, currentLineIndex))
+        if (input.transcriptAgent === 'omp' && providerEvent?.forkTipRole) {
+          const ompIdentity: ids.AgentJournalItemIdentity = {
+            provider: 'legacy',
+            agent: input.agent,
+            sessionId: input.sessionId,
+            recordId: providerEvent.recordId ?? `#${currentLineIndex}`
+          }
+          forkTip.observe(
+            agentJournalItemKey(ompIdentity),
+            providerEvent.forkTipRole,
+            providerEvent.forkTipTerminal
+          )
         }
         return null
       },
@@ -278,6 +296,13 @@ async function decodeReplacementItems(input: {
           }
         : undefined
     )
+    if (providerSummary) {
+      conversation ||= providerSummary.conversation
+      source?.applyObserved({
+        sessionId: providerSummary.observedSessionId,
+        cwd: providerSummary.observedCwd
+      })
+    }
     // A file with no conversation adopts nothing, so it has no identity to prove.
     if (consumedBytes > 0 && conversation) {
       await source?.validate()

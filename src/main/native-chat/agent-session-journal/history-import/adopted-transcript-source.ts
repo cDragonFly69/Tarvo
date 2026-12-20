@@ -159,6 +159,18 @@ export function adoptedTranscriptSourceObserver(input: {
       }
       return cwd !== null
     },
+    /** Apply metadata already extracted during Rust streaming without re-parsing every line. */
+    applyObserved(metadata: { sessionId: string | null; cwd: string | null }): void {
+      if (input.agent === 'claude' || input.agent === 'openclaude') {
+        if (metadata.sessionId !== null) {
+          sessionId = metadata.sessionId
+        }
+        cwd ??= metadata.cwd
+      } else if (input.agent === 'omp' || input.agent === 'pi') {
+        sessionId = metadata.sessionId
+        cwd = metadata.cwd
+      }
+    },
     identity,
     async validate() {
       await assertAdoptedSourceIdentity(

@@ -27,6 +27,7 @@ import {
   noteAiVaultScanDatabases,
   openAiVaultScanSource
 } from '../../../scan-lifecycle/ai-vault-scan-progress'
+import { readLocalSqliteNativeChatViaRust } from '../../../../native-chat/transcript-history/sqlite/rust-sqlite-history'
 
 export type SqliteParseArgs = Omit<Parameters<OpenCodeSqliteWorkerClient['parse']>[0], 'agent'>
 export type SqliteCaptureArgs = Omit<Parameters<OpenCodeSqliteWorkerClient['capture']>[0], 'agent'>
@@ -241,16 +242,17 @@ export async function captureForHost(
   }
 }
 
-/** A native chat read, on WSL through the distro's own reader. */
+/** A native chat read: local SQLite runs through Rust tavro-history; WSL routes through the distro's own reader. */
 export async function readNativeChatForHost(
   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
   signal?: AbortSignal
 ) {
   const wsl = openCodeWslPath(request.dbPath)
-  const client = wsl
-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
-    : await getNativeOpenCodeSqliteClient()
-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
+  if (wsl) {
+    const client = await openCodeWslClient(wsl.distro, request.dbPath, signal)
+    return client.readNativeChat({ ...request, dbPath: wsl.linuxPath }, signal)
+  }
+  return readLocalSqliteNativeChatViaRust(request, signal)
 }
 
 export async function readOpenCodeTranscriptPageViaWorker(

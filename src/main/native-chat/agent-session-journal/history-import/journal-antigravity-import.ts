@@ -31,7 +31,12 @@ export async function prepareAntigravityImport(
     const retained = createNewestItemWindow(retainedBytes)
     let decoded = 0
     const { consumedBytes } = await readLegacyImportTranscript(
-      { filePath: options.filePath, codex: false },
+      {
+        filePath: options.filePath,
+        codex: false,
+        provider: 'antigravity',
+        signal: options.signal
+      },
       (line) => {
         options.signal?.throwIfAborted()
         const step = decodeAntigravityTranscriptLine(line)
