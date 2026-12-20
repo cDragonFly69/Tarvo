@@ -1,4 +1,4 @@
-import { chmod } from 'node:fs/promises'
+import { access, chmod, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
@@ -44,6 +44,36 @@ async function importCore(pkgRoot: string): Promise<DshPurgeCore> {
   const url = pathToFileURL(path.join(pkgRoot, 'lib', 'core.js')).href
   const loaded: DshPurgeCore = await import(url)
   return loaded
+}
+
+async function pathExists(target: string): Promise<boolean> {
+  try {
+    await access(target)
+    return true
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
+  }
+}
+
+/**
+ * 宿主已经解开且归档已挪走时不能交给插件再探测：Tavro 主进程的 process.resourcesPath
+ * 指向 Tavro 自己的 app.asar，插件在找不到 Harness 归档时会回退去解 Tavro，必然报错。
+ */
+async function isAlreadyUnpacked(bundle: string, aiBase: string): Promise<boolean> {
+  if (!(await pathExists(aiBase))) {
+    return false
+  }
+  try {
+    return !(await readdir(path.join(bundle, 'Contents', 'Resources'))).includes('app.asar')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
+  }
 }
 
 /**
@@ -114,8 +144,10 @@ export async function applyDshPurgeToHarness(
       'node_modules',
       '@deepseek-ai'
     )
-    // 封包时插件自己解包；已解开（asar 已挪走）时原样返回这个根，再点一次不出错。
-    const opened = await core.resolveOfficialAiBase(unpackedAiBase, { forApply: true })
+    // 封包时插件自己解包；已解开（asar 已挪走）时直接用这个根，不让插件拿 Tavro 的 resourcesPath 回退。
+    const opened = (await isAlreadyUnpacked(bundle, unpackedAiBase))
+      ? { aiBase: unpackedAiBase, handoff: null, extracted: false }
+      : await core.resolveOfficialAiBase(unpackedAiBase, { forApply: true })
     const aiBase = opened.aiBase
     if (!aiBase) {
       return { ok: false, output: '解包后仍拿不到宿主根，未写入任何补丁。' }
