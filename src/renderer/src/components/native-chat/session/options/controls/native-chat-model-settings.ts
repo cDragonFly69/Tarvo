@@ -4,8 +4,10 @@ import {
   type CcSwitchModel
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import {
+  effortCandidateValue,
   effortLevelRank,
-  orderEffortLevels
+  orderEffortLevels,
+  resolveEffortChoice
 } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
 import type {
@@ -19,23 +21,16 @@ import {
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { isNativeChatSpeedOption } from './NativeChatSessionSpeedButton'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
+import {
+  choicesWithEffort,
+  isEffortOption,
+  normalizeEffortOption
+} from './native-chat-effort-descriptors'
+
+export { isEffortOption }
 
 const FALLBACK_API_REASONING_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 export const UNDECLARED_OFFICIAL_TIER = 'Official vendor tier; this provider does not declare it'
-
-export function isEffortOption(option: SessionOptionDescriptor): boolean {
-  return option.id === 'effort' || option.category === 'thought_level'
-}
-
-function choicesWithEffort(
-  choices: readonly SessionOptionSelectChoice[],
-  effort: string | undefined
-): SessionOptionSelectChoice[] {
-  if (!effort || choices.some((choice) => choice.value === effort)) {
-    return [...choices]
-  }
-  return orderEffortLevels([...choices, { value: effort, label: effort, unlisted: true }])
-}
 
 export function nativeChatModelSettings(
   model: SessionOptionDescriptor,
@@ -63,7 +58,7 @@ export function nativeChatModelSettings(
     : []
   const nativeEffortValue =
     nativeEffort?.kind.type === 'select' && nativeEffort.kind.currentValue !== 'default'
-      ? nativeEffort.kind.currentValue
+      ? effortCandidateValue(nativeEffort.kind.currentValue)
       : undefined
   const nativeEffortExplicit =
     nativeEffortValue !== undefined &&
@@ -71,10 +66,9 @@ export function nativeChatModelSettings(
     nativeEffort?.valueSource !== 'default'
   const configuredEffortValue =
     !nativeEffortExplicit && selection?.defaultEffort && selection.defaultEffort !== 'default'
-      ? selection.defaultEffort
+      ? effortCandidateValue(selection.defaultEffort)
       : undefined
   const resolvedNativeEffort = configuredEffortValue ?? nativeEffortValue
-  const currentEffort = route ? (route.effort ?? resolvedNativeEffort) : undefined
   const nativeModelId =
     model.fallbackModel ?? (model.kind.type === 'select' ? model.kind.currentValue : undefined)
   const nativeEffortChoiceCount =
@@ -90,61 +84,106 @@ export function nativeChatModelSettings(
     nativeOfficialSpec && !nativeOfficialSpec.unavailable && nativeOfficialSpec.levels.length >= 2
       ? orderEffortLevels(nativeOfficialSpec.levels.map((value) => ({ value, label: value })))
       : null
-  const shownOptions: readonly SessionOptionDescriptor[] = route
-    ? [
-        ...modelOptions.filter((option) => !isEffortOption(option)),
-        {
-          id: 'effort',
-          label: t('modelRoute.reasoning', 'Reasoning level'),
-          category: 'thought_level',
-          transport: 'agent-session',
-          valueSource: route.effort ? 'applied' : currentEffort ? 'default' : 'unknown',
-          settable:
-            (selection?.canChange === true || selection?.canChangeOptions === true) &&
-            levels.length > 0,
-          kind: {
-            type: 'select',
-            ...(currentEffort ? { currentValue: currentEffort } : {}),
-            choices: choicesWithEffort(levels, currentEffort)
-          }
+  const withoutEffort = modelOptions.filter((option) => !isEffortOption(option))
+  const replaceEffort = (effort: SessionOptionDescriptor) =>
+    modelOptions.map((option) => (option === nativeEffort ? effort : option))
+  let shownOptions: readonly SessionOptionDescriptor[]
+  if (route) {
+    const requestedRoute = effortCandidateValue(route.effort)
+    const resolution = resolveEffortChoice(levels, {
+      requested: requestedRoute ?? resolvedNativeEffort,
+      defaults: [selection?.defaultEffort]
+    })
+    const preserveConfiguredDefault =
+      levels.length > 0 &&
+      !requestedRoute &&
+      !nativeEffortExplicit &&
+      configuredEffortValue !== undefined &&
+      resolution?.choice.value !== configuredEffortValue
+    const currentEffort = preserveConfiguredDefault
+      ? configuredEffortValue
+      : resolution?.choice.value
+    const effortChoices = preserveConfiguredDefault
+      ? choicesWithEffort(levels, configuredEffortValue)
+      : levels
+    shownOptions = [
+      ...withoutEffort,
+      {
+        id: 'effort',
+        label: t('modelRoute.reasoning', 'Reasoning level'),
+        category: 'thought_level',
+        transport: 'agent-session',
+        valueSource:
+          requestedRoute && resolution?.source === 'requested'
+            ? 'applied'
+            : currentEffort
+              ? 'default'
+              : 'unknown',
+        settable:
+          (selection?.canChange === true || selection?.canChangeOptions === true) &&
+          levels.length > 0,
+        kind: {
+          type: 'select',
+          ...(currentEffort ? { currentValue: currentEffort } : {}),
+          choices: effortChoices
         }
-      ]
-    : nativeOfficialLevels
-      ? [
-          ...modelOptions.filter((option) => !isEffortOption(option)),
-          {
-            id: nativeEffort?.id ?? 'effort',
-            label: nativeEffort?.label ?? t('modelRoute.reasoning', 'Reasoning level'),
-            category: 'thought_level',
-            transport: nativeEffort?.transport ?? 'agent-session',
-            valueSource: nativeEffortExplicit
-              ? (nativeEffort?.valueSource ?? 'applied')
-              : resolvedNativeEffort
-                ? 'default'
-                : 'unknown',
-            settable: Boolean(nativeEffort?.settable ?? model.settable),
-            kind: {
-              type: 'select',
-              ...(resolvedNativeEffort ? { currentValue: resolvedNativeEffort } : {}),
-              choices: choicesWithEffort(nativeOfficialLevels, resolvedNativeEffort)
-            }
-          }
-        ]
-      : configuredEffortValue && nativeEffort?.kind.type === 'select'
-        ? modelOptions.map((option) =>
-            option === nativeEffort && option.kind.type === 'select'
-              ? {
-                  ...option,
-                  valueSource: 'default',
-                  kind: {
-                    ...option.kind,
-                    currentValue: configuredEffortValue,
-                    choices: choicesWithEffort(option.kind.choices, configuredEffortValue)
-                  }
-                }
-              : option
-          )
-        : modelOptions
+      }
+    ]
+  } else if (nativeOfficialLevels) {
+    const resolution = resolveEffortChoice(nativeOfficialLevels, {
+      requested: resolvedNativeEffort,
+      defaults: [selection?.defaultEffort]
+    })
+    const preserveConfiguredDefault =
+      !nativeEffortExplicit &&
+      configuredEffortValue !== undefined &&
+      resolution?.choice.value !== configuredEffortValue
+    const currentEffort = preserveConfiguredDefault
+      ? configuredEffortValue
+      : resolution?.choice.value
+    const effortChoices = preserveConfiguredDefault
+      ? choicesWithEffort(nativeOfficialLevels, configuredEffortValue)
+      : nativeOfficialLevels
+    shownOptions = [
+      ...withoutEffort,
+      {
+        id: nativeEffort?.id ?? 'effort',
+        label: nativeEffort?.label ?? t('modelRoute.reasoning', 'Reasoning level'),
+        category: 'thought_level',
+        transport: nativeEffort?.transport ?? 'agent-session',
+        valueSource:
+          nativeEffortExplicit && resolution?.source === 'requested'
+            ? (nativeEffort?.valueSource ?? 'applied')
+            : currentEffort
+              ? 'default'
+              : 'unknown',
+        settable: Boolean(nativeEffort?.settable ?? model.settable),
+        kind: {
+          type: 'select',
+          ...(currentEffort ? { currentValue: currentEffort } : {}),
+          choices: effortChoices
+        }
+      }
+    ]
+  } else if (configuredEffortValue && nativeEffort?.kind.type === 'select') {
+    const effort = normalizeEffortOption(
+      {
+        ...nativeEffort,
+        valueSource: 'default',
+        kind: {
+          ...nativeEffort.kind,
+          currentValue: configuredEffortValue,
+          choices: choicesWithEffort(nativeEffort.kind.choices, configuredEffortValue)
+        }
+      },
+      [configuredEffortValue, selection?.defaultEffort]
+    )
+    shownOptions = replaceEffort(effort)
+  } else {
+    shownOptions = nativeEffort
+      ? replaceEffort(normalizeEffortOption(nativeEffort, [selection?.defaultEffort]))
+      : modelOptions
+  }
   const effort = shownOptions.find(isEffortOption)
   const speed = shownOptions.find(isNativeChatSpeedOption)
   const effortChoice = effort ? selectedNativeChatChoice(effort) : null

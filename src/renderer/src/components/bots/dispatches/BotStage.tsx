@@ -1,4 +1,5 @@
 import { NativeChatSurface } from '../../native-chat/NativeChatSurface'
+import { WorkerQuotaSwitchDock } from '../WorkerQuotaSwitchDock'
 import { BotInlineDispatchesBar } from './BotInlineDispatchesBar'
 import { BotComposerNeedsYouBar } from './BotComposerNeedsYouBar'
 import { BotServerOutageCard } from '../BotServerOutageCard'
@@ -60,19 +61,27 @@ export function BotStageTopChrome({
 
 export function BotStageDockSlot({
   pageBot,
+  subsessionBot,
+  sessionId,
   composerShown,
   botServerDown,
   hostOutage
 }: {
   pageBot: Bot | null
+  subsessionBot: Bot | null
+  sessionId: string | null
   composerShown: boolean
   botServerDown: boolean
   hostOutage: NativeChatHostOutage | null
 }): React.JSX.Element | null {
+  const quotaBot = subsessionBot ?? pageBot
   return (
     <>
       {botServerDown && hostOutage ? (
         <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
+      ) : null}
+      {composerShown && quotaBot ? (
+        <WorkerQuotaSwitchDock bot={quotaBot} sessionId={sessionId} />
       ) : null}
       {composerShown && pageBot ? <BotComposerNeedsYouBar bot={pageBot} /> : null}
     </>
@@ -107,6 +116,8 @@ export function useBotStageChrome(args: {
     dockSlot: (composerShown: boolean) => (
       <BotStageDockSlot
         pageBot={pageBot}
+        subsessionBot={subsessionBot}
+        sessionId={args.pane.sessionId}
         composerShown={composerShown}
         botServerDown={botServerDown}
         hostOutage={args.hostOutage}

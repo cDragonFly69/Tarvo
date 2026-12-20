@@ -30,6 +30,7 @@ import {
 } from './nested-worker-depth-copy'
 import { OrchestrationWorkerAutoReleaseSetting } from './OrchestrationWorkerAutoReleaseSetting'
 import { OrchestrationCoordinatorApprovalsSetting } from './OrchestrationCoordinatorApprovalsSetting'
+import { WorkerQuotaSwitchPolicySetting } from './WorkerQuotaSwitchPolicySetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
 const EXAMPLE_ICONS = {
@@ -175,6 +176,9 @@ export function OrchestrationPane({
             settings={settings}
             updateSettings={updateSettings}
           />
+        ) : null}
+        {showLocalRuntimeSettings ? (
+          <WorkerQuotaSwitchPolicySetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
 

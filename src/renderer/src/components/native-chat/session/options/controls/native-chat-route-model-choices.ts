@@ -1,16 +1,20 @@
 import { getAgentSessionOptionLaunchCatalog } from '../../../../../../../shared/agent-session/options/agent-session-option-catalog'
-import { effortLevelRank } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import {
+  effortCandidateValue,
+  resolveEffortChoice
+} from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { routedReasoningChoices } from './native-chat-model-settings'
-import { isProviderApiAuth } from './provider-auth-mode'
+import { isEffortOption } from './native-chat-effort-descriptors'
+import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 import type {
   SessionOptionSelectChoice,
   SessionOptionDescriptor
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import {
-  isCcSwitchEffort,
-  type CcSwitchApp,
-  type CcSwitchModel,
-  type CcSwitchProvider
+import type {
+  CcSwitchApp,
+  CcSwitchModel,
+  CcSwitchProvider,
+  CcSwitchRoute
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 
 export function nativeChatModelRoute(
@@ -20,44 +24,59 @@ export function nativeChatModelRoute(
   descriptor: SessionOptionDescriptor,
   options: readonly SessionOptionDescriptor[],
   effort?: unknown,
-  officialModel?: CcSwitchModel
-) {
+  officialModel?: CcSwitchModel,
+  defaultEffort?: string
+): CcSwitchRoute {
   const configuredModel = provider.models.find((entry) => entry.id === model)
   const sourceModel =
     isProviderApiAuth(provider) && !configuredModel?.reasoningConfigured
       ? undefined
       : (officialModel ?? configuredModel)
-  const allowedEfforts = isCcSwitchEffort(effort)
-    ? routedReasoningChoices(
-        model,
-        sourceModel,
-        descriptor,
-        options.find((option) => option.id === 'effort'),
-        !isProviderApiAuth(provider)
-      )
-    : []
-  let resolvedEffort: string | undefined
-  if (isCcSwitchEffort(effort) && allowedEfforts.length > 0) {
-    if (allowedEfforts.some((choice) => choice.value === effort)) {
-      resolvedEffort = effort
-    } else {
-      const requestedRank = effortLevelRank(effort)
-      if (requestedRank !== undefined) {
-        const rankedAllowed = allowedEfforts
-          .map((choice) => ({ value: choice.value, rank: effortLevelRank(choice.value) }))
-          .filter((entry): entry is { value: string; rank: number } => entry.rank !== undefined)
-          .sort((a, b) => a.rank - b.rank)
-        const steppedDown = rankedAllowed.toReversed().find((entry) => entry.rank <= requestedRank)
-        resolvedEffort = steppedDown?.value ?? rankedAllowed[0]?.value
-      }
-    }
-  }
+  const allowedEfforts = routedReasoningChoices(
+    model,
+    sourceModel,
+    descriptor,
+    options.find(isEffortOption),
+    !isProviderApiAuth(provider)
+  ).filter((choice) => choice.value !== 'default')
+  const resolvedEffort = resolveEffortChoice(allowedEfforts, {
+    requested: effortCandidateValue(effort),
+    defaults: [effortCandidateValue(defaultEffort)]
+  })?.choice.value
   return {
     app,
     providerId: provider.id,
     model,
     ...(resolvedEffort ? { effort: resolvedEffort } : {})
   }
+}
+
+export function buildNativeChatModelRoute(input: {
+  modelId: string
+  provider: CcSwitchProvider
+  app: CcSwitchApp
+  descriptor: SessionOptionDescriptor
+  options: readonly SessionOptionDescriptor[]
+  catalogModels: readonly CcSwitchModel[]
+  currentEffort?: string
+  nextEffort?: string
+  defaultEffort?: string
+}): CcSwitchRoute {
+  const { modelId, provider, app, descriptor, options, catalogModels } = input
+  const official = isProviderAccountAuth(provider)
+    ? (provider.models.find((entry) => entry.id === modelId) ??
+      catalogModels.find((entry) => entry.id === modelId))
+    : undefined
+  return nativeChatModelRoute(
+    modelId,
+    provider,
+    app,
+    descriptor,
+    options,
+    effortCandidateValue(input.nextEffort) ?? input.currentEffort,
+    official,
+    input.defaultEffort
+  )
 }
 
 export function nativeChatRouteModelChoices(

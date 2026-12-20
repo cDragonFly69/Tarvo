@@ -10,8 +10,10 @@ import {
  */
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
 import type {
+  MuyuEnvironmentBackupSummary,
   MuyuEnvironmentCheckReport,
   MuyuEnvironmentFixResult,
+  MuyuEnvironmentRestoreResult,
   MuyuIpStability
 } from '../../../shared/muyu/environment-check/environment-check-types'
 import { isTrustedUIRenderer } from '../../ipc/ui'
@@ -23,6 +25,10 @@ import {
   runEnvironmentCheckOnce,
   startIpStabilityMonitor
 } from './environment-check-service'
+import {
+  environmentBackupSummaries,
+  restoreEnvironmentOnce
+} from './environment-check-restore-action'
 import {
   confirmEnvironmentCheck,
   isEnvironmentCheckConfirmed,
@@ -42,6 +48,8 @@ export type MuyuEnvironmentCheckApi = {
   run: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentCheckReport>
   latest: () => Promise<MuyuEnvironmentCheckReport | null>
   fix: () => Promise<MuyuEnvironmentFixResult>
+  backups: () => Promise<MuyuEnvironmentBackupSummary[]>
+  restore: (item?: MuyuEnvironmentCheckItemId) => Promise<MuyuEnvironmentRestoreResult>
   confirm: () => Promise<boolean>
   isConfirmed: () => Promise<boolean>
   openSystemPane: (pane: string) => Promise<boolean>
@@ -76,6 +84,21 @@ export function registerMuyuEnvironmentCheckHandlers(
   ipcMain.handle('muyu:environmentCheck:fix', async (event) => {
     assertTrustedWindow(event)
     return fixEnvironmentOnce()
+  })
+  ipcMain.handle('muyu:environmentCheck:backups', async (event) => {
+    assertTrustedWindow(event)
+    return environmentBackupSummaries()
+  })
+  ipcMain.handle('muyu:environmentCheck:restore', async (event, id: unknown) => {
+    assertTrustedWindow(event)
+    let item: MuyuEnvironmentCheckItemId | undefined
+    if (id !== undefined) {
+      item = MUYU_ENVIRONMENT_CHECK_ITEM_IDS.find((key) => key === id)
+      if (!item) {
+        throw new Error('Invalid environment check item')
+      }
+    }
+    return restoreEnvironmentOnce(item)
   })
   ipcMain.handle('muyu:environmentCheck:confirm', async (event) => {
     assertTrustedWindow(event)

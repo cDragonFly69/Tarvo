@@ -153,7 +153,10 @@ export function OpenIdeaEditor({
         className="min-h-0 flex-1 overflow-hidden"
         style={{ fontSize: computeEditorFontSize(14, zoom) }}
       />
-      <div className="flex h-9 shrink-0 items-center justify-end gap-4 border-t border-border px-3 text-xs text-muted-foreground">
+      <div
+        data-tcode-statusbar=""
+        className="flex h-9 shrink-0 items-center justify-end gap-4 border-t border-border px-3 text-xs text-muted-foreground"
+      >
         <span className="font-mono tabular-nums">{cursor}</span>
         <span>
           {model.state.lineBreak === '\r\n'

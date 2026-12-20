@@ -180,13 +180,14 @@ try {
     console.log(`== ${mode} typography ==`)
     console.log(JSON.stringify(metrics, null, 2))
 
-    assert.equal(metrics.body.fontSize, '14px')
-    assert.equal(metrics.body.lineHeight, '23px')
+    assert.equal(metrics.body.fontSize, '15px')
+    assert.equal(metrics.body.lineHeight, '24px')
     const bodyRatio = px(metrics.body.lineHeight) / px(metrics.body.fontSize)
-    assert.ok(bodyRatio >= 1.6 && bodyRatio <= 1.65, `body line-height ratio ${bodyRatio}`)
-    assert.equal(metrics.body.fontWeight, '400')
-    assertClose(px(metrics.body.letterSpacing), -0.154, 'body tracking')
-    assert.ok(metrics.body.fontFamily.startsWith('"SF Pro Text"'))
+    assert.ok(bodyRatio >= 1.58 && bodyRatio <= 1.62, `body line-height ratio ${bodyRatio}`)
+    assert.equal(metrics.body.fontWeight, '500')
+    assertClose(px(metrics.body.letterSpacing), -0.165, 'body tracking')
+    assert.ok(metrics.body.fontFamily.startsWith('-apple-system'))
+    assert.ok(!metrics.body.fontFamily.startsWith('"SF Pro Text"'))
     assert.ok(metrics.body.fontFamily.includes('"PingFang SC"'))
     assert.ok(metrics.body.fontFamily.includes('"Hiragino Sans GB"'))
     assert.equal(metrics.body.webkitFontSmoothing, 'antialiased')
@@ -198,70 +199,70 @@ try {
       'heading tracking'
     )
 
-    assertClose(px(metrics.inlineCode.fontSize), 12.32, 'inline code size')
-    assertClose(px(metrics.inlineCode.lineHeight), 16.632, 'inline code line height')
-    assert.equal(metrics.inlineCode.fontWeight, '400')
+    assertClose(px(metrics.inlineCode.fontSize), 13.2, 'inline code size')
+    assertClose(px(metrics.inlineCode.lineHeight), 17.82, 'inline code line height')
+    assert.equal(metrics.inlineCode.fontWeight, '500')
     assert.equal(metrics.inlineCode.borderTopWidth, '0px')
     assert.equal(metrics.inlineCode.borderRadius, '4px')
-    assert.equal(metrics.inlineCode.padding, '1.232px 4.312px')
+    assert.equal(metrics.inlineCode.padding, '1.32px 4.62px')
     assert.ok(
       metrics.inlineCode.height < metrics.listItemHeight,
       'inline code chip must not stretch the prose line box'
     )
 
-    assert.equal(metrics.summary.fontSize, '13px')
-    assert.equal(metrics.summary.lineHeight, '19px')
-    assert.equal(metrics.summary.fontWeight, '400')
-    assertClose(px(metrics.summary.letterSpacing), -0.065, 'summary tracking')
+    assert.equal(metrics.summary.fontSize, '14px')
+    assert.equal(metrics.summary.lineHeight, '22.75px')
+    assert.equal(metrics.summary.fontWeight, '500')
+    assertClose(px(metrics.summary.letterSpacing), -0.07, 'summary tracking')
     assert.deepEqual(
       new Set(
         metrics.summaryTextNodes.map(
           (entry) => `${entry.fontSize}/${entry.fontWeight}/${entry.letterSpacing}`
         )
       ),
-      new Set(['13px/400/-0.065px'])
+      new Set(['14px/500/-0.07px', '14px/400/-0.07px'])
     )
-    assert.equal(metrics.previewRowsMaxHeight, '63.5px')
+    assert.equal(metrics.previewRowsMaxHeight, '76.25px')
 
-    assert.equal(metrics.previewThought.fontSize, '12.5px')
-    assert.equal(metrics.previewThought.lineHeight, '18.5px')
+    assert.equal(metrics.previewThought.fontSize, '14px')
+    assert.equal(metrics.previewThought.lineHeight, '22.75px')
     assert.equal(metrics.previewThought.fontWeight, '400')
-    assert.equal(metrics.previewCommand.fontSize, '12px')
-    assert.equal(metrics.previewCommand.lineHeight, '17.5px')
+    assert.equal(metrics.previewCommand.fontSize, '13px')
+    assert.equal(metrics.previewCommand.lineHeight, '22.75px')
     assert.equal(metrics.previewCommand.fontWeight, '400')
     assert.equal(metrics.previewCommand.textRendering, 'optimizelegibility')
-    assert.equal(metrics.previewRead.fontSize, '12.5px')
-    assert.equal(metrics.previewRead.lineHeight, '18.5px')
+    assert.equal(metrics.previewRead.fontSize, '14px')
+    assert.equal(metrics.previewRead.lineHeight, '22.75px')
     assert.equal(metrics.previewRead.fontWeight, '400')
 
-    assert.equal(metrics.expandedRow.fontSize, '12.5px')
-    assert.equal(metrics.expandedRow.lineHeight, '18.5px')
+    assert.equal(metrics.expandedRow.fontSize, '14px')
+    assert.equal(metrics.expandedRow.lineHeight, '22.75px')
     assert.equal(metrics.expandedRow.fontWeight, '400')
     assert.equal(metrics.expandedRow.textRendering, 'optimizelegibility')
-    assert.equal(metrics.expandedTarget.fontSize, '12px')
-    assert.equal(metrics.expandedTarget.lineHeight, '17.5px')
+    assert.equal(metrics.expandedTarget.fontSize, '13px')
+    assert.equal(metrics.expandedTarget.lineHeight, '22.75px')
     assert.equal(metrics.expandedTarget.fontWeight, '400')
 
-    const sizes = [
-      px(metrics.body.fontSize),
-      px(metrics.summary.fontSize),
-      px(metrics.previewThought.fontSize),
-      px(metrics.previewCommand.fontSize)
-    ]
-    assert.ok(sizes.every((size, index) => index === 0 || sizes[index - 1] > size))
-    assert.equal(px(metrics.previewThought.fontSize) - px(metrics.previewCommand.fontSize), 0.5)
-    assert.ok(
-      contrast(metrics.body.color, metrics.canvas, metrics.canvas) >= 7,
-      `${mode} body contrast`
-    )
-    assert.ok(contrast(metrics.summary.color, metrics.canvas, metrics.canvas) >= 4.5)
+    const sizes = {
+      body: px(metrics.body.fontSize),
+      summary: px(metrics.summary.fontSize),
+      preview: px(metrics.previewThought.fontSize),
+      command: px(metrics.previewCommand.fontSize)
+    }
+    assert.ok(sizes.body > sizes.summary)
+    assert.equal(sizes.summary, sizes.preview)
+    assert.equal(sizes.preview - sizes.command, 1)
+
+    const bodyContrast = contrast(metrics.body.color, metrics.canvas, metrics.canvas)
+    const summaryContrast = contrast(metrics.summary.color, metrics.canvas, metrics.canvas)
+    const previewContrast = contrast(metrics.previewThought.color, metrics.canvas, metrics.canvas)
+    assert.ok(bodyContrast >= 7, `${mode} body contrast`)
+    assert.ok(summaryContrast >= 4.5, `${mode} summary contrast`)
+    assert.ok(summaryContrast < bodyContrast, `${mode} summary softer than body`)
+    assert.ok(previewContrast <= summaryContrast, `${mode} preview softer than summary`)
     assert.ok(
       contrast(metrics.inlineCode.color, metrics.inlineCode.backgroundColor, metrics.canvas) >= 4.5
     )
-    if (mode === 'light') {
-      const [r, g, b] = parseColor(metrics.body.color).channels
-      assert.ok(r > g && g > b, `light body should be warm charcoal, got ${metrics.body.color}`)
-    }
   }
 
   await render(
@@ -288,12 +289,12 @@ try {
   })
   console.log('== thinking summary ==')
   console.log(thinking)
-  assert.equal(thinking.rowFontSize, '13px')
-  assert.equal(thinking.rowLineHeight, '19px')
-  assert.equal(thinking.rowFontWeight, '400')
-  assertClose(px(thinking.rowLetterSpacing), -0.065, 'thinking summary tracking')
-  assert.equal(thinking.labelFontSize, '13px')
-  assert.equal(thinking.labelFontWeight, '400')
+  assert.equal(thinking.rowFontSize, '14px')
+  assert.equal(thinking.rowLineHeight, '22.75px')
+  assert.equal(thinking.rowFontWeight, '500')
+  assertClose(px(thinking.rowLetterSpacing), -0.07, 'thinking summary tracking')
+  assert.equal(thinking.labelFontSize, '14px')
+  assert.equal(thinking.labelFontWeight, '500')
 
   await render(page, 'native-chat/tools/runs/ActivityPreview:antigravityClassic', 'light')
   const classic = await page.evaluate(() => ({

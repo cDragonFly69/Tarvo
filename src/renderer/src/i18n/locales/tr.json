@@ -96,9 +96,9 @@
         "passTitle": "Tüm denetimler başarılı",
         "passBody": "Yapay zekâ bağlantısı · Erişilebilir"
       },
-      "oneClickFix": "Değişiklikleri incele veya geri al",
+      "oneClickFix": "Onar",
       "fixing": "Onarılıyor…",
-      "fixCancelled": "Yönetici onayı iptal edildi. Yeniden denemeden önce kayıtlı ayarları kontrol edin.",
+      "fixCancelled": "Onar · Denetim eksik. Ayarları kontrol edip yeniden deneyin.",
       "restartHint": "Diğer uygulamalar yeniden açıldığında yeni sistem dilini kullanır.",
       "action": {
         "openNetwork": "Ağ",
@@ -146,7 +146,19 @@
       },
       "copy": "Raporu kopyala",
       "copied": "Kopyalandı",
-      "copyFailed": "Kopyalanamadı"
+      "copyFailed": "Kopyalanamadı",
+      "restore": "Orijinali geri yükle",
+      "restoring": "Geri yükleniyor…",
+      "restoreTooltip": "{{time}} tarihinde yedeklendi · {{summary}}",
+      "restoreAllCount": "Tümünü geri yükle ({{count}})",
+      "restoringAll": "Tümü geri yükleniyor…",
+      "restoreAllConfirmTitle": "Yedeklenen {{count}} ayar geri yüklensin mi?",
+      "restoreAllConfirmBody": "Bu, tek tıkla düzeltmeden önce kaydedilen sistem yapılandırmasını geri alır. Sonradan elle yapılan değişiklikler de değiştirilir.",
+      "restoreAllConfirm": "Şimdi geri yükle",
+      "restoreCancel": "İptal",
+      "restoreDone": "{{items}} için orijinal yapılandırma geri yüklendi.",
+      "restoreFailed": "{{item}} geri yüklenemedi. Yedek korundu, yeniden deneyebilirsin.",
+      "restoreFailedGeneric": "Orijinal yapılandırma geri yüklenemedi: {{message}}"
     }
   },
   "agentLaunch": {
@@ -2549,6 +2561,24 @@
       "updateCenterDescription": "Tavro masaüstü ve ajan CLI güncellemelerini denetleyin.",
       "diagnostics": "Gizlilik ve yerel tanılama",
       "diagnosticsDescription": "Yerel tanılama dosyalarını dışa aktarın ve gizlilik ayrıntılarını inceleyin."
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "Çalışan kota geçişi",
+        "description": "Bir çalışan kota sınırına ulaştığında Tavro ne yapar.",
+        "smartLabel": "Akıllı (önerilen)",
+        "autoLabel": "Her zaman otomatik geç",
+        "askLabel": "Her zaman bana sor",
+        "smartDescription": "Aynı motorda kotası kalan başka bir hesap varsa otomatik devreder. Motorlar arası geçişler önce sana sorar.",
+        "autoDescription": "Otomatik olarak önce aynı motora, sonra kullanılabilir başka bir rotaya devreder. Yalnızca hiçbir seçenek yoksa sorar.",
+        "askDescription": "Çalışanı her zaman duraklatır ve geçişten önce sağlayıcı, hesap, model ve akıl yürütme düzeyini seçmeni ister.",
+        "keywordQuota": "kota",
+        "keywordLimit": "sınır",
+        "keywordSwitch": "geçiş",
+        "keywordHandover": "devir",
+        "keywordAccount": "hesap",
+        "keywordPolicy": "politika"
+      }
     }
   },
   "menu": {
@@ -25509,7 +25539,8 @@
     "cancel": "İptal",
     "delete": "Sil",
     "unassigned": "Atanmamış",
-    "copy": "Kopyala"
+    "copy": "Kopyala",
+    "close": "Kapat"
   },
   "terminal": {
     "sessionSaveFailure": {
@@ -31068,6 +31099,49 @@
         "failed": "Hata devri",
         "superseded": "Değiştirildi"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "Engellenen görev: {{task}}",
+      "cancel": "Şimdi değil",
+      "chooseEffort": "3. Akıl yürütme düzeyi",
+      "confirmedText": "{{config}} seçeneğine geçildi. Bot görevi sürdürüyor.",
+      "continuesIn": "{{time}} içinde devam edecek",
+      "dispatching": "Gönderiliyor…",
+      "effort": "Akıl yürütme düzeyi",
+      "item": "Öğe {{number}}",
+      "loadingProviders": "Sağlayıcılar yükleniyor…",
+      "model": "Model",
+      "originalConfig": "Orijinal yapılandırma:",
+      "preview": "Gönderilecek hedef:",
+      "remaining": "Kalan: {{quota}}",
+      "resetsIn": "{{time}} içinde sıfırlanacak",
+      "running": "Çalışıyor",
+      "waiting": "Seni bekliyor"
+    },
+    "quotaSwitch": {
+      "account": "Hesap / API sağlayıcısı",
+      "card": "{{task}} için kota geçişi",
+      "confirmHandover": "Devri onayla",
+      "confirmedTitle": "Devredildi ve çalışıyor",
+      "exhausted": "Kota doldu",
+      "freeSection": "Başka rota seç",
+      "freeToggle": "Başka sağlayıcı / hesap / model seç…",
+      "modelPlaceholder": "Model kimliği",
+      "noQuickCandidates": "Hazır yedek hesap bildirilmedi. Aşağıdan sağlayıcı, hesap, model ve akıl yürütme düzeyini seçin.",
+      "provider": "Sağlayıcı",
+      "quickAction": "{{config}} seçeneğine geç",
+      "quickSection": "Önerilen geçişler",
+      "quickTitle": "Hızlı öneriler",
+      "stopConfirmed": "Duraklatılan görev durduruldu ve kapatıldı.",
+      "stopTask": "Görevi durdur",
+      "stopped": "Durduruldu",
+      "systemDefault": "Sistem varsayılanı",
+      "title": "{{agent}} kotası doldu · Geçiş yöntemini seç",
+      "waitConfirmed": "Otomatik devam açık. Kota sıfırlandığında görev devam eder.",
+      "waitForReset": "Kota sıfırlanmasını bekle ve devam et",
+      "waitingForReset": "Sıfırlama bekleniyor",
+      "worker": "Çalışan",
+      "waitUnavailable": "Bu çalışan için otomatik devam planlanamadı. Sıfırlama zamanı bilindiğinde sohbetten etkinleştirin."
     }
   },
   "plugins": {

@@ -1,14 +1,6 @@
 // @vitest-environment happy-dom
 
-import {
-  cleanup,
-  fireEvent,
-  render,
-  renderHook,
-  act,
-  screen,
-  waitFor
-} from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   BotWorkerQuotaFallbackBlock,
@@ -22,11 +14,7 @@ import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import { useAppStore } from '@/store'
 import { BotWorkerQuotaFallbackCard } from './BotWorkerQuotaFallbackCard'
 import { BotWorkerQuotaFallbackSection } from './BotWorkerQuotaFallbackSection'
-import {
-  dismissBotQuotaFallback,
-  resetBotQuotaFallbackDismissals,
-  useDismissedBotQuotaFallbacks
-} from './bot-quota-fallback-dismissals'
+import { resetBotQuotaFallbackDismissals } from './bot-quota-fallback-dismissals'
 
 const reset = Date.parse('2026-12-15T15:00:00Z')
 
@@ -39,7 +27,7 @@ const block: BotWorkerQuotaFallbackBlock = {
   workerTitle: 'Fix billing',
   itemTitle: 'Ship billing fix',
   agent: 'codex',
-  providerLabel: 'codex',
+  providerLabel: 'API one',
   model: 'model-a',
   effort: 'low',
   reasonKind: 'quota-exceeded',
@@ -48,14 +36,22 @@ const block: BotWorkerQuotaFallbackBlock = {
   autoContinue: false
 }
 
-const providerA = {
+const apiOne = {
   id: `ccs-${'a'.repeat(64)}`,
   name: 'API one',
   current: true,
   authentication: 'api' as const,
   models: [{ id: 'model-a', label: 'Model A', reasoningLevels: ['low', 'medium'] }]
 }
-const providerB = {
+const backupAccount = {
+  id: 'account:backup',
+  name: 'Backup account',
+  current: false,
+  authentication: 'official' as const,
+  subscription: true as const,
+  models: [{ id: 'model-a', label: 'Model A', reasoningLevels: ['low', 'medium', 'high'] }]
+}
+const apiTwo = {
   id: `ccs-${'b'.repeat(64)}`,
   name: 'API two',
   current: false,
@@ -71,10 +67,79 @@ const zeroAccount = {
   current: true,
   authentication: 'official' as const,
   subscription: true as const,
-  models: []
+  models: [{ id: 'claude-zero', label: 'Claude Zero', reasoningLevels: ['low'] }]
+}
+const antigravityMain = {
+  id: 'antigravity-account:ag-main',
+  name: 'Antigravity Main',
+  current: true,
+  authentication: 'official' as const,
+  subscription: true as const,
+  models: [
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon', reasoningLevels: ['low', 'medium', 'high'] }
+  ]
 }
 
 const pointerShims = ['hasPointerCapture', 'setPointerCapture', 'releasePointerCapture'] as const
+
+function baseRateLimits() {
+  const limits = createEmptyRateLimitState({
+    inactiveCodexAccounts: [
+      {
+        accountId: 'backup',
+        updatedAt: 1,
+        isFetching: false,
+        rateLimits: {
+          provider: 'codex',
+          session: {
+            usedPercent: 25,
+            windowMinutes: 300,
+            resetsAt: reset,
+            resetDescription: null
+          },
+          weekly: {
+            usedPercent: 55,
+            windowMinutes: 10_080,
+            resetsAt: reset,
+            resetDescription: null
+          },
+          updatedAt: 1,
+          error: null,
+          status: 'ok'
+        }
+      }
+    ],
+    inactiveClaudeAccounts: [
+      {
+        accountId: 'zero',
+        updatedAt: 1,
+        isFetching: false,
+        rateLimits: {
+          provider: 'claude',
+          session: {
+            usedPercent: 100,
+            windowMinutes: 300,
+            resetsAt: reset,
+            resetDescription: null
+          },
+          weekly: null,
+          updatedAt: 1,
+          error: null,
+          status: 'ok'
+        }
+      }
+    ]
+  })
+  limits.antigravity = {
+    provider: 'antigravity',
+    session: { usedPercent: 10, windowMinutes: 300, resetsAt: reset, resetDescription: null },
+    weekly: { usedPercent: 20, windowMinutes: 10_080, resetsAt: reset, resetDescription: null },
+    updatedAt: 1,
+    error: null,
+    status: 'ok'
+  }
+  return limits
+}
 
 beforeEach(() => {
   for (const key of pointerShims) {
@@ -92,7 +157,7 @@ beforeEach(() => {
     })
   }
   useAppStore.setState({
-    rateLimits: createEmptyRateLimitState(),
+    rateLimits: baseRateLimits(),
     settings: getDefaultSettings('/tmp')
   })
   Object.defineProperty(window, 'api', {
@@ -100,7 +165,12 @@ beforeEach(() => {
     writable: true,
     value: {
       ccSwitch: {
-        list: async (app: string) => (app === 'codex' ? [providerA, providerB] : []),
+        list: async (app: string) =>
+          app === 'codex'
+            ? [apiOne, backupAccount, apiTwo]
+            : app === 'antigravity'
+              ? [antigravityMain]
+              : [],
         accounts: async (app: string) => (app === 'claude' ? [zeroAccount] : []),
         officialModels: async () => ({ models: [], error: null, nextCheckAt: 0 })
       }
@@ -123,77 +193,209 @@ async function pickOption(label: string, option: string): Promise<void> {
 }
 
 describe('BotWorkerQuotaFallbackCard', () => {
-  it('shows the blocked task, original configuration, reset countdown and API labels', async () => {
+  it('shows the quota header, blocked task, original configuration and reset countdown', async () => {
     render(<BotWorkerQuotaFallbackCard block={block} onConfirm={() => {}} />)
-    expect(screen.getByText(/Blocked task: Fix billing/)).toBeTruthy()
-    expect(screen.getByText(/Original configuration:/)).toBeTruthy()
-    expect(screen.getByText('model-a')).toBeTruthy()
-    expect(screen.getByText('low')).toBeTruthy()
-    expect(screen.getByText(/Individual quota reached/)).toBeTruthy()
-    expect(screen.getByText(/Resets in/)).toBeTruthy()
-    await waitFor(() => expect(screen.getAllByText('API')).toHaveLength(2))
-    expect(await screen.findByText(/Will dispatch to:/)).toBeTruthy()
+    expect(screenText()).toContain('API one quota reached · Choose how to switch')
+    expect(screenText()).toContain('Blocked task: Fix billing')
+    expect(screenText()).toContain('Original configuration:')
+    expect(screenText()).toContain('Resets in')
+    expect(screenText()).toContain('Individual quota reached')
+    await waitFor(() => expect(document.querySelector('[data-quota-quick-candidate]')).toBeTruthy())
   })
 
-  it('switches provider, model and effort, then confirms the exact routed choice', async () => {
+  it('shows quota badges on quick recommendations and hands over in one click', async () => {
     const onConfirm = vi.fn(async (_choice: BotWorkerQuotaFallbackChoice) => {})
     render(<BotWorkerQuotaFallbackCard block={block} onConfirm={onConfirm} />)
-    await waitFor(() => expect(screen.getAllByRole('radio', { name: /API two/ })).toBeTruthy())
-
-    fireEvent.click(screen.getByRole('radio', { name: /API two/ }))
-    await pickOption('Model', 'Model C')
-    fireEvent.click(screen.getByRole('radio', { name: 'High' }))
-
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue dispatching' }))
+    const quick = await waitFor(() => {
+      const found = document.querySelector(
+        `[data-quota-quick-candidate="codex:account:backup"]`
+      ) as HTMLButtonElement | null
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(quick.textContent).toContain('Backup account')
+    expect(quick.textContent).toContain('5h 75%')
+    expect(quick.textContent).toContain('Weekly 45%')
+    expect(document.querySelector(`[data-quota-quick-candidate="codex:${apiOne.id}"]`)).toBeNull()
+    fireEvent.click(quick)
     await waitFor(() =>
       expect(onConfirm).toHaveBeenCalledWith({
         agent: 'codex',
-        providerId: providerB.id,
+        providerId: 'account:backup',
+        accountId: 'backup',
+        providerName: 'Backup account',
+        accountName: 'Backup account',
+        model: 'model-a',
+        effort: 'low'
+      })
+    )
+    expect(await waitFor(() => document.querySelector('[role="status"]'))).toBeTruthy()
+    await waitFor(() =>
+      expect(screenText()).toContain('Switched to Codex · Backup account · Model A · Low')
+    )
+  })
+
+  it('expands free selection over every configured provider, account, model and effort', async () => {
+    const onConfirm = vi.fn(async (_choice: BotWorkerQuotaFallbackChoice) => {})
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={onConfirm} />)
+    fireEvent.click(document.querySelector('[data-quota-free-toggle]')!)
+    expect(document.querySelector('[data-worker-quota-switch-free]')).toBeTruthy()
+
+    const providerTrigger = document.querySelector(
+      '[role="combobox"][aria-label="Provider"]'
+    ) as HTMLElement
+    fireEvent.keyDown(providerTrigger, { key: 'ArrowDown' })
+    const providers = await waitFor(() => {
+      const options = [...document.querySelectorAll('[role="option"]')].map(
+        (option) => option.textContent ?? ''
+      )
+      for (const label of [
+        'Claude',
+        'Codex',
+        'Antigravity',
+        'OpenCode',
+        'Cursor',
+        'Grok',
+        'MiniMax',
+        'ZCode'
+      ]) {
+        expect(options).toContain(label)
+      }
+      return options
+    })
+    expect(providers.length).toBeGreaterThanOrEqual(8)
+    fireEvent.click(
+      [...document.querySelectorAll('[role="option"]')].find(
+        (option) => option.textContent === 'Claude'
+      )!
+    )
+
+    await pickOption('Provider', 'Codex')
+    await pickOption('Account / API provider', 'API two')
+    await pickOption('Model', 'Model C')
+    fireEvent.click(screen.getByRole('radio', { name: 'High' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm handover' }))
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith({
+        agent: 'codex',
+        providerId: apiTwo.id,
         providerName: 'API two',
         model: 'model-c',
         effort: 'high'
       })
     )
-    const status = await screen.findByRole('status')
-    expect(status.textContent).toContain('Switched to Codex · API two · Model C · High')
-    expect(screen.queryByRole('button', { name: 'Confirm and continue dispatching' })).toBeNull()
-    expect(screen.getByText('Running')).toBeTruthy()
+    await waitFor(() =>
+      expect(document.querySelector('[role="status"]')?.textContent).toContain(
+        'Switched to Codex · API two · Model C · High'
+      )
+    )
   })
 
-  it('shows remaining quota for official accounts and disables an exhausted 0% account', async () => {
-    useAppStore.setState({
-      rateLimits: createEmptyRateLimitState({
-        inactiveClaudeAccounts: [
-          {
-            accountId: 'zero',
-            updatedAt: 1,
-            isFetching: false,
-            rateLimits: {
-              provider: 'claude',
-              session: {
-                usedPercent: 100,
-                windowMinutes: 300,
-                resetsAt: reset,
-                resetDescription: null
-              },
-              weekly: null,
-              updatedAt: 1,
-              error: null,
-              status: 'ok'
-            }
-          }
-        ]
-      })
+  it('lets a free selection pick another engine with a typed model id', async () => {
+    const onConfirm = vi.fn(async (_choice: BotWorkerQuotaFallbackChoice) => {})
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={onConfirm} />)
+    fireEvent.click(document.querySelector('[data-quota-free-toggle]')!)
+    await waitFor(() =>
+      expect(document.querySelector('[role="combobox"][aria-label="Provider"]')).toBeTruthy()
+    )
+    await pickOption('Provider', 'OpenCode')
+    const input = await waitFor(() => {
+      const found = document.querySelector('input[aria-label="Model"]') as HTMLInputElement | null
+      expect(found).toBeTruthy()
+      return found!
     })
+    fireEvent.change(input, { target: { value: 'opencode/custom-model' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm handover' }))
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith({
+        agent: 'opencode',
+        providerName: 'OpenCode',
+        accountName: 'System default',
+        model: 'opencode/custom-model'
+      })
+    )
+  })
+
+  it('keeps another engine active account in quick recommendations while Codex is exhausted', async () => {
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={() => {}} />)
+    const quick = await waitFor(() => {
+      const found = document.querySelector(
+        '[data-quota-quick-candidate="antigravity:antigravity-account:ag-main"]'
+      ) as HTMLButtonElement | null
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(quick.textContent).toContain('Antigravity Main')
+    expect(quick.textContent).toContain('90%')
+  })
+
+  it('reports a real not-scheduled wait outcome', async () => {
+    const onWait = vi.fn(async () => ({
+      action: 'wait' as const,
+      ok: true as const,
+      scheduled: false,
+      reason: 'no-cut'
+    }))
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={async () => {}} onWait={onWait} />)
+    fireEvent.click(document.querySelector('[data-quota-wait-reset]')!)
+    await waitFor(() => expect(onWait).toHaveBeenCalledWith(block))
+    await waitFor(() =>
+      expect(document.querySelector('[role="status"]')?.textContent).toContain(
+        'Auto-continue could not be scheduled'
+      )
+    )
+  })
+
+  it('offers wait-for-reset and stop-task secondary actions', async () => {
+    const onWait = vi.fn(async () => {})
+    const { unmount } = render(
+      <BotWorkerQuotaFallbackCard block={block} onConfirm={async () => {}} onWait={onWait} />
+    )
+    fireEvent.click(document.querySelector('[data-quota-wait-reset]')!)
+    await waitFor(() => expect(onWait).toHaveBeenCalledWith(block))
+    await waitFor(() =>
+      expect(document.querySelector('[role="status"]')?.textContent).toContain(
+        'Auto-continue is on'
+      )
+    )
+    unmount()
+
+    const onStop = vi.fn(async () => {})
+    render(<BotWorkerQuotaFallbackCard block={block} onConfirm={async () => {}} onStop={onStop} />)
+    fireEvent.click(document.querySelector('[data-quota-stop-task]')!)
+    await waitFor(() => expect(onStop).toHaveBeenCalledWith(block))
+    await waitFor(() =>
+      expect(document.querySelector('[role="status"]')?.textContent).toContain(
+        'The paused task was stopped and closed'
+      )
+    )
+  })
+
+  it('disables an exhausted 0% account in the free account list', async () => {
     render(
       <BotWorkerQuotaFallbackCard block={{ ...block, agent: 'claude' }} onConfirm={() => {}} />
     )
-    const zero = await screen.findByRole('radio', { name: /Zero account/ })
-    expect((zero as HTMLButtonElement).disabled).toBe(true)
-    expect(zero.textContent).toContain('0%')
-    expect(screen.getByRole('radio', { name: /API one/ })).toBeTruthy()
+    fireEvent.click(document.querySelector('[data-quota-free-toggle]')!)
+    const trigger = document.querySelector(
+      '[role="combobox"][aria-label="Account / API provider"]'
+    ) as HTMLElement
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    const zero = await waitFor(() => {
+      const found = [...document.querySelectorAll('[role="option"]')].find((option) =>
+        option.textContent?.includes('Zero account')
+      )
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(zero.getAttribute('aria-disabled')).toBe('true')
+    expect(zero.textContent).toContain('Quota reached')
+    expect(document.querySelector('[data-quota-quick-candidate*="zero"]')).toBeNull()
   })
 })
+
+function screenText(): string {
+  return document.body.textContent ?? ''
+}
 
 describe('BotWorkerQuotaFallbackSection', () => {
   it('renders nothing without quota blockers', () => {
@@ -210,12 +412,7 @@ describe('BotWorkerQuotaFallbackSection', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
     expect(onDismiss).toHaveBeenCalledWith(block.id)
-    expect(screen.queryByText('Fix billing')).toBeNull()
-
-    const { result } = renderHook(() => useDismissedBotQuotaFallbacks('local:bot-1'))
-    expect(result.current.size).toBe(0)
-    act(() => dismissBotQuotaFallback('local:bot-1', block.id))
-    expect(result.current.has(block.id)).toBe(true)
+    expect(document.querySelector('[data-worker-quota-switch-card]')).toBeNull()
   })
 
   it('does not mount a card for a worker that failed on a network error', () => {

@@ -65,7 +65,7 @@ it('animates opacity only, drops the wave offscreen and holds every cell lit und
   )
   expect(rule('.worker-dock-dot-grid[data-animation-offscreen] > *,')).toMatch(/animation: none;/)
   expect(rule('.worker-dock-dot-grid > *,')).toMatch(
-    /opacity: 0\.9;\s*animation: worker-dock-dot-wave 2s steps\(8, end\) infinite both;/
+    /opacity: 0\.9;\s*animation: worker-dock-dot-wave 2s ease-in-out infinite both;/
   )
   expect(
     rule('@media (prefers-reduced-motion: reduce) {\n  .agent-working-spinner', '\n}')

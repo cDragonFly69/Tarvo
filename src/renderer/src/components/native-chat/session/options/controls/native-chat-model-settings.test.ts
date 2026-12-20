@@ -184,7 +184,7 @@ describe('nativeChatModelSettings', () => {
     expect(result.effortLabel).toBe('Max')
   })
 
-  it('leaves routed effort unset instead of fabricating medium when no default is known', () => {
+  it('normalizes a routed effort with no default to a supported fallback level', () => {
     const result = nativeChatModelSettings(
       nativeModel,
       [nativeModel],
@@ -197,9 +197,86 @@ describe('nativeChatModelSettings', () => {
       ((_key: string, fallback?: string) => fallback ?? '') as never
     )
     expect(result.effort?.kind.type).toBe('select')
-    expect(result.effort?.kind.currentValue).toBeUndefined()
-    expect(result.effort?.valueSource).toBe('unknown')
-    expect(result.effortLabel).toBeUndefined()
+    if (result.effort?.kind.type !== 'select') {
+      throw new Error('expected effort select')
+    }
+    expect(result.effort.kind.currentValue).toBe('low')
+    expect(result.effort.kind.choices.map((choice) => choice.value)).toEqual([
+      'none',
+      'low',
+      'medium',
+      'high',
+      'xhigh'
+    ])
+    expect(result.effort.valueSource).toBe('default')
+    expect(result.effortLabel).toBe('Low')
+  })
+
+  it('keeps a supported routed effort and its applied label', () => {
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel],
+      {
+        route: { app: 'codex', providerId: 'ccs-custom', model: 'gpt-6-astra', effort: 'high' },
+        canChange: true
+      },
+      undefined,
+      false,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.type === 'select' && result.effort.kind.currentValue).toBe('high')
+    expect(result.effort?.valueSource).toBe('applied')
+    expect(result.effortLabel).toBe('High')
+  })
+
+  it('normalizes an incompatible routed effort to a supported level without an unlisted choice', () => {
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel],
+      {
+        route: { app: 'codex', providerId: 'ccs-custom', model: 'gpt-6-codex', effort: 'max' },
+        canChange: true
+      },
+      undefined,
+      false,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    if (result.effort?.kind.type !== 'select') {
+      throw new Error('expected effort select')
+    }
+    expect(result.effort.kind.currentValue).toBe('xhigh')
+    expect(result.effort.kind.choices.map((choice) => choice.value)).toEqual([
+      'low',
+      'medium',
+      'high',
+      'xhigh'
+    ])
+    expect(result.effort.kind.choices.some((choice) => choice.unlisted)).toBe(false)
+    expect(result.effort.valueSource).toBe('default')
+    expect(result.effortLabel).toBe('Extra high')
+  })
+
+  it('normalizes empty and unrecognized routed effort values to the lowest supported level', () => {
+    for (const effort of ['', '   ', 'turbo']) {
+      const result = nativeChatModelSettings(
+        nativeModel,
+        [nativeModel],
+        {
+          route: { app: 'codex', providerId: 'ccs-custom', model: 'gpt-6-astra', effort },
+          canChange: true,
+          defaultEffort: ''
+        },
+        undefined,
+        false,
+        ((_key: string, fallback?: string) => fallback ?? '') as never
+      )
+      if (result.effort?.kind.type !== 'select') {
+        throw new Error('expected effort select')
+      }
+      expect(result.effort.kind.currentValue).toBe('low')
+      expect(result.effort.kind.choices.some((choice) => choice.unlisted)).toBe(false)
+      expect(result.effortLabel).toBe('Low')
+    }
   })
 
   it('uses Codex configured defaultEffort for native sessions whose effort is not yet known', () => {

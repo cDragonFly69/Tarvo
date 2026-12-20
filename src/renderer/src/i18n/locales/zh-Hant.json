@@ -90,15 +90,15 @@
         "mainlandChinaTitle": "檢測到中國大陸信息",
         "mainlandChinaBody": "涉及項目：{{items}}。網絡或系統設置中出現中國大陸信息可能觸發 AI 服務風控。",
         "warningTitle": "檢測到環境或連通性異常",
-        "warningBody": "部分檢測項未通過，請點擊“預覽或還原變更”或按下方指引調整。",
+        "warningBody": "部分檢測項未通過，請點擊“一鍵修復”或按下方指引調整。",
         "partialTitle": "部分檢測項未能完成",
         "partialBody": "部分項目無法獲取檢測結果，請按下方指引檢查後重新檢測。",
         "passTitle": "全部檢測通過",
         "passBody": "未發現中國大陸信息，AI 接口連通正常，且本機設置與代理 IP 一致。"
       },
-      "oneClickFix": "預覽或還原變更",
+      "oneClickFix": "一鍵修復",
       "fixing": "正在修復…",
-      "fixCancelled": "已取消管理員授權。請確認已儲存的設定後再試。",
+      "fixCancelled": "已取消管理員授權，未能自動修改系統時區。請再次點擊“一鍵修復”或前往系統設置手動修改。",
       "restartHint": "系統首選語言已更新，其他應用程式將在下次開啟時生效。",
       "action": {
         "openNetwork": "打開網絡設置",
@@ -114,15 +114,15 @@
         "proxyDatacenterIp": "萬人共用的雲機房 IP 封號風險較高，建議綁定靜態住宅 ISP 節點（或在網絡設置中為 Claude 指定固定單節點專用代理端口）。",
         "proxyUnreachable": "暫時無法識別代理 IP 所在地（可能是檢測服務暫時不可用）。這不會阻止正常聯網，可點擊“重新檢測”或直接繼續進入。",
         "locationMac": "請打開“系統設置 → 隱私與安全性 → 定位服務”，關閉定位服務後點擊“重新檢測”。",
-        "locationWin": "打開“Windows 設置 → 隱私和安全性 → 位置”並關閉定位服務。",
-        "locationLinux": "在“系統設置 → 隱私”中關閉定位服務。",
+        "locationWin": "請點擊上方“一鍵修復”，或打開“Windows 設置 → 隱私和安全性 → 位置”並關閉定位服務。",
+        "locationLinux": "請點擊上方“一鍵修復”，或在“系統設置 → 隱私”中關閉定位服務。",
         "locationGeoMismatch": "請關閉本機定位服務，避免本機坐標與代理 IP 所在地衝突，完成後點擊“重新檢測”。",
         "clockSkew": "請打開系統“日期與時間”設置並開啓自動網絡對時（NTP），確保系統時間準確後點擊“重新檢測”。",
-        "timezoneAuto": "可點擊“預覽或還原變更”，確認後將電腦時區設為 {{timezone}}（可能需要管理員授權），或前往“日期與時間”手動修改。",
+        "timezoneAuto": "可點擊“一鍵修復”自動將電腦時區設為 {{timezone}}（可能需要管理員授權），或前往“日期與時間”手動修改。",
         "timezoneManual": "請先連接非中國大陸的代理 IP，或前往“日期與時間”將時區修改為與代理 IP 一致的非中國大陸時區。",
-        "regionAuto": "可點擊“預覽或還原變更”，確認後將電腦地區設為 {{region}}，或前往“語言與地區”手動修改。",
+        "regionAuto": "可點擊“一鍵修復”自動將電腦地區設為 {{region}}，或前往“語言與地區”手動修改。",
         "regionManual": "請先連接非中國大陸的代理 IP，或前往“語言與地區”將地區修改為與代理 IP 一致的地區。",
-        "languageAuto": "可點擊“預覽或還原變更”，確認後將系統首選語言設為 {{language}}，或在“語言與地區”中將其移至首選語言首位。",
+        "languageAuto": "可點擊“一鍵修復”自動將系統首選語言設為 {{language}}，或在“語言與地區”中將其移至首選語言首位。",
         "languageWinTarget": "請打開“Windows 設置 → 時間和語言 → 語言和區域”，將 Windows 顯示語言設為 {{language}}，註銷重新登錄後再次檢測。",
         "languageManual": "請先連接非中國大陸的代理 IP，或前往系統語言設置將首選語言調整為代理 IP 當地語言。",
         "externalClaudeDesktop": "使用 Tavro 期間建議退出獨立運行的官方 Claude 桌面客戶端，避免其後台請求繞過 Tavro 代理導致出口 IP 衝突。",
@@ -146,7 +146,19 @@
       },
       "copy": "複製報告",
       "copied": "已複製",
-      "copyFailed": "複製失敗"
+      "copyFailed": "複製失敗",
+      "restore": "還原原設定",
+      "restoring": "正在還原…",
+      "restoreTooltip": "備份於 {{time}} · {{summary}}",
+      "restoreAllCount": "一鍵還原全部 ({{count}})",
+      "restoringAll": "正在全部還原…",
+      "restoreAllConfirmTitle": "確認還原 {{count}} 項已備份的設定？",
+      "restoreAllConfirmBody": "這會還原一鍵修復前儲存的系統設定，之後手動修改的同類設定也會被取代。",
+      "restoreAllConfirm": "確認還原",
+      "restoreCancel": "取消",
+      "restoreDone": "已還原 {{items}} 的原始設定。",
+      "restoreFailed": "無法還原 {{item}}，備份已保留，可重試。",
+      "restoreFailedGeneric": "還原原設定失敗：{{message}}"
     }
   },
   "t3Usage": {
@@ -2385,6 +2397,24 @@
       "updateCenterDescription": "檢查 Tavro 桌面應用程式和智慧代理 CLI 更新。",
       "diagnostics": "隱私與本機診斷",
       "diagnosticsDescription": "匯出本機診斷檔案並檢視隱私說明。"
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "工作者額度切換",
+        "description": "當工作者觸達額度上限時 Tavro 的處理方式。",
+        "smartLabel": "智慧切換（推薦）",
+        "autoLabel": "總是自動切換",
+        "askLabel": "總是提醒我選",
+        "smartDescription": "同引擎還有可用餘量的備用帳號時自動交接；需要跨引擎切換時先詢問你。",
+        "autoDescription": "優先自動切換到同引擎備用帳號，其次切換到任意可用路由；全部不可用時再詢問你。",
+        "askDescription": "每次都暫停工作者，由你選擇提供商、帳號、模型和思考等級後再交接。",
+        "keywordQuota": "額度",
+        "keywordLimit": "上限",
+        "keywordSwitch": "切換",
+        "keywordHandover": "交接",
+        "keywordAccount": "帳號",
+        "keywordPolicy": "策略"
+      }
     }
   },
   "menu": {
@@ -25010,7 +25040,8 @@
     "cancel": "取消",
     "unassigned": "未指派",
     "copy": "複製",
-    "delete": "刪除"
+    "delete": "刪除",
+    "close": "關閉"
   },
   "terminal": {
     "recentImages": {
@@ -28169,6 +28200,49 @@
         "failed": "失敗交接",
         "superseded": "已由新工作階段接替"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "受阻任務：{{task}}",
+      "cancel": "暫不處理",
+      "chooseEffort": "3. 思考等級",
+      "confirmedText": "已切換至 {{config}}，機器人正在繼續任務。",
+      "continuesIn": "{{time}} 後繼續",
+      "dispatching": "正在派發…",
+      "effort": "思考等級",
+      "item": "事項 {{number}}",
+      "loadingProviders": "正在載入提供商…",
+      "model": "模型",
+      "originalConfig": "原設定：",
+      "preview": "將派發至：",
+      "remaining": "剩餘：{{quota}}",
+      "resetsIn": "{{time}} 後重置",
+      "running": "執行中",
+      "waiting": "需要你"
+    },
+    "quotaSwitch": {
+      "account": "帳號 / API 提供商",
+      "card": "{{task}} 的額度切換",
+      "confirmHandover": "確認交接",
+      "confirmedTitle": "已交接並開始執行",
+      "exhausted": "額度已用盡",
+      "freeSection": "選擇其他路由",
+      "freeToggle": "選擇其他提供商 / 帳號 / 模型…",
+      "modelPlaceholder": "模型 ID",
+      "noQuickCandidates": "暫時沒有回報可用的備用帳號，請在下方自由選擇任意提供商、帳號、模型和思考等級。",
+      "provider": "提供商",
+      "quickAction": "切換到 {{config}}",
+      "quickSection": "推薦切換",
+      "quickTitle": "快捷推薦",
+      "stopConfirmed": "已停止並關閉目前暫停的任務。",
+      "stopTask": "停止任務",
+      "stopped": "已停止",
+      "systemDefault": "系統預設",
+      "title": "{{agent}} 額度已達上限，請選擇切換方式",
+      "waitConfirmed": "已開啟重置後自動續跑，額度重置後任務會繼續。",
+      "waitForReset": "等待額度重置後自動續跑",
+      "waitingForReset": "等待重置",
+      "worker": "工作者",
+      "waitUnavailable": "無法為這個工作者安排自動續跑，請在聊天中額度重置時間明確後開啟。"
     }
   },
   "plugins": {

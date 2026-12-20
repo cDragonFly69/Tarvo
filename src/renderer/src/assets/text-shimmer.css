@@ -92,11 +92,6 @@
   --shimmer-duration: calc(--value(integer) * 1ms);
 }
 
-/* Tavro: steps cap repaints for long-lived shimmers; background-position animates on the main thread. */
-@utility shimmer-steps-* {
-  --shimmer-timing: steps(--value(integer));
-}
-
 @utility shimmer-spread-* {
   --shimmer-spread: calc(var(--spacing) * --value(integer));
   --shimmer-spread: --value([length], [percentage]);

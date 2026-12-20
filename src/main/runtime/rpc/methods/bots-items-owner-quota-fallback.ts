@@ -38,7 +38,7 @@ function startOptionsMeta(startOptions: string | undefined): StartOptionsMeta {
   }
 }
 
-function retryWorktreeId(
+export function retryWorktreeId(
   db: OrchestrationDb,
   dispatchId: string,
   requested: string | undefined
@@ -53,7 +53,7 @@ function retryWorktreeId(
   )
 }
 
-function retryServer(db: OrchestrationDb, dispatchId: string): string | undefined {
+export function retryServer(db: OrchestrationDb, dispatchId: string): string | undefined {
   const worker = db.getWorkerDispatch(dispatchId)
   const fromOptions = startOptionsMeta(worker?.start_options).server
   if (fromOptions) {
@@ -71,7 +71,7 @@ function retryServer(db: OrchestrationDb, dispatchId: string): string | undefine
   return link?.server_name?.trim() || remote.environment_id || undefined
 }
 
-function sessionAddress(chatId: string): string {
+export function sessionAddress(chatId: string): string {
   return chatId.startsWith(TAVRO_SESSION_ADDRESS_PREFIX)
     ? chatId
     : `${TAVRO_SESSION_ADDRESS_PREFIX}${chatId}`

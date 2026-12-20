@@ -2,7 +2,7 @@
 import { memo, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { reviewAccessRequest } from '@/lib/bot-access-requests'
 import { WorktreeHostContextBadge } from '@/components/sidebar/workspace-card/host/WorktreeHostContextBadge'
@@ -28,6 +28,7 @@ import { NeedsYouRowCommit, useNeedsYouFocus, useNeedsYouRefocus } from './use-n
 import { NeedRow, NeedRowBot, StoppedForSignInRow, type StoppedForSignIn } from './BotNeedRow'
 import { PairedAskNeedRow } from './BotPairedAskNeedRow'
 import { connectorNeed } from './bot-connector-need'
+import { botNeedPermissionLabel } from './bot-needs-permission-copy'
 import { BotGroupFacePicturesContext, BotItemFaceFolded } from './items/bot-group-face-pictures'
 import { botItemGroupName } from '../../../../shared/bots/bot-item-status-name'
 import {
@@ -81,7 +82,7 @@ function SessionNeedRow({
       <NeedRow
         kind="approval"
         title={title}
-        detail={permission(t, body.title || null)}
+        detail={botNeedPermissionLabel(t, body.title || null)}
         code={body.detail ? approvalDetailPreview(body.detail).split('\n')[0] : null}
         action={action}
       />
@@ -111,13 +112,6 @@ function SessionNeedRow({
       }
     />
   )
-}
-
-/** "Permission · Bash" when the tool is known, else what any approval says. */
-function permission(t: Translate, tool: string | null): string {
-  return tool
-    ? t('bots.needs.permissionTool', 'Permission · {{tool}}', { tool })
-    : t('bots.needs.permission', 'Permission needed')
 }
 
 /** A worker's terminal or a terminal run asks in its own pane. */
@@ -166,7 +160,7 @@ function SessionRowNeed({
   const tool = row.kind === 'worker' ? (row.tool ?? null) : null
   const asks =
     row.dot === 'permission'
-      ? permission(t, tool?.name ?? null)
+      ? botNeedPermissionLabel(t, tool?.name ?? null)
       : t('bots.needs.waiting', 'Waiting for you')
   return (
     <NeedRow
@@ -373,6 +367,8 @@ export function BotNeedsYouSection({
         <BotWorkerQuotaFallbackSection
           blocks={asks.quotaFallbacks!}
           onConfirm={asks.onQuotaFallback}
+          {...(asks.onQuotaFallbackWait ? { onWait: asks.onQuotaFallbackWait } : {})}
+          {...(asks.onQuotaFallbackStop ? { onStop: asks.onQuotaFallbackStop } : {})}
           {...(asks.onQuotaFallbackDismiss ? { onDismiss: asks.onQuotaFallbackDismiss } : {})}
         />
       ) : null}

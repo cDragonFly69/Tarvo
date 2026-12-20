@@ -96,9 +96,9 @@
         "passTitle": "すべて正常",
         "passBody": "AI 接続 · 接続可能"
       },
-      "oneClickFix": "変更の確認・復元",
+      "oneClickFix": "一括修正",
       "fixing": "修正中…",
-      "fixCancelled": "管理者の承認がキャンセルされました。保存された設定を確認して再試行してください。",
+      "fixCancelled": "一括修正 · 一部未完了. 設定を確認して再試行してください。",
       "restartHint": "他のアプリは次回の起動時に新しいシステム言語を使用します。",
       "action": {
         "openNetwork": "ネットワーク",
@@ -146,7 +146,19 @@
       },
       "copy": "レポートをコピー",
       "copied": "コピー済み",
-      "copyFailed": "コピー失敗"
+      "copyFailed": "コピー失敗",
+      "restore": "元の設定に戻す",
+      "restoring": "復元中…",
+      "restoreTooltip": "{{time}} にバックアップ · {{summary}}",
+      "restoreAllCount": "すべて元に戻す ({{count}})",
+      "restoringAll": "すべて復元中…",
+      "restoreAllConfirmTitle": "バックアップ済みの {{count}} 件の設定を元に戻しますか？",
+      "restoreAllConfirmBody": "ワンクリック修復の前に保存したシステム設定を元に戻します。後から手動で変更した同じ項目も置き換わります。",
+      "restoreAllConfirm": "今すぐ元に戻す",
+      "restoreCancel": "キャンセル",
+      "restoreDone": "{{items}} の元の設定を復元しました。",
+      "restoreFailed": "{{item}} を復元できませんでした。バックアップは保持されているので再試行できます。",
+      "restoreFailedGeneric": "元の設定を復元できませんでした: {{message}}"
     }
   },
   "agentLaunch": {
@@ -1597,6 +1609,24 @@
       "updateCenterDescription": "Tavro デスクトップアプリとエージェント CLI の更新を確認します。",
       "diagnostics": "プライバシーとローカル診断",
       "diagnosticsDescription": "ローカル診断ファイルをエクスポートし、プライバシーの詳細を確認します。"
+    },
+    "orchestration": {
+      "workerQuotaSwitch": {
+        "title": "ワーカーのクォータ切替",
+        "description": "ワーカーがクォータ上限に達したときの Tavro の動作です。",
+        "smartLabel": "スマート（推奨）",
+        "autoLabel": "常に自動で切り替え",
+        "askLabel": "常に確認する",
+        "smartDescription": "同じエンジンに残量のある別アカウントがある場合、自動で引き継ぎます。エンジンをまたぐ切替は先に確認します。",
+        "autoDescription": "同じエンジンを優先して自動で引き継ぎ、次に利用可能な任意のルートへ切り替えます。何も利用できない場合のみ確認します。",
+        "askDescription": "常にワーカーを一時停止し、切替前にプロバイダー、アカウント、モデル、思考レベルを選択させます。",
+        "keywordQuota": "クォータ",
+        "keywordLimit": "上限",
+        "keywordSwitch": "切替",
+        "keywordHandover": "引き継ぎ",
+        "keywordAccount": "アカウント",
+        "keywordPolicy": "ポリシー"
+      }
     }
   },
   "menu": {
@@ -24770,7 +24800,8 @@
     "cancel": "キャンセル",
     "unassigned": "未割り当て",
     "copy": "コピー",
-    "delete": "削除"
+    "delete": "削除",
+    "close": "閉じる"
   },
   "fileExplorer": {
     "root": {
@@ -28171,6 +28202,49 @@
         "failed": "失敗による引き継ぎ",
         "superseded": "新しいセッションに置き換え"
       }
+    },
+    "quotaFallback": {
+      "blockedTask": "停止したタスク: {{task}}",
+      "cancel": "今はしない",
+      "chooseEffort": "3. 思考レベル",
+      "confirmedText": "{{config}} に切り替えました。ボットがタスクを続行しています。",
+      "continuesIn": "{{time}} 後に再開",
+      "dispatching": "ディスパッチ中…",
+      "effort": "思考レベル",
+      "item": "項目 {{number}}",
+      "loadingProviders": "プロバイダーを読み込み中…",
+      "model": "モデル",
+      "originalConfig": "元の設定:",
+      "preview": "配送先:",
+      "remaining": "残量: {{quota}}",
+      "resetsIn": "残り {{time}} でリセット",
+      "running": "実行中",
+      "waiting": "対応が必要"
+    },
+    "quotaSwitch": {
+      "account": "アカウント / API プロバイダー",
+      "card": "{{task}} のクォータ切替",
+      "confirmHandover": "引き継ぎを確認",
+      "confirmedTitle": "引き継いで実行中",
+      "exhausted": "上限到達",
+      "freeSection": "別のルートを選択",
+      "freeToggle": "別のプロバイダー / アカウント / モデルを選択…",
+      "modelPlaceholder": "モデル ID",
+      "noQuickCandidates": "利用可能な予備アカウントが報告されていません。下でプロバイダー、アカウント、モデル、思考レベルを選択してください。",
+      "provider": "プロバイダー",
+      "quickAction": "{{config}} に切り替え",
+      "quickSection": "おすすめの切替",
+      "quickTitle": "クイックおすすめ",
+      "stopConfirmed": "一時停止していたタスクを停止して閉じました。",
+      "stopTask": "タスクを停止",
+      "stopped": "停止済み",
+      "systemDefault": "システム既定",
+      "title": "{{agent}} のクォータ上限に到達 · 切替方法を選択",
+      "waitConfirmed": "自動再開が有効です。クォータのリセット後にタスクが再開します。",
+      "waitForReset": "クォータのリセットを待って再開",
+      "waitingForReset": "リセット待ち",
+      "worker": "ワーカー",
+      "waitUnavailable": "このワーカーの自動再開を予約できませんでした。リセット時刻が分かったらチャットから有効にしてください。"
     }
   },
   "speechModelUpdate": {

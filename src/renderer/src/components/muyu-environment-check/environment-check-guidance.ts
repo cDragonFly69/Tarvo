@@ -46,13 +46,13 @@ export function environmentCheckGuidance(
     case 'locationWin':
       return t(
         'muyu.environmentCheck.guide.locationWin',
-        'Open Windows Settings → Privacy & security → Location and turn location services off.',
+        'Use One-click fix above, or open Windows Settings → Privacy & security → Location and turn location services off.',
         values
       )
     case 'locationLinux':
       return t(
         'muyu.environmentCheck.guide.locationLinux',
-        'Turn location services off in Settings → Privacy.',
+        'Use One-click fix above, or turn location services off in Settings → Privacy.',
         values
       )
     case 'locationGeoMismatch':
@@ -70,7 +70,7 @@ export function environmentCheckGuidance(
     case 'timezoneAuto':
       return t(
         'muyu.environmentCheck.guide.timezoneAuto',
-        "Review changes before setting this computer's time zone to {{timezone}} (administrator approval may be needed), or change it in Date & Time.",
+        "Use One-click fix to set this computer's time zone to {{timezone}} (administrator approval may be needed), or change it in Date & Time.",
         values
       )
     case 'timezoneManual':
@@ -82,7 +82,7 @@ export function environmentCheckGuidance(
     case 'regionAuto':
       return t(
         'muyu.environmentCheck.guide.regionAuto',
-        "Review changes before setting this computer's region to {{region}}, or change it in Language & Region.",
+        "Use One-click fix to set this computer's region to {{region}}, or change it in Language & Region.",
         values
       )
     case 'regionManual':
@@ -94,7 +94,7 @@ export function environmentCheckGuidance(
     case 'languageAuto':
       return t(
         'muyu.environmentCheck.guide.languageAuto',
-        'Review changes before making {{language}} the preferred system language, or move it to the top in Language & Region.',
+        'Use One-click fix to make {{language}} the preferred system language, or move it to the top in Language & Region.',
         values
       )
     case 'languageWinTarget':
