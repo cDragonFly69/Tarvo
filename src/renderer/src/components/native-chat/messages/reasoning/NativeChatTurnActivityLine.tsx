@@ -123,8 +123,9 @@ export function NativeChatTurnActivityLine({
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
   const thinkingStyle = useNativeChatThinkingStyle()
-  const plainThought = hasPhasedThinkingIcon(thinkingStyle)
+  const phasedThought = hasPhasedThinkingIcon(thinkingStyle)
   const deepSeek = thinkingStyle === 'deepseek'
+  const plainThought = phasedThought || deepSeek
   const activityPhase = resolveNativeChatLiveLinePhase(resolved, { thinking: line.thinking })
   const label =
     resolved.source === 'activity'
@@ -156,13 +157,14 @@ export function NativeChatTurnActivityLine({
       return []
     }
     const lines = nativeChatActivityThoughtLines(reasoning.markdown)
-    const start = plainThought && lines[0] === displayLabel ? 1 : 0
+    // DeepSeek's live title stays "Deep thinking", so its first thought line is not a duplicate.
+    const start = phasedThought && lines[0] === displayLabel ? 1 : 0
     return lines.slice(start).map((text, index) => ({
       kind: 'thought',
       key: `thinking:${index}`,
       text
     }))
-  }, [displayLabel, plainThought, reasoning])
+  }, [displayLabel, phasedThought, reasoning])
 
   return (
     <Collapsible
@@ -238,9 +240,9 @@ export function NativeChatTurnActivityLine({
       </div>
       <NativeChatActivityPreview
         entries={thinkingPreviewEntries}
-        open={!open && !deepSeek}
+        open={!open}
         plainThought={plainThought}
-        className={plainThought ? 'ps-7.5' : 'ps-7'}
+        className={deepSeek ? 'ps-6' : plainThought ? 'ps-7.5' : 'ps-7'}
       />
       {reasoning ? (
         <CollapsibleContent>

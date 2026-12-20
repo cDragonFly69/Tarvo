@@ -55,7 +55,8 @@ function Harness({
   startedAt,
   endedAt,
   disclosureId = 'preview-run',
-  asides
+  asides,
+  agent = 'codex'
 }: {
   blocks?: NativeChatBlock[]
   live: boolean
@@ -64,11 +65,12 @@ function Harness({
   endedAt?: number
   disclosureId?: string
   asides?: NativeChatToolRunAsides
+  agent?: string
 }): React.JSX.Element {
   const store = useNativeChatDisclosures()
   return (
     <TooltipProvider>
-      <NativeChatAgentContext value="codex">
+      <NativeChatAgentContext value={agent}>
         <NativeChatDisclosureContext.Provider value={store}>
           <NativeChatToolRun
             blocks={blocks}
@@ -295,6 +297,46 @@ describe('non-Antigravity activity summary', () => {
   })
 })
 
+describe('DeepSeek live preview', () => {
+  it('shows the three-row preview while tools run and collapses it on completion', async () => {
+    const view = render(<Harness agent="dsh" live startedAt={Date.now() - 12_000} />)
+    const header = view.container.querySelector('[data-native-chat-tool-run-header]')!
+    expect(header.querySelector('[data-deepseek-activity]')).not.toBeNull()
+    expect(header.querySelector('.live-activity-focus')).not.toBeNull()
+    const preview = view.container.querySelector('[data-native-chat-activity-preview]')
+    expect(preview?.getAttribute('data-state')).toBe('open')
+    expect(view.container.querySelectorAll('[data-native-chat-activity-preview-row]')).toHaveLength(
+      3
+    )
+    expect(preview?.textContent).toContain('command-3')
+
+    view.rerender(<Harness agent="dsh" live={false} workedSeconds={12} />)
+    expect(
+      view.container
+        .querySelector('[data-native-chat-activity-preview]')
+        ?.getAttribute('data-state')
+    ).toBe('closed')
+    await waitFor(() => {
+      expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
+    })
+  })
+
+  it('aligns DeepSeek thought previews without the sparkle glyph', () => {
+    const asides: NativeChatToolRunAsides = {
+      before: new Map(),
+      after: [<NativeChatReasoningBody key="thought" markdown="先核对工作区改动，再运行检查。" />]
+    }
+    const view = render(<Harness agent="dsh" live startedAt={Date.now() - 5_000} asides={asides} />)
+    const preview = view.container.querySelector('[data-native-chat-activity-preview]')
+    expect(preview?.textContent).toContain('先核对工作区改动')
+    expect(preview?.className).toContain('thought]]:ps-1')
+    const thoughtRow = view.container.querySelector(
+      '[data-native-chat-activity-preview-row=thought]'
+    )
+    expect(thoughtRow?.querySelector('svg')).toBeNull()
+  })
+})
+
 describe('pure thinking summary', () => {
   it('renders a thinking summary with elapsed time and a live preview', () => {
     const view = render(
@@ -326,6 +368,46 @@ describe('pure thinking summary', () => {
     expect(activity.querySelector('.lucide-chevron-right')).not.toBeNull()
     const rows = view.container.querySelectorAll('[data-native-chat-activity-preview-row]')
     expect(Array.from(rows, (row) => row.textContent)).toEqual(['再合并重复的摘要行。'])
+  })
+
+  it('renders the DeepSeek thinking line with its live preview and neutral shimmer', () => {
+    const view = render(
+      <NativeChatAgentContext value="dsh">
+        <NativeChatTurnActivityLine
+          startedAt={Date.now() - 7_000}
+          line={{
+            thinking: true,
+            stopping: false,
+            activityText: null,
+            reasoning: {
+              message: {
+                id: 'thought-dsh',
+                role: 'reasoning',
+                source: 'transcript',
+                timestamp: 1,
+                blocks: []
+              },
+              markdown: '先检查现有时间线组件。\n\n再合并重复的摘要行。'
+            }
+          }}
+        />
+      </NativeChatAgentContext>
+    )
+    const activity = view.container.querySelector('[data-native-chat-turn-activity]')!
+    expect(activity.querySelector('[data-deepseek-activity]')).not.toBeNull()
+    expect(activity.querySelector('.live-activity-focus')).not.toBeNull()
+    expect(activity.querySelector('.text-chat-file-link')).toBeNull()
+    const preview = view.container.querySelector('[data-native-chat-activity-preview]')
+    expect(preview?.getAttribute('data-state')).toBe('open')
+    expect(preview?.className).toContain('ps-6')
+    const rows = view.container.querySelectorAll('[data-native-chat-activity-preview-row]')
+    expect(Array.from(rows, (row) => row.textContent)).toEqual([
+      '先检查现有时间线组件。',
+      '再合并重复的摘要行。'
+    ])
+    for (const row of rows) {
+      expect(row.querySelector('svg')).toBeNull()
+    }
   })
 
   it('falls back to the compact thinking label without a reasoning summary', () => {

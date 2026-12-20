@@ -1076,3 +1076,34 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Codex / Claude 的账号存在性判定必须同时覆盖托管账号列表与系统默认登录快照，不能只数 `codexManagedAccounts` / `claudeManagedAccounts`；否则只登录系统默认账号的用户会再次失去侧边栏账号卡片和切换入口。
   - 不要把 `ccSwitch.accounts` 中存在 `account:system` 当作登录证明，也不要依赖 `systemDefaultEmail` 在零托管账号时存在；判定系统默认登录必须读取 `rateLimits.codex` / `rateLimits.claude` 的真实状态字段，并继续排除 `unavailable`、`missing-credentials`、远端占位和 `idle` 快照，保持「真正无账号时隐藏分组与卡片」的边界。
   - 远端账号主机（SSH / 配对主机 / WSL）仍通过 `ownerUsage.rateLimits` 透传快照，修改侧边栏过滤时不得改用本机 `settings` 代替归属主机的用量状态；新增夹具必须使用与主进程一致的已登录 / 未登录快照形状，防止旧夹具重新固化误判假设。
+
+---
+
+## 二十、DeepSeek 运行态活动栏（DeepSeek Activity）
+
+### BUG-057：DeepSeek 运行中活动栏下方大面积空白且状态文案为蓝色
+
+- **状态**：已修复（待独立只读审查后统一合入与打包）
+- **分类**：原生聊天 / DeepSeek 活动状态 / 实时预览 / 主题令牌
+- **现象**：DeepSeek 会话运行命令时，状态行显示蓝色三叶花与蓝色「正在运行 3 条命令，用时 11 秒 …」，其下到输入框之间约 80~90px 没有任何实时预览内容，只剩画布白色空白；用户要求下方恢复正常实时预览，并将蓝色改为黑色（暗色为中性浅色），同时保留丝滑扫光动效。
+- **根因**：
+  1. `src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx` 中 `NativeChatActivityPreview` 的 `open` 条件专门写了 `&& !deepSeek`，`src/renderer/src/components/native-chat/messages/reasoning/NativeChatTurnActivityLine.tsx` 同样写了 `open={!open && !deepSeek}`，导致 DeepSeek 运行中不渲染三行活动预览（命令/文件/思考），状态行下方只剩空白画布。
+  2. `src/renderer/src/assets/main.css` 浅色主题 `--chat-thinking-deepseek` 为 `#4d6bfe`、深色主题为 `#7b93ff`，且 `src/renderer/src/components/native-chat/messages/reasoning/DeepSeekActivity.tsx` 的 `ActivityShimmerOverlay` 使用蓝色 `text-chat-file-link`，使图标、文案与扫光层全部呈蓝色。
+  3. 排查确认没有硬编码 `bg-white`、纯白遮罩或未折叠占位容器；白色来自主题画布 `bg-chat-canvas`。`src/renderer/src/components/native-chat/appearance/native-chat-appearance-style.ts` 的 `pb-18`（72px）是既有的输入框顶部小宠物避让留白（见 2026-12-09 报告），所有模型共用，不是 DeepSeek 专属异常，本次保留不改。
+  4. DeepSeek 标题图标内联在 `DeepSeekActivity` 中，预览若沿用星形图标与原缩进会出现标题与预览左边缘错位。
+- **修复方案**：
+  - `NativeChatToolRun.tsx`：移除 `&& !deepSeek`，恢复运行中预览；DeepSeek 视为 plainThought（不画星形），思考行加 `ps-1` 使其文字与标题文案左缘对齐，保留 340ms grid/opacity 收起过渡与 reduced-motion 直接卸载。
+  - `NativeChatTurnActivityLine.tsx`：移除 `&& !deepSeek`；DeepSeek 使用 `plainThought` 且预览 `ps-6` 对齐标题文案（24px）；由于 DeepSeek 运行标题固定显示「深度求索中」，首行思考不再被判重跳过，判重条件继续只给 Claude/Codex 的 `phasedThought`。
+  - `main.css`：`--chat-thinking-deepseek` 浅色改为 `#18181b`（与 `--chat-thinking-gpt` 一致），深色改为 `#e4e4e7`（中性浅色）；全仓已无 `#4d6bfe` / `#7b93ff` 主题引用。
+  - `DeepSeekActivity.tsx`：保留 `data-deepseek-activity` 与 `text-chat-thinking-deepseek` 契约类名，提示文案与三叶花图标继承纯黑/中性浅色；把扫光层 `ActivityShimmerOverlay` 的 `text-chat-file-link` 改为 `text-chat-foreground-faint`（在活动摘要内解析为中性深灰/中灰 `--chat-log-ink`），使黑色文案上扫光带清晰可见，并原样保留 2.2s linear infinite 连续 mask 扫光与 2.5s 旋转、pulse 动效，未降帧、未改 `steps()`。
+  - `DeepSeekLive.fixture.tsx`：新增 `deepSeekLive` 夹具，覆盖 DeepSeek 思考行与工具运行行双实时预览，用于明暗主题截图复核。
+  - 本次未改动任何 Zustand / `useSyncExternalStore` selector，无 React #185 风险。
+- **回归测试**：
+  - 新增 `src/renderer/src/components/native-chat/messages/reasoning/DeepSeekActivity.test.tsx`：校验无 `text-chat-file-link`、保留 `text-chat-thinking-deepseek` 与 `.live-activity-focus` 扫光层、扫光层为中性 `text-chat-foreground-faint`；校验 `main.css` 两套主题令牌为 `#18181b` / `#e4e4e7` 且无蓝色旧值。
+  - 更新 `src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx`：新增 DeepSeek 工具运行预览 3 行、运行结束收起卸载、思考预览无星形且缩进对齐，以及 DeepSeek 思考行预览与中性扫光用例。
+  - 定向运行 4 个测试文件 43 项通过（含 `BotSubsessionUnifiedHeader.test.tsx`），连同 `workbench-render-smoke.test.tsx` 共 5 个测试文件 47 项全部通过；`pnpm tc:web` 退出 0；改动文件 `oxlint --deny-warnings` 与 `oxfmt --check` 通过。详见[交付报告](reports/2026-12-20-deepseek-activity-black-live-preview.md)。
+- **重构注意事项**：
+  - 禁止在 `NativeChatToolRun` / `NativeChatTurnActivityLine` 恢复 `&& !deepSeek` 之类的按模型隐藏实时预览分支；DeepSeek 预览缩进需分别匹配标题图标内联位置（工具行 `ps-5.5` + 思考行 `ps-1`，思考行 `ps-6`）。
+  - `--chat-thinking-deepseek` 必须保持与 GPT 一致的中性单色（浅 `#18181b`、深 `#e4e4e7`），不得回退为蓝色；扫光层不得重新使用 `text-chat-file-link` 或与底色相同的颜色，也不能删除 `ActivityShimmerOverlay`、旋转或 pulse 动效或改成 `steps()`。
+  - `data-deepseek-activity` 与 `text-chat-thinking-deepseek` 类名被 `BotSubsessionUnifiedHeader.test.tsx` 等契约引用，移除或改名需同步检查。
+  - 主对话区 `pb-18` 是为输入框顶部小宠物预留的可点击避让区，不要误当成 DeepSeek 空白缺陷删除；如要调整需同步验证最后一行复制/回退按钮不被遮挡。
