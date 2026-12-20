@@ -39,7 +39,19 @@ async function configPrefix(file: string): Promise<string> {
   }
 }
 
-export function conflictingVariables(text: string): string[] {
+function proxyEndpoint(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    const hostname = parsed.hostname.toLowerCase()
+    const host = hostname === 'localhost' || hostname === '[::1]' ? '127.0.0.1' : hostname
+    return `${parsed.protocol}//${host}:${parsed.port}`
+  } catch {
+    return null
+  }
+}
+
+export function conflictingVariables(text: string, routeProxyUrl?: string): string[] {
+  const routeEndpoint = routeProxyUrl ? proxyEndpoint(routeProxyUrl) : null
   const conflicts = new Set<string>()
   for (const line of text.split(/\r?\n/)) {
     const match =
@@ -65,7 +77,8 @@ export function conflictingVariables(text: string): string[] {
               .some((host) =>
                 /^(?:\*|\.?(?:anthropic\.com|claude\.(?:ai|com)))$/i.test(host.trim())
               )
-          : /^(?:https?|socks5h?):\/\//i.test(value)
+          : /^(?:https?|socks5h?):\/\//i.test(value) &&
+            (routeEndpoint === null || proxyEndpoint(value) !== routeEndpoint)
     if (conflict) {
       conflicts.add(name)
     }
@@ -77,7 +90,9 @@ export async function shellProxyConflicts(route?: MuyuEnvironmentRoute) {
   if (process.platform !== 'win32') {
     const files = await Promise.all(
       SHELL_FILES.map(async (file) =>
-        conflictingVariables(await configPrefix(file)).map((name) => `~/${file} · ${name}`)
+        conflictingVariables(await configPrefix(file), route?.proxyUrl).map(
+          (name) => `~/${file} · ${name}`
+        )
       )
     )
     return { shellDotfileConflicts: files.flat().slice(0, CONFLICT_LIMIT) }

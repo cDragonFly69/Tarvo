@@ -21,6 +21,18 @@ it('identifies overrides without returning shell values or expanding variables',
     )
   ).toEqual(['HTTPS_PROXY', 'NO_PROXY', 'TZ'])
 })
+it('accepts shell proxies that point at the proxy the check routes through', () => {
+  const text = [
+    'export HTTP_PROXY="http://localhost:7890"',
+    'ALL_PROXY=socks5://127.0.0.1:7891'
+  ].join('\n')
+  expect(conflictingVariables(text, 'http://127.0.0.1:7890')).toEqual(['ALL_PROXY'])
+  expect(conflictingVariables(text, 'https://localhost:7890')).toEqual(['HTTP_PROXY', 'ALL_PROXY'])
+  expect(conflictingVariables('HTTPS_PROXY=http://[::1]:80', 'http://localhost')).toEqual([])
+  expect(conflictingVariables('HTTPS_PROXY=http://127.example.com:80', 'http://localhost')).toEqual(
+    ['HTTPS_PROXY']
+  )
+})
 it('accepts DNS resolver arrays and discards non-DNS records', async () => {
   vi.mocked(probeFetch).mockImplementation(async (url) => {
     if (url.endsWith('/id')) {
