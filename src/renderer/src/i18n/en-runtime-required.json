@@ -2597,6 +2597,13 @@
       "keywordSignIn": "sign in"
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Analysis complete",
+        "completed": "Completed",
+        "completedFor": "Completed in {{duration}}",
+        "elapsed": "{{title}}, {{duration}} elapsed",
+        "thinking": "Deep thinking"
+      },
       "approval": {
         "allow": "Allow",
         "deny": "Deny",

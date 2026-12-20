@@ -21257,6 +21257,13 @@
   },
   "components": {
     "native-chat": {
+      "deepSeek": {
+        "analysis": "已完成分析",
+        "completed": "已完成",
+        "completedFor": "已完成，用时 {{duration}}",
+        "elapsed": "{{title}}，用时 {{duration}}",
+        "thinking": "深度求索中"
+      },
       "install": {
         "checking": "正在检查 {{agent}} 是否已在此主机上就绪…",
         "cliInstall": "安装",

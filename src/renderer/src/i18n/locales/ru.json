@@ -20831,6 +20831,13 @@
       "useKnownId": "Использовать известный ID пользователя «{{value0}}»"
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Анализ завершён",
+        "completed": "Завершено",
+        "completedFor": "Завершено за {{duration}}",
+        "elapsed": "{{title}} · прошло {{duration}}",
+        "thinking": "Глубокий анализ"
+      },
       "install": {
         "checking": "Проверяем готовность {{agent}} на этом сервере…",
         "cliInstall": "Установить",

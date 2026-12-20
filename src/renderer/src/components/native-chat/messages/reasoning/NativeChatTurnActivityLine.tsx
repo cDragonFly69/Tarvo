@@ -1,5 +1,6 @@
 import { ThinkingIcon } from './NativeChatThinkingGlyph'
 import { resolveNativeChatLiveLinePhase } from './native-chat-activity-phase'
+import { DeepSeekActivity } from './DeepSeekActivity'
 import {
   NativeChatHeldTextSessionContext,
   NativeChatReplyRevealsContext,
@@ -123,6 +124,7 @@ export function NativeChatTurnActivityLine({
   const resolved = describeNativeChatActiveTurnLabel(line)
   const thinkingStyle = useNativeChatThinkingStyle()
   const plainThought = hasPhasedThinkingIcon(thinkingStyle)
+  const deepSeek = thinkingStyle === 'deepseek'
   const activityPhase = resolveNativeChatLiveLinePhase(resolved, { thinking: line.thinking })
   const label =
     resolved.source === 'activity'
@@ -172,6 +174,7 @@ export function NativeChatTurnActivityLine({
       <div
         className={cn(
           'group/reasoning relative flex min-h-6 min-w-0 items-center gap-2 rounded-md px-1 text-chat-summary text-chat-foreground-faint transition-colors',
+          deepSeek && 'px-0',
           reasoning && 'hover:bg-accent/20'
         )}
         data-native-chat-turn-activity="true"
@@ -180,26 +183,46 @@ export function NativeChatTurnActivityLine({
         aria-live="polite"
         aria-atomic="true"
       >
-        <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
-          <ThinkingIcon
-            agentStyle={thinkingStyle}
-            live={!line.stopping && activityPhase !== null}
-            phase={activityPhase ?? 'reasoning'}
-          />
-        </span>
-        <span id={labelId} className="min-w-0 truncate">
-          {line.stopping ? (
-            displayLabel
-          ) : (
-            <span className="relative inline-block overflow-hidden align-bottom">
-              {displayLabel}
-              <ActivityShimmerOverlay>{displayLabel}</ActivityShimmerOverlay>
+        {deepSeek ? (
+          <span id={labelId} className="min-w-0 truncate">
+            {line.stopping ? (
+              displayLabel
+            ) : (
+              <DeepSeekActivity
+                live
+                seconds={elapsedSeconds}
+                activity={
+                  resolved.source === 'status' && resolved.key === 'thinking' ? undefined : label
+                }
+              />
+            )}
+          </span>
+        ) : (
+          <>
+            <span className="flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint">
+              <ThinkingIcon
+                agentStyle={thinkingStyle}
+                live={!line.stopping && activityPhase !== null}
+                phase={activityPhase ?? 'reasoning'}
+              />
             </span>
-          )}
-          {durationLabel ? (
-            <span className="ml-1 font-normal text-chat-time tabular-nums">· {durationLabel}</span>
-          ) : null}
-        </span>
+            <span id={labelId} className="min-w-0 truncate">
+              {line.stopping ? (
+                displayLabel
+              ) : (
+                <span className="relative inline-block overflow-hidden align-bottom">
+                  {displayLabel}
+                  <ActivityShimmerOverlay>{displayLabel}</ActivityShimmerOverlay>
+                </span>
+              )}
+              {durationLabel ? (
+                <span className="ml-1 font-normal text-chat-time tabular-nums">
+                  · {durationLabel}
+                </span>
+              ) : null}
+            </span>
+          </>
+        )}
         {reasoning ? (
           <>
             <NativeChatReasoningChevron />
@@ -215,7 +238,7 @@ export function NativeChatTurnActivityLine({
       </div>
       <NativeChatActivityPreview
         entries={thinkingPreviewEntries}
-        open={!open}
+        open={!open && !deepSeek}
         plainThought={plainThought}
         className={plainThought ? 'ps-7.5' : 'ps-7'}
       />

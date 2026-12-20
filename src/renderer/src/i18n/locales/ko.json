@@ -20496,6 +20496,13 @@
       }
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "분석 완료",
+        "completed": "완료",
+        "completedFor": "{{duration}} 만에 완료",
+        "elapsed": "{{title}} · {{duration}} 경과",
+        "thinking": "깊이 생각 중"
+      },
       "install": {
         "checking": "이 호스트에서 {{agent}}이(가) 준비되었는지 확인하는 중…",
         "cliInstall": "설치",

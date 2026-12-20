@@ -2223,4 +2223,6 @@ Antigravity 活动流切换为统一 WorkLog 摘要行与三行实时预览；�
 
 ## 2026-12-20 思考图标与预览
 
+DeepSeek 后续采用蓝色三瓣动效和可展开的历史摘要。见[验证报告](../reports/2026-12-20-deepseek-activity.md)。
+
 Claude 与 Codex 的停止和历史记录已使用对应静态图标，预览文字与标题对齐。见[明暗截图和检查结果](../reports/2026-12-20-thinking-history.md)。

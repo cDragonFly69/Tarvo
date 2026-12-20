@@ -22236,6 +22236,13 @@
       "useKnownId": "Usar o ID de usuário conhecido \"{{value0}}\""
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Análise concluída",
+        "completed": "Concluído",
+        "completedFor": "Concluído em {{duration}}",
+        "elapsed": "{{title}} · {{duration}} decorridos",
+        "thinking": "Raciocínio profundo"
+      },
       "taskList": {
         "title": "Tarefas",
         "completed": "Concluída",

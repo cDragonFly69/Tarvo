@@ -20271,6 +20271,13 @@
       }
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "分析完了",
+        "completed": "完了",
+        "completedFor": "{{duration}} で完了",
+        "elapsed": "{{title}}、{{duration}} 経過",
+        "thinking": "深く思考中"
+      },
       "install": {
         "checking": "このホストで {{agent}} の準備ができているか確認しています…",
         "cliInstall": "インストール",

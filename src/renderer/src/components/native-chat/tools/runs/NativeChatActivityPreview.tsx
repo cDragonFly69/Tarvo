@@ -1,6 +1,5 @@
 import { NativeChatSparkleGlyph } from '../../messages/reasoning/NativeChatSparkleGlyph'
 import { useEffect, useState, type ReactElement } from 'react'
-import { useTranslate } from '@/i18n/use-translate'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { cn } from '@/lib/class-names'
 import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
@@ -10,13 +9,7 @@ import type {
   NativeChatToolResultBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
-import {
-  nativeChatToolCategory,
-  nativeChatToolCategoryIconName
-} from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import { nativeChatToolLineView } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-view'
-import { NativeChatToolRunIcon } from '../lines/NativeChatToolIcon'
-import { nativeChatToolRowVerb } from '../lines/native-chat-tool-line-label'
+import { NativeChatToolLine } from '../lines/NativeChatToolLine'
 
 export type NativeChatActivityPreviewEntry =
   | {
@@ -105,7 +98,6 @@ function PreviewRow({
   entry: NativeChatActivityPreviewEntry
   plainThought: boolean
 }): React.JSX.Element {
-  const t = useTranslate()
   if (entry.kind === 'thought') {
     return (
       <div
@@ -121,29 +113,9 @@ function PreviewRow({
       </div>
     )
   }
-  const view = nativeChatToolLineView(entry.block, entry.result)
-  const label = view.label
-  const verb = label?.verb ? nativeChatToolRowVerb(label.verb, t) : null
-  const target = label?.target ?? view.resultPreview
-  const icon = (
-    <NativeChatToolRunIcon
-      iconName={nativeChatToolCategoryIconName(
-        nativeChatToolCategory(entry.block.name, entry.block.mcpIdentity, entry.block.input)
-      )}
-      className="size-4 shrink-0 text-chat-foreground-faint"
-      glyphClassName="size-3.5"
-    />
-  )
   return (
-    <div
-      className="flex min-w-0 items-center gap-1.5 text-chat-preview text-chat-foreground-faint"
-      data-native-chat-activity-preview-row="tool"
-    >
-      {icon}
-      {verb ? <span className="shrink-0">{verb}</span> : null}
-      <span className="min-w-0 flex-1 truncate" title={label?.title ?? target}>
-        {target}
-      </span>
+    <div className="min-w-0" data-native-chat-activity-preview-row="tool">
+      <NativeChatToolLine block={entry.block} result={entry.result} />
     </div>
   )
 }
