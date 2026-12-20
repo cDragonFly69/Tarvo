@@ -197,17 +197,19 @@ async function profileNames(home: string): Promise<string[]> {
   }
 }
 
-/** 每个 profile 都可能装一份；desktop 那份跟着 app 更新，排前面。 */
+/** 每个 profile 都可能装一份；社区版优先于旧版，profile 内 desktop 排前面。 */
 export async function dshPurgePkgRootCandidates(settings: DshPurgeGateSettings): Promise<string[]> {
   const profiles = (await profileNames(dshHomePath())).sort((a, b) =>
     a === 'desktop' ? -1 : b === 'desktop' ? 1 : a.localeCompare(b)
   )
+  const nodeModules = profiles.map((profile) =>
+    path.join(dshHomePath(), 'profiles', profile, 'node_modules')
+  )
   return [
     settings?.dshPurgePkgRoot?.trim() || '',
     process.env.DSH_PURGE_PKG_ROOT?.trim() || '',
-    ...profiles.map((profile) =>
-      path.join(dshHomePath(), 'profiles', profile, 'node_modules', 'dsh-purge')
-    ),
+    ...nodeModules.map((dir) => path.join(dir, 'dsh-purge-community')),
+    ...nodeModules.map((dir) => path.join(dir, 'dsh-purge')),
     path.join('/opt/homebrew/lib/node_modules/dsh-purge'),
     path.join('/usr/local/lib/node_modules/dsh-purge'),
     path.join(homedir(), '.local', 'lib', 'node_modules', 'dsh-purge')
