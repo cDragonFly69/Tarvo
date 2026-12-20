@@ -12,12 +12,15 @@ import {
   scopedExpression,
   type SessionSearchQueryPlan
 } from './session-search-query-planner'
-import type { SessionRowFilter } from './session-search-row-filter'
+import type { SessionRowFilter } from './session-search-row-filter-test-reference'
 import {
   SessionSearchTypoRepair,
   SessionSearchVocabularyBudget
-} from './session-search-typo-repair'
-import { SessionSearchPostings, SESSION_SEARCH_MESSAGE_CANDIDATES } from './session-search-postings'
+} from './session-search-typo-repair-test-reference'
+import {
+  SessionSearchPostings,
+  SESSION_SEARCH_MESSAGE_CANDIDATES
+} from './session-search-postings-test-reference'
 
 const RECENT_PAGE_ROWS = 512
 // Leave SQLite parameter capacity for filter values as well as session IDs.

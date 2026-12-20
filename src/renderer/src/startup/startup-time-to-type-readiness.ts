@@ -149,21 +149,20 @@ export function evaluateStartupSessionRestored(
   ) {
     return null
   }
+  const activeTabId = snapshot.activeWorktreeId ? snapshot.activeTabId : null
   if (!snapshot.activeWorktreeId) {
-    return { surface: 'none', activeTabId: null }
+    return { surface: 'none', activeTabId }
   }
-  if (!snapshot.activeTabId) {
+  if (!activeTabId) {
     return null
   }
   if (snapshot.activeTabType === 'agent-session' || snapshot.activeTabType === 'native-chat') {
-    return hasVisibleNativeChatContent(root)
-      ? { surface: 'native-chat', activeTabId: snapshot.activeTabId }
-      : null
+    return hasVisibleNativeChatContent(root) ? { surface: 'native-chat', activeTabId } : null
   }
   if (snapshot.activeTabType === 'terminal' || snapshot.activeTabType === null) {
-    return hasVisibleTerminalContent(root, snapshot.activeTabId)
-      ? { surface: 'terminal', activeTabId: snapshot.activeTabId }
+    return hasVisibleTerminalContent(root, activeTabId)
+      ? { surface: 'terminal', activeTabId }
       : null
   }
-  return { surface: 'other', activeTabId: snapshot.activeTabId }
+  return { surface: 'other', activeTabId }
 }

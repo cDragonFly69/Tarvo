@@ -45,7 +45,7 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
       ? updateStatus.version.trim()
       : ''
   const tooltip = open
-    ? t('sidebar.update.collapse', '收起更新详情')
+    ? t('sidebar.update.collapse', 'Hide update details')
     : downloading
       ? percent !== null
         ? appDownloading && appPercent !== null && appVersion
@@ -53,13 +53,13 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
               version: appVersion,
               percent
             })
-          : t('sidebar.update.downloadingPercent', '正在下载更新 ({{percent}}%)', { percent })
+          : t('sidebar.update.downloadingPercent', 'Downloading update ({{percent}}%)', { percent })
         : t('agentCliUpdate.statusUpdatingTooltip', 'Agent CLI updates are running')
       : needsRestart
-        ? t('appRail.updates.restartNow', '重启安装')
+        ? t('appRail.updates.restartNow', 'Restart to install')
         : state.failed
           ? t('agentCliUpdate.statusFailedTooltip', 'Open to see what went wrong')
-          : t('appRail.updates.availableHint', '查看更新详情')
+          : t('sidebar.update.details', 'View update details')
   const visualState = open
     ? 'quiet'
     : downloading

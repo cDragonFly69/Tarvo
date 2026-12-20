@@ -264,7 +264,8 @@
       "anonymousOnly": "匿名请求仅检测接口连通性，不检查登录状态或模型权限。",
       "routeUnconfirmed": "尚未确认检测请求与此 Agent 使用相同的网络路径，请先检查网络路径，再调整系统设置。",
       "routeUnavailable": "无法获取此 Agent 的网络路径，因此未检测其网络所在地。"
-    }
+    },
+    "fixCancelled": "已取消管理员授权。重试前请检查已保存的设置。"
   },
   "projectContext": {
     "evidence": {
@@ -575,7 +576,6 @@
     "effortModelNotListed": "所选供应商的目录中没有此型号。",
     "noFast": "当前模型未提供可调的快速模式",
     "searchPlaceholder": "搜索模型、提供商或能力…",
-    "latestBadge": "最新",
     "selectProvider": "选择提供商",
     "sourceCategories": "提供商分类",
     "sourceCategoryAccountsFull": "登录与订阅账号",
@@ -609,8 +609,7 @@
     "quotaModeWindowsShort": "5h / 7d",
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude",
-    "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。",
-    "selectedBadge": "已选"
+    "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -717,24 +716,11 @@
       "routeLocal": "检测到本机端口 {{address}}（未应用）",
       "routeDirect": "未检测到代理",
       "reachableLatency": "TCP 端口可达 · {{ms}} ms",
-      "modeLabel": "连接方式",
-      "modeAuto": "自动检测",
-      "modeManual": "手动代理",
-      "modeAutoHint": "自动使用系统代理设置及继承的代理环境变量。",
-      "modeManualHint": "输入公司内网或本地代理地址，保存后立即对所有编程代理和新开终端生效。",
-      "proxyUrlLabel": "代理地址",
-      "proxyUrlPlaceholder": "http://proxy.corp.local:8080 或 socks5://127.0.0.1:7890",
-      "proxyUrlHint": "支持 http、https、socks4、socks5、可选 user:pass@ 鉴权，或直接填写 IP:端口。",
       "fillDetected": "填入检测到的代理（{{address}}）",
       "testButton": "测试连接",
       "applyButton": "使用此代理",
       "testReachable": "{{address}} 的 TCP 端口可达（{{ms}} ms）。",
       "testUnreachable": "无法连接 {{address}}{{reason}}。",
-      "bypassLabel": "直连地址（不走代理）",
-      "bypassHint": "这些地址直接连接，不经过代理（NO_PROXY）。",
-      "bypassPlaceholder": "localhost, 127.0.0.1, *.corp.local",
-      "addBypass": "添加",
-      "removeBypass": "删除 {{host}}",
       "cliInstall": {
         "title": "下载 CLI 工具",
         "description": "直接在 Tavro 内安装各代理 CLI。上方设置手动代理后，下载与安装会直接走该代理，不再跳转浏览器下载网页。",
@@ -6310,7 +6296,6 @@
             "3bbf140864": "MiniMax 使用情况",
             "remoteServerLabel": "远程服务器",
             "grokUsageMenu": "Grok 使用情况",
-            "floatingTerminalNewActivity": "{{label}}，有新活动",
             "4fba7dc1e7": "余额 {{value0}}",
             "codexSignInSuccess": "已登录 Codex",
             "codexSignInError": "Codex 登录失败，请重试",
@@ -7939,7 +7924,6 @@
           "keepDefaultBranchAria": "隐藏休眠工作区时仍显示默认分支"
         },
         "SidebarHeader": {
-          "92154beb7e": "新工作区",
           "addProject": "添加项目",
           "expandAllProjects": "展开所有项目",
           "collapseAllProjects": "折叠所有项目"
@@ -7947,7 +7931,6 @@
         "SidebarNav": {
           "80611a8b10": "搜索",
           "0c3395fd32": "搜索工作树和浏览器标签页",
-          "c86d83b5c3": "新功能",
           "1b5c41caee": "Tavro 手机端",
           "f323383e9a": "自动化",
           "e7ad3c540d": "打开 Jira 任务",
@@ -7976,11 +7959,7 @@
           "a428c25998": "设置",
           "2991a0106c": "帮助"
         },
-        "SidebarToolbar": {
-          "87d0064026": "工作区板已移到底部栏",
-          "a30e34eb5c": "关闭工作区板",
-          "49f62c5665": "工作区板"
-        },
+        "SidebarToolbar": {},
         "SidebarWorkspaceOptionsMenu": {
           "25105b28cb": "紧凑",
           "cc17bd443b": "详细的",
@@ -9217,9 +9196,7 @@
           "6627e75c92": "解释 HTTP/1.1 兼容性",
           "e9506d3377": "HTTP/1.1 兼容性",
           "8b7a8df299": "支持故障排除的低级解决方法",
-          "8d8d8ac599": "兼容性",
-          "network": "网络",
-          "networkDescription": "用于代理和企业环境的应用级网络路由"
+          "8d8d8ac599": "兼容性"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "未安装",
@@ -9249,7 +9226,6 @@
           "ed3e110e61": "已检测",
           "02e0143be5": "已安装",
           "f9f127d664": "覆盖二进制路径或名称，并编辑此代理的默认启动参数或环境",
-          "f95b5c79b8": "安装",
           "fe4d630c94": "文档",
           "5200dac9da": "重置",
           "2e45ca29b6": "命令",
@@ -10560,12 +10536,6 @@
           "acc7bbdefd": "再按一次 ESC 退出设置",
           "43b68e10f0": "你有未保存的 AI 设置，离开后这些设置将被放弃",
           "17bdee4ff1": "放弃未保存的 AI 设置？",
-          "084d8fac5b": "隐私与安全",
-          "23931df7e8": "远程主机",
-          "8bd117d669": "界面",
-          "e1578cd4bc": "工作流程",
-          "9abb9be3bc": "常规",
-          "23c6874fdf": "AI 能力",
           "65358016ea": "放弃",
           "devDescription": "仅用于调试 UI 状态",
           "linearTitle": "Linear",
@@ -10603,11 +10573,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "项目",
           "dbceaa8840": "搜索设置",
-          "60f8a673a7": "返回应用",
-          "6503182299": "入门清单",
-          "82db1b7de4": "入门清单，已完成 {{value0}}/{{value1}}，显示设置指南",
-          "df38d612b7": "尚未添加项目",
-          "progressComplete": "已完成 {{value0}}/{{value1}}"
+          "df38d612b7": "尚未添加项目"
         },
         "ShortcutFilterRail": {
           "28b63545bf": "状态",
@@ -16960,7 +16926,6 @@
         "AgentStep": {
           "e6a369bd04": "热门代理",
           "d7b3ef168b": "在系统中已检测",
-          "9c163bb0e0": "安装说明",
           "1eee1c7bd8": "PATH 中未检测到代理，可选择一个稍后安装，或使用空白终端继续",
           "hideAgents": "隐藏代理",
           "yoloModeLabel": "Yolo 模式",
@@ -21413,7 +21378,9 @@
         "antigravitySystemNotSignedIn": "Antigravity 尚未登录，请在运行此聊天的计算机上运行 `agy` 进行登录，然后重新发送消息",
         "claudeEffortInvalid": "Claude 推理强度无效，请选择 low、medium、high、xhigh 或 max，然后重新发送",
         "unconfirmed": "无法确认是否已发送，也没有重新发送",
-        "codexOfficialClientRequired": "该账号仅允许使用 Codex 官方客户端（HTTP 403）。请在当前会话选择其他提供商后重发，或在官方客户端继续。"
+        "codexOfficialClientRequired": "该账号仅允许使用 Codex 官方客户端（HTTP 403）。请在当前会话选择其他提供商后重发，或在官方客户端继续。",
+        "usageReserveHeadline": "{{agent}} 已触发额度保护（剩余 ≤ 1%）",
+        "usageReserveSubtext": "额度恢复或切换账号后可继续"
       },
       "writeNotice": {
         "notDoneReadHistory": "无法加载此聊天的历史记录",
@@ -21543,7 +21510,6 @@
         "skillPillLabel": "技能：{{name}}",
         "filePillLabel": "文件：{{name}}",
         "agentPillLabel": "智能体：{{name}}",
-        "workerMentionPill": "工作者 {{name}}",
         "workerMentionPillLabel": "提及的工作者：{{name}}",
         "backToBots": "返回 bots 列表",
         "botChats": "聊天",
@@ -22547,7 +22513,9 @@
         "statusCanContinueNowAuto": "{{agent}} 现在可以继续。Tavro 将在 {{time}} 继续此聊天",
         "statusCanContinueNow": "{{agent}} 现在可以继续",
         "titleCanContinueNow": "{{agent}} 现在可以继续",
-        "turnOnAutoContinue": "额度重置后自动继续"
+        "turnOnAutoContinue": "额度重置后自动继续",
+        "nextSessionLaunchFailed": "无法携带已有记忆开启新会话，请重试。",
+        "taskTerminatedNextSessionToast": "已终止当前暂停任务。再次发送消息将自动保留上下文记忆并开启新会话。"
       },
       "usageRecovery": {
         "autoStopped": "自动继续已停止。请先检查最后一条回复，再手动继续。",
@@ -25222,13 +25190,8 @@
       "joinWorkspaceDesc": "共用当前代码和分支",
       "childWorktree": "新建子工作区试另一方案",
       "childWorktreeDesc": "独立分支，完成后待审查合并",
-      "newIndependentTask": "开始独立任务（草稿）",
-      "newIndependentTaskDesc": "首次发送时再创建分支和工作树",
       "newMainSessionHeader": "在主目录新建会话",
-      "newIsolatedWorktree": "新建隔离工作树...",
-      "currentWorkspaceChat": "在当前工作区开新会话",
-      "currentWorkspaceChatDesc": "共用当前目录和分支继续讨论",
-      "childBranchTag": "子工作区"
+      "newIsolatedWorktree": "新建隔离工作树..."
     },
     "worktreeCardsUpdateNotice": {
       "newLabel": "新功能",
@@ -25427,7 +25390,8 @@
       "draft": "草稿"
     },
     "nav": {
-      "newSession": "新建会话"
+      "newSession": "新建会话",
+      "tasks": "任务"
     },
     "toolbar": {
       "toolsMenu": "工具与页面"
@@ -25436,27 +25400,23 @@
       "addShort": "添加账号",
       "refreshShort": "刷新",
       "title": "切换账号",
-      "active": "当前使用",
       "addAccount": "添加 {{provider}} 账号",
       "weeklyExhausted": "每周已耗尽",
       "weeklyExhaustedGroup": "每周额度已耗尽（{{count}}）",
       "lowQuotaBadge": "余量低",
-      "settings": "设置",
-      "settingsWithShortcut": "设置 ({{shortcut}})"
+      "empty": "暂无可用账号，请在设置中添加或登录账号。",
+      "lowQuotaRemaining": "剩余 {{percent}}%"
     },
     "accountQuota": {
       "shortLabel": "5h",
-      "weeklyLabel": "周",
-      "monthlyLabel": "月"
+      "weeklyLabel": "周"
     },
     "accountMenu": {
-      "fallbackLabel": "Tavro 账号菜单",
       "fallbackName": "Tavro",
       "checkUpdates": "检查更新",
       "about": "关于 Tavro",
       "aboutTitle": "关于 Tavro",
       "aboutDescription": "多智能体工作台：整合本地与远程工作区、智能体会话与账号额度。",
-      "settingsAccountTitle": "Tavro 账号登录",
       "preferences": "偏好设置",
       "signInToTavro": "登录 Tavro",
       "notSignedInTitle": "未登录 Tavro",
@@ -25480,6 +25440,16 @@
       "hostFilterLabel": "主机",
       "allHosts": "全部主机",
       "hideSleeping": "隐藏休眠项"
+    },
+    "sessions": {
+      "botHistoryBadge": "Bot 历史",
+      "showLess": "收起",
+      "showMore": "展开显示 (+{{count}})"
+    },
+    "update": {
+      "collapse": "收起更新详情",
+      "details": "查看更新详情",
+      "downloadingPercent": "正在下载更新 ({{percent}}%)"
     }
   },
   "editor": {
@@ -26176,7 +26146,8 @@
     "unassigned": "未分配",
     "copy": "复制",
     "delete": "删除",
-    "close": "关闭"
+    "close": "关闭",
+    "clear": "清除"
   },
   "fileExplorer": {
     "root": {
@@ -26353,8 +26324,6 @@
       "terminalDescription": "使用 agy 自己保存的账户。切换会应用于新的 agy 会话",
       "addAccountHelp": "要添加账户，请在 agy 中运行 /logout 并重新登录，然后在这里点击“保存”",
       "apiKeyGet": "获取 API 密钥",
-      "addAccount": "添加账户",
-      "addAccountInApp": "登录另一个 Google 账户。两个账户都会保存在这里，可随时切换。",
       "chatCancelSignIn": "取消登录",
       "chatCopied": "已复制",
       "chatCopySignInLink": "复制登录链接",
@@ -26367,7 +26336,8 @@
       "descriptionWindows": "聊天和终端中的 agy 共用 agy 的 Google 账户。切换只影响这台主机的默认 agy 凭据。聊天也可以改用 Gemini API 密钥或 gcloud 登录。",
       "agentPlatform": "Google Agent Platform",
       "locationGlobal": "global",
-      "signInGoogle": "使用 Google 登录"
+      "signInGoogle": "使用 Google 登录",
+      "addGoogleAccount": "添加 Google 账号"
     },
     "claude": {
       "added": "已添加账户，选择它即可将其用于您下次启动的 Claude",
@@ -27898,7 +27868,6 @@
     "promptPlaceholderFilesOnly": "添加提示词（可选）：@ 选择文件",
     "agentNotInstalled": "此电脑上未安装 {{agent}}",
     "agentNotInstalledOnHost": "此主机上未安装 {{agent}}",
-    "installAgent": "安装 {{agent}}",
     "chatTag": "（聊天）",
     "agents": "智能体",
     "noChat": "{{agent}} 不支持聊天",
@@ -29862,7 +29831,6 @@
         "links": "链接",
         "showLess": "收起",
         "showMore": "展开",
-        "subWhere": "事项 {{number}} · {{chat}}",
         "showEarlier": "显示更早的",
         "place": "{{index}} / {{total}}",
         "deleted": "此事项已被删除",
@@ -31449,8 +31417,7 @@
       "summary": "{{action}}，{{total}} 个 bot，{{attention}} 项需要你处理，{{unread}} 个未读，{{working}} 个工作中",
       "new": "新建 bot 或群组",
       "expandAll": "展开所有 bots",
-      "collapseAll": "折叠所有 bots",
-      "summaryShort": "{{attention}} 项待确认 · {{working}} 运行中"
+      "collapseAll": "折叠所有 bots"
     },
     "agentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
@@ -31705,8 +31672,6 @@
       "showFewer": "收起",
       "moreAgents_one": "另有 {{count}} 个智能体",
       "moreAgents_other": "还有 {{count}} 个智能体",
-      "hideBotWorkspaces": "隐藏 bot 工作区",
-      "hideBotWorkspacesAria": "bot 创建或接管的工作区只列在该 bot 下，不列在其所属项目中",
       "madeBy": "由 {{name}} 创建",
       "botHeader": "Bot",
       "moveToProject": "移至项目",
@@ -32080,7 +32045,12 @@
       "remaining": "剩余：{{quota}}",
       "resetsIn": "{{time}} 后重置",
       "running": "运行中",
-      "waiting": "需要你"
+      "waiting": "需要你",
+      "api": "API",
+      "client": "客户端",
+      "clientConfig": "客户端配置",
+      "noBot": "此任务的机器人不可用。",
+      "provider": "服务商 / 账号"
     },
     "quotaSwitch": {
       "account": "账号 / API 提供商",
@@ -32106,6 +32076,10 @@
       "waitingForReset": "等待重置",
       "worker": "工作者",
       "waitUnavailable": "无法为这个工作者安排自动续跑，请在聊天中额度重置时间明确后开启。"
+    },
+    "sidebar": {
+      "activeWorkers": "{{count}} 个工作对话运行中",
+      "botWorking": "Bot 正在工作中"
     }
   },
   "speechModelUpdate": {
@@ -32409,7 +32383,14 @@
     "stageChecking": "检查中",
     "stageDownloading": "下载中",
     "stageVerifying": "校验中",
-    "stageInstalling": "安装中"
+    "stageInstalling": "安装中",
+    "behind": "当前安装源尚未同步 v{{version}}。",
+    "checkFailed": "检查更新失败",
+    "failedProduct": "{{product}} 更新失败",
+    "installedProduct": "{{product}} 已更新至 v{{version}}",
+    "restartNow": "立即重启",
+    "restartRequiredTitle": "需要重启以应用 CLI 更新",
+    "updatedProduct": "{{product}} 更新成功"
   },
   "backgroundWorkerPaused": {
     "title": "部分后台任务因反复崩溃已暂停",
@@ -32448,6 +32429,9 @@
     "pet": {
       "hide": "隐藏 Tavro 宠物",
       "show": "显示 Tavro 宠物"
+    },
+    "updates": {
+      "restartNow": "重启安装"
     }
   },
   "chats": {
@@ -32667,7 +32651,6 @@
         "ipStabilityUnavailable": "暂时无法通过连续连接采样出口 IP，请检查代理连接后重试。"
       },
       "modal": {
-        "startupDescription": "启动前置检测（确认进入前不会调用任何后端接口）。建议所有项目不含中国大陆信息且检测通过后再进入应用。",
         "enterMuyu": "确认进入",
         "continueAnyway": "继续进入",
         "skipNextLaunch": "下次启动不再检测",
@@ -32689,5 +32672,31 @@
       "restoreFailed": "无法恢复 {{item}}，备份已保留，可重试。",
       "restoreFailedGeneric": "恢复原配置失败：{{message}}"
     }
+  },
+  "conversationPanel": {
+    "dispatches": "已派发 24 个子会话。",
+    "hide": "隐藏会话",
+    "message": "发送消息给{{bot}}…",
+    "sample": "侧栏较窄时主会话仍清晰可读。",
+    "title": "智能体会话"
+  },
+  "slides": {
+    "back": "切回内置预览",
+    "builtin": "内置预览",
+    "convert": "正在通过 LibreOffice 转换为高保真 PDF…",
+    "empty": "此演示文稿中没有可显示的幻灯片。",
+    "failed": "高保真 PDF 转换失败",
+    "in": "放大",
+    "large": "文件体积超过 64 MB 预览上限，请使用默认应用打开。",
+    "legacy": "旧版二进制 .ppt 格式需要本机安装 LibreOffice 或使用默认应用打开。",
+    "next": "下一页",
+    "out": "缩小",
+    "parse": "正在解析 PPTX 幻灯片…",
+    "parseFailed": "PPTX 解析失败",
+    "pdf": "高保真 PDF",
+    "prev": "上一页",
+    "read": "无法读取演示文稿文件。",
+    "reset": "重置缩放",
+    "unknown": "未知错误"
   }
 }

@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { runProcess } from '@tavro/process-host'
 import {
   getProxyBypassRulesFromEnvironment,
   getProxyUrlFromEnvironment,
@@ -42,6 +42,7 @@ let macosProxyCache: { at: number; result: MacosSystemProxyEnvironment } | undef
 
 export function invalidateBridgeNetworkCache(): void {
   macosProxyCache = undefined
+  pendingRead = undefined
 }
 
 function bypassRuleAllowed(rule: string): boolean {
@@ -94,32 +95,48 @@ function targetProtocol(baseURL: string): 'http:' | 'https:' | undefined {
   }
 }
 
-function readMacosSystemProxySync(): MacosSystemProxyEnvironment {
-  if (process.platform !== 'darwin') {
-    return { kind: 'none' }
-  }
-  const now = Date.now()
-  if (macosProxyCache && now - macosProxyCache.at < MACOS_PROXY_CACHE_MS) {
+let pendingRead: Promise<MacosSystemProxyEnvironment> | undefined
+function cachedSystemProxy(): MacosSystemProxyEnvironment {
+  if (macosProxyCache && Date.now() - macosProxyCache.at < MACOS_PROXY_CACHE_MS) {
     return macosProxyCache.result
   }
+  return { kind: 'unavailable', reason: 'read-failed' }
+}
+
+export async function refreshBridgeNetworkCache(): Promise<void> {
+  if (
+    process.platform !== 'darwin' ||
+    (macosProxyCache && Date.now() - macosProxyCache.at < MACOS_PROXY_CACHE_MS)
+  ) {
+    return
+  }
+  const read = (pendingRead ??= readMacosSystemProxy())
+  const result = await read
+  if (pendingRead === read) {
+    pendingRead = undefined
+    macosProxyCache = { at: Date.now(), result }
+  }
+}
+async function readMacosSystemProxy(): Promise<MacosSystemProxyEnvironment> {
   let result: MacosSystemProxyEnvironment
   try {
-    const completed = spawnSync('/usr/sbin/scutil', ['--proxy'], {
-      encoding: 'utf8',
-      timeout: 1500,
-      maxBuffer: 64 * 1024
+    const completed = await runProcess({
+      program: '/usr/sbin/scutil',
+      args: ['--proxy'],
+      timeoutMs: 1500,
+      maxOutputBytes: 64 * 1024
     })
     result =
-      completed.status === 0 &&
+      completed.code === 0 &&
       !completed.signal &&
-      !completed.error &&
+      !completed.timedOut &&
+      !completed.outputTruncated &&
       typeof completed.stdout === 'string'
         ? parseMacosSystemProxyEnvironment(completed.stdout)
         : { kind: 'unavailable', reason: 'read-failed' }
   } catch {
     result = { kind: 'unavailable', reason: 'read-failed' }
   }
-  macosProxyCache = { at: now, result }
   return result
 }
 
@@ -157,7 +174,7 @@ export function decideBridgeNetwork(input: BridgeNetworkInput): BridgeNetworkDec
     return { mode: 'native', proxyURL: envProxy.value, proxyBypass }
   }
   if ((input.platform ?? process.platform) === 'darwin') {
-    const system = (input.readMacosSystemProxy ?? readMacosSystemProxySync)()
+    const system = (input.readMacosSystemProxy ?? cachedSystemProxy)()
     if (system.kind === 'none') {
       return { mode: 'native' }
     }
@@ -221,7 +238,7 @@ export function resolveBridgeNetworkDecision(
     managedClaudeEndpoint: claudeEndpoint,
     managedProtectionActive,
     managedProtectedEndpoint,
-    readMacosSystemProxy: readMacosSystemProxySync
+    readMacosSystemProxy: cachedSystemProxy
   })
   const claudeManaged =
     provider.app === 'claude' && Boolean(http.fetchClaude) && managedClaudeProxy() !== undefined

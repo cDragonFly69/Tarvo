@@ -20,7 +20,7 @@ import {
   projectAgentSessionDomainList,
   type AgentSessionDomainListRequest,
   type AgentSessionDomainListRow
-} from './agent-session-domain-list-projection'
+} from './agent-session-domain-list-projection-test-reference'
 import {
   AgentSessionDomainCursorReader,
   AgentSessionDomainRustSession,
@@ -446,7 +446,10 @@ describe('agent-session-domain.db session list projection (real tavro-rust binar
       const insert = db.prepare(
         'INSERT INTO agent_session_records (session_id, record_json) VALUES (?, ?)'
       )
-      const withFields = (record: object, fields: Record<string, unknown>) => ({
+      const withFields = (
+        record: ReturnType<typeof persistedRecord>,
+        fields: Record<string, unknown>
+      ) => ({
         ...record,
         ...fields
       })

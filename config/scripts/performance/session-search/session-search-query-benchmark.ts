@@ -6,7 +6,7 @@ import {
 } from '../../../../src/main/ai-vault/parse-cache/session-scanner-parse-cache'
 import { resetSessionParseCacheForTests } from '../../../../src/main/ai-vault/parse-cache/session-parse-cache-store'
 import { resetTranscriptConsumersForTests } from '../../../../src/main/ai-vault/transcripts/session-transcript-consumers'
-import { SessionSearchEngine } from '../../../../src/main/ai-vault-search/query/session-search-engine'
+import { SessionSearchEngine } from '../../../../src/main/ai-vault-search/query/session-search-engine-test-reference'
 import type {
   SessionSearchRequest,
   SessionSearchScope

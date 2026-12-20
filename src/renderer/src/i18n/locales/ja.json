@@ -138,7 +138,6 @@
         "ipStabilityUnavailable": "設定を確認して再試行してください。"
       },
       "modal": {
-        "startupDescription": "ネットワーク · 位置情報サービス · タイムゾーン · 地域 · システム言語 · AI 接続",
         "enterMuyu": "開始",
         "continueAnyway": "そのまま続行",
         "skipNextLaunch": "次回起動時はスキップ",
@@ -5387,7 +5386,6 @@
             "3bbf140864": "MiniMax 使用量",
             "remoteServerLabel": "リモートサーバー",
             "grokUsageMenu": "Grok の使用状況",
-            "floatingTerminalNewActivity": "{{label}}、新規アクティビティ",
             "4fba7dc1e7": "残高 {{value0}}",
             "4025a6f62f": "無制限",
             "a95969101f": "{{value0}} クレジット",
@@ -6983,7 +6981,6 @@
           "keepDefaultBranchAria": "スリープ中のワークスペースを非表示にしてもデフォルトのブランチは表示したままにする"
         },
         "SidebarHeader": {
-          "92154beb7e": "新規ワークスペース",
           "addProject": "プロジェクトを追加",
           "expandAllProjects": "すべてのプロジェクトを展開",
           "collapseAllProjects": "すべてのプロジェクトを折りたたむ"
@@ -6991,7 +6988,6 @@
         "SidebarNav": {
           "80611a8b10": "検索",
           "0c3395fd32": "ワークツリーとブラウザタブを検索する",
-          "c86d83b5c3": "新機能",
           "1b5c41caee": "Tavro モバイル",
           "f323383e9a": "自動化",
           "e7ad3c540d": "Jira タスクを開く",
@@ -7020,11 +7016,7 @@
           "a428c25998": "設定",
           "2991a0106c": "ヘルプ"
         },
-        "SidebarToolbar": {
-          "87d0064026": "ワークスペースボードは下部バーに移動しました",
-          "a30e34eb5c": "ワークスペースボードを閉じる",
-          "49f62c5665": "ワークスペースボード"
-        },
+        "SidebarToolbar": {},
         "SidebarWorkspaceOptionsMenu": {
           "25105b28cb": "コンパクト",
           "cc17bd443b": "詳細",
@@ -7700,8 +7692,6 @@
           "wslConnectionFailed": "WSL ホストを開始できませんでした。"
         },
         "AddRemoteHostDialog": {
-          "sshHostRequired": "ホストまたは SSH 構成エイリアスが必要です。",
-          "sshPortInvalid": "ポートは 1 ～ 65535 でなければなりません。",
           "sshSaved": "SSH ホストが追加されました。",
           "sshSaveFailed": "SSH ホストの追加に失敗しました。",
           "serverFieldsRequired": "サーバー名とペアリングコードは必須です。",
@@ -8256,9 +8246,7 @@
           "6627e75c92": "HTTP/1.1の互換性について説明する",
           "e9506d3377": "HTTP/1.1 互換性",
           "8b7a8df299": "サポートのトラブルシューティングのための低レベルの回避策。",
-          "8d8d8ac599": "互換性",
-          "network": "ネットワーク",
-          "networkDescription": "プロキシや企業環境向けのアプリレベルのネットワークルーティング。"
+          "8d8d8ac599": "互換性"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "未インストール",
@@ -8288,7 +8276,6 @@
           "ed3e110e61": "検出済み",
           "02e0143be5": "インストール済み",
           "f9f127d664": "バイナリのパスまたは名前を上書きし、この Agent の既定の起動引数や環境変数を編集します。",
-          "f95b5c79b8": "インストール",
           "fe4d630c94": "ドキュメント",
           "5200dac9da": "リセット",
           "2e45ca29b6": "コマンド",
@@ -9629,12 +9616,6 @@
           "acc7bbdefd": "もう一度 ESC を押して設定を終了します",
           "43b68e10f0": "未保存の AI 設定があります。離れると破棄されます。",
           "17bdee4ff1": "未保存の AI 設定を破棄しますか？",
-          "084d8fac5b": "プライバシーとセキュリティ",
-          "23931df7e8": "リモートホスト",
-          "8bd117d669": "インターフェース",
-          "e1578cd4bc": "ワークフロー",
-          "9abb9be3bc": "セットアップ",
-          "23c6874fdf": "AI 機能",
           "65358016ea": "破棄",
           "devDescription": "UI の状態を確認するための開発者専用ツール。",
           "linearTitle": "Linear",
@@ -9672,11 +9653,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "プロジェクト",
           "dbceaa8840": "設定を検索",
-          "60f8a673a7": "アプリに戻る",
-          "6503182299": "オンボーディングチェックリスト",
-          "82db1b7de4": "オンボーディングチェックリスト、{{value0}}/{{value1}} 完了。セットアップガイドを表示。",
-          "df38d612b7": "まだ追加されたプロジェクトはありません。",
-          "progressComplete": "{{value0}}/{{value1}} 完了"
+          "df38d612b7": "まだ追加されたプロジェクトはありません。"
         },
         "ShortcutFilterRail": {
           "28b63545bf": "状態",
@@ -15965,7 +15942,6 @@
         "AgentStep": {
           "e6a369bd04": "人気の Agent",
           "d7b3ef168b": "システム上で検出されました",
-          "9c163bb0e0": "インストール手順",
           "1eee1c7bd8": "PATH 上に Agent が検出されませんでした。後でインストールするものを選択するか、空のターミナルを使用して続行します。",
           "hideAgents": "Agent を非表示にする",
           "yoloModeLabel": "Yolo モード",
@@ -20425,7 +20401,9 @@
         "modelUnavailableUpdate": "{{agent}} は {{detail}} を使用できませんでした。再起動後も使い続けるには {{agent}} を {{minimumVersion}} 以降に更新するか、別のモデルを選んで再送信してください。",
         "modelNotSelected": "{{agent}} のモデルが選択されていません。モデルの選択と {{agent}} へのサインインを確認してから再送信してください。",
         "pluginInputRequired": "{{agent}} は「{{plugin}}」プラグインがターミナルペインで入力を待っているため停止しました。チャットセッションでプラグインを無効にするか、{{agent}} のターミナルでタスクを実行してください。",
-        "codexOfficialClientRequired": "このアカウントでは Codex の公式クライアントのみ使用できます（HTTP 403）。このチャットで別のプロバイダーを選ぶか、公式クライアントを使用してください。"
+        "codexOfficialClientRequired": "このアカウントでは Codex の公式クライアントのみ使用できます（HTTP 403）。このチャットで別のプロバイダーを選ぶか、公式クライアントを使用してください。",
+        "usageReserveHeadline": "{{agent}} の使用量保護が有効です（残り 1% 以下）",
+        "usageReserveSubtext": "リセット後に再開するか、アカウントを切り替えてください"
       },
       "writeNotice": {
         "notDoneReadHistory": "このチャットの履歴を読み込めませんでした。",
@@ -21491,7 +21469,9 @@
         "statusCanContinueNowAuto": "{{agent}} は今すぐ続行できます。Tavro は {{time}} にこのチャットを続けます。",
         "statusCanContinueNow": "{{agent}} は今すぐ続行できます。",
         "titleCanContinueNow": "{{agent}} は今すぐ続行できます",
-        "turnOnAutoContinue": "リセット時に自動続行"
+        "turnOnAutoContinue": "リセット時に自動続行",
+        "nextSessionLaunchFailed": "以前の記憶を引き継げませんでした。再試行してください。",
+        "taskTerminatedNextSessionToast": "タスクを停止しました。次のメッセージで前の文脈を引き継いだ新しいセッションを開始します。"
       },
       "usageRecovery": {
         "autoStopped": "自動続行を停止しました。最後の応答を確認してから、手動で続行してください。",
@@ -23900,7 +23880,9 @@
     },
     "accountSwitcher": {
       "addShort": "アカウントを追加",
-      "refreshShort": "更新"
+      "refreshShort": "更新",
+      "empty": "設定でアカウントを追加するかログインしてください。",
+      "lowQuotaRemaining": "残り {{percent}}%"
     },
     "projectsSection": {
       "collapse": "{{title}} を折りたたむ",
@@ -24123,6 +24105,19 @@
       "hostFilterLabel": "ホスト",
       "allHosts": "すべてのホスト",
       "hideSleeping": "スリープ中を非表示"
+    },
+    "nav": {
+      "tasks": "タスク"
+    },
+    "sessions": {
+      "botHistoryBadge": "ボットの履歴",
+      "showLess": "折りたたむ",
+      "showMore": "もっと表示 (+{{count}})"
+    },
+    "update": {
+      "collapse": "更新の詳細を隠す",
+      "details": "更新の詳細を表示",
+      "downloadingPercent": "更新をダウンロード中 ({{percent}}%)"
     }
   },
   "editor": {
@@ -24815,7 +24810,8 @@
     "unassigned": "未割り当て",
     "copy": "コピー",
     "delete": "削除",
-    "close": "閉じる"
+    "close": "閉じる",
+    "clear": "クリア"
   },
   "fileExplorer": {
     "root": {
@@ -24970,8 +24966,6 @@
       "description": "チャットとターミナルの agy は、agy の Google アカウントを共有します。チャットは代わりに Gemini API キーまたは gcloud でサインインすることもできます。",
       "descriptionWindows": "チャットとターミナルの agy は、agy の Google アカウントを共有します。切り替えはホストのデフォルトの agy 認証情報に適用されます。チャットは代わりに Gemini API キーまたは gcloud でサインインすることもできます。",
       "signInGoogle": "Google でサインイン",
-      "addAccount": "アカウントを追加",
-      "addAccountInApp": "別の Google アカウントにサインインします。両方ともここに保存され、切り替えられます。",
       "chatCancelSignIn": "サインインをキャンセル",
       "chatCopied": "コピーしました",
       "chatCopySignInLink": "サインインリンクをコピー",
@@ -24980,7 +24974,8 @@
       "chatPageDidntOpen": "ページが開きませんでしたか？",
       "chatPasteCode": "コードを貼り付け",
       "chatPasteCodeLabel": "サインイン後に Google が表示するコード、またはそのページのアドレス",
-      "apiKeyGet": "APIキーを取得する"
+      "apiKeyGet": "APIキーを取得する",
+      "addGoogleAccount": "Google アカウントを追加"
     },
     "claude": {
       "added": "アカウントを追加しました。次に起動する Claude で使用するには、これを選択してください。",
@@ -26553,7 +26548,6 @@
     "promptPlaceholderFilesOnly": "プロンプトを追加 (オプション): @ でファイル",
     "agentNotInstalled": "{{agent}} はこのマシンにインストールされていません。",
     "agentNotInstalledOnHost": "{{agent}} はこのホストにインストールされていません。",
-    "installAgent": "{{agent}} をインストール",
     "chatTag": "（チャット）",
     "agents": "Agent",
     "noChat": "{{agent}} のチャットはありません",
@@ -27648,8 +27642,7 @@
         "lastItem": "最後の項目",
         "loading": "項目を読み込み中…",
         "previous": "前の項目",
-        "next": "次の項目",
-        "subWhere": "項目 {{number}} · {{chat}}"
+        "next": "次の項目"
       },
       "activity": {
         "linked": "が {{links}} をリンクしました",
@@ -28233,7 +28226,12 @@
       "remaining": "残量: {{quota}}",
       "resetsIn": "残り {{time}} でリセット",
       "running": "実行中",
-      "waiting": "対応が必要"
+      "waiting": "対応が必要",
+      "api": "API",
+      "client": "クライアント",
+      "clientConfig": "クライアント設定",
+      "noBot": "このタスクのボットは利用できません。",
+      "provider": "プロバイダー / アカウント"
     },
     "quotaSwitch": {
       "account": "アカウント / API プロバイダー",
@@ -28259,6 +28257,10 @@
       "waitingForReset": "リセット待ち",
       "worker": "ワーカー",
       "waitUnavailable": "このワーカーの自動再開を予約できませんでした。リセット時刻が分かったらチャットから有効にしてください。"
+    },
+    "sidebar": {
+      "activeWorkers": "実行中の作業チャット数：{{count}}",
+      "botWorking": "ボットが作業中です"
     }
   },
   "speechModelUpdate": {
@@ -28465,7 +28467,14 @@
     "manualSection": "手動",
     "toastFailedCount_other": "{{count}} 件の更新に失敗しました",
     "toastClose": "閉じる",
-    "queued": "キュー待ち"
+    "queued": "キュー待ち",
+    "behind": "レジストリに v{{version}} はまだありません。",
+    "checkFailed": "更新の確認に失敗しました",
+    "failedProduct": "{{product}} の更新に失敗しました",
+    "installedProduct": "{{product}} を v{{version}} に更新しました",
+    "restartNow": "今すぐ再起動",
+    "restartRequiredTitle": "再起動して CLI の更新を適用",
+    "updatedProduct": "{{product}} を更新しました"
   },
   "backgroundWorkerPaused": {
     "title": "クラッシュが繰り返されたため、一部のバックグラウンド処理を一時停止しました",
@@ -28500,7 +28509,10 @@
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
     "account": "アカウント",
-    "signIn": "サインイン"
+    "signIn": "サインイン",
+    "updates": {
+      "restartNow": "再起動してインストール"
+    }
   },
   "chats": {
     "delete": {
@@ -28581,5 +28593,34 @@
     "drafts": "下書きで置換",
     "replaceError": "未保存のファイルを確認し、検索範囲を絞ってください。",
     "diffLimit": "バイナリまたは大きな差分"
+  },
+  "agentEnvironment": {
+    "fixCancelled": "管理者の承認がキャンセルされました。保存済みの設定を確認してから再試行してください。"
+  },
+  "conversationPanel": {
+    "dispatches": "24 件のサブセッションを割り当てました。",
+    "hide": "会話を非表示",
+    "message": "{{bot}} にメッセージを送信…",
+    "sample": "狭いパネルでもメインの会話は読みやすく表示されます。",
+    "title": "エージェントの会話"
+  },
+  "slides": {
+    "back": "内蔵プレビューに戻る",
+    "builtin": "内蔵プレビュー",
+    "convert": "LibreOffice で PDF に変換中…",
+    "empty": "表示できるスライドがありません。",
+    "failed": "PDF 変換に失敗しました",
+    "in": "拡大",
+    "large": "64 MB を超えるため既定のアプリで開いてください。",
+    "legacy": "LibreOffice をインストールするか、既定のアプリで .ppt を開いてください。",
+    "next": "次のスライド",
+    "out": "縮小",
+    "parse": "PPTX を読み込み中…",
+    "parseFailed": "PPTX を解析できません",
+    "pdf": "高精細 PDF",
+    "prev": "前のスライド",
+    "read": "プレゼンテーションを読み込めません。",
+    "reset": "ズームをリセット",
+    "unknown": "不明なエラー"
   }
 }

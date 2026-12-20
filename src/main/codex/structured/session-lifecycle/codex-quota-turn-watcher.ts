@@ -10,7 +10,7 @@ export type CodexQuotaTurnEventAction = { pause: boolean; checkGoal: boolean }
 
 /** Keeps an active turn's quota fresh so a multi-step run cannot drain the reserve unnoticed. */
 export class CodexQuotaTurnWatcher {
-  private readonly timers = new WeakMap<CodexSession, ReturnType<typeof setInterval>>()
+  private readonly timers = new WeakMap<CodexSession, ReturnType<typeof setTimeout>>()
 
   constructor(
     private readonly sessions: ReadonlyMap<string, CodexSession>,
@@ -37,7 +37,7 @@ export class CodexQuotaTurnWatcher {
       const reserve = reserveFor()
       this.watch(id, session, reserve)
       // Refresh between multi-step tool calls even when no quota notification arrived.
-      this.refresh(id, reserve)
+      void this.refresh(id, reserve)
       return { pause: true, checkGoal: false }
     }
     return { pause: false, checkGoal: false }
@@ -47,7 +47,16 @@ export class CodexQuotaTurnWatcher {
     if (!reserve || session.ended || this.timers.has(session)) {
       return
     }
-    const timer = setInterval(() => {
+    this.schedule(id, session, reserve, QUOTA_WATCH_INTERVAL_MS)
+  }
+
+  private schedule(
+    id: string,
+    session: CodexSession,
+    reserve: CodexQuotaReserve,
+    delay: number
+  ): void {
+    const timer = setTimeout(async () => {
       if (this.sessions.get(id) !== session || session.ended) {
         this.unwatch(session)
         return
@@ -56,8 +65,16 @@ export class CodexQuotaTurnWatcher {
         this.unwatch(session)
         return
       }
-      this.refresh(id, reserve)
-    }, QUOTA_WATCH_INTERVAL_MS)
+      const ok = await this.refresh(id, reserve)
+      if (this.timers.get(session) === timer) {
+        this.schedule(
+          id,
+          session,
+          reserve,
+          ok ? QUOTA_WATCH_INTERVAL_MS : Math.min(delay * 2, 30000)
+        )
+      }
+    }, delay)
     timer.unref?.()
     this.timers.set(session, timer)
   }
@@ -67,17 +84,21 @@ export class CodexQuotaTurnWatcher {
     if (!timer) {
       return
     }
-    clearInterval(timer)
+    clearTimeout(timer)
     this.timers.delete(session)
   }
 
-  private refresh(id: string, reserve: CodexQuotaReserve | undefined): void {
-    void reserve?.checkNow(QUOTA_WATCH_REFRESH_MIN_MS).catch((error: unknown) =>
+  private async refresh(id: string, reserve: CodexQuotaReserve | undefined): Promise<boolean> {
+    try {
+      await reserve?.checkNow(QUOTA_WATCH_REFRESH_MIN_MS)
+      return true
+    } catch (error) {
       this.logger?.warn('Codex quota refresh during turn failed', {
         scope: 'quota-protection',
         sessionId: id,
         error
       })
-    )
+      return false
+    }
   }
 }

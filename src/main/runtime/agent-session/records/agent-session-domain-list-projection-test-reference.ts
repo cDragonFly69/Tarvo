@@ -16,7 +16,7 @@ import {
   parseListCursor,
   projectRow,
   tableExists
-} from './agent-session-domain-list-row-projection'
+} from './agent-session-domain-list-row-projection-test-reference'
 
 export * from './agent-session-domain-list-types'
 

@@ -140,7 +140,7 @@ export function AgentCliUpdateToast({
               </Button>
             ) : view === 'done' && restartRequired && onRestart ? (
               <Button type="button" size="sm" onClick={onRestart}>
-                {t('agentCliUpdate.restartNow', '立即重启')}
+                {t('agentCliUpdate.restartNow', 'Restart now')}
               </Button>
             ) : null}
             {view !== 'done' || restartRequired ? (

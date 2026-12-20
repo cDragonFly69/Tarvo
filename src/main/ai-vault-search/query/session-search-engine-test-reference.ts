@@ -44,11 +44,11 @@ import {
   SessionSearchRetrieval,
   type RetrievalScope,
   type Retrieved
-} from './session-search-retrieval'
-import { sessionRowFilter } from './session-search-row-filter'
+} from './session-search-retrieval-test-reference'
+import { sessionRowFilter } from './session-search-row-filter-test-reference'
 import { ensureSessionSearchQuerySchema } from '../storage/session-search-query-schema'
-import { EMPTY_SNIPPET, sessionSearchSnippet } from './session-search-snippet'
-import { sessionSourcePresence } from './session-search-source-presence'
+import { EMPTY_SNIPPET, sessionSearchSnippet } from './session-search-snippet-test-reference'
+import { sessionSourcePresence } from './session-search-source-presence-test-reference'
 
 /** Candidate-limit tuning and measurements: docs/reference/agent-session-search-query-tuning.md. */
 export const SESSION_SEARCH_CANDIDATE_LIMIT_DEFAULT = 600

@@ -78,10 +78,18 @@ export function useStartupInputPriorityHold(
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['inert', 'disabled', 'contenteditable', 'aria-hidden']
+      attributeFilter: [
+        'inert',
+        'disabled',
+        'contenteditable',
+        'aria-hidden',
+        'hidden',
+        'class',
+        'style'
+      ]
     })
     document.addEventListener('focusin', check, true)
-    const interval = window.setInterval(check, 50)
+    window.addEventListener('resize', scheduleCheck)
     const remainingMs = Math.max(
       0,
       STARTUP_INPUT_PRIORITY_FALLBACK_MS - (Date.now() - holdStartedAt)
@@ -92,7 +100,7 @@ export function useStartupInputPriorityHold(
       cancelScheduledCheck()
       observer.disconnect()
       document.removeEventListener('focusin', check, true)
-      window.clearInterval(interval)
+      window.removeEventListener('resize', scheduleCheck)
       window.clearTimeout(fallback)
     }
   }, [gateOpen, held])

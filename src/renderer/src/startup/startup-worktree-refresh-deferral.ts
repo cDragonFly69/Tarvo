@@ -1,3 +1,7 @@
+import {
+  selectWorktreesByRepo,
+  selectDetectedWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
@@ -18,8 +22,10 @@ export function canHydrateSessionBeforeWorktreeRefresh(
     return false
   }
   const repoIds = new Set(state.repos.map((repo) => repo.id))
+  const worktrees = selectWorktreesByRepo(state)
+  const detected = selectDetectedWorktreesByRepo(state)
   const loadedWorktreeIds = new Set(
-    Object.values(state.worktreesByRepo).flatMap((worktrees) => worktrees.map((wt) => wt.id))
+    Object.values(worktrees).flatMap((worktrees) => worktrees.map((wt) => wt.id))
   )
   const persistedWorktreeIds = collectPersistedWorktreeIdsForSessionHydration(session)
   if (
@@ -36,8 +42,8 @@ export function canHydrateSessionBeforeWorktreeRefresh(
     if (!repoIds.has(repoId)) {
       continue
     }
-    const loadedWorktrees = state.worktreesByRepo[repoId] ?? []
-    const authority = state.detectedWorktreesByRepo?.[repoId]?.authoritative
+    const loadedWorktrees = worktrees[repoId] ?? []
+    const authority = detected?.[repoId]?.authoritative
     // Once a scan is authoritative, an absent persisted id could be a deleted worktree; wait for refresh.
     if ((loadedWorktrees.length > 0 && authority !== false) || authority === true) {
       return false

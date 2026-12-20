@@ -4,7 +4,7 @@ import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
@@ -186,7 +186,7 @@ function EmptyAccounts(): React.JSX.Element {
       data-sidebar-account-empty=""
       className="shrink-0 rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
     >
-      {t('sidebar.accountSwitcher.empty', '暂无可用账号，请在设置中添加或登录账号。')}
+      {t('sidebar.accountSwitcher.empty', 'Add an account or sign in from Settings.')}
     </div>
   )
 }
@@ -198,7 +198,7 @@ function AccountList(
   }
 ): React.JSX.Element {
   const t = useTranslate()
-  const locale = useIntlLocale()
+
   const { available, exhausted } = groupAccountsByWeeklyQuota(props.providerAccounts)
 
   const renderAccountCard = ({
@@ -288,11 +288,9 @@ function AccountList(
                 data-low-quota-badge=""
                 className="text-[11px] font-medium tabular-nums text-destructive"
               >
-                {t(
-                  'sidebar.accountSwitcher.lowQuotaRemaining',
-                  locale.startsWith('zh') ? '剩余 {{percent}}%' : '{{percent}}% left',
-                  { percent: primaryRemainingPercent }
-                )}
+                {t('sidebar.accountSwitcher.lowQuotaRemaining', '{{percent}}% left', {
+                  percent: primaryRemainingPercent
+                })}
               </span>
             ) : null}
             {entry.isActive ? (

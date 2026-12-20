@@ -147,7 +147,7 @@ export function AgentEnvironmentPanel({
               <p className="text-sm text-status-warning-text wrap-anywhere">
                 {error.includes('authorization was cancelled')
                   ? t(
-                      'muyu.environmentCheck.fixCancelled',
+                      'agentEnvironment.fixCancelled',
                       'Administrator approval was cancelled. Check saved settings before retrying.'
                     )
                   : error}

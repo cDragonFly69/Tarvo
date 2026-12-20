@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@tavro/process-host'
 import { access, mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
@@ -29,20 +29,23 @@ async function isExecutable(filePath: string): Promise<boolean> {
   }
 }
 
-function execFileAsync(
+async function execFileAsync(
   command: string,
   args: string[],
   timeoutMs: number
 ): Promise<{ stdout: string; stderr: string }> {
-  return new Promise((resolve, reject) => {
-    execFile(command, args, { timeout: timeoutMs, windowsHide: true }, (error, stdout, stderr) => {
-      if (error) {
-        reject(error)
-        return
-      }
-      resolve({ stdout: String(stdout ?? ''), stderr: String(stderr ?? '') })
-    })
+  const result = await runProcess({
+    program: command,
+    args,
+    timeoutMs,
+    maxOutputBytes: 1024 * 1024
   })
+  if (result.timedOut || result.code !== 0 || result.signal) {
+    throw new Error(
+      result.stderr || (result.timedOut ? 'Office conversion timed out' : 'Office command failed')
+    )
+  }
+  return result
 }
 
 async function resolveSofficeBinary(): Promise<string | null> {

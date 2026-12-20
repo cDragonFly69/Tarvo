@@ -30,10 +30,10 @@ const LANGUAGE_COLOR_CLASS: Record<KnownFileLanguage, string> = {
 }
 
 function MonoGlyph({
-  text,
+  symbol,
   compact = false
 }: {
-  text: string
+  symbol: string
   compact?: boolean
 }): React.JSX.Element {
   return (
@@ -48,7 +48,7 @@ function MonoGlyph({
         fontFamily="ui-sans-serif, system-ui, sans-serif"
         letterSpacing="-0.3"
       >
-        {text}
+        {symbol}
       </text>
     </svg>
   )
@@ -162,31 +162,31 @@ function BrandGlyph({ language }: { language: KnownFileLanguage }): React.JSX.El
         </svg>
       )
     case 'go':
-      return <MonoGlyph text="GO" compact />
+      return <MonoGlyph symbol="GO" compact />
     case 'rust':
-      return <MonoGlyph text="RS" compact />
+      return <MonoGlyph symbol="RS" compact />
     case 'java':
-      return <MonoGlyph text="J" />
+      return <MonoGlyph symbol="J" />
     case 'kotlin':
-      return <MonoGlyph text="K" />
+      return <MonoGlyph symbol="K" />
     case 'swift':
-      return <MonoGlyph text="SW" compact />
+      return <MonoGlyph symbol="SW" compact />
     case 'ruby':
-      return <MonoGlyph text="RB" compact />
+      return <MonoGlyph symbol="RB" compact />
     case 'php':
-      return <MonoGlyph text="PHP" compact />
+      return <MonoGlyph symbol="PHP" compact />
     case 'csharp':
-      return <MonoGlyph text="C#" compact />
+      return <MonoGlyph symbol="C#" compact />
     case 'c':
-      return <MonoGlyph text="C" />
+      return <MonoGlyph symbol="C" />
     case 'cpp':
-      return <MonoGlyph text="C++" compact />
+      return <MonoGlyph symbol="C++" compact />
     case 'sql':
-      return <MonoGlyph text="SQL" compact />
+      return <MonoGlyph symbol="SQL" compact />
     case 'yaml':
-      return <MonoGlyph text="YML" compact />
+      return <MonoGlyph symbol="YML" compact />
     case 'toml':
-      return <MonoGlyph text="T" />
+      return <MonoGlyph symbol="T" />
   }
 }
 

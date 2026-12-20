@@ -23,7 +23,7 @@ import {
   AGENT_SESSION_DOMAIN_LIST_MAX_LIMIT,
   type AgentSessionDomainListRow,
   type AgentSessionDomainListSuccess
-} from '../runtime/agent-session/records/agent-session-domain-list-projection'
+} from '../runtime/agent-session/records/agent-session-domain-list-types'
 
 /** Shared resident NDJSON process that pages once, then refreshes only through the changes cursor. */
 export class AgentSessionDomainResidentProjection {

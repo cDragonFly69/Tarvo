@@ -1,3 +1,4 @@
+// @protected-copy scope=file
 import { itemDetail, diagnosticText } from './environment-report-details'
 import { useState } from 'react'
 import { ClaudeReadinessCard } from './ClaudeReadinessCard'

@@ -9,7 +9,7 @@ import type {
   AgentSessionDomainListRequest,
   AgentSessionDomainListRow,
   AgentSessionDomainListSuccess
-} from '../runtime/agent-session/records/agent-session-domain-list-projection'
+} from '../runtime/agent-session/records/agent-session-domain-list-types'
 
 const SESSION_DOMAIN_CLIENT_TIMEOUT_MS = 5_000
 const SESSION_DOMAIN_CLIENT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024

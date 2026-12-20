@@ -266,7 +266,8 @@
       "anonymousOnly": "This anonymous request checks connectivity, not sign-in status or model access.",
       "routeUnconfirmed": "The check could not confirm that it uses the same network route as this agent. Review the route before changing system settings.",
       "routeUnavailable": "This agent’s network route is unavailable, so its network location could not be checked."
-    }
+    },
+    "fixCancelled": "Administrator approval was cancelled. Check saved settings before retrying."
   },
   "projectContext": {
     "evidence": {
@@ -577,7 +578,6 @@
     "effortModelNotListed": "This model is not in the selected provider’s catalog.",
     "noFast": "This model has no adjustable fast mode",
     "searchPlaceholder": "Search models, providers, or capabilities…",
-    "latestBadge": "Latest",
     "selectProvider": "Select Provider",
     "sourceCategories": "Provider categories",
     "sourceCategoryAccountsFull": "Signed-in & subscription accounts",
@@ -622,8 +622,7 @@
     "quotaModeWindowsShort": "5h / 7d",
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude",
-    "unverifiedAccount": "Codex has not confirmed which models this account can use.",
-    "selectedBadge": "Selected"
+    "unverifiedAccount": "Codex has not confirmed which models this account can use."
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -1019,7 +1018,6 @@
       "draft": "Draft"
     },
     "quickActions": {
-      "childBranchTag": "Child",
       "unpin": "Unpin",
       "pin": "Pin",
       "addAgent": "Add collaborator or branch",
@@ -1027,15 +1025,12 @@
       "joinWorkspaceDesc": "Share current code and branch",
       "childWorktree": "Try another approach in child branch",
       "childWorktreeDesc": "Isolated worktree, review and merge when ready",
-      "newIndependentTask": "Start independent task (draft)",
-      "newIndependentTaskDesc": "Creates branch and worktree on first send",
       "newMainSessionHeader": "New session in main directory",
-      "newIsolatedWorktree": "New isolated worktree...",
-      "currentWorkspaceChat": "New session in current workspace",
-      "currentWorkspaceChatDesc": "Share current code and branch"
+      "newIsolatedWorktree": "New isolated worktree..."
     },
     "nav": {
-      "newSession": "New session"
+      "newSession": "New session",
+      "tasks": "Tasks"
     },
     "toolbar": {
       "toolsMenu": "Tools & pages"
@@ -1044,27 +1039,23 @@
       "addShort": "Add account",
       "refreshShort": "Refresh",
       "title": "Switch Account",
-      "active": "Active",
       "addAccount": "Add {{provider}} Account",
       "weeklyExhausted": "Weekly exhausted",
       "weeklyExhaustedGroup": "Weekly quota exhausted ({{count}})",
       "lowQuotaBadge": "Low quota",
-      "settings": "Settings",
-      "settingsWithShortcut": "Settings ({{shortcut}})"
+      "empty": "Add an account or sign in from Settings.",
+      "lowQuotaRemaining": "{{percent}}% left"
     },
     "accountQuota": {
       "shortLabel": "5h",
-      "weeklyLabel": "Wk",
-      "monthlyLabel": "Mo"
+      "weeklyLabel": "Wk"
     },
     "accountMenu": {
-      "fallbackLabel": "Tavro account menu",
       "fallbackName": "Tavro",
       "checkUpdates": "Check for updates",
       "about": "About Tavro",
       "aboutTitle": "About Tavro",
       "aboutDescription": "Multi-agent workbench: local and remote workspaces, agent sessions, and account quotas.",
-      "settingsAccountTitle": "Tavro account sign-in",
       "preferences": "Preferences",
       "signInToTavro": "Sign in to Tavro",
       "notSignedInTitle": "Not signed in to Tavro",
@@ -1088,6 +1079,16 @@
       "hostFilterLabel": "Hosts",
       "allHosts": "All hosts",
       "hideSleeping": "Hide sleeping"
+    },
+    "sessions": {
+      "botHistoryBadge": "Bot history",
+      "showLess": "Show less",
+      "showMore": "Show more (+{{count}})"
+    },
+    "update": {
+      "collapse": "Hide update details",
+      "details": "View update details",
+      "downloadingPercent": "Downloading update ({{percent}}%)"
     }
   },
   "app": {
@@ -1541,24 +1542,11 @@
       "routeLocal": "Local port detected at {{address}} (not applied)",
       "routeDirect": "No proxy detected",
       "reachableLatency": "TCP port reachable · {{ms}} ms",
-      "modeLabel": "Connection mode",
-      "modeAuto": "Automatic",
-      "modeManual": "Manual proxy",
-      "modeAutoHint": "Automatically uses system proxy settings and inherited proxy environment variables.",
-      "modeManualHint": "Enter a corporate intranet or local proxy address. Applies to all coding agents and new terminals.",
-      "proxyUrlLabel": "Proxy address",
-      "proxyUrlPlaceholder": "http://proxy.corp.local:8080 or socks5://127.0.0.1:7890",
-      "proxyUrlHint": "Supports http, https, socks4, socks5, optional user:pass@ credentials, or bare host:port.",
       "fillDetected": "Use detected ({{address}})",
       "testButton": "Test",
       "applyButton": "Use proxy",
       "testReachable": "TCP port reachable at {{address}} ({{ms}} ms).",
       "testUnreachable": "{{address}} did not respond{{reason}}.",
-      "bypassLabel": "Direct hosts (bypass proxy)",
-      "bypassHint": "These hosts connect directly without going through the proxy (NO_PROXY).",
-      "bypassPlaceholder": "localhost, 127.0.0.1, *.corp.local",
-      "addBypass": "Add",
-      "removeBypass": "Remove {{host}}",
       "cliInstall": {
         "title": "Download CLI tools",
         "description": "Install agent CLIs inside Tavro. When a manual proxy is set above, the download and installer use it directly — no browser download page.",
@@ -7209,7 +7197,6 @@
             "3bbf140864": "MiniMax Usage",
             "remoteServerLabel": "Remote server",
             "grokUsageMenu": "Grok Usage",
-            "floatingTerminalNewActivity": "{{label}}, new activity",
             "4fba7dc1e7": "{{value0}} bal",
             "4025a6f62f": "Unlimited",
             "a95969101f": "{{value0}} credits",
@@ -8955,7 +8942,6 @@
           "keepDefaultBranchAria": "Keep the default branch visible while hiding sleeping workspaces"
         },
         "SidebarHeader": {
-          "92154beb7e": "New workspace",
           "addProject": "Add project",
           "expandAllProjects": "Expand all projects",
           "collapseAllProjects": "Collapse all projects"
@@ -8963,7 +8949,6 @@
         "SidebarNav": {
           "80611a8b10": "Search",
           "0c3395fd32": "Search worktrees and browser tabs",
-          "c86d83b5c3": "New",
           "1b5c41caee": "Tavro Mobile",
           "f323383e9a": "Automations",
           "e7ad3c540d": "Open Jira tasks",
@@ -8993,11 +8978,7 @@
           "a428c25998": "Settings",
           "2991a0106c": "Help"
         },
-        "SidebarToolbar": {
-          "87d0064026": "Workspace board moved to the bottom bar",
-          "a30e34eb5c": "Close workspace board",
-          "49f62c5665": "Workspace board"
-        },
+        "SidebarToolbar": {},
         "sidebarHostOptions": {
           "3e102f111c": "All hosts",
           "hosts": "Hosts",
@@ -9231,8 +9212,7 @@
           "hostVmSetupFailed": "Setup failed",
           "hostVmSuspended": "Suspended",
           "hostVmWaking": "Waking…",
-          "hostVmProvisioning": "Provisioning…",
-          "newAgentForProject": "New agent for {{value0}}"
+          "hostVmProvisioning": "Provisioning…"
         },
         "WorktreeMetaDialog": {
           "3db0a2a593": "Cancel",
@@ -10233,9 +10213,7 @@
           "6627e75c92": "Explain HTTP/1.1 compatibility",
           "e9506d3377": "HTTP/1.1 Compatibility",
           "8b7a8df299": "Low-level workarounds for support troubleshooting.",
-          "8d8d8ac599": "Compatibility",
-          "network": "Network",
-          "networkDescription": "App-level network routing for proxies and corporate environments."
+          "8d8d8ac599": "Compatibility"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "Not installed",
@@ -10269,7 +10247,6 @@
           "retryDetection": "Retry",
           "02e0143be5": "Installed",
           "f9f127d664": "Override the binary path or name, and edit the default launch arguments or environment for this agent.",
-          "f95b5c79b8": "Install",
           "fe4d630c94": "Docs",
           "5200dac9da": "Reset",
           "2e45ca29b6": "Command",
@@ -11622,12 +11599,6 @@
           "acc7bbdefd": "Press ESC again to exit settings",
           "43b68e10f0": "You have unsaved AI settings. Leaving will discard them.",
           "17bdee4ff1": "Discard unsaved AI settings?",
-          "084d8fac5b": "Privacy & Security",
-          "23931df7e8": "Remote Hosts",
-          "8bd117d669": "Interface",
-          "e1578cd4bc": "Workflows",
-          "9abb9be3bc": "Set Up",
-          "23c6874fdf": "AI Capabilities",
           "65358016ea": "Discard",
           "devDescription": "Dev-only tools for exercising UI states.",
           "linearTitle": "Linear",
@@ -11665,11 +11636,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "Projects",
           "dbceaa8840": "Search settings",
-          "60f8a673a7": "Back to app",
-          "6503182299": "Onboarding checklist",
-          "82db1b7de4": "Onboarding checklist, {{value0}} of {{value1}} done. Show setup guide.",
-          "df38d612b7": "No projects added yet.",
-          "progressComplete": "{{value0}}/{{value1}} complete"
+          "df38d612b7": "No projects added yet."
         },
         "ShortcutFilterRail": {
           "28b63545bf": "Status",
@@ -18003,7 +17970,6 @@
         "AgentStep": {
           "e6a369bd04": "Popular agents",
           "d7b3ef168b": "Detected on your system",
-          "9c163bb0e0": "Install instructions",
           "1eee1c7bd8": "No agents detected on your PATH. Pick one to install later, or continue with a blank terminal.",
           "hideAgents": "Hide agents",
           "yoloModeLabel": "Yolo mode",
@@ -22628,7 +22594,9 @@
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
         "attachmentsExpired": "{{names}} expired.",
-        "codexOfficialClientRequired": "This account only supports official Codex clients (HTTP 403). Choose another provider in this chat or use the official Codex client."
+        "codexOfficialClientRequired": "This account only supports official Codex clients (HTTP 403). Choose another provider in this chat or use the official Codex client.",
+        "usageReserveHeadline": "{{agent}} quota protection active (≤ 1% left)",
+        "usageReserveSubtext": "Resume after reset or switch accounts"
       },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
@@ -22929,7 +22897,6 @@
         "skillPillLabel": "Skill: {{name}}",
         "filePillLabel": "File: {{name}}",
         "agentPillLabel": "Agent: {{name}}",
-        "workerMentionPill": "Worker {{name}}",
         "workerMentionPillLabel": "Mentioned worker: {{name}}",
         "backToBots": "Back to bots",
         "botChats": "Chats",
@@ -23907,7 +23874,9 @@
         "statusCanContinueNowAuto": "{{agent}} can continue now. Tavro will continue this chat at {{time}}.",
         "statusCanContinueNow": "{{agent}} can continue now.",
         "titleCanContinueNow": "{{agent}} can continue now",
-        "turnOnAutoContinue": "Auto-continue on reset"
+        "turnOnAutoContinue": "Auto-continue on reset",
+        "nextSessionLaunchFailed": "Could not start a new session with prior memory. Try again.",
+        "taskTerminatedNextSessionToast": "Task stopped. Your next message will start a new session with the previous context."
       },
       "usageRecovery": {
         "autoStopped": "Automatic continuation stopped. Check the last response before continuing manually.",
@@ -26696,7 +26665,8 @@
     "unassigned": "Unassigned",
     "copy": "Copy",
     "delete": "Delete",
-    "close": "Close"
+    "close": "Close",
+    "clear": "Clear"
   },
   "terminal": {
     "recentImages": {
@@ -26995,8 +26965,6 @@
       "description": "Chats and agy in the terminal share agy's Google accounts. Chats can sign in with a Gemini API key or gcloud instead.",
       "descriptionWindows": "Chats and agy in the terminal share agy's Google accounts. Switching applies to the host default agy credential. Chats can sign in with a Gemini API key or gcloud instead.",
       "signInGoogle": "Sign in with Google",
-      "addAccount": "Add account",
-      "addAccountInApp": "Sign in to another Google account. Both stay saved here to switch between.",
       "chatCancelSignIn": "Cancel sign-in",
       "chatCopied": "Copied",
       "chatCopySignInLink": "Copy the sign-in link",
@@ -27004,7 +26972,8 @@
       "chatOtherWindow": "Sign-in is in progress in another window.",
       "chatPageDidntOpen": "Page didn't open?",
       "chatPasteCode": "Paste the code",
-      "chatPasteCodeLabel": "The code Google shows after you sign in, or that page's address"
+      "chatPasteCodeLabel": "The code Google shows after you sign in, or that page's address",
+      "addGoogleAccount": "Add Google Account"
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -28589,7 +28558,6 @@
     "promptPlaceholderFilesOnly": "Add a prompt (optional): @ for files",
     "agentNotInstalled": "{{agent}} isn't installed on this machine.",
     "agentNotInstalledOnHost": "{{agent}} isn't installed on this host.",
-    "installAgent": "Install {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agents",
     "noChat": "No chat for {{agent}}",
@@ -29162,14 +29130,18 @@
       "triggerLabel": "Dispatched sessions",
       "viewSubsession": "View session",
       "workers_one": "Workers {{count}}",
-      "workers_other": "Workers {{count}}"
+      "workers_other": "Workers {{count}}",
+      "more": "Show {{count}} more",
+      "attention": "{{count}} awaiting approval",
+      "workers": "Workers {{count}}"
     },
     "needsYou": {
       "bannerLabel": "Needs you",
       "all_one": "All {{count}}",
       "all_other": "All {{count}}",
       "respondNow": "Respond now",
-      "request": "A request needs your approval"
+      "request": "A request needs your approval",
+      "all": "All {{count}}"
     },
     "configurationRepair": "This bot is paused because its model selection or working hours could not be read. Save those settings again, then enable the bot.",
     "modelSource": {
@@ -29389,8 +29361,7 @@
       "summary": "{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working",
       "new": "New bot or group",
       "expandAll": "Expand all bots",
-      "collapseAll": "Collapse all bots",
-      "summaryShort": "{{attention}} need you · {{working}} working"
+      "collapseAll": "Collapse all bots"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",
@@ -29634,8 +29605,6 @@
       "showFewer": "Show fewer",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents",
-      "hideBotWorkspaces": "Hide bot workspaces",
-      "hideBotWorkspacesAria": "List a bot's workspaces, made or taken over, only under the bot, not in their project",
       "madeBy": "Made by {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Move to Project",
@@ -32065,7 +32034,8 @@
         "snoozedBare": "snoozed this",
         "unsnoozed": "unsnoozed this",
         "snoozeEnded": "Back from snooze early",
-        "waitingOn": "Waiting on"
+        "waitingOn": "Waiting on",
+        "setupGroup": "Startup and status updates · {{count}}"
       },
       "cancel": {
         "confirmMany": "Cancel {{count}}",
@@ -32209,7 +32179,6 @@
         "links": "Links",
         "showLess": "Show less",
         "showMore": "Show more",
-        "subWhere": "Item {{number}} · {{chat}}",
         "showEarlier": "Show earlier",
         "next": "Next item",
         "previous": "Previous item",
@@ -32268,7 +32237,8 @@
         "placeholder": "Waiting on",
         "keep": "Cancel",
         "confirm": "Set Waiting"
-      }
+      },
+      "duration": "{{count}} min"
     },
     "search": {
       "open": "Search bots",
@@ -32522,7 +32492,12 @@
       "remaining": "Remaining: {{quota}}",
       "resetsIn": "Resets in {{time}}",
       "running": "Running",
-      "waiting": "Needs you"
+      "waiting": "Needs you",
+      "api": "API",
+      "client": "Client",
+      "clientConfig": "Client configuration",
+      "noBot": "The bot for this task is unavailable.",
+      "provider": "Provider / account"
     },
     "quotaSwitch": {
       "account": "Account / API provider",
@@ -32548,6 +32523,10 @@
       "waitingForReset": "Waiting for reset",
       "worker": "Worker",
       "waitUnavailable": "Auto-continue could not be scheduled for this worker. Enable it from the chat when its reset time is known."
+    },
+    "sidebar": {
+      "activeWorkers": "Active worker chats: {{count}}",
+      "botWorking": "Bot is working"
     }
   },
   "plugins": {
@@ -32910,7 +32889,14 @@
     "stageChecking": "Checking",
     "stageDownloading": "Downloading",
     "stageVerifying": "Verifying",
-    "stageInstalling": "Installing"
+    "stageInstalling": "Installing",
+    "behind": "The registry does not yet have v{{version}}.",
+    "checkFailed": "Update check failed",
+    "failedProduct": "Could not update {{product}}",
+    "installedProduct": "Updated {{product}} to v{{version}}",
+    "restartNow": "Restart now",
+    "restartRequiredTitle": "Restart to apply CLI updates",
+    "updatedProduct": "Updated {{product}}"
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",
@@ -32959,7 +32945,8 @@
       "availableHint": "点击下载并自动安装重启",
       "installFailed": "自动安装更新失败，请点击重试",
       "downloadFailed": "开始下载更新失败",
-      "upToDate": "当前已是最新版本"
+      "upToDate": "当前已是最新版本",
+      "restartNow": "Restart to install"
     }
   },
   "chats": {
@@ -33179,7 +33166,6 @@
         "ipStabilityUnavailable": "Consecutive connection sampling could not read the exit IP. Check the proxy connection and try again."
       },
       "modal": {
-        "startupDescription": "Startup pre-check (nothing calls the backend before you confirm). Enter once every item is free of mainland China signals and the checks pass.",
         "enterMuyu": "Enter",
         "continueAnyway": "Continue anyway",
         "skipNextLaunch": "Do not check on next launch",
@@ -33201,5 +33187,31 @@
       "restoreFailed": "Could not restore {{item}}. The backup is kept so you can retry.",
       "restoreFailedGeneric": "Could not restore the original configuration: {{message}}"
     }
+  },
+  "conversationPanel": {
+    "dispatches": "24 sub-sessions dispatched.",
+    "hide": "Hide conversations",
+    "message": "Message {{bot}}…",
+    "sample": "Main chat stays readable in a narrow panel.",
+    "title": "Agent conversations"
+  },
+  "slides": {
+    "back": "Back to built-in preview",
+    "builtin": "Built-in preview",
+    "convert": "Converting to PDF with LibreOffice…",
+    "empty": "No slides to display.",
+    "failed": "PDF conversion failed",
+    "in": "Zoom in",
+    "large": "File exceeds the 64 MB preview limit. Open it in the default app.",
+    "legacy": "Install LibreOffice or open this .ppt in the default app.",
+    "next": "Next slide",
+    "out": "Zoom out",
+    "parse": "Reading PPTX slides…",
+    "parseFailed": "Cannot parse PPTX",
+    "pdf": "High-fidelity PDF",
+    "prev": "Previous slide",
+    "read": "Cannot read the presentation.",
+    "reset": "Reset zoom",
+    "unknown": "Unknown error"
   }
 }

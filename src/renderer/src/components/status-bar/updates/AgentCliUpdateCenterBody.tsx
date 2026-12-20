@@ -143,7 +143,7 @@ export function AgentCliUpdateCenterBody(props: {
         >
           <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span className="min-w-0 break-words">
-            {t('agentCliUpdate.checkFailed', '检查更新失败')} · {props.checkError}
+            {t('agentCliUpdate.checkFailed', 'Update check failed')} · {props.checkError}
           </span>
         </div>
       ) : null}
@@ -199,7 +199,7 @@ export function AgentCliUpdateCenterBody(props: {
                   className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/12 px-2 py-0.5 text-3xs font-medium text-destructive"
                 >
                   <AlertCircle className="size-3" aria-hidden />
-                  {t('agentCliUpdate.checkFailed', '检查更新失败')}
+                  {t('agentCliUpdate.checkFailed', 'Update check failed')}
                 </span>
               ) : props.updateStatus.state === 'downloading' ? (
                 <span className="inline-flex items-center gap-1 text-2xs font-medium text-primary tabular-nums">
@@ -215,7 +215,7 @@ export function AgentCliUpdateCenterBody(props: {
                 >
                   {t(
                     'auto.components.status.bar.updates.AgentCliUpdateCenterBody.16b11dd16b',
-                    'Restart to update'
+                    'Restart to install'
                   )}
                 </Button>
               ) : (
@@ -249,7 +249,7 @@ export function AgentCliUpdateCenterBody(props: {
           <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2">
             <div className="min-w-0 flex-1">
               <div className="truncate text-xs font-medium text-foreground">
-                {t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')}
+                {t('agentCliUpdate.restartRequiredTitle', 'Restart to apply CLI updates')}
               </div>
               <div className="truncate text-2xs text-muted-foreground">
                 {props.restartRequiredAgents
@@ -258,7 +258,7 @@ export function AgentCliUpdateCenterBody(props: {
               </div>
             </div>
             <Button type="button" variant="default" size="xs" onClick={props.onRestartApp}>
-              {t('agentCliUpdate.restartNow', '立即重启')}
+              {t('agentCliUpdate.restartNow', 'Restart now')}
             </Button>
           </div>
         ) : null}

@@ -81,11 +81,7 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
   const setAgentSetup = async (setup: BotAgentSetup) => {
     setSaving(true)
     setSyncError(undefined)
-    try {
-      await save(setup)
-    } finally {
-      setSaving(false)
-    }
+    await save(setup).finally(() => setSaving(false))
   }
   return (
     <SettingsInsetGroup>

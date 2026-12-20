@@ -3,8 +3,10 @@ import type {
   AiVaultSearchResponse,
   AiVaultSearchStatus
 } from '../../shared/ai-vault/search/ai-vault-search-types'
-import type { SessionSearchEngine } from './query/session-search-engine'
-import type { SessionSearchResponse } from './query/session-search-engine-types'
+import type {
+  SessionSearchResponse,
+  SessionSearchRequest
+} from './query/session-search-engine-types'
 import type { SessionSearchIndexer } from './indexing/session-search-indexer'
 import { SessionSearchCursorError } from './query/session-search-page-cursor'
 
@@ -93,7 +95,7 @@ export function createSessionSearchService({
   engine,
   indexer
 }: {
-  engine: SessionSearchEngine
+  engine: { generation(): number; search(request: SessionSearchRequest): SessionSearchResponse }
   indexer: Pick<SessionSearchIndexer, 'status' | 'reconcile'>
 }): SessionSearchService {
   return {

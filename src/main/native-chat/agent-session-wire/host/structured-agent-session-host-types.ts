@@ -66,7 +66,7 @@ import type { StructuredAgentSessionStartupLimits } from '../startup/structured-
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentSessionSwitchResult } from '../../../../shared/agent-session/requests/agent-session-switch-execution'
 import type { StructuredAgentSessionTurnContext } from '../structured-agent-session-turn-context'
-import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-projection'
+import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-types'
 
 export type StructuredAgentSessionCaller = {
   callerKey: string

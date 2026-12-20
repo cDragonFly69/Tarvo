@@ -9,7 +9,6 @@ import {
   type StartupInputSnapshot
 } from './startup-time-to-type-readiness'
 
-const PROBE_INTERVAL_MS = 50
 const PROBE_TIMEOUT_MS = 30_000
 const LONG_TASK_REPORT_LIMIT = 5
 
@@ -73,7 +72,7 @@ export function useStartupTimeToTypeMetrics(): void {
       observer.disconnect()
       unsubscribeStore()
       document.removeEventListener('focusin', check, true)
-      window.clearInterval(interval)
+      window.removeEventListener('resize', check)
       window.clearTimeout(timeout)
       longTasks.dispose()
     }
@@ -121,11 +120,19 @@ export function useStartupTimeToTypeMetrics(): void {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['inert', 'disabled', 'contenteditable', 'aria-hidden']
+      attributeFilter: [
+        'inert',
+        'disabled',
+        'contenteditable',
+        'aria-hidden',
+        'hidden',
+        'class',
+        'style'
+      ]
     })
     const unsubscribeStore = useAppStore.subscribe(check)
     document.addEventListener('focusin', check, true)
-    const interval = window.setInterval(check, PROBE_INTERVAL_MS)
+    window.addEventListener('resize', check)
     const timeout = window.setTimeout(() => {
       flushLongTasks()
       logRendererStartupDiagnostic('startup-metrics-timeout', {

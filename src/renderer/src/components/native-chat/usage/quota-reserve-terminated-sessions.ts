@@ -1,6 +1,6 @@
-import { useMemo, useRef, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { launchAgentSessionContinuation } from '@/lib/agent-session/launch/continuation/launch-agent-session-continuation'
@@ -18,7 +18,7 @@ const MAX_STORED_ENTRIES = 200
 
 const terminatedBySession = new Map<string, string>()
 const listeners = new Set<() => void>()
-let revision = 0
+
 let hydrated = false
 
 function hydrateOnce(): void {
@@ -60,7 +60,6 @@ function persist(): void {
 }
 
 function notify(): void {
-  revision += 1
   for (const listener of listeners) {
     listener()
   }
@@ -69,10 +68,6 @@ function notify(): void {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
-}
-
-function getRevision(): number {
-  return revision
 }
 
 export function markQuotaReserveSessionTerminated(sessionId: string, turnKey: string): void {
@@ -115,8 +110,8 @@ export function useQuotaReserveSessionTerminated(
   sessionId: string,
   currentTurnKey: string | null
 ): boolean {
-  useSyncExternalStore(subscribe, getRevision, getRevision)
-  return isQuotaReserveSessionTerminated(sessionId, currentTurnKey)
+  const snapshot = () => isQuotaReserveSessionTerminated(sessionId, currentTurnKey)
+  return useSyncExternalStore(subscribe, snapshot, snapshot)
 }
 
 export function buildTerminatedSessionFollowUpPrompt(
@@ -148,7 +143,10 @@ export function useQuotaReserveTerminatedSendTransport(
   const { epoch, messages } = session
   const launchingRef = useRef(false)
   const latestRef = useRef({ pane, directory, epoch, messages })
-  latestRef.current = { pane, directory, epoch, messages }
+  const t = useTranslate()
+  useLayoutEffect(() => {
+    latestRef.current = { pane, directory, epoch, messages }
+  }, [pane, directory, epoch, messages])
 
   return useMemo((): NativeChatStructuredComposerTransport => {
     if (!terminated || !directory || !isTuiAgent(pane.agent)) {
@@ -215,7 +213,7 @@ export function useQuotaReserveTerminatedSendTransport(
             request?.onSettled?.(launched ? 'recorded' : 'returned')
             if (!launched) {
               toast.error(
-                translate(
+                t(
                   'components.native-chat.usageLimitActions.nextSessionLaunchFailed',
                   'Could not start a new session with prior memory. Try again.'
                 )
@@ -224,17 +222,17 @@ export function useQuotaReserveTerminatedSendTransport(
           } catch {
             request?.onSettled?.('returned')
             toast.error(
-              translate(
+              t(
                 'components.native-chat.usageLimitActions.nextSessionLaunchFailed',
                 'Could not start a new session with prior memory. Try again.'
               )
             )
-          } finally {
-            launchingRef.current = false
           }
-        })()
+        })().finally(() => {
+          launchingRef.current = false
+        })
         return true
       }
     }
-  }, [terminated, transport, directory, pane.agent])
+  }, [terminated, transport, directory, pane.agent, t])
 }

@@ -1,3 +1,4 @@
+import { noticeToneClass } from './native-chat-notice-tone'
 import { BotNoticeText } from '@/components/bots/dispatches/BotErrorDisclosure'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
@@ -25,8 +26,7 @@ import {
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   NATIVE_CHAT_NOTICE_COPY,
-  nativeChatNoticeLook,
-  type NativeChatNoticeTone
+  nativeChatNoticeLook
 } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { useNativeChatTavroStopView } from './native-chat-tavro-stop-context'
 import { NativeChatCodexProviderChoice } from './NativeChatCodexProviderChoice'
@@ -90,12 +90,6 @@ const HOST_STATUS_WORDS: Record<AgentSessionHostStatusPresentation, () => string
 const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   soul: () => translate('components.native-chat.botContext.soul', BOT_CONTEXT_NOTE_COPY.soul),
   memory: () => translate('components.native-chat.botContext.memory', BOT_CONTEXT_NOTE_COPY.memory)
-}
-
-const TONE_CLASS: Record<NativeChatNoticeTone, string> = {
-  warning: 'text-chat-warning',
-  error: 'text-destructive',
-  notice: 'text-chat-foreground-faint'
 }
 
 export function NativeChatNoticeRow({
@@ -240,7 +234,10 @@ export function NativeChatNoticeRow({
             )
     const payload = block.providerFrame?.payload
     return (
-      <Details.NativeChatDetailsDisclosure summary={summary} bodyClassName={TONE_CLASS[look.tone]}>
+      <Details.NativeChatDetailsDisclosure
+        summary={summary}
+        bodyClassName={noticeToneClass(look.tone)}
+      >
         {block.text}
         {payload ? '\n\n' : ''}
         {payload?.truncated
@@ -366,7 +363,7 @@ export function NativeChatNoticeRow({
       className={cn(
         'space-y-2 text-sm text-chat-foreground',
         Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',
-        tone && TONE_CLASS[resolved ? 'notice' : tone]
+        tone && noticeToneClass(resolved ? 'notice' : tone)
       )}
     >
       <div className="flex items-start gap-2">

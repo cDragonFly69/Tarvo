@@ -1,7 +1,7 @@
 import type SyncDatabase from '../../sqlite/sync-database'
 import type { SessionSearchScope } from './session-search-engine-types'
 import { orExpression, planSessionSearchQuery, quoteFtsTerm } from './session-search-query-planner'
-import { SessionSearchPostings } from './session-search-postings'
+import { SessionSearchPostings } from './session-search-postings-test-reference'
 
 const MIN_TERM_LENGTH = 4
 const MAX_TERM_LENGTH = 40

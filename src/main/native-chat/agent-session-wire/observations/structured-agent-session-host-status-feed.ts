@@ -18,7 +18,7 @@ import { structuredAgentSessionConversationFence } from '../host/structured-agen
 import type { StructuredAgentSessionConversationNaming } from '../host/structured-agent-session-host-types'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
-import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-projection'
+import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-types'
 
 /** Resolve deps lazily because field initializers run before host constructor assignments. */
 export function createStructuredAgentSessionHostStatusFeed(args: {

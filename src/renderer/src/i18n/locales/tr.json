@@ -138,7 +138,6 @@
         "ipStabilityUnavailable": "Ayarları kontrol edip yeniden deneyin."
       },
       "modal": {
-        "startupDescription": "Ağ · Konum hizmetleri · Saat dilimi · Bölge · Sistem dili · Yapay zekâ bağlantısı",
         "enterMuyu": "Gir",
         "continueAnyway": "Yine de devam et",
         "skipNextLaunch": "Sonraki açılışta atla",
@@ -247,7 +246,9 @@
     },
     "accountSwitcher": {
       "addShort": "Hesap ekle",
-      "refreshShort": "Yenile"
+      "refreshShort": "Yenile",
+      "empty": "Ayarlardan hesap ekleyin veya oturum açın.",
+      "lowQuotaRemaining": "Kalan %{{percent}}"
     },
     "worktreeCardsIntroNotice": {
       "title": "Yeni kartları deneyin",
@@ -500,6 +501,19 @@
       "hostFilterLabel": "Host'lar",
       "allHosts": "Tüm host'lar",
       "hideSleeping": "Uyuyanları gizle"
+    },
+    "nav": {
+      "tasks": "Görevler"
+    },
+    "sessions": {
+      "botHistoryBadge": "Bot geçmişi",
+      "showLess": "Daha az göster",
+      "showMore": "Daha fazla göster (+{{count}})"
+    },
+    "update": {
+      "collapse": "Güncelleme ayrıntılarını gizle",
+      "details": "Güncelleme ayrıntılarını göster",
+      "downloadingPercent": "Güncelleme indiriliyor (%{{percent}})"
     }
   },
   "app": {
@@ -6384,7 +6398,6 @@
             "3bbf140864": "MiniMax Kullanımı",
             "remoteServerLabel": "Uzak sunucu",
             "grokUsageMenu": "Grok Kullanımı",
-            "floatingTerminalNewActivity": "{{label}}, yeni etkinlik",
             "4fba7dc1e7": "{{value0}} bakiye",
             "4025a6f62f": "Sınırsız",
             "a95969101f": "{{value0}} kredi",
@@ -8085,7 +8098,6 @@
           "keepDefaultBranchAria": "Uyuyan çalışma alanlarını gizlerken varsayılan branch'i görünür tut"
         },
         "SidebarHeader": {
-          "92154beb7e": "Yeni çalışma alanı",
           "addProject": "Proje ekle",
           "expandAllProjects": "Tüm projeleri genişlet",
           "collapseAllProjects": "Tüm projeleri daralt"
@@ -8093,7 +8105,6 @@
         "SidebarNav": {
           "80611a8b10": "Ara",
           "0c3395fd32": "Worktree'lerde ve tarayıcı sekmelerinde ara",
-          "c86d83b5c3": "Yeni",
           "1b5c41caee": "Tavro Mobile",
           "f323383e9a": "Otomasyonlar",
           "e7ad3c540d": "Jira görevlerini aç",
@@ -8123,11 +8134,7 @@
           "a428c25998": "Ayarlar",
           "2991a0106c": "Yardım"
         },
-        "SidebarToolbar": {
-          "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
-          "a30e34eb5c": "Çalışma alanı panosunu kapat",
-          "49f62c5665": "Çalışma alanı panosu"
-        },
+        "SidebarToolbar": {},
         "sidebarHostOptions": {
           "3e102f111c": "Tüm host'lar",
           "hosts": "Sunucular",
@@ -8759,8 +8766,6 @@
           "wslConnectionFailed": "WSL ana makinesi başlatılamadı."
         },
         "AddRemoteHostDialog": {
-          "sshHostRequired": "Host veya SSH yapılandırma takma adı gereklidir.",
-          "sshPortInvalid": "Port 1 ile 65535 arasında olmalıdır.",
           "sshSaved": "SSH sunucusu eklendi.",
           "sshSaveFailed": "SSH sunucusu eklenemedi.",
           "serverFieldsRequired": "Sunucu adı ve eşleştirme kodu gereklidir.",
@@ -9369,9 +9374,7 @@
           "6627e75c92": "HTTP/1.1 uyumluluğunu açıkla",
           "e9506d3377": "HTTP/1.1 Uyumluluğu",
           "8b7a8df299": "Destek sorun gidermesi için düşük seviyeli geçici çözümler.",
-          "8d8d8ac599": "Uyumluluk",
-          "network": "Ağ",
-          "networkDescription": "Proxy'ler ve kurumsal ortamlar için uygulama düzeyinde ağ yönlendirmesi."
+          "8d8d8ac599": "Uyumluluk"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "Yüklü değil",
@@ -9405,7 +9408,6 @@
           "retryDetection": "Yeniden dene",
           "02e0143be5": "Yüklü",
           "f9f127d664": "Bu ajan için ikili dosya yolunu veya adını geçersiz kılın, varsayılan başlatma bağımsız değişkenlerini veya ortamını düzenleyin.",
-          "f95b5c79b8": "Yükle",
           "fe4d630c94": "Belgeler",
           "5200dac9da": "Sıfırla",
           "2e45ca29b6": "Komut",
@@ -10748,12 +10750,6 @@
           "acc7bbdefd": "Ayarlardan çıkmak için ESC tuşuna tekrar basın",
           "43b68e10f0": "Kaydedilmemiş yapay zekâ ayarlarınız var. Çıkarsanız bunlar atılır.",
           "17bdee4ff1": "Kaydedilmemiş yapay zekâ ayarları atılsın mı?",
-          "084d8fac5b": "Gizlilik ve Güvenlik",
-          "23931df7e8": "Uzak Sunucular",
-          "8bd117d669": "Arayüz",
-          "e1578cd4bc": "İş Akışları",
-          "9abb9be3bc": "Kurulum",
-          "23c6874fdf": "AI Özellikleri",
           "65358016ea": "At",
           "devDescription": "UI durumlarını test etmek için yalnızca geliştiricilere yönelik araçlar.",
           "linearTitle": "Linear",
@@ -10791,11 +10787,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "Projeler",
           "dbceaa8840": "Ayarlarda ara",
-          "60f8a673a7": "Uygulamaya dön",
-          "6503182299": "Başlangıç kontrol listesi",
-          "82db1b7de4": "Başlangıç kontrol listesi, {{value1}} adımdan {{value0}} tanesi tamamlandı. Kurulum kılavuzunu göster.",
-          "df38d612b7": "Henüz proje eklenmedi.",
-          "progressComplete": "{{value0}}/{{value1}} tamamlandı"
+          "df38d612b7": "Henüz proje eklenmedi."
         },
         "ShortcutFilterRail": {
           "28b63545bf": "Durum",
@@ -17099,7 +17091,6 @@
         "AgentStep": {
           "e6a369bd04": "Popüler ajanlar",
           "d7b3ef168b": "Sisteminizde algılandı",
-          "9c163bb0e0": "Kurulum talimatları",
           "1eee1c7bd8": "PATH'inizde algılanan ajan yok. Daha sonra kurmak için bir tane seçin veya boş bir terminalle devam edin.",
           "hideAgents": "Ajanları gizle",
           "yoloModeLabel": "Yolo modu",
@@ -21604,7 +21595,9 @@
         "antigravitySystemNotSignedIn": "Antigravity’de oturum açık değil. Bu sohbetin çalıştığı bilgisayarda `agy` komutuyla oturum açıp mesajınızı tekrar gönderin.",
         "claudeEffortInvalid": "Claude'un çaba düzeyi geçersiz; low, medium, high, xhigh veya max seçip yeniden gönderin.",
         "unconfirmed": "Gönderilip gönderilmediği doğrulanamadı. Yeniden gönderilmedi.",
-        "codexOfficialClientRequired": "Bu hesap yalnızca resmi Codex istemcilerine izin veriyor (HTTP 403). Bu sohbette başka bir sağlayıcı seçin veya resmi Codex istemcisini kullanın."
+        "codexOfficialClientRequired": "Bu hesap yalnızca resmi Codex istemcilerine izin veriyor (HTTP 403). Bu sohbette başka bir sağlayıcı seçin veya resmi Codex istemcisini kullanın.",
+        "usageReserveHeadline": "{{agent}} kota koruması etkin (kalan ≤ %1)",
+        "usageReserveSubtext": "Kota yenilenince sürdürün veya hesap değiştirin"
       },
       "writeNotice": {
         "notDoneReadHistory": "Bu sohbetin geçmişi yüklenemedi.",
@@ -23283,7 +23276,9 @@
         "statusCanContinueNowAuto": "{{agent}} şimdi devam edebilir. Tavro bu sohbeti {{time}} saatinde sürdürecek.",
         "statusCanContinueNow": "{{agent}} şimdi devam edebilir.",
         "titleCanContinueNow": "{{agent}} şimdi devam edebilir",
-        "turnOnAutoContinue": "Sınır sıfırlandığında otomatik olarak devam et"
+        "turnOnAutoContinue": "Sınır sıfırlandığında otomatik olarak devam et",
+        "nextSessionLaunchFailed": "Önceki bağlamla oturum başlatılamadı. Tekrar deneyin.",
+        "taskTerminatedNextSessionToast": "Görev durduruldu. Sonraki mesajınız önceki bağlamla yeni bir oturum başlatacak."
       },
       "mcp": {
         "status": {
@@ -25554,7 +25549,8 @@
     "delete": "Sil",
     "unassigned": "Atanmamış",
     "copy": "Kopyala",
-    "close": "Kapat"
+    "close": "Kapat",
+    "clear": "Temizle"
   },
   "terminal": {
     "sessionSaveFailure": {
@@ -25828,8 +25824,6 @@
       "description": "Sohbetler ve terminaldeki agy, agy'nin Google hesaplarını paylaşır. Sohbetler bunun yerine Gemini API anahtarı veya gcloud ile oturum açabilir.",
       "descriptionWindows": "Sohbetler ve terminaldeki agy, agy'nin Google hesaplarını paylaşır. Geçiş, ana makinenin varsayılan agy kimlik bilgisine uygulanır. Sohbetler bunun yerine Gemini API anahtarı veya gcloud ile oturum açabilir.",
       "signInGoogle": "Google ile oturum aç",
-      "addAccount": "Hesap ekle",
-      "addAccountInApp": "Başka bir Google hesabında oturum açın. Aralarında geçiş yapabilmeniz için ikisi de burada kayıtlı kalır.",
       "chatCancelSignIn": "Oturum açmayı iptal et",
       "chatCopied": "Kopyalandı",
       "chatCopySignInLink": "Oturum açma bağlantısını kopyala",
@@ -25837,7 +25831,8 @@
       "chatOtherWindow": "Başka bir pencerede oturum açma işlemi sürüyor.",
       "chatPageDidntOpen": "Sayfa açılmadı mı?",
       "chatPasteCode": "Kodu yapıştır",
-      "chatPasteCodeLabel": "Oturum açtıktan sonra Google'ın gösterdiği kod veya o sayfanın adresi"
+      "chatPasteCodeLabel": "Oturum açtıktan sonra Google'ın gösterdiği kod veya o sayfanın adresi",
+      "addGoogleAccount": "Google hesabı ekle"
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",
@@ -28724,8 +28719,7 @@
         "showEarlier": "Öncekileri göster",
         "place": "{{index}} / {{total}}",
         "deleted": "Bu öğe silindi.",
-        "loading": "Öğe yükleniyor…",
-        "subWhere": "Öğe {{number}} · {{chat}}"
+        "loading": "Öğe yükleniyor…"
       },
       "activity": {
         "linked": "{{links}} bağlantılarını bağladı",
@@ -30446,8 +30440,6 @@
       "showFewer": "Daha az göster",
       "moreAgents_one": "{{count}} ajan daha",
       "moreAgents_other": "{{count}} ajan daha",
-      "hideBotWorkspaces": "Botların çalışma alanlarını gizle",
-      "hideBotWorkspacesAria": "Botun oluşturduğu veya devraldığı çalışma alanlarını projelerinde gösterme; yalnızca botun altında listele",
       "madeBy": "Oluşturan: {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Projeye taşı",
@@ -31130,7 +31122,12 @@
       "remaining": "Kalan: {{quota}}",
       "resetsIn": "{{time}} içinde sıfırlanacak",
       "running": "Çalışıyor",
-      "waiting": "Seni bekliyor"
+      "waiting": "Seni bekliyor",
+      "api": "API",
+      "client": "İstemci",
+      "clientConfig": "İstemci yapılandırması",
+      "noBot": "Bu görevin botu kullanılamıyor.",
+      "provider": "Sağlayıcı / hesap"
     },
     "quotaSwitch": {
       "account": "Hesap / API sağlayıcısı",
@@ -31156,6 +31153,10 @@
       "waitingForReset": "Sıfırlama bekleniyor",
       "worker": "Çalışan",
       "waitUnavailable": "Bu çalışan için otomatik devam planlanamadı. Sıfırlama zamanı bilindiğinde sohbetten etkinleştirin."
+    },
+    "sidebar": {
+      "activeWorkers": "Etkin çalışma sohbetleri: {{count}}",
+      "botWorking": "Bot çalışıyor"
     }
   },
   "plugins": {
@@ -31256,7 +31257,6 @@
     "searchAgents": "Ajan ara…",
     "agentNotInstalled": "Bu makinede {{agent}} kurulu değil.",
     "agentNotInstalledOnHost": "Bu ana bilgisayarda {{agent}} kurulu değil.",
-    "installAgent": "{{agent}} yükle",
     "chatTag": "(Sohbet)",
     "agents": "Ajanlar",
     "noChat": "{{agent}} için sohbet yok",
@@ -31503,7 +31503,10 @@
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
     "account": "Hesap",
-    "signIn": "Oturum aç"
+    "signIn": "Oturum aç",
+    "updates": {
+      "restartNow": "Yüklemek için yeniden başlat"
+    }
   },
   "chats": {
     "delete": {
@@ -31623,7 +31626,14 @@
     "toastFailedCount_one": "{{count}} güncelleme başarısız oldu",
     "toastFailedCount_other": "{{count}} güncelleme başarısız oldu",
     "toastClose": "Kapat",
-    "queued": "Kuyrukta"
+    "queued": "Kuyrukta",
+    "behind": "Kayıt deposunda v{{version}} henüz yok.",
+    "checkFailed": "Güncelleme denetimi başarısız",
+    "failedProduct": "{{product}} güncellenemedi",
+    "installedProduct": "{{product}} v{{version}} sürümüne güncellendi",
+    "restartNow": "Şimdi yeniden başlat",
+    "restartRequiredTitle": "CLI güncellemelerini uygulamak için yeniden başlat",
+    "updatedProduct": "{{product}} güncellendi"
   },
   "wslDriveProject": {
     "label": "Git",
@@ -31712,5 +31722,34 @@
     "drafts": "Taslaklarda değiştir",
     "replaceError": "Kaydedilmemiş dosyaları kontrol edin ve aramayı daraltın.",
     "diffLimit": "İkili dosya veya büyük fark"
+  },
+  "agentEnvironment": {
+    "fixCancelled": "Yönetici onayı iptal edildi. Yeniden denemeden önce kayıtlı ayarları kontrol edin."
+  },
+  "conversationPanel": {
+    "dispatches": "24 alt oturum atandı.",
+    "hide": "Sohbetleri gizle",
+    "message": "{{bot}} için mesaj…",
+    "sample": "Dar panelde ana sohbet okunabilir kalır.",
+    "title": "Ajan sohbetleri"
+  },
+  "slides": {
+    "back": "Yerleşik önizlemeye dön",
+    "builtin": "Yerleşik önizleme",
+    "convert": "LibreOffice ile PDF’ye dönüştürülüyor…",
+    "empty": "Gösterilecek slayt yok.",
+    "failed": "PDF dönüşümü başarısız",
+    "in": "Yakınlaştır",
+    "large": "Dosya 64 MB sınırını aşıyor. Varsayılan uygulamada açın.",
+    "legacy": "LibreOffice yükleyin veya .ppt dosyasını varsayılan uygulamada açın.",
+    "next": "Sonraki slayt",
+    "out": "Uzaklaştır",
+    "parse": "PPTX slaytları okunuyor…",
+    "parseFailed": "PPTX ayrıştırılamadı",
+    "pdf": "Yüksek kaliteli PDF",
+    "prev": "Önceki slayt",
+    "read": "Sunu okunamadı.",
+    "reset": "Yakınlaştırmayı sıfırla",
+    "unknown": "Bilinmeyen hata"
   }
 }

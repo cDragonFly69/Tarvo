@@ -91,7 +91,7 @@ export class RustDaemonEndpointLifecycle {
   private readonly client: RustDaemonLifecycleClient
   private readonly ownsClient: boolean
   private ownedSocketIdentity: RustSocketIdentity | null = null
-  private ownershipTimer: ReturnType<typeof setInterval> | null = null
+  private ownershipTimer: ReturnType<typeof setTimeout> | null = null
   private ownershipLossStreak = 0
   private ownershipLost = false
 
@@ -167,17 +167,33 @@ export class RustDaemonEndpointLifecycle {
     if (process.platform === 'win32' || !this.ownedSocketIdentity) {
       return
     }
-    this.ownershipTimer = setInterval(() => {
-      void this.checkOwnership()
-    }, RustDaemonEndpointLifecycle.OWNERSHIP_POLL_MS)
-    this.ownershipTimer.unref()
+    if (!this.ownershipTimer) {
+      this.scheduleOwnershipWatch(RustDaemonEndpointLifecycle.OWNERSHIP_POLL_MS)
+    }
+  }
+
+  private scheduleOwnershipWatch(delay: number): void {
+    const timer = setTimeout(async () => {
+      let next = RustDaemonEndpointLifecycle.OWNERSHIP_POLL_MS
+      try {
+        await this.checkOwnership()
+      } catch (error) {
+        this.options.log.log('endpoint-ownership-check-failed', { error: String(error) })
+        next = Math.min(delay * 2, 120000)
+      }
+      if (this.ownershipTimer === timer) {
+        this.scheduleOwnershipWatch(next)
+      }
+    }, delay)
+    timer.unref()
+    this.ownershipTimer = timer
   }
 
   stopOwnershipWatch(): void {
     if (this.ownershipTimer === null) {
       return
     }
-    clearInterval(this.ownershipTimer)
+    clearTimeout(this.ownershipTimer)
     this.ownershipTimer = null
   }
 

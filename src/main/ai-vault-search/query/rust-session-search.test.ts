@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { addSyntheticSession, markFork } from './session-search-engine-test-fixture'
-import { SessionSearchEngine } from './session-search-engine'
+import { SessionSearchEngine } from './session-search-engine-test-reference'
 import { openSessionSearchIndexFile } from '../storage/session-search-index-test-fixture'
 import { RustSessionSearchClient } from './rust-session-search'
 import { SessionSearchReaders } from '../worker/session-search-readers'

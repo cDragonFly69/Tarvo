@@ -1,5 +1,5 @@
 import type { SettingsSearchEntry } from '../search/settings-search'
-import { getManagedNetworkSearchEntry } from './network/advanced-network-search'
+import { proxySearchTerms, getManagedNetworkSearchEntry } from './network/advanced-network-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
@@ -90,21 +90,12 @@ export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
         'Configure a corporate or local proxy for AI agents, Tavro requests, and local terminals.'
       ),
       keywords: [
-        'proxy',
-        'http_proxy',
-        'https_proxy',
-        'no_proxy',
-        'socks',
-        'socks4',
-        'socks5',
-        'socks5h',
-        'bypass',
-        'network',
-        'network proxy',
-        'network and proxy',
-        '网络代理',
-        '网络代理设置',
-        '代理'
+        ...proxySearchTerms(),
+        ...translateSearchKeyword('auto.components.settings.general.search.20b711ac9e', 'proxy', {
+          aliases: ['http_proxy', 'https_proxy', 'no_proxy', 'socks', 'socks4', 'socks5', 'socks5h']
+        }),
+        ...translateSearchKeyword('auto.components.settings.general.search.3a73054565', 'bypass'),
+        ...translateSearchKeyword('auto.components.settings.general.search.c56cb6f1c2', 'network')
       ]
     },
     getManagedNetworkSearchEntry(),
@@ -117,7 +108,13 @@ export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
         'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorDescription',
         'Optional. A copy of nodejs.org/dist that Tavro uses first when it installs Node on SSH and WSL servers. Each file is still checked against the release Tavro expects.'
       ),
-      keywords: ['node', 'nodejs', 'mirror', 'download', 'proxy', 'network']
+      keywords: [
+        ...translateSearchKeyword(
+          'auto.components.settings.general.search.nodeDistMirror',
+          'mirror',
+          { aliases: ['node', 'nodejs', 'download', 'proxy', 'network'] }
+        )
+      ]
     },
     {
       title: translate('settings.ia.networkProxy.cliInstallTitle', 'Download CLI tools'),
@@ -130,9 +127,7 @@ export const getNetworkProxyPaneSearchEntries = createLocalizedCatalog(
         ...translateSearchKeyword('settings.ia.networkProxy.keywordDownload', 'download'),
         ...translateSearchKeyword('settings.ia.networkProxy.keywordInstall', 'install'),
         ...translateSearchKeyword('settings.ia.networkProxy.keywordProxy', 'proxy'),
-        '网络代理',
-        '网络代理设置',
-        '代理'
+        ...proxySearchTerms()
       ]
     }
   ]

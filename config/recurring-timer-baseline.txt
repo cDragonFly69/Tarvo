@@ -75,7 +75,6 @@
 1 src/main/wsl/tavrod/wsl-tavrod-connect-stop-fence.ts
 1 src/renderer/src/app-shell/storage/use-app-session-persistence.ts
 1 src/renderer/src/components/bots/google/google-account-readiness.ts
-1 src/renderer/src/components/bots/use-bot-tidy-up.ts
 1 src/renderer/src/components/browser-pane/host-guest/viewport/browser-client-page-position-driver.ts
 1 src/renderer/src/components/contextual-tours/use-contextual-tour.ts
 1 src/renderer/src/components/feature-tips/FeatureTipRotatingSlot.tsx
@@ -83,8 +82,6 @@
 1 src/renderer/src/components/maintenance/terminal-daemon/SeveredTerminalDaemonBanner.tsx
 1 src/renderer/src/components/maintenance/terminal-daemon/StalledTerminalDaemonBanner.tsx
 1 src/renderer/src/components/sidebar/workspace-card/activity/prompt-cache-countdown-clock.ts
-1 src/renderer/src/components/status-bar/resources/use-resource-memory-snapshot.ts
-1 src/renderer/src/components/status-bar/host-connections/use-runtime-host-resources.ts
 1 src/renderer/src/components/tab-bar/strip/tab-strip-drag-scroll.ts
 1 src/renderer/src/components/terminal-pane/pty-transport/delivery/terminal-delivery-watchdog.ts
 1 src/renderer/src/components/terminal-pane/render-health/terminal-render-desync-sentinel.ts

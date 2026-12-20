@@ -43,7 +43,7 @@ describe('BotActivityIndicator', () => {
     const spinner = container.querySelector('[data-bot-activity-spinner]')
     expect(spinner).not.toBeNull()
     expect(spinner?.getAttribute('title')).toBeNull()
-    expect(spinner?.getAttribute('aria-label')).toBe('Bot 正在工作中')
+    expect(spinner?.getAttribute('aria-label')).toBe('Bot is working')
     expect(spinner?.querySelector('svg')?.getAttribute('class')).toContain('animate-spin')
     expect(container.querySelector('[data-bot-worker-badge]')).toBeNull()
     expect(container.querySelector('[data-sidebar-bot-status-dot]')).toBeNull()
@@ -58,7 +58,7 @@ describe('BotActivityIndicator', () => {
     const badge = container.querySelector('[data-bot-worker-badge]')
     expect(badge).not.toBeNull()
     expect(badge?.getAttribute('title')).toBeNull()
-    expect(badge?.getAttribute('aria-label')).toBe('3 个工作对话运行中')
+    expect(badge?.getAttribute('aria-label')).toBe('Active worker chats: 3')
     expect(badge?.querySelector('[data-bot-worker-count]')?.textContent).toBe('3')
   })
 

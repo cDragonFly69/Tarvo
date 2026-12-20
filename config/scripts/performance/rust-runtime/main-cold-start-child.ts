@@ -3,7 +3,7 @@ import Database from '../../../../src/main/sqlite/sync-database.ts'
 
 const SyncDatabaseCtor = (Database as unknown as { default?: typeof Database }).default ?? Database
 import { loadAgentSessionStoreRows } from '../../../../src/main/runtime/agent-session/records/agent-session-record-rows.ts'
-import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agent-session/records/agent-session-domain-list-projection.ts'
+import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agent-session/records/agent-session-domain-list-projection-test-reference.ts'
 import {
   invokeAgentSessionDomainList,
   queryAllAgentSessionDomainList

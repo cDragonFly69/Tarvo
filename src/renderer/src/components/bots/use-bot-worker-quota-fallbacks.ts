@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate'
 // Quota-stopped bot workers with an item to continue on, their dismissal state, and confirmation.
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { botRefKey } from '@/lib/bot-hosts'
@@ -51,6 +52,7 @@ export function useBotWorkerQuotaFallbacks(
   stop: (block: BotWorkerQuotaFallbackBlock) => Promise<void>
   dismiss: (blockId: string) => void
 } {
+  const t = useTranslate()
   const tree = useBotChatTree(bot)
   const workers = useMemo(
     () =>
@@ -120,7 +122,7 @@ export function useBotWorkerQuotaFallbacks(
       options?: { automatic?: boolean }
     ): Promise<void> => {
       if (!bot) {
-        throw new Error('No bot to continue the worker for.')
+        throw new Error(t('bots.quotaFallback.noBot', 'The bot for this task is unavailable.'))
       }
       await callWorkerQuotaSwitch(bot, block, {
         action: 'handover',
@@ -129,12 +131,12 @@ export function useBotWorkerQuotaFallbacks(
         requestId: requestIdFor(block, 'handover', choice)
       })
     },
-    [bot, requestIdFor]
+    [bot, requestIdFor, t]
   )
   const wait = useCallback(
     async (block: BotWorkerQuotaFallbackBlock): Promise<WorkerQuotaSwitchResult> => {
       if (!bot) {
-        throw new Error('No bot to continue the worker for.')
+        throw new Error(t('bots.quotaFallback.noBot', 'The bot for this task is unavailable.'))
       }
       const result = await callWorkerQuotaSwitch(bot, block, {
         action: 'wait',
@@ -145,19 +147,19 @@ export function useBotWorkerQuotaFallbacks(
       }
       return result
     },
-    [bot, requestIdFor]
+    [bot, requestIdFor, t]
   )
   const stop = useCallback(
     async (block: BotWorkerQuotaFallbackBlock): Promise<void> => {
       if (!bot) {
-        throw new Error('No bot to stop the worker for.')
+        throw new Error(t('bots.quotaFallback.noBot', 'The bot for this task is unavailable.'))
       }
       await callWorkerQuotaSwitch(bot, block, {
         action: 'stop',
         requestId: requestIdFor(block, 'stop')
       })
     },
-    [bot, requestIdFor]
+    [bot, requestIdFor, t]
   )
   const dismiss = useCallback(
     (blockId: string): void => {

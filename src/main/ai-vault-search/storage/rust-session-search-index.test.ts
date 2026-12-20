@@ -9,7 +9,7 @@ import type {
 } from '../../ai-vault/transcripts/session-transcript-consumers'
 import Database from '../../sqlite/sync-database'
 import { RustSessionSearchClient } from '../query/rust-session-search'
-import { SessionSearchEngine } from '../query/session-search-engine'
+import { SessionSearchEngine } from '../query/session-search-engine-test-reference'
 import { EMPTY_CONTENT_HASH, foldContentHash } from './session-search-content-hash'
 import { identifierShadowText } from './session-search-identifier-split'
 import { syntheticSession } from './session-search-index-test-fixture'

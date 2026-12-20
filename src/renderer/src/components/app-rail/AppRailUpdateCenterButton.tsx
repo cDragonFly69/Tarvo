@@ -63,7 +63,7 @@ export function AppRailUpdateCenterButton({
           : appDownloaded
             ? t('appRail.updates.readyHint', '点击立即安装并重启 Tavro')
             : needsRestart
-              ? t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')
+              ? t('agentCliUpdate.restartRequiredTitle', 'Restart to apply CLI updates')
               : appAvailable
                 ? t('appRail.updates.availableHint', '点击下载并自动安装重启')
                 : state.totalUpdateCount > 0

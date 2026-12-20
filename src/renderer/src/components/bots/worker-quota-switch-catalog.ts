@@ -1,3 +1,5 @@
+import { getProviderDisplayName } from '../../../../shared/agent-usage/display/usage-provider-windows'
+import { TUI_AGENT_DISPLAY_NAMES } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 // Builds the provider/account/model catalog behind the quota switch card and its quick picks.
 import type { Translate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -41,14 +43,24 @@ export const WORKER_QUOTA_SWITCH_ENGINES: readonly {
   ccApp?: CcSwitchApp
   readingKey?: keyof RateLimitState
 }[] = [
-  { agent: 'claude', label: 'Claude', ccApp: 'claude', readingKey: 'claude' },
-  { agent: 'codex', label: 'Codex', ccApp: 'codex', readingKey: 'codex' },
-  { agent: 'antigravity', label: 'Antigravity', ccApp: 'antigravity', readingKey: 'antigravity' },
-  { agent: 'opencode', label: 'OpenCode', readingKey: 'opencodeGo' },
-  { agent: 'cursor', label: 'Cursor', readingKey: 'cursor' },
-  { agent: 'grok', label: 'Grok', readingKey: 'grok' },
-  { agent: 'minimax', label: 'MiniMax', readingKey: 'minimax' },
-  { agent: 'zcode', label: 'ZCode', readingKey: 'zcode' }
+  {
+    agent: 'claude',
+    label: getProviderDisplayName('claude'),
+    ccApp: 'claude',
+    readingKey: 'claude'
+  },
+  { agent: 'codex', label: getProviderDisplayName('codex'), ccApp: 'codex', readingKey: 'codex' },
+  {
+    agent: 'antigravity',
+    label: getProviderDisplayName('antigravity'),
+    ccApp: 'antigravity',
+    readingKey: 'antigravity'
+  },
+  { agent: 'opencode', label: TUI_AGENT_DISPLAY_NAMES.opencode, readingKey: 'opencodeGo' },
+  { agent: 'cursor', label: getProviderDisplayName('cursor'), readingKey: 'cursor' },
+  { agent: 'grok', label: getProviderDisplayName('grok'), readingKey: 'grok' },
+  { agent: 'minimax', label: getProviderDisplayName('minimax'), readingKey: 'minimax' },
+  { agent: 'zcode', label: getProviderDisplayName('zcode'), readingKey: 'zcode' }
 ]
 
 type OfficialModel = { id: string; label: string }

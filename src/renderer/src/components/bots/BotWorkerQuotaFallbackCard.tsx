@@ -174,14 +174,16 @@ export function BotWorkerQuotaFallbackCard({
     }
     setBusy(actionKey)
     setError(null)
-    try {
-      await onConfirm(choice)
-      setSaved({ choice, label })
-    } catch (cause: unknown) {
-      setError(botErrorMessage(cause))
-    } finally {
+    await (async () => {
+      try {
+        await onConfirm(choice)
+        setSaved({ choice, label })
+      } catch (cause: unknown) {
+        setError(botErrorMessage(cause))
+      }
+    })().finally(() => {
       setBusy(null)
-    }
+    })
   }
 
   const confirmFree = async (): Promise<void> => {
@@ -227,26 +229,28 @@ export function BotWorkerQuotaFallbackCard({
     }
     setBusy(action)
     setError(null)
-    try {
-      if (action === 'wait') {
-        const result = await onWait?.(block)
-        setWaitOutcome(
-          result && typeof result === 'object' && 'scheduled' in result
-            ? {
-                scheduled: result.scheduled !== false,
-                ...(typeof result.resetsAt === 'number' ? { resetsAt: result.resetsAt } : {})
-              }
-            : { scheduled: true }
-        )
-      } else {
-        await onStop?.(block)
+    await (async () => {
+      try {
+        if (action === 'wait') {
+          const result = await onWait?.(block)
+          setWaitOutcome(
+            result && typeof result === 'object' && 'scheduled' in result
+              ? {
+                  scheduled: result.scheduled !== false,
+                  ...(typeof result.resetsAt === 'number' ? { resetsAt: result.resetsAt } : {})
+                }
+              : { scheduled: true }
+          )
+        } else {
+          await onStop?.(block)
+        }
+        setCompleted(action)
+      } catch (cause: unknown) {
+        setError(botErrorMessage(cause))
       }
-      setCompleted(action)
-    } catch (cause: unknown) {
-      setError(botErrorMessage(cause))
-    } finally {
+    })().finally(() => {
       setBusy(null)
-    }
+    })
   }
 
   const dismiss = (): void => {

@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { toast } from 'sonner'
 import { agentCliProductName } from '@/components/agent-cli-update/agent-cli-product-name'
 import type {
@@ -16,18 +17,29 @@ export function notifyAgentCliUpdateResult(
 ): void {
   const product = agentCliProductName(agent)
   if (!result.ok) {
-    toast.error(`${product} 更新失败`)
+    toast.error(
+      translate('agentCliUpdate.failedProduct', 'Could not update {{product}}', { product })
+    )
     return
   }
   const title = result.installedVersion
-    ? `${product} 已更新至 v${result.installedVersion}`
-    : `${product} 更新成功`
-  const description =
+    ? translate('agentCliUpdate.installedProduct', 'Updated {{product}} to v{{version}}', {
+        product,
+        version: result.installedVersion
+      })
+    : translate('agentCliUpdate.updatedProduct', 'Updated {{product}}', { product })
+  const description = [
     result.registryBehindLatest && result.latestVersion
-      ? `当前安装源尚未同步 v${result.latestVersion}${result.restartRequired ? '，重启后生效' : ''}`
-      : result.restartRequired
-        ? '需要重启应用以使新版本生效'
-        : undefined
+      ? translate('agentCliUpdate.behind', 'The registry does not yet have v{{version}}.', {
+          version: result.latestVersion
+        })
+      : null,
+    result.restartRequired
+      ? translate('agentCliUpdate.restartRequiredTitle', 'Restart to apply CLI updates')
+      : null
+  ]
+    .filter(Boolean)
+    .join(' ')
   const canRelaunch =
     result.restartRequired === true &&
     target.kind === 'local' &&
@@ -39,7 +51,7 @@ export function notifyAgentCliUpdateResult(
       ? {
           duration: RESTART_TOAST_DURATION_MS,
           action: {
-            label: '立即重启',
+            label: translate('agentCliUpdate.restartNow', 'Restart now'),
             onClick: () => {
               void window.api.app.relaunch()
             }

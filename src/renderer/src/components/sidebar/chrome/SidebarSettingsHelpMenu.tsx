@@ -132,7 +132,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openT3UsageModal('cost')}>
             <BarChart3 className="size-4" />
-            <span>{t('t3Usage.openOverview', 'Usage overview')}</span>
+            <span>{t('t3Usage.openOverview', 'Open usage overview')}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuSub>

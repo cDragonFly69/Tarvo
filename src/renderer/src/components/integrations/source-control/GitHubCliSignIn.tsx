@@ -46,26 +46,28 @@ export function GitHubCliSignIn({
         openGitHubDevicePage()
       }
     })
-    try {
-      const outcome = await signInGitHub()
-      if (mounted.current) {
-        if (outcome === 'connected') {
-          onConnected()
-        } else {
-          setFailed(outcome === 'failed')
+    await (async () => {
+      try {
+        const outcome = await signInGitHub()
+        if (mounted.current) {
+          if (outcome === 'connected') {
+            onConnected()
+          } else {
+            setFailed(outcome === 'failed')
+          }
+        }
+      } catch {
+        if (mounted.current) {
+          setFailed(true)
         }
       }
-    } catch {
-      if (mounted.current) {
-        setFailed(true)
-      }
-    } finally {
+    })().finally(() => {
       stopListening()
       if (mounted.current) {
         setCode(undefined)
         setBusy(false)
       }
-    }
+    })
   }
 
   return (

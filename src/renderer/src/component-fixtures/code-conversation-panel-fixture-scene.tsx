@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate'
 import { DndContext } from '@dnd-kit/core'
 import { MessageSquare, X } from 'lucide-react'
 import { defineFixture } from './component-fixture'
@@ -158,6 +159,7 @@ function assertNoLayoutDefects(frame: HTMLElement, panelWidth: number): void {
 
 function panelScene(panelWidth: number) {
   function Scene(): React.JSX.Element {
+    const t = useTranslate()
     return (
       <div
         data-code-conversations=""
@@ -170,11 +172,11 @@ function panelScene(panelWidth: number) {
         >
           <MessageSquare className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-            Agent conversations
+            {t('conversationPanel.title', 'Agent conversations')}
           </span>
           <button
             type="button"
-            aria-label="Hide conversations"
+            aria-label={t('conversationPanel.hide', 'Hide conversations')}
             className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
           >
             <X className="size-3.5" />
@@ -241,14 +243,14 @@ function panelScene(panelWidth: number) {
               className="scrollbar-sleek min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 text-xs text-chat-foreground"
             >
               <p className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-2">
-                Main chat stays readable: narrow panel identities and rows are clear.
+                {t('conversationPanel.sample', 'Main chat stays readable in a narrow panel.')}
               </p>
               <p className="text-muted-foreground">
-                24 sub-sessions dispatched; the expanded list stays capped and leaves chat space.
+                {t('conversationPanel.dispatches', '24 sub-sessions dispatched.')}
               </p>
             </div>
             <div className="shrink-0 border-t border-border/60 px-3 py-2 text-xs text-muted-foreground">
-              Message rust migration…
+              {t('conversationPanel.message', 'Message {{bot}}…', { bot: BOT.name })}
             </div>
           </div>
         </div>

@@ -1,6 +1,9 @@
 import type { TranscriptMessageRole } from '../../ai-vault/transcripts/session-transcript-consumers'
 import type SyncDatabase from '../../sqlite/sync-database'
-import { SessionSearchEngine, type SessionSearchEngineOptions } from './session-search-engine'
+import {
+  SessionSearchEngine,
+  type SessionSearchEngineOptions
+} from './session-search-engine-test-reference'
 import { cwdKey } from '../storage/session-search-file-records'
 import { identifierShadowText } from '../storage/session-search-identifier-split'
 import { SessionSearchStore } from '../storage/session-search-store'

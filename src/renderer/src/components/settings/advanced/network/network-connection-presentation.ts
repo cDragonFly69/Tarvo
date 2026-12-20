@@ -4,7 +4,7 @@ import type { Translate } from '@/i18n/use-translate'
 export function networkSourceLabel(t: Translate, source: NetworkEntry['source']): string {
   switch (source) {
     case 'app':
-      return t('settings.managedNetwork.sourceApp', 'Tavro app')
+      return t('settings.managedNetwork.sourceApp', 'Tavro (window)')
     case 'browser':
       return t('settings.managedNetwork.sourceBrowser', 'Tavro browser')
     case 'claude':

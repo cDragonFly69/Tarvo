@@ -176,7 +176,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
             data-bot-history-badge=""
             className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
           >
-            {t('sidebar.sessions.botHistoryBadge', 'Bot 历史')}
+            {t('sidebar.sessions.botHistoryBadge', 'Bot history')}
           </span>
         ) : null}
       </div>
@@ -250,7 +250,7 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
         >
           <ChevronDown className="size-3 shrink-0" aria-hidden="true" />
           <span>
-            {t('sidebar.sessions.showMore', '展开显示 (+{{count}})', {
+            {t('sidebar.sessions.showMore', 'Show more (+{{count}})', {
               count: projection.hiddenCount
             })}
           </span>
@@ -263,7 +263,7 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
           className="mt-0.5 flex h-6 w-full items-center gap-1.5 rounded-md px-2 text-left text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
         >
           <ChevronUp className="size-3 shrink-0" aria-hidden="true" />
-          <span>{t('sidebar.sessions.showLess', '收起')}</span>
+          <span>{t('sidebar.sessions.showLess', 'Show less')}</span>
         </button>
       ) : null}
     </div>

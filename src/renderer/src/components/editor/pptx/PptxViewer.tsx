@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ export default function PptxViewer({
   pdfViewStateKey?: string | null
   pdfPreferenceKey?: string | null
 }): React.JSX.Element {
+  const t = useTranslate()
   const isLegacyPpt = filePath.toLowerCase().endsWith('.ppt')
   const isLocal = isClientLocalRuntimeFile(source)
   const [deckState, setDeckState] = useState<DeckState>(
@@ -141,7 +143,10 @@ export default function PptxViewer({
           return
         }
         if (read.kind !== 'ok') {
-          setDeckState({ status: 'error', message: '无法读取演示文稿文件。' })
+          setDeckState({
+            status: 'error',
+            message: t('slides.read', 'Cannot read the presentation.')
+          })
           return
         }
         const deck = parsePptxDeck(read.bytes)
@@ -161,7 +166,7 @@ export default function PptxViewer({
       cancelled = true
       urlsToRevoke.forEach((url) => URL.revokeObjectURL(url))
     }
-  }, [isLegacyPpt, hasConverter, source, convertToPdf])
+  }, [isLegacyPpt, hasConverter, source, convertToPdf, t])
 
   const totalSlides = deckState.status === 'ready' ? deckState.deck.slides.length : 0
   const safeIndex = totalSlides > 0 ? Math.min(slideIndex, totalSlides - 1) : 0
@@ -225,16 +230,19 @@ export default function PptxViewer({
         ) : pdfState.status === 'converting' ? (
           <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            <span>正在通过 LibreOffice 转换为高保真 PDF…</span>
+            <span>{t('slides.convert', 'Converting to PDF with LibreOffice…')}</span>
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-xs text-muted-foreground">
             <p>
-              高保真 PDF 转换失败：{pdfState.status === 'error' ? pdfState.message : '未知错误'}
+              {t('slides.failed', 'PDF conversion failed')} ·{' '}
+              {pdfState.status === 'error'
+                ? pdfState.message
+                : t('slides.unknown', 'Unknown error')}
             </p>
             {!isLegacyPpt ? (
               <Button type="button" size="xs" variant="outline" onClick={() => setMode('builtin')}>
-                切回内置预览
+                {t('slides.back', 'Back to built-in preview')}
               </Button>
             ) : null}
           </div>
@@ -242,26 +250,30 @@ export default function PptxViewer({
       ) : deckState.status === 'loading' ? (
         <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
-          <span>正在解析 PPTX 幻灯片…</span>
+          <span>{t('slides.parse', 'Reading PPTX slides…')}</span>
         </div>
       ) : deckState.status === 'legacy-ppt' ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-xs text-muted-foreground">
-          <p>旧版二进制 .ppt 格式需要本机安装 LibreOffice 或使用默认应用打开。</p>
+          <p>{t('slides.legacy', 'Install LibreOffice or open this .ppt in the default app.')}</p>
           <BinaryFileDefaultAppButton source={source} />
         </div>
       ) : deckState.status === 'too-large' ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-xs text-muted-foreground">
-          <p>文件体积超过 64 MB 预览上限，请使用默认应用打开。</p>
+          <p>
+            {t('slides.large', 'File exceeds the 64 MB preview limit. Open it in the default app.')}
+          </p>
           <BinaryFileDefaultAppButton source={source} />
         </div>
       ) : deckState.status === 'error' ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-xs text-muted-foreground">
-          <p>PPTX 解析失败：{deckState.message}</p>
+          <p>
+            {t('slides.parseFailed', 'Cannot parse PPTX')} · {deckState.message}
+          </p>
           <BinaryFileDefaultAppButton source={source} />
         </div>
       ) : totalSlides === 0 ? (
         <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground">
-          此演示文稿中没有可显示的幻灯片。
+          {t('slides.empty', 'No slides to display.')}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 overflow-hidden">

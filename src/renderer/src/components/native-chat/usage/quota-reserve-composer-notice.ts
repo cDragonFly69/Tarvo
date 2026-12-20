@@ -47,12 +47,12 @@ export function buildQuotaReserveComposerNotice(args: {
   const agentLabel = formatAgentTypeLabel(agent)
   const headline = t(
     'components.native-chat.failureWords.usageReserveHeadline',
-    '{{agent}} 已触发额度保护（剩余 ≤ 1%）',
+    '{{agent}} quota protection active (≤ 1% left)',
     { agent: agentLabel }
   )
   const baseSubtext = t(
     'components.native-chat.failureWords.usageReserveSubtext',
-    '额度恢复或切换账号后可继续'
+    'Resume after reset or switch accounts'
   )
   const hasResetAt =
     reserveResetsAt !== undefined && Number.isFinite(reserveResetsAt) && reserveResetsAt > 0
@@ -104,7 +104,7 @@ export function buildQuotaReserveComposerNotice(args: {
             onDontContinueAfterReset
               ? t(
                   'components.native-chat.usageLimitActions.taskTerminatedNextSessionToast',
-                  '已终止当前暂停任务。再次发送消息将自动保留上下文记忆并开启新会话。'
+                  'Task stopped. Your next message will start a new session with the previous context.'
                 )
               : t(
                   'components.native-chat.usageLimitActions.autoContinueDisabledToast',

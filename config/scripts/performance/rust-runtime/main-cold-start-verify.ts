@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import Database from '../../../../src/main/sqlite/sync-database.ts'
-import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agent-session/records/agent-session-domain-list-projection.ts'
+import { projectAgentSessionDomainList } from '../../../../src/main/runtime/agent-session/records/agent-session-domain-list-projection-test-reference.ts'
 import {
   AgentSessionDomainRustSession,
   invokeAgentSessionDomainList

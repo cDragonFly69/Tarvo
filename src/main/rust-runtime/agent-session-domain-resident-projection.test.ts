@@ -26,7 +26,7 @@ import type { AgentSessionStatusEvent } from '../../shared/agent-session/agent-s
 import {
   projectAgentSessionDomainList,
   type AgentSessionDomainListRow
-} from '../runtime/agent-session/records/agent-session-domain-list-projection'
+} from '../runtime/agent-session/records/agent-session-domain-list-projection-test-reference'
 
 const MISSING_BINARY = '/nonexistent/tavro-rust-resident-domain-missing'
 const roots: string[] = []

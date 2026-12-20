@@ -138,7 +138,6 @@
         "ipStabilityUnavailable": "暫時無法通過連續連接採樣出口 IP，請檢查代理連接後重試。"
       },
       "modal": {
-        "startupDescription": "啓動前置檢測（確認進入前不會調用任何後端接口）。建議所有項目不含中國大陸信息且檢測通過後再進入應用。",
         "enterMuyu": "確認進入",
         "continueAnyway": "繼續進入",
         "skipNextLaunch": "下次啓動不再檢測",
@@ -383,7 +382,9 @@
     },
     "accountSwitcher": {
       "addShort": "新增帳戶",
-      "refreshShort": "重新整理"
+      "refreshShort": "重新整理",
+      "empty": "請在設定中新增或登入帳戶。",
+      "lowQuotaRemaining": "剩餘 {{percent}}%"
     },
     "projectsSection": {
       "collapse": "收合 {{title}}",
@@ -607,6 +608,19 @@
       "hostFilterLabel": "主機",
       "allHosts": "所有主機",
       "hideSleeping": "隱藏休眠項"
+    },
+    "nav": {
+      "tasks": "工作"
+    },
+    "sessions": {
+      "botHistoryBadge": "機器人歷程",
+      "showLess": "收合",
+      "showMore": "顯示更多 (+{{count}})"
+    },
+    "update": {
+      "collapse": "收合更新詳細資料",
+      "details": "查看更新詳細資料",
+      "downloadingPercent": "正在下載更新 ({{percent}}%)"
     }
   },
   "app": {
@@ -6191,7 +6205,6 @@
             "3bbf140864": "MiniMax 用量",
             "remoteServerLabel": "遠端伺服器",
             "grokUsageMenu": "Grok 用量",
-            "floatingTerminalNewActivity": "{{label}}，有新活動",
             "4fba7dc1e7": "餘額 {{value0}}",
             "4025a6f62f": "無限制",
             "a95969101f": "額度：{{value0}}",
@@ -7826,7 +7839,6 @@
           "keepDefaultBranchAria": "隱藏休眠工作區時仍顯示預設分支"
         },
         "SidebarHeader": {
-          "92154beb7e": "新工作區",
           "addProject": "新增專案",
           "expandAllProjects": "展開所有專案",
           "collapseAllProjects": "收合所有專案"
@@ -7834,7 +7846,6 @@
         "SidebarNav": {
           "80611a8b10": "搜尋",
           "0c3395fd32": "搜尋工作樹和瀏覽器分頁",
-          "c86d83b5c3": "新功能",
           "1b5c41caee": "Tavro Mobile",
           "f323383e9a": "自動化",
           "e7ad3c540d": "開啟 Jira 任務",
@@ -7863,11 +7874,7 @@
           "a428c25998": "設定",
           "2991a0106c": "說明"
         },
-        "SidebarToolbar": {
-          "87d0064026": "工作區看板已移到底部列",
-          "a30e34eb5c": "關閉工作區看板",
-          "49f62c5665": "工作區看板"
-        },
+        "SidebarToolbar": {},
         "sidebarHostOptions": {
           "3e102f111c": "所有主機",
           "hosts": "主機",
@@ -8486,8 +8493,6 @@
           "wslConnectionFailed": "無法啟動 WSL 主機。"
         },
         "AddRemoteHostDialog": {
-          "sshHostRequired": "必須填寫主機或 SSH 設定檔中的別名。",
-          "sshPortInvalid": "連接埠必須介於 1 到 65535 之間。",
           "sshSaved": "已新增 SSH 主機。",
           "sshSaveFailed": "新增 SSH 主機失敗。",
           "serverFieldsRequired": "必須填寫伺服器名稱和配對碼。",
@@ -9083,9 +9088,7 @@
           "6627e75c92": "解釋 HTTP/1.1 相容性",
           "e9506d3377": "HTTP/1.1 相容性",
           "8b7a8df299": "支援故障排除的低階解決方法。",
-          "8d8d8ac599": "相容性",
-          "network": "網路",
-          "networkDescription": "用於代理和企業環境的應用程式層級網路路由。"
+          "8d8d8ac599": "相容性"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "未安裝",
@@ -9119,7 +9122,6 @@
           "retryDetection": "重試",
           "02e0143be5": "已安裝",
           "f9f127d664": "覆寫執行檔路徑或名稱，並編輯此代理程式的預設啟動參數或環境。",
-          "f95b5c79b8": "安裝",
           "fe4d630c94": "文件",
           "5200dac9da": "重設",
           "2e45ca29b6": "命令",
@@ -10462,12 +10464,6 @@
           "acc7bbdefd": "再按一次 ESC 退出設定",
           "43b68e10f0": "你有未儲存的 AI 設定。離開後這些設定將被放棄。",
           "17bdee4ff1": "放棄未儲存的 AI 設定？",
-          "084d8fac5b": "隱私與安全",
-          "23931df7e8": "遠端主機",
-          "8bd117d669": "介面",
-          "e1578cd4bc": "工作流程",
-          "9abb9be3bc": "初始設定",
-          "23c6874fdf": "AI 能力",
           "65358016ea": "放棄",
           "devDescription": "僅供開發時測試各種 UI 狀態的工具。",
           "linearTitle": "Linear",
@@ -10505,11 +10501,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "專案",
           "dbceaa8840": "搜尋設定",
-          "60f8a673a7": "返回應用程式",
-          "6503182299": "入門清單",
-          "82db1b7de4": "入門清單，已完成 {{value0}}/{{value1}}。顯示設定指南。",
-          "df38d612b7": "尚未新增專案。",
-          "progressComplete": "已完成 {{value0}}/{{value1}}"
+          "df38d612b7": "尚未新增專案。"
         },
         "ShortcutFilterRail": {
           "28b63545bf": "狀態",
@@ -16780,7 +16772,6 @@
         "AgentStep": {
           "e6a369bd04": "熱門代理程式",
           "d7b3ef168b": "在系統中已偵測",
-          "9c163bb0e0": "安裝說明",
           "1eee1c7bd8": "PATH 中未偵測到代理程式。可選擇一個稍後安裝，或使用空白終端機繼續。",
           "hideAgents": "隱藏代理程式",
           "yoloModeLabel": "Yolo 模式",
@@ -21227,7 +21218,9 @@
         "runCommandWhenDone": "完成後再執行 /{{command}}。",
         "commandAfterAnswer": "請先回答代理程式的問題或回應核准要求，然後再執行 /{{command}}。",
         "pluginInputRequired": "{{agent}} 已停止，因為「{{plugin}}」外掛正在終端機窗格中等待輸入。請在聊天工作階段中停用此外掛，或在 {{agent}} 終端機中執行任務。",
-        "codexOfficialClientRequired": "此帳號僅允許使用 Codex 官方用戶端（HTTP 403）。請在這個對話選擇其他供應商後重送，或在官方用戶端繼續。"
+        "codexOfficialClientRequired": "此帳號僅允許使用 Codex 官方用戶端（HTTP 403）。請在這個對話選擇其他供應商後重送，或在官方用戶端繼續。",
+        "usageReserveHeadline": "{{agent}} 已觸發額度保護（剩餘 ≤ 1%）",
+        "usageReserveSubtext": "額度恢復或切換帳戶後可繼續"
       },
       "writeNotice": {
         "notDoneReadHistory": "無法載入此聊天的歷史記錄。",
@@ -22825,7 +22818,9 @@
         "statusCanContinueNowAuto": "{{agent}} 現在可以繼續。Tavro 會在 {{time}} 繼續此聊天。",
         "statusCanContinueNow": "{{agent}} 現在可以繼續。",
         "titleCanContinueNow": "{{agent}} 現在可以繼續",
-        "turnOnAutoContinue": "重設時自動繼續"
+        "turnOnAutoContinue": "重設時自動繼續",
+        "nextSessionLaunchFailed": "無法保留記憶開啟新對話，請重試。",
+        "taskTerminatedNextSessionToast": "已停止工作。再次傳送訊息時會保留上下文並開啟新對話。"
       },
       "usageRecovery": {
         "autoStopped": "自動繼續已停止。請先檢查最後一則回覆，再手動繼續。",
@@ -25055,7 +25050,8 @@
     "unassigned": "未指派",
     "copy": "複製",
     "delete": "刪除",
-    "close": "關閉"
+    "close": "關閉",
+    "clear": "清除"
   },
   "terminal": {
     "recentImages": {
@@ -25329,8 +25325,6 @@
       "description": "聊天和終端機中的 agy 共用 agy 的 Google 帳戶。聊天也可以改用 Gemini API 金鑰或 gcloud 登入。",
       "descriptionWindows": "聊天和終端機中的 agy 共用 agy 的 Google 帳戶。切換會套用至主機預設的 agy 憑證。聊天也可以改用 Gemini API 金鑰或 gcloud 登入。",
       "signInGoogle": "使用 Google 登入",
-      "addAccount": "新增帳戶",
-      "addAccountInApp": "登入另一個 Google 帳戶。兩個帳戶都會儲存在這裡，方便切換。",
       "chatCancelSignIn": "取消登入",
       "chatCopied": "已複製",
       "chatCopySignInLink": "複製登入連結",
@@ -25338,7 +25332,8 @@
       "chatOtherWindow": "另一個視窗正在進行登入。",
       "chatPageDidntOpen": "頁面沒有開啟？",
       "chatPasteCode": "貼上代碼",
-      "chatPasteCodeLabel": "登入後 Google 顯示的代碼，或該頁面的網址"
+      "chatPasteCodeLabel": "登入後 Google 顯示的代碼，或該頁面的網址",
+      "addGoogleAccount": "新增 Google 帳戶"
     },
     "claude": {
       "added": "已新增帳戶。選擇它即可將其用於你下次啟動的 Claude。",
@@ -27633,8 +27628,7 @@
         "lastItem": "最後一個項目",
         "previous": "上一個項目",
         "next": "下一個項目",
-        "loading": "正在載入項目…",
-        "subWhere": "事項 {{number}} · {{chat}}"
+        "loading": "正在載入項目…"
       },
       "activity": {
         "linked": "連結了 {{links}}",
@@ -28231,7 +28225,12 @@
       "remaining": "剩餘：{{quota}}",
       "resetsIn": "{{time}} 後重置",
       "running": "執行中",
-      "waiting": "需要你"
+      "waiting": "需要你",
+      "api": "API",
+      "client": "用戶端",
+      "clientConfig": "用戶端設定",
+      "noBot": "此工作的機器人無法使用。",
+      "provider": "服務商 / 帳戶"
     },
     "quotaSwitch": {
       "account": "帳號 / API 提供商",
@@ -28257,6 +28256,10 @@
       "waitingForReset": "等待重置",
       "worker": "工作者",
       "waitUnavailable": "無法為這個工作者安排自動續跑，請在聊天中額度重置時間明確後開啟。"
+    },
+    "sidebar": {
+      "activeWorkers": "{{count}} 個工作對話執行中",
+      "botWorking": "機器人正在工作"
     }
   },
   "plugins": {
@@ -28337,7 +28340,6 @@
     "promptPlaceholderFilesOnly": "新增提示詞（選填）：@ 選擇檔案",
     "agentNotInstalled": "這台電腦未安裝 {{agent}}。",
     "agentNotInstalledOnHost": "此主機未安裝 {{agent}}。",
-    "installAgent": "安裝 {{agent}}",
     "chatTag": "(聊天)",
     "agents": "代理程式",
     "noChat": "{{agent}} 沒有聊天模式",
@@ -28646,7 +28648,14 @@
     "manualSection": "手動",
     "toastFailedCount_other": "{{count}} 個更新失敗",
     "toastClose": "關閉",
-    "queued": "已排隊"
+    "queued": "已排隊",
+    "behind": "目前的套件來源尚未同步 v{{version}}。",
+    "checkFailed": "檢查更新失敗",
+    "failedProduct": "{{product}} 更新失敗",
+    "installedProduct": "{{product}} 已更新至 v{{version}}",
+    "restartNow": "立即重新啟動",
+    "restartRequiredTitle": "重新啟動以套用 CLI 更新",
+    "updatedProduct": "{{product}} 更新成功"
   },
   "backgroundWorkerPaused": {
     "title": "部分背景工作在反覆當機後已暫停",
@@ -28667,7 +28676,10 @@
     "customize": "自訂",
     "pageRegion": "頁面",
     "account": "帳戶",
-    "signIn": "登入"
+    "signIn": "登入",
+    "updates": {
+      "restartNow": "重新啟動並安裝"
+    }
   },
   "chats": {
     "delete": {
@@ -28739,5 +28751,34 @@
     "drafts": "在草稿中取代",
     "replaceError": "請檢查未儲存的檔案並縮小搜尋範圍。",
     "diffLimit": "二進位檔或差異過大"
+  },
+  "agentEnvironment": {
+    "fixCancelled": "已取消管理員授權。重試前請檢查已儲存的設定。"
+  },
+  "conversationPanel": {
+    "dispatches": "已指派 24 個子對話。",
+    "hide": "隱藏對話",
+    "message": "傳送訊息給 {{bot}}…",
+    "sample": "側欄較窄時主對話仍清晰可讀。",
+    "title": "代理程式對話"
+  },
+  "slides": {
+    "back": "切回內建預覽",
+    "builtin": "內建預覽",
+    "convert": "正在透過 LibreOffice 轉換為 PDF…",
+    "empty": "此簡報沒有可顯示的投影片。",
+    "failed": "PDF 轉換失敗",
+    "in": "放大",
+    "large": "檔案超過 64 MB 預覽上限，請使用預設應用程式開啟。",
+    "legacy": "請安裝 LibreOffice 或使用預設應用程式開啟 .ppt。",
+    "next": "下一頁",
+    "out": "縮小",
+    "parse": "正在讀取 PPTX 投影片…",
+    "parseFailed": "PPTX 解析失敗",
+    "pdf": "高傳真 PDF",
+    "prev": "上一頁",
+    "read": "無法讀取簡報。",
+    "reset": "重設縮放",
+    "unknown": "未知錯誤"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate'
 import { ChevronLeft, ChevronRight, FileText, Presentation, ZoomIn, ZoomOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { RuntimeFileReadArgs } from '@/runtime/files/runtime-file-client-types'
@@ -38,6 +39,7 @@ export function PptxToolbar({
   onSelectBuiltin: () => void
   onSelectPdf: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-muted/20 px-3 py-1.5 text-xs">
       <div className="flex items-center gap-1.5">
@@ -49,7 +51,7 @@ export function PptxToolbar({
               size="icon-xs"
               disabled={safeIndex <= 0}
               onClick={onPrev}
-              aria-label="上一页"
+              aria-label={t('slides.prev', 'Previous slide')}
             >
               <ChevronLeft className="size-3.5" />
             </Button>
@@ -62,7 +64,7 @@ export function PptxToolbar({
               size="icon-xs"
               disabled={safeIndex >= totalSlides - 1}
               onClick={onNext}
-              aria-label="下一页"
+              aria-label={t('slides.next', 'Next slide')}
             >
               <ChevronRight className="size-3.5" />
             </Button>
@@ -73,7 +75,7 @@ export function PptxToolbar({
               size="icon-xs"
               disabled={zoom <= minZoom}
               onClick={onZoomOut}
-              aria-label="缩小"
+              aria-label={t('slides.out', 'Zoom out')}
             >
               <ZoomOut className="size-3.5" />
             </Button>
@@ -81,7 +83,7 @@ export function PptxToolbar({
               type="button"
               onClick={onZoomReset}
               className="min-w-10 cursor-pointer rounded px-1 py-0.5 text-center font-mono text-2xs text-muted-foreground tabular-nums hover:bg-accent"
-              title="重置缩放"
+              title={t('slides.reset', 'Reset zoom')}
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -91,7 +93,7 @@ export function PptxToolbar({
               size="icon-xs"
               disabled={zoom >= maxZoom}
               onClick={onZoomIn}
-              aria-label="放大"
+              aria-label={t('slides.in', 'Zoom in')}
             >
               <ZoomIn className="size-3.5" />
             </Button>
@@ -108,7 +110,7 @@ export function PptxToolbar({
               onClick={onSelectBuiltin}
             >
               <Presentation className="size-3" />
-              内置预览
+              {t('slides.builtin', 'Built-in preview')}
             </Button>
             <Button
               type="button"
@@ -117,7 +119,7 @@ export function PptxToolbar({
               onClick={onSelectPdf}
             >
               <FileText className="size-3" />
-              高保真 PDF
+              {t('slides.pdf', 'High-fidelity PDF')}
             </Button>
           </div>
         ) : null}

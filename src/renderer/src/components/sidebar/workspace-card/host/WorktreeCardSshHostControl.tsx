@@ -107,49 +107,51 @@ export function WorktreeCardSshHostControl({
       }
     })
     let connected = false
-    try {
-      if (sshOwnerEnvironmentId) {
-        const state = await trackSshConnect(
+    await (async () => {
+      try {
+        if (sshOwnerEnvironmentId) {
+          const state = await trackSshConnect(
+            targetId,
+            connectRuntimeEnvironmentSshTarget(sshOwnerEnvironmentId, targetId)
+          )
+          connected = state?.status === 'connected'
+        } else {
+          // Track backend connection beyond the UI timeout so another click cannot raise duplicate credential prompts.
+          const connectState = await withUiConnectTimeout(
+            trackSshConnect(targetId, window.api.ssh.connect({ targetId })),
+            SSH_RECONNECT_UI_TIMEOUT_MS
+          )
+          if (connectState) {
+            // Publish early connection results because deferred PTY reattach may precede state-change IPC.
+            setSshConnectionState(targetId, connectState)
+            connected = connectState.status === 'connected'
+          }
+        }
+      } catch (err) {
+        toastSshConnectFailure(
           targetId,
-          connectRuntimeEnvironmentSshTarget(sshOwnerEnvironmentId, targetId)
+          err,
+          translate(
+            'auto.components.sidebar.WorktreeCardSshHostControl.connectFailed',
+            'SSH connection failed'
+          ),
+          sshOwnerEnvironmentId
         )
-        connected = state?.status === 'connected'
-      } else {
-        // Track backend connection beyond the UI timeout so another click cannot raise duplicate credential prompts.
-        const connectState = await withUiConnectTimeout(
-          trackSshConnect(targetId, window.api.ssh.connect({ targetId })),
-          SSH_RECONNECT_UI_TIMEOUT_MS
-        )
-        if (connectState) {
-          // Publish early connection results because deferred PTY reattach may precede state-change IPC.
-          setSshConnectionState(targetId, connectState)
-          connected = connectState.status === 'connected'
+        // Refresh stale target metadata after failure; apply targets before removed labels so partial refresh can still converge.
+        if (sshOwnerEnvironmentId) {
+          void resyncRuntimeEnvironmentSshTargets(sshOwnerEnvironmentId).catch(() => {})
+        } else {
+          void (async () => {
+            const targets = await window.api.ssh.listTargets()
+            useAppStore.getState().setSshTargetsMetadata(targets)
+            const removedLabels = await window.api.ssh.listRemovedTargetLabels()
+            useAppStore.getState().setRemovedSshTargetLabels(removedLabels)
+          })().catch(() => {})
         }
       }
-    } catch (err) {
-      toastSshConnectFailure(
-        targetId,
-        err,
-        translate(
-          'auto.components.sidebar.WorktreeCardSshHostControl.connectFailed',
-          'SSH connection failed'
-        ),
-        sshOwnerEnvironmentId
-      )
-      // Refresh stale target metadata after failure; apply targets before removed labels so partial refresh can still converge.
-      if (sshOwnerEnvironmentId) {
-        void resyncRuntimeEnvironmentSshTargets(sshOwnerEnvironmentId).catch(() => {})
-      } else {
-        void (async () => {
-          const targets = await window.api.ssh.listTargets()
-          useAppStore.getState().setSshTargetsMetadata(targets)
-          const removedLabels = await window.api.ssh.listRemovedTargetLabels()
-          useAppStore.getState().setRemovedSshTargetLabels(removedLabels)
-        })().catch(() => {})
-      }
-    } finally {
+    })().finally(() => {
       unsubscribe()
-    }
+    })
     // A slow connection must not override a newer workspace selection.
     if (connected && mountedRef.current && !navigationChanged) {
       onConnectedRef.current()

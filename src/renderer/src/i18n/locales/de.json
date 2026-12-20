@@ -138,7 +138,6 @@
         "ipStabilityUnavailable": "Einstellungen prüfen und erneut versuchen."
       },
       "modal": {
-        "startupDescription": "Netzwerk · Ortungsdienste · Zeitzone · Region · Systemsprache · KI-Verbindung",
         "enterMuyu": "Weiter",
         "continueAnyway": "Trotzdem fortfahren",
         "skipNextLaunch": "Beim nächsten Start überspringen",
@@ -247,7 +246,9 @@
     },
     "accountSwitcher": {
       "addShort": "Konto hinzufügen",
-      "refreshShort": "Aktualisieren"
+      "refreshShort": "Aktualisieren",
+      "empty": "In den Einstellungen ein Konto hinzufügen oder anmelden.",
+      "lowQuotaRemaining": "{{percent}}% übrig"
     },
     "projectsSection": {
       "collapse": "{{title}} zuklappen",
@@ -496,6 +497,19 @@
       "hostFilterLabel": "Hosts",
       "allHosts": "Alle Hosts",
       "hideSleeping": "Ruhende Arbeitsbereiche ausblenden"
+    },
+    "nav": {
+      "tasks": "Aufgaben"
+    },
+    "sessions": {
+      "botHistoryBadge": "Bot-Verlauf",
+      "showLess": "Weniger anzeigen",
+      "showMore": "Mehr anzeigen (+{{count}})"
+    },
+    "update": {
+      "collapse": "Updatedetails ausblenden",
+      "details": "Updatedetails anzeigen",
+      "downloadingPercent": "Update wird geladen ({{percent}}%)"
     }
   },
   "app": {
@@ -6119,7 +6133,6 @@
             "3bbf140864": "MiniMax-Nutzung",
             "remoteServerLabel": "Remote-Server",
             "grokUsageMenu": "Grok-Nutzung",
-            "floatingTerminalNewActivity": "{{label}}, neue Aktivität",
             "4fba7dc1e7": "{{value0}} Guthaben",
             "4025a6f62f": "Unbegrenzt",
             "a95969101f": "{{value0}} Credits",
@@ -7824,7 +7837,6 @@
           "keepDefaultBranchAria": "Standard-Branch sichtbar lassen, während ruhende Arbeitsbereiche ausgeblendet werden"
         },
         "SidebarHeader": {
-          "92154beb7e": "Neuer Arbeitsbereich",
           "addProject": "Projekt hinzufügen",
           "expandAllProjects": "Alle Projekte aufklappen",
           "collapseAllProjects": "Alle Projekte zuklappen"
@@ -7832,7 +7844,6 @@
         "SidebarNav": {
           "80611a8b10": "Suchen",
           "0c3395fd32": "Worktrees und Browser-Tabs durchsuchen",
-          "c86d83b5c3": "Neu",
           "1b5c41caee": "Tavro Mobile",
           "f323383e9a": "Automatisierungen",
           "e7ad3c540d": "Jira-Aufgaben öffnen",
@@ -7862,11 +7873,7 @@
           "a428c25998": "Einstellungen",
           "2991a0106c": "Hilfe"
         },
-        "SidebarToolbar": {
-          "87d0064026": "Arbeitsbereichsübersicht in die untere Leiste verschoben",
-          "a30e34eb5c": "Arbeitsbereichsübersicht schließen",
-          "49f62c5665": "Arbeitsbereichsübersicht"
-        },
+        "SidebarToolbar": {},
         "sidebarHostOptions": {
           "3e102f111c": "Alle Hosts",
           "hosts": "Hosts",
@@ -8498,8 +8505,6 @@
           "wslConnectionFailed": "WSL-Host konnte nicht gestartet werden."
         },
         "AddRemoteHostDialog": {
-          "sshHostRequired": "Host oder SSH-Konfigurationsalias ist erforderlich.",
-          "sshPortInvalid": "Der Port muss zwischen 1 und 65535 liegen.",
           "sshSaved": "SSH-Host hinzugefügt.",
           "sshSaveFailed": "SSH-Host konnte nicht hinzugefügt werden.",
           "serverFieldsRequired": "Servername und Kopplungscode sind erforderlich.",
@@ -9100,9 +9105,7 @@
           "6627e75c92": "HTTP/1.1-Kompatibilität erklären",
           "e9506d3377": "HTTP/1.1-Kompatibilität",
           "8b7a8df299": "Problemumgehungen auf Systemebene zur Fehlerdiagnose durch den Support.",
-          "8d8d8ac599": "Kompatibilität",
-          "network": "Netzwerk",
-          "networkDescription": "Netzwerkrouting auf App-Ebene für Proxys und Unternehmensumgebungen."
+          "8d8d8ac599": "Kompatibilität"
         },
         "AgentSkillSetupPanel": {
           "5289300939": "Nicht installiert",
@@ -9136,7 +9139,6 @@
           "retryDetection": "Erneut versuchen",
           "02e0143be5": "Installiert",
           "f9f127d664": "Pfad oder Namen der ausführbaren Datei überschreiben und die Standardstartargumente oder -umgebung dieses Agenten bearbeiten.",
-          "f95b5c79b8": "Installieren",
           "fe4d630c94": "Dokumentation",
           "5200dac9da": "Zurücksetzen",
           "2e45ca29b6": "Befehl",
@@ -10479,12 +10481,6 @@
           "acc7bbdefd": "Zum Verlassen der Einstellungen erneut ESC drücken",
           "43b68e10f0": "Es gibt ungespeicherte KI-Einstellungen. Beim Verlassen werden sie verworfen.",
           "17bdee4ff1": "Ungespeicherte KI-Einstellungen verwerfen?",
-          "084d8fac5b": "Datenschutz & Sicherheit",
-          "23931df7e8": "Remote-Hosts",
-          "8bd117d669": "Oberfläche",
-          "e1578cd4bc": "Arbeitsabläufe",
-          "9abb9be3bc": "Einrichtung",
-          "23c6874fdf": "KI-Funktionen",
           "65358016ea": "Verwerfen",
           "devDescription": "Werkzeuge nur für die Entwicklung zum Testen von UI-Zuständen.",
           "linearTitle": "Linear",
@@ -10522,11 +10518,7 @@
           "e0900f83e7": "SSH",
           "5c9669ff9c": "Projekte",
           "dbceaa8840": "Einstellungen suchen",
-          "60f8a673a7": "Zur App zurückkehren",
-          "6503182299": "Checkliste für den Einstieg",
-          "82db1b7de4": "Einrichtungscheckliste, {{value0}} von {{value1}} erledigt. Einrichtungsanleitung anzeigen.",
-          "df38d612b7": "Noch keine Projekte hinzugefügt.",
-          "progressComplete": "{{value0}}/{{value1}} abgeschlossen"
+          "df38d612b7": "Noch keine Projekte hinzugefügt."
         },
         "ShortcutFilterRail": {
           "28b63545bf": "Status",
@@ -16833,7 +16825,6 @@
         "AgentStep": {
           "e6a369bd04": "Beliebte Agenten",
           "d7b3ef168b": "Auf dem System erkannt",
-          "9c163bb0e0": "Installationsanleitung",
           "1eee1c7bd8": "Keine Agenten im PATH gefunden. Einen Agenten zur späteren Installation auswählen oder mit einem leeren Terminal fortfahren.",
           "hideAgents": "Agenten ausblenden",
           "yoloModeLabel": "Yolo-Modus",
@@ -21338,7 +21329,9 @@
         "pluginInputRequired": "{{agent}} wurde angehalten, weil das Plugin „{{plugin}}“ in einem Terminalbereich auf eine Eingabe wartet. Deaktiviere das Plugin für Chatsitzungen oder führe die Aufgabe in einem {{agent}}-Terminal aus.",
         "modelUnavailableUpdate": "{{agent}} konnte {{detail}} nicht verwenden. Aktualisiere {{agent}} auf {{minimumVersion}} oder neuer, um es nach einem Neustart beizubehalten, oder wähle ein anderes Modell und sende erneut.",
         "modelNotSelected": "Für {{agent}} ist kein Modell ausgewählt. Prüfe die Modellauswahl und die Anmeldung bei {{agent}} und sende erneut.",
-        "codexOfficialClientRequired": "Dieses Konto lässt nur offizielle Codex-Clients zu (HTTP 403). Wähle für diesen Chat einen anderen Anbieter oder nutze den offiziellen Codex-Client."
+        "codexOfficialClientRequired": "Dieses Konto lässt nur offizielle Codex-Clients zu (HTTP 403). Wähle für diesen Chat einen anderen Anbieter oder nutze den offiziellen Codex-Client.",
+        "usageReserveHeadline": "Kontingentschutz für {{agent}} aktiv (≤ 1 % übrig)",
+        "usageReserveSubtext": "Nach dem Zurücksetzen fortfahren oder Konto wechseln"
       },
       "writeNotice": {
         "notDoneReadHistory": "Der Verlauf dieses Chats konnte nicht geladen werden.",
@@ -22954,7 +22947,9 @@
         "statusCanContinueNowAuto": "{{agent}} kann jetzt fortfahren. Tavro setzt diesen Chat um {{time}} fort.",
         "statusCanContinueNow": "{{agent}} kann jetzt fortfahren.",
         "titleCanContinueNow": "{{agent}} kann jetzt fortfahren",
-        "turnOnAutoContinue": "Beim Zurücksetzen automatisch fortsetzen"
+        "turnOnAutoContinue": "Beim Zurücksetzen automatisch fortsetzen",
+        "nextSessionLaunchFailed": "Neue Sitzung mit bisherigem Kontext konnte nicht gestartet werden. Erneut versuchen.",
+        "taskTerminatedNextSessionToast": "Aufgabe gestoppt. Die nächste Nachricht startet eine neue Sitzung mit dem bisherigen Kontext."
       },
       "usageRecovery": {
         "autoStopped": "Die automatische Fortsetzung wurde gestoppt. Prüfe die letzte Antwort, bevor du manuell fortfährst.",
@@ -25219,7 +25214,8 @@
     "unassigned": "Nicht zugewiesen",
     "copy": "Kopieren",
     "delete": "Löschen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "clear": "Leeren"
   },
   "terminal": {
     "recentImages": {
@@ -25493,8 +25489,6 @@
       "description": "Chats und agy im Terminal teilen sich die Google-Konten von agy. Chats können sich stattdessen mit einem Gemini-API-Schlüssel oder über gcloud anmelden.",
       "descriptionWindows": "Chats und agy im Terminal teilen sich die Google-Konten von agy. Ein Wechsel gilt für die standardmäßige agy-Anmeldung des Hosts. Chats können sich stattdessen mit einem Gemini-API-Schlüssel oder über gcloud anmelden.",
       "signInGoogle": "Mit Google anmelden",
-      "addAccount": "Konto hinzufügen",
-      "addAccountInApp": "Melde dich bei einem weiteren Google-Konto an. Beide bleiben hier gespeichert, sodass du zwischen ihnen wechseln kannst.",
       "chatCancelSignIn": "Anmeldung abbrechen",
       "chatCopied": "Kopiert",
       "chatCopySignInLink": "Anmeldelink kopieren",
@@ -25502,7 +25496,8 @@
       "chatOtherWindow": "Die Anmeldung läuft bereits in einem anderen Fenster.",
       "chatPageDidntOpen": "Seite nicht geöffnet?",
       "chatPasteCode": "Code einfügen",
-      "chatPasteCodeLabel": "Der Code, den Google nach der Anmeldung anzeigt, oder die Adresse dieser Seite"
+      "chatPasteCodeLabel": "Der Code, den Google nach der Anmeldung anzeigt, oder die Adresse dieser Seite",
+      "addGoogleAccount": "Google-Konto hinzufügen"
     },
     "claude": {
       "added": "Konto hinzugefügt. Das Konto auswählen, um es beim nächsten Start von Claude zu verwenden.",
@@ -27808,8 +27803,7 @@
         "lastItem": "Letztes Element",
         "loading": "Element wird geladen…",
         "previous": "Vorheriges Element",
-        "next": "Nächstes Element",
-        "subWhere": "Element {{number}} · {{chat}}"
+        "next": "Nächstes Element"
       },
       "activity": {
         "linked": "hat {{links}} verknüpft",
@@ -28404,7 +28398,12 @@
       "remaining": "Übrig: {{quota}}",
       "resetsIn": "Zurücksetzung in {{time}}",
       "running": "Läuft",
-      "waiting": "Braucht dich"
+      "waiting": "Braucht dich",
+      "api": "API",
+      "client": "Client",
+      "clientConfig": "Clientkonfiguration",
+      "noBot": "Der Bot für diese Aufgabe ist nicht verfügbar.",
+      "provider": "Anbieter / Konto"
     },
     "quotaSwitch": {
       "account": "Konto / API-Anbieter",
@@ -28430,6 +28429,10 @@
       "waitingForReset": "Wartet auf Reset",
       "worker": "Worker",
       "waitUnavailable": "Die automatische Fortsetzung konnte für diesen Worker nicht geplant werden. Aktiviere sie im Chat, sobald die Rücksetzzeit bekannt ist."
+    },
+    "sidebar": {
+      "activeWorkers": "Aktive Arbeitschats: {{count}}",
+      "botWorking": "Bot arbeitet"
     }
   },
   "plugins": {
@@ -28506,7 +28509,6 @@
     "promptPlaceholderFilesOnly": "Prompt hinzufügen (optional): @ für Dateien",
     "agentNotInstalled": "{{agent}} ist auf diesem Computer nicht installiert.",
     "agentNotInstalledOnHost": "{{agent}} ist auf diesem Host nicht installiert.",
-    "installAgent": "{{agent}} installieren",
     "chatTag": "(Chat)",
     "agents": "Agenten",
     "noChat": "Kein Chat für {{agent}}",
@@ -28825,7 +28827,14 @@
     "toastFailedCount_one": "{{count}} Update fehlgeschlagen",
     "toastFailedCount_other": "{{count}} Updates fehlgeschlagen",
     "toastClose": "Schließen",
-    "queued": "In der Warteschlange"
+    "queued": "In der Warteschlange",
+    "behind": "v{{version}} ist in der Paketquelle noch nicht verfügbar.",
+    "checkFailed": "Updateprüfung fehlgeschlagen",
+    "failedProduct": "Update für {{product}} fehlgeschlagen",
+    "installedProduct": "{{product}} auf v{{version}} aktualisiert",
+    "restartNow": "Jetzt neu starten",
+    "restartRequiredTitle": "Zum Anwenden der CLI-Updates neu starten",
+    "updatedProduct": "{{product}} aktualisiert"
   },
   "backgroundWorkerPaused": {
     "title": "Einige Hintergrundarbeiten wurden nach wiederholten Abstürzen pausiert",
@@ -28846,7 +28855,10 @@
     "customize": "Anpassen",
     "pageRegion": "Seite",
     "account": "Konto",
-    "signIn": "Anmelden"
+    "signIn": "Anmelden",
+    "updates": {
+      "restartNow": "Zum Installieren neu starten"
+    }
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -28943,5 +28955,34 @@
     "drafts": "In Entwürfen ersetzen",
     "replaceError": "Ungespeicherte Dateien prüfen und Suche eingrenzen.",
     "diffLimit": "Binäre oder große Änderung"
+  },
+  "agentEnvironment": {
+    "fixCancelled": "Administratorfreigabe abgebrochen. Vor dem nächsten Versuch gespeicherte Einstellungen prüfen."
+  },
+  "conversationPanel": {
+    "dispatches": "24 Untersitzungen zugewiesen.",
+    "hide": "Unterhaltungen ausblenden",
+    "message": "Nachricht an {{bot}}…",
+    "sample": "Der Hauptchat bleibt auch in einem schmalen Bereich lesbar.",
+    "title": "Agentenchats"
+  },
+  "slides": {
+    "back": "Zurück zur integrierten Vorschau",
+    "builtin": "Integrierte Vorschau",
+    "convert": "PDF-Konvertierung mit LibreOffice…",
+    "empty": "Keine Folien zum Anzeigen.",
+    "failed": "PDF-Konvertierung fehlgeschlagen",
+    "in": "Vergrößern",
+    "large": "Datei über 64 MB. In der Standard-App öffnen.",
+    "legacy": "LibreOffice installieren oder .ppt in der Standard-App öffnen.",
+    "next": "Nächste Folie",
+    "out": "Verkleinern",
+    "parse": "PPTX-Folien werden gelesen…",
+    "parseFailed": "PPTX-Analyse fehlgeschlagen",
+    "pdf": "Hochwertiges PDF",
+    "prev": "Vorherige Folie",
+    "read": "Präsentation kann nicht gelesen werden.",
+    "reset": "Zoom zurücksetzen",
+    "unknown": "Unbekannter Fehler"
   }
 }

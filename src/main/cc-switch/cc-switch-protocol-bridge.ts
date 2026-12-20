@@ -16,6 +16,7 @@ import {
 import { RustCcSwitchBridgeProcess } from './cc-switch-bridge-rust'
 import {
   invalidateBridgeNetworkCache,
+  refreshBridgeNetworkCache,
   resolveBridgeNetworkDecision
 } from './cc-switch-bridge-network'
 import { onProxySessionReadinessChanged } from '../network/proxy-session-readiness-listeners'
@@ -51,6 +52,7 @@ export class CcSwitchProtocolBridge {
   }
 
   async start(): Promise<void> {
+    await refreshBridgeNetworkCache()
     await this.startConversionServer()
     try {
       this.origin = await this.rust.start()
@@ -60,7 +62,7 @@ export class CcSwitchProtocolBridge {
     }
     this.unsubscribeProxyPolicy = onProxySessionReadinessChanged(() => {
       invalidateBridgeNetworkCache()
-      queueMicrotask(() => this.refreshRouteNetworkDecisions())
+      void refreshBridgeNetworkCache().then(() => this.refreshRouteNetworkDecisions())
     })
   }
 
@@ -247,5 +249,7 @@ export async function ccSwitchProtocolEndpoint(
     bridge = undefined
     throw error
   })
-  return (await bridge).register(provider)
+  const ready = await bridge
+  await refreshBridgeNetworkCache()
+  return ready.register(provider)
 }

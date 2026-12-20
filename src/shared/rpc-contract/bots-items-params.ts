@@ -260,7 +260,7 @@ export const BotItemsOwnerQuotaFallback = lazyZodSchema(() =>
   })
 )
 
-const BotItemsOwnerQuotaSwitchAction = z.enum(['handover', 'wait', 'stop'])
+const BotItemsOwnerQuotaSwitchAction = lazyZodSchema(() => z.enum(['handover', 'wait', 'stop']))
 
 /** Owner switches, waits on, or stops a quota-blocked worker. Handover really starts the replacement
  *  with `--supersede` and converges the old worker; wait/stop keep the existing flows. */

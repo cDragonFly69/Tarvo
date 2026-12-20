@@ -3,6 +3,10 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../../search/settings-search-keywords'
 
+export const proxySearchTerms = () =>
+  translateSearchKeyword('settings.agentProxy.groupTitle', 'Network proxy', {
+    aliases: ['network proxy', 'network and proxy', '网络代理', '网络代理设置', '代理']
+  })
 export const getAdvancedNetworkSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
     title: translate(
@@ -26,11 +30,7 @@ export const getAdvancedNetworkSearchEntries = createLocalizedCatalog((): Settin
       ...translateSearchKeyword('auto.components.settings.general.search.c56cb6f1c2', 'network'),
       ...translateSearchKeyword('auto.components.settings.general.search.nodeDistMirror', 'mirror'),
       ...translateSearchKeyword('auto.components.settings.general.search.nodeDistNodejs', 'nodejs'),
-      'network proxy',
-      'network and proxy',
-      '网络代理',
-      '网络代理设置',
-      '代理'
+      ...proxySearchTerms()
     ]
   }
 ])

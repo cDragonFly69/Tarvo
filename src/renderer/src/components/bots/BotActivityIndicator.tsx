@@ -43,12 +43,12 @@ export function BotActivityIndicator({
   if (workerCount === 0 && statusMark === null) {
     return null
   }
-  const workingLabel = t('bots.sidebar.botWorking', 'Bot 正在工作中')
-  const workerLabel = t('bots.sidebar.activeWorkers', '{{count}} 个工作对话运行中', {
+  const workingLabel = t('bots.sidebar.botWorking', 'Bot is working')
+  const workerLabel = t('bots.sidebar.activeWorkers', 'Active worker chats: {{count}}', {
     count: workerCount
   })
-  const needsYouLabel = t('sidebar.cardSlot.needsYou', '需要你')
-  const unreadLabel = t('bots.chats.unread', '未读')
+  const needsYouLabel = t('sidebar.cardSlot.needsYou', 'Needs you')
+  const unreadLabel = t('bots.chats.unread', 'Unread')
   return (
     <span data-bot-activity-cluster="" className="flex shrink-0 items-center gap-1.5">
       {workerCount > 0 ? (
