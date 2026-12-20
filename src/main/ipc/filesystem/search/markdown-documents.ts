@@ -1,11 +1,9 @@
-import { spawnBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
-import { stopBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-stop'
 import { resolveBundledRipgrepWslRouting } from '../../../ripgrep/bundled-ripgrep-wsl-routing'
-import {
-  collectMarkdownDocuments,
-  MARKDOWN_DOCUMENT_LISTING_ARGS
-} from '../../../../shared/file-listing/node-markdown-document-listing'
 import type { MarkdownDocument } from '../../../../shared/file-listing/file-document'
+import {
+  MARKDOWN_DOCUMENT_LISTING_ARGS,
+  runRustWorkspaceMarkdownListing
+} from './rust-workspace-markdown-listing'
 
 export async function listMarkdownDocuments(
   rootPath: string,
@@ -16,14 +14,12 @@ export async function listMarkdownDocuments(
     rootPath,
     options.wslDistro
   )
-  const child = spawnBundledRipgrep(MARKDOWN_DOCUMENT_LISTING_ARGS, {
-    cwd: rootPath,
+  return runRustWorkspaceMarkdownListing({
+    rootPath,
+    rgArgs: MARKDOWN_DOCUMENT_LISTING_ARGS,
     wslDistro,
     wslDistroForOutput: distro,
-    stdio: ['ignore', 'pipe', 'pipe']
-  })
-  return collectMarkdownDocuments(child, rootPath, Boolean(distro), options.signal, {
     allowPartialListing: true,
-    stopProcess: () => stopBundledRipgrep(child, Boolean(distro))
+    signal: options.signal
   })
 }
