@@ -1,0 +1,7 @@
+$ installed verification
+sign_ok
+1.4.217-local.1797758130535.7f8dd14da956
+465482dbe163b3cb59aa6ba22a82207b2ee4fad3b189f58cf5247cce0a676292  /Users/dragonfly/tavro/workspaces/Tavro/feat-environment-check-muyu-1to1-parity/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+465482dbe163b3cb59aa6ba22a82207b2ee4fad3b189f58cf5247cce0a676292  /Applications/Tavro.app/Contents/Resources/app.asar
+dsh-purge-community = true
+includes(app.asar) occurrences = 3

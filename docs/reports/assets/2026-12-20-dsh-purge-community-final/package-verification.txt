@@ -1,0 +1,8 @@
+$ codesign
+exit=0
+$ version
+1.4.217-local.1797758130535.7f8dd14da956
+$ main-runtime markers
+dsh-purge-community = true
+includes(app.asar) occurrences = 3
+DSH_SURFACE desktop = true
