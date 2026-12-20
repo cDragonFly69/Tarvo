@@ -1,6 +1,5 @@
 import { NativeChatSparkleGlyph } from '../../messages/reasoning/NativeChatSparkleGlyph'
 import { useEffect, useState, type ReactElement } from 'react'
-import { Terminal } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { cn } from '@/lib/class-names'
@@ -104,7 +103,7 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
   if (entry.kind === 'thought') {
     return (
       <div
-        className="flex min-h-4 min-w-0 items-center gap-1.5"
+        className="flex min-w-0 items-center gap-1.5"
         data-native-chat-activity-preview-row="thought"
       >
         <NativeChatSparkleGlyph className="size-4 shrink-0 text-chat-foreground-faint" />
@@ -118,9 +117,7 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
   const label = view.label
   const verb = label?.verb ? nativeChatToolRowVerb(label.verb, t) : null
   const target = label?.target ?? view.resultPreview
-  const icon = label?.command ? (
-    <Terminal aria-hidden className="size-4 shrink-0 text-chat-foreground-faint" />
-  ) : (
+  const icon = (
     <NativeChatToolRunIcon
       iconName={nativeChatToolCategoryIconName(
         nativeChatToolCategory(entry.block.name, entry.block.mcpIdentity, entry.block.input)
@@ -131,19 +128,12 @@ function PreviewRow({ entry }: { entry: NativeChatActivityPreviewEntry }): React
   )
   return (
     <div
-      className="flex min-h-4 min-w-0 items-center gap-1.5"
+      className="flex min-w-0 items-center gap-1.5 text-chat-preview text-chat-foreground-faint"
       data-native-chat-activity-preview-row="tool"
     >
       {icon}
-      {verb && !label?.command ? (
-        <span className="shrink-0 text-chat-preview text-chat-foreground-faint">{verb}</span>
-      ) : null}
-      <span
-        className={cn(
-          'min-w-0 flex-1 truncate font-mono text-chat-foreground-faint',
-          label?.command ? 'text-chat-command' : 'text-chat-preview'
-        )}
-      >
+      {verb ? <span className="shrink-0">{verb}</span> : null}
+      <span className="min-w-0 flex-1 truncate" title={label?.title ?? target}>
         {target}
       </span>
     </div>

@@ -510,26 +510,26 @@
   mask-image: linear-gradient(
     to bottom,
     transparent,
-    black 0.75rem,
-    black calc(100% - 0.75rem),
+    black 0.25rem,
+    black calc(100% - 0.25rem),
     transparent
   );
-  padding-block: 0.75rem;
+  padding-block: 0.25rem;
 }
 
-.native-chat-progress-prose {
-  --chat-foreground-faint: var(--chat-progress-ink);
+[data-native-chat-activity-summary],
+[data-native-chat-tool-line],
+.native-chat-activity-preview {
+  --chat-foreground-faint: var(--chat-log-ink);
 }
 
-[data-native-chat-activity-summary][data-native-chat-tool-run-state='live'],
-[data-native-chat-activity-summary='thinking'] {
-  --chat-foreground-faint: var(--chat-activity-ink);
-  font-weight: 500;
+[data-native-chat-tool-line],
+[data-native-chat-activity-preview-row] {
+  min-height: var(--chat-log-row-height);
 }
 
 /* Live activity preview under the merged summary row; collapses in pure CSS once settled. */
 .native-chat-activity-preview {
-  --chat-foreground-faint: var(--chat-preview-ink);
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
@@ -551,9 +551,6 @@
 
 .native-chat-activity-preview-rows {
   display: flex;
-  max-height: calc(
-    3 * var(--text-chat-preview--line-height) * var(--text-chat-preview, 0.875rem) + 0.5rem
-  );
   flex-direction: column;
   overflow: hidden;
   padding-block: 0.25rem;
@@ -1674,9 +1671,8 @@ body[data-modal-overlay-open]
       var(--chat-canvas)
     )
   );
-  --chat-progress-ink: color-mix(in srgb, var(--chat-foreground) 62%, var(--chat-foreground-faint));
-  --chat-activity-ink: color-mix(in srgb, var(--chat-foreground) 43%, var(--chat-foreground-faint));
-  --chat-preview-ink: color-mix(in srgb, var(--chat-foreground) 25%, var(--chat-foreground-faint));
+  --chat-log-ink: color-mix(in srgb, var(--chat-foreground-faint) 81%, var(--chat-canvas));
+  --chat-log-row-height: calc(var(--spacing) * 7.5);
   --chat-time-ink: var(--chat-foreground-faint);
   --chat-user-surface: var(
     --chat-user-message,
