@@ -1,4 +1,5 @@
 import type { Worker } from 'node:worker_threads'
+import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
   currentWorkerEntryLayout,
@@ -37,7 +38,13 @@ function defaultWorkerFactory(): Worker {
     USAGE_SCAN_WORKER_ENTRY_FILENAME
   )
   // Worker startup errors reject through the scheduler; a separate file probe can race startup.
-  return spawnWorkerThread(workerPath, { name: 'tavro-usage-scan' })
+  return spawnWorkerThread(workerPath, {
+    name: 'tavro-usage-scan',
+    env: {
+      ...process.env,
+      TAVRO_RUST_RUNTIME_PATH: resolveRustRuntimePath()
+    }
+  })
 }
 
 let sharedClient: UsageScanWorkerClient | null = null

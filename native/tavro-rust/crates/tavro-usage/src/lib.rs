@@ -2,6 +2,12 @@
 //! Includes Codex and Muse raw records; filesystem ownership remains with the desktop host.
 
 mod aggregation;
+mod antigravity_dedupe;
+mod antigravity_journal;
+mod antigravity_models;
+mod antigravity_protobuf;
+mod antigravity_protocol;
+mod antigravity_sqlite;
 mod claude_aggregation;
 mod claude_json;
 mod claude_merge_input;
@@ -27,6 +33,17 @@ mod raw_record_input;
 mod usage_timestamp;
 
 pub use aggregation::{Aggregation, Projection, aggregate};
+pub use antigravity_dedupe::{PendingAntigravityDatabase, resolve_antigravity_candidates};
+pub use antigravity_journal::{
+    JournalScanOutput, JournalUsageEvent, UpdatedJournalSession,
+    parse_antigravity_journal_usage_event, scan_antigravity_journal,
+};
+pub use antigravity_models::{
+    AntigravityDatabaseData, AntigravityTokenTotals, AntigravityUsageFile, AntigravityUsageRecord,
+    UsageCandidate,
+};
+pub use antigravity_protocol::serve_antigravity_usage;
+pub use antigravity_sqlite::read_antigravity_database;
 pub use claude_aggregation::aggregate_claude_input;
 pub use claude_projection_input::project_claude_input;
 pub use claude_record_input::parse_claude_records;

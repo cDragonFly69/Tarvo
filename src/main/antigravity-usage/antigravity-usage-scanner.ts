@@ -1,6 +1,5 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import Database from '../sqlite/sync-database'
 import { UsageCacheSnapshotWriter } from '../usage/cache/usage-cache-snapshot-writer'
 import { AntigravityJournalUsageScan } from './journal-usage-scan'
 import { estimateAntigravityUsageCost } from './antigravity-model-pricing'
@@ -71,13 +70,9 @@ export class AntigravityUsageScanner {
         this.journalScan = new AntigravityJournalUsageScan()
         this.journalFileIdentity = identity
       }
-      const db = new Database(file, { readonly: true, fileMustExist: true })
-      try {
-        for (const event of this.journalScan.scan(db).events) {
-          entries.set(event.id, { ...event, source: 'Tavro', reasoningTokens: 0 })
-        }
-      } finally {
-        db.close()
+      const scanned = await this.journalScan.scan(file)
+      for (const event of scanned.events) {
+        entries.set(event.id, { ...event, source: 'Tavro', reasoningTokens: 0 })
       }
     } else {
       this.journalScan = new AntigravityJournalUsageScan()

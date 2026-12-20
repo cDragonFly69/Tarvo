@@ -7,6 +7,7 @@ import { AntigravityUsageStore } from './store'
 import { AntigravityJournalUsageScan } from './journal-usage-scan'
 import { build } from 'esbuild'
 import { resolve } from 'node:path'
+import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { UsageScanWorkerClient } from '../usage/scan-worker/usage-scan-worker-client'
 
@@ -73,7 +74,11 @@ it('projects latest durable turn revisions once and keeps missing accounting nul
     logLevel: 'silent'
   })
   const client = new UsageScanWorkerClient({
-    workerFactory: () => spawnWorkerThread(entry, { name: 'tavro-usage-scan' })
+    workerFactory: () =>
+      spawnWorkerThread(entry, {
+        name: 'tavro-usage-scan',
+        env: { ...process.env, TAVRO_RUST_RUNTIME_PATH: resolveRustRuntimePath() }
+      })
   })
   const store = new AntigravityUsageStore(
     {
@@ -129,8 +134,10 @@ it('projects latest durable turn revisions once and keeps missing accounting nul
   }
 })
 
-it('reuses unchanged session projections, reloads revised epochs and removes deleted sessions', () => {
-  const db = new Database(':memory:')
+it('reuses unchanged session projections, reloads revised epochs and removes deleted sessions', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'tavro-antigravity-journal-'))
+  const dbPath = join(directory, 'agent-session-domain.db')
+  const db = new Database(dbPath)
   createJournalTables(db)
   const payload = (inputTokens: number) =>
     JSON.stringify({
@@ -169,9 +176,9 @@ it('reuses unchanged session projections, reloads revised epochs and removes del
       )
     }
     const scanner = new AntigravityJournalUsageScan()
-    const first = scanner.scan(db)
+    const first = await scanner.scan(dbPath)
     expect(first).toMatchObject({ scannedSessions: 2, reusedSessions: 0 })
-    const unchanged = scanner.scan(db)
+    const unchanged = await scanner.scan(dbPath)
     expect(unchanged).toMatchObject({ scannedSessions: 0, reusedSessions: 2 })
     expect(unchanged.events[0]).toBe(first.events[0])
     db.prepare('UPDATE journal_items SET revision=?,payload_json=? WHERE session_id=?').run(
@@ -180,11 +187,11 @@ it('reuses unchanged session projections, reloads revised epochs and removes del
       'first'
     )
     db.prepare('UPDATE journal_chat_state SET last_sequence=? WHERE session_id=?').run(2, 'first')
-    const changed = scanner.scan(db)
+    const changed = await scanner.scan(dbPath)
     expect(changed).toMatchObject({ scannedSessions: 1, reusedSessions: 1 })
     expect(changed.events.map((event) => event.totalTokens)).toEqual([36, 26])
     db.prepare('DELETE FROM agent_session_records WHERE session_id=?').run('second')
-    const removed = scanner.scan(db)
+    const removed = await scanner.scan(dbPath)
     expect(removed).toMatchObject({ scannedSessions: 0, reusedSessions: 1 })
     expect(removed.events.map((event) => event.sessionId)).toEqual(['first'])
     db.prepare('UPDATE journal_items SET revision=?,payload_json=? WHERE session_id=?').run(
@@ -197,8 +204,9 @@ it('reuses unchanged session projections, reloads revised epochs and removes del
       1,
       'first'
     )
-    expect(scanner.scan(db).events[0].totalTokens).toBe(56)
+    expect((await scanner.scan(dbPath)).events[0].totalTokens).toBe(56)
   } finally {
     db.close()
+    await rm(directory, { recursive: true, force: true })
   }
 })
