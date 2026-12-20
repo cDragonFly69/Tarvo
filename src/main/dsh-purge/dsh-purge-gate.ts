@@ -27,6 +27,28 @@ async function pathPresent(filePath: string): Promise<boolean> {
   }
 }
 
+async function resourceEntries(resources: string): Promise<string[]> {
+  try {
+    return await readdir(resources)
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return []
+    }
+    throw error
+  }
+}
+
+/**
+ * Electron 的 asar 补丁把 `Resources/app.asar` 自身也当成归档内路径，access 会报 ENOENT。
+ * 封包是否还在只能看父目录的条目，不能直接 access 这个文件。
+ */
+async function desktopResourcesPresent(resources: string): Promise<boolean> {
+  if (await pathPresent(path.join(resources, 'app'))) {
+    return true
+  }
+  return (await resourceEntries(resources)).includes('app.asar')
+}
+
 /** 隔离靠两件事：用户亲手开的开关，和磁盘上解析出来的宿主确实是 Harness。 */
 export type DshPurgeCaller = {
   agent: string | undefined
@@ -83,10 +105,7 @@ export async function hostLooksLikeDsh(aiBase: string | null | undefined): Promi
     return false
   }
   const resources = path.join(bundle, 'Contents', 'Resources')
-  return (
-    (await pathPresent(path.join(resources, 'app'))) ||
-    pathPresent(path.join(resources, 'app.asar'))
-  )
+  return desktopResourcesPresent(resources)
 }
 
 /** 封包里补丁写不进去，只能先解包。 */
@@ -103,7 +122,7 @@ export async function isSealedDesktopHost(aiBase: string | null | undefined): Pr
   if (await pathPresent(path.join(resources, 'app'))) {
     return false
   }
-  return pathPresent(path.join(resources, 'app.asar'))
+  return (await resourceEntries(resources)).includes('app.asar')
 }
 
 /**
@@ -116,10 +135,7 @@ export async function assertHarnessBundle(aiBase: string | null | undefined): Pr
     throw new DshPurgeGateError('not_dsh_session')
   }
   const resources = path.join(bundle, 'Contents', 'Resources')
-  if (
-    !(await pathPresent(path.join(resources, 'app'))) &&
-    !(await pathPresent(path.join(resources, 'app.asar')))
-  ) {
+  if (!(await desktopResourcesPresent(resources))) {
     throw new DshPurgeGateError('not_dsh_session')
   }
   return bundle
@@ -181,17 +197,19 @@ async function profileNames(home: string): Promise<string[]> {
   }
 }
 
-/** 每个 profile 都可能装一份；desktop 那份跟着 app 更新，排前面。 */
+/** 每个 profile 都可能装一份；社区版优先于旧版，profile 内 desktop 排前面。 */
 export async function dshPurgePkgRootCandidates(settings: DshPurgeGateSettings): Promise<string[]> {
   const profiles = (await profileNames(dshHomePath())).sort((a, b) =>
     a === 'desktop' ? -1 : b === 'desktop' ? 1 : a.localeCompare(b)
   )
+  const nodeModules = profiles.map((profile) =>
+    path.join(dshHomePath(), 'profiles', profile, 'node_modules')
+  )
   return [
     settings?.dshPurgePkgRoot?.trim() || '',
     process.env.DSH_PURGE_PKG_ROOT?.trim() || '',
-    ...profiles.map((profile) =>
-      path.join(dshHomePath(), 'profiles', profile, 'node_modules', 'dsh-purge')
-    ),
+    ...nodeModules.map((dir) => path.join(dir, 'dsh-purge-community')),
+    ...nodeModules.map((dir) => path.join(dir, 'dsh-purge')),
     path.join('/opt/homebrew/lib/node_modules/dsh-purge'),
     path.join('/usr/local/lib/node_modules/dsh-purge'),
     path.join(homedir(), '.local', 'lib', 'node_modules', 'dsh-purge')

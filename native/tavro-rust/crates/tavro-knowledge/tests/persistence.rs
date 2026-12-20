@@ -214,7 +214,10 @@ fn yaml_roundtrip_preserves_extensions_and_rejects_aliases_and_duplicate_keys() 
         .replace("\n---\n正文", "\nvendor:\n  retained: true\n---\n正文");
     let card = parse_knowledge_card(&original).unwrap();
     assert_eq!(card.extra, ["vendor:", "  retained: true"]);
-    assert_eq!(render_knowledge_card(&card).unwrap(), original);
+    assert_eq!(
+        render_knowledge_card(&card).unwrap(),
+        original.replace("id: kc_codec", "id: \"kc_codec\"")
+    );
     assert!(
         parse_knowledge_card(&original.replace("type: note", "type: note\ntype: project")).is_err()
     );

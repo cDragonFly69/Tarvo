@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { cpus, loadavg, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -172,18 +183,12 @@ async function worker() {
   const fixturePath = option('--fixture')
   const started = performance.now()
   let result
+  let cacheState
   if (mode === 'external') {
     const dirs = JSON.parse(fixturePath)
     const cache = mod.makeAntigravityUsageCache()
     result = await mod.readAntigravityUsage(dirs, 0, cache)
-    result = {
-      files: result.files.map((f) => ({
-        root: f.root,
-        path: f.path,
-        records: f.records
-      })),
-      errors: result.errors
-    }
+    cacheState = cache
   } else {
     const scanner = new mod.AntigravityJournalUsageScan()
     if (arm === 'baseline') {
@@ -199,17 +204,70 @@ async function worker() {
   }
   const elapsedMs = performance.now() - started
   const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
+  const legacyResult = mode === 'external' ? { files: result.files, errors: result.errors } : result
   process.stdout.write(
     JSON.stringify({
       elapsedMs,
       parentPeakRssBytes,
-      outputSha256: digest(JSON.stringify(canonical(result)))
+      outputSha256: digest(JSON.stringify(canonical(legacyResult))),
+      fullStateSha256: digest(JSON.stringify(completeState({ result, cache: cacheState })))
     })
   )
 }
 
+function completeState(value) {
+  if (value instanceof Map) {
+    return [...value.entries()]
+      .sort(([left], [right]) => String(left).localeCompare(String(right)))
+      .map(([key, entry]) => [key, completeState(entry)])
+  }
+  if (value instanceof Set) {
+    return [...value].sort()
+  }
+  if (Array.isArray(value)) {
+    return value.map(completeState)
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, completeState(value[key])])
+    )
+  }
+  return value
+}
+
+function fileHashes(directory, prefix = '') {
+  return Object.fromEntries(
+    readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const key = join(prefix, entry.name)
+      const path = join(directory, entry.name)
+      return entry.isDirectory()
+        ? Object.entries(fileHashes(path, key))
+        : [[key, digest(readFileSync(path))]]
+    })
+  )
+}
+
+function exactStats(rows) {
+  const values = rows.map((row) => row.elapsedMs).sort((a, b) => a - b)
+  const middle = Math.floor(values.length / 2)
+  return {
+    median: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
+    p95: values[Math.ceil(values.length * 0.95) - 1]
+  }
+}
+
 async function compare() {
   const pairs = integer('--pairs', '8')
+  const outPath = option('--output', '')
+  if (outPath) {
+    assert.equal(existsSync(outPath), false, 'Refusing to overwrite an existing benchmark')
+    mkdirSync(dirname(resolve(outPath)), { recursive: true })
+    writeFileSync(`${outPath}.samples.ndjson`, '', { flag: 'wx' })
+  }
+  const snapshotPath = option('--baseline-snapshot', '')
+  const snapshot = snapshotPath ? JSON.parse(readFileSync(snapshotPath, 'utf8')) : null
   const runtime = resolve(
     option(
       '--runtime',
@@ -225,14 +283,41 @@ async function compare() {
   const sourceHashes = {}
   const bundles = {}
   const runtimeSha256 = digest(readFileSync(runtime))
+  const runtimes = { baseline: snapshot?.runtime ?? runtime, current: runtime }
+  if (snapshot) {
+    assert.equal(digest(readFileSync(snapshot.runtime)), snapshot.runtimeSha256)
+  }
   const startedAt = new Date().toISOString()
   const loadStart = loadavg()
   const rows = []
+  const measurementSources = Object.fromEntries(
+    [
+      import.meta.filename,
+      join(import.meta.dirname, 'antigravity-usage-bundle.mjs'),
+      join(import.meta.dirname, '../measurement/benchmark-sample-summary.mjs'),
+      join(import.meta.dirname, '../measurement/counterbalanced-benchmark-schedule.mjs'),
+      ...(snapshotPath ? [resolve(snapshotPath)] : [])
+    ].map((path) => [path, digest(readFileSync(path))])
+  )
+  const rustDirectory = 'native/tavro-rust/crates/tavro-usage/src'
+  const rustSourceHashes = Object.fromEntries(
+    Object.entries(fileHashes(join(root, rustDirectory)))
+      .filter(([path]) => path.startsWith('antigravity'))
+      .map(([path, hash]) => [join(rustDirectory, path), hash])
+  )
+  let fixtureHashes
+  let bundleHashes
 
   try {
     for (const arm of ['baseline', 'current']) {
       bundles[arm] = join(temporary, `${arm}.cjs`)
-      sourceHashes[arm] = await bundleAntigravity(bundles[arm], arm === 'baseline')
+      if (arm === 'baseline' && snapshot) {
+        assert.equal(digest(readFileSync(snapshot.bundle)), snapshot.bundleSha256)
+        copyFileSync(snapshot.bundle, bundles[arm])
+        sourceHashes[arm] = snapshot.sourceHashes
+      } else {
+        sourceHashes[arm] = await bundleAntigravity(bundles[arm], arm === 'baseline')
+      }
     }
 
     const extCleanDirs = createExternalFixture(join(temporary, 'ext-clean'), 20, 500, 0)
@@ -256,10 +341,15 @@ async function compare() {
         mode: 'journal',
         fixture: journalPath
       }
-    ]
+    ].filter((scenario) => !args.includes('--external-only') || scenario.mode === 'external')
+    fixtureHashes = fileHashes(temporary)
+    bundleHashes = Object.fromEntries(
+      Object.entries(bundles).map(([arm, path]) => [arm, digest(readFileSync(path))])
+    )
 
     for (const scenario of scenarios) {
       let expectedHash
+      let expectedFullState
       for (const [round, order] of buildCounterbalancedSchedule(
         pairs,
         'baseline',
@@ -274,11 +364,11 @@ async function compare() {
               '--bundle',
               bundles[arm],
               '--runtime',
-              runtime,
+              runtimes[arm],
               '--mode',
               scenario.mode,
               '--arm',
-              arm,
+              snapshot && arm === 'baseline' ? 'current' : arm,
               '--fixture',
               scenario.fixture
             ],
@@ -287,6 +377,20 @@ async function compare() {
             timeoutMs: 60_000,
             maxOutputBytes: 4 * 1024 * 1024
           })
+          if (result.timedOut || result.code !== 0 || result.outputTruncated) {
+            if (outPath) {
+              appendFileSync(
+                `${outPath}.samples.ndjson`,
+                `${JSON.stringify({
+                  kind: 'workerFailure',
+                  scenario: scenario.name,
+                  round,
+                  arm,
+                  result
+                })}\n`
+              )
+            }
+          }
           assert.equal(result.timedOut, false, `worker timed out for ${scenario.name}/${arm}`)
           assert.equal(
             result.code,
@@ -295,8 +399,14 @@ async function compare() {
           )
           assert.equal(result.outputTruncated, false)
           const sample = JSON.parse(result.stdout)
+          const row = { scenario: scenario.name, round, arm, ...sample }
+          rows.push(row)
+          if (outPath) {
+            appendFileSync(`${outPath}.samples.ndjson`, `${JSON.stringify(row)}\n`)
+          }
           if (expectedHash === undefined) {
             expectedHash = sample.outputSha256
+            expectedFullState = sample.fullStateSha256
           } else {
             assert.equal(
               sample.outputSha256,
@@ -304,12 +414,11 @@ async function compare() {
               `output hash mismatch on ${scenario.name}/${arm} round ${round}`
             )
           }
-          rows.push({
-            scenario: scenario.name,
-            round,
-            arm,
-            ...sample
-          })
+          assert.equal(
+            sample.fullStateSha256,
+            expectedFullState,
+            `complete result/cache state mismatch on ${scenario.name}/${arm} round ${round}`
+          )
         }
       }
     }
@@ -320,23 +429,50 @@ async function compare() {
       const curr = rows.filter((r) => r.scenario === scenario.name && r.arm === 'current')
       const baseMs = summarizeBenchmarkSamples(base.map((r) => r.elapsedMs))
       const currMs = summarizeBenchmarkSamples(curr.map((r) => r.elapsedMs))
-      const baseRss = summarizeBenchmarkSamples(base.map((r) => r.parentPeakRssBytes))
-      const currRss = summarizeBenchmarkSamples(curr.map((r) => r.parentPeakRssBytes))
+      const baseRss = summarizeRss(base)
+      const currRss = summarizeRss(curr)
+      const baseExact = exactStats(base)
+      const currExact = exactStats(curr)
       summary[scenario.name] = {
         baselineElapsedMs: baseMs,
         currentElapsedMs: currMs,
         medianDeltaPct: Number(
-          (((currMs.medianMs - baseMs.medianMs) / baseMs.medianMs) * 100).toFixed(2)
+          (((currExact.median - baseExact.median) / baseExact.median) * 100).toFixed(2)
         ),
-        p95DeltaPct: Number((((currMs.p95Ms - baseMs.p95Ms) / baseMs.p95Ms) * 100).toFixed(2)),
+        p95DeltaPct: Number((((currExact.p95 - baseExact.p95) / baseExact.p95) * 100).toFixed(2)),
         baselineParentRssBytes: baseRss,
         currentParentRssBytes: currRss,
         outputSha256: base[0].outputSha256,
+        fullStateSha256: base[0].fullStateSha256,
         allHashesMatch: rows
           .filter((r) => r.scenario === scenario.name)
-          .every((r) => r.outputSha256 === base[0].outputSha256)
+          .every(
+            (r) =>
+              r.outputSha256 === base[0].outputSha256 &&
+              r.fullStateSha256 === base[0].fullStateSha256
+          )
       }
     }
+
+    assert.equal(
+      digest(readFileSync(runtime)),
+      runtimeSha256,
+      'Rust runtime changed during measurement'
+    )
+    if (snapshot) {
+      assert.equal(digest(readFileSync(snapshot.runtime)), snapshot.runtimeSha256)
+    }
+    for (const [path, hash] of Object.entries({ ...sourceHashes.current, ...rustSourceHashes })) {
+      assert.equal(digest(readFileSync(join(root, path))), hash, `Changed source: ${path}`)
+    }
+    for (const [path, hash] of Object.entries(measurementSources)) {
+      assert.equal(digest(readFileSync(path)), hash, `Changed benchmark: ${path}`)
+    }
+    assert.deepEqual(
+      fileHashes(temporary),
+      fixtureHashes,
+      'Fixture or bundle changed during measurement'
+    )
 
     const report = {
       startedAt,
@@ -348,20 +484,56 @@ async function compare() {
       loadAvgEnd: loadavg(),
       pairs,
       runtimeSha256,
+      baselineSnapshot: snapshot,
       sourceHashes,
+      rustSourceHashes,
+      measurementSources,
+      fixtureHashes,
+      bundleHashes,
+      stateScope:
+        'Full reader result including existingDirs and all cache databases, candidates, models, resolved snapshot, signature and dirty state. Journal includes full scan result. Hashing runs after timing/RSS measurement.',
       summary,
       samples: rows
     }
 
-    const outPath = option('--output', '')
     if (outPath) {
-      mkdirSync(dirname(resolve(outPath)), { recursive: true })
-      writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`, 'utf8')
+      writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' })
     }
     console.log(JSON.stringify(summary, null, 2))
+  } catch (error) {
+    if (outPath) {
+      writeFileSync(
+        `${outPath}.failed.json`,
+        `${JSON.stringify(
+          {
+            startedAt,
+            status: 'failed',
+            error: String(error),
+            runtimeSha256,
+            sourceHashes,
+            rustSourceHashes,
+            measurementSources,
+            fixtureHashes,
+            bundleHashes,
+            samples: rows
+          },
+          null,
+          2
+        )}\n`,
+        { flag: 'wx' }
+      )
+    }
+    throw error
   } finally {
     rmSync(temporary, { recursive: true, force: true })
   }
+}
+
+function summarizeRss(rows) {
+  const { samples, medianMs, p95Ms, minMs, maxMs } = summarizeBenchmarkSamples(
+    rows.map((row) => row.parentPeakRssBytes)
+  )
+  return { samples, medianBytes: medianMs, p95Bytes: p95Ms, minBytes: minMs, maxBytes: maxMs }
 }
 
 await (args.includes('--worker') ? worker() : compare())

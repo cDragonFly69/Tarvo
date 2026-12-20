@@ -18,10 +18,7 @@ fn decode_base64(input: &str) -> Vec<u8> {
             _ => panic!("invalid base64 char {b}"),
         }
     }
-    let bytes: Vec<u8> = input
-        .bytes()
-        .filter(|b| !b.is_ascii_whitespace())
-        .collect();
+    let bytes: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     let (chunks, remainder) = bytes.as_chunks::<4>();
     assert!(remainder.is_empty());
     let mut out = Vec::with_capacity(chunks.len() * 3);
@@ -373,7 +370,10 @@ fn rejects_corrupted_and_truncated_protobuf_and_isolates_db_errors_in_protocol()
         ("truncated-varint.db", &[0x80]),
         ("truncated-bytes.db", &[0x4a, 0x05, 0x01, 0x02]),
         ("unsupported-wire.db", &[0x0b]), // field 1, wire type 3
-        ("invalid-utf8.db", &[0x4a, 0x06, 0x10, 0x05, 0x5a, 0x02, 0xff, 0xfe]),
+        (
+            "invalid-utf8.db",
+            &[0x4a, 0x06, 0x10, 0x05, 0x5a, 0x02, 0xff, 0xfe],
+        ),
     ];
 
     for (name, blob) in bad_cases {
@@ -425,6 +425,27 @@ fn rejects_corrupted_and_truncated_protobuf_and_isolates_db_errors_in_protocol()
     assert_eq!(resp["readResults"][0]["ok"], false);
     assert_eq!(resp["readResults"][1]["ok"], true);
     assert!(resp["readResults"][1]["data"].is_null());
+
+    let start = "{\"op\":\"externalStart\",\"encoding\":\"compact-v1\"}\n";
+    let mut compact_out = Vec::new();
+    serve_antigravity_usage(format!("{start}{req}").as_bytes(), &mut compact_out).unwrap();
+    let compact: Value = serde_json::from_slice(&compact_out).unwrap();
+    assert_eq!(compact["encoding"], "compact-v1");
+    assert_eq!(compact["readResults"], resp["readResults"]);
+    assert_eq!(compact["files"], json!([]));
+
+    // A failed request must not publish bytes before the input has been accepted.
+    for suffix in [
+        "{\"op\":\"readDb\"",
+        "{\"op\":\"journalStart\",\"dbPath\":\"ignored\"}\n",
+        start,
+    ] {
+        let mut partial = Vec::new();
+        assert!(
+            serve_antigravity_usage(format!("{start}{suffix}").as_bytes(), &mut partial).is_err()
+        );
+        assert!(partial.is_empty());
+    }
 
     // Truncated request frame without trailing newline is rejected
     let mut err_out = Vec::new();

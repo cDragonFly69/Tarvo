@@ -1,9 +1,5 @@
 import type { UsageLogEntry } from '../../shared/agent-usage/analytics/usage-log-types'
-import type {
-  AntigravityTokenTotals,
-  AntigravityUsageRecord,
-  UsageCandidate
-} from './antigravity-model-ids'
+import type { AntigravityUsageRecord, UsageCandidate } from './antigravity-model-ids'
 import type { AntigravityDatabaseData, AntigravityUsageFile } from './antigravity-usage-cache'
 
 export type AntigravityExternalReadOutcome = {
@@ -41,70 +37,84 @@ function isNonNegativeInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
-function parseTotals(value: unknown): AntigravityTokenTotals {
-  if (
-    !isRecord(value) ||
-    !isNonNegativeInt(value.uncachedInputTokens) ||
-    !isNonNegativeInt(value.cachedInputTokens) ||
-    !isNonNegativeInt(value.cacheCreationTokens) ||
-    !isNonNegativeInt(value.outputTokens) ||
-    !isNonNegativeInt(value.reasoningTokens)
-  ) {
-    throw new Error('Invalid Rust Antigravity token totals.')
-  }
-  return {
-    uncachedInputTokens: value.uncachedInputTokens,
-    cachedInputTokens: value.cachedInputTokens,
-    cacheCreationTokens: value.cacheCreationTokens,
-    outputTokens: value.outputTokens,
-    reasoningTokens: value.reasoningTokens
-  }
-}
-
 function parseRecord(value: unknown): AntigravityUsageRecord {
+  if (!Array.isArray(value) || value.length !== 13) {
+    throw new Error('Invalid Rust Antigravity usage record.')
+  }
+  const [
+    provider,
+    sessionId,
+    timestampMs,
+    model,
+    rateModel,
+    uncachedInputTokens,
+    cachedInputTokens,
+    cacheCreationTokens,
+    outputTokens,
+    reasoningTokens,
+    reportedCostUsd,
+    speed,
+    dedupeKey
+  ]: unknown[] = value
   if (
-    !isRecord(value) ||
-    value.provider !== 'antigravity' ||
-    typeof value.sessionId !== 'string' ||
-    !isFiniteNumber(value.timestampMs) ||
-    typeof value.model !== 'string' ||
-    !(value.rateModel === undefined || typeof value.rateModel === 'string') ||
-    !(value.reportedCostUsd === null || isFiniteNumber(value.reportedCostUsd)) ||
-    value.speed !== 'standard' ||
-    !(value.dedupeKey === null || typeof value.dedupeKey === 'string')
+    provider !== 'antigravity' ||
+    typeof sessionId !== 'string' ||
+    !isFiniteNumber(timestampMs) ||
+    typeof model !== 'string' ||
+    !(rateModel === null || typeof rateModel === 'string') ||
+    !isNonNegativeInt(uncachedInputTokens) ||
+    !isNonNegativeInt(cachedInputTokens) ||
+    !isNonNegativeInt(cacheCreationTokens) ||
+    !isNonNegativeInt(outputTokens) ||
+    !isNonNegativeInt(reasoningTokens) ||
+    !(reportedCostUsd === null || isFiniteNumber(reportedCostUsd)) ||
+    speed !== 'standard' ||
+    !(dedupeKey === null || typeof dedupeKey === 'string')
   ) {
     throw new Error('Invalid Rust Antigravity usage record.')
   }
-  return {
+  const record: Omit<AntigravityUsageRecord, 'rateModel'> & { rateModel?: string } = {
     provider: 'antigravity',
-    sessionId: value.sessionId,
-    timestampMs: value.timestampMs,
-    model: value.model,
-    ...(value.rateModel !== undefined ? { rateModel: value.rateModel } : {}),
-    totals: parseTotals(value.totals),
-    reportedCostUsd: value.reportedCostUsd,
+    sessionId,
+    timestampMs,
+    model,
+    totals: {
+      uncachedInputTokens,
+      cachedInputTokens,
+      cacheCreationTokens,
+      outputTokens,
+      reasoningTokens
+    },
+    reportedCostUsd,
     speed: 'standard',
-    dedupeKey: value.dedupeKey
+    dedupeKey
   }
+  if (rateModel !== null) {
+    record.rateModel = rateModel
+  }
+  return record
 }
 
 function parseCandidate(value: unknown): UsageCandidate {
+  if (!Array.isArray(value) || value.length !== 5) {
+    throw new Error('Invalid Rust Antigravity usage candidate.')
+  }
+  const [record, modelId, modelQuality, keys, timestampQuality]: unknown[] = value
   if (
-    !isRecord(value) ||
-    !isNonNegativeInt(value.modelId) ||
-    !isNonNegativeInt(value.modelQuality) ||
-    !isNonNegativeInt(value.timestampQuality) ||
-    !Array.isArray(value.keys) ||
-    !value.keys.every((key): key is string => typeof key === 'string')
+    !isNonNegativeInt(modelId) ||
+    !isNonNegativeInt(modelQuality) ||
+    !isNonNegativeInt(timestampQuality) ||
+    !Array.isArray(keys) ||
+    !keys.every((key): key is string => typeof key === 'string')
   ) {
     throw new Error('Invalid Rust Antigravity usage candidate.')
   }
   return {
-    record: parseRecord(value.record),
-    modelId: value.modelId,
-    modelQuality: value.modelQuality,
-    keys: value.keys,
-    timestampQuality: value.timestampQuality
+    record: parseRecord(record),
+    modelId,
+    modelQuality,
+    keys,
+    timestampQuality
   }
 }
 
@@ -138,6 +148,7 @@ export function parseAntigravityExternalResponse(raw: string): AntigravityExtern
   if (
     !isRecord(parsed) ||
     parsed.kind !== 'external' ||
+    parsed.encoding !== 'compact-v1' ||
     !Array.isArray(parsed.readResults) ||
     !Array.isArray(parsed.files)
   ) {

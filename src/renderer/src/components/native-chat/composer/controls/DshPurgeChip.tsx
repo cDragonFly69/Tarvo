@@ -137,7 +137,10 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
   )
 
   const output = result === null ? null : result.ok ? result.output : result.message
-  const parsed = useMemo(() => (output ? parseDshPurgeOutput(output) : null), [output])
+  const parsed = useMemo(
+    () => (result?.ok && output ? parseDshPurgeOutput(output) : null),
+    [output, result]
+  )
 
   // 第一层隔离：不是 dsh 会话，这个控件根本不存在。
   if (agent !== AGENT_DSH) {
@@ -267,7 +270,14 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                 </div>
               )}
 
-              {parsed !== null ? (
+              {result !== null && !result.ok ? (
+                <p
+                  role="status"
+                  className="break-words rounded-md border border-destructive/40 bg-destructive/10 p-2 font-mono text-2xs leading-4 whitespace-pre-wrap text-destructive"
+                >
+                  {result.message}
+                </p>
+              ) : parsed !== null ? (
                 <div
                   role="status"
                   className={

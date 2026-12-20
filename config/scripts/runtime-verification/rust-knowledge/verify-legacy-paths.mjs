@@ -254,6 +254,8 @@ export async function verifyLegacyPaths({
               ? 'fulfilled'
               : 'rejected'
         const expectedRustStatus = accepted ? 'fulfilled' : 'rejected'
+        result.comparison =
+          expectedOldStatus === expectedRustStatus ? 'legacy-equivalence' : 'intentional-rejection'
         assert.equal(outcomes[0].status, expectedOldStatus, `${format}/${fixture.name}: old`)
         assert.equal(outcomes[1].status, expectedRustStatus, `${format}/${fixture.name}: Rust`)
         if (accepted) {
@@ -288,6 +290,7 @@ export async function verifyLegacyPaths({
         operation: 'legacy path and rollback compatibility',
         format,
         name: fixture.name,
+        comparison: result.comparison,
         accepted
       })
     }

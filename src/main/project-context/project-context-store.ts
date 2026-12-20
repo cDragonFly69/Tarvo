@@ -12,6 +12,7 @@ import {
 } from '../../shared/project-context/project-context-contract'
 import {
   ProjectContextFileSchema,
+  retainedEntries,
   type ProjectContextFile,
   type ProjectContextPacket
 } from './project-context-file'
@@ -192,7 +193,7 @@ export class ProjectContextStore {
       }
       return {
         file: changed
-          ? { ...file, revision: file.revision + 1, entries: [...entries.values()] }
+          ? { ...file, revision: file.revision + 1, entries: retainedEntries(entries, file) }
           : file,
         result: undefined
       }

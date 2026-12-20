@@ -52,6 +52,54 @@ fn core_scalar_resolution_does_not_accept_values_rejected_by_legacy_schema() {
 }
 
 #[test]
+fn radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite() {
+    for (literal, expected_bits) in [
+        ("0x100000000000007ff", 0x43f0_0000_0000_0000),
+        ("0x10000000000000800", 0x43f0_0000_0000_0000),
+        ("0x10000000000000801", 0x43f0_0000_0000_0001),
+        ("0x100000000000017ff", 0x43f0_0000_0000_0001),
+        ("0x10000000000001800", 0x43f0_0000_0000_0002),
+        ("0o2000000000000000004001", 0x43f0_0000_0000_0001),
+        ("0x100000000000008000000000000000001", 0x47f0_0000_0000_0001),
+    ] {
+        for scalar in [literal.to_owned(), format!("!!int '{literal}'")] {
+            let input = markdown("rounding").replace(
+                "\n---\n",
+                &format!("\npersonalMemory: {{value: {scalar}}}\n---\n"),
+            );
+            let parsed = parse_knowledge_card(&input).unwrap();
+            let rewritten = parse_knowledge_card(&render_knowledge_card(&parsed).unwrap()).unwrap();
+            for card in [parsed, rewritten] {
+                assert_eq!(
+                    card.personal_memory.unwrap()["value"]
+                        .as_f64()
+                        .unwrap()
+                        .to_bits(),
+                    expected_bits,
+                    "{scalar}"
+                );
+            }
+        }
+    }
+    for literal in [
+        format!("0x1{}", "0".repeat(256)),
+        format!("0o1{}", "0".repeat(342)),
+    ] {
+        let input = markdown("overflow").replace(
+            "\n---\n",
+            &format!("\npersonalMemory: {{value: {literal}}}\n---\n"),
+        );
+        assert!(
+            parse_knowledge_card(&input)
+                .unwrap()
+                .personal_memory
+                .unwrap()["value"]
+                .is_null()
+        );
+    }
+}
+
+#[test]
 fn unicode_length_uses_the_legacy_schema_code_point_limit() {
     let title = "😀".repeat(1000);
     assert_eq!(
@@ -124,18 +172,44 @@ fn explicit_core_tags_block_scalars_merge_keys_and_directives_match_legacy_seman
     let directive =
         markdown("!e!foo 123").replacen("---\n", "---\n%TAG !e! tag:example.com,2026:\n---\n", 1);
     assert!(parse_knowledge_card(&directive).is_err());
-    assert_eq!(parse_knowledge_card(&markdown("!!unknown 123")).unwrap().title, "123");
+    assert_eq!(
+        parse_knowledge_card(&markdown("!!unknown 123"))
+            .unwrap()
+            .title,
+        "123"
+    );
 
     // Non-JSON YAML 1.1 extension tags are explicitly rejected
     for (label, input) in [
-        ("timestamp-createdAt", markdown("ok").replace("createdAt: '2026-12-08T00:00:00Z'", "createdAt: !!timestamp 2026-12-08T00:00:00Z")),
-        ("timestamp-uri", markdown("!<tag:yaml.org,2002:timestamp> 2026-12-08T00:00:00Z")),
+        (
+            "timestamp-createdAt",
+            markdown("ok").replace(
+                "createdAt: '2026-12-08T00:00:00Z'",
+                "createdAt: !!timestamp 2026-12-08T00:00:00Z",
+            ),
+        ),
+        (
+            "timestamp-uri",
+            markdown("!<tag:yaml.org,2002:timestamp> 2026-12-08T00:00:00Z"),
+        ),
         ("binary", markdown("!!binary SGVsbG8=")),
-        ("set", markdown("ok").replace("\n---\n", "\npersonalMemory: !!set {a: null}\n---\n")),
-        ("omap", markdown("ok").replace("\n---\n", "\npersonalMemory: !!omap [{a: 1}]\n---\n")),
-        ("pairs", markdown("ok").replace("\n---\n", "\npersonalMemory: !!pairs [{a: 1}]\n---\n")),
+        (
+            "set",
+            markdown("ok").replace("\n---\n", "\npersonalMemory: !!set {a: null}\n---\n"),
+        ),
+        (
+            "omap",
+            markdown("ok").replace("\n---\n", "\npersonalMemory: !!omap [{a: 1}]\n---\n"),
+        ),
+        (
+            "pairs",
+            markdown("ok").replace("\n---\n", "\npersonalMemory: !!pairs [{a: 1}]\n---\n"),
+        ),
     ] {
-        assert!(parse_knowledge_card(&input).is_err(), "{label} should be rejected");
+        assert!(
+            parse_knowledge_card(&input).is_err(),
+            "{label} should be rejected"
+        );
     }
 
     // Merge key << is preserved as literal key (YAML 1.2), not merged
@@ -163,16 +237,31 @@ fn special_numbers_huge_integers_negative_zero_and_unicode_boundaries() {
         let input = markdown("ok").replace("importance: 0.6", &format!("importance: {imp}"));
         let parsed = parse_knowledge_card(&input).unwrap_or_else(|e| panic!("{imp}: {e}"));
         let rendered = render_knowledge_card(&parsed).unwrap();
-        assert_eq!(parse_knowledge_card(&rendered).unwrap().importance, parsed.importance);
+        assert_eq!(
+            parse_knowledge_card(&rendered).unwrap().importance,
+            parsed.importance
+        );
     }
     assert!(parse_knowledge_card(&markdown("ok").replace("revision: 1", "revision: -0")).is_err());
 
     // Safe integer boundary on revision
     let max_safe = markdown("ok").replace("revision: 1", "revision: 9007199254740991");
-    assert_eq!(parse_knowledge_card(&max_safe).unwrap().revision, 9_007_199_254_740_991);
-    for bad_rev in ["9007199254740992", "18446744073709551616", "\"1\"", ".inf", ".nan"] {
+    assert_eq!(
+        parse_knowledge_card(&max_safe).unwrap().revision,
+        9_007_199_254_740_991
+    );
+    for bad_rev in [
+        "9007199254740992",
+        "18446744073709551616",
+        "\"1\"",
+        ".inf",
+        ".nan",
+    ] {
         let input = markdown("ok").replace("revision: 1", &format!("revision: {bad_rev}"));
-        assert!(parse_knowledge_card(&input).is_err(), "revision {bad_rev} must fail");
+        assert!(
+            parse_knowledge_card(&input).is_err(),
+            "revision {bad_rev} must fail"
+        );
     }
 
     // Huge integer (> u64::MAX), overflow (1e309), .nan/.inf/-.inf, octal/hex in personalMemory

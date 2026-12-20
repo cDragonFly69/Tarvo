@@ -53,6 +53,7 @@ export async function resolveAntigravityDatabasesWithRust(
   }
   options?.signal?.addEventListener('abort', onAbort, { once: true })
   try {
+    await proc.write(`${JSON.stringify({ op: 'externalStart', encoding: 'compact-v1' })}\n`)
     for (const item of items) {
       options?.signal?.throwIfAborted()
       if (item.kind === 'read') {

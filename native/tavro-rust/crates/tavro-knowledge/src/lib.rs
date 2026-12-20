@@ -8,6 +8,7 @@ mod query;
 mod redaction;
 mod store;
 mod yaml_header;
+mod yaml_json_tags;
 
 pub use card::{content_sha256, parse_knowledge_card, render_knowledge_card};
 pub use contract::*;

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const PROJECT_CONTEXT_MAX_SUMMARY = 600
+export const PROJECT_CONTEXT_MAX_ENTRIES = 4000
 export const PROJECT_CONTEXT_PACKET_CHARS = 12_000
 
 export const PROJECT_CONTEXT_EVIDENCE = {
@@ -72,7 +73,7 @@ export const ProjectContextSnapshotSchema = lazyZodSchema(() =>
     scope: ProjectContextScopeSchema,
     revision: z.number().int().nonnegative(),
     enabled: z.boolean(),
-    entries: z.array(ProjectContextEntrySchema).max(4000)
+    entries: z.array(ProjectContextEntrySchema).max(PROJECT_CONTEXT_MAX_ENTRIES)
   })
 )
 

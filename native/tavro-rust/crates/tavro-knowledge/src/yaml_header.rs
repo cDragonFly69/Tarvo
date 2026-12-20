@@ -1,9 +1,11 @@
 use std::borrow::Cow;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::LazyLock;
 
 use regex::Regex;
 use yaml_rust2::scanner::{Scanner, TScalarStyle, TokenType};
 
+use crate::yaml_json_tags::json_tag_value;
 use crate::{Result, invalid};
 
 // Adapted from yaml's ISC-licensed core scalar rules; see LICENSE.yaml and SOURCE_PROVENANCE.md.
@@ -37,7 +39,11 @@ fn scalar_kind(handle: &str, suffix: &str) -> Option<String> {
     } else {
         return None;
     };
-    matches!(kind, "int" | "float" | "bool" | "null").then(|| kind.to_owned())
+    matches!(
+        kind,
+        "int" | "float" | "bool" | "null" | "timestamp" | "binary"
+    )
+    .then(|| kind.to_owned())
 }
 
 fn is_unsupported_yaml_extension_tag(handle: &str, suffix: &str) -> bool {
@@ -48,41 +54,18 @@ fn is_unsupported_yaml_extension_tag(handle: &str, suffix: &str) -> bool {
     } else {
         None
     };
-    matches!(
-        kind,
-        Some("timestamp" | "binary" | "set" | "omap" | "pairs")
-    )
+    matches!(kind, Some("set" | "omap" | "pairs"))
 }
 
 fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
-    if let Some(hex) = value.strip_prefix("0x") {
-        if u64::from_str_radix(hex, 16).is_ok() {
+    for (prefix, radix_bits) in [("0x", 4), ("0o", 3)] {
+        let Some(digits) = value.strip_prefix(prefix) else {
+            continue;
+        };
+        if u64::from_str_radix(digits, 1 << radix_bits).is_ok() {
             return None;
         }
-        let mut number = 0.0_f64;
-        for byte in hex.bytes() {
-            let digit = match byte {
-                b'0'..=b'9' => (byte - b'0') as f64,
-                b'a'..=b'f' => (byte - b'a' + 10) as f64,
-                b'A'..=b'F' => (byte - b'A' + 10) as f64,
-                _ => return None,
-            };
-            number = number * 16.0 + digit;
-        }
-        return Some(if number.is_finite() {
-            format!("{number:e}")
-        } else {
-            ".inf".to_owned()
-        });
-    }
-    if let Some(octal) = value.strip_prefix("0o") {
-        if u64::from_str_radix(octal, 8).is_ok() {
-            return None;
-        }
-        let mut number = 0.0_f64;
-        for byte in octal.bytes() {
-            number = number * 8.0 + (byte - b'0') as f64;
-        }
+        let number = round_radix_integer(digits, radix_bits);
         return Some(if number.is_finite() {
             format!("{number:e}")
         } else {
@@ -111,8 +94,46 @@ fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
     })
 }
 
+fn round_radix_integer(digits: &str, radix_bits: u32) -> f64 {
+    let mut bits = digits
+        .chars()
+        .flat_map(|digit| {
+            let digit = digit
+                .to_digit(1 << radix_bits)
+                .expect("validated YAML integer");
+            (0..radix_bits).rev().map(move |shift| (digit >> shift) & 1)
+        })
+        .skip_while(|bit| *bit == 0);
+    let mut significand = 0_u64;
+    for bit in bits.by_ref().take(f64::MANTISSA_DIGITS as usize) {
+        significand = (significand << 1) | u64::from(bit);
+    }
+    let Some(guard) = bits.next() else {
+        return significand as f64;
+    };
+    let mut exponent = 1;
+    let mut sticky = false;
+    for bit in bits {
+        exponent += 1;
+        sticky |= bit != 0;
+        if exponent > f64::MAX_EXP - f64::MANTISSA_DIGITS as i32 {
+            return f64::INFINITY;
+        }
+    }
+    // Round only once; lower digits must still break ties after the significand is full.
+    if guard != 0 && (sticky || significand & 1 != 0) {
+        significand += 1;
+    }
+    significand as f64 * 2_f64.powi(exponent)
+}
+
+pub(crate) struct NormalizedHeader<'a> {
+    pub source: Cow<'a, str>,
+    pub json_scalars: BTreeMap<String, serde_json::Value>,
+}
+
 // The legacy YAML core schema treats unknown tagged scalars as strings, including numbers.
-pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
+pub(crate) fn normalize_yaml_header(header: &str) -> Result<NormalizedHeader<'_>> {
     let header_chars: Vec<char> = header.chars().collect();
     let offsets: Vec<_> = header
         .char_indices()
@@ -132,8 +153,28 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
     if let Some(error) = scanner.get_error() {
         return Err(invalid(format!("YAML 数据无效：{error}")));
     }
+    let occupied: HashSet<usize> = tokens
+        .iter()
+        .filter_map(|token| {
+            let TokenType::Tag(_, suffix) = &token.1 else {
+                return None;
+            };
+            suffix
+                .trim_start_matches('!')
+                .strip_prefix("tavro-json-value-")?
+                .split('-')
+                .next()?
+                .parse()
+                .ok()
+        })
+        .collect();
+    let namespace = (0..=occupied.len())
+        .find(|index| !occupied.contains(index))
+        .expect("one more namespace than occupied tags");
+    let json_tag = format!("tavro-json-value-{namespace}");
     let mut edits = Vec::new();
     let mut tag = None;
+    let mut json_scalars = BTreeMap::new();
     for (token_index, token) in tokens.iter().enumerate() {
         // yaml-rust2 counts block-scalar UTF-8 bytes in index(); line/column stays usable afterward.
         let start = || {
@@ -148,7 +189,7 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
             TokenType::Tag(handle, suffix) => {
                 if is_unsupported_yaml_extension_tag(handle, suffix) {
                     return Err(invalid(
-                        "知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。",
+                        "知识卡片 YAML 头不支持集合扩展标签（!!set/!!omap/!!pairs）。",
                     ));
                 }
                 let start = start()?;
@@ -164,7 +205,8 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
                 let tagged = tag.take();
                 let kind = tagged.as_ref().and_then(|(_, kind)| kind.as_deref());
                 if let Some((tag_start, Some(kind))) = &tagged {
-                    if !core_scalar(kind, value) {
+                    if !matches!(kind.as_str(), "timestamp" | "binary") && !core_scalar(kind, value)
+                    {
                         edits.push((*tag_start, None, STRING_TAG.to_owned()));
                         continue;
                     }
@@ -187,6 +229,18 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
                     }
                 };
                 match kind {
+                    Some(kind @ ("timestamp" | "binary")) => {
+                        let replacement = format!("!{json_tag}-{}", json_scalars.len());
+                        json_scalars.insert(replacement.clone(), json_tag_value(kind, value)?);
+                        let tag_start = tagged.as_ref().expect("explicit JSON scalar tag").0;
+                        edits.push((tag_start, None, replacement));
+                        let length = if style == TScalarStyle::Plain {
+                            plain_scalar_length(&header_chars, &lines, &tokens, token_index, start)
+                        } else {
+                            scalar_len()
+                        };
+                        edits.push((start, Some(length), serde_json::to_string(value)?));
+                    }
                     Some("null") if style != TScalarStyle::Plain => {
                         edits.push((start, Some(scalar_len()), "null".to_owned()));
                     }
@@ -233,11 +287,34 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
                     _ => {}
                 }
             }
-            _ => tag = None,
+            _ => {
+                if let Some((tag_start, Some(kind))) = tag.take()
+                    && matches!(kind.as_str(), "timestamp" | "binary")
+                {
+                    let collection = matches!(
+                        token.1,
+                        TokenType::FlowMappingStart
+                            | TokenType::FlowSequenceStart
+                            | TokenType::BlockMappingStart
+                            | TokenType::BlockSequenceStart
+                    );
+                    let replacement = if collection {
+                        STRING_TAG.to_owned()
+                    } else {
+                        let replacement = format!("!{json_tag}-{}", json_scalars.len());
+                        json_scalars.insert(replacement.clone(), json_tag_value(&kind, "")?);
+                        replacement
+                    };
+                    edits.push((tag_start, None, replacement));
+                }
+            }
         }
     }
     if edits.is_empty() {
-        return Ok(Cow::Borrowed(header));
+        return Ok(NormalizedHeader {
+            source: Cow::Borrowed(header),
+            json_scalars,
+        });
     }
     let mut normalized = String::with_capacity(header.len());
     let mut cursor = 0;
@@ -260,7 +337,10 @@ pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
         cursor = end;
     }
     normalized.push_str(&header[cursor..]);
-    Ok(Cow::Owned(normalized))
+    Ok(NormalizedHeader {
+        source: Cow::Owned(normalized),
+        json_scalars,
+    })
 }
 
 fn normalize_overflowing_float(value: &str) -> Option<String> {
@@ -310,6 +390,28 @@ fn block_scalar_length(
         _ => header_chars.len(),
     };
     if end > start && header_chars.get(end - 1) == Some(&'\n') {
+        end -= 1;
+    }
+    end.saturating_sub(start)
+}
+
+fn plain_scalar_length(
+    header_chars: &[char],
+    lines: &[usize],
+    tokens: &[yaml_rust2::scanner::Token],
+    token_index: usize,
+    start: usize,
+) -> usize {
+    let mut end = tokens
+        .get(token_index + 1)
+        .and_then(|next| {
+            lines
+                .get(next.0.line().saturating_sub(1))
+                .map(|line| line + next.0.col())
+        })
+        .unwrap_or(header_chars.len())
+        .min(header_chars.len());
+    while end > start && header_chars[end - 1].is_whitespace() {
         end -= 1;
     }
     end.saturating_sub(start)

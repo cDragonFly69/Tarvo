@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 
 use crate::contract::{MAX_JS_INTEGER, js_whitespace, validate_id, validate_string_length};
 use crate::yaml_header::normalize_yaml_header;
+use crate::yaml_json_tags::header_json;
 use crate::{KNOWLEDGE_MAX_MARKDOWN_BYTES, KnowledgeCard, Result, invalid};
 
 const KNOWN_FIELDS: &[&str] = &[
@@ -49,8 +50,10 @@ pub fn parse_knowledge_card(markdown: &str) -> Result<KnowledgeCard> {
         .captures(&text)
         .ok_or_else(|| invalid("知识卡片缺少完整的 YAML 头。"))?;
     let header = &matched[1];
-    let yaml: serde_yaml::Value = serde_yaml::from_str(&normalize_yaml_header(header)?)?;
-    let Value::Object(mut values) = serde_json::to_value(yaml)? else {
+    let normalized = normalize_yaml_header(header)?;
+    let yaml = serde_yaml::from_str(&normalized.source)?;
+    let Value::Object(mut values) = header_json(yaml, &normalized.json_scalars, KNOWN_FIELDS)?
+    else {
         return Err(invalid("知识卡片 YAML 头必须是字符串键的对象。"));
     };
     let body = matched[2].strip_prefix('\n').unwrap_or(&matched[2]);
@@ -107,7 +110,7 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
     let kind = serde_json::to_string(&card.card_type)?;
     let mut lines = vec![
         "---".into(),
-        format!("id: {}", card.id),
+        format!("id: {}", serde_json::to_string(&card.id)?),
         format!("type: {}", kind.trim_matches('"')),
         format!("title: {}", serde_json::to_string(&card.title)?),
         format!("tags: {}", serde_json::to_string(&card.tags)?),
@@ -144,7 +147,10 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
 
 fn normalize_json_negative_zero(value: &mut Value) {
     match value {
-        Value::Number(number) if number.as_f64() == Some(0.0) && number.as_f64().is_some_and(f64::is_sign_negative) => {
+        Value::Number(number)
+            if number.as_f64() == Some(0.0)
+                && number.as_f64().is_some_and(f64::is_sign_negative) =>
+        {
             *value = Value::Number(0.into());
         }
         Value::Array(items) => {

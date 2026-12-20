@@ -1,8 +1,12 @@
-import { mkdir, mkdtemp, readFile, rm, utimes } from 'node:fs/promises'
+import { spawnProcess } from '@tavro/process-host'
+import type { ChildProcessWithoutNullStreams } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdir, mkdtemp, readFile, realpath, rm, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import Database from '../sqlite/sync-database'
+import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
 import { makeAntigravityUsageCache } from './antigravity-usage-cache'
 import { readAntigravityUsage } from './antigravity-usage-reader'
 import { AntigravityUsageScanner } from './antigravity-usage-scanner'
@@ -12,6 +16,10 @@ import {
   resolveAntigravityDatabasesWithRust,
   scanAntigravityJournalWithRust
 } from './rust-antigravity-usage'
+import {
+  parseAntigravityExternalResponse,
+  type AntigravityExternalRustResult
+} from './rust-antigravity-usage-codec'
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -311,6 +319,26 @@ describe('Rust Antigravity SQLite/protobuf/journal parity and lifecycle', () => 
         records: file.records
       }))
       expect(canonical(normalizedFiles)).toEqual(expected.mergedFiles)
+      for (const [path, key] of [
+        [db1Path, 'db1Data'],
+        [db2Path, 'db2Data'],
+        [db3Path, 'db3Data'],
+        [db4Path, 'db4Data']
+      ]) {
+        const entry = cache.databases.get(await realpath(path))
+        expect(entry).toBeDefined()
+        const data = entry!.data
+        expect(
+          canonical(
+            data === null
+              ? null
+              : {
+                  candidates: data.candidates,
+                  models: Object.fromEntries(data.models)
+                }
+          )
+        ).toEqual(expected[key])
+      }
 
       // Warm cache hit returns exact same files
       const warm = await readAntigravityUsage([convA, convB], 0, cache)
@@ -448,5 +476,73 @@ describe('Rust Antigravity SQLite/protobuf/journal parity and lifecycle', () => 
         executable: '/nonexistent/tavro-rust-binary'
       })
     ).rejects.toThrow()
+  })
+
+  it('rejects partial compact output on protocol failure or cancellation and reaps the real child', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-agy-rust-partial-'))
+    const dbPath = join(dir, 'partial.db')
+    const db = new Database(dbPath)
+    try {
+      db.exec('CREATE TABLE steps(idx INTEGER, metadata BLOB);')
+      db.prepare('INSERT INTO steps VALUES (0, ?)').run(
+        fieldBytes(9, concatBytes(fieldVarint(1, 1026), fieldVarint(2, 10)))
+      )
+    } finally {
+      db.close()
+    }
+    try {
+      for (const cancel of [false, true]) {
+        let child: ChildProcessWithoutNullStreams | undefined
+        let firstOutput: Promise<unknown[]> | undefined
+        const proc = createRustUsageProcess<AntigravityExternalRustResult>({
+          args: () => ['antigravity-usage'],
+          label: 'Rust Antigravity usage',
+          emptyResult: () => ({ readResults: [], files: [] }),
+          decode: parseAntigravityExternalResponse,
+          spawnProcess: (spec) => {
+            child = spawnProcess(spec)
+            if (cancel) {
+              firstOutput = once(child.stdout, 'data')
+            }
+            return child
+          }
+        })
+        try {
+          await proc.write('{"op":"externalStart","encoding":"compact-v1"}\n')
+          await proc.write(
+            `${JSON.stringify({
+              op: 'readDb',
+              index: 0,
+              root: dir,
+              path: dbPath,
+              sessionId: 's'.repeat(128 * 1024),
+              fallbackTimestamp: 1000,
+              returnCacheData: true
+            })}\n`
+          )
+          if (!cancel) {
+            await proc.write('{"op":"journalStart","dbPath":"ignored"}\n')
+          }
+          const rejected = expect(proc.finalize()).rejects.toThrow(
+            cancel ? 'aborted' : 'Unexpected JournalStart'
+          )
+          if (cancel) {
+            const output = await firstOutput!
+            const chunk: unknown = output[0]
+            if (!Buffer.isBuffer(chunk)) {
+              throw new Error('Expected compact output bytes from the real runtime')
+            }
+            expect(chunk.toString('utf8')).toContain('"encoding":"compact-v1"')
+            await proc.abort()
+          }
+          await rejected
+          expect(child!.exitCode !== null || child!.signalCode !== null).toBe(true)
+        } finally {
+          await proc.abort()
+        }
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })

@@ -47,3 +47,7 @@
 2026-12-08 的 YAML 标量修复在 `src/yaml_header.rs` 复用已安装的 `yaml` 2.9.1 core schema 正则规则，来源为 `dist/schema/core/{int,float,bool}.js` 与 `dist/schema/common/null.js`。该包使用 ISC 许可，完整版权与许可保存在 `LICENSE.yaml`；原文件、版本和 SHA-256 保存在 [知识兼容证据](../../../../docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-scalar-source.json)。scanner 和 serde_yaml 继续负责结构、重复键与非法语法校验，不另建 YAML 解析器。
 
 上文所述的 Orca 许可证缺口在 2026-12-08 补齐：仓库根 `LICENSE.orca` 来自上游固定提交 `dc171e6797e40e66eca047dc355ec43eefae716c`，Git blob 为 `fbf46fc17dacb1f65e03e2b6290eb53ba94b149d`；恢复过程见 [知识兼容报告](../../../../docs/reports/2026-12-08-rust-knowledge-compatibility.md)。
+
+2026-12-09 的 JSON 标签兼容在 `src/yaml_json_tags.rs` 继续复用 `yaml` 2.9.1（ISC）日期词法与解析规则，核对上游 `v2.9.1/src/schema/yaml-1.1/timestamp.ts` 和本机安装包 `dist/schema/yaml-1.1/{timestamp,binary}.js`；原文、许可证与 SHA-256 保存在[本轮来源证据](../../../../docs/reports/assets/2026-12-09-rust-knowledge-tag-json/source-provenance.json)。日期计算复用已有 chrono，保留 Date.UTC 的字段溢出、0–99 年调整、毫秒截断及旧时区规则。二进制 JSON 形状和宽容 base64 行为通过项目 Node `v24.22.3` 的 Buffer 实测固定，没有复制 Node C++ 实现或增加依赖。
+
+结构、重复键与语法校验仍由原 YAML scanner/serde_yaml 承担。归一化阶段为已识别的标签创建与原始标签不冲突的临时标识，只在允许 JSON 值的字段中转换；原始扩展字段和修订 before 文本保留。源码来源、完整旧新读写结果与仍拒绝的边界见[交付报告](../../../../docs/reports/2026-12-09-rust-knowledge-tag-json.md)。

@@ -4,8 +4,15 @@
 use serde::{Deserialize, Serialize, Serializer};
 use std::collections::BTreeMap;
 
-fn serialize_js_number<S: Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
-    if value.is_finite() && value.fract() == 0.0 && *value >= -9_007_199_254_740_991.0 && *value <= 9_007_199_254_740_991.0 {
+pub(crate) fn serialize_js_number<S: Serializer>(
+    value: &f64,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    if value.is_finite()
+        && value.fract() == 0.0
+        && *value >= -9_007_199_254_740_991.0
+        && *value <= 9_007_199_254_740_991.0
+    {
         serializer.serialize_i64(*value as i64)
     } else {
         serializer.serialize_f64(*value)

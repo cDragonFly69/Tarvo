@@ -1,5 +1,7 @@
 // Bounded stdin/stdout NDJSON protocol for Antigravity external DB and journal usage scans.
 
+mod compact_output;
+
 use crate::{
     UsageError,
     antigravity_dedupe::{PendingAntigravityDatabase, resolve_antigravity_candidates},
@@ -19,6 +21,9 @@ const MAX_FRAME_BYTES: usize = 8 * 1024 * 1024;
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 enum RequestFrame {
+    ExternalStart {
+        encoding: compact_output::Encoding,
+    },
     #[serde(rename_all = "camelCase")]
     ReadDb {
         index: usize,
@@ -42,9 +47,13 @@ enum RequestFrame {
         candidates: Vec<UsageCandidate>,
     },
     #[serde(rename_all = "camelCase")]
-    JournalStart { db_path: String },
+    JournalStart {
+        db_path: String,
+    },
     #[serde(rename_all = "camelCase")]
-    JournalKnown { stamps: Vec<(String, String)> },
+    JournalKnown {
+        stamps: Vec<(String, String)>,
+    },
 }
 
 #[derive(Serialize)]
@@ -131,6 +140,8 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
     let mut read_results: Vec<ReadDbOutcome> = Vec::new();
     let mut journal_db_path: Option<PathBuf> = None;
     let mut known_stamps: HashMap<String, String> = HashMap::new();
+    let mut compact_bytes = None;
+    let mut compact_count = 0;
 
     let mut line_buf = Vec::with_capacity(4096);
     let mut line_num = 0usize;
@@ -142,6 +153,22 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
                 message: error.to_string(),
             })?;
         match frame {
+            RequestFrame::ExternalStart {
+                encoding: compact_output::Encoding::CompactV1,
+            } => {
+                if !matches!(mode, Mode::Unset) {
+                    return Err(UsageError::InvalidLine {
+                        line: line_num,
+                        message: "ExternalStart must be the first frame".into(),
+                    });
+                }
+                mode = Mode::External;
+                let mut bytes = compact_output::ResponseBuffer::new();
+                bytes.write_all(
+                    b"{\"kind\":\"external\",\"encoding\":\"compact-v1\",\"readResults\":[",
+                )?;
+                compact_bytes = Some(bytes);
+            }
             RequestFrame::ReadDb {
                 index,
                 root,
@@ -163,30 +190,34 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
                         message: "Invalid fallbackTimestamp".into(),
                     });
                 }
-                match read_antigravity_database(PathBuf::from(&path).as_path(), &session_id, fallback_timestamp) {
-                    Ok(Some(data)) => {
-                        let cached_copy = return_cache_data.then(|| Some(data.clone()));
-                        read_results.push(ReadDbOutcome {
-                            index,
-                            ok: true,
-                            data: cached_copy,
-                        });
-                        pending_by_index.insert(index, PendingAntigravityDatabase { root, path, data });
-                    }
-                    Ok(None) => {
-                        read_results.push(ReadDbOutcome {
-                            index,
-                            ok: true,
-                            data: return_cache_data.then_some(None),
-                        });
-                    }
-                    Err(_) => {
-                        read_results.push(ReadDbOutcome {
-                            index,
-                            ok: false,
-                            data: None,
-                        });
-                    }
+                let result = read_antigravity_database(
+                    PathBuf::from(&path).as_path(),
+                    &session_id,
+                    fallback_timestamp,
+                );
+                let data = if return_cache_data {
+                    result.as_ref().ok().map(|data| data.as_ref())
+                } else {
+                    None
+                };
+                if let Some(bytes) = &mut compact_bytes {
+                    // Retain encoded cache bytes until EOF; the host rejects early stdout.
+                    compact_output::write_outcome(
+                        bytes,
+                        &mut compact_count,
+                        index,
+                        result.is_ok(),
+                        data,
+                    )?;
+                } else {
+                    read_results.push(ReadDbOutcome {
+                        index,
+                        ok: result.is_ok(),
+                        data: data.map(|data| data.cloned()),
+                    });
+                }
+                if let Ok(Some(data)) = result {
+                    pending_by_index.insert(index, PendingAntigravityDatabase { root, path, data });
                 }
             }
             RequestFrame::CachedDbStart {
@@ -221,12 +252,13 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
                         message: "CachedDbCandidates requires external mode".into(),
                     });
                 }
-                let entry = pending_by_index.get_mut(&index).ok_or_else(|| {
-                    UsageError::InvalidLine {
-                        line: line_num,
-                        message: "CachedDbCandidates for unknown index".into(),
-                    }
-                })?;
+                let entry =
+                    pending_by_index
+                        .get_mut(&index)
+                        .ok_or_else(|| UsageError::InvalidLine {
+                            line: line_num,
+                            message: "CachedDbCandidates for unknown index".into(),
+                        })?;
                 entry.data.candidates.extend(candidates);
             }
             RequestFrame::JournalStart { db_path } => {
@@ -257,15 +289,23 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
         Mode::Unset | Mode::External => {
             let pending: Vec<PendingAntigravityDatabase> = pending_by_index.into_values().collect();
             let files = resolve_antigravity_candidates(pending);
-            serde_json::to_writer(
-                &mut writer,
-                &ExternalResponse {
-                    kind: "external",
-                    read_results,
-                    files,
-                },
-            )
-            .map_err(|e| UsageError::InvalidEvent(e.to_string()))?;
+            if let Some(bytes) = compact_bytes {
+                writer.write_all(bytes.as_slice())?;
+                writer.write_all(b"],\"files\":")?;
+                serde_json::to_writer(&mut writer, &compact_output::Files(&files))
+                    .map_err(|error| UsageError::InvalidEvent(error.to_string()))?;
+                writer.write_all(b"}")?;
+            } else {
+                serde_json::to_writer(
+                    &mut writer,
+                    &ExternalResponse {
+                        kind: "external",
+                        read_results,
+                        files,
+                    },
+                )
+                .map_err(|e| UsageError::InvalidEvent(e.to_string()))?;
+            }
         }
         Mode::Journal => {
             let db_path = journal_db_path
