@@ -10,7 +10,7 @@ import {
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import { commitServeSupervisorPark } from './serve-supervisor-install-park'
 import { armUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
-import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
+import { getLinuxPackageTypeAsync } from '../linux-package/linux-update-package-type'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
@@ -49,7 +49,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     if (this.deferHeadlessServeInstall('install', pendingVersion)) {
       return
     }
-    const linuxPackageType = getLinuxPackageType()
+    const linuxPackageType = await getLinuxPackageTypeAsync()
     if (linuxPackageType === 'deb' || linuxPackageType === 'rpm') {
       recordUpdaterLifecycle('linux_package_manual_install_required', {
         packageType: linuxPackageType,

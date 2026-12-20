@@ -1,7 +1,11 @@
+import { access, readFile } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { app } from 'electron'
-import { hasTrustedPackageManagerFor } from './linux-package-install-command'
+import {
+  hasTrustedPackageManagerAsync,
+  hasTrustedPackageManagerFor
+} from './linux-package-install-command'
 import type { LinuxRootPackageType } from '../../../shared/updater/update-status-types'
 
 export type LinuxPackageType = LinuxRootPackageType | 'non-root' | 'unusable'
@@ -58,30 +62,7 @@ function hasLegacyAppImageRuntimeIdentity(resourcesPath: unknown): boolean {
   })
 }
 
-function readPackageTypeMarker(): LinuxPackageType {
-  if (process.platform !== 'linux' || !app.isPackaged) {
-    return 'non-root'
-  }
-  const resourcesPath = process.resourcesPath
-  if (typeof resourcesPath !== 'string' || resourcesPath.length === 0) {
-    warnMarkerUnusable('resourcesPath unavailable')
-    return 'unusable'
-  }
-  let raw: string
-  try {
-    raw = readFileSync(path.join(resourcesPath, 'package-type'), 'utf8')
-  } catch (error) {
-    if (
-      (error as NodeJS.ErrnoException)?.code === 'ENOENT' &&
-      hasLegacyAppImageRuntimeIdentity(resourcesPath)
-    ) {
-      return 'non-root'
-    }
-    warnMarkerUnusable(
-      (error as NodeJS.ErrnoException)?.code === 'ENOENT' ? 'marker missing' : 'marker unreadable'
-    )
-    return 'unusable'
-  }
+function classifyMarker(raw: string): LinuxPackageType {
   const value = raw.trim()
   if (value === 'deb' || value === 'rpm') {
     return value
@@ -91,6 +72,74 @@ function readPackageTypeMarker(): LinuxPackageType {
   }
   warnMarkerUnusable('marker is not AppImage, deb, or rpm')
   return 'unusable'
+}
+
+function markerFailure(error: unknown, resourcesPath: string): LinuxPackageType {
+  const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT'
+  if (missing && hasLegacyAppImageRuntimeIdentity(resourcesPath)) {
+    return 'non-root'
+  }
+  warnMarkerUnusable(missing ? 'marker missing' : 'marker unreadable')
+  return 'unusable'
+}
+function markerLocation(): string | undefined {
+  if (process.platform !== 'linux' || !app.isPackaged) {
+    return undefined
+  }
+  if (!process.resourcesPath) {
+    warnMarkerUnusable('resourcesPath unavailable')
+    return ''
+  }
+  return process.resourcesPath
+}
+
+function readPackageTypeMarker(): LinuxPackageType {
+  const root = markerLocation()
+  if (!root) {
+    return root === undefined ? 'non-root' : 'unusable'
+  }
+  try {
+    return classifyMarker(readFileSync(path.join(root, 'package-type'), 'utf8'))
+  } catch (error) {
+    return markerFailure(error, root)
+  }
+}
+
+export async function getLinuxPackageTypeAsync(): Promise<LinuxPackageType> {
+  if (cachedPackageType !== undefined) {
+    return cachedPackageType
+  }
+  const root = markerLocation()
+  if (!root) {
+    return root === undefined ? 'non-root' : 'unusable'
+  }
+  try {
+    const marker = await readFile(path.join(root, 'package-type'), 'utf8')
+    return (cachedPackageType ??= classifyMarker(marker))
+  } catch (error) {
+    return (cachedPackageType ??= markerFailure(error, root))
+  }
+}
+
+export async function isExternallyManagedLinuxInstallAsync(): Promise<boolean> {
+  if (cachedExternallyManaged !== undefined) {
+    return cachedExternallyManaged
+  }
+  const type = await getLinuxPackageTypeAsync()
+  if (type !== 'deb' && type !== 'rpm') {
+    return false
+  }
+  if (!(await hasTrustedPackageManagerAsync(type))) {
+    return true
+  }
+  if (type === 'deb') {
+    try {
+      await access(DPKG_FILE_LIST)
+    } catch {
+      return true
+    }
+  }
+  return false
 }
 
 /** Packaged Linux builds require a valid marker, except legacy AppImages with a missing marker. */

@@ -126,37 +126,37 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
 
   it('propagates a valid isolated token refresh back to ~/.codex but never corrupts its auth.json', async () => {
     const { auth } = seedSystemHome()
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(auth)
 
     const refreshed = createCodexAuthJson('system@example.com', 'acct-system', 'refresh-2', 2_000)
     writeFileSync(join(isolatedHome(), 'auth.json'), refreshed)
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(readFileSync(join(getSystemCodexHomePath(), 'auth.json'), 'utf8')).toBe(refreshed)
     expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(refreshed)
 
     writeFileSync(join(isolatedHome(), 'auth.json'), '{not valid json')
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(readFileSync(join(getSystemCodexHomePath(), 'auth.json'), 'utf8')).toBe(refreshed)
     expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(refreshed)
   })
 
-  it('clears isolated auth after ~/.codex logout and restores it on the next login', () => {
+  it('clears isolated auth after ~/.codex logout and restores it on the next login', async () => {
     seedSystemHome()
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(existsSync(join(isolatedHome(), 'auth.json'))).toBe(true)
 
     rmSync(join(getSystemCodexHomePath(), 'auth.json'), { force: true })
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(existsSync(join(isolatedHome(), 'auth.json'))).toBe(false)
 
     const relogin = createCodexAuthJson('system@example.com', 'acct-system', 'refresh-3', 3_000)
     writeFileSync(join(getSystemCodexHomePath(), 'auth.json'), relogin)
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
     expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(relogin)
   })
 
-  it('uses options.sourceCodexHome for shared files and resources', () => {
+  it('uses options.sourceCodexHome for shared files and resources', async () => {
     seedSystemHome()
     const sourceHome = join(testState.userDataDir, 'alternate-codex')
     mkdirSync(join(sourceHome, 'skills', 'alt'), { recursive: true })
@@ -166,7 +166,7 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
     writeFileSync(join(sourceHome, 'config.toml'), 'model = "alt-model"\n')
     writeFileSync(join(sourceHome, 'AGENTS.md'), '# Alt instructions\n')
 
-    prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: sourceHome })
+    await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: sourceHome })
 
     expect(readFileSync(join(isolatedHome(), 'auth.json'), 'utf8')).toBe(altAuth)
     expect(readFileSync(join(isolatedHome(), 'config.toml'), 'utf8')).toBe('model = "alt-model"\n')
@@ -177,7 +177,7 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
     expect(existsSync(join(isolatedHome(), 'skills', 'demo'))).toBe(false)
   })
 
-  it('removes forbidden session symlinks and refuses to follow a symlinked auth target', () => {
+  it('removes forbidden session symlinks and refuses to follow a symlinked auth target', async () => {
     const { auth } = seedSystemHome()
     const home = isolatedHome()
     mkdirSync(home, { recursive: true })
@@ -190,7 +190,7 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
     symlinkSync(join(getSystemCodexHomePath(), 'history.jsonl'), join(home, 'history.jsonl'))
     symlinkSync(join(getSystemCodexHomePath(), 'auth.json'), join(home, 'auth.json'))
 
-    prepareTavroIsolatedCodexHomeForLaunch()
+    await prepareTavroIsolatedCodexHomeForLaunch()
 
     expect(() => lstatSync(join(home, 'sessions'))).toThrow()
     expect(() => lstatSync(join(home, 'history.jsonl'))).toThrow()
@@ -198,12 +198,12 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
     expect(readFileSync(join(home, 'auth.json'), 'utf8')).toBe(auth)
   })
 
-  it('refuses a symlinked isolated home path', () => {
+  it('refuses a symlinked isolated home path', async () => {
     const target = join(testState.userDataDir, 'elsewhere')
     mkdirSync(target, { recursive: true })
     symlinkSync(target, isolatedHome(), process.platform === 'win32' ? 'junction' : 'dir')
     expect(resolveTavroIsolatedCodexHomePath()).toBe(isolatedHome())
-    expect(() => prepareTavroIsolatedCodexHomeForLaunch()).toThrow(/symbolic link/i)
+    await expect(prepareTavroIsolatedCodexHomeForLaunch()).rejects.toThrow(/symbolic link/i)
   })
 
   it('copies a legacy ~/.codex rollout into the isolated home before resume without hardlinking it', async () => {
@@ -256,3 +256,8 @@ describe('Tavro isolated system-default CODEX_HOME', () => {
 afterEach(() => {
   rmSync(join(testState.fakeHomeDir, '.codex'), { recursive: true, force: true })
 })
+vi.mock('../../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))

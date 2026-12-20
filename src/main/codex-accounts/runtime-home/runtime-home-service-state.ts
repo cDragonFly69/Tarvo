@@ -88,7 +88,7 @@ export abstract class CodexRuntimeHomeState {
   abstract resolveCodexManagedAccountHomeForInactiveFetch(
     account: CodexManagedAccount
   ): { kind: 'ready'; homePath: string } | { kind: 'skip' }
-  abstract getRetainedHostCodexHookHomePaths(ptyIds: readonly string[]): string[]
+  abstract getRetainedHostCodexHookHomePaths(ptyIds: readonly string[]): Promise<string[]>
   abstract isHostSystemDefaultRealHomeSelected(launchEnv?: NodeJS.ProcessEnv): boolean
   abstract reconcileLegacySharedHomeForRetainedPanes(): Promise<void>
   abstract syncActiveWslSelectionsBeforeRestart(): Promise<void>

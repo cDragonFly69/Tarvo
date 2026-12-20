@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
-import { getTavroUserDataPath } from './codex-home-paths'
 
 const SYNC_STATE_FILE = 'codex-home-sync-state.json'
 const FORBIDDEN_SYMLINK_ENTRIES = new Set([
@@ -86,8 +85,8 @@ export function removeForbiddenIsolatedSymlinks(homePath: string): void {
   }
 }
 
-function getSyncStatePath(): string {
-  return join(getTavroUserDataPath(), SYNC_STATE_FILE)
+function getSyncStatePath(targetHome: string): string {
+  return join(dirname(targetHome), SYNC_STATE_FILE)
 }
 
 function isFileSyncDigest(value: unknown): value is FileSyncDigest {
@@ -101,28 +100,29 @@ function isFileSyncDigest(value: unknown): value is FileSyncDigest {
   )
 }
 
-export function readSyncState(): IsolatedHomeSyncState {
+export function readSyncState(targetHome: string): IsolatedHomeSyncState {
   try {
-    const parsed = JSON.parse(readFileSync(getSyncStatePath(), 'utf-8')) as unknown
+    const parsed: unknown = JSON.parse(readFileSync(getSyncStatePath(targetHome), 'utf-8'))
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { version: 1 }
     }
-    const record = parsed as Record<string, unknown>
     return {
       version: 1,
-      ...(isFileSyncDigest(record.auth) ? { auth: record.auth } : {}),
-      ...(isFileSyncDigest(record.config) ? { config: record.config } : {}),
-      ...(isFileSyncDigest(record.versionFile) ? { versionFile: record.versionFile } : {})
+      ...('auth' in parsed && isFileSyncDigest(parsed.auth) ? { auth: parsed.auth } : {}),
+      ...('config' in parsed && isFileSyncDigest(parsed.config) ? { config: parsed.config } : {}),
+      ...('versionFile' in parsed && isFileSyncDigest(parsed.versionFile)
+        ? { versionFile: parsed.versionFile }
+        : {})
     }
   } catch {
     return { version: 1 }
   }
 }
 
-export function writeSyncState(state: IsolatedHomeSyncState): void {
+export function writeSyncState(targetHome: string, state: IsolatedHomeSyncState): void {
   try {
     // writeFileAtomically publishes a unique sibling temp file, then renames it over the state file.
-    writeFileAtomically(getSyncStatePath(), `${JSON.stringify(state, null, 2)}\n`, {
+    writeFileAtomically(getSyncStatePath(targetHome), `${JSON.stringify(state, null, 2)}\n`, {
       mode: 0o600
     })
   } catch (error) {

@@ -132,7 +132,7 @@ describe('Codex structured session isolation', () => {
   })
 
   it('injects the isolated CODEX_HOME for normal chat and bot worker launches', async () => {
-    const home = prepareTavroIsolatedCodexHomeForLaunch()
+    const home = await prepareTavroIsolatedCodexHomeForLaunch()
     const record = codexRecord(getSystemCodexHomePath())
     const part = await launchCodex(record, async () =>
       agentSessionAccountHome(CODEX_STRUCTURED_AGENT, home)
@@ -215,3 +215,8 @@ describe('Codex structured session isolation', () => {
     expect(await resolveSessionFilePath('codex', legacyId)).toBe(legacyFile)
   })
 })
+vi.mock('../../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))

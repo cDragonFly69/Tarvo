@@ -150,14 +150,18 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
           const settings = state.store?.getSettings()
           // #16441: retained homes may each need an app-server grant; awaiting N sessions delays first paint, while shells cannot invoke Codex before provider readiness.
           if (hasRetainedManagedHostPane) {
-            void reconcileRetainedCodexHookHomes({
-              hookService: codexHookService,
-              hooksEnabled: isAgentStatusHooksEnabledForAgent(settings, 'codex'),
-              runtimeHomePaths:
-                state.core.codexRuntimeHome.getRetainedHostCodexHookHomePaths(livePtyIds)
-            }).catch((error) =>
-              console.warn('[codex-hook-service] retained Codex home reconcile failed:', error)
-            )
+            void state.core.codexRuntimeHome
+              .getRetainedHostCodexHookHomePaths(livePtyIds)
+              .then((runtimeHomePaths) =>
+                reconcileRetainedCodexHookHomes({
+                  hookService: codexHookService,
+                  hooksEnabled: isAgentStatusHooksEnabledForAgent(settings, 'codex'),
+                  runtimeHomePaths
+                })
+              )
+              .catch((error) =>
+                console.warn('[codex-hook-service] retained Codex home reconcile failed:', error)
+              )
           }
         }
       }

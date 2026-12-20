@@ -129,7 +129,7 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
           )
         }
         const systemDefaultTarget = systemDefaultIsolated
-          ? prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
+          ? await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
           : systemHomePath
         const resumeHome = args.useSelectedAccount
           ? await prepareCodexAccountRestartResume({
@@ -153,7 +153,7 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
           )
         }
         if (isTavroIsolatedCodexHomePath(resumeHome)) {
-          prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
+          await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: systemHomePath })
         }
         await prepareCodexPinnedLaunchHome(resumeHome, systemHomePath)
         return resumeHome

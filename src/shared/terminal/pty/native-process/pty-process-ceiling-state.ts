@@ -1,3 +1,4 @@
+import { access } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -75,15 +76,32 @@ export function describePtyProcessCeiling(state: PtyProcessCeilingState | null):
     : `off (${state.reason.replace(/_/g, ' ')})`
 }
 
+function ceilingPath(state: PtyProcessCeilingState | null): string | undefined {
+  return state?.state === 'on' && state.mechanism === 'systemd-slice' && state.controlGroup
+    ? join('/sys/fs/cgroup', state.controlGroup, 'pids.max')
+    : undefined
+}
+
+export async function confirmPtyProcessCeilingAsync(
+  state: PtyProcessCeilingState | null
+): Promise<PtyProcessCeilingState | null> {
+  const path = ceilingPath(state)
+  if (!path) {
+    return state
+  }
+  try {
+    await access(path)
+    return state
+  } catch {
+    return { state: 'off', reason: 'slice_lost' }
+  }
+}
+
 /** Restarted user managers drop transient slices; confirm existence before reporting ceilings on, otherwise report lost. */
 export function confirmPtyProcessCeiling(
   state: PtyProcessCeilingState | null,
   exists: (path: string) => boolean = existsSync
 ): PtyProcessCeilingState | null {
-  if (state?.state !== 'on' || state.mechanism !== 'systemd-slice' || !state.controlGroup) {
-    return state
-  }
-  return exists(join('/sys/fs/cgroup', state.controlGroup, 'pids.max'))
-    ? state
-    : { state: 'off', reason: 'slice_lost' }
+  const path = ceilingPath(state)
+  return !path || exists(path) ? state : { state: 'off', reason: 'slice_lost' }
 }

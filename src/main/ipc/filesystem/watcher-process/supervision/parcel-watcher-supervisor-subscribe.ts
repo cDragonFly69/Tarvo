@@ -1,6 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
 import { sendToWatcherChild } from '../child-lifecycle/parcel-watcher-child-messaging'
-import { watcherProcessEntryExists } from '../parcel-watcher-entry-path'
 import {
   createHostWatcherSubscription,
   type PendingWatcherUnsubscribe
@@ -110,15 +109,6 @@ export function subscribeThroughWatcherSupervisor({
   // Vitest mocks Parcel in-process instead of forking a watcher child.
   if (process.env.VITEST && useInProcessVitestFallback) {
     return subscribeWithInProcessWatcher(watchRoot, callback, opts, hooks)
-  }
-  if (!watcherProcessEntryExists(entryPath)) {
-    return Promise.reject(
-      new WatcherProcessFailure(
-        `Rust watcher binary is missing: ${entryPath}`,
-        'supervisor',
-        'entry_missing'
-      )
-    )
   }
   const record: WatcherProcessSubscriptionRecord = {
     id: allocateId(),

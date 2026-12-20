@@ -1,6 +1,10 @@
 import { join } from 'node:path'
 import { WorkerThreadRequestQueue } from '../../../worker-threads/worker-thread-request-queue'
-import { getTavroUserDataPath } from '../../configuration/homes/codex-home-paths'
+import {
+  getSystemCodexHomePath,
+  resolveTavroManagedCodexHomePath,
+  getTavroUserDataPath
+} from '../../configuration/homes/codex-home-paths'
 import { runExclusivelyForCodexTrustConfig } from '../toml/codex-trust-config-mutation-queue'
 import { spawnCodexProjectTrustWorker } from './codex-project-trust-worker-spawn'
 import { getAntigravityTrustLedgerPath } from '../../../agent-launch/trust/antigravity-workspace-trust-ownership'
@@ -71,6 +75,39 @@ async function request(
     throw toError(response.error)
   }
   return response
+}
+
+export async function syncCodexResourcesOffMain(
+  targetHome = resolveTavroManagedCodexHomePath()
+): Promise<void> {
+  const sourceHome = getSystemCodexHomePath()
+  await request((id) => ({ id, kind: 'syncResources', targetHome, sourceHome }))
+}
+
+export async function checkLaunchHomeOffMain(launchEnv?: NodeJS.ProcessEnv): Promise<boolean> {
+  const env: NodeJS.ProcessEnv = {}
+  for (const key of [
+    'CODEX_HOME',
+    'TAVRO_CODEX_HOME',
+    'HOME',
+    'USERPROFILE',
+    'SHELL',
+    'XDG_CONFIG_HOME'
+  ]) {
+    env[key] = launchEnv && Object.hasOwn(launchEnv, key) ? launchEnv[key] : process.env[key]
+  }
+  const response = await request((id) => ({ id, kind: 'checkLaunchHome', env }))
+  if (typeof response.customHome !== 'boolean') {
+    throw new Error('Missing Codex home decision')
+  }
+  return response.customHome
+}
+
+export async function prepareIsolatedHomeOffMain(
+  targetHome: string,
+  sourceHome?: string
+): Promise<void> {
+  await request((id) => ({ id, kind: 'prepareIsolatedHome', targetHome, sourceHome }))
 }
 
 export type CodexHookPassOutcome = {

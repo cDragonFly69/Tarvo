@@ -127,3 +127,22 @@ export function warnOnce(key: string, message: string): void {
     console.warn(message)
   }
 }
+
+/** The file's entries, each opened the first time it is read: most reads and writes touch one. */
+export function parseStored(folder: string, text: string | null): Stored {
+  return Object.fromEntries(
+    Object.entries(parseEnvelopes(text)).map(([id, envelope]) => {
+      let opened: Entry | null | undefined
+      const slot = {
+        envelope,
+        get entry() {
+          return opened === undefined ? (opened = openEntry(folder, id, envelope)) : opened
+        }
+      }
+      return [id, slot]
+    })
+  )
+}
+
+export const entryOf = (stored: Stored, id: string): Entry | null =>
+  Object.hasOwn(stored, id) ? stored[id]!.entry : null

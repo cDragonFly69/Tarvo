@@ -12,7 +12,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { syncSystemCodexResourcesIntoManagedHome } from './codex-home-paths'
+import { syncSystemCodexResourcesIntoManagedHome } from './codex-managed-home-resources'
 import { prepareTavroIsolatedCodexHomeForLaunch } from './codex-isolated-home'
 
 const probe = vi.hoisted(() => ({
@@ -79,7 +79,7 @@ it('accepts a concurrent identical resource symlink on EEXIST without replacing 
   expect(existsSync(join(targetHome, '.tavro-resource-copies', 'skills.json'))).toBe(false)
 })
 
-it('writes the sync state file through a temporary sibling rename', () => {
+it('writes the sync state file through a temporary sibling rename', async () => {
   const root = mkdtempSync(join(tmpdir(), 'tavro-codex-state-'))
   tempDirs.push(root)
   const userData = join(root, 'user-data')
@@ -90,7 +90,7 @@ it('writes the sync state file through a temporary sibling rename', () => {
   writeFileSync(join(sourceHome, 'config.toml'), 'model = "gpt-5.4"\n')
   writeFileSync(join(sourceHome, 'version.json'), '{"latest":"0.180.0"}\n')
 
-  prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: sourceHome })
+  await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: sourceHome })
 
   const statePath = join(userData, 'codex-home-sync-state.json')
   expect(probe.renameTargets).toContain(statePath)
@@ -100,3 +100,8 @@ it('writes the sync state file through a temporary sibling rename', () => {
   expect(state.config).toBeDefined()
   expect(readdirSync(userData).some((name) => name.endsWith('.tmp'))).toBe(false)
 })
+vi.mock('../../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))

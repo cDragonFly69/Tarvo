@@ -1,7 +1,8 @@
 // A host's own MCP server list: a bot-tools file in a folder of its own, so its saved headers,
 // sign-ins and relay addresses key by that folder exactly as a bot's do. Each server's id, agents,
 // workspaces and shared-process choice ride on the entry's extra keys, which bot tools keep as they are.
-import { createHash, randomUUID } from 'node:crypto'
+import { readEditorCredential, versionOf } from './mcp-editor-version'
+import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type { BotOwnTool, BotToolInput, BotToolServer } from '../../shared/bot-tools'
 import {
@@ -145,10 +146,10 @@ export async function storedView(folder: string, id: string): Promise<McpServer>
 /** The server's own settings and saved values, never its switches. */
 function serverVersion(folder: string, server: BotToolServer): string {
   const credential = 'url' in server ? server.credential : undefined
-  return createHash('sha256')
-    .update(JSON.stringify(server))
-    .update(botToolCredentialsFingerprint(folder, new Set(credential ? [credential] : [])))
-    .digest('hex')
+  return versionOf(
+    server,
+    botToolCredentialsFingerprint(folder, new Set(credential ? [credential] : []))
+  )
 }
 
 export async function listMcpServers(folder = mcpHostListFolder()): Promise<McpServer[]> {
@@ -334,7 +335,8 @@ export function setMcpServerSharedProcess(
 /** The editor's view: saved values masked, with the version its save must send. */
 export async function mcpServerDetails(id: string, folder = mcpHostListFolder()) {
   const { server } = await entryById(folder, id)
-  return { id, ...botToolDetailsOf(folder, server, serverVersion(folder, server)) }
+  const { headers, fingerprint } = await readEditorCredential(folder, server)
+  return { id, ...botToolDetailsOf(server, versionOf(server, fingerprint), headers) }
 }
 
 /** Each server's name to its id, for answers keyed by name (the bots' health checks). */

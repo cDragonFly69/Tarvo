@@ -84,7 +84,7 @@
 1 src/main/bots/bot-memory-history.ts
 1 src/main/bots/bot-package-apply.ts
 16 src/main/bots/bot-tool-credentials.ts # +1 botToolCredentialFingerprints: botToolCredentialsFingerprint split so one store read serves every credential; +1 botToolCredentialsReader: one store read serves every sign-in and saved-value lookup of a list, check or write
-3 src/main/bots/bot-tool-details.ts # +1 botToolDetailsOf: readBotToolDetails split so the host MCP list masks one id-keyed read
+2 src/main/bots/bot-tool-details.ts # +1 botToolDetailsOf: readBotToolDetails split so the host MCP list masks one id-keyed read
 3 src/main/bots/bot-tool-secret-scrub.ts
 3 src/main/bots/bot-tools-claude.ts # claudeOwnServerNames: one read of the account config for its user and per-folder servers, once per chat launch that has host servers
 21 src/main/bots/bot-tools-file.ts # +1 changeBotToolEntries: the same tools-file write changeBotToolServers now wraps, adding per-server extra keys; +1 botOwnTools and changeSnapshot: one credential store read per list and write instead of one per row
@@ -244,9 +244,9 @@
 4 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
 19 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
-6 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
-8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
-7 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
+4 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
+6 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
+6 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts
 1 src/main/codex-accounts/runtime-home/wsl/runtime-home-service-wsl.ts
@@ -259,9 +259,8 @@
 1 src/main/codex/codex-conversation-copy.ts
 2 src/main/codex/configuration/agent-state-file-reader.ts
 1 src/main/codex/configuration/codex-path-observation.ts
-22 src/main/codex/configuration/homes/codex-home-paths.ts
+21 src/main/codex/configuration/homes/codex-home-paths.ts
 1 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
-3 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 12 src/main/codex/configuration/homes/codex-pane-account-registry.ts
 3 src/main/codex/configuration/homes/codex-real-home-path.ts
 1 src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts
@@ -350,7 +349,7 @@
 7 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
-6 src/main/core-desktop/desktop-core-composition.ts # moved unchanged from main-process-ready-runtime.ts (one-shot startup composition)
+4 src/main/core-desktop/desktop-core-composition.ts # moved unchanged from main-process-ready-runtime.ts (one-shot startup composition)
 1 src/main/core-desktop/desktop-core-shutdown.ts # moved unchanged from main-process-quit.ts (one-shot quit metadata clear)
 2 src/main/core-desktop/renderer-shutdown-checkpoint-service.ts # moved unchanged from ipc/renderer-shutdown-checkpoint.ts (unload staging drift report)
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
@@ -366,7 +365,7 @@
 1 src/main/daemon/admission/host-terminal-policy.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
 13 src/main/daemon/daemon-entry.ts
-7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
+4 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
 6 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
@@ -398,8 +397,8 @@
 7 src/main/daemon/launch/daemon-generation-liveness.ts
 3 src/main/daemon/launch/daemon-launch-paths.ts
 1 src/main/daemon/launch/daemon-launched-child-spawn.ts
-8 src/main/daemon/launch/daemon-launched-child.ts
-20 src/main/daemon/launch/daemon-out-of-process-launcher.ts
+7 src/main/daemon/launch/daemon-launched-child.ts
+19 src/main/daemon/launch/daemon-out-of-process-launcher.ts
 5 src/main/daemon/launch/daemon-protocol-cleanup.ts
 13 src/main/daemon/launch/daemon-replacement-preflight.ts
 6 src/main/daemon/launch/daemon-spawner.ts
@@ -415,7 +414,7 @@
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
 1 src/main/daemon/providers/adapter/daemon-pty-session-control.ts
 5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
-17 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
+13 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
 7 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts
 5 src/main/daemon/providers/lifecycle/daemon-provider-state.ts
 4 src/main/daemon/providers/lifecycle/daemon-severed-restart.ts
@@ -445,7 +444,6 @@
 2 src/main/daemon/transport/stream/daemon-stream-droppable-membership.ts
 1 src/main/daemon/transport/stream/daemon-stream-keep-tail-drop.ts
 6 src/main/devin/hook-service.ts
-2 src/main/diagnostics/main-thread-churn-probe.ts
 2 src/main/droid/droid-hook-config-files.ts # hooks.json, or legacy hooks/hooks.json while it is absent, is read on the same one-shot startup install, toggle, status and uninstall paths as settings.json
 6 src/main/droid/hook-service.ts
 11 src/main/dsh/hook-service.ts
@@ -537,7 +535,7 @@
 2 src/main/host/deferred-secret-protection-report.ts
 1 src/main/host/electron-speech-services.ts
 1 src/main/host/secret-protection-report.ts
-13 src/main/index.ts
+12 src/main/index.ts
 2 src/main/ipc/accounts/codex-accounts.ts
 1 src/main/ipc/accounts/codex-config-sync.ts
 1 src/main/ipc/accounts/cursor-accounts.ts
@@ -561,17 +559,15 @@
 1 src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts
 7 src/main/ipc/ephemeral-vm/ephemeral-vm-runtime-handlers.ts
 7 src/main/ipc/ephemeral-vm/ephemeral-vm.ts
-15 src/main/ipc/filesystem/access/filesystem-auth.ts
-20 src/main/ipc/filesystem/access/local-file-access-resolution.ts
+2 src/main/ipc/filesystem/access/filesystem-auth.ts
+18 src/main/ipc/filesystem/access/local-file-access-resolution.ts
 3 src/main/ipc/filesystem/filesystem.ts
 6 src/main/ipc/filesystem/mutations/filesystem-mutations.ts
 3 src/main/ipc/filesystem/mutations/filesystem-write-handlers.ts
 1 src/main/ipc/filesystem/reads/filesystem-chunk-read-handler.ts
-8 src/main/ipc/filesystem/reads/filesystem-read-handlers.ts
+7 src/main/ipc/filesystem/reads/filesystem-read-handlers.ts
 2 src/main/ipc/filesystem/reads/local-log-tail.ts
 1 src/main/ipc/filesystem/search/filesystem-content-search-handler.ts
-1 src/main/ipc/filesystem/search/filesystem-list-files.ts
-1 src/main/ipc/filesystem/search/filesystem-search-file-paths.ts
 1 src/main/ipc/filesystem/source-control/filesystem-git-commit-generation-handlers.ts
 4 src/main/ipc/filesystem/source-control/filesystem-git-diff-handlers.ts
 1 src/main/ipc/filesystem/source-control/filesystem-git-history-handlers.ts
@@ -579,11 +575,10 @@
 1 src/main/ipc/filesystem/source-control/filesystem-git-model-discovery-handlers.ts
 1 src/main/ipc/filesystem/source-control/filesystem-git-pull-request-generation-handlers.ts
 5 src/main/ipc/filesystem/source-control/filesystem-git-status-handlers.ts
-2 src/main/ipc/filesystem/source-control/filesystem-source-control-ai-targets.ts
+1 src/main/ipc/filesystem/source-control/filesystem-source-control-ai-targets.ts
 2 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
 1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-slot.ts
-3 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
-6 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
+4 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/filesystem/watchers/filesystem-watcher-wsl.ts
@@ -627,7 +622,6 @@
 1 src/main/ipc/repos/repo-update-handler.ts
 2 src/main/ipc/runtime-environments/catalog/runtime-environment-preference.ts
 2 src/main/ipc/runtime-environments/connections/paired-desktop-account-declaration.ts
-1 src/main/ipc/runtime-environments/managed-tavrod/managed-tavrod-actions.ts
 1 src/main/ipc/runtime-environments/managed-tavrod/runtime-environment-recipe-vm-wake.ts
 1 src/main/ipc/runtime-environments/managed-tavrod/tavrod-runtime-lifecycle-handlers.ts
 1 src/main/ipc/runtime-environments/mobile-relay/runtime-environment-mobile-relay-hosts.ts
@@ -699,24 +693,24 @@
 1 src/main/managed-server/activation/tavrod-installed-activation.ts
 1 src/main/managed-server/install/tavrod-local-build-hash.ts
 1 src/main/managed-server/install/tavrod-remote-decommission.ts
-6 src/main/managed-server/install/tavrod-remote-deploy.ts
+5 src/main/managed-server/install/tavrod-remote-deploy.ts
 4 src/main/managed-server/install/tavrod-remote-install.ts
 1 src/main/managed-server/install/tavrod-remote-rollback.ts
 1 src/main/managed-server/lifecycle/tavrod-idle-restart-stop.ts # moved from orcad-managed-launch-session.ts with the idle-restart stop (withOrcadActivationLock), now shared with the WSL host relaunch
-4 src/main/managed-server/lifecycle/tavrod-managed-auto-update.ts
+2 src/main/managed-server/lifecycle/tavrod-managed-auto-update.ts
 1 src/main/managed-server/lifecycle/tavrod-managed-runtime-context.ts
 1 src/main/managed-server/lifecycle/tavrod-managed-stale-lock-reclaim.ts
 1 src/main/managed-server/lifecycle/tavrod-managed-tunnel-transport.ts
 4 src/main/managed-server/lifecycle/tavrod-managed-wake.ts
 1 src/main/managed-server/lifecycle/tavrod-runtime-conversion.ts
 1 src/main/managed-server/lifecycle/tavrod-runtime-decommission.ts
-3 src/main/managed-server/lifecycle/tavrod-runtime-deployment.ts
-3 src/main/managed-server/lifecycle/tavrod-runtime-maintenance.ts
+2 src/main/managed-server/lifecycle/tavrod-runtime-deployment.ts
+1 src/main/managed-server/lifecycle/tavrod-runtime-maintenance.ts
 1 src/main/managed-server/lifecycle/tavrod-runtime-status.ts
 1 src/main/managed-server/migration/cutover/tavrod-unreachable-setup-release.ts
 3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Orca writes the list
 3 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-10 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +2 botOwnTools for a list from one credential store read, and botOwnTool now reading the store in its own file
+9 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +2 botOwnTools for a list from one credential store read, and botOwnTool now reading the store in its own file
 1 src/main/mcp-servers/mcp-shared-process-servers.ts # a shared server's relay request reads the host list as a launch does; only its one-time inline-header migration is synchronous
 2 src/main/mcp-servers/session-mcp-launch.ts # per chat launch and turn: the bot launch read of its tools file and its revision check (moved from bot-structured-session-wiring.ts)
 1 src/main/mcp-servers/terminal/terminal-mcp-cli-support.ts # runWslProcess for a WSL CLI's --help/--version probe, once per CLI and distro per 10 minutes
@@ -787,7 +781,7 @@
 1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task-entry.ts
 4 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 2 src/main/opencode/transcripts/opencode-transcript-import.ts
-8 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts
+3 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts
 2 src/main/persistence/loading-store/profile-loading/prepare-loaded-terminal-settings.ts
 1 src/main/persistence/loading-store/project-catalog/repo-lifecycle-operations.ts
 1 src/main/persistence/loading-store/store-runtime-state.ts
@@ -984,14 +978,14 @@
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
 1 src/main/runtime/construction/runtime-identity-state.ts
-2 src/main/runtime/files/chat-scratch-file-root.ts
+1 src/main/runtime/files/chat-scratch-file-root.ts
 4 src/main/runtime/files/file-mutations.ts
 4 src/main/runtime/files/file-reads.ts
 1 src/main/runtime/files/file-target.ts
 1 src/main/runtime/files/paths/tavro-runtime-read-kitty-file.ts
 1 src/main/runtime/files/staged-file-save-commands.ts
 1 src/main/runtime/files/staged-file-saves.ts
-2 src/main/runtime/files/watch/file-watches.ts
+1 src/main/runtime/files/watch/file-watches.ts
 16 src/main/runtime/host-instance-identity.ts
 3 src/main/runtime/hosts/platform-probe/host-descriptor.ts
 3 src/main/runtime/hosts/runtime-status.ts
@@ -1078,7 +1072,7 @@
 1 src/main/runtime/rpc/methods/host-management/host-capabilities.ts
 1 src/main/runtime/rpc/methods/host-management/managed-runtime-install.ts
 3 src/main/runtime/rpc/methods/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-3 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
+2 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 8 src/main/runtime/rpc/methods/mobile-delivery/mobile-web-bundle.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-request-outcome.ts # one savepoint per dropped question, around orchestration DB writes that were already synchronous, so the read and its take commit together
@@ -1157,10 +1151,9 @@
 2 src/main/ssh/authentication/ssh-auth-resolution.ts
 1 src/main/ssh/authentication/ssh-identity-file-read.ts
 2 src/main/ssh/authentication/ssh2-credential-fallback.ts
-2 src/main/ssh/config/ssh-config-alias-claim.ts
+1 src/main/ssh/config/ssh-config-alias-claim.ts
 4 src/main/ssh/config/ssh-config-host-picker.ts
-6 src/main/ssh/config/ssh-config-include-expander.ts
-2 src/main/ssh/config/ssh-config-parser.ts
+1 src/main/ssh/config/ssh-config-parser.ts
 1 src/main/ssh/config/ssh-g-config-resolution.ts
 2 src/main/ssh/connection/channels/ssh-connection-session-channels.ts
 2 src/main/ssh/connection/ssh-connect-config.ts
@@ -1173,14 +1166,14 @@
 6 src/main/ssh/system-transport/file-transfer/system-ssh-file-transfer.ts
 5 src/main/ssh/system-transport/file-transfer/system-ssh-sftp-transfer.ts
 5 src/main/ssh/system-transport/file-transfer/system-ssh-windows-write-strategy.ts
-2 src/main/ssh/system-transport/forwarding/system-ssh-dynamic-forward-process.ts
-3 src/main/ssh/system-transport/forwarding/system-ssh-forward-process.ts
+1 src/main/ssh/system-transport/forwarding/system-ssh-dynamic-forward-process.ts
+2 src/main/ssh/system-transport/forwarding/system-ssh-forward-process.ts
 4 src/main/ssh/system-transport/forwarding/system-ssh-loopback-route-admission.ts
 3 src/main/ssh/system-transport/forwarding/system-ssh-loopback-route.ts
 2 src/main/ssh/system-transport/forwarding/system-ssh-muxed-forward-cancel.ts
 2 src/main/ssh/system-transport/ssh-control-socket.ts
 1 src/main/ssh/system-transport/ssh-transport-selection.ts
-3 src/main/ssh/system-transport/system-ssh-args.ts
+2 src/main/ssh/system-transport/system-ssh-args.ts
 1 src/main/ssh/system-transport/system-ssh-binary.ts
 4 src/main/ssh/system-transport/system-ssh-command.ts
 3 src/main/ssh/targets/ssh-connection-store.ts
@@ -1189,8 +1182,6 @@
 1 src/main/startup/agent-accounts/codex-session-resume-launch.ts
 1 src/main/startup/cloud-startup/main-process-connector-startup.ts
 7 src/main/startup/configure-process.ts
-1 src/main/startup/diagnostics/event-loop-stall-probe.ts
-2 src/main/startup/diagnostics/startup-diagnostics.ts
 3 src/main/startup/gpu-recovery/gpu-fallback-marker.ts
 11 src/main/startup/gpu-recovery/gpu-lifecycle.ts
 21 src/main/startup/linux-display/ensure-virtual-display.ts
@@ -1198,29 +1189,26 @@
 1 src/main/startup/linux-runtime/linux-dev-shm-policy.ts
 4 src/main/startup/linux-runtime/linux-realtime-scheduling-guard.ts
 2 src/main/startup/linux-runtime/linux-rttime-limit.ts
-1 src/main/startup/main-process-ipc-bootstrap.ts
 2 src/main/startup/main-process-observers.ts
 1 src/main/startup/main-process-preflight-failure.ts
-27 src/main/startup/main-process-preflight.ts # reviewed one-shot canonical directory migration before Electron userData and process locks; pre-ready-io-review.md in 2026-12-08-rust-knowledge-compatibility assets
-15 src/main/startup/main-process-ready-foundation.ts
+21 src/main/startup/main-process-preflight.ts # reviewed one-shot canonical directory migration before Electron userData and process locks; pre-ready-io-review.md in 2026-12-08-rust-knowledge-compatibility assets
+13 src/main/startup/main-process-ready-foundation.ts
 3 src/main/startup/main-process-ready-runtime.ts
-4 src/main/startup/main-process-ready.ts
-1 src/main/startup/main-window/main-process-i18n-menu.ts
-15 src/main/startup/main-window/main-window-controller.ts
+3 src/main/startup/main-process-ready.ts
+6 src/main/startup/main-window/main-window-controller.ts
 4 src/main/startup/main-window/main-window-core-services.ts
 1 src/main/startup/native-setting-subscriptions.ts # HTTP/1 marker write moved here from main-process-ready-foundation.ts (settings change only)
 3 src/main/startup/network-compatibility/http1-compatibility-marker.ts
 15 src/main/startup/network-compatibility/http1-compatibility-profile-state.ts # reviewed pre-ready HTTP/1 selection from active profile and retained SQLite authority; pre-ready-io-review.md in 2026-12-08-rust-knowledge-compatibility assets
 1 src/main/startup/plugin-startup/main-process-plugin-rpc.ts
-4 src/main/startup/plugin-startup/main-process-plugins.ts
-2 src/main/startup/profile-startup/desktop-profile-instance-lock.ts
+3 src/main/startup/plugin-startup/main-process-plugins.ts
+1 src/main/startup/profile-startup/desktop-profile-instance-lock.ts
 1 src/main/startup/profile-startup/migrate-legacy-user-data-directory.ts # forwards the reviewed one-shot canonical directory migration before userData and locks
 5 src/main/startup/profile-startup/profile-state-recovery-preflight.ts
 1 src/main/startup/profile-startup/ready-app-identity.ts # reviewed canonical directory migration before Electron userData, locks and encryption identity
-2 src/main/startup/profile-startup/single-instance-lock.ts
-12 src/main/startup/pty-startup/main-process-pty-startup.ts
+5 src/main/startup/pty-startup/main-process-pty-startup.ts
 1 src/main/startup/quit/main-process-quit.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
-15 src/main/startup/runtime-startup/main-process-runtime-launch.ts
+10 src/main/startup/runtime-startup/main-process-runtime-launch.ts
 4 src/main/startup/runtime-startup/main-process-runtime-service.ts
 1 src/main/startup/serve-launch/headless-serve-ssh-registration.ts
 3 src/main/startup/serve-launch/main-process-serve.ts
@@ -1230,7 +1218,7 @@
 1 src/main/startup/uninstall/agent-hooks-uninstall-preflight.ts
 2 src/main/startup/uninstall/wsl-holder-uninstall-preflight.ts
 3 src/main/startup/windows-install-permissions/windows-install-dir-acl-probe.ts
-13 src/main/startup/windows-install-permissions/windows-install-dir-acl-recovery.ts
+11 src/main/startup/windows-install-permissions/windows-install-dir-acl-recovery.ts
 4 src/main/startup/windows-install-permissions/windows-install-dir-package-acl-grant.ts
 5 src/main/startup/windows-install-permissions/windows-install-dir-package-acl-repair.ts
 1 src/main/startup/windows-startup/windows-isolated-spawner.ts
@@ -1273,7 +1261,6 @@
 2 src/main/tavrod/account-launch/tavrod-wsl-host-claude-profile-refresh.ts
 3 src/main/tavrod/artifact-slots/tavrod-artifact-cache-retention.ts
 1 src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts
-1 src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts
 3 src/main/tavrod/artifact-slots/tavrod-daemon-slot-pins.ts
 1 src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts
 1 src/main/tavrod/browser-providers/electron/electron-sidecar-profile.ts
@@ -1349,13 +1336,10 @@
 1 src/main/text-generation/policies/source-control-read-only-policy.ts
 1 src/main/text-generation/requests/jira-issue-summary-requests.ts
 1 src/main/tray/system-tray.ts
-2 src/main/updater/lifecycle/main-window-updater.ts
-1 src/main/updater/lifecycle/updater-check-state.ts
 1 src/main/updater/lifecycle/updater-download-install.ts
-5 src/main/updater/lifecycle/updater-install-execution.ts
+4 src/main/updater/lifecycle/updater-install-execution.ts
 2 src/main/updater/lifecycle/updater-remote-status.ts
 4 src/main/updater/lifecycle/updater-setup.ts
-1 src/main/updater/lifecycle/windows-update-install-directory.ts
 10 src/main/updater/linux-package/appimage-runtime-identity.ts
 2 src/main/updater/linux-package/linux-package-downloaded-status.ts
 3 src/main/updater/linux-package/linux-package-install-command.ts
@@ -1372,7 +1356,7 @@
 1 src/main/webhooks/webhook-call-runs.ts
 1 src/main/webhooks/webhook-host-ledger.ts
 2 src/main/webhooks/webhook-host-newer-agent-hooks.ts # the ledger's two secure writes, moved out of webhook-host-ledger.ts (its count dropped by 2)
-8 src/main/window/attach-main-window-services.ts
+7 src/main/window/attach-main-window-services.ts
 2 src/main/window/createMainWindow.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 3 src/main/window/desktop-integration/app-icon.ts
 1 src/main/window/desktop-integration/custom-app-icon.ts
@@ -1438,7 +1422,7 @@
 1 src/main/wsl/host-lifecycle/wsl-orphan-holder-release.ts
 1 src/main/wsl/tavrod/wsl-tavrod-active-probe.ts
 2 src/main/wsl/tavrod/wsl-tavrod-connection.ts
-7 src/main/wsl/tavrod/wsl-tavrod-deploy.ts
+6 src/main/wsl/tavrod/wsl-tavrod-deploy.ts
 1 src/main/wsl/tavrod/wsl-tavrod-failed-install-removal.ts
 2 src/main/wsl/tavrod/wsl-tavrod-host-transport.ts
 5 src/main/wsl/tavrod/wsl-tavrod-instance-adoption.ts

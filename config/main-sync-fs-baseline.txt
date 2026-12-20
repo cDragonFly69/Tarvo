@@ -128,7 +128,6 @@
 1 src/main/codex/configuration/codex-path-observation.ts
 21 src/main/codex/configuration/homes/codex-home-paths.ts
 6 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
-8 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 5 src/main/codex/configuration/homes/codex-pane-account-registry.ts
 5 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
 1 src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts
@@ -260,7 +259,6 @@
 1 src/main/ipc/filesystem/watcher-process/native-subscriptions/rebinding-file-watch.ts
 3 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
 1 src/main/ipc/filesystem/watcher-process/root-paths/watcher-event-root-path-rewrite.ts
-1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/notifications/notification-authorization-status.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/ssh/ssh-connect-flow.ts
@@ -433,7 +431,6 @@
 2 src/main/sqlite/versioned-cache-database.ts
 1 src/main/ssh/authentication/ssh-auth-resolution.ts
 2 src/main/ssh/config/ssh-config-alias-claim.ts
-5 src/main/ssh/config/ssh-config-include-expander.ts
 1 src/main/ssh/config/ssh-config-parser.ts
 1 src/main/ssh/config/ssh-g-config-resolution.ts
 3 src/main/ssh/system-transport/file-transfer/system-ssh-sftp-transfer.ts
@@ -441,7 +438,6 @@
 3 src/main/ssh/system-transport/system-ssh-binary.ts
 3 src/main/startup/cli-launch/cli-launch-redirect.ts
 2 src/main/startup/configure-process.ts
-1 src/main/startup/diagnostics/startup-diagnostics.ts
 4 src/main/startup/gpu-recovery/gpu-fallback-marker.ts
 6 src/main/startup/linux-display/x-display-artifacts.ts
 1 src/main/startup/linux-runtime/linux-dev-shm-policy.ts
@@ -471,8 +467,7 @@
 4 src/main/tavrod/account-launch/tavrod-host-account-launch-env-store.ts
 2 src/main/tavrod/account-launch/tavrod-wsl-host-claude-profile-refresh.ts
 1 src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts
-2 src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts
-2 src/main/tavrod/artifact-slots/tavrod-daemon-slot-pins.ts
+1 src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts
 2 src/main/tavrod/browser-providers/tavrod-agent-browser-binary.ts
 4 src/main/tavrod/credentials/tavrod-plaintext-credential-migration.ts
 11 src/main/tavrod/credentials/tavrod-secret-key-record.ts

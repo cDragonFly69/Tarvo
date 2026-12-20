@@ -1,12 +1,10 @@
-import { writeSync } from 'node:fs'
-
 export const STARTUP_DIAGNOSTICS_ENV = 'TAVRO_STARTUP_DIAGNOSTICS'
 
 export type StartupDiagnosticSink = (fd: number, text: string) => unknown
 
 export function writeStartupDiagnosticLine(
   message: string,
-  write: StartupDiagnosticSink = writeSync
+  write: StartupDiagnosticSink = (_fd, text) => process.stderr.write(text)
 ): void {
   try {
     write(2, message.endsWith('\n') ? message : `${message}\n`)

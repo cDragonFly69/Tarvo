@@ -24,8 +24,8 @@ import {
   ripgrepMissingCwdError
 } from '../../shared/ripgrep/ripgrep-process-availability'
 import { toWindowsWslPath } from '../../shared/file-access/wsl-paths'
-import { bundledRipgrepUnavailableError } from './bundled-ripgrep-path'
-import { spawnBundledRipgrep } from './bundled-ripgrep-spawn'
+import { bundledRipgrepCommandAsync, bundledRipgrepUnavailableError } from './bundled-ripgrep-path'
+import { spawnResolvedRipgrep } from './bundled-ripgrep-spawn'
 import { stopBundledRipgrep } from './bundled-ripgrep-stop'
 
 // NTFS permits POSIX-created names/types Windows rg cannot open (1/2/1920); skip them without truncating the search.
@@ -33,7 +33,7 @@ const WINDOWS_UNOPENABLE_PATH_OS_ERRORS: ReadonlySet<number> = new Set([1, 2, 19
 
 function ignoreCompletedSearchTerminationError(): void {}
 
-export function runBundledRipgrepTextSearch({
+export async function runBundledRipgrepTextSearch({
   options,
   rootPath,
   resultRootPath,
@@ -50,6 +50,8 @@ export function runBundledRipgrepTextSearch({
   signal?: AbortSignal
   onSpawn: (child: ChildProcess) => () => void
 }): Promise<SearchResult> {
+  throwIfSignalAborted(signal)
+  const command = await bundledRipgrepCommandAsync(Boolean(wslDistroForOutput))
   throwIfSignalAborted(signal)
   const maxResults = Math.max(
     1,
@@ -118,9 +120,9 @@ export function runBundledRipgrepTextSearch({
       ingestRgJsonLine(line, resultRootPath, acc, maxResults, transformAbsPath)
     }
 
-    let nextChild: ReturnType<typeof spawnBundledRipgrep>
+    let nextChild: ReturnType<typeof spawnResolvedRipgrep>
     try {
-      nextChild = spawnBundledRipgrep(rgArgs, {
+      nextChild = spawnResolvedRipgrep(command, rgArgs, {
         cwd: rootPath,
         wslDistro,
         wslDistroForOutput,

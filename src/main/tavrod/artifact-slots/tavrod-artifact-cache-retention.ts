@@ -70,16 +70,16 @@ export async function pruneTavrodArtifactCache(
   return removed
 }
 
-export function pruneDesktopTavrodArtifactCache(
+export async function pruneDesktopTavrodArtifactCache(
   userDataPath: string,
   alsoInUse: readonly string[] = []
 ): Promise<string[]> {
   const cacheRoot = join(userDataPath, 'tavrod-artifacts')
   const judge = defaultTavrodSlotPeerJudge()
-  const daemonSlots = liveDaemonTavrodSlots(userDataPath, cacheRoot, isProcessAlive, judge)
+  const daemonSlots = await liveDaemonTavrodSlots(userDataPath, cacheRoot, isProcessAlive, judge)
   if (!daemonSlots) {
     // An unreadable daemon record could name any slot; evicting nothing is the safe answer.
-    return Promise.resolve([])
+    return []
   }
   const live = liveLocalTavrodServeVersion(userDataPath, isProcessAlive, judge)
   return pruneTavrodArtifactCache(cacheRoot, {

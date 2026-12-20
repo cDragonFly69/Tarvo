@@ -4,6 +4,9 @@ import type {
 } from '../../hooks/installation/codex-hook-pass-worker'
 
 export type CodexProjectTrustWorkerRequest =
+  | { id: number; kind: 'syncResources'; targetHome: string; sourceHome: string }
+  | { id: number; kind: 'checkLaunchHome'; env: NodeJS.ProcessEnv }
+  | { id: number; kind: 'prepareIsolatedHome'; targetHome: string; sourceHome?: string }
   | {
       id: number
       kind: 'grant'
@@ -19,5 +22,11 @@ export type CodexProjectTrustWorkerRequest =
 export type CodexProjectTrustWorkerFailure = { name: string; message: string; code?: string }
 
 export type CodexProjectTrustWorkerResponse =
-  | { id: number; ok: true; configFiles?: string[]; hookPass?: CodexHookPassWorkerResult }
+  | {
+      id: number
+      ok: true
+      customHome?: boolean
+      configFiles?: string[]
+      hookPass?: CodexHookPassWorkerResult
+    }
   | { id: number; ok: false; error: CodexProjectTrustWorkerFailure }

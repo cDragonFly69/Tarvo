@@ -1,3 +1,7 @@
+import { chmodSync, lstatSync, mkdirSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { syncSystemCodexResourcesIntoManagedHome } from './codex-managed-home-resources'
 import { join } from 'node:path'
 import { writeFileAtomicallyIfUnchanged } from '../../../filesystem/atomic-file-publication'
 import {
@@ -202,15 +206,50 @@ function syncIsolatedVersionFile(
 }
 
 /** Shares auth, config and version metadata; never copies sessions, history or state databases. */
-export function syncIsolatedCodexHomeFiles(sourceHome: string, targetHome: string): void {
+function syncIsolatedCodexHomeFiles(sourceHome: string, targetHome: string): void {
   removeForbiddenIsolatedSymlinks(targetHome)
-  const state = readSyncState()
+  const state = readSyncState(targetHome)
   try {
     syncIsolatedAuth(sourceHome, targetHome, state)
     syncIsolatedConfig(sourceHome, targetHome, state)
     syncIsolatedVersionFile(sourceHome, targetHome, state)
   } finally {
     removeForbiddenIsolatedSymlinks(targetHome)
-    writeSyncState(state)
+    writeSyncState(targetHome, state)
+  }
+}
+function ensureIsolatedCodexHomeDirectory(homePath: string): void {
+  try {
+    const info = lstatSync(homePath)
+    if (info.isSymbolicLink()) {
+      throw new Error('[codex-isolated-home] Refusing to use a symbolic link as CODEX_HOME.')
+    }
+    if (!info.isDirectory()) {
+      throw new Error('[codex-isolated-home] Isolated CODEX_HOME path is not a directory.')
+    }
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+    mkdirSync(homePath, { recursive: true, mode: 0o700 })
+  }
+  if (process.platform !== 'win32') {
+    chmodSync(homePath, 0o700)
+  }
+}
+
+export function prepareIsolatedHome(targetHome: string, sourceHome?: string): void {
+  ensureIsolatedCodexHomeDirectory(targetHome)
+  if (
+    !sourceHome ||
+    normalizeRuntimePathForComparison(sourceHome) === normalizeRuntimePathForComparison(targetHome)
+  ) {
+    return
+  }
+  syncIsolatedCodexHomeFiles(sourceHome, targetHome)
+  try {
+    syncSystemCodexResourcesIntoManagedHome(targetHome, sourceHome)
+  } catch (error) {
+    console.warn('[codex-isolated-home] Could not sync Codex user resources:', error)
   }
 }

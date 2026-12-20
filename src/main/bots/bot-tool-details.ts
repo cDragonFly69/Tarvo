@@ -16,14 +16,20 @@ export async function readBotToolDetails(folder: string, name: string): Promise<
   if (!server) {
     throw new BotFailureError('toolGone')
   }
-  return botToolDetailsOf(folder, server, version)
+  return botToolDetailsOf(
+    server,
+    version,
+    'url' in server && server.credential
+      ? botToolCredentialHeaderNames(folder, server.credential)
+      : []
+  )
 }
 
-/** `server` for the editor, its saved values masked; `folder` holds its credential. */
+/** `server` for the editor, its saved values masked; only header names are needed. */
 export function botToolDetailsOf(
-  folder: string,
   server: BotToolServer,
-  version: string
+  version: string,
+  headers: readonly string[]
 ): BotToolDetails {
   const masked = (values: Record<string, string> | undefined) =>
     Object.keys(values ?? {}).map((key) => ({ key, configured: true }))
@@ -36,7 +42,7 @@ export function botToolDetailsOf(
             url: server.url,
             transport: 'http',
             headers: server.credential
-              ? botToolCredentialHeaderNames(folder, server.credential).map((key) => ({
+              ? headers.map((key) => ({
                   key,
                   configured: true
                 }))

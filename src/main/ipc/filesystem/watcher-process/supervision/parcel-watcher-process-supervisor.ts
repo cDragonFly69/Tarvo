@@ -120,9 +120,7 @@ export class WatcherProcessSupervisor {
 
   disposeAndWait = (): Promise<void> => this.ownedChildren.disposeAndWait(() => this.dispose())
 
-  private ensureWatcherProcess(
-    entryPath = this.options.entryPath ?? getWatcherProcessEntryPath()
-  ): ChildProcess | null {
+  private ensureWatcherProcess(requestedPath?: string): ChildProcess | null {
     if (this.shutdown.requested || this.slot.terminating) {
       return null
     }
@@ -132,7 +130,8 @@ export class WatcherProcessSupervisor {
     if (this.crashFuse.isOpen()) {
       return null
     }
-    if (!watcherProcessEntryExists(entryPath)) {
+    const entryPath = requestedPath ?? this.options.entryPath ?? getWatcherProcessEntryPath()
+    if (!watcherProcessEntryExists(entryPath, requestedPath !== undefined)) {
       return null
     }
     const launched = launchWatcherChild(

@@ -1,5 +1,6 @@
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-import { statSync } from 'node:fs'
+import { statSync, type Stats } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { LinuxRootPackageType } from '../../../shared/updater/update-status-types'
 
@@ -27,12 +28,32 @@ export type LinuxPackageInstallCommandResult =
   | { ok: true; command: string }
   | { ok: false; reason: 'no-sudo' | 'no-package-manager' | 'invalid-package-path' }
 
+function executable(stats: Stats): boolean {
+  return stats.isFile() && (stats.mode & 0o111) !== 0
+}
+export async function hasTrustedPackageManagerAsync(
+  packageType: LinuxRootPackageType
+): Promise<boolean> {
+  const candidates = packageType === 'deb' ? DEB_PACKAGE_MANAGERS : RPM_PACKAGE_MANAGERS
+  for (const { name } of candidates) {
+    for (const directory of TRUSTED_EXECUTABLE_DIRECTORIES) {
+      try {
+        if (executable(await stat(path.posix.join(directory, name)))) {
+          return true
+        }
+      } catch {
+        continue
+      }
+    }
+  }
+  return false
+}
 export function resolveTrustedExecutable(name: string): string | null {
   for (const directory of TRUSTED_EXECUTABLE_DIRECTORIES) {
     const candidate = path.posix.join(directory, name)
     try {
       const stats = statSync(candidate)
-      if (stats.isFile() && (stats.mode & 0o111) !== 0) {
+      if (executable(stats)) {
         return candidate
       }
     } catch {}

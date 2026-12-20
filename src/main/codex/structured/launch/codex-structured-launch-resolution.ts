@@ -44,7 +44,7 @@ import {
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { prepareTavroIsolatedCodexHomeForLaunch } from '../../configuration/homes/codex-isolated-home'
-import { hasCustomCodexHomeOverrideForLaunch } from '../../configuration/homes/codex-real-home-path'
+import { checkLaunchHomeOffMain } from '../../trust/project-trust/codex-project-trust-worker-client'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { join } from 'node:path'
 import {
@@ -202,10 +202,10 @@ export function codexStructuredLaunchPart(
       accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
     // Any launch that would fall into ~/.codex is redirected to Tavro's persistent isolated home.
     const codexHome =
-      !hasCustomCodexHomeOverrideForLaunch(environment) &&
       normalizeRuntimePathForComparison(candidateCodexHome) ===
-        normalizeRuntimePathForComparison(getSystemCodexHomePath())
-        ? prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: candidateCodexHome })
+        normalizeRuntimePathForComparison(getSystemCodexHomePath()) &&
+      !(await checkLaunchHomeOffMain(environment))
+        ? await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: candidateCodexHome })
         : candidateCodexHome
     const preferHttp = !configuredProgram && environment?.TAVRO_CODEX_TRANSPORT !== 'websocket'
     const baseArgs = [

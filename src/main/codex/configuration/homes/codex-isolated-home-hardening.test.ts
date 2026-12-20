@@ -214,6 +214,11 @@ describe('Codex isolation review hardening', () => {
     settings.activeCodexManagedAccountIdsByRuntime = { host: account.id, wsl: {} }
 
     expect(service.resolveHostCodexHomePathForLaunchReadOnly({})).toBe(isolatedHome())
-    expect(prepareTavroIsolatedCodexHomeForLaunch().length).toBeGreaterThan(0)
+    expect((await prepareTavroIsolatedCodexHomeForLaunch()).length).toBeGreaterThan(0)
   })
 })
+vi.mock('../../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))

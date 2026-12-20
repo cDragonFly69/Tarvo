@@ -243,7 +243,13 @@ describe('5.2 bounded file listing (Rust workspace-list-files)', () => {
       })
       const cancelled = expect(promise).rejects.toSatisfy(isFileListingCancellation)
       try {
-        await expect.poll(async () => Number(await readFile(marker, 'utf8'))).toBeGreaterThan(0)
+        // A new executable can take several seconds to clear macOS launch checks.
+        await vi.waitFor(
+          async () => {
+            expect(Number(await readFile(marker, 'utf8'))).toBeGreaterThan(0)
+          },
+          { timeout: 5000 }
+        )
       } finally {
         controller.abort()
         await cancelled

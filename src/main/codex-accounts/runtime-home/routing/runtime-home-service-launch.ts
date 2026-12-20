@@ -1,11 +1,11 @@
+import { syncCodexResourcesOffMain } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 import { resolveHostCodexSessionSourceHome } from '../../../codex/history/rollouts/codex-session-source-home'
 import { startSystemCodexSessionBridgeInBackground } from '../../../codex/history/bridges/codex-session-bridge'
 import { isCodexHistorySharedAcrossAccounts } from './codex-history-sharing'
 import {
   getTavroManagedCodexHomePath,
   getSystemCodexHomePath,
-  resolveTavroManagedCodexHomePath,
-  syncSystemCodexResourcesIntoManagedHome
+  resolveTavroManagedCodexHomePath
 } from '../../../codex/configuration/homes/codex-home-paths'
 import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
@@ -76,7 +76,7 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
       // System default launches use Tavro's persistent isolated CODEX_HOME instead of ~/.codex.
       this.copyMirrorLoginIntoEmptySystemHome()
       await this.reconcileLegacySharedHomeForRetainedPanes()
-      const isolatedHomePath = prepareTavroIsolatedCodexHomeForLaunch({
+      const isolatedHomePath = await prepareTavroIsolatedCodexHomeForLaunch({
         sourceCodexHome: getSystemCodexHomePath()
       })
       if (options?.deferConfigSync) {
@@ -89,7 +89,7 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
     }
     this.invalidateBackfillAfterManagedSystemDefaultLaunch(launchEnv)
     this.syncForCurrentSelection(target, launchEnv)
-    syncSystemCodexResourcesIntoManagedHome()
+    await syncCodexResourcesOffMain()
     if (options?.deferConfigSync) {
       options.deferConfigSync({
         runtimeHomePath: getTavroManagedCodexHomePath(),

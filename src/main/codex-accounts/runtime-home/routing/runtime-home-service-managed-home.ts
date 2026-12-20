@@ -1,10 +1,8 @@
+import { syncCodexResourcesOffMain } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import {
-  syncSystemCodexResourcesIntoManagedHome,
-  getSystemCodexHomePath
-} from '../../../codex/configuration/homes/codex-home-paths'
+import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 import { CodexAccountHistoryPasses } from '../../../codex/history/shared-store/codex-account-history-passes'
 import { isCodexHistorySharedAcrossAccounts } from './codex-history-sharing'
@@ -133,7 +131,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     this.lastHostAccountUsedSelfContainedHome = true
     this.sharedAuthRefreshBlockedByManagedTransition = true
     this.markSharedRuntimeAuthManaged(account.id)
-    syncSystemCodexResourcesIntoManagedHome(perAccountHome)
+    await syncCodexResourcesOffMain(perAccountHome)
     const mirrorHomes = {
       runtimeHomePath: perAccountHome,
       systemHomePath: getSystemCodexHomePath()

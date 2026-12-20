@@ -34,7 +34,7 @@ export async function subscriptionHomeForAccount(
       return {
         variable: 'CODEX_HOME',
         path: prepare
-          ? prepareTavroIsolatedCodexHomeForLaunch()
+          ? await prepareTavroIsolatedCodexHomeForLaunch()
           : resolveTavroIsolatedCodexHomePath()
       }
     }

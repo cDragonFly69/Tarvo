@@ -1,5 +1,5 @@
 // Daemons outlive instance locks; pin their entry/runtime slots separately.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdir, readFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseDaemonPidFile } from '../../daemon/endpoint/identity/daemon-pid-file-parse'
 import {
@@ -25,16 +25,16 @@ export function defaultTavrodSlotPeerJudge(): TavrodSlotPeerJudge {
 const DAEMON_PID_FILE = /^daemon-v\d+\.pid$/u
 
 /** Null when live-daemon slot ownership cannot be established. */
-export function liveDaemonTavrodSlots(
+export async function liveDaemonTavrodSlots(
   userDataPath: string,
   cacheRoot: string,
   isAlive: (pid: number) => boolean = isProcessAlive,
   judge: TavrodSlotPeerJudge = defaultTavrodSlotPeerJudge()
-): string[] | null {
+): Promise<string[] | null> {
   const runtimeDir = join(userDataPath, 'daemon')
   let names: string[]
   try {
-    names = readdirSync(runtimeDir)
+    names = await readdir(runtimeDir)
   } catch (error) {
     // Only ENOENT proves absence; other errors leave slot ownership unknown.
     return hasErrorCode(error, 'ENOENT') ? [] : null
@@ -43,7 +43,7 @@ export function liveDaemonTavrodSlots(
   for (const name of names.filter((candidate) => DAEMON_PID_FILE.test(candidate))) {
     let record
     try {
-      record = parseDaemonPidFile(readFileSync(join(runtimeDir, name), 'utf8'))
+      record = parseDaemonPidFile(await readFile(join(runtimeDir, name), 'utf8'))
     } catch {
       return null
     }

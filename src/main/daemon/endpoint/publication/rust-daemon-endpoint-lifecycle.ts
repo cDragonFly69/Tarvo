@@ -2,7 +2,7 @@ import { chmod, unlink, writeFile } from 'node:fs/promises'
 import type { DaemonFileLog } from '../../observability/daemon-file-log'
 import type { ParsedDaemonPid } from '../identity/daemon-pid-file-parse'
 import { DaemonEndpointUnavailableError } from './daemon-endpoint-ownership'
-import { unlinkOwnedDaemonPidFile, unlinkOwnedDaemonTokenFile } from '../../launch/daemon-spawner'
+import { retireOwnedPid, retireOwnedArtifact } from './retire-owned-artifact'
 import {
   createRustDaemonLifecycleClient,
   type RustDaemonLifecycleClient,
@@ -145,7 +145,7 @@ export class RustDaemonEndpointLifecycle {
       await writeFile(this.options.tokenPath, this.options.token, { mode: 0o600 })
     } catch (error) {
       if (publishedOwnership && this.options.pidPath && this.options.launchNonce) {
-        unlinkOwnedDaemonPidFile(this.options.pidPath, process.pid, this.options.launchNonce)
+        await retireOwnedPid(this.options.pidPath, this.options.launchNonce)
       }
       this.ownedSocketIdentity = null
       throw error
@@ -197,11 +197,11 @@ export class RustDaemonEndpointLifecycle {
     this.ownershipTimer = null
   }
 
-  retireUnstarted(): void {
+  async retireUnstarted(): Promise<void> {
     this.stopOwnershipWatch()
-    unlinkOwnedDaemonTokenFile(this.options.tokenPath, this.options.token)
+    await retireOwnedArtifact(this.options.tokenPath, (text) => text.trim() === this.options.token)
     if (this.options.pidPath && this.options.launchNonce) {
-      unlinkOwnedDaemonPidFile(this.options.pidPath, process.pid, this.options.launchNonce)
+      await retireOwnedPid(this.options.pidPath, this.options.launchNonce)
     }
     this.ownedSocketIdentity = null
   }

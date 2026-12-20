@@ -11,8 +11,8 @@ import { getDownloadedArtifactVerification } from './updater-download-verify'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { inspectWindowsUpdateInstallDirectory } from './windows-update-install-directory'
 import {
-  getLinuxPackageType,
-  isExternallyManagedLinuxInstall
+  getLinuxPackageTypeAsync,
+  isExternallyManagedLinuxInstallAsync
 } from '../linux-package/linux-update-package-type'
 
 export type HostInstallPreflightInput = {
@@ -96,13 +96,14 @@ export async function evaluateHostInstallPreflight(
     input.appTranslocated ??
     (input.platform === 'darwin' && input.installPath.toLowerCase().includes('/apptranslocation/'))
   const packageType =
-    input.packageType ?? (input.platform === 'linux' ? getLinuxPackageType() : undefined)
+    input.packageType ?? (input.platform === 'linux' ? await getLinuxPackageTypeAsync() : undefined)
   const externallyManaged =
-    input.externallyManaged ?? (input.platform === 'linux' && isExternallyManagedLinuxInstall())
+    input.externallyManaged ??
+    (input.platform === 'linux' && (await isExternallyManagedLinuxInstallAsync()))
   const installDirectoryStatus =
     input.installDirectoryStatus ??
     (input.platform === 'win32'
-      ? inspectWindowsUpdateInstallDirectory(input.platform, input.installPath).status
+      ? await inspectWindowsUpdateInstallDirectory(input.installPath)
       : undefined)
 
   return rustEvaluateInstallPreflight(

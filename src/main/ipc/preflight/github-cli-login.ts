@@ -4,13 +4,14 @@ import { ipcMain } from 'electron'
 import { withConfiguredProxyEnv } from '../../network/configured-proxy-child-env'
 import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
 import { findRunnableLocalCommand } from './preflight-command-exec'
-import { buildLocalPreflightEnv } from './preflight-local-env'
+import { buildLocalPreflightEnvAsync } from './preflight-local-env'
 
 const deviceCodeLine = /^[A-Z0-9]{4}-[A-Z0-9]{4}\r?\n$/
 const maxDeviceCodeBytes = 11
 
 async function runLogin(signal: AbortSignal, showCode: (code: string) => void): Promise<void> {
   const gh = await findRunnableLocalCommand('gh')
+  const env = await buildLocalPreflightEnvAsync()
   signal.throwIfAborted()
   if (gh.status !== 'available' || !isAbsolute(gh.binary)) {
     throw new Error('GitHub CLI executable not found')
@@ -19,7 +20,7 @@ async function runLogin(signal: AbortSignal, showCode: (code: string) => void): 
   const child = spawnProcess({
     program: resolveRustRuntimePath(),
     args: ['github-cli-login', '--gh-executable', gh.binary],
-    env: withConfiguredProxyEnv(buildLocalPreflightEnv()),
+    env: withConfiguredProxyEnv(env),
     stdio: ['pipe', 'pipe', 'ignore']
   })
   const { stdin, stdout } = child

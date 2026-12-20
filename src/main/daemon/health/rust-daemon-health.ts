@@ -1,7 +1,7 @@
 import type { ParsedDaemonPid } from '../endpoint/identity/daemon-pid-file-parse'
 import type { TerminalDaemonLivenessReport } from './daemon-liveness-report'
 import {
-  confirmPtyProcessCeiling,
+  confirmPtyProcessCeilingAsync,
   type PtyProcessCeilingState
 } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 import type {
@@ -67,13 +67,13 @@ export async function readTerminalDaemonLivenessViaRust(
   )
   const record = deps.readRecord()
   const pid = record?.pid ?? null
-  const confirmCeiling = deps.confirmCeiling ?? confirmPtyProcessCeiling
+  const confirmCeiling = deps.confirmCeiling ?? confirmPtyProcessCeilingAsync
   if (health.verdict !== 'unreachable') {
     return {
       verdict: 'live',
       pid,
       detail: LIVE_DETAIL[health.verdict],
-      processCeiling: confirmCeiling(record?.processCeiling ?? null)
+      processCeiling: await confirmCeiling(record?.processCeiling ?? null)
     }
   }
   if (!record) {

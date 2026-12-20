@@ -17,26 +17,13 @@ import {
   markCopiedResource,
   targetIsOwnedFallbackCopy
 } from './codex-managed-home-resource-copy-marker'
-import { syncSystemCodexRulesIntoManagedHome } from './codex-managed-home-rules'
 import { observe, observeResolvedPathEntry } from '../codex-path-observation'
 
-const CODEX_GLOBAL_INSTRUCTIONS_ENTRY = 'AGENTS.md'
+export const CODEX_GLOBAL_INSTRUCTIONS_ENTRY = 'AGENTS.md'
 
 // The Codex app installs these under ~/.codex; Codex rejects them from any other home.
 export const CODEX_BUNDLED_MARKETPLACES_ENTRY = join('.tmp', 'bundled-marketplaces')
 export const CODEX_BUNDLED_MARKETPLACE_NAMES = ['openai-bundled', 'openai-bundled-alpha'] as const
-
-const CODEX_SYSTEM_RESOURCE_ENTRIES = [
-  'skills',
-  'hooks',
-  'plugins',
-  'plugin-state',
-  'profile-v2',
-  'themes',
-  'prompts',
-  CODEX_BUNDLED_MARKETPLACES_ENTRY,
-  CODEX_GLOBAL_INSTRUCTIONS_ENTRY
-] as const
 
 export function getSystemCodexHomePath(): string {
   return join(homedir(), '.codex')
@@ -85,17 +72,6 @@ export function getTavroUserDataPath(): string {
   return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'tavro')
 }
 
-export function syncSystemCodexResourcesIntoManagedHome(
-  managedHomePath?: string,
-  systemHomePath: string = getSystemCodexHomePath()
-): void {
-  const targetHome = managedHomePath ?? getTavroManagedCodexHomePath()
-  for (const entryName of CODEX_SYSTEM_RESOURCE_ENTRIES) {
-    linkSystemCodexResource(systemHomePath, targetHome, entryName)
-  }
-  syncSystemCodexRulesIntoManagedHome(systemHomePath, targetHome)
-}
-
 export function syncCodexGlobalInstructionsIntoManagedHome({
   systemHomePath,
   managedHomePath
@@ -110,7 +86,7 @@ export function syncCodexGlobalInstructionsIntoManagedHome({
   })
 }
 
-function linkSystemCodexResource(
+export function linkSystemCodexResource(
   systemHomePath: string,
   managedHomePath: string,
   entryName: string,

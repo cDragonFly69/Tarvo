@@ -1,3 +1,4 @@
+import { syncCodexResourcesOffMain } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 import { posix as pathPosix } from 'node:path'
 import {
   parseWslUncPath,
@@ -10,8 +11,7 @@ import { getCachedWslHome } from '../../../wsl/discovery/wsl-home-cache'
 import { isWslDistroRunning } from '../../../wsl/discovery/wsl-background-distro-gate'
 import {
   getSystemCodexHomePath,
-  resolveTavroManagedCodexHomePath,
-  syncSystemCodexResourcesIntoManagedHome
+  resolveTavroManagedCodexHomePath
 } from '../../../codex/configuration/homes/codex-home-paths'
 import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 import { syncWslCodexConfigInDistro } from '../../../codex/configuration/settings/wsl-codex-config-sync'
@@ -90,7 +90,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
       : { kind: 'skip' }
   }
 
-  getRetainedHostCodexHookHomePaths(ptyIds: readonly string[]): string[] {
+  async getRetainedHostCodexHookHomePaths(ptyIds: readonly string[]): Promise<string[]> {
     const settings = this.store.getSettings()
     const homes = new Map<string, string>()
     for (const ptyId of ptyIds) {
@@ -99,7 +99,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
         continue
       }
       if (record.homeRoute === 'isolated-home') {
-        const isolatedHome = getTavroIsolatedCodexHomePath()
+        const isolatedHome = await getTavroIsolatedCodexHomePath()
         homes.set(normalizeRuntimePathForComparison(isolatedHome), isolatedHome)
         continue
       }
@@ -283,7 +283,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
       // Pin the isolated home so quota probes read the same CODEX_HOME as launches.
       return {
         kind: 'ready',
-        codexHomePath: prepareTavroIsolatedCodexHomeForLaunch({
+        codexHomePath: await prepareTavroIsolatedCodexHomeForLaunch({
           sourceCodexHome: getSystemCodexHomePath()
         })
       }
@@ -302,7 +302,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     launchEnv?: NodeJS.ProcessEnv
   ): Promise<void> {
     if (isTavroIsolatedCodexHomePath(homePath)) {
-      prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: getSystemCodexHomePath() })
+      await prepareTavroIsolatedCodexHomeForLaunch({ sourceCodexHome: getSystemCodexHomePath() })
       return
     }
     const mirrorHome = resolveTavroManagedCodexHomePath()
@@ -313,7 +313,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
       return
     }
     this.syncForCurrentSelection(undefined, launchEnv)
-    syncSystemCodexResourcesIntoManagedHome()
+    await syncCodexResourcesOffMain()
     // Launch preparation already mirrored these exact files; repeating it costs a full TOML merge.
     if (!(await codexHookService.isConfigPreparationCurrent(mirrorHome))) {
       await syncSystemConfigIntoManagedCodexHomeOffMain()
@@ -322,7 +322,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
 
   private async syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): Promise<void> {
     this.syncForCurrentSelection(undefined, launchEnv)
-    syncSystemCodexResourcesIntoManagedHome()
+    await syncCodexResourcesOffMain()
     await syncSystemConfigIntoManagedCodexHomeOffMain()
   }
 }

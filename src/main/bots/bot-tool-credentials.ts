@@ -11,8 +11,8 @@ import type { BotToolServer } from '../../shared/bot-tools'
 import { announceBotToolCredentialsEnded } from './bot-tool-credential-ended'
 import {
   type Entry,
-  openEntry,
-  parseEnvelopes,
+  entryOf,
+  parseStored,
   refuseUnsealedSecrets,
   sealEntry,
   type Stored
@@ -72,27 +72,8 @@ function readFileText(path: string): string | null {
   }
 }
 
-/** The file's entries, each opened the first time it is read: most reads and writes touch one. */
-function parseStored(folder: string, text: string | null): Stored {
-  return Object.fromEntries(
-    Object.entries(parseEnvelopes(text)).map(([id, envelope]) => {
-      let opened: Entry | null | undefined
-      const slot = {
-        envelope,
-        get entry() {
-          return opened === undefined ? (opened = openEntry(folder, id, envelope)) : opened
-        }
-      }
-      return [id, slot]
-    })
-  )
-}
-
 const readSealed = (folder: string): Stored =>
   parseStored(folder, readFileText(botToolCredentialsPath(folder)))
-
-const entryOf = (stored: Stored, id: string): Entry | null =>
-  Object.hasOwn(stored, id) ? stored[id]!.entry : null
 
 /**
  * Publishes `next` only while the file still holds `expected`, so a write from another Tavro on the
@@ -208,8 +189,15 @@ export function botToolCredentialFingerprints(
   if (ids.size === 0) {
     return () => new Map()
   }
+  return fingerprintsOf(readSealed(folder), ids)
+}
+
+export function fingerprintsOf(
+  storeAtRead: Stored,
+  ids: ReadonlySet<string>
+): () => Map<string, unknown> {
   // Let go of once the answer is made, so no opened entry outlives it.
-  let sealed: Stored | undefined = readSealed(folder)
+  let sealed: Stored | undefined = storeAtRead
   let fingerprints: Map<string, unknown> | undefined
   return () => {
     if (!fingerprints) {

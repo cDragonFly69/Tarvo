@@ -101,7 +101,7 @@ export async function migrateLegacyCodexResumeIntoIsolatedHome(
     return null
   }
   const sourceCodexHome = options.systemCodexHomePath?.trim()
-  const isolatedHome = prepareTavroIsolatedCodexHomeForLaunch(
+  const isolatedHome = await prepareTavroIsolatedCodexHomeForLaunch(
     sourceCodexHome ? { sourceCodexHome } : undefined
   )
   if (!relativePath) {

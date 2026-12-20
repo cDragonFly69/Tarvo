@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { lstatSync } from 'node:fs'
+import { getTavrodTemplateCandidates, resolveTavrodTemplateDir } from './tavrod-template-discovery'
+export { getTavrodTemplateCandidates }
 import { chmod, copyFile, mkdir, readFile, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -42,10 +44,7 @@ import {
   TavrodTemplateManifestSchema,
   type TavrodTemplateManifest
 } from './tavrod-template-manifest'
-import {
-  TavrodArtifactsUnavailableError,
-  TavrodHostUnsupportedError
-} from '../diagnostics/tavrod-host-unavailable'
+import { TavrodHostUnsupportedError } from '../diagnostics/tavrod-host-unavailable'
 
 type MaterializeOptions = PinnedRuntimeMaterializeOptions & {
   templateDir?: string
@@ -68,7 +67,8 @@ export async function materializeTavrodArtifact(
   options: MaterializeOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const templateDir = options.templateDir ?? resolveTavrodTemplateDir()
+  const templateDir = options.templateDir ?? (await resolveTavrodTemplateDir())
+  options.signal?.throwIfAborted()
   const cacheRoot =
     options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'tavrod-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
@@ -288,35 +288,13 @@ async function verifyTemplateMarkers(
   }
 }
 
-export function getTavrodTemplateCandidates(): string[] {
-  const candidates: string[] = []
-  if (process.env.TAVRO_TAVROD_TEMPLATE_PATH) {
-    candidates.push(process.env.TAVRO_TAVROD_TEMPLATE_PATH)
-  }
-  if (process.resourcesPath) {
-    candidates.push(join(process.resourcesPath, 'tavrod-template'))
-  }
-  const appPath = getAppEnvironment().getAppPath()
-  candidates.push(
-    join(appPath, 'out', 'tavrod-template'),
-    join(appPath, 'resources', 'tavrod-template')
-  )
-  return [...new Set(candidates)]
-}
-function isTavrodTemplateDir(candidate: string): boolean {
-  const m = lstatSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME), { throwIfNoEntry: false })
-  return Boolean(m?.isFile() && !m.isSymbolicLink() && m.size > 0)
-}
-
 export function hasTavrodTemplate(): boolean {
-  return getTavrodTemplateCandidates().some(isTavrodTemplateDir)
-}
-function resolveTavrodTemplateDir(): string {
-  const found = getTavrodTemplateCandidates().find(isTavrodTemplateDir)
-  if (!found) {
-    throw new TavrodArtifactsUnavailableError('The packaged tavrod deployment template is missing')
-  }
-  return found
+  return getTavrodTemplateCandidates().some((candidate) => {
+    const m = lstatSync(join(candidate, TAVROD_TEMPLATE_MANIFEST_FILENAME), {
+      throwIfNoEntry: false
+    })
+    return Boolean(m?.isFile() && m.size > 0)
+  })
 }
 
 export function resetTavrodArtifactMaterializationsForTests(): void {

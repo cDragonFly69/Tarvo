@@ -1,3 +1,6 @@
+import { syncSystemCodexResourcesIntoManagedHome } from '../../configuration/homes/codex-managed-home-resources'
+import { hasCustomCodexHomeOverrideForLaunch } from '../../configuration/homes/codex-real-home-path'
+import { prepareIsolatedHome } from '../../configuration/homes/codex-isolated-home-sync'
 import { parentPort, workerData } from 'node:worker_threads'
 import {
   runCodexHookPassRequest,
@@ -20,6 +23,18 @@ export function handleCodexProjectTrustRequest(
 ): CodexProjectTrustWorkerResponse | Promise<CodexProjectTrustWorkerResponse> {
   try {
     switch (request.kind) {
+      case 'syncResources':
+        syncSystemCodexResourcesIntoManagedHome(request.targetHome, request.sourceHome)
+        return { id: request.id, ok: true }
+      case 'checkLaunchHome':
+        return {
+          id: request.id,
+          ok: true,
+          customHome: hasCustomCodexHomeOverrideForLaunch(request.env)
+        }
+      case 'prepareIsolatedHome':
+        prepareIsolatedHome(request.targetHome, request.sourceHome)
+        return { id: request.id, ok: true }
       case 'hookPass':
         return runCodexHookPassRequest(request).then(
           (hookPass) => ({ id: request.id, ok: true, hookPass }),
