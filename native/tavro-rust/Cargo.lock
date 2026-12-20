@@ -1231,9 +1231,11 @@ dependencies = [
 name = "tavro-history"
 version = "0.1.0"
 dependencies = [
+ "memchr",
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror",
 ]
 

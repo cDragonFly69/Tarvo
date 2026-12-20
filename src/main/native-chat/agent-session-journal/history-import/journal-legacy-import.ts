@@ -237,16 +237,17 @@ async function decodeReplacementItems(input: {
         filePath: input.filePath,
         codex: input.transcriptAgent === 'codex',
         roots: input.codexSessionsDirs,
-        drain: pi?.drain
+        drain: pi?.drain,
+        signal: input.signal
       },
-      (line, fallbackId, recordId, selected = true) => {
+      (line, fallbackId, recordId, selected = true, visitLineIndex) => {
         if (selected) {
           source?.observe(line)
         }
         if (paginated) {
           return null
         }
-        const currentLineIndex = lineIndex++
+        const currentLineIndex = visitLineIndex ?? lineIndex++
         if (pi) {
           pi.record(line, fallbackId, currentLineIndex)
           return null
