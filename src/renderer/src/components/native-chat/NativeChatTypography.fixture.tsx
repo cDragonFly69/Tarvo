@@ -8,6 +8,8 @@ import type {
 import { NativeChatMarkdown } from './markdown/NativeChatMarkdown'
 import { NativeChatAgentContext } from './native-chat-agent-context'
 import { NativeChatThinkingMotion } from './messages/reasoning/NativeChatThinkingMotion'
+import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
+import { NativeChatReasoningRow } from './messages/reasoning/NativeChatReasoningRow'
 import {
   NativeChatDisclosureContext,
   useNativeChatDisclosures
@@ -247,6 +249,58 @@ export const thinking = defineFixture({
             <NativeChatThinkingMotion label={label} phase={phase} />
           </NativeChatAgentContext>
         </div>
+      ))}
+    </div>
+  )
+})
+
+export const thinkingHistory = defineFixture({
+  width: 720,
+  store,
+  interact: () => setRendererUiLanguage('zh'),
+  render: () => (
+    <div
+      className="native-chat-appearance grid grid-cols-3 gap-4 bg-chat-canvas p-5 text-chat-foreground"
+      style={nativeChatAppearanceStyle({
+        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+      })}
+    >
+      {['claude', 'codex', 'dsh'].map((agent, index) => (
+        <NativeChatAgentContext value={agent} key={agent}>
+          <section data-agent-preview={agent} className="grid content-start gap-4">
+            <strong>{['Claude', 'Codex', 'DeepSeek'][index]}</strong>
+            <NativeChatTurnActivityLine
+              line={{
+                thinking: true,
+                stopping: false,
+                activityText: null,
+                reasoning: {
+                  message: {
+                    id: agent,
+                    role: 'reasoning',
+                    source: 'transcript',
+                    timestamp: 1000,
+                    blocks: []
+                  },
+                  markdown: '核对文件。\n再运行测试。'
+                }
+              }}
+            />
+            <NativeChatTurnActivityLine
+              line={{ thinking: false, stopping: true, activityText: null, reasoning: null }}
+            />
+            <NativeChatReasoningRow
+              message={{
+                id: `${agent}-past`,
+                role: 'reasoning',
+                timestamp: 1000,
+                completedAt: 13000,
+                state: 'completed'
+              }}
+              markdown="已核对工作区。"
+            />
+          </section>
+        </NativeChatAgentContext>
       ))}
     </div>
   )

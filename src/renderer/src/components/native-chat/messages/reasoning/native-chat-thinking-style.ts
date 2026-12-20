@@ -5,6 +5,10 @@ import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runti
 export type NativeChatThinkingStyle = 'gemini' | 'claude' | 'gpt' | 'grok' | 'deepseek' | 'default'
 type ThinkingSource = { agent?: string; model?: string; provider?: string }
 
+export function hasPhasedThinkingIcon(style: NativeChatThinkingStyle): boolean {
+  return style === 'claude' || style === 'gpt'
+}
+
 export function resolveNativeChatThinkingStyle({ agent }: ThinkingSource): NativeChatThinkingStyle {
   switch (agentRuntimeId(agent)) {
     case 'codex':
