@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-chat-bundle"></a>
+
+### 2026-12-20 续办 tavro-main 会话并合并打包
+
+完成 Shell 代理误报修复，接入长路径折行和回复翻译的日志就绪检查，与聊天排版统一交付。见[本地打包记录](reports/2026-12-20-chat-release.md)。
+
 <a id="r97-chat-worklog-contrast"></a>
 
 ### 2026-12-20 聊天正文与工具记录层次（R97 补充）
