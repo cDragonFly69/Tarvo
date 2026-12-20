@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { formatPlanLabel } from '@/components/status-bar/usage/usage-roster-formatting'
+import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
@@ -47,13 +48,21 @@ function SidebarAccountSwitcherInner({
     handleSwitchAccount,
     handleRefresh
   } = state
-  const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
+  const providerName = getProviderDisplayName(activeProvider)
+  const fullAccountLabel = currentAccount.label || providerName
   const { email } = splitAccountDisplay(fullAccountLabel)
+  const profile = useAppStore((s) => s.tavroProfileAuthStatus)
+  const matchingAvatar =
+    profile?.state === 'connected' &&
+    email &&
+    profile.cloud?.email.trim().toLowerCase() === email.toLowerCase()
+      ? profile.cloud.avatarUrl
+      : undefined
+  const accountName = email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)
   const plan = formatPlanLabel(
     currentAccount.planType || currentAccount.rateLimits.planType,
     activeProvider
   )
-  const providerName = getProviderDisplayName(activeProvider)
   const quotaBars = useMemo(
     () => selectSidebarQuotaBars(currentAccount.rateLimits),
     [currentAccount.rateLimits]
@@ -96,12 +105,21 @@ function SidebarAccountSwitcherInner({
                   · {plan}
                 </span>
               )}
-              <span
-                data-sidebar-account-name=""
-                className="ml-auto min-w-0 truncate text-worktree-sidebar-foreground/65"
-              >
-                {email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)}
-              </span>
+              {accountName && (
+                <span className="ml-auto flex min-w-0 items-center gap-1">
+                  <TavroProfileAvatar
+                    name={accountName}
+                    avatarUrl={currentAccount.avatarUrl ?? matchingAvatar}
+                    className="size-[15px] text-3xs"
+                  />
+                  <span
+                    data-sidebar-account-name=""
+                    className="truncate text-worktree-sidebar-foreground/65"
+                  >
+                    {accountName}
+                  </span>
+                </span>
+              )}
             </span>
             <SidebarAccountQuotaBars bars={quotaBars} now={now} />
           </button>

@@ -23891,6 +23891,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5時間の上限",
+      "weekly": "週間上限",
+      "monthly": "月間上限",
+      "today": "{{time}} にリセット",
+      "dated": "{{time}} にリセット"
+    },
     "accountSwitcher": {
       "addShort": "アカウントを追加",
       "refreshShort": "更新"

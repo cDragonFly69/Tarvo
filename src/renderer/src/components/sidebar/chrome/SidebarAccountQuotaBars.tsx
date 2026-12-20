@@ -1,37 +1,40 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
-import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
 import type {
   SidebarQuotaBar,
   SidebarQuotaBarWindow,
   WeeklyQuotaStatus
 } from './sidebar-account-weekly-quota'
 
-const labels: Record<SidebarQuotaBarWindow, string> = {
-  short: '5h limit',
-  weekly: 'Weekly limit',
-  monthly: 'Monthly limit'
-}
-const time = new Intl.DateTimeFormat('en-GB', {
+const clockOptions: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23'
-})
-const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
-function resetLabel(bar: SidebarQuotaBar, now: number) {
+}
+const datedOptions: Intl.DateTimeFormatOptions = { ...clockOptions, month: 'short', day: 'numeric' }
+
+function resetLabel(bar: SidebarQuotaBar, now: number, locale: string, t: Translate) {
   const at = bar.resetsAt
-  const duration = formatLocalizedResetDuration(at, now, 'en')
-  if (!duration || at == null) {
+  if (at == null || at <= now) {
+    return null
+  }
+  const countdown = formatResetsInCaption(at, now, locale, t)
+  if (!countdown) {
     return null
   }
   const today =
     bar.window === 'short' && new Date(at).toDateString() === new Date(now).toDateString()
-  const prefix = today ? 'Resets at ' : 'Resets '
-  const countdown = `Resets in ${duration}`
+  const time = uiDateTimeFormat(today ? clockOptions : datedOptions, locale).format(at)
+  const label = today
+    ? t('sidebar.quotaCard.today', 'Resets at {{time}}', { time })
+    : t('sidebar.quotaCard.dated', 'Resets {{time}}', { time })
   return (
     <span className="min-w-0 truncate text-worktree-sidebar-foreground/60" title={countdown}>
-      <span className="@[238px]:inline hidden">{prefix}</span>
-      {today ? time.format(at) : `${date.format(at)}, ${time.format(at)}`}
+      <span className="@[238px]:inline hidden">{label}</span>
+      <span className="@[238px]:hidden">{time}</span>
     </span>
   )
 }
@@ -75,6 +78,13 @@ export function SidebarAccountQuotaBars({
   now: number
   bars: readonly SidebarQuotaBar[]
 }): React.JSX.Element | null {
+  const t = useTranslate()
+  const locale = useIntlLocale()
+  const labels: Record<SidebarQuotaBarWindow, string> = {
+    short: t('sidebar.quotaCard.short', '5h limit'),
+    weekly: t('sidebar.quotaCard.weekly', 'Weekly limit'),
+    monthly: t('sidebar.quotaCard.monthly', 'Monthly limit')
+  }
   if (bars.length === 0) {
     return null
   }
@@ -96,7 +106,7 @@ export function SidebarAccountQuotaBars({
               >
                 {labels[bar.window]}
               </span>
-              {resetLabel(bar, now)}
+              {resetLabel(bar, now, locale, t)}
               <span
                 data-sidebar-quota-percent=""
                 className={cn('ml-auto shrink-0', percentClass(bar.remainingPercent))}

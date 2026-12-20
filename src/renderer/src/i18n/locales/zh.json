@@ -25173,6 +25173,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5 小时限额",
+      "weekly": "每周限额",
+      "monthly": "每月限额",
+      "today": "{{time}} 重置",
+      "dated": "{{time}} 重置"
+    },
     "worktreeCardsIntroNotice": {
       "title": "试试新卡片",
       "dismiss": "暂不",

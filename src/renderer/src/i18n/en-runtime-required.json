@@ -4249,6 +4249,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5h limit",
+      "weekly": "Weekly limit",
+      "monthly": "Monthly limit",
+      "today": "Resets at {{time}}",
+      "dated": "Resets {{time}}"
+    },
     "accountMenu": {
       "fallbackLabel": "Tavro account menu",
       "settingsAccountTitle": "Tavro account sign-in"

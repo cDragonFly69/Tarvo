@@ -24259,6 +24259,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5시간 한도",
+      "weekly": "주간 한도",
+      "monthly": "월간 한도",
+      "today": "{{time}} 초기화",
+      "dated": "{{time}} 초기화"
+    },
     "accountSwitcher": {
       "addShort": "계정 추가",
       "refreshShort": "새로고침"

@@ -23803,6 +23803,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "Limite 5 h",
+      "weekly": "Limite hebdo",
+      "monthly": "Limite mensuelle",
+      "today": "Réinit. à {{time}}",
+      "dated": "Réinit. {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Ajouter un compte",
       "refreshShort": "Actualiser"

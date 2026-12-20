@@ -636,6 +636,13 @@
     }
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "Limite de 5 h",
+      "weekly": "Semanal",
+      "monthly": "Mensal",
+      "today": "Renova às {{time}}",
+      "dated": "Renova {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Adicionar conta",
       "refreshShort": "Atualizar"

@@ -238,6 +238,13 @@
     "failed": "Не удалось открыть файл."
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "Лимит на 5 ч",
+      "weekly": "За неделю",
+      "monthly": "За месяц",
+      "today": "Сброс в {{time}}",
+      "dated": "Сброс {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Добавить учётную запись",
       "refreshShort": "Обновить"

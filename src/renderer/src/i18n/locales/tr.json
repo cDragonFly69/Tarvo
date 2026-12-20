@@ -238,6 +238,13 @@
     "failed": "Dosya açılamadı."
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5 saatlik sınır",
+      "weekly": "Haftalık sınır",
+      "monthly": "Aylık sınır",
+      "today": "Sıfırlama {{time}}",
+      "dated": "Sıfırlama {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Hesap ekle",
       "refreshShort": "Yenile"

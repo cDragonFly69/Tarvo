@@ -374,6 +374,13 @@
     "failed": "無法開啟檔案。"
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5 小時限額",
+      "weekly": "每週限額",
+      "monthly": "每月限額",
+      "today": "{{time}} 重設",
+      "dated": "{{time}} 重設"
+    },
     "accountSwitcher": {
       "addShort": "新增帳戶",
       "refreshShort": "重新整理"

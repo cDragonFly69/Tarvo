@@ -755,6 +755,13 @@
     "failed": "Failed to open the file."
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5h limit",
+      "weekly": "Weekly limit",
+      "monthly": "Monthly limit",
+      "today": "Resets at {{time}}",
+      "dated": "Resets {{time}}"
+    },
     "botsSplit": {
       "resize": "Resize bots and projects"
     },

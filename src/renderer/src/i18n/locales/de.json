@@ -238,6 +238,13 @@
     "failed": "Die Datei konnte nicht geöffnet werden."
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "5-Std.-Limit",
+      "weekly": "Wochenlimit",
+      "monthly": "Monatslimit",
+      "today": "Reset um {{time}}",
+      "dated": "Reset {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Konto hinzufügen",
       "refreshShort": "Aktualisieren"

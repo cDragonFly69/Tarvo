@@ -25095,6 +25095,13 @@
     "failed": "No se pudo abrir el archivo."
   },
   "sidebar": {
+    "quotaCard": {
+      "short": "Límite de 5 h",
+      "weekly": "Límite semanal",
+      "monthly": "Límite mensual",
+      "today": "Reinicio a las {{time}}",
+      "dated": "Reinicio {{time}}"
+    },
     "accountSwitcher": {
       "addShort": "Añadir cuenta",
       "refreshShort": "Actualizar"
