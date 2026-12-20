@@ -2226,3 +2226,5 @@ Antigravity 活动流切换为统一 WorkLog 摘要行与三行实时预览；�
 DeepSeek 保留三瓣动效和可展开的历史摘要，改为浅色主题黑字、深色主题浅字，并恢复实时预览。见[集成验证和安装记录](../reports/2026-12-20-deepseek-activity-black-live-preview.md)。
 
 Claude 与 Codex 的停止和历史记录已使用对应静态图标，预览文字与标题对齐。见[明暗截图和检查结果](../reports/2026-12-20-thinking-history.md)。
+
+2026-12-20，侧栏额度卡片增加每个窗口的重置时间和倒计时，新建会话入口移到搜索旁。见[验证与安装记录](../reports/2026-12-20-sidebar-quota.md)。
