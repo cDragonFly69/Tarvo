@@ -30,6 +30,7 @@ type ProvisionContext = {
   dshHome: string
   bundle: string
   pkgRoot: string
+  packageName?: string
 }
 
 function dshHomePath(): string {
@@ -86,8 +87,21 @@ export async function readOffer(): Promise<{
   return parsed.ok ? { offer: parsed.offer, error: null } : { offer: null, error: parsed.reason }
 }
 
-function profileDir(dshHome: string, profile: string): string {
-  return path.join(dshHome, 'profiles', profile, 'node_modules', 'dsh-purge')
+const LEGACY_PACKAGE = 'dsh-purge'
+const COMMUNITY_PACKAGE = 'dsh-purge-community'
+const PURGE_PACKAGES = [COMMUNITY_PACKAGE, LEGACY_PACKAGE] as const
+
+function profileDir(dshHome: string, profile: string, packageName = LEGACY_PACKAGE): string {
+  return path.join(dshHome, 'profiles', profile, 'node_modules', packageName)
+}
+
+async function installedCorePresent(dshHome: string, profile: string): Promise<boolean> {
+  for (const packageName of PURGE_PACKAGES) {
+    if (await exists(path.join(profileDir(dshHome, profile, packageName), 'lib', 'core.js'))) {
+      return true
+    }
+  }
+  return false
 }
 
 async function registeredInProfile(dshHome: string, profile: string): Promise<boolean> {
@@ -98,7 +112,10 @@ async function registeredInProfile(dshHome: string, profile: string): Promise<bo
   const dsh = asRecord(manifest.dsh)
   const profileNode = asRecord(dsh?.profile)
   const bundles = profileNode?.bundles
-  return Array.isArray(bundles) && bundles.includes('dsh-purge')
+  return (
+    Array.isArray(bundles) &&
+    bundles.some((name) => (PURGE_PACKAGES as readonly string[]).includes(name as string))
+  )
 }
 
 export async function readProvisionState(): Promise<DshPurgeProvisionState> {
@@ -114,7 +131,7 @@ export async function readProvisionState(): Promise<DshPurgeProvisionState> {
   return {
     offer,
     offerError: error,
-    installed: await exists(path.join(profileDir(dshHome, profile), 'lib', 'core.js')),
+    installed: await installedCorePresent(dshHome, profile),
     hostUnpacked,
     registered: await registeredInProfile(dshHome, profile)
   }
@@ -127,7 +144,7 @@ export function planProvision(
 ): { step: DshPurgeProvisionStep; target: string; supported: boolean }[] {
   return offer.steps.map((step) => {
     if (step === 'install-package') {
-      const target = profileDir(context.dshHome, offer.profiles[0] ?? 'acp')
+      const target = profileDir(context.dshHome, offer.profiles[0] ?? 'acp', context.packageName)
       return { step, target, supported: offer.source.kind !== 'npm' }
     }
     if (step === 'register-bundle') {
@@ -148,7 +165,19 @@ async function installPackage(offer: DshPurgeProvisionOffer, target: string): Pr
   return installOfferPackage(offer.source, target)
 }
 
-async function registerBundle(dshHome: string, profile: string): Promise<string> {
+async function sourcePackageName(offer: DshPurgeProvisionOffer): Promise<string> {
+  if (offer.source.kind !== 'local') {
+    return LEGACY_PACKAGE
+  }
+  const raw = asRecord(await readJson(path.join(offer.source.path, 'package.json')))
+  return typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim() : LEGACY_PACKAGE
+}
+
+async function registerBundle(
+  dshHome: string,
+  profile: string,
+  packageName: string
+): Promise<string> {
   const manifestPath = path.join(dshHome, 'profiles', profile, 'package.json')
   const manifest = asRecord(await readJson(manifestPath))
   if (!manifest) {
@@ -160,14 +189,17 @@ async function registerBundle(dshHome: string, profile: string): Promise<string>
   const bundles = Array.isArray(profileNode.bundles)
     ? profileNode.bundles.filter((item): item is string => typeof item === 'string')
     : []
-  if (!bundles.includes('dsh-purge')) {
-    bundles.push('dsh-purge')
+  const nextBundles = bundles.filter(
+    (name) => !(PURGE_PACKAGES as readonly string[]).includes(name) || name === packageName
+  )
+  if (!nextBundles.includes(packageName)) {
+    nextBundles.push(packageName)
   }
-  profileNode.bundles = bundles
+  profileNode.bundles = nextBundles
   dsh.profile = profileNode
   manifest.dsh = dsh
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
-  return `register-bundle → ${bundles.join(', ')}`
+  return `register-bundle → ${nextBundles.join(', ')}`
 }
 
 async function installSkills(dshHome: string, pkgRoot: string): Promise<string> {
@@ -207,10 +239,12 @@ export async function provisionDshPurge(
   if (!bundle) {
     return { ok: false, log, reason: '这台机器没装 DeepSeek Harness，破甲无处可落。' }
   }
+  const packageName = await sourcePackageName(offer)
+  const targetDir = profileDir(dshHome, profile, packageName)
   await assertHarnessBundle(
     path.join(bundle, 'Contents', 'Resources', 'app', 'dsh', 'node_modules', '@deepseek-ai')
   )
-  const plan = planProvision(offer, { dshHome, bundle, pkgRoot: profileDir(dshHome, profile) })
+  const plan = planProvision(offer, { dshHome, bundle, pkgRoot: targetDir, packageName })
   const unsupported = plan.filter((item) => !item.supported)
   if (unsupported.length > 0) {
     return {
@@ -222,13 +256,13 @@ export async function provisionDshPurge(
   try {
     for (const step of offer.steps) {
       if (step === 'install-package') {
-        log.push(await installPackage(offer, profileDir(dshHome, profile)))
+        log.push(await installPackage(offer, targetDir))
       } else if (step === 'register-bundle') {
-        log.push(await registerBundle(dshHome, profile))
+        log.push(await registerBundle(dshHome, profile, packageName))
       } else if (step === 'install-skills') {
-        log.push(await installSkills(dshHome, profileDir(dshHome, profile)))
+        log.push(await installSkills(dshHome, targetDir))
       } else if (step === 'apply-host-patch') {
-        const pkgRoot = await resolvePkgRoot({ dshPurgePkgRoot: profileDir(dshHome, profile) })
+        const pkgRoot = await resolvePkgRoot({ dshPurgePkgRoot: targetDir })
         if (!pkgRoot) {
           throw new Error('包已复制但解析不到包根，宿主补丁跳过。')
         }

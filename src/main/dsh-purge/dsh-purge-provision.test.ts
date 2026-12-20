@@ -161,6 +161,22 @@ describe('readProvisionState', () => {
     expect(state.registered).toBe(true)
   })
 
+  it('社区版包和 bundle 也能读出来', async () => {
+    const pkg = path.join(dshHome, 'profiles', 'acp', 'node_modules', 'dsh-purge-community', 'lib')
+    mkdirSync(pkg, { recursive: true })
+    writeFileSync(path.join(pkg, 'core.js'), 'export const x = 1\n')
+    writeFileSync(
+      path.join(dshHome, 'profiles', 'acp', 'package.json'),
+      JSON.stringify({
+        name: 'dsh-profile-acp',
+        dsh: { profile: { bundles: ['dsh-purge-community'] } }
+      })
+    )
+    const state = await readProvisionState()
+    expect(state.installed).toBe(true)
+    expect(state.registered).toBe(true)
+  })
+
   it('offer 文件坏了要说出来', async () => {
     const file = path.join(dshHome, 'broken.json')
     writeFileSync(file, '{"schemaVersion":2}')

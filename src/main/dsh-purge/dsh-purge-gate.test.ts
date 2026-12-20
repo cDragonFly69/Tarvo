@@ -118,6 +118,16 @@ describe('resolvePkgRoot', () => {
     expect(found).not.toBe('/definitely/not/here')
     expect(found?.endsWith('dsh-purge')).toBe(true)
   })
+
+  it('社区版 dsh-purge-community 优先于旧版 dsh-purge', async () => {
+    installProfile('desktop')
+    const community = path.join(dshHome, 'profiles', 'acp', 'node_modules', 'dsh-purge-community')
+    mkdirSync(path.join(community, 'lib'), { recursive: true })
+    mkdirSync(path.join(community, 'bin'), { recursive: true })
+    writeFileSync(path.join(community, 'lib', 'core.js'), 'export const x = 1\n')
+    writeFileSync(path.join(community, 'bin', 'dsh-purge.js'), '#!/usr/bin/env node\n')
+    expect(await resolvePkgRoot({})).toBe(community)
+  })
 })
 
 /** 未解包的宿主只以 app.asar 存在；跟着 asar 进目录 existsSync 必假，所以只能靠 bundle 自证。 */
