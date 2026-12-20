@@ -20659,6 +20659,13 @@
   },
   "components": {
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Análisis finalizado",
+        "completed": "Finalizado",
+        "completedFor": "Finalizado en {{duration}}",
+        "elapsed": "{{title}} · {{duration}} transcurridos",
+        "thinking": "Razonamiento profundo"
+      },
       "imagePreview": {
         "fileActions": "Acciones de archivo",
         "linkActions": "Acciones de enlace"

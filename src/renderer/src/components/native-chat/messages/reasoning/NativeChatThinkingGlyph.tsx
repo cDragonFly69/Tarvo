@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Atom, Sparkles } from 'lucide-react'
 import { createContext, useContext, type CSSProperties } from 'react'
 import { Orb } from '@yogesharc/thinking-orbs'
 import { useWindowEngaged } from '@/lib/window-activity/window-engagement'
@@ -287,6 +287,9 @@ export function ThinkingIcon({
     ) : (
       <StillThinkingIcon style={agentStyle} />
     )
+  }
+  if (agentStyle === 'deepseek') {
+    return <Atom aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
   }
   return <Sparkles aria-hidden strokeWidth={1.7} className="size-4.5 shrink-0" />
 }

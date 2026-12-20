@@ -1,4 +1,5 @@
 import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
+import { DeepSeekActivity, DeepSeekAnalysis } from '../../messages/reasoning/DeepSeekActivity'
 import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
@@ -277,21 +278,26 @@ export function NativeChatToolRun({
     return standaloneRows.length > 0 ? <div className={spacing}>{standaloneRows}</div> : null
   }
 
+  const deepSeek = thinkingStyle === 'deepseek'
+  const finished = deepSeek && !live && !failedCallCount && !interruptedCallCount
+  const memberRows = (
+    <div className="work-log-scroll-fade scrollbar-sleek">
+      <NativeChatToolRunMemberList
+        blocks={blocks}
+        headerBlocks={headerBlocks}
+        asides={asides}
+        previousTodoWrite={previousTodoWrite}
+        previousUpdatePlan={previousUpdatePlan}
+        revealedDiff={revealedDiff}
+        onRevealDiff={onRevealDiff}
+        disclosureId={disclosureId}
+        classic={false}
+      />
+    </div>
+  )
   const members = (
     <NativeChatExpandable open={open && showsHeader}>
-      <div className="work-log-scroll-fade scrollbar-sleek">
-        <NativeChatToolRunMemberList
-          blocks={blocks}
-          headerBlocks={headerBlocks}
-          asides={asides}
-          previousTodoWrite={previousTodoWrite}
-          previousUpdatePlan={previousUpdatePlan}
-          revealedDiff={revealedDiff}
-          onRevealDiff={onRevealDiff}
-          disclosureId={disclosureId}
-          classic={false}
-        />
-      </div>
+      {finished ? <DeepSeekAnalysis>{memberRows}</DeepSeekAnalysis> : memberRows}
     </NativeChatExpandable>
   )
   const toggle = () => {
@@ -319,7 +325,7 @@ export function NativeChatToolRun({
       ) : null}
       {!showsHeader ? null : (
         <div className="flex min-w-0 flex-1 flex-col text-chat-foreground-faint" data-work-log="">
-          <div className="flex items-center gap-1">
+          <div className={cn('flex items-center gap-1', finished && 'w-fit max-w-full')}>
             <WorkLogButton
               aria-expanded={open}
               onClick={toggle}
@@ -327,7 +333,7 @@ export function NativeChatToolRun({
               data-native-chat-tool-run-state={live ? 'live' : 'settled'}
               data-native-chat-activity-summary=""
               icon={
-                usesPhasedActivityIcon && (live || thoughtCount > 0) ? (
+                deepSeek ? undefined : usesPhasedActivityIcon && (live || thoughtCount > 0) ? (
                   <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live={live} />
                 ) : live ? (
                   thoughtCount ? (
@@ -338,7 +344,17 @@ export function NativeChatToolRun({
                 ) : undefined
               }
               label={
-                live ? (
+                deepSeek && (live || finished) ? (
+                  <DeepSeekActivity
+                    live={live}
+                    seconds={
+                      live
+                        ? liveElapsedSeconds
+                        : (recordedTurnSeconds ?? (durationMs == null ? null : durationMs / 1000))
+                    }
+                    activity={live && callCount ? (runSentence ?? fallbackLabel) : undefined}
+                  />
+                ) : live ? (
                   <>
                     <span className="relative inline-block overflow-hidden align-bottom">
                       {liveLabelText}
@@ -360,7 +376,7 @@ export function NativeChatToolRun({
                   aria-hidden
                   className={cn(
                     'size-3.5 shrink-0 transition-transform motion-reduce:transition-none',
-                    open && 'rotate-90'
+                    deepSeek ? (open ? '-rotate-90' : 'rotate-90') : open && 'rotate-90'
                   )}
                 />
               }
@@ -369,7 +385,7 @@ export function NativeChatToolRun({
           </div>
           <NativeChatActivityPreview
             entries={previewEntries}
-            open={live && !open && showsHeader}
+            open={live && !open && showsHeader && !deepSeek}
             className={cn(
               'ps-5.5',
               usesPhasedActivityIcon && '[&_[data-native-chat-activity-preview-row=thought]]:ps-2.5'

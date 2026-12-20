@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-20 DeepSeek 活动摘要
+
+预览直接使用 [Tianshu-harness 的 activity-status.ts](https://github.com/Primordial-Order/Tianshu-harness/blob/2d0b22e0b3554686e1e4131f8bdc568ef768e060/src/tui/activity-status.ts) 的开始和完成逻辑。桌面端在 `DeepSeekActivity.tsx` 中适配其 `formatActivitySummary` 的活动与结束时间分支，沿用 Tavro 的可见性计时、耗时格式和本地化。三瓣 SVG 按用户截图绘制。许可见 [Apache 2.0](../resources/licenses/tianshu-harness/LICENSE)。
+
 ## 2026-12-17 聊天排版对齐 T3 Code 与 Orca
 
 对照 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）的 `apps/web/src/index.css`、`apps/web/src/components/ChatMarkdown.tsx`、`apps/web/src/components/chat/WorkLog.tsx` 与 `TimelineWorkGroupRows.tsx`，以及 Orca `7803a6c4e23f815aa872e7a849497baf8b45993c`（MIT）的 `native-chat-appearance.css`、`native-chat-markdown.css` 和 `NativeChatTurnActivityLine.tsx`，复用 14px `text-sm` 正文、行内代码相对句子缩放、单字重活动流摘要与配色体系；按主人审阅的方案 B 进一步采用 SF Pro Text / PingFang SC 精工无衬线栈、14/13/12.5/12px 紧凑阶梯、0.88em 行内代码与暖炭黑前景，适配至 `src/renderer/src/assets/main.css`、`native-chat-appearance.css`、`native-chat-markdown.css` 及聊天活动流组件。两份上游许可沿用仓内 `resources/licenses/t3-code/LICENSE` 与既有 Orca 声明；完整来源与改动范围见[交付报告](reports/2026-12-17-chat-typography-t3code-orca-reuse.md)。

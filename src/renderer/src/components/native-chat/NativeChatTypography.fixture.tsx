@@ -305,3 +305,46 @@ export const thinkingHistory = defineFixture({
     </div>
   )
 })
+
+export const deepSeekActivity = defineFixture({
+  width: 720,
+  store,
+  interact: () => setRendererUiLanguage('zh'),
+  render: () => (
+    <NativeChatAgentContext value="dsh">
+      <div
+        className="native-chat-appearance grid gap-5 bg-chat-canvas p-6 text-chat-foreground"
+        style={nativeChatAppearanceStyle({
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+        })}
+      >
+        <NativeChatTurnActivityLine
+          startedAt={Date.now() - 2000}
+          line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
+        />
+        <NativeChatReasoningRow
+          message={{
+            id: 'dsh-reasoning',
+            role: 'reasoning',
+            timestamp: 1000,
+            completedAt: 6000,
+            state: 'completed'
+          }}
+          markdown="已核对注册流程和测试结果。"
+        />
+        <NativeChatToolRun
+          blocks={expandedBlocks.filter(
+            (block) => !('callId' in block && block.callId === 'expanded-search')
+          )}
+          expandSignal
+          activeTurnIsWorking={false}
+          trailing={false}
+          followsProse={false}
+          disclosureId="dsh-tools"
+          turnWorkedSeconds={5}
+        />
+        <NativeChatMarkdown content="部署步骤已整理到说明文档中。" />
+      </div>
+    </NativeChatAgentContext>
+  )
+})

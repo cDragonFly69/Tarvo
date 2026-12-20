@@ -21450,6 +21450,13 @@
       "useKnownId": "Bilinen \"{{value0}}\" kullanıcı kimliğini kullan"
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Analiz tamamlandı",
+        "completed": "Tamamlandı",
+        "completedFor": "{{duration}} içinde tamamlandı",
+        "elapsed": "{{title}} · {{duration}} geçti",
+        "thinking": "Derin düşünülüyor"
+      },
       "install": {
         "checking": "{{agent}} ajanının bu ana makinede hazır olup olmadığı denetleniyor…",
         "cliInstall": "Yükle",

@@ -22472,6 +22472,13 @@
       "useKnownId": "Use known user ID \"{{value0}}\""
     },
     "native-chat": {
+      "deepSeek": {
+        "analysis": "Analysis complete",
+        "completed": "Completed",
+        "completedFor": "Completed in {{duration}}",
+        "elapsed": "{{title}}, {{duration}} elapsed",
+        "thinking": "Deep thinking"
+      },
       "install": {
         "checking": "Checking whether {{agent}} is ready on this host…",
         "cliInstall": "Install",

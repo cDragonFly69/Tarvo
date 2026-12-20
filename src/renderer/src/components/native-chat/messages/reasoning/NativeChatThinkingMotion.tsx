@@ -1,4 +1,5 @@
 import { ThinkingIcon, ThinkingVisibleContext } from './NativeChatThinkingGlyph'
+import { DeepSeekActivity } from './DeepSeekActivity'
 import type { NativeChatActivityPhase } from './native-chat-activity-phase'
 import { useNativeChatThinkingStyle } from './native-chat-thinking-style'
 import { useContext } from 'react'
@@ -16,6 +17,9 @@ export function NativeChatThinkingMotion({
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
   const style = useNativeChatThinkingStyle()
+  if (style === 'deepseek') {
+    return <DeepSeekActivity live activity={label} />
+  }
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 text-chat-foreground-faint">
       <ThinkingIcon agentStyle={style} phase={phase} />
