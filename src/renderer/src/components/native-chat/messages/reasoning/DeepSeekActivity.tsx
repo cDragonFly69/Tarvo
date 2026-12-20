@@ -61,7 +61,9 @@ export function DeepSeekActivity({
       </svg>
       <span className="relative truncate">
         {label}
-        <ActivityShimmerOverlay className="text-chat-file-link">{label}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="text-chat-foreground-faint">
+          {label}
+        </ActivityShimmerOverlay>
       </span>
       <span aria-hidden className="motion-safe:animate-pulse">
         …

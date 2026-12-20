@@ -1231,7 +1231,7 @@
   --chat-thought: #647bb8;
   --chat-thinking-claude: #c15f3c;
   --chat-thinking-gpt: #18181b;
-  --chat-thinking-deepseek: #4d6bfe;
+  --chat-thinking-deepseek: #18181b;
   --chat-thought-border: color-mix(in srgb, var(--chat-thought) 28%, transparent);
   --file-lang-typescript: #3178c6;
   --file-lang-javascript: #ca8a04;
@@ -1319,7 +1319,7 @@
   --chat-thought: #8ca4e8;
   --chat-thinking-claude: #e08a6b;
   --chat-thinking-gpt: #e4e4e7;
-  --chat-thinking-deepseek: #7b93ff;
+  --chat-thinking-deepseek: #e4e4e7;
   --chat-thought-border: color-mix(in srgb, var(--chat-thought) 32%, transparent);
   --file-lang-typescript: #60a5fa;
   --file-lang-javascript: #facc15;

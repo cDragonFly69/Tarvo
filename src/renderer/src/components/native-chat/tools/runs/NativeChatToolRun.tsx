@@ -385,12 +385,14 @@ export function NativeChatToolRun({
           </div>
           <NativeChatActivityPreview
             entries={previewEntries}
-            open={live && !open && showsHeader && !deepSeek}
+            open={live && !open && showsHeader}
             className={cn(
               'ps-5.5',
-              usesPhasedActivityIcon && '[&_[data-native-chat-activity-preview-row=thought]]:ps-2.5'
+              usesPhasedActivityIcon &&
+                '[&_[data-native-chat-activity-preview-row=thought]]:ps-2.5',
+              deepSeek && '[&_[data-native-chat-activity-preview-row=thought]]:ps-1'
             )}
-            plainThought={usesPhasedActivityIcon}
+            plainThought={usesPhasedActivityIcon || deepSeek}
           />
         </div>
       )}
