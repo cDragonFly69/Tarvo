@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-21 Antigravity 统一登录
+
+按 [Orca f871d5f](https://github.com/stablyai/orca/tree/f871d5f48e54d892ceb181107a8b4caaba88d36f/src/main/antigravity) 的 native-credential-slot、native-credential-codec、native-file-credentials、antigravity-chat-sign-in 和 antigravity-sign-in-failure 适配统一登录标记、凭据选择、令牌过期时间和旧版 CLI 兼容。保留 Tavro 的账号仓库、代理和 Rust 投影。[MIT 许可](../LICENSE.orca)。
+
 ## 2026-12-20 DeepSeek 活动摘要
 
 预览直接使用 [Tianshu-harness 的 activity-status.ts](https://github.com/Primordial-Order/Tianshu-harness/blob/2d0b22e0b3554686e1e4131f8bdc568ef768e060/src/tui/activity-status.ts) 的开始和完成逻辑。桌面端在 `DeepSeekActivity.tsx` 中适配其 `formatActivitySummary` 的活动与结束时间分支，沿用 Tavro 的可见性计时、耗时格式和本地化。三瓣 SVG 按用户截图绘制。许可见 [Apache 2.0](../resources/licenses/tianshu-harness/LICENSE)。

@@ -100,7 +100,7 @@ function tavroHomeAccount(folderName: string): AcpAccountBinding {
       // agy reads the user's rules from its home, as from ~/.gemini.
       await copyAntigravityUserRules(home, user)
       await writeAntigravityChatSettings(home, auth, env, assertCurrent)
-      await copyAgyLoginIntoTavroHome(home, user, isGoogle(auth.method))
+      await copyAgyLoginIntoTavroHome(home, user, isGoogle(auth.method), env)
     }
   }
 }

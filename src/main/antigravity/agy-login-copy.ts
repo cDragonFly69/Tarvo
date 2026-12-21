@@ -10,8 +10,10 @@ import { chmod, lstat, readdir, readFile, rename, rm, writeFile } from 'node:fs/
 import { join } from 'node:path'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 
-const TOKEN_FILE = 'antigravity-oauth-token'
-const TEMP = new RegExp(`^${TOKEN_FILE}\\..+\\.tmp$`)
+import { agyLoginSlots, agyTokenFile, AGY_FILE_SESSION_FLAG } from './native-credential-slot'
+import { antigravityUsesFileStoreAsync } from './native-file-credentials'
+
+const TEMP = /^antigravity-oauth-token(?:-unified(?:-session)?)?\..+\.tmp$/
 
 /** agy's login when it is whole: a file mid-rewrite (agy truncates, then writes) reads as empty or
  *  cut short, and must not replace a good copy. */
@@ -35,6 +37,27 @@ async function sweepTemps(folder: string): Promise<void> {
   )
 }
 
+async function publishSessionFlag(flag: string): Promise<void> {
+  const existing = await lstat(flag).catch(() => null)
+  if (existing?.isFile()) {
+    await chmod(flag, 0o600)
+    return
+  }
+  if (existing) {
+    await rm(flag, { force: true })
+  }
+  await writeFile(flag, '', { mode: 0o600, flag: 'wx' }).catch(async (error: unknown) => {
+    if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
+      throw error
+    }
+    const current = await lstat(flag).catch(() => null)
+    if (!current?.isFile()) {
+      throw error
+    }
+    await chmod(flag, 0o600)
+  })
+}
+
 /** Keeps an Tavro home holding a private copy of agy's own login file for a Google method, and none
  *  for a key or gcloud, which mustn't find one, nor once agy has no login (signed out). Tavro's
  *  server never wrote this file, so whatever is there is Tavro's copy. Keyring hosts have no login
@@ -42,23 +65,35 @@ async function sweepTemps(folder: string): Promise<void> {
 export async function copyAgyLoginIntoTavroHome(
   chatHome: string,
   userHome: string,
-  google: boolean
+  google: boolean,
+  env: NodeJS.ProcessEnv
 ): Promise<void> {
   const folder = join(chatHome, ANTIGRAVITY_ACP_HOME)
-  const file = join(folder, TOKEN_FILE)
-  const target = join(userHome, '.gemini', 'antigravity-cli', TOKEN_FILE)
   try {
+    const fileOnly = google && (await antigravityUsesFileStoreAsync(env))
+    const slot = google ? await agyLoginSlots(userHome, fileOnly, env).active() : 'legacy'
+    const file = join(folder, agyTokenFile(slot))
+    const target = join(userHome, '.gemini', 'antigravity-cli', agyTokenFile(slot))
+    const flag = join(folder, AGY_FILE_SESSION_FLAG)
     await sweepTemps(folder)
+    await rm(join(folder, agyTokenFile(slot === 'legacy' ? 'unified' : 'legacy')), { force: true })
+    if (slot === 'legacy' || !fileOnly) {
+      await rm(flag, { force: true })
+    }
     const entry = await lstat(file).catch(() => null)
     const login = google ? wholeLogin(await readFile(target).catch(() => null)) : null
     if (login === 'unreadable') {
       return
     }
     if (!login) {
+      await rm(flag, { force: true })
       if (entry) {
         await rm(file, { force: true })
       }
       return
+    }
+    if (slot === 'unified' && fileOnly) {
+      await publishSessionFlag(flag)
     }
     if (entry?.isFile() && (await readFile(file)).equals(login)) {
       await chmod(file, 0o600)

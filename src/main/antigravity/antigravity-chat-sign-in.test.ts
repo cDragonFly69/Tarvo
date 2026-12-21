@@ -79,30 +79,31 @@ function start(program: string, signedIn: AntigravityChatSignInHost['signedIn'] 
 
 const readsCode = `process.stdout.write(${JSON.stringify(`${LINK}\n`)});process.stdin.once('data',chunk=>process.exit(chunk.toString().trim()===${JSON.stringify(CALLBACK)}?0:4));`
 
-it('uses one manual Google challenge when unified sessions reject ACP login', async () => {
+it('uses ACP only when the CLI explicitly rejects manual login syntax', async () => {
   const flow = start(`
-    if (process.argv.includes('--login')) {
-      process.stderr.write("Error: unified Google session is active; run 'agy login' to sign in again")
+    if (process.argv.includes('--no-browser')) {
+      process.stderr.write('unknown command "login"')
       process.exit(1)
     }
-    if (!process.argv.includes('--no-browser')) process.exit(2)
+    if (!process.argv.includes('--login')) process.exit(2)
     ${readsCode}
   `)
   await phase('waiting')
   await completeAntigravityChatSignIn(OWNER, flow.flowId, CALLBACK)
   await phase('signedIn')
+  expect(children).toHaveLength(2)
   expect(state().auth).toBe('signedIn')
 })
 
 it('never starts another login after disclosing a challenge', async () => {
   start(`
     process.stdout.write(${JSON.stringify(`${LINK}\n`)})
-    process.stderr.write('unified Google session is active')
+    process.stderr.write('unknown command "login"')
     process.exit(1)
   `)
   await phase('failed')
   expect(children).toHaveLength(1)
-  expect(state().flow?.error).not.toContain('unified Google session')
+  expect(state().flow?.error).not.toContain('unknown command')
 })
 
 it('keeps a challenge usable after a failed proxy check and blocks duplicate submissions', async () => {

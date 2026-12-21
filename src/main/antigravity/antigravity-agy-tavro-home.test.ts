@@ -1,10 +1,12 @@
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -97,6 +99,92 @@ it("refuses a key chat with no key, and doesn't list for it", async () => {
     antigravityAgyTavroAccount.prepare!(env, { method: 'gemini-api-key' }, undefined, 'listing')
   ).rejects.toBeInstanceOf(AcpListingRefused)
   expect(existsSync(join(home, 'antigravity-acp', 'settings.json'))).toBe(false)
+})
+
+it('copies only the active unified file and drops both files when leaving Google', async () => {
+  const home = folder()
+  const user = folder()
+  const login = join(user, '.gemini', 'antigravity-cli', 'antigravity-oauth-token')
+  mkdirSync(join(user, '.gemini', 'antigravity-cli'), { recursive: true })
+  writeFileSync(login, '{"legacy":true}')
+  writeFileSync(`${login}-unified`, '{"unified":true}')
+  writeFileSync(`${login}-unified-session`, '')
+  const copy = join(home, 'antigravity-acp', 'antigravity-oauth-token')
+  const env = {
+    GEMINI_HOME: home,
+    HOME: user,
+    AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1',
+    GEMINI_API_KEY: 'k'
+  }
+  await antigravityAgyTavroAccount.prepare!(
+    env,
+    parsed({ method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' })
+  )
+  expect(existsSync(copy)).toBe(false)
+  expect(readFileSync(`${copy}-unified`, 'utf8')).toBe('{"unified":true}')
+  expect(existsSync(`${copy}-unified-session`)).toBe(true)
+  await antigravityAgyTavroAccount.prepare!(env, { method: 'gemini-api-key' })
+  expect(existsSync(`${copy}-unified`)).toBe(false)
+  expect(existsSync(`${copy}-unified-session`)).toBe(false)
+})
+
+it('repeats the unified login copy idempotently and replaces a linked session flag', async () => {
+  const home = folder()
+  const user = folder()
+  const userFolder = join(user, '.gemini', 'antigravity-cli')
+  const login = join(userFolder, 'antigravity-oauth-token-unified')
+  mkdirSync(userFolder, { recursive: true })
+  writeFileSync(login, '{"unified":true}')
+  writeFileSync(join(userFolder, 'antigravity-oauth-token-unified-session'), '')
+  const acp = join(home, 'antigravity-acp')
+  const copy = join(acp, 'antigravity-oauth-token-unified')
+  const flag = join(acp, 'antigravity-oauth-token-unified-session')
+  const env = {
+    GEMINI_HOME: home,
+    HOME: user,
+    AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1',
+    GEMINI_API_KEY: 'k'
+  }
+  const business = parsed({ method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' })
+  const target = join(folder(), 'sentinel')
+  writeFileSync(target, 'keep')
+  mkdirSync(acp, { recursive: true })
+  symlinkSync(target, flag)
+  await antigravityAgyTavroAccount.prepare!(env, business)
+  await antigravityAgyTavroAccount.prepare!(env, business)
+  expect(readFileSync(copy, 'utf8')).toBe('{"unified":true}')
+  expect(lstatSync(flag).isFile()).toBe(true)
+  expect(lstatSync(flag).mode & 0o777).toBe(0o600)
+  expect(readFileSync(target, 'utf8')).toBe('keep')
+})
+
+it('copies the unified login for concurrent chat starts sharing one home', async () => {
+  const { copyAgyLoginIntoTavroHome } = await import('./agy-login-copy')
+  const home = folder()
+  const user = folder()
+  const userFolder = join(user, '.gemini', 'antigravity-cli')
+  mkdirSync(userFolder, { recursive: true })
+  writeFileSync(join(userFolder, 'antigravity-oauth-token-unified'), '{"unified":true}')
+  writeFileSync(join(userFolder, 'antigravity-oauth-token-unified-session'), '')
+  const acp = join(home, 'antigravity-acp')
+  const copy = join(acp, 'antigravity-oauth-token-unified')
+  const flag = join(acp, 'antigravity-oauth-token-unified-session')
+  mkdirSync(acp, { recursive: true })
+  const env = { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' }
+  await copyAgyLoginIntoTavroHome(home, user, true, env)
+  rmSync(flag)
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    await Promise.all(
+      Array.from({ length: 8 }, () => copyAgyLoginIntoTavroHome(home, user, true, env))
+    )
+  } finally {
+    warn.mockRestore()
+  }
+  expect(warn).not.toHaveBeenCalled()
+  expect(readFileSync(copy, 'utf8')).toBe('{"unified":true}')
+  expect(lstatSync(flag).isFile()).toBe(true)
+  expect(lstatSync(flag).mode & 0o777).toBe(0o600)
 })
 
 it("gives a Google method agy's login file and every other method none", async () => {

@@ -3,6 +3,7 @@
 
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { agyKeychainTarget, agyLoginSlots, agyTokenFile } from './native-credential-slot'
 import { antigravityKeyringFallbackMarker } from './native-credential-backend'
 import { antigravityUsesFileStoreAsync } from './native-file-credentials'
 import { hasAntigravityMacOSCredential } from './native-macos-credentials'
@@ -27,10 +28,6 @@ export async function agyCredentialPresence(homePath: string): Promise<AgyCreden
   if (await exists(antigravityKeyringFallbackMarker(homePath))) {
     return 'present'
   }
-  const tokenFile = (): Promise<AgyCredentialPresence> =>
-    exists(join(homePath, '.gemini', 'antigravity-cli', 'antigravity-oauth-token')).then((found) =>
-      found ? 'present' : 'absent'
-    )
   // Windows environment names are case-insensitive.
   const env =
     process.platform === 'win32'
@@ -39,14 +36,28 @@ export async function agyCredentialPresence(homePath: string): Promise<AgyCreden
         )
       : process.env
   // The same store choice agy's credential backends make.
-  if (await antigravityUsesFileStoreAsync(env)) {
+  const fileOnly = await antigravityUsesFileStoreAsync(env)
+  const slot =
+    process.platform === 'darwin' || (fileOnly && process.platform !== 'win32')
+      ? await agyLoginSlots(homePath, fileOnly)
+          .active()
+          .catch(() => null)
+      : 'legacy'
+  if (!slot) {
+    return 'locked'
+  }
+  const tokenFile = (): Promise<AgyCredentialPresence> =>
+    exists(join(homePath, '.gemini', 'antigravity-cli', agyTokenFile(slot))).then((found) =>
+      found ? 'present' : 'absent'
+    )
+  if (fileOnly) {
     return tokenFile()
   }
   // macOS reads the item's attributes, which would not ask for keychain access as its secret would;
   // Credential Manager reads never prompt. A failed read can't say the login is absent.
   const item =
     process.platform === 'darwin'
-      ? hasAntigravityMacOSCredential
+      ? () => hasAntigravityMacOSCredential(agyKeychainTarget(slot))
       : process.platform === 'win32'
         ? hasAntigravityWindowsCredential
         : null

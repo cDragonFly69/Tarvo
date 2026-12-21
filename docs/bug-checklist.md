@@ -1107,3 +1107,45 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `--chat-thinking-deepseek` 必须保持与 GPT 一致的中性单色（浅 `#18181b`、深 `#e4e4e7`），不得回退为蓝色；扫光层不得重新使用 `text-chat-file-link` 或与底色相同的颜色，也不能删除 `ActivityShimmerOverlay`、旋转或 pulse 动效或改成 `steps()`。
   - `data-deepseek-activity` 与 `text-chat-thinking-deepseek` 类名被 `BotSubsessionUnifiedHeader.test.tsx` 等契约引用，移除或改名需同步检查。
   - 主对话区 `pb-18` 是为输入框顶部小宠物预留的可点击避让区，不要误当成 DeepSeek 空白缺陷删除；如要调整需同步验证最后一行复制/回退按钮不被遮挡。
+
+---
+
+## 二十一、Antigravity 凭据槽位与账号纠正（Antigravity Credential Slots）
+
+### BUG-058：Antigravity 统一登录已保存新账号却读回旧账号，切换账号失效，登录回退与头像刷新出现误报
+
+- **状态**：已修复（已按独立只读审查加固，待统一合入与打包）
+- **分类**：Antigravity 账号 / 原生凭据存储 / 统一登录标记 / 登录流程 / 头像刷新
+- **现象**：
+  1. 本机 agy 已在统一登录项中保存新账号，账号页「添加当前账号」仍读回原有旧钥匙串项并把旧账号再次保存；切换托管账号时凭据与激活槽位不一致，甚至回退到旧账号。
+  2. 统一登录下登录流程先执行 `agy acp --login`，只在输出包含固定文案 `unified Google session is active` 时才改走手动登录；旧版 CLI 缺少手动登录语法或错误文案变化时登录失败。
+  3. 托管账号 access token 已过期时，头像刷新仍用过期令牌请求 Google 用户信息接口，收到 401 后在当前账号旁显示认证失败错误。
+  4. 文件存储模式下，聊天 home 的 `unified-session` 标记文件在并发启动同一会话时因 `flag: 'wx'` 遇 `EEXIST` 跳过复制或告警；重复切换到 legacy 时 `unlink` 对不存在的标记抛 `ENOENT`。
+- **根因**：
+  1. agy 1.6 将登录拆成两个凭据槽位：legacy 使用钥匙串项 `gemini/antigravity`（或文件 `antigravity-oauth-token`），unified 使用钥匙串项 `gemini/antigravity-unified`（或文件 `antigravity-oauth-token-unified`），当前激活槽位由 `.gemini/antigravity-unified-session`（钥匙串主机）或 `.gemini/antigravity-cli/antigravity-oauth-token-unified-session`（纯文件主机）标记文件决定。原实现只读写 legacy 项与文件名，没有槽位概念。
+  2. `parseAntigravityNativeCredential` 不识别 `unified: true` 标记，也不解析 `token.expiry`，无法区分统一凭据、无法得知 access token 已过期。
+  3. 登录流程按旧版行为先走 ACP，并依赖具体英文错误文案判断是否切换到手动登录；头像刷新没有在请求前检查令牌过期时间。
+  4. 凭据复制、头像/账号探测和额度暂存只处理 legacy 文件；`forcesAntigravityFileStore` 未识别 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1/true`。
+- **修复方案**（按 [Orca f871d5f](https://github.com/stablyai/orca/tree/f871d5f48e54d892ceb181107a8b4caaba88d36f/src/main/antigravity) 选择性移植，许可见[源码来源登记](source-provenance.md)）：
+  - 新增 `src/main/antigravity/native-credential-slot.ts`：提供按槽位解析文件名与钥匙串目标、`agyLoginSlots`（读取激活槽位、发布槽位标记）与 `slottedCredentials`（跨槽位写入先写目标槽位、校验源槽位未变、发布标记并回读确认；统一凭据缺失时不回退 legacy，抛冲突错误）。`AGY_UNIFIED_LOGIN` 缺省/`1`/`true`/`on` 启用统一登录，其他值关闭。
+  - `native-credential-backend.ts`：macOS 按槽位选择钥匙串目标，纯文件主机按槽位选择文件，均经 `slottedCredentials` 包装；保留 keyring fallback 标记、冲突检测与 Windows 凭据管理器/Linux 桌面密钥环既有 legacy 路径；macOS 无现有内容时新写入走钥匙串。
+  - `native-credential-codec.ts`：校验并保留 `unified` 布尔字段，解析 `token.expiry` 为 `accessTokenExpiresAt`。
+  - `agy-credential-presence.ts`：按当前激活槽位检查对应文件或 macOS 钥匙串项，无法判定时返回 `locked`。
+  - `native-file-credentials.ts`：`AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1/true` 强制文件存储。
+  - `agy-login-copy.ts` 与 `antigravity-agy-tavro-home.ts`：仅复制激活槽位凭据到聊天 home，移除另一槽位旧副本；离开 Google 或退出统一登录时清理标记；新增 `publishSessionFlag` 以 `lstat` 检查既有条目，常规文件直接 `chmod 0600`，非文件（含符号链接）先删除再以 `wx`、`0600` 创建且不跟随链接，遇并发 `EEXIST` 复核为常规文件后 `chmod 0600` 视为幂等成功；临时文件清理正则覆盖 unified/session 临时文件。
+  - `antigravity-chat-sign-in.ts` 与 `antigravity-sign-in-failure.ts`：改为先执行手动授权 `agy login --no-browser`，仅当输出明确显示不支持该命令语法（`unknown command "login"`、`unexpected argument "login"`、`unknown flag: --no-browser` 或 `flag provided but not defined: --no-browser`）且尚未展示授权链接时才回退 `agy acp --login`，不重放已发出的授权挑战。
+  - `antigravity-saved-account-usage.ts`：按凭据 `unified` 标记暂存对应槽位令牌文件，并在统一槽位写入 `unified-session` 标记。
+  - `native-account-profiles.ts`：`accessTokenExpiresAt <= now` 时跳过用户信息查询并保留已有头像，不再因过期令牌 401 误报头像错误。
+  - 审查加固：`native-credential-slot.ts` 的 `publish('legacy')` 改用 `rm(flag, { force: true })`，标记文件不存在时重复发布幂等不抛错。
+- **回归测试**：
+  - 新增 `src/main/antigravity/native-credential-slot.test.ts`：验证无标记文件时重复 `publish('legacy')` 幂等、legacy 与 unified 双向往返切换、新统一登录保存为新账号而不复用旧钥匙串账号、切换后各槽位互不串用。
+  - 更新 `src/main/antigravity/antigravity-agy-tavro-home.test.ts`：验证纯文件模式只复制激活的 unified 文件且离开 Google 时两个文件与标记一并清理；重复复制幂等并把预先存在的符号链接标记替换为 `0600` 常规文件且不触碰链接目标；8 路并发启动同一 home 不产生告警且凭据与标记保持完整。
+  - 更新 `src/main/antigravity/antigravity-chat-sign-in.test.ts`：验证手动登录优先、仅在明确拒绝手动登录语法时回退 ACP，以及展示过挑战后不再启动第二次登录；`src/main/antigravity/native-account-profiles.test.ts`：验证过期 access token 不触发身份查询也不产生 `avatarError`。
+  - 定向运行 `vitest run --config config/vitest.config.ts src/main/antigravity src/main/rate-limits/providers/antigravity src/renderer/src/app-shell/workbench-render-smoke.test.tsx --maxWorkers=2`，24 个测试文件 157 项全部通过；全部改动文件 `oxlint --deny-warnings` 与 `oxfmt --check` 通过，`tc:node` 与 `tc:web` 退出 0。详见[交付报告](reports/2026-12-21-antigravity-credential-slots.md)。
+- **重构注意事项**：
+  - 不得把 unified 凭据缺失回退到 legacy 账号；任何跨槽位写入必须保持「写目标槽位 → 复核源槽位与目标内容 → 发布激活标记 → 回读验证」顺序，冲突时抛错而不是静默覆盖。
+  - 激活标记路径必须区分 `fileOnly`（`.gemini/antigravity-cli/antigravity-oauth-token-unified-session`）与钥匙串主机（`.gemini/antigravity-unified-session`）；新增凭据入口（存在性探测、聊天 home 复制、额度暂存）必须继续按激活槽位选择文件和钥匙串目标，不得硬编码旧文件名或旧钥匙串账号。
+  - `publish('legacy')` 删除标记必须幂等忽略缺失；统一登录标记发布必须保持并发幂等、不跟随符号链接、文件权限 `0600`，不得恢复未处理 `EEXIST` 的裸 `flag: 'wx'` 写入或对符号链接调用 `chmod`。
+  - Google 登录必须保持手动授权优先，只在明确拒绝手动登录命令语法时回退 ACP，且展示授权链接后绝不重放或启动第二次登录。
+  - 头像刷新遇到已过期 access token 不得再用该令牌查询用户信息；应由 agy 刷新令牌后再更新头像，避免过期凭据 401 误报为当前账号错误。
+  - 测试只能使用合成凭据与临时目录，禁止改动用户真实钥匙串项或账号库。

@@ -13,7 +13,7 @@ import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import { SearchSubprocessLineAccumulator } from '../../shared/process-streams/search-subprocess-lines'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { ANTIGRAVITY_GOOGLE_NETWORK_ERROR } from '../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
-import { agyLoginFailure } from './antigravity-sign-in-failure'
+import { agyLoginFailure, isUnsupportedAgyLoginCommand } from './antigravity-sign-in-failure'
 import { AGY_LOGIN_MAX_CHARS, agyLoginAnswer, agyLoginLink } from './antigravity-sign-in-url'
 
 // Google's sign-in page stays usable about this long.
@@ -122,14 +122,10 @@ async function runFlow(current: Flow, host: AntigravityChatSignInHost): Promise<
     signal.throwIfAborted()
     publish(current, { phase: 'starting' })
     deadline = setTimeout(() => publish(current, { phase: 'expired' }), FLOW_DEADLINE_MS)
-    let failure = await logIn(current, launch, ['acp', '--login'])
-    // agy 1.6 rejects ACP login for unified sessions. Never replay an issued challenge.
-    if (
-      !current.link &&
-      running(current) &&
-      failure?.includes('unified Google session is active')
-    ) {
-      failure = await logIn(current, launch, ['login', '--no-browser'])
+    let failure = await logIn(current, launch, ['login', '--no-browser'])
+    // Only older agy versions without manual login need ACP. Never replay a challenge.
+    if (!current.link && running(current) && failure && isUnsupportedAgyLoginCommand(failure)) {
+      failure = await logIn(current, launch, ['acp', '--login'])
     }
     if (signal.aborted || !running(current)) {
       return

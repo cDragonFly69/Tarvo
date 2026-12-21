@@ -14,6 +14,13 @@ const identity = {
 }
 
 describe('Google account profile boundaries', () => {
+  it('does not treat an expired photo snapshot as an authentication failure', async () => {
+    const h = harness(credential('a').replace('2030-01-01', '2020-01-01'))
+    await h.service.addCurrentAccount()
+    const state = await h.service.listAccounts({ refreshProfiles: true })
+    expect(state.accounts[0]).not.toHaveProperty('avatarError')
+    expect(h.lookupIdentity).not.toHaveBeenCalled()
+  })
   it('accepts HTTPS profile photos without credentials and preserves missing claims', () => {
     expect(readGoogleIdentityClaims({ sub: 'a', picture: photo })?.avatarUrl).toBe(photo)
     expect(readGoogleIdentityClaims({ sub: 'a' })).not.toHaveProperty('avatarUrl')

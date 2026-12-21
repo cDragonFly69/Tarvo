@@ -6,7 +6,11 @@ import {
 
 export const SIGN_IN_FAILED = 'Google sign-in for Antigravity failed. Start sign-in again.'
 
-/** What a failed `agy acp --login` says, from its output. */
+export const isUnsupportedAgyLoginCommand = (output: string): boolean =>
+  /(?:unknown command|unexpected argument) "login"|(?:unknown flag|flag provided but not defined): --?no-browser(?![\w-])/i.test(
+    output
+  )
+
 export function agyLoginFailure(output: string): string {
   if (output.includes('SUBSCRIPTION_REQUIRED')) {
     return ANTIGRAVITY_SUBSCRIPTION_REQUIRED

@@ -1,6 +1,13 @@
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  agyKeychainTarget,
+  agyLoginSlots,
+  agyTokenFile,
+  slottedCredentials,
+  type CredentialSlot
+} from './native-credential-slot'
+import {
   readAntigravityMacOSCredential,
   writeAntigravityMacOSCredential
 } from './native-macos-credentials'
@@ -32,9 +39,13 @@ const markerPresent = (path: string): Promise<boolean> =>
 const CONFLICT =
   'The native Antigravity credential changed during selection; refresh before retrying.'
 
-function hostKeyring() {
+function hostKeyring(slot: CredentialSlot) {
   if (process.platform === 'darwin') {
-    return { read: readAntigravityMacOSCredential, write: writeAntigravityMacOSCredential }
+    const target = agyKeychainTarget(slot)
+    return {
+      read: () => readAntigravityMacOSCredential(target),
+      write: (contents: string) => writeAntigravityMacOSCredential(contents, target)
+    }
   }
   if (process.platform === 'linux') {
     return { read: readAntigravityLinuxCredential, write: writeAntigravityLinuxCredential }
@@ -52,14 +63,28 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
     return createAntigravityWindowsCredentialBackend(getAntigravityWindowsHome(process.env))
   }
   const root = join(home, '.gemini', 'antigravity-cli')
-  const file = createAntigravityFileCredentialBackend(join(root, 'antigravity-oauth-token'))
-  if (
+  const fileOnly =
     isAntigravityFileStorageHost(process.env) ||
     (process.platform === 'linux' && isAntigravityContainerOrWslHost())
-  ) {
-    return file
+  const store = (slot: CredentialSlot) => {
+    const file = createAntigravityFileCredentialBackend(join(root, agyTokenFile(slot)))
+    return fileOnly ? file : desktopBackend(home, slot, file)
   }
-  const keyring = hostKeyring()
+  if (!fileOnly && process.platform !== 'darwin') {
+    return store('legacy')
+  }
+  return slottedCredentials(agyLoginSlots(home, fileOnly), {
+    legacy: store('legacy'),
+    unified: store('unified')
+  })
+}
+
+function desktopBackend(
+  home: string,
+  slot: CredentialSlot,
+  file: AntigravityCredentialBackend
+): AntigravityCredentialBackend {
+  const keyring = hostKeyring(slot)
   const marker = antigravityKeyringFallbackMarker(home)
   async function read() {
     if (await markerPresent(marker)) {
@@ -80,7 +105,9 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
       if (currentContents !== (expected ?? undefined)) {
         throw new Error(CONFLICT)
       }
-      await (native ? keyring.write(contents) : file.write(contents, expected))
+      await (native || (process.platform === 'darwin' && !currentContents)
+        ? keyring.write(contents)
+        : file.write(contents, expected))
       if (await markerPresent(marker)) {
         throw new Error(CONFLICT)
       }

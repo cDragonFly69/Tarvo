@@ -1,4 +1,5 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { AGY_FILE_SESSION_FLAG, agyTokenFile } from '../../../antigravity/native-credential-slot'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AntigravityAccountService } from '../../../antigravity/native-account-service'
@@ -22,12 +23,16 @@ export async function fetchSavedAntigravityAccountUsage(
 ): Promise<ProviderRateLimits> {
   return accounts.withSavedAccountCredential(accountId, options.signal, async (credential) => {
     const directory = await mkdtemp(join(tmpdir(), 'tavro-antigravity-quota-'))
-    const tokenPath = join(directory, ACCOUNT_DATA_DIRECTORY, 'antigravity-oauth-token')
+    const data = join(directory, ACCOUNT_DATA_DIRECTORY)
+    const tokenPath = join(data, agyTokenFile(credential.unified ? 'unified' : 'legacy'))
     try {
       await stageCredentialFile(tokenPath, credential.contents, {
         createDirectory: true,
         requirePrivateWindowsFile: true
       })
+      if (credential.unified) {
+        await writeFile(join(data, AGY_FILE_SESSION_FLAG), '', { flag: 'wx', mode: 0o600 })
+      }
       options.signal.throwIfAborted()
       const env = Object.fromEntries(
         Object.entries(options.launch.env).filter(

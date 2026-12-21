@@ -111,7 +111,15 @@ export class AntigravityAccountProfiles {
       expiresAt: Infinity,
       result: Promise.resolve().then(async (): Promise<ProfileResult> => {
         try {
-          const identity = await this.lookup(this.parse(account.credentials).accessToken)
+          const credential = this.parse(account.credentials)
+          // Only agy can refresh this grant. An expired snapshot cannot refresh an optional photo.
+          if (
+            credential.accessTokenExpiresAt !== undefined &&
+            credential.accessTokenExpiresAt <= this.now()
+          ) {
+            return { avatarUrl: account.avatarUrl ?? null }
+          }
+          const identity = await this.lookup(credential.accessToken)
           if (identity.subject !== account.subject) {
             throw new Error(
               'Google returned a profile for a different account; the photo was not saved.'

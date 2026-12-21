@@ -98,6 +98,8 @@ export type AntigravityNativeCredential = {
   identity: AntigravityCredentialIdentity | null
   accessToken: string
   refreshToken: string | null
+  unified?: boolean
+  accessTokenExpiresAt?: number
   planType?: string | null
 }
 
@@ -162,18 +164,20 @@ export function parseAntigravityNativeCredential(contents: string): AntigravityN
     throw invalidCredential()
   }
   // agy's legacy OAuth grants retain an empty auth method when rewritten as StoredToken.
-  const legacy = !('token' in value) && !('auth_method' in value)
+  const legacy = !('token' in value) && !('auth_method' in value) && value.unified !== true
   const token = legacy ? value : value.token
   const authMethod = value.auth_method ?? ''
   if (
     typeof authMethod !== 'string' ||
+    (value.unified != null && typeof value.unified !== 'boolean') ||
     !isRecord(token) ||
     typeof token.access_token !== 'string' ||
     !token.access_token.trim()
   ) {
     throw invalidCredential()
   }
-  return projectAntigravityNativeCredential(contents, {
+  const expiry = typeof token.expiry === 'string' ? Date.parse(token.expiry) : Number.NaN
+  const credential = projectAntigravityNativeCredential(contents, {
     authMethod,
     idToken: value.id_token ?? token.id_token,
     accessToken: token.access_token,
@@ -181,4 +185,9 @@ export function parseAntigravityNativeCredential(contents: string): AntigravityN
       typeof token.refresh_token === 'string' && token.refresh_token ? token.refresh_token : null,
     planType: normalizePlanTier(value.tier_display_name) ?? normalizePlanTier(value.user_tier)
   })
+  return {
+    ...credential,
+    ...(value.unified === true ? { unified: true } : {}),
+    ...(Number.isFinite(expiry) && expiry > 0 ? { accessTokenExpiresAt: expiry } : {})
+  }
 }
