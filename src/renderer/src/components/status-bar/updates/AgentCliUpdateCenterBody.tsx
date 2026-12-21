@@ -1,4 +1,12 @@
-import { AlertCircle, CheckCircle2, ChevronRight, Download, Loader2, RefreshCw } from 'lucide-react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Download,
+  Loader2,
+  RefreshCw,
+  ScrollText
+} from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -62,6 +70,7 @@ export function AgentCliUpdateCenterBody(props: {
   onInstallAppUpdate: () => void
   onRestartApp?: () => void
   onOpenSettings: () => void
+  onOpenChangelog?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const rows = props.groups.flatMap((group) => group.rows)
@@ -366,19 +375,32 @@ export function AgentCliUpdateCenterBody(props: {
                 'Refresh using the button in the upper right'
               )}
         </span>
-        <button
-          type="button"
-          onClick={props.onOpenSettings}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span>
-            {t(
-              'auto.components.status.bar.updates.AgentCliUpdateCenterBody.2e3c14e281',
-              'View in settings'
-            )}
-          </span>
-          <ChevronRight className="size-3" />
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          {props.onOpenChangelog ? (
+            <button
+              type="button"
+              data-update-center-changelog=""
+              onClick={props.onOpenChangelog}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ScrollText className="size-3" aria-hidden />
+              <span>{t('updates.center.viewChangelog', '更新日志')}</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={props.onOpenSettings}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span>
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.2e3c14e281',
+                'View in settings'
+              )}
+            </span>
+            <ChevronRight className="size-3" />
+          </button>
+        </div>
       </div>
     </div>
   )

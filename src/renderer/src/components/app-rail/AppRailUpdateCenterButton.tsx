@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
+import { openStartupChangelogCard } from '@/components/maintenance/update-card/startup-changelog-store'
 
 /** Update Center trigger: pinned to the right of the sidebar footer, or hidden on the rail until an update is active. */
 export function AppRailUpdateCenterButton({
@@ -135,7 +136,14 @@ export function AppRailUpdateCenterButton({
         data-update-center-popover=""
         className="w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl"
       >
-        <UpdateCenterPanel state={state} onBeforeOpenSettings={() => setOpen(false)} />
+        <UpdateCenterPanel
+          state={state}
+          onBeforeOpenSettings={() => setOpen(false)}
+          onOpenChangelog={() => {
+            setOpen(false)
+            openStartupChangelogCard()
+          }}
+        />
       </PopoverContent>
     </Popover>
   )

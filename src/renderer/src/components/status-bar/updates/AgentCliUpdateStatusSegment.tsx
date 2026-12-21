@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { UpdateCenterPanel } from './UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from './use-agent-cli-update-center-state'
+import { openStartupChangelogCard } from '@/components/maintenance/update-card/startup-changelog-store'
 
 /** Always accessible in the status bar so the user can inspect installed CLIs and apply updates anytime. */
 export function AgentCliUpdateStatusSegment(): React.JSX.Element {
@@ -70,7 +71,14 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
         data-update-center-popover=""
         className="w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl"
       >
-        <UpdateCenterPanel state={state} onBeforeOpenSettings={() => setOpen(false)} />
+        <UpdateCenterPanel
+          state={state}
+          onBeforeOpenSettings={() => setOpen(false)}
+          onOpenChangelog={() => {
+            setOpen(false)
+            openStartupChangelogCard()
+          }}
+        />
       </PopoverContent>
     </Popover>
   )

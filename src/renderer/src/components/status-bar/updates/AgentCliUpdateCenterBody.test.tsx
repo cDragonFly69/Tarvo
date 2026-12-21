@@ -1,11 +1,17 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { AgentCliUpdateCenterBody } from './AgentCliUpdateCenterBody'
 
-function renderBody(overrides: { checking?: boolean; updateStatus?: UpdateStatus } = {}) {
+function renderBody(
+  overrides: {
+    checking?: boolean
+    updateStatus?: UpdateStatus
+    onOpenChangelog?: () => void
+  } = {}
+) {
   return render(
     <AgentCliUpdateCenterBody
       appVersion="1.4.217"
@@ -20,6 +26,7 @@ function renderBody(overrides: { checking?: boolean; updateStatus?: UpdateStatus
       onDownloadAppUpdate={() => {}}
       onInstallAppUpdate={() => {}}
       onOpenSettings={() => {}}
+      onOpenChangelog={overrides.onOpenChangelog}
     />
   )
 }
@@ -76,5 +83,33 @@ describe('AgentCliUpdateCenterBody header badge', () => {
     )
     expect(container.querySelector('[data-update-header-badge="up-to-date"]')).toBeNull()
     expect(container.querySelector('[data-update-app-status="error"]')).not.toBeNull()
+  })
+
+  it('renders the changelog reopen action only when provided', () => {
+    const onOpenChangelog = vi.fn()
+    const { container, rerender } = renderBody()
+    expect(container.querySelector('[data-update-center-changelog]')).toBeNull()
+
+    rerender(
+      <AgentCliUpdateCenterBody
+        appVersion="1.4.217"
+        updateStatus={{ state: 'idle' }}
+        groups={[]}
+        installed={[]}
+        checking={false}
+        lastCheckedAt={null}
+        onCheckNow={() => {}}
+        onUpdateRow={() => {}}
+        onUpdateAll={() => {}}
+        onDownloadAppUpdate={() => {}}
+        onInstallAppUpdate={() => {}}
+        onOpenSettings={() => {}}
+        onOpenChangelog={onOpenChangelog}
+      />
+    )
+    const action = container.querySelector<HTMLButtonElement>('[data-update-center-changelog]')
+    expect(action).not.toBeNull()
+    fireEvent.click(action!)
+    expect(onOpenChangelog).toHaveBeenCalledTimes(1)
   })
 })
