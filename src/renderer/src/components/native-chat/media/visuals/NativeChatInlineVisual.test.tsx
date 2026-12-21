@@ -32,7 +32,7 @@ const OWNER: NativeChatVisualOwner = {
 }
 
 const PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ'
-const fakeContentWindow = {}
+const fakeContentWindow = { postMessage: vi.fn() }
 let originalContentWindow: PropertyDescriptor | undefined
 
 function renderVisual(): HTMLElement {
