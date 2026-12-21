@@ -129,7 +129,7 @@ afterEach(() => {
 })
 
 describe('BotSubsessionUnifiedHeader', () => {
-  it('renders one in-flow 40px header with navigation, hint, lifecycle pill and actions', () => {
+  it('renders one in-flow 40px header with navigation, hint, lifecycle pill and actions', async () => {
     const { container } = renderView()
     const header = container.querySelector<HTMLElement>('[data-bot-subsession-header]')!
     expect(header).not.toBeNull()
@@ -157,7 +157,8 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(back.className).not.toContain('/40')
     expect(back.className).not.toContain('text-[')
     const hint = container.querySelector<HTMLElement>('[data-bot-subsession-hint]')!
-    expect(hint.textContent).toBe('Subsession · 修复四项桌面 UI 细节')
+    expect(hint.textContent).toBe('修复四项桌面 UI 细节')
+    expect(hint.title).toBe('修复四项桌面 UI 细节')
     expect(hint.className).toContain('text-xs')
     expect(hint.className).not.toContain('text-[')
     const pill = container.querySelector<HTMLElement>('[data-bot-subsession-lifecycle]')!
@@ -181,8 +182,11 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(keepButton.className).not.toContain('/40')
     expect(keepButton.className).not.toContain('text-[')
     expect(container.querySelectorAll('[data-bot-subsession-separator]')).toHaveLength(1)
-    expect(screen.getByTestId('pane-actions')).toBeTruthy()
-    expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(5)
+    expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(1)
+    expect(container.querySelector('[data-bot-subsession-more]')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(await screen.findByTestId('pane-actions')).toBeTruthy()
+    expect(document.querySelectorAll('[data-bot-subsession-actions-menu] button')).toHaveLength(5)
   })
 
   it('switches from the running breath dot and keep-open action to the kept pill', () => {
@@ -232,9 +236,7 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(kept.querySelector('svg')).toBeNull()
     expect(kept.textContent).toBe('Kept open')
     expect(screen.queryByRole('button', { name: 'Keep open' })).toBeNull()
-    expect(container.querySelector('[data-bot-subsession-hint]')?.textContent).toBe(
-      'Subsession · Send a message to steer this session'
-    )
+    expect(container.querySelector('[data-bot-subsession-hint]')).toBeNull()
   })
 
   it('returns to the bot home chat, clears the return origin, keeps open and opens item details', () => {
@@ -259,9 +261,11 @@ describe('BotSubsessionUnifiedHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep open' }))
     expect(mocks.autoClose.keepOpen).toHaveBeenCalledTimes(1)
 
-    const detail = container.querySelector<HTMLButtonElement>('[data-bot-subsession-detail]')!
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    const detail = document.querySelector<HTMLButtonElement>('[data-bot-subsession-detail]')!
     expect(detail.className).toContain('focus-visible:ring-ring')
     expect(detail.className).not.toContain('/40')
+    expect(detail.getAttribute('aria-label')).toBe('Item details')
     fireEvent.click(detail)
     expect(mocks.openBotHomeTab).toHaveBeenCalledWith(BOT)
     expect(mocks.openBotHomePanelFromSidebar).toHaveBeenCalledWith(BOT, expect.any(Function))
@@ -280,7 +284,8 @@ describe('BotSubsessionUnifiedHeader', () => {
     const { container } = renderView({ state: null })
     expect(container.querySelector('[data-bot-subsession-lifecycle]')).toBeNull()
     expect(container.querySelector('[data-bot-subsession-separator]')).toBeNull()
-    expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(5)
+    expect(container.querySelectorAll('[data-bot-subsession-actions] button')).toHaveLength(1)
+    expect(container.querySelector('[data-bot-subsession-more]')).not.toBeNull()
   })
 
   it('suppresses the legacy auto-close banner and return bar only for subsessions', () => {
@@ -295,7 +300,7 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(ordinary.container.querySelector('[data-bot-subsession-return-bar]')).toBeNull()
   })
 
-  it('keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession', () => {
+  it('keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession', async () => {
     const common = {
       tabId: 'tab-1',
       worktreeId: 'wt-1',
@@ -315,6 +320,7 @@ describe('BotSubsessionUnifiedHeader', () => {
     expect(screen.getByRole('button', { name: 'Chat settings' })).toBeTruthy()
     cleanup()
 
+    setBotSubsessionReturnOrigin({ ...ORIGIN, subsessionWorktreeId: 'wt-1' })
     const subsession = render(
       <TooltipProvider>
         <NativeChatPaneHeader {...common} subsession={{ bot: BOT, target: PANE.target }} />
@@ -322,6 +328,13 @@ describe('BotSubsessionUnifiedHeader', () => {
     )
     expect(subsession.container.querySelector('.pane-title-bar')).toBeNull()
     expect(subsession.container.querySelectorAll('[data-bot-subsession-header]')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Chat settings' })).toBeTruthy()
+    expect(subsession.container.querySelector('[data-bot-subsession-hint]')?.textContent).toBe(
+      '修复四项桌面 UI 细节'
+    )
+    expect(
+      subsession.container.querySelectorAll('[data-bot-subsession-actions] button')
+    ).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(await screen.findByRole('button', { name: 'Chat settings' })).toBeTruthy()
   })
 })

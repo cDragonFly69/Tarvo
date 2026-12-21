@@ -119,10 +119,14 @@ function workspaceFixture({
         throw new Error('The footer must not render a separate branch picker')
       }
       const identityButton = identityButtons[0]
-      const expectedName = folder ? folderName : checkout
       const identityLabel = identityButton.querySelector('span')
-      if (!identityLabel || identityLabel.textContent?.trim() !== expectedName) {
-        throw new Error('The footer must show one concise workspace name')
+      const text = identityLabel?.textContent?.trim() ?? ''
+      const expectedName = folder ? folderName : branch || 'Commit a1b2c3d (not a branch)'
+      if (
+        !identityLabel ||
+        (branch || folder ? text !== expectedName : !text.startsWith('Commit a1b2c3d'))
+      ) {
+        throw new Error(`The footer must show one concise workspace/branch name, got "${text}"`)
       }
       if (identityButton.hasAttribute('title')) {
         throw new Error('The workspace hover hint must use the Tooltip, not a native title')

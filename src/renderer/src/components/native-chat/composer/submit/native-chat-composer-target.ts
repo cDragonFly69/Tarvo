@@ -10,3 +10,8 @@ export type NativeChatAfterStopSend = 'queue' | 'send'
 export function nativeChatComposerTargetIsRemote(ptyId: string | null): boolean {
   return ptyId !== null && isRemoteRuntimePtyId(ptyId)
 }
+
+/** A resolved PTY target, absent when the composer has no live terminal. */
+export function nativeChatComposerPtyTarget(ptyId: string | null): NativeChatResolvedTarget | null {
+  return ptyId ? { ptyId } : null
+}

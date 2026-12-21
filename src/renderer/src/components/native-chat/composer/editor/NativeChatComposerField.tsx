@@ -81,6 +81,7 @@ export function NativeChatComposerField({
   goalMode,
   agent,
   launchPrompt,
+  subsessionSteer = false,
   workspaceFooter,
   translationControl,
   localSessionId,
@@ -306,7 +307,9 @@ export function NativeChatComposerField({
                         : (placeholderHint ??
                           suggestion ??
                           idleHint ??
-                          nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
+                          (subsessionSteer && hasPty && canSend && !afterStop
+                            ? t('bots.dispatches.steerHint', 'Send a message to steer this session')
+                            : nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t)))
                 }
                 // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six) without JavaScript measurement.
                 // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.

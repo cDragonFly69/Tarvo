@@ -65,17 +65,16 @@ export function NativeChatNewRowsMarker({
       ref={ref}
       role="separator"
       aria-label={label}
+      data-native-chat-new-rows-marker=""
       // Nothing to click; pulled up over your bubble's copy button, it must not take its clicks or hover.
       className={cn(
-        'pointer-events-none flex items-center gap-2.5 text-3xs font-medium text-chat-unread transition-opacity duration-300 ease-out starting:opacity-0 motion-reduce:transition-none',
+        'pointer-events-none flex items-center gap-2 text-3xs font-medium text-muted-foreground/70 transition-opacity duration-300 ease-out starting:opacity-0 motion-reduce:transition-none',
         className
       )}
     >
-      <span aria-hidden className="h-px flex-1 bg-chat-unread/30" />
-      <span className="shrink-0 rounded-full border border-chat-unread/30 px-2 py-0.5">
-        {label}
-      </span>
-      <span aria-hidden className="h-px flex-1 bg-chat-unread/30" />
+      <span aria-hidden className="h-px flex-1 bg-border" />
+      <span className="shrink-0 px-0.5">{label}</span>
+      <span aria-hidden className="h-px flex-1 bg-border" />
     </div>
   )
 }

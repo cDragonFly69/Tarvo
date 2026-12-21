@@ -89,6 +89,8 @@ export type NativeChatComposerFieldProps = {
   goalMode?: NativeChatComposerGoalMode
   agent?: string
   launchPrompt?: { placeholder: string }
+  /** A dispatched subsession: its empty input hints that sending steers the running worker. */
+  subsessionSteer?: boolean
   workspaceFooter?: React.ReactNode
   translationControl?: React.ReactNode
   localSessionId?: string

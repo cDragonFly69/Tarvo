@@ -196,11 +196,12 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         <Button
           type="button"
           size="xs"
-          variant={isDirectMode ? 'ghost-muted' : proxyError ? 'ghost-destructive' : 'secondary'}
+          variant={proxyError && !isDirectMode ? 'ghost-destructive' : 'ghost-muted'}
           aria-label={t(
             'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.adeb7ce41c',
             'Claude leak protection'
           )}
+          className="h-6 gap-1 rounded-md px-1.5 text-2xs font-medium text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground dark:hover:bg-accent/50"
         >
           <span className="inline-flex items-center gap-1">
             {proxyError && !isDirectMode ? (

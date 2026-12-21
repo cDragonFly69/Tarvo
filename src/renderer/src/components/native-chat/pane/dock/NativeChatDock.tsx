@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useKeepFloatingTerminalTriggerClear } from '@/components/floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatDockFit, useNativeChatDockFitToken } from './use-native-chat-dock-fit'
+import { WorkerDockFooterSlotProvider } from '../../tools/tasks/dock/worker-dock-footer-slot'
 
 /** Everything under the transcript: strips, queue, prompt cards and the composer, fitted to the pane's room. */
 export function NativeChatDock({
@@ -37,19 +38,21 @@ function NativeChatDockBox({
   // The last fallback scrolls the dock itself; only then is it a focusable region for arrow and Page keys.
   const scrolls = useNativeChatDockFitToken(dockRef, 'dock')
   return (
-    <div
-      ref={dockRef}
-      data-native-chat-dock
-      tabIndex={scrolls ? 0 : undefined}
-      role={scrolls ? 'region' : undefined}
-      aria-label={
-        scrolls ? t('components.native-chat.dock.label', 'Message box and prompts') : undefined
-      }
-      // Once the transcript gives up its floor, the dock reaches the pane top: clear the pane's title actions.
-      className="scrollbar-sleek flex min-h-0 shrink flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [[data-native-chat-dock-fit~=transcript]_&]:pt-[var(--tavro-pane-title-height,calc(var(--spacing)*6))] [[data-native-chat-dock-fit~=dock]_&]:overflow-y-auto [[data-native-chat-dock-fit~=dock]_&>*]:shrink-0!"
-    >
-      {children}
-    </div>
+    <WorkerDockFooterSlotProvider>
+      <div
+        ref={dockRef}
+        data-native-chat-dock
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls ? 'region' : undefined}
+        aria-label={
+          scrolls ? t('components.native-chat.dock.label', 'Message box and prompts') : undefined
+        }
+        // Once the transcript gives up its floor, the dock reaches the pane top: clear the pane's title actions.
+        className="scrollbar-sleek flex min-h-0 shrink flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [[data-native-chat-dock-fit~=transcript]_&]:pt-[var(--tavro-pane-title-height,calc(var(--spacing)*6))] [[data-native-chat-dock-fit~=dock]_&]:overflow-y-auto [[data-native-chat-dock-fit~=dock]_&>*]:shrink-0!"
+      >
+        {children}
+      </div>
+    </WorkerDockFooterSlotProvider>
   )
 }
 
