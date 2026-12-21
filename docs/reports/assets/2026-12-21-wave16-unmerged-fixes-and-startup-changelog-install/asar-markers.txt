@@ -1,0 +1,9 @@
+data-startup-changelog-card: 1 /out/renderer/assets/App-CIYBoOfX.js
+tavro.startupChangelogPresentation.v1: 1 /out/renderer/assets/App-CIYBoOfX.js
+Wave 16: 1 /out/renderer/assets/App-CIYBoOfX.js
+wave-16: 1 /out/renderer/assets/App-CIYBoOfX.js
+Claude 网络模式: 0 
+子会话关闭页: 0 
+启动更新日志卡片: 0 
+[managed-network] failed to restore Claude proxy route: 0 
+[managed-network] Local capture proxy could not start:: 1 /out/main/main-runtime.js

@@ -1,0 +1,16 @@
+--- final HEAD: a01a5d07f84b81e8b42c0335a3ed3a4c5d7ab963
+--- before wave16: e456a7acd03562feca9c089fa040626d6538b427
+--- merge commits:
+113bd23e7 Merge branch 'cDragonFly69/feat-startup-changelog-card' into cDragonFly69/rust-all-fixes-and-perf-integration
+b6a00cf91 Merge branch 'cDragonFly69/feat-subsession-closed-state-page' into cDragonFly69/rust-all-fixes-and-perf-integration
+b75b2b74b Merge branch 'fix/claude-network-mode-persistence' into cDragonFly69/rust-all-fixes-and-perf-integration
+--- branch tips:
+ancestor_bd2d4672d=0
+ancestor_708ace77d=0
+ancestor_4f6d56a16=0
+--- merge commit subjects:
+113bd23e76d30e5c607cdc9202aef56844310261 Merge branch 'cDragonFly69/feat-startup-changelog-card' into cDragonFly69/rust-all-fixes-and-perf-integration
+b6a00cf9162a7ab1424a3cc1324c5d26e01f5d8e Merge branch 'cDragonFly69/feat-subsession-closed-state-page' into cDragonFly69/rust-all-fixes-and-perf-integration
+b75b2b74b8ab96c0d706f5026ac453778f7ab25c Merge branch 'fix/claude-network-mode-persistence' into cDragonFly69/rust-all-fixes-and-perf-integration
+--- status:
+?? docs/reports/assets/2026-12-21-wave16-unmerged-fixes-and-startup-changelog-install/

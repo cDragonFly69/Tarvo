@@ -1,0 +1,18 @@
+$ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run build:mac --dir --arm64 --publish never
+BUILD_EXIT=0
+--- key lines ---
+✓ built in 5.43s
+✓ built in 36ms
+out/renderer/assets/terminal-webgl-atlas-rebuild-interaction-CVTtXH8T.js                      1.24 kB
+✓ built in 5.42s
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[rebuild] Skipping optional Electron rebuild modules: cpu-features
+[rebuild] Forcing native rebuild for darwin-arm64.
+[rebuild] Reusing the shared node-pty build at /Users/dragonfly/Library/pnpm/store/v11/links/@/node-pty/1.1.0/856a9189a5dbee6fd1020688cc51c89eba20e8f047d74b8fb3dbcc3c1d88b8b3/node_modules/node-pty/build/tavro-napi-darwin-arm64.
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] batched signing completed in 9199ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`

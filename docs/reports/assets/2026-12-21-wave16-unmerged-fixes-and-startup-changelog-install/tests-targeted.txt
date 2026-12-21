@@ -1,0 +1,177 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > BotSubsessionClosedPage > renders each closed outcome with its own title, description and status pill 35ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > BotSubsessionClosedPage > renders the English closed copy and action labels 3ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > BotSubsessionClosedPage > shows token and cache stats only when usage data exists 3ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > BotSubsessionClosedPage > wires the three actions to their callbacks 2ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > BotSubsessionClosedPage > renders a 40px unified header with closed status and no keep-open action 1ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > uses stable empty references and returns raw store slices 0ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > shows the closed page only for an empty pane or a slept chat tab 1ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > maps completed, stopped and failed workers to the three closed outcomes 0ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > summarizes token usage and hides missing or zero data 1ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > formats display helpers without placeholder noise 0ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx > subsession closed model and selectors > tracks user reopen state per subsession key and clears it on close 0ms
+stderr | src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > returns to the bot home chat, clears the return origin, keeps open and opens item details
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+stderr | src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > renders one in-flow 40px header with navigation, hint, lifecycle pill and actions 18ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > switches from the running breath dot and keep-open action to the kept pill 7ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > returns to the bot home chat, clears the return origin, keeps open and opens item details 10ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > hides the separator with the lifecycle pill when state is null 2ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > suppresses the legacy auto-close banner and return bar only for subsessions 2ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession 13ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/use-dispatch-route-identities.test.tsx > useDispatchRouteIdentities > keeps a stable ordered reference from re-reading the same route 58ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/use-dispatch-route-identities.test.tsx > useDispatchRouteIdentities > refreshes when entry fields change and lets a newer entry model win over cached route data 56ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/use-dispatch-route-identities.test.tsx > useDispatchRouteIdentities > resolves route identity for historical rows without agent or model metadata 53ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > auto-opens the anchored non-blocking card on every launch by default 25ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > closes on Escape without blocking the rest of the app 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > does not auto-open when policy is off, but can still be opened manually 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > only auto-opens on a newer version when policy is on-update 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > persists policy switches from the footer segmented control 6ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > shows remote release notes above the built-in batches when available 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > uses pending post-update notes when the release API is offline 5ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx > useOwningBotForSubsession > mounts for a folder-workspace chat whose owner is not a worktree 7ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/bot-dispatch-navigation.test.tsx > useOwningBotForSubsession > mounts without an owner workspace id 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > defaults to always and round-trips all three states 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > falls back to always when stored data is invalid 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows every launch when policy is always 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > never auto-shows when policy is off 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows only on newer versions or pending notes when policy is on-update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > treats a changed local build for the same base version as an update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > skips missing or web versions 0ms
+ ✓ |bun| src/renderer/src/components/settings/general/SettingsHomeTop.test.tsx > SettingsHomeTop update center > opens the update center inline on the page without a modal overlay or duplicate title 24ms
+ ✓ |bun| src/renderer/src/components/settings/general/SettingsHomeTop.test.tsx > SettingsHomeTop update center > keeps the General quick actions free of the account card and main-view actions 2ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > SidebarTavroAccountMenu signed-in / signed-out states > shows the signed-in avatar and nickname, then only the account card and Sign out 52ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > SidebarTavroAccountMenu signed-in / signed-out states > shows the signed-out dashed avatar and Sign in to Tavro, with a Not signed in prompt and go-to-sign-in CTA 6ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > SidebarTavroAccountMenu signed-in / signed-out states > opens AI provider accounts settings from the settings menu Add account row 7ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > SidebarTavroAccountMenu signed-in / signed-out states > uses 偏好设置 and 去登录 in the Chinese locale without duplicating the trigger label 21ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > sidebar menu copy parity > keeps English and Chinese catalogs symmetric for the new menu and quota labels 12ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx > SidebarTavroAccountMenu mount stability > mounts and opens the menu without an infinite re-render loop 12ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env-capture.test.ts > configured proxy helper uses capture endpoint without overriding explicit proxy env 1ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > applies explicit settings to online Git without changing its parent or offline reads 1ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > keeps an inherited HTTPS_PROXY and does not add the Settings proxy 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > detects inherited proxy keys case-insensitively 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > unions inherited NO_PROXY entries with the Settings bypass list 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > applies the Settings proxy when nothing is inherited 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > skips socks:// and socks4:// proxies that glab cannot use 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > applies a socks5:// Settings proxy 0ms
+ ✓ |bun-shared| src/main/network/configured-proxy-child-env.test.ts > withConfiguredProxyEnv > returns the caller env unchanged when no Settings proxy is configured 0ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > routes requests through HTTP_PROXY and ALL_PROXY 20ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > resolves configured Tavro proxy settings and proxy env precedence for Node requests 0ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > discovers the macOS system proxy when the GUI process has no proxy env 2ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > discovers a pure SOCKS macOS system proxy for Node requests 0ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > preserves socks5h and merges process NO_PROXY in login shell discovery 0ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > falls back to the login shell proxy when macOS system proxy is absent 2ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > keeps loopback downloads direct even when a discovered proxy exists 2ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > prefers explicit environment proxies over discovered system proxies 1ms
+ ✓ |bun-shared| src/main/network/http-client.test.ts > node HTTP client proxy routing > uses the main client fetchProxied path when one is provided 0ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > maps fixed proxies without widening exact bypass rules or flattening PAC and scopes 1ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > discovers a pure SOCKS5 system proxy without HTTP or HTTPS proxy settings 0ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > preserves every explicit proxy spelling and empty override before reading system policy 0ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > inherits fixed proxy URLs without replacing explicit bypass-only variables 0ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > applies host policy to an agy terminal login without passing it to other commands 0ms
+ ✓ |bun-shared| src/main/network/macos-system-proxy-environment.test.ts > macOS CLI proxy policy > uses fixed system proxies with a count-only explanation for omitted bypass rules 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-auth.test.ts > each channel gets a distinct high-entropy credential and validates constant-time header 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-auth.test.ts > registry rotates credentials on restart and builds credentialed proxy URLs 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-environment.test.ts > capture NO_PROXY bypasses loopback and private LAN ranges 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-environment.test.ts > capture env replaces every proxy alias while keeping unrelated variables 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-environment.test.ts > provider launch env is overlaid with the capture endpoint and cleans inherited aliases 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-environment.test.ts > explicit launch and account proxy overrides are preserved instead of being replaced 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-proxy-environment.test.ts > capture env is untouched when capture channels are unavailable 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > bypass rules match exact hosts, wildcards, CIDR ranges, local hosts and ports 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > capture route picks settings over system and environment proxies and masks credentials 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > capture routes bypassed hosts direct and honours system proxy before environment 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > unsupported upstream schemes do not break capture routing and loopback stays direct 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > private LAN and unspecified destinations bypass the upstream proxy 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > provider routing source follows provider.app while host heuristics only label the display 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > bridge network switches native routes to the capture endpoint but never overrides delegate 0ms
+ ✓ |bun-shared| src/main/network/managed/capture-route.test.ts > treats a pure SOCKS system proxy as unsupported capture upstream instead of direct 0ms
+ ✓ |bun-shared| src/main/network/managed/connection-process-owner.test.ts > lsof and netstat owners map proxy client ports to process ids 0ms
+ ✓ |bun-shared| src/main/network/managed/connection-process-owner.test.ts > process name parsers keep only bounded executable basenames 0ms
+ ✓ |bun-shared| src/main/network/managed/connection-process-owner.test.ts > owner resolution maps proxy client ports to display names 0ms
+ ✓ |bun-shared| src/main/network/managed/connection-process-owner.test.ts > owner lookup single-flights concurrent batches and cools down repeated OS probes 0ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > capture channels record labelled direct traffic when strict protection is off without leaking secrets 35ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > capture listeners reject missing or cross-channel auth without forwarding upstream credentials 21ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > capture forwards through the configured upstream proxy and records proxy route without credentials 10ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > blocked hosts are refused in capture mode and recorded as blocked 8ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > requests addressing a local capture listener through 0.0.0.0 or :: are refused as proxy loops 7ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > provider routing uses provider semantics rather than display host heuristics 5ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > main-process global fetch capture routes authenticated non-loopback HTTP through the app endpoint 0ms
+ ✓ |bun-shared| src/main/network/managed/network-capture.test.ts > capture upstream policies expose configured proxy and unsupported system policy 8ms
+ ✓ |bun-shared| src/main/network/managed/network-policy-lan-proxy.test.ts > 私有网段与代理 > 192.168/10/172.16 判为内网 0ms
+ ✓ |bun-shared| src/main/network/managed/network-policy-lan-proxy.test.ts > 私有网段与代理 > mode=proxy 时内网网关也走代理（经代理才能到达的局域网模型服务） 0ms
+ ✓ |bun-shared| src/main/network/managed/network-policy-lan-proxy.test.ts > 私有网段与代理 > mode=auto 时内网仍然豁免，避免把局域网流量绕去系统代理 0ms
+ ✓ |bun-shared| src/main/network/managed/network-policy-lan-proxy.test.ts > 私有网段与代理 > 公网地址两种模式都走代理 0ms
+ ✓ |bun-shared| src/main/network/managed/network-policy-lan-proxy.test.ts > 私有网段与代理 > 回环地址永远不代理 0ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > concurrent downloads have independent activity and release both successful and failed routes 14ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > protected executor launch seals inherited aliases after launch overrides and deletions 0ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > blocked IPv6 destinations cannot bypass policy with an equivalent address spelling 0ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > strict protection persists only explicit IP routes and takes effect after reopening 1ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > Claude launch drops inherited proxy aliases and rejects account or project proxy overrides 4ms
+ ✓ |bun-shared| src/main/network/managed/network-protection.test.ts > auto Claude leak protection allows blank override, bypasses private LAN, and fails closed without upstream proxy 6ms
+ ✓ |bun-shared| src/main/network/managed/network-request-observer.test.ts > route metadata removes credentials and never turns a PAC fallback chain into an observed exit 0ms
+ ✓ |bun-shared| src/main/network/managed/network-request-observer.test.ts > redirects, cache hits and a retired session cannot receive another request’s delayed route 0ms
+ ✓ |bun-shared| src/main/network/managed/network-request-observer.test.ts > passive observation is bounded and cannot evict or exhaust live managed connections 1ms
+ ✓ |bun-shared| src/main/network/managed/proxy-probe-service.test.ts > validates before overwriting a saved endpoint and redacts both open and refused probes 2ms
+ ✓ |bun-shared| src/main/network/managed/proxy-probe-service.test.ts > probeConfiguredProxy structured proxy snapshot > probes the structured default server instead of the legacy URL field 6ms
+ ✓ |bun-shared| src/main/network/managed/proxy-probe-service.test.ts > probeConfiguredProxy structured proxy snapshot > reports invalid structured configs as manual probe errors 0ms
+ ✓ |bun| src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx > AgentCliUpdateCenterBody header badge > shows the up-to-date badge only when idle and not checking 14ms
+ ✓ |bun| src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx > AgentCliUpdateCenterBody header badge > hides the up-to-date badge while the app update status is checking or error 2ms
+ ✓ |bun| src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx > AgentCliUpdateCenterBody header badge > renders the changelog reopen action only when provided 3ms
+ ✓ |bun-shared| src/main/network/managed/system-network.test.ts > system sampling keeps addressed connections ahead of sockets without a remote peer 3ms
+ ✓ |bun-shared| src/main/network/proxy-session-application.test.ts > non-strict sessions use the capture proxy and register its local credentials 1ms
+ ✓ |bun-shared| src/main/network/proxy-session-application.test.ts > strict protection keeps its managed endpoint, credentials and fail-closed loopback rule 0ms
+ ✓ |bun-shared| src/main/network/proxy-session-application.test.ts > webRequest observation stays enabled unless the applied session proxy is a capture endpoint 0ms
+ ✓ |bun-shared| src/main/network/proxy-session-application.test.ts > structured proxy config applies per-protocol rules, bypass list and default credentials 0ms
+ ✓ |bun-shared| src/main/network/proxy-session-application.test.ts > Electron proxy rules convert socks5h to socks5 while credentials stay registered 0ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode inherit with URL  across startup 2ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode inherit with URL http://127.0.0.1:7890 across startup 1ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode direct with URL  across startup 1ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode direct with URL http://127.0.0.1:7890 across startup 1ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode auto with URL  across startup 2ms
+ ✓ |bun-shared| src/main/startup/main-process-ready-network.test.ts > preserves the saved Claude mode proxy with URL http://127.0.0.1:7890 across startup 1ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts > dispatchEntryTitle > extracts the authored task line from the dispatch preamble 0ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts > dispatchEntryTitle > falls back to the workspace name when only boilerplate is present 0ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-dispatch-copy.test.ts > dispatchEntrySummary > prefers assistant prose and ignores tool output previews 0ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > applies the proxy to every hop of a cross-domain redirect chain 10ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > tunnels HTTP requests through an authenticated SOCKS5 proxy 6ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > honors NO_PROXY for SOCKS5 routes 2ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > strips sensitive headers on cross-origin redirects and old Host headers on same-origin jumps 3ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > clears Host on same-origin redirects and strips credentials when the origin changes 0ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > rejects redirects when redirect mode is error 2ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > encodes IPv4-mapped IPv6 SOCKS5 targets and tolerates malformed credential escapes 1ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > rejects a TLS handshake when the underlying socket closes first 4ms
+ ✓ |bun-shared| src/main/network/node-proxy-fetch.test.ts > nodeProxyFetch > rejects promptly when a SOCKS5 proxy never answers the handshake 0ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-error-summary.test.ts > Bot error disclosure > keeps the question outside a diagnostic and preserves the verbatim log 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > lists batches newest first and covers waves 10 through 16 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > falls back to the built-in changelog for local builds without a remote release 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > keeps built-in history when remote release notes are available 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > ignores an empty remote description and keeps local batches 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > detects local builds and extracts their base version and badge 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > parses markdown release bullets into lead and text entries 0ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx > Bot dispatches > uses live dispatches without worktrees, prioritizes approvals, and ignores stale statuses after settlement 0ms
+ ✓ |bun-shared| src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx > Bot dispatches > groups dispatched sub-sessions into running, needs-you, and completed buckets 0ms
+
+ Test Files  30 passed (30)
+      Tests  148 passed (148)
+   Start at  13:34:05
+   Duration  10.90s (transform 59%, import 33%, tests 5%, environment 3%, setup 1%)
+
+     Import  |bun| 4211 modules were evaluated 19236 times · 4.57s total, 42% of tracked time
+             ~1.31s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

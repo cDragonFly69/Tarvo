@@ -1,0 +1,11 @@
+new_version=1.4.217-local.1797831507576.a01a5d07f84b
+staging_version=1.4.217-local.1797831507576.a01a5d07f84b
+staging_codesign_exit=0
+src_asar_sha=0352c1aaa6a18b825010893858741d601d849d9b2834c31def680817885a180e
+staging_asar_sha=0352c1aaa6a18b825010893858741d601d849d9b2834c31def680817885a180e
+staging_ok
+install_done
+backup_removed
+(eval):18: no matches found: /Applications/.Tavro.app.*Wave*
+no_staging_or_backup_left
+/Applications/Tavro.app

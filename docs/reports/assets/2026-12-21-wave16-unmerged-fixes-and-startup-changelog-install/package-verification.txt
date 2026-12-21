@@ -1,0 +1,19 @@
+=== codesign
+codesign_exit=0
+=== version
+1.4.217-local.1797831507576.a01a5d07f84b
+=== arch
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro: arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: arm64
+dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/MacOS/Tavro Agents: arm64
+=== rust capabilities
+109 109
+=== template
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== runtime modules
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== cloud
+https://auth.pipimoew.asia https://relay.pipimoew.asia 
+=== asar sha
+0352c1aaa6a18b825010893858741d601d849d9b2834c31def680817885a180e  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

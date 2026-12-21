@@ -1,0 +1,33 @@
+=== changed files ===
+src/main/startup/main-process-ready-network.test.ts
+src/main/startup/main-process-ready-network.ts
+src/renderer/src/app-shell/AppRootSurfaces.tsx
+src/renderer/src/components/app-rail/AppRailUpdateCenterButton.tsx
+src/renderer/src/components/bots/dispatches/BotSubsessionClosedOverlay.tsx
+src/renderer/src/components/bots/dispatches/BotSubsessionClosedPage.test.tsx
+src/renderer/src/components/bots/dispatches/subsession-closed-model.ts
+src/renderer/src/components/bots/dispatches/subsession-closed-usage.ts
+src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx
+src/renderer/src/components/maintenance/update-card/StartupChangelogCard.tsx
+src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts
+src/renderer/src/components/maintenance/update-card/startup-changelog-model.ts
+src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts
+src/renderer/src/components/maintenance/update-card/startup-changelog-policy.ts
+src/renderer/src/components/maintenance/update-card/startup-changelog-store.ts
+src/renderer/src/components/settings/general/SettingsUpdateCenterCard.tsx
+src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx
+src/renderer/src/components/sidebar/chrome/SidebarUpdateIconButton.tsx
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx
+src/renderer/src/components/status-bar/updates/UpdateCenterPanel.tsx
+src/renderer/src/components/terminal/workbench/TerminalSurface.tsx
+src/renderer/src/data/local-changelog.ts
+=== oxlint --deny-warnings ===
+oxlint_exit=0
+=== oxfmt --check ===
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 2ms on 24 files using 14 threads.
+oxfmt_exit=0
