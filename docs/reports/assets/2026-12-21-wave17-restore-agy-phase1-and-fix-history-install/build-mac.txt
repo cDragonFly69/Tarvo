@@ -1,0 +1,28 @@
+$ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run build:mac --dir --arm64 --publish never
+BUILD_EXIT=0
+--- key lines ---
+out/main/chunks/error-message-BUwtBMcN.js                                                  0.13 kB │ map:      0.37 kB
+out/main/chunks/provider-error-chain-BMPtw2T_.js                                           0.28 kB │ map:      1.24 kB
+out/main/chunks/storage-capacity-error-DGMpCQ4P.js                                         0.35 kB │ map:      1.25 kB
+out/main/chunks/ssh-host-not-served-error-BnT3vtgY.js                                      0.76 kB │ map:      1.42 kB
+out/main/chunks/sftp-stream-late-error-DihlOssr.js                                         0.97 kB │ map:      2.92 kB
+out/main/chunks/agent-conversation-copy-error-5jceH1dz.js                                131.56 kB │ map:    451.72 kB
+✓ built in 5.49s
+✓ built in 37ms
+out/renderer/assets/worktree-delete-error-display-oiXxuMst.js                                 0.27 kB
+out/renderer/assets/host-dictation-error-messages--GtfVZFu.js                                 0.70 kB
+out/renderer/assets/codex-auth-errors-CwDYT6LX.js                                             1.32 kB
+out/renderer/assets/web-runtime-client-error-BzuYoitd.js                                      1.55 kB
+out/renderer/assets/ephemeral-vm-error-copy-DKlRCgSK.js                                       6.08 kB
+✓ built in 5.29s
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[rebuild] Skipping optional Electron rebuild modules: cpu-features
+[rebuild] Forcing native rebuild for darwin-arm64.
+[rebuild] Reusing the shared node-pty build at /Users/dragonfly/Library/pnpm/store/v11/links/@/node-pty/1.1.0/856a9189a5dbee6fd1020688cc51c89eba20e8f047d74b8fb3dbcc3c1d88b8b3/node_modules/node-pty/build/tavro-napi-darwin-arm64.
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] batched signing completed in 8833ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`

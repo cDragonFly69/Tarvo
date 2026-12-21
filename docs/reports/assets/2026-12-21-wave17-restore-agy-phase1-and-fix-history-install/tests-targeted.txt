@@ -1,0 +1,300 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node-runtime| src/main/antigravity-usage/antigravity-rust-usage.test.ts > Rust Antigravity SQLite/protobuf/journal parity and lifecycle > matches frozen baseline external databases, journal scan, and snapshots through real tavro-rust 87ms
+ ✓ |node-runtime| src/main/antigravity-usage/antigravity-rust-usage.test.ts > Rust Antigravity SQLite/protobuf/journal parity and lifecycle > isolates corrupted databases, mixes cached/uncached frames across 600+ candidates, and reads WAL updates 256ms
+ ✓ |node-runtime| src/main/antigravity-usage/antigravity-rust-usage.test.ts > Rust Antigravity SQLite/protobuf/journal parity and lifecycle > rejects on aborted signal and missing Rust runtime without silent TS fallback 4ms
+ ✓ |node-runtime| src/main/antigravity-usage/antigravity-usage-reader.test.ts > t3code Antigravity local database usage reader > decodes protobuf step usage, deduplicates across roots, and round-trips cache 13ms
+ ✓ |node-runtime| src/main/antigravity-usage/antigravity-usage-incomplete-refresh.test.ts > keeps the verified usage snapshot and cache when an external scan can read only some databases 2391ms
+ ✓ |bun| src/main/antigravity/native-linux-credentials.test.ts > reads with a single lookup when secret-tool accepts the content type 2ms
+ ✓ |bun| src/main/antigravity/native-linux-credentials.test.ts > does not fall back to search on other lookup errors 1ms
+ ✓ |bun| src/main/antigravity/native-linux-credentials.test.ts > reads a KDE login that secret-tool lookup rejects for its content type 0ms
+ ✓ |bun| src/main/antigravity/native-linux-credentials.test.ts > fails generically when search prints no secret line 1ms
+ ✓ |node-runtime| src/main/antigravity-usage/store.test.ts > projects latest durable turn revisions once and keeps missing accounting null across rescans 2154ms
+ ✓ |node-runtime| src/main/antigravity-usage/store.test.ts > reuses unchanged session projections, reloads revised epochs and removes deleted sessions 31ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > auto-opens the anchored non-blocking card on every launch by default 25ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > closes on Escape without blocking the rest of the app 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > does not auto-open when policy is off, but can still be opened manually 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > only auto-opens on a newer version when policy is on-update 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > persists policy switches from the footer segmented control 7ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > shows remote release notes above the built-in batches when available 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > uses pending post-update notes when the release API is offline 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > defaults to always and round-trips all three states 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > falls back to always when stored data is invalid 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows every launch when policy is always 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > never auto-shows when policy is off 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows only on newer versions or pending notes when policy is on-update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > treats a changed local build for the same base version as an update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > skips missing or web versions 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity to the antigravity runtime 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity-cli to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps agy to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity 9ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity-cli 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity 20ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity-cli 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for agy 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity-cli 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for agy 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity-cli 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for agy 1ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 55ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 28ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > marks workspace file links, including inline code, while leaving web links plain 23ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > keeps antigravity file pills marked as file links without underline 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > keeps muted tool file targets distinct from deep-blue markdown links 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx > NativeChatToolRun > keeps tool errors in the details (live=true) 45ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx > NativeChatToolRun > keeps tool errors in the details (live=false) 9ms
+541 |     }
+542 |     /**
+543 |      * Triggered when the async task manager aborts.
+544 |      */
+545 |     onAsyncTaskManagerAbort() {
+546 |         const error = new this.#window.DOMException('The operation was aborted.', DOMExceptionNameEnum.abortError);
+                            ^
+AbortError: The operation was aborted.
+      at onAsyncTaskManagerAbort (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js:546:23)
+      at abortAll (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/async-task-manager/AsyncTaskManager.js:292:26)
+      at teardownWindow (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js:1281:22)
+      at teardown (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js:1343:10)
+      at /Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/base.Cof-UHJf.js:188:14
+      at /Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js:415:13
+      at onMessage (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js:413:33)
+
+stderr | unknown test
+[syntax-highlight] failed to load a grammar; code stays plain DOMException [NetworkError]: Failed to execute "fetch()" on "Window" with URL "http://localhost:3000/@fs/Users/dragonfly/Library/pnpm/store/v11/links/@/vscode-oniguruma/2.0.1/fe2c7648fc6fc71365994de55e8c8f0466e22c759c7f2c1906b65979794aa708/node_modules/vscode-oniguruma/release/onig.wasm": The operation was aborted.
+    at onError (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js:540:21)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorEvent (node:_http_client:23:48)
+    at socketErrorListenerInner (node:_http_client:319:42)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorNT (internal:streams/destroy:88:12)
+    at emitErrorCloseNT (internal:streams/destroy:69:14)
+    at processTicksAndRejections (native)
+
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > shows one shimmering summary header with the latest three preview rows while tools run 30ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > folds thinking into the preview chronology when thoughts precede calls 7ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > collapses the preview on completion, freezes the settled summary and stops the shimmer 369ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > stops ticking after completion and avoids a bogus 0s duration 12ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > removes the preview immediately when reduced motion is requested 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > unmounts a closing preview immediately when reduced motion turns on 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (claude) 54ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (codex) 16ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (dsh) 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (claude) 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (codex) 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (dsh) 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps Antigravity classic history settled without live animations or elapsed duplication 16ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > keeps details open when the reader expanded them during the live run 372ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > reopens the bounded fade-scrolled details when the settled summary is clicked 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > shows the three-row preview while tools run and collapses it on completion 368ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > aligns DeepSeek thought previews without the sparkle glyph 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders a thinking summary with elapsed time and a live preview 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders the DeepSeek thinking line with its live preview and neutral shimmer 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > falls back to the compact thinking label without a reasoning summary 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > removes the duplicate turn bar and bottom live line for non-Antigravity 19ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the Stopping notice while a live work run is on screen 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > hides the status bar for a normally completed turn 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the cancellation terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the superseded terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the failure terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > restores classic Antigravity tool runs and the starry live line 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.test.tsx > useNativeChatToolRunDisclosure > opens while live, auto-collapses on completion, and keeps manual toggles afterwards 12ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.test.tsx > useNativeChatToolRunDisclosure > opens a settled run when it is revealed 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.test.tsx > useNativeChatToolRunDisclosure > keeps the run open when a settle arrives with an explicit expand signal or diff reveal 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > renders all 12 runtimes simultaneously in one tree with zero cross-contamination 48ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > handles legacy/missing/alias historical sessions without crashing or reviving running calls 14ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > survives 40 rapid streaming rerenders across native runtimes without React #185 loops 67ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > groups 52 thoughts by turn without changing classic sessions or losing mixed calls 4ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > persists Google profile photos across restart without rewriting OAuth credentials 12ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > saves and selects a new Google login together, retaining the previous account after restart 4ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > does not publish a newly signed-in account if cancellation arrives during identity lookup 53ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > keeps typed Windows snapshots usable through durable actions and refresh: {"auth_method":"consumer","access_token":"fixture-access","refresh_token":"typed-grant"} 16ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > keeps typed Windows snapshots usable through durable actions and refresh: {"auth_method":"old","AUTH_METHOD":"consumer","token":{"ACCESS_TOKEN":"fixture-access","access_token":null,"refresh_token":"typed-grant"}} 9ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > preserves readable bytes when adding an account or refreshing a token exceeds the encrypted cap 51ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > persists a selected account with exact provider fields and private permissions across restart 3ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > refuses unavailable or weak encryption without changing saved bytes (available=false) 1ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > refuses unavailable or weak encryption without changing saved bytes (available=true) 1ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > keeps the selected account launchable across refreshes and a verified grant rotation 4ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > removes the selected account after agy signs in to another one, unblocking launches 1ms
+ ✓ |bun-shared| src/main/antigravity/native-account-store.test.ts > protected Antigravity account snapshots > refuses a broadly readable persisted snapshot 1ms
+ ✓ |bun-shared| src/main/antigravity-usage/journal-usage-event.test.ts > never bills context occupancy or partial request counters as completed turn consumption 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-acp-environment-sanitizer.test.ts > scrubAntigravityAcpEnvironment > drops inherited Google credentials for a Google sign-in 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-acp-environment-sanitizer.test.ts > scrubAntigravityAcpEnvironment > keeps GEMINI_API_KEY for the API key account type 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-acp-environment-sanitizer.test.ts > scrubAntigravityAcpEnvironment > keeps the ADC file and project for Agent Platform 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home-launch-env.test.ts > launches a key chat on agy with the saved key and none of agy's own sign-in selectors 13ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home-launch-env.test.ts > keeps a GEMINI_API_KEY the shell exports when no key is saved 6ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home-launch-env.test.ts > overrides antigravity auth to gemini-api-key and injects bridge env when ccSwitchRoute is bound 7ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home-launch-env.test.ts > keeps an unbound Google-account chat on the host login without CCS credentials 6ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > runs new a Google account chats on agy, in the home the method alone picks 2ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > runs new Gemini Enterprise chats on agy, in the home the method alone picks 4ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > runs new a Gemini API key chats on agy, in the home the method alone picks 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > runs new gcloud chats on agy, in the home the method alone picks 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > resumes chats Tavro's retired server started on agy, where they are 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > refuses a key chat with no key, and doesn't list for it 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > copies only the active unified file and drops both files when leaving Google 4ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > repeats the unified login copy idempotently and replaces a linked session flag 3ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > copies the unified login for concurrent chat starts sharing one home 2ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > gives a Google method agy's login file and every other method none 3ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > brings the user's ~/.gemini rules and skills to agy's layout in the home 4ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-agy-tavro-home.test.ts > removes only a model listing's own session, and only from agy's homes 3ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-route.test.ts > reads agy as signed in through a gateway without a Google login 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > uses ACP only when the CLI explicitly rejects manual login syntax 61ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > never starts another login after disclosing a challenge 116ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > keeps a challenge usable after a failed proxy check and blocks duplicate submissions 33ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > cancels preparation even when the shared runtime promise ignores abort 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > never saves a cancelled login when the CLI handles TERM by exiting successfully 30ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > reaps a login process that ignores TERM 30ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > expires authorization without publishing or saving a late successful exit 28ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > parses each output stream independently, including its final unterminated line 28ms
+stderr | src/main/antigravity/antigravity-chat-sign-in.test.ts > waits for durable account verification and keeps its failure visible
+[antigravity] agy sign-in failed: AntigravitySignInSentence [Error]: Synthetic account persistence failed.
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/antigravity/antigravity-chat-sign-in.test.ts:230:17
+    at processTicksAndRejections (native)
+
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > waits for durable account verification and keeps its failure visible 39ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > reports authorization-code exchange deadlines as network failures without saving an account 28ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > aborts account verification and ignores its late completion 29ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-sign-in.test.ts > stops on an oversized unfinished output line 31ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-user-rules.test.ts > copies ~/.gemini/GEMINI.md into the chat home, and drops the copy once it's gone 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-user-rules.test.ts > replaces a link planted at the copy instead of writing through it 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-chat-user-rules.test.ts > keeps the home's copy when the user's rules exist but can't be read 1ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > opens only Google's own sign-in link back to agy's callback page 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > writes agy one line: a code, or the callback address that carries one 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=another-flow 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw&state=hR52ZskqjDXsjURm0G6eFw 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw&code=another-code 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw&authuser=0&authuser=1 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://user:password@antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw#fragment 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw# 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=%0A&state=hR52ZskqjDXsjURm0G6eFw 0ms
+ ✓ |bun-shared| src/main/antigravity/antigravity-sign-in-url.test.ts > refuses callbacks that cannot belong unambiguously to the active flow: https://antigravity.google/oauth-callback?code=c&state=hR52ZskqjDXsjURm0G6eFw&error=access_denied 0ms
+ ✓ |bun-shared| src/main/antigravity/native-account-profiles.test.ts > Google account profile boundaries > does not treat an expired photo snapshot as an authentication failure 5ms
+ ✓ |bun-shared| src/main/antigravity/native-account-profiles.test.ts > Google account profile boundaries > accepts HTTPS profile photos without credentials and preserves missing claims 0ms
+ ✓ |bun-shared| src/main/antigravity/native-account-profiles.test.ts > Google account profile boundaries > enriches old snapshots once and keeps the photo when agy drops ID claims 1ms
+ ✓ |bun-shared| src/main/antigravity/native-account-profiles.test.ts > Google account profile boundaries > refuses another subject and exposes failure without losing the existing photo 0ms
+ ✓ |bun-shared| src/main/antigravity/native-account-profiles.test.ts > Google account profile boundaries > does not block account changes or resurrect an account after a delayed profile lookup 52ms
+ ✓ |bun-shared| src/main/antigravity/native-account-rewritten-login.test.ts > retries the same rewritten login after a temporary failure and respects subject a 5ms
+ ✓ |bun-shared| src/main/antigravity/native-account-rewritten-login.test.ts > retries the same rewritten login after a temporary failure and respects subject another-account 1ms
+ ✓ |bun-shared| src/main/antigravity/native-credential-slot.test.ts > keeps publishing the legacy slot idempotent without a session flag 1ms
+ ✓ |bun-shared| src/main/antigravity/native-credential-slot.test.ts > saves a new unified login instead of the stale keychain account and switches both ways 7ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > pauses all CSS animations and backdrop blur while the window is hidden or unfocused 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps compositor hints only on elements that are actually moving or visible 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > places the reduced-motion override after the shimmer and step-dot rules it disables 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground [data-model-trigger-marquee][data-overflow='true'] [data-model-trigger-marquee-track] { animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground [data-model-trigger-meter][data-effort-tier='max'] { animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground [data-task-step-dots] > span { animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground [data-task-working-shimmer] {
+  background: animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground .worker-dock-dot-grid > *, animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/assets/idle-animation-budget.test.ts > keeps foreground 
+.native-chat-thinking-pulse { animations smooth without stepped frames 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > lists batches newest first and covers waves 10 through 17 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > falls back to the built-in changelog for local builds without a remote release 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > keeps built-in history when remote release notes are available 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > ignores an empty remote description and keeps local batches 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > detects local builds and extracts their base version and badge 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > parses markdown release bullets into lead and text entries 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"access_token":7} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"access_token":7,"access_token":"a"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"token":{"access_token":"a"},"project_id":17,"expires_in":"x"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"id_token_email":"x","id_token":7,"access_token":7} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"project_id":"p","PROJECT_ID":"","access_token":7} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"project-id":"p","access_token":7} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: ﻿{"access_token":"a"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {}{} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"token":{},} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {/*x*/"token":{}} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: [{}] 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: 7 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: true 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"token":"\x"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback: {"unknown":01} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > rejects both typed attempts before consulting fallback:  0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"ACCESS_TOKEN":"a","access_token":null} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"toKen":{"acceſſ_token":"a"},"TOKEN":{"access_token":null,"refresh_token":"r"}} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"token":{"access_token":"a"},"token":{"access_token":"b"}} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"auth_method":"consumer","access_token":"a"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"token":{"access_token":"wrong","expiry":7},"access_token":"a"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > projects typed values while preserving original contents: {"token":{"access_token":"a"},"expiry":7,"expires_in":"bad"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":"e"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"EMAIL":"e"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":"a","EMAIL":"b"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":"e","email":null} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":"e","email":""} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: null 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":7,"email":"e"} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > applies the actual root ID-token email method: {"email":"e","name":7} 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains outer ID-token null history through the custom method, but honors an empty overwrite 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > uses raw URL base64 with CR/LF, no padding, no header/signature validation 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates "1" 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates 1e0 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates 1.5 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates 9223372036854775808 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates -9223372036854775809 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains integer errors despite later duplicates true 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:56+25:00 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:56+00:61 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28t12:34:56Z 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:56z 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:56Z
+ 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:56.Z 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-10-28T12:34:60Z 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 2026-02-29T12:34:56Z 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > retains time errors 0 0ms
+ ✓ |bun-shared| src/main/antigravity/native-windows-token-decode.test.ts > ordered Windows token decoding > separates replacement-decoded authority from a lossless string snapshot 0ms
+ ✓ |bun-shared| src/main/antigravity/windows-hook-json-post.test.ts > delivers exact split UTF-8 JSON without EOF and bounds empty or partial input 3043ms
+ ✓ |bun-shared| src/main/antigravity/windows-hook-json-post.test.ts > bounds oversized payloads, encoded bodies, absent endpoints and stalled HTTP 1635ms
+
+ Test Files  31 passed (31)
+      Tests  217 passed (217)
+   Start at  14:32:51
+   Duration  14.33s (tests 49%, import 28%, transform 20%, environment 2%, setup 1%)
+
+     Import  |bun| 5671 modules were evaluated 28598 times · 6.53s total, 48% of tracked time
+             ~2.08s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

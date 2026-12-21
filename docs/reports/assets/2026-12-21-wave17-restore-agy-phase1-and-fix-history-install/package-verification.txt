@@ -1,0 +1,19 @@
+=== codesign ===
+codesign_exit=0
+=== version ===
+1.4.217-local.1797834853482.d15c74d8d417
+=== arch ===
+arm64
+arm64
+arm64
+=== rust capabilities ===
+109 109
+=== template ===
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== runtime modules ===
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== cloud (asar-extracted) ===
+https://auth.pipimoew.asia https://relay.pipimoew.asia
+=== asar sha ===
+12f87de5f6c51094e576a5657c127cce91ea3048c850f61abe48bc18e909f4b0  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

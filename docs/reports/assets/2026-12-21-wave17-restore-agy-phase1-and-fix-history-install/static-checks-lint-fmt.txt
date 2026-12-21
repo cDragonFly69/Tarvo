@@ -1,0 +1,38 @@
+=== changed files ===
+src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx
+src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts
+src/renderer/src/components/native-chat/NativeChatSurface.tsx
+src/renderer/src/components/native-chat/antigravity/AntigravityFileIcon.tsx
+src/renderer/src/components/native-chat/antigravity/antigravity-chat-tokens.css
+src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx
+src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts
+src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx
+src/renderer/src/components/native-chat/messages/reasoning/NativeChatReasoningRow.tsx
+src/renderer/src/components/native-chat/messages/reasoning/NativeChatTurnActivityLine.tsx
+src/renderer/src/components/native-chat/messages/rows/NativeChatAssistantMessageRow.tsx
+src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
+src/renderer/src/components/native-chat/messages/rows/NativeChatTranscriptRow.tsx
+src/renderer/src/components/native-chat/tools/diffs/NativeChatDiffCard.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatClassicToolLine.tsx
+src/renderer/src/components/native-chat/tools/lines/NativeChatToolLine.tsx
+src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx
+src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx
+src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx
+src/renderer/src/components/native-chat/tools/runs/native-chat-tool-run-duration.ts
+src/renderer/src/components/native-chat/tools/runs/native-chat-tool-run-preview.ts
+src/renderer/src/components/native-chat/tools/runs/native-chat-transcript-work-runs.ts
+src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx
+src/renderer/src/components/native-chat/tools/runs/use-native-chat-tool-run-disclosure.ts
+src/renderer/src/components/native-chat/tools/runs/use-native-chat-work-run.tsx
+src/renderer/src/components/native-chat/tools/tasks/NativeChatTaskList.tsx
+src/renderer/src/data/local-changelog.ts
+src/shared/native-chat/agent-runtime.ts
+src/shared/native-chat/tools/native-chat-tool-run-header.ts
+=== oxlint --deny-warnings ===
+oxlint_exit=0
+=== oxfmt --check ===
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 3ms on 29 files using 14 threads.
+oxfmt_exit=0

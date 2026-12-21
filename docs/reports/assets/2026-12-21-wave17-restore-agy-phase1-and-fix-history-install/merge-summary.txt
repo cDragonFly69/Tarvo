@@ -1,0 +1,14 @@
+--- final HEAD: d15c74d8d417dedb1493e8eebc7ebcf08fbed63a
+--- before wave17: c056f625e670f566adc78bcc969d0e620967d02f
+--- merge commits:
+0fbc6c3aa Merge branch 'cDragonFly69/feat-restore-agy-phase1-and-fix-history' into cDragonFly69/rust-all-fixes-and-perf-integration
+--- head after merge: 0fbc6c3aae6bcadf1550a6f79ab7f6fa93890b73
+--- branch tips:
+ancestor_854651f3f=0
+ancestor_9e64b5d1e=0
+--- merge commit subjects:
+0fbc6c3aae6bcadf1550a6f79ab7f6fa93890b73 Merge branch 'cDragonFly69/feat-restore-agy-phase1-and-fix-history' into cDragonFly69/rust-all-fixes-and-perf-integration
+--- changelog commit:
+d15c74d8d417dedb1493e8eebc7ebcf08fbed63a docs: add Wave 17 local changelog entry
+--- status:
+?? docs/reports/assets/2026-12-21-wave17-restore-agy-phase1-and-fix-history-install/

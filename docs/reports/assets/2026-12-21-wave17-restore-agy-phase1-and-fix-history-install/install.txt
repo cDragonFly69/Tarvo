@@ -1,0 +1,9 @@
+new_version=1.4.217-local.1797834853482.d15c74d8d417
+staging_version=1.4.217-local.1797834853482.d15c74d8d417
+staging_codesign_exit=0
+src_asar_sha=12f87de5f6c51094e576a5657c127cce91ea3048c850f61abe48bc18e909f4b0
+staging_asar_sha=12f87de5f6c51094e576a5657c127cce91ea3048c850f61abe48bc18e909f4b0
+staging_ok
+install_done
+backup_removed
+/Applications/Tavro.app
