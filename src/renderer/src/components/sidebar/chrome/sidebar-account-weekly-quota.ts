@@ -222,10 +222,7 @@ export type SidebarQuotaBar = {
 
 export const EMPTY_SIDEBAR_QUOTA_BARS: readonly SidebarQuotaBar[] = Object.freeze([])
 
-/**
- * Trigger-row dual bars: short (5h) on top, weekly below, or monthly when the account has no
- * weekly window. Missing windows are omitted rather than rendered empty.
- */
+// Monthly limits substitute for a missing weekly window.
 export function selectSidebarQuotaBars(limits: ProviderRateLimits): readonly SidebarQuotaBar[] {
   const bars: SidebarQuotaBar[] = []
   const add = (window: SidebarQuotaBarWindow, reading: ProviderRateLimits['session']) => {

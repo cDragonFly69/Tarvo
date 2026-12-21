@@ -123,7 +123,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     )
     const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')
     expect(trigger).not.toBeNull()
-    await waitFor(() => expect(trigger?.title).toBe('c1762035794@example.com'))
+    await waitFor(() => expect(trigger?.title).toContain('c1762035794@example.com'))
 
     fireEvent.click(trigger!)
     expect(document.querySelectorAll('[data-account-provider]')).toHaveLength(1)
@@ -145,7 +145,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     )
     const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')
     expect(trigger).not.toBeNull()
-    await waitFor(() => expect(trigger?.title).toBe('claude-system@example.com'))
+    await waitFor(() => expect(trigger?.title).toContain('claude-system@example.com'))
 
     fireEvent.click(trigger!)
     expect(document.querySelectorAll('[data-account-provider]')).toHaveLength(1)

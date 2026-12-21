@@ -297,155 +297,68 @@ function renderSwitcher() {
   return { ...utils, trigger }
 }
 
-describe('SidebarAccountSwitcher minimal account row', () => {
-  it('keeps both remaining quota windows on the current account', () => {
-    mockState.current = rosterState()
-    const { trigger } = renderSwitcher()
-    expect(trigger).not.toBeNull()
-    expect(trigger.getAttribute('data-sidebar-account-fallback')).toBeNull()
-    expect(trigger.getAttribute('title')).toBe('林舟 (lin@example.com)')
-    expect(trigger.className).toContain('px-2.5 py-2')
-    expect(trigger.querySelector('[data-sidebar-account-name]')?.textContent).toBe(
-      'lin@example.com'
+describe('SidebarAccountSwitcher quota pill', () => {
+  it('summarizes both windows and opens the full account switcher from the personal row', () => {
+    mockState.current = rosterStateWith(
+      codexReading(24, 57, {
+        session: { ...quotaWindow(24, 300), resetsAt: 1_700_001_000_000 },
+        weekly: { ...quotaWindow(57, 10080), resetsAt: 1_700_400_000_000 }
+      })
     )
-    const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
-    expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual([
-      'short',
-      'weekly'
-    ])
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    const trigger = container.querySelector<HTMLButtonElement>(
+      '[data-sidebar-settings-row] [data-sidebar-account-switcher]'
+    )!
+    expect(trigger.title).toContain('Codex · 林舟 (lin@example.com)')
+    expect(trigger.title).toMatch(/76% · Resets.+\n.+43% · Resets/)
+    expect(trigger.textContent).toContain('43%')
+    const ring = trigger.querySelector('[data-sidebar-quota-ring]')!
+    expect(ring.getAttribute('width')).toBe('14')
+    expect(ring.getAttribute('height')).toBe('14')
+    expect(ring.getAttribute('viewBox')).toBe('0 0 16 16')
     expect(
-      bars.map((bar) => bar.querySelector('[data-sidebar-quota-percent]')?.textContent)
-    ).toEqual(['76%', '43%'])
-    expect(trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('76%')
-    expect(bars[0]?.getAttribute('data-sidebar-quota-tone')).toBe('normal')
-    const fillClasses = bars
-      .map((bar) => bar.querySelector('[data-sidebar-quota-fill]')?.className ?? '')
-      .join(' ')
-    expect(fillClasses).not.toMatch(/emerald|green|sky|blue/)
-
+      ring.querySelector('circle[stroke-linecap="round"]')?.getAttribute('stroke-dashoffset')
+    ).toBe('57')
     fireEvent.click(trigger)
-    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
-    expect(document.querySelector('[data-account-menu-item="pet"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="environment"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="updates"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="about"]')).toBeNull()
-    expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
+    const panel = document.querySelector('[data-sidebar-account-switch-view]')!
+    expect(panel.querySelector('[data-sidebar-account-card="codex-primary"]')).not.toBeNull()
+    expect(panel.querySelectorAll('[data-account-quota-label]')).toHaveLength(2)
+    fireEvent.click(panel.querySelector('[aria-label="Add account"]')!)
+    expect(panel.querySelector('[data-add-account-provider="codex"]')).not.toBeNull()
   })
 
-  it('turns low (1-5%) bars and percentages amber, and exhausted (0%) bars red with an empty pale track', () => {
-    mockState.current = rosterStateWith(codexReading(97, 95))
-    const low = renderSwitcher()
-    const lowBars = Array.from(low.trigger.querySelectorAll('[data-sidebar-quota-bar]'))
-    expect(lowBars.map((bar) => bar.getAttribute('data-sidebar-quota-tone'))).toEqual([
-      'low',
-      'low'
-    ])
-    expect(
-      lowBars.map((bar) => bar.querySelector('[data-sidebar-quota-percent]')?.textContent)
-    ).toEqual(['3%', '5%'])
-    for (const bar of lowBars) {
-      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).toContain(
-        'bg-status-warning'
-      )
-      expect(bar.querySelector('[data-sidebar-quota-percent]')?.className).toContain(
-        'text-status-warning-text'
-      )
-    }
-    cleanup()
-
-    mockState.current = rosterStateWith(codexReading(100, 100))
-    const exhausted = renderSwitcher()
-    const exhaustedBars = Array.from(exhausted.trigger.querySelectorAll('[data-sidebar-quota-bar]'))
-    expect(exhaustedBars.map((bar) => bar.getAttribute('data-sidebar-quota-tone'))).toEqual([
-      'exhausted',
-      'exhausted'
-    ])
-    for (const bar of exhaustedBars) {
-      expect(bar.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('0%')
-      expect(bar.querySelector('[data-sidebar-quota-percent]')?.className).toContain(
-        'text-destructive'
-      )
-      expect(bar.querySelector<HTMLElement>('[data-sidebar-quota-fill]')?.style.width).toBe('0%')
-      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).toContain('bg-destructive')
-      expect(bar.querySelector('[data-sidebar-quota-track]')?.className).toContain(
-        'bg-destructive/15'
-      )
-      expect(bar.querySelector('[data-sidebar-quota-fill]')?.className).not.toContain(
-        'bg-status-warning'
-      )
-    }
-  })
-
-  it('shows only the available window for single-window accounts and omits bars when there is no quota data', () => {
-    mockState.current = rosterStateWith(codexReading(30, null))
-    const sessionOnly = renderSwitcher()
-    expect(
-      Array.from(sessionOnly.trigger.querySelectorAll('[data-sidebar-quota-bar]')).map((bar) =>
-        bar.getAttribute('data-sidebar-quota-bar')
-      )
-    ).toEqual(['short'])
-    expect(sessionOnly.trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe(
-      '70%'
-    )
-    cleanup()
-
-    mockState.current = rosterStateWith(codexReading(null, 40))
-    const weeklyOnly = renderSwitcher()
-    expect(
-      Array.from(weeklyOnly.trigger.querySelectorAll('[data-sidebar-quota-bar]')).map((bar) =>
-        bar.getAttribute('data-sidebar-quota-bar')
-      )
-    ).toEqual(['weekly'])
-    expect(weeklyOnly.trigger.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe(
-      '60%'
-    )
-    cleanup()
-
-    mockState.current = rosterStateWith(codexReading(null, null, { status: 'idle' }))
-    const noData = renderSwitcher()
-    expect(noData.trigger.querySelector('[data-sidebar-quota-bars]')).toBeNull()
-    expect(noData.trigger.querySelector('[data-sidebar-quota-percent]')).toBeNull()
-  })
-
-  it('renders a monthly lower bar when an account only reports a monthly window', () => {
-    const monthlyOnly: ProviderRateLimits = {
-      provider: 'grok',
-      status: 'ok',
-      session: null,
-      weekly: null,
-      monthly: quotaWindow(80, 43_200),
-      updatedAt: 1,
-      error: null
-    }
-    mockState.current = rosterStateWith(monthlyOnly)
+  it.each([
+    [64, 1, '#10B981'],
+    [10, 65, '#F59E0B'],
+    [85, null, '#F59E0B'],
+    [null, 86, '#EF4444'],
+    [100, 0, '#EF4444']
+  ] as const)('colors the tighter window for usage %s / %s', (session, weekly, color) => {
+    mockState.current = rosterStateWith(codexReading(session, weekly))
     const { trigger } = renderSwitcher()
-    const bars = Array.from(trigger.querySelectorAll('[data-sidebar-quota-bar]'))
-    expect(bars.map((bar) => bar.getAttribute('data-sidebar-quota-bar'))).toEqual(['monthly'])
-    expect(bars[0]?.querySelector('[data-sidebar-quota-percent]')?.textContent).toBe('20%')
+    expect(trigger.querySelector('circle[stroke-linecap="round"]')?.getAttribute('stroke')).toBe(
+      color
+    )
   })
 
-  it('renders no account card and leaves no empty toolbar row when no account has been added', () => {
+  it('keeps the provider accessible without inventing a quota reading', () => {
+    mockState.current = rosterStateWith(codexReading(null, null, { status: 'idle' }))
+    const { trigger } = renderSwitcher()
+    expect(trigger.querySelector('[data-sidebar-quota-ring]')).toBeNull()
+    expect(trigger.title).toContain('lin@example.com')
+  })
+
+  it('leaves settings available without an empty pill when no account exists', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarToolbar />
       </TooltipProvider>
     )
     expect(container.querySelector('[data-sidebar-account-switcher]')).toBeNull()
-    const row = container.querySelector<HTMLElement>('[data-sidebar-toolbar-row]')!
-    expect(row.childElementCount).toBe(0)
-    expect(row.className).toContain('empty:hidden')
     expect(container.querySelector('[data-sidebar-settings-button]')).not.toBeNull()
-  })
-
-  it('renders the account card in the sidebar toolbar once at least one account has been added', () => {
-    mockState.current = rosterState()
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarToolbar />
-      </TooltipProvider>
-    )
-    const trigger = container.querySelector('[data-sidebar-account-switcher]')
-    expect(trigger).not.toBeNull()
-    expect(container.querySelector('[data-sidebar-toolbar-row]')?.contains(trigger!)).toBe(true)
   })
 })
