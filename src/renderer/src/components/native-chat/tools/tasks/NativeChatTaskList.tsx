@@ -228,7 +228,10 @@ export function NativeChatTaskList({
       <CollapsibleContent animation="height">
         <div
           data-antigravity-task-card={isAntigravity ? 'true' : undefined}
-          className="my-1.5 rounded-xl border border-border bg-background px-4 py-3 text-sm shadow-xs dark:bg-card"
+          className={cn(
+            'my-1.5 border border-border bg-background text-sm shadow-xs dark:bg-card',
+            isAntigravity ? 'rounded-2xl px-4 py-3.5' : 'rounded-xl px-4 py-3'
+          )}
         >
           <Checklist list={list} active={active} />
           {list.explanation ? (

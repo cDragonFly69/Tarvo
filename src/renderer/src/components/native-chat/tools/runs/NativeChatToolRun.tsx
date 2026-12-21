@@ -2,7 +2,8 @@ import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import { DeepSeekActivity, DeepSeekAnalysis } from '../../messages/reasoning/DeepSeekActivity'
 import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
-import { useNativeChatAgent } from '../../native-chat-agent-context'
+import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
+import { useIsAntigravityNativeChat, useNativeChatAgent } from '../../native-chat-agent-context'
 import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +27,6 @@ import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-
 import { nativeChatToolRunHeader } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-header'
 import { summarizeNativeChatToolRun } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 import { formatToolDuration } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
-import { pairNativeChatToolResults } from '../../../../../../shared/native-chat/tools/native-chat-tool-pairing'
 import { formatNativeChatDuration } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { nativeChatAskRunSubject } from '../../../../../../shared/native-chat/input/questions/native-chat-ask-row'
 import { NativeChatAwaitingInputRow } from '../../prompts/NativeChatAwaitingInputRow'
@@ -43,13 +43,15 @@ import {
   useNativeChatThinkingStyle
 } from '../../messages/reasoning/native-chat-thinking-style'
 import { useNativeChatToolRunDisclosure } from './use-native-chat-tool-run-disclosure'
+import {
+  nativeChatToolRunAsideCount,
+  nativeChatToolRunSegmentSeconds,
+  nativeChatToolRunTurnSeconds
+} from './native-chat-tool-run-duration'
 import { useNativeChatElapsedSeconds } from '../../conversation/turns/use-native-chat-elapsed-seconds'
 import { NativeChatWorkRunStreamedContext } from './use-native-chat-work-run'
-import {
-  NativeChatActivityPreview,
-  nativeChatActivityAsideText,
-  type NativeChatActivityPreviewEntry
-} from './NativeChatActivityPreview'
+import { NativeChatActivityPreview } from './NativeChatActivityPreview'
+import { nativeChatToolRunPreviewEntries } from './native-chat-tool-run-preview'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -61,17 +63,6 @@ export type NativeChatToolRunAsides = {
 /** Stable empty default: a fresh array literal per render breaks memoization. */
 const NO_SUBAGENT_GROUPS: NativeChatSubagentGroupBlock[] = []
 const NO_BACKGROUND_TASKS: NativeChatBackgroundTaskBlock[] = []
-
-function countAsides(asides: NativeChatToolRunAsides | undefined): number {
-  if (!asides) {
-    return 0
-  }
-  let count = asides.after.length
-  for (const list of asides.before.values()) {
-    count += list.length
-  }
-  return count
-}
 
 export function NativeChatToolRun({
   blocks,
@@ -91,11 +82,16 @@ export function NativeChatToolRun({
   runtimeContext,
   turnStartedAt,
   turnWorkedSeconds,
-  turnEndedAt
+  turnEndedAt,
+  segmentStartedAt,
+  segmentCompletedAt
 }: {
   turnStartedAt?: number | null
   turnWorkedSeconds?: number | null
   turnEndedAt?: number | null
+  /** This segment's own start/completion stamps, for independent history durations. */
+  segmentStartedAt?: number | null
+  segmentCompletedAt?: number | null
   blocks: NativeChatBlock[]
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
@@ -123,6 +119,7 @@ export function NativeChatToolRun({
   const t = useTranslate()
   const locale = useIntlLocale()
   const thinkingStyle = useNativeChatThinkingStyle()
+  const isAntigravity = useIsAntigravityNativeChat()
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
@@ -151,6 +148,9 @@ export function NativeChatToolRun({
     live,
     callCount,
     fallbackLabel: fallbackKey,
+    latestCallLabel,
+    iconName: settledHeaderIcon,
+    succeeded: runSucceeded,
     failedCallCount,
     interruptedCallCount
   } = useMemo(
@@ -158,7 +158,7 @@ export function NativeChatToolRun({
     [activeTurnIsWorking, blocks, trailing]
   )
   const runtime = agentRuntimeId(useNativeChatAgent())
-  const thoughtCount = countAsides(asides)
+  const thoughtCount = nativeChatToolRunAsideCount(asides)
   const summary = useMemo(
     () =>
       summarizeNativeChatToolRun(headerBlocks, {
@@ -167,12 +167,13 @@ export function NativeChatToolRun({
       }),
     [failedCallCount, headerBlocks, interruptedCallCount, thoughtCount]
   )
-  // WorkLog follows the reader across state changes instead of auto-opening a live tree.
+  // Classic Antigravity runs stay expanded by default; WorkLog follows the reader instead.
   const { open, setOpen } = useNativeChatToolRunDisclosure({
     disclosureId,
-    live: false,
+    live: isAntigravity && live,
     expandSignal,
-    revealedDiff
+    revealedDiff,
+    defaultOpen: isAntigravity
   })
   const viewedImages = useMemo(() => nativeChatToolRunViewedImages(headerBlocks), [headerBlocks])
   const hasAskCall = asks.length > 0
@@ -194,64 +195,37 @@ export function NativeChatToolRun({
       : formatToolDuration(durationMs, (value0) =>
           t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
         )
-  const turnIsWorking = turnWorkedSeconds == null && (activeTurnIsWorking ?? live) === true
-  const liveElapsedSeconds = useNativeChatElapsedSeconds(turnStartedAt ?? null, turnIsWorking)
+  const liveElapsedSeconds = useNativeChatElapsedSeconds(
+    segmentStartedAt ?? turnStartedAt ?? null,
+    live
+  )
   const streamedMembers = useContext(NativeChatWorkRunStreamedContext)
-  const previewEntries = useMemo(() => {
-    const { resultByCall } = pairNativeChatToolResults(headerBlocks)
-    const entries: NativeChatActivityPreviewEntry[] = []
-    let thoughtIndex = 0
-    const pushThought = (element: React.JSX.Element): void => {
-      const text = nativeChatActivityAsideText(element, streamedMembers)
-      if (text !== null) {
-        entries.push({ kind: 'thought', key: `thought:${thoughtIndex}`, text })
-      }
-      thoughtIndex += 1
-    }
-    for (const [blockIndex, block] of headerBlocks.entries()) {
-      for (const aside of asides?.before.get(block) ?? []) {
-        pushThought(aside)
-      }
-      if (isToolCallBlock(block)) {
-        const result = resultByCall.get(block)
-        entries.push({
-          kind: 'tool',
-          key: `tool:${blockIndex}:${block.callId ?? ''}`,
-          block,
-          ...(result !== undefined ? { result } : {})
-        })
-      }
-    }
-    for (const aside of asides?.after ?? []) {
-      pushThought(aside)
-    }
-    return entries.slice(-3)
-  }, [asides, headerBlocks, streamedMembers])
+  const previewEntries = useMemo(
+    () =>
+      isAntigravity ? [] : nativeChatToolRunPreviewEntries(headerBlocks, asides, streamedMembers),
+    [asides, headerBlocks, isAntigravity, streamedMembers]
+  )
   const latestThoughtText =
     previewEntries.findLast((entry) => entry.kind === 'thought')?.text ?? null
   const thinkingDetail =
     latestThoughtText ?? nativeChatThinkingLabel(thinkingStyle, live, t).replace(/\s*…\s*$/u, '')
-  const recordedTurnSeconds =
-    typeof turnWorkedSeconds === 'number' && Number.isFinite(turnWorkedSeconds)
-      ? Math.max(0, turnWorkedSeconds)
-      : turnStartedAt != null &&
-          turnEndedAt != null &&
-          Number.isFinite(turnStartedAt) &&
-          Number.isFinite(turnEndedAt) &&
-          turnEndedAt >= turnStartedAt
-        ? Math.floor((turnEndedAt - turnStartedAt) / 1000)
-        : null
-  const liveDurationLabel = turnIsWorking
-    ? formatNativeChatDuration(liveElapsedSeconds)
-    : recordedTurnSeconds != null
-      ? formatNativeChatDuration(recordedTurnSeconds)
-      : durationLabel
+  const recordedTurnSeconds = nativeChatToolRunTurnSeconds({
+    turnWorkedSeconds,
+    turnStartedAt,
+    turnEndedAt
+  })
+  const recordedSegmentSeconds = nativeChatToolRunSegmentSeconds(
+    segmentStartedAt,
+    segmentCompletedAt
+  )
+  const liveDurationLabel = live ? formatNativeChatDuration(liveElapsedSeconds) : null
   const liveLabelText = runSentence ?? (thoughtCount ? thinkingDetail : fallbackLabel)
-  const settledDuration = turnIsWorking
-    ? formatNativeChatDuration(liveElapsedSeconds)
-    : recordedTurnSeconds != null
+  const settledDuration =
+    recordedTurnSeconds != null
       ? formatNativeChatDuration(recordedTurnSeconds)
-      : durationLabel
+      : recordedSegmentSeconds != null
+        ? formatNativeChatDuration(recordedSegmentSeconds)
+        : durationLabel
   const settledTitle = settledDuration
     ? t('components.native-chat.status.workedForSummary', 'Worked for {{value0}}', {
         value0: settledDuration
@@ -280,24 +254,27 @@ export function NativeChatToolRun({
 
   const deepSeek = thinkingStyle === 'deepseek'
   const finished = deepSeek && !live && !failedCallCount && !interruptedCallCount
+  const memberList = (
+    <NativeChatToolRunMemberList
+      blocks={blocks}
+      headerBlocks={headerBlocks}
+      asides={asides}
+      previousTodoWrite={previousTodoWrite}
+      previousUpdatePlan={previousUpdatePlan}
+      revealedDiff={revealedDiff}
+      onRevealDiff={onRevealDiff}
+      disclosureId={disclosureId}
+      classic={isAntigravity}
+    />
+  )
   const memberRows = (
-    <div className="work-log-scroll-fade scrollbar-sleek">
-      <NativeChatToolRunMemberList
-        blocks={blocks}
-        headerBlocks={headerBlocks}
-        asides={asides}
-        previousTodoWrite={previousTodoWrite}
-        previousUpdatePlan={previousUpdatePlan}
-        revealedDiff={revealedDiff}
-        onRevealDiff={onRevealDiff}
-        disclosureId={disclosureId}
-        classic={false}
-      />
+    <div className={cn(isAntigravity ? 'mt-1 pl-2.5' : 'work-log-scroll-fade scrollbar-sleek')}>
+      {memberList}
     </div>
   )
   const members = (
     <NativeChatExpandable open={open && showsHeader}>
-      {finished ? <DeepSeekAnalysis>{memberRows}</DeepSeekAnalysis> : memberRows}
+      {finished && !isAntigravity ? <DeepSeekAnalysis>{memberRows}</DeepSeekAnalysis> : memberRows}
     </NativeChatExpandable>
   )
   const toggle = () => {
@@ -323,7 +300,21 @@ export function NativeChatToolRun({
           listsQuestions={false}
         />
       ) : null}
-      {!showsHeader ? null : (
+      {!showsHeader ? null : isAntigravity ? (
+        <NativeChatClassicToolRunHeader
+          isAntigravity
+          live={live}
+          open={open}
+          onToggle={toggle}
+          settledHeaderIcon={settledHeaderIcon}
+          title={runSentence ?? fallbackLabel}
+          latestCallLabel={latestCallLabel}
+          failedCallCount={failedCallCount}
+          interruptedCallCount={interruptedCallCount}
+          runSucceeded={runSucceeded}
+          headerBlocks={headerBlocks}
+        />
+      ) : (
         <div className="flex min-w-0 flex-1 flex-col text-chat-foreground-faint" data-work-log="">
           <div className={cn('flex items-center gap-1', finished && 'w-fit max-w-full')}>
             <WorkLogButton
@@ -333,10 +324,10 @@ export function NativeChatToolRun({
               data-native-chat-tool-run-state={live ? 'live' : 'settled'}
               data-native-chat-activity-summary=""
               icon={
-                deepSeek ? undefined : usesPhasedActivityIcon && (live || thoughtCount > 0) ? (
-                  <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live={live} />
-                ) : live ? (
-                  thoughtCount ? (
+                deepSeek ? undefined : live ? (
+                  usesPhasedActivityIcon ? (
+                    <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live />
+                  ) : thoughtCount ? (
                     <ThinkingIcon agentStyle={thinkingStyle} />
                   ) : (
                     <Wrench aria-hidden strokeWidth={1.7} className="size-4.5" />
@@ -350,7 +341,9 @@ export function NativeChatToolRun({
                     seconds={
                       live
                         ? liveElapsedSeconds
-                        : (recordedTurnSeconds ?? (durationMs == null ? null : durationMs / 1000))
+                        : (recordedTurnSeconds ??
+                          recordedSegmentSeconds ??
+                          (durationMs == null ? null : durationMs / 1000))
                     }
                     activity={live && callCount ? (runSentence ?? fallbackLabel) : undefined}
                   />
@@ -402,7 +395,7 @@ export function NativeChatToolRun({
         runtimeContext={runtimeContext}
         className="mb-0 mt-1"
       />
-      <WorkLogList>{members}</WorkLogList>
+      {isAntigravity ? members : <WorkLogList>{members}</WorkLogList>}
     </div>
   )
 }
