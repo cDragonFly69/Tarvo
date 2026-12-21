@@ -25182,7 +25182,9 @@
       "weekly": "每周限额",
       "monthly": "每月限额",
       "today": "{{time}} 重置",
-      "dated": "{{time}} 重置"
+      "dated": "{{time}} 重置",
+      "pin": "固定在左下角",
+      "unpin": "取消固定"
     },
     "worktreeCardsIntroNotice": {
       "title": "试试新卡片",

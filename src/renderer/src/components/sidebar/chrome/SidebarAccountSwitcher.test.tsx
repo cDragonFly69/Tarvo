@@ -26,7 +26,12 @@ vi.mock('./use-sidebar-account-switcher', () => ({
 }))
 
 import SidebarToolbar from './SidebarToolbar'
-import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
+import {
+  HOVER_CLOSE_DELAY_MS,
+  HOVER_OPEN_DELAY_MS,
+  SidebarAccountSwitcher
+} from './SidebarAccountSwitcher'
+import { PIN_QUOTA_SUMMARY_STORAGE_KEY } from './sidebar-quota-pin-storage'
 
 function baseState(): Record<string, unknown> {
   return {
@@ -80,11 +85,14 @@ function rosterState(): Record<string, unknown> {
 
 beforeEach(() => {
   Object.assign(window, { api: { preflight: {} } })
+  window.localStorage.removeItem(PIN_QUOTA_SUMMARY_STORAGE_KEY)
   mockState.current = baseState()
 })
 
 afterEach(async () => {
   cleanup()
+  vi.useRealTimers()
+  window.localStorage.removeItem(PIN_QUOTA_SUMMARY_STORAGE_KEY)
   mockState.current = null
   await setRendererUiLanguage('en')
   useAppStore.setState(useAppStore.getInitialState(), true)
@@ -360,5 +368,224 @@ describe('SidebarAccountSwitcher quota pill', () => {
     )
     expect(container.querySelector('[data-sidebar-account-switcher]')).toBeNull()
     expect(container.querySelector('[data-sidebar-settings-button]')).not.toBeNull()
+  })
+})
+
+describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
+  it('opens the L1 summary card after 180ms hover, keeps it open on hover-bridge, and closes 220ms after leaving', () => {
+    vi.useFakeTimers()
+    mockState.current = rosterStateWith(
+      codexReading(61, 38, {
+        session: { ...quotaWindow(61, 300), resetsAt: 1_700_001_000_000 },
+        weekly: { ...quotaWindow(38, 10080), resetsAt: 1_700_400_000_000 }
+      })
+    )
+    const { trigger } = renderSwitcher()
+
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS - 20)
+    })
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).toBeNull()
+
+    act(() => {
+      vi.advanceTimersByTime(20)
+    })
+    const popover = document.querySelector<HTMLElement>('[data-sidebar-quota-popover]')!
+    expect(popover).not.toBeNull()
+    expect(popover.getAttribute('data-sidebar-quota-popover-mode')).toBe('summary')
+    expect(document.querySelectorAll('[data-sidebar-quota-popover]')).toHaveLength(1)
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).toBeNull()
+    expect(document.querySelector('[data-sidebar-account-name]')?.textContent).toBe(
+      'lin@example.com'
+    )
+    expect(document.querySelectorAll('[data-sidebar-quota-bar]')).toHaveLength(2)
+
+    // Leave pill and enter summary card within the 220ms hover-bridge window -> stays open.
+    fireEvent.mouseLeave(trigger)
+    act(() => {
+      vi.advanceTimersByTime(100)
+    })
+    fireEvent.mouseEnter(popover)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS + 50)
+    })
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).not.toBeNull()
+
+    // Leave summary card -> closes after 220ms.
+    fireEvent.mouseLeave(popover)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY_MS - 20)
+    })
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).not.toBeNull()
+    act(() => {
+      vi.advanceTimersByTime(20)
+    })
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+  })
+
+  it('transitions in-place from L1 summary card to L2 full switcher without dual popovers', () => {
+    vi.useFakeTimers()
+    mockState.current = rosterStateWith(codexReading(24, 57))
+    const { trigger } = renderSwitcher()
+
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
+    })
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).not.toBeNull()
+
+    const switchBtn = document.querySelector<HTMLButtonElement>(
+      '[data-sidebar-quota-summary-switch]'
+    )!
+    expect(switchBtn.textContent).toContain('(1)')
+    fireEvent.click(switchBtn)
+
+    expect(document.querySelectorAll('[data-sidebar-quota-popover]')).toHaveLength(1)
+    expect(
+      document
+        .querySelector('[data-sidebar-quota-popover]')
+        ?.getAttribute('data-sidebar-quota-popover-mode')
+    ).toBe('switcher')
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).toBeNull()
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+  })
+
+  it('opens L2 directly on micro-pill click from closed or summary state and closes on Escape or re-click', () => {
+    vi.useFakeTimers()
+    mockState.current = rosterStateWith(codexReading(24, 57))
+    const { trigger } = renderSwitcher()
+
+    // Click from closed -> L2 switcher opens.
+    fireEvent.click(trigger)
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+
+    // Escape closes L2.
+    fireEvent.keyDown(document.querySelector('[data-sidebar-quota-popover]')!, { key: 'Escape' })
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+
+    // Hover to L1, then click pill -> upgrades directly to L2 (does not close).
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
+    })
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).not.toBeNull()
+    fireEvent.click(trigger)
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-quota-summary-card]')).toBeNull()
+
+    // Clicking pill again while L2 is open closes it.
+    fireEvent.click(trigger)
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+  })
+
+  it('pins L1 inline above the Seraph row, suppresses hover popover while pinned, and unpins cleanly', () => {
+    vi.useFakeTimers()
+    mockState.current = rosterStateWith(codexReading(24, 57))
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
+    const settingsBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sidebar-settings-button]'
+    )!
+    expect(trigger.className).toContain('shrink-0')
+    expect(settingsBtn.className).toContain('shrink-0')
+
+    // Open L1 via hover and click pin.
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
+    })
+    const pinButton = document.querySelector<HTMLButtonElement>('[data-sidebar-quota-pin-button]')!
+    expect(pinButton.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(pinButton)
+
+    // Floating popover closes; inline pinned card renders in slot above settings row.
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+    const pinnedSlot = container.querySelector('[data-sidebar-pinned-quota-slot]')!
+    const pinnedCard = pinnedSlot.querySelector('[data-sidebar-quota-summary-card]')!
+    expect(pinnedCard).not.toBeNull()
+    expect(pinnedCard.getAttribute('data-sidebar-quota-summary-variant')).toBe('pinned')
+    expect(window.localStorage.getItem(PIN_QUOTA_SUMMARY_STORAGE_KEY)).toBe('1')
+
+    // Hovering micro-pill while pinned does NOT open duplicate floating L1 popover.
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS + 100)
+    })
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+
+    // Clicking Switch Account inside pinned card still opens L2 full switcher.
+    fireEvent.click(pinnedCard.querySelector('[data-sidebar-quota-summary-switch]')!)
+    expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
+    fireEvent.click(trigger)
+    expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
+
+    // Clicking pin button again unpins and collapses the inline card.
+    const unpinButton = pinnedCard.querySelector<HTMLButtonElement>(
+      '[data-sidebar-quota-pin-button]'
+    )!
+    expect(unpinButton.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(unpinButton)
+    expect(pinnedSlot.querySelector('[data-sidebar-quota-summary-card]')).toBeNull()
+    expect(window.localStorage.getItem(PIN_QUOTA_SUMMARY_STORAGE_KEY)).toBeNull()
+  })
+
+  it('renders multi-bucket windows such as Antigravity pools inside the L1 summary card', () => {
+    vi.useFakeTimers()
+    const antigravityReading: ProviderRateLimits = {
+      provider: 'antigravity',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      buckets: [
+        {
+          name: 'Gemini 3 Pro 5h',
+          usedPercent: 20,
+          windowMinutes: 300,
+          resetsAt: 1_700_003_600_000,
+          resetDescription: null
+        },
+        {
+          name: 'Claude / GPT 5h',
+          usedPercent: 45,
+          windowMinutes: 300,
+          resetsAt: 1_700_007_200_000,
+          resetDescription: null
+        }
+      ],
+      updatedAt: 1,
+      error: null
+    }
+    const account = {
+      id: 'agy-1',
+      label: 'dev@example.com',
+      isActive: true,
+      canSwitch: true,
+      rateLimits: antigravityReading
+    }
+    mockState.current = {
+      ...baseState(),
+      hasAccounts: true,
+      providers: [antigravityReading],
+      activeProvider: 'antigravity',
+      accountsByProvider: { antigravity: [account] },
+      currentAccount: account
+    }
+
+    const { trigger } = renderSwitcher()
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
+    })
+    const card = document.querySelector('[data-sidebar-quota-summary-card]')!
+    expect(card).not.toBeNull()
+    expect(card.textContent).toContain('Claude / GPT')
+    expect(card.textContent).toContain('55%')
+    expect(card.textContent).toContain('80%')
   })
 })
