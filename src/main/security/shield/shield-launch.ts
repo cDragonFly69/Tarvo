@@ -1,6 +1,6 @@
 import type { ShieldAccountRoute, ShieldLaunch, ShieldPolicy } from './shield-types'
 import { TavroShieldBlockedError } from './shield-types'
-import { prepareShieldPolicy, validShieldBinding } from './shield-policy'
+import { validShieldBinding } from './shield-policy'
 import { shieldContext } from './shield-context'
 import { assertProxyReadyForLaunch } from './shield-kill-switch'
 import { probeShieldExit } from './shield-exit-probe'
@@ -30,13 +30,14 @@ export type ShieldRequest = {
   policy: ShieldPolicy
   provider: ShieldLaunch['provider']
   route?: ShieldAccountRoute
+  forceRefresh?: boolean
 }
 export async function withShieldLaunch<T>(
-  { policy: input, provider, route }: ShieldRequest,
+  { policy: input, provider, route, forceRefresh }: ShieldRequest,
   listen: (upstream: string, run: (endpoint: string) => Promise<T>) => Promise<T>,
   run: () => Promise<T>
 ): Promise<T> {
-  const policy = await prepareShieldPolicy(input)
+  const policy = structuredClone(input)
   if (!policy.killSwitchEnabled && !policy.driftGuardEnabled && !route) {
     return policy.tier === 'standard' ? run() : shieldContext.run({ policy, provider }, run)
   }
@@ -46,7 +47,24 @@ export async function withShieldLaunch<T>(
   const { upstream, binding } = resolveShieldRoute(route)
   await assertProxyReadyForLaunch(upstream)
   if (policy.driftGuardEnabled) {
-    const result = await probeShieldExit(upstream, binding?.lastExit)
+    const result = await probeShieldExit(upstream, binding?.lastExit, {
+      accountId: route.accountId,
+      nodeId: binding?.proxyNodeId,
+      provider,
+      forceRefresh
+    })
+    if (result.dns.status !== 'ok') {
+      throw new TavroShieldBlockedError(
+        'SHIELD_DNS_LEAK',
+        `DNS 防泄漏检查未通过。${result.dns.summary}`
+      )
+    }
+    if (result.ipv6.status !== 'ok') {
+      throw new TavroShieldBlockedError(
+        'SHIELD_IPV6_LEAK',
+        `IPv6 防泄漏检查未通过。${result.ipv6.summary}`
+      )
+    }
     if (!result.ok) {
       throw new TavroShieldBlockedError(result.code)
     }

@@ -1,8 +1,5 @@
-import { realpath } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { isAbsolute } from 'node:path'
 import { z } from 'zod'
-import type { ShieldPolicy, ShieldLaunch } from './shield-types'
+import type { ShieldLaunch } from './shield-types'
 export function validShieldBinding(value: unknown) {
   return z
     .strictObject({
@@ -23,21 +20,13 @@ export function validShieldBinding(value: unknown) {
     .safeParse(value).success
 }
 
-export async function prepareShieldPolicy(input: ShieldPolicy): Promise<ShieldPolicy> {
-  const policy = { ...input }
-  if (policy.tier !== 'privacy-shield') {
-    return policy
-  }
-  const paths = [...policy.allowedWorkspacePaths, tmpdir()]
-  if (!paths.every((path) => isAbsolute(path))) {
-    throw new Error('Expected absolute Shield workspace paths')
-  }
-  return {
-    ...policy,
-    allowedWorkspacePaths: await Promise.all(paths.map((path) => realpath(path)))
-  }
-}
 export const SENSITIVE_HOME_PATHS = [
+  '.netrc',
+  '.npmrc',
+  '.docker',
+  '.pypirc',
+  '.git-credentials',
+  '.config/gh',
   '.ssh',
   '.aws',
   '.kube',

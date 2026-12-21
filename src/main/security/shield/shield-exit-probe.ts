@@ -1,3 +1,4 @@
+import { TavroShieldBlockedError } from './shield-types'
 import { isIP } from 'node:net'
 import { createHash } from 'node:crypto'
 import { nodeProxyFetch } from '../../network/node-proxy-fetch'
@@ -8,7 +9,16 @@ import type {
 } from '../../../shared/agent-accounts/managed-account-types'
 const CACHE_MS = 60000
 const TIMEOUT_MS = 1500
-const cache = new Map<string, { until: number; exit: ShieldExitSnapshot }>()
+type ProbeOptions = {
+  provider?: string
+  accountId?: string
+  nodeId?: string
+  forceRefresh?: boolean
+}
+const cache = new Map<
+  string,
+  { until: number; endpoint: string; exit: Promise<ShieldExitSnapshot> }
+>()
 export function checkExitDrift(
   previous: ShieldExitSnapshot | undefined,
   current: ShieldExitSnapshot
@@ -23,12 +33,7 @@ export function trustShieldExit(
 ): ShieldBinding {
   return { ...binding, lastExit: { ...lastExit } }
 }
-async function readExit(proxy: string) {
-  const key = createHash('sha256').update(proxy).digest('hex')
-  const cached = cache.get(key)
-  if (cached && cached.until > Date.now()) {
-    return { ...cached.exit }
-  }
+async function fetchExit(proxy: string): Promise<ShieldExitSnapshot> {
   const response = await nodeProxyFetch(
     'https://ipapi.co/json/',
     { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' },
@@ -49,16 +54,45 @@ async function readExit(proxy: string) {
   ) {
     throw new Error('Invalid Shield exit')
   }
-  const exit: ShieldExitSnapshot = { ip, country, asn, org }
+  return { ip, country, asn, org }
+}
+async function readExit(proxy: string, options: ProbeOptions) {
+  const key = JSON.stringify([options.provider, options.accountId])
+  const endpoint = createHash('sha256')
+    .update(JSON.stringify([options.nodeId, proxy]))
+    .digest('hex')
   for (const [id, item] of cache) {
     if (item.until <= Date.now()) {
       cache.delete(id)
     }
   }
-  cache.set(key, { until: Date.now() + CACHE_MS, exit })
-  return { ...exit }
+  const cached = cache.get(key)
+  if (!options.forceRefresh && cached?.endpoint === endpoint) {
+    return { ...(await cached.exit) }
+  }
+  const exit = fetchExit(proxy)
+  cache.set(key, { until: Date.now() + CACHE_MS, endpoint, exit })
+  try {
+    return { ...(await exit) }
+  } catch (error) {
+    if (cache.get(key)?.exit === exit) {
+      cache.delete(key)
+    }
+    throw error
+  }
 }
-export async function probeShieldExit(proxy: string, previous?: ShieldExitSnapshot) {
-  const [exit, dns] = await Promise.all([readExit(proxy), checkSystemDns()])
-  return { ...checkExitDrift(previous, exit), dns, ipv6: checkGlobalIpv6() }
+export async function probeShieldExit(
+  proxy: string,
+  previous?: ShieldExitSnapshot,
+  options: ProbeOptions = {}
+) {
+  try {
+    const [exit, dns] = await Promise.all([readExit(proxy, options), checkSystemDns()])
+    return { ...checkExitDrift(previous, exit), dns, ipv6: checkGlobalIpv6() }
+  } catch {
+    throw new TavroShieldBlockedError(
+      'SHIELD_EXIT_PROBE_FAILED',
+      '无法验证代理出口，请检查代理连接与出口探测服务。'
+    )
+  }
 }

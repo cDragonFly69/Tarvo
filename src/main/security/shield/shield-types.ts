@@ -6,6 +6,7 @@ export type ShieldPolicy = {
   driftGuardEnabled: boolean
   allowedWorkspacePaths: readonly string[]
   allowedLoopbackPorts: readonly number[]
+  allowedUnixSocketPaths?: readonly string[]
 }
 export type ShieldAccountRoute = {
   accountId: string
@@ -23,9 +24,13 @@ export class TavroShieldBlockedError extends Error {
       | 'SHIELD_PROXY_UNREACHABLE'
       | 'SHIELD_NO_PROXY_CONFIGURED'
       | 'SHIELD_EXIT_DRIFT'
-      | 'SHIELD_PLATFORM_UNSUPPORTED'
+      | 'SHIELD_DNS_LEAK'
+      | 'SHIELD_IPV6_LEAK'
+      | 'SHIELD_EXIT_PROBE_FAILED'
+      | 'SHIELD_PLATFORM_UNSUPPORTED',
+    reason?: string
   ) {
-    super(code)
+    super(reason ?? code)
     this.name = 'TavroShieldBlockedError'
   }
 }

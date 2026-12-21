@@ -1,19 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer, type Server } from 'node:net'
 import { once } from 'node:events'
-import { seatbeltProfile, wrapSpawnWithShield } from './shield-seatbelt-profile'
-import { assertProxyReadyForLaunch } from './shield-kill-switch'
-import { checkExitDrift, trustShieldExit } from './shield-exit-probe'
-import { spawnManagedProviderProcess } from '../../provider-process/managed-provider-process'
-import { NetworkService } from '../../network/managed/network-service'
-import { shieldContext } from './shield-context'
-import { parseStructuredProxyConfig } from '../../../shared/network/structured-proxy-storage'
-import type { ShieldPolicy } from './shield-types'
-import { connectNetworkTarget } from '../../network/managed/network-transport'
+import { seatbeltProfile, wrapSpawnWithShield } from '../shield-seatbelt-profile'
+import { assertProxyReadyForLaunch } from '../shield-kill-switch'
+import { checkExitDrift, trustShieldExit } from '../shield-exit-probe'
+import { spawnManagedProviderProcess } from '../../../provider-process/managed-provider-process'
+import { NetworkService } from '../../../network/managed/network-service'
+import { shieldContext } from '../shield-context'
+import { parseStructuredProxyConfig } from '../../../../shared/network/structured-proxy-storage'
+import type { ShieldPolicy } from '../shield-types'
+import { connectNetworkTarget } from '../../../network/managed/network-transport'
 
 const policy: ShieldPolicy = {
   tier: 'privacy-shield',
@@ -59,19 +59,74 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
       mkdirSync(join(root, '.ssh'))
       const secret = join(root, '.ssh', 'test')
       writeFileSync(secret, 'private')
-      const profile = seatbeltProfile({ ...policy, allowedWorkspacePaths: [root] }, root)
+      writeFileSync(join(root, '.netrc'), 'private')
+      writeFileSync(join(root, 'actual-token'), 'private')
+      symlinkSync('actual-token', join(root, '.npmrc'))
+      symlinkSync('.ssh', join(root, 'alias'))
+      symlinkSync(root, join(root, 'home'))
+      const profile = seatbeltProfile(
+        { ...policy, allowedWorkspacePaths: [join(root, 'home')] },
+        join(root, 'home')
+      )
       const run = (script: string) =>
         spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh', '-c', script], {
           cwd: root,
           encoding: 'utf8'
         })
       expect(run('echo ok > allowed && cat allowed').stdout).toBe('ok\n')
-      for (const command of ['cat .ssh/test', 'echo fail > .ssh/test']) {
+      writeFileSync(join(root, '.git-credentials'), 'private')
+      for (const command of [
+        'cat .ssh/test',
+        'echo fail > .ssh/test',
+        'cat alias/test',
+        'cat .netrc',
+        'cat .git-credentials',
+        'cat .npmrc',
+        'cat actual-token',
+        'echo fail > .netrc',
+        'echo fail > actual-token'
+      ]) {
         const result = run(command)
         expect(result.status).not.toBe(0)
         expect(result.stderr).toMatch(/Operation not permitted|EPERM/)
       }
     } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+  it('permits only designated IPC sockets, refusing system DNS even when listed', async () => {
+    const root = mkdtempSync('/tmp/shield-')
+    const allowed = join(root, 'allowed')
+    const other = join(root, 'other')
+    const dns = '/var/run/mDNSResponder'
+    const alias = join(root, 'alias')
+    symlinkSync(other, alias)
+    const servers = [allowed, other].map((path) => createServer((s) => s.end()).listen(path))
+    try {
+      await Promise.all(servers.map((server) => once(server, 'listening')))
+      const profile = seatbeltProfile({ ...policy, allowedUnixSocketPaths: [allowed, dns, alias] })
+      const run = (path: string) =>
+        spawnSync(
+          '/usr/bin/sandbox-exec',
+          [
+            '-p',
+            profile,
+            process.execPath,
+            '-e',
+            "require('node:net').connect(process.argv[1],()=>process.exit(0))",
+            path
+          ],
+          { encoding: 'utf8', timeout: 2000 }
+        )
+      const result = run(allowed)
+      expect(result.status, result.stderr).toBe(0)
+      for (const path of [other, alias, dns, '/private/var/run/mDNSResponder']) {
+        const attempt = run(path)
+        expect(attempt.status).not.toBe(0)
+        expect(attempt.stderr).toMatch(/EPERM|EACCES/)
+      }
+    } finally {
+      servers.forEach((server) => server.close())
       rmSync(root, { recursive: true, force: true })
     }
   })

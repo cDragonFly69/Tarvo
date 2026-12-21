@@ -25,6 +25,7 @@ function decodeLaunch(value: string): ShieldLaunch {
         killSwitchEnabled: z.boolean(),
         driftGuardEnabled: z.boolean(),
         allowedWorkspacePaths: z.array(z.string()),
+        allowedUnixSocketPaths: z.array(z.string()).optional(),
         allowedLoopbackPorts: z.array(z.number().int().min(1).max(65535))
       })
     })
