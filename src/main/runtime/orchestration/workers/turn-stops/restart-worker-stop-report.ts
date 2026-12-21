@@ -9,6 +9,7 @@ import type {
   StructuredAgentSessionRestartResume
 } from '../../../../native-chat/agent-session-wire/recovery/structured-agent-session-restart-resume-contract'
 import { chatWorkerDispatches } from './chat-worker-error-escalation'
+import { settleExitedChatWorker } from './chat-worker-provider-death'
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 import { observeWorker, reconsiderWorkerRest } from './worker-presence-report'
 import {
@@ -76,7 +77,13 @@ async function reportCutChat(
     : undefined
   // Any turn or rest observed since the offers were read supersedes the cut.
   const now = readWorkerPresence(deps.db, dispatchId)
-  if (!cut || !worker || now?.generation !== seen) {
+  if (now?.generation !== seen) {
+    return
+  }
+  if (!cut || !worker) {
+    if (!cut && !offered.has(sessionId)) {
+      settleExitedChatWorker(deps.db, dispatchId)
+    }
     return
   }
   const lastOutput = chats.lastOutput(sessionId)
@@ -114,19 +121,20 @@ function observeCutWorkerGone(
   gone: { from: string; cause: string; lastOutput: string | undefined }
 ): void {
   const fence = `cut:${sessionId}:${cut.turnId}`
+  const uncertain = cut.exitUnproven || cut.continuationUnconfirmed
   observeWorker(
     deps.db,
     target,
     {
       presence: 'gone',
+      settle: () => (uncertain ? undefined : settleExitedChatWorker(deps.db, target.dispatch.id)),
       fence,
       legacyStopKey: fence,
       // An agent a crash may have left running, or that may have taken its continuation, is not known
       // to have exited, and mail could start a second one beside it.
-      gone:
-        cut.exitUnproven || cut.continuationUnconfirmed
-          ? { ...gone, reason: 'lost', cause: `${gone.cause}; its agent may still be running` }
-          : { ...gone, reason: 'exited', restartsOnMail: true }
+      gone: uncertain
+        ? { ...gone, reason: 'lost', cause: `${gone.cause}; its agent may still be running` }
+        : { ...gone, reason: 'exited', restartsOnMail: true }
     },
     deps.reportDeps
   )
@@ -216,7 +224,21 @@ export async function reportWorkerStopsAcrossRestart(
       }
       continue
     }
-    for (const cut of cutsByRoot.get(sessionId) ?? []) {
+    const cuts = cutsByRoot.get(sessionId) ?? []
+    if (
+      chats &&
+      awaitingDecision &&
+      !awaitingDecision.has(sessionId) &&
+      cuts.length === 0 &&
+      state === 'ready'
+    ) {
+      visit(dispatchId, () => {
+        if (readWorkerPresence(db, dispatchId)?.generation === seen.get(dispatchId)) {
+          settleExitedChatWorker(db, dispatchId)
+        }
+      })
+    }
+    for (const cut of cuts) {
       if (chats && offered) {
         visit(dispatchId, () =>
           reportCutChat(deps, chats, dispatchId, cut, sessionId, offered, seen.get(dispatchId))

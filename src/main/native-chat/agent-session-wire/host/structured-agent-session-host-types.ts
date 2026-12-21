@@ -234,8 +234,8 @@ export type StructuredAgentSessionHostDeps = {
   /** Where every failure the host carries on past is reported. Required: a host without one would
    *  drop exactly the failures nobody sees in the UI. */
   logger: StructuredAgentSessionLogger
-  onRequestFailure?: (failure: StructuredAgentSessionRequestFailure) => void
-  /** A provider died on its own with no running or failed request to carry the news. */
+  onRequestFailure?: (failure: StructuredAgentSessionRequestFailure) => void | Promise<void>
+  /** The provider exited and lease settlement finished, after any failed request's report. */
   onIdleProviderDeath?: (death: StructuredAgentSessionIdleDeath) => void
   /** Every committed journal batch, after request-failure observation; must not throw. */
   observeCommittedRows?: (

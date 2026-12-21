@@ -80,7 +80,11 @@ export function workerBucket(
   itemNeedsOwner: boolean
 ): BotDispatchBucket {
   const state = worker?.worker?.state
-  if (worker?.worker?.handover || (state && state !== 'working')) {
+  if (
+    worker?.worker?.handover ||
+    worker?.worker?.liveness === 'exited' ||
+    (state && state !== 'working')
+  ) {
     return 'completed'
   }
   if (

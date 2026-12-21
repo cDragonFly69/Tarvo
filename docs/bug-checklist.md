@@ -1225,3 +1225,12 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 新增智能体别名必须同步登记到 `agent-runtime.ts` 的 `launchers`，并保持 `NativeChatSurface` 归一化后的 `data-native-chat-agent` 与 `antigravity-chat-tokens.css` 的 `:is([data-native-chat-agent='antigravity'], [data-native-chat-agent='antigravity-cli'])` 匹配。
   - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。
+
+### BUG-062：已退出的聊天 Worker 长期占用 active 句柄和侧边栏「进行中」计数
+
+重启中断或提供商进程退出后，未发送 `worker_done` 的受监督聊天可能仍显示 `ready / in_progress / active`。旧的工作状态也会让 Bot 侧边栏继续计数。
+
+- **根因**　终端退出已有结算逻辑，聊天退出只发通知。失败请求会抑制空闲退出通知，恢复扫描又会跳过没有本轮中断记录的旧句柄。工作区和聊天列表还可能读到残留的 `working`。
+- **修复**　恢复和运行时共用退出结算，核对本机当前会话、退出证据、资源归属和续跑状态。复用 `failDispatch` 使 Worker 进入 `failed`、句柄进入 `reclaimable`，保留聊天和后续发信能力。工作区清除退出后的工作状态，聊天树、活动及派发列表以退出判定为准。
+- **回归测试**　覆盖有无中断记录的恢复、提供商拒绝后退出、旧代通知、正常存活、启动续跑、用户保留、发信重启，以及退出与存活混合时的计数。见[交付报告](reports/2026-12-21-fix-zombie-exited-worker-handle.md)。
+- **重构注意事项**　错误文案或失联不能证明退出。保留进程代次和事务内归属校验，避免关闭可续跑会话或删除历史。计数使用稳定状态投影，禁止在订阅选择器中创建派生引用。

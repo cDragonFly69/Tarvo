@@ -104,13 +104,12 @@ describe('BotItemWorkers', () => {
   })
 
   it('allows stopping a live record even when the link snapshot already settled', () => {
-    const { container } = renderWorkers(
+    renderWorkers(
       link('completed', START + 5 * 60_000),
-      record({ state: 'working', settledAt: null })
+      record({ state: 'working', liveness: 'live', settledAt: null })
     )
     expect(screen.getByRole('button', { name: /Stop/ })).toBeTruthy()
     expect(screen.queryByText('5 min')).toBeNull()
-    expect(container.textContent).not.toContain('5 min')
   })
 
   it('stops timing and hiding stop when the live record is unreachable', () => {
@@ -127,9 +126,10 @@ describe('botItemWorkerRow live record', () => {
   const itemLink = link('working', null)
 
   it('derives the tree state from the record', () => {
-    expect(botItemWorkerRow(itemLink, record({ state: 'working', settledAt: null })).state).toBe(
-      'running'
-    )
+    expect(
+      botItemWorkerRow(itemLink, record({ state: 'working', liveness: 'live', settledAt: null }))
+        .state
+    ).toBe('running')
     expect(botItemWorkerRow(itemLink, record({ state: 'completed' })).state).toBe('done')
     expect(botItemWorkerRow(itemLink, record({ state: 'failed' })).state).toBe('failed')
     expect(botItemWorkerRow(itemLink, record({ state: 'stopped' })).state).toBe('done')

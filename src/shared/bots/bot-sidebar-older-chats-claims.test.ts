@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { OrchestrationSessionWorker } from '../orchestration-session-workers'
 import type { BotChatTreeRead } from './bot-chat-tree'
+import { chatRunningCount } from './bot-chat-tree'
 import {
   buildBotChatTree,
   type BotChatFacts,
@@ -74,6 +75,31 @@ function record(run: Run): OrchestrationSessionWorker {
     settledAt: run.at
   }
 }
+
+it('excludes an exited worker even when the last working state outlives its provider', () => {
+  const runs = ['gone', 'live'].map((id) => ({ id, chatId: 'home', worktreeId: id, at: NOW }))
+  const tree = buildBotChatTree({
+    chats: CHATS,
+    placed: runs.map((run) => ({
+      chatId: run.chatId,
+      dispatch: { ...run, settled: false, failed: false }
+    })),
+    workers: new Map(
+      runs.map((run) => [
+        run.id,
+        {
+          ...record(run),
+          state: 'working',
+          activity: 'working',
+          liveness: run.id === 'gone' ? 'exited' : 'live'
+        }
+      ])
+    )
+  })
+  const home = tree.chats.find((chat) => chat.chatId === 'home')!
+  expect(chatRunningCount(home)).toBe(1)
+  expect(home.running.map((worker) => worker.dispatchId)).toEqual(['live'])
+})
 
 /** The host's read for these settled runs: each workspace sits under its newest Dispatch's chat. */
 function read(runs: readonly Run[], chats: readonly BotChatFacts[] = CHATS): BotChatTreeRead {

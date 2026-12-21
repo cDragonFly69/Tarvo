@@ -85,8 +85,13 @@ export type OrchestrationSessionWorkerActivity =
   | 'unknown'
 
 /** Its Dispatch is still open, or out of contact and so possibly still open; its agent may be idle. */
-export function sessionWorkerIsRunning(worker: Pick<OrchestrationSessionWorker, 'state'>): boolean {
-  return worker.state === 'working' || worker.state === 'unverifiable'
+export function sessionWorkerIsRunning(
+  worker: Pick<OrchestrationSessionWorker, 'state'> &
+    Partial<Pick<OrchestrationSessionWorker, 'liveness'>>
+): boolean {
+  return (
+    worker.liveness !== 'exited' && (worker.state === 'working' || worker.state === 'unverifiable')
+  )
 }
 
 /** Its start failed before an agent ran, so it has nothing to open. Only a local worker: a paired

@@ -25,12 +25,15 @@ export abstract class RuntimeChatWorkerEvents extends RuntimeStructuredAgentHost
   abstract onChatMessageAdmitted(message: AdmittedMessage): void
 
   /** A chat worker whose request settled failed tells the Run that dispatched it; a bot, its senders. */
-  onStructuredRequestFailureForErrorMail(failure: StructuredAgentSessionRequestFailure): void {
-    void escalateChatWorkerError(failure, this.workerTurnStopReportDeps)
+  onStructuredRequestFailureForErrorMail(
+    failure: StructuredAgentSessionRequestFailure
+  ): Promise<void> {
+    const report = escalateChatWorkerError(failure, this.workerTurnStopReportDeps)
     this.botSessions.requestFailed(failure)
+    return report
   }
 
-  /** A chat worker whose provider died between turns tells the Run that dispatched it. */
+  /** Settle after lease release, including deaths already reported by a failed request. */
   onStructuredIdleProviderDeathForMail(death: StructuredAgentSessionIdleDeath): void {
     reportChatWorkerProviderDeath(death, this.workerTurnStopReportDeps)
   }
