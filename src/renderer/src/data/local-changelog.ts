@@ -16,6 +16,49 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'wave-18',
+    wave: 'Wave 18',
+    date: '2026-12-21',
+    version: '1.4.217',
+    title: '八项已审查功能与修复统一合入',
+    summary:
+      '合入无卡片重试提示、Worker 句柄结算、Token 消耗明细、内嵌预览放大、Bot 弹窗布局、自动关闭倒计时恢复、Antigravity 实时预览与侧边栏提供商图标。',
+    entries: [
+      {
+        lead: '无卡片报错与重试',
+        text: '聊天消息体直接展示无卡片错误与瞬态自动重试提示，支持手动重试和切换账号或模型。'
+      },
+      {
+        lead: '已退出 Worker 结算',
+        text: '修复已退出孤儿 Worker 句柄残留 active 并虚占侧边栏进行中计数（BUG-062）。'
+      },
+      {
+        lead: 'Token 消耗明细',
+        text: '新增 Token 消耗明细视图，支持按时间范围、订阅或 API 计费来源与供应商筛选。'
+      },
+      {
+        lead: '内嵌预览放大',
+        text: '聊天内嵌可视化支持点击放大与全屏查看，内部图片点击可打开大图 Lightbox（BUG-063）。'
+      },
+      {
+        lead: 'Bot 设置弹窗',
+        text: '修复 Bot 设置「API 提供商与模型」三栏选择器名称挤压截断（BUG-064）。'
+      },
+      {
+        lead: '子会话自动关闭',
+        text: '恢复子会话完成后 2 分钟倒计时自动关闭，并恢复可见窗口失焦轮询（BUG-065）。'
+      },
+      {
+        lead: 'Antigravity 实时预览',
+        text: '优化 Antigravity 运行中 2–3 行实时流式预览与明确阶段秒数（BUG-066）。'
+      },
+      {
+        lead: '侧边栏提供商图标',
+        text: '侧边栏 Bot 名称后显示对应提供商的透明品牌图标。'
+      }
+    ]
+  },
+  {
     id: 'wave-17',
     wave: 'Wave 17',
     date: '2026-12-21',
