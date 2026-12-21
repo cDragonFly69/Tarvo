@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   CHANGELOG_POLICY_STORAGE_KEY,
+  DEFAULT_CHANGELOG_DISPLAY_POLICY,
   readChangelogDisplayPolicy,
   shouldAutoPresentStartupChangelog,
   writeChangelogDisplayPolicy
@@ -13,18 +14,19 @@ beforeEach(() => {
 })
 
 describe('startup changelog display policy storage', () => {
-  it('defaults to always and round-trips all three states', () => {
-    expect(readChangelogDisplayPolicy()).toBe('always')
-    for (const policy of ['on-update', 'off', 'always'] as const) {
+  it('defaults to on-update when nothing is stored and round-trips all three states', () => {
+    expect(DEFAULT_CHANGELOG_DISPLAY_POLICY).toBe('on-update')
+    expect(readChangelogDisplayPolicy()).toBe('on-update')
+    for (const policy of ['always', 'off', 'on-update'] as const) {
       writeChangelogDisplayPolicy(policy)
       expect(window.localStorage.getItem(CHANGELOG_POLICY_STORAGE_KEY)).toBe(policy)
       expect(readChangelogDisplayPolicy()).toBe(policy)
     }
   })
 
-  it('falls back to always when stored data is invalid', () => {
+  it('falls back to on-update when stored data is invalid', () => {
     window.localStorage.setItem(CHANGELOG_POLICY_STORAGE_KEY, 'sometimes')
-    expect(readChangelogDisplayPolicy()).toBe('always')
+    expect(readChangelogDisplayPolicy()).toBe('on-update')
   })
 })
 
@@ -51,7 +53,7 @@ describe('shouldAutoPresentStartupChangelog', () => {
     ).toBe(false)
   })
 
-  it('shows only on newer versions or pending notes when policy is on-update', () => {
+  it('shows once on a new version and never repeats for the same version when policy is on-update', () => {
     expect(
       shouldAutoPresentStartupChangelog({
         policy: 'on-update',
@@ -75,7 +77,7 @@ describe('shouldAutoPresentStartupChangelog', () => {
         lastSeenVersion: null,
         hasPendingNotes: false
       })
-    ).toBe(false)
+    ).toBe(true)
     expect(
       shouldAutoPresentStartupChangelog({
         policy: 'on-update',

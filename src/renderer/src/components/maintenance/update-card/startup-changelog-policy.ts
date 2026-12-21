@@ -4,7 +4,7 @@ import { baseVersionOf, isLocalBuildVersion } from './startup-changelog-model'
 
 export type ChangelogDisplayPolicy = 'always' | 'on-update' | 'off'
 
-export const DEFAULT_CHANGELOG_DISPLAY_POLICY: ChangelogDisplayPolicy = 'always'
+export const DEFAULT_CHANGELOG_DISPLAY_POLICY: ChangelogDisplayPolicy = 'on-update'
 
 export const CHANGELOG_POLICY_STORAGE_KEY = 'tavro.startupChangelogPresentation.v1'
 
@@ -62,7 +62,7 @@ export function shouldAutoPresentStartupChangelog(input: {
     return true
   }
   if (!input.lastSeenVersion) {
-    return false
+    return true
   }
   return isNewerThanSeen(currentVersion, input.lastSeenVersion)
 }

@@ -46,7 +46,7 @@ afterEach(() => {
 })
 
 describe('StartupChangelogCard', () => {
-  it('auto-opens the anchored non-blocking card on every launch by default', async () => {
+  it('auto-opens once for a new version by default and stays closed after dismiss', async () => {
     const { getVersion, getReleaseNotes } = installUpdaterApi()
     render(<StartupChangelogCard />)
 
@@ -61,15 +61,30 @@ describe('StartupChangelogCard', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
     expect(card.textContent).toContain('v1.4.217')
-    expect(card.textContent).toContain('854651f')
-    expect(card.textContent).toContain('Wave 19')
-    expect(card.textContent).toContain('Wave 18')
-    expect(card.textContent).toContain('Wave 17')
-    expect(card.textContent).toContain('Wave 16')
-    expect(card.textContent).toContain('Wave 10')
+    expect(card.textContent).toContain('2026-12-21')
+    expect(card.textContent).not.toContain('854651f')
+    expect(card.textContent).not.toMatch(/Wave\s*\d|WAVE\s*\d|BUG-\d+/)
+    expect(card.textContent).toContain('新增功能')
+    expect(card.textContent).toContain('问题修复')
     expect(card.querySelectorAll('[data-changelog-batch]')).toHaveLength(
       LOCAL_CHANGELOG_BATCHES.length
     )
+    expect(card.querySelectorAll('[data-changelog-group="features"]')).toHaveLength(1)
+    expect(card.querySelectorAll('[data-changelog-group="fixes"]')).toHaveLength(1)
+    const expectedEntries = LOCAL_CHANGELOG_BATCHES.flatMap((batch) =>
+      batch.groups.flatMap((group) => group.entries)
+    )
+    expect(card.querySelectorAll('[data-changelog-entry]')).toHaveLength(expectedEntries.length)
+    expect(
+      card
+        .querySelector('[data-startup-changelog-policy-option="on-update"]')
+        ?.getAttribute('aria-pressed')
+    ).toBe('true')
+    expect(
+      card
+        .querySelector('[data-startup-changelog-policy-option="always"]')
+        ?.getAttribute('aria-pressed')
+    ).toBe('false')
     expect(getVersion).toHaveBeenCalled()
     expect(getReleaseNotes).toHaveBeenCalledWith('1.4.217')
 
@@ -78,8 +93,10 @@ describe('StartupChangelogCard', () => {
     expect(readLastSeenAppVersion()).toBe(LOCAL_VERSION)
 
     cleanup()
+    resetStartupChangelogSessionForTests()
     render(<StartupChangelogCard />)
     await waitFor(() => expect(getVersion).toHaveBeenCalledTimes(2))
+    await act(async () => {})
     expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
   })
 
@@ -141,16 +158,16 @@ describe('StartupChangelogCard', () => {
       expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
     )
 
-    fireEvent.click(document.querySelector('[data-startup-changelog-policy-option="on-update"]')!)
-    expect(window.localStorage.getItem(CHANGELOG_POLICY_STORAGE_KEY)).toBe('on-update')
+    fireEvent.click(document.querySelector('[data-startup-changelog-policy-option="always"]')!)
+    expect(window.localStorage.getItem(CHANGELOG_POLICY_STORAGE_KEY)).toBe('always')
     expect(
       document
-        .querySelector('[data-startup-changelog-policy-option="on-update"]')
+        .querySelector('[data-startup-changelog-policy-option="always"]')
         ?.getAttribute('aria-pressed')
     ).toBe('true')
     expect(
       document
-        .querySelector('[data-startup-changelog-policy-option="always"]')
+        .querySelector('[data-startup-changelog-policy-option="on-update"]')
         ?.getAttribute('aria-pressed')
     ).toBe('false')
 
@@ -174,7 +191,7 @@ describe('StartupChangelogCard', () => {
     expect(batches[0]?.getAttribute('data-changelog-batch')).toBe('remote:1.4.217')
     expect(batches[0]?.textContent).toContain('Tavro v1.4.217')
     expect(batches[0]?.textContent).toContain('DeepSeek')
-    expect(batches[1]?.getAttribute('data-changelog-batch')).toBe('wave-19')
+    expect(batches[1]?.getAttribute('data-changelog-batch')).toBe('release-1.4.217')
   })
 
   it('uses pending post-update notes when the release API is offline', async () => {
