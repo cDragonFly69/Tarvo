@@ -5,8 +5,22 @@ export function AppBundleUpdatedBanner(): React.JSX.Element | null {
   const t = useTranslate()
   const [visible, setVisible] = useState(false)
   useEffect(() => {
-    const unsubscribe = window.api.app.onAppBundleUpdated(() => setVisible(true))
-    return unsubscribe
+    let active = true
+    const showIfUpdated = (): void => {
+      if (active) {
+        setVisible(true)
+      }
+    }
+    const unsubscribe = window.api.app.onAppBundleUpdated(showIfUpdated)
+    void window.api.app.getAppBundleUpdatedState().then((updated) => {
+      if (updated) {
+        showIfUpdated()
+      }
+    })
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
   const restart = useCallback(() => {
     void window.api.app.relaunchForUpdatedBundle()

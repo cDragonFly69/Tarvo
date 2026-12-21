@@ -58,6 +58,7 @@ export const appApi = {
     ipcRenderer.on(APP_ASAR_UPDATED_CHANNEL, listener)
     return () => ipcRenderer.removeListener(APP_ASAR_UPDATED_CHANNEL, listener)
   },
+  getAppBundleUpdatedState: (): Promise<boolean> => ipcRenderer.invoke('app:getAsarUpdatedState'),
   relaunch: (): Promise<void> =>
     prepareAndInvokeAppRestart(
       window,

@@ -4,17 +4,19 @@
 范围：安装安全锁、运行期 app.asar 自检、工作台重启横幅与 BUG-068
 结论：代码和定向门禁已完成；完整 pnpm 门禁受宿主 pnpm 12.18.0 ENOEXEC 阻塞，未执行真实安装覆盖。
 
+本轮加固修复了 AppleScript 参数注入、目标进程误匹配、超时校验与临时文件回滚，并将 app.asar guard 改为单一幂等注册点。更新状态现在持久保存在主进程内，新窗口会通过 IPC 查询并显示横幅。
+
 ## 1. 一句话结论
 
 Tavro 现在会阻止在主进程运行时直接覆盖应用包，并在检测到磁盘版本变化后给出温和重启入口。重启动作沿用现有 Electron relaunch 和 renderer checkpoint 生命周期，不会在运行中的旧包上继续加载新分片。真实 `/Applications/Tavro.app` 安装没有执行，因为任务明确禁止覆盖或打包。
 
 ## 2. 做完了什么
 
-**安全安装。** 安装脚本识别 Tavro 主进程，运行中把产物复制到暂存包，退出后才原子切换；非运行态也通过临时目录和 rename 替换，失败时保留旧包。实现位于 `scripts/install-macos-app-safely.mjs`。
+**安全安装。** 安装脚本识别目标应用的主可执行文件并排除自身 PID，运行中把产物复制到暂存包，退出后才原子切换；非运行态也通过临时目录和 rename 替换，失败时保留旧包。退出超时仅接受 100–300000 毫秒的有限整数，AppleScript 通过 argv 传递应用名。实现位于 `scripts/install-macos-app-safely.mjs`。
 
-**运行期保护。** 打包态启动时异步记录 `app.asar` 的 inode、mtime 和 size，并在窗口聚焦、子进程退出或未处理模块错误命中时节流检查，确认变化后向窗口广播状态。实现位于 `src/main/app-bundle/app-asar-integrity.ts`。
+**运行期保护。** 打包态启动时异步记录 `app.asar` 的 inode、mtime 和 size；guard 只有一个注册入口并具有幂等保护。子进程事件只有在明确异常原因和命中模块错误特征时才触发检查；确认文件变化时保留更新状态，即使当时没有窗口也不会丢失。实现位于 `src/main/app-bundle/app-asar-integrity.ts`。
 
-**重启横幅。** 工作台顶部显示非阻塞中英文横幅，提供“立即重启”和关闭操作；浏览器 fallback 提供无害兼容实现。实现位于 `src/renderer/src/app-shell/AppBundleUpdatedBanner.tsx` 和 `src/renderer/src/web/preload-api/app/web-app-api.ts`。
+**重启横幅。** 工作台顶部先订阅事件，再查询主进程当前更新状态，因此新打开的窗口也能显示提醒；提供非阻塞中英文横幅和重启操作。实现位于 `src/renderer/src/app-shell/AppBundleUpdatedBanner.tsx`。
 
 **缺陷记录。** 已追加 BUG-068，记录现象、根因、两层修复、验证范围和后续重构约束。记录位于 `docs/bug-checklist.md`。
 
@@ -28,7 +30,7 @@ Tavro 现在会阻止在主进程运行时直接覆盖应用包，并在检测�
 
 ### 测试
 
-定向 Vitest 通过 3 个测试文件、7 项断言；其中 `workbench-render-smoke.test.tsx` 单独运行通过 4/4。直接 TypeScript 检查通过 Node 和 Web 两个项目，oxlint 与 oxfmt 检查也通过。
+定向 Vitest 通过 4 个测试文件、10 项断言；其中 `workbench-render-smoke.test.tsx` 单独运行通过 4/4。直接 TypeScript 检查通过 Node 和 Web 两个项目，oxlint 与 oxfmt 检查也通过。
 
 ```sh
 ./node_modules/.bin/vitest run --config config/vitest.config.ts \
@@ -40,7 +42,10 @@ Tavro 现在会阻止在主进程运行时直接覆盖应用包，并在检测�
 ./node_modules/.bin/tsc --noEmit -p config/tsconfig.tc.web.json
 ```
 
-测试证明了脚本计划、指纹比较、错误特征识别和横幅交互；它们不证明真实签名安装包或 `/Applications` 权限环境。
+- `src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx`：覆盖事件到达和窗口挂载后读取已持久化状态。
+- 独立 guard 用例覆盖幂等注册与无关 child-process-gone 事件忽略。
+
+测试证明了脚本计划、参数安全、指纹比较、错误特征识别和横幅交互；它们不证明真实签名安装包或 `/Applications` 权限环境。
 
 ### 构建
 

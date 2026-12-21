@@ -43,7 +43,10 @@ import {
 import { getWindowsAdministratorStatus } from '../windows/windows-administrator-status'
 import { getMacosUpgradeSupport } from '../macos-update-requirement/macos-upgrade-support'
 import { resolveWslMappedDrivePath } from '../wsl/filesystem/wsl-mapped-drive-share'
-import { APP_ASAR_RELAUNCH_CHANNEL } from '../app-bundle/app-asar-integrity'
+import {
+  APP_ASAR_RELAUNCH_CHANNEL,
+  registerAppAsarStateHandler
+} from '../app-bundle/app-asar-integrity'
 
 type RegisterAppHandlersOptions = {
   rendererCheckpoint: RendererShutdownCheckpointService
@@ -127,6 +130,7 @@ function resolveDevFeatureWallAssetDir(): string {
 
 export function registerAppHandlers(store: Store, options: RegisterAppHandlersOptions): void {
   registerRendererShutdownCheckpointHandler(options.rendererCheckpoint)
+  registerAppAsarStateHandler()
   registerMacKeyboardLayoutChangeNotifications()
   ipcMain.handle('app:isProfileStateSaveDelayed', isProfileStateSaveDelayed)
   ipcMain.handle('app:getSystemLanguageDetection', (_event, preferences: unknown) => {

@@ -41,6 +41,7 @@ export type AppApi = {
   /** Restarts after detecting that the packaged app bundle changed on disk. */
   relaunchForUpdatedBundle: () => Promise<void>
   onAppBundleUpdated: (callback: () => void) => () => void
+  getAppBundleUpdatedState: () => Promise<boolean>
   /** Uses normal quit handling so daemon terminals survive for reattachment. */
   restart: () => Promise<void>
   /** Ordinary user quit, like the app menu Quit; close guards may cancel it. */

@@ -6,6 +6,7 @@ import { AppBundleUpdatedBanner } from './AppBundleUpdatedBanner'
 const appBundle = vi.hoisted(() => ({
   listener: null as null | (() => void),
   restart: vi.fn(),
+  getState: vi.fn(),
   unsubscribe: vi.fn()
 }))
 
@@ -16,11 +17,13 @@ vi.mock('@/i18n/use-translate', () => ({
 afterEach(() => {
   appBundle.listener = null
   appBundle.restart.mockReset()
+  appBundle.getState.mockReset()
   appBundle.unsubscribe.mockReset()
 })
 
 describe('AppBundleUpdatedBanner', () => {
   it('shows on update, relaunches, and can be dismissed', () => {
+    appBundle.getState.mockResolvedValue(false)
     Object.defineProperty(window, 'api', {
       configurable: true,
       value: {
@@ -29,7 +32,8 @@ describe('AppBundleUpdatedBanner', () => {
             appBundle.listener = listener
             return appBundle.unsubscribe
           },
-          relaunchForUpdatedBundle: appBundle.restart
+          relaunchForUpdatedBundle: appBundle.restart,
+          getAppBundleUpdatedState: appBundle.getState
         }
       }
     })
@@ -45,5 +49,22 @@ describe('AppBundleUpdatedBanner', () => {
     expect(appBundle.restart).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('shows a persisted update state when mounted after the event', async () => {
+    appBundle.getState.mockResolvedValue(true)
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: {
+        app: {
+          onAppBundleUpdated: () => appBundle.unsubscribe,
+          relaunchForUpdatedBundle: appBundle.restart,
+          getAppBundleUpdatedState: appBundle.getState
+        }
+      }
+    })
+    render(<AppBundleUpdatedBanner />)
+    await act(async () => {})
+    expect(screen.getByRole('status')).toBeTruthy()
   })
 })

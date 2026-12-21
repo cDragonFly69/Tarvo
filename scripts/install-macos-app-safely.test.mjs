@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   atomicReplacementPlan,
+  appleScriptQuitArguments,
   hasRunningTavroProcess,
-  installSafely
+  installSafely,
+  isTavroProcessCommand,
+  validateTimeoutMs
 } from './install-macos-app-safely.mjs'
 
 describe('safe macOS app installer', () => {
@@ -20,6 +23,32 @@ describe('safe macOS app installer', () => {
     expect(
       hasRunningTavroProcess([{ pid: 12, command: '/Applications/Tavro.app/Contents/MacOS/Tavro' }])
     ).toBe(true)
+    expect(isTavroProcessCommand('/Applications/Other.app/Contents/MacOS/Tavro')).toBe(false)
+    expect(isTavroProcessCommand('/Applications/Tavro.app/Contents/MacOS/Tavro-helper')).toBe(false)
+    expect(isTavroProcessCommand('ps -axo /Applications/Tavro.app/Contents/MacOS/Tavro')).toBe(
+      false
+    )
+  })
+  it('validates timeout bounds and finiteness', () => {
+    expect(validateTimeoutMs(100)).toBe(100)
+    expect(() => validateTimeoutMs(0)).toThrow('timeoutMs must be an integer')
+    expect(() => validateTimeoutMs(1.5)).toThrow('timeoutMs must be an integer')
+    expect(() => validateTimeoutMs(Number.POSITIVE_INFINITY)).toThrow(
+      'timeoutMs must be an integer'
+    )
+    expect(() => validateTimeoutMs(300_001)).toThrow('timeoutMs must be an integer')
+  })
+  it('passes the application name as an AppleScript argv value', () => {
+    const args = appleScriptQuitArguments('/Applications/Tavro "quoted".app')
+    expect(args.slice(0, 6)).toEqual([
+      '-e',
+      'on run argv',
+      '-e',
+      'tell application (item 1 of argv) to quit',
+      '-e',
+      'end run'
+    ])
+    expect(args[6]).toBe('Tavro "quoted"')
   })
   it('stages instead of replacing a running application', () => {
     expect(

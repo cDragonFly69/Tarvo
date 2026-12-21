@@ -37,15 +37,22 @@ export function parseInstallerArgs(argv) {
   return args
 }
 
+export function normalizeAppPath(appPath) {
+  return path.resolve(appPath).replaceAll('\\', '/')
+}
+
 export function isTavroProcessCommand(command, appPath = DEFAULT_APP_PATH) {
   if (typeof command !== 'string') {
     return false
   }
-  const normalized = command.replaceAll('\\', '/')
-  return (
-    normalized.includes(`${appPath.replaceAll('\\', '/')}/Contents/MacOS/`) ||
-    normalized.includes('Tavro.app/Contents/MacOS/Tavro')
-  )
+  const normalizedCommand = command.replaceAll('\\', '/')
+  const normalizedTarget = normalizeAppPath(appPath)
+  const mainExecutable = `${normalizedTarget}/Contents/MacOS/${path.basename(normalizedTarget, '.app')}`
+  const executablePath = normalizedCommand
+    .trim()
+    .split(/\s+/)[0]
+    ?.replace(/^['"]|['"]$/g, '')
+  return executablePath === mainExecutable
 }
 
 export function hasRunningTavroProcess(
@@ -56,6 +63,18 @@ export function hasRunningTavroProcess(
   return processRows.some(
     (row) => Number(row.pid) !== selfPid && isTavroProcessCommand(row.command, appPath)
   )
+}
+
+export function validateTimeoutMs(timeoutMs, { minimumMs = 100, maximumMs = 300_000 } = {}) {
+  if (
+    !Number.isFinite(timeoutMs) ||
+    !Number.isInteger(timeoutMs) ||
+    timeoutMs < minimumMs ||
+    timeoutMs > maximumMs
+  ) {
+    throw new Error(`timeoutMs must be an integer between ${minimumMs} and ${maximumMs}`)
+  }
+  return timeoutMs
 }
 
 export function atomicReplacementPlan({ source, appPath, stagingDir, running }) {
@@ -71,28 +90,32 @@ export function atomicReplacementPlan({ source, appPath, stagingDir, running }) 
 async function copyBundle(source, target) {
   await fs.mkdir(path.dirname(target), { recursive: true })
   const temporary = `${target}.tmp-${process.pid}-${Date.now()}`
-  await fs.rm(temporary, { recursive: true, force: true })
-  await fs.cp(source, temporary, { recursive: true, errorOnExist: true })
   const backup = `${target}.previous-${process.pid}-${Date.now()}`
   let movedExisting = false
+  let replaced = false
   try {
-    await fs.rename(target, backup)
-    movedExisting = true
-  } catch (error) {
-    if (error?.code !== 'ENOENT') {
-      throw error
+    await fs.rm(temporary, { recursive: true, force: true })
+    await fs.cp(source, temporary, { recursive: true, errorOnExist: true })
+    try {
+      await fs.rename(target, backup)
+      movedExisting = true
+    } catch (error) {
+      if (error?.code !== 'ENOENT') {
+        throw error
+      }
     }
-  }
-  try {
     await fs.rename(temporary, target)
+    replaced = true
   } catch (error) {
-    if (movedExisting) {
+    if (movedExisting && !replaced) {
       await fs.rename(backup, target)
     }
     throw error
-  }
-  if (movedExisting) {
-    await fs.rm(backup, { recursive: true, force: true })
+  } finally {
+    await fs.rm(temporary, { recursive: true, force: true })
+    if (replaced && movedExisting) {
+      await fs.rm(backup, { recursive: true, force: true })
+    }
   }
 }
 
@@ -123,11 +146,20 @@ async function waitForExit(appPath, timeoutMs) {
   throw new Error(`Tavro did not exit within ${timeoutMs}ms`)
 }
 
-async function requestQuit(appPath) {
-  await execFileAsync('osascript', [
+export function appleScriptQuitArguments(appPath) {
+  return [
     '-e',
-    `tell application "${path.basename(appPath, '.app')}" to quit`
-  ])
+    'on run argv',
+    '-e',
+    'tell application (item 1 of argv) to quit',
+    '-e',
+    'end run',
+    path.basename(appPath, '.app')
+  ]
+}
+
+async function requestQuit(appPath) {
+  await execFileAsync('osascript', appleScriptQuitArguments(appPath))
 }
 
 export async function installSafely(options, dependencies = {}) {
@@ -145,6 +177,7 @@ export async function installSafely(options, dependencies = {}) {
     timeoutMs: 30_000,
     ...options
   }
+  config.timeoutMs = validateTimeoutMs(config.timeoutMs)
   if (config.applyStaged || config.relaunch) {
     const staged = config.source ?? config.stagingDir
     if (!(await fs.stat(staged).catch(() => null))) {

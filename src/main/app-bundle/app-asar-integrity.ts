@@ -5,8 +5,15 @@ import { app, ipcMain, type BrowserWindow } from 'electron'
 export type AppAsarFingerprint = { ino: number; mtimeMs: number; size: number }
 export const APP_ASAR_UPDATED_CHANNEL = 'app:asarUpdated'
 export const APP_ASAR_RELAUNCH_CHANNEL = 'app:relaunchForUpdatedBundle'
+export const APP_ASAR_STATE_CHANNEL = 'app:getAsarUpdatedState'
 const MODULE_FAILURE = /Cannot find module ['"]\.\/chunks\//
 const ASAR_FAILURE = /app\.asar\/out\/main\//
+let guardInstalled = false
+let bundleUpdated = false
+
+export function getAppAsarUpdatedState(): boolean {
+  return bundleUpdated
+}
 
 export function isAppBundleFailure(message: unknown): boolean {
   return typeof message === 'string' && (MODULE_FAILURE.test(message) || ASAR_FAILURE.test(message))
@@ -51,16 +58,17 @@ type GuardOptions = {
 }
 
 export function installAppAsarIntegrityGuard(options: GuardOptions): () => void {
-  if (!app.isPackaged) {
+  if (!app.isPackaged || guardInstalled) {
     return () => {}
   }
+  guardInstalled = true
   const asarPath = options.asarPath ?? resolveAppAsarPath()
   const throttleMs = options.throttleMs ?? 5_000
   const now = options.now ?? Date.now
   let initial: AppAsarFingerprint | null = null
   let lastCheck = 0
   let checkInFlight: Promise<void> | null = null
-  let notified = false
+  let initialReady: Promise<void>
   const check = async (force = false): Promise<void> => {
     const timestamp = now()
     if (!force && timestamp - lastCheck < throttleMs) {
@@ -70,22 +78,24 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
       return checkInFlight
     }
     lastCheck = timestamp
-    checkInFlight = readAppAsarFingerprint(asarPath)
-      .then((current) => {
-        if (appAsarFingerprintChanged(initial, current) && !notified) {
-          notified = true
-          const window = options.getWindow()
-          if (window && !window.isDestroyed()) {
-            window.webContents.send(APP_ASAR_UPDATED_CHANNEL)
-          }
+    checkInFlight = (async () => {
+      await initialReady
+      const current = await readAppAsarFingerprint(asarPath)
+      if (appAsarFingerprintChanged(initial, current) && !bundleUpdated) {
+        bundleUpdated = true
+      }
+      if (bundleUpdated) {
+        const window = options.getWindow()
+        if (window && !window.isDestroyed()) {
+          window.webContents.send(APP_ASAR_UPDATED_CHANNEL)
         }
-      })
-      .finally(() => {
-        checkInFlight = null
-      })
+      }
+    })().finally(() => {
+      checkInFlight = null
+    })
     return checkInFlight
   }
-  void readAppAsarFingerprint(asarPath).then((fingerprint) => {
+  initialReady = readAppAsarFingerprint(asarPath).then((fingerprint) => {
     initial = fingerprint
   })
   const focusListener = (): void => {
@@ -93,9 +103,14 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
   }
   const processListener = (
     _event: Electron.Event,
-    details: { name?: string; serviceName?: string }
+    details: { name?: string; serviceName?: string; reason?: string; type?: string }
   ): void => {
-    if (isAppBundleFailure(`${details.name ?? ''} ${details.serviceName ?? ''}`)) {
+    const identity = [details.name, details.serviceName].filter(
+      (value) => typeof value === 'string' && value.length > 0
+    )
+    const failure =
+      details.reason === 'crashed' || details.reason === 'oom' || details.reason === 'killed'
+    if (failure && identity.some(isAppBundleFailure)) {
       void check(true)
     }
   }
@@ -118,7 +133,13 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
     app.off('child-process-gone', processListener)
     process.off('uncaughtExceptionMonitor', uncaughtListener)
     process.off('unhandledRejection', rejectionListener)
+    guardInstalled = false
   }
+}
+
+export function registerAppAsarStateHandler(): () => void {
+  ipcMain.handle(APP_ASAR_STATE_CHANNEL, () => bundleUpdated)
+  return () => ipcMain.removeHandler(APP_ASAR_STATE_CHANNEL)
 }
 
 export function registerAppAsarRelaunchHandler(onRelaunch: () => Promise<void> | void): () => void {

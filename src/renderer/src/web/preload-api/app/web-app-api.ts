@@ -28,6 +28,7 @@ export function createWebAppApi(): Partial<PreloadApi> {
       setWindowMaterialSuppressed: () => Promise.resolve(),
       relaunchForUpdatedBundle: () => Promise.resolve(window.location.reload()),
       onAppBundleUpdated: () => () => undefined,
+      getAppBundleUpdatedState: () => Promise.resolve(false),
       relaunch: () => Promise.resolve(window.location.reload()),
       restart: () => Promise.resolve(window.location.reload()),
       // The browser client never shows desktop install-on-quit recovery.
