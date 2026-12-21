@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -33,6 +35,7 @@ import { NativeChatTurnActivityLine } from '../messages/reasoning/NativeChatTurn
 import { NativeChatUserBubble } from '../messages/rows/NativeChatUserBubble'
 import { NativeChatAgentContext } from '../native-chat-agent-context'
 import { NativeChatToolRun } from '../tools/runs/NativeChatToolRun'
+import { NativeChatDiffCard } from '../tools/diffs/NativeChatDiffCard'
 import { NativeChatSurface } from '../NativeChatSurface'
 import type { NativeChatSurfaceState } from '../use-native-chat-surface'
 
@@ -151,7 +154,15 @@ describe('Antigravity phase-1 UI and antigravity-cli mapping', () => {
         .querySelector('[data-native-chat-tool-run-header]')
         ?.getAttribute('aria-expanded')
     ).toBe('true')
-    expect(run.container.querySelector('[data-antigravity-file-pill="true"]')).not.toBeNull()
+    const pill = run.container.querySelector('[data-antigravity-file-pill="true"]')
+    expect(pill).not.toBeNull()
+    expect(pill?.className).toContain('bg-transparent')
+    expect(pill?.className).toContain('border-0')
+    expect(pill?.className).toContain('text-[var(--ag-pill-foreground)]')
+    expect(pill?.className).toContain('hover:bg-[var(--ag-pill-hover-surface)]')
+    expect(pill?.className).toContain('hover:text-[var(--ag-pill-hover-foreground)]')
+    expect(pill?.className).not.toContain('bg-chat-inline-code-surface')
+    expect(pill?.className).not.toContain('border-chat-code-border')
     const commandCard = run.container.querySelector('[data-antigravity-command-card="true"]')
     expect(commandCard).not.toBeNull()
     expect(
@@ -175,6 +186,61 @@ describe('Antigravity phase-1 UI and antigravity-cli mapping', () => {
     const anchor = view.container.querySelector('a[data-native-chat-file-link]')
     expect(anchor).not.toBeNull()
     expect(anchor?.textContent).toContain('NativeChatSurface.tsx')
+  })
+
+  it.each(ANTIGRAVITY_AGENTS)(
+    'uses the transparent hover-lit file pill in diff cards for %s',
+    (agent) => {
+      const view = render(
+        <NativeChatAgentContext value={agent}>
+          <NativeChatDiffCard
+            file={{
+              path: 'src/renderer/src/tmp-dev-spec.md',
+              oldPath: null,
+              changeKind: 'edited',
+              added: 34,
+              removed: 0,
+              lineNumbersKnown: true,
+              truncated: false,
+              lines: []
+            }}
+          />
+        </NativeChatAgentContext>
+      )
+      const pill = view.container.querySelector('[data-antigravity-file-pill="true"]')
+      expect(pill).not.toBeNull()
+      expect(pill?.className).toContain('bg-transparent')
+      expect(pill?.className).toContain('border-0')
+      expect(pill?.className).toContain('font-mono')
+      expect(pill?.className).toContain('hover:bg-[var(--ag-pill-hover-surface)]')
+      expect(pill?.className).not.toContain('bg-chat-inline-code-surface')
+      expect(pill?.className).not.toContain('border-chat-code-border')
+      expect(pill?.textContent).toContain('tmp-dev-spec.md')
+    }
+  )
+
+  it('keeps the Antigravity file pill tokens and markdown pill transparent until hover', () => {
+    const css = readFileSync(join(import.meta.dirname, 'antigravity-chat-tokens.css'), 'utf8')
+    expect(css).toContain('--ag-pill-foreground: #475569;')
+    expect(css).toContain('--ag-pill-hover-foreground: #1e293b;')
+    expect(css).toContain('--ag-pill-hover-surface: rgba(15, 23, 42, 0.05);')
+    expect(css).toContain('--ag-pill-foreground: #cbd5e1;')
+    expect(css).toContain('--ag-pill-hover-foreground: #f1f5f9;')
+    expect(css).toContain('--ag-pill-hover-surface: rgba(255, 255, 255, 0.07);')
+    expect(css).not.toContain('--ag-pill-surface')
+    expect(css).not.toContain('--ag-pill-border')
+    const markdownPill = css.match(/\[data-antigravity-file-pill\]\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(markdownPill).toContain('background: transparent;')
+    expect(markdownPill).toContain('border: 0;')
+    expect(markdownPill).toContain('color: var(--ag-pill-foreground);')
+    expect(markdownPill).toContain('font-family: var(--chat-code-font-family, var(--font-mono));')
+    expect(markdownPill).not.toContain('chat-inline-code-surface')
+    expect(css).toMatch(
+      /a:hover\s+\[data-antigravity-file-pill\][\s\S]*?background: var\(--ag-pill-hover-surface\)/
+    )
+    expect(css).toMatch(
+      /\[data-antigravity-file-pill\]:hover\s*\{[^}]*color: var\(--ag-pill-hover-foreground\)/
+    )
   })
 
   it.each(ANTIGRAVITY_AGENTS)(
