@@ -78,6 +78,23 @@ describe('window engagement', () => {
     dispose()
   })
 
+  it('keeps visibility true while a visible window is unfocused', async () => {
+    setDocumentFocus(false)
+    const dispose = installWindowEngagement()
+    window.dispatchEvent(new Event('blur'))
+    await Promise.resolve()
+    expect(getWindowPresentationSnapshot()).toEqual({
+      active: false,
+      visible: true,
+      engaged: false
+    })
+
+    setDocumentVisibility('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(getWindowPresentationSnapshot().visible).toBe(false)
+    dispose()
+  })
+
   it('keeps running when blur merely moves focus into an embedded iframe', async () => {
     setDocumentFocus(true)
     const dispose = installWindowEngagement()
