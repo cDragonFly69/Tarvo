@@ -18,6 +18,8 @@ export type AgentRuntimeId = (typeof agentRuntimeIds)[number]
 const launchers = new Map<string, AgentRuntimeId>([
   ...agentRuntimeIds.map((id) => [id, id] as const),
   ['claude', 'claude-code'],
+  ['antigravity-cli', 'antigravity'],
+  ['agy', 'antigravity'],
   ['claude-agent-teams', 'claude-code'],
   ['gemini', 'gemini-cli'],
   ['dsh', 'deepseek-harness'],

@@ -152,7 +152,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const providerFrame = blocks.find((block) => block.type === 'text' && block.providerFrame)
   const run = useNativeChatWorkRun(workRun, {
     revealedDiff: props.revealedDiff,
-    activeTurnIsWorking
+    activeTurnIsWorking: activeTurnIsWorking === true && props.trailingRun === true
   })
   const streamedMembers = useNativeChatWorkRunStreamed(workRun)
 
@@ -374,7 +374,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
       <div ref={rowRef}>
         <NativeChatReasoningRow
           message={message}
-          turnIsWorking={activeTurnIsWorking}
+          turnIsWorking={activeTurnIsWorking === true && props.trailingRun === true}
           markdown={markdown}
         />
       </div>

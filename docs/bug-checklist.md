@@ -1191,3 +1191,37 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 关闭状态页绑定必须以 `worker.chatSessionId` 与活动聊天为准，不得回退到 `entry.sessionId`（工作区首个聊天）或仅按 `worktreeId` 取首个已关闭派发。
   - 无布局/已退役布局工作区必须保留覆盖层挂载入口；`tabs.length === 0` 时仍需显示关闭状态页，关闭最后一个标签后返回 Bot。
   - 用量分页必须可中止并读到历史起点；游标异常时隐藏用量，禁止展示截断数据。
+
+---
+
+## 二十三、Antigravity 初版界面恢复与历史活动步骤（Antigravity Phase 1 Restore）
+
+### BUG-061：历史多段交替活动行重复显示同一耗时并残留运行中图标，且 Antigravity 初版界面与 `antigravity-cli` 映射丢失
+
+- **状态**：已修复（待独立只读审查后统一合入与打包）
+- **分类**：原生聊天 / 活动流耗时 / 历史运行态 / Antigravity 初版 UI / 智能体别名映射
+- **现象**：
+  1. 同一轮「正文 → 工具运行 → 正文 → 工具运行 → 正文 → 正在运行」的多段交替输出中，上方历史活动行仍挂着三点运行图标，并全部错误显示同一个 `已用时 14s`，且继续随挂载时间一起跳秒。
+  2. Antigravity 会话（以及持久化的 `antigravity-cli` / `agy` 标识）被统一到紧凑 WorkLog：经典工具头、无外框细竖线与分类彩标、默认展开、带退出码胶囊的独立命令卡片、动词在前且带 `AntigravityFileIcon` 的文件胶囊、星芒活动行与淡蓝紫四角星思考块均丢失或未生效。
+- **根因**：
+  1. `NativeChatToolRun.tsx` 用 `turnIsWorking = turnWorkedSeconds == null && (activeTurnIsWorking ?? live) === true` 决定计时；同一活动回合内所有历史行的 `activeTurnIsWorking` 都为 `true`，而 `turnStartedAt` 只传给尾部行，历史行调用 `useNativeChatElapsedSeconds(null, true)` 回退到各自的挂载时间，于是同一批挂载的历史行一起显示相同的 `已用时 14s` 并持续计秒。
+  2. `native-chat-tool-run-header.ts` 的 `live` 只看 `activeTurnIsWorking` 和非尾部时的块内 `running` 状态，未强制要求当前分段仍是尾部活跃分段；流程已经推进到后续分段后，历史行里残留的 `state: 'running'` 仍会让它渲染为运行中。WorkLog 摘要头还会对 `thoughtCount > 0` 的历史行渲染 `ThinkingIcon`（Claude 三点/Codex 点阵球）。
+  3. `NativeChatTranscriptRow.tsx` 把回合级 `turnStartedAt`/`turnEndedAt` 传给任意 `trailingWorkRun`，即使活跃前沿已经移到后续正文；`NativeChatMessageRow` 也把 `activeTurnIsWorking` 直接传给历史 `NativeChatReasoningRow` 与工作流内的思考行，未按 `trailingRun` 收口。
+  4. `agent-runtime.ts` 的 `launchers` 没有 `antigravity-cli` 与 `agy` 映射；`NativeChatSurface.tsx` 直接把原始 `agent` 写入 `data-native-chat-agent`，导致 `antigravity-cli` 不命中 Antigravity 令牌与样式选择器。
+  5. 此前提交 `e1a4f33c2` / `69e2125a8` 将 Antigravity 统一进 WorkLog，移除了 `use-native-chat-transcript-slots.ts`、`native-chat-transcript-work-runs.ts`、`NativeChatTranscriptRow.tsx`、`NativeChatToolRun.tsx` 中的 `isAntigravity` 经典分支；`3a6b43161`、`5ff977e5d`、`d3cac7c11` 又精简了经典命令卡片、文件胶囊和 Antigravity 令牌覆盖。
+- **修复方案**：
+  - `src/shared/native-chat/tools/native-chat-tool-run-header.ts`：`live` 必须同时满足 `activeTurnIsWorking !== false && trailing !== false`，历史分段即使残留 running 调用也立即进入 settled 静默态。
+  - `NativeChatToolRun.tsx`：实时计时只在 `live === true` 时启动，起点优先取本分段 `segmentStartedAt`；完成态优先取回合尾部记录耗时，其次取本分段 `segmentStartedAt → segmentCompletedAt`，再回退到分段内工具耗时，缺失时不伪造耗时；移除历史 WorkLog 摘要头的 `ThinkingIcon`，只有活跃行才显示运行中动画图标，DeepSeek 完成态同样使用本分段耗时。新增 `native-chat-tool-run-duration.ts` 与 `native-chat-tool-run-preview.ts` 拆出耗时和预览计算。
+  - `use-native-chat-work-run.tsx` / `NativeChatAssistantMessageRow.tsx` / `NativeChatTranscriptRow.tsx`：工作流记录首成员 `startedAt` 与末成员 `completedAt`，消息行把本分段起止时间传给工具运行；回合级实时计时只传给真正活跃的尾部行，思考行与工作流思考按 `trailingRun` 收口，历史行不再继承回合运行态。
+  - `agent-runtime.ts`：`launchers` 增加 `antigravity-cli → antigravity`、`agy → antigravity`；`NativeChatSurface.tsx` 用 `agentRuntimeId` 归一化 `data-native-chat-agent`；`antigravity-chat-tokens.css` 选择器同时匹配 `antigravity` 与 `antigravity-cli`。
+  - 恢复 Antigravity 初版 UI：`use-native-chat-transcript-slots.ts`、`native-chat-transcript-work-runs.ts`、`NativeChatTranscriptRow.tsx`、`NativeChatToolRun.tsx` 恢复 `isAntigravity` 绕过紧凑 WorkLog 的经典分支；`use-native-chat-tool-run-disclosure.ts` 增加 `defaultOpen` 让经典工具运行默认展开；`NativeChatClassicToolLine.tsx` 恢复 `data-antigravity-command-card` 命令卡片、`exit N` 胶囊与 `data-antigravity-file-pill` + `AntigravityFileIcon` 文件胶囊，命令默认展开；`NativeChatMarkdown.tsx` 恢复 Antigravity 专属 `data-antigravity-file-pill` 与 `AntigravityFileIcon`；`AntigravityFileIcon.tsx` 与 `antigravity-chat-tokens.css` 恢复初版语言品牌图标和令牌样式；`NativeChatDiffCard.tsx` 恢复有框文件胶囊；`NativeChatReasoningRow.tsx` 恢复「已思考 Ns」四角星折叠标题；`NativeChatTurnActivityLine.tsx` 恢复 Antigravity 经典星芒脉冲行。
+- **回归测试**：
+  - 新增 `src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx`（15 项）：覆盖 `antigravity` / `antigravity-cli` / `agy` 运行时映射与 Surface 属性归一化、冰蓝右对齐用户气泡、经典工具运行（绕过 WorkLog、默认展开、文件胶囊、命令卡片与 `exit 0`）、Markdown 文件胶囊、四角星思考耗时与星芒活动行。
+  - 新增 `src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx`（7 项）：覆盖 Claude/Codex/DeepSeek 多段交替历史流只让活跃尾行显示运行中图标与实时计时、历史行各自显示 `2s`/`3s`/`4s`（DeepSeek `2 秒`/`3 秒`/`4 秒`）且推进计时后不变、不再重复 `14s`；覆盖历史行残留 `running` 调用与思考图标清除；覆盖 Antigravity 经典历史行 settled 与无实时扫光。
+  - 更新 `native-chat-activity-preview.test.tsx` 与 `p3-mixed-history-regression.test.tsx` 对 Antigravity 经典分支的断言；定向运行 16 个相关测试文件 93 项全部通过，另复跑 7 个相关测试文件 32 项全部通过；`workbench-render-smoke.test.tsx` 4/4 通过；`tc:web` 退出 0；全部改动文件 `oxfmt --check` 与 `oxlint --deny-warnings` 通过。详见[交付报告](reports/2026-12-21-restore-antigravity-phase1-and-fix-history-steps.md)。
+- **重构注意事项**：
+  - 只有尾部且仍在工作的分段可以是 `live`；任何历史分段不得因为块内残留 `running`、`activeTurnIsWorking` 为 true 或 `thoughtCount > 0` 而显示运行中动画、微光或计时。
+  - 历史活动分段耗时只能来自自身 `startedAt → completedAt`（工作流取首成员开始到末成员完成）或自身块/ aside 耗时，不得广播整轮 `turnWorkedSeconds` / `turnStartedAt` 或挂载时间；没有独立耗时时显示已完成而不能伪造或复用其他分段的秒数。
+  - 新增智能体别名必须同步登记到 `agent-runtime.ts` 的 `launchers`，并保持 `NativeChatSurface` 归一化后的 `data-native-chat-agent` 与 `antigravity-chat-tokens.css` 的 `:is([data-native-chat-agent='antigravity'], [data-native-chat-agent='antigravity-cli'])` 匹配。
+  - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
+  - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。

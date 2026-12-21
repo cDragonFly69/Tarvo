@@ -53,15 +53,22 @@ export function NativeChatReasoningRow({
     ? ''
     : agentMessagePreviewLine(markdown).line.split(/(?<=[。！？]|[.!?](?=\s))/u, 1)[0]
   const headline =
-    summary ||
-    (!streaming && fact.kind === 'reasoning'
-      ? label
-      : nativeChatThinkingLabel(
+    thinkingStyle === 'gemini'
+      ? nativeChatThinkingLabel(
           thinkingStyle,
           streaming,
           t,
           fact.kind === 'thoughtFor' ? fact.duration : undefined
-        ))
+        )
+      : summary ||
+        (!streaming && fact.kind === 'reasoning'
+          ? label
+          : nativeChatThinkingLabel(
+              thinkingStyle,
+              streaming,
+              t,
+              fact.kind === 'thoughtFor' ? fact.duration : undefined
+            ))
 
   const body = (
     <NativeChatReplyRevealsContext.Provider value={heldReveals}>

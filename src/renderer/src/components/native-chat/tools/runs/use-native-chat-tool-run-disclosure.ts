@@ -19,20 +19,26 @@ export function nativeChatToolRunDisclosureKey({
     : `run:${disclosureId}:${live ? 'active' : 'settled'}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
 }
 
-/** A live run opens while working, settles collapsed, and afterwards follows the reader's toggle. */
+/** A live run opens while working, settles collapsed, and afterwards follows the reader's toggle.
+ *  `defaultOpen` keeps classic runs expanded until the reader toggles them. */
 export function useNativeChatToolRunDisclosure({
   disclosureId,
   live,
   expandSignal,
-  revealedDiff
+  revealedDiff,
+  defaultOpen = false
 }: {
   disclosureId?: string
   live: boolean
   expandSignal: boolean
   revealedDiff?: NativeChatDiffReveal
+  defaultOpen?: boolean
 }): { open: boolean; setOpen: (next: boolean) => void } {
   const key = nativeChatToolRunDisclosureKey({ disclosureId, live, expandSignal, revealedDiff })
-  const disclosure = useNativeChatDisclosure(key, Boolean(revealedDiff || expandSignal || live))
+  const disclosure = useNativeChatDisclosure(
+    key,
+    Boolean(revealedDiff || expandSignal || live || defaultOpen)
+  )
   const wasLive = useRef(live)
   const { setOpen } = disclosure
   const explicitlyOpened = Boolean(revealedDiff || expandSignal)
@@ -40,9 +46,9 @@ export function useNativeChatToolRunDisclosure({
     const settled = wasLive.current && !live
     wasLive.current = live
     // A diff reveal or an explicit expand keeps the run open as it settles.
-    if (settled && !explicitlyOpened) {
+    if (settled && !explicitlyOpened && !defaultOpen) {
       setOpen(false)
     }
-  }, [explicitlyOpened, live, setOpen])
+  }, [defaultOpen, explicitlyOpened, live, setOpen])
   return disclosure
 }

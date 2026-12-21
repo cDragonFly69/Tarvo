@@ -1,4 +1,6 @@
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatReasoningBody } from '../../messages/reasoning/NativeChatReasoningDisclosure'
+import { NativeChatReasoningRow } from '../../messages/reasoning/NativeChatReasoningRow'
 import { createContext, useContext, useMemo } from 'react'
 import type {
   NativeChatBlock,
@@ -21,6 +23,10 @@ export type NativeChatWorkRun = {
   asides: NativeChatToolRunAsides
   /** The diff reveal aimed at a member, in the run's own edit numbering. */
   revealedDiff: NativeChatDiffReveal | undefined
+  /** First member's start stamp, for this segment's own history duration. */
+  startedAt: number | null
+  /** Last member's completion stamp, when the segment has ended. */
+  completedAt?: number
 }
 
 /** A run's members whose text streamed since its calls were laid out, by id. */
@@ -31,13 +37,20 @@ export const NativeChatWorkRunStreamedContext = createContext<ReadonlyMap<
 
 /** A thought among a run's calls, drawn with its newest streamed text. */
 function NativeChatWorkRunThought({
-  message
+  message,
+  turnIsWorking
 }: {
   message: NativeChatMessage
+  turnIsWorking: boolean | undefined
 }): React.JSX.Element | null {
   const current = useContext(NativeChatWorkRunStreamedContext)?.get(message.id) ?? message
   const markdown = deriveNativeChatRowContent(current.blocks).markdown
-  return markdown.trim() ? <NativeChatReasoningBody markdown={markdown} /> : null
+  if (!useIsAntigravityNativeChat()) {
+    return markdown.trim() ? <NativeChatReasoningBody markdown={markdown} /> : null
+  }
+  return (
+    <NativeChatReasoningRow message={current} markdown={markdown} turnIsWorking={turnIsWorking} />
+  )
 }
 
 /** Members that differ from the run as laid out; null when none do. */
@@ -76,7 +89,8 @@ export function useNativeChatWorkRunStreamed(
 export function useNativeChatWorkRun(
   streamedMembers: readonly NativeChatMessage[] | undefined,
   {
-    revealedDiff
+    revealedDiff,
+    activeTurnIsWorking
   }: {
     revealedDiff: NativeChatDiffReveal | undefined
     activeTurnIsWorking?: boolean | undefined
@@ -92,7 +106,11 @@ export function useNativeChatWorkRun(
     const { blocks, thoughtsBefore, thoughtsAfter } = nativeChatWorkRunEntries(members)
     const thought = (message: NativeChatMessage): React.JSX.Element => (
       // Keyed by the thought, so it stays mounted as calls arrive after it.
-      <NativeChatWorkRunThought key={`thought:${message.id}`} message={message} />
+      <NativeChatWorkRunThought
+        key={`thought:${message.id}`}
+        message={message}
+        turnIsWorking={activeTurnIsWorking}
+      />
     )
     const before = new Map<NativeChatBlock, React.JSX.Element[]>()
     for (const [block, thoughts] of thoughtsBefore) {
@@ -106,9 +124,11 @@ export function useNativeChatWorkRun(
         : undefined
     return {
       blocks,
-      asides: { before, after: thoughtsAfter.map(thought), thoughtDurationMs }
+      asides: { before, after: thoughtsAfter.map(thought), thoughtDurationMs },
+      startedAt: typeof start === 'number' ? start : null,
+      ...(end !== undefined ? { completedAt: end } : {})
     }
-  }, [members])
+  }, [activeTurnIsWorking, members])
   const runReveal = useMemo(() => {
     const editKey =
       entries && revealedDiff

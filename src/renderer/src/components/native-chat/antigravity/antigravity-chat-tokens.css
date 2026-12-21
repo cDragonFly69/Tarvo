@@ -1,6 +1,9 @@
-/* Antigravity 1:1 semantic color tokens, strictly scoped to agent === 'antigravity'. */
+/* Antigravity 1:1 semantic color tokens, scoped to Antigravity and the antigravity-cli alias. */
 
-.native-chat-appearance[data-native-chat-agent='antigravity'] {
+.native-chat-appearance:is(
+  [data-native-chat-agent='antigravity'],
+  [data-native-chat-agent='antigravity-cli']
+) {
   --ag-accent: #3b82f6;
   --ag-accent-soft: color-mix(in srgb, #3b82f6 10%, transparent);
   --ag-accent-border: color-mix(in srgb, #3b82f6 24%, transparent);
@@ -29,8 +32,15 @@
   --ag-file-media: #db2777;
 }
 
-.dark .native-chat-appearance[data-native-chat-agent='antigravity'],
-.native-chat-appearance[data-native-chat-scheme='dark'][data-native-chat-agent='antigravity'] {
+.dark
+  .native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  ),
+.native-chat-appearance[data-native-chat-scheme='dark']:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  ) {
   --ag-accent: #60a5fa;
   --ag-accent-soft: color-mix(in srgb, #60a5fa 14%, transparent);
   --ag-accent-border: color-mix(in srgb, #60a5fa 28%, transparent);
@@ -59,22 +69,88 @@
   --ag-file-media: #f472b6;
 }
 
-/* Antigravity markdown links and list markers; inline file chips share T3 Code style globally. */
-.native-chat-appearance[data-native-chat-agent='antigravity']
+/* Antigravity markdown links, inline file pills, and list markers. */
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
   .native-chat-markdown
-  a:not([data-native-chat-file-link]) {
+  a {
   color: var(--ag-accent);
   text-decoration-color: color-mix(in srgb, var(--ag-accent) 42%, transparent);
 }
 
-.native-chat-appearance[data-native-chat-agent='antigravity']
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  a:has([data-antigravity-file-pill]) {
+  color: var(--chat-foreground-strong);
+  text-decoration: none;
+}
+
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  [data-antigravity-file-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: baseline;
+  border: 1px solid var(--chat-inline-code-border);
+  border-radius: var(--radius-sm, 0.375rem);
+  background: var(--chat-inline-code-surface);
+  padding: 0.0625rem 0.375rem 0.0625rem 0.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  a:hover
+  [data-antigravity-file-pill] {
+  border-color: var(--ag-accent-border);
+  background: var(--ag-accent-soft);
+}
+
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  [data-antigravity-file-pill]
+  code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
   .native-chat-markdown
   :is(ul, ol)
   > li::marker {
   color: color-mix(in srgb, var(--ag-accent) 68%, var(--chat-foreground-faint));
 }
 
-.native-chat-appearance[data-native-chat-agent='antigravity'] .native-chat-markdown blockquote {
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  blockquote {
   border-left-color: var(--ag-accent-border);
   background: var(--ag-accent-soft);
   border-radius: 0 var(--radius-sm, 0.375rem) var(--radius-sm, 0.375rem) 0;

@@ -35,6 +35,7 @@ import type { SlackPeople } from '../../../../../shared/connectors/slack-message
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { useIsAntigravityNativeChat } from '../native-chat-agent-context'
+import { AntigravityFileIcon } from '../antigravity/AntigravityFileIcon'
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import './native-chat-markdown.css'
@@ -169,14 +170,18 @@ function createNativeChatImageExtension(
           renderDocumentMarkdownLink(
             props.href,
             fileChipPath ? (
-              <span
-                data-native-chat-file-chip="true"
-                data-antigravity-file-pill={isAntigravity ? 'true' : undefined}
-              >
-                <FileLanguageIcon filePath={fileChipPath} className="size-[1em]" />
-                {'\u2060'}
-                <span data-native-chat-file-chip-label="true">{children}</span>
-              </span>
+              isAntigravity ? (
+                <span data-antigravity-file-pill="true">
+                  <AntigravityFileIcon filePath={fileChipPath} className="size-3.5" />
+                  <span>{children}</span>
+                </span>
+              ) : (
+                <span data-native-chat-file-chip="true">
+                  <FileLanguageIcon filePath={fileChipPath} className="size-[1em]" />
+                  {'\u2060'}
+                  <span data-native-chat-file-chip-label="true">{children}</span>
+                </span>
+              )
             ) : (
               children
             ),

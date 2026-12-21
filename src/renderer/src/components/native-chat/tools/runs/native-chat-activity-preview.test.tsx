@@ -661,14 +661,21 @@ describe('transcript duplication and Antigravity classic', () => {
     expect(bar?.textContent).toContain(wording)
   })
 
-  it('unifies Antigravity onto the compact WorkLog summary and live preview', () => {
+  it('restores classic Antigravity tool runs and the starry live line', () => {
     const view = render(<TranscriptRows agent="antigravity" />)
-    expect(view.container.querySelector('[data-antigravity-tool-run]')).toBeNull()
-    expect(view.container.querySelector('[data-native-chat-tool-run-header]')).not.toBeNull()
-    expect(view.container.querySelector('[data-native-chat-activity-preview]')).not.toBeNull()
-    expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
-    expect(view.container.querySelector('.live-activity-focus')).not.toBeNull()
-    expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), true)).toBe(true)
+    const classic = view.container.querySelector('[data-antigravity-tool-run="true"]')
+    expect(classic).not.toBeNull()
+    expect(
+      classic?.querySelector('[data-native-chat-tool-run-header]')?.getAttribute('aria-expanded')
+    ).toBe('true')
+    expect(view.container.querySelector('[data-work-log]')).toBeNull()
+    expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
+    expect(view.container.querySelector('[data-native-chat-turn-status]')).not.toBeNull()
+    expect(view.container.querySelector('.live-activity-focus')).toBeNull()
+    expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), true)).toBe(false)
+    expect(
+      nativeChatTranscriptHidesLiveLine({ stopping: false, reasoning: null }, slotsFor(), true)
+    ).toBe(false)
     const activity = render(
       <NativeChatAgentContext value="antigravity">
         <NativeChatTurnActivityLine
@@ -676,6 +683,8 @@ describe('transcript duplication and Antigravity classic', () => {
         />
       </NativeChatAgentContext>
     )
-    expect(activity.container.querySelector('.live-activity-focus')).not.toBeNull()
+    expect(activity.container.querySelector('.lucide-sparkles')).not.toBeNull()
+    expect(activity.container.querySelector('[data-task-working-shimmer]')).not.toBeNull()
+    expect(activity.container.querySelector('.live-activity-focus')).toBeNull()
   })
 })

@@ -37,11 +37,14 @@ export function nativeChatToolRunHeader(
   const askIsActive =
     context.askPending === true ||
     selectActiveToolCall(unansweredAsks, { activeTurnIsWorking }) !== null
-  // Keep the trailing run live between calls; without a running unblocked turn, fall back to call state.
+  // Only the trailing run of a working turn may stay live: once a later step speaks or acts,
+  // every earlier segment is settled even if its stored call state still says running.
+  const canBeLive = activeTurnIsWorking !== false && trailing !== false
   const live =
-    activeTurnIsWorking === true && !askIsActive
-      ? trailing !== false
-      : selectActiveToolCall(work, { activeTurnIsWorking }) !== null
+    canBeLive &&
+    (activeTurnIsWorking === true
+      ? !askIsActive
+      : selectActiveToolCall(work, { activeTurnIsWorking }) !== null)
   const callCount = countToolCalls(work)
   // Keep the latest call named between calls, even if it finished within one frame.
   const latestCall = live ? work.findLast(isToolCallBlock) : undefined

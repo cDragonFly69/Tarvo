@@ -112,7 +112,7 @@ export function useNativeChatTranscriptSlots({
     ]
   )
   const isAntigravity = useIsAntigravityNativeChat()
-  const groupThoughts = true
+  const groupThoughts = !isAntigravity
   const liveReasoningId = liveLine?.reasoning?.message.id ?? null
   const [leavingTurnKeys, setLeavingTurnKeys] = useState(NO_LEAVING_TURNS)
   // Built from the saved rows, so a live window that only grows a reply rebuilds no structure.
@@ -132,7 +132,7 @@ export function useNativeChatTranscriptSlots({
       isWorking,
       lifecycleWorking,
       subagentHeads,
-      foldSettledTurns: false,
+      foldSettledTurns: isAntigravity,
       groupThoughts,
       liveReasoningId,
       forkOffer,
@@ -145,6 +145,7 @@ export function useNativeChatTranscriptSlots({
       expandedTurnKeys,
       imageSources,
       forkOffer,
+      isAntigravity,
       isWorking,
       lifecycleWorking,
       groupThoughts,

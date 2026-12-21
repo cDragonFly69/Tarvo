@@ -167,7 +167,13 @@ export function NativeChatToolLine({
     [block, result]
   )
   const isCall = isToolCallBlock(block)
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
+  const defaultExpanded = Boolean(
+    view && (view.failed || (isGemini && isCall && view.label?.command === true))
+  )
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
+    disclosureKey,
+    defaultExpanded
+  )
   const diffCounts = useMemo(
     () =>
       isCall && (view?.label?.filePath || view?.call)
@@ -195,13 +201,14 @@ export function NativeChatToolLine({
   const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
 
   const command = isCall && label?.command === true && label.target.length > 0
-  if (isGemini && !command) {
+  if (isGemini) {
     return (
       <NativeChatClassicToolLine
         block={block}
         isCall={isCall}
         name={name}
         label={label}
+        body={body}
         resultPreview={resultPreview}
         failed={failed}
         hasDetail={hasDetail}

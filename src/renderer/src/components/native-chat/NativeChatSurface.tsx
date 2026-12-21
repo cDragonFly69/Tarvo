@@ -7,6 +7,7 @@ import { NativeChatFindQueryContext } from './viewport/find/native-chat-find-que
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
 import { NativeChatLinkClickContext } from './links/actions/native-chat-link-click-context'
 import { NativeChatAgentContext } from './native-chat-agent-context'
+import { agentRuntimeId } from '../../../../shared/native-chat/agent-runtime'
 import './antigravity/antigravity-chat-tokens.css'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 
@@ -27,12 +28,13 @@ export function NativeChatSurface({
   /** Extra root classes, e.g. the size container a structured chat's worker dock measures. */
   className?: string
 } & Record<`data-${string}`, string | undefined>): React.JSX.Element {
+  const chatAgent = agent === undefined ? undefined : agentRuntimeId(agent)
   return (
     <div
       ref={surface.rootRef}
       data-native-chat-root="true"
       data-native-chat-working={working ? 'true' : 'false'}
-      data-native-chat-agent={agent}
+      data-native-chat-agent={chatAgent}
       tabIndex={-1}
       {...dataAttributes}
       {...surface.rootProps}
