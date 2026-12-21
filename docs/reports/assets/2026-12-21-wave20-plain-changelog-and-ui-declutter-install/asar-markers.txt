@@ -1,0 +1,46 @@
+=== https://auth.pipimoew.asia ===
+/out/main/chunks/profile-index-store-D13Pxgkd.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/renderer/assets/skill-share-link-Bt0T-VID.js
+/out/shared/product/tavro-cloud.json
+=== https://relay.pipimoew.asia ===
+/out/main/chunks/profile-index-store-D13Pxgkd.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/renderer/assets/skill-share-link-Bt0T-VID.js
+/out/shared/product/tavro-cloud.json
+=== data-startup-changelog-card ===
+/out/renderer/assets/App-1NemNifO.js
+=== 新增功能 ===
+/out/renderer/assets/App-1NemNifO.js
+=== 问题修复 ===
+/out/renderer/assets/App-1NemNifO.js
+=== 界面更清爽 ===
+/out/renderer/assets/App-1NemNifO.js
+=== 更新提示更贴心 ===
+/out/renderer/assets/App-1NemNifO.js
+=== expandExplorerHiddenEntries ===
+/out/main/chunks/constants-BaNlaEZg.js
+/out/renderer/assets/FileExplorer-C0R930KY.js
+/out/renderer/assets/workspace-browser-tab-presentation-D1qw4JfG.js
+/out/shared/settings/default-global-settings.js
+=== data-composer-workers-slot ===
+/out/renderer/assets/use-new-tab-agent-menu-rows-Cjda1axZ.js
+=== data-antigravity-file-pill ===
+/out/renderer/assets/NativeChatCodeBlock-D9J5PYiP.js
+/out/renderer/assets/integration-status-pill-B7C1n9OK.css
+/out/renderer/assets/integration-status-pill-BnyMaXBp.js
+=== data-sidebar-bot-provider-icon ===
+/out/renderer/assets/App-1NemNifO.js
+=== data-native-chat-reasoning-state ===
+/out/renderer/assets/integration-status-pill-BnyMaXBp.js
+=== data-native-chat-provider-failure ===
+/out/renderer/assets/integration-status-pill-BnyMaXBp.js
+=== data-native-chat-turn-activity ===
+/out/renderer/assets/integration-status-pill-BnyMaXBp.js
+=== expandExplorerHiddenEntries ===
+/out/main/chunks/constants-BaNlaEZg.js
+/out/renderer/assets/FileExplorer-C0R930KY.js
+/out/renderer/assets/workspace-browser-tab-presentation-D1qw4JfG.js
+/out/shared/settings/default-global-settings.js
+=== internal jargon in changelog chunk ===
+(none)

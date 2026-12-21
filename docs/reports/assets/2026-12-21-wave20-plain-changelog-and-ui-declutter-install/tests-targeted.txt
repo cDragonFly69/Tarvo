@@ -1,0 +1,106 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+stderr | src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > returns to the bot home chat, clears the return origin, keeps open and opens item details
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+stderr | src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > renders one in-flow 40px header with navigation, hint, lifecycle pill and actions 39ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > switches from the running breath dot and keep-open action to the kept pill 6ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > returns to the bot home chat, clears the return origin, keeps open and opens item details 16ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > hides the separator with the lifecycle pill when state is null 2ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > suppresses the legacy auto-close banner and return bar only for subsessions 2ms
+ ✓ |bun| src/renderer/src/components/bots/dispatches/BotSubsessionUnifiedHeader.test.tsx > BotSubsessionUnifiedHeader > keeps the ordinary chat pane toolbar unchanged and swaps it only for a subsession 20ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 53ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 5ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 28ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > auto-opens once for a new version by default and stays closed after dismiss 26ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > closes on Escape without blocking the rest of the app 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > does not auto-open when policy is off, but can still be opened manually 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > only auto-opens on a newer version when policy is on-update 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > persists policy switches from the footer segmented control 7ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > shows remote release notes above the built-in batches when available 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > uses pending post-update notes when the release API is offline 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > defaults to on-update when nothing is stored and round-trips all three states 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > falls back to on-update when stored data is invalid 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows every launch when policy is always 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > never auto-shows when policy is off 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows once on a new version and never repeats for the same version when policy is on-update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > treats a changed local build for the same base version as an update 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > skips missing or web versions 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.layout.test.tsx > NativeChatComposerField gutter > uses 4px bottom padding with the workspace footer and keeps 12px without it 12ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.layout.test.tsx > NativeChatComposerField gutter > shows the subsession steer hint as the empty-input placeholder 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > shows only branch, cache percent and context percent, with host and speed in hover titles 34ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > keeps the full local machine name in the footer hover title instead of a visible label 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > shows only the folder name with its path on hover for plain folders 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > keeps the context ring visible alone when only the context footer is shown 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > keeps the compact 24px row untrimmed so the bottom of the text never clips 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > copies the merged workspace path from the micro-metrics row 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx > NativeChatComposerWorkspace micro-metrics row > copies the commit hash when a detached workspace has no folder path 3ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > groups the built-in release into features and fixes with plain copy 2ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > falls back to the built-in changelog for local builds without a remote release 1ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > keeps built-in history when remote release notes are available 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > ignores an empty remote description and keeps local batches 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > detects local builds and extracts their base version and badge 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > parses markdown release bullets into lead and text entries 0ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/file-explorer/tree/file-explorer-hidden-root-entries.test.tsx > right file tree hidden root group > folds root dotfiles and ignored entries by default through the projection hook 8ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/file-explorer/tree/file-explorer-hidden-root-entries.test.tsx > right file tree hidden root group > folds root dotfiles and git-ignored entries into the bottom group by default 0ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/file-explorer/tree/file-explorer-hidden-root-entries.test.tsx > right file tree hidden root group > reveals hidden entries inline when the bottom group is expanded or expand-all is on 0ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/file-explorer/tree/file-explorer-hidden-root-entries.test.tsx > right file tree hidden root group > expands and collapses the bottom group when its row is clicked 14ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/file-explorer/tree/file-explorer-hidden-root-entries.test.tsx > right file tree hidden root group > still matches folded dotfiles and ignored entries when searching files by name 1ms
+
+ Test Files  8 passed (8)
+      Tests  44 passed (44)
+   Start at  18:06:09
+   Duration  5.65s (transform 54%, import 37%, environment 4%, tests 3%, setup 1%)
+
+     Import  |bun| 5046 modules were evaluated 14558 times · 3.97s total, 37% of tracked time
+             ~732ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

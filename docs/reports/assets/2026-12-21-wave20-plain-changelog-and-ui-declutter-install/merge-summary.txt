@@ -1,0 +1,27 @@
+=== recent commits ===
+809e8f628 docs: add Wave 20 plain-language changelog entries and hide empty worker footer slot
+5225f4bcf Merge branch 'cDragonFly69/feat-ui-declutter-right-filetree-hidden'
+4e6145e81 Merge branch 'cDragonFly69/feat-ui-declutter-subsession-and-composer'
+68aec9d72 Merge branch 'cDragonFly69/feat-changelog-plain-zh-and-once-default'
+abac8c960 feat(ui): declutter subsession header and composer footer
+6570af12e feat: fold hidden file tree entries by default
+7069cf7c7 docs: record wave19 merge, smoke, and macOS install
+f5ca971de feat(changelog): plain-language grouped startup changelog with on-update default
+=== merge commits ===
+5225f4bcf5993cec0aef61f8cada68d5ea90d661 Merge branch 'cDragonFly69/feat-ui-declutter-right-filetree-hidden'
+4e6145e81ec23c9ce607a2dca2db4ac50a59d87a Merge branch 'cDragonFly69/feat-ui-declutter-subsession-and-composer'
+68aec9d72f0a052cc93d55ba4df78372c8a28813 Merge branch 'cDragonFly69/feat-changelog-plain-zh-and-once-default'
+=== ancestor checks ===
+7069cf7c72dde0422e2986133a8dd6404f98d16c ancestor_exit=0
+f5ca971de ancestor_exit=0
+abac8c960 ancestor_exit=0
+6570af12e ancestor_exit=0
+809e8f628687e995f5782e12aa1966a18d12e805 ancestor_exit=0
+=== changelog entries ===
+34:        title: '新增功能',
+37:            lead: '界面更清爽',
+41:            lead: '更新提示更贴心',
+42:            text: '更新日志改成通俗大白话，按新增功能和问题修复分组；默认只在有新版本时提示一次，不再每次打开都弹。'
+104:        title: '问题修复',
+=== empty:hidden ===
+42:      className="inline-flex min-w-0 shrink-0 items-center empty:hidden"
