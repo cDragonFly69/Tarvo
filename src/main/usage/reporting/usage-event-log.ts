@@ -178,6 +178,8 @@ export function projectUsageEventLog(
         : typeof event.accountLabel === 'string' && event.accountLabel.trim()
           ? event.accountLabel.trim()
           : null
+    const billing =
+      event.billing === 'subscription' || event.billing === 'api' ? event.billing : null
     return {
       id,
       provider,
@@ -186,6 +188,7 @@ export function projectUsageEventLog(
       model: typeof event.model === 'string' ? event.model : null,
       ...(source ? { source } : {}),
       ...(account ? { account } : {}),
+      ...(billing ? { billing } : {}),
       inputTokens: claude
         ? input
         : input !== null && cached !== null
