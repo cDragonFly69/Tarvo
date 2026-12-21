@@ -35,14 +35,16 @@ describe('worker terminal auto-release', () => {
     return db
   }
 
-  it('closes a finished worker shortly after its grace window, not minutes later', () => {
-    expect(WORKER_AUTO_CLOSE_GRACE_MS).toBeGreaterThanOrEqual(15_000)
-    expect(WORKER_AUTO_CLOSE_GRACE_MS).toBeLessThanOrEqual(30_000)
+  it('closes a finished worker after the two-minute grace window', () => {
+    expect(WORKER_AUTO_CLOSE_GRACE_MS).toBe(120_000)
     const nowMs = Date.UTC(2026, 0, 1, 12, 0, 0)
     const database = seatFinishedWorker(nowMs)
     const deadline = database.nextWorkerTerminalAutoReleaseAtMs()
     expect(deadline).toBe(nowMs + WORKER_AUTO_CLOSE_GRACE_MS)
-    expect(formatWorkerAutoCloseCountdown(new Date(deadline!).toISOString(), nowMs)).toBe('0:20')
+    expect(formatWorkerAutoCloseCountdown(new Date(deadline!).toISOString(), nowMs)).toBe('2:00')
+    expect(formatWorkerAutoCloseCountdown(new Date(deadline!).toISOString(), nowMs + 2_000)).toBe(
+      '1:58'
+    )
 
     expect(
       database.claimDueWorkerTerminalAutoReleases(nowMs + WORKER_AUTO_CLOSE_GRACE_MS - 1)

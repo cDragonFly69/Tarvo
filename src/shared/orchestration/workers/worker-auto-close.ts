@@ -53,7 +53,7 @@ function readBoundWorker(value: unknown): BoundWorker | null {
 }
 
 /** How long after a temporary worker finishes its host closes it; the banner's copy and progress follow it. */
-export const WORKER_AUTO_CLOSE_GRACE_MS = 20_000
+export const WORKER_AUTO_CLOSE_GRACE_MS = 120_000
 
 /** m:ss until the host's deadline, never below 0:00. */
 export function formatWorkerAutoCloseCountdown(closesAt: string, nowMs: number): string {

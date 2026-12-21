@@ -186,3 +186,12 @@ export function getWindowPresentationSnapshot(): EngagementSnapshot {
 export function useWindowEngaged(): boolean {
   return useSyncExternalStore(subscribeWindowEngaged, getWindowEngaged, getWindowEngaged)
 }
+
+function getWindowVisible(): boolean {
+  return snapshot.visible
+}
+
+/** Document visibility only: stays true while the window is visible but unfocused. */
+export function useWindowVisible(): boolean {
+  return useSyncExternalStore(subscribeWindowEngaged, getWindowVisible, getWindowVisible)
+}

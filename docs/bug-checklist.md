@@ -1297,3 +1297,29 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 中列账号卡片首行不得再塞入等级徽章或额度圆环，账号名必须始终保留 `min-w-0 flex-1 truncate` 与完整名称 `title`。
   - 弹窗宽度与中列宽度必须保留 `100vw`/`vw` 钳位与 `≤560px` 堆叠分支，避免窄视口或聊天内复用场景溢出。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；未引入步进或降帧动画。
+
+## 二十七、子会话自动关闭倒计时恢复与可见失焦轮询（Worker Auto-Close Restore）
+
+### BUG-065：子会话完成后自动关闭宽限期被缩短为 20 秒，且可见窗口失焦后倒计时不显示
+
+- **状态**：已修复（当前隔离分支，待独立只读审查后统一合入与打包）
+- **分类**：子会话 / 自动关闭倒计时 / 窗口可见性 / 前端轮询
+- **现象**：
+  1. 临时工作代理完成后，终端顶部横幅与 Bot 子会话标题栏胶囊提示的自动关闭宽限期从 2 分钟变成 20 秒，用户来不及查看结果或点击「保持打开」。
+  2. 应用窗口保持可见但暂时失焦时，倒计时不再展示也不再走向零点，随后主进程仍按 `autoReleaseAt` 按时关闭标签页，用户看不到关闭前的剩余时间。
+- **根因**：
+  1. 性能提交 `68e60cbed` 将 `WORKER_AUTO_CLOSE_GRACE_MS` 从 `2 * 60_000` 改为 `20_000`，并把横幅运行态文案从 `{{minutes}}` 改成 `{{seconds}}`。
+  2. 同一提交在 `useWorkerAutoClose` 中引入 `useWindowEngaged()` 门禁；该状态等于「聚焦且可见」，窗口可见但失焦时即为 `false`，导致获取 `autoReleaseAt` 的轮询和本地倒计时时钟同时被暂停。
+- **修复方案**：
+  - `src/shared/orchestration/workers/worker-auto-close.ts`：将 `WORKER_AUTO_CLOSE_GRACE_MS` 恢复为 `120_000`，倒计时继续以 `m:ss` 格式显示（`2:00` → `1:58`）。
+  - `src/renderer/src/components/terminal-pane/worker-lifetime/worker-auto-close-banner.tsx` 与全部 11 份语言包：运行态文案恢复 `{{minutes}}`（如 `Closes {{minutes}} min after finishing`、`完成后 {{minutes}} 分钟关闭`），横幅与 `SubsessionLifecyclePill` 共用同一份 `workerAutoCloseCopy`。
+  - `src/renderer/src/lib/window-activity/window-engagement.ts`：新增只读取文档可见性的 `useWindowVisible()`（`snapshot.visible`，布尔值稳定 selector，不新建对象/数组）；`src/renderer/src/runtime/agent-orchestration/worker-auto-close.ts` 改用它门控轮询与 1 秒倒计时，仅在窗口真正隐藏/最小化到后台不可见时暂停。
+- **回归测试**：
+  - 更新 `src/main/runtime/orchestration/db/worker-terminal/worker-terminal-auto-release.test.ts`：断言宽限期为 `120_000`、截止时间等于 `nowMs + WORKER_AUTO_CLOSE_GRACE_MS`、`2:00` 与两秒后 `1:58` 的倒计时格式及到点领取行为。
+  - 新增 `src/renderer/src/runtime/agent-orchestration/worker-auto-close.test.tsx`（2 项）：覆盖窗口可见但失焦时仍请求 `orchestration.workerAutoClose`、发布 `closesAt` 并每秒推进 `nowMs`；文档隐藏时不发起轮询。
+  - 更新 `src/renderer/src/lib/window-activity/window-engagement.test.ts`：断言失焦仍保持 `visible: true` 而 `engaged: false`，文档隐藏后 `visible: false`。
+  - 定向运行 7 个相关测试文件 30 项全部通过（含 `worker-auto-close-banner.test.tsx`、`BotSubsessionUnifiedHeader.test.tsx`、`mirrored-terminal-orchestration.test.ts` 与 `workbench-render-smoke.test.tsx` 4/4）；`tc:node` 与 `tc:web` 均退出 0；全部改动文件 `oxlint --deny-warnings` 与 `oxfmt --check` 通过。详见[交付报告](reports/2026-12-21-restore-worker-2min-autoclose.md)。
+- **重构注意事项**：
+  - `WORKER_AUTO_CLOSE_GRACE_MS` 必须与主进程自动释放调度及前端进度条共用，保持 2 分钟；不得再次以性能优化为由缩短。
+  - 倒计时轮询与本地时钟只能以窗口可见性（`document.visibilityState === 'visible'`）暂停，不得用「聚焦且可见」的 `useWindowEngaged()` 门控；否则窗口可见但失焦时主进程继续关闭而界面无倒计时。
+  - 保持 `useWindowVisible()` 返回稳定布尔值，不新增返回新建对象/数组的 selector；前台倒计时动画不得降帧或改为步进。

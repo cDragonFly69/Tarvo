@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { useWindowEngaged } from '@/lib/window-activity/window-engagement'
+import { useWindowVisible } from '@/lib/window-activity/window-engagement'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import {
@@ -145,7 +145,8 @@ export function useWorkerAutoClose(
   )
   const state = useSyncExternalStore(subscribe, () => readPublishedWorkerAutoClose(key))
   const activity = useAppStore((s) => workerActivity(s, paneKey, worktreeId))
-  const windowEngaged = useWindowEngaged()
+  // Visible but unfocused still shows the countdown: the host keeps closing on time while we are blurred.
+  const windowVisible = useWindowVisible()
   const [nowMs, setNowMs] = useState(() => Date.now())
 
   useEffect(() => {
@@ -154,7 +155,7 @@ export function useWorkerAutoClose(
       publishWorkerAutoClose(key, null)
       return
     }
-    if (!active || !windowEngaged) {
+    if (!active || !windowVisible) {
       return
     }
     return pollWorkerAutoClose(
@@ -162,11 +163,11 @@ export function useWorkerAutoClose(
       (next) => publishWorkerAutoClose(key, next)
     )
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- key covers target and subject by value.
-  }, [key, active, activity, windowEngaged])
+  }, [key, active, activity, windowVisible])
 
   const shown = activity === null ? null : state
   const ticking =
-    active && windowEngaged && shown !== null && !shown.kept && shown.closesAt !== null
+    active && windowVisible && shown !== null && !shown.kept && shown.closesAt !== null
   useEffect(() => {
     if (!ticking) {
       return
