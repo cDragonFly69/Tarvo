@@ -13,3 +13,5 @@ daemon_pids_term=53051
 54575
 profile_removed=1
 main_after=77958
+
+post_cleanup=isolated daemon PID 53051 force-stopped after parentless respawn; /tmp/tavro-wave22-profile.T8WdMs removed; user main PID 77958 remained running.
