@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type JSX } from 'react'
-import { ExternalLink, X } from 'lucide-react'
+import { ExternalLink, Sparkles, Wrench, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -19,9 +19,8 @@ import {
 import {
   baseVersionOf,
   buildStartupChangelogBatches,
-  isLocalBuildVersion,
-  localBuildBadge,
-  type StartupChangelogBatch
+  type StartupChangelogBatch,
+  type StartupChangelogGroup
 } from './startup-changelog-model'
 import {
   readChangelogDisplayPolicy,
@@ -37,17 +36,26 @@ import {
   useStartupChangelogCardOpen
 } from './startup-changelog-store'
 
-const ENTRY_DOT_TONES = ['bg-sky-500', 'bg-violet-500', 'bg-emerald-500'] as const
-
 const POLICY_OPTIONS: readonly {
   value: ChangelogDisplayPolicy
   labelKey: string
   label: string
 }[] = [
-  { value: 'always', labelKey: 'updates.startupChangelog.policyAlways', label: '每次显示' },
   { value: 'on-update', labelKey: 'updates.startupChangelog.policyOnUpdate', label: '仅更新时' },
+  { value: 'always', labelKey: 'updates.startupChangelog.policyAlways', label: '每次显示' },
   { value: 'off', labelKey: 'updates.startupChangelog.policyOff', label: '关闭自动' }
 ]
+
+const GROUP_TONES = {
+  features: {
+    pill: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+    icon: Sparkles
+  },
+  fixes: {
+    pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    icon: Wrench
+  }
+} as const
 
 function pendingToRelease(
   pending: ReturnType<typeof readPendingPostUpdateNotes>
@@ -76,6 +84,35 @@ async function resolveAppVersion(): Promise<string> {
     // Fall back to the built-in changelog version.
   }
   return DEFAULT_LOCAL_CHANGELOG_VERSION
+}
+
+function ChangelogGroupHeading({
+  group,
+  t
+}: {
+  group: StartupChangelogGroup
+  t: ReturnType<typeof useTranslate>
+}): JSX.Element {
+  if (group.kind === 'release') {
+    return (
+      <span className="rounded-full bg-muted px-2 py-0.5 text-3xs font-semibold text-muted-foreground">
+        {t('updates.startupChangelog.remoteBadge', '最新发布')}
+      </span>
+    )
+  }
+  const tone = GROUP_TONES[group.kind]
+  const Icon = tone.icon
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-3xs font-semibold leading-none',
+        tone.pill
+      )}
+    >
+      <Icon className="size-3" aria-hidden />
+      {group.title}
+    </span>
+  )
 }
 
 /** Bottom-left anchored, non-blocking what's-new card; opens on cold start per saved policy and from Update Center. */
@@ -109,8 +146,6 @@ export function StartupChangelogCard(): JSX.Element | null {
         markAutoPresentedStartupChangelogThisSession()
         if (shouldAutoPresent) {
           openStartupChangelogCard()
-        } else if (policyNow === 'on-update' && !lastSeen) {
-          writeLastSeenAppVersion(resolvedVersion)
         }
       }
 
@@ -182,7 +217,7 @@ export function StartupChangelogCard(): JSX.Element | null {
     remoteRelease
   })
   const baseVersion = baseVersionOf(version)
-  const localBadge = isLocalBuildVersion(version) ? localBuildBadge(version) : null
+  const updateDate = batches.find((batch) => batch.date)?.date ?? ''
 
   return (
     <div
@@ -190,9 +225,9 @@ export function StartupChangelogCard(): JSX.Element | null {
       aria-label={t('updates.startupChangelog.title', '更新日志')}
       data-startup-changelog-card=""
       data-startup-changelog-policy-current={policy}
-      className="fixed bottom-4 left-4 z-[60] flex w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-floating outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 motion-safe:ease-out"
+      className="fixed bottom-4 left-4 z-[60] flex w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-floating outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 motion-safe:ease-out"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden
@@ -202,30 +237,20 @@ export function StartupChangelogCard(): JSX.Element | null {
               <path fill="currentColor" d="M12 14h40l-4 12H38v26H26V26H12V14Z" />
             </svg>
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
-                {t('updates.startupChangelog.title', '更新日志')}
-              </h2>
-              <span className="shrink-0 rounded-full border border-border/80 bg-muted px-2 py-0.5 font-mono text-3xs font-medium leading-none text-muted-foreground">
-                v{baseVersion}
-              </span>
-              {localBadge ? (
-                <span
-                  data-startup-changelog-build=""
-                  className="shrink-0 rounded-full border border-border/80 bg-muted px-2 py-0.5 font-mono text-3xs font-medium leading-none text-muted-foreground"
-                >
-                  {localBadge}
-                </span>
-              ) : null}
-            </div>
-            <p className="mt-1 truncate text-2xs text-muted-foreground">
-              {t(
-                'updates.startupChangelog.subtitle',
-                '近期更新与修复记录，可随时在更新中心重新打开'
-              )}
-            </p>
-          </div>
+          <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+            {t('updates.startupChangelog.title', '更新日志')}
+          </h2>
+          <span className="shrink-0 rounded-full border border-border/70 bg-muted px-2 py-0.5 font-mono text-3xs font-medium leading-none text-muted-foreground">
+            v{baseVersion}
+          </span>
+          {updateDate ? (
+            <span
+              data-startup-changelog-date=""
+              className="shrink-0 text-3xs tabular-nums text-muted-foreground"
+            >
+              {updateDate}
+            </span>
+          ) : null}
         </div>
         <Button
           type="button"
@@ -240,76 +265,68 @@ export function StartupChangelogCard(): JSX.Element | null {
         </Button>
       </div>
 
-      <div className="scrollbar-sleek max-h-[min(60vh,26rem)] space-y-4 overflow-y-auto px-4 py-3.5">
+      <div className="scrollbar-sleek max-h-[min(60vh,26rem)] space-y-4 overflow-y-auto px-4 py-3">
         {batches.map((batch, batchIndex) => (
           <section
             key={batch.id}
             data-changelog-batch={batch.id}
             data-changelog-source={batch.source}
             aria-label={batch.title}
-            className={cn(batchIndex > 0 && 'border-t border-border/60 pt-3.5')}
+            className={cn(batchIndex > 0 && 'border-t border-border/50 pt-3.5')}
           >
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-muted px-2 py-0.5 text-3xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {batch.source === 'remote'
-                  ? t('updates.startupChangelog.remoteBadge', '最新发布')
-                  : batch.wave}
-              </span>
-              {batch.date ? (
-                <span className="text-3xs tabular-nums text-muted-foreground">{batch.date}</span>
-              ) : null}
-              {batch.source === 'remote' && batch.releaseNotesUrl ? (
-                <a
-                  href={batch.releaseNotesUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={openAppHttpLinkFromAnchor}
-                  className="inline-flex items-center gap-0.5 text-3xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <span>{t('updates.postUpdate.viewReleaseNotesShort', '发布说明')}</span>
-                  <ExternalLink className="size-2.5" aria-hidden />
-                </a>
-              ) : null}
-            </div>
-            <h3 className="mt-1.5 text-[13px] font-semibold leading-snug text-foreground">
-              {batch.title}
-            </h3>
-            {batch.summary ? (
-              <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">
-                {batch.summary}
-              </p>
+            {batch.source === 'remote' ? (
+              <h3 className="mb-1.5 text-[13px] font-semibold leading-snug text-foreground">
+                {batch.title}
+              </h3>
             ) : null}
-            <ul className="mt-1.5 divide-y divide-border/50">
-              {batch.entries.map((entry, index) => (
-                <li
-                  key={`${batch.id}:${index}:${entry.lead ?? entry.text.slice(0, 20)}`}
-                  className="flex items-start gap-2.5 py-2 text-xs leading-relaxed"
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'mt-1.5 size-1.5 shrink-0 rounded-full',
-                      ENTRY_DOT_TONES[index % ENTRY_DOT_TONES.length]
-                    )}
-                  />
-                  <div className="min-w-0 break-words">
-                    {entry.lead ? (
-                      <>
-                        <strong className="font-semibold text-foreground">{entry.lead}</strong>{' '}
-                        <span className="text-muted-foreground">{entry.text}</span>
-                      </>
-                    ) : (
-                      <span className="text-foreground/90">{entry.text}</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {batch.groups.map((group, groupIndex) => (
+              <div
+                key={group.kind}
+                data-changelog-group={group.kind}
+                className={cn(groupIndex > 0 && 'mt-3 border-t border-border/50 pt-3')}
+              >
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <ChangelogGroupHeading group={group} t={t} />
+                  {group.kind === 'release' && batch.releaseNotesUrl ? (
+                    <a
+                      href={batch.releaseNotesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={openAppHttpLinkFromAnchor}
+                      className="inline-flex items-center gap-0.5 text-3xs text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <span>{t('updates.postUpdate.viewReleaseNotesShort', '发布说明')}</span>
+                      <ExternalLink className="size-2.5" aria-hidden />
+                    </a>
+                  ) : null}
+                </div>
+                <ul className="divide-y divide-border/40">
+                  {group.entries.map((entry, index) => (
+                    <li
+                      key={`${batch.id}:${group.kind}:${index}:${entry.lead ?? entry.text.slice(0, 20)}`}
+                      data-changelog-entry=""
+                      className="py-1.5 text-xs leading-relaxed"
+                    >
+                      <div className="min-w-0 break-words">
+                        {entry.lead ? (
+                          <>
+                            <strong className="font-semibold text-foreground">{entry.lead}</strong>
+                            <span className="text-muted-foreground"> — {entry.text}</span>
+                          </>
+                        ) : (
+                          <span className="text-foreground/90">{entry.text}</span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         ))}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/30 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/30 px-4 py-2.5">
         <div
           role="group"
           aria-label={t('updates.startupChangelog.policyLabel', '启动时显示')}

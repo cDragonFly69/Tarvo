@@ -4,11 +4,22 @@ import {
   DEFAULT_LOCAL_CHANGELOG_VERSION,
   LOCAL_CHANGELOG_BATCHES,
   type ChangelogEntry,
-  type LocalChangelogBatch
+  type ChangelogGroupKind
 } from '@/data/local-changelog'
 
-export type StartupChangelogBatch = Omit<LocalChangelogBatch, 'entries'> & {
+export type StartupChangelogGroup = {
+  kind: ChangelogGroupKind | 'release'
+  title: string
   entries: readonly ChangelogEntry[]
+}
+
+export type StartupChangelogBatch = {
+  id: string
+  date: string
+  version: string
+  title: string
+  summary: string
+  groups: readonly StartupChangelogGroup[]
   source: 'remote' | 'local'
   releaseNotesUrl?: string
 }
@@ -77,12 +88,11 @@ export function buildStartupChangelogBatches(input: {
   if (remoteEntries.length > 0) {
     batches.push({
       id: `remote:${versionLabel}`,
-      wave: 'Release',
       date: '',
       version: versionLabel,
       title: input.remoteRelease?.title?.trim() || `Tavro v${versionLabel}`,
       summary: '',
-      entries: remoteEntries,
+      groups: [{ kind: 'release', title: '最新发布', entries: remoteEntries }],
       source: 'remote',
       releaseNotesUrl: input.remoteRelease?.releaseNotesUrl?.trim() || undefined
     })

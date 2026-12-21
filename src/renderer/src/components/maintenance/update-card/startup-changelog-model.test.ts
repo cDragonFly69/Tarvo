@@ -8,21 +8,17 @@ import {
   parseChangelogEntries
 } from './startup-changelog-model'
 
+const INTERNAL_JARGON =
+  /Wave\s*\d|WAVE\s*\d|BUG-\d+|Lightbox|Worker\s*句柄|useSyncExternalStore|T3\s*WorkLog|\bactive\b/i
+
 describe('local changelog data', () => {
-  it('lists batches newest first and covers waves 10 through 19', () => {
-    expect(LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)).toEqual([
-      'wave-19',
-      'wave-18',
-      'wave-17',
-      'wave-16',
-      'wave-15',
-      'wave-14',
-      'wave-13',
-      'wave-12',
-      'wave-11',
-      'wave-10'
-    ])
-    expect(LOCAL_CHANGELOG_BATCHES.every((batch) => batch.entries.length > 0)).toBe(true)
+  it('groups the built-in release into features and fixes with plain copy', () => {
+    expect(LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)).toEqual(['release-1.4.217'])
+    const groups = LOCAL_CHANGELOG_BATCHES[0]?.groups ?? []
+    expect(groups.map((group) => group.kind)).toEqual(['features', 'fixes'])
+    expect(groups.every((group) => group.entries.length > 0)).toBe(true)
+    const copy = JSON.stringify(LOCAL_CHANGELOG_BATCHES)
+    expect(copy).not.toMatch(INTERNAL_JARGON)
   })
 
   it('falls back to the built-in changelog for local builds without a remote release', () => {
@@ -32,7 +28,8 @@ describe('local changelog data', () => {
     })
     expect(batches.every((batch) => batch.source === 'local')).toBe(true)
     expect(batches).toHaveLength(LOCAL_CHANGELOG_BATCHES.length)
-    expect(batches[0]?.id).toBe('wave-19')
+    expect(batches[0]?.id).toBe('release-1.4.217')
+    expect(batches[0]?.groups.map((group) => group.kind)).toEqual(['features', 'fixes'])
   })
 
   it('keeps built-in history when remote release notes are available', () => {
@@ -50,11 +47,14 @@ describe('local changelog data', () => {
       title: 'Tavro v1.4.217',
       releaseNotesUrl: 'https://github.com/example/releases/tag/v1.4.217'
     })
-    expect(batches[0]?.entries).toEqual([
-      { lead: 'DeepSeek', text: '修复状态栏配色' },
-      { text: '更新 Antigravity 槽位' }
+    expect(batches[0]?.groups).toEqual([
+      {
+        kind: 'release',
+        title: '最新发布',
+        entries: [{ lead: 'DeepSeek', text: '修复状态栏配色' }, { text: '更新 Antigravity 槽位' }]
+      }
     ])
-    expect(batches[1]?.id).toBe('wave-19')
+    expect(batches[1]?.id).toBe('release-1.4.217')
     expect(batches.length).toBe(LOCAL_CHANGELOG_BATCHES.length + 1)
   })
 
