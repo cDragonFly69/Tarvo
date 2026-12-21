@@ -38,7 +38,7 @@ it('lays a run out once while one of its thoughts streams', () => {
   ]
   const { result, rerender } = renderHook(
     ({ members }) => ({
-      run: useNativeChatWorkRun(members, { revealedDiff: undefined, activeTurnIsWorking: true }),
+      run: useNativeChatWorkRun(members, { revealedDiff: undefined, liveReasoningId: 'thought' }),
       streamed: useNativeChatWorkRunStreamed(members)
     }),
     { initialProps: { members: laidOut } }

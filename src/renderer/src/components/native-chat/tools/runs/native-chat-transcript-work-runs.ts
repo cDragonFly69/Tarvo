@@ -40,10 +40,14 @@ function workRunSlot(
   const head = members[0]!
   const { turnDiff, turnTasks } = head
   const { openedPullRequests } = members.at(-1)!
+  const liveReasoningId = members.find(
+    (member) => member.liveReasoningId !== undefined
+  )?.liveReasoningId
   return {
     ...head,
     workRun: members.map((member) => member.message),
     trailingRun: members.some((member) => member.trailingRun),
+    ...(liveReasoningId === undefined ? {} : { liveReasoningId }),
     turnDiff,
     openedPullRequests,
     estimatedHeight: estimateNativeChatRowHeight(

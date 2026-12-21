@@ -76,6 +76,8 @@ export type MessageRowProps = {
   activeTurnIsWorking?: boolean
   /** This row's tool run is the turn's last, so it is the one still live. */
   trailingRun?: boolean
+  /** The live working turn's sole tail thought, the only reasoning row that may animate. */
+  liveReasoningId?: string
   /** Response controls would overlap the next row. */
   continuesTurn?: boolean
   /** Its turn opens with an automation's row, which already stands for a quiet reply. */
@@ -134,7 +136,6 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const {
     message,
     agentName,
-    activeTurnIsWorking,
     onScrollMessageToTop,
     deliveryNotice,
     runtimeContext,
@@ -152,7 +153,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const providerFrame = blocks.find((block) => block.type === 'text' && block.providerFrame)
   const run = useNativeChatWorkRun(workRun, {
     revealedDiff: props.revealedDiff,
-    activeTurnIsWorking: activeTurnIsWorking === true && props.trailingRun === true
+    liveReasoningId: props.liveReasoningId
   })
   const streamedMembers = useNativeChatWorkRunStreamed(workRun)
 
@@ -374,7 +375,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
       <div ref={rowRef}>
         <NativeChatReasoningRow
           message={message}
-          turnIsWorking={activeTurnIsWorking === true && props.trailingRun === true}
+          turnIsWorking={props.liveReasoningId === message.id}
           markdown={markdown}
         />
       </div>

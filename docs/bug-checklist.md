@@ -1354,3 +1354,29 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Antigravity 分支继续以 `thinkingStyle === 'gemini'` / `useIsAntigravityNativeChat` 隔离，不得改变 Claude / Codex / DeepSeek 的标签、预览与 WorkLog 行为；经典冰蓝气泡、四角星思考块、工具行、文件胶囊、命令卡片与 `BUG-061` 历史步骤计时修复必须保留。
   - 预览继续复用 `NativeChatActivityPreview` 的 CSS 连续过渡与 reduced-motion 分支，禁止改为步进或降帧动画；新增 entries 结果必须保持纯函数且 memo 稳定，避免每帧新数组导致渲染循环。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险。
+
+## 二十九、历史思考行活跃态收口（Historical Reasoning Row Liveness）
+
+### BUG-067：历史思考块在后续正文、工具运行与新思考出现后仍显示运行中图标
+
+- **状态**：已修复（当前隔离分支，待独立只读审查后统一合入与打包）
+- **分类**：原生聊天 / 历史思考行 / 工作流思考 / 活跃态判定 / 动效
+- **现象**：同一运行中 Turn 内已经出现后续正文、多组工具命令与新的流式思考后，最上方历史 `reasoning` 行仍挂着运行中三点/点阵图标或运行态样式，看起来像没有结束；下方工具行已按 `BUG-061` 正确静默并显示独立耗时。
+- **根因**：
+  1. `use-native-chat-work-run.tsx` 把工作流级 `activeTurnIsWorking` 布尔值传给工作流内每一条思考行，尾部工作流仍活跃时，同一工作流里更早的历史思考行也一起进入活跃态；`NativeChatReasoningRow` 又直接以 Turn 级 `turnIsWorking` 推导 `streaming`。
+  2. `native-chat-transcript-slots.ts` 只有 `trailingRun`（最后发言/行动消息）而没有「当前 Turn 尾部唯一思考块」判定；历史单行思考行以 `trailingRun` 收口但无法表达思考块后续是否已有正文、工具或新思考。
+  3. 历史非 Antigravity/DeepSeek 思考折叠头在完成态仍渲染与运行态相同的三点/点阵图标（`StillThinkingIcon`），即使动画已停，视觉上仍与运行中图标难以区分。
+- **修复方案**：
+  - `native-chat-reasoning-row.ts` 新增 `nativeChatActiveReasoningId`：只把当前活跃工作 Turn 最后一条会绘制内容的助手/思考消息视为尾部候选，且仅当它是思考块时返回其 id。
+  - `native-chat-transcript-slots.ts` / `native-chat-transcript-slot.ts` / `native-chat-transcript-work-runs.ts`：在槽位构建与工作流合并时标记并传递唯一 `liveReasoningId`。
+  - `NativeChatTranscriptRow.tsx` / `NativeChatMessageRow.tsx` / `use-native-chat-work-run.tsx`：单行思考与工作流思考都只按 `liveReasoningId` 判定活跃，不再把 Turn 或工作流级 `activeTurnIsWorking`、`trailingRun` 直接广播给历史思考行。
+  - `NativeChatReasoningRow.tsx`：非 Antigravity、非 DeepSeek 的静默思考头移除三点/点阵图标，仅保留摘要文本与折叠箭头；保留 Antigravity 四角星思考头、DeepSeek 中性黑灰完成态与尾部流式思考行原有连续动效；补充 `data-native-chat-reasoning-state` 与 `data-native-chat-reasoning-id` 观测属性。
+- **回归测试**：
+  - 更新 `src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx`：覆盖同一运行中 Turn 的「思考块 → 正文 → 工具运行 → 正在运行思考块」场景，断言前序历史思考块为 `settled` 且不含 `data-thinking-orbit` / `data-thinking-orb` / `data-thinking-still` / `data-deepseek-activity`，而实时活动行仍按 Claude / Codex / DeepSeek / Antigravity 显示对应运行态动效；新增 Antigravity 尾部工作流多思考块测试，断言只有最后一个思考块为 `live`。
+  - 更新 `use-native-chat-work-run.performance.test.tsx` 适配 `liveReasoningId` 选项；定向运行 10 个相关测试文件 89 项全部通过（含 `native-chat-history-activity`、`DeepSeekActivity`、`antigravity-phase1`、`native-chat-thinking-style`、`NativeChatReasoningRow` 与 `use-native-chat-work-run` 性能约束、流式槽位性能约束、`p3-mixed-history-regression`、`native-chat-activity-preview`、`workbench-render-smoke`）；`workbench-render-smoke.test.tsx` 单独复跑 4/4 通过。
+  - `tc:web` 退出 0；全部改动文件 `oxlint --deny-warnings` 与 `oxfmt --check` 通过。详见[交付报告](reports/2026-12-21-fix-historical-reasoning-row-liveness.md)。
+- **重构注意事项**：
+  - 思考行活跃态必须坚持「当前 Turn 正在运行 + 当前思考块之后没有任何正文、工具运行或新思考块」的尾部唯一判定；禁止再次把 Turn 级或工作流级 `activeTurnIsWorking` / `trailingRun` 直接传给所有历史思考行。
+  - 工作流内思考必须按成员消息 id 匹配唯一 `liveReasoningId`，同一工作流中的历史思考不得因为工作流含尾部成员而获得运行态。
+  - 历史静默思考头不要再渲染三点/点阵等与运行中相同的图标；Antigravity 四角星思考头、DeepSeek 中性黑灰完成态与 `BUG-061` 历史工具行独立计时必须保留。
+  - 尾部活跃思考行继续复用既有连续动效，不得改为步进或降帧；本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险。

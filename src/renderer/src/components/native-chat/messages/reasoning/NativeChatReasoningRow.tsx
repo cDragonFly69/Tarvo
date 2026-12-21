@@ -32,7 +32,7 @@ export function NativeChatReasoningRow({
     'id' | 'role' | 'state' | 'completedAt' | 'timestamp' | 'journalRevision' | 'model' | 'provider'
   >
   markdown: string
-  /** The row's own turn (or subagent) is still running; an open row there has not ended. */
+  /** The row is the running turn's sole active tail thought; only then may it animate. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -87,6 +87,8 @@ export function NativeChatReasoningRow({
     return (
       <Collapsible
         data-native-chat-thinking={thinkingStyle}
+        data-native-chat-reasoning-id={message.id}
+        data-native-chat-reasoning-state={streaming ? 'live' : 'settled'}
         open={disclosure.open}
         onOpenChange={disclosure.setOpen}
       >
@@ -113,6 +115,8 @@ export function NativeChatReasoningRow({
     <div
       className="min-w-0 text-sm text-chat-foreground-faint"
       data-native-chat-thinking={thinkingStyle}
+      data-native-chat-reasoning-id={message.id}
+      data-native-chat-reasoning-state={streaming ? 'live' : 'settled'}
     >
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
         <CollapsibleTrigger asChild>
@@ -125,19 +129,15 @@ export function NativeChatReasoningRow({
               <NativeChatThinkingMotion label={headline} />
             ) : (
               <>
-                <span
-                  className={
-                    thinkingStyle === 'gemini'
-                      ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
-                      : 'flex size-4.5 shrink-0 items-center justify-center text-chat-foreground-faint'
-                  }
-                >
-                  <NativeChatThinkingGlyph
-                    style={thinkingStyle}
-                    live={streaming}
-                    sparkleClassName="size-3.5"
-                  />
-                </span>
+                {thinkingStyle === 'gemini' ? (
+                  <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]">
+                    <NativeChatThinkingGlyph
+                      style={thinkingStyle}
+                      live={streaming}
+                      sparkleClassName="size-3.5"
+                    />
+                  </span>
+                ) : null}
                 <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
                   {headline}
                 </span>

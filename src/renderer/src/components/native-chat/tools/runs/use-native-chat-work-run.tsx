@@ -38,10 +38,10 @@ export const NativeChatWorkRunStreamedContext = createContext<ReadonlyMap<
 /** A thought among a run's calls, drawn with its newest streamed text. */
 function NativeChatWorkRunThought({
   message,
-  turnIsWorking
+  liveReasoningId
 }: {
   message: NativeChatMessage
-  turnIsWorking: boolean | undefined
+  liveReasoningId: string | undefined
 }): React.JSX.Element | null {
   const current = useContext(NativeChatWorkRunStreamedContext)?.get(message.id) ?? message
   const markdown = deriveNativeChatRowContent(current.blocks).markdown
@@ -49,7 +49,11 @@ function NativeChatWorkRunThought({
     return markdown.trim() ? <NativeChatReasoningBody markdown={markdown} /> : null
   }
   return (
-    <NativeChatReasoningRow message={current} markdown={markdown} turnIsWorking={turnIsWorking} />
+    <NativeChatReasoningRow
+      message={current}
+      markdown={markdown}
+      turnIsWorking={liveReasoningId === current.id}
+    />
   )
 }
 
@@ -90,10 +94,10 @@ export function useNativeChatWorkRun(
   streamedMembers: readonly NativeChatMessage[] | undefined,
   {
     revealedDiff,
-    activeTurnIsWorking
+    liveReasoningId
   }: {
     revealedDiff: NativeChatDiffReveal | undefined
-    activeTurnIsWorking?: boolean | undefined
+    liveReasoningId?: string | undefined
   }
 ): NativeChatWorkRun | undefined {
   // Laid out from the run before its thoughts streamed: their text reaches them by context, so a
@@ -109,7 +113,7 @@ export function useNativeChatWorkRun(
       <NativeChatWorkRunThought
         key={`thought:${message.id}`}
         message={message}
-        turnIsWorking={activeTurnIsWorking}
+        liveReasoningId={liveReasoningId}
       />
     )
     const before = new Map<NativeChatBlock, React.JSX.Element[]>()
@@ -128,7 +132,7 @@ export function useNativeChatWorkRun(
       startedAt: typeof start === 'number' ? start : null,
       ...(end !== undefined ? { completedAt: end } : {})
     }
-  }, [activeTurnIsWorking, members])
+  }, [liveReasoningId, members])
   const runReveal = useMemo(() => {
     const editKey =
       entries && revealedDiff
