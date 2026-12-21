@@ -105,6 +105,29 @@ it('never starts another login after disclosing a challenge', async () => {
   expect(state().flow?.error).not.toContain('unified Google session')
 })
 
+it('keeps a challenge usable after a failed proxy check and blocks duplicate submissions', async () => {
+  const first = Promise.withResolvers<boolean>()
+  let probe = first.promise
+  const flow = startAntigravityChatSignIn(
+    {
+      agy: async () => ({ ...fakeCli(readsCode), probe: () => probe }),
+      signedIn: () => {}
+    },
+    OWNER
+  )
+  await phase('waiting')
+  const send = () => completeAntigravityChatSignIn(OWNER, flow.flowId, CALLBACK)
+  const pending = send()
+  await expect(send()).rejects.toThrow('already sent')
+  first.resolve(false)
+  await expect(pending).rejects.toThrow('Could not connect to Google')
+  expect(state().flow?.phase).toBe('waiting')
+  probe = Promise.resolve(true)
+  await send()
+  await phase('signedIn')
+  expect(children).toHaveLength(1)
+})
+
 it('cancels preparation even when the shared runtime promise ignores abort', async () => {
   vi.useFakeTimers()
   const preparing = Promise.withResolvers<Awaited<ReturnType<AntigravityChatSignInHost['agy']>>>()

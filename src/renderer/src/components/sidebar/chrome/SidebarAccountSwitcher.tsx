@@ -1,6 +1,4 @@
 import { ChevronDown } from 'lucide-react'
-import codexLight from './codex-light.png'
-import codexDark from './codex-dark.png'
 import React, { useMemo, useState } from 'react'
 import { formatPlanLabel } from '@/components/status-bar/usage/usage-roster-formatting'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
@@ -106,14 +104,7 @@ function SidebarAccountSwitcherInner({
             )}
           >
             <span className="flex w-full min-w-0 items-center gap-1.5 text-xs leading-4 text-worktree-sidebar-foreground">
-              {activeProvider === 'codex' ? (
-                <>
-                  <img src={codexLight} alt="" className="size-5 dark:hidden" />
-                  <img src={codexDark} alt="" className="hidden size-5 dark:block" />
-                </>
-              ) : (
-                <ProviderIcon provider={activeProvider} size={15} />
-              )}
+              <ProviderIcon provider={activeProvider} size={activeProvider === 'codex' ? 16 : 15} />
               <span className="shrink-0 font-semibold">{providerName}</span>
               {plan && (
                 <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">

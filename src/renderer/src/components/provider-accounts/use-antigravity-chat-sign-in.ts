@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { ANTIGRAVITY_GOOGLE_NETWORK_ERROR } from '../../../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
 import { translate } from '../../i18n/i18n'
 import { useTranslate, type Translate } from '../../i18n/use-translate'
 import { useClipboardTextCopyFeedback } from '../../hooks/clipboard/use-clipboard-text-copy-feedback'
@@ -131,6 +132,14 @@ export function useAntigravityChatSignInControls(props: {
   }
   const copy = useClipboardTextCopyFeedback(flow?.url ?? '')
   const failed = t('accounts.antigravity.chatFailed', 'Sign-in failed. Try again.')
+  const loginError = (message: string) =>
+    message === ANTIGRAVITY_GOOGLE_NETWORK_ERROR
+      ? t(
+          'agentEnvironment.failure.network',
+          'Could not connect to {{service}}. Check the proxy, DNS, and network connection.',
+          { service: 'Google OAuth' }
+        )
+      : message
   const error = view.error === null ? null : view.error || failed
   const copyFailed = t('accounts.antigravity.chatCopyFailed', 'Could not copy the link.')
   const readFailed =
@@ -153,7 +162,7 @@ export function useAntigravityChatSignInControls(props: {
     alert:
       error ??
       (status === 'readFailed' ? readFailed : null) ??
-      (flow?.phase === 'failed' ? (flow.error ?? failed) : null) ??
+      (flow?.phase === 'failed' ? loginError(flow.error ?? failed) : null) ??
       (copy.status === 'failed' ? copyFailed : null),
     action,
     pending,
@@ -171,7 +180,7 @@ export function useAntigravityChatSignInControls(props: {
       act(async () => {
         const refusal = await completeAntigravityChatSignIn(owner, pasted)
         if (refusal !== null) {
-          refused(refusal || failed)
+          refused(loginError(refusal || failed))
         }
       })
   }

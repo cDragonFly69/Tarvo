@@ -12,6 +12,7 @@ import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import { SearchSubprocessLineAccumulator } from '../../shared/process-streams/search-subprocess-lines'
 import { antigravityChatSignIn } from './antigravity-chat-account'
+import { ANTIGRAVITY_GOOGLE_NETWORK_ERROR } from '../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
 import { agyLoginFailure } from './antigravity-sign-in-failure'
 import { AGY_LOGIN_MAX_CHARS, agyLoginAnswer, agyLoginLink } from './antigravity-sign-in-url'
 
@@ -32,12 +33,16 @@ type Flow = {
   link?: string
   agy?: ChildProcessWithoutNullStreams
   answered?: boolean
+  probe?: () => Promise<boolean>
+  checking?: boolean
   stopError?: Error
 }
 
 export type AntigravityChatSignInHost = {
   /** agy and the environment a chat on agy's own home runs it with. */
-  agy(signal: AbortSignal): Promise<{ command: string; env: Record<string, string> }>
+  agy(
+    signal: AbortSignal
+  ): Promise<{ command: string; env: Record<string, string>; probe?: () => Promise<boolean> }>
   /** agy's login changed: whatever vouched for or ran on the previous one reads it again, and an
    *  added account is saved. */
   signedIn(
@@ -113,6 +118,7 @@ async function runFlow(current: Flow, host: AntigravityChatSignInHost): Promise<
   try {
     signal.throwIfAborted()
     const launch = await waitForPromiseWithSignal(host.agy(signal), signal)
+    current.probe = launch.probe
     signal.throwIfAborted()
     publish(current, { phase: 'starting' })
     deadline = setTimeout(() => publish(current, { phase: 'expired' }), FLOW_DEADLINE_MS)
@@ -274,7 +280,7 @@ export async function completeAntigravityChatSignIn(
   pasted: string
 ): Promise<accountTypes.AntigravityChatSignInState | null> {
   const current = ownFlow(owner, flowId)
-  if (current.answered) {
+  if (current.answered || current.checking) {
     throw new Error('That code was already sent. Wait for Antigravity to finish signing in.')
   }
   if (antigravityChatSignIn.get().value.flow?.phase !== 'waiting' || !current.agy) {
@@ -285,6 +291,19 @@ export async function completeAntigravityChatSignIn(
     throw new Error(
       'Paste the code Google shows after you sign in, or the address of that page, then try again.'
     )
+  }
+  if (current.probe) {
+    current.checking = true
+    try {
+      const { signal } = current.ended
+      const reachable = await waitForPromiseWithSignal(current.probe(), signal)
+      signal.throwIfAborted()
+      if (!reachable) {
+        throw new Error(ANTIGRAVITY_GOOGLE_NETWORK_ERROR)
+      }
+    } finally {
+      current.checking = false
+    }
   }
   current.answered = true
   current.agy.stdin.end(`${answer}\n`)

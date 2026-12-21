@@ -1,5 +1,6 @@
 import {
   ANTIGRAVITY_ACCOUNT_INELIGIBLE,
+  ANTIGRAVITY_GOOGLE_NETWORK_ERROR,
   ANTIGRAVITY_SUBSCRIPTION_REQUIRED
 } from '../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
 
@@ -25,7 +26,7 @@ export function agyLoginFailure(output: string): string {
       output
     )
   ) {
-    return 'Could not connect to Google. Check your network connection or proxy, then try signing in again.'
+    return ANTIGRAVITY_GOOGLE_NETWORK_ERROR
   }
   return SIGN_IN_FAILED
 }
