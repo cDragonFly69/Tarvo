@@ -62,7 +62,7 @@ describe('StartupChangelogCard', () => {
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
     expect(card.textContent).toContain('v1.4.217')
     expect(card.textContent).toContain('854651f')
-    expect(card.textContent).toContain('Wave 15')
+    expect(card.textContent).toContain('Wave 16')
     expect(card.textContent).toContain('Wave 10')
     expect(card.querySelectorAll('[data-changelog-batch]')).toHaveLength(
       LOCAL_CHANGELOG_BATCHES.length
@@ -171,7 +171,7 @@ describe('StartupChangelogCard', () => {
     expect(batches[0]?.getAttribute('data-changelog-batch')).toBe('remote:1.4.217')
     expect(batches[0]?.textContent).toContain('Tavro v1.4.217')
     expect(batches[0]?.textContent).toContain('DeepSeek')
-    expect(batches[1]?.getAttribute('data-changelog-batch')).toBe('wave-15')
+    expect(batches[1]?.getAttribute('data-changelog-batch')).toBe('wave-16')
   })
 
   it('uses pending post-update notes when the release API is offline', async () => {

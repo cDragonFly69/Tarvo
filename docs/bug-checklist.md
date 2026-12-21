@@ -1149,3 +1149,45 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Google 登录必须保持手动授权优先，只在明确拒绝手动登录命令语法时回退 ACP，且展示授权链接后绝不重放或启动第二次登录。
   - 头像刷新遇到已过期 access token 不得再用该令牌查询用户信息；应由 agy 刷新令牌后再更新头像，避免过期凭据 401 误报为当前账号错误。
   - 测试只能使用合成凭据与临时目录，禁止改动用户真实钥匙串项或账号库。
+
+---
+
+## 二十二、Wave 16 网络模式保留、子会话关闭页与启动更新日志（Wave 16 Integration）
+
+### BUG-059：Claude 显式网络模式在启动时被强制迁移覆盖
+
+- **状态**：已修复（`bd2d4672d`，Wave 16 已合入）
+- **分类**：Claude 网络 / 启动初始化 / 配置持久化
+- **现象**：用户在「设置 → 高级 → 网络」显式选择「沿用当前网络设置」或「直接连接」后，重启应用时配置被改写为 `auto`，填写了明确地址时甚至被改写为 `proxy`，显式选择丢失。
+- **根因**：`initializeReadyNetwork()` 启动时读取 `claudeProxy.mode`，对 `inherit`/`direct` 调用 `saveSettings` 执行一次性迁移，覆盖已保存的显式选择。
+- **修复方案**：
+  - 移除 `src/main/startup/main-process-ready-network.ts` 中的启动迁移逻辑，启动只载入并应用已保存配置；新 profile 默认仍为 `auto`。
+  - 保留代理启动失败时仅在 `inherit` 且保护未激活时降级告警，以及代理请求守卫与登录处理。
+- **回归测试**：
+  - 新增 `src/main/startup/main-process-ready-network.test.ts`：覆盖 `inherit`/`direct`/`auto`/`proxy` 与空地址/保留地址共 6 种组合，断言启动后磁盘配置快照与保存前完全一致。
+- **重构注意事项**：
+  - 启动初始化不得改写 `claudeProxy.mode`；`inherit`/`direct` 是用户显式选择，需要调整默认值时只改新配置默认值，禁止静默迁移覆盖。
+  - `managedNetwork.start()` 失败时仅允许 `inherit` 且 `protectionActive` 为 false 时降级告警，其他模式与故障必须继续抛出。
+
+### BUG-060：子会话已关闭状态页绑定到错误聊天，且无布局工作区下不显示
+
+- **状态**：已修复（`708ace77d`，Wave 16 已合入）
+- **分类**：Bot 子会话 / 关闭状态页 / 布局兼容 / 用量历史
+- **现象**：
+  1. 同一工作区多次派发子会话时，关闭状态页可能显示其他派发的任务、标题或用量：绑定逻辑曾用工作区首个聊天的 `entry.sessionId` 兜底，且只取第一个已关闭派发。
+  2. 工作区没有 `effectiveActiveLayout`（已退役布局或最后一页被移除）时关闭状态页整体不渲染，内容区空白；无活动标签时也被提前隐藏。
+  3. 用量历史固定最多读 6 页，离开页面后仍继续翻页；游标异常时会展示不完整用量。
+- **根因**：
+  1. `findSubsessionDispatchEntry` 只按 `worktreeId` 过滤并优先返回第一个已关闭项，未按活动聊天的 `worker.chatSessionId` 匹配，也未取最新派发。
+  2. `BotSubsessionClosedOverlay` 依赖 `activeGroupId` 与 `RetainedPaneHost` 挂载，`TerminalSurface` 在无布局时未挂载覆盖层，`tabs.length === 0` 时被隐藏。
+  3. 用量读取没有中止信号，固定页数上限且未校验翻页游标。
+- **修复方案**：
+  - `subsession-closed-model.ts`：`findSubsessionDispatchEntry` 支持按活动聊天 `worker.chatSessionId` 精确过滤，并在匹配项中取 `startedAt ?? updatedAt` 最新的一条；不传 `sessionId` 时保持兼容取最新。
+  - `BotSubsessionClosedOverlay.tsx`：会话 ID 只取 `worker.chatSessionId`，仅在有活动标签或零标签时显示；无布局时以 `absolute inset-0` 直接渲染页面，不再要求 `activeGroupId`；关闭标签时若仍有其他标签则保留工作区，否则返回 Bot；任务标题优先取 worker/entry 标题。
+  - `TerminalSurface.tsx`：在无 `effectiveActiveLayout` 的终端视图挂载 `BotSubsessionClosedOverlay` 并传入 `withoutLayout`。
+  - `subsession-closed-usage.ts`：改用 `AbortController` 持续按游标读到历史起点，离开页面立即中止；游标 epoch 不一致或序列不回退时记录警告并隐藏不完整用量。
+  - `BotSubsessionClosedPage.test.tsx`：增加同工作区多派发按会话身份绑定、错配会话返回 `null` 的断言。
+- **重构注意事项**：
+  - 关闭状态页绑定必须以 `worker.chatSessionId` 与活动聊天为准，不得回退到 `entry.sessionId`（工作区首个聊天）或仅按 `worktreeId` 取首个已关闭派发。
+  - 无布局/已退役布局工作区必须保留覆盖层挂载入口；`tabs.length === 0` 时仍需显示关闭状态页，关闭最后一个标签后返回 Bot。
+  - 用量分页必须可中止并读到历史起点；游标异常时隐藏用量，禁止展示截断数据。

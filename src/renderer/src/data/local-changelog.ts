@@ -16,6 +16,28 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'wave-16',
+    wave: 'Wave 16',
+    date: '2026-12-21',
+    version: '1.4.217',
+    title: 'Claude 网络模式保留、子会话关闭页修复与启动更新日志',
+    summary: '保留用户显式网络选择，修正子会话关闭页绑定，并在每次启动显示更新日志卡片。',
+    entries: [
+      {
+        lead: 'Claude 网络模式',
+        text: '启动时不再强制迁移覆盖用户显式选择的「沿用当前网络设置」或「直接连接」。'
+      },
+      {
+        lead: '子会话关闭页',
+        text: '已关闭状态页绑定到对应聊天，并兼容已退役布局下的空面板与休眠标签场景。'
+      },
+      {
+        lead: '启动更新日志卡片',
+        text: '左下角非阻塞更新日志卡片支持每次显示、仅更新时、关闭自动三态开关，并内置离线更新记录。'
+      }
+    ]
+  },
+  {
     id: 'wave-15',
     wave: 'Wave 15',
     date: '2026-12-21',
