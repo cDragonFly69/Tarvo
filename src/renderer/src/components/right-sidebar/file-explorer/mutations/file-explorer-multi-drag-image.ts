@@ -10,7 +10,7 @@ export function createMultiSelectDragGhost(paths: string[], rowW: number): HTMLD
 
   const makeRow = (label: string, faded = false): HTMLDivElement => {
     const row = document.createElement('div')
-    row.style.cssText = `display:flex;align-items:center;gap:4px;height:26px;padding:4px 8px;width:${rowW}px;box-sizing:border-box;font-size:12px;border-radius:2px;background:var(--accent);color:var(--accent-foreground);${faded ? 'opacity:0.6;' : ''}`
+    row.style.cssText = `display:flex;align-items:center;gap:6px;height:28px;padding:5px 8px;width:${rowW}px;box-sizing:border-box;font-size:12px;border-radius:2px;background:var(--accent);color:var(--accent-foreground);${faded ? 'opacity:0.6;' : ''}`
     const spacer = document.createElement('span')
     spacer.style.cssText = 'width:12px;height:12px;flex-shrink:0;'
     row.appendChild(spacer)

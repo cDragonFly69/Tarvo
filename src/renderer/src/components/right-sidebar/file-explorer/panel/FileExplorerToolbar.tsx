@@ -34,6 +34,8 @@ type FileExplorerToolbarProps = {
   onToggleGitIgnoredFiles: () => void
   showDotfiles: boolean
   onToggleDotfiles: () => void
+  expandHiddenEntries: boolean
+  onToggleExpandHiddenEntries: () => void
 }
 
 function formatOpenInAppLabel(appName: string): string {
@@ -61,7 +63,9 @@ export function FileExplorerToolbar({
   showGitIgnoredFiles,
   onToggleGitIgnoredFiles,
   showDotfiles,
-  onToggleDotfiles
+  onToggleDotfiles,
+  expandHiddenEntries,
+  onToggleExpandHiddenEntries
 }: FileExplorerToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -178,6 +182,12 @@ export function FileExplorerToolbar({
               )}
             </DropdownMenuCheckboxItem>
           ) : null}
+          <DropdownMenuCheckboxItem
+            checked={expandHiddenEntries}
+            onCheckedChange={onToggleExpandHiddenEntries}
+          >
+            {t('fileExplorer.root.expandHiddenEntries', 'Expand Hidden & Ignored Items')}
+          </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <WorktreeOpenInMenuItems
             worktreePath={worktreePath}

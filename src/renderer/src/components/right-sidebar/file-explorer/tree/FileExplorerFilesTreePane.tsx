@@ -9,6 +9,7 @@ import type { RuntimeFileListState } from '@/components/file-actions/quick-open/
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { RightSidebarExplorerView } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { FileExplorerTreeStatus } from './FileExplorerTreeStatus'
+import { FileExplorerHiddenEntriesRow } from '../panel/FileExplorerHiddenEntriesRow'
 import { FileExplorerVirtualRows } from '../panel/FileExplorerVirtualRows'
 import { canShowAddAsProjectAction } from '../navigation/file-explorer-add-project-action'
 import type { FileExplorerNameFilterProjectionSource } from './file-explorer-name-filter-projection'
@@ -36,6 +37,10 @@ type FileExplorerFilesTreePaneProps = {
   ignoredByRelativePath: Set<string>
   rowExpandedPaths: Set<string>
   visibleRowCount: number
+  /** Number of root dot/ignored entries collapsed into the bottom row; zero hides the row. */
+  hiddenRootEntryCount?: number
+  hiddenRootEntriesExpanded?: boolean
+  onToggleHiddenRootEntries?: () => void
   handleExplorerBackgroundContextMenuCapture: (event: React.MouseEvent<HTMLDivElement>) => void
   handleExplorerBackgroundDoubleClick: (event: React.MouseEvent<HTMLDivElement>) => void
   wslHostUnavailable?: WslHostUnavailableReason | null
@@ -59,6 +64,9 @@ export function FileExplorerFilesTreePane({
   ignoredByRelativePath,
   rowExpandedPaths,
   visibleRowCount,
+  hiddenRootEntryCount = 0,
+  hiddenRootEntriesExpanded = false,
+  onToggleHiddenRootEntries,
   handleExplorerBackgroundContextMenuCapture,
   handleExplorerBackgroundDoubleClick,
   wslHostUnavailable = null,
@@ -113,7 +121,9 @@ export function FileExplorerFilesTreePane({
   } = nodeCommands
 
   // Keep the root mounted in loading/error/empty states so it can always own OS file drops.
-  const isEmptyState = visibleRowCount === 0 && !inlineInput
+  const hasHiddenRootEntriesRow =
+    hiddenRootEntryCount > 0 && onToggleHiddenRootEntries !== undefined
+  const isEmptyState = visibleRowCount === 0 && !inlineInput && !hasHiddenRootEntriesRow
   const isNameFilterLoading = nameFilterSource?.relativePaths === null
   const isRootLoading = !rootCache || (!!displayRootPath && loadingDirPaths.has(displayRootPath))
   const isLoading = isEmptyState && (hasNameFilter ? isNameFilterLoading : isRootLoading)
@@ -245,6 +255,13 @@ export function FileExplorerFilesTreePane({
           dropTargetDir={dropTargetDir}
           dragSourcePath={dragSourcePath}
           nativeDropTargetDir={nativeDropTargetDir}
+        />
+      )}
+      {showTree && hasHiddenRootEntriesRow && (
+        <FileExplorerHiddenEntriesRow
+          count={hiddenRootEntryCount}
+          expanded={hiddenRootEntriesExpanded}
+          onToggle={onToggleHiddenRootEntries}
         />
       )}
     </ScrollArea>
