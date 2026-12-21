@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { EnvironmentCheckDialog } from '@/components/muyu-environment-check/MuyuEnvironmentCheckPanel'
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
+import { openStartupChangelogCard } from '@/components/maintenance/update-card/startup-changelog-store'
 import { AboutTavroDialog } from './AboutTavroDialog'
 import {
   openProviderAccountsSettings,
@@ -148,6 +149,10 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               <UpdateCenterPanel
                 state={updateCenterState}
                 onBeforeOpenSettings={() => handleOpenChange(false)}
+                onOpenChangelog={() => {
+                  handleOpenChange(false)
+                  openStartupChangelogCard()
+                }}
               />
             ) : (
               <SidebarAccountMenuContent

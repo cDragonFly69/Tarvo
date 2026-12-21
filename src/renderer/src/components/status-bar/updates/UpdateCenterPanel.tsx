@@ -5,10 +5,12 @@ import type { useAgentCliUpdateCenterState } from './use-agent-cli-update-center
 /** Wires the shared update-center body state into the single settings navigation path. */
 export function UpdateCenterPanel({
   state,
-  onBeforeOpenSettings
+  onBeforeOpenSettings,
+  onOpenChangelog
 }: {
   state: ReturnType<typeof useAgentCliUpdateCenterState>
   onBeforeOpenSettings?: () => void
+  onOpenChangelog?: () => void
 }): React.JSX.Element {
   return (
     <AgentCliUpdateCenterBody
@@ -32,6 +34,7 @@ export function UpdateCenterPanel({
         store.openSettingsTarget({ pane: 'agents', repoId: null })
         store.openSettingsPage()
       }}
+      onOpenChangelog={onOpenChangelog}
     />
   )
 }
