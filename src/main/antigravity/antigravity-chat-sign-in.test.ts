@@ -79,6 +79,32 @@ function start(program: string, signedIn: AntigravityChatSignInHost['signedIn'] 
 
 const readsCode = `process.stdout.write(${JSON.stringify(`${LINK}\n`)});process.stdin.once('data',chunk=>process.exit(chunk.toString().trim()===${JSON.stringify(CALLBACK)}?0:4));`
 
+it('uses one manual Google challenge when unified sessions reject ACP login', async () => {
+  const flow = start(`
+    if (process.argv.includes('--login')) {
+      process.stderr.write("Error: unified Google session is active; run 'agy login' to sign in again")
+      process.exit(1)
+    }
+    if (!process.argv.includes('--no-browser')) process.exit(2)
+    ${readsCode}
+  `)
+  await phase('waiting')
+  await completeAntigravityChatSignIn(OWNER, flow.flowId, CALLBACK)
+  await phase('signedIn')
+  expect(state().auth).toBe('signedIn')
+})
+
+it('never starts another login after disclosing a challenge', async () => {
+  start(`
+    process.stdout.write(${JSON.stringify(`${LINK}\n`)})
+    process.stderr.write('unified Google session is active')
+    process.exit(1)
+  `)
+  await phase('failed')
+  expect(children).toHaveLength(1)
+  expect(state().flow?.error).not.toContain('unified Google session')
+})
+
 it('cancels preparation even when the shared runtime promise ignores abort', async () => {
   vi.useFakeTimers()
   const preparing = Promise.withResolvers<Awaited<ReturnType<AntigravityChatSignInHost['agy']>>>()

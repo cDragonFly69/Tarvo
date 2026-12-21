@@ -1,4 +1,4 @@
-// Signs agy itself in from Tavro: `agy acp --login` on this host prints Google's link, which only the
+// Signs agy itself in from Tavro: the host CLI prints Google's link, which only the
 // starting client sees, and reads back the code that client pastes. One flow per host. Its login is
 // agy's own, the one terminal agy and every Antigravity chat use.
 
@@ -116,12 +116,20 @@ async function runFlow(current: Flow, host: AntigravityChatSignInHost): Promise<
     signal.throwIfAborted()
     publish(current, { phase: 'starting' })
     deadline = setTimeout(() => publish(current, { phase: 'expired' }), FLOW_DEADLINE_MS)
-    const failure = await logIn(current, launch)
+    let failure = await logIn(current, launch, ['acp', '--login'])
+    // agy 1.6 rejects ACP login for unified sessions. Never replay an issued challenge.
+    if (
+      !current.link &&
+      running(current) &&
+      failure?.includes('unified Google session is active')
+    ) {
+      failure = await logIn(current, launch, ['login', '--no-browser'])
+    }
     if (signal.aborted || !running(current)) {
       return
     }
     if (failure !== null) {
-      publish(current, { phase: 'failed', error: failure })
+      publish(current, { phase: 'failed', error: agyLoginFailure(failure) })
       return
     }
     publish(current, { phase: 'verifying' })
@@ -147,16 +155,17 @@ async function runFlow(current: Flow, host: AntigravityChatSignInHost): Promise<
   }
 }
 
-/** Runs `agy acp --login` to its end: null when it signed in, else what to tell the person. */
+/** Failure output stays local for classification and must never be published verbatim. */
 async function logIn(
   current: Flow,
-  { command, env }: Awaited<ReturnType<AntigravityChatSignInHost['agy']>>
+  { command, env }: Awaited<ReturnType<AntigravityChatSignInHost['agy']>>,
+  args: string[]
 ): Promise<string | null> {
   const { signal } = current.ended
   signal.throwIfAborted()
   const agy = spawnProcess({
     program: command,
-    args: ['acp', '--login'],
+    args,
     env,
     stdio: 'pipe',
     detached: process.platform !== 'win32'
@@ -199,7 +208,7 @@ async function logIn(
   agy.stdin.on('error', () => failed('Could not send the Google sign-in code. Try again.'))
   try {
     const code = await waitForPromiseWithSignal(exit.promise, signal)
-    return code === 0 ? null : agyLoginFailure(tail)
+    return code === 0 ? null : tail
   } finally {
     if (!hasClosed || (signal.aborted && process.platform !== 'win32')) {
       const stopping = process.platform === 'win32' ? forceTerminateProcessTree(agy) : group.stop()
