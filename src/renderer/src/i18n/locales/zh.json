@@ -22599,6 +22599,8 @@
         "mainCheckout": "主工作树",
         "worktree": "工作树",
         "cacheShort": "缓存 {{tokens}}",
+        "cacheHitShort": "缓存 {{percent}}%",
+        "hostTitle": "主机：{{host}}",
         "cacheTooltip": "缓存命中：{{tokens}}",
         "cacheTooltipWithPercent": "缓存命中：{{tokens}}（{{percent}}%）",
         "speedTooltip": "输出：{{output}} tok / {{seconds}}s（{{speed}} tok/s）"
@@ -28728,6 +28730,7 @@
       "returnToBot": "返回 {{name}} 主聊天",
       "search": "搜索派发会话",
       "searchHint": "搜索会话、项目或工作者",
+      "moreActions": "更多操作",
       "steerHint": "可直接在此子会话插话纠偏",
       "subsessionLabel": "子会话",
       "triggerAria": "派发会话 ({{ratio}})",

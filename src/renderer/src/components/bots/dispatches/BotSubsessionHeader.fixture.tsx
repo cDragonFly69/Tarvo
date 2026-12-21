@@ -166,9 +166,9 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
   ) {
     throw new Error(`Scene ${width}: legacy return bar or auto-close banner still rendered`)
   }
-  if (actionButtons.length !== ACTIONS.length) {
+  if (actionButtons.length !== 1 || !actions.querySelector('[data-bot-subsession-more]')) {
     throw new Error(
-      `Scene ${width}: expected ${ACTIONS.length} action buttons, got ${actionButtons.length}`
+      `Scene ${width}: expected one collapsed more-actions trigger, got ${actionButtons.length} buttons`
     )
   }
   const headerRect = header.getBoundingClientRect()
@@ -307,8 +307,8 @@ function measureScene(frame: HTMLElement, width: number, state: HeaderState): vo
   if (!back.getAttribute('aria-label')) {
     throw new Error(`Scene ${width}: back button lacks an aria label`)
   }
-  if (hint.textContent?.length === 0) {
-    throw new Error(`Scene ${width}: hint text missing`)
+  if (hint.textContent !== ORIGIN.title) {
+    throw new Error(`Scene ${width}: hint text is "${hint.textContent}", expected the task title`)
   }
   frame.dataset.fixtureMeasurement = JSON.stringify({
     width,

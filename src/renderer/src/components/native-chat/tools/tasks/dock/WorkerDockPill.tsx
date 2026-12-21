@@ -33,6 +33,7 @@ export function WorkerDockPill({
   expanded,
   listId,
   action,
+  inline = false,
   onToggle,
   onKeyDown
 }: {
@@ -47,6 +48,8 @@ export function WorkerDockPill({
   listId: string
   /** Drawn at the end of the open panel's header, beside the toggle. */
   action?: ReactNode
+  /** Rendered inline in the composer footer status line instead of as a floating chip. */
+  inline?: boolean
   onToggle: () => void
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
 }) {
@@ -74,13 +77,15 @@ export function WorkerDockPill({
               })
         }
         className={cn(
-          'flex shrink-0 items-center gap-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'flex shrink-0 items-center text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           expanded
-            ? 'h-full min-w-0 flex-1 rounded-md px-2.5 hover:bg-accent'
-            : cn(
-                WORKER_DOCK_SURFACE_CLASS,
-                'h-[26px] w-fit max-w-full self-start rounded-full px-2.5 shadow-sm hover:bg-accent'
-              )
+            ? 'h-full min-w-0 flex-1 gap-1.5 rounded-md px-2.5 hover:bg-accent'
+            : inline
+              ? 'pointer-events-auto h-6 w-fit max-w-full gap-1 self-start rounded-md px-1 text-2xs text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground'
+              : cn(
+                  WORKER_DOCK_SURFACE_CLASS,
+                  'h-[26px] w-fit max-w-full gap-1.5 self-start rounded-full px-2.5 shadow-sm hover:bg-accent'
+                )
         )}
         onClick={onToggle}
         onKeyDown={onKeyDown}

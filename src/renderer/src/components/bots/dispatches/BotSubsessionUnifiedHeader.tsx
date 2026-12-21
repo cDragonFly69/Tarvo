@@ -1,5 +1,7 @@
-import { useMemo, type ReactNode } from 'react'
-import { ChevronLeft, PanelRight } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { ChevronLeft, Ellipsis, PanelRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-close'
@@ -171,12 +173,14 @@ export function BotSubsessionUnifiedHeaderView({
   actions
 }: BotSubsessionUnifiedHeaderViewProps): React.JSX.Element {
   const t = useTranslate()
+  const [moreOpen, setMoreOpen] = useState(false)
   const backLabel = t('bots.dispatches.backToBot', 'Back to {{name}}', { name: bot.name })
   const backAria = t('bots.dispatches.returnToBot', 'Back to {{name}} home chat', {
     name: bot.name
   })
-  const subsessionLabel = t('bots.dispatches.subsessionLabel', 'Subsession')
-  const steerHint = t('bots.dispatches.steerHint', 'Send a message to steer this session')
+  const moreLabel = t('bots.dispatches.moreActions', 'More actions')
+  const detailLabel = t('bots.dispatches.detail', 'Item details')
+  const hasActions = Boolean(actions) || Boolean(onDetail)
   return (
     <>
       <div
@@ -197,23 +201,14 @@ export function BotSubsessionUnifiedHeaderView({
           </button>
           <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-subsession-control-border" />
           <div className="flex min-w-0 flex-1 items-center gap-2 @max-[520px]:gap-1.5">
-            <span
-              data-bot-subsession-hint=""
-              className="min-w-0 truncate text-xs text-muted-foreground"
-            >
-              <span className="hidden @min-[620px]:inline">{subsessionLabel} · </span>
-              {origin?.title ?? steerHint}
-            </span>
-            {onDetail ? (
-              <button
-                type="button"
-                data-bot-subsession-detail=""
-                aria-label={t('bots.dispatches.detail', 'Item details')}
-                onClick={onDetail}
-                className="hidden size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[620px]:inline-flex"
+            {origin?.title ? (
+              <span
+                data-bot-subsession-hint=""
+                title={origin.title}
+                className="min-w-0 truncate text-xs text-muted-foreground"
               >
-                <PanelRight className="size-3.5" aria-hidden="true" />
-              </button>
+                {origin.title}
+              </span>
             ) : null}
           </div>
           <div className="flex min-w-0 items-center gap-1.5 @max-[520px]:gap-1">
@@ -238,7 +233,54 @@ export function BotSubsessionUnifiedHeaderView({
               data-bot-subsession-actions=""
               className="flex shrink-0 items-center gap-0.5 @max-[520px]:gap-0"
             >
-              {actions}
+              {hasActions ? (
+                <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="chat-tool-inset"
+                      size="icon-sm"
+                      data-bot-subsession-more=""
+                      aria-label={moreLabel}
+                      title={moreLabel}
+                    >
+                      <Ellipsis className="size-4" aria-hidden="true" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    side="bottom"
+                    align="end"
+                    sideOffset={6}
+                    className="w-auto max-w-[min(20rem,calc(100vw-2rem))] p-1.5"
+                  >
+                    <div data-bot-subsession-actions-menu="" className="flex flex-col gap-1">
+                      {onDetail ? (
+                        <button
+                          type="button"
+                          data-bot-subsession-detail=""
+                          aria-label={detailLabel}
+                          onClick={() => {
+                            setMoreOpen(false)
+                            onDetail()
+                          }}
+                          className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <PanelRight
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                          <span>{detailLabel}</span>
+                        </button>
+                      ) : null}
+                      {actions ? (
+                        <div className="flex flex-wrap items-center gap-0.5 px-1 py-0.5">
+                          {actions}
+                        </div>
+                      ) : null}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              ) : null}
             </div>
           </div>
         </div>

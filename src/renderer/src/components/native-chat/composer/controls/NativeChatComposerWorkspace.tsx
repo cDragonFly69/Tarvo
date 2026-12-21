@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { Database, Folder, Server, Zap } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -19,6 +18,7 @@ import { formatContextTokenCount } from '../../../../../../shared/native-chat/na
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
 
 // Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
 const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap'
@@ -65,18 +65,29 @@ function NativeChatComposerWorkspaceMetrics({
   )
   const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
 
+  const publishedMachine = usePublishedMachineName(machine ?? '')
+  const hostName =
+    publishedMachine ??
+    (machine && machine.trim().length > 0 ? machine : undefined) ??
+    (hostId && hostId !== 'local' ? hostId : undefined)
+  const hostTitle = hostName
+    ? t('components.native-chat.composerWorkspace.hostTitle', 'Host: {{host}}', {
+        host: hostName
+      })
+    : undefined
+
   const identity = getWorktreeGitIdentityDisplay({ branch, head })
   const branchName = identity?.kind === 'branch' ? identity.branchName : undefined
-  const identityLabel =
-    identity?.kind === 'branch'
-      ? identity.branchName
-      : identity
-        ? t(
-            'components.native-chat.composerWorkspace.detachedCommit',
-            'Commit {{head}} (not a branch)',
-            { head: identity.shortHead }
-          )
-        : undefined
+  const detachedLabel =
+    identity?.kind === 'detached'
+      ? t(
+          'components.native-chat.composerWorkspace.detachedCommit',
+          'Commit {{head}} (not a branch)',
+          {
+            head: identity.shortHead
+          }
+        )
+      : undefined
   const kindDescription =
     kind === 'folder'
       ? undefined
@@ -95,7 +106,7 @@ function NativeChatComposerWorkspaceMetrics({
     }
   }
   const projectFolderName = path ? basename(path) || path : undefined
-  const workspaceLabel = projectFolderName ?? identityLabel
+  const workspaceLabel = branchName ?? detachedLabel ?? projectFolderName
   const workspaceLocation = path || projectFolderName
   const workspaceCopyValue =
     path ||
@@ -104,29 +115,20 @@ function NativeChatComposerWorkspaceMetrics({
       : identity?.kind === 'detached'
         ? (head ?? identity.shortHead)
         : undefined)
+  const telemetry = structuredTransport?.turnTelemetry
+  const showCache = Boolean(
+    telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
+  )
 
   return (
     <div
       data-composer-workspace=""
       data-composer-workspace-footer=""
+      title={hostName}
       className="@container workspace-bottom-row flex shrink-0 min-w-0 items-center justify-center px-3 py-0 text-2xs leading-4 text-chat-foreground-faint"
     >
-      <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
-        {hostId && (
-          <span
-            data-composer-machine=""
-            className="flex h-6 min-w-0 shrink items-center gap-1 rounded-md px-1.5"
-          >
-            <Server className="size-3 shrink-0 opacity-70" aria-hidden />
-            {hostId === 'local' ? (
-              <LocalMachineName name={machine ?? ''} />
-            ) : (
-              <span className={FOOTER_TEXT} title={machine}>
-                {machine}
-              </span>
-            )}
-          </span>
-        )}
+      <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
+        <WorkerDockFooterSlot />
         {workspaceLabel && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -135,7 +137,7 @@ function NativeChatComposerWorkspaceMetrics({
                 variant="ghost"
                 data-project-folder-indicator=""
                 size="xs"
-                className={`h-6 min-w-0 max-w-64 justify-start ${workspaceLabel.length > 16 ? 'shrink' : 'shrink-0'}`}
+                className={`h-6 min-w-0 max-w-64 justify-start px-1 font-mono text-chat-foreground-faint hover:text-chat-foreground ${workspaceLabel.length > 16 ? 'shrink' : 'shrink-0'}`}
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
@@ -143,8 +145,7 @@ function NativeChatComposerWorkspaceMetrics({
                 aria-description={kindDescription}
                 onClick={() => void copyValue(workspaceCopyValue)}
               >
-                <Folder className="size-3 shrink-0 opacity-70" aria-hidden />
-                <span className={`${FOOTER_TEXT} font-mono`}>{workspaceLabel}</span>
+                <span className={FOOTER_TEXT}>{workspaceLabel}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
@@ -156,17 +157,24 @@ function NativeChatComposerWorkspaceMetrics({
               ) : identity?.kind === 'detached' ? (
                 <span className="mt-0.5 block opacity-80">{identity.tooltip}</span>
               ) : null}
+              {hostTitle ? <span className="mt-0.5 block opacity-80">{hostTitle}</span> : null}
             </TooltipContent>
           </Tooltip>
         )}
+        {workspaceLabel && (showCache || contextUsage) ? (
+          <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
+            ·
+          </span>
+        ) : null}
+        {showCache && telemetry ? <TurnTelemetryFooter telemetry={telemetry} /> : null}
+        {showCache && contextUsage ? (
+          <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
+            ·
+          </span>
+        ) : null}
+        {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} compact /> : null}
         <NativeChatSlackMirrorItem />
-        <span className="flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
-          {structuredTransport?.turnTelemetry ? (
-            <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />
-          ) : null}
-          <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
-          {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} compact /> : null}
-        </span>
+        <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
       </div>
     </div>
   )
@@ -196,9 +204,8 @@ function TurnTelemetryFooter({
   telemetry: NativeChatTurnTelemetry
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const showCache = telemetry.cacheReadTokens > 0
-  const showSpeed = telemetry.tokensPerSecond !== null
-  if (!showCache && !showSpeed) {
+  const showCache = telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null
+  if (!showCache) {
     return null
   }
   const cacheText = formatContextTokenCount(telemetry.cacheReadTokens)
@@ -208,71 +215,55 @@ function TurnTelemetryFooter({
         ? Math.round(telemetry.tokensPerSecond).toString()
         : telemetry.tokensPerSecond.toFixed(1)
       : null
-  const tooltipParts: string[] = []
-  if (showCache) {
+  const tooltipParts: string[] = [
+    telemetry.cacheHitPercent !== null
+      ? t(
+          'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
+          'Cache read: {{tokens}} ({{percent}}%)',
+          { tokens: cacheText, percent: telemetry.cacheHitPercent }
+        )
+      : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
+          tokens: cacheText
+        })
+  ]
+  if (speedText && telemetry.tokensPerSecond !== null) {
     tooltipParts.push(
-      telemetry.cacheHitPercent !== null
+      telemetry.durationMs !== null
         ? t(
-            'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
-            'Cache read: {{tokens}} ({{percent}}%)',
-            { tokens: cacheText, percent: telemetry.cacheHitPercent }
+            'components.native-chat.composerWorkspace.speedTooltip',
+            'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
+            {
+              output: formatContextTokenCount(telemetry.outputTokens),
+              seconds: (telemetry.durationMs / 1000).toFixed(1),
+              speed: speedText
+            }
           )
-        : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
-            tokens: cacheText
-          })
+        : `${speedText} tok/s`
     )
   }
-  if (showSpeed && speedText && telemetry.durationMs !== null) {
-    tooltipParts.push(
-      t(
-        'components.native-chat.composerWorkspace.speedTooltip',
-        'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
-        {
-          output: formatContextTokenCount(telemetry.outputTokens),
-          seconds: (telemetry.durationMs / 1000).toFixed(1),
-          speed: speedText
-        }
-      )
-    )
-  }
+  const cacheLabel =
+    telemetry.cacheHitPercent !== null
+      ? t('components.native-chat.composerWorkspace.cacheHitShort', 'Cache {{percent}}%', {
+          percent: telemetry.cacheHitPercent
+        })
+      : t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
+          tokens: cacheText
+        })
+  const tooltip = tooltipParts.join(' · ')
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           data-composer-turn-telemetry=""
-          className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-1.5 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
+          title={tooltip}
+          className="inline-flex h-6 shrink-0 items-center rounded-md px-1 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
         >
-          {showCache ? (
-            <span className="hidden items-center gap-1 @sm:inline-flex">
-              <Database className="size-3 shrink-0 opacity-70" aria-hidden />
-              <span className={FOOTER_TEXT}>
-                {t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
-                  tokens: cacheText
-                })}
-                {telemetry.cacheHitPercent !== null ? ` (${telemetry.cacheHitPercent}%)` : ''}
-              </span>
-            </span>
-          ) : null}
-          {showSpeed && speedText ? (
-            <span className="inline-flex items-center gap-1">
-              <Zap className="size-3 shrink-0 opacity-70" aria-hidden />
-              <span className={FOOTER_TEXT}>{speedText} tok/s</span>
-            </span>
-          ) : null}
+          <span className={FOOTER_TEXT}>{cacheLabel}</span>
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>
-        {tooltipParts.join(' · ')}
+        {tooltip}
       </TooltipContent>
     </Tooltip>
-  )
-}
-
-function LocalMachineName({ name }: { name: string }): React.JSX.Element {
-  const published = usePublishedMachineName(name)
-  return (
-    <span className={FOOTER_TEXT} title={published ?? undefined}>
-      {published}
-    </span>
   )
 }

@@ -90,31 +90,36 @@ function renderWorkspace() {
 }
 
 describe('NativeChatComposerWorkspace micro-metrics row', () => {
-  it('shows host, one merged workspace name, cache and speed together in one row', async () => {
-    renderWorkspace()
+  it('shows only branch, cache percent and context percent, with host and speed in hover titles', async () => {
+    const { container } = renderWorkspace()
 
     expect(
       document
         .querySelector('[data-native-chat-context-usage]')
         ?.closest('[data-composer-workspace]')
     ).not.toBeNull()
-    expect(screen.getByTitle('Build Mac')).toBeTruthy()
-    expect(screen.getByText('Build Mac')).toBeTruthy()
+    const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')!
+    expect(row.getAttribute('title')).toBe('Build Mac')
+    expect(screen.queryByText('Build Mac')).toBeNull()
+    expect(screen.queryByText('68.4 tok/s')).toBeNull()
+    expect(screen.queryByText('Tavro')).toBeNull()
     const identity = screen.getByRole('button', { name: 'Copy project folder path' })
-    expect(identity.textContent?.trim()).toBe('Tavro')
+    expect(identity.textContent?.trim()).toBe('main')
     expect(identity.hasAttribute('title')).toBe(false)
     expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Copy main' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Switch branch/ })).toBeNull()
-    expect(screen.queryByText('main')).toBeNull()
+    expect(screen.getByText('Cache 92%')).toBeTruthy()
+    expect(screen.getByText('Context 38%')).toBeTruthy()
+    const telemetry = container.querySelector<HTMLElement>('[data-composer-turn-telemetry]')!
+    expect(telemetry.getAttribute('title')).toContain('Cache read: 24.8k (92%)')
+    expect(telemetry.getAttribute('title')).toContain('68.4 tok/s')
     fireEvent.pointerMove(identity, { pointerType: 'mouse' })
     expect(await screen.findByText('/srv/Tavro')).toBeTruthy()
-    expect(screen.getByText('main')).toBeTruthy()
-    expect(screen.getByText('Cache 24.8k (92%)')).toBeTruthy()
-    expect(screen.getByText('68.4 tok/s')).toBeTruthy()
+    expect(screen.getByText('Host: Build Mac')).toBeTruthy()
   })
 
-  it('shows a full local machine name without a fixed truncation cap', () => {
+  it('keeps the full local machine name in the footer hover title instead of a visible label', () => {
     workspace.value = {
       worktreeId: 'worktree-1',
       repoId: 'repo-1',
@@ -125,18 +130,15 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
       branch: 'main',
       head: 'abcdef1234567890'
     }
-    renderWorkspace()
+    const { container } = renderWorkspace()
 
-    const label = screen.getByText('DragonFly的MacBook Pro')
-    const machine = document.querySelector<HTMLElement>('[data-composer-machine]')
-    expect(machine).not.toBeNull()
-    expect(label.getAttribute('title')).toBe('DragonFly的MacBook Pro')
-    expect(machine?.className).not.toMatch(/max-w-/)
-    expect(label.className).not.toMatch(/max-w-/)
-    expect(machine?.className).not.toContain('hidden')
+    const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')!
+    expect(row.getAttribute('title')).toBe('DragonFly的MacBook Pro')
+    expect(screen.queryByText('DragonFly的MacBook Pro')).toBeNull()
+    expect(row.className).not.toMatch(/max-w-/)
     expect(
       screen.getByRole('button', { name: 'Copy project folder path' }).textContent?.trim()
-    ).toBe('Tavro')
+    ).toBe('main')
   })
 
   it('shows only the folder name with its path on hover for plain folders', async () => {

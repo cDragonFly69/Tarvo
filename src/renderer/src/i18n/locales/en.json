@@ -23960,6 +23960,8 @@
         "mainCheckout": "Main checkout",
         "worktree": "Worktree",
         "cacheShort": "Cache {{tokens}}",
+        "cacheHitShort": "Cache {{percent}}%",
+        "hostTitle": "Host: {{host}}",
         "cacheTooltip": "Cache read: {{tokens}}",
         "cacheTooltipWithPercent": "Cache read: {{tokens}} ({{percent}}%)",
         "speedTooltip": "Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)"
@@ -29156,6 +29158,7 @@
       "returnToBot": "Back to {{name}} home chat",
       "search": "Search dispatched sessions",
       "searchHint": "Search sessions, projects, or workers",
+      "moreActions": "More actions",
       "steerHint": "Send a message to steer this session",
       "subsessionLabel": "Subsession",
       "triggerAria": "Dispatched sessions ({{ratio}})",

@@ -189,7 +189,7 @@ export function NativeChatContextUsageRing({
               />
             </svg>
             {compact ? (
-              <span className="hidden whitespace-nowrap @md:inline">
+              <span className="whitespace-nowrap">
                 {t('components.native-chat.contextUsage.metricLabel', 'Context {{percent}}%', {
                   percent
                 })}

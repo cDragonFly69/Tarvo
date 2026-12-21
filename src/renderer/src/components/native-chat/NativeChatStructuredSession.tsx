@@ -152,8 +152,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const botStage = useBotStageChrome({ pane: props, ownerWorktreeId, hostOutage })
   const { botServerDown, topBanner, dockSlot } = botStage
   const subagents = useStructuredNativeChatSubagents({ ...props, paneKey, controller })
-  const composerShown =
-    (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
+  const composerShown = (!prompt || promptsUnanswerable) && !readFailure?.final && !botServerDown
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const install = useNativeChatInstallSlot(props, agentLabel, installLayout)
@@ -394,6 +393,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     }
                     structuredTransport={continuation.composerTransport}
                     recallSource={{ messages: session.messages, withoutImageMarkers: true }}
+                    subsessionSteer={Boolean(botStage.subsessionBot)}
                   />
                 ) : null}
               </NativeChatDock>

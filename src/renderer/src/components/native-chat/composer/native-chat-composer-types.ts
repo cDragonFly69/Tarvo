@@ -114,6 +114,8 @@ export type NativeChatComposerProps = {
   notices?: readonly NativeChatComposerNotice[]
   /** The conversation Up/Down recalls prompts from. */
   recallSource?: NativeChatRecallSource
+  /** A dispatched subsession: its empty input hints that sending steers the running worker. */
+  subsessionSteer?: boolean
 }
 
 export type NativeChatComposerHandle = {

@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('./NativeChatPromptEditor', () => ({ NativeChatPromptEditor: () => null }))
+vi.mock('./NativeChatPromptEditor', () => ({
+  NativeChatPromptEditor: ({ placeholder }: { placeholder?: string }) => (
+    <div data-testid="composer-placeholder">{placeholder}</div>
+  )
+}))
 vi.mock('../pickers/NativeChatComposerMenus', () => ({ NativeChatComposerMenus: () => null }))
 vi.mock('../controls/NativeChatComposerActions', () => ({ NativeChatComposerActions: () => null }))
 vi.mock('../controls/NativeChatComposerMascot', () => ({ NativeChatComposerMascot: () => null }))
@@ -82,5 +86,12 @@ describe('NativeChatComposerField gutter', () => {
     rerender(<NativeChatComposerField {...fieldProps()} />)
     expect(gutter.classList.contains('pb-3')).toBe(true)
     expect(gutter.classList.contains('pb-1')).toBe(false)
+  })
+
+  it('shows the subsession steer hint as the empty-input placeholder', () => {
+    render(<NativeChatComposerField {...fieldProps({ subsessionSteer: true })} />)
+    expect(screen.getByTestId('composer-placeholder').textContent).toBe(
+      'Send a message to steer this session'
+    )
   })
 })
