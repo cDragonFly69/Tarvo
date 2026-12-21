@@ -9,8 +9,9 @@ import {
 } from './startup-changelog-model'
 
 describe('local changelog data', () => {
-  it('lists batches newest first and covers waves 10 through 16', () => {
+  it('lists batches newest first and covers waves 10 through 17', () => {
     expect(LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)).toEqual([
+      'wave-17',
       'wave-16',
       'wave-15',
       'wave-14',
@@ -29,7 +30,7 @@ describe('local changelog data', () => {
     })
     expect(batches.every((batch) => batch.source === 'local')).toBe(true)
     expect(batches).toHaveLength(LOCAL_CHANGELOG_BATCHES.length)
-    expect(batches[0]?.id).toBe('wave-16')
+    expect(batches[0]?.id).toBe('wave-17')
   })
 
   it('keeps built-in history when remote release notes are available', () => {
@@ -51,7 +52,7 @@ describe('local changelog data', () => {
       { lead: 'DeepSeek', text: '修复状态栏配色' },
       { text: '更新 Antigravity 槽位' }
     ])
-    expect(batches[1]?.id).toBe('wave-16')
+    expect(batches[1]?.id).toBe('wave-17')
     expect(batches.length).toBe(LOCAL_CHANGELOG_BATCHES.length + 1)
   })
 

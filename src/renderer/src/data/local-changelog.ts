@@ -16,6 +16,24 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'wave-17',
+    wave: 'Wave 17',
+    date: '2026-12-21',
+    version: '1.4.217',
+    title: 'Antigravity 初版聊天 UI 恢复与历史活动步骤修复',
+    summary: '恢复初版 Antigravity 聊天界面，修正历史活动步骤重复耗时与运行态残留。',
+    entries: [
+      {
+        lead: 'Antigravity 初版 UI',
+        text: '恢复 2026-12-07 初版 Antigravity 聊天 UI，并支持 antigravity-cli / agy 映射到同一经典界面。'
+      },
+      {
+        lead: '历史活动步骤',
+        text: '修复历史活动步骤重复显示耗时与运行态残留（BUG-061），各分段只显示自身耗时且仅活跃尾行保持运行中。'
+      }
+    ]
+  },
+  {
     id: 'wave-16',
     wave: 'Wave 16',
     date: '2026-12-21',
