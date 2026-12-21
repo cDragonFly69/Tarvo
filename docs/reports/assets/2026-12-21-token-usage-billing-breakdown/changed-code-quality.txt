@@ -1,0 +1,10 @@
+code quality: 0 new finding(s) across 24 changed file(s).
+JS plugins: 0 new finding(s) across 24 changed file(s).
+casting code quality: 0 new finding(s) across 24 changed file(s).
+focused plugins: 0 new finding(s) across 24 changed file(s).
+type-aware code quality: 0 new finding(s) across 24 changed file(s).
+React Doctor: 0 new finding(s) across 24 changed file(s).
+design system: 0 new finding(s) across 24 changed file(s).
+ast-grep: 0 new finding(s) across 24 changed file(s).
+casting SAFETY: rationale: 0 new finding(s) across 24 changed file(s).
+Changed-code quality gate passed since 6fd6093fcb71.

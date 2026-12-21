@@ -105,3 +105,33 @@ it('projects retained scanner events without double-counting cached input or inv
     ).toEqual([])
   }
 })
+
+it('projects explicit billing, source, and account labels for the billing breakdown', () => {
+  const timestamp = new Date(Date.now() - 60_000).toISOString()
+  const rows = projectUsageEventLog(
+    [
+      {
+        sessionId: 'billing',
+        usageEvents: [
+          {
+            timestamp,
+            model: 'deepseek-chat',
+            source: 'Kernex DeepSeek API',
+            account: 'work@example.com',
+            billing: 'api',
+            inputTokens: 100,
+            outputTokens: 20,
+            totalTokens: 120
+          }
+        ]
+      }
+    ],
+    'claude',
+    'all'
+  )
+  expect(rows[0]).toMatchObject({
+    source: 'Kernex DeepSeek API',
+    account: 'work@example.com',
+    billing: 'api'
+  })
+})

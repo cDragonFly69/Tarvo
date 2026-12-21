@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-token-usage-billing-breakdown
+
+
+ Test Files  5 passed (5)
+      Tests  17 passed (17)
+   Start at  15:36:27
+   Duration  6.59s (transform 73%, import 22%, tests 2%, environment 2%, setup 1%)
+

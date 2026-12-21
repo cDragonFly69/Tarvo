@@ -798,6 +798,14 @@
     "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
   },
   {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Token breakdown",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
     "filePath": "src/renderer/src/components/stats/AntigravityUsageNotice.tsx",
     "kind": "jsx-text",
     "text": "Antigravity",

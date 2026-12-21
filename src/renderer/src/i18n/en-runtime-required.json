@@ -4175,6 +4175,7 @@
       "speedUnavailable": "Speed details are not available in these usage records.",
       "standard": "Standard",
       "thisDevice": "This device",
+      "tokenBreakdown": "Token breakdown",
       "tokenShare": "{{share}} of tokens · {{cost}}",
       "tokens": "Tokens",
       "tokensByType": "Tokens by type",

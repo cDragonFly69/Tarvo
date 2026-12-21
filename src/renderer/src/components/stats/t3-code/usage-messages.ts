@@ -17,6 +17,7 @@ const KEYS: Readonly<Record<string, string>> = {
   Tokens: 'tokens',
   Limits: 'limits',
   'Usage log': 'usageLog',
+  'Token breakdown': 'tokenBreakdown',
   'Usage period': 'period',
   'Usage metric': 'metric',
   'Refresh usage': 'refresh',

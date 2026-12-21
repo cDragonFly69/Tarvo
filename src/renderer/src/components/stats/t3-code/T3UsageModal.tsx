@@ -17,9 +17,9 @@ import { useOwnerUsageRateLimits } from '@/components/status-bar/usage/use-owner
 import { useUsageOverviewData } from '../use-usage-overview-data'
 import { UsageOverviewFeedback } from '../UsageOverviewFeedback'
 import { UsageLogPane } from '../UsageLogPane'
+import { TokenUsageBreakdownPane } from '../token-usage-breakdown/TokenUsageBreakdownPane'
 import { AntigravityUsageNotice } from '../AntigravityUsageNotice'
 import { UsageTrackingControls } from '../UsageTrackingControls'
-import type { UsageRange } from '../usage-overview-types'
 import { UsageOverview } from './UsageOverview'
 import { UsageLimitsPanel } from './UsageLimitsPanel'
 import { rateLimitsToUsageLimitGroups, type UsageLimitProviderGroup } from './usage-limits'
@@ -31,15 +31,20 @@ import {
   WorkspaceBreadcrumbSeparator
 } from './WorkspaceBreadcrumb'
 import { WorkspacePageContainer } from './WorkspacePageContainer'
-import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from './usage-providers'
+import { PROVIDER_ORDER } from './usage-providers'
 import type { UsageProviderKind } from './usage-view-types'
+import { usageModalIssues } from './usage-environment-issues'
+import { refreshUsageModalControls } from './usage-modal-refresh'
 import { useUsageMessages } from './usage-messages'
 import {
   USAGE_WINDOW_OPTIONS as WINDOWS,
-  USAGE_METRIC_OPTIONS as METRICS
+  USAGE_METRIC_OPTIONS as METRICS,
+  isUsageMetricTab,
+  isUsageWindowOption,
+  type UsageMetricTab
 } from './usage-modal-options'
 
-export type T3UsageModalTab = 'cost' | 'tokens' | 'limits' | 'log'
+export type T3UsageModalTab = UsageMetricTab
 export const OPEN_T3_USAGE_MODAL_EVENT = 'tavro:open-t3-usage-modal'
 export function openT3UsageModal(tab?: T3UsageModalTab): void {
   window.dispatchEvent(
@@ -89,6 +94,7 @@ export function T3UsageModalBody({
     [ownerUsage.rateLimits, t, visibleProviders]
   )
   const showingLog = tab === 'log'
+  const showingBreakdown = tab === 'breakdown'
   const showingLimits = tab === 'limits'
   const isRefreshing = showingLimits ? refreshingLimits : data.isScanning
   const initialized = useRef(false)
@@ -103,42 +109,35 @@ export function T3UsageModalBody({
     )
   }, [data])
   const selectWindow = (value: string) => {
-    if (WINDOWS.some((option) => option.value === value)) {
-      data.setRangeForAll(value as UsageRange)
+    if (isUsageWindowOption(value)) {
+      data.setRangeForAll(value)
     }
   }
   const selectMetric = (value: string) => {
-    if (value === 'cost' || value === 'tokens' || value === 'limits' || value === 'log') {
+    if (isUsageMetricTab(value)) {
       setLimitsNow(Date.now())
       onTabChange(value)
     }
   }
-  const refresh = () => {
-    if (!showingLimits) {
-      data.refresh()
-      return
-    }
-    setRefreshingLimits(true)
-    void Promise.resolve((ownerUsage.refreshRemote ?? refreshRateLimits)()).finally(() => {
-      setLimitsNow(Date.now())
-      setRefreshingLimits(false)
+  const refresh = () =>
+    refreshUsageModalControls({
+      showingLimits,
+      data,
+      ownerUsage,
+      refreshRateLimits,
+      setLimitsNow,
+      setRefreshingLimits
     })
-  }
-  const unavailableProviders = PROVIDER_ORDER.filter(
-    (provider) => !data.overview.providers.some((p) => p.id === provider)
-  )
-  const issues =
-    showingLimits || showingLog
-      ? []
-      : [
-          gt('Historical usage is not available for {providers} on this host.', {
-            providers: unavailableProviders
-              .map((provider) => PROVIDER_PRESENTATION[provider].label)
-              .join(', ')
-          }),
-          gt('Speed details are not available in these usage records.')
-        ]
-  const refreshButton = showingLog ? null : (
+  const showIssues = !showingLimits && !showingLog && !showingBreakdown
+  const issues = usageModalIssues(data.overview.providers, showIssues, gt)
+  const pageWidth = showingLog ? 'full' : showingBreakdown ? 'expanded' : 'wide'
+  const showAntigravityNotice =
+    environmentSelected &&
+    !showingLimits &&
+    !showingBreakdown &&
+    visibleProviders.has('antigravity')
+  const hideRefresh = showingLog || showingBreakdown
+  const refreshButton = hideRefresh ? null : (
     <Button
       type="button"
       variant="ghost"
@@ -185,7 +184,7 @@ export function T3UsageModalBody({
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
           <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
-            {!showingLimits && !showingLog && (
+            {!showingLimits && !showingLog && !showingBreakdown && (
               <ToggleGroup
                 aria-label={gt('Usage period')}
                 value={[data.selectedRange ?? '30d']}
@@ -220,7 +219,7 @@ export function T3UsageModalBody({
             {refreshButton}
           </div>
           <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
-            {!showingLimits && !showingLog && (
+            {!showingLimits && !showingLog && !showingBreakdown && (
               <Select value={data.selectedRange ?? '30d'} onValueChange={selectWindow}>
                 <SelectTrigger
                   size="xs"
@@ -269,8 +268,8 @@ export function T3UsageModalBody({
         </Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek" data-slot="t3-usage-scroll">
-        <WorkspacePageContainer width={showingLog ? 'full' : 'wide'} data-slot="t3-usage-page">
-          {environmentSelected && !showingLimits && visibleProviders.has('antigravity') ? (
+        <WorkspacePageContainer width={pageWidth} data-slot="t3-usage-page">
+          {showAntigravityNotice ? (
             <AntigravityUsageNotice
               enabled={data.knownProviders.antigravity?.enabled}
               missingUsageEvents={
@@ -297,6 +296,11 @@ export function T3UsageModalBody({
               groups={groups}
               now={limitsNow}
               onManageProviders={onManageProviders}
+            />
+          ) : showingBreakdown ? (
+            <TokenUsageBreakdownPane
+              providers={data.selectedProviders.map((p) => p.id)}
+              scope={data.selectedScope ?? 'all'}
             />
           ) : (
             <>
