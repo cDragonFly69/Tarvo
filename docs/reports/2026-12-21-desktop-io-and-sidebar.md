@@ -15,7 +15,7 @@ Codex 隔离目录和资源同步交给已有的配置工作线程，启动与�
 
 ## 复测
 
-在 macOS 上通过仓库 Vitest 入口运行以下命令，10 个文件共 74 项通过。未在 Windows 或 Linux 真机验证，未打包安装。
+在 macOS 上通过仓库 Vitest 入口运行以下命令，10 个文件共 74 项通过。未在 Windows 或 Linux 真机验证。
 
 ```sh
 TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 src/main/{codex/configuration/homes/codex-isolated*,bots/sharing/bot-package-archive,ipc/filesystem/search/filesystem-files-search-52,mcp-servers/mcp-host-list,daemon/rust-daemon-lifecycle,tavrod/artifact-slots/tavrod-artifact-materializer,updater/desktop-domain10-4a-rust}.test.ts
@@ -30,3 +30,9 @@ TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node config/scripts/test-runtime/execution-
 ![双入口预览](assets/2026-12-20-sidebar-menu/split.png)
 
 [对比早期合并菜单草图](assets/2026-12-20-sidebar-menu/menu.png)
+
+## 本地安装
+
+2026-12-21，从 de8c602df5ba 运行 `pnpm run build:mac --dir --arm64 --publish never`，将开发签名版 `1.4.217-local.1797814969792.de8c602df5ba` 覆盖安装至 `/Applications/Tavro.app`。未公证或发布。保留旧版备份，未强制重启正在运行的客户端。
+
+构建期间终端宿主成功提供 PTY，临时目录中的 Codex 工作线程完成隔离目录请求。安装前后均通过深度签名检查、三个 Node 目标校验、109 项 Rust 能力清单检查和额度卡片资源检查。安装后的 app.asar 与构建产物逐字节一致，SHA-256 为 `686c60f15b322b65a1ffc175dbced132195bcd518f784fff9f9e89ad35c9769f`。
