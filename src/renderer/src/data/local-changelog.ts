@@ -34,6 +34,10 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
         title: '新增功能',
         entries: [
           {
+            lead: '左下角额度微胶囊',
+            text: '把左下角原来占几行的额度卡片缩小成一枚精致的小圆环，给左侧项目列表腾出更多空间，点一下就能展开切换账号和查看额度。'
+          },
+          {
             lead: '界面更清爽',
             text: '精简了子会话顶栏和输入框底栏，只留最常用的信息；右侧文件树默认把点文件和忽略目录折叠到底部一行，点一下就能展开。'
           },
