@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-21 聊天阅读与左侧栏
+
+对应 [R97](../requirements.md)。统一正文文件链接，调整段落、滚动遮罩、回底入口、输入卡片与左侧栏配色。详见[交付报告](../reports/2026-12-21-t3code-typography-file-links-and-palette.md)。
+
 ## 2026-12-16 工作日志与经典时间线
 
 对应 [R97](../requirements.md)。按本次要求更新原生聊天的活动呈现，Antigravity 恢复 Wave 4 折叠条与星光，其余 Agent 使用 T3 工作日志，取代下方历史记录中的 Canvas 动画。见[报告与证据](../reports/2026-12-16-timeline-t3code-orca-and-antigravity-classic.md)。

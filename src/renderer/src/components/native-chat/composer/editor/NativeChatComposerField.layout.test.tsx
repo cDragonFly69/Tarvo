@@ -79,6 +79,10 @@ describe('NativeChatComposerField gutter', () => {
       <NativeChatComposerField {...fieldProps({ workspaceFooter: <div /> })} />
     )
     const gutter = container.querySelector<HTMLElement>('.native-chat-composer-gutter')!
+    const card = gutter.querySelector('.native-chat-composer-card')
+    expect(card?.classList.contains('rounded-2xl')).toBe(true)
+    expect(card?.classList.contains('py-3')).toBe(true)
+    expect(card?.classList.contains('focus-within:border-ring/40')).toBe(true)
     expect(gutter.classList.contains('pb-1')).toBe(true)
     expect(gutter.classList.contains('pb-1.5')).toBe(false)
     expect(gutter.classList.contains('pb-3')).toBe(false)

@@ -61,7 +61,7 @@ function fileExtensionColorVar(ext: string): string {
   }
 }
 
-function LanguageBrandGlyph({ ext }: { ext: string }): React.JSX.Element | null {
+export function LanguageBrandGlyph({ ext }: { ext: string }): React.JSX.Element | null {
   switch (ext) {
     case 'tsx':
     case 'jsx':

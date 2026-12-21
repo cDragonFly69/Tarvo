@@ -251,7 +251,7 @@ export function NativeChatComposerField({
                 'group/composer border p-2 shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl',
                 launch
                   ? 'rounded-2xl border-foreground/10 bg-background dark:bg-foreground/[0.04]'
-                  : 'native-chat-composer-card rounded-[1.25rem] border-chat-composer-border bg-chat-composer-surface pb-3',
+                  : 'native-chat-composer-card rounded-2xl border-chat-composer-border bg-chat-composer-surface py-3 shadow-sm transition-colors focus-within:border-ring/40',
                 // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
                 '[contain:paint]',
                 glowing && 'native-chat-composer-glow'

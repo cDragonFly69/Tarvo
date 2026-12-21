@@ -238,7 +238,7 @@ export function CompactAgentStatusPill({
               ? 'font-medium text-blue-600 dark:text-blue-400'
               : highlighted
                 ? 'text-foreground/75'
-                : 'text-muted-foreground/80'
+                : 'text-muted-foreground'
           )}
         >
           {shortTime}

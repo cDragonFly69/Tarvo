@@ -46,7 +46,8 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     expect(row.hasAttribute('data-sidebar-settings-row')).toBe(true)
 
     const toolbar = container.querySelector<HTMLElement>('[data-sidebar-toolbar]')
-    expect(toolbar).not.toBeNull()
+    expect(toolbar?.classList.contains('bg-worktree-sidebar')).toBe(true)
+    expect(toolbar?.classList.contains('shrink-0')).toBe(true)
     expect(toolbar?.className).not.toContain('border-t')
     expect(toolbar?.className).not.toContain('border-worktree-sidebar-border')
 
