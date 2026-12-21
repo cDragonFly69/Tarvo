@@ -1,0 +1,20 @@
+=== codesign ===
+codesign_exit=0
+=== version ===
+1.4.217-local.1797858930341.4e219d9c03a2
+=== arch ===
+arm64
+arm64
+arm64
+arm64
+=== rust capabilities ===
+109 109
+=== template ===
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== runtime modules ===
+/Applications/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+/Applications/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== asar sha ===
+27817e7069708de6461a639ce9fb1f66eb183fb756f4df1b8c24696a6480234e  /Applications/Tavro.app/Contents/Resources/app.asar
+=== user main process untouched ===
+33885 Mon Dec 21 19:58:15 2026     /Applications/Tavro.app/Contents/MacOS/Tavro

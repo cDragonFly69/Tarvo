@@ -1,0 +1,49 @@
+=== https://auth.pipimoew.asia ===
+/out/main/chunks/profile-index-store-D13Pxgkd.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/renderer/assets/skill-share-link-CooV92fk.js
+/out/shared/product/tavro-cloud.json
+=== https://relay.pipimoew.asia ===
+/out/main/chunks/profile-index-store-D13Pxgkd.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/renderer/assets/skill-share-link-CooV92fk.js
+/out/shared/product/tavro-cloud.json
+=== data-startup-changelog-card ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 新增功能 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 问题修复 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 界面更清爽 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 更新提示更贴心 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 左下角额度微胶囊 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== 把左下角原来占几行的额度卡片缩小成一枚精致的小圆环 ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== data-sidebar-quota-ring ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== data-sidebar-account-switcher ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== data-sidebar-bot-provider-icon ===
+/out/renderer/assets/App-B5Eckt9A.js
+=== data-composer-workers-slot ===
+/out/renderer/assets/use-new-tab-agent-menu-rows-C6Xb-lUP.js
+=== data-antigravity-file-pill ===
+/out/renderer/assets/NativeChatCodeBlock-CGky71_x.js
+/out/renderer/assets/integration-status-pill-B7C1n9OK.css
+/out/renderer/assets/integration-status-pill-Db7UrJUX.js
+=== data-native-chat-reasoning-state ===
+/out/renderer/assets/integration-status-pill-Db7UrJUX.js
+=== data-native-chat-provider-failure ===
+/out/renderer/assets/integration-status-pill-Db7UrJUX.js
+=== data-native-chat-turn-activity ===
+/out/renderer/assets/integration-status-pill-Db7UrJUX.js
+=== expandExplorerHiddenEntries ===
+/out/main/chunks/constants-BaNlaEZg.js
+/out/renderer/assets/FileExplorer-H4vWD_NX.js
+/out/renderer/assets/workspace-browser-tab-presentation-D1qw4JfG.js
+/out/shared/settings/default-global-settings.js
+=== internal jargon in changelog chunk ===
+(none)

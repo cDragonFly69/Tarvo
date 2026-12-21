@@ -1,0 +1,13 @@
+new_version=1.4.217-local.1797858930341.4e219d9c03a2
+user_main_pids_before=
+ps_user_main_before=33885 Mon Dec 21 19:58:15 2026     /Applications/Tavro.app/Contents/MacOS/Tavro
+ditto_exit=0
+staging_codesign_exit=0
+staging_version=1.4.217-local.1797858930341.4e219d9c03a2
+src_asar_sha=27817e7069708de6461a639ce9fb1f66eb183fb756f4df1b8c24696a6480234e
+staging_asar_sha=27817e7069708de6461a639ce9fb1f66eb183fb756f4df1b8c24696a6480234e
+staging_ok
+install_done
+backup_removed
+drwxr-xr-x@ 3 dragonfly  staff  96 Dec 21 21:15 /Applications/Tavro.app
+ps_user_main_after=33885 Mon Dec 21 19:58:15 2026     /Applications/Tavro.app/Contents/MacOS/Tavro

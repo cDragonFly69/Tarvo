@@ -1,0 +1,13 @@
+merge_commit=4e219d9c03a22fdc02253c0e5ea10a386d7f7dc5
+merge_parents=4e219d9c03a22fdc02253c0e5ea10a386d7f7dc5 de784841c44c42892053e4c19c485da7f501bdc5
+feature_branch=7510ce52b 7510ce52b6b35f14786cee8b98a04451cbde73ff
+wave20_commit=5f0fba5fe 5f0fba5fe0ac68093eed0c74e358137892f3b3bb
+wave20_is_ancestor_exit=0
+feature_is_ancestor_exit=0
+--- log ---
+4e219d9c0 docs: add Wave 21 plain-language changelog entry for sidebar quota micro pill
+de784841c Merge branch 'feat-sidebar-footer-quota-micro-pill' (Style A upgraded micro pill)
+7510ce52b feat(sidebar): show remaining quota in the personal row
+5f0fba5fe docs: record Wave 20 merges, smoke, and macOS install
+--- status ---
+?? docs/reports/assets/2026-12-21-wave21-sidebar-footer-quota-micro-pill-install/

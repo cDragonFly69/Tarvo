@@ -1,0 +1,82 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > auto-opens once for a new version by default and stays closed after dismiss 27ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > closes on Escape without blocking the rest of the app 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > does not auto-open when policy is off, but can still be opened manually 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > only auto-opens on a newer version when policy is on-update 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > persists policy switches from the footer segmented control 6ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > shows remote release notes above the built-in batches when available 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > uses pending post-update notes when the release API is offline 4ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher check-updates flow > opens the update center, triggers app + CLI checks, and shows checking feedback when no update is cached 42ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher check-updates flow > opens the fine update icon panel as a non-modal anchored popover without a duplicate title 15ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher check-updates flow > opens the existing update list immediately when a cached CLI update marks the menu with 1 13ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher check-updates flow > shows a visible failure message when the update check rejects 13ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher check-updates flow > shows an application update error state inside the update center 9ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > summarizes both windows and opens the full account switcher from the personal row 13ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > colors the tighter window for usage 64 / 1 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > colors the tighter window for usage 10 / 65 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > colors the tighter window for usage 85 / null 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > colors the tighter window for usage null / 86 0ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > colors the tighter window for usage 100 / 0 0ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > keeps the provider accessible without inventing a quota reading 0ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx > SidebarAccountSwitcher quota pill > leaves settings available without an empty pill when no account exists 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > renders one personal row with quota between identity and settings without a footer border 40ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > shows only the fine update icon on demand with available, downloading, and restart states 8ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > shows the fine failed update icon when an update fails 4ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > uses a generic download-percent tooltip when app version is empty 2ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > keeps the fine update icon quiet while the update details card is open 9ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx > SidebarToolbar layout & sidebar width defaults > defaults sidebarWidth to 256 with a hard 256px minimum while preserving custom widths 2ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > shows the Codex group and account card when no managed accounts exist but system default Codex is signed in 38ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > shows the Claude group and account card when no managed accounts exist but system default Claude is signed in 15ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > hides Codex when no managed account exists and system default Codex is signed out 1ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > hides the whole card when no provider has managed accounts or a signed-in system default 1ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > groups the built-in release into features and fixes with plain copy 2ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > falls back to the built-in changelog for local builds without a remote release 1ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > keeps built-in history when remote release notes are available 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > ignores an empty remote description and keeps local batches 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > detects local builds and extracts their base version and badge 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > parses markdown release bullets into lead and text entries 0ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 50ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 5ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 4ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 23ms
+
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+   Start at  21:12:34
+   Duration  13.22s (transform 77%, import 19%, tests 2%, environment 2%)
+
