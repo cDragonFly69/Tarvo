@@ -29,6 +29,8 @@ export type NativeChatMessageSlot = {
   activeTurnIsWorking: boolean
   /** Only newer speech/actions settle the trailing run; reasoning stays in the batch. */
   trailingRun: boolean
+  /** The live working turn's sole tail thought, the only reasoning row that may animate. */
+  liveReasoningId?: string
   /** Resolved approval/question stands in for the message it answered. */
   receipt: NativeChatResolvedPrompt | undefined
   /** Turn timing shown under this row, already filtered to "should render". */

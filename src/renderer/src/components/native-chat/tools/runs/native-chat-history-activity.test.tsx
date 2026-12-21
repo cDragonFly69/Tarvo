@@ -13,6 +13,8 @@ import { buildNativeChatTranscriptSlots } from '../../conversation/slots/native-
 import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import { NativeChatDisclosureContext } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatReasoningBody } from '../../messages/reasoning/NativeChatReasoningDisclosure'
+import { NativeChatTurnActivityLine } from '../../messages/reasoning/NativeChatTurnActivityLine'
+import { nativeChatLiveLine } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import {
   NativeChatTranscriptRow,
   type NativeChatTranscriptRowContext
@@ -367,5 +369,233 @@ describe('alternating history activity segments', () => {
     // The live line owns the running clock; the bar must not also show "已处理 14s".
     expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
     expect(view.container.textContent).not.toContain('已处理 14s')
+  })
+})
+
+describe('historical reasoning row liveness', () => {
+  function transcriptContext(turnStatuses: {
+    active: NativeChatTurnStatus
+    completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
+  }): NativeChatTranscriptRowContext {
+    return {
+      expandSignal: false,
+      revealedDiff: null,
+      taskListPredecessors: new Map(),
+      expandedTurnIds: new Set(),
+      turnStatuses,
+      onToggleExpandedTurn: () => {},
+      onScrollMessageToTop: () => {},
+      readerAtEnd: () => true,
+      onRevealDiff: () => {}
+    }
+  }
+
+  function reasoningStepMessages(now: number): NativeChatMessage[] {
+    return [
+      {
+        id: 'request',
+        role: 'user',
+        source: 'transcript',
+        timestamp: now - 14_000,
+        blocks: [{ type: 'text', text: 'check the project' }]
+      },
+      {
+        id: 'thought-history',
+        role: 'reasoning',
+        source: 'transcript',
+        timestamp: now - 13_000,
+        completedAt: now - 11_000,
+        state: 'running',
+        blocks: [{ type: 'text', text: 'Let me start by understanding the project.' }]
+      },
+      {
+        id: 'prose',
+        role: 'assistant',
+        source: 'transcript',
+        timestamp: now - 10_000,
+        completedAt: now - 9_000,
+        blocks: [{ type: 'text', text: 'I checked the project layout.' }]
+      },
+      {
+        id: 'tool-step',
+        role: 'assistant',
+        source: 'transcript',
+        timestamp: now - 8_000,
+        completedAt: now - 2_000,
+        blocks: historyBlocks('step-tool', 'Read')
+      },
+      {
+        id: 'thought-live',
+        role: 'reasoning',
+        source: 'transcript',
+        timestamp: now - 1_000,
+        state: 'running',
+        blocks: [{ type: 'text', text: 'Still working through the next step.' }]
+      }
+    ]
+  }
+
+  it.each(['claude', 'codex', 'dsh', 'antigravity'] as const)(
+    'keeps earlier reasoning settled while the tail streaming thought stays live (%s)',
+    (agent) => {
+      const now = 1_800_000_000_000
+      const messages = reasoningStepMessages(now)
+      const turnStatuses = {
+        active: { startedAt: now - 14_000, thinking: true, workedSeconds: null },
+        completedByTurn: {}
+      }
+      const line = nativeChatLiveLine({
+        draws: true,
+        thinking: true,
+        messages,
+        inLiveWorkingTurn: () => true
+      })
+      expect(line?.reasoning?.message.id).toBe('thought-live')
+      const slots = buildNativeChatTranscriptSlots({
+        messages,
+        turnKeys: messages.map(() => 'request'),
+        liveTurnKey: 'request',
+        liveReasoningId: line?.reasoning?.message.id ?? null,
+        receipts: new Map(),
+        turnStatuses,
+        turnDiffs: new Map(),
+        expandedTurnKeys: new Set(),
+        isWorking: true,
+        lifecycleWorking: true,
+        foldSettledTurns: false,
+        groupThoughts: agent !== 'antigravity'
+      })
+      const view = render(
+        <TooltipProvider>
+          <NativeChatAgentContext value={agent}>
+            <NativeChatDisclosureContext.Provider value={DISCLOSURE_STORE}>
+              <div>
+                {slots.map((slot) => (
+                  <NativeChatTranscriptRow
+                    key={nativeChatSlotKey(slot)}
+                    slot={slot}
+                    context={transcriptContext(turnStatuses)}
+                  />
+                ))}
+                <NativeChatTurnActivityLine line={line!} startedAt={now - 14_000} />
+              </div>
+            </NativeChatDisclosureContext.Provider>
+          </NativeChatAgentContext>
+        </TooltipProvider>
+      )
+      const history = view.container.querySelector(
+        '[data-native-chat-reasoning-id="thought-history"]'
+      )
+      expect(history).not.toBeNull()
+      expect(history?.getAttribute('data-native-chat-reasoning-state')).toBe('settled')
+      expect(history?.querySelector('[data-thinking-orbit]')).toBeNull()
+      expect(history?.querySelector('[data-thinking-orb]')).toBeNull()
+      expect(history?.querySelector('[data-thinking-still]')).toBeNull()
+      expect(history?.querySelector('[data-deepseek-activity]')).toBeNull()
+      if (agent !== 'antigravity' && agent !== 'dsh') {
+        expect(history?.textContent).toContain('Let me start by understanding')
+      }
+      const liveLine = view.container.querySelector('[data-native-chat-turn-activity]')
+      expect(liveLine).not.toBeNull()
+      if (agent === 'claude') {
+        expect(liveLine?.querySelector('[data-thinking-orbit]')).not.toBeNull()
+      } else if (agent === 'codex') {
+        expect(liveLine?.querySelector('[data-thinking-orb]')).not.toBeNull()
+      } else if (agent === 'dsh') {
+        expect(liveLine?.querySelector('[data-deepseek-activity]')).not.toBeNull()
+      } else {
+        expect(liveLine?.querySelector('.lucide-sparkles')).not.toBeNull()
+      }
+      // The tail thought row stays owned by the live line, never duplicated as a settled row.
+      expect(
+        view.container.querySelector('[data-native-chat-reasoning-id="thought-live"]')
+      ).toBeNull()
+    }
+  )
+
+  it('animates only the tail thought inside a trailing Antigravity work run', () => {
+    const now = 1_800_000_000_000
+    const messages: NativeChatMessage[] = [
+      {
+        id: 'request',
+        role: 'user',
+        source: 'transcript',
+        timestamp: now - 14_000,
+        blocks: [{ type: 'text', text: 'check the project' }]
+      },
+      {
+        id: 'tool-step-1',
+        role: 'assistant',
+        source: 'transcript',
+        timestamp: now - 12_000,
+        completedAt: now - 10_000,
+        blocks: historyBlocks('first', 'Read')
+      },
+      {
+        id: 'thought-history',
+        role: 'reasoning',
+        source: 'transcript',
+        timestamp: now - 9_000,
+        state: 'running',
+        blocks: [{ type: 'text', text: 'Let me start by understanding the project.' }]
+      },
+      {
+        id: 'tool-step-2',
+        role: 'assistant',
+        source: 'transcript',
+        timestamp: now - 8_000,
+        completedAt: now - 3_000,
+        blocks: historyBlocks('second', 'bash')
+      },
+      {
+        id: 'thought-live',
+        role: 'reasoning',
+        source: 'transcript',
+        timestamp: now - 2_000,
+        state: 'running',
+        blocks: [{ type: 'text', text: 'Still streaming the newest thought.' }]
+      }
+    ]
+    const turnStatuses = {
+      active: { startedAt: now - 14_000, thinking: false, workedSeconds: null },
+      completedByTurn: {}
+    }
+    const slots = buildNativeChatTranscriptSlots({
+      messages,
+      turnKeys: messages.map(() => 'request'),
+      liveTurnKey: 'request',
+      receipts: new Map(),
+      turnStatuses,
+      turnDiffs: new Map(),
+      expandedTurnKeys: new Set(),
+      isWorking: true,
+      lifecycleWorking: true,
+      foldSettledTurns: false,
+      groupThoughts: false
+    })
+    expect(slots.some((slot) => slot.kind === 'message' && slot.workRun)).toBe(true)
+    const view = render(
+      <TooltipProvider>
+        <NativeChatAgentContext value="antigravity">
+          <NativeChatDisclosureContext.Provider value={DISCLOSURE_STORE}>
+            <div>
+              {slots.map((slot) => (
+                <NativeChatTranscriptRow
+                  key={nativeChatSlotKey(slot)}
+                  slot={slot}
+                  context={transcriptContext(turnStatuses)}
+                />
+              ))}
+            </div>
+          </NativeChatDisclosureContext.Provider>
+        </NativeChatAgentContext>
+      </TooltipProvider>
+    )
+    const history = view.container.querySelector(
+      '[data-native-chat-reasoning-id="thought-history"]'
+    )
+    const live = view.container.querySelector('[data-native-chat-reasoning-id="thought-live"]')
+    expect(history?.getAttribute('data-native-chat-reasoning-state')).toBe('settled')
+    expect(live?.getAttribute('data-native-chat-reasoning-state')).toBe('live')
   })
 })

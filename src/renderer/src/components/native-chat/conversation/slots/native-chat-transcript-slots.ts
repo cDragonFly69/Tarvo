@@ -13,6 +13,7 @@ import {
   nativeChatTurnFoldRow
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-turn-fold'
 import { nativeChatRowRendersContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import { nativeChatActiveReasoningId } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markdown-image-sources'
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
@@ -94,6 +95,19 @@ export function buildNativeChatTranscript(
   // Liveness follows the turn frontier, not a call’s stale running flag.
   const trailingRunIndex = messages.findLastIndex((message) =>
     nativeChatRowSpeaksOrActs(message, nativeChatRowRendersProse(message), receipts)
+  )
+  // Only the live working turn's tail thought may animate; anything after it settles it.
+  const activeReasoningId = nativeChatActiveReasoningId(
+    messages,
+    (index) =>
+      !quiet.rows.has(index) &&
+      isNativeChatRowInLiveWorkingTurn(
+        turnKeys[index],
+        liveTurnKey,
+        isWorking || lifecycleWorking,
+        unresolvedRowIds?.has(messages[index]!.id)
+      ),
+    (index) => quiet.rows.has(index)
   )
   // Without settled turns no row can fold; avoid deriving the entire history just to discard it.
   const { foldedRows, foldableTurnKeys } =
@@ -179,6 +193,7 @@ export function buildNativeChatTranscript(
         turnKey,
         activeTurnIsWorking,
         trailingRun: index === trailingRunIndex,
+        ...(message.id === activeReasoningId ? { liveReasoningId: message.id } : {}),
         receipt,
         status: status ?? undefined,
         statusAbove: bar?.above === true && Boolean(status || turnDiff || tasks),

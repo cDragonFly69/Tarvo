@@ -47,6 +47,31 @@ export function nativeChatReasoningDisclosureKey(messageId: string): string {
   return `reasoning:${messageId}`
 }
 
+/** The only reasoning row allowed to animate: the live working turn's last content row, when it is a thought. */
+export function nativeChatActiveReasoningId(
+  messages: readonly NativeChatMessage[],
+  isActiveWorkingRow: (index: number) => boolean,
+  isHidden: (index: number) => boolean = () => false
+): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (isHidden(index) || !isActiveWorkingRow(index)) {
+      continue
+    }
+    const message = messages[index]!
+    if (message.mergedInto !== undefined) {
+      continue
+    }
+    if (message.role !== 'reasoning' && message.role !== 'assistant') {
+      continue
+    }
+    if (!nativeChatRowRendersContent(message.blocks)) {
+      continue
+    }
+    return message.role === 'reasoning' ? message.id : null
+  }
+  return null
+}
+
 export type NativeChatReasoningHeadline =
   /** From a host that kept no lifecycle, or not yet ended: nothing is claimed. */
   | { kind: 'reasoning' }

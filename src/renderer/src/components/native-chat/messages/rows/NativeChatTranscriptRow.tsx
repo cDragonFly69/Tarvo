@@ -283,6 +283,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           expandSignal={context.expandSignal}
           activeTurnIsWorking={slot.activeTurnIsWorking}
           trailingRun={slot.trailingRun}
+          liveReasoningId={slot.liveReasoningId}
           continuesTurn={slot.continuesTurn}
           inAutomationTurn={slot.inAutomationTurn === true}
           inActingTurn={slot.inActingTurn === true}
