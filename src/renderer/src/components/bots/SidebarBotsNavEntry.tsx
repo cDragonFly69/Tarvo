@@ -17,6 +17,7 @@ import { openBotHomePanelFromSidebar } from './BotRow'
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { BotActivityIndicator } from './BotActivityIndicator'
+import { BotProviderBrandIcon } from './BotProviderBrandIcon'
 
 /**
  * Minimal Codex-style Bots section directly below the top Search bar:
@@ -114,7 +115,12 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
                 )}
               >
                 <BotAvatar bot={bot} className="size-5 shrink-0 rounded-md" />
-                <span className="min-w-0 flex-1 truncate">{bot.name}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
+                  <span data-sidebar-bot-name="" className="min-w-0 truncate">
+                    {bot.name}
+                  </span>
+                  <BotProviderBrandIcon agent={bot.agent} />
+                </span>
                 <BotActivityIndicator
                   ownStatus={fact.own}
                   attention={fact.attention}
