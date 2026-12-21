@@ -257,7 +257,7 @@ export function NativeChatModelRoutePicker(
             <div
               data-model-picker-col="sources"
               data-model-source-scroll=""
-              className="flex min-h-0 w-[274px] max-w-[274px] min-w-[220px] shrink flex-col overflow-y-auto overscroll-contain p-2 scrollbar-sleek max-[560px]:h-auto max-[560px]:max-h-[60%] max-[560px]:w-full max-[560px]:min-w-0 max-[560px]:max-w-none"
+              className="flex min-h-0 w-[clamp(288px,40vw,420px)] max-w-[420px] min-w-[288px] shrink flex-col overflow-y-auto overscroll-contain p-2 scrollbar-sleek max-[560px]:h-auto max-[560px]:max-h-[60%] max-[560px]:w-full max-[560px]:min-w-0 max-[560px]:max-w-none"
             >
               <NativeChatModelSourceList
                 compact

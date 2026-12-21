@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
+import { NativeChatModelSourceList } from './NativeChatModelSourceList'
 
 const catalog = {
   models: [],
@@ -79,22 +80,33 @@ describe('NativeChatModelRoutePicker three-column layout', () => {
     const { container } = renderPicker()
     const brandScroll = container.querySelector<HTMLElement>('[data-model-brand-scroll]')
     const brandSidebar = container.querySelector<HTMLElement>('[data-model-brand-sidebar]')
-    expect(brandSidebar?.className).toContain('w-[78px]')
+    expect(brandSidebar?.className).toContain('w-[104px]')
     expect(brandScroll?.className).toContain('overflow-y-auto')
     expect(brandScroll?.className).toContain('min-h-0')
     expect(brandScroll?.className).toContain('pb-2')
-    const brandIds = [
+    const brandButtons = [
       ...(brandScroll?.querySelectorAll<HTMLElement>('button[data-model-brand]') ?? [])
-    ].map((button) => button.dataset.modelBrand)
+    ]
+    const brandIds = brandButtons.map((button) => button.dataset.modelBrand)
     expect(brandIds).toContain('openai')
     expect(brandIds).toContain('mistral')
+    expect(brandScroll?.textContent).toContain('OpenAI')
+    expect(brandScroll?.textContent).toContain('Claude')
+    expect(brandScroll?.textContent).toContain('DeepSeek')
     expect(brandScroll?.textContent).toContain('Mistral')
+    for (const button of brandButtons) {
+      expect(button.className).not.toContain('has-[>svg]:px-2.5')
+      const label = button.querySelector<HTMLElement>('[data-model-brand-label]')
+      expect(label?.className).toContain('whitespace-nowrap')
+      expect(label?.className).not.toContain('truncate')
+    }
 
     const sourceScroll = container.querySelector<HTMLElement>('[data-model-source-scroll]')
     expect(sourceScroll?.className).toContain('overflow-y-auto')
     expect(sourceScroll?.className).toContain('min-h-0')
-    expect(sourceScroll?.className).toContain('w-[274px]')
-    expect(sourceScroll?.className).toContain('min-w-[220px]')
+    expect(sourceScroll?.className).toContain('w-[clamp(288px,40vw,420px)]')
+    expect(sourceScroll?.className).toContain('max-w-[420px]')
+    expect(sourceScroll?.className).toContain('min-w-[288px]')
 
     const rows = [...container.querySelectorAll<HTMLElement>('[data-provider-source-row]')]
     expect(rows.length).toBeGreaterThanOrEqual(3)
@@ -112,6 +124,8 @@ describe('NativeChatModelRoutePicker three-column layout', () => {
       expect(meta!.contains(name!)).toBe(false)
       expect(headline!.contains(status!)).toBe(false)
       expect(meta!.contains(status!)).toBe(true)
+      expect(headline!.querySelector('[data-provider-tier]')).toBeNull()
+      expect(headline!.querySelector('[data-provider-source-quota-rings]')).toBeNull()
       expect(name!.textContent).toBeTruthy()
       expect(name!.getAttribute('title')).toBe(name!.textContent)
       expect(name!.className).toContain('min-w-0')
@@ -238,5 +252,58 @@ describe('NativeChatModelRoutePicker three-column layout', () => {
           ?.getAttribute('aria-current')
       ).toBe('true')
     )
+  })
+
+  it('keeps the full account name readable beside tier badge and quota rings', () => {
+    const account: CcSwitchProvider = {
+      id: `ccs-${'e'.repeat(64)}`,
+      name: 'owner@example.com',
+      current: false,
+      authentication: 'official',
+      subscription: true,
+      planType: 'plus',
+      models: [{ id: 'model-c-one', label: 'Model C One', reasoningLevels: [] }]
+    }
+    const quotaLines = [
+      [
+        { label: '5h', remainingPercent: 82 },
+        { label: 'Weekly', remainingPercent: 64 }
+      ]
+    ]
+    const { container } = render(
+      <NativeChatModelSourceList
+        heading="API providers and subscriptions"
+        providers={[account]}
+        quotaLinesFor={() => quotaLines}
+        disabled={false}
+        onChoose={vi.fn()}
+      />
+    )
+    const row = container.querySelector<HTMLElement>('[data-provider-source-row]')!
+    const headline = row.querySelector<HTMLElement>('[data-provider-source-headline]')!
+    const meta = row.querySelector<HTMLElement>('[data-provider-source-meta]')!
+    const name = row.querySelector<HTMLElement>('[data-provider-source-name]')!
+    const rings = row.querySelector<HTMLElement>('[data-provider-source-quota-rings]')
+    expect(name.textContent).toBe('owner@example.com')
+    expect(name.getAttribute('title')).toBe('owner@example.com')
+    expect(name.className).toContain('min-w-0')
+    expect(name.className).toContain('flex-1')
+    expect(name.className).toContain('truncate')
+    expect(headline.contains(name)).toBe(true)
+    expect(headline.querySelector('[data-provider-type-tag="subscription"]')?.textContent).toBe(
+      'Subscription'
+    )
+    expect(headline.querySelector('[data-provider-source-status]')).toBeNull()
+    expect(headline.querySelector('[data-provider-tier]')).toBeNull()
+    expect(headline.querySelector('[data-provider-source-quota-rings]')).toBeNull()
+    expect(meta.contains(name)).toBe(false)
+    expect(meta.querySelector('[data-provider-source-status]')).not.toBeNull()
+    expect(meta.querySelector('[data-provider-source-model-count]')?.textContent).toContain(
+      'models'
+    )
+    expect(meta.querySelector('[data-provider-tier="plus"]')?.textContent).toBe('PLUS')
+    expect(rings).not.toBeNull()
+    expect(headline.contains(rings!)).toBe(false)
+    expect(meta.contains(rings!)).toBe(false)
   })
 })
