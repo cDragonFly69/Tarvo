@@ -21361,6 +21361,8 @@
         "couldNotSend": "Envoi impossible",
         "retry": "Réessayer"
       },
+      "historyThinking": "Réflexion",
+      "thoughtCount": "{{count}}",
       "thought": "A réfléchi",
       "thoughtForDuration": "A réfléchi pendant {{duration}}",
       "structuredSessionHostDeclined": "{{value0}} ouvert dans un terminal",

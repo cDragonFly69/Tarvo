@@ -21932,6 +21932,8 @@
         "couldNotSend": "Не удалось отправить",
         "retry": "Повторить"
       },
+      "historyThinking": "Размышления",
+      "thoughtCount": "{{count}}",
       "thought": "Размышлял",
       "thoughtForDuration": "Размышлял {{duration}}",
       "explicitChatWsl": "Чат недоступен в WSL. Откройте агента в терминале.",

@@ -22,9 +22,26 @@ import {
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
 
+function firstSentence(markdown: string): string {
+  return agentMessagePreviewLine(markdown).line.split(/(?<=[。！？]|[.!?](?=\s))/u, 1)[0] ?? ''
+}
+
+type ThoughtSegment = { message: NativeChatMessage; markdown: string }
+
+function historyPreview(history: readonly ThoughtSegment[]): string {
+  for (let index = history.length - 1; index >= 0; index--) {
+    const preview = firstSentence(history[index]!.markdown)
+    if (preview) {
+      return preview
+    }
+  }
+  return ''
+}
+
 export function NativeChatReasoningRow({
   message,
   markdown,
+  history,
   turnIsWorking = false
 }: {
   message: Pick<
@@ -32,6 +49,7 @@ export function NativeChatReasoningRow({
     'id' | 'role' | 'state' | 'completedAt' | 'timestamp' | 'journalRevision' | 'model' | 'provider'
   >
   markdown: string
+  history?: readonly ThoughtSegment[]
   /** The row is the running turn's sole active tail thought; only then may it animate. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
@@ -49,11 +67,10 @@ export function NativeChatReasoningRow({
   const label = t('components.native-chat.reasoning', 'Reasoning')
   const fact = nativeChatReasoningHeadline(message, { live: turnIsWorking })
   const streaming = turnIsWorking && message.state !== 'completed'
-  const summary = streaming
-    ? ''
-    : agentMessagePreviewLine(markdown).line.split(/(?<=[。！？]|[.!?](?=\s))/u, 1)[0]
-  const headline =
-    thinkingStyle === 'gemini'
+  const summary = history ? historyPreview(history) : streaming ? '' : firstSentence(markdown)
+  const headline = history
+    ? t('components.native-chat.historyThinking', 'Thinking')
+    : thinkingStyle === 'gemini'
       ? nativeChatThinkingLabel(
           thinkingStyle,
           streaming,
@@ -70,17 +87,31 @@ export function NativeChatReasoningRow({
               fact.kind === 'thoughtFor' ? fact.duration : undefined
             ))
 
-  const body = (
-    <NativeChatReplyRevealsContext.Provider value={heldReveals}>
-      <NativeChatReasoningBody
-        rowKey={disclosureKey}
-        markdown={markdown}
-        streaming={streaming}
-        savedRevision={message.journalRevision}
-      />
-    </NativeChatReplyRevealsContext.Provider>
-  )
-  if (thinkingStyle === 'deepseek') {
+  const body =
+    history && history.length > 1 ? (
+      <ol className="ml-1.5 divide-y divide-border/50 border-l border-border/60 pl-2">
+        {history.map((segment, index) => (
+          <li key={segment.message.id} className="flex min-w-0 py-1">
+            <span className="mt-1.5 text-xs tabular-nums text-chat-foreground-faint">
+              {index + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <NativeChatReasoningBody markdown={segment.markdown} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+        <NativeChatReasoningBody
+          rowKey={disclosureKey}
+          markdown={markdown}
+          streaming={streaming}
+          savedRevision={message.journalRevision}
+        />
+      </NativeChatReplyRevealsContext.Provider>
+    )
+  if (!history && thinkingStyle === 'deepseek') {
     if (inWorkLog) {
       return body
     }
@@ -124,13 +155,19 @@ export function NativeChatReasoningRow({
             type="button"
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            {headline === label ? null : <span className="sr-only">{label}: </span>}
+            {history || headline === label ? null : <span className="sr-only">{label}: </span>}
             {streaming && thinkingStyle !== 'gemini' ? (
               <NativeChatThinkingMotion label={headline} />
             ) : (
               <>
-                {thinkingStyle === 'gemini' ? (
-                  <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]">
+                {history || thinkingStyle === 'gemini' ? (
+                  <span
+                    className={
+                      thinkingStyle === 'gemini'
+                        ? 'flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]'
+                        : 'shrink-0'
+                    }
+                  >
                     <NativeChatThinkingGlyph
                       style={thinkingStyle}
                       live={streaming}
@@ -141,6 +178,18 @@ export function NativeChatReasoningRow({
                 <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
                   {headline}
                 </span>
+                {history && history.length > 1 ? (
+                  <span className="shrink-0 rounded-full bg-muted px-1.5 text-xs tabular-nums text-chat-foreground-faint">
+                    {t('components.native-chat.thoughtCount', '{{count}} thoughts', {
+                      count: history.length
+                    })}
+                  </span>
+                ) : null}
+                {history ? (
+                  <span className="min-w-0 flex-1 truncate text-xs text-chat-foreground-faint">
+                    {summary}
+                  </span>
+                ) : null}
               </>
             )}
             <NativeChatReasoningChevron />
