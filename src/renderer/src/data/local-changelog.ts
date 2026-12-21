@@ -34,6 +34,14 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
         title: '新增功能',
         entries: [
           {
+            lead: '界面更清爽',
+            text: '精简了子会话顶栏和输入框底栏，只留最常用的信息；右侧文件树默认把点文件和忽略目录折叠到底部一行，点一下就能展开。'
+          },
+          {
+            lead: '更新提示更贴心',
+            text: '更新日志改成通俗大白话，按新增功能和问题修复分组；默认只在有新版本时提示一次，不再每次打开都弹。'
+          },
+          {
             lead: 'Token 消耗明细',
             text: '新增用量明细页，可按时间范围、订阅或 API 计费和供应商查看消耗。'
           },

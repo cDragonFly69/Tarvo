@@ -39,7 +39,7 @@ export function WorkerDockFooterSlot(): React.JSX.Element | null {
     <span
       ref={attach}
       data-composer-workers-slot=""
-      className="inline-flex min-w-0 shrink-0 items-center"
+      className="inline-flex min-w-0 shrink-0 items-center empty:hidden"
     />
   )
 }
