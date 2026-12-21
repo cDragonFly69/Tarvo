@@ -1,0 +1,1 @@
+oxlint --deny-warnings on changed source files: exit 0

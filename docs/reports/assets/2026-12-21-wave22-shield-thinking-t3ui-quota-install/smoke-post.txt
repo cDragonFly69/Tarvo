@@ -1,0 +1,2 @@
+workbench-render-smoke.test.tsx: 4 passed (Bot Home Chat, folder workspace chat, normal project chat, TCode mode)
+No ErrorBoundary, React #185, or uncaught pageerror assertions failed.

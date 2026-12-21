@@ -1,0 +1,2 @@
+pnpm run tc:node: exit 0
+No type errors reported by the project Node typecheck.

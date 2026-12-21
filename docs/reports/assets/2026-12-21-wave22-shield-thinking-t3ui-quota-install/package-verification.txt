@@ -1,0 +1,11 @@
+codesign --verify --deep --strict dist/mac-arm64/Tavro.app: exit 0
+version: 1.4.217-local.1797864467455.9edbbe4df2fd
+Tavro: Mach-O 64-bit executable arm64
+tavro-rust: Mach-O 64-bit executable arm64
+Electron Framework: Mach-O 64-bit dynamically linked shared library arm64
+Rust capabilities: 109 implemented, 109 unique
+packaged Tavrod template: OK — verified 3 Node targets
+runtime modules: node_modules/mysql2/package.json, node_modules/pg/package.json
+app.asar SHA-256: d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4
+installed app.asar SHA-256: d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4
+cloud addresses: auth.pipimoew.asia and relay.pipimoew.asia present in packaged renderer

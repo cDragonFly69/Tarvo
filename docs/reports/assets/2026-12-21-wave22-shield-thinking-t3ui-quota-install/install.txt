@@ -1,0 +1,15 @@
+main_before=77958
+profile=/tmp/tavro-wave22-profile.T8WdMs
+staging_codesign=0
+src_asar_sha=d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4
+staging_asar_sha=d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4
+atomic_replace=ok
+isolated_pid=52964
+alive_after_10s=1
+isolated_term_timeout=0
+daemon_pids_term=53051
+54571
+54573
+54575
+profile_removed=1
+main_after=77958

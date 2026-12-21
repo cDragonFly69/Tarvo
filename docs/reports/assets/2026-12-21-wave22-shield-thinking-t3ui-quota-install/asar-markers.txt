@@ -1,0 +1,9 @@
+app.asar SHA-256: d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4
+Verified in packaged renderer output:
+- data-changelog-batch
+- data-sidebar-account-switcher
+- data-sidebar-pinned-quota-card
+- data-sidebar-quota-summary-card
+- https://auth.pipimoew.asia
+- https://relay.pipimoew.asia
+The packaged renderer also contains the Shield and thinking-row implementation chunks; smoke assertions for thinking rows and all four workbench views passed before and after packaging.

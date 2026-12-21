@@ -1,0 +1,2 @@
+oxfmt --check on changed source files: exit 0
+All matched files use the correct format.

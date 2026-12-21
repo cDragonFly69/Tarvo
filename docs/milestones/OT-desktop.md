@@ -2242,3 +2242,11 @@ Claude 与 Codex 的停止和历史记录已使用对应静态图标，预览文
 2026-12-21，同步文件与间接阻塞检查通过，仍有两类同步子进程检查失败。见[桌面检查与双入口预览](../reports/2026-12-21-desktop-io-and-sidebar.md)。
 
 同日，侧栏账号与齿轮分开，额度卡片改为双行身份信息。见[组件截图与覆盖安装](../reports/2026-12-21-sidebar-install.md)。
+
+## 2026-12-21 Shield、思考过程、聊天排版与额度三层交互
+
+按本轮任务依次以 `--no-ff` 合入四项已审查提交：Shield 硬内核 `13a15e0f007a375cf7c30b890cf1f246db790660`、连续思考过程合并 `2cf6a4c432ea56158d29e7f61cd8d729adb796c6`、正文排版与文件链接 `40c12637d0bb75a24b585774525282a96f3767e8`、额度三层交互 `90863c1489ed72d42803cf537b1018c9866d95f5`。语言包冲突保留双方键；补入本地更新日志并提交 `9edbbe4df2fdab8ff57075567b1e378d6fb0e9029`。
+
+Node/Web 类型检查均通过，定向 Vitest 10 个文件 70 项通过，构建前后四视图真实组件渲染均为 4/4。构建使用 Node 24.22.3、pnpm 12.18.0、本机缓存 Electron 45.4.1 归档及固定 Apple Development 证书。最终版本 `1.4.217-local.1797864467455.9edbbe4df2fd`，深度签名通过，主程序、Rust 运行时及 Electron Framework 为 arm64，Rust 能力 109/109，三目标模板和 `mysql2`/`pg` 均通过。`app.asar` SHA-256：`d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4`。
+
+新包已原子替换 `/Applications/Tavro.app`，隔离 profile 启动存活 10 秒并优雅退出；profile 派生 daemon 已清理，用户原主进程 PID 77958 未触碰。详细报告与证据见[Wave 22 交付报告](../reports/2026-12-21-wave22-shield-thinking-t3ui-quota-install.md)及对应 assets 目录。未公证、未做可见窗口人工逐项点击、未推送。

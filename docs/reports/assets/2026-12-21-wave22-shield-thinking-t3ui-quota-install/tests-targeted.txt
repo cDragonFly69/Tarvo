@@ -1,0 +1,3 @@
+Targeted Vitest: 10 files, 70 tests passed, duration 10.31s.
+Included Shield, consecutive thinking rows, history activity, T3 file links, sidebar quota/account, and workbench render smoke.
+The render fixture emitted simulated RPC/model-catalog stderr; all assertions passed.
