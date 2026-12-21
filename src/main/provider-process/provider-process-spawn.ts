@@ -1,3 +1,5 @@
+import { shieldContext } from '../security/shield/shield-context'
+import { wrapSpawnWithShield } from '../security/shield/shield-seatbelt-profile'
 import { spawnProcess } from '@tavro/process-host'
 import type { ChildProcess } from 'node:child_process'
 import type { PipedProcessSpec, ProcessSpec } from '@tavro/process-host/process-spec'
@@ -33,10 +35,12 @@ export function installProviderProcessHost(
 
 /** Shared launch seam; native owners may start under the host, but this runtime owns them. */
 export function spawnProviderProcess(
-  spec: ProviderSpawnSpec,
+  input: ProviderSpawnSpec,
   spawnImpl: ProviderProcessSpawner = spawnProcess,
   allowHost = true
 ): ProviderChild {
+  const launch = shieldContext.getStore()
+  const spec = launch ? shieldProvider(input, launch) : input
   const bootId = spec.supervised ? providerOwnershipBootId() : null
   if (bootId !== null) {
     const spawnOwner = (): ChildProcess =>
@@ -86,6 +90,27 @@ export function spawnProviderProcess(
   }
   const child = Object.assign(raw, { stdin, stdout, stderr })
   return child
+}
+
+function shieldProvider(
+  spec: ProviderSpawnSpec,
+  launch: NonNullable<ReturnType<typeof shieldContext.getStore>>
+): ProviderSpawnSpec {
+  const wrapped = wrapSpawnWithShield(
+    spec.command,
+    spec.supervised ? spec.args.slice(7) : spec.args,
+    spec.env,
+    launch
+  )
+  return {
+    ...spec,
+    command: wrapped.file,
+    program: spec.supervised ? spec.program : wrapped.file,
+    args: spec.supervised
+      ? [...spec.args.slice(0, 6), wrapped.file, ...wrapped.args]
+      : wrapped.args,
+    env: wrapped.env
+  }
 }
 
 /** The returned child is the legacy supervisor, including its PID and signal semantics. */

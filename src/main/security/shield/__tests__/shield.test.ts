@@ -1,0 +1,268 @@
+import { describe, it, expect } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createServer, type Server } from 'node:net'
+import { once } from 'node:events'
+import { seatbeltProfile, wrapSpawnWithShield } from '../shield-seatbelt-profile'
+import { assertProxyReadyForLaunch } from '../shield-kill-switch'
+import { checkExitDrift, trustShieldExit } from '../shield-exit-probe'
+import { spawnManagedProviderProcess } from '../../../provider-process/managed-provider-process'
+import { NetworkService } from '../../../network/managed/network-service'
+import { shieldContext } from '../shield-context'
+import { parseStructuredProxyConfig } from '../../../../shared/network/structured-proxy-storage'
+import type { ShieldPolicy } from '../shield-types'
+import { connectNetworkTarget } from '../../../network/managed/network-transport'
+
+const policy: ShieldPolicy = {
+  tier: 'privacy-shield',
+  killSwitchEnabled: true,
+  driftGuardEnabled: false,
+  allowedWorkspacePaths: [],
+  allowedLoopbackPorts: []
+}
+async function listen(server: Server) {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Missing listener')
+  }
+  return address.port
+}
+describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
+  it('enforces the policy inside a supervised provider and its descendants', async () => {
+    const root = mkdtempSync(join(process.cwd(), '.shield-'))
+    const network = new NetworkService(join(root, 'settings'))
+    try {
+      await network.withShieldSession(
+        { provider: 'claude', policy: { ...policy, killSwitchEnabled: false } },
+        async () => {
+          const child = spawnManagedProviderProcess(
+            { command: '/bin/sh', cwd: root, args: ['-c', '/usr/bin/touch forbidden'] },
+            { site: 'shield', allowHost: false }
+          )
+          await child.exitPromise
+          expect(child.stderrTail()).toMatch(/Operation not permitted|EPERM/)
+          expect(child.exitStatus?.code).not.toBe(0)
+        }
+      )
+    } finally {
+      await network.close()
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+  it('denies protected reads and writes inside a writable workspace', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'shield-')))
+    try {
+      mkdirSync(join(root, '.ssh'))
+      const secret = join(root, '.ssh', 'test')
+      writeFileSync(secret, 'private')
+      writeFileSync(join(root, '.netrc'), 'private')
+      writeFileSync(join(root, 'actual-token'), 'private')
+      symlinkSync('actual-token', join(root, '.npmrc'))
+      symlinkSync('.ssh', join(root, 'alias'))
+      symlinkSync(root, join(root, 'home'))
+      const profile = seatbeltProfile(
+        { ...policy, allowedWorkspacePaths: [join(root, 'home')] },
+        join(root, 'home')
+      )
+      const run = (script: string) =>
+        spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh', '-c', script], {
+          cwd: root,
+          encoding: 'utf8'
+        })
+      expect(run('echo ok > allowed && cat allowed').stdout).toBe('ok\n')
+      writeFileSync(join(root, '.git-credentials'), 'private')
+      for (const command of [
+        'cat .ssh/test',
+        'echo fail > .ssh/test',
+        'cat alias/test',
+        'cat .netrc',
+        'cat .git-credentials',
+        'cat .npmrc',
+        'cat actual-token',
+        'echo fail > .netrc',
+        'echo fail > actual-token'
+      ]) {
+        const result = run(command)
+        expect(result.status).not.toBe(0)
+        expect(result.stderr).toMatch(/Operation not permitted|EPERM/)
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+  it('permits only designated IPC sockets, refusing system DNS even when listed', async () => {
+    const root = mkdtempSync('/tmp/shield-')
+    const allowed = join(root, 'allowed')
+    const other = join(root, 'other')
+    const dns = '/var/run/mDNSResponder'
+    const alias = join(root, 'alias')
+    symlinkSync(other, alias)
+    const servers = [allowed, other].map((path) => createServer((s) => s.end()).listen(path))
+    try {
+      await Promise.all(servers.map((server) => once(server, 'listening')))
+      const profile = seatbeltProfile({ ...policy, allowedUnixSocketPaths: [allowed, dns, alias] })
+      const run = (path: string) =>
+        spawnSync(
+          '/usr/bin/sandbox-exec',
+          [
+            '-p',
+            profile,
+            process.execPath,
+            '-e',
+            "require('node:net').connect(process.argv[1],()=>process.exit(0))",
+            path
+          ],
+          { encoding: 'utf8', timeout: 2000 }
+        )
+      const result = run(allowed)
+      expect(result.status, result.stderr).toBe(0)
+      for (const path of [other, alias, dns, '/private/var/run/mDNSResponder']) {
+        const attempt = run(path)
+        expect(attempt.status).not.toBe(0)
+        expect(attempt.stderr).toMatch(/EPERM|EACCES/)
+      }
+    } finally {
+      servers.forEach((server) => server.close())
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+  it('blocks direct TCP and UDP after proxy removal but permits only the pinned listener', async () => {
+    const server = createServer((s) => s.end())
+    const port = await listen(server)
+    try {
+      const run = (script: string) => {
+        const wrapped = wrapSpawnWithShield(
+          process.execPath,
+          ['-e', `delete process.env.HTTP_PROXY; delete process.env.HTTPS_PROXY;${script}`],
+          { ...process.env, OPENAI_API_KEY: 'foreign' },
+          {
+            policy: { ...policy, allowedLoopbackPorts: [port] },
+            endpoint: `http://127.0.0.1:${port}`,
+            provider: 'claude'
+          }
+        )
+        expect(wrapped.env.OPENAI_API_KEY).toBeUndefined()
+        expect(wrapped.env.NO_PROXY).toBe('127.0.0.1,localhost,::1')
+        return spawnSync(wrapped.file, wrapped.args, {
+          env: wrapped.env,
+          encoding: 'utf8',
+          timeout: 2000
+        })
+      }
+      const local = run(
+        `require('net').connect(${port},'127.0.0.1').on('connect',()=>process.exit(0))`
+      )
+      expect(local.status, local.stderr).toBe(0)
+      for (const script of [
+        "require('net').connect(443,'192.0.2.1')",
+        "require('net').connect(1,'127.0.0.1')",
+        "require('dgram').createSocket('udp4').send('x',443,'192.0.2.1',err=>{if(err) throw err; process.exit(0)})"
+      ]) {
+        const result = run(script)
+        expect(result.status).not.toBe(0)
+        expect(result.stderr, script).toMatch(/EPERM|Operation not permitted/)
+      }
+    } finally {
+      server.close()
+    }
+  })
+})
+it('fails closed in under 100ms for a closed proxy', async () => {
+  const server = createServer()
+  const port = await listen(server)
+  server.close()
+  await once(server, 'close')
+  const start = performance.now()
+  await expect(assertProxyReadyForLaunch(`http://127.0.0.1:${port}`)).rejects.toMatchObject({
+    name: 'TavroShieldBlockedError',
+    code: 'SHIELD_PROXY_UNREACHABLE'
+  })
+  expect(performance.now() - start).toBeLessThan(100)
+  await expect(assertProxyReadyForLaunch()).rejects.toMatchObject({
+    code: 'SHIELD_NO_PROXY_CONFIGURED'
+  })
+})
+it('requires trust for a country or ASN change', () => {
+  const lastExit = { ip: '192.0.2.1', country: 'US', asn: 'AS1234', org: 'test' }
+  const next = { ...lastExit, country: 'SG', asn: 'AS5678' }
+  expect(checkExitDrift(lastExit, next)).toMatchObject({ ok: false, code: 'SHIELD_EXIT_DRIFT' })
+  expect(checkExitDrift(trustShieldExit({ lastExit }, next).lastExit, next).ok).toBe(true)
+})
+it('isolates concurrent account CONNECT tunnels through distinct SOCKS5 upstreams', async () => {
+  const servers = ['a', 'b'].map((id) =>
+    createServer((socket) => {
+      socket.once('data', () => {
+        socket.write(Buffer.from([5, 0]))
+        socket.once('data', (packet) => {
+          expect(packet.subarray(5, -2).toString()).toBe('example.org')
+          socket.write(Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, 0, 80]))
+          socket.once('data', () => socket.end(id))
+        })
+      })
+    })
+  )
+  const root = mkdtempSync(join(tmpdir(), 'shield-'))
+  const network = new NetworkService(join(root, 'settings'))
+  try {
+    const nodes = await Promise.all(
+      servers.map(async (server, i) => ({
+        id: i ? 'b' : 'a',
+        host: '127.0.0.1',
+        port: await listen(server),
+        protocol: 'socks5' as const,
+        username: '',
+        password: ''
+      }))
+    )
+    const accounts = nodes.map(({ id }) => ({ id, shieldBinding: { proxyNodeId: id } }))
+    const config = {
+      version: 1 as const,
+      defaultServer: nodes[0]!,
+      nodes,
+      proxyDnsViaSocks: true,
+      overrides: {}
+    }
+    expect(parseStructuredProxyConfig(JSON.stringify(config))?.nodes).toEqual(nodes)
+    expect(parseStructuredProxyConfig({ ...config, nodes: [nodes[0], nodes[0]] })).toBeNull()
+    const results = await Promise.all(
+      accounts.map(({ id }) =>
+        network.withShieldSession(
+          { provider: 'codex', policy, route: { config, accounts, accountId: id } },
+          async () => {
+            const endpoint = shieldContext.getStore()?.endpoint
+            if (!endpoint) {
+              throw new Error('No proxy')
+            }
+            await expect(
+              connectNetworkTarget(
+                'example.org',
+                443,
+                new URL(endpoint).origin,
+                AbortSignal.timeout(2000)
+              )
+            ).rejects.toMatchObject({ code: 'PROXY_HTTP_407' })
+            const tunnel = await connectNetworkTarget(
+              'example.org',
+              443,
+              endpoint,
+              AbortSignal.timeout(2000)
+            )
+            tunnel.write('test')
+            const [data] = await once(tunnel, 'data')
+            tunnel.destroy()
+            return data.toString()
+          }
+        )
+      )
+    )
+    expect(results).toEqual(['a', 'b'])
+  } finally {
+    await network.close()
+    servers.forEach((server) => server.close())
+    rmSync(root, { recursive: true, force: true })
+  }
+})

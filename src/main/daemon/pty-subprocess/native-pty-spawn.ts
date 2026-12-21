@@ -1,3 +1,4 @@
+import { shieldPty } from '../../security/shield/shield-context'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { TerminalCreationWork } from '../terminal-host/terminal-creation-work'
 import { createDaemonPtyPhysicalOwner } from './daemon-pty-physical-owner'
@@ -70,7 +71,8 @@ export async function spawnNativeDaemonPty(args: {
     args.signal?.throwIfAborted()
     assertWslDistroAllowed(shellPath, shellArgs)
     const tcc = wrapShellSpawnForMacosTccAttribution(shellPath, shellArgs, args.env)
-    const wrapped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
+    const scoped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
+    const wrapped = shieldPty(scoped.file, scoped.args, scoped.env, true)
     const nodePty = await loadNodePty()
     // Establish the host job before spawning so Windows PTYs inherit membership.
     if (process.platform === 'win32') {

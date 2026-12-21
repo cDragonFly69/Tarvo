@@ -208,6 +208,25 @@ export function validateStructuredProxyConfigObject(
   if (!defaultServer.ok) {
     return defaultServer
   }
+  const nodes: NonNullable<StructuredProxyConfig['nodes']> = []
+  if (candidate.nodes !== undefined) {
+    if (!Array.isArray(candidate.nodes)) {
+      return structuredProxyFailure('invalidConfig')
+    }
+    for (const raw of candidate.nodes) {
+      const server = normalizeStructuredProxyServer(raw)
+      const id: unknown = raw?.id
+      if (
+        !server.ok ||
+        typeof id !== 'string' ||
+        !/^[\w.-]{1,128}$/.test(id) ||
+        nodes.some((node) => node.id === id)
+      ) {
+        return structuredProxyFailure('invalidConfig')
+      }
+      nodes.push({ id, ...server.value })
+    }
+  }
   const rawOverrides = candidate.overrides
   const overrides: Partial<Record<StructuredProxyOverrideScheme, StructuredProxyOverride>> = {}
   if (rawOverrides !== undefined) {
@@ -231,6 +250,7 @@ export function validateStructuredProxyConfigObject(
     value: {
       version: 1,
       defaultServer: defaultServer.value,
+      ...(candidate.nodes === undefined ? {} : { nodes }),
       overrides,
       proxyDnsViaSocks: candidate.proxyDnsViaSocks
     }

@@ -2,6 +2,7 @@ import { connect, isIP, type Socket } from 'node:net'
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import type { Duplex } from 'node:stream'
+import { openSocks5Tunnel, parseSocks5ProxyUrl } from '../node-socks5-proxy'
 import { loopbackHost, normalizeHost } from './network-policy'
 
 const CONNECT_TIMEOUT_MS = 10_000
@@ -40,6 +41,18 @@ export function connectNetworkTarget(
     })
   }
   const endpoint = new URL(proxy)
+  const socks = parseSocks5ProxyUrl(proxy)
+  if (socks) {
+    return openSocks5Tunnel(
+      socks,
+      host,
+      port,
+      AbortSignal.any([signal, AbortSignal.timeout(CONNECT_TIMEOUT_MS)])
+    )
+  }
+  if (!['http:', 'https:'].includes(endpoint.protocol)) {
+    throw new Error('Unsupported proxy protocol')
+  }
   return new Promise((resolve, reject) => {
     const headers: Record<string, string> = { host: targetAuthority(host, port) }
     if (endpoint.username || endpoint.password) {

@@ -16,6 +16,9 @@ export function parseStructuredProxyConfig(value: unknown): StructuredProxyConfi
   let parsed: unknown = value
   if (typeof value === 'string') {
     const trimmed = value.trim()
+    if (trimmed.length > STRUCTURED_PROXY_CONFIG_MAX_LENGTH) {
+      return null
+    }
     if (!trimmed) {
       return null
     }

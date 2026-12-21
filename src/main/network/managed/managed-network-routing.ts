@@ -3,8 +3,12 @@ import type {
   ManagedNetworkSettings,
   NetworkSource
 } from '../../../shared/network/managed-network'
+import { TavroShieldBlockedError } from '../../security/shield/shield-types'
+import { resolveShieldRoute } from '../../security/shield/shield-launch'
+import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
-import type { ResolvedHttpRoute } from './network-capture-controller'
+import type { ResolvedHttpRoute, NetworkCaptureController } from './network-capture-controller'
+import type { TrackedNetworkEntry } from './network-monitor'
 import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
 import { ownsManagedEndpoint } from './network-listeners'
 import { resolveClaudeAutoProxy } from './system-proxy-probe'
@@ -19,47 +23,71 @@ export class ManagedNetworkRouting {
     private readonly endpoints: () => Iterable<string>
   ) {}
 
+  async connectionRoute(
+    entry: TrackedNetworkEntry,
+    capture: NetworkCaptureController,
+    pinnedProxy?: string
+  ): Promise<{ proxy?: string; proxyEndpoint?: string }> {
+    if (pinnedProxy) {
+      return { proxy: pinnedProxy, proxyEndpoint: new URL(pinnedProxy).origin }
+    }
+    if (this.isStrictSource(entry.source)) {
+      if (entry.source === 'claude') {
+        await this.prepareClaudeAutoRoute(entry.host)
+      }
+      const proxy = this.proxyFor(entry.source, entry.host)
+      return proxy ? { proxy, proxyEndpoint: new URL(proxy).origin } : {}
+    }
+    const route = await capture.route(
+      entry.host,
+      Number(entry.port),
+      entry.protocol === 'HTTP' ? 'http' : 'https'
+    )
+    return route.route === 'proxy'
+      ? { proxy: route.proxyUrl, proxyEndpoint: route.proxyEndpoint }
+      : {}
+  }
+
   isStrictSource(source: NetworkSource): boolean {
     const settings = this.getSettings()
     return source === 'claude' ? settings.claudeProxy.mode !== 'inherit' : settings.strictProxy
   }
 
-  proxyFor(source: NetworkSource, host: string): string | undefined {
+  proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
     const settings = this.getSettings()
-    if (
-      !this.isReady() ||
-      this.isClosed() ||
-      (source === 'claude' ? settings.claudeProxy.mode === 'inherit' : !settings.strictProxy)
-    ) {
+    if (!this.isReady() || this.isClosed()) {
+      if (account || settings.strictProxy || this.isStrictSource(source)) {
+        throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', '受保护的代理通道尚未就绪。')
+      }
       throw new Error('This managed proxy route is disabled.')
     }
-    if (loopbackHost(host)) {
+    if (account) {
+      return resolveShieldRoute(account).upstream
+    }
+    if (!this.isStrictSource(source)) {
+      throw new Error('This managed proxy route is disabled.')
+    }
+    const claude = source === 'claude' ? settings.claudeProxy : undefined
+    if (!settings.strictProxy && claude?.mode === 'direct') {
       return undefined
     }
-    // mode=proxy 表示用户明确指定了代理地址，就该让全部流量走它。
-    // 私有网段原本是豁免的（避免把局域网流量绕去代理），但有些网关——
-    // 比如经代理或 VPN 才能到达的局域网模型服务——直连根本不通，
-    // 豁免会把它们掐死。所以只在 auto（自动探测系统代理）时才豁免内网。
-    if (source === 'claude' && privateLanHost(host) && settings.claudeProxy.mode !== 'proxy') {
+    if (
+      !settings.strictProxy &&
+      claude?.mode === 'auto' &&
+      (loopbackHost(host) || privateLanHost(host))
+    ) {
       return undefined
     }
-    // Strict requests never consult PAC, NO_PROXY, direct rules or DNS for their upstream.
-    if (source === 'claude') {
-      if (settings.claudeProxy.mode === 'proxy') {
-        return settings.claudeProxy.url
-      }
-      if (settings.claudeProxy.mode === 'auto') {
-        const autoUrl = settings.claudeProxy.url || this.cachedAutoClaudeProxy
-        if (!autoUrl) {
-          throw Object.assign(new Error('Claude leak protection requires an upstream proxy.'), {
-            code: 'NO_UPSTREAM_PROXY'
-          })
-        }
-        return autoUrl
-      }
-      return undefined
+    const upstream = claude
+      ? claude.url || (claude.mode === 'auto' ? this.cachedAutoClaudeProxy : null)
+      : settings.proxyUrl
+    if (!upstream?.trim() || claude?.mode === 'direct') {
+      throw new TavroShieldBlockedError(
+        'SHIELD_NO_PROXY_CONFIGURED',
+        '受保护的通道没有可用上游代理。'
+      )
     }
-    return settings.proxyUrl
+    return loopbackHost(host) ? undefined : upstream
   }
 
   async prepareClaudeAutoRoute(host: string): Promise<void> {

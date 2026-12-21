@@ -4,6 +4,8 @@
 
 import { randomUUID } from 'node:crypto'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
+import { shieldContext } from '../security/shield/shield-context'
+import { wrapSpawnWithShield } from '../security/shield/shield-seatbelt-profile'
 import { spawnProcess } from '@tavro/process-host'
 import { createPosixGroupTermination } from '@tavro/process-host/posix-group-termination'
 import { forceTerminateProcessTree } from '@tavro/process-host/process-tree-termination'
@@ -165,10 +167,11 @@ async function logIn(
 ): Promise<string | null> {
   const { signal } = current.ended
   signal.throwIfAborted()
+  const wrapped = wrapSpawnWithShield(command, args, env, shieldContext.getStore())
   const agy = spawnProcess({
-    program: command,
-    args,
-    env,
+    program: wrapped.file,
+    args: wrapped.args,
+    env: wrapped.env,
     stdio: 'pipe',
     detached: process.platform !== 'win32'
   })

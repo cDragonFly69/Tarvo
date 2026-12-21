@@ -18,7 +18,10 @@ export type StructuredProxyOverride = {
   port: number
 }
 
+export type StructuredProxyNode = StructuredProxyServer & { id: string }
+
 export type StructuredProxyConfig = {
+  nodes?: StructuredProxyNode[]
   version: 1
   defaultServer: StructuredProxyServer
   overrides: Partial<Record<StructuredProxyOverrideScheme, StructuredProxyOverride>>
