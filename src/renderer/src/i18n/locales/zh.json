@@ -21774,7 +21774,7 @@
           "waitingFor": "正在等待 {{value0}}"
         }
       },
-      "jumpToLatest": "跳到最新消息",
+      "jumpToLatest": "滚动到底部",
       "find": {
         "label": "在聊天中查找",
         "noResults": "没有结果",

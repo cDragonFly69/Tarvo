@@ -38,7 +38,7 @@
 
 /* Message prose (paragraphs, lists, quotes) follows Line height without stretching UI chrome. */
 .native-chat-appearance .native-chat-markdown.text-sm {
-  line-height: var(--chat-prose-line-height, var(--chat-line-height, 1.6));
+  line-height: var(--chat-prose-line-height, 1.68);
 }
 
 .native-chat-markdown pre {
@@ -207,6 +207,17 @@
   to {
     --native-chat-scroll-fade: 0px;
   }
+}
+
+[data-native-chat-scroll] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black min(var(--native-chat-scroll-fade), 1.5rem, 15%)
+  );
+  animation: native-chat-scroll-fade linear reverse both;
+  animation-timeline: scroll(self);
+  animation-range: 0px 3.5rem;
 }
 
 @keyframes native-chat-scroll-shadow {

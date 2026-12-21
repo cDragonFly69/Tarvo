@@ -235,16 +235,19 @@ function splitTextNode(value: string, exists: FileLinkExists): MarkdownNode[] {
 
 function inlineCodeFileLink(node: MarkdownNode, exists: FileLinkExists): MarkdownNode | null {
   const value = node.value?.trim()
-  if (!value) {
+  if (!value || /[{}*]|^::|^[a-f0-9]{7,40}$/i.test(value)) {
     return null
   }
-  // Dotted bare words still need separators, keeping versions/model names plain.
+  // A bare command or branch may also exist on disk.
   const bare = extractTerminalFileLinks(value).find(
     (candidate) =>
       candidate.startIndex === 0 &&
       candidate.endIndex === value.length &&
       !/[\\/]/.test(candidate.pathText) &&
-      (!candidate.pathText.includes('.') || looksLikeFilePath(candidate, false))
+      (looksLikeFilePath(candidate, false) ||
+        /^(?:Makefile|Dockerfile|LICENSE|README|CHANGELOG|Gemfile|Procfile)$/i.test(
+          candidate.pathText
+        ))
   )
   const link = bare ? (exists(bare) ? bare : null) : exactFileLink(value, exists)
   return link ? createFileLinkNode(link, node) : null

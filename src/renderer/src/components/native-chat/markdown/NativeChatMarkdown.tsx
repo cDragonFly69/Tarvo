@@ -34,9 +34,7 @@ import {
 import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
-import { useIsAntigravityNativeChat } from '../native-chat-agent-context'
-import { AntigravityFileIcon } from '../antigravity/AntigravityFileIcon'
-import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
+import { MarkdownFileIcon } from './MarkdownFileIcon'
 import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import './native-chat-markdown.css'
 
@@ -123,12 +121,12 @@ function containsImage(children: ReactNode): boolean {
   )
 }
 
-// T3 Code `.chat-markdown` blocks: 10px between blocks (0.65rem at 14px prose) and 3px between items.
+// T3 Code `.chat-markdown` blocks: 10px between blocks (0.65rem at 14px prose) and 4px between items.
 const NATIVE_CHAT_TEXT_BLOCK_COMPONENTS: CommentMarkdownExtension['components'] = {
   p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0">{children}</p>,
-  ul: ({ children }) => <ul className="my-2.5 ml-5 list-disc space-y-0.75">{children}</ul>,
+  ul: ({ children }) => <ul className="my-2.5 ml-5 list-disc space-y-1">{children}</ul>,
   ol: ({ children, start }) => (
-    <ol start={start} className="my-2.5 ml-5 list-decimal space-y-0.75">
+    <ol start={start} className="my-2.5 ml-5 list-decimal space-y-1">
       {children}
     </ol>
   ),
@@ -145,8 +143,7 @@ function createNativeChatImageExtension(
   mentionNames: readonly string[] | null,
   everyone: boolean,
   slackMentions: boolean,
-  slackPeople: SlackPeople | null,
-  isAntigravity = false
+  slackPeople: SlackPeople | null
 ): CommentMarkdownExtension {
   const base = withFileDestinations(
     visualExtension,
@@ -170,18 +167,11 @@ function createNativeChatImageExtension(
           renderDocumentMarkdownLink(
             props.href,
             fileChipPath ? (
-              isAntigravity ? (
-                <span data-antigravity-file-pill="true">
-                  <AntigravityFileIcon filePath={fileChipPath} className="size-3.5" />
-                  <span>{children}</span>
-                </span>
-              ) : (
-                <span data-native-chat-file-chip="true">
-                  <FileLanguageIcon filePath={fileChipPath} className="size-[1em]" />
-                  {'\u2060'}
-                  <span data-native-chat-file-chip-label="true">{children}</span>
-                </span>
-              )
+              <span data-native-chat-file-chip="true">
+                <MarkdownFileIcon filePath={fileChipPath} />
+                {'\u2060'}
+                <span data-native-chat-file-chip-label="true">{children}</span>
+              </span>
             ) : (
               children
             ),
@@ -230,7 +220,6 @@ export function NativeChatMarkdown({
   ...props
 }: NativeChatMarkdownProps): React.JSX.Element {
   const onLinkClick = useNativeChatLinkClick()
-  const isAntigravity = useIsAntigravityNativeChat()
   const wordFadeArmed = useWordFadeArmed(fadeFrom !== undefined && fadeAnimates)
   const visualExtension = useNativeChatVisualMarkdownExtension(visualMessageId)
   const mentionNames = withBoundBotMentions(useContext(NativeChatMentionNamesContext), content)
@@ -247,20 +236,10 @@ export function NativeChatMarkdown({
             mentionNames,
             everyone,
             slackMentions,
-            slackPeople,
-            isAntigravity
+            slackPeople
           )
         : withFileDestinations(visualExtension, mentionNames, everyone, slackMentions, slackPeople),
-    [
-      everyone,
-      isAntigravity,
-      mentionNames,
-      onLinkClick,
-      slackMentions,
-      slackPeople,
-      variant,
-      visualExtension
-    ]
+    [everyone, mentionNames, onLinkClick, slackMentions, slackPeople, variant, visualExtension]
   )
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,

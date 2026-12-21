@@ -1,0 +1,24 @@
+2026-12-21  Base 6af10f95b16f8d1f678762900f345ffea017a095
+Node 24.22.3, pnpm 12.18.0, TAVRO_BACKGROUND_LAUNCH=1
+Vitest 5.1.0 --maxWorkers=2 --reporter=verbose   exit 0   59/59 (workbench 4/4)
+pnpm tc:web                                      exit 0
+oxlint --deny-warnings                           exit 0
+oxfmt --check                                    exit 0
+pnpm check:changed --base=HEAD (pre-commit)      exit 1   35/40
+
+The changed-code quality, unit tests, typecheck, format and oxlint checks passed.
+The first design-system check mistook Lucide Sheet for the Sheet panel.
+Using FileSpreadsheet resolved that finding on the final run.
+
+Failures in paths outside this change:
+main-sync-spawn-ratchet      12 existing Rust bridge/client runProcessSync calls in src/main
+localization coverage        BotProviderBrandIcon, StartupChangelogCard, startup-changelog-model, local-changelog
+localization catalogs        missing updates.startupChangelog.* and updates.center.viewChangelog, stale runtime entries
+localization extraction      missing English update keys, unused updates.postUpdate.* and bots.dispatches.subsessionLabel
+react-compiler-compat-ratchet WorkerDockRoster.tsx:306 virtual.getVirtualItems
+
+Relative luminance ratios (sRGB, default colors, no custom themes)
+#0e6f7a on #ffffff                        5.88
+#5eead4 on #0b0b0e                       13.29
+60% #0a0a0a + 40% #e9e4f5 on #e9e4f5    4.89
+60% #f2f2f7 + 40% #363145 on #363145    5.13

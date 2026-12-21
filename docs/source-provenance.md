@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-21 聊天阅读与侧栏配色
+
+只读对照 [T3 Code 主分支快照](https://github.com/pingdotgg/t3code/tree/02b153c6c44999ff9090b3e8dc7fae4560b01032/apps/web/src)（MIT）的 `index.css`、`ChatMarkdown.tsx`、`chat/MarkdownFileLink.tsx` 和 `chat/TimelineOverlays.tsx`。复用 Tavro 的文件路由、语言图标和滚动时间线，配色按本次需求调整。未引入上游源码或依赖。
+
 ## 2026-12-21 Antigravity 统一登录
 
 按 [Orca f871d5f](https://github.com/stablyai/orca/tree/f871d5f48e54d892ceb181107a8b4caaba88d36f/src/main/antigravity) 的 native-credential-slot、native-credential-codec、native-file-credentials、antigravity-chat-sign-in 和 antigravity-sign-in-failure 适配统一登录标记、凭据选择、令牌过期时间和旧版 CLI 兼容。保留 Tavro 的账号仓库、代理和 Rust 投影。[MIT 许可](../LICENSE.orca)。

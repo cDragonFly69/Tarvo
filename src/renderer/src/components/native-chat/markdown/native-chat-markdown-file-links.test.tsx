@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { NativeChatJumpToLatest } from '../viewport/scroll/NativeChatJumpToLatest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { NativeChatLinkClickContext } from '../links/actions/native-chat-link-click-context'
@@ -7,6 +11,47 @@ import { NativeChatToolFilePill } from '../tools/lines/NativeChatToolFileTarget'
 import { NativeChatMarkdown } from './NativeChatMarkdown'
 
 afterEach(cleanup)
+
+it('keeps test files distinct from regular TS in transparent teal links', () => {
+  const { container } = render(
+    <NativeChatMarkdown
+      variant="document"
+      content="[a.ts](/a.ts) [a.test.ts](/a.test.ts) [a.spec.ts](/a.spec.ts)"
+    />
+  )
+  const icons = [...container.querySelectorAll('[data-file-language="typescript"]')]
+  expect(icons.map((icon) => icon.className.includes('--file-lang-yaml'))).toEqual([
+    false,
+    true,
+    true
+  ])
+  const theme = readFileSync(join(import.meta.dirname, '../../../assets/main.css'), 'utf8')
+  expect(theme).toContain('--chat-file-link: #0e6f7a;')
+  expect(theme).toContain('--chat-file-link: #5eead4;')
+  const css = readFileSync(join(import.meta.dirname, 'native-chat-markdown.css'), 'utf8')
+  expect(css).toMatch(
+    /a\[data-native-chat-file-link\] \{[^}]*border: 0;[^}]*background: transparent;[^}]*color: var\(--chat-file-link\)/
+  )
+})
+
+it('keeps the glass jump control above the worker dock and fades only as the viewport scrolls', () => {
+  const { getByRole } = render(
+    <TooltipProvider>
+      <NativeChatJumpToLatest visible onJump={() => {}} label="滚动到底部" />
+    </TooltipProvider>
+  )
+  const jump = getByRole('button')
+  expect(jump.textContent).toContain('滚动到底部')
+  expect(jump.className).toContain('backdrop-blur-md')
+  expect(jump.className).toContain('--native-chat-worker-jump-lift')
+  const css = readFileSync(
+    join(import.meta.dirname, '../appearance/native-chat-appearance.css'),
+    'utf8'
+  )
+  expect(css).toMatch(
+    /\[data-native-chat-scroll\] \{[^}]*mask-image:[^}]*animation-timeline: scroll\(self\)/
+  )
+})
 
 it('marks workspace file links, including inline code, while leaving web links plain', () => {
   const open = vi.fn()
@@ -33,7 +78,7 @@ it('marks workspace file links, including inline code, while leaving web links p
   )
 })
 
-it('keeps antigravity file pills marked as file links without underline', () => {
+it('shares document links across agents', () => {
   const { container } = render(
     <NativeChatAgentContext.Provider value="antigravity">
       <NativeChatMarkdown
@@ -45,10 +90,11 @@ it('keeps antigravity file pills marked as file links without underline', () => 
   const anchors = [...container.querySelectorAll('a')]
   expect(anchors).toHaveLength(2)
   expect(anchors.every((anchor) => anchor.hasAttribute('data-native-chat-file-link'))).toBe(true)
-  expect(container.querySelectorAll('[data-antigravity-file-pill]')).toHaveLength(2)
+  expect(container.querySelectorAll('[data-native-chat-file-chip]')).toHaveLength(2)
+  expect(container.querySelector('[data-file-language="react"]')).not.toBeNull()
 })
 
-it('keeps muted tool file targets distinct from deep-blue markdown links', () => {
+it('keeps muted tool file targets distinct from teal markdown links', () => {
   const open = vi.fn()
   const { container } = render(
     <NativeChatLinkClickContext.Provider value={open}>

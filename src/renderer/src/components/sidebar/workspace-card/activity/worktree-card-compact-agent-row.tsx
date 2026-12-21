@@ -344,12 +344,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
               {sessionMeta?.bot ? <CompactAgentBotBadge bot={sessionMeta.bot} /> : null}
               {modelChip}
               {hasChildDisclosure && !childAgentsExpanded && (
-                <span
-                  className={cn(
-                    'inline-flex shrink-0 items-center gap-0.5 text-[10px] tabular-nums',
-                    highlighted ? 'text-foreground/70' : 'text-muted-foreground/70'
-                  )}
-                >
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-muted-foreground tabular-nums">
                   {collapsedChildAgentsState && (
                     <AgentStateDot
                       state={collapsedChildAgentsState}

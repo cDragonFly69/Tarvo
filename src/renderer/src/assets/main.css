@@ -714,6 +714,7 @@
   --color-worktree-sidebar: var(--worktree-sidebar);
   --color-worktree-sidebar-foreground: var(--worktree-sidebar-foreground);
   --color-worktree-sidebar-accent: var(--worktree-sidebar-accent);
+  --color-worktree-sidebar-active: var(--worktree-sidebar-active, var(--worktree-sidebar-accent));
   --color-worktree-sidebar-accent-foreground: var(--worktree-sidebar-accent-foreground);
   --color-worktree-sidebar-border: var(--worktree-sidebar-border);
   /* Section dividers must read at a glance as a 1px line, so they mix foreground into
@@ -960,9 +961,10 @@
   --chart-3: var(--color-blue-600);
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
-  --worktree-sidebar: #f5f5f5;
+  --worktree-sidebar: #f5f4f8;
+  --worktree-sidebar-active: #e9e4f5;
   --worktree-sidebar-foreground: #0a0a0a;
-  --worktree-sidebar-accent: #eaeaea;
+  --worktree-sidebar-accent: #efecf7;
   --worktree-sidebar-accent-foreground: #171717;
   --worktree-sidebar-border: #e5e5e5;
   --worktree-sidebar-section-divider: #d4d4d8;
@@ -1115,10 +1117,11 @@
   --chart-3: var(--color-blue-600);
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
-  /* Clear Apple-HIG optical separation between chrome/sidebars (#141419) and reading canvas (#0b0b0e). */
-  --worktree-sidebar: #141419;
+  /* Keep the cool workspace sidebar distinct from the reading canvas. */
+  --worktree-sidebar: #19181f;
+  --worktree-sidebar-active: #363145;
   --worktree-sidebar-foreground: #f2f2f7;
-  --worktree-sidebar-accent: #1f1f27;
+  --worktree-sidebar-accent: #282532;
   --worktree-sidebar-accent-foreground: #f2f2f7;
   --worktree-sidebar-border: rgb(255 255 255 / 0.09);
   --worktree-sidebar-section-divider: rgb(255 255 255 / 0.13);
@@ -1200,7 +1203,7 @@
   --status-warning-foreground: color-mix(in srgb, var(--status-warning) 70%, var(--foreground));
   /* GitHub's own hues for the two callout kinds no status token covers. */
   --callout-note: #0969da;
-  --chat-file-link: #1d4ed8;
+  --chat-file-link: #0e6f7a;
   /* Keep in step with accentInkHex (src/shared/color/accent-ink.ts): white reads better on this accent. */
   --theme-accent-foreground: #fafafa;
   --callout-important: #8250df;
@@ -1291,7 +1294,7 @@
   /* Warning text on a plain surface; the bare hue is ~3:1 on light backgrounds. */
   --status-warning-foreground: color-mix(in srgb, var(--status-warning) 70%, var(--foreground));
   --callout-note: #4493f8;
-  --chat-file-link: #60a5fa;
+  --chat-file-link: #5eead4;
   /* Keep in step with accentInkHex (src/shared/color/accent-ink.ts): near-black reads better on this accent. */
   --theme-accent-foreground: #171717;
   --callout-important: #ab7df8;
@@ -2952,13 +2955,8 @@ html.native-shell .app-layout {
   transition: width 200ms ease;
 }
 
-/* Light sidebar-accent/40 disappears on the panel; lift nested hover without overpowering workspace cards. */
 .worktree-sidebar-card-hover:hover {
-  background: color-mix(in srgb, var(--sidebar-foreground) 4%, transparent);
-}
-
-.dark .worktree-sidebar-card-hover:hover {
-  background: color-mix(in srgb, var(--sidebar-accent) 40%, transparent);
+  background: var(--worktree-sidebar-accent);
 }
 
 /* Why: one multi-selected look for every list on the card surface (workspaces and
@@ -2969,8 +2967,17 @@ html.native-shell .app-layout {
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--worktree-sidebar-ring) 30%, transparent);
 }
 
-/* Why: the brighter border carries the selected state; a translucent wash keeps
-   card text legible instead of lifting the surface toward the foreground color. */
+/* Keep secondary text above 4.5:1 against the selected row in both default themes. */
+[data-worktree-card-surface][data-worktree-card-active='primary'],
+[data-bot-sidebar-chat][aria-current='true'],
+.worktree-agent-row-hover[data-focused-agent-pane='true'] {
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--worktree-sidebar-foreground) 60%,
+    var(--worktree-sidebar-active, var(--worktree-sidebar-accent))
+  );
+}
+
 [data-worktree-family-segment='primary'],
 [data-worktree-card-surface][data-worktree-card-active='primary'] {
   border-color: var(
@@ -3099,15 +3106,6 @@ html.native-shell .app-layout {
 
 .worktree-agent-row-hover:hover {
   background: var(--worktree-sidebar-accent);
-}
-
-.worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  /* Mix sidebar-foreground into faint light-mode accent, retaining enough contrast for muted timestamps. */
-  background: color-mix(in srgb, var(--sidebar-foreground) 12%, var(--sidebar-accent));
-}
-
-.dark .worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  background: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 /* Why: one-shot sidebar education cards need stronger separation than
@@ -3654,15 +3652,10 @@ html[data-window-inactive] *::after {
   background: var(--worktree-sidebar-accent);
 }
 
+.worktree-agent-row-hover[data-focused-agent-pane='true'],
 [data-compact-agent-list='true']
   .compact-agent-row.worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  background: color-mix(in srgb, var(--sidebar-foreground) 12%, var(--sidebar-accent));
-}
-
-.dark
-  [data-compact-agent-list='true']
-  .compact-agent-row.worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: var(--worktree-sidebar-active, var(--worktree-sidebar-accent));
 }
 
 [data-compact-agent-list='true'] .worktree-agent-lineage-children {
@@ -3873,7 +3866,7 @@ html[data-window-inactive] *::after {
   --status-success: #147638;
   --status-warning: #ca8a04;
   --callout-note: #0969da;
-  --chat-file-link: #1d4ed8;
+  --chat-file-link: #0e6f7a;
 }
 
 [data-code-mode][data-openidea][data-tcode-theme-kind='dark']
@@ -3884,7 +3877,7 @@ html[data-window-inactive] *::after {
   --status-success: #86efac;
   --status-warning: #eab308;
   --callout-note: #4493f8;
-  --chat-file-link: #60a5fa;
+  --chat-file-link: #5eead4;
 }
 
 [data-code-mode][data-openidea] :where(.scrollbar-sleek, .scrollbar-editor) {

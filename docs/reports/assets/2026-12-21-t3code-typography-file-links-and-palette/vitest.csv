@@ -1,0 +1,9 @@
+test_file,passed,failed
+src/renderer/src/app-shell/workbench-render-smoke.test.tsx,4,0
+src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx,25,0
+src/renderer/src/components/native-chat/composer/controls/NativeChatComposerActions.test.tsx,3,0
+src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.layout.test.tsx,2,0
+src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx,5,0
+src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx,13,0
+src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx,6,0
+src/shared/native-chat/file-access/native-chat-file-link-tree.test.ts,1,0
