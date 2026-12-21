@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '@/store/index'
-import { isDotfileRelativePath } from './file-explorer-entries'
+import { isDotfileName, isDotfileRelativePath } from './file-explorer-entries'
 import type { DirCache, TreeNode } from './file-explorer-types'
 import {
   createFileExplorerRowProjectionFromParts,
@@ -21,6 +21,8 @@ import { useFileExplorerIgnoredPaths } from './use-file-explorer-ignored-paths'
 const EMPTY_RELATIVE_PATHS: string[] = []
 
 type VisibleFileExplorerRowProjectionOptions = {
+  /** Groups root dotfiles and git-ignored entries below the collapsed bottom row instead of listing them inline. */
+  foldHiddenRootEntries?: boolean
   ignoredSet: Set<string>
   nameFilter?: FileExplorerNameFilterProjectionSource | null
   nameFilterCollapsedPaths?: ReadonlySet<string> | null
@@ -96,8 +98,11 @@ export function createVisibleFileExplorerRowProjection(
     }
     return !options.showGitIgnoredFiles && isPathIgnored(options.ignoredSet, row.relativePath)
   }
+  const isHiddenRootEntry = (row: TreeNode): boolean =>
+    isDotfileName(row.name) || isPathIgnored(options.ignoredSet, row.relativePath)
 
-  const visitChildren = (parentPath: string): void => {
+  let hiddenRootEntryCount = 0
+  const visitChildren = (parentPath: string, isDisplayRoot: boolean): void => {
     const cached = dirCache[parentPath]
     if (!cached?.children) {
       return
@@ -106,18 +111,27 @@ export function createVisibleFileExplorerRowProjection(
       if (shouldHideRow(row)) {
         continue
       }
+      if (isDisplayRoot && isHiddenRootEntry(row)) {
+        hiddenRootEntryCount += 1
+        if (options.foldHiddenRootEntries) {
+          continue
+        }
+      }
       visibleFlatRows.push(row)
       rowsByPath.set(row.path, row)
       if (row.isDirectory && expanded.has(row.path)) {
-        visitChildren(row.path)
+        visitChildren(row.path, false)
       }
     }
   }
   if (displayRootPath) {
-    visitChildren(displayRootPath)
+    visitChildren(displayRootPath, true)
   }
 
-  return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
+  return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath, {
+    count: hiddenRootEntryCount,
+    folded: Boolean(options.foldHiddenRootEntries && hiddenRootEntryCount > 0)
+  })
 }
 
 function relativePathListsEqual(a: readonly string[], b: readonly string[]): boolean {
@@ -157,17 +171,22 @@ export function useFileExplorerVisibleRowProjection(
   showDotfiles: boolean,
   nameFilter: FileExplorerNameFilterProjectionSource | null,
   nameFilterCollapsedPaths: ReadonlySet<string> | null = null,
-  displayRootPath: string | null = worktreePath
+  displayRootPath: string | null = worktreePath,
+  hiddenRootEntriesExpanded = false
 ): {
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
   showGitIgnoredFiles: boolean
+  expandHiddenEntries: boolean
   nameFilterExpandedPaths: Set<string>
   toggleGitIgnoredFiles: () => void
+  toggleExpandHiddenEntries: () => void
 } {
   const settings = useAppStore((s) => s.settings)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const showGitIgnoredFiles = settings?.showGitIgnoredFiles ?? true
+  const expandHiddenEntries = settings?.expandExplorerHiddenEntries ?? false
+  const foldHiddenRootEntries = !nameFilter && !expandHiddenEntries && !hiddenRootEntriesExpanded
   const rebuiltRelativePaths = useMemo(
     () =>
       activeRepoSupportsGit
@@ -216,6 +235,7 @@ export function useFileExplorerVisibleRowProjection(
       createVisibleFileExplorerRowProjection(
         { dirCache, expanded, worktreePath, displayRootPath },
         {
+          foldHiddenRootEntries,
           ignoredSet,
           nameFilter,
           nameFilterCollapsedPaths,
@@ -226,6 +246,7 @@ export function useFileExplorerVisibleRowProjection(
     [
       dirCache,
       expanded,
+      foldHiddenRootEntries,
       ignoredSet,
       nameFilter,
       nameFilterCollapsedPaths,
@@ -246,12 +267,17 @@ export function useFileExplorerVisibleRowProjection(
   const toggleGitIgnoredFiles = useCallback(() => {
     void updateSettings({ showGitIgnoredFiles: !showGitIgnoredFiles })
   }, [showGitIgnoredFiles, updateSettings])
+  const toggleExpandHiddenEntries = useCallback(() => {
+    void updateSettings({ expandExplorerHiddenEntries: !expandHiddenEntries })
+  }, [expandHiddenEntries, updateSettings])
 
   return {
     rowProjection,
     ignoredByRelativePath,
     showGitIgnoredFiles,
+    expandHiddenEntries,
     nameFilterExpandedPaths,
-    toggleGitIgnoredFiles
+    toggleGitIgnoredFiles,
+    toggleExpandHiddenEntries
   }
 }

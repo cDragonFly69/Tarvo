@@ -1,6 +1,9 @@
 import type { TreeNode } from './file-explorer-types'
 
 export type FileExplorerRowProjection = {
+  /** Root-level dotfiles and git-ignored entries eligible for the bottom hidden-entries group. */
+  hiddenRootEntryCount: number
+  hiddenRootEntriesFolded: boolean
   getVisibleCount: () => number
   getVisibleSlice: (startIndex: number, endIndex: number) => TreeNode[]
   getRowAtIndex: (index: number) => TreeNode | null
@@ -27,9 +30,17 @@ export function createFileExplorerRowProjection(
   return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
 }
 
+export type FileExplorerHiddenRootEntriesState = {
+  count: number
+  folded: boolean
+}
+
+const NO_HIDDEN_ROOT_ENTRIES: FileExplorerHiddenRootEntriesState = { count: 0, folded: false }
+
 export function createFileExplorerRowProjectionFromParts(
   visibleFlatRows: TreeNode[],
-  rowsByPath: ReadonlyMap<string, TreeNode>
+  rowsByPath: ReadonlyMap<string, TreeNode>,
+  hiddenRootEntries: FileExplorerHiddenRootEntriesState = NO_HIDDEN_ROOT_ENTRIES
 ): FileExplorerRowProjection {
   let indexByPath: Map<string, number> | null = null
   const getIndexByPathMap = (): Map<string, number> => {
@@ -51,6 +62,8 @@ export function createFileExplorerRowProjectionFromParts(
   const getIndexByPath = (path: string): number | null => getIndexByPathMap().get(path) ?? null
 
   return {
+    hiddenRootEntryCount: hiddenRootEntries.count,
+    hiddenRootEntriesFolded: hiddenRootEntries.folded,
     getVisibleCount: () => visibleFlatRows.length,
     getVisibleSlice: (startIndex, endIndex) => visibleFlatRows.slice(startIndex, endIndex + 1),
     getRowAtIndex,

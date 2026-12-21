@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { getWorkspaceFileRevealOwner } from '@/lib/files/os-open/reveal-in-file-manager'
@@ -120,12 +120,27 @@ function FileExplorerFiles(): React.JSX.Element {
     handleClearNameFilter
   } = useFileExplorerNameFilter({ isFilesViewActive, activeWorktreeId })
 
+  const hiddenRootGroupKey =
+    activeWorktreeId && displayRootPath ? `${activeWorktreeId}\0${displayRootPath}` : null
+  const [expandedHiddenRootGroupKey, setExpandedHiddenRootGroupKey] = useState<string | null>(null)
+  const hiddenRootEntriesExpanded =
+    hiddenRootGroupKey !== null && expandedHiddenRootGroupKey === hiddenRootGroupKey
+  const handleToggleHiddenRootEntries = useCallback(() => {
+    if (!hiddenRootGroupKey) {
+      return
+    }
+    setExpandedHiddenRootGroupKey((current) =>
+      current === hiddenRootGroupKey ? null : hiddenRootGroupKey
+    )
+  }, [hiddenRootGroupKey])
   const {
     rowProjection,
     ignoredByRelativePath,
     showGitIgnoredFiles,
+    expandHiddenEntries,
     nameFilterExpandedPaths,
-    toggleGitIgnoredFiles
+    toggleGitIgnoredFiles,
+    toggleExpandHiddenEntries
   } = useFileExplorerVisibleRowProjection(
     activeWorktreeId,
     visibleFilesWorktreePath,
@@ -135,8 +150,14 @@ function FileExplorerFiles(): React.JSX.Element {
     showDotfiles,
     nameFilterSource,
     hasNameFilter ? nameFilterCollapsedPaths : null,
-    visibleFilesWorktreePath ? displayRootPath : null
+    visibleFilesWorktreePath ? displayRootPath : null,
+    hiddenRootEntriesExpanded
   )
+  const showHiddenRootEntriesRow =
+    isFilesViewActive &&
+    !hasNameFilter &&
+    !expandHiddenEntries &&
+    rowProjection.hiddenRootEntryCount > 0
   const rowExpandedPaths = useMemo(
     () =>
       hasNameFilter
@@ -264,6 +285,8 @@ function FileExplorerFiles(): React.JSX.Element {
           onToggleGitIgnoredFiles={toggleGitIgnoredFiles}
           showDotfiles={showDotfiles}
           onToggleDotfiles={handleToggleDotfiles}
+          expandHiddenEntries={expandHiddenEntries}
+          onToggleExpandHiddenEntries={toggleExpandHiddenEntries}
         />
         {activeWorktree?.isSparse && (
           <FileExplorerScopeNotice
@@ -327,6 +350,11 @@ function FileExplorerFiles(): React.JSX.Element {
             ignoredByRelativePath={ignoredByRelativePath}
             rowExpandedPaths={rowExpandedPaths}
             visibleRowCount={visibleRowCount}
+            hiddenRootEntryCount={showHiddenRootEntriesRow ? rowProjection.hiddenRootEntryCount : 0}
+            hiddenRootEntriesExpanded={hiddenRootEntriesExpanded}
+            onToggleHiddenRootEntries={
+              showHiddenRootEntriesRow ? handleToggleHiddenRootEntries : undefined
+            }
             handleExplorerBackgroundContextMenuCapture={handleExplorerBackgroundContextMenuCapture}
             handleExplorerBackgroundDoubleClick={handleExplorerBackgroundDoubleClick}
             wslHostUnavailable={wslHostUnavailable}

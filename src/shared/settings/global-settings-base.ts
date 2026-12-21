@@ -38,6 +38,7 @@ import type { AgentEnvironmentStartupSettings } from '../agent-environment/agent
 import type { DshPurgeSettings } from './dsh-purge-settings'
 import type { StructuredProxySetting } from '../network/structured-proxy-types'
 import type { WorkerQuotaSwitchSettings } from './worker-quota-switch-policy'
+import type { FileExplorerSettings } from './file-explorer-settings'
 
 type DesktopWindowSettings = {
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
@@ -89,4 +90,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   ChatDeleteSettings &
   DshPurgeSettings &
   StructuredProxySetting &
-  WorkerQuotaSwitchSettings
+  WorkerQuotaSwitchSettings &
+  FileExplorerSettings

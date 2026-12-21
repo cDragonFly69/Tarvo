@@ -5,8 +5,12 @@ export function shouldIncludeFileExplorerEntry(entry: DirEntry): boolean {
   return entry.name !== '.git' && entry.name !== 'node_modules'
 }
 
+export function isDotfileName(name: string): boolean {
+  return name.length > 1 && name !== '..' && name.startsWith('.')
+}
+
 function isDotfileSegment(segment: string): boolean {
-  return segment.length > 1 && segment !== '..' && segment.startsWith('.')
+  return isDotfileName(segment)
 }
 
 export function isDotfileRelativePath(relativePath: string, rootPath?: string | null): boolean {
