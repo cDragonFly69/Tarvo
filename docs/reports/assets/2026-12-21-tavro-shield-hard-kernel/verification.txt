@@ -1,0 +1,71 @@
+macOS arm64 | Node v26.12.1 | pnpm 12.18.0 | base 4e219d9c03
+check:changed --base=HEAD --maxWorkers=2 (pre-commit source diff)
+✓ format (0.1s)
+✓ oxlint (0.9s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (1.5s)
+✗ daemon-blocking-call-ratchet (1.1s)
+src/main/runtime/rpc/mobile/rust-mobile-remote-bridge.ts: 1 blocking call(s), baseline allows 0.
+✓ direct-link-open-ratchet (0.8s)
+✓ changed-code quality (3.7s)
+✓ flaky-test-pattern-ratchet (2.9s)
+✓ bot-card-field-reader-ratchet (5.3s)
+✓ focus-read-ratchet (3.1s)
+✓ layout-writer-ratchets (2.9s)
+✓ legacy-relay-fence-ratchet (2.8s)
+✓ unit tests (14.9s)
+✓ main-sync-fs-ratchet (6.6s)
+✓ main-blocking-api-ratchet (10.0s)
+✓ max-lines-ratchet (1.2s)
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.2s)
+✓ recurring-timer-ratchet (1.2s)
+✓ repo-host-read-ratchet (1.2s)
+✗ main-sync-spawn-ratchet (3.6s)
+::error file=src/main/browser-passwords/rust-password-vault-client.ts  runProcessSync
+::error file=src/main/browser/rust-browser-policy-client.ts  runProcessSync
+::error file=src/main/code-workbench/rust-code-workbench-client.ts  runProcessSync
+::error file=src/main/menu/rust-menu-tray-client.ts  runProcessSync
+::error file=src/main/notifications/rust-notification-policy-client.ts  runProcessSync
+::error file=src/main/runtime/rpc/mobile/rust-mobile-remote-bridge.ts  runProcessSync
+::error file=src/main/ssh/config/rust-remote-ssh-bridge.ts  runProcessSync
+::error file=src/main/updater/rust-updater-policy-client.ts  runProcessSync
+::error file=src/main/updater/rust-updater-verify-client.ts  runProcessSync
+::error file=src/main/window/presentation/rust-window-bounds-client.ts  runProcessSync
+::error file=src/main/windows/rust-windows-metadata-client.ts  runProcessSync
+::error file=src/main/wsl/filesystem/rust-remote-wsl-bridge.ts  runProcessSync
+✓ ts-nocheck-ratchet (1.4s)
+✓ unproven-pty-retirement-ratchet (1.3s)
+✓ runtime-electron-ratchet (1.6s)
+✓ worktree-id-composer-ratchet (1.2s)
+✓ rpc params catalog (1.2s)
+✓ zod-prefer-lazy-ratchet (1.5s)
+✓ test file runners (4.1s)
+✗ localization catalogs (7.1s)
+  bots.dispatches.subsessionLabel
+  updates.postUpdate.close
+  updates.postUpdate.loading
+  updates.postUpdate.title
+✓ main-blocking-helper-ratchet (20.8s)
+✓ import boundaries (7.0s)
+✗ localization extraction (16.1s)
+  updates.center.viewChangelog
+  updates.startupChangelog.close
+  updates.startupChangelog.dismiss
+  updates.startupChangelog.policyAlways
+  updates.startupChangelog.policyLabel
+  updates.startupChangelog.policyOff
+  updates.startupChangelog.policyOnUpdate
+  updates.startupChangelog.remoteBadge
+  updates.startupChangelog.title
+  updates.postUpdate.title
+  updates.postUpdate.loading
+  updates.postUpdate.close
+  bots.dispatches.subsessionLabel
+✗ 4 of 31 check(s) failed in 38.3s: daemon-blocking-call-ratchet, main-sync-spawn-ratchet, localization catalogs, localization extraction
+All matched files use the correct format.
+ Test Files  52 passed (52)
+      Tests  304 passed (304)
+   Duration  8.13s (tests 71%, transform 20%, import 7%, setup 1%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  12.31s (transform 80%, import 17%, environment 1%, tests 1%)

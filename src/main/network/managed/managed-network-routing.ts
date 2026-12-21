@@ -3,8 +3,11 @@ import type {
   ManagedNetworkSettings,
   NetworkSource
 } from '../../../shared/network/managed-network'
+import { resolveShieldRoute } from '../../security/shield/shield-launch'
+import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
-import type { ResolvedHttpRoute } from './network-capture-controller'
+import type { ResolvedHttpRoute, NetworkCaptureController } from './network-capture-controller'
+import type { TrackedNetworkEntry } from './network-monitor'
 import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
 import { ownsManagedEndpoint } from './network-listeners'
 import { resolveClaudeAutoProxy } from './system-proxy-probe'
@@ -19,12 +22,40 @@ export class ManagedNetworkRouting {
     private readonly endpoints: () => Iterable<string>
   ) {}
 
+  async connectionRoute(
+    entry: TrackedNetworkEntry,
+    capture: NetworkCaptureController,
+    pinnedProxy?: string
+  ): Promise<{ proxy?: string; proxyEndpoint?: string }> {
+    if (pinnedProxy) {
+      return { proxy: pinnedProxy, proxyEndpoint: new URL(pinnedProxy).origin }
+    }
+    if (this.isStrictSource(entry.source)) {
+      if (entry.source === 'claude') {
+        await this.prepareClaudeAutoRoute(entry.host)
+      }
+      const proxy = this.proxyFor(entry.source, entry.host)
+      return proxy ? { proxy, proxyEndpoint: new URL(proxy).origin } : {}
+    }
+    const route = await capture.route(
+      entry.host,
+      Number(entry.port),
+      entry.protocol === 'HTTP' ? 'http' : 'https'
+    )
+    return route.route === 'proxy'
+      ? { proxy: route.proxyUrl, proxyEndpoint: route.proxyEndpoint }
+      : {}
+  }
+
   isStrictSource(source: NetworkSource): boolean {
     const settings = this.getSettings()
     return source === 'claude' ? settings.claudeProxy.mode !== 'inherit' : settings.strictProxy
   }
 
-  proxyFor(source: NetworkSource, host: string): string | undefined {
+  proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
+    if (account && this.isReady() && !this.isClosed()) {
+      return resolveShieldRoute(account).upstream
+    }
     const settings = this.getSettings()
     if (
       !this.isReady() ||

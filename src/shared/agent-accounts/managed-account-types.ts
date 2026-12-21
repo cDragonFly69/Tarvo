@@ -15,7 +15,11 @@ export type ManagedDataAccountsState = {
   activeAccountId: string | null
 }
 
+export type ShieldExitSnapshot = { ip: string; country: string; asn: string; org: string }
+export type ShieldBinding = { proxyNodeId?: string; lastExit?: ShieldExitSnapshot }
+
 export type CodexManagedAccount = {
+  shieldBinding?: ShieldBinding
   id: string
   email: string
   managedHomePath: string
@@ -72,6 +76,7 @@ export type CodexManagedAccountRuntimeSelection = {
 }
 
 export type ClaudeManagedAccount = {
+  shieldBinding?: ShieldBinding
   id: string
   email: string
   managedAuthPath: string

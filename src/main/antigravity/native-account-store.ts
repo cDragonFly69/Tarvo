@@ -1,3 +1,4 @@
+import { validShieldBinding } from '../security/shield/shield-policy'
 import { credentialFileExists, inCredentialFileOrder } from '../credentials/credential-file-io'
 import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -29,6 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isAccount(value: unknown): value is StoredAntigravityAccount {
   return (
     isRecord(value) &&
+    validShieldBinding(value.shieldBinding) &&
     typeof value.id === 'string' &&
     value.id.length > 0 &&
     (value.email === null || typeof value.email === 'string') &&

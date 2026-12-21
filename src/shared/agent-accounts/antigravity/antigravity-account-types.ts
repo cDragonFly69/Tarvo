@@ -1,4 +1,7 @@
+import type { ShieldBinding } from '../managed-account-types'
+
 export type AntigravityAccountSummary = {
+  shieldBinding?: ShieldBinding
   id: string
   email: string | null
   subject: string | null

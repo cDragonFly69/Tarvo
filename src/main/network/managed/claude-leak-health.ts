@@ -64,7 +64,7 @@ async function checkTunStatus(): Promise<ClaudeLeakHealthCheckItem> {
   }
 }
 
-async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
+export async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
   if (process.platform !== 'darwin') {
     return {
       id: 'dns',
@@ -106,7 +106,7 @@ async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
   }
 }
 
-function checkGlobalIpv6(): ClaudeLeakHealthCheckItem {
+export function checkGlobalIpv6(): ClaudeLeakHealthCheckItem {
   const ifaces = networkInterfaces()
   const publicV6: string[] = []
   for (const [name, entries] of Object.entries(ifaces)) {

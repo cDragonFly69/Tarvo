@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { NetworkSource } from '../../../shared/network/managed-network'
-import type { CaptureProxyAuthRegistry } from './capture-proxy-auth'
+import { CaptureProxyAuthRegistry } from './capture-proxy-auth'
 import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
 import {
   forwardManagedHttp,
@@ -104,14 +104,41 @@ export async function withExecutorDownload<T>(
   onDownload: () => void,
   run: (endpoint: string) => Promise<T>
 ): Promise<T> {
-  const key = Symbol('executor-download')
+  return withEphemeralExecutor({ ...input, forwarding: { ...input.forwarding, onDownload } }, run)
+}
+
+export function withAccountListener<T>(
+  input: ListenerOptions,
+  connect: NetworkForwarding['connect'],
+  run: (endpoint: string) => Promise<T>
+) {
+  const auth = new CaptureProxyAuthRegistry()
+  auth.reset(['executor'])
+  return withEphemeralExecutor(
+    { ...input, forwarding: { ...input.forwarding, connect } },
+    (endpoint) => {
+      const url = auth.proxyUrl('executor', endpoint)
+      if (!url) {
+        throw new Error('Missing account listener credential')
+      }
+      return run(url)
+    },
+    auth
+  )
+}
+
+async function withEphemeralExecutor<T>(
+  input: ListenerOptions,
+  run: (endpoint: string) => Promise<T>,
+  auth?: CaptureProxyAuthRegistry
+) {
+  const key = Symbol('ephemeral-executor')
   const clients = new Set<Duplex>()
   const channel: CaptureChannel = { key: 'executor', source: 'executor', ephemeral: true }
   try {
     const endpoint = await openManagedProxyListener(
       {
         ...input,
-        forwarding: { ...input.forwarding, onDownload },
         trackSocket: (socket) => {
           input.trackSocket(socket)
           clients.add(socket)
@@ -120,7 +147,7 @@ export async function withExecutorDownload<T>(
       },
       channel,
       key,
-      undefined
+      auth
     )
     return await run(endpoint)
   } finally {

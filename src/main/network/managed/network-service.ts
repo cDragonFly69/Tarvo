@@ -6,6 +6,8 @@ import type {
   ManagedNetworkStatus,
   NetworkSource
 } from '../../../shared/network/managed-network'
+import { withShieldLaunch, type ShieldRequest } from '../../security/shield/shield-launch'
+import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { CaptureEndpointDirectory } from './capture-endpoint-directory'
 import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
 import { ManagedNetworkRouting } from './managed-network-routing'
@@ -23,6 +25,7 @@ import {
   closeManagedProxyServers,
   openManagedProxyListeners,
   ownsManagedEndpoint,
+  withAccountListener,
   withExecutorDownload,
   type ListenerOptions,
   type ManagedListenerKey,
@@ -220,8 +223,21 @@ export class NetworkService {
     socket.once('close', () => this.sockets.delete(socket))
   }
 
-  proxyFor(source: NetworkSource, host: string): string | undefined {
-    return this.routing.proxyFor(source, host)
+  proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
+    return this.routing.proxyFor(source, host, account)
+  }
+
+  /** Keep the account listener alive until the session callback settles. */
+  withShieldSession<T>(request: ShieldRequest, run: () => Promise<T>) {
+    return withShieldLaunch(
+      request,
+      async (upstream, start) => {
+        await this.start()
+        const connect = (connection: ManagedConnection) => this.connect(connection, upstream)
+        return withAccountListener(this.listenerOptions, connect, start)
+      },
+      run
+    )
   }
 
   healthCheck(): Promise<ClaudeLeakHealthReport> {
@@ -277,29 +293,13 @@ export class NetworkService {
     this.active.delete(active.entry.id)
   }
 
-  private async connect(active: ManagedConnection) {
+  private async connect(active: ManagedConnection, pinnedProxy?: string) {
     const { entry } = active
-    let proxy: string | undefined
-    let proxyEndpoint: string | undefined
-    if (this.routing.isStrictSource(entry.source)) {
-      if (entry.source === 'claude') {
-        await this.routing.prepareClaudeAutoRoute(entry.host)
-      }
-      proxy = this.routing.proxyFor(entry.source, entry.host)
-      if (proxy) {
-        proxyEndpoint = new URL(proxy).origin
-      }
-    } else {
-      const route = await this.capture.route(
-        entry.host,
-        Number(entry.port),
-        entry.protocol === 'HTTP' ? 'http' : 'https'
-      )
-      if (route.route === 'proxy') {
-        proxy = route.proxyUrl
-        proxyEndpoint = route.proxyEndpoint
-      }
-    }
+    const { proxy, proxyEndpoint } = await this.routing.connectionRoute(
+      entry,
+      this.capture,
+      pinnedProxy
+    )
     if (this.closed || active.abort.signal.aborted || active.client.destroyed) {
       throw new Error('Connection cancelled.')
     }

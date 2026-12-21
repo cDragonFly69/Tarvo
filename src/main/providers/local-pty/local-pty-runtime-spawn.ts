@@ -1,3 +1,4 @@
+import { shieldContext, shieldPty } from '../../security/shield/shield-context'
 import { assertWslDistroAllowed } from '@tavro/process-host/wsl-distro-allowlist'
 import {
   spawnShellWithFallback,
@@ -18,7 +19,14 @@ export async function loadLocalPtyRuntimeSpawn(): Promise<LocalPtySpawn> {
   })
   const ptySpawn: typeof pty.spawn = (file, args, options) => {
     assertWslDistroAllowed(file, args)
-    return pty.spawn(file, args, options)
+    if (!shieldContext.getStore()) {
+      return pty.spawn(file, args, options)
+    }
+    if (typeof args === 'string') {
+      throw new Error('Shield requires an argument vector')
+    }
+    const wrapped = shieldPty(file, args ?? [], options?.env ?? process.env)
+    return pty.spawn(wrapped.file, wrapped.args, { ...options, env: wrapped.env })
   }
   return (params) => spawnShellWithFallback({ ...params, ptySpawn })
 }
