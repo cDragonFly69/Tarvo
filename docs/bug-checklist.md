@@ -1225,3 +1225,31 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 新增智能体别名必须同步登记到 `agent-runtime.ts` 的 `launchers`，并保持 `NativeChatSurface` 归一化后的 `data-native-chat-agent` 与 `antigravity-chat-tokens.css` 的 `:is([data-native-chat-agent='antigravity'], [data-native-chat-agent='antigravity-cli'])` 匹配。
   - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。
+
+---
+
+## 二十四、Bot 设置「API 提供商与模型」弹窗三栏挤压（Bot Provider Model Popover）
+
+### BUG-062：Bot 设置三栏选择器左列厂商名被截断、中列账号名被徽章与额度圆环挤成单字
+
+- **状态**：已修复（待独立只读审查后统一合入与打包）
+- **分类**：Bot 设置 / 模型选择弹窗 / 响应式布局
+- **现象**：
+  1. Bot 设置 → 智能体 → 「API 提供商与模型」弹窗整体偏窄，仅 760px；左列厂商导航出现 `Ope...`、`Clau...`、`DeepS...` 截断。
+  2. 中列账号行同时放置图标、账号名、`默认`/`订阅`、`PLUS` 与 `5h`/`7d` 两个额度圆环，账号名可用宽度被压到约 1 个字符（`客`、`d.`、`c..`、`O.`），无法辨认账号。
+- **根因**：
+  1. 左列固定 `w-[78px]`，而 `scrollbar-sleek` 占 12px、滚动区 `px-1.5` 占 12px，按钮沿用 `size="sm"` 的 `has-[>svg]:px-2.5` 又吃掉 20px 左右内边距，文字实际只剩约 34px 宽。
+  2. 中列固定 `274px`，账号卡片首行同时放账号名、类型标签与等级徽章，卡片右侧又固定占约 74px 放双额度圆环，首行账号名实际可用宽度不足 40px。
+- **修复方案**：
+  - `src/renderer/src/components/bots/BotApiModelPicker.tsx`：弹窗宽度改为 `min(960px, calc(100vw - 24px))` 并加 `max-w-[calc(100vw-24px)]` 视口钳位，保持 `align="end"` 向左展开。
+  - `src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRouteSidebar.tsx`：左列加宽至 `w-[104px]`；厂商按钮改用 `size="menu"` 规避 `has-[>svg]:px-2.5` 额外内边距，标签取消 `truncate` 改为 `whitespace-nowrap`。
+  - `src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.tsx`：中列改为 `clamp(288px, 40vw, 420px)`（上限 420px），窄屏（≤560px）仍保持纵向堆叠与全宽。
+  - `src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx`：账号卡片首行只保留完整账号名与 `默认`/`订阅`/`中转` 类型标签，`PLUS` 等级徽章移入第二行状态/模型数区域；额度圆环固定在右侧并垂直居中，不再挤占首行名称宽度。
+- **回归测试**：
+  - 更新 `src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.layout.test.tsx`：断言左列宽度 104px、厂商标签不截断且按钮无 `has-[>svg]:px-2.5`；中列宽度 clamp 上下限；新增带 `PLUS` 徽章与 `5h`/`Weekly` 双圆环的账号行测试，断言账号名保留在首行并具备 `min-w-0 flex-1 truncate` 与完整 `title`，徽章和圆环不在首行。
+  - 定向运行 `NativeChatModelRoutePicker.layout.test.tsx`、`NativeChatModelRoutePicker.single-line.test.tsx` 共 7 项通过；`workbench-render-smoke.test.tsx`、`tc:web`、`oxlint --deny-warnings`、`oxfmt --check` 均通过。详见[交付报告](reports/2026-12-21-fix-bot-settings-provider-model-popover.md)。
+- **重构注意事项**：
+  - 左列宽度必须覆盖滚动条与滚动区内边距后的最长厂商短名（如 `DeepSeek`）；新增 `Button` 尺寸变体时注意 `has-[>svg]:px-*` 会覆盖普通 `px-*`。
+  - 中列账号卡片首行不得再塞入等级徽章或额度圆环，账号名必须始终保留 `min-w-0 flex-1 truncate` 与完整名称 `title`。
+  - 弹窗宽度与中列宽度必须保留 `100vw`/`vw` 钳位与 `≤560px` 堆叠分支，避免窄视口或聊天内复用场景溢出。
+  - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；未引入步进或降帧动画。

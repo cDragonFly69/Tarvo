@@ -235,7 +235,6 @@ export function NativeChatModelSourceList(props: {
                 {typeTag.label}
               </span>
             ) : null}
-            {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
           </span>
           <span
             data-provider-source-meta=""
@@ -273,6 +272,7 @@ export function NativeChatModelSourceList(props: {
                 {t('modelRoute.modelCount', '{{count}} models', { count: modelCount })}
               </span>
             ) : null}
+            {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
             {subtitle ? (
               <span
                 data-provider-source-subtitle=""
@@ -285,12 +285,14 @@ export function NativeChatModelSourceList(props: {
           </span>
         </span>
         {windowRings.length > 0 ? (
-          <ProviderSourceQuotaDisplay
-            mode={quotaMode}
-            windowRings={windowRings}
-            modelGroups={modelGroups}
-            tooltip={quotaTooltip}
-          />
+          <span className="shrink-0 self-center">
+            <ProviderSourceQuotaDisplay
+              mode={quotaMode}
+              windowRings={windowRings}
+              modelGroups={modelGroups}
+              tooltip={quotaTooltip}
+            />
+          </span>
         ) : failure && failureAction ? (
           <span
             role="button"

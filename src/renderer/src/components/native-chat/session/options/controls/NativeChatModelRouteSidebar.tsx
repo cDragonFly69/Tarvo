@@ -83,7 +83,7 @@ export function NativeChatModelRouteSidebar(props: {
       <Tooltip key={id}>
         <TooltipTrigger asChild>
           <Button
-            size="sm"
+            size="menu"
             variant="ghost"
             className={cn(
               'h-auto w-full shrink-0 flex-col gap-1 rounded-xl px-1 py-2 text-2xs leading-tight font-medium transition-all duration-200',
@@ -104,7 +104,9 @@ export function NativeChatModelRouteSidebar(props: {
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             <NativeChatBrandIcon brand={id} size={20} />
-            <span className="max-w-full truncate">{shortLabel}</span>
+            <span data-model-brand-label="" className="whitespace-nowrap">
+              {shortLabel}
+            </span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="right">{fullLabel}</TooltipContent>
@@ -114,7 +116,7 @@ export function NativeChatModelRouteSidebar(props: {
 
   return (
     <div
-      className="relative flex min-h-0 w-[78px] shrink-0 flex-col border-r border-border/60 bg-muted/50"
+      className="relative flex min-h-0 w-[104px] shrink-0 flex-col border-r border-border/60 bg-muted/50"
       data-model-brand-sidebar=""
       role="toolbar"
       aria-label={t('modelRoute.brands', 'AI providers')}
@@ -135,7 +137,7 @@ export function NativeChatModelRouteSidebar(props: {
               <TooltipTrigger asChild>
                 <Button
                   type="button"
-                  size="sm"
+                  size="menu"
                   variant="ghost"
                   disabled={props.busy}
                   onClick={props.onAddProvider}
@@ -143,7 +145,7 @@ export function NativeChatModelRouteSidebar(props: {
                   className="h-auto w-full shrink-0 flex-col gap-1 rounded-xl border border-dashed border-border/70 px-1 py-1.5 text-2xs leading-tight font-medium text-muted-foreground hover:border-border hover:bg-accent/60 hover:text-foreground"
                 >
                   <Plus aria-hidden className="size-4" />
-                  <span className="max-w-full truncate">
+                  <span className="whitespace-nowrap">
                     {t('modelRoute.addProviderShort', 'Add')}
                   </span>
                 </Button>
