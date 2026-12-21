@@ -32,6 +32,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [surface, setSurface] = useState<'environment' | 'about' | null>(null)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const signedIn = useAppStore((state) => state.tavroProfileAuthStatus?.state === 'connected')
   const cloud = useAppStore((state) => state.tavroProfileAuthStatus?.cloud)
@@ -69,6 +70,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
 
   return (
     <>
+      <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
         <Popover open={identityOpen} onOpenChange={setIdentityOpen}>
           <PopoverTrigger asChild>
@@ -118,7 +120,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             />
           </PopoverContent>
         </Popover>
-        <SidebarAccountSwitcher />
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>
             <button

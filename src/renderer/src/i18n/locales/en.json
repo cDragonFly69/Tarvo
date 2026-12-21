@@ -760,7 +760,9 @@
       "weekly": "Weekly limit",
       "monthly": "Monthly limit",
       "today": "Resets at {{time}}",
-      "dated": "Resets {{time}}"
+      "dated": "Resets {{time}}",
+      "pin": "Pin to bottom-left",
+      "unpin": "Unpin"
     },
     "botsSplit": {
       "resize": "Resize bots and projects"
