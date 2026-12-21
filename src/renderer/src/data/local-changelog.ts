@@ -16,6 +16,24 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'wave-19',
+    wave: 'Wave 19',
+    date: '2026-12-21',
+    version: '1.4.217',
+    title: '历史思考块活跃态收口与 Antigravity 透明文件胶囊',
+    summary: '修复历史思考块残留运行中三点动效，Antigravity 文件胶囊改为极简透明无底色。',
+    entries: [
+      {
+        lead: '历史思考块活跃态',
+        text: '修复历史思考块在后续正文、工具运行或新思考出现后仍残留运行中三点/点阵动效（BUG-067）。'
+      },
+      {
+        lead: 'Antigravity 文件胶囊',
+        text: 'Antigravity 工具行、差异卡片与正文文件胶囊改为方案 A 极简透明无底色，仅在悬停时微亮。'
+      }
+    ]
+  },
+  {
     id: 'wave-18',
     wave: 'Wave 18',
     date: '2026-12-21',
