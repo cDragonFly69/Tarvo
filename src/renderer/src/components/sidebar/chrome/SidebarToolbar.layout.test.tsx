@@ -38,17 +38,15 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders the minimal account row plus a standalone Tavro account menu row without a footer border', () => {
+  it('renders one personal row with quota between identity and settings without a footer border', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
     const row = switcher.parentElement as HTMLElement
-    expect(row.getAttribute('data-sidebar-toolbar-row')).not.toBeNull()
-    expect(row.className).toContain('flex items-center gap-1')
+    expect(row.hasAttribute('data-sidebar-settings-row')).toBe(true)
 
     const toolbar = container.querySelector<HTMLElement>('[data-sidebar-toolbar]')
     expect(toolbar).not.toBeNull()
-    expect(toolbar?.className).toContain('gap-2')
     expect(toolbar?.className).not.toContain('border-t')
     expect(toolbar?.className).not.toContain('border-worktree-sidebar-border')
 
@@ -59,9 +57,9 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
 
     const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
     expect(settings).not.toBeNull()
-    expect(row.contains(settings)).toBe(false)
+    expect(switcher.nextElementSibling).toBe(settings)
     const identity = container.querySelector('[data-sidebar-tavro-account-button]')
-    expect(identity).not.toBe(settings)
+    expect(switcher.previousElementSibling).toBe(identity)
     expect(identity?.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-out')
     expect(identity?.getAttribute('aria-label')).toBe('Sign in to Tavro')
     expect(settings?.getAttribute('aria-label')).toBe('Preferences')

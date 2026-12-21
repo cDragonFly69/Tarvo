@@ -17,6 +17,7 @@ import {
   openTavroAccountSettings
 } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
+import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 
 /** Bottom-row identity trigger for the signed-in Tavro account (or signed-out sign-in entry). */
@@ -117,6 +118,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             />
           </PopoverContent>
         </Popover>
+        <SidebarAccountSwitcher />
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>
             <button

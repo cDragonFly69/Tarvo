@@ -6,11 +6,26 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { buildFlatQuotaMetrics } from '@/components/status-bar/usage/provider-quota-flat-metrics'
 import { selectProviderQuotaRingPair } from '@/components/status-bar/usage/ProviderQuotaRing'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
-import { quotaFillClass } from './SidebarAccountQuotaBars'
 import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
 import { isWeeklyQuotaMetric, LOW_QUOTA_THRESHOLD_PERCENT } from './sidebar-account-weekly-quota'
 
 export { LOW_QUOTA_THRESHOLD_PERCENT }
+
+const CRITICAL_REMAINING = 2
+const WARNING_REMAINING = 10
+
+function quotaFillClass(percent: number | null): string {
+  if (percent === null) {
+    return 'bg-muted-foreground/40'
+  }
+  if (percent <= CRITICAL_REMAINING) {
+    return 'bg-destructive/65'
+  }
+  if (percent <= WARNING_REMAINING) {
+    return 'bg-status-warning'
+  }
+  return 'bg-foreground dark:bg-foreground/90'
+}
 
 export function splitAccountDisplay(label: string): { primary: string; email: string | null } {
   const trimmed = label.trim()
