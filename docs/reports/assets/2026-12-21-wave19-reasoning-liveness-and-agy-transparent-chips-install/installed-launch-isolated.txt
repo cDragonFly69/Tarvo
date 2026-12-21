@@ -1,0 +1,52 @@
+profile=/tmp/tavro-installed-profile.qevTJi
+user_main_pids_before=8981
+pid=56814
+alive_after_10s=true
+--- processes for isolated profile ---
+56814 56806 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-installed-profile.qevTJi
+56840     1 /Applications/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/private/tmp/tavro-installed-profile.qevTJi/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797844198086.fd6459ef53df --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=19
+56846 56814 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/private/tmp/tavro-installed-profile.qevTJi --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,8421427434535874584,795040262429944720,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,14164503283797091847,2381423125813508872,4 --trace-process-track-uuid=3190708988185955192 --seatbelt-client=37
+56848 56814 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/private/tmp/tavro-installed-profile.qevTJi --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --shared-files --field-trial-handle=1718379636,r,8421427434535874584,795040262429944720,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,14164503283797091847,2381423125813508872,4 --trace-process-track-uuid=3190708989122997041 --seatbelt-client=36
+56869 56814 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/private/tmp/tavro-installed-profile.qevTJi --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --app-path=/Applications/Tavro.app/Contents/Resources/app.asar --enable-sandbox --allow-file-access-from-files --max-active-webgl-contexts=16 --js-flags=--max-old-space-size=3072 --max-semi-space-size=8 --lang=zh-CN --num-raster-threads=4 --enable-zero-copy --enable-gpu-memory-buffer-compositor-resources --enable-main-frame-before-activation --renderer-client-id=5 --launch-time-ticks=203822088665 --shared-files --field-trial-handle=1718379636,r,8421427434535874584,795040262429944720,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,14164503283797091847,2381423125813508872,4 --trace-process-track-uuid=3190708990997080739 --tavro-browser-client-host-id=ec6e41bd-94e1-4982-8ac3-a73920e3374f --seatbelt-client=110
+56880     1 /private/tmp/tavro-installed-profile.qevTJi/daemon-host/macos/terminal-host-3c4cdaeb846fcfafd7131ee9f466d98b9dc2dbaf761eb270986ef3daf596a0b2/tavro-rust terminal-daemon --socket /private/tmp/tavro-installed-profile.qevTJi/daemon/daemon-v63.sock --token /private/tmp/tavro-installed-profile.qevTJi/daemon/daemon-v63.token --pid-record /private/tmp/tavro-installed-profile.qevTJi/daemon/daemon-v63.pid --launch-nonce 1eb6a19a-be8f-4ab1-b6d8-5e858fdd30f8 --entry-path /Applications/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797844198086.fd6459ef53df --spawner-exec-path /private/tmp/tavro-installed-profile.qevTJi/daemon-host/macos/terminal-host-3c4cdaeb846fcfafd7131ee9f466d98b9dc2dbaf761eb270986ef3daf596a0b2/tavro-rust --login-session-watch --spawn-admission enforce --log-file /private/tmp/tavro-installed-profile.qevTJi/logs/daemon.log --ready-stdout
+57510 56814 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --js-flags=--max-old-space-size=512 --max-semi-space-size=8 --expose_gc --user-data-dir=/private/tmp/tavro-installed-profile.qevTJi --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --shared-files --field-trial-handle=1718379636,r,8421427434535874584,795040262429944720,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,14164503283797091847,2381423125813508872,4 --trace-process-track-uuid=3190708991934122588
+--- sending TERM to main pid ---
+graceful_exit=true
+main_wait_exit=0
+remaining_derived_pids=56880
+derived_cleanup=true
+--- user main process untouched check ---
+ 8981 Mon Dec 21 16:42:15 2026     /Applications/Tavro.app/Contents/MacOS/Tavro
+user_pid_8981_alive=true
+--- log tail ---
+[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.6.1 is supported
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.4 is supported
+[agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[plugins] failed to refresh plugin safety list; using cached state: [TypeError: fetch failed] {
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at TLSSocket.onConnectEnd (node:internal/tls/wrap:1848:19)
+      at TLSSocket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:1783:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: 'orca.dev',
+    port: 443,
+    localAddress: null
+  }
+}
+[updater] release feed deferred: current=1.4.217-local.1797844198086.fd6459ef53df includePrerelease=true; newest release assets are not ready
+[updater] benign check failure: Latest release artifacts are not ready
+[official-model-catalog] Error: net::ERR_CONNECTION_CLOSED
+    at SimpleURLLoaderWrapper.<anonymous> (node:internal/electron/js2c/browser_init:4:32600)
+    at SimpleURLLoaderWrapper.emit (node:events:514:28)
+[official-model-catalog] Error: net::ERR_CONNECTION_CLOSED
+    at SimpleURLLoaderWrapper.<anonymous> (node:internal/electron/js2c/browser_init:4:32600)
+    at SimpleURLLoaderWrapper.emit (node:events:514:28)
+profile_removed=true

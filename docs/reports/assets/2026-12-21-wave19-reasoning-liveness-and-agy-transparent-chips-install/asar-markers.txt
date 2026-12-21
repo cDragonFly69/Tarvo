@@ -1,0 +1,34 @@
+=== https://auth.pipimoew.asia ===
+/out/renderer/assets/skill-share-link-CBVC92nh.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/shared/product/tavro-cloud.json
+/out/main/chunks/profile-index-store-Djf_d6Q8.js
+=== https://relay.pipimoew.asia ===
+/out/renderer/assets/skill-share-link-CBVC92nh.js
+/out/mobile-web/assets/e52c8efedf2698ac.js
+/out/shared/product/tavro-cloud.json
+/out/main/chunks/profile-index-store-Djf_d6Q8.js
+=== data-startup-changelog-card ===
+  /out/renderer/assets/App-ZbM4YfEM.js
+=== Wave 19 ===
+  /out/renderer/assets/App-ZbM4YfEM.js
+=== wave-19 ===
+  /out/renderer/assets/App-ZbM4YfEM.js
+=== data-antigravity-file-pill ===
+  /out/renderer/assets/NativeChatCodeBlock-D-PvqwJz.js
+  /out/renderer/assets/integration-status-pill-C7WVe1zX.js
+  /out/renderer/assets/integration-status-pill-B7C1n9OK.css
+=== data-native-chat-reasoning-state ===
+  /out/renderer/assets/integration-status-pill-C7WVe1zX.js
+=== data-native-chat-reasoning-id ===
+  /out/renderer/assets/integration-status-pill-C7WVe1zX.js
+=== data-native-chat-turn-activity ===
+  /out/renderer/assets/integration-status-pill-C7WVe1zX.js
+=== data-sidebar-bot-provider-icon ===
+  /out/renderer/assets/App-ZbM4YfEM.js
+=== data-native-chat-provider-failure ===
+  /out/renderer/assets/integration-status-pill-C7WVe1zX.js
+=== 历史思考块活跃态 ===
+=== Antigravity 文件胶囊 ===
+--- app.asar BUG-067 ---
+/out/renderer/assets/App-ZbM4YfEM.js

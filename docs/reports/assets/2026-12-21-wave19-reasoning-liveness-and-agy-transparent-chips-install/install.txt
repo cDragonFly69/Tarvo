@@ -1,0 +1,13 @@
+new_version=1.4.217-local.1797844198086.fd6459ef53df
+user_main_pids_before=
+ditto_exit=0
+staging_codesign_exit=0
+staging_version=1.4.217-local.1797844198086.fd6459ef53df
+src_asar_sha=e7adb49d533cb3d8d3c457f668f8d3701561dea10774b7415339b98d6604b1b1
+staging_asar_sha=e7adb49d533cb3d8d3c457f668f8d3701561dea10774b7415339b98d6604b1b1
+staging_ok
+install_done
+backup_removed
+drwxr-xr-x@ 3 dragonfly  staff  96 Dec 21 17:10 /Applications/Tavro.app
+--- install note ---
+ps_user_main_before=8981 (Mon Dec 21 16:42:15 2026 /Applications/Tavro.app/Contents/MacOS/Tavro); ps_user_main_after=8981 (see installed-verification.txt); install-shell pgrep -f returned empty on macOS

@@ -1,0 +1,12 @@
+$ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run build:mac --dir --arm64 --publish never
+BUILD_EXIT=1
+--- key lines ---
+✓ built in 5.59s
+✓ built in 46ms
+✓ built in 5.59s
+[verify-packaged-mobile-web-bundle] OK — buildId 32d3d715842c9ada1d5ea5a9aaf411aaeff797e5238cd9ba46b34d83795751db, 220 asset(s), 16587415 bytes
+[build:mac] local update version 1.4.217-local.1797842748325.fd6459ef53df
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-mobile-web-bundle] OK — buildId 32d3d715842c9ada1d5ea5a9aaf411aaeff797e5238cd9ba46b34d83795751db, 220 asset(s), 16587415 bytes

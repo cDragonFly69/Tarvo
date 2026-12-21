@@ -1,0 +1,23 @@
+=== codesign ===
+codesign_exit=0
+=== version ===
+1.4.217-local.1797844198086.fd6459ef53df
+=== arch ===
+arm64
+arm64
+Tavro Agents.app
+arm64
+=== arch (terminal host) ===
+arm64
+=== rust capabilities ===
+109 109
+=== template ===
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== runtime modules ===
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== asar sha ===
+e7adb49d533cb3d8d3c457f668f8d3701561dea10774b7415339b98d6604b1b1  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+-rw-r--r--@ 1 dragonfly  staff  41654954 Dec 21 17:10 dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+=== default_app.asar ===
+ls: dist/mac-arm64/Tavro.app/Contents/Resources/default_app.asar: No such file or directory

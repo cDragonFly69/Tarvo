@@ -1,0 +1,18 @@
+=== merge commits (b955e1e31..HEAD) ===
+a9eb0f031 Merge branch 'cDragonFly69/feat-agy-transparent-file-chips-plan-a' into cDragonFly69/rust-all-fixes-and-perf-integration
+7a21ecde8 Merge branch 'cDragonFly69/fix-historical-reasoning-row-liveness' into cDragonFly69/rust-all-fixes-and-perf-integration
+=== integration commits (first-parent) ===
+fd6459ef5 docs: add Wave 19 local changelog entry
+=== preserved ancestors ===
+854651f3f ancestor=ok
+c056f625e ancestor=ok
+6fd6093fc ancestor=ok
+b955e1e31 ancestor=ok
+=== bug ids added after BUG-066 ===
+1360:### BUG-067：历史思考块在后续正文、工具运行与新思考出现后仍显示运行中图标
+=== duplicate bug ids ===
+=== 2 branch tips ===
+34f644cbe fix(native-chat): settle historical reasoning rows outside the live tail
+9667726ef feat: make Antigravity file pills transparent with hover highlight
+=== changelog wave ===
+19:    id: 'wave-19',

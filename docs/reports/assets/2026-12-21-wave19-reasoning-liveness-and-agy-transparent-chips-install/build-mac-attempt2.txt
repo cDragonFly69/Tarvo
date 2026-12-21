@@ -1,0 +1,35 @@
+$ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run build:mac --dir --arm64 --publish never
+BUILD_EXIT=1
+--- key lines ---
+✓ No type errors in 5,235 files [440.98ms]
+out/main/chunks/error-message-BUwtBMcN.js                                                  0.13 kB │ map:      0.37 kB
+out/main/chunks/provider-error-chain-BMPtw2T_.js                                           0.28 kB │ map:      1.24 kB
+out/main/chunks/storage-capacity-error-DGMpCQ4P.js                                         0.35 kB │ map:      1.25 kB
+out/main/chunks/ssh-host-not-served-error-BnT3vtgY.js                                      0.76 kB │ map:      1.42 kB
+out/main/chunks/sftp-stream-late-error-DihlOssr.js                                         0.97 kB │ map:      2.92 kB
+out/main/chunks/agent-conversation-copy-error-5jceH1dz.js                                131.56 kB │ map:    451.72 kB
+✓ built in 5.82s
+✓ built in 37ms
+out/renderer/assets/worktree-delete-error-display-CRawqdc4.js                                 0.27 kB
+out/renderer/assets/host-dictation-error-messages--GtfVZFu.js                                 0.70 kB
+out/renderer/assets/codex-auth-errors-CwDYT6LX.js                                             1.32 kB
+out/renderer/assets/web-runtime-client-error-C_06nxhL.js                                      1.55 kB
+out/renderer/assets/ephemeral-vm-error-copy-BIcoGl9p.js                                       6.08 kB
+✓ built in 6.08s
+[verify-packaged-mobile-web-bundle] OK — buildId 32d3d715842c9ada1d5ea5a9aaf411aaeff797e5238cd9ba46b34d83795751db, 220 asset(s), 16587415 bytes
+[build:mac] local update version 1.4.217-local.1797843526045.fd6459ef53df
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-mobile-web-bundle] OK — buildId 32d3d715842c9ada1d5ea5a9aaf411aaeff797e5238cd9ba46b34d83795751db, 220 asset(s), 16587415 bytes
+  ⨯ Timeout awaiting 'request' for 600000ms  failedTask=build stackTrace=RequestError: Timeout awaiting 'request' for 600000ms
+    at emitErrorEvent (node:_http_client:114:11)
+    at TLSSocket.socketErrorListener (node:_http_client:774:5)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+node:internal/errors:986
+  const err = new Error(message);
+Error: Command failed: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --dir --arm64 --publish never
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
