@@ -143,6 +143,14 @@ const block = lazyZodSchema(() =>
         .object({ operationId: z.string(), afterFence: z.number(), clearedAt: z.number() })
         .optional(),
       failure: storedFailureFact.optional(),
+      providerRetry: z
+        .object({
+          count: z.number(),
+          attempts: z.array(
+            z.object({ attempt: count, maxRetries: count, status: count, error: text, cause: text })
+          )
+        })
+        .optional(),
       tavroStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
       usageLimitTurnItemId: text,
       ...storedBotStatusNotes,

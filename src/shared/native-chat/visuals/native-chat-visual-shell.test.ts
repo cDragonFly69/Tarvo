@@ -89,11 +89,14 @@ function runBootstrap(html: string): { window: Window; posted: unknown[] } {
   return { window, posted }
 }
 
-function trustedClick(window: Window, element: Element): MouseEvent {
+function trustedClick(
+  window: Window,
+  element: { dispatchEvent(event: unknown): boolean }
+): { defaultPrevented: boolean } {
   const event = new window.MouseEvent('click', { bubbles: true, cancelable: true })
   Object.defineProperty(event, 'isTrusted', { value: true })
   element.dispatchEvent(event)
-  return event
+  return event as unknown as { defaultPrevented: boolean }
 }
 
 describe('visual document shell', () => {
