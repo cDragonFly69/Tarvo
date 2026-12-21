@@ -1,0 +1,23 @@
+=== codesign ===
+codesign_exit=0
+=== version ===
+1.4.217-local.1797840335368.93370d9ef5ed
+=== arch ===
+arm64
+arm64
+Tavro Agents.app
+=== arch (terminal host) ===
+arm64
+=== rust capabilities ===
+109 109
+=== template ===
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+=== runtime modules ===
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/mysql2/package.json
+dist/mac-arm64/Tavro.app/Contents/Resources/node_modules/pg/package.json
+=== asar sha ===
+e3c9bb9cd7ff4c49f74f042a7bc21dec1049c8badd16e76bc0b9c37476f4626a  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+-rw-r--r--@ 1 dragonfly  staff    40M Dec 21 16:05 dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+=== cloud (asar-extracted) ===
+https://auth.pipimoew.asia https://relay.pipimoew.asia
+

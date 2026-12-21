@@ -1,0 +1,18 @@
+$ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run build:mac --dir --arm64 --publish never
+BUILD_EXIT=0
+--- key lines ---
+✓ built in 5.79s
+✓ built in 40ms
+✓ built in 5.78s
+[build:mac] local update version 1.4.217-local.1797840335368.93370d9ef5ed
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-daemon-entry] OK — packaged daemon-entry loads under plain Node
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+[mac-sign] batched signing completed in 11391ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`

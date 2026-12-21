@@ -1,0 +1,32 @@
+=== merge commits (6fd6093fc..0d4a82c40) ===
+0d4a82c40 Merge branch 'cDragonFly69/feat-sidebar-bot-provider-icon' into cDragonFly69/rust-all-fixes-and-perf-integration
+5656016ea Merge branch 'cDragonFly69/feat-agy-live-processing-preview-and-phase' into cDragonFly69/rust-all-fixes-and-perf-integration
+ee462214e Merge branch 'cDragonFly69/fix-worker-2min-autoclose-restore' into cDragonFly69/rust-all-fixes-and-perf-integration
+b65123feb Merge branch 'cDragonFly69/fix-bot-settings-provider-popover' into cDragonFly69/rust-all-fixes-and-perf-integration
+01d9399c3 Merge branch 'cDragonFly69/fix-visual-preview-zoom-lightbox' into cDragonFly69/rust-all-fixes-and-perf-integration
+2f608e000 Merge branch 'cDragonFly69/feat-token-usage-billing-breakdown' into cDragonFly69/rust-all-fixes-and-perf-integration
+0fd27d203 Merge branch 'fix-zombie-exited-worker-handle' into cDragonFly69/rust-all-fixes-and-perf-integration
+8db77e375 Merge branch 'feat-cardless-inline-retry-error-ui' into cDragonFly69/rust-all-fixes-and-perf-integration
+=== integration commits ===
+93370d9ef test: stub iframe contentWindow postMessage in inline visual test
+d71d1769c fix: declare providerRetry in journal schema and relax happy-dom test types
+0ed805633 docs: add Wave 18 local changelog entry
+=== preserved ancestors ===
+854651f3f ancestor=ok
+c056f625e ancestor=ok
+6fd6093fc ancestor=ok
+=== bug ids ===
+### BUG-062：已退出的聊天 Worker 长期占用 active 句柄和侧边栏「进行中」计数
+### BUG-063：聊天内嵌 `::tavro-visual` 可视化无法点击放大/全屏查看，内部图片点击无响应
+### BUG-064：Bot 设置三栏选择器左列厂商名被截断、中列账号名被徽章与额度圆环挤成单字
+### BUG-065：子会话完成后自动关闭宽限期被缩短为 20 秒，且可见窗口失焦后倒计时不显示
+### BUG-066：Antigravity 运行中只显示静止「处理中...」且与「已处理 Ns」并存，缺少预览与实时秒数
+=== 8 branch tips ===
+301a38da0 feat-cardless-inline-retry-error-ui
+4e48df3a7 fix-zombie-exited-worker-handle
+ee8bb861c cDragonFly69/feat-token-usage-billing-breakdown
+f0e1e8578 cDragonFly69/fix-visual-preview-zoom-lightbox
+c5ea2d487 cDragonFly69/fix-bot-settings-provider-popover
+82f0f7388 cDragonFly69/fix-worker-2min-autoclose-restore
+9be4e0a0c cDragonFly69/feat-agy-live-processing-preview-and-phase
+957be3ef6 cDragonFly69/feat-sidebar-bot-provider-icon

@@ -1,0 +1,31 @@
+=== data-startup-changelog-card ===
+  /out/renderer/assets/App-DVGeWdo9.js (1)
+=== Wave 18 ===
+  /out/renderer/assets/App-DVGeWdo9.js (1)
+=== wave-18 ===
+  /out/renderer/assets/App-DVGeWdo9.js (1)
+=== token-usage-breakdown ===
+  /out/renderer/assets/status-bar-agent-gating-DQxmvm2z.js (1)
+=== Token 消耗明细 ===
+  /out/renderer/assets/zh-BCwYtUfv.json (1)
+=== Token consumption breakdown ===
+  /out/renderer/assets/status-bar-agent-gating-DQxmvm2z.js (1)
+=== data-native-chat-visual-preview-dialog ===
+  /out/renderer/assets/NativeChatCodeBlock-DUoUmG8N.js (1)
+=== data-native-chat-provider-failure ===
+  /out/renderer/assets/integration-status-pill-DNTrKMdX.js (1)
+=== data-native-chat-retry-row ===
+  /out/renderer/assets/integration-status-pill-DNTrKMdX.js (1)
+=== data-sidebar-bot-provider-icon ===
+  /out/renderer/assets/App-DVGeWdo9.js (1)
+=== BotProviderBrandIcon ===
+=== https://auth.pipimoew.asia ===
+  /out/renderer/assets/skill-share-link-Dil-V9IK.js (1)
+  /out/mobile-web/assets/e52c8efedf2698ac.js (1)
+  /out/shared/product/tavro-cloud.json (1)
+  /out/main/chunks/profile-index-store-Djf_d6Q8.js (1)
+=== https://relay.pipimoew.asia ===
+  /out/renderer/assets/skill-share-link-Dil-V9IK.js (1)
+  /out/mobile-web/assets/e52c8efedf2698ac.js (1)
+  /out/shared/product/tavro-cloud.json (1)
+  /out/main/chunks/profile-index-store-Djf_d6Q8.js (1)

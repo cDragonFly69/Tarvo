@@ -1,0 +1,11 @@
+new_version=1.4.217-local.1797840335368.93370d9ef5ed
+user_main_pid_before=23618
+ditto_exit=0
+staging_codesign_exit=0
+staging_version=1.4.217-local.1797840335368.93370d9ef5ed
+src_asar_sha=e3c9bb9cd7ff4c49f74f042a7bc21dec1049c8badd16e76bc0b9c37476f4626a
+staging_asar_sha=e3c9bb9cd7ff4c49f74f042a7bc21dec1049c8badd16e76bc0b9c37476f4626a
+staging_ok
+install_done
+backup_removed
+/Applications/Tavro.app

@@ -1,0 +1,667 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node-runtime| src/main/runtime/orchestration/db/worker-terminal/worker-terminal-auto-release.test.ts > worker terminal auto-release > closes a finished worker after the two-minute grace window 23ms
+ ✓ |node-runtime| src/main/runtime/orchestration/db/worker-terminal/worker-terminal-auto-release.test.ts > worker terminal auto-release > suspends the deadline while the agent works again and restarts it on rest 18ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 55ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 7ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 28ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders the worker count beside the working spinner without breaking the name layout 16ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders codex as a transparent 14px brand icon after the bot name 3ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders claude as a transparent 14px brand icon after the bot name 2ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders antigravity as a transparent 14px brand icon after the bot name 3ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders cursor as a transparent 14px brand icon after the bot name 2ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > renders dsh as a transparent 14px brand icon after the bot name 2ms
+ ✓ |bun| src/renderer/src/components/bots/SidebarBotsNavEntry.test.tsx > SidebarBotsNavEntry > omits the icon for missing or unrecognized drivers without a placeholder 2ms
+stderr | src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > uses the live record when a second worker snapshot is stale but active
+Failed to list bots: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at readBotHost (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/lib/bot-host-refresh.ts:102:64)
+    at refreshBotHost (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/lib/bot-host-refresh.ts:192:21)
+    at map (native)
+    at refreshBots (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/lib/bot-host-refresh.ts:206:42)
+    at subscribe (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/lib/bot-catalog.ts:79:10)
+    at react_stack_bottom_frame (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at callAroundHooks (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3637:9)
+    at callAroundEachHooks (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3764:8)
+
+stderr | src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > uses the live record when a second worker snapshot is stale but active
+Failed to read messages waiting from paired servers: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot activity: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot items: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+    at loadBotItemsList (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:54:12)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+stderr | src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > allows stopping a live record even when the link snapshot already settled
+Failed to read messages waiting from paired servers: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot activity: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot items: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+    at loadBotItemsList (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:54:12)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+stderr | src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > stops timing and hiding stop when the live record is unreachable
+Failed to read messages waiting from paired servers: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot activity: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot items: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+    at loadBotItemsList (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:54:12)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+Failed to read bot chats: TypeError: undefined is not an object (evaluating 'window.api.runtime')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:89:22)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:17
+    at start (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:303:14)
+
+ ✓ |bun| src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > uses the live record when a second worker snapshot is stale but active 35ms
+ ✓ |bun| src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > allows stopping a live record even when the link snapshot already settled 9ms
+ ✓ |bun| src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > BotItemWorkers > stops timing and hiding stop when the live record is unreachable 6ms
+ ✓ |bun| src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > botItemWorkerRow live record > derives the tree state from the record 0ms
+ ✓ |bun| src/renderer/src/components/bots/items/BotItemWorkers.test.tsx > botItemWorkerRow live record > prefers the live record elapsed endpoint and agent 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > auto-opens the anchored non-blocking card on every launch by default 26ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > closes on Escape without blocking the rest of the app 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > does not auto-open when policy is off, but can still be opened manually 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > only auto-opens on a newer version when policy is on-update 5ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > persists policy switches from the footer segmented control 6ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > shows remote release notes above the built-in batches when available 6ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx > StartupChangelogCard > uses pending post-update notes when the release API is offline 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > defaults to always and round-trips all three states 4ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > startup changelog display policy storage > falls back to always when stored data is invalid 2ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows every launch when policy is always 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > never auto-shows when policy is off 0ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > shows only on newer versions or pending notes when policy is on-update 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > treats a changed local build for the same base version as an update 1ms
+ ✓ |bun| src/renderer/src/components/maintenance/update-card/startup-changelog-policy.test.ts > shouldAutoPresentStartupChangelog > skips missing or web versions 2ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after restart
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after restart
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > removes a dead provider’s stale working journal from the bot workspace count 49ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after cut
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after cut
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after providerRejected
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after providerRejected
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after live
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after restart 55ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after cut 36ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after providerRejected 31ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after live 28ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after kept
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after resuming
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after stale exit
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > moves the only owned row before publishing or delivering the same saved conversation
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after kept 27ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after resuming 28ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > accounts for an unreported chat after stale exit 37ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > moves the only owned row before publishing or delivering the same saved conversation 28ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reconciles a replacement history that ends in the outgoing owner
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > continues a persisted lineage whose successor is already open
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reopens a retained chat retired during workspace lookup
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reopens a closed external worker chat without claiming ownership
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reopens a closed external worker chat without claiming ownership
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reconciles a replacement history that ends in the outgoing owner 27ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > continues a persisted lineage whose successor is already open 26ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reopens a retained chat retired during workspace lookup 25ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > reopens a closed external worker chat without claiming ownership 42ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > stores a competing send on the follow-up that published the tab first
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > stores a competing send on the follow-up that published the tab first
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > continues after a requested release settles during the bounded wait
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses a matching explicit start even before that start attaches authority
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > stores a competing send on the follow-up that published the tab first 35ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > continues after a requested release settles during the bounded wait 33ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses a matching explicit start even before that start attaches authority 55ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > recovers a restart at retained_chat_before_brief with one coordinator report 30ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > recovers a restart at dispatch_input with one coordinator report 26ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > recovers a saved legacy starting chat without revoking authority 42ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses ambiguous custody before accepting a Task or exposing the chat
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses release in progress before accepting a Task or exposing the chat
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses unconfirmed release before accepting a Task or exposing the chat
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses user reopened the chat before accepting a Task or exposing the chat
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > recovers a saved legacy start_unknown chat without revoking authority 37ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses ambiguous custody before accepting a Task or exposing the chat 23ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses release in progress before accepting a Task or exposing the chat 23ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses unconfirmed release before accepting a Task or exposing the chat 22ms
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses user reopened the chat before accepting a Task or exposing the chat 21ms
+stderr | src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses owner changed before accepting a Task or exposing the chat
+[agent-launch] could not resolve chat preference Error: runtime_unavailable
+    at TavroRuntimeService.requireStore (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/workspaces/workspace-selectors.ts:286:13)
+    at readAgentLaunchModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/agent-launch/agent-launch-mode.ts:303:20)
+    at readWorkerStartModeSettings (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode.ts:72:10)
+    at decideStartMode (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/start/worker-chat-lineage.ts:54:20)
+    at startWorker (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts:100:33)
+    at startWorkerFollowUp (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts:180:15)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts:213:17
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts:141:14
+    at Object.wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts:167:54)
+    at OrchestrationMutationExecutor.run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts:264:22)
+
+ ✓ |node-runtime| src/main/runtime/rpc/orchestration/callers/retained-worker-follow-up.test.ts > follow-up custody for a closed retained worker chat > refuses owner changed before accepting a Task or exposing the chat 23ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/images/NativeChatMarkdownImage.lightbox.test.tsx > NativeChatMarkdownImage lightbox > opens the lightbox when a local file:// image is clicked 42ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/images/NativeChatMarkdownImage.lightbox.test.tsx > NativeChatMarkdownImage lightbox > opens the lightbox when an inline data image is clicked 12ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity to the antigravity runtime 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity-cli to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps agy to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity-cli 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity 18ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity-cli 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for agy 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity 9ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity-cli 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity-cli 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for agy 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the latest three streaming thought lines and collapses when the phase ends 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the waiting phase with a ticking clock when no output has arrived 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the running tool phase and the latest output lines while a tool is active 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > never stacks 已处理 with the live activity line while the turn runs, then shows the settled duration 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > hides the plain active turn bar while Antigravity runs and keeps the bot identity bar text-free 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > renders the Antigravity turn bar with bot identity only and one live clock while running 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > opens the large preview dialog and closes it with Escape 46ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > opens the native image lightbox from a trusted iframe image-click message 20ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > rejects unsafe iframe image source javascript:alert(1) 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > rejects unsafe iframe image source data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg== 7ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > rejects unsafe iframe image source https://evil.example/tracker.png 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > rejects unsafe iframe image source file:///tmp/private.png 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx > NativeChatInlineVisual preview and lightbox > ignores image messages from another frame or channel 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > refines quota errors for a person 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > refines rate limit errors for a person 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > refines auth errors for a person 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > refines network errors for a person 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > refines unknown fallback errors for a person 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > parseNativeChatProviderFailure > extracts URL and full raw error text 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > renders a borderless final failure with plain title, inline metadata and actions 16ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > expands technical details with diagnostics and copies them 12ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > wires switch account/model and retry actions 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > renders a person-readable title for HTTP 429 rate limit exceeded 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > renders a person-readable title for API Error: 401 token expired 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > renders a person-readable title for 网络连接超时 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatProviderFailureRow > renders a person-readable title for Something unexpected happened 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatRetryNoticeRow > renders a borderless single-line retry status with a smooth spinner 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx > NativeChatRetryNoticeRow > falls back to the provider name when no retry count is reported 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.layout.test.tsx > NativeChatModelRoutePicker three-column layout > renders readable provider names apart from status and model count, with scrollable columns 36ms
+ ✓ |bun| src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.layout.test.tsx > NativeChatModelRoutePicker three-column layout > keeps selection highlight and callbacks in sync when choosing a provider and a model 24ms
+ ✓ |bun| src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRoutePicker.layout.test.tsx > NativeChatModelRoutePicker three-column layout > keeps the full account name readable beside tier badge and quota rings 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > shows one shimmering summary header with the latest three preview rows while tools run 31ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > folds thinking into the preview chronology when thoughts precede calls 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (claude) 51ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (codex) 16ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (dsh) 11ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (claude) 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (codex) 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (dsh) 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps Antigravity classic history settled without live animations or elapsed duplication 22ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > collapses the preview on completion, freezes the settled summary and stops the shimmer 369ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > stops ticking after completion and avoids a bogus 0s duration 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > removes the preview immediately when reduced motion is requested 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > unmounts a closing preview immediately when reduced motion turns on 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > keeps details open when the reader expanded them during the live run 372ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > reopens the bounded fade-scrolled details when the settled summary is clicked 7ms
+ ✓ |bun| src/renderer/src/components/stats/token-usage-breakdown/TokenUsageBreakdownPane.test.tsx > renders subscription and API rows with summary aggregation 47ms
+ ✓ |bun| src/renderer/src/components/stats/token-usage-breakdown/TokenUsageBreakdownPane.test.tsx > filters by billing source and custom date range, then resets 55ms
+ ✓ |bun| src/renderer/src/components/stats/token-usage-breakdown/TokenUsageBreakdownPane.test.tsx > filters by a single provider row 30ms
+ ✓ |bun| src/renderer/src/components/stats/token-usage-breakdown/TokenUsageBreakdownPane.test.tsx > shows an empty state when no usage records are available 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > shows the three-row preview while tools run and collapses it on completion 367ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > aligns DeepSeek thought previews without the sparkle glyph 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders a thinking summary with elapsed time and a live preview 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders the DeepSeek thinking line with its live preview and neutral shimmer 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > falls back to the compact thinking label without a reasoning summary 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > removes the duplicate turn bar and bottom live line for non-Antigravity 21ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the Stopping notice while a live work run is on screen 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > hides the status bar for a normally completed turn 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the cancellation terminal status bar visible 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the superseded terminal status bar visible 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the failure terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > restores classic Antigravity tool runs and the starry live line 7ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > pauses while unfocused and marks the document inactive 3ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > keeps visibility true while a visible window is unfocused 1ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > keeps running when blur merely moves focus into an embedded iframe 0ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > treats a hidden document as inactive even when the window reports focus 0ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > follows the main-reported activity channel when available 0ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window engagement > does not let a late isWindowActive answer overwrite a newer activity event 0ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window visibility interval > pauses while unfocused and runs once on resume 1ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window visibility interval > keeps running while visible but unfocused when pauseWhenUnfocused is false 0ms
+ ✓ |bun| src/renderer/src/lib/window-activity/window-engagement.test.ts > window visibility interval > pauses timeout pollers while unfocused and resumes on focus 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > accepts data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ 2ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > accepts data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > accepts https://cdn.jsdelivr.net/npm/chart.png 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'javascript:alert(1)' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'data:text/html;base64,PHNjcmlwdD5hbGVy…' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'data:image/png;base64,' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'data:image/png' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'file:///tmp/secret.png' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'http://cdn.jsdelivr.net/npm/chart.png' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'https://evil.example/chart.png' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'blob:https://example.com/1' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'about:srcdoc' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source '' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 'data:image/png;base64,AAAA
+<script>' 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source null 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects unsafe source 42 0ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual image source validation > rejects over-long payloads and wrong channels or types 2ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual document shell > forwards trusted clicks on safe inline images and drops unsafe or non-image clicks 4ms
+ ✓ |bun| src/shared/native-chat/visuals/native-chat-visual-shell.test.ts > visual document shell > builds a sandboxed document that forwards safe image clicks only 0ms
+ ✓ |bun-shared| src/main/usage/reporting/usage-event-log.test.ts > keeps newest events, id ordering at equal times, and first-seen order for equal ids 2ms
+ ✓ |bun-shared| src/main/usage/reporting/usage-event-log.test.ts > preserves inclusive retention boundaries and normalized limits 0ms
+ ✓ |bun-shared| src/main/usage/reporting/usage-event-log.test.ts > projects retained scanner events without double-counting cached input or inventing missing prices 1ms
+ ✓ |bun-shared| src/main/usage/reporting/usage-event-log.test.ts > projects explicit billing, source, and account labels for the billing breakdown 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > lists batches newest first and covers waves 10 through 18 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > falls back to the built-in changelog for local builds without a remote release 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > keeps built-in history when remote release notes are available 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > local changelog data > ignores an empty remote description and keeps local batches 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > detects local builds and extracts their base version and badge 0ms
+ ✓ |bun-shared| src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts > changelog version helpers > parses markdown release bullets into lead and text entries 0ms
+ ✓ |bun-shared| src/shared/agent-usage/analytics/usage-billing-breakdown.test.ts > usage billing classification > honors explicit billing, configured maps, API signals, subscription signals, and provider defaults 1ms
+ ✓ |bun-shared| src/shared/agent-usage/analytics/usage-billing-breakdown.test.ts > usage billing classification > builds context from CC Switch providers and subscription accounts 1ms
+ ✓ |bun-shared| src/shared/agent-usage/analytics/usage-billing-breakdown.test.ts > usage billing time windows > resolves today, 7d, month, and inclusive custom ranges in local time 0ms
+ ✓ |bun-shared| src/shared/agent-usage/analytics/usage-billing-breakdown.test.ts > usage billing breakdown aggregation > filters by range, billing source, and provider together while preserving unreported records 1ms
+ ✓ |bun-shared| src/shared/agent-usage/analytics/usage-billing-breakdown.test.ts > usage billing breakdown aggregation > marks API totals with unpriced records without inventing a cost 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > excludes an exited worker even when the last working state outlives its provider 1ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > holds every claimant of listed twins (chat A ran first) 1ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > holds every claimant of listed twins (chat B ran first) 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > holds them when only the workers name two hosts (chat A ran first) 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > holds them when only the workers name two hosts (chat B ran first) 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > lets an earlier chat fold when one workspace was reused (chat A ran first) 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > lets an earlier chat fold when one workspace was reused (chat B ran first) 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > takes host evidence from a chat the sidebar does not list 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > lets the chat fold when the hidden chat ran on the same host 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > takes no evidence from a worker past the shown finished page 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > holds a claimant whose worker record could not be read 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: chats that claim a workspace id two physical workspaces share > never reads an unread record as a second host 0ms
+ ✓ |bun-shared| src/shared/bots/bot-sidebar-older-chats-claims.test.ts > fold: a settled Dispatch with no completion time > lists it in order but never dates the chat from its creation time 0ms
+ ✓ |bun-shared| src/shared/native-chat/transcript/notices/native-chat-provider-retry-runs.test.ts > collapseProviderRetryRuns > keeps only the latest transient retry while the run is in progress 0ms
+ ✓ |bun-shared| src/shared/native-chat/transcript/notices/native-chat-provider-retry-runs.test.ts > collapseProviderRetryRuns > removes the transient retry when the reply recovers 0ms
+ ✓ |bun-shared| src/shared/native-chat/transcript/notices/native-chat-provider-retry-runs.test.ts > collapseProviderRetryRuns > merges the retry run into the final failure instead of keeping a second row 0ms
+ ✓ |bun-shared| src/shared/native-chat/transcript/notices/native-chat-provider-retry-runs.test.ts > collapseProviderRetryRuns > counts a single updated retry item by its latest attempt number 0ms
+ ✓ |bun-shared| src/shared/native-chat/transcript/notices/native-chat-provider-retry-runs.test.ts > collapseProviderRetryRuns > clears an open retry run when the conversation is cleared 0ms
+ ✓ |bun| src/renderer/src/runtime/agent-orchestration/worker-auto-close.test.tsx > useWorkerAutoClose window visibility > polls and ticks while the window is visible but unfocused 11ms
+ ✓ |bun| src/renderer/src/runtime/agent-orchestration/worker-auto-close.test.tsx > useWorkerAutoClose window visibility > stops polling while the document is hidden 1ms
+
+ Test Files  23 passed (23)
+      Tests  199 passed (199)
+   Start at  15:51:36
+   Duration  15.73s (import 45%, transform 41%, tests 10%, environment 3%, setup 1%)
+
+     Import  |bun| 5710 modules were evaluated 40851 times · 10.55s total, 54% of tracked time
+             ~3.93s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
