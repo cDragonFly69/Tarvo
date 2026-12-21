@@ -1,0 +1,8 @@
+=== tc:node ===
+exit=0
+=== tc:web ===
+exit=0
+=== source markers ===
+1240:  --chat-thinking-deepseek: #18181b;
+9:export const AGY_FILE_SESSION_FLAG = 'antigravity-oauth-token-unified-session'
+22:    : join(home, '.gemini', 'antigravity-unified-session')

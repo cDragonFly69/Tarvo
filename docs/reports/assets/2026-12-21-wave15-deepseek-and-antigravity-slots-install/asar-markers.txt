@@ -1,0 +1,17 @@
+=== asar markers
+deepseek_neutral_css_token: --chat-thinking-deepseek:#18181b
+deepseek_neutral_css_hits:        1
+deepseek_neutral_color_files:
+out/renderer/assets/client-iuIJ_7pf.css
+out/renderer/assets/FeatureWallModal-BhUmX9qd.js
+out/renderer/assets/Settings--SOndsyi.js
+out/renderer/assets/PdfViewer-_RbLVHG3.js
+out/renderer/assets/workspace-browser-tab-presentation-7hiiOG9E.js
+out/shared/sidebar-list/appearance/left-sidebar-appearance.js
+out/main/chunks/constants-CLFodnuD.js
+antigravity_unified_session_files:
+out/main/chunks/native-chat-edit-patch-files-BepL9HTy.js
+file_session_flag_hits:        1
+unified_dir_hits:        1
+native_credential_slot_source_present: yes
+native_credential_slot_literal_in_asar:        0

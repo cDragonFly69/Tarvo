@@ -1,0 +1,26 @@
+profile=/tmp/tavro-installed-profile.aSBHyq
+pid=26420
+alive_after_10s=true
+--- processes for isolated profile ---
+26420 26417 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-installed-profile.aSBHyq
+26446     1 /Applications/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/private/tmp/tavro-installed-p
+26455 26420 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/private/tmp/tavro-installed-profile.aSBHyq --gpu-preferences=WAAAAAAAAAA
+26457 26420 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-d
+26475 26420 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/private/tmp/tavro-installed-profile.aSBHyq --standard-schemes=tavro-preview,tavr
+26485     1 /private/tmp/tavro-installed-profile.aSBHyq/daemon-host/macos/terminal-host-fdf91d9b19d1e51739adb8af86b48c62e2fe3eb1f989c1b56e2668f18c899b8f/tavro-rust terminal-daemon --socket /private/tmp/tavro-installed-profile.aSBHyq/daemon/
+27109 26420 /Applications/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --js-flags=--max-old-s
+graceful_exit=true
+remaining_derived_pids=26485
+derived_cleanup=true
+--- user main process untouched check ---
+44409 /Applications/Tavro.app/Contents/MacOS/Tavro
+--- log tail ---
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.6.1 is supported
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.4 is supported
+[agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[updater] release feed deferred: current=1.4.217-local.1797824303767.854651f3f545 includePrerelease=true; newest release assets are not ready
+[updater] benign check failure: Latest release artifacts are not ready
+profile_removed=true

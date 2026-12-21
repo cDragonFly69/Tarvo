@@ -1,0 +1,8 @@
+new_version=1.4.217-local.1797824303767.854651f3f545
+staging_version=1.4.217-local.1797824303767.854651f3f545
+staging_codesign_exit=0
+src_asar_sha=d1116d74503538db3b1b24b521139e5baecfb270d715c2a106e274cb1ec848c4
+staging_asar_sha=d1116d74503538db3b1b24b521139e5baecfb270d715c2a106e274cb1ec848c4
+staging_ok
+install_done
+backup_removed
