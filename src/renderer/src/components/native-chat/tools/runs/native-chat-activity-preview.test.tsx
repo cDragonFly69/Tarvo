@@ -670,7 +670,8 @@ describe('transcript duplication and Antigravity classic', () => {
     ).toBe('true')
     expect(view.container.querySelector('[data-work-log]')).toBeNull()
     expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
-    expect(view.container.querySelector('[data-native-chat-turn-status]')).not.toBeNull()
+    // Antigravity's single active line carries the running clock, not a second turn bar.
+    expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
     expect(view.container.querySelector('.live-activity-focus')).toBeNull()
     expect(nativeChatTranscriptShowsLiveWorkRun(slotsFor(), true)).toBe(false)
     expect(

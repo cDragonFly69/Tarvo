@@ -2,6 +2,7 @@ import { NativeChatSparkleGlyph } from '../../messages/reasoning/NativeChatSpark
 import { useEffect, useState, type ReactElement } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { cn } from '@/lib/class-names'
+import type { Translate } from '@/i18n/use-translate'
 import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
 import type {
   NativeChatMessage,
@@ -9,7 +10,9 @@ import type {
   NativeChatToolResultBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import { nativeChatToolLineView } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-view'
 import { NativeChatToolLine } from '../lines/NativeChatToolLine'
+import { nativeChatToolRowVerb } from '../lines/native-chat-tool-line-label'
 
 export type NativeChatActivityPreviewEntry =
   | {
@@ -49,6 +52,69 @@ export function nativeChatActivityThoughtLines(markdown: string, limit = 3): str
     }
   }
   return lines
+}
+
+const ACTIVITY_TAIL_LINE_MAX_CHARS = 96
+
+/** Split an overlong line into bounded pieces so the newest tail stays visible. */
+function activityTailPieces(line: string, maxChars = ACTIVITY_TAIL_LINE_MAX_CHARS): string[] {
+  const chars = Array.from(line)
+  if (chars.length <= maxChars) {
+    return [line]
+  }
+  const pieces: string[] = []
+  for (let start = 0; start < chars.length; start += maxChars) {
+    pieces.push(chars.slice(start, start + maxChars).join(''))
+  }
+  return pieces
+}
+
+/** Latest plain-text lines of a streaming thought, oldest first, for the tail preview. */
+export function nativeChatActivityTailLines(markdown: string, limit = 3): string[] {
+  const lines: string[] = []
+  let fenced = false
+  for (const raw of markdown.trim().split('\n')) {
+    const line = raw.trim()
+    if (line.startsWith('```') || line.startsWith('~~~')) {
+      fenced = !fenced
+      continue
+    }
+    if (fenced || line.length === 0) {
+      continue
+    }
+    const plain = agentMessagePreviewLine(line).line.trim()
+    if (plain.length > 0) {
+      lines.push(...activityTailPieces(plain))
+    }
+  }
+  return lines.slice(-limit)
+}
+
+/** Compact rows of the running tool: its row label and the latest output tail. */
+export function nativeChatToolPreviewEntries(
+  tool: { block: NativeChatToolCallBlock; result?: NativeChatToolResultBlock },
+  t: Translate,
+  limit = 3
+): NativeChatActivityPreviewEntry[] {
+  const view = nativeChatToolLineView(tool.block, tool.result)
+  const label = view.label
+  const summary = [
+    label?.verb ? nativeChatToolRowVerb(label.verb, t) : tool.block.name,
+    label?.filePath ?? label?.target ?? ''
+  ]
+    .filter((part) => part.length > 0)
+    .join(' ')
+  const outputLines = (view.body?.output ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .flatMap((line) => activityTailPieces(line))
+  const lines = [summary, ...outputLines.slice(-(limit - 1))].filter((line) => line.length > 0)
+  return lines.slice(-limit).map((text, index) => ({
+    kind: 'thought',
+    key: `tool-live:${index}`,
+    text
+  }))
 }
 
 /** Text of a thought drawn as an aside, resolving streamed revisions when available. */
@@ -131,8 +197,17 @@ export function NativeChatActivityPreview({
   open: boolean
   className?: string
 }): React.JSX.Element | null {
-  const { mounted, state } = usePreviewPresence(open)
-  if (!mounted || entries.length === 0) {
+  // Keep the last rows through the collapse transition when the phase ends and entries empty.
+  const [retainedEntries, setRetainedEntries] = useState(entries)
+  useEffect(() => {
+    if (entries.length > 0) {
+      setRetainedEntries(entries)
+    }
+  }, [entries])
+  const shownEntries = entries.length > 0 ? entries : retainedEntries
+  const visible = open && entries.length > 0
+  const { mounted, state } = usePreviewPresence(visible)
+  if (!mounted || shownEntries.length === 0) {
     return null
   }
   return (
@@ -140,12 +215,12 @@ export function NativeChatActivityPreview({
       className={cn('native-chat-activity-preview', className)}
       data-native-chat-activity-preview=""
       data-state={state}
-      aria-hidden={!open || undefined}
-      inert={!open}
+      aria-hidden={!visible || undefined}
+      inert={!visible}
     >
       <div className="native-chat-activity-preview-clip">
         <div className="native-chat-activity-preview-rows">
-          {entries.map((entry) => (
+          {shownEntries.map((entry) => (
             <PreviewRow key={entry.key} entry={entry} plainThought={plainThought} />
           ))}
         </div>

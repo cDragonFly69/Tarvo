@@ -1225,3 +1225,36 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 新增智能体别名必须同步登记到 `agent-runtime.ts` 的 `launchers`，并保持 `NativeChatSurface` 归一化后的 `data-native-chat-agent` 与 `antigravity-chat-tokens.css` 的 `:is([data-native-chat-agent='antigravity'], [data-native-chat-agent='antigravity-cli'])` 匹配。
   - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。
+
+---
+
+## 二十四、Antigravity 运行中实时流式预览与阶段计时（Antigravity Live Processing Preview）
+
+### BUG-062：Antigravity 运行中只显示静止「处理中...」且与「已处理 Ns」并存，缺少预览与实时秒数
+
+- **状态**：已修复（待独立只读审查后统一合入与打包）
+- **分类**：原生聊天 / Antigravity 活动行 / 实时预览 / 阶段计时 / 状态栏去重
+- **现象**：
+  1. Antigravity 会话运行期间，上方回合栏显示 `[头像] 已处理 18s`，下方 `✦ 处理中...` 静止无秒数、下方空白无流式内容预览，等待与思考时看起来像卡死。
+  2. 「已处理」与「处理中...」同时出现，语义互相矛盾。
+- **根因**：
+  1. `NativeChatTurnActivityLine.tsx` 的 `gemini` 分支在 Wave 17 恢复时禁用了 `useNativeChatElapsedSeconds` 计时，并让 `thinkingPreviewEntries` 直接返回空；同时 `isGemini` 分支未渲染 `NativeChatActivityPreview`，也没有活跃工具输出预览。
+  2. Antigravity 的实时标签只复用静态 `nativeChatThinkingLabel` / `statusLabel('working')`，未区分思考、工具执行与等待模型响应阶段。
+  3. `NativeChatWorkingStatus.tsx` 对 Antigravity 运行中仍渲染 `workingFor`（中文「已处理 {{value0}}」）并可独立计秒，与底部星芒活跃行重复表达运行态。
+  4. `nativeChatLiveLine` 只暴露实时思考块，没有把当前仍在运行的工具调用暴露给活跃行；`NativeChatActivityPreview` 在 entries 变空时直接返回 `null`，无法在阶段结束时播放收起过渡。
+- **修复方案**：
+  - `src/shared/native-chat/transcript/row-content/native-chat-live-line.ts`：新增 `selectNativeChatLiveTool`，只在活跃工作回合的尾部工具消息中挑选仍处于 `running`（或工作态下无生命周期）的工具调用，并与同段结果配对为可选 `activeTool`；思考中与停止中不携带活跃工具，避免把已完成工具误报为运行中。
+  - `NativeChatTurnActivityLine.tsx`：Antigravity `gemini` 分支恢复实时秒数（`正在思考` / `正在执行工具` / `等待模型响应` + `· Ns`，停止仍显示停止文案且不计时）；思考流预览改为截取最新最多 3 行（`nativeChatActivityTailLines`），活跃工具时展示工具摘要与最新输出尾部（`nativeChatToolPreviewEntries`）；复用 `NativeChatActivityPreview` 作为紧凑柔灰预览（无逐行星芒、`ps-7` 左缩进对齐）。其他 Agent 的 WorkLog / 思考分支保持原逻辑。
+  - `NativeChatActivityPreview.tsx`：新增 `nativeChatActivityTailLines`（长行按 96 字符分段、取最新尾部）、`nativeChatToolPreviewEntries`（工具动词/目标摘要 + 最新至多 2 行输出尾部，合计至多 3 行）；渲染时保留最后一次非空 entries 直到收起过渡完成，使阶段结束或 entries 清空时仍以既有 340ms 网格/透明度过渡丝滑收起（reduced-motion 立即卸载）。
+  - `NativeChatWorkingStatus.tsx`：Antigravity 运行中（`workedSeconds == null && !pendingLabel`）不再渲染「已处理 Ns」与独立秒表，仅保留机器人头像/名称身份；无身份且无操作按钮时整行返回 `null`；回合真正结束后恢复既有耗时文案；其他 Agent 与非 Antigravity 路径不变。
+  - `src/renderer/src/i18n/locales/zh.json` / `en.json`：新增 `antigravityThinking`（正在思考）、`antigravityRunningTool`（正在执行工具）、`antigravityWaiting`（等待模型响应）三个文案键及英文默认值。
+- **回归测试**：
+  - 更新 `src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx`（21 项通过）：新增 6 项覆盖流式思考显示最新 3 行并随结束后收起、无输出显示等待阶段与实时跳秒、活跃工具显示摘要与最新输出行且完成后回到等待态、运行中不出现「已处理」且结束后显示用时、无身份时隐藏活跃回合栏 / 有机器人身份时仅保留头像名称、转写回合栏与实时行合起来只有底部一个活跃计时。
+  - 更新 `native-chat-history-activity.test.tsx` 与 `native-chat-activity-preview.test.tsx` 的 Antigravity 活跃态断言（不再存在独立活跃 `[data-native-chat-turn-status]` 与「已处理」文案）；定向运行 `antigravity-phase1`、`native-chat-thinking-style`、`native-chat-activity-preview`、`native-chat-history-activity`、`workbench-render-smoke` 共 5 个测试文件 67 项全部通过（其中 smoke 4/4）。
+  - `tc:web` 退出 0；全部改动文件 `oxlint --deny-warnings` 与 `oxfmt --check` 通过；React Compiler 兼容性 ratchet 通过（6657 functions compile）。详见[交付报告](reports/2026-12-21-agy-live-processing-preview-and-phase.md)。
+- **重构注意事项**：
+  - Antigravity 活跃状态必须是唯一计时来源：回合栏在活跃态只保留头像/名称身份，不得再渲染 `workingFor`「已处理 Ns」或独立秒表；只有轮次结束才显示 settled 耗时。
+  - `nativeChatLiveLine` 的 `activeTool` 只能来自当前活跃工作回合尾部仍为 `running`（或无生命周期工作态）的工具调用；已完成调用必须返回 `null`，思考态与停止态不得携带工具，防止「正在执行工具」误报。
+  - Antigravity 分支继续以 `thinkingStyle === 'gemini'` / `useIsAntigravityNativeChat` 隔离，不得改变 Claude / Codex / DeepSeek 的标签、预览与 WorkLog 行为；经典冰蓝气泡、四角星思考块、工具行、文件胶囊、命令卡片与 `BUG-061` 历史步骤计时修复必须保留。
+  - 预览继续复用 `NativeChatActivityPreview` 的 CSS 连续过渡与 reduced-motion 分支，禁止改为步进或降帧动画；新增 entries 结果必须保持纯函数且 memo 稳定，避免每帧新数组导致渲染循环。
+  - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险。

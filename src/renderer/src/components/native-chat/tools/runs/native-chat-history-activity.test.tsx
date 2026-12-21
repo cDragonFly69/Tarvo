@@ -364,6 +364,8 @@ describe('alternating history activity segments', () => {
     expect(states.at(-1)).toBe('live')
     expect(view.container.querySelectorAll('.live-activity-focus')).toHaveLength(0)
     expect(view.container.textContent).not.toContain('已用时 14s')
-    expect(view.container.querySelector('[data-native-chat-turn-status]')).not.toBeNull()
+    // The live line owns the running clock; the bar must not also show "已处理 14s".
+    expect(view.container.querySelector('[data-native-chat-turn-status]')).toBeNull()
+    expect(view.container.textContent).not.toContain('已处理 14s')
   })
 })

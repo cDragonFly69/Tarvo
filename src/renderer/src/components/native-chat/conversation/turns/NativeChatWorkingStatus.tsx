@@ -65,12 +65,12 @@ export function NativeChatWorkingStatus({
   onToggleExpanded?: () => void
   /** Controls at the line's end; the rule under the status spans them too. */
   actions?: ReactNode
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
-  const elapsedSeconds = useNativeChatElapsedSeconds(
-    startedAt,
-    workedSeconds == null && !pendingLabel
-  )
+  const isAntigravity = useIsAntigravityNativeChat()
+  const active = workedSeconds == null && !pendingLabel
+  // Antigravity's live line owns the running clock; its turn bar must not show a second one.
+  const elapsedSeconds = useNativeChatElapsedSeconds(startedAt, active && !isAntigravity)
 
   const { key, duration } = describeNativeChatTurnStatus({
     workedSeconds,
@@ -105,16 +105,21 @@ export function NativeChatWorkingStatus({
         aria-hidden="true"
       />
     ) : null
-  const isAntigravity = useIsAntigravityNativeChat()
-  const active = workedSeconds == null && !pendingLabel
+  const antigravityActive = isAntigravity && active
   const content = isAntigravity ? (
     <>
       {identity}
       {bot?.showName ? (
         <span className="shrink-0 text-chat-foreground-strong">{bot.name}</span>
       ) : null}
-      <span className={cn('shrink-0', active && 'font-medium text-chat-foreground')}>{label}</span>
-      {caret}
+      {antigravityActive ? null : (
+        <>
+          <span className={cn('shrink-0', active && 'font-medium text-chat-foreground')}>
+            {label}
+          </span>
+          {caret}
+        </>
+      )}
     </>
   ) : (
     <>
@@ -132,6 +137,9 @@ export function NativeChatWorkingStatus({
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
     </>
   )
+  if (antigravityActive && !identity && !bot?.showName && !actions) {
+    return null
+  }
   // Built inline, not in a nested function, so the React Compiler memoizes this component.
   const line =
     workedSeconds != null && onToggleExpanded ? (

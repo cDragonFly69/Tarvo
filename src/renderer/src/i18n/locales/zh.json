@@ -21725,6 +21725,9 @@
         "interruptedAfter": "{{value0}} 后中断",
         "failedAfter": "{{value0}} 后失败",
         "toggleDetails": "展开或收起本轮详情",
+        "antigravityThinking": "正在思考",
+        "antigravityRunningTool": "正在执行工具",
+        "antigravityWaiting": "等待模型响应",
         "activity": {
           "draftingResponse": "正在回复",
           "updatingPlan": "正在更新计划",
