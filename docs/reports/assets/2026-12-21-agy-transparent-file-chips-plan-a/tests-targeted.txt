@@ -1,0 +1,150 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <antigravity + markdown + tool run + smoke> --maxWorkers=2 --reporter=verbose
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a
+
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > renders all 12 runtimes simultaneously in one tree with zero cross-contamination 57ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > handles legacy/missing/alias historical sessions without crashing or reviving running calls 15ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > P3 mixed-session isolation, legacy history compatibility, and streaming stability > survives 40 rapid streaming rerenders across native runtimes without React #185 loops 76ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/p3-mixed-history-regression.test.tsx > groups 52 thoughts by turn without changing classic sessions or losing mixed calls 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > shows one shimmering summary header with the latest three preview rows while tools run 32ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > folds thinking into the preview chronology when thoughts precede calls 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > collapses the preview on completion, freezes the settled summary and stops the shimmer 370ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > stops ticking after completion and avoids a bogus 0s duration 11ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > removes the preview immediately when reduced motion is requested 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > unmounts a closing preview immediately when reduced motion turns on 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (claude) 54ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (codex) 18ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps past segments settled with their own durations and only the live tail running (dsh) 11ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (claude) 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (codex) 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > clears the history thinking icon and ignores stale running calls (dsh) 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-history-activity.test.tsx > alternating history activity segments > keeps Antigravity classic history settled without live animations or elapsed duplication 15ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > keeps details open when the reader expanded them during the live run 372ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > non-Antigravity activity summary > reopens the bounded fade-scrolled details when the settled summary is clicked 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > shows the three-row preview while tools run and collapses it on completion 368ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > DeepSeek live preview > aligns DeepSeek thought previews without the sparkle glyph 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders a thinking summary with elapsed time and a live preview 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > renders the DeepSeek thinking line with its live preview and neutral shimmer 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > pure thinking summary > falls back to the compact thinking label without a reasoning summary 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > removes the duplicate turn bar and bottom live line for non-Antigravity 21ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the Stopping notice while a live work run is on screen 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > hides the status bar for a normally completed turn 5ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the cancellation terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the superseded terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > keeps the failure terminal status bar visible 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/native-chat-activity-preview.test.tsx > transcript duplication and Antigravity classic > restores classic Antigravity tool runs and the starry live line 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity to the antigravity runtime 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps antigravity-cli to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > maps agy to the antigravity runtime 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for antigravity-cli 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > normalizes the surface agent attribute for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity 20ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for antigravity-cli 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the ice-blue bubble and classic tools for agy 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity 10ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for antigravity-cli 3ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders verb-first markdown file pills for agy 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > uses the transparent hover-lit file pill in diff cards for antigravity 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > uses the transparent hover-lit file pill in diff cards for antigravity-cli 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > uses the transparent hover-lit file pill in diff cards for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > keeps the Antigravity file pill tokens and markdown pill transparent until hover 0ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for antigravity-cli 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity phase-1 UI and antigravity-cli mapping > renders the four-point thought block with duration and starry live line for agy 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the latest three streaming thought lines and collapses when the phase ends 6ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the waiting phase with a ticking clock when no output has arrived 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > shows the running tool phase and the latest output lines while a tool is active 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > never stacks 已处理 with the live activity line while the turn runs, then shows the settled duration 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > hides the plain active turn bar while Antigravity runs and keeps the bot identity bar text-free 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx > Antigravity live activity preview and phase > renders the Antigravity turn bar with bot identity only and one live clock while running 11ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx > NativeChatToolRun > keeps tool errors in the details (live=true) 47ms
+ ✓ |bun| src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.test.tsx > NativeChatToolRun > keeps tool errors in the details (live=false) 9ms
+541 |     }
+542 |     /**
+543 |      * Triggered when the async task manager aborts.
+544 |      */
+545 |     onAsyncTaskManagerAbort() {
+546 |         const error = new this.#window.DOMException('The operation was aborted.', DOMExceptionNameEnum.abortError);
+                            ^
+AbortError: The operation was aborted.
+      at onAsyncTaskManagerAbort (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js:546:23)
+      at abortAll (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/async-task-manager/AsyncTaskManager.js:292:26)
+      at teardownWindow (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js:1281:22)
+      at teardown (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js:1343:10)
+      at /Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/base.Cof-UHJf.js:188:14
+      at /Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js:415:13
+      at onMessage (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js:413:33)
+
+stderr | unknown test
+[syntax-highlight] failed to load a grammar; code stays plain DOMException [NetworkError]: Failed to execute "fetch()" on "Window" with URL "http://localhost:3000/@fs/Users/dragonfly/Library/pnpm/store/v11/links/@/vscode-oniguruma/2.0.1/fe2c7648fc6fc71365994de55e8c8f0466e22c759c7f2c1906b65979794aa708/node_modules/vscode-oniguruma/release/onig.wasm": The operation was aborted.
+    at onError (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js:540:21)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorEvent (node:_http_client:23:48)
+    at socketErrorListenerInner (node:_http_client:319:42)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorNT (internal:streams/destroy:88:12)
+    at emitErrorCloseNT (internal:streams/destroy:69:14)
+    at processTicksAndRejections (native)
+
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > retains only valid worker destinations through Markdown and passes the exact href on click 26ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for Claude 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for Antigravity 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for DeepSeek 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for Grok 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for custom · gpt-6 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > matches the draft brand for custom 1ms
+ ✓ |bun| src/renderer/src/components/native-chat/WorkerMentionChip.test.tsx > keeps tool-row file targets muted, unboxed, and clickable 2ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > marks workspace file links, including inline code, while leaving web links plain 23ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > keeps antigravity file pills marked as file links without underline 4ms
+ ✓ |bun| src/renderer/src/components/native-chat/markdown/native-chat-markdown-file-links.test.tsx > keeps muted tool file targets distinct from deep-blue markdown links 2ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/feat-agy-transparent-file-chips-plan-a/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 55ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 7ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 5ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 26ms
+
+ Test Files  8 passed (8)
+      Tests  73 passed (73)
+   Start at  16:16:11
+   Duration  10.81s (transform 45%, import 43%, tests 9%, environment 3%, setup 1%)
+
+     Import  |bun| 5670 modules were evaluated 31934 times · 9.03s total, 43% of tracked time
+             ~3.05s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+vitest exit=0

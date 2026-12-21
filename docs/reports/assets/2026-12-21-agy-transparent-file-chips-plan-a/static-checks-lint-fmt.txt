@@ -1,0 +1,8 @@
+$ ./node_modules/.bin/oxlint --deny-warnings <5 changed tsx files>
+oxlint exit=0
+$ ./node_modules/.bin/oxfmt --check <5 changed tsx files + antigravity-chat-tokens.css>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 9ms on 6 files using 14 threads.
+oxfmt exit=0

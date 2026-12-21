@@ -8,7 +8,7 @@ import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/di
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { NativeChatToolFileTarget } from '../lines/NativeChatToolFileTarget'
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
-import { AntigravityFileIcon } from '../../antigravity/AntigravityFileIcon'
+import { AntigravityFilePill } from '../../antigravity/AntigravityFilePill'
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolRowVerb } from '../lines/native-chat-tool-line-label'
@@ -187,15 +187,12 @@ export function NativeChatDiffCard({
                   <span className="shrink-0 text-chat-foreground-faint">→</span>
                 </>
               ) : null}
-              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong">
-                <AntigravityFileIcon filePath={file.path} className="size-3.5" />
-                <NativeChatToolFileTarget
-                  path={file.path}
-                  label={nativeChatEditFileBaseName(file.path)}
-                  className="min-w-0 truncate text-chat-foreground-strong"
-                  openable={file.changeKind !== 'deleted'}
-                />
-              </span>
+              <AntigravityFilePill
+                filePath={file.path}
+                path={file.path}
+                label={nativeChatEditFileBaseName(file.path)}
+                openable={file.changeKind !== 'deleted'}
+              />
             </>
           ) : (
             <>

@@ -8,24 +8,27 @@ export function NativeChatToolFileTarget({
   path,
   label,
   className,
-  openable = true
+  openable = true,
+  tone = 'muted'
 }: {
   path: string
   label: string
   className: string
   /** False when there is nothing left to open, such as a deleted file. */
   openable?: boolean
+  /** Antigravity file pills color the label through the surrounding pill tokens. */
+  tone?: 'muted' | 'inherit'
 }): React.JSX.Element {
   const chatLinkClick = useNativeChatLinkClick()
   const onLinkClick = openable ? chatLinkClick : undefined
+  const toneClass =
+    tone === 'inherit'
+      ? 'bg-transparent text-inherit'
+      : 'bg-transparent text-muted-foreground transition-colors hover:text-foreground group-hover/tool-target:text-foreground'
   if (!onLinkClick) {
     return (
       <>
-        <span
-          className={cn(className, 'bg-transparent text-muted-foreground')}
-          title={path}
-          aria-hidden="true"
-        >
+        <span className={cn(className, toneClass)} title={path} aria-hidden="true">
           {label}
         </span>
         <span className="sr-only">{path}</span>
@@ -41,7 +44,8 @@ export function NativeChatToolFileTarget({
       data-native-chat-file-link
       className={cn(
         className,
-        'cursor-pointer rounded-sm border-0 bg-transparent no-underline text-muted-foreground transition-colors hover:text-foreground group-hover/tool-target:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        toneClass,
+        'cursor-pointer rounded-sm border-0 no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       )}
       title={path}
       aria-label={path}

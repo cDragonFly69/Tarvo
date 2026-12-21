@@ -19,8 +19,9 @@
   --ag-mcp: #8b5cf6;
   --ag-user-surface: #edf2f9;
   --ag-user-border: #d7e1ef;
-  --ag-pill-surface: #eef1f6;
-  --ag-pill-border: #e1e6ef;
+  --ag-pill-foreground: #475569;
+  --ag-pill-hover-foreground: #1e293b;
+  --ag-pill-hover-surface: rgba(15, 23, 42, 0.05);
   --ag-file-ts: #3178c6;
   --ag-file-react: #3b82f6;
   --ag-file-js: #ca8a04;
@@ -56,8 +57,9 @@
   --ag-mcp: #c084fc;
   --ag-user-surface: #1e2636;
   --ag-user-border: #2e3b52;
-  --ag-pill-surface: #1f2532;
-  --ag-pill-border: #2f384a;
+  --ag-pill-foreground: #cbd5e1;
+  --ag-pill-hover-foreground: #f1f5f9;
+  --ag-pill-hover-surface: rgba(255, 255, 255, 0.07);
   --ag-file-ts: #60a5fa;
   --ag-file-react: #60a5fa;
   --ag-file-js: #facc15;
@@ -86,7 +88,7 @@
   )
   .native-chat-markdown
   a:has([data-antigravity-file-pill]) {
-  color: var(--chat-foreground-strong);
+  color: var(--ag-pill-foreground);
   text-decoration: none;
 }
 
@@ -100,15 +102,18 @@
   align-items: center;
   gap: 0.25rem;
   vertical-align: baseline;
-  border: 1px solid var(--chat-inline-code-border);
-  border-radius: var(--radius-sm, 0.375rem);
-  background: var(--chat-inline-code-surface);
-  padding: 0.0625rem 0.375rem 0.0625rem 0.25rem;
+  border: 0;
+  border-radius: calc(var(--radius, 0.625rem) * 0.4);
+  background: transparent;
+  padding: 0.125rem 0.25rem;
+  color: var(--ag-pill-foreground);
+  font-family: var(--chat-code-font-family, var(--font-mono));
+  font-size: var(--text-chat-code, 0.75rem);
   font-weight: 500;
   line-height: 1.35;
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .native-chat-appearance:is(
@@ -117,9 +122,15 @@
   )
   .native-chat-markdown
   a:hover
-  [data-antigravity-file-pill] {
-  border-color: var(--ag-accent-border);
-  background: var(--ag-accent-soft);
+  [data-antigravity-file-pill],
+.native-chat-appearance:is(
+    [data-native-chat-agent='antigravity'],
+    [data-native-chat-agent='antigravity-cli']
+  )
+  .native-chat-markdown
+  [data-antigravity-file-pill]:hover {
+  background: var(--ag-pill-hover-surface);
+  color: var(--ag-pill-hover-foreground);
 }
 
 .native-chat-appearance:is(
@@ -133,6 +144,9 @@
   background: transparent;
   padding: 0;
   color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .native-chat-appearance:is(

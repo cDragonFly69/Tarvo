@@ -13,10 +13,8 @@ import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlig
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
 import { nativeChatToolIconName } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import {
-  AntigravityFileIcon,
-  antigravityToolCategoryColor
-} from '../../antigravity/AntigravityFileIcon'
+import { antigravityToolCategoryColor } from '../../antigravity/AntigravityFileIcon'
+import { AntigravityFilePill } from '../../antigravity/AntigravityFilePill'
 import type { NativeChatToolRunCategory } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 
 const CLASSIC_TARGET_CLASS =
@@ -156,7 +154,7 @@ export function NativeChatClassicToolLine({
           type="button"
           onClick={onToggle}
           className={cn(
-            'group/tool-line flex min-h-7 w-full items-center gap-2 rounded-md px-1 text-left font-sans text-sm hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            'group/tool-line flex min-h-7 w-full items-center gap-1.5 rounded-md px-1 text-left font-sans text-sm hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             hasDetail ? 'cursor-pointer' : 'cursor-default'
           )}
           data-native-chat-tool-line=""
@@ -167,17 +165,11 @@ export function NativeChatClassicToolLine({
           <span className="shrink-0 text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground">
             {label.verb ?? <NativeChatToolName name={name} mcpIdentity={callBlock.mcpIdentity} />}
           </span>
-          <span
-            data-antigravity-file-pill="true"
-            className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong"
-          >
-            <AntigravityFileIcon filePath={label.filePath} className="size-3.5" />
-            <NativeChatToolFileTarget
-              path={label.filePath}
-              label={label.target}
-              className="min-w-0 truncate text-chat-foreground-strong"
-            />
-          </span>
+          <AntigravityFilePill
+            filePath={label.filePath}
+            path={label.filePath}
+            label={label.target}
+          />
           {hasDetail ? (
             <ChevronRight
               className={cn(
