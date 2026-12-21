@@ -22445,6 +22445,8 @@
         "queuedCount_one": "{{count}} kuyrukta",
         "queuedCount_other": "{{count}} kuyrukta"
       },
+      "historyThinking": "Düşünme",
+      "thoughtCount": "{{count}}",
       "thought": "Düşündü",
       "thoughtForDuration": "{{duration}} boyunca düşündü",
       "explicitChatWsl": "Sohbet WSL'de kullanılamıyor. Ajanı bir terminalde açın.",

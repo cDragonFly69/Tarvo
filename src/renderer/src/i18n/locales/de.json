@@ -22178,6 +22178,8 @@
         "couldNotSend": "Senden fehlgeschlagen",
         "retry": "Wiederholen"
       },
+      "historyThinking": "Gedanken",
+      "thoughtCount": "{{count}}",
       "thought": "Gedanke",
       "thoughtForDuration": "{{duration}} nachgedacht",
       "explicitChatWsl": "Chat ist in WSL nicht verfügbar. Den Agenten stattdessen in einem Terminal öffnen.",

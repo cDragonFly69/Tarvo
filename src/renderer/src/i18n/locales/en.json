@@ -23576,6 +23576,8 @@
         "moveUp": "Move up",
         "moveDown": "Move down"
       },
+      "historyThinking": "Thinking",
+      "thoughtCount": "{{count}} thoughts",
       "thought": "Thought",
       "thoughtForDuration": "Thought for {{duration}}",
       "explicitChatWsl": "Chat is not available in WSL. Open the agent in a terminal instead.",

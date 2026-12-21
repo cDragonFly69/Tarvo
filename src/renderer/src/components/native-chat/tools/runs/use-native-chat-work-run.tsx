@@ -1,7 +1,8 @@
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatReasoningBody } from '../../messages/reasoning/NativeChatReasoningDisclosure'
 import { NativeChatReasoningRow } from '../../messages/reasoning/NativeChatReasoningRow'
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, isValidElement, useContext, useMemo } from 'react'
+import type { NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import type {
   NativeChatBlock,
   NativeChatMessage
@@ -55,6 +56,62 @@ function NativeChatWorkRunThought({
       turnIsWorking={liveReasoningId === current.id}
     />
   )
+}
+
+function SettledThoughts({
+  messages
+}: {
+  messages: readonly NativeChatMessage[]
+}): React.JSX.Element | null {
+  const streamed = useContext(NativeChatWorkRunStreamedContext)
+  const segments = useMemo(
+    () =>
+      messages.flatMap((original) => {
+        const message = streamed?.get(original.id) ?? original
+        const markdown = deriveNativeChatRowContent(message.blocks).markdown
+        return markdown.trim() ? [{ message, markdown }] : []
+      }),
+    [messages, streamed]
+  )
+  const first = segments[0]
+  return first ? <NativeChatReasoningRow {...first} history={segments} /> : null
+}
+
+/** Only visible rows separate thoughts once passed calls have been folded away. */
+export function mergeSettledThoughts(rows: NativeChatToolRunRow[]): NativeChatToolRunRow[] {
+  const result: NativeChatToolRunRow[] = []
+  let pending: NativeChatMessage[] = []
+  const flush = (): void => {
+    const first = pending[0]
+    if (!first) {
+      return
+    }
+    const key = `thought:${first.id}`
+    result.push({
+      kind: 'aside',
+      key,
+      focusable: true,
+      element: <SettledThoughts key={key} messages={pending} />
+    })
+    pending = []
+  }
+  for (const row of rows) {
+    if (
+      row.kind === 'aside' &&
+      row.element.type === NativeChatWorkRunThought &&
+      isValidElement<React.ComponentProps<typeof NativeChatWorkRunThought>>(row.element)
+    ) {
+      const { message, liveReasoningId } = row.element.props
+      if (message.id !== liveReasoningId) {
+        pending.push(message)
+        continue
+      }
+    }
+    flush()
+    result.push(row)
+  }
+  flush()
+  return result
 }
 
 /** Members that differ from the run as laid out; null when none do. */

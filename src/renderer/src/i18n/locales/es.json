@@ -21436,6 +21436,8 @@
         "couldNotSend": "No se pudo enviar",
         "retry": "Reintentar"
       },
+      "historyThinking": "Razonamiento",
+      "thoughtCount": "{{count}}",
       "thought": "Pensó",
       "thoughtForDuration": "Pensó durante {{duration}}",
       "receipt": {

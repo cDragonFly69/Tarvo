@@ -22053,6 +22053,8 @@
         "couldNotSend": "無法傳送",
         "retry": "重試"
       },
+      "historyThinking": "思考過程",
+      "thoughtCount": "{{count}} 段",
       "thought": "已思考",
       "thoughtForDuration": "思考了 {{duration}}",
       "explicitChatWsl": "無法在 WSL 中使用聊天功能。請改在終端機中開啟代理程式。",

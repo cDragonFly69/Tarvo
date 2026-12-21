@@ -13,6 +13,7 @@ import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
+import { mergeSettledThoughts } from './use-native-chat-work-run'
 
 const MIN_PASSED_ROWS_TO_COLLAPSE = 4
 
@@ -80,6 +81,7 @@ export function NativeChatToolRunMemberList({
       collapsedPassedCount: passedRows.length
     }
   }, [classic, revealedDiff, rows, showPassedRows])
+  const groupedRows = useMemo(() => mergeSettledThoughts(visibleRows), [visibleRows])
 
   const renderRow = useCallback(
     (row: NativeChatToolRunRow): React.ReactNode => {
@@ -131,7 +133,7 @@ export function NativeChatToolRunMemberList({
   return (
     <>
       <NativeChatToolRunMembers
-        rows={visibleRows}
+        rows={groupedRows}
         renderRow={renderRow}
         measurementKey={disclosureId}
         revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
