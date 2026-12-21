@@ -12,11 +12,10 @@ import {
   type SubsessionUsageSummary
 } from './subsession-closed-model'
 
-const USAGE_HISTORY_PAGES = 6
-
 async function readSubsessionTokenUsage(
   target: RuntimeClientTarget,
-  sessionId: string
+  sessionId: string,
+  signal: AbortSignal
 ): Promise<SubsessionUsageSummary | null> {
   const usages: AgentSessionTokenUsage[] = []
   const seen = new Set<string>()
@@ -24,7 +23,7 @@ async function readSubsessionTokenUsage(
     | NonNullable<Extract<AgentSessionHistoryResult, { ok: true }>['page']['window']['oldest']>
     | undefined
   let direction: 'tail' | 'before' = 'tail'
-  for (let page = 0; page < USAGE_HISTORY_PAGES; page += 1) {
+  while (!signal.aborted) {
     const result = await callStructuredAgentSession<AgentSessionHistoryResult>(
       target,
       'agentSession.history',
@@ -47,8 +46,15 @@ async function readSubsessionTokenUsage(
       usages.push(item.body.tokenUsage.tokens)
     }
     const oldest = history.window?.oldest ?? null
-    if (!history.hasOlder || !oldest) {
+    if (!history.hasOlder) {
       break
+    }
+    if (
+      !oldest ||
+      (cursor && (cursor.epoch !== oldest.epoch || oldest.sequence >= cursor.sequence))
+    ) {
+      console.warn('Incomplete subsession usage history')
+      return null
     }
     cursor = oldest
     direction = 'before'
@@ -67,21 +73,22 @@ export function useSubsessionClosedUsage(
       setUsage(null)
       return
     }
-    let cancelled = false
+    const controller = new AbortController()
     setUsage(null)
-    void readSubsessionTokenUsage(target, sessionId)
+    void readSubsessionTokenUsage(target, sessionId, controller.signal)
       .then((next) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setUsage(next)
         }
       })
-      .catch(() => {
-        if (!cancelled) {
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.warn('Could not read subsession usage', error)
           setUsage(null)
         }
       })
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [enabled, sessionId, target])
   return usage

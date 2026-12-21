@@ -43,9 +43,11 @@ import {
 
 function BotSubsessionClosedOverlayForBot({
   bot,
+  withoutLayout,
   worktreeId
 }: {
   bot: Bot
+  withoutLayout: boolean
   worktreeId: string
 }): React.JSX.Element | null {
   const dispatches = useBotDispatches(bot)
@@ -55,36 +57,36 @@ function BotSubsessionClosedOverlayForBot({
   const sleptAtByPaneKey = useAppStore((state) => selectSubsessionSleptAt(state))
   const worktree = useAppStore((state) => findWorktreeById(state, worktreeId))
   const origin = useBotSubsessionReturnOrigin(worktreeId)
-  const entry = useMemo(
-    () => findSubsessionDispatchEntry(dispatches, worktreeId),
-    [dispatches, worktreeId]
-  )
   const activeTab = useMemo(
     () => activeSubsessionTab(tabs, groups, activeGroupId),
     [activeGroupId, groups, tabs]
   )
+  const activeSessionId = activeTab?.contentType === 'agent-session' ? activeTab.entityId : null
+  const entry = useMemo(
+    () => findSubsessionDispatchEntry(dispatches, worktreeId, activeSessionId),
+    [dispatches, worktreeId, activeSessionId]
+  )
   const worker = entry?.worker?.worker ?? null
   const outcome = subsessionClosedOutcomeOfEntry(entry)
-  const sessionId =
-    worker?.chatSessionId ??
-    entry?.sessionId ??
-    (activeTab?.contentType === 'agent-session' ? activeTab.entityId : null)
+  const sessionId = worker?.chatSessionId ?? null
   const reopenedKey = subsessionClosedKey(worktreeId, entry?.dispatchId ?? entry?.id, sessionId)
   const reopened = useSyncExternalStore(
     subscribeSubsessionReopened,
     () => isSubsessionReopened(reopenedKey),
     () => isSubsessionReopened(reopenedKey)
   )
-  const visible = subsessionShowsClosedPage({
-    outcome,
-    activeTab,
-    sleptAtByPaneKey,
-    reopened
-  })
+  const visible =
+    (activeTab !== null || tabs.length === 0) &&
+    subsessionShowsClosedPage({
+      outcome,
+      activeTab,
+      sleptAtByPaneKey,
+      reopened
+    })
   const taskTitle =
-    origin?.title?.trim() ||
     worker?.title?.trim() ||
     entry?.title?.trim() ||
+    origin?.title?.trim() ||
     worktree?.displayName?.trim() ||
     worktree?.branch?.trim() ||
     bot.name
@@ -150,59 +152,73 @@ function BotSubsessionClosedOverlayForBot({
     clearSubsessionReopened(reopenedKey)
     if (activeTab) {
       useAppStore.getState().closeUnifiedTab(activeTab.id)
-      return
+      if (tabs.length > 1) {
+        return
+      }
     }
     handleReturn()
   }
   if (!visible || !entry || !outcome) {
     return null
   }
-  if (!activeGroupId) {
-    return null
-  }
-  return (
+  const page = (
+    <BotSubsessionClosedPage
+      bot={bot}
+      origin={origin}
+      outcome={outcome}
+      taskTitle={taskTitle}
+      executorLabel={executorLabel}
+      workspaceLabel={workspaceLabel}
+      elapsedLabel={elapsedLabel}
+      commitSha={commitSha}
+      usage={usage}
+      onReturn={handleReturn}
+      onReopen={handleReopen}
+      onCloseTab={handleCloseTab}
+      {...(handleDetail ? { onDetail: handleDetail } : {})}
+    />
+  )
+  return activeGroupId && !withoutLayout ? (
     <RetainedPaneHost groupId={activeGroupId} isVisible data-bot-subsession-closed-host="">
-      <BotSubsessionClosedPage
-        bot={bot}
-        origin={origin}
-        outcome={outcome}
-        taskTitle={taskTitle}
-        executorLabel={executorLabel}
-        workspaceLabel={workspaceLabel}
-        elapsedLabel={elapsedLabel}
-        commitSha={commitSha}
-        usage={usage}
-        onReturn={handleReturn}
-        onReopen={handleReopen}
-        onCloseTab={handleCloseTab}
-        {...(handleDetail ? { onDetail: handleDetail } : {})}
-      />
+      {page}
     </RetainedPaneHost>
+  ) : (
+    <div className="absolute inset-0">{page}</div>
   )
 }
 
 /** Covers a closed subsession's empty or slept chat pane body with its closed-state page. */
 export function BotSubsessionClosedOverlay({
   worktreeId,
+  withoutLayout = false,
   isWorktreeActive
 }: {
   worktreeId: string
+  withoutLayout?: boolean
   isWorktreeActive: boolean
 }): React.JSX.Element | null {
   if (!isWorktreeActive) {
     return null
   }
-  return <BotSubsessionClosedOverlayContent worktreeId={worktreeId} />
+  return <BotSubsessionClosedOverlayContent worktreeId={worktreeId} withoutLayout={withoutLayout} />
 }
 
 function BotSubsessionClosedOverlayContent({
+  withoutLayout,
   worktreeId
 }: {
+  withoutLayout: boolean
   worktreeId: string
 }): React.JSX.Element | null {
   const bot = useOwningBotForSubsession(worktreeId)
   if (!bot) {
     return null
   }
-  return <BotSubsessionClosedOverlayForBot bot={bot} worktreeId={worktreeId} />
+  return (
+    <BotSubsessionClosedOverlayForBot
+      bot={bot}
+      worktreeId={worktreeId}
+      withoutLayout={withoutLayout}
+    />
+  )
 }

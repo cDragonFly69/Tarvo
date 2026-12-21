@@ -140,21 +140,28 @@ export function subsessionClosedOutcomeOfEntry(
 
 export function findSubsessionDispatchEntry(
   dispatches: GroupedBotDispatches,
-  worktreeId: string
+  worktreeId: string,
+  sessionId?: string | null
 ): BotDispatchEntry | null {
-  let fallback: BotDispatchEntry | null = null
+  let latest: BotDispatchEntry | null = null
   for (const list of [dispatches.active, dispatches.completed]) {
     for (const entry of list) {
-      if (entry.worktreeId !== worktreeId) {
+      // entry.sessionId is the workspace's first chat, not necessarily this dispatch's.
+      if (
+        entry.worktreeId !== worktreeId ||
+        (sessionId && entry.worker?.worker?.chatSessionId !== sessionId)
+      ) {
         continue
       }
-      if (subsessionClosedOutcomeOfEntry(entry)) {
-        return entry
+      if (
+        !latest ||
+        (entry.startedAt ?? entry.updatedAt) > (latest.startedAt ?? latest.updatedAt)
+      ) {
+        latest = entry
       }
-      fallback ??= entry
     }
   }
-  return fallback
+  return latest
 }
 
 export function formatSubsessionExecutorLabel(input: {

@@ -1,6 +1,7 @@
 import EditorAutosaveController from '../../editor/autosave/EditorAutosaveController'
 import { useAnyBrowserGuestNeedsPaint } from '../../browser-pane/host-guest/retention/browser-guest-paint-retention'
 import { TerminalTitlebarTabs } from './TerminalTitlebarTabs'
+import { BotSubsessionClosedOverlay } from '../../bots/dispatches/BotSubsessionClosedOverlay'
 import { TerminalSplitWorkspaceSurfaces } from './TerminalSplitWorkspaceSurfaces'
 import { TerminalLegacyWorkspaceSurface } from './TerminalLegacyWorkspaceSurface'
 import { TerminalWorkspaceDialogs } from './TerminalWorkspaceDialogs'
@@ -31,6 +32,15 @@ export function TerminalSurface({
       <TerminalTitlebarTabs controller={controller} />
       <TerminalSplitWorkspaceSurfaces controller={controller} />
       <TerminalLegacyWorkspaceSurface controller={controller} />
+      {renderedActiveWorktreeId &&
+      !controller.effectiveActiveLayout &&
+      controller.activeView === 'terminal' ? (
+        <BotSubsessionClosedOverlay
+          worktreeId={renderedActiveWorktreeId}
+          isWorktreeActive
+          withoutLayout
+        />
+      ) : null}
       <RemoteServerOutageCards />
       <WslHostStoppedWorkspaceNotice worktreeId={renderedActiveWorktreeId} />
       <TerminalWorkspaceDialogs controller={controller} />
