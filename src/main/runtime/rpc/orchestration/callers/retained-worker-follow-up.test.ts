@@ -7,6 +7,13 @@ import { testTavroSessionId } from '../../../../../shared/agent-session/identity
 import { dispatchReportMailbox } from '../../../orchestration/workers/reports/dispatch-report-mailbox'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { observeWorkerWorking } from '../../../orchestration/workers/turn-stops/worker-working-observation'
+import { reportWorkerStopsAcrossRestart } from '../../../orchestration/workers/turn-stops/restart-worker-stop-report'
+import { reportChatWorkerProviderDeath } from '../../../orchestration/workers/turn-stops/chat-worker-provider-death'
+import { structuredAgentSessionStatusSummary } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-status-summary'
+import { agentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { projectStructuredAgentSessionStatusState } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { structuredAgentSessionAgentStatus } from '../../../../../shared/agent-session/view/structured-agent-session-agent-status'
+import { countRunningBotWorkers } from '../../../../../shared/bots/bot-sidebar-workspaces'
 import { TavroRuntimeService } from '../../../tavro-runtime'
 import {
   mintStructuredWorkerHandle,
@@ -213,6 +220,118 @@ describe('follow-up custody for a closed retained worker chat', () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
+
+  it('removes a dead provider’s stale working journal from the bot workspace count', () => {
+    const record = agentSessionConversationView(
+      sessionRecord(SESSION_Y, {
+        lease: {
+          claimStatus: 'released',
+          ownerProcess: null,
+          reservedSpawnToken: null,
+          deathEvidence: {
+            kind: 'exit-observed',
+            observedAt: 42,
+            detail: 'unknown model',
+            ownerFence: 7
+          }
+        }
+      })
+    )
+    const state = projectStructuredAgentSessionStatusState([])
+    const summary = structuredAgentSessionStatusSummary({
+      sessionId: SESSION_Y,
+      session: { params: record },
+      record,
+      lastActivityAt: 42,
+      state: { ...state, summary: { ...state.summary, status: 'working' } },
+      stopping: false,
+      childWork: {},
+      namingFailure: undefined,
+      now: Date.now
+    })
+    const { state: activity } = structuredAgentSessionAgentStatus({
+      ...summary,
+      status: summary.status!
+    })
+    expect(activity).toBe('done')
+    expect(countRunningBotWorkers(false, [activity === 'working' ? 'working' : 'done'])).toBe(0)
+  })
+
+  it.each(['restart', 'cut', 'providerRejected', 'live', 'kept', 'resuming', 'stale exit'])(
+    'accounts for an unreported chat after %s',
+    async (scenario) => {
+      const receipt = resultOf(await send())
+      const id = String(receipt.dispatchId)
+      const db = h.db
+      const resource = db.getWorkerTerminalResourceByOwner(id)!
+      const reportDeps = { getDb: () => db, isWaitingForMail: () => false, notify: () => {} }
+      Object.assign(hostRef.current!, {
+        reads: { agentStarting: () => scenario === 'resuming' },
+        readStatusSummary: () => undefined,
+        hasSession: () => true
+      })
+      h.records.set(
+        SESSION_Y,
+        sessionRecord(SESSION_Y, {
+          lease:
+            scenario === 'live'
+              ? { claimStatus: 'live' }
+              : {
+                  claimStatus: 'released',
+                  ownerProcess: null,
+                  reservedSpawnToken: null,
+                  deathEvidence: {
+                    kind: 'exit-observed',
+                    observedAt: 42,
+                    detail: 'unknown model',
+                    ownerFence: 7
+                  }
+                }
+        })
+      )
+      const list = () => db.listWorkerTerminalResources({ dispatchIds: [id] })[0]?.terminalState
+      expect(list()).toBe('active')
+      if (scenario === 'kept') {
+        db.keepWorkerTerminalOpen(resource.pane_key!)
+      }
+      if (scenario === 'providerRejected' || scenario === 'stale exit') {
+        reportChatWorkerProviderDeath(
+          {
+            sessionId: SESSION_Y,
+            fence: scenario === 'stale exit' ? 6 : 7,
+            reason: 'unknown model',
+            requestReported: true
+          },
+          reportDeps
+        )
+      } else {
+        await reportWorkerStopsAcrossRestart({
+          db,
+          reportDeps,
+          reportRestingPane: async () => {},
+          reportUnconfirmedStart: async () => {},
+          chats: {
+            cutByLastRun: new Set(scenario === 'cut' ? [SESSION_Y] : []),
+            lineageRoot: (id) => id,
+            open: async () => null,
+            lastOutput: () => undefined,
+            offeredCuts: async () => new Map(),
+            cutOf: async () => ({ cause: 'crash', turnId: 'turn-1' })
+          }
+        })
+      }
+      if (scenario === 'restart' || scenario === 'cut' || scenario === 'providerRejected') {
+        expect(list()).toBe('reclaimable')
+        expect(db.getWorkerDispatch(id)?.state).toBe('failed')
+        expect(db.countWorkerTerminalInventory({ terminalState: 'active' }).total).toBe(0)
+        owner = db.getDispatchContextById(id)!
+        expect(resultOf(await send())).toMatchObject({ followUpOf: id })
+      } else {
+        expect(list()).toBe(scenario === 'kept' ? 'retained' : 'active')
+        expect(db.getWorkerDispatch(id)?.state).toBe('ready')
+      }
+    }
+  )
 
   it('moves the only owned row before publishing or delivering the same saved conversation', async () => {
     const resource = h.db.getWorkerTerminalResourceByOwner(owner.id)

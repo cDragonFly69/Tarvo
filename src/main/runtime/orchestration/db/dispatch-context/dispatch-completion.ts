@@ -111,7 +111,12 @@ export function failDispatch(
   this: OrchestrationDb,
   ctxId: string,
   error: string,
-  options: { workerProcessExited?: boolean; terminationReason?: string; workerStage?: string } = {}
+  options: {
+    workerProcessExited?: boolean
+    terminationReason?: string
+    workerStage?: string
+    expectedOwnedWorker?: { handle: string; incarnation: string }
+  } = {}
 ): DispatchContextRow | undefined {
   // Reserve the WAL writer before reading to prevent SQLITE_BUSY_SNAPSHOT.
   const transaction = beginLifecycleWriteTransaction(this.db, FAIL_DISPATCH_SAVEPOINT)
@@ -120,7 +125,19 @@ export function failDispatch(
       | DispatchContextRow
       | undefined
     const workerBefore = this.getWorkerDispatch(ctxId)
-    if (!before || !['pending', 'dispatched'].includes(before.status)) {
+    // A concurrent Keep open, transfer or stop wins over automatic exit settlement.
+    const expected = options.expectedOwnedWorker
+    const resource = expected && this.getWorkerTerminalResourceByOwner(ctxId)
+    const ownershipChanged =
+      expected &&
+      (workerBefore?.state !== 'ready' ||
+        before?.assignee_handle !== expected.handle ||
+        before.process_incarnation !== expected.incarnation ||
+        resource?.ownership_state !== 'owned' ||
+        resource.release_state !== 'not_requested' ||
+        resource.terminal_handle !== expected.handle ||
+        resource.process_incarnation !== expected.incarnation)
+    if (!before || !['pending', 'dispatched'].includes(before.status) || ownershipChanged) {
       const worker = workerBefore
       if (
         before &&
@@ -135,7 +152,7 @@ export function failDispatch(
         )
       }
       commitLifecycleWriteTransaction(this.db, transaction)
-      return before
+      return ownershipChanged ? undefined : before
     }
     if (
       !options.workerProcessExited &&

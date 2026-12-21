@@ -18,8 +18,9 @@ export type StructuredAgentSessionRequestFailure = {
   read: () => Promise<AgentJournalSnapshot | null>
 }
 
-/** A provider that died on its own while no request of it was running or failed. */
+/** A settled provider death. A failed request may already have notified the coordinator. */
 export type StructuredAgentSessionIdleDeath = {
+  requestReported?: boolean
   sessionId: string
   fence: number
   reason: string | null
@@ -28,7 +29,7 @@ export type StructuredAgentSessionIdleDeath = {
 type Death = {
   ended: NonNullable<StructuredAgentSessionHostSession['lastEndedChild']>
   /** A request failure carries this death to its readers. */
-  reported: boolean
+  reported?: Promise<void>
   /** The running-turn read, which may forward that failure. */
   running: Promise<void>
 }
@@ -48,7 +49,7 @@ export class StructuredAgentSessionRequestFailures {
   constructor(
     private readonly deps: {
       sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
-      onFailure: (failure: StructuredAgentSessionRequestFailure) => void
+      onFailure: (failure: StructuredAgentSessionRequestFailure) => void | Promise<void>
       onIdleDeath?: (death: StructuredAgentSessionIdleDeath) => void
       capturePendingOutput?: StructuredAgentSessionAdapter['capturePendingOutput']
       wordsContext?: (
@@ -133,7 +134,7 @@ export class StructuredAgentSessionRequestFailures {
       .catch((error) => this.deps.onError?.(error))
     // A failed start is reported by whoever started it.
     if (!ended.duringStartup) {
-      source.death = { ended, reported: false, running }
+      source.death = { ended, running }
     }
     await running
     if (options.settled) {
@@ -150,10 +151,15 @@ export class StructuredAgentSessionRequestFailures {
     if (!death || death.ended !== ended) {
       return
     }
-    source.death = undefined
     await death.running
-    if (!death.reported && this.current(sessionId, source)) {
+    if (source.death !== death) {
+      return
+    }
+    source.death = undefined
+    await death.reported
+    if (this.current(sessionId, source)) {
       this.deps.onIdleDeath?.({
+        ...(death.reported ? { requestReported: true } : {}),
         sessionId,
         fence: death.ended.fence,
         reason: death.ended.reason
@@ -193,9 +199,6 @@ export class StructuredAgentSessionRequestFailures {
       return
     }
     source.counted.add(key)
-    if (source.death && request.fence === source.death.ended.fence) {
-      source.death.reported = true
-    }
     const outcome = request.outcome
     const { journal } = source
     const child = this.deps.sessions.get(sessionId)?.child
@@ -203,7 +206,7 @@ export class StructuredAgentSessionRequestFailures {
     const clientMessageId = request.clientMessageId
     const death = outcome === 'interruption' && ended ? { ...ended } : undefined
     const words = death ? this.deps.wordsContext?.(sessionId) : undefined
-    this.deps.onFailure({
+    const report = this.deps.onFailure({
       sessionId,
       agent: journal.identity.agent,
       kind: request.kind,
@@ -231,5 +234,8 @@ export class StructuredAgentSessionRequestFailures {
           return this.current(sessionId, source) ? snapshot : null
         })
     })
+    if (source.death && request.fence === source.death.ended.fence) {
+      source.death.reported = Promise.resolve(report)
+    }
   }
 }
