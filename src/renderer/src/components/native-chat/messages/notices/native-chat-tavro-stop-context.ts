@@ -10,6 +10,8 @@ export type NativeChatTavroStopView = {
   continueAvailable: boolean
   offeredTurnItemId: string | null
   continueNow: () => void
+  /** Resend the last user prompt to retry a failed response. */
+  retryLastTurn?: () => void
   usageLimitTurnItemId: string | null
   usageLimitAutoContinue?: NativeChatUsageLimitAutoContinueState | null
   /** Settled: this host can't auto-continue by this machine's setting, so offer no control for it. */

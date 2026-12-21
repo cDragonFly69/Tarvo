@@ -17,6 +17,7 @@ import type {
 import type { AgentSessionTokenUsage } from '../agent-session/conversation-context/agent-session-context-usage'
 import type { AgentSessionTavroStop } from '../agent-session/lifecycle/stopping/agent-session-tavro-stop'
 import type { AgentSessionFailureFact } from '../agent-session/failures/agent-session-failure'
+import type { NativeChatProviderRetrySummary } from './native-chat-provider-retry'
 import type {
   AgentJournalMessageSendMode,
   AgentJournalMessageState,
@@ -76,6 +77,8 @@ export type NativeChatTextBlock = {
   }
   /** On a status line that reports a failure: what failed, typed. */
   failure?: AgentSessionFailureFact
+  /** On a failure row: retries collapsed from the transient rows that preceded it. */
+  providerRetry?: NativeChatProviderRetrySummary
   /** On the line about a reply Tavro's own stop cut off: why, and the turn it cut. */
   tavroStop?: AgentSessionTavroStop & { turnItemId?: string }
   /** On the "Forked from" divider: the source chat it links to. */

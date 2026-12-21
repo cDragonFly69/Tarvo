@@ -1,5 +1,5 @@
 import { useNativeChatUsageLimitAutoContinue } from '@/components/native-chat/usage/use-native-chat-usage-limit-auto-continue'
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -55,6 +55,7 @@ import type { NativeChatStructuredComposerTransport } from '@/components/native-
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import { retryLastUserPrompt } from '../messages/notices/native-chat-retry-prompt'
 
 export type NativeChatInterruptedContinuation = {
   /** Host identity and continuation availability for the cut’s transcript row. */
@@ -218,6 +219,14 @@ export function useNativeChatInterruptedContinuation(input: {
     })
   }, [offered, target, sessionId, reportComposerError])
   const remoteHost = target.kind === 'environment'
+  const retryLatest = useRef({ messages: input.messages, transport: input.transport })
+  useLayoutEffect(() => {
+    retryLatest.current = { messages: input.messages, transport: input.transport }
+  }, [input.messages, input.transport])
+  const retryLastTurn = useCallback(() => {
+    const { messages, transport } = retryLatest.current
+    retryLastUserPrompt(messages, transport)
+  }, [])
   const view = useMemo(
     () => ({
       hostLabel,
@@ -226,6 +235,7 @@ export function useNativeChatInterruptedContinuation(input: {
       continueAvailable,
       offeredTurnItemId: offered,
       continueNow,
+      retryLastTurn,
       usageLimitTurnItemId,
       usageLimitAutoContinue,
       usageLimitAutoContinueUnavailable,
@@ -247,6 +257,7 @@ export function useNativeChatInterruptedContinuation(input: {
       continueAvailable,
       offered,
       continueNow,
+      retryLastTurn,
       usageLimitTurnItemId,
       usageLimitAutoContinue,
       usageLimitAutoContinueUnavailable,

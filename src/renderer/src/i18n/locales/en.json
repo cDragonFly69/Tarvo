@@ -22598,6 +22598,32 @@
         "usageReserveHeadline": "{{agent}} quota protection active (≤ 1% left)",
         "usageReserveSubtext": "Resume after reset or switch accounts"
       },
+      "providerFailure": {
+        "defaultProvider": "Provider",
+        "quota": "{{provider}} is out of quota and couldn't finish this response.",
+        "rateLimit": "{{provider}} was rate-limited and couldn't continue right now.",
+        "auth": "{{provider}}'s sign-in has expired. Sign in again.",
+        "network": "{{provider}}'s network connection dropped before this response finished.",
+        "unknown": "{{provider}} couldn't finish this response.",
+        "remainingQuota": "Remaining quota {{amount}}",
+        "retriedCount": "Retried automatically {{count}} times",
+        "switchAccountOrModel": "Switch account / model",
+        "retry": "Retry",
+        "viewDetails": "View technical details",
+        "viewDetailsWithStatus": "View technical details (HTTP {{status}})",
+        "copyDiagnostics": "Copy diagnostics",
+        "copied": "Copied",
+        "requestId": "Request ID",
+        "retryLog": "Retry log",
+        "retryAttemptOf": "Attempt {{attempt}}/{{maxRetries}}",
+        "retryAttempt": "Attempt {{attempt}}",
+        "retryAttemptNumber": "Attempt {{count}}"
+      },
+      "retryNotice": {
+        "reconnecting": "Reconnecting to {{provider}}…",
+        "reconnectingAttempt": "Reconnecting to {{provider}} (attempt {{attempt}}/{{maxRetries}})…",
+        "reconnectingAttemptNoMax": "Reconnecting to {{provider}} (attempt {{attempt}})…"
+      },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
         "notDoneSend": "Your message was not sent.",
