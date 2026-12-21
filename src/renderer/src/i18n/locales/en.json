@@ -3501,7 +3501,10 @@
       "064bd07810": "Go back",
       "ce37cf5279": "Toggle sidebar ({{value0}})",
       "e4b9e7dff7": "Toggle sidebar",
-      "pluginCommandFailed": "Could not run the plugin command."
+      "pluginCommandFailed": "Could not run the plugin command.",
+      "appBundleUpdated": "Tavro app files were updated on disk. Restart to load the new version cleanly.",
+      "appBundleUpdatedRestart": "Restart now",
+      "appBundleUpdatedDismiss": "Dismiss"
     },
     "web": {
       "WebConnect": {

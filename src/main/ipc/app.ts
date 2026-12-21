@@ -43,6 +43,7 @@ import {
 import { getWindowsAdministratorStatus } from '../windows/windows-administrator-status'
 import { getMacosUpgradeSupport } from '../macos-update-requirement/macos-upgrade-support'
 import { resolveWslMappedDrivePath } from '../wsl/filesystem/wsl-mapped-drive-share'
+import { APP_ASAR_RELAUNCH_CHANNEL } from '../app-bundle/app-asar-integrity'
 
 type RegisterAppHandlersOptions = {
   rendererCheckpoint: RendererShutdownCheckpointService
@@ -199,6 +200,16 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     if (window && typeof suppressed === 'boolean') {
       setWindowMaterialSuppressed(window, suppressed)
     }
+  })
+
+  ipcMain.handle(APP_ASAR_RELAUNCH_CHANNEL, async () => {
+    await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
+    await runBeforeRelaunchCleanup(options.onBeforeRelaunchExit)
+    setTimeout(() => {
+      destroySystemTray()
+      relaunchApp('renderer-request')
+      app.exit(0)
+    }, 150)
   })
 
   ipcMain.handle('app:relaunch', async () => {

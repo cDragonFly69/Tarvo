@@ -63,6 +63,7 @@ import { setBackgroundWindowOpener } from './window/activation/background-window
 import { installFatalSignalListenerGuard } from './crash-reporting/fatal-signal-listener-guard'
 import { installStdioWriteErrorSink } from './startup/process-failure/main-process-error-guards'
 import { installWorkerThreadDiagnostics } from './worker-threads/worker-thread-diagnostics'
+import { installAppAsarIntegrityGuard } from './app-bundle/app-asar-integrity'
 
 // Before anything spawns, so no daemon, PTY or agent inherits it outside e2e.
 dropE2eSpawnLogOutsideE2e()
@@ -208,6 +209,9 @@ if (preflightReady) {
   state.osOpenedDocuments.capture(process.argv)
   registerMainProcessIpcHandlers()
   installMainProcessQuitHandlers()
+  if (app.isPackaged) {
+    installAppAsarIntegrityGuard({ getWindow: () => state.mainWindow ?? null })
+  }
   void app.whenReady().then(async () => {
     try {
       await wslHostsGateReady

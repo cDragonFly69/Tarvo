@@ -24,6 +24,7 @@ import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
 import type { AppChromeLayout } from './chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
+import { AppBundleUpdatedBanner } from './AppBundleUpdatedBanner'
 
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
@@ -282,6 +283,7 @@ export function AppWorkspaceShell(props: {
                 className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
                 data-workspace-shell-content=""
               >
+                <AppBundleUpdatedBanner />
                 {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
                 {layout.stackedSidebarOpen ? (
                   <div className="titlebar">{titlebarMainStrip}</div>
