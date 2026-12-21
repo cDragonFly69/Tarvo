@@ -1,4 +1,5 @@
 import { PANEL_DESIGN_TOKEN_ALLOWLIST } from '../../plugins/frames/plugin-panel-design-tokens'
+import { nativeChatVisualBootstrapScript } from './native-chat-visual-bootstrap'
 
 /** Shared Electron-free sandbox document. Parse CSP before visual markup so later HTML cannot loosen it.
  * Allow pinned-CDN scripts/styles/fonts/images only; block fetch/sockets/frames/forms. Allowed-CDN requests can still carry data: disclosed accepted risk, not a no-egress guarantee. */
@@ -49,12 +50,58 @@ export const NATIVE_CHAT_VISUAL_THEME_TYPE = 'tavro-visual-theme'
 export const NATIVE_CHAT_VISUAL_PING_TYPE = 'tavro-visual-ping'
 export const NATIVE_CHAT_VISUAL_PONG_TYPE = 'tavro-visual-pong'
 export const NATIVE_CHAT_VISUAL_READER_SCROLL_TYPE = 'tavro-visual-reader-scroll'
+export const NATIVE_CHAT_VISUAL_OPEN_IMAGE_TYPE = 'tavro-visual-open-image'
 /** Visuals' own wait for an answer: at 1 s, a busy visual in WebKit answered too late. */
 export const NATIVE_CHAT_VISUAL_PONG_TIMEOUT_MS = 5_000
 
 export const NATIVE_CHAT_VISUAL_MIN_HEIGHT = 80
 export const NATIVE_CHAT_VISUAL_MAX_HEIGHT = 2000
 const MAX_LINK_LENGTH = 2048
+/** Large enough for generated base64 screenshots while bounding renderer memory. */
+export const NATIVE_CHAT_VISUAL_IMAGE_SRC_MAX_LENGTH = 16 * 1024 * 1024
+const IMAGE_DATA_URL_PATTERN = /^data:image\/([a-z0-9.+-]+)((?:;[a-z0-9=+._-]+)*),(.+)$/i
+const ALLOWED_IMAGE_SUBTYPES = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg+xml']
+
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code < 32 || code === 127) {
+      return true
+    }
+  }
+  return false
+}
+
+/** Accept only data:image or pinned-CDN https sources; anything else never reaches the host lightbox. */
+export function isNativeChatVisualImageSrc(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0) {
+    return false
+  }
+  const src = value.trim()
+  if (src.length === 0 || src.length > NATIVE_CHAT_VISUAL_IMAGE_SRC_MAX_LENGTH) {
+    return false
+  }
+  if (hasControlCharacter(src)) {
+    return false
+  }
+  if (/^data:/i.test(src)) {
+    const match = IMAGE_DATA_URL_PATTERN.exec(src)
+    return (
+      match !== null &&
+      ALLOWED_IMAGE_SUBTYPES.includes((match[1] ?? '').toLowerCase()) &&
+      (match[3] ?? '').length > 0
+    )
+  }
+  try {
+    const parsed = new URL(src)
+    return (
+      parsed.protocol === 'https:' &&
+      (NATIVE_CHAT_VISUAL_CDN_ORIGINS as readonly string[]).includes(parsed.origin)
+    )
+  } catch {
+    return false
+  }
+}
 
 /** Theme variables a visual may style against: the plugin panel set plus the chart series. */
 export const NATIVE_CHAT_VISUAL_THEME_TOKENS = [
@@ -113,105 +160,6 @@ export function nativeChatVisualGuestTheme(
   }
 }
 
-function bootstrapScript(channel: string): string {
-  const constants = JSON.stringify({
-    channel,
-    size: NATIVE_CHAT_VISUAL_SIZE_TYPE,
-    link: NATIVE_CHAT_VISUAL_OPEN_LINK_TYPE,
-    theme: NATIVE_CHAT_VISUAL_THEME_TYPE,
-    ping: NATIVE_CHAT_VISUAL_PING_TYPE,
-    pong: NATIVE_CHAT_VISUAL_PONG_TYPE,
-    scroll: NATIVE_CHAT_VISUAL_READER_SCROLL_TYPE
-  })
-  // Plain ES5 so it runs before, and independent of, anything the visual loads.
-  return `(function () {
-'use strict'
-var C = ${constants}
-var host = window.parent
-function send(message) {
-  message.channel = C.channel
-  try { host.postMessage(message, '*') } catch (_) {}
-}
-// Containment: a visual is a document, never a browsing context. The host also refuses navigation.
-if (window.navigation && typeof window.navigation.addEventListener === 'function') {
-  window.navigation.addEventListener('navigate', function (event) {
-    if (!event.hashChange && event.cancelable) event.preventDefault()
-  })
-}
-// Keep open configurable for visual declarations; the iframe sandbox blocks popups.
-try { window.open = function () { return null } } catch (_) {}
-document.addEventListener('click', function (event) {
-  var node = event.target
-  while (node && node.nodeType !== 1) node = node.parentNode
-  var anchor = node && node.closest ? node.closest('a[href]') : null
-  if (!anchor) return
-  var href = anchor.getAttribute('href') || ''
-  if (href.charAt(0) === '#') return
-  event.preventDefault()
-  if (!event.isTrusted) return
-  var url
-  try { url = new URL(href, document.baseURI) } catch (_) { return }
-  if (url.protocol === 'http:' || url.protocol === 'https:') send({ type: C.link, url: url.href })
-}, true)
-document.addEventListener('submit', function (event) { event.preventDefault() }, true)
-// Only the host window may restyle the visual, or ask whether this document still runs the shell.
-var themeStyle = document.getElementById('tavro-visual-theme')
-window.addEventListener('message', function (event) {
-  var data = event.data
-  if (event.source !== host || !data || data.channel !== C.channel) return
-  if (data.type === C.ping) return send({ type: C.pong, id: data.id })
-  if (data.type !== C.theme || typeof data.css !== 'string' || !themeStyle) return
-  themeStyle.textContent = data.css
-  document.documentElement.classList.toggle('dark', data.colorScheme === 'dark')
-})
-// The host pairs uncancelled input with actual transcript movement; only the browser knows
-// whether a visual's nested scroller takes it. Wait for handlers that cancel chart gestures.
-window.addEventListener('wheel', function (event) {
-  if (event.ctrlKey || !event.deltaY) return
-  setTimeout(function () {
-    if (!event.defaultPrevented) send({ type: C.scroll, input: 'wheel', deltaY: event.deltaY })
-  }, 0)
-}, { capture: true, passive: true })
-window.addEventListener('touchmove', function () { send({ type: C.scroll, input: 'touch' }) }, { capture: true, passive: true })
-// Height: report the document's own height whenever layout changes; the host fits the frame.
-var reported = -1
-var pending = false
-function measure() {
-  pending = false
-  var height = document.documentElement.getBoundingClientRect().height
-  var body = document.body
-  // A page pinned to the frame (html/body height 100%) overflows its body instead of growing it;
-  // add only what overflows, so a padded full-height body does not grow the frame by itself.
-  if (body && body.scrollHeight > body.clientHeight) height += body.scrollHeight - body.clientHeight
-  height = Math.ceil(height)
-  if (height !== reported && height > 0) {
-    reported = height
-    send({ type: C.size, height: height })
-  }
-}
-function schedule() {
-  if (pending) return
-  pending = true
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(measure)
-  else setTimeout(measure, 16)
-}
-if (typeof ResizeObserver === 'function') {
-  var observer = new ResizeObserver(schedule)
-  observer.observe(document.documentElement)
-  document.addEventListener('DOMContentLoaded', function () { if (document.body) observer.observe(document.body) })
-}
-// Content that overflows a fixed-size body changes no observed box, so watch the content too.
-if (typeof MutationObserver === 'function') {
-  document.addEventListener('DOMContentLoaded', function () {
-    if (document.body) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true })
-  })
-}
-document.addEventListener('DOMContentLoaded', schedule)
-window.addEventListener('load', schedule)
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule)
-})()`
-}
-
 /** A fresh channel for one visual document. */
 export function newNativeChatVisualChannel(): string {
   const bytes = new Uint8Array(16)
@@ -235,7 +183,19 @@ ${INERT_BASE}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style id="tavro-visual-theme">${nativeChatVisualThemeCss(args.theme)}</style>
 <style>${BASE_CSS}</style>
-<script>${bootstrapScript(args.channel)}</script>
+<script>${nativeChatVisualBootstrapScript({
+    channel: args.channel,
+    size: NATIVE_CHAT_VISUAL_SIZE_TYPE,
+    link: NATIVE_CHAT_VISUAL_OPEN_LINK_TYPE,
+    theme: NATIVE_CHAT_VISUAL_THEME_TYPE,
+    ping: NATIVE_CHAT_VISUAL_PING_TYPE,
+    pong: NATIVE_CHAT_VISUAL_PONG_TYPE,
+    scroll: NATIVE_CHAT_VISUAL_READER_SCROLL_TYPE,
+    image: NATIVE_CHAT_VISUAL_OPEN_IMAGE_TYPE,
+    imageMaxLength: NATIVE_CHAT_VISUAL_IMAGE_SRC_MAX_LENGTH,
+    imageSubtypes: ALLOWED_IMAGE_SUBTYPES,
+    imageOrigins: NATIVE_CHAT_VISUAL_CDN_ORIGINS
+  })}</script>
 </head>
 ${args.html}`
 }
@@ -243,6 +203,7 @@ ${args.html}`
 export type NativeChatVisualFrameMessage =
   | { kind: 'size'; height: number }
   | { kind: 'open-link'; url: string }
+  | { kind: 'open-image'; src: string }
   /** Uncancelled input; the host checks whether the transcript actually moved. */
   | { kind: 'reader-scroll'; input: 'wheel'; deltaY: number }
   | { kind: 'reader-scroll'; input: 'touch' }
@@ -277,6 +238,14 @@ export function readNativeChatVisualFrameMessage(
       ? { kind: 'reader-scroll', input, deltaY }
       : null
   }
+  if (data.type === NATIVE_CHAT_VISUAL_OPEN_IMAGE_TYPE) {
+    const src = 'src' in data ? data.src : undefined
+    if (typeof src !== 'string') {
+      return null
+    }
+    const trimmed = src.trim()
+    return isNativeChatVisualImageSrc(trimmed) ? { kind: 'open-image', src: trimmed } : null
+  }
   if (data.type === NATIVE_CHAT_VISUAL_OPEN_LINK_TYPE) {
     const url = 'url' in data ? data.url : undefined
     if (typeof url !== 'string' || url.length > MAX_LINK_LENGTH) {
@@ -306,9 +275,12 @@ export function readNativeChatVisualPong(data: unknown, channel: string): number
   return typeof id === 'number' && Number.isSafeInteger(id) ? id : null
 }
 
-export function clampNativeChatVisualHeight(height: number): number {
+export function clampNativeChatVisualHeight(
+  height: number,
+  maxHeight = NATIVE_CHAT_VISUAL_MAX_HEIGHT
+): number {
   return Math.min(
-    NATIVE_CHAT_VISUAL_MAX_HEIGHT,
+    Math.max(NATIVE_CHAT_VISUAL_MIN_HEIGHT, maxHeight),
     Math.max(NATIVE_CHAT_VISUAL_MIN_HEIGHT, Math.round(height))
   )
 }

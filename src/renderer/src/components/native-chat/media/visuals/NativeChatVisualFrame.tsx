@@ -1,13 +1,5 @@
 import { useNativeChatPaneLifetimeEffect } from '../../pane/ownership/native-chat-pane-lifetime'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { openHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import {
   NATIVE_CHAT_VISUAL_FRAME_NAME_PREFIX,
@@ -17,12 +9,12 @@ import {
   newNativeChatVisualChannel,
   nativeChatVisualThemeMessage,
   readNativeChatVisualFrameMessage,
-  readNativeChatVisualPong
+  readNativeChatVisualPong,
+  type NativeChatVisualTheme
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-shell'
 import type { NativeChatVisualDocument } from './native-chat-visual-read-client'
 import { createNativeChatVisualHeightGovernor } from '../../../../../../shared/native-chat/visuals/native-chat-visual-height-governor'
 import type { ReaderGesture } from '../../viewport/scroll/native-chat-autoscroll'
-import { useNativeChatVisualTheme } from './use-native-chat-visual-theme'
 import { useWebviewDragPassthroughActive } from '../../../browser-pane/host-guest/drag/use-webview-drag-passthrough-active'
 
 /** Height reserved before a visual reports its own, so the reply below does not jump far. */
@@ -34,33 +26,44 @@ const LINK_COOLDOWN_MS = 5_000
 export function NativeChatVisualFrame({
   document: visual,
   title,
-  themeScope,
+  theme,
+  reservedHeight = NATIVE_CHAT_VISUAL_RESERVED_HEIGHT,
+  maxHeight,
   onRetired,
-  onReaderGesture
+  onReaderGesture,
+  onImageOpen
 }: {
   document: NativeChatVisualDocument
   title: string
-  /** An element already mounted where the frame sits, so the first paint wears that scope's theme. */
-  themeScope: RefObject<Element | null>
+  theme: NativeChatVisualTheme
+  reservedHeight?: number
+  maxHeight?: number
   onRetired: () => void
   /** Uncancelled input; the transcript owner checks whether the conversation moved. */
   onReaderGesture?: (gesture: ReaderGesture) => void
+  /** A trusted click on a safe image inside the visual; the host opens its lightbox. */
+  onImageOpen?: (src: string) => void
 }): React.JSX.Element {
   const frameRef = useRef<HTMLIFrameElement | null>(null)
-  const theme = useNativeChatVisualTheme(themeScope)
   // Why: a frame takes the pointer stream from Tavro's document, so a tab dragged over it could not drop here.
   const dragPassthrough = useWebviewDragPassthroughActive()
   // The latest theme for the next document build and the load-time post, without rebuilding on it.
   const themeRef = useRef(theme)
   const onReaderGestureRef = useRef(onReaderGesture)
+  const onImageOpenRef = useRef(onImageOpen)
   useLayoutEffect(() => {
     themeRef.current = theme
     onReaderGestureRef.current = onReaderGesture
-  }, [onReaderGesture, theme])
-  const [height, setHeight] = useState(NATIVE_CHAT_VISUAL_RESERVED_HEIGHT)
+    onImageOpenRef.current = onImageOpen
+  }, [onImageOpen, onReaderGesture, theme])
+  const [height, setHeight] = useState(reservedHeight)
   const loadsRef = useRef(0)
   // The latest later load still awaiting an answer, and the timer that retires the frame.
-  const unansweredRef = useRef<{ id: number; timer: ReturnType<typeof setTimeout> } | null>(null)
+  const unansweredRef = useRef<{
+    id: number
+    channel: string
+    timer: ReturnType<typeof setTimeout>
+  } | null>(null)
 
   // Built once per revision: the theme at build time paints first, later themes arrive by message.
   const built = useMemo(() => {
@@ -79,7 +82,9 @@ export function NativeChatVisualFrame({
     useCallback(() => {
       const frame = frameRef.current
       loadsRef.current = 0
-      const governor = createNativeChatVisualHeightGovernor()
+      const governor = createNativeChatVisualHeightGovernor(
+        maxHeight === undefined ? undefined : { maxHeight }
+      )
       let deferred: ReturnType<typeof setTimeout> | null = null
       let latestReported: number | null = null
       let lastLinkAt = -Infinity
@@ -126,6 +131,10 @@ export function NativeChatVisualFrame({
           )
           return
         }
+        if (message.kind === 'open-image') {
+          onImageOpenRef.current?.(message.src)
+          return
+        }
         // Require recent input in this focused frame; this blocks load-time opens but cannot prove the gesture named this link.
         const now = performance.now()
         if (
@@ -145,15 +154,16 @@ export function NativeChatVisualFrame({
           clearTimeout(deferred)
         }
       }
-    }, [built.channel])
+    }, [built.channel, maxHeight])
   )
 
   // A frame rebuilt for a new revision, or unmounted, owes no answer.
   useNativeChatPaneLifetimeEffect(
     useCallback(
       () => () => {
-        if (unansweredRef.current) {
-          clearTimeout(unansweredRef.current.timer)
+        const pending = unansweredRef.current
+        if (pending?.channel === built.channel) {
+          clearTimeout(pending.timer)
           unansweredRef.current = null
         }
       },
@@ -196,6 +206,7 @@ export function NativeChatVisualFrame({
             }
             unansweredRef.current = {
               id: loadsRef.current,
+              channel: built.channel,
               timer: setTimeout(onRetired, NATIVE_CHAT_VISUAL_PONG_TIMEOUT_MS)
             }
             frameWindow?.postMessage(

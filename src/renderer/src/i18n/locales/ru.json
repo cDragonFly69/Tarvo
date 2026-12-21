@@ -21887,6 +21887,8 @@
       "visualUnavailable": "Визуализация недоступна",
       "visualLoading": "Загрузка визуализации",
       "visualOpenInNewTab": "Открыть в новой вкладке",
+      "visualPreview": "Увеличить просмотр",
+      "visualPreviewClose": "Закрыть просмотр",
       "queuedMessages": {
         "steer": "Сейчас",
         "send": "Отправить",

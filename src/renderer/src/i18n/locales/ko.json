@@ -21498,6 +21498,8 @@
       "visualUnavailable": "시각화를 사용할 수 없습니다",
       "visualLoading": "시각화 로드 중",
       "visualOpenInNewTab": "새 탭에서 열기",
+      "visualPreview": "확대 미리보기",
+      "visualPreviewClose": "미리보기 닫기",
       "resumeCommand": {
         "description": "에이전트 세션 기록 열기",
         "argumentHint": "[검색]",

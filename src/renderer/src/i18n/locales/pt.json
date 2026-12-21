@@ -23240,6 +23240,8 @@
       "visualUnavailable": "Visualização indisponível",
       "visualLoading": "Carregando visualização",
       "visualOpenInNewTab": "Abrir em nova aba",
+      "visualPreview": "Ampliar visualização",
+      "visualPreviewClose": "Fechar visualização",
       "queuedMessages": {
         "steer": "Orientar",
         "send": "Enviar",

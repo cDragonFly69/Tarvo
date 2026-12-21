@@ -1226,6 +1226,10 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。
 
+---
+
+## 二十四、已退出聊天 Worker 句柄结算与进行中计数（Zombie Exited Worker Handle）
+
 ### BUG-062：已退出的聊天 Worker 长期占用 active 句柄和侧边栏「进行中」计数
 
 重启中断或提供商进程退出后，未发送 `worker_done` 的受监督聊天可能仍显示 `ready / in_progress / active`。旧的工作状态也会让 Bot 侧边栏继续计数。
@@ -1234,3 +1238,36 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复**　恢复和运行时共用退出结算，核对本机当前会话、退出证据、资源归属和续跑状态。复用 `failDispatch` 使 Worker 进入 `failed`、句柄进入 `reclaimable`，保留聊天和后续发信能力。工作区清除退出后的工作状态，聊天树、活动及派发列表以退出判定为准。
 - **回归测试**　覆盖有无中断记录的恢复、提供商拒绝后退出、旧代通知、正常存活、启动续跑、用户保留、发信重启，以及退出与存活混合时的计数。见[交付报告](reports/2026-12-21-fix-zombie-exited-worker-handle.md)。
 - **重构注意事项**　错误文案或失联不能证明退出。保留进程代次和事务内归属校验，避免关闭可续跑会话或删除历史。计数使用稳定状态投影，禁止在订阅选择器中创建派生引用。
+
+---
+
+## 二十五、可视化大图预览与图片 Lightbox（Visual Preview Zoom & Lightbox）
+
+### BUG-063：聊天内嵌 `::tavro-visual` 可视化无法点击放大/全屏查看，内部图片点击无响应
+
+- **状态**：已修复（待独立只读审查后统一合入与打包）
+- **分类**：原生聊天 / 内嵌可视化 / iframe 消息桥 / 图片 Lightbox / 沙箱安全
+- **现象**：主人在聊天里查看 `::tavro-visual` 内嵌 HTML 可视化（含 base64 `data:` 图片或草图）时，点击可视化里的图片不会弹出大图预览；可视化卡片右上角也缺少一键放大/全屏查看入口，小字细节无法看清。
+- **根因**：
+  1. `src/renderer/src/components/native-chat/media/visuals/NativeChatVisualFrame.tsx` 只解析 `size`、`open-link`、`reader-scroll` 消息，没有图片预览消息通道。
+  2. `src/shared/native-chat/visuals/native-chat-visual-shell.ts` 的 bootstrap 点击监听只处理 `a[href]`，不识别可视化内 `<img>` 的受信任点击，也不向宿主上报图片源。
+  3. `NativeChatInlineVisual.tsx` 顶部工具栏只有「在新标签页中打开」和分享按钮，没有应用内大尺寸预览层；iframe 自身为不透明源且隐藏滚动条，浏览器默认缩放不可用。
+  4. 普通 Markdown 图片与本地 `file://` 图片已走 `ExpandableMarkdownImage` / `PanZoomImageDialog` 与 `NativeChatMarkdownImage` 本地图片读取链路，排查后未发现点击失效，本次补充回归测试锁定。
+- **修复方案**：
+  - 新增 `src/shared/native-chat/visuals/native-chat-visual-bootstrap.ts`：将沙箱注入脚本拆出以保持模块行数上限（重构行为不变），并加入受信任 `<img>` 点击检测（`event.isTrusted`）与图片源校验；对安全图片 `preventDefault` 后通过 `postMessage` 发送 `tavro-visual-open-image`，不拦截普通文本或非法图片点击。
+  - `src/shared/native-chat/visuals/native-chat-visual-shell.ts`：新增 `NATIVE_CHAT_VISUAL_OPEN_IMAGE_TYPE`、`isNativeChatVisualImageSrc` 与消息解析分支。只接受 `data:image/(png|jpg|jpeg|gif|webp|avif|bmp|svg+xml)`（可带参数、非空 payload、最长 16 MiB、无控制字符）或 `NATIVE_CHAT_VISUAL_CDN_ORIGINS` 内的 `https:` 地址；拒绝 `javascript:`、`data:text/html`、`file:`、`http:`、`blob:`、未知域名及空/超长 payload。宿主仍校验 `event.source === frame.contentWindow` 与每帧随机 `channel`。
+  - `src/shared/native-chat/visuals/native-chat-visual-height-governor.ts`：`clampNativeChatVisualHeight` 与 governor 支持可选 `maxHeight`，供大预览层突破聊天内联 2000px 高度上限（默认值不变）。
+  - `NativeChatVisualFrame.tsx`：新增 `theme`、`reservedHeight`、`maxHeight`、`onImageOpen` 属性；`open-image` 消息仅在校验通过后回调宿主，主题由父组件统一计算并传入，避免重复观察者；保留原有链接需用户激活和冷却时间的限制。
+  - 新增 `NativeChatVisualPreviewDialog.tsx`：基于 `Dialog` 的 `surface="panel"` 大尺寸模态层（最大 `95vw × 1440px`），显示标题与关闭按钮，内容区滚动容纳完整可视化，复用同一 `NativeChatVisualFrame` 沙箱 shell（`sandbox="allow-scripts"`，无 `allow-same-origin`）；Esc、点击背景与关闭按钮均关闭。
+  - `NativeChatInlineVisual.tsx`：工具栏右上角新增轻量「放大预览」按钮（`Maximize2` 图标 + Tooltip/aria-label），接入预览模态层；通过 `postMessage` 回调打开原生 `PanZoomImageDialog` 大图 Lightbox（支持缩放、适应屏幕、点击背景/Esc 关闭），预览层内图片同样可继续点开 Lightbox。
+  - 11 个语言目录补充 `components.native-chat.visualPreview` 与 `visualPreviewClose` 文案；未新增或修改任何返回新建数组/对象的 Zustand / `useSyncExternalStore` selector，无 React #185 风险；仅复用 Radix 对话框既有平滑过渡与淡入动画，未新增步进/降帧动效。
+- **回归测试**：
+  - 新增 `src/shared/native-chat/visuals/native-chat-visual-shell.test.ts`（19 项）：校验安全 `data:image` / 固定 CDN 图片源与消息解析、拒绝 `javascript:` / `data:text/html` / `file:` / `http:` / `blob:` / 未知域名 / 控制字符 / 超长 payload / 错误 channel；并用 happy-dom 实际执行生成的 bootstrap 脚本，验证受信任点击安全图片会 `preventDefault` 并发送 `tavro-visual-open-image`，非图片或非法 src 不发送。
+  - 新增 `src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.test.tsx`（7 项）：点击「Zoom preview」打开大预览模态层（校验 iframe `sandbox="allow-scripts"`、标题与预览内容）、Esc 关闭；模拟 iframe `postMessage` 图片点击打开原生 Lightbox 并显示对应 `data:` 图片、Esc 关闭；非法 URL 与非本帧/错误 channel 消息被忽略。
+  - 新增 `src/renderer/src/components/native-chat/media/images/NativeChatMarkdownImage.lightbox.test.tsx`（2 项）：验证普通 Markdown `data:` 图片与本地 `file://` 图片点击均打开原生 Lightbox 并显示同一图片源。
+  - 定向运行上述 3 个新测试文件 + `NativeChatImageGallery.test.tsx` + `workbench-render-smoke.test.tsx` 共 5 个文件 44 项全部通过；`tc:web`（`node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json`）退出 0；全部改动代码 `oxlint --deny-warnings`、`oxlint --config config/oxlint-design-system.json --deny-warnings` 与 `oxfmt --check` 通过。详见[交付报告](reports/2026-12-21-fix-visual-preview-zoom-lightbox.md)。
+- **重构注意事项**：
+  - 可视化 iframe 必须永久保持 `sandbox="allow-scripts"`，禁止加回 `allow-same-origin`、弹窗或导航权限；宿主对 `open-image` 必须坚持「仅本帧 source + 匹配 channel + `isNativeChatVisualImageSrc` 严格校验」，不得放行任意 URL 或 `data:text/html`。
+  - 新增图片 MIME 类型需要同时更新 `ALLOWED_IMAGE_SUBTYPES` 与 bootstrap 注入脚本的校验配置（`native-chat-visual-bootstrap.ts` 无运行时导入，常量由 `native-chat-visual-shell.ts` 统一传入），避免脚本与宿主规则漂移。
+  - 沙箱脚本是模板字符串内嵌代码，正则中的 `/` 必须写成 `\\/`，并保留实际执行 bootstrap 脚本的测试以防转义错误再次引入语法错误。
+  - 预览层与内联帧必须复用同一 `NativeChatVisualFrame` 沙箱与高度 governor；预览层 `maxHeight` 可放宽但不得绕过 runaway 高度防护；保留 Radix 对话框默认过渡动效，不要改为步进/降帧动画。

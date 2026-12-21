@@ -22404,6 +22404,8 @@
       "visualUnavailable": "Görselleştirme kullanılamıyor",
       "visualLoading": "Görselleştirme yükleniyor",
       "visualOpenInNewTab": "Yeni sekmede aç",
+      "visualPreview": "Önizlemeyi büyüt",
+      "visualPreviewClose": "Önizlemeyi kapat",
       "queuedMessages": {
         "steer": "Yönlendir",
         "send": "Gönder",

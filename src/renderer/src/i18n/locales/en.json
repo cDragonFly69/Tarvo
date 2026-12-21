@@ -23529,6 +23529,8 @@
       "visualUnavailable": "Visualization unavailable",
       "visualLoading": "Loading visualization",
       "visualOpenInNewTab": "Open in new tab",
+      "visualPreview": "Zoom preview",
+      "visualPreviewClose": "Close preview",
       "queuedMessages": {
         "steer": "Steer",
         "send": "Send",

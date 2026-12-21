@@ -2,11 +2,12 @@ import { useAppStore } from '@/store/index'
 import { captureLinkOpenIntent } from '@/lib/links/placement/link-open-intent'
 import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { SquareArrowOutUpRight } from 'lucide-react'
+import { Maximize2, SquareArrowOutUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { ArtifactPublishButton } from '@/components/artifacts/ArtifactPublishButton'
 import { ArtifactPublishPreparationError } from '@/components/artifacts/artifact-publish-flow'
 import { Button } from '@/components/ui/button'
+import { PanZoomImageDialog } from '@/components/editor/document-images/PanZoomImageDialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { fileArtifactSourceKey } from '@/lib/files/artifacts/file-artifact-source-key'
@@ -17,6 +18,8 @@ import {
   runtimeTargetEnvironmentId
 } from '@/runtime/rpc/targets/runtime-client-target'
 import { NATIVE_CHAT_VISUAL_RESERVED_HEIGHT, NativeChatVisualFrame } from './NativeChatVisualFrame'
+import { NativeChatVisualPreviewDialog } from './NativeChatVisualPreviewDialog'
+import { useNativeChatVisualTheme } from './use-native-chat-visual-theme'
 import { observeTranscriptVisibility } from '../images/native-chat-image-visibility'
 import { NativeChatForwardedGestureContext } from '../../viewport/scroll/native-chat-reader-scroll-input'
 import { readNativeChatVisual } from './native-chat-visual-read-client'
@@ -92,7 +95,10 @@ export function NativeChatInlineVisual({
   const [retired, setRetired] = useState(false)
   // Share's popover is portalled, so hover and focus-within can't keep the toolbar shown.
   const [shareOpen, setShareOpen] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
   const forwardGesture = useContext(NativeChatForwardedGestureContext)
+  const theme = useNativeChatVisualTheme(boxRef)
   const state = useNativeChatVisualDocument(
     { target: owner.target, sessionId: owner.sessionId, file },
     near
@@ -114,7 +120,9 @@ export function NativeChatInlineVisual({
     return <NativeChatVisualUnavailable />
   }
   const label = title ?? file
+  const previewLabel = t('components.native-chat.visualPreview', 'Zoom preview')
   const openLabel = t('components.native-chat.visualOpenInNewTab', 'Open in new tab')
+  const imageLabel = t('auto.components.sidebar.MarkdownImageLightbox.image', 'Image')
 
   return (
     <div ref={boxRef} className="group/visual my-3 last:mb-0">
@@ -125,6 +133,22 @@ export function NativeChatInlineVisual({
             data-share-open={shareOpen}
             className="flex items-center justify-end gap-1 pb-1 transition-opacity can-hover:opacity-0 group-hover/visual:opacity-100 focus-within:opacity-100 data-[share-open=true]:opacity-100"
           >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon-xs"
+                  aria-label={previewLabel}
+                  data-native-chat-visual-preview-open=""
+                  onClick={() => setPreviewOpen(true)}
+                >
+                  <Maximize2 />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={4}>
+                {previewLabel}
+              </TooltipContent>
+            </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -152,9 +176,30 @@ export function NativeChatInlineVisual({
           <NativeChatVisualFrame
             document={state.document}
             title={label}
-            themeScope={boxRef}
+            theme={theme}
             onRetired={() => setRetired(true)}
             onReaderGesture={forwardGesture ?? undefined}
+            onImageOpen={setLightboxSrc}
+          />
+          <NativeChatVisualPreviewDialog
+            open={previewOpen}
+            onOpenChange={setPreviewOpen}
+            document={state.document}
+            title={label}
+            theme={theme}
+            onImageOpen={setLightboxSrc}
+          />
+          <PanZoomImageDialog
+            open={lightboxSrc !== null}
+            onOpenChange={(nextOpen) => {
+              if (!nextOpen) {
+                setLightboxSrc(null)
+              }
+            }}
+            src={lightboxSrc}
+            title={imageLabel}
+            showTitle
+            imageKey={lightboxSrc ?? undefined}
           />
         </>
       ) : (
