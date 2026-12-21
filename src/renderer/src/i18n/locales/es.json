@@ -21724,6 +21724,8 @@
       "visualUnavailable": "Visualización no disponible",
       "visualLoading": "Cargando visualización",
       "visualOpenInNewTab": "Abrir en una pestaña nueva",
+      "visualPreview": "Ampliar vista previa",
+      "visualPreviewClose": "Cerrar vista previa",
       "resumeCommand": {
         "description": "Abrir el historial de sesiones de agentes",
         "argumentHint": "[búsqueda]",

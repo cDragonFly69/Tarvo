@@ -22137,6 +22137,8 @@
       "visualUnavailable": "Visualisierung nicht verfügbar",
       "visualLoading": "Visualisierung wird geladen",
       "visualOpenInNewTab": "In neuem Tab öffnen",
+      "visualPreview": "Vergrößerte Vorschau",
+      "visualPreviewClose": "Vorschau schließen",
       "queuedMessages": {
         "steer": "Steuern",
         "send": "Senden",

@@ -21412,6 +21412,8 @@
       "visualUnavailable": "Visualisation indisponible",
       "visualLoading": "Chargement de la visualisation",
       "visualOpenInNewTab": "Ouvrir dans un nouvel onglet",
+      "visualPreview": "Agrandir l’aperçu",
+      "visualPreviewClose": "Fermer l’aperçu",
       "resumeCommand": {
         "description": "Ouvrir l'historique des sessions d'agent",
         "argumentHint": "[recherche]",

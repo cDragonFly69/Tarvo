@@ -22010,6 +22010,8 @@
       "visualUnavailable": "視覺化不可用",
       "visualLoading": "正在載入視覺化",
       "visualOpenInNewTab": "在新分頁中開啟",
+      "visualPreview": "放大預覽",
+      "visualPreviewClose": "關閉預覽",
       "queuedMessages": {
         "steer": "引導",
         "send": "傳送",
