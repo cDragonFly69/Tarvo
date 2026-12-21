@@ -21382,6 +21382,32 @@
         "usageReserveHeadline": "{{agent}} 已触发额度保护（剩余 ≤ 1%）",
         "usageReserveSubtext": "额度恢复或切换账号后可继续"
       },
+      "providerFailure": {
+        "defaultProvider": "服务商",
+        "quota": "{{provider}} 额度不足，未能完成此次回复。",
+        "rateLimit": "{{provider}} 请求触发限流，暂时无法继续。",
+        "auth": "{{provider}} 登录态已失效，需要重新授权。",
+        "network": "{{provider}} 网络连接中断，未能完成此次回复。",
+        "unknown": "{{provider}} 未能完成此次回复。",
+        "remainingQuota": "剩余额度 {{amount}}",
+        "retriedCount": "已自动重试 {{count}} 次",
+        "switchAccountOrModel": "切换账号 / 模型",
+        "retry": "重试",
+        "viewDetails": "查看技术详情",
+        "viewDetailsWithStatus": "查看技术详情 (HTTP {{status}})",
+        "copyDiagnostics": "复制诊断",
+        "copied": "已复制",
+        "requestId": "请求 ID",
+        "retryLog": "重试日志",
+        "retryAttemptOf": "第 {{attempt}}/{{maxRetries}} 次",
+        "retryAttempt": "第 {{attempt}} 次",
+        "retryAttemptNumber": "第 {{count}} 次"
+      },
+      "retryNotice": {
+        "reconnecting": "正在重连 {{provider}}…",
+        "reconnectingAttempt": "正在重连 {{provider}}（第 {{attempt}}/{{maxRetries}} 次）…",
+        "reconnectingAttemptNoMax": "正在重连 {{provider}}（第 {{attempt}} 次）…"
+      },
       "writeNotice": {
         "notDoneReadHistory": "无法加载此聊天的历史记录",
         "notDoneSend": "您的消息未发送",

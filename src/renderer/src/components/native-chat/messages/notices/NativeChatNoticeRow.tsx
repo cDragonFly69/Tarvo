@@ -16,13 +16,8 @@ import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import {
-  AGENT_SESSION_HOST_STATUS_COPY as HOST_STATUS_COPY,
-  type AgentSessionHostStatusPresentation
-} from '../../../../../../shared/agent-session/view/agent-session-host-status-rows'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   NATIVE_CHAT_NOTICE_COPY,
@@ -34,10 +29,6 @@ import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInter
 import { nativeChatTavroStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-tavro-stop-words'
 import { sayNativeChatTavroStopTranslated } from './native-chat-tavro-stop-words-text'
 import { openBotSettings } from '@/components/bots/bot-settings-open'
-import {
-  BOT_CONTEXT_NOTE_COPY,
-  type BotContextChange
-} from '../../../../../../shared/bots/bot-context-note'
 import { NativeChatDividerRow } from '../../NativeChatDividerRow'
 import { agentSessionRestartNoteText } from './agent-session-restart-note-text'
 import { NativeChatModelSelectionNotice } from './NativeChatModelSelectionNotice'
@@ -58,39 +49,10 @@ import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSi
 import { nativeChatSignInHostWords } from '../../host-access/native-chat-sign-in-notice'
 import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
-
-const HOST_STATUS_WORDS: Record<AgentSessionHostStatusPresentation, () => string> = {
-  'project-memory-skipped': () =>
-    translate(
-      'components.native-chat.notices.projectMemorySkipped',
-      'Project memory was unavailable. This message was sent without shared project context.'
-    ),
-  'history-repaired': () =>
-    translate(
-      'components.native-chat.notices.historyRepaired',
-      HOST_STATUS_COPY['history-repaired']
-    ),
-  'history-item-too-large': () =>
-    translate(
-      'components.native-chat.notices.historyItemTooLarge',
-      HOST_STATUS_COPY['history-item-too-large']
-    ),
-  'continued-outside': () =>
-    translate(
-      'components.native-chat.notices.continuedOutside',
-      HOST_STATUS_COPY['continued-outside']
-    ),
-  'continued-outside-rewound': () =>
-    translate(
-      'components.native-chat.notices.continuedOutsideRewound',
-      HOST_STATUS_COPY['continued-outside-rewound']
-    )
-}
-
-const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
-  soul: () => translate('components.native-chat.botContext.soul', BOT_CONTEXT_NOTE_COPY.soul),
-  memory: () => translate('components.native-chat.botContext.memory', BOT_CONTEXT_NOTE_COPY.memory)
-}
+import { NativeChatRetryNoticeRow } from './NativeChatRetryNoticeRow'
+import { NativeChatProviderFailureRow } from './NativeChatProviderFailureRow'
+import { BOT_CONTEXT_WORDS, HOST_STATUS_WORDS } from './native-chat-notice-row-words'
+import { isNativeChatCardlessProviderFailure } from './native-chat-provider-failure-view'
 
 export function NativeChatNoticeRow({
   block,
@@ -107,6 +69,10 @@ export function NativeChatNoticeRow({
   const t = useTranslate()
   useTranslation()
   const tavroStopView = useNativeChatTavroStopView()
+
+  if (block.failure?.kind === 'providerRetrying') {
+    return <NativeChatRetryNoticeRow block={block} agentName={agentName} />
+  }
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
@@ -342,6 +308,7 @@ export function NativeChatNoticeRow({
   }
   const detail = failureDetail?.trim() !== text.trim() ? failureDetail : undefined
   const tone = named ? 'notice' : look.kind === 'line' ? look.tone : null
+  const cardlessFailure = !named && isNativeChatCardlessProviderFailure(failure, tone)
   const Icon =
     tone === 'warning'
       ? AlertTriangle
@@ -358,27 +325,38 @@ export function NativeChatNoticeRow({
         summary={t('components.native-chat.notices.details', 'Details')}
       />
     ) : null
-  const row = (resolved: boolean): React.JSX.Element => (
-    <div
-      className={cn(
-        'space-y-2 text-sm text-chat-foreground',
-        Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',
-        tone && noticeToneClass(resolved ? 'notice' : tone)
-      )}
-    >
-      <div className="flex items-start gap-2">
-        {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
-        <BotNoticeText text={text} tone={tone} />
-        {continueOffered && (
-          <NativeChatInterruptedContinueButton onContinue={tavroStopView.continueNow} />
+  const row = (resolved: boolean): React.JSX.Element =>
+    cardlessFailure ? (
+      <NativeChatProviderFailureRow
+        block={block}
+        failure={failure}
+        text={text}
+        agentName={agentName}
+        resolved={resolved}
+        continueOffered={continueOffered}
+        onContinue={tavroStopView.continueNow}
+      />
+    ) : (
+      <div
+        className={cn(
+          'space-y-2 text-sm text-chat-foreground',
+          Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',
+          tone && noticeToneClass(resolved ? 'notice' : tone)
         )}
+      >
+        <div className="flex items-start gap-2">
+          {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
+          <BotNoticeText text={text} tone={tone} />
+          {continueOffered && (
+            <NativeChatInterruptedContinueButton onContinue={tavroStopView.continueNow} />
+          )}
+        </div>
+        <NativeChatCodexProviderChoice failureKind={failure?.kind} />
+        <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
+        {!resolved && <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
+        {details}
       </div>
-      <NativeChatCodexProviderChoice failureKind={failure?.kind} />
-      <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
-      {!resolved && <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
-      {details}
-    </div>
-  )
+    )
   if (!named && failure?.kind === 'notSignedIn') {
     // The fact names the failure, so an older host's longer sentence still reads as the short one;
     // words beyond the standard sentence stay under Details.

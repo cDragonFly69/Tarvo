@@ -26,6 +26,10 @@ import type { AgentSessionOptionsResult } from '../../../../../shared/agent-sess
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
+import {
+  NativeChatFailureActionsContext,
+  type NativeChatFailureActions
+} from '../messages/notices/native-chat-failure-actions-context'
 
 export type UsageLimitActions = {
   account: ReactNode
@@ -59,6 +63,13 @@ export function NativeChatUsageLimitActionsProvider({
   switchModel?: UsageLimitActions['switchModel']
   children: ReactNode
 }): React.JSX.Element {
+  const failureActions = useMemo<NativeChatFailureActions>(
+    () => ({
+      ...(view.retryLastTurn ? { retry: view.retryLastTurn } : {}),
+      ...(switchModel ? { switchAccountOrModel: switchModel } : {})
+    }),
+    [view.retryLastTurn, switchModel]
+  )
   const loading = !recovery.readCurrent
   const canSwitchAccount = recovery.canSwitchAccount
   const active = view.usageLimitTurnItemId !== null
@@ -244,9 +255,11 @@ export function NativeChatUsageLimitActionsProvider({
   )
   return (
     <UsageLimitActionsContext.Provider value={actions}>
-      <NativeChatTavroStopContext.Provider value={stopView}>
-        {children}
-      </NativeChatTavroStopContext.Provider>
+      <NativeChatFailureActionsContext.Provider value={failureActions}>
+        <NativeChatTavroStopContext.Provider value={stopView}>
+          {children}
+        </NativeChatTavroStopContext.Provider>
+      </NativeChatFailureActionsContext.Provider>
       {request ? (
         <AgentSessionContinuationDialog
           open
