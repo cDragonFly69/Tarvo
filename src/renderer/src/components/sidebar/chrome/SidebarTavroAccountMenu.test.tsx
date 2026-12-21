@@ -31,7 +31,7 @@ function renderMenu() {
     </TooltipProvider>
   )
   const trigger = utils.container.querySelector<HTMLButtonElement>(
-    '[data-sidebar-settings-button]'
+    '[data-sidebar-tavro-account-button]'
   )!
   return { ...utils, trigger }
 }
@@ -43,7 +43,7 @@ afterEach(async () => {
 })
 
 describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
-  it('shows the signed-in avatar and nickname, then account card, Preferences, system rows, and Sign out', async () => {
+  it('shows the signed-in avatar and nickname, then only the account card and Sign out', async () => {
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     const signOutCurrentTavroProfile = vi.fn().mockResolvedValue(true)
@@ -75,11 +75,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
         item.getAttribute('data-account-menu-item')
       )
-    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about', 'sign-out'])
-    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
-      'Preferences'
-    )
-    expect(menu.querySelector('[data-account-menu-hint="settings"]')?.textContent).toBe('⌘,')
+    ).toEqual(['sign-out'])
     expect(menu.querySelector('[data-account-menu-item="sign-out"]')?.textContent).toContain(
       'Sign out'
     )
@@ -126,14 +122,14 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
         item.getAttribute('data-account-menu-item')
       )
-    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about'])
+    ).toEqual([])
 
     fireEvent.click(document.querySelector('[data-account-menu-sign-in]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'tavro-account', repoId: null })
   })
 
-  it('opens AI provider accounts settings from the user menu Add account row', () => {
+  it('opens AI provider accounts settings from the settings menu Add account row', () => {
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     useAppStore.setState({
@@ -141,8 +137,8 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       openSettingsPage,
       openSettingsTarget
     } as never)
-    const { trigger } = renderMenu()
-    fireEvent.click(trigger)
+    renderMenu()
+    fireEvent.click(document.querySelector('[data-sidebar-settings-button]')!)
     fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
@@ -162,10 +158,13 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     const menu = document.querySelector('[data-sidebar-settings-menu]')!
     expect(menu.textContent).toContain('未登录 Tavro')
     expect(menu.querySelector('[data-account-menu-sign-in]')?.textContent).toContain('去登录')
-    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
+    fireEvent.click(trigger)
+    fireEvent.click(document.querySelector('[data-sidebar-settings-button]')!)
+    const settings = document.querySelector('[data-sidebar-settings-menu]')!
+    expect(settings.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
       '偏好设置'
     )
-    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).not.toMatch(
+    expect(settings.querySelector('[data-account-menu-item="settings"]')?.textContent).not.toMatch(
       /^设置/
     )
   })

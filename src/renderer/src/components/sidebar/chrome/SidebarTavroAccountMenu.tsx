@@ -21,6 +21,7 @@ import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 /** Bottom-row identity trigger for the signed-in Tavro account (or signed-out sign-in entry). */
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
+  const [identityOpen, setIdentityOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [popoverView, setPopoverView] = useState<'menu' | 'updates'>('menu')
   const updateCenterState = useAgentCliUpdateCenterState(open && popoverView === 'updates', {
@@ -67,17 +68,16 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
-        <Popover open={open} onOpenChange={handleOpenChange}>
+        <Popover open={identityOpen} onOpenChange={setIdentityOpen}>
           <PopoverTrigger asChild>
             <button
               ref={triggerRef}
               type="button"
-              data-sidebar-settings-button=""
               data-sidebar-tavro-account-button=""
               data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
               aria-label={triggerLabel}
               title={triggerLabel}
-              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {account ? (
                 <TavroProfileAvatar
@@ -100,12 +100,37 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               >
                 {triggerLabel}
               </span>
-              <Settings aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent side="top" align="start" sideOffset={8} className="w-64">
+            <SidebarAccountMenuContent
+              section="identity"
+              onOpenTavroAccount={() => {
+                setIdentityOpen(false)
+                openTavroAccountSettings()
+              }}
+              onSignOut={() => {
+                setIdentityOpen(false)
+                setSignOutOpen(true)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <Popover open={open} onOpenChange={handleOpenChange}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              data-sidebar-settings-button=""
+              title={t('sidebar.accountMenu.preferences', 'Preferences')}
+              aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
+              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Settings aria-hidden className="size-4" />
             </button>
           </PopoverTrigger>
           <PopoverContent
             side="top"
-            align="start"
+            align="end"
             sideOffset={8}
             collisionPadding={popoverView === 'updates' ? 8 : undefined}
             role={popoverView === 'updates' ? 'region' : undefined}
@@ -116,7 +141,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             className={
               popoverView === 'updates'
                 ? 'w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl'
-                : 'w-72'
+                : 'w-64'
             }
           >
             {popoverView === 'updates' ? (
@@ -126,6 +151,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               />
             ) : (
               <SidebarAccountMenuContent
+                section="settings"
                 onOpenSettings={() => {
                   handleOpenChange(false)
                   openSettingsFromAccountMenu()
@@ -136,14 +162,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 onAddAccount={() => {
                   handleOpenChange(false)
                   openProviderAccountsSettings()
-                }}
-                onOpenTavroAccount={() => {
-                  handleOpenChange(false)
-                  openTavroAccountSettings()
-                }}
-                onSignOut={() => {
-                  handleOpenChange(false)
-                  setSignOutOpen(true)
                 }}
               />
             )}

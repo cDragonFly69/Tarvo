@@ -2221,3 +2221,5 @@ Codex 使用 [Thinking Orbs](https://www.thinkingorbs.com/) 的 [React 组件](h
 ## 2026-12-18 T3 Code 正文层级与行内文件芯片风格
 
 继续复用已登记的 T3 Code `92101d640217c40f0f7f32e76836700deb173ac5`（MIT）中 `apps/web/src/index.css` 的 `.chat-markdown` 标题/正文/行内代码规则，以及 `ContextChip.tsx`、`MarkdownFileLink.tsx`、`PierreEntryIcon.tsx` 的行内文件芯片视觉规范，结合仓内既有 `FileLanguageIcon` 扩展至全部 Agent；原 MIT 许可保留在 `resources/licenses/t3-code/LICENSE`，未新增依赖。见[交付报告](reports/2026-12-18-t3-markdown-and-worklog-plan-b.md)。
+
+2026-12-21，侧栏 Codex 图标来自本机 OpenAI ChatGPT 26.1215.41732 的 Contents/Resources/icon-codex-light.png 和 icon-codex-dark-color.png。使用 macOS sips 缩放至 64 像素用于本地构建，品牌权利归 OpenAI，未核实再分发授权。
