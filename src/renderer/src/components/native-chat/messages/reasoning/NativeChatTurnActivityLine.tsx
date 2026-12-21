@@ -16,7 +16,10 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { NativeChatLiveLine } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import { nativeChatReasoningDisclosureKey } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
-import { describeNativeChatActiveTurnLabel } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import {
+  describeNativeChatActiveTurnLabel,
+  type NativeChatActiveTurnLabel
+} from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import {
   NativeChatReasoningBody,
   NativeChatReasoningChevron
@@ -32,7 +35,9 @@ import { ActivityShimmerOverlay } from '../../tools/runs/WorkLog'
 import {
   NativeChatActivityPreview,
   nativeChatActivityFirstSentence,
+  nativeChatActivityTailLines,
   nativeChatActivityThoughtLines,
+  nativeChatToolPreviewEntries,
   type NativeChatActivityPreviewEntry
 } from '../../tools/runs/NativeChatActivityPreview'
 import { formatNativeChatDuration } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
@@ -106,6 +111,26 @@ function providerActivityLabel(text: string, t: Translate = translate): string {
   }
 }
 
+function antigravityActiveLabel(
+  resolved: NativeChatActiveTurnLabel,
+  hasReasoning: boolean,
+  hasActiveTool: boolean,
+  t: Translate = translate
+): string {
+  if (resolved.source === 'status' && resolved.key === 'stopping') {
+    return statusLabel('stopping', t)
+  }
+  if (hasReasoning || (resolved.source === 'status' && resolved.key === 'thinking')) {
+    return t('components.native-chat.status.antigravityThinking', 'Thinking')
+  }
+  if (resolved.source === 'activity') {
+    return providerActivityLabel(resolved.text, t)
+  }
+  return hasActiveTool
+    ? t('components.native-chat.status.antigravityRunningTool', 'Running tool')
+    : t('components.native-chat.status.antigravityWaiting', 'Waiting for response')
+}
+
 /** Live tail: the merged thinking summary, or the classic Antigravity starry line. */
 export function NativeChatTurnActivityLine({
   line,
@@ -127,14 +152,16 @@ export function NativeChatTurnActivityLine({
   const phasedThought = hasPhasedThinkingIcon(thinkingStyle)
   const deepSeek = thinkingStyle === 'deepseek'
   const plainThought = phasedThought || deepSeek
+  const isGemini = thinkingStyle === 'gemini'
   const activityPhase = resolveNativeChatLiveLinePhase(resolved, { thinking: line.thinking })
-  const label =
-    resolved.source === 'activity'
+  const { reasoning } = line
+  const label = isGemini
+    ? antigravityActiveLabel(resolved, reasoning !== null, line.activeTool != null, t)
+    : resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
       : resolved.key !== 'thinking'
         ? statusLabel(resolved.key, t)
         : nativeChatThinkingLabel(thinkingStyle, true, t)
-  const { reasoning } = line
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning
     ? nativeChatReasoningDisclosureKey(reasoning.message.id)
@@ -146,21 +173,23 @@ export function NativeChatTurnActivityLine({
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
   const clockStartedAt =
     startedAt !== undefined ? startedAt : context?.turnStatuses?.active?.startedAt
-  const isGemini = thinkingStyle === 'gemini'
-  const elapsedSeconds = useNativeChatElapsedSeconds(
-    clockStartedAt ?? null,
-    !isGemini && !line.stopping
-  )
-  const durationLabel =
-    !isGemini && !line.stopping ? formatNativeChatDuration(elapsedSeconds) : null
+  const elapsedSeconds = useNativeChatElapsedSeconds(clockStartedAt ?? null, !line.stopping)
+  const durationLabel = !line.stopping ? formatNativeChatDuration(elapsedSeconds) : null
   const reasoningSummary = reasoning ? nativeChatActivityFirstSentence(reasoning.markdown) : ''
   const displayLabel =
     resolved.source === 'status' && resolved.key === 'thinking'
       ? reasoningSummary || label.replace(/\s*…\s*$/u, '')
       : label
   const thinkingPreviewEntries = useMemo<NativeChatActivityPreviewEntry[]>(() => {
-    if (isGemini || !reasoning) {
+    if (!reasoning) {
       return []
+    }
+    if (isGemini) {
+      return nativeChatActivityTailLines(reasoning.markdown, 3).map((text, index) => ({
+        kind: 'thought',
+        key: `thinking:${index}`,
+        text
+      }))
     }
     const lines = nativeChatActivityThoughtLines(reasoning.markdown)
     // DeepSeek's live title stays "Deep thinking", so its first thought line is not a duplicate.
@@ -171,6 +200,14 @@ export function NativeChatTurnActivityLine({
       text
     }))
   }, [displayLabel, isGemini, phasedThought, reasoning])
+  const toolPreviewEntries = useMemo<NativeChatActivityPreviewEntry[]>(() => {
+    if (!isGemini || line.thinking || !line.activeTool) {
+      return []
+    }
+    return nativeChatToolPreviewEntries(line.activeTool, t)
+  }, [isGemini, line.activeTool, line.thinking, t])
+  const previewEntries =
+    thinkingPreviewEntries.length > 0 ? thinkingPreviewEntries : toolPreviewEntries
 
   if (isGemini) {
     return (
@@ -202,6 +239,11 @@ export function NativeChatTurnActivityLine({
             className="min-w-0 truncate text-sm font-medium text-[var(--ag-accent)]"
           >
             {label}
+            {durationLabel ? (
+              <span className="ml-1 font-normal text-chat-time tabular-nums">
+                · {durationLabel}
+              </span>
+            ) : null}
           </span>
           {reasoning ? (
             <>
@@ -216,6 +258,12 @@ export function NativeChatTurnActivityLine({
             </>
           ) : null}
         </div>
+        <NativeChatActivityPreview
+          entries={previewEntries}
+          open={!open}
+          plainThought
+          className="ps-7"
+        />
         {reasoning ? (
           <CollapsibleContent>
             <NativeChatReplyRevealsContext.Provider value={heldReveals}>

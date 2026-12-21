@@ -23067,6 +23067,9 @@
         "interruptedAfter": "Interrupted after {{value0}}",
         "failedAfter": "Failed after {{value0}}",
         "toggleDetails": "Toggle turn details",
+        "antigravityThinking": "Thinking",
+        "antigravityRunningTool": "Running tool",
+        "antigravityWaiting": "Waiting for response",
         "activity": {
           "draftingResponse": "Drafting a response",
           "updatingPlan": "Updating the plan",
