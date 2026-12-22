@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { RotateCw, X } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 
 let dismissedInSession = false
@@ -51,35 +49,46 @@ export function AppBundleUpdatedBanner(): React.JSX.Element | null {
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div
-          role="status"
-          data-testid="restart-notice-pill"
-          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-          className="pointer-events-auto inline-flex h-6 min-w-0 max-w-full shrink items-center overflow-hidden rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-medium text-emerald-700 shadow-xs transition-[opacity,transform,background-color] duration-200 ease-out motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300"
-        >
+    <div
+      data-restart-notice-layer=""
+      className="pointer-events-none absolute inset-x-0 bottom-full z-20 px-2 pb-1.5"
+    >
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="restart-notice-card"
+        style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+        className="pointer-events-auto rounded-xl border border-border/80 bg-popover p-2.5 text-popover-foreground shadow-[0_8px_24px_-4px_rgba(0,0,0,0.10),0_2px_6px_-1px_rgba(0,0,0,0.05)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none dark:border-white/10 dark:shadow-[0_10px_28px_-4px_rgba(0,0,0,0.45),0_2px_8px_-1px_rgba(0,0,0,0.28)]"
+      >
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className="size-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400"
+          />
+          <p className="min-w-0 flex-1 truncate text-[12.5px] font-semibold leading-tight text-popover-foreground">
+            {t('auto.App.appBundleUpdatedTitle', 'Update ready')}
+          </p>
+        </div>
+        <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
+          {t('auto.App.appBundleUpdatedDescription', 'Restart to apply the latest update')}
+        </p>
+        <div className="mt-2.5 flex items-center gap-1.5">
           <button
             type="button"
             onClick={restart}
-            className="inline-flex h-full min-w-0 items-center gap-1.5 pl-2.5 pr-1.5 whitespace-nowrap transition-colors hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:hover:bg-emerald-400/15"
+            className="inline-flex h-7 flex-1 items-center justify-center rounded-lg bg-primary px-2.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <RotateCw className="size-3 shrink-0" aria-hidden />
-            <span className="truncate">{t('auto.App.appBundleUpdated', 'Restart to update')}</span>
+            {t('auto.App.appBundleUpdatedRestart', 'Restart now')}
           </button>
           <button
             type="button"
-            aria-label={t('auto.App.appBundleUpdatedDismiss', 'Dismiss')}
             onClick={dismiss}
-            className="inline-flex h-full shrink-0 items-center justify-center pr-2 pl-0.5 text-emerald-700/70 transition-colors hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:text-emerald-300/70 dark:hover:text-emerald-100"
+            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="size-3" aria-hidden />
+            {t('auto.App.appBundleUpdatedLater', 'Later')}
           </button>
         </div>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {t('auto.App.appBundleUpdatedTooltip', 'A new version is ready. Click to restart.')}
-      </TooltipContent>
-    </Tooltip>
+      </div>
+    </div>
   )
 }

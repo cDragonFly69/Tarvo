@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import SidebarToolbar from '@/components/sidebar/chrome/SidebarToolbar'
 import {
   AppBundleUpdatedBanner,
   resetAppBundleUpdatedDismissedForTest
@@ -16,7 +17,12 @@ const appBundle = vi.hoisted(() => ({
 }))
 
 vi.mock('@/i18n/use-translate', () => ({
-  useTranslate: () => (_key: string, fallback: string) => fallback
+  useTranslate: () => (_key: string, fallback: string) => fallback,
+  useIntlLocale: () => 'en'
+}))
+
+vi.mock('@/components/sidebar/chrome/SidebarAccountSwitcher', () => ({
+  SidebarAccountSwitcher: () => <div data-testid="account-switcher" />
 }))
 
 vi.mock('./chrome/RightSidebarToggle', () => ({
@@ -54,55 +60,44 @@ afterEach(() => {
 })
 
 describe('AppBundleUpdatedBanner', () => {
-  it('renders nothing when no update is ready, then shows plain-language pill on update, relaunches, and dismisses without triggering restart', () => {
+  it('renders nothing when no update is ready, then shows plain-language card on update, relaunches, and dismisses without triggering restart', () => {
     installMockAppApi(false)
-    render(
-      <TooltipProvider>
-        <AppBundleUpdatedBanner />
-      </TooltipProvider>
-    )
+    render(<AppBundleUpdatedBanner />)
     expect(screen.queryByRole('status')).toBeNull()
 
     act(() => appBundle.listener?.())
 
-    const pill = screen.getByTestId('restart-notice-pill')
-    expect(pill).toBeTruthy()
-    expect(pill.textContent).toContain('Restart to update')
-    expect(pill.textContent).not.toMatch(/app\.asar|bundle|IPC|Wave/i)
+    const card = screen.getByTestId('restart-notice-card')
+    expect(card).toBeTruthy()
+    expect(card.textContent).toContain('Update ready')
+    expect(card.textContent).toContain('Restart to apply the latest update')
+    expect(card.textContent).not.toMatch(/app\.asar|bundle|IPC|Wave/i)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Restart to update' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Restart now' }))
     expect(appBundle.restart).toHaveBeenCalledOnce()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }))
     expect(screen.queryByRole('status')).toBeNull()
     expect(appBundle.restart).toHaveBeenCalledOnce()
   })
 
-  it('keeps the pill hidden for the rest of the session after dismiss', async () => {
+  it('keeps the card hidden for the rest of the session after clicking Later', async () => {
     installMockAppApi(true)
-    const first = render(
-      <TooltipProvider>
-        <AppBundleUpdatedBanner />
-      </TooltipProvider>
-    )
+    const first = render(<AppBundleUpdatedBanner />)
     await act(async () => {})
     expect(screen.getByRole('status')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }))
     expect(screen.queryByRole('status')).toBeNull()
     first.unmount()
 
-    render(
-      <TooltipProvider>
-        <AppBundleUpdatedBanner />
-      </TooltipProvider>
-    )
+    render(<AppBundleUpdatedBanner />)
     await act(async () => {})
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('mounts the compact pill inside TitlebarMainStrip right-side actions without taking space when idle', async () => {
-    installMockAppApi(false)
+  it('does not render in TitlebarMainStrip after moving to the bottom-left sidebar card', async () => {
+    installMockAppApi(true)
     const layout = {
       activeView: 'terminal',
       workspaceChromeActive: true,
@@ -121,10 +116,38 @@ describe('AppBundleUpdatedBanner', () => {
       </TooltipProvider>
     )
     await act(async () => {})
+    expect(screen.queryByTestId('restart-notice-card')).toBeNull()
     expect(screen.queryByTestId('restart-notice-pill')).toBeNull()
+    expect(screen.getByText('RightSidebarToggle')).toBeTruthy()
+  })
+
+  it('mounts inside SidebarToolbar above the identity, quota ring, and settings row without displacing them', async () => {
+    installMockAppApi(false)
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    await act(async () => {})
+    expect(screen.queryByTestId('restart-notice-card')).toBeNull()
 
     act(() => appBundle.listener?.())
-    expect(screen.getByTestId('restart-notice-pill')).toBeTruthy()
-    expect(screen.getByText('RightSidebarToggle')).toBeTruthy()
+
+    const layer = container.querySelector('[data-restart-notice-layer]')
+    const card = screen.getByTestId('restart-notice-card')
+    const row = container.querySelector('[data-sidebar-settings-row]')
+    const identity = container.querySelector('[data-sidebar-tavro-account-button]')
+    const switcher = screen.getByTestId('account-switcher')
+    const settings = container.querySelector('[data-sidebar-settings-button]')
+
+    expect(layer).not.toBeNull()
+    expect(layer?.className).toContain('bottom-full')
+    expect(card).toBeTruthy()
+    expect(row).not.toBeNull()
+    expect(identity).not.toBeNull()
+    expect(switcher).toBeTruthy()
+    expect(settings).not.toBeNull()
+    expect(switcher.previousElementSibling).toBe(identity)
+    expect(switcher.nextElementSibling).toBe(settings)
   })
 })

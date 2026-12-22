@@ -2664,7 +2664,11 @@
       "pluginCommandFailed": "无法运行插件命令",
       "appBundleUpdated": "重启生效",
       "appBundleUpdatedTooltip": "新版本已就绪，点击立即重启生效",
-      "appBundleUpdatedDismiss": "关闭"
+      "appBundleUpdatedDismiss": "关闭",
+      "appBundleUpdatedTitle": "新版本已就绪",
+      "appBundleUpdatedDescription": "重启后即可使用最新功能与修复",
+      "appBundleUpdatedRestart": "立即重启",
+      "appBundleUpdatedLater": "稍后"
     },
     "web": {
       "WebConnect": {

@@ -3505,7 +3505,11 @@
       "pluginCommandFailed": "Could not run the plugin command.",
       "appBundleUpdated": "Restart to update",
       "appBundleUpdatedTooltip": "A new version is ready. Click to restart.",
-      "appBundleUpdatedDismiss": "Dismiss"
+      "appBundleUpdatedDismiss": "Dismiss",
+      "appBundleUpdatedTitle": "Update ready",
+      "appBundleUpdatedDescription": "Restart to apply the latest update",
+      "appBundleUpdatedRestart": "Restart now",
+      "appBundleUpdatedLater": "Later"
     },
     "web": {
       "WebConnect": {
