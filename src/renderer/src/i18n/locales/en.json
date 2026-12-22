@@ -3503,8 +3503,8 @@
       "ce37cf5279": "Toggle sidebar ({{value0}})",
       "e4b9e7dff7": "Toggle sidebar",
       "pluginCommandFailed": "Could not run the plugin command.",
-      "appBundleUpdated": "Tavro app files were updated on disk. Restart to load the new version cleanly.",
-      "appBundleUpdatedRestart": "Restart now",
+      "appBundleUpdated": "Restart to update",
+      "appBundleUpdatedTooltip": "A new version is ready. Click to restart.",
       "appBundleUpdatedDismiss": "Dismiss"
     },
     "web": {
