@@ -23,6 +23,35 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-vm-isolation-and-restart-banner-fix',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的新功能和已修复的问题。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '防泄漏「极限隔离」档位',
+            text: '新增轻量虚拟环境隔离模式，仅向隔离环境开放当前项目目录，宿主机个人文件与环境信息完全不可见，并复用多节点代理与断网熔断保护。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复重启后仍误报「应用文件已更新」提示',
+            text: '解决了重新打开应用后顶部重启横幅误弹的问题，现在仅在实际发生应用文件更新时才提示。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-skills-usage-quota',
     date: '2026-12-22',
     version: '1.4.217',

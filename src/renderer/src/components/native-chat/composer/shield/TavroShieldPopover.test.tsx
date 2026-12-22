@@ -329,4 +329,89 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('protected')
     )
   })
+
+  it('adapts shared backend ShieldApi snapshot and renders vmRuntime ready/missing states', async () => {
+    const sharedSnapshot = {
+      settings: {
+        enabled: true,
+        isolationTier: 'vm-isolation' as const,
+        killSwitchEnabled: true,
+        blockOnExitDrift: true,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        nodes: [],
+        bindings: []
+      },
+      health: {
+        vmRuntime: {
+          available: true,
+          backend: 'lima-vz' as const,
+          version: '1.0.2',
+          vmName: 'tavro-shield',
+          state: 'running' as const,
+          installHint: ''
+        },
+        probedAt: Date.now(),
+        staleAfterMs: 30 * 60 * 1000,
+        dnsLeak: false,
+        ipv6Leak: false,
+        seatbeltAvailable: true,
+        killSwitchReady: true,
+        driftDetected: false
+      }
+    }
+    const missingSnapshot = {
+      ...sharedSnapshot,
+      health: {
+        ...sharedSnapshot.health,
+        vmRuntime: {
+          available: false,
+          backend: 'none' as const,
+          version: null,
+          vmName: null,
+          state: 'missing' as const,
+          installHint: 'brew install lima'
+        }
+      }
+    }
+    const getShieldSnapshot = vi.fn(async () => sharedSnapshot)
+    const probeShieldHealth = vi.fn(async () => missingSnapshot.health)
+    ;(window as unknown as { api?: unknown }).api = {
+      shield: {
+        getShieldSnapshot,
+        updateShieldSettings: vi.fn(async () => sharedSnapshot),
+        upsertShieldNode: vi.fn(async () => sharedSnapshot),
+        deleteShieldNode: vi.fn(async () => sharedSnapshot),
+        testShieldNode: vi.fn(async () => ({ ok: true, nodeId: 'n1', latencyMs: 12 })),
+        bindShieldAccount: vi.fn(async () => sharedSnapshot),
+        clearShieldTrustedExit: vi.fn(async () => sharedSnapshot),
+        probeShieldVmRuntime: vi.fn(async () => sharedSnapshot.health.vmRuntime),
+        bootstrapShieldVm: vi.fn(async () => sharedSnapshot.health.vmRuntime),
+        probeShieldHealth,
+        exportRedactedShieldReport: vi.fn(async () => ({
+          generatedAt: new Date().toISOString(),
+          markdown: '# ok',
+          summary: {
+            enabled: true,
+            isolationTier: 'vm-isolation' as const,
+            nodeCount: 0,
+            bindingCount: 0,
+            seatbeltAvailable: true,
+            blockedCount: 0
+          }
+        }))
+      }
+    }
+
+    render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('shield-vm-runtime-ready')
+    expect(screen.getByTestId('shield-vm-runtime-ready').textContent).toContain('lima-vz v1.0.2')
+
+    fireEvent.click(screen.getByTestId('shield-refresh-btn'))
+    await screen.findByTestId('shield-vm-runtime-missing')
+    expect(screen.getByTestId('shield-vm-runtime-missing').textContent).toContain(
+      'brew install lima'
+    )
+  })
 })

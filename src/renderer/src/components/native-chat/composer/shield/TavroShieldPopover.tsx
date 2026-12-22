@@ -118,7 +118,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             </Badge>
           </div>
           <p
-            className="truncate text-[11px] text-muted-foreground"
+            className="truncate text-2xs text-muted-foreground"
             data-testid="shield-engine-account"
           >
             {engineLabel} · {snapshot.account.label}
@@ -151,7 +151,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             )}
             data-testid="shield-copy-report-btn"
             onClick={() => void handleCopyReport()}
-            className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+            className="h-6 gap-1 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
           >
             {copied ? (
               <Check className="size-3 text-status-success" aria-hidden />
@@ -170,7 +170,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
       {error && (
         <p
           role="alert"
-          className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-[11px] text-destructive"
+          className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-2xs text-destructive"
         >
           {error}
         </p>
@@ -203,7 +203,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
                 data-testid={`shield-tier-${tier.id}`}
                 onClick={() => void panel.updateSettings({ tier: tier.id })}
                 className={cn(
-                  'cursor-pointer rounded-md px-1.5 py-1 text-center text-[11px] font-medium transition-colors duration-150 disabled:opacity-50',
+                  'cursor-pointer rounded-md px-1.5 py-1 text-center text-2xs font-medium transition-colors duration-150 disabled:opacity-50',
                   active
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -216,20 +216,43 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         </div>
 
         {snapshot.settings.tier === 'container' && (
-          <p
+          <div
             data-testid="shield-phase3-note"
-            className="rounded-md border border-border/70 bg-muted/40 px-2.5 py-1.5 text-[11px] text-muted-foreground"
+            className="space-y-1 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1.5 text-2xs text-muted-foreground"
           >
-            {t(
-              'components.native-chat.composer.shield.phase3Notice',
-              'macOS native lightweight virtual isolation opens in Phase 3.'
+            {snapshot.vmRuntime ? (
+              snapshot.vmRuntime.available ? (
+                <p data-testid="shield-vm-runtime-ready" className="text-foreground">
+                  {snapshot.vmRuntime.backend}
+                  {snapshot.vmRuntime.version ? ` v${snapshot.vmRuntime.version}` : ''} ·{' '}
+                  {snapshot.vmRuntime.state === 'running'
+                    ? t('components.native-chat.composer.shield.vmReady', 'VM ready')
+                    : t('components.native-chat.composer.shield.vmStopped', 'VM stopped')}
+                  {snapshot.vmRuntime.vmName ? ` (${snapshot.vmRuntime.vmName})` : ''}
+                </p>
+              ) : (
+                <p data-testid="shield-vm-runtime-missing">
+                  {snapshot.vmRuntime.installHint ||
+                    t(
+                      'components.native-chat.composer.shield.vmMissingFallback',
+                      'Lightweight VM runtime is not installed.'
+                    )}
+                </p>
+              )
+            ) : (
+              <p>
+                {t(
+                  'components.native-chat.composer.shield.phase3Notice',
+                  'macOS native lightweight virtual isolation opens in Phase 3.'
+                )}
+              </p>
             )}
-          </p>
+          </div>
         )}
 
         <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-2">
           <label className="flex cursor-pointer items-center justify-between gap-2">
-            <span className="text-[11px] text-foreground">
+            <span className="text-2xs text-foreground">
               {t(
                 'components.native-chat.composer.shield.switchKillSwitch',
                 'Kill-Switch on disconnect'
@@ -247,7 +270,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-2">
-            <span className="text-[11px] text-foreground">
+            <span className="text-2xs text-foreground">
               {t(
                 'components.native-chat.composer.shield.switchDriftGuard',
                 'Strict exit drift block'
@@ -265,7 +288,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-2">
-            <span className="text-[11px] text-foreground">
+            <span className="text-2xs text-foreground">
               {t(
                 'components.native-chat.composer.shield.switchPrivacy',
                 'Privacy dir & fingerprint sanitize'
@@ -288,7 +311,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="shield-account-node-select"
-            className="text-[11px] font-medium text-muted-foreground"
+            className="text-2xs font-medium text-muted-foreground"
           >
             {t('components.native-chat.composer.shield.accountNodeLabel', 'Account exit node')}
           </label>
@@ -298,7 +321,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             disabled={saving}
             value={snapshot.account.boundNodeId ?? ''}
             onChange={(event) => void panel.bindAccount(event.target.value || null)}
-            className="h-7 max-w-[190px] rounded-md border border-input bg-background px-2 text-[11px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-7 max-w-[190px] rounded-md border border-input bg-background px-2 text-2xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">
               {t('components.native-chat.composer.shield.followDefaultNode', 'Follow default')}
@@ -314,7 +337,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         {snapshot.account.trustedExit && (
           <p
             data-testid="shield-account-trusted-exit"
-            className="truncate font-mono text-[10px] text-muted-foreground"
+            className="truncate font-mono text-3xs text-muted-foreground"
           >
             {t('components.native-chat.composer.shield.trustedExitPrefix', 'Trusted exit')}:{' '}
             {snapshot.account.trustedExit.ip} · {snapshot.account.trustedExit.country} ·{' '}
@@ -326,7 +349,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           type="button"
           data-testid="shield-toggle-node-manager"
           onClick={() => setNodesExpanded((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
         >
           <span>
             {t('components.native-chat.composer.shield.manageNodes', 'Manage proxy nodes')} (

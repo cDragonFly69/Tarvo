@@ -2,6 +2,7 @@ import type {
   ManagedNetworkStatus,
   ClaudeLeakHealthReport
 } from '../../../../../../shared/network/managed-network'
+import type { ShieldVmRuntimeStatus } from '../../../../../../shared/security/shield-types'
 
 export type ShieldEngineId = 'claude' | 'codex' | 'antigravity' | 'deepseek'
 
@@ -81,6 +82,8 @@ export type ShieldSnapshot = {
   lastProbedAt: number | null
   checks: readonly ShieldCheckItem[]
   nodes: readonly ShieldNode[]
+  vmRuntime?: ShieldVmRuntimeStatus | null
+  vmIsolationNotice?: string
 }
 
 export type ShieldChipTone = 'protected' | 'stale' | 'blocked' | 'off'

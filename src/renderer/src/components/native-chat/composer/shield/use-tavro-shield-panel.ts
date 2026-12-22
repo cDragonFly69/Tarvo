@@ -1,39 +1,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  bindShieldAccountViaApi,
+  clearTrustedExitViaApi,
+  deleteShieldNodeViaApi,
+  exportShieldReportViaApi,
+  fetchShieldSnapshotViaApi,
+  probeShieldHealthViaApi,
+  readManagedNetworkApi,
+  readShieldApi,
+  updateShieldSettingsViaApi,
+  upsertShieldNodeViaApi
+} from './shield-panel-api-dispatch'
+import { adaptSharedNodeTestResult } from './shield-panel-backend-adapter'
+import {
   applyFallbackDeleteNode,
   applyFallbackSettings,
   applyFallbackUpsertNode
 } from './shield-panel-fallback-state'
 import type {
-  ManagedNetworkFallbackApi,
   ShieldChipTone,
   ShieldEngineId,
   ShieldNodeInput,
   ShieldNodeTestResult,
   ShieldSettings,
-  ShieldSnapshot,
-  TavroShieldApi
+  ShieldSnapshot
 } from './shield-panel-types'
 import {
   buildRedactedDiagnosticReport,
   createFallbackShieldSnapshot,
   deriveShieldChipState
 } from './shield-panel-view-model'
-
-type WindowWithShieldApi = Window & {
-  api?: {
-    shield?: TavroShieldApi
-    settings?: { managedNetwork?: ManagedNetworkFallbackApi }
-  }
-}
-
-const readShieldApi = (): TavroShieldApi | undefined =>
-  typeof window === 'undefined' ? undefined : (window as WindowWithShieldApi).api?.shield
-
-const readManagedNetworkApi = (): ManagedNetworkFallbackApi | undefined =>
-  typeof window === 'undefined'
-    ? undefined
-    : (window as WindowWithShieldApi).api?.settings?.managedNetwork
 
 export type UseTavroShieldPanelResult = {
   snapshot: ShieldSnapshot
@@ -115,7 +111,7 @@ export function useTavroShieldPanel(
         const shieldApi = readShieldApi()
         setIsFallbackMode(!shieldApi)
         if (shieldApi) {
-          commitSnapshot(await shieldApi.getShieldSnapshot({ engine }))
+          commitSnapshot(await fetchShieldSnapshotViaApi(shieldApi, engine))
           return
         }
         const managedApi = readManagedNetworkApi()
@@ -146,7 +142,7 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          commitSnapshot(await shieldApi.probeShieldHealth({ engine, forceRefresh: true }))
+          commitSnapshot(await probeShieldHealthViaApi(shieldApi, engine, snapshot))
           return
         }
         const managedApi = readManagedNetworkApi()
@@ -157,7 +153,7 @@ export function useTavroShieldPanel(
         }
         commitSnapshot((prev) => ({ ...prev, lastProbedAt: Date.now() }))
       }, setProbing),
-    [commitSnapshot, engine, runMutation]
+    [commitSnapshot, engine, runMutation, snapshot]
   )
 
   const updateSettings = useCallback(
@@ -165,7 +161,7 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          commitSnapshot(await shieldApi.updateShieldSettings({ ...patch, engine }))
+          commitSnapshot(await updateShieldSettingsViaApi(shieldApi, engine, patch))
         } else {
           commitSnapshot((prev) => applyFallbackSettings(prev, patch))
         }
@@ -178,12 +174,12 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          commitSnapshot(await shieldApi.upsertShieldNode(node))
+          commitSnapshot(await upsertShieldNodeViaApi(shieldApi, engine, node))
         } else {
           commitSnapshot((prev) => applyFallbackUpsertNode(prev, node))
         }
       }),
-    [commitSnapshot, runMutation]
+    [commitSnapshot, engine, runMutation]
   )
 
   const deleteNode = useCallback(
@@ -191,12 +187,12 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          commitSnapshot(await shieldApi.deleteShieldNode(nodeId))
+          commitSnapshot(await deleteShieldNodeViaApi(shieldApi, engine, nodeId))
         } else {
           commitSnapshot((prev) => applyFallbackDeleteNode(prev, nodeId))
         }
       }),
-    [commitSnapshot, runMutation]
+    [commitSnapshot, engine, runMutation]
   )
 
   const testNode = useCallback(
@@ -206,7 +202,7 @@ export function useTavroShieldPanel(
       setError(null)
       try {
         const result: ShieldNodeTestResult = shieldApi
-          ? await shieldApi.testShieldNode(nodeId)
+          ? adaptSharedNodeTestResult(await shieldApi.testShieldNode(nodeId))
           : { nodeId, ok: true, latencyMs: 42 }
         commitSnapshot((prev) => ({
           ...prev,
@@ -237,11 +233,13 @@ export function useTavroShieldPanel(
         const shieldApi = readShieldApi()
         if (shieldApi) {
           commitSnapshot(
-            await shieldApi.bindShieldAccount({
+            await bindShieldAccountViaApi(
+              shieldApi,
               engine,
-              accountId: snapshot.account.id,
-              proxyNodeId
-            })
+              snapshot.account.id,
+              proxyNodeId,
+              snapshot
+            )
           )
         } else {
           commitSnapshot((prev) => ({
@@ -250,7 +248,7 @@ export function useTavroShieldPanel(
           }))
         }
       }),
-    [commitSnapshot, engine, runMutation, snapshot.account.id]
+    [commitSnapshot, engine, runMutation, snapshot]
   )
 
   const trustNewExit = useCallback(
@@ -258,8 +256,9 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          await shieldApi.clearShieldTrustedExit({ engine, accountId: snapshot.account.id })
-          commitSnapshot(await shieldApi.probeShieldHealth({ engine, forceRefresh: true }))
+          commitSnapshot(
+            await clearTrustedExitViaApi(shieldApi, engine, snapshot.account.id, snapshot)
+          )
         } else {
           commitSnapshot((prev) => ({
             ...prev,
@@ -269,14 +268,14 @@ export function useTavroShieldPanel(
           }))
         }
       }),
-    [commitSnapshot, engine, runMutation, snapshot.account.id]
+    [commitSnapshot, engine, runMutation, snapshot]
   )
 
   const exportReport = useCallback(async (): Promise<string> => {
     const shieldApi = readShieldApi()
     if (shieldApi) {
       try {
-        const report = await shieldApi.exportRedactedShieldReport({ engine })
+        const report = await exportShieldReportViaApi(shieldApi, engine)
         if (report.trim()) {
           return report
         }
