@@ -1,0 +1,6 @@
+staged_codesign=0
+installed_codesign=0
+1.4.217-local.1797930253826.4710a4a96175
+be3cec9c353ee50874f6d6064ff19534fc0427c4018105311ca84e21ffe53d7b  /Applications/Tavro.app/Contents/Resources/app.asar
+installed_tavro_rust_capabilities: 109 unique: 109
+alive_10s pid=58458 exited_gracefully profile=/tmp/tavro-wave31-profile.LejAon
