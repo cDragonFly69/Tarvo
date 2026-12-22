@@ -25,6 +25,29 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-topbar-restart-pill-and-quota-switch',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的新功能。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '额度不足快捷切换面板升级',
+            text: '对话触发额度不足时，可一键打开新版双标签切换面板（切换账号 / 换其他模型），支持实时搜索、按剩余额度自动推荐排序、已用尽账号防误选、刷新额度、添加新账号、键盘上下回车操作以及「切换后自动重试上一条」闭环。'
+          },
+          {
+            lead: '新版本重启提醒改到顶栏右侧',
+            text: '去掉占满顶部的通栏横幅，改为嵌入顶栏最右侧的精致「重启生效」小胶囊，不挤压页面空间，点一下即可重启生效。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-isolation-plain-ui',
     date: '2026-12-22',
     version: '1.4.217',
