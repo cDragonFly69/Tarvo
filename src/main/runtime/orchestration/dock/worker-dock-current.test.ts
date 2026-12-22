@@ -216,7 +216,7 @@ it('drops a failure that was handed over to a replacement worker that succeeded'
   expect(current()).toEqual([])
 })
 
-it('drops a failure replaced by a retry or follow-up on a new task, or same origin_ref', () => {
+it('drops a failure replaced by a retry or follow-up on a new task', () => {
   const retried = dispatch()
   settle(retried, 'failed', HOUR)
   const retryDispatch = dispatch()
@@ -233,18 +233,23 @@ it('drops a failure replaced by a retry or follow-up on a new task, or same orig
     .run(followed, followDispatch)
   settle(followDispatch, 'succeeded', 30 * 60_000)
 
-  const itemFailed = dispatch()
-  db.db
-    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-1' WHERE id = ?")
-    .run(itemFailed)
-  settle(itemFailed, 'failed', HOUR)
-  const itemRetry = dispatch()
-  db.db
-    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-1' WHERE id = ?")
-    .run(itemRetry)
-  settle(itemRetry, 'succeeded', 30 * 60_000)
-
   expect(current()).toEqual([])
+})
+
+it('keeps an unresolved failure when another independent parallel task on the same open bot-item succeeds', () => {
+  const parallelFailed = dispatch()
+  db.db
+    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-parallel' WHERE id = ?")
+    .run(parallelFailed)
+  settle(parallelFailed, 'failed', HOUR)
+
+  const parallelSucceeded = dispatch()
+  db.db
+    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-parallel' WHERE id = ?")
+    .run(parallelSucceeded)
+  settle(parallelSucceeded, 'succeeded', 30 * 60_000)
+
+  expect(current()).toEqual([parallelFailed])
 })
 
 it('keeps only unresolved failures in mixed scenarios and drops closed bot-item failures', () => {
