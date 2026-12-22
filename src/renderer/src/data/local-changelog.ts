@@ -25,6 +25,29 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-model-selector-and-effort-slider',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复模型列表中部分模型无法点选的问题',
+            text: '当前服务商下的可选模型不再在运行或排队时被误锁置灰，可正常选择和切换，同时仍安全拦截运行中跨服务商切换。'
+          },
+          {
+            lead: '修复思考等级滑动条拖动时不实时显示档位的问题',
+            text: '左右拖动滑块时上方档位文字会即时跟随变化，松手后平滑生效。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-rust-gateway-lan-tls',
     date: '2026-12-22',
     version: '1.4.217',
