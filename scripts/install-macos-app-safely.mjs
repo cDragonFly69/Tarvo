@@ -95,7 +95,7 @@ async function copyBundle(source, target) {
   let replaced = false
   try {
     await fs.rm(temporary, { recursive: true, force: true })
-    await fs.cp(source, temporary, { recursive: true, errorOnExist: true })
+    await fs.cp(source, temporary, { recursive: true, verbatimSymlinks: true, errorOnExist: true })
     try {
       await fs.rename(target, backup)
       movedExisting = true
