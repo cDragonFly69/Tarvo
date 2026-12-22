@@ -1495,7 +1495,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 通过实机 `tavro-rust models-ccswitch-bridge`（清空代理环境变量）直连 `https://192.168.0.103:9000/v1/messages` 验证 TLS 握手通过并收到上游响应。
 - **重构注意事项**：严禁在 `ccswitch_bridge.rs` 中启用 `danger_accept_invalid_certs(true)`；`is_direct_local_or_lan_target()` 仅在未显式配置 `route.proxy_url` 时绕行系统代理，显式传入代理（如 Tavro Shield 或抓包代理）时仍遵循 `route.proxy_bypass`。
 
-### BUG-073：聊天翻译「本机免费」一键安装报「网络连接失败，无法下载所需文件」
+### BUG-076：聊天翻译「本机免费」一键安装报「网络连接失败，无法下载所需文件」
 
 - **状态**：已修复并验证
 - **分类**：聊天翻译 / 本机模型下载 / Electron 系统代理
