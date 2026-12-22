@@ -50,3 +50,13 @@
 3. 代码质量与格式化：
    - 改动文件的 `oxlint --deny-warnings`：退出 0
    - 改动文件的 `oxfmt --check`：退出 0
+
+## 独立安全审查加固记录（针对 `69ccdef47`）
+
+根据独立只读安全审查结论，已完成 2 项 P1 与 1 项 P2 加固并补充回归测试：
+
+1. **P1-1 账号隔离目录加入 Seatbelt 白名单**：`src/main/security/shield/shield-session-launch.ts` 将 `ensureShieldAccountProfileDir` 生成的 `shield-profiles/<agent>/<sanitizedAccountKey>` 目录纳入 `allowedWorkspacePaths`，经 `prepareSeatbeltPolicy` 异步 `fs.promises.realpath` 规范化后注入 Seatbelt 显式可读写白名单，同时保持 `~/Desktop`、`~/.zsh_history` 与 `~/.ssh` 拒绝访问。
+2. **P1-2 无代理节点严格 Fail-Closed**：`src/main/security/shield/shield-session-launch.ts` 在 Shield 启用且开启 `killSwitchEnabled` 或 `blockOnExitDrift` 时，若未解析到有效代理节点或受管网络未就绪，直接抛出 `TavroShieldBlockedError('SHIELD_PROXY_NOT_CONFIGURED', '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点')` 或 `SHIELD_PROXY_UNREACHABLE`，不再静默关闭保护放行；仅当 `enabled === false` 或 `isolationTier === 'off'` 时零开销透传。
+3. **P2-1 IPv6 字面量主机自动加括号**：`src/main/security/shield/shield-settings-store.ts` 的 `buildShieldNodeUrl` 自动为未加方括号的 IPv6 地址补充 `[host]`，避免 URL 构造异常。
+
+本轮加固后全量复跑门禁：`shield-exit.test.ts`（7/7）、`shield-environment-scrubber.test.ts`（3/3）、`shield-settings-store.test.ts`（7/7）、`shield.test.ts`（10/10）、`workbench-render-smoke.test.tsx`（4/4）合计 31/31 通过；`tc:node`、`tc:web`、`oxfmt --check` 与新增/改动文件 `oxlint --deny-warnings` 均退出 0。

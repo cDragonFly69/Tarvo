@@ -69,7 +69,9 @@ function cloneSettings(settings: ShieldSettings): ShieldSettings {
 
 export function buildShieldNodeUrl(node: ShieldProxyNode): string {
   const protocol = node.protocol === 'socks5' ? 'socks5h:' : `${node.protocol}:`
-  const url = new URL(`${protocol}//${node.host}:${node.port}`)
+  const rawHost = node.host.trim()
+  const formattedHost = rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost
+  const url = new URL(`${protocol}//${formattedHost}:${node.port}`)
   if (node.username) {
     url.username = node.username
   }

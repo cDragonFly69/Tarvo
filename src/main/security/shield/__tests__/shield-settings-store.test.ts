@@ -10,7 +10,14 @@ import {
 import * as health from '../../../network/managed/claude-leak-health'
 import * as tcpProbe from '../../../network/managed/tcp-proxy-probe'
 import * as exitProbe from '../shield-exit-probe'
-import { ShieldSettingsStore } from '../shield-settings-store'
+import {
+  buildShieldNodeUrl,
+  configureShieldSettingsStore,
+  resetShieldSettingsStoreForTests,
+  ShieldSettingsStore
+} from '../shield-settings-store'
+import { prepareShieldLaunch } from '../shield-session-launch'
+import { TavroShieldBlockedError } from '../shield-types'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from '../shield-account-isolation'
 
 const tempDirs: string[] = []
@@ -23,6 +30,7 @@ function makeStore(): { dir: string; store: ShieldSettingsStore } {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  resetShieldSettingsStoreForTests()
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()
     if (dir) {
@@ -189,5 +197,68 @@ describe('shield-settings-store', () => {
       ANTIGRAVITY_HOME: profileDir
     })
     expect(shieldAccountHomeEnv('dsh', profileDir)).toEqual({ DSH_HOME: profileDir })
+  })
+
+  it('brackets IPv6 literal hosts in buildShieldNodeUrl', () => {
+    expect(
+      buildShieldNodeUrl({
+        id: 'v6-socks',
+        name: 'v6',
+        protocol: 'socks5',
+        host: '::1',
+        port: 1080
+      })
+    ).toBe('socks5h://[::1]:1080')
+    expect(
+      buildShieldNodeUrl({
+        id: 'v6-http',
+        name: 'v6-http',
+        protocol: 'http',
+        host: '2001:db8::1',
+        port: 8080
+      })
+    ).toBe('http://[2001:db8::1]:8080/')
+    expect(
+      buildShieldNodeUrl({
+        id: 'v6-bracketed',
+        name: 'v6-bracketed',
+        protocol: 'socks5',
+        host: '[::1]',
+        port: 1080
+      })
+    ).toBe('socks5h://[::1]:1080')
+  })
+
+  it('fails closed when killSwitchEnabled or blockOnExitDrift is on without proxy node, and passes through when off', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shield-fail-closed-'))
+    tempDirs.push(dir)
+    const store = configureShieldSettingsStore(dir)
+
+    await store.updateSettings({
+      enabled: true,
+      isolationTier: 'seatbelt-standard',
+      killSwitchEnabled: true,
+      blockOnExitDrift: true
+    })
+
+    await expect(
+      prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
+    ).rejects.toMatchObject({
+      name: 'TavroShieldBlockedError',
+      code: 'SHIELD_PROXY_NOT_CONFIGURED'
+    })
+    await expect(
+      prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
+    ).rejects.toBeInstanceOf(TavroShieldBlockedError)
+
+    await store.updateSettings({ isolationTier: 'off' })
+    const offLaunch = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
+    expect(offLaunch.enabled).toBe(false)
+    await offLaunch.dispose()
+
+    await store.updateSettings({ enabled: false, isolationTier: 'seatbelt-standard' })
+    const disabledLaunch = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
+    expect(disabledLaunch.enabled).toBe(false)
+    await disabledLaunch.dispose()
   })
 })

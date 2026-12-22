@@ -43,6 +43,7 @@ export class TavroShieldBlockedError extends Error {
     readonly code:
       | 'SHIELD_PROXY_UNREACHABLE'
       | 'SHIELD_NO_PROXY_CONFIGURED'
+      | 'SHIELD_PROXY_NOT_CONFIGURED'
       | 'SHIELD_EXIT_DRIFT'
       | 'SHIELD_DNS_LEAK'
       | 'SHIELD_IPV6_LEAK'

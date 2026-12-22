@@ -122,32 +122,49 @@ export async function prepareShieldLaunch(
   )
   const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
-  const envOverlay = input.accountKey?.trim()
-    ? shieldAccountHomeEnv(
-        input.agent,
-        await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
-      )
-    : {}
+  const accountProfileDir = input.accountKey?.trim()
+    ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
+    : undefined
+  const envOverlay = accountProfileDir ? shieldAccountHomeEnv(input.agent, accountProfileDir) : {}
 
   const route = buildRouteFromStore(binding, node, accountKey)
+  const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
+  if (requiresNetworkGuard && !route) {
+    const err = new TavroShieldBlockedError(
+      'SHIELD_PROXY_NOT_CONFIGURED',
+      '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点'
+    )
+    store.recordBlockedReason(err.message)
+    throw err
+  }
+  if (requiresNetworkGuard && !network) {
+    const err = new TavroShieldBlockedError(
+      'SHIELD_PROXY_UNREACHABLE',
+      '已开启断网熔断/防泄漏保护，但受管代理服务未就绪'
+    )
+    store.recordBlockedReason(err.message)
+    throw err
+  }
+
+  const allowedWorkspacePaths = [
+    ...(input.workspacePaths ?? []),
+    ...(accountProfileDir ? [accountProfileDir] : [])
+  ].filter(Boolean)
+
   const policy: ShieldPolicy = {
     tier: 'privacy-shield',
-    killSwitchEnabled: Boolean(network && route && settings.killSwitchEnabled),
-    driftGuardEnabled: Boolean(network && route && settings.blockOnExitDrift),
+    killSwitchEnabled: settings.killSwitchEnabled,
+    driftGuardEnabled: settings.blockOnExitDrift,
     scrubEnvironment: settings.scrubEnvironment,
     blockPersonalPrivacyPaths: settings.blockPersonalPrivacyPaths,
-    allowedWorkspacePaths: (input.workspacePaths ?? []).filter(Boolean),
+    allowedWorkspacePaths,
     allowedLoopbackPorts: []
   }
 
   if (!network) {
-    // Without NetworkService (e.g. headless/unit tests), still enforce filesystem & env isolation.
+    // Only reachable when both killSwitchEnabled and blockOnExitDrift are false.
     const { prepareSeatbeltPolicy } = await import('./shield-seatbelt-profile')
-    const preparedPolicy = await prepareSeatbeltPolicy({
-      ...policy,
-      killSwitchEnabled: false,
-      driftGuardEnabled: false
-    })
+    const preparedPolicy = await prepareSeatbeltPolicy(policy)
     const launch: ShieldLaunch = {
       policy: preparedPolicy,
       provider: toShieldProvider(input.agent),
