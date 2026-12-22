@@ -163,7 +163,7 @@ export async function prepareShieldLaunch(
 
   if (!network) {
     // Only reachable when both killSwitchEnabled and blockOnExitDrift are false.
-    const { prepareSeatbeltPolicy } = await import('./shield-seatbelt-profile')
+    const { prepareSeatbeltPolicy } = await import('./shield-seatbelt-profile.js')
     const preparedPolicy = await prepareSeatbeltPolicy(policy)
     const launch: ShieldLaunch = {
       policy: preparedPolicy,
