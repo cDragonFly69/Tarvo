@@ -1,3 +1,5 @@
+import { readVmIdentity } from './vm/shield-vm-identity'
+import { resolveShieldAccountProfileDir } from './shield-account-isolation'
 import { SHIELD_PROXY_TIMEOUT_MS } from './shield-kill-switch'
 import {
   SHIELD_HEALTH_STALE_AFTER_MS,
@@ -48,13 +50,16 @@ export async function testShieldProxyNode(
   }
 }
 
-export async function runShieldHealthProbe(params: {
-  settings: ShieldSettings
-  agent?: string
-  accountKey?: string
-  forceRefresh?: boolean
-  lastBlockedReason?: string
-}): Promise<ShieldHealthSnapshot> {
+export async function runShieldHealthProbe(
+  userDataDir: string,
+  params: {
+    settings: ShieldSettings
+    agent?: string
+    accountKey?: string
+    forceRefresh?: boolean
+    lastBlockedReason?: string
+  }
+): Promise<ShieldHealthSnapshot> {
   const { settings, agent, accountKey, forceRefresh } = params
   const binding =
     agent && accountKey
@@ -69,6 +74,14 @@ export async function runShieldHealthProbe(params: {
   ])
   const seatbeltAvailable = isSeatbeltAvailable()
   const vm = settings.isolationTier === 'vm-isolation'
+  const identityHostname =
+    vm && agent
+      ? (
+          await readVmIdentity(
+            resolveShieldAccountProfileDir(userDataDir, agent, accountKey || 'default')
+          )
+        )?.hostname
+      : undefined
   let killSwitchReady = !vm && seatbeltAvailable && settings.killSwitchEnabled
   let exitIp: string | undefined
   let country: string | undefined
@@ -120,7 +133,9 @@ export async function runShieldHealthProbe(params: {
   }
 
   return {
-    vmRuntime,
+    vmRuntime: { ...vmRuntime, identityHostname },
+    identityHostname,
+    networkMode: vm ? vmRuntime.networkMode : undefined,
     probedAt: Date.now(),
     staleAfterMs: SHIELD_HEALTH_STALE_AFTER_MS,
     ...(exitIp ? { exitIp } : {}),

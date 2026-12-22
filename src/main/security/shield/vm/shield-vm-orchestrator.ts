@@ -1,12 +1,9 @@
-import { spawnProcess } from '@tavro/process-host'
-import { nativeExecutableResolver } from '@tavro/process-host/native-executable-resolution'
-import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { isAbsolute, basename, join } from 'node:path'
-import { once } from 'node:events'
-import { attachProxy, guestBridge } from './shield-vm-proxy'
+import { relative, isAbsolute, basename, join } from 'node:path'
+import { ensureVmIdentity } from './shield-vm-identity'
+import { agentProbe, withSidecar } from './shield-vm-net-sidecar'
 import { TavroShieldBlockedError, type ShieldLaunch } from '../shield-types'
 import { normalizeShieldTimezone, PROVIDER_ALLOWED_ENV_KEYS } from '../shield-environment-scrubber'
 import { SENSITIVE_HOME_PATHS, PERSONAL_PRIVACY_HOME_PATHS } from '../shield-policy'
@@ -30,7 +27,10 @@ export async function ensureShieldVmReady() {
   return dockerHost(status.vmName, status.backend)
 }
 
-const proxy = 'http://127.0.0.1:8123'
+function within(path: string, root: string) {
+  const rel = relative(root, path)
+  return !isAbsolute(rel) && rel !== '..' && !rel.startsWith('../')
+}
 export async function buildVmRunArgs(
   paths: readonly string[],
   profile: string,
@@ -50,7 +50,6 @@ export async function buildVmRunArgs(
     [paths[0], profile, homedir()].map((path) => realpath(path))
   ).catch(() => unavailable('无法解析工作区或账号目录'))
   const owner = await stat(account).catch(() => unavailable('无法读取账号目录'))
-  const within = (a: string, b: string) => a === b || a.startsWith(`${b}/`)
   const blocked = [
     '/Applications',
     '/System',
@@ -80,43 +79,46 @@ export async function buildVmRunArgs(
   ) {
     return unavailable('工作区或账号目录不符合极限隔离要求')
   }
+  const identity = await ensureVmIdentity(account).catch(() => unavailable('无法验证账号设备信息'))
   const env = {
-    HOME: '/profile',
-    CODEX_HOME: '/profile',
-    CLAUDE_CONFIG_DIR: '/profile',
-    ANTIGRAVITY_HOME: '/profile',
-    DSH_HOME: '/profile',
+    HOME: '/shield-profile',
+    CODEX_HOME: '/shield-profile',
+    CLAUDE_CONFIG_DIR: '/shield-profile',
+    ANTIGRAVITY_HOME: '/shield-profile',
+    DSH_HOME: '/shield-profile',
     LANG: 'en_US.UTF-8',
     LC_ALL: 'en_US.UTF-8',
-    TZ: timezone,
-    HTTP_PROXY: proxy,
-    HTTPS_PROXY: proxy,
-    http_proxy: proxy,
-    https_proxy: proxy,
-    ALL_PROXY: proxy,
-    NODE_USE_ENV_PROXY: '1'
+    TZ: timezone
   }
-  return [
+  const args = [
     'run',
     '--pull=never',
     '--rm',
     '-i',
     '--name',
     name,
-    '--network=none',
+    `--network=container:${name}-net`,
     '--read-only',
     '--cap-drop=ALL',
     '--security-opt=no-new-privileges',
     '--user',
     rootless ? '0:0' : `${owner.uid}:${owner.gid}`,
-    '--hostname',
-    'dev-sandbox',
+
     '--tmpfs',
     '/tmp:rw,nosuid,nodev',
     '--mount',
     `type=bind,src=${workspace},dst=/workspace,bind-recursive=disabled`,
     '--mount',
-    `type=bind,src=${account},dst=/profile,bind-recursive=disabled`,
+    `type=bind,src=${account},dst=/shield-profile,bind-recursive=disabled`,
+    ...[
+      '/etc/machine-id',
+      '/var/lib/dbus/machine-id',
+      '/shield-profile/machine-id',
+      '/shield-profile/vm-identity.json'
+    ].flatMap((dst) => [
+      '--mount',
+      `type=bind,src=${account}/${basename(dst)},dst=${dst},readonly`
+    ]),
     '--workdir',
     '/workspace',
     ...Object.entries(env).flatMap(([k, v]) => ['--env', `${k}=${v}`]),
@@ -124,23 +126,10 @@ export async function buildVmRunArgs(
     'node',
     image,
     '-e',
-    guestBridge,
-    new URL(proxy).port
+    agentProbe,
+    identity.hostname
   ]
-}
-
-export async function stopShieldVm(child: ChildProcessWithoutNullStreams) {
-  if (child.exitCode !== null || child.signalCode !== null || !child.pid) {
-    return
-  }
-  const closed = once(child, 'close')
-  const timer = setTimeout(() => child.kill('SIGKILL'), 3000)
-  child.stdin.end()
-  try {
-    await closed
-  } finally {
-    clearTimeout(timer)
-  }
+  return { args, workspace, hostname: identity.hostname }
 }
 export async function withShieldVm<T>(
   host: string,
@@ -159,29 +148,16 @@ export async function withShieldVm<T>(
     '--format',
     '{{json .SecurityOptions}}'
   ]).catch(() => unavailable('无法确认本地 Docker 引擎状态'))
-  const args = await buildVmRunArgs(
+  const { args, workspace, hostname } = await buildVmRunArgs(
     launch.policy.allowedWorkspacePaths,
     profile,
     launch.timezone,
     name,
     security.includes('name=rootless')
   )
-  const selection = await nativeExecutableResolver.resolveAsync('docker', hostEnv)
-  const child = spawnProcess(
-    { program: 'docker', args: ['--host', host, ...args], env: hostEnv, stdio: 'pipe' },
-    selection
+  return withSidecar(host, name, hostname, launch.endpoint, args, () =>
+    run({ ...launch, vm: { host, name, workspace, profile } })
   )
-  try {
-    await attachProxy(child, Number(new URL(launch.endpoint).port)).catch((err) =>
-      unavailable(err.message)
-    )
-    return await run({
-      ...launch,
-      vm: { host, name, workspace: launch.policy.allowedWorkspacePaths[0], profile }
-    })
-  } finally {
-    await stopShieldVm(child)
-  }
 }
 export function buildVmExecCommand(
   file: string,
@@ -197,8 +173,27 @@ export function buildVmExecCommand(
   const credentials = (launch.provider ? PROVIDER_ALLOWED_ENV_KEYS[launch.provider] : []).filter(
     (key) => /_(API_KEY|AUTH_TOKEN|BASE_URL)$/.test(key) && env[key] !== undefined
   )
-  const convert = (v: string) =>
-    v.replaceAll(vm.workspace, '/workspace').replaceAll(vm.profile, '/profile')
+  const convert = (value: string) => {
+    const split = value.startsWith('--') ? value.indexOf('=') + 1 : 0
+    const path = value.slice(split)
+    const prefix = value.slice(0, split)
+    for (const [root, target] of [
+      [vm.workspace, '/workspace'],
+      [vm.profile, '/shield-profile']
+    ]) {
+      if (!isAbsolute(path) || !path.startsWith(root)) {
+        continue
+      }
+      if (!within(path, root) || (path !== root && !path.startsWith(`${root}/`))) {
+        return unavailable('路径超出授权目录')
+      }
+      return prefix + join(target, relative(root, path))
+    }
+    if (value.includes('/Users/') || value.includes(vm.workspace) || value.includes(vm.profile)) {
+      return unavailable('参数包含未授权的本机路径')
+    }
+    return value
+  }
   return {
     file: 'docker',
     args: [
@@ -212,6 +207,6 @@ export function buildVmExecCommand(
       basename(file),
       ...args.map(convert)
     ],
-    env: { ...hostEnv, ...Object.fromEntries(credentials.map((key) => [key, env[key]])) }
+    env: { ...hostEnv, ...Object.fromEntries(credentials.map((key) => [key, convert(env[key]!)])) }
   }
 }

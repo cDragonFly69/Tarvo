@@ -290,7 +290,7 @@ export class ShieldSettingsStore {
       return { ...existing }
     }
 
-    const snapshot = await runShieldHealthProbe({
+    const snapshot = await runShieldHealthProbe(this.userDataDir, {
       settings,
       agent: params?.agent,
       accountKey: params?.accountKey,

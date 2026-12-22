@@ -77,11 +77,11 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
     { id: 'off', label: t('components.native-chat.composer.shield.tierOff', 'Off') },
     {
       id: 'standard',
-      label: t('components.native-chat.composer.shield.tierStandard', 'Dual-Lock (Rec)')
+      label: t('components.native-chat.composer.shield.tierStandard', 'Standard')
     },
     {
       id: 'container',
-      label: t('components.native-chat.composer.shield.tierContainer', 'Isolated (Phase 3)')
+      label: t('components.native-chat.composer.shield.tierContainer', 'Full isolation')
     }
   ]
 
@@ -145,10 +145,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             type="button"
             variant="ghost"
             size="xs"
-            aria-label={t(
-              'components.native-chat.composer.shield.copyReport',
-              'Copy redacted diagnostic'
-            )}
+            aria-label={t('components.native-chat.composer.shield.copyReport', 'Copy diagnostics')}
             data-testid="shield-copy-report-btn"
             onClick={() => void handleCopyReport()}
             className="h-6 gap-1 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
@@ -161,7 +158,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             <span>
               {copied
                 ? t('components.native-chat.composer.shield.copied', 'Copied')
-                : t('components.native-chat.composer.shield.diagnosticBtn', 'Diagnostic')}
+                : t('components.native-chat.composer.shield.diagnosticBtn', 'Copy diagnostics')}
             </span>
           </Button>
         </div>
@@ -215,48 +212,50 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           })}
         </div>
 
-        {snapshot.settings.tier === 'container' && (
-          <div
-            data-testid="shield-phase3-note"
-            className="space-y-1 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1.5 text-2xs text-muted-foreground"
-          >
-            {snapshot.vmRuntime ? (
-              snapshot.vmRuntime.available ? (
-                <p data-testid="shield-vm-runtime-ready" className="text-foreground">
-                  {snapshot.vmRuntime.backend}
-                  {snapshot.vmRuntime.version ? ` v${snapshot.vmRuntime.version}` : ''} ·{' '}
-                  {snapshot.vmRuntime.state === 'running'
-                    ? t('components.native-chat.composer.shield.vmReady', 'VM ready')
-                    : t('components.native-chat.composer.shield.vmStopped', 'VM stopped')}
-                  {snapshot.vmRuntime.vmName ? ` (${snapshot.vmRuntime.vmName})` : ''}
-                </p>
-              ) : (
-                <p data-testid="shield-vm-runtime-missing">
-                  {snapshot.vmRuntime.installHint ||
-                    t(
-                      'components.native-chat.composer.shield.vmMissingFallback',
-                      'Lightweight VM runtime is not installed.'
-                    )}
-                </p>
+        <p className="text-2xs text-muted-foreground" data-testid="shield-mode-description">
+          {snapshot.settings.tier === 'off'
+            ? t(
+                'components.native-chat.composer.shield.offHint',
+                'Use your usual network and file permissions.'
               )
-            ) : (
-              <p>
-                {t(
-                  'components.native-chat.composer.shield.phase3Notice',
-                  'macOS native lightweight virtual isolation opens in Phase 3.'
+            : snapshot.settings.tier === 'standard'
+              ? t(
+                  'components.native-chat.composer.shield.standardHint',
+                  'For everyday use. Hide personal files and private keys and keep traffic on the proxy.'
+                )
+              : t(
+                  'components.native-chat.composer.shield.containerHint',
+                  'Run in a separate environment with access to the current project and a private device identity.'
                 )}
-              </p>
+          {snapshot.settings.tier === 'container' &&
+            snapshot.vmRuntime &&
+            !snapshot.vmRuntime.available && (
+              <span className="block" data-testid="shield-vm-runtime-missing">
+                {snapshot.vmRuntime.state === 'running'
+                  ? t(
+                      'components.native-chat.composer.shield.vmInit',
+                      'Set up the isolated environment first.'
+                    )
+                  : t(
+                      'components.native-chat.composer.shield.vmMissing',
+                      'Start Docker or OrbStack on this computer first.'
+                    )}
+              </span>
             )}
-          </div>
-        )}
-
+        </p>
         <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-2">
           <label className="flex cursor-pointer items-center justify-between gap-2">
             <span className="text-2xs text-foreground">
               {t(
                 'components.native-chat.composer.shield.switchKillSwitch',
-                'Kill-Switch on disconnect'
+                'Pause if the proxy disconnects'
               )}
+              <span className="block text-muted-foreground">
+                {t(
+                  'components.native-chat.composer.shield.killHint',
+                  'Pause immediately to keep your real IP private.'
+                )}
+              </span>
             </span>
             <Switch
               size="compact"
@@ -271,10 +270,13 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
 
           <label className="flex cursor-pointer items-center justify-between gap-2">
             <span className="text-2xs text-foreground">
-              {t(
-                'components.native-chat.composer.shield.switchDriftGuard',
-                'Strict exit drift block'
-              )}
+              {t('components.native-chat.composer.shield.switchDriftGuard', 'Block IP changes')}
+              <span className="block text-muted-foreground">
+                {t(
+                  'components.native-chat.composer.shield.driftHint',
+                  'Pause if the exit region suddenly changes.'
+                )}
+              </span>
             </span>
             <Switch
               size="compact"
@@ -289,10 +291,13 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
 
           <label className="flex cursor-pointer items-center justify-between gap-2">
             <span className="text-2xs text-foreground">
-              {t(
-                'components.native-chat.composer.shield.switchPrivacy',
-                'Privacy dir & fingerprint sanitize'
-              )}
+              {t('components.native-chat.composer.shield.switchPrivacy', 'Hide personal files')}
+              <span className="block text-muted-foreground">
+                {t(
+                  'components.native-chat.composer.shield.privacyHint',
+                  'Hide your desktop, documents and history and match the exit time zone.'
+                )}
+              </span>
             </span>
             <Switch
               size="compact"
@@ -313,7 +318,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
             htmlFor="shield-account-node-select"
             className="text-2xs font-medium text-muted-foreground"
           >
-            {t('components.native-chat.composer.shield.accountNodeLabel', 'Account exit node')}
+            {t('components.native-chat.composer.shield.accountNodeLabel', 'Route for this account')}
           </label>
           <select
             id="shield-account-node-select"
@@ -352,7 +357,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           className="flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
         >
           <span>
-            {t('components.native-chat.composer.shield.manageNodes', 'Manage proxy nodes')} (
+            {t('components.native-chat.composer.shield.manageNodes', 'Manage proxy routes')} (
             {snapshot.nodes.length})
           </span>
           {nodesExpanded ? (

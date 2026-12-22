@@ -142,7 +142,7 @@ export async function prepareShieldLaunch(
 
   const allowedWorkspacePaths = [
     ...(input.workspacePaths ?? []),
-    ...(profile ? [profile] : [])
+    ...(profile && !vm ? [profile] : [])
   ].filter(Boolean)
 
   const policy: ShieldPolicy = {

@@ -26,9 +26,9 @@ function checkDotClass(status: ShieldCheckStatus): string {
 function checkLabel(id: ShieldCheckId, t: ReturnType<typeof useTranslate>): string {
   switch (id) {
     case 'seatbelt':
-      return t('components.native-chat.composer.shield.checkSeatbelt', 'Seatbelt Dual-Lock')
+      return t('components.native-chat.composer.shield.checkSeatbelt', 'Files & network')
     case 'killSwitch':
-      return t('components.native-chat.composer.shield.checkKillSwitch', 'Kill-Switch (<100ms)')
+      return t('components.native-chat.composer.shield.checkKillSwitch', 'Disconnect protection')
     case 'dns':
       return t('components.native-chat.composer.shield.checkDns', 'DNS Leak Guard')
     case 'ipv6':
@@ -84,7 +84,10 @@ export function TavroShieldHealthCard({
             <span className="truncate font-mono text-[11px] font-medium text-foreground">
               {snapshot.exit
                 ? snapshot.exit.ip
-                : t('components.native-chat.composer.shield.exitPending', 'Exit not probed')}
+                : t(
+                    'components.native-chat.composer.shield.exitPending',
+                    'Network exit not checked yet'
+                  )}
             </span>
           </div>
           {ispBadgeLabel && (
@@ -104,6 +107,14 @@ export function TavroShieldHealthCard({
         )}
       </div>
 
+      {snapshot.settings.tier === 'container' && snapshot.vmRuntime?.available && (
+        <p data-testid="shield-vm-runtime-ready" className="text-2xs text-muted-foreground">
+          {t('components.native-chat.composer.shield.vmReady', 'Isolation ready')}
+          {snapshot.vmRuntime.networkMode === 'transparent-tun' &&
+            ` · ${t('components.native-chat.composer.shield.tunMode', 'All traffic via proxy')}`}
+          {snapshot.vmRuntime.identityHostname && ` · ${snapshot.vmRuntime.identityHostname}`}
+        </p>
+      )}
       {isStale && snapshot.settings.tier !== 'off' && (
         <button
           type="button"
@@ -127,7 +138,10 @@ export function TavroShieldHealthCard({
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="font-medium">
-                {t('components.native-chat.composer.shield.driftTitle', 'Exit drift detected')}
+                {t(
+                  'components.native-chat.composer.shield.driftTitle',
+                  'Your network exit changed'
+                )}
               </p>
               {snapshot.trustedExit && snapshot.exit && (
                 <p className="text-[10px] opacity-90">
@@ -146,7 +160,7 @@ export function TavroShieldHealthCard({
             onClick={() => void onTrustNewExit()}
             className="h-6 w-full border-destructive/40 bg-background/90 text-[11px] text-foreground hover:bg-background"
           >
-            {t('components.native-chat.composer.shield.trustNewExit', 'Lock & trust new exit')}
+            {t('components.native-chat.composer.shield.trustNewExit', 'Trust new exit')}
           </Button>
         </div>
       )}

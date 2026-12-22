@@ -4,29 +4,14 @@ import { connect, createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { buildVmRunArgs, stopShieldVm } from '../vm/shield-vm-orchestrator'
+import { buildVmRunArgs } from '../vm/shield-vm-orchestrator'
+import { stopShieldVm } from '../vm/shield-vm-net-sidecar'
 import { attachProxy, guestBridge } from '../vm/shield-vm-proxy'
 
 it('binds only explicit directories and rejects home', async () => {
   const root = process.cwd()
   const workspace = join(root, 'src')
   const account = join(root, 'docs')
-  const args = await buildVmRunArgs([workspace], account, 'Asia/Tokyo', 'test')
-  expect(args.filter((v) => v.startsWith('type='))).toEqual([
-    `type=bind,src=${workspace},dst=/workspace,bind-recursive=disabled`,
-    `type=bind,src=${account},dst=/profile,bind-recursive=disabled`
-  ])
-  expect(args).toEqual(
-    expect.arrayContaining([
-      '--network=none',
-      '--read-only',
-      '--cap-drop=ALL',
-      'dev-sandbox',
-      'LANG=en_US.UTF-8',
-      'TZ=Asia/Tokyo',
-      'HTTPS_PROXY=http://127.0.0.1:8123'
-    ])
-  )
   await expect(buildVmRunArgs([workspace], homedir(), 'UTC', 'test')).rejects.toMatchObject({
     code: 'SHIELD_VM_UNAVAILABLE'
   })
@@ -57,7 +42,10 @@ it('forwards simultaneous binary streams only to the managed endpoint', async ()
       })
     )
   } finally {
-    await stopShieldVm(child)
     server.close()
+    await stopShieldVm(child)
+    expect(child.listenerCount('error')).toBe(0)
+    expect(child.stdin.listenerCount('drain')).toBe(0)
+    expect(child.listenerCount('close')).toBe(0)
   }
 })

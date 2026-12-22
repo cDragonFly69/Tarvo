@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { ShieldVmRuntimeStatus as Status } from '../../../../shared/security/shield-types'
 
-export const image = 'tavro-shield:1'
+export const image = 'tavro-shield:3.5.0'
 export const hostEnv: Record<string, string> = {
   HOME: homedir(),
   // Do not inherit Docker contexts or automatic proxy injection from ~/.docker/config.json.
@@ -48,6 +48,7 @@ export async function probeShieldVmRuntime(
   arch = process.arch
 ): Promise<Status> {
   const missing: Status = {
+    networkMode: 'transparent-tun',
     available: false,
     backend: 'none',
     version: null,
@@ -106,6 +107,7 @@ export async function probeShieldVmRuntime(
         server && (await docker('image', 'inspect', '--format', '{{.Id}}', image))
       )
       return {
+        networkMode: 'transparent-tun',
         available,
         backend,
         vmName,
@@ -135,12 +137,17 @@ export async function bootstrapShieldVm() {
     await execute(
       'docker',
       ['--host', dockerHost(status.vmName, status.backend), 'build', '-t', image, '-'],
-      `FROM node:24-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends locales zsh && localedef -i en_US -f UTF-8 en_US.UTF-8 && rm -rf /var/lib/apt/lists/*
-RUN npm install -g @openai/codex @anthropic-ai/claude-code && npm cache clean --force
-`
+      shieldDockerfile
     )
     return probeShieldVmRuntime()
   }
   return status
 }
+
+export const shieldDockerfile = `FROM ghcr.io/sagernet/sing-box:v1.12.12 AS gateway
+FROM node:24.14.0-bookworm
+COPY --from=gateway /usr/local/bin/sing-box /usr/local/bin/sing-box
+RUN rm -f /etc/apt/sources.list.d/debian.sources && echo 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260401T000000Z bookworm main' > /etc/apt/sources.list && apt-get update && apt-get install -y --no-install-recommends locales zsh && localedef -i en_US -f UTF-8 en_US.UTF-8 && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /var/lib/dbus && touch /etc/machine-id /var/lib/dbus/machine-id && sing-box version
+RUN npm install -g @openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63 && npm cache clean --force
+`

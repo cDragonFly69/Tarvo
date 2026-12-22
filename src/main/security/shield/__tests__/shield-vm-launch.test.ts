@@ -1,3 +1,4 @@
+import { image, shieldDockerfile } from '../vm/shield-vm-runtime-probe'
 import { expect, it, vi, afterEach } from 'vitest'
 import { shieldPty } from '../shield-context'
 import { withShieldLaunch, type ShieldRequest } from '../shield-launch'
@@ -38,11 +39,11 @@ const request: ShieldRequest = {
   }
 }
 const payload = '; touch /tmp/never $(id)'
-const start = () =>
+const start = (path = '/project') =>
   withShieldLaunch(
     request,
     (_, run) => run('http://127.0.0.1:9999'),
-    async () => shieldPty('/bin/codex', [payload, '/project'], { SECRET: 'hidden' })
+    async () => shieldPty('/bin/codex', [payload, path], { SECRET: 'hidden' })
   )
 afterEach(() => {
   vi.restoreAllMocks()
@@ -92,6 +93,15 @@ it('forces kill switch, drift guard, and parameterized exec', async () => {
     '/workspace'
   ])
   expect(cmd.env.SECRET).toBeUndefined()
+  for (const path of [
+    '/project-evil',
+    '/project/../outside',
+    '--cwd=/project-evil',
+    '/Users/private/secret'
+  ]) {
+    await expect(start(path)).rejects.toBeInstanceOf(TavroShieldBlockedError)
+  }
+  expect((await start('--cwd=/project/src')).args.at(-1)).toBe('--cwd=/workspace/src')
 })
 
 it('checks the trusted IP when a binding has no measured ASN', () => {
@@ -99,4 +109,12 @@ it('checks the trusted IP when a binding has no measured ASN', () => {
   const measured = { ...pinned, asn: 'AS123' }
   expect(exit.checkExitDrift(pinned, measured).ok).toBe(true)
   expect(exit.checkExitDrift(pinned, { ...measured, ip: '192.0.2.2' }).ok).toBe(false)
+})
+
+it('pins the VM toolchain', () => {
+  expect(image).toBe('tavro-shield:3.5.0')
+  expect(shieldDockerfile).toContain('FROM node:24.14.0-bookworm')
+  expect(shieldDockerfile).toContain('sing-box:v1.12.12')
+  expect(shieldDockerfile).toContain('@openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63')
+  expect(shieldDockerfile).not.toContain('latest')
 })
