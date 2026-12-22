@@ -72,6 +72,27 @@ export type ProbeShieldVmRuntimeDeps = {
   envPath?: string
 }
 
+function resolveCandidateAppName(
+  backend: Status['backend'],
+  vmName: string,
+  installation: VmInstallationInfo,
+  isServing: boolean
+): 'OrbStack' | 'Docker' | undefined {
+  if (backend === 'orbstack') {
+    return 'OrbStack'
+  }
+  if (backend === 'container') {
+    if (vmName === 'colima') {
+      return undefined
+    }
+    if (isServing) {
+      return 'Docker'
+    }
+    return installation.hasDocker ? 'Docker' : installation.installedAppName
+  }
+  return undefined
+}
+
 export async function probeShieldVmRuntime(
   run = execute,
   platform = process.platform,
@@ -145,6 +166,12 @@ export async function probeShieldVmRuntime(
       const available = Boolean(
         server && (await docker('image', 'inspect', '--format', '{{.Id}}', image))
       )
+      const candidateAppName = resolveCandidateAppName(
+        backend,
+        vmName,
+        installation,
+        Boolean(server)
+      )
       return {
         networkMode: 'transparent-tun',
         available,
@@ -152,12 +179,12 @@ export async function probeShieldVmRuntime(
         vmName,
         version: server || version,
         state: server ? 'running' : 'stopped',
-        ...(installedAppName ? { installedAppName } : {}),
+        ...(candidateAppName ? { installedAppName: candidateAppName } : {}),
         installHint: available
           ? ''
           : server
             ? '点击一键完成隔离配置'
-            : client || installedAppName
+            : client || candidateAppName
               ? hint
               : '请先安装 OrbStack 或 Docker'
       }

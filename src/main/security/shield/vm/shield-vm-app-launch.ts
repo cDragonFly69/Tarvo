@@ -2,9 +2,10 @@ import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import type {
-  ShieldLaunchVmAppResult,
-  ShieldVmSetupProgress
+import {
+  createIdleShieldVmSetupProgress,
+  type ShieldLaunchVmAppResult,
+  type ShieldVmSetupProgress
 } from '../../../../shared/security/shield-types'
 import { autoConfigureShieldProxy } from '../shield-auto-detect'
 import type { ShieldSettingsStore } from '../shield-settings-store'
@@ -37,15 +38,15 @@ const DEFAULT_POLL_INTERVAL_MS = 1000
 const DEFAULT_READY_TIMEOUT_MS = 75_000
 
 let activeSetupPromise: Promise<ShieldVmSetupProgress> | null = null
-let latestSetupProgress: ShieldVmSetupProgress | null = null
+let latestSetupProgress: ShieldVmSetupProgress = createIdleShieldVmSetupProgress()
 
-export function getShieldVmSetupProgress(): ShieldVmSetupProgress | null {
-  return latestSetupProgress ? { ...latestSetupProgress } : null
+export function getShieldVmSetupProgress(): ShieldVmSetupProgress {
+  return { ...latestSetupProgress }
 }
 
 export function resetShieldVmSetupStateForTests(): void {
   activeSetupPromise = null
-  latestSetupProgress = null
+  latestSetupProgress = createIdleShieldVmSetupProgress()
 }
 
 async function defaultRunOpenApp(appPath: string): Promise<void> {
@@ -142,13 +143,26 @@ export async function setupShieldVmIsolation(
   const updateProgress = (
     patch: Omit<ShieldVmSetupProgress, 'runId' | 'totalSteps' | 'updatedAt'>
   ): ShieldVmSetupProgress => {
+    if (latestSetupProgress.runId !== runId) {
+      return { ...latestSetupProgress }
+    }
     latestSetupProgress = {
       runId,
       totalSteps: 3,
       updatedAt: Date.now(),
       ...patch
     }
-    return latestSetupProgress
+    return { ...latestSetupProgress }
+  }
+
+  latestSetupProgress = {
+    runId,
+    active: true,
+    totalSteps: 3,
+    updatedAt: Date.now(),
+    step: 'starting-vm',
+    stepIndex: 1,
+    message: '正在准备虚拟环境…'
   }
 
   const run = async (): Promise<ShieldVmSetupProgress> => {

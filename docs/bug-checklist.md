@@ -1583,7 +1583,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ### BUG-080：Tavro Shield「完全隔离」无法自动感知本机已安装 OrbStack 及点击启动后按钮消失/状态不刷新
 
-- **状态**：已修复（待提交）
+- **状态**：已修复（含审查加固提交，已补齐 P1/P2 回归单测；未推送远端）
 - **分类**：Tavro Shield / 完全隔离 / 虚拟环境探测与一键配置闭环
 - **现象**：用户本机已安装 `/Applications/OrbStack.app`（及 `~/.orbstack/run/docker.sock`），但 Tavro Shield「完全隔离」弹窗仍提示下载 OrbStack；或点击「启动」后按钮立即消失、弹窗状态不自动刷新，无法一键完成隔离环境配置。
 - **根因**：
@@ -1593,8 +1593,16 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `src/main/security/shield/vm/shield-vm-runtime-probe.ts`：新增 `buildHostEnv()`、`detectVmInstallation()` 与 `ProbeShieldVmRuntimeDeps`，完整探测 `/Applications/OrbStack.app`、`~/Applications/OrbStack.app`、`/Applications/Docker.app`、`~/Applications/Docker.app`、常见 CLI 绝对路径、`~/.orbstack/run/docker.sock`、`/var/run/docker.sock`、`~/.docker/run/docker.sock` 及 `PATH` 兜底，输出清晰三态（未安装 / 已安装未启动 / 已就绪）。
   - `src/main/security/shield/vm/shield-vm-app-launch.ts`、`src/main/ipc/shield.ts`、`src/preload/api/security/shield-bridge.ts`、`src/shared/security/shield-types.ts`、`src/renderer/src/web/preload-api/security/web-shield-api.ts`：新增 `setupShieldVmIsolation` 与 `getShieldVmSetupProgress`，实现「拉起 → 带超时轮询就绪 → 自动构建隔离环境与代理配置及体检」三步闭环，失败或超时返回大白话提示并保留重试能力。
   - `src/renderer/src/components/native-chat/composer/shield/`（`use-tavro-shield-panel.ts`、`use-shield-auto-actions.ts`、`TavroShieldBlockedCard.tsx`、`TavroShieldPopover.tsx`、`shield-panel-api-dispatch.ts`、`shield-panel-types.ts`）与 `en.json` / `zh.json`：增加去重防抖的弹窗打开、`focus` / `visibilitychange` 静默刷新与低频轮询（卸载/就绪立即清理），展示 1/3 → 2/3 → 3/3 分步进度并在失败时保留重试按钮；使用 `snapshotRef` 稳定 `probeHealth` 引用避免刷新覆盖；全部面向用户文案使用大白话。
+- **审查加固（第二轮）**：
+  - 恢复进度轮询（P1-1）：弹窗重开/重建同步到 `active` 进度时，按 350ms 自动恢复轮询；轮询/同步收到非 `active` 帧（完成、失败或回退 `idle`）立即结束 loading、停止轮询并刷新面板，不再忽略。
+  - 重试竞态（P1-2）：前端用 `pollGenRef` 代际 + `shownRunIdRef` 作废在途旧响应，主进程进度带 `runId` 且 `getShieldVmSetupProgress()` 始终返回帧（空闲为 `runId: 'idle'` 的空帧），旧 `failed`/迟到 `progress` 不会覆盖新一次重试。
+  - 后台轮询（P1-3）：`use-shield-vm-runtime-polling.ts` 接入共享窗口可见态与 `document.visibilityState`，隐藏时清除 3.5s 定时器、不再 IPC 探测；回到 `visible` 且弹窗仍开、未就绪时自动补一次刷新并恢复轮询。
+  - 错误文案（P2-1）：`toPlainShieldUiError` 统一把原始 `err.message` / IPC 报错映射成中文大白话，详细技术信息只写 `console.warn`，不进 UI。
+  - 运行时来源（P2-2）：`probeShieldVmRuntime` 以实际提供服务的 daemon 决定 `installedAppName`，双装 OrbStack（未启）+ Docker（已启）时准确标记为 Docker，colima 不误标。
 - **回归测试**：
-  - `shield-vm-runtime-probe.test.ts`（7/7 通过）：覆盖三态探测、Electron 空 `PATH` 场景及常见路径探测（传入 `checkAccess` / `envPath` 隔离宿主环境）。
-  - `shield-vm-app-launch.test.ts`（4/4 通过）：覆盖一键启动到就绪闭环、超时/权限失败大白话提示与未安装兜底。
+  - `shield-vm-runtime-probe.test.ts`（9/9 通过）：覆盖三态探测、Electron 空 `PATH`、常见路径探测，以及双装 OrbStack 未启 + Docker 已启标记 Docker、colima 无 appName、orbstack 运行标记 OrbStack。
+  - `shield-vm-app-launch.test.ts`（5/5 通过）：覆盖一键启动到就绪闭环、超时/权限失败大白话提示、未安装兜底，以及进行中进度带 `runId` + 并发调用共享同一 Promise + 重置后为空闲帧。
+  - `shield-vm-setup-progress.test.ts`（5/5 通过）：覆盖进度帧状态机（active 保留、终态结束 loading、idle 归零、不同 runId 的迟到 active 忽略、失败文案映射、pending 帧）。
   - `TavroShieldPopover.test.tsx`（18/18 通过）：覆盖分步进度条、失败保留重试按钮、`focus` / `visibilitychange` 自动刷新与卸载清理定时器。
+  - `TavroShieldVmSetupRecovery.test.tsx`（5/5 通过）：覆盖重开后恢复 active 轮询并在终态退出 loading、失败重试丢弃旧轮询迟到响应无闪回、并发点击只触发一次、前端 catch 不透出英文/IPC 报错、document 隐藏时停止 3.5s 轮询并在 visible 后恢复。
 - **重构注意事项**：`probeShieldVmRuntime` 测试中若仅 mock CLI 执行函数，必须显式传入 `checkAccess` 与 `envPath: ''`，避免读取真实宿主机器的 `/Applications/OrbStack.app`；面向用户的提示语严禁暴露内部工程术语。

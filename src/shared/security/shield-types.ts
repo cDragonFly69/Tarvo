@@ -137,6 +137,20 @@ export type ShieldVmSetupProgress = {
   updatedAt: number
 }
 
+export const SHIELD_VM_SETUP_IDLE_RUN_ID = 'idle'
+
+export function createIdleShieldVmSetupProgress(): ShieldVmSetupProgress {
+  return {
+    runId: SHIELD_VM_SETUP_IDLE_RUN_ID,
+    active: false,
+    step: 'failed',
+    stepIndex: 1,
+    totalSteps: 3,
+    message: '',
+    updatedAt: 0
+  }
+}
+
 export type ShieldApi = {
   probeShieldVmRuntime: () => Promise<ShieldVmRuntimeStatus>
   bootstrapShieldVm: () => Promise<ShieldVmRuntimeStatus>

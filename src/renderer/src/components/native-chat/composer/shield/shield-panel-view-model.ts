@@ -210,3 +210,26 @@ export function buildRedactedDiagnosticReport(snapshot: ShieldSnapshot): string 
     `LastProbedAt: ${snapshot.lastProbedAt ? new Date(snapshot.lastProbedAt).toISOString() : 'never'}`
   ].join('\n')
 }
+
+export function toPlainShieldUiError(cause: unknown, fallback: string): string {
+  if (cause === null || cause === undefined) {
+    return fallback
+  }
+  console.warn('[TavroShield]', cause)
+  const raw = (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
+  if (raw.includes('eperm') || raw.includes('eacces') || raw.includes('not permitted')) {
+    return '缺少系统操作权限，请在系统设置中允许权限或手动打开相关软件后重试。'
+  }
+  if (raw.includes('timeout') || raw.includes('timed out')) {
+    return '操作等待超时，请确认虚拟环境或网络正常后点击重试。'
+  }
+  if (
+    raw.includes('econnrefused') ||
+    raw.includes('enotfound') ||
+    raw.includes('econnreset') ||
+    raw.includes('network')
+  ) {
+    return '网络连接异常，请检查本地代理或网络后重试。'
+  }
+  return fallback
+}

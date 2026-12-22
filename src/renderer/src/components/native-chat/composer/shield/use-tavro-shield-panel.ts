@@ -28,7 +28,8 @@ import type {
 import {
   buildRedactedDiagnosticReport,
   createFallbackShieldSnapshot,
-  deriveShieldChipState
+  deriveShieldChipState,
+  toPlainShieldUiError
 } from './shield-panel-view-model'
 
 export type { UseTavroShieldPanelResult } from './shield-panel-types'
@@ -77,7 +78,7 @@ export function useTavroShieldPanel(
         await task()
       } catch (cause: unknown) {
         if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          setError(toPlainShieldUiError(cause, '操作未能完成，请稍后重试。'))
         }
       } finally {
         if (mountedRef.current) {
@@ -156,7 +157,8 @@ export function useTavroShieldPanel(
     commitSnapshot,
     runMutation,
     setError,
-    probeHealth
+    probeHealth,
+    refreshPanel: loadSnapshot
   })
 
   useShieldVmRuntimePolling({

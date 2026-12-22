@@ -154,3 +154,83 @@ it('detects OrbStack and Docker across app bundles, CLI paths, sockets, and empt
     hasDocker: true
   })
 })
+
+it('labels a running Docker Desktop as Docker even when OrbStack is installed but stopped', async () => {
+  const status = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file === 'orbctl' || file === 'orb') {
+        throw new Error('orbstack not running')
+      }
+      if (file === 'docker') {
+        if (args.includes('--version')) {
+          return 'Docker version 27.3.1'
+        }
+        if (args[1]?.includes('.orbstack')) {
+          throw new Error('stopped')
+        }
+        if (args[1]?.includes('.docker/run/docker.sock')) {
+          return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        }
+        throw new Error('stopped')
+      }
+      throw new Error('unexpected command')
+    },
+    'darwin',
+    'arm64',
+    {
+      checkAccess: accessFor(['/Applications/OrbStack.app', '/Applications/Docker.app']),
+      envPath: ''
+    }
+  )
+  expect(status).toMatchObject({
+    available: true,
+    backend: 'container',
+    vmName: 'desktop-linux',
+    state: 'running',
+    installedAppName: 'Docker'
+  })
+})
+
+it('reports no appName for colima containers and keeps OrbStack for a running orbstack backend', async () => {
+  const colima = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file !== 'docker') {
+        throw new Error('stopped')
+      }
+      if (args.includes('--version')) {
+        return 'Docker version 27.3.1'
+      }
+      if (args[1]?.includes('.colima')) {
+        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+      }
+      throw new Error('stopped')
+    },
+    'darwin',
+    'arm64',
+    { checkAccess: noAccess, envPath: '' }
+  )
+  expect(colima).toMatchObject({ available: true, backend: 'container', vmName: 'colima' })
+  expect(colima.installedAppName).toBeUndefined()
+
+  const orb = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file === 'orbctl') {
+        return '1'
+      }
+      if (file === 'docker' && args.includes('--version')) {
+        return 'Docker version 27.3.1'
+      }
+      if (file === 'docker' && args[1]?.includes('.orbstack')) {
+        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+      }
+      throw new Error('stopped')
+    },
+    'darwin',
+    'arm64',
+    {
+      checkAccess: accessFor(['/Applications/OrbStack.app', '/Applications/Docker.app']),
+      envPath: ''
+    }
+  )
+  expect(orb).toMatchObject({ available: true, backend: 'orbstack', installedAppName: 'OrbStack' })
+})

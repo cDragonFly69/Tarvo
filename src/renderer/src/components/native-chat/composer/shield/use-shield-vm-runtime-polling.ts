@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useWindowVisible } from '@/lib/window-activity/window-engagement'
 import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
 import { probeShieldVmRuntimeViaApi, readShieldApi } from './shield-panel-api-dispatch'
 import type { ShieldSnapshot } from './shield-panel-types'
@@ -14,6 +15,12 @@ type UseShieldVmRuntimePollingParams = {
   syncVmSetupProgress: () => Promise<void>
 }
 
+const VM_RUNTIME_POLL_INTERVAL_MS = 3500
+
+function readDocumentVisible(): boolean {
+  return typeof document === 'undefined' || document.visibilityState !== 'hidden'
+}
+
 export function useShieldVmRuntimePolling({
   open,
   tier,
@@ -26,6 +33,21 @@ export function useShieldVmRuntimePolling({
 }: UseShieldVmRuntimePollingParams): void {
   const vmProbeInFlightRef = useRef<Promise<void> | null>(null)
   const vmFocusDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Window visibility from the shared engagement channel (DOM visibility + main's focused/visible/not-minimized report).
+  const windowVisible = useWindowVisible() && readDocumentVisible()
+  const [pageVisible, setPageVisible] = useState(() => readDocumentVisible())
+  const visible = windowVisible && pageVisible
+
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return
+    }
+    const onVisibilityChange = () => setPageVisible(readDocumentVisible())
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [])
 
   const refreshVmRuntime = useCallback((): Promise<void> => {
     if (vmProbeInFlightRef.current) {
@@ -79,7 +101,7 @@ export function useShieldVmRuntimePolling({
   }, [commitSnapshot, mountedRef, probeHealth])
 
   useEffect(() => {
-    if (!open) {
+    if (!open || !visible) {
       return
     }
     void syncVmSetupProgress()
@@ -91,7 +113,7 @@ export function useShieldVmRuntimePolling({
       }
       vmFocusDebounceRef.current = setTimeout(() => {
         vmFocusDebounceRef.current = null
-        if (mountedRef.current) {
+        if (mountedRef.current && readDocumentVisible()) {
           void refreshVmRuntime()
         }
       }, 200)
@@ -99,7 +121,7 @@ export function useShieldVmRuntimePolling({
 
     const onFocus = () => scheduleRefresh()
     const onVisibilityChange = () => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      if (readDocumentVisible()) {
         scheduleRefresh()
       }
     }
@@ -123,20 +145,21 @@ export function useShieldVmRuntimePolling({
         document.removeEventListener('visibilitychange', onVisibilityChange)
       }
     }
-  }, [open, tier, mountedRef, refreshVmRuntime, syncVmSetupProgress])
+  }, [open, visible, tier, mountedRef, refreshVmRuntime, syncVmSetupProgress])
 
   useEffect(() => {
-    const shouldPoll = open && tier === 'container' && !vmAvailable && !vmSetupProgress?.active
+    const shouldPoll =
+      open && visible && tier === 'container' && !vmAvailable && !vmSetupProgress?.active
     if (!shouldPoll) {
       return
     }
     const timer = setInterval(() => {
-      if (mountedRef.current) {
+      if (mountedRef.current && readDocumentVisible()) {
         void refreshVmRuntime()
       }
-    }, 3500)
+    }, VM_RUNTIME_POLL_INTERVAL_MS)
     return () => {
       clearInterval(timer)
     }
-  }, [open, tier, vmAvailable, vmSetupProgress?.active, mountedRef, refreshVmRuntime])
+  }, [open, visible, tier, vmAvailable, vmSetupProgress?.active, mountedRef, refreshVmRuntime])
 }

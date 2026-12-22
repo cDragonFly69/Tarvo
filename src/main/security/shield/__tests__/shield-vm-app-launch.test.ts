@@ -243,4 +243,46 @@ describe('shield-vm-app-launch', () => {
     expect(res.ok).toBe(false)
     expect(res.message).toContain('OrbStack')
   })
+
+  it('reports active progress with its runId immediately and returns a fresh idle frame after reset', async () => {
+    resetShieldVmSetupStateForTests()
+    expect(getShieldVmSetupProgress()).toMatchObject({ active: false, message: '' })
+    const store = createMockStore()
+    let releaseProbe!: () => void
+    const gate = new Promise<void>((resolve) => {
+      releaseProbe = resolve
+    })
+    const setupPromise = setupShieldVmIsolation(store, undefined, {
+      platform: 'darwin',
+      checkFileAccess: accessFor(['/Applications/OrbStack.app']),
+      runOpenApp: vi.fn(async () => {}),
+      probeVmRuntime: vi.fn(async () => {
+        await gate
+        return {
+          available: true,
+          backend: 'orbstack' as const,
+          version: '27.0.0',
+          vmName: 'orbstack',
+          state: 'running' as const,
+          installHint: '',
+          installedAppName: 'OrbStack' as const
+        }
+      }),
+      sleep: async () => {},
+      pollIntervalMs: 1,
+      readyTimeoutMs: 1000
+    })
+
+    const during = getShieldVmSetupProgress()
+    expect(during.active).toBe(true)
+    expect(during.runId).not.toBe('idle')
+    expect(during.message).toBe('正在准备虚拟环境…')
+
+    const concurrent = setupShieldVmIsolation(store, undefined, { platform: 'darwin' })
+    releaseProbe()
+    const [finalProgress, duplicate] = await Promise.all([setupPromise, concurrent])
+    expect(duplicate.runId).toBe(finalProgress.runId)
+    expect(finalProgress).toMatchObject({ active: false, step: 'completed' })
+    expect(getShieldVmSetupProgress()).toEqual({ ...finalProgress })
+  })
 })
