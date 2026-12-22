@@ -5,6 +5,7 @@ import { wrapSpawnWithShield } from './shield-seatbelt-profile'
 
 export const shieldContext = new AsyncLocalStorage<ShieldLaunch>()
 const DAEMON_KEY = 'TAVRO_INTERNAL_SHIELD_LAUNCH'
+
 export function shieldDaemonEnvironment(env?: Record<string, string>, deleted?: readonly string[]) {
   const launch = shieldContext.getStore()
   if (env?.[DAEMON_KEY] !== undefined || (launch && deleted?.includes(DAEMON_KEY))) {
@@ -15,18 +16,33 @@ export function shieldDaemonEnvironment(env?: Record<string, string>, deleted?: 
   }
   return { ...env, [DAEMON_KEY]: JSON.stringify(launch) }
 }
+
 function decodeLaunch(value: string): ShieldLaunch {
   const launch = z
     .strictObject({
-      provider: z.enum(['claude', 'codex', 'antigravity', 'acp']).optional(),
+      provider: z.enum(['claude', 'codex', 'antigravity', 'dsh', 'acp']).optional(),
       endpoint: z.string().optional(),
+      timezone: z.string().optional(),
+      extraAllowedEnvKeys: z.array(z.string()).optional(),
       policy: z.strictObject({
         tier: z.enum(['standard', 'privacy-shield', 'container']),
         killSwitchEnabled: z.boolean(),
         driftGuardEnabled: z.boolean(),
+        scrubEnvironment: z.boolean().optional(),
+        blockPersonalPrivacyPaths: z.boolean().optional(),
         allowedWorkspacePaths: z.array(z.string()),
         allowedUnixSocketPaths: z.array(z.string()).optional(),
-        allowedLoopbackPorts: z.array(z.number().int().min(1).max(65535))
+        allowedLoopbackPorts: z.array(z.number().int().min(1).max(65535)),
+        resolved: z
+          .strictObject({
+            home: z.string(),
+            allowedWorkspacePaths: z.array(z.string()),
+            tmpPaths: z.array(z.string()),
+            sensitivePathGroups: z.array(z.array(z.string())),
+            personalPrivacyPathGroups: z.array(z.array(z.string())),
+            allowedUnixSocketPaths: z.array(z.string())
+          })
+          .optional()
       })
     })
     .parse(JSON.parse(value))

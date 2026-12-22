@@ -1,19 +1,29 @@
-import { realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, normalize, resolve } from 'node:path'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
-import { SENSITIVE_HOME_PATHS, shieldEnvironment } from './shield-policy'
-import { TavroShieldBlockedError, type ShieldLaunch, type ShieldPolicy } from './shield-types'
+import {
+  PERSONAL_PRIVACY_HOME_PATHS,
+  SENSITIVE_HOME_PATHS,
+  shieldEnvironment
+} from './shield-policy'
+import {
+  TavroShieldBlockedError,
+  type ResolvedSeatbeltPaths,
+  type ShieldLaunch,
+  type ShieldPolicy
+} from './shield-types'
 
 function validatePath(path: string) {
   if (!isAbsolute(path) || path.includes('\0') || path.split('/').includes('..')) {
     throw new Error('Invalid Shield path')
   }
 }
-function canonical(path: string, denied = false): string {
+
+async function canonicalAsync(path: string, denied = false): Promise<string> {
   validatePath(path)
   try {
-    return realpathSync.native(path)
+    return await realpath(path)
   } catch (error) {
     const code = errnoCodeOrUnknown(error)
     // macOS privacy controls may hide a denied browser directory even from realpath.
@@ -21,36 +31,133 @@ function canonical(path: string, denied = false): string {
     if ((code !== 'ENOENT' && !protectedPath) || dirname(path) === path) {
       throw error
     }
-    return join(canonical(dirname(path), denied), basename(path))
+    return join(await canonicalAsync(dirname(path), denied), basename(path))
   }
 }
+
+function lexicalCanonical(path: string): string {
+  validatePath(path)
+  return normalize(path)
+}
+
 function subtree(path: string) {
   return `(subpath ${JSON.stringify(path)})`
 }
-export function seatbeltProfile(policy: ShieldPolicy, home = homedir()) {
+
+async function resolveHomeGroups(
+  home: string,
+  canonicalHome: string,
+  names: readonly string[]
+): Promise<string[][]> {
+  return Promise.all(
+    names.map(async (name) => {
+      const target = join(canonicalHome, name)
+      const paths = new Set([resolve(home, name), target, await canonicalAsync(target, true)])
+      return Array.from(paths)
+    })
+  )
+}
+
+function lexicalHomeGroups(home: string, names: readonly string[]): string[][] {
+  return names.map((name) => [resolve(home, name)])
+}
+
+export async function resolveSeatbeltPaths(
+  policy: ShieldPolicy,
+  home = homedir()
+): Promise<ResolvedSeatbeltPaths> {
+  const canonicalHome = await canonicalAsync(home)
+  const [
+    allowedWorkspacePaths,
+    tmpPaths,
+    sensitivePathGroups,
+    personalPrivacyPathGroups,
+    allowedUnixSocketPaths
+  ] = await Promise.all([
+    Promise.all(policy.allowedWorkspacePaths.map((p) => canonicalAsync(p))),
+    Promise.all(['/tmp', tmpdir()].map((p) => canonicalAsync(p))),
+    policy.tier !== 'standard'
+      ? resolveHomeGroups(home, canonicalHome, SENSITIVE_HOME_PATHS)
+      : Promise.resolve([]),
+    policy.tier !== 'standard' && policy.blockPersonalPrivacyPaths !== false
+      ? resolveHomeGroups(home, canonicalHome, PERSONAL_PRIVACY_HOME_PATHS)
+      : Promise.resolve([]),
+    Promise.all(
+      (policy.allowedUnixSocketPaths ?? []).map(async (p) => {
+        validatePath(p)
+        // Resolve the parent only. A symlink at the socket name must not authorize its target.
+        return join(await canonicalAsync(dirname(p)), basename(p))
+      })
+    )
+  ])
+  return {
+    home: canonicalHome,
+    allowedWorkspacePaths,
+    tmpPaths,
+    sensitivePathGroups,
+    personalPrivacyPathGroups,
+    allowedUnixSocketPaths
+  }
+}
+
+export async function prepareSeatbeltPolicy(
+  policy: ShieldPolicy,
+  home = homedir()
+): Promise<ShieldPolicy> {
+  const resolved = await resolveSeatbeltPaths(policy, home)
+  return { ...policy, resolved }
+}
+
+export function isSeatbeltAvailable(): boolean {
+  return process.platform === 'darwin'
+}
+
+export function seatbeltProfile(
+  policy: ShieldPolicy,
+  home = homedir(),
+  resolvedOverride?: ResolvedSeatbeltPaths
+) {
+  const resolved = resolvedOverride ?? policy.resolved
   const rules = ['(version 1)', '(allow default)']
   if (policy.tier !== 'standard') {
-    const writable = [...policy.allowedWorkspacePaths, '/tmp', tmpdir()].map((path) =>
-      subtree(canonical(path))
-    )
+    const workspacePaths = resolved
+      ? resolved.allowedWorkspacePaths
+      : policy.allowedWorkspacePaths.map(lexicalCanonical)
+    const tmpPaths = resolved ? resolved.tmpPaths : ['/tmp', tmpdir()].map(lexicalCanonical)
+    const writable = [...workspacePaths, ...tmpPaths].map(subtree)
     rules.push('(deny file-write*)', `(allow file-write* (subpath "/dev") ${writable.join(' ')})`)
-    const root = canonical(home)
-    for (const name of SENSITIVE_HOME_PATHS) {
-      const paths = new Set([
-        resolve(home, name),
-        join(root, name),
-        canonical(join(root, name), true)
-      ])
-      rules.push(`(deny file-read* file-write* ${Array.from(paths, subtree).join(' ')})`)
+
+    if (policy.blockPersonalPrivacyPaths !== false) {
+      const privacyGroups = resolved
+        ? resolved.personalPrivacyPathGroups
+        : lexicalHomeGroups(home, PERSONAL_PRIVACY_HOME_PATHS)
+      for (const group of privacyGroups) {
+        rules.push(`(deny file-read* file-write* ${group.map(subtree).join(' ')})`)
+      }
+    }
+
+    // Explicit workspace paths take precedence over personal privacy denials (e.g. project under ~/Desktop).
+    if (workspacePaths.length > 0) {
+      rules.push(`(allow file-read* file-write* ${workspacePaths.map(subtree).join(' ')})`)
+    }
+
+    // Sensitive credential directories remain denied even if located inside an allowed workspace.
+    const sensitiveGroups = resolved
+      ? resolved.sensitivePathGroups
+      : lexicalHomeGroups(home, SENSITIVE_HOME_PATHS)
+    for (const group of sensitiveGroups) {
+      rules.push(`(deny file-read* file-write* ${group.map(subtree).join(' ')})`)
     }
   }
   if (policy.killSwitchEnabled) {
     rules.push('(deny network-outbound)')
-    // A temporary directory can also contain unrelated forwarding agents.
-    for (const path of policy.allowedUnixSocketPaths ?? []) {
-      validatePath(path)
-      // Resolve the parent only. A symlink at the socket name must not authorize its target.
-      const socket = join(canonical(dirname(path)), basename(path))
+    const socketPaths = resolved
+      ? resolved.allowedUnixSocketPaths
+      : (policy.allowedUnixSocketPaths ?? []).map((p) => {
+          validatePath(p)
+          return join(lexicalCanonical(dirname(p)), basename(p))
+        })
+    for (const socket of socketPaths) {
       rules.push(
         `(allow network-outbound (remote unix-socket (literal ${JSON.stringify(socket)})))`
       )
@@ -67,6 +174,7 @@ export function seatbeltProfile(policy: ShieldPolicy, home = homedir()) {
   }
   return rules.join('\n')
 }
+
 export function wrapSpawnWithShield(
   file: string,
   args: string[],

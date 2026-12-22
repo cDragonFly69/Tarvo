@@ -1,0 +1,134 @@
+import {
+  SHIELD_HEALTH_STALE_AFTER_MS,
+  type ShieldHealthSnapshot,
+  type ShieldNodeTestResult,
+  type ShieldSettings
+} from '../../../shared/security/shield-types'
+import { checkGlobalIpv6, checkSystemDns } from '../../network/managed/claude-leak-health'
+import { probeTcpProxyEndpoint } from '../../network/managed/tcp-proxy-probe'
+import { probeShieldExit } from './shield-exit-probe'
+import { redactShieldText } from './shield-redacted-report'
+import { isSeatbeltAvailable } from './shield-seatbelt-profile'
+import { buildShieldNodeUrl } from './shield-settings-store'
+
+export async function testShieldProxyNode(
+  settings: ShieldSettings,
+  nodeId: string
+): Promise<ShieldNodeTestResult> {
+  const node = settings.nodes.find((n) => n.id === nodeId)
+  if (!node) {
+    return { ok: false, nodeId, error: '未找到指定代理节点' }
+  }
+  const url = buildShieldNodeUrl(node)
+  const startedAt = Date.now()
+  const tcp = await probeTcpProxyEndpoint(url, 1500)
+  const latencyMs = Date.now() - startedAt
+  if (!tcp.reachable) {
+    return { ok: false, nodeId, latencyMs, error: '代理节点 TCP 连接不可达' }
+  }
+  try {
+    const exit = await probeShieldExit(url, undefined, { nodeId, forceRefresh: true })
+    return {
+      ok: true,
+      nodeId,
+      latencyMs,
+      exitIp: exit.current.ip,
+      country: exit.current.country,
+      timezone: exit.current.timezone ?? node.timezone
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      nodeId,
+      latencyMs,
+      error: redactShieldText(error instanceof Error ? error.message : '出口探测失败')
+    }
+  }
+}
+
+export async function runShieldHealthProbe(params: {
+  settings: ShieldSettings
+  agent?: string
+  accountKey?: string
+  forceRefresh?: boolean
+  lastBlockedReason?: string
+}): Promise<ShieldHealthSnapshot> {
+  const { settings, agent, accountKey, forceRefresh } = params
+  const binding =
+    agent && accountKey
+      ? settings.bindings.find((b) => b.agent === agent && b.accountKey === accountKey)
+      : undefined
+  const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
+
+  const [dns, ipv6] = await Promise.all([checkSystemDns(), Promise.resolve(checkGlobalIpv6())])
+  const seatbeltAvailable = isSeatbeltAvailable()
+  let killSwitchReady = seatbeltAvailable && settings.killSwitchEnabled
+  let exitIp: string | undefined
+  let country: string | undefined
+  let city: string | undefined
+  let isp: string | undefined
+  let timezone: string | undefined = node?.timezone
+  let hosting: boolean | undefined
+  let proxy: boolean | undefined
+  let driftDetected = false
+  let lastBlockedReason = params.lastBlockedReason
+
+  if (node) {
+    const url = buildShieldNodeUrl(node)
+    const tcp = await probeTcpProxyEndpoint(url, 1500)
+    killSwitchReady = seatbeltAvailable && settings.killSwitchEnabled && tcp.reachable
+    if (tcp.reachable) {
+      try {
+        const previous =
+          binding?.trustedExitIp && binding.trustedCountry
+            ? {
+                ip: binding.trustedExitIp,
+                country: binding.trustedCountry,
+                asn: 'AS0',
+                org: ''
+              }
+            : undefined
+        const probed = await probeShieldExit(url, previous, {
+          provider: agent,
+          accountId: accountKey,
+          nodeId: node.id,
+          forceRefresh
+        })
+        exitIp = probed.current.ip
+        country = probed.current.country
+        city = probed.current.city
+        isp = probed.current.isp
+        timezone = probed.current.timezone ?? node.timezone
+        hosting = probed.current.hosting
+        proxy = probed.current.proxy
+        driftDetected = Boolean(
+          binding?.trustedCountry && binding.trustedCountry !== probed.current.country
+        )
+      } catch (error) {
+        lastBlockedReason = redactShieldText(
+          error instanceof Error ? error.message : '出口探测失败'
+        )
+      }
+    } else {
+      lastBlockedReason = '代理节点连接不可达'
+    }
+  }
+
+  return {
+    probedAt: Date.now(),
+    staleAfterMs: SHIELD_HEALTH_STALE_AFTER_MS,
+    ...(exitIp ? { exitIp } : {}),
+    ...(country ? { country } : {}),
+    ...(city ? { city } : {}),
+    ...(isp ? { isp } : {}),
+    ...(timezone ? { timezone } : {}),
+    ...(hosting !== undefined ? { hosting } : {}),
+    ...(proxy !== undefined ? { proxy } : {}),
+    dnsLeak: dns.status !== 'ok',
+    ipv6Leak: ipv6.status !== 'ok',
+    seatbeltAvailable,
+    killSwitchReady,
+    driftDetected,
+    ...(lastBlockedReason ? { lastBlockedReason } : {})
+  }
+}
