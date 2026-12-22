@@ -1527,3 +1527,36 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **回归测试**：
   - `local-translation-manager.test.ts` 新增 3 档模型多镜像 URL 校验、单源 404 自动回退备用源及 `console.warn` 日志、Electron `net.fetch` 代理包装器优先与非 Electron 回退测试；全部翻译 vitest 测试与 `electron-proxy-login-fetch.test.ts` 通过，实机 `curl -sIL` 验证 3 档模型与 `llama-server` 全部 11 个 URL 均返回 HTTP 200。
 - **重构注意事项**：主进程不得绕过 `fetchWithSessionProxyLogin` 直接调用 `electron.net.fetch`（受 `electron-proxy-login-fetch.test.ts` 门禁约束）；面向用户的错误文案保持大白话，不暴露内部工程术语。
+
+## 三十一、Codex Token 统计口径与上下文重复注入（Codex Token Accounting & Context Deduplication）
+
+### BUG-077：非包含式 CC Switch 上游触发 `cached_input > input` 时被 Rust 截断且被实时 UI 丢弃，分叉会话与推理输出在扫描器中重复计费
+
+- **状态**：已修复（`c070c9f77`）
+- **分类**：Token 统计口径 / Rust 解析 / 实时转写 / AI Vault 扫描器
+- **现象**：2026-12-22 使用 `tavro_cc_switch` 路由的 Codex 会话 `01a29c44-a8b8-7733-9db8-57accdff2907` 共 19 条记录中有 17 条出现 `cached_input_tokens > input_tokens`（例如 `input=18,183`、`cached_input=76,832`、`total=18,314`）；`tavro-usage` 将缓存输入静默截断为 `18,183`，实时 Turn 用量直接返回 `null` 丢弃，分叉会话首次 `token_count` 在 AI Vault 扫描器中把父会话 1.75M 累计 Token 再次计入。
+- **根因**：
+  1. `native/tavro-rust/crates/tavro-usage/src/codex_record.rs` 对正数 `cached_input_tokens` 执行 `.min(delta.input_tokens)`，把非包含式上游上报的「非缓存输入 + 独立缓存读取」误当作越界并截断。
+  2. `src/main/codex/structured/journal/codex-turn-token-usage.ts` 在 `cachedInputTokens > inputTokens` 时直接返回 `null`，`codex-context-usage.ts` 也未补回未计入 `totalTokens` 的 `cachedInputTokens`。
+  3. `src/main/usage/reporting/usage-event-log.ts` 对非 Claude 事件一律执行 `Math.max(0, input - cached)`，在 `cached > input` 时把非缓存输入归零。
+  4. `src/main/ai-vault/scanners/codex/session-scanner-codex-parser.ts` 在 `total_token_usage` 与 `last_token_usage` 共存时优先用 `total - previousTotals`，导致分叉会话首条记录重复计入父线程累计值；`session-scanner-token-values.ts` 的 `tokenTotal` 回退路径把 `reasoning_output_tokens` 与已含推理的 `output_tokens` 重复相加。
+- **修复方案**：
+  - `codex_record.rs`：移除对正数 `cached_input_tokens` 的截断，识别 `input_tokens >= 0 && cached_input_tokens > input_tokens` 为非包含式语义并还原总输入（`input + cached`）与总 Token；为 `forked_from_id` 会话初始化 `total_only_baseline_pending`。
+  - `codex-turn-token-usage.ts` / `codex-context-usage.ts`：识别非包含式 `cachedInputTokens > inputTokens`，保留完整非缓存与缓存读取计数并修正上下文占用计算。
+  - `session-scanner-token-values.ts` / `session-scanner-codex-parser.ts`：新增 `resolveCodexTokenDelta` 优先取单次 `last_token_usage` 并还原非包含式总输入；从 `tokenTotal` 回退求和移除重复的 `reasoning` 字段。
+  - `usage-event-log.ts`：对 `cached > input` 的非 Claude 事件保留原始非缓存输入并补全总 Token。
+- **回归测试**：`cargo test -p tavro-usage` 56/56 通过（含新增 2026-12-22 CC Switch 样本与分叉测试），`codex-turn-token-usage.test.ts`（3/3）与 `usage-billing-breakdown.test.ts`（5/5）通过。
+- **重构注意事项**：
+  - 严禁通过 `.min(input_tokens)` 或 `Math.max(0, input - cached)` 静默掩盖非包含式上游的 `cached_input > input` 数据。
+  - Codex `output_tokens` 已包含 `reasoning_output_tokens`，任何总计计算不得再把两者相加。
+  - 分叉会话的 `total_token_usage` 包含父线程历史累计，首次增量必须优先取 `last_token_usage` 或建立基线。
+
+### BUG-078：Codex 每轮 `turn/start` 重复发送未变化的 12 KB `Tavro project context` 开发者指令
+
+- **状态**：已修复（`ab6c5bc78`）
+- **分类**：Codex 上下文注入 / 提示词缓存 / Token 优化
+- **现象**：同一 Codex 会话多轮对话中，即使 `Tavro project context` 内容与上一轮完全一致，每轮 `turn/start` 仍在 `collaborationMode.settings.developer_instructions` 中重复发送约 12,000–13,600 字符（约 3,000–3,500 Token）的完整项目上下文，导致 `codex-cli` 在每轮追加新的 `thread_settings_applied` 载荷。
+- **根因**：`startCodexTurn`（`src/main/codex/structured/turns/codex-structured-turn-start.ts`）未记录当前 `threadId` 最近一次成功下发的 `developer_instructions` 文本，每轮均无条件拼接 `baseDeveloperInstructions` 与 `turnDeveloperContext`。
+- **修复方案**：在 `CodexTurnHost`（`codex-structured-turn-contract.ts`）记录 `lastSentDeveloperInstructions?: { threadId: string; text: string }`；`startCodexTurn` 在 `turn/start` 成功后写入该状态，后续同线程请求若 `combinedDeveloperInstructions` 未变化则向 `collaborationMode.settings.developer_instructions` 传 `null`。
+- **回归测试**：`codex-project-context-isolation.test.ts`（11/11 通过），覆盖同线程连续两轮相同指令跳过重复下发、以及指令修订后重新下发。
+- **重构注意事项**：必须在 `turn/start` 成功后才更新 `lastSentDeveloperInstructions`，避免请求失败时误跳过后续重试；不得影响不同 `threadId` 之间的独立注入。

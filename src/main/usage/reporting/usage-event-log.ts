@@ -180,6 +180,8 @@ export function projectUsageEventLog(
           : null
     const billing =
       event.billing === 'subscription' || event.billing === 'api' ? event.billing : null
+    const nonInclusiveNonClaude = !claude && input !== null && cached !== null && cached > input
+    const reportedTotal = count(event.totalTokens)
     return {
       id,
       provider,
@@ -189,11 +191,12 @@ export function projectUsageEventLog(
       ...(source ? { source } : {}),
       ...(account ? { account } : {}),
       ...(billing ? { billing } : {}),
-      inputTokens: claude
-        ? input
-        : input !== null && cached !== null
-          ? Math.max(0, input - cached)
-          : null,
+      inputTokens:
+        claude || nonInclusiveNonClaude
+          ? input
+          : input !== null && cached !== null
+            ? Math.max(0, input - cached)
+            : null,
       cachedInputTokens: cached,
       cacheWriteTokens: written,
       outputTokens: output,
@@ -201,7 +204,9 @@ export function projectUsageEventLog(
         ? input !== null && output !== null && cached !== null && written !== null
           ? input + output + cached + written
           : null
-        : count(event.totalTokens),
+        : nonInclusiveNonClaude
+          ? Math.max(reportedTotal ?? 0, input + cached + (output ?? 0))
+          : reportedTotal,
       costUsd: count(event.estimatedCostUsd)
     }
   })

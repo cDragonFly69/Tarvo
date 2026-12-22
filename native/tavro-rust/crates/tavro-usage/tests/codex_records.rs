@@ -75,3 +75,27 @@ fn truncated_batches_and_reused_record_indices_cannot_return_success() {
         );
     }
 }
+
+#[test]
+fn non_inclusive_cc_switch_cached_gt_input_is_never_clamped_and_fork_baseline_is_safe() {
+    let mut ctx = CodexContext {
+        session_id: "01a29c44-a8b8-7733-9db8-57accdff2907".into(),
+        session_cwd: None,
+        current_cwd: None,
+        current_model: Some("gpt-6.3-astra".into()),
+        current_turn_id: None,
+        previous_totals: None,
+        total_only_baseline_pending: None,
+    };
+    let meta = r#"{"type":"session_meta","timestamp":"2026-12-22T05:41:15Z","payload":{"id":"01a29c44-a8b8-7733-9db8-57accdff2907","forked_from_id":"01a29c34-1968-7df1-a326-63c4805a7749","model_provider":"tavro_cc_switch"}}"#;
+    assert!(parse_codex_record(meta.as_bytes(), &mut ctx).is_none());
+
+    // Exact 2026-12-22 CC Switch record #2: uncached input=18183, cached=76832, output=131, reasoning=36.
+    let line = r#"{"type":"event_msg","timestamp":"2026-12-22T05:41:55Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1763232,"cached_input_tokens":1748917,"output_tokens":12012,"reasoning_output_tokens":909,"total_tokens":1775244},"last_token_usage":{"input_tokens":18183,"cached_input_tokens":76832,"output_tokens":131,"reasoning_output_tokens":36,"total_tokens":18314}}}}"#;
+    let event = parse_codex_record(line.as_bytes(), &mut ctx).expect("parsed event");
+    assert_eq!(event.tokens.input_tokens, 95_015.0);
+    assert_eq!(event.tokens.cached_input_tokens, 76_832.0);
+    assert_eq!(event.tokens.output_tokens, 131.0);
+    assert_eq!(event.tokens.reasoning_output_tokens, 36.0);
+    assert_eq!(event.tokens.total_tokens, 95_146.0);
+}

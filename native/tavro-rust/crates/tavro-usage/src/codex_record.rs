@@ -61,6 +61,11 @@ pub fn parse_codex_record(line: &[u8], context: &mut CodexContext) -> Option<Par
             {
                 context.current_cwd.clone_from(&context.session_cwd);
             }
+            if trimmed(payload.get("forked_from_id")).is_some()
+                && context.previous_totals.is_none()
+            {
+                context.total_only_baseline_pending = Some(true);
+            }
             return None;
         }
         "turn_context" => {
@@ -97,7 +102,17 @@ pub fn parse_codex_record(line: &[u8], context: &mut CodexContext) -> Option<Par
         }
         Resolution::Event { delta, next } => (delta, next),
     };
-    delta.cached_input_tokens = delta.cached_input_tokens.min(delta.input_tokens);
+    // Never clamp positive cached_input_tokens down to input_tokens: non-inclusive providers
+    // (e.g. CC Switch) report uncached input in input_tokens and cached read separately.
+    if delta.input_tokens >= 0.0 && delta.cached_input_tokens > delta.input_tokens {
+        let total_input = delta.input_tokens + delta.cached_input_tokens;
+        if delta.total_tokens <= delta.input_tokens + delta.output_tokens {
+            delta.total_tokens = total_input + delta.output_tokens;
+        }
+        delta.input_tokens = total_input;
+    } else if delta.input_tokens < 0.0 || delta.cached_input_tokens < 0.0 {
+        delta.cached_input_tokens = delta.cached_input_tokens.min(delta.input_tokens);
+    }
     if delta.is_zero() {
         return None;
     }

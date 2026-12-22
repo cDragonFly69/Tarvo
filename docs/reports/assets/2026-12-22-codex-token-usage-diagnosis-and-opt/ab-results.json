@@ -1,0 +1,177 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "scenarios": {
+    "s1_single_turn": {
+      "A_native_cli": {
+        "input_tokens": 29060,
+        "cached_input_tokens": 18944,
+        "output_tokens": 14,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 29074,
+        "cost_usd": 0.030236
+      },
+      "B_tavro_app_server": {
+        "input_tokens": 29060,
+        "cached_input_tokens": 18944,
+        "output_tokens": 14,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 29074,
+        "cost_usd": 0.030236
+      }
+    },
+    "s2_unchanged_context": {
+      "packet_chars": 6198,
+      "A_pre_fix_resend": {
+        "input_tokens": 58230,
+        "cached_input_tokens": 53107,
+        "output_tokens": 20,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 58250,
+        "turns": [
+          {
+            "input_tokens": 14529,
+            "cached_input_tokens": 9472,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14534
+          },
+          {
+            "input_tokens": 14548,
+            "cached_input_tokens": 14526,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14553
+          },
+          {
+            "input_tokens": 14567,
+            "cached_input_tokens": 14545,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14572
+          },
+          {
+            "input_tokens": 14586,
+            "cached_input_tokens": 14564,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14591
+          }
+        ],
+        "cost_usd": 0.026384
+      },
+      "B_post_fix_dedup": {
+        "input_tokens": 58230,
+        "cached_input_tokens": 53107,
+        "output_tokens": 20,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 58250,
+        "turns": [
+          {
+            "input_tokens": 14529,
+            "cached_input_tokens": 9472,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14534
+          },
+          {
+            "input_tokens": 14548,
+            "cached_input_tokens": 14526,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14553
+          },
+          {
+            "input_tokens": 14567,
+            "cached_input_tokens": 14545,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14572
+          },
+          {
+            "input_tokens": 14586,
+            "cached_input_tokens": 14564,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14591
+          }
+        ],
+        "cost_usd": 0.026384
+      }
+    },
+    "s3_changed_context": {
+      "A_pre_fix": {
+        "input_tokens": 43632,
+        "cached_input_tokens": 38537,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 43647,
+        "cost_usd": 0.022597
+      },
+      "B_post_fix": {
+        "input_tokens": 43632,
+        "cached_input_tokens": 38537,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 43647,
+        "cost_usd": 0.022597
+      }
+    },
+    "s4_cc_switch_accounting": {
+      "live_probe": {
+        "input_tokens": 29075,
+        "cached_input_tokens": 23996,
+        "output_tokens": 16,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 29091
+      },
+      "replay_19_records_A_clamped": {
+        "input_tokens": 350156,
+        "cached_input_tokens": 313819,
+        "output_tokens": 7590,
+        "total_tokens": 357746,
+        "cost_usd": 0.283147
+      },
+      "replay_19_records_B_exact": {
+        "input_tokens": 1830457,
+        "cached_input_tokens": 1480301,
+        "output_tokens": 7590,
+        "total_tokens": 1838047,
+        "cost_usd": 1.359315
+      }
+    },
+    "s5_subagent_ephemeral": {
+      "rollout_persisted": false,
+      "turns": 2,
+      "usage": {
+        "input_tokens": 29073,
+        "cached_input_tokens": 23996,
+        "output_tokens": 12,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 29085,
+        "cost_usd": 0.018871
+      }
+    },
+    "s6_fork_resume": {
+      "A_pre_fix_vault_double_count": {
+        "input_tokens": 72836,
+        "cached_input_tokens": 62579,
+        "output_tokens": 28,
+        "total_tokens": 72864,
+        "cost_usd": 0.041707
+      },
+      "B_post_fix_exact_fork": {
+        "input_tokens": 14606,
+        "cached_input_tokens": 9472,
+        "output_tokens": 8,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 14614,
+        "cost_usd": 0.015323
+      }
+    }
+  },
+  "cumulative_live_tokens": 305647,
+  "smoke_tokens_prior": 14531,
+  "grand_total_live_tokens": 349263,
+  "s5_live_tokens": 29085
+}

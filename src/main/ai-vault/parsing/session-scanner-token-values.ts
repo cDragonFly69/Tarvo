@@ -27,10 +27,7 @@ export function tokenTotal(value: unknown): number {
     usage.cache_creation_input_tokens,
     usage.cached,
     usage.cachedInputTokens,
-    usage.cached_input_tokens,
-    usage.reasoning,
-    usage.reasoningOutputTokens,
-    usage.reasoning_output_tokens
+    usage.cached_input_tokens
   ]
   return fields.reduce<number>((total, current) => total + numberValue(current), 0)
 }
@@ -116,4 +113,35 @@ export function addCodexUsage(
     reasoningOutputTokens: base.reasoningOutputTokens + increment.reasoningOutputTokens,
     totalTokens: base.totalTokens + increment.totalTokens
   }
+}
+
+export function resolveCodexTokenDelta(
+  totalUsage: CodexUsageSnapshot | null,
+  lastUsage: CodexUsageSnapshot | null,
+  previousTotals: CodexUsageSnapshot | null
+): { delta: CodexUsageSnapshot | null; nextTotals: CodexUsageSnapshot | null } {
+  let delta: CodexUsageSnapshot | null = null
+  let nextTotals = previousTotals
+  if (totalUsage && lastUsage) {
+    delta = lastUsage
+    nextTotals = totalUsage
+  } else if (totalUsage) {
+    delta = subtractCodexUsage(totalUsage, previousTotals)
+    nextTotals = totalUsage
+  } else if (lastUsage) {
+    delta = lastUsage
+    nextTotals = previousTotals ? addCodexUsage(previousTotals, lastUsage) : lastUsage
+  }
+  if (
+    delta &&
+    delta.cachedInputTokens > delta.inputTokens &&
+    delta.totalTokens <= delta.inputTokens + delta.outputTokens
+  ) {
+    delta = {
+      ...delta,
+      inputTokens: delta.inputTokens + delta.cachedInputTokens,
+      totalTokens: delta.inputTokens + delta.cachedInputTokens + delta.outputTokens
+    }
+  }
+  return { delta, nextTotals }
 }

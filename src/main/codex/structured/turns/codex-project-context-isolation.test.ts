@@ -330,4 +330,45 @@ describe('Codex project context developer-channel injection', () => {
       }
     })
   })
+
+  it('skips resending unchanged developer_instructions on subsequent turns of the same thread', async () => {
+    const request = vi.fn(async () => ({ turn: { id: 'turn-seq' } }))
+    const host = {
+      baseDeveloperInstructions: 'Base workspace instructions',
+      connection: { request },
+      threadId: 'thread-dedupe',
+      options: new Map(),
+      reportedOptions: { model: 'gpt-6.3-astra' },
+      dispatchEchoes: createCodexDispatchEchoes(),
+      turnOpenWaits: createCodexTurnOpenWaits()
+    }
+    const packetV1 = 'Tavro project context — revision 1'
+    await startCodexTurn(host, {
+      clientMessageId: 'msg-1',
+      body: userMessage,
+      developerInstructions: packetV1
+    })
+    await startCodexTurn(host, {
+      clientMessageId: 'msg-2',
+      body: userMessage,
+      developerInstructions: packetV1
+    })
+    await startCodexTurn(host, {
+      clientMessageId: 'msg-3',
+      body: userMessage,
+      developerInstructions: 'Tavro project context — revision 2'
+    })
+    const calls = request.mock.calls as unknown as [string, Record<string, unknown>][]
+    expect(calls[0][1].collaborationMode).toMatchObject({
+      settings: { developer_instructions: `Base workspace instructions\n\n${packetV1}` }
+    })
+    expect(calls[1][1].collaborationMode).toMatchObject({
+      settings: { developer_instructions: null }
+    })
+    expect(calls[2][1].collaborationMode).toMatchObject({
+      settings: {
+        developer_instructions: 'Base workspace instructions\n\nTavro project context — revision 2'
+      }
+    })
+  })
 })

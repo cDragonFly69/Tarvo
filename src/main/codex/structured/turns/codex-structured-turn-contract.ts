@@ -10,6 +10,7 @@ import type { CodexTurnOpenWaits } from './codex-structured-turn-open-wait'
 
 export type CodexTurnHost = {
   baseDeveloperInstructions?: string
+  lastSentDeveloperInstructions?: { threadId: string; text: string }
   quotaReserve?: CodexSession['quotaReserve']
   account?: AgentSessionAccountKind
   skillReport?: Pick<CodexSkillReport, 'hasSkillPath'>

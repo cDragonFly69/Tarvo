@@ -103,13 +103,19 @@ export async function startCodexTurn(
           .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
           .join('\n\n')
       : null
+    const developerInstructionsToSend =
+      combinedDeveloperInstructions &&
+      host.lastSentDeveloperInstructions?.threadId === host.threadId &&
+      host.lastSentDeveloperInstructions.text === combinedDeveloperInstructions
+        ? null
+        : combinedDeveloperInstructions
     const collaborationMode = {
       mode: interactionMode,
       settings: {
         model: nativeOptions.model ?? previousApplied?.model ?? host.reportedOptions?.model,
         reasoning_effort:
           nativeOptions.effort ?? previousApplied?.effort ?? host.reportedOptions?.effort ?? null,
-        developer_instructions: combinedDeveloperInstructions
+        developer_instructions: developerInstructionsToSend
       }
     }
     requestControls = {
@@ -183,6 +189,12 @@ export async function startCodexTurn(
           throw error
         })
         .then((answer) => {
+          if (developerInstructionsToSend) {
+            host.lastSentDeveloperInstructions = {
+              threadId: host.threadId,
+              text: developerInstructionsToSend
+            }
+          }
           const applied = reportedCodexPermissionMode({
             ...permission,
             sandbox: permission.sandboxPolicy
