@@ -1,0 +1,332 @@
+// @vitest-environment happy-dom
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TavroShieldChip } from './TavroShieldChip'
+import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
+import { buildRedactedDiagnosticReport, SHIELD_STALE_THRESHOLD_MS } from './shield-panel-view-model'
+
+vi.mock('@/i18n/use-translate', () => ({
+  useTranslate: () => (_k: string, d?: string, opts?: Record<string, unknown>) => {
+    if (!d) {
+      return _k
+    }
+    return d.replace(/\{\{(\w+)\}\}/g, (_, key) => String(opts?.[key] ?? ''))
+  }
+}))
+
+function createMockSnapshot(overrides: Partial<ShieldSnapshot> = {}): ShieldSnapshot {
+  return {
+    engine: 'claude',
+    account: {
+      id: 'acc-1',
+      label: 'work@example.com',
+      boundNodeId: 'node-us',
+      trustedExit: {
+        ip: '203.0.113.42',
+        country: 'US',
+        region: 'California',
+        asn: 'AS15169',
+        org: 'Google LLC',
+        ispKind: 'datacenter'
+      }
+    },
+    settings: {
+      tier: 'standard',
+      killSwitchEnabled: true,
+      driftGuardEnabled: true,
+      privacySanitizeEnabled: true
+    },
+    exit: {
+      ip: '203.0.113.42',
+      country: 'US',
+      region: 'California',
+      asn: 'AS15169',
+      org: 'Google LLC',
+      ispKind: 'datacenter'
+    },
+    trustedExit: {
+      ip: '203.0.113.42',
+      country: 'US',
+      region: 'California',
+      asn: 'AS15169',
+      org: 'Google LLC',
+      ispKind: 'datacenter'
+    },
+    driftDetected: false,
+    proxyConnected: true,
+    lastProbedAt: Date.now(),
+    checks: [
+      { id: 'seatbelt', status: 'ok' },
+      { id: 'killSwitch', status: 'ok' },
+      { id: 'dns', status: 'ok' },
+      { id: 'ipv6', status: 'ok' }
+    ],
+    nodes: [
+      {
+        id: 'node-us',
+        label: 'US West Node',
+        protocol: 'socks5',
+        host: '127.0.0.1',
+        port: 1080,
+        regionNote: 'US-West',
+        timezone: 'America/Los_Angeles'
+      }
+    ],
+    ...overrides
+  }
+}
+
+function installMockShieldApi(initial: ShieldSnapshot): TavroShieldApi {
+  let state = initial
+  const api: TavroShieldApi = {
+    getShieldSnapshot: vi.fn(async () => state),
+    updateShieldSettings: vi.fn(async (patch) => {
+      state = {
+        ...state,
+        settings: { ...state.settings, ...patch }
+      }
+      return state
+    }),
+    upsertShieldNode: vi.fn(async (node) => {
+      const id = node.id ?? 'node-new'
+      const nextNode = { ...node, id }
+      const exists = state.nodes.some((n) => n.id === id)
+      state = {
+        ...state,
+        nodes: exists
+          ? state.nodes.map((n) => (n.id === id ? { ...n, ...nextNode } : n))
+          : [...state.nodes, nextNode]
+      }
+      return state
+    }),
+    deleteShieldNode: vi.fn(async (nodeId) => {
+      state = {
+        ...state,
+        nodes: state.nodes.filter((n) => n.id !== nodeId),
+        account:
+          state.account.boundNodeId === nodeId
+            ? { ...state.account, boundNodeId: null }
+            : state.account
+      }
+      return state
+    }),
+    testShieldNode: vi.fn(async (nodeId) => ({
+      nodeId,
+      ok: true,
+      latencyMs: 28
+    })),
+    bindShieldAccount: vi.fn(async ({ proxyNodeId }) => {
+      state = {
+        ...state,
+        account: { ...state.account, boundNodeId: proxyNodeId }
+      }
+      return state
+    }),
+    clearShieldTrustedExit: vi.fn(async () => {
+      state = {
+        ...state,
+        trustedExit: state.exit,
+        driftDetected: false,
+        account: { ...state.account, trustedExit: state.exit }
+      }
+      return state
+    }),
+    probeShieldHealth: vi.fn(async () => {
+      state = {
+        ...state,
+        lastProbedAt: Date.now()
+      }
+      return state
+    }),
+    exportRedactedShieldReport: vi.fn(async () => buildRedactedDiagnosticReport(state))
+  }
+  ;(window as unknown as { api?: { shield?: TavroShieldApi } }).api = { shield: api }
+  return api
+}
+
+afterEach(() => {
+  cleanup()
+  delete (window as unknown as { api?: unknown }).api
+  vi.restoreAllMocks()
+})
+
+describe('TavroShieldChip & TavroShieldPopover', () => {
+  it.each([
+    ['claude', 'claude'],
+    ['codex', 'codex'],
+    ['antigravity', 'antigravity'],
+    ['deepseek', 'deepseek'],
+    ['dsh', 'deepseek'],
+    ['agy', 'antigravity']
+  ])('renders shield chip for %s engine (%s)', async (agent, expectedEngine) => {
+    installMockShieldApi(createMockSnapshot({ engine: expectedEngine as ShieldSnapshot['engine'] }))
+    render(<TavroShieldChip agent={agent} />)
+
+    const chip = await screen.findByTestId('tavro-shield-chip')
+    expect(chip.dataset.shieldEngine).toBe(expectedEngine)
+    expect(chip.dataset.shieldTone).toBe('protected')
+  })
+
+  it('does not render shield chip for non-target engines', () => {
+    render(<TavroShieldChip agent="opencode" />)
+    expect(screen.queryByTestId('tavro-shield-chip')).toBeNull()
+  })
+
+  it('shows exit health, dims stale (>30m) probes, and handles exit drift re-trust', async () => {
+    const staleTimestamp = Date.now() - SHIELD_STALE_THRESHOLD_MS - 60_000
+    const api = installMockShieldApi(
+      createMockSnapshot({
+        lastProbedAt: staleTimestamp,
+        driftDetected: true,
+        trustedExit: {
+          ip: '198.51.100.10',
+          country: 'JP',
+          asn: 'AS2516',
+          org: 'KDDI',
+          ispKind: 'residential'
+        }
+      })
+    )
+
+    render(<TavroShieldChip agent="codex" />)
+    const chip = await screen.findByTestId('tavro-shield-chip')
+    expect(chip.dataset.shieldTone).toBe('blocked')
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-popover')
+
+    expect(screen.getByTestId('shield-isp-badge').textContent).toBe('Datacenter IP')
+    expect(screen.getByTestId('shield-exit-summary').className).toContain('opacity-65')
+    expect(screen.getByTestId('shield-stale-hint')).toBeTruthy()
+    expect(screen.getByTestId('shield-check-seatbelt').dataset.status).toBe('ok')
+    expect(screen.getByTestId('shield-check-killSwitch').dataset.status).toBe('ok')
+    expect(screen.getByTestId('shield-check-dns').dataset.status).toBe('ok')
+    expect(screen.getByTestId('shield-check-ipv6').dataset.status).toBe('ok')
+
+    const driftBanner = screen.getByTestId('shield-drift-banner')
+    expect(driftBanner.textContent).toContain('JP (AS2516)')
+    expect(driftBanner.textContent).toContain('US (AS15169)')
+
+    fireEvent.click(screen.getByTestId('shield-trust-new-exit-btn'))
+    await waitFor(() => {
+      expect(api.clearShieldTrustedExit).toHaveBeenCalledWith({
+        engine: 'codex',
+        accountId: 'acc-1'
+      })
+      expect(api.probeShieldHealth).toHaveBeenCalled()
+    })
+  })
+
+  it('supports tier switching, switches, node CRUD + test, account binding, and redacted diagnostic copy', async () => {
+    const api = installMockShieldApi(createMockSnapshot({ engine: 'antigravity' }))
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText }
+    })
+
+    render(<TavroShieldChip agent="antigravity" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('tavro-shield-popover')
+
+    // Tier switching including Phase 3 container notice
+    fireEvent.click(screen.getByTestId('shield-tier-container'))
+    await waitFor(() =>
+      expect(api.updateShieldSettings).toHaveBeenCalledWith({
+        tier: 'container',
+        engine: 'antigravity'
+      })
+    )
+    expect(await screen.findByTestId('shield-phase3-note')).toBeTruthy()
+
+    // Toggle switches
+    fireEvent.click(screen.getByTestId('shield-switch-killswitch'))
+    await waitFor(() =>
+      expect(api.updateShieldSettings).toHaveBeenCalledWith({
+        killSwitchEnabled: false,
+        engine: 'antigravity'
+      })
+    )
+
+    fireEvent.click(screen.getByTestId('shield-switch-driftguard'))
+    await waitFor(() =>
+      expect(api.updateShieldSettings).toHaveBeenCalledWith({
+        driftGuardEnabled: false,
+        engine: 'antigravity'
+      })
+    )
+
+    fireEvent.click(screen.getByTestId('shield-switch-privacy'))
+    await waitFor(() =>
+      expect(api.updateShieldSettings).toHaveBeenCalledWith({
+        privacySanitizeEnabled: false,
+        engine: 'antigravity'
+      })
+    )
+
+    // Account node binding
+    fireEvent.change(screen.getByTestId('shield-account-node-select'), { target: { value: '' } })
+    await waitFor(() =>
+      expect(api.bindShieldAccount).toHaveBeenCalledWith({
+        engine: 'antigravity',
+        accountId: 'acc-1',
+        proxyNodeId: null
+      })
+    )
+
+    // Node manager: expand, test, add, delete
+    fireEvent.click(screen.getByTestId('shield-toggle-node-manager'))
+    await screen.findByTestId('shield-node-manager')
+
+    fireEvent.click(screen.getByTestId('shield-node-test-node-us'))
+    await waitFor(() => expect(api.testShieldNode).toHaveBeenCalledWith('node-us'))
+
+    fireEvent.click(screen.getByTestId('shield-node-add-btn'))
+    fireEvent.change(screen.getByLabelText('Host'), { target: { value: '10.0.0.2' } })
+    fireEvent.change(screen.getByLabelText('Port'), { target: { value: '8080' } })
+    fireEvent.click(screen.getByTestId('shield-node-save-btn'))
+    await waitFor(() =>
+      expect(api.upsertShieldNode).toHaveBeenCalledWith(
+        expect.objectContaining({
+          host: '10.0.0.2',
+          port: 8080,
+          protocol: 'socks5'
+        })
+      )
+    )
+
+    fireEvent.click(screen.getByTestId('shield-node-delete-node-us'))
+    await waitFor(() => expect(api.deleteShieldNode).toHaveBeenCalledWith('node-us'))
+
+    // Redacted diagnostic copy
+    fireEvent.click(screen.getByTestId('shield-copy-report-btn'))
+    await waitFor(() => expect(api.exportRedactedShieldReport).toHaveBeenCalled())
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('203.0.*.*'))
+    expect(writeText).toHaveBeenCalledWith(expect.not.stringContaining('203.0.113.42'))
+  })
+
+  it('degrades gracefully without window.api.shield without throwing', async () => {
+    delete (window as unknown as { api?: unknown }).api
+    render(<TavroShieldChip agent="deepseek" />)
+
+    const chip = await screen.findByTestId('tavro-shield-chip')
+    expect(chip.dataset.shieldEngine).toBe('deepseek')
+    expect(chip.dataset.shieldTone).toBe('stale')
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-popover')
+
+    // Local fallback interactions should work without errors
+    fireEvent.click(screen.getByTestId('shield-tier-off'))
+    await waitFor(() =>
+      expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('off')
+    )
+
+    fireEvent.click(screen.getByTestId('shield-tier-standard'))
+    fireEvent.click(screen.getByTestId('shield-refresh-btn'))
+    await waitFor(() =>
+      expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('protected')
+    )
+  })
+})

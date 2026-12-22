@@ -22,7 +22,8 @@ import { NativeChatComposerPermissionPicker } from '../../session/options/contro
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
-import { ClaudeLeakProtectionChip } from './ClaudeLeakProtectionChip'
+import { TavroShieldChip } from '../shield/TavroShieldChip'
+import { resolveShieldEngine } from '../shield/shield-panel-view-model'
 import { DshPurgeChip } from './DshPurgeChip'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
@@ -262,13 +263,13 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         ]
       : []),
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
-    ...(agent === 'claude'
+    ...(resolveShieldEngine(agent)
       ? [
           {
-            id: 'claude-leak-protection',
+            id: 'tavro-shield',
             priority: 4,
-            content: <ClaudeLeakProtectionChip />,
-            overflow: () => <ClaudeLeakProtectionChip />
+            content: <TavroShieldChip agent={agent} />,
+            overflow: () => <TavroShieldChip agent={agent} />
           }
         ]
       : []),

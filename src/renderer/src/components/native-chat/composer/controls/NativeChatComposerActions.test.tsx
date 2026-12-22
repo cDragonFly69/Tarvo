@@ -137,7 +137,7 @@ describe('NativeChatComposerActions toolbar layout', () => {
       [...leading.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
         (node) => node.dataset.composerControl
       )
-    ).toEqual(['attach', 'permissions', 'translation'])
+    ).toEqual(['attach', 'permissions', 'translation', 'tavro-shield'])
     expect(
       [...trailing.querySelectorAll<HTMLElement>(':scope > [data-composer-control]')].map(
         (node) => node.dataset.composerControl
