@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 55ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost without ErrorBoundary or React #185 27ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:38:42
+   Duration  12.81s (transform 85%, import 13%, tests 1%, environment 1%)
+

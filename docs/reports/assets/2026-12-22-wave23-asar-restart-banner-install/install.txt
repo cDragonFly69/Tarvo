@@ -1,0 +1,14 @@
+main_before=none
+staging_codesign=0
+src_asar_sha=5d7c8ff2417a2d095f78dbd6c67fc99d84825e3de27c646817969f3eaaf908fd
+staging_asar_sha=5d7c8ff2417a2d095f78dbd6c67fc99d84825e3de27c646817969f3eaaf908fd
+atomic_replace=ok
+installed_codesign=0
+installed_asar_sha=5d7c8ff2417a2d095f78dbd6c67fc99d84825e3de27c646817969f3eaaf908fd
+profile=/tmp/tavro-wave23-profile.GnrgDg
+isolated_pid=16448
+alive_after_10s=1
+isolated_term_timeout=0
+daemon_pids_term=16626
+profile_removed=1
+main_after=none

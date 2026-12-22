@@ -1,0 +1,15 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > recognizes only Tavro main processes and excludes itself 1ms
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > validates timeout bounds and finiteness 0ms
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > passes the application name as an AppleScript argv value 0ms
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > stages instead of replacing a running application 0ms
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > atomically replaces when the application is not running 0ms
+ ✓ scripts/install-macos-app-safely.test.mjs > safe macOS app installer > rejects a missing staged bundle 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  09:39:11
+   Duration  92ms (transform 51%, import 26%, tests 13%, worker 9%)
+

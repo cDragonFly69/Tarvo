@@ -1,0 +1,24 @@
+commit 290a42f9aa08ca0db4d4efe3916a0e8307d2459e
+Merge: eead32b9a 38de47ec0
+Author: dragonfly <vkt7gn975h@privaterelay.appleid.com>
+Date:   Tue Dec 22 09:06:09 2026 +0800
+
+    Merge commit '38de47ec0' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+ docs/bug-checklist.md                              |  12 ++
+ ...6-12-21-hot-overwrite-and-asar-restart-guard.md |  80 ++++++++
+ scripts/install-macos-app-safely.mjs               | 223 +++++++++++++++++++++
+ scripts/install-macos-app-safely.test.mjs          |  85 ++++++++
+ src/main/app-bundle/app-asar-integrity.test.ts     |  59 ++++++
+ src/main/app-bundle/app-asar-integrity.ts          | 149 ++++++++++++++
+ src/main/ipc/app.ts                                |  15 ++
+ src/main/startup/main-process-ready-runtime.ts     |   4 +
+ src/preload/api/app-api.ts                         |   4 +
+ src/preload/api/app-bridge.ts                      |  15 ++
+ .../src/app-shell/AppBundleUpdatedBanner.test.tsx  |  70 +++++++
+ .../src/app-shell/AppBundleUpdatedBanner.tsx       |  59 ++++++
+ src/renderer/src/app-shell/AppWorkspaceShell.tsx   |   2 +
+ src/renderer/src/i18n/locales/en.json              |   5 +-
+ src/renderer/src/i18n/locales/zh.json              |   5 +-
+ .../src/web/preload-api/app/web-app-api.ts         |   3 +
+ 16 files changed, 788 insertions(+), 2 deletions(-)

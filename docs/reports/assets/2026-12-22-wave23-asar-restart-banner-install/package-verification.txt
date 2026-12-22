@@ -1,0 +1,14 @@
+codesign --verify --deep --strict dist/mac-arm64/Tavro.app: exit 0
+version: 1.4.217-local.1797904745278.29ce5372fc03
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                                Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                           Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Electron Framework: Mach-O 64-bit dynamically linked shared library arm64
+Rust capabilities: 109 implemented, 109 unique
+app.asar SHA-256: 5d7c8ff2417a2d095f78dbd6c67fc99d84825e3de27c646817969f3eaaf908fd
+node_modules/mysql2/package.json => MISSING
+node_modules/pg/package.json => MISSING
+release-1.4.217-app-restart-banner => MISSING
+应用更新后顶部一键重启提示 => MISSING
+app-bundle-updated => MISSING
+auth.pipimoew.asia => MISSING
+relay.pipimoew.asia => MISSING

@@ -1,0 +1,14 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun-shared| src/main/app-bundle/app-asar-integrity.test.ts > app.asar integrity > compares inode, mtime, and size 1ms
+ ✓ |bun-shared| src/main/app-bundle/app-asar-integrity.test.ts > app.asar integrity > recognizes stale chunk and app.asar module errors 0ms
+ ✓ |bun-shared| src/main/app-bundle/app-asar-integrity.test.ts > app.asar integrity > registers the integrity guard only once and ignores unrelated child exits 0ms
+ ✓ |bun| src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx > AppBundleUpdatedBanner > shows on update, relaunches, and can be dismissed 13ms
+ ✓ |bun| src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx > AppBundleUpdatedBanner > shows a persisted update state when mounted after the event 2ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  09:38:38
+   Duration  293ms (transform 31%, import 27%, environment 21%, setup 8%, worker 7%, tests 6%)
+

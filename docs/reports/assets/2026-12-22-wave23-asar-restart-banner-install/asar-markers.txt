@@ -1,0 +1,8 @@
+{
+  "release-1.4.217-app-restart-banner": true,
+  "onAppBundleUpdated": true,
+  "auto.App.appBundleUpdated": true,
+  "relaunchForUpdatedBundle": true,
+  "auth.pipimoew.asia": true,
+  "relay.pipimoew.asia": true
+}
