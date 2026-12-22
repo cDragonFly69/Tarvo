@@ -59,7 +59,14 @@ test('first live turn removes historical cumulative spend and missing fields rem
     outputTokens: 300
   })
   expect(readCodexTokenCounts({ inputTokens: 100 })).toBeNull()
-  expect(readCodexTokenCounts({ inputTokens: 5, cachedInputTokens: 6, outputTokens: 1 })).toBeNull()
+  expect(
+    readCodexTokenCounts({ inputTokens: 18183, cachedInputTokens: 76832, outputTokens: 131 })
+  ).toEqual({
+    inputTokens: 18183,
+    cacheCreationInputTokens: 0,
+    cacheReadInputTokens: 76832,
+    outputTokens: 131
+  })
   expect(readCodexTokenCounts({ inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 })).toEqual({
     inputTokens: 0,
     cacheCreationInputTokens: 0,

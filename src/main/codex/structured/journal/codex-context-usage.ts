@@ -18,10 +18,17 @@ export function readCodexContextUsage(
   capturedAt: number
 ): AgentSessionContextUsage | null {
   const usage = readRecord(readRecord(params).tokenUsage)
+  const last = readRecord(usage.last)
   // Every request reads at least the instructions, so zero is no measurement.
-  const usedTokens = positiveCount(readRecord(usage.last).totalTokens)
+  let usedTokens = positiveCount(last.totalTokens)
   if (usedTokens === null) {
     return null
+  }
+  const inputTokens = positiveCount(last.inputTokens) ?? 0
+  const cachedInputTokens = positiveCount(last.cachedInputTokens) ?? 0
+  const outputTokens = positiveCount(last.outputTokens) ?? 0
+  if (cachedInputTokens > inputTokens && usedTokens <= inputTokens + outputTokens) {
+    usedTokens += cachedInputTokens
   }
   const windowTokens = positiveCount(usage.modelContextWindow)
   if (windowTokens === null) {

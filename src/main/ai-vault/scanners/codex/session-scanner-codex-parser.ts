@@ -33,9 +33,8 @@ import type {
 } from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
-  addCodexUsage,
   normalizeCodexUsage,
-  subtractCodexUsage
+  resolveCodexTokenDelta
 } from '../../parsing/session-scanner-token-values'
 import { asRecord, extractGitBranch, extractModel } from '../../parsing/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
@@ -191,18 +190,12 @@ function consumeCodexRecordLine(state: CodexSessionParseState, line: string): vo
   if (!info) {
     return
   }
-  const totalUsage = normalizeCodexUsage(info.total_token_usage)
-  const lastUsage = normalizeCodexUsage(info.last_token_usage)
-  let delta: CodexUsageSnapshot | null = null
-  if (totalUsage) {
-    delta = subtractCodexUsage(totalUsage, state.previousTotals)
-    state.previousTotals = totalUsage
-  } else if (lastUsage) {
-    delta = lastUsage
-    state.previousTotals = state.previousTotals
-      ? addCodexUsage(state.previousTotals, lastUsage)
-      : lastUsage
-  }
+  const { delta, nextTotals } = resolveCodexTokenDelta(
+    normalizeCodexUsage(info.total_token_usage),
+    normalizeCodexUsage(info.last_token_usage),
+    state.previousTotals
+  )
+  state.previousTotals = nextTotals
   if (delta) {
     accumulator.totalTokens += delta.totalTokens
   }

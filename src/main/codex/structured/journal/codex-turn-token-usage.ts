@@ -26,7 +26,20 @@ export function readCodexTokenCounts(value: unknown): AgentSessionTokenUsage | n
   ) {
     return null
   }
-  if (cachedInputTokens > inputTokens || cacheWriteInputTokens > cachedInputTokens) {
+  if (cachedInputTokens > inputTokens) {
+    // Non-inclusive providers (e.g. CC Switch) report uncached input in inputTokens and cache read separately.
+    const cacheReadInputTokens =
+      cacheWriteInputTokens <= cachedInputTokens
+        ? cachedInputTokens - cacheWriteInputTokens
+        : cachedInputTokens
+    return {
+      inputTokens,
+      cacheCreationInputTokens: cacheWriteInputTokens,
+      cacheReadInputTokens,
+      outputTokens
+    }
+  }
+  if (cacheWriteInputTokens > cachedInputTokens) {
     return null
   }
   return {
