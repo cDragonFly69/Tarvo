@@ -159,6 +159,50 @@ describe('shield-settings-store', () => {
     expect(probeSpy).toHaveBeenCalledTimes(2)
   })
 
+  it('coalesces concurrent health probes for the same account into one run', async () => {
+    const { store } = makeStore()
+    await store.updateSettings({ enabled: true, isolationTier: 'seatbelt-standard' })
+    await store.upsertNode({
+      id: 'n1',
+      name: 'Node1',
+      protocol: 'socks5',
+      host: '127.0.0.1',
+      port: 1080
+    })
+    vi.spyOn(health, 'checkSystemDns').mockResolvedValue({ id: 'dns', status: 'ok', summary: 'ok' })
+    vi.spyOn(health, 'checkGlobalIpv6').mockReturnValue({ id: 'ipv6', status: 'ok', summary: 'ok' })
+    vi.spyOn(tcpProbe, 'probeTcpProxyEndpoint').mockResolvedValue({ reachable: true, latencyMs: 5 })
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const probeSpy = vi.spyOn(exitProbe, 'probeShieldExit').mockImplementation(async () => {
+      await gate
+      return {
+        ok: true,
+        current: { ip: '198.51.100.1', country: 'US', asn: 'AS1', org: 'o' },
+        dns: { id: 'dns', status: 'ok', summary: 'ok' },
+        ipv6: { id: 'ipv6', status: 'ok', summary: 'ok' }
+      }
+    })
+    const all = Promise.all([
+      store.probeHealth({ agent: 'codex', accountKey: 'acct-1', forceRefresh: true }),
+      store.probeHealth({ agent: 'codex', accountKey: 'acct-1', forceRefresh: true }),
+      store.probeHealth({ agent: 'codex', accountKey: 'acct-1', forceRefresh: true })
+    ])
+    // Wait until the in-flight probe reaches the exit probe; concurrent callers
+    // must have joined it instead of starting more probes.
+    for (let i = 0; i < 200 && probeSpy.mock.calls.length === 0; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    expect(probeSpy).toHaveBeenCalledTimes(1)
+    release()
+    const results = await all
+    expect(results.every((r) => r.exitIp === '198.51.100.1')).toBe(true)
+    expect(probeSpy).toHaveBeenCalledTimes(1)
+    // A later call after settlement starts a fresh probe.
+    await store.probeHealth({ agent: 'codex', accountKey: 'acct-1', forceRefresh: true })
+    expect(probeSpy).toHaveBeenCalledTimes(2)
+  })
+
   it('redacts passwords, emails, and user home paths in diagnostic reports', async () => {
     const { store } = makeStore()
     await store.updateSettings({ enabled: true })

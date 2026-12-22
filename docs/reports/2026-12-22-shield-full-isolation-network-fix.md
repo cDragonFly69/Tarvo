@@ -1,4 +1,4 @@
-# Tavro Shield「完全隔离」网络与体检修复报告（BUG-080）
+# Tavro Shield「完全隔离」网络与体检修复报告（BUG-081）
 
 日期：2026-12-22
 范围：Tavro Shield `vm-isolation`（完全隔离）网络链路、DNS、出口鉴权桥与体检探测（`src/main/security/shield/vm/`、`shield-health-probe.ts`）
@@ -59,4 +59,4 @@ TAVRO_BACKGROUND_LAUNCH=1 ./node_modules/.bin/vitest run --config config/vitest.
   src/main/security/shield/__tests__/shield-vm-health-egress.test.ts --maxWorkers=1
 ```
 
-关键行为可对照 `docs/bug-checklist.md` 的 BUG-080 条目逐条核对。
+关键行为可对照 `docs/bug-checklist.md` 的 BUG-081 条目逐条核对。

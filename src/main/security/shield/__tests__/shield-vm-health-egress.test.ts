@@ -117,7 +117,20 @@ it('keeps the vm kill switch green only when the sandbox can resolve and reach A
       forceRefresh: true
     })
     expect(broken.killSwitchReady).toBe(false)
-    expect(broken.lastBlockedReason).toBe('DNS 查询超时')
+    expect(broken.lastBlockedReason).toBe('隔离环境内访问 AI 服务超时，请检查网络连接后重试')
+
+    // Low-level English transport errors never reach the user-facing reason.
+    mocks.probeSandboxEgress.mockResolvedValue({ ok: false, reason: 'gateway interface missing' })
+    const raw = await runShieldHealthProbe(userDataDir, {
+      settings,
+      agent: 'claude',
+      accountKey: 'default',
+      forceRefresh: true
+    })
+    expect(raw.lastBlockedReason).not.toMatch(
+      /gateway interface|tun0|ECONNREFUSED|407|sing-box|sidecar|socket/i
+    )
+    expect(raw.lastBlockedReason).toBe('隔离环境暂时无法连接网络，请重启「完全隔离」后重试')
   } finally {
     await rm(userDataDir, { recursive: true, force: true })
   }
@@ -152,8 +165,67 @@ it('fails closed when the managed proxy is unavailable during the sandbox egress
       forceRefresh: true
     })
     expect(snapshot.killSwitchReady).toBe(false)
-    expect(snapshot.lastBlockedReason).toBe('proxy unavailable')
+    expect(snapshot.lastBlockedReason).toBe('隔离环境暂时无法连接网络，请重启「完全隔离」后重试')
   } finally {
     await rm(userDataDir, { recursive: true, force: true })
   }
+})
+
+it('probes the real sandbox on first enable even without a historical vm-identity.json', async () => {
+  const userDataDir = await mkdtemp(join(tmpdir(), 'shield-health-'))
+  try {
+    mocks.probeShieldVmRuntime.mockResolvedValue({
+      available: true,
+      backend: 'orbstack',
+      vmName: 'orbstack',
+      version: '1',
+      state: 'running',
+      installHint: ''
+    })
+    mocks.probeTcpProxyEndpoint.mockResolvedValue({ reachable: true, latencyMs: 1 })
+    mocks.probeShieldExit.mockResolvedValue(exitInfo)
+    mocks.checkSystemDns.mockResolvedValue({ id: 'dns', status: 'ok', summary: '' })
+    mocks.checkGlobalIpv6.mockReturnValue({ id: 'ipv6', status: 'ok', summary: '' })
+    mocks.network.start.mockResolvedValue(undefined)
+    mocks.withProbeProxyListener.mockImplementation(
+      async (_upstream: unknown, run: (endpoint: string) => Promise<unknown>) =>
+        run('http://tavro-executor:secret@127.0.0.1:43123')
+    )
+    mocks.probeSandboxEgress.mockResolvedValue({ ok: true })
+
+    const snapshot = await runShieldHealthProbe(userDataDir, {
+      settings,
+      agent: 'claude',
+      accountKey: 'default',
+      forceRefresh: true
+    })
+    expect(snapshot.killSwitchReady).toBe(true)
+    expect(snapshot.lastBlockedReason).toBeUndefined()
+    expect(snapshot.identityHostname).toMatch(/^dev-[a-z0-9]{6}$/)
+    expect(mocks.probeSandboxEgress).toHaveBeenCalledWith(
+      'unix:///local',
+      snapshot.identityHostname,
+      'http://tavro-executor:secret@127.0.0.1:43123'
+    )
+  } finally {
+    await rm(userDataDir, { recursive: true, force: true })
+  }
+})
+
+it('maps low-level probe reasons to plain Chinese without leaking engineering terms', async () => {
+  const { toPlainBlockedReason } = await import('../shield-health-probe')
+  for (const raw of [
+    'gateway interface missing',
+    'ECONNREFUSED',
+    '407 Proxy Authentication Required',
+    'socket hang up',
+    'sing-box exited',
+    'sidecar closed',
+    'tun0 down'
+  ]) {
+    const reason = toPlainBlockedReason(raw)
+    expect(reason).not.toMatch(/gateway|ECONNREFUSED|407|sing-box|socket|sidecar|tun0/i)
+    expect(reason).toMatch(/[\u4e00-\u9fff]/)
+  }
+  expect(toPlainBlockedReason('')).toBe('隔离环境内无法访问 AI 服务，请稍后重试')
 })

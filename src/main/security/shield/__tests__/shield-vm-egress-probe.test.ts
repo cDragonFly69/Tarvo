@@ -4,7 +4,7 @@ const runProcess = vi.fn()
 vi.mock('@tavro/process-host', () => ({ runProcess: (...args: unknown[]) => runProcess(...args) }))
 
 const { runSandboxEgressProbe } = await import('../vm/shield-vm-egress-probe')
-const { endpointAuthorization } = await import('../vm/shield-vm-net-sidecar')
+const { endpointAuthorization } = await import('../vm/shield-vm-bridge-proxy')
 
 afterEach(() => {
   runProcess.mockReset()

@@ -23,6 +23,9 @@ import {
   type ShieldBlockedEvent
 } from './shield-redacted-report'
 import { isSeatbeltAvailable } from './shield-seatbelt-profile'
+import { redactShieldSettings } from './shield-node-url'
+
+export { buildShieldNodeUrl, redactShieldSettings } from './shield-node-url'
 
 export { redactShieldText, type ShieldBlockedEvent }
 
@@ -67,36 +70,12 @@ function cloneSettings(settings: ShieldSettings): ShieldSettings {
   }
 }
 
-export function buildShieldNodeUrl(node: ShieldProxyNode): string {
-  const protocol = node.protocol === 'socks5' ? 'socks5h:' : `${node.protocol}:`
-  const rawHost = node.host.trim()
-  const formattedHost = rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost
-  const url = new URL(`${protocol}//${formattedHost}:${node.port}`)
-  if (node.username) {
-    url.username = node.username
-  }
-  if (node.password) {
-    url.password = node.password
-  }
-  return url.href
-}
-
-export function redactShieldSettings(settings: ShieldSettings): ShieldSettings {
-  return {
-    ...settings,
-    nodes: settings.nodes.map((node) => ({
-      ...node,
-      ...(node.password ? { password: SHIELD_REDACTED_PASSWORD_MASK } : {})
-    })),
-    bindings: settings.bindings.map((binding) => ({ ...binding }))
-  }
-}
-
 export class ShieldSettingsStore {
   private settings: ShieldSettings | null = null
   private loadPromise: Promise<ShieldSettings> | null = null
   private writeQueue: Promise<void> = Promise.resolve()
   private readonly healthCache = new Map<string, ShieldHealthSnapshot>()
+  private readonly healthInFlight = new Map<string, Promise<ShieldHealthSnapshot>>()
   private readonly blockedEvents: ShieldBlockedEvent[] = []
   private readonly userDataDir: string
   private readonly settingsPath: string
@@ -290,15 +269,26 @@ export class ShieldSettingsStore {
       return { ...existing }
     }
 
-    const snapshot = await runShieldHealthProbe(this.userDataDir, {
+    // Coalesce concurrent probes for the same account: opening the popover or
+    // refocusing the window must not start parallel docker exec rounds.
+    const pending = this.healthInFlight.get(key)
+    if (pending) {
+      return { ...(await pending) }
+    }
+    const probe = runShieldHealthProbe(this.userDataDir, {
       settings,
       agent: params?.agent,
       accountKey: params?.accountKey,
       forceRefresh: params?.forceRefresh,
       lastBlockedReason: this.blockedEvents.at(-1)?.reason
+    }).then((snapshot) => {
+      this.healthCache.set(key, snapshot)
+      return snapshot
     })
-    this.healthCache.set(key, snapshot)
-    return { ...snapshot }
+    this.healthInFlight.set(key, probe)
+    const done = () => this.healthInFlight.delete(key)
+    probe.then(done, done)
+    return { ...(await probe) }
   }
 
   async exportRedactedReport(): Promise<ShieldRedactedReport> {

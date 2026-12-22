@@ -33,32 +33,56 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
 }).on('close',()=>process.exit())
 `
 
-export function attachProxy(child: ChildProcessWithoutNullStreams, port: number) {
+/**
+ * Attaches the host side of the stdio bridge to the host-side forwarder at
+ * `port` (the managed listener port). The guest bridge (container) already
+ * opens an unauthenticated loopback socket; the host forwarder injects the
+ * managed credential on CONNECT before it reaches that listener.
+ *
+ * The child (`guestBridge` inside the gateway, or `hostBridgeForwarder`)
+ * prints `ready:<guestPort>` only after its listener is listening; this
+ * promise resolves with that port and never earlier. Every socket created for
+ * a channel is destroyed when the channel closes or the child dies; listener
+ * attachment is removed on settle so no error event is left unhandled.
+ */
+export function attachProxy(child: ChildProcessWithoutNullStreams, port: number): Promise<number> {
   return new Promise<number>((resolve, reject) => {
     const sockets = new Map<number, Socket>()
     const lines = createInterface({ input: child.stdout })
-    const closed = () => fail(new Error('虚拟环境代理已关闭'))
-    const fail = (error: Error) => {
+    let settled = false
+    const stop = () => {
+      settled = true
       clearTimeout(timer)
       child.off('error', fail)
       child.off('close', closed)
       child.stdin.off('error', fail)
       child.stdin.off('drain', drain)
       lines.removeAllListeners('line')
-      reject(error)
       lines.close()
+    }
+    const fail = (error: Error) => {
+      if (settled) {
+        return
+      }
+      stop()
+      reject(error)
       for (const s of sockets.values()) {
         s.destroy()
       }
+      sockets.clear()
       child.stdin.destroy()
       child.kill()
     }
+    const closed = () => fail(new Error('虚拟环境代理已关闭'))
     const timer = setTimeout(() => fail(new Error('虚拟环境启动超时')), 15000)
     child.on('error', fail)
     child.stdin.on('error', fail)
     child.stderr.resume()
     child.once('close', closed)
     const send = (id: number, data: string | null) => {
+      if (!child.stdin.writable) {
+        return
+      }
       if (!child.stdin.write(`${JSON.stringify([id, data])}\n`)) {
         for (const s of sockets.values()) {
           s.pause()
@@ -72,9 +96,16 @@ export function attachProxy(child: ChildProcessWithoutNullStreams, port: number)
     }
     child.stdin.on('drain', drain)
     lines.on('line', (line) => {
+      if (settled) {
+        return
+      }
       const ready = /^ready:(\d{1,5})$/.exec(line)
       if (ready) {
         clearTimeout(timer)
+        child.off('error', fail)
+        child.off('close', closed)
+        child.stdin.off('error', fail)
+        child.stdin.off('drain', drain)
         resolve(Number(ready[1]))
         return
       }

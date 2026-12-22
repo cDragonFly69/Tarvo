@@ -1581,7 +1581,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ## 三十三、Tavro Shield「完全隔离」容器网络与体检（Shield VM Isolation Egress）
 
-### BUG-080：开启 Tavro Shield「完全隔离」后完全断网、无法与 AI 交互
+### BUG-081：开启 Tavro Shield「完全隔离」后完全断网、无法与 AI 交互
 
 - **状态**：已修复并实机验证
 - **分类**：Tavro Shield 完全隔离 / 隔离容器网络 / DNS / 出口体检
@@ -1589,7 +1589,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **根因**（`file:line` 为修复前位置）：
   1. **隔离容器内 DNS 解析器指向回环地址**：`src/main/security/shield/vm/shield-vm-net-sidecar.ts:13,166` 把容器 `/etc/resolv.conf` 写成 `nameserver 127.0.0.1`。sing-box 的 `hijack-dns` 只捕获经 `tun0` 入站的 53 端口流量，回环上的 127.0.0.1:53 不会进入 `tun0`，内核直接返回 `ECONNREFUSED`，容器内所有域名解析失败。
   2. **sing-box 代理自举解析循环**：`shield-vm-net-sidecar.ts:14-42` 的 `buildTunConfig()` 只有 `route.rules/final`，缺少 `route.default_domain_resolver`。DoH 上游经 `detour: 'managed'` 的 HTTP 代理出站，该代理需要解析自身 server 域名时又回到同一个被劫持的 DNS，形成解析循环；即便 DNS 进入 `tun0` 也全部超时。
-  3. **stdio 桥丢掉了受管监听端口的一次性鉴权凭据**：`shield-net-sidecar.ts:179-182` 只把 `endpoint` 的 `port` 传给 `attachProxy`，网关容器里的 `guestBridge`（`shield-vm-proxy.ts:6-34`）原样转发字节、不携带 `Proxy-Authorization`；而宿主 `withAccountListener`（`network-listeners.ts:110-128`）要求 `Basic` 凭据，所有 CONNECT 被 `407 Proxy Proxy Authentication Required` 拒绝，隔离容器完全无出口。
+  3. **stdio 桥丢掉了受管监听端口的一次性鉴权凭据**：`shield-vm-net-sidecar.ts:179-182` 只把 `endpoint` 的 `port` 传给 `attachProxy`，网关容器里的 `guestBridge`（`shield-vm-proxy.ts:6-34`）原样转发字节、不携带 `Proxy-Authorization`；而宿主 `withAccountListener`（`network-listeners.ts:110-128`）要求 `Basic` 凭据，所有 CONNECT 被 `407 Proxy Proxy Authentication Required` 拒绝，隔离容器完全无出口。
   4. **体检只查宿主、不查沙箱**：`shield-health-probe.ts:96-133` 的 `killSwitchReady` 只由宿主 `probeTcpProxyEndpoint(nodeUrl)` 与 `vmRuntime.available` 决定，从未在隔离网络命名空间内实测「解析域名 + 连通 AI 出口」，所以链路断了仍显示绿灯。
 - **修复方案**：
   - `shield-vm-net-sidecar.ts`：把容器解析器改为 TUN 网关地址 `172.19.0.2`（`resolver`），使 53 端口 DNS 进入 `tun0` 被 `hijack-dns` 捕获；`buildTunConfig()` 增加 `route.default_domain_resolver: 'remote'` 消除自举解析循环；sidecar 容器本身也挂载同一 `/etc/resolv.conf`（只读）。
@@ -1608,3 +1608,11 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 隔离命名空间内任何出口都必须携带宿主受管监听的一次性凭据，不能直连宿主 `127.0.0.1` 端口或 `host.docker.internal`。
   - 体检必须做「沙箱内真实探测」并 fail-closed，不能只看宿主 TCP 探测。
   - 面向用户提示/体检原因保持大白话（如「隔离环境内无法访问 AI 服务」），不暴露内部工程术语。
+
+- **加固（2026-12-23，审查 4 P1 + 3 P2 修复）**：
+  - P1-1：凭据彻底移出 `docker run` 参数与容器环境——容器内只保留无鉴权的 `guestBridge`；宿主机另起 `hostBridgeForwarder` 子进程，经其私有环境读入 Basic 凭据后立即 `delete`，在 CONNECT 上注入 `Proxy-Authorization` 再转发到受管监听；`docker inspect` / 容器 env / 进程 argv / 日志均不含凭据。
+  - P1-2：宿主侧转发器与探针桥补齐双向 `error`/`close` 销毁、空闲超时、先缓存再解析 CONNECT 头（首包后紧跟分片不丢）、仅在 `listen` 回调后发出 `ready`。
+  - P1-3：`egressProbe` 对 `tun0` 做短间隔轮询（总超时 8s）；体检首次启用无 `vm-identity.json` 时按需 `ensureVmIdentity` 生成身份并照常执行真实沙箱探测，不再恒定误报。
+  - P1-4：`withProbeProxyListener` 全程追踪并回收 socket/tunnel/AbortController；所有底层英文错误经 `toPlainBlockedReason` 映射为大白话中文，技术细节不进 `lastBlockedReason`。
+  - P2-1：`ShieldSettingsStore.probeHealth` 对同一账号做 in-flight 并发去重。
+  - P2-2：新增桥接代理/宿主机注入转发器、探针监听器异常清理、`tun0` 轮询、无历史身份首次探测、大白话映射、体检去重的真实单测。
