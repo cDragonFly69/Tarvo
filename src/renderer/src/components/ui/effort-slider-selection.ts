@@ -24,6 +24,19 @@ function fallbackLevelIndex(levels: readonly EffortSliderSelectionLevel[]): numb
   return defaultIndex !== -1 ? defaultIndex : 0
 }
 
+export function formatEffortSliderLevelLabel(
+  level: EffortSliderSelectionLevel | undefined,
+  fallback?: string
+): string {
+  return (
+    level?.label?.trim() ||
+    level?.shortLabel?.trim() ||
+    level?.value?.trim() ||
+    fallback?.trim() ||
+    '—'
+  )
+}
+
 export function resolveEffortSliderSelection(
   levels: readonly EffortSliderSelectionLevel[],
   value: string | undefined
@@ -33,11 +46,6 @@ export function resolveEffortSliderSelection(
   const confirmed =
     matched !== -1 ? matched : blank && levels.length > 0 ? fallbackLevelIndex(levels) : -1
   const current = levels[confirmed]
-  const shownValue =
-    current?.label?.trim() ||
-    current?.shortLabel?.trim() ||
-    current?.value?.trim() ||
-    value?.trim() ||
-    '—'
+  const shownValue = formatEffortSliderLevelLabel(current, value)
   return { confirmed, shownValue }
 }

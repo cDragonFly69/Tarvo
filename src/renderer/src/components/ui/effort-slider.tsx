@@ -7,7 +7,10 @@ import { resolveEffortTier } from './effort-tier'
 import { useEffortSliderMotion } from './use-effort-slider-motion'
 import styles from './effort-slider.module.css'
 import { EFFORT_SLIDER_THUMB_WIDTH as THUMB_WIDTH } from './effort-slider-trail'
-import { resolveEffortSliderSelection } from './effort-slider-selection'
+import {
+  formatEffortSliderLevelLabel,
+  resolveEffortSliderSelection
+} from './effort-slider-selection'
 
 type EffortSliderLevel = { value: string; label: string; shortLabel?: string }
 type EffortSliderCopy = { faster: string; smarter: string; help: string; note: string }
@@ -96,6 +99,7 @@ export function EffortSlider({
   }, [pendingCommit, disabled])
   const active = preview ?? (pendingCommit !== null ? pendingCommit.index : confirmed)
   const current = levels[active]
+  const activeLabel = current ? formatEffortSliderLevelLabel(current, shownValue) : shownValue
   const tier = resolveEffortTier(current?.value, active, levels.length)
   const lit =
     active === levels.length - 1 &&
@@ -180,7 +184,7 @@ export function EffortSlider({
         >
           {label}
         </span>
-        <EffortSliderLevelName index={active} text={shownValue} tier={tier} ultracode={lit} />
+        <EffortSliderLevelName index={active} text={activeLabel} tier={tier} ultracode={lit} />
         <button
           type="button"
           aria-label={copy.help}
@@ -355,7 +359,7 @@ export function EffortSlider({
             ref={thumb}
             data-slot="slider-thumb"
             aria-label={label}
-            aria-valuetext={shownValue}
+            aria-valuetext={activeLabel}
             aria-disabled={locked || undefined}
             aria-describedby={locked && disabledReason ? reasonId : undefined}
             className="pointer-events-none block size-1 opacity-0"

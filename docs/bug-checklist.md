@@ -205,6 +205,38 @@
   - 展示层仍需保留防御性归一化：滑块索引、等级文案与 `aria-valuetext` 不得出现负索引、空标签或错位；修改动效时不要破坏该回退路径。
   - 明确不支持思考等级的模型继续使用既有禁用说明或不支持提示，不得为其伪造可调滑块档位。
 
+### BUG-073：运行中会话使用生效 API 提供商（如 Kernex）时模型列表全部置灰无法选到对应模型
+
+- **状态**：已修复
+- **分类**：模型选择器 / 生效路由与运行态边界 / 同供应商切换模型
+- **现象**：运行中或存在排队消息的会话在使用自定义 API 提供商（如底部显示 `Kernex (API 直连)`）时，打开模型选择弹窗看到该提供商下的模型（如 `deepseek-v4-pro`、`deepseek-flash`、`gemini-4-neon`、`gemini-4-carbon`），但全部呈置灰禁用态无法点击选中，列表顶部提示 `当前工作和排队消息结束或停止后，可更换 API 供应商。`。
+- **根因**：
+  1. 会话未显式写入 `record.ccSwitch` 绑定、而是通过 `readNativeCliRoute` 解析出 `effectiveRoute`（如 `Kernex`）时，`resolveSessionProviderDisplay` 返回 `activeProviderId: undefined` 而 `effectiveProviderId` 有值。`NativeChatSessionOptionPopover` 将 `activeProviderId` 作为 `currentProvider` 传给 `NativeChatModelRoutePicker`，并将 `canChangeCurrentOptions` 限定为 `route && ...`。
+  2. 因此 `NativeChatModelRoutePicker` 中 `sameCurrentProvider` 与 `canChangeCurrentRouteOptions` 同时为 `false`，把「在当前已生效的同一提供商内切换后续轮次模型」误判为「更换 API 供应商」，导致所有模型被 `canSelect = false` 锁死。
+  3. `selectNativeChatModelOption` 在 `!route` 且 `ccSwitch.selection.canChange` 为 `false` 时，若仍走 `ccSwitch.select(routeFor(...))` 会被主进程 `sameCcSwitchRouteSource(undefined, binding)` 拒绝，未区分同生效提供商仅切模型走 `onPickModel`。
+- **修复方案**：
+  - `NativeChatSessionOptionPopover` 使用 `currentSessionProviderId = activeProviderId ?? effectiveProviderId` 作为当前会话提供商标识，当 `!route && currentSessionProviderId && model.settable` 时允许在当前提供商内切换模型（`canChangeCurrentOptions = true`），同时保留跨提供商切换在运行中的禁用边界。
+  - `use-native-chat-model-browser` 在浏览品牌与选中提供商时同步回退到 `effectiveRoute?.providerId`。
+  - `selectNativeChatModelOption` 在 `!route` 且目标供应商等于 `effectiveRoute.providerId` 且 `canChange` 为 `false` 时走 `onPickModel(value)` 更新后续轮次模型；空闲（`canChange` 为 `true`）时继续通过 `ccSwitch.select` 固化路由。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-set.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.effective-route.test.tsx`
+- **重构注意事项**：
+  - 区分「更换 API 供应商（需重启 CLI 子进程，运行中必须禁用）」与「在当前已生效供应商下切换模型（仅更新后续轮次选项，允许运行中切换）」，判断当前提供商时必须同时考虑显式 `route.providerId` 与 `effectiveRoute.providerId`。
+  - 无显式 `route` 的运行中会话切同提供商模型不得调用 `ccSwitch.select` 触发提供商变更校验，应走 `onPickModel` / `setOption`。
+
+### BUG-074：思考等级滑动条拖动过程中上方等级文案不实时更新
+
+- **状态**：已修复
+- **分类**：思考等级滑块 / 交互预览状态
+- **现象**：按住思考等级滑动条左右拖动时，滑块位置和轨道特效随指针移动，但上方显示的等级文字（如 `Medium`）始终停留在旧值，直到松手后才跳变。
+- **根因**：`EffortSlider` 将拖动中的实时索引 `active`（来自 `preview ?? pendingCommit?.index ?? confirmed`）传给了 `EffortSliderLevelName` 的 `index`、`tier` 和 `ultracode`，但 `text` 与 `aria-valuetext` 仍传入基于已提交 `value` prop 计算的 `shownValue`，导致拖拽期间文案未跟随 `active` 更新。
+- **修复方案**：
+  - 在 `src/renderer/src/components/ui/effort-slider-selection.ts` 抽取 `formatEffortSliderLevelLabel` 统一格式化档位显示文本。
+  - `EffortSlider` 根据当前激活项 `current = levels[active]` 计算 `activeLabel`，并传入 `EffortSliderLevelName` 的 `text` 与 `SliderPrimitive.Thumb` 的 `aria-valuetext`，保持拖拽全过程文案与滑块同步，松手后再通过 `commit` 触发 `onValueChange`。
+- **回归测试**：`src/renderer/src/components/ui/effort-slider.drag.test.tsx`、`src/renderer/src/components/ui/effort-slider.test.ts`
+- **重构注意事项**：
+  - `EffortSlider` 的预览态 `active` 必须同时驱动滑块位置、视觉 tier 与展示文案（`text`、`aria-valuetext`），不得混用已提交 `value` 与预览索引 `active`。
+  - 拖拽预览仅更新本地 `preview` 状态，持久化回调 `onValueChange` 必须在松手 `commit` 时触发，避免拖拽中高频写入。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
@@ -1462,4 +1494,3 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `ccswitch_bridge::tests::extra_ca_pem_bundle_trusts_custom_ca_and_rejects_untrusted_tls`：使用 `openssl` 自签 CA 与局部 TLS 服务验证未加载自定义 CA 时严格拒绝连接、加载后正常返回 `200 OK`。
   - 通过实机 `tavro-rust models-ccswitch-bridge`（清空代理环境变量）直连 `https://192.168.0.103:9000/v1/messages` 验证 TLS 握手通过并收到上游响应。
 - **重构注意事项**：严禁在 `ccswitch_bridge.rs` 中启用 `danger_accept_invalid_certs(true)`；`is_direct_local_or_lan_target()` 仅在未显式配置 `route.proxy_url` 时绕行系统代理，显式传入代理（如 Tavro Shield 或抓包代理）时仍遵循 `route.proxy_bypass`。
-

@@ -61,15 +61,17 @@ export function NativeChatSessionOptionPopover(
   const currentClientApp = ccSwitch.currentClientApp ?? ccSwitch.app
   const isDirectClient = currentClientApp === 'antigravity' || currentClientApp === 'dsh'
   const canBrowseSources = ccSwitch.available || isDirectClient
+  const { currentProviderId, provider, providerLabel, apiProvider } = resolveSessionProviderDisplay(
+    {
+      selection: ccSwitch.selection,
+      antigravityActiveProviderId: antigravityCatalog.activeProviderId,
+      currentClientApp,
+      providers: ccSwitch.providers,
+      antigravityProviders: antigravityCatalog.providers
+    }
+  )
   const editingCurrentSource =
-    browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const { activeProviderId, provider, providerLabel, apiProvider } = resolveSessionProviderDisplay({
-    selection: ccSwitch.selection,
-    antigravityActiveProviderId: antigravityCatalog.activeProviderId,
-    currentClientApp,
-    providers: ccSwitch.providers,
-    antigravityProviders: antigravityCatalog.providers
-  })
+    browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === currentProviderId)
   const apiProviderRoute = Boolean(route && apiProvider)
   const modelEffort = useNativeChatModelEffort({
     app: ccSwitch.available ? ccSwitch.app : undefined,
@@ -87,20 +89,19 @@ export function NativeChatSessionOptionPopover(
     t
   })
   const { shownOptions, effort, speed, label: modelLabel, trigger, effortValue } = modelEffort
-  const canOpenModel =
-    Boolean(route || ccSwitch.selection?.canChange || shownOptions.length || canBrowseSources) ||
-    (model.settable &&
-      !pendingIds.has(model.id) &&
-      (!props.isWorking || model.transport === 'agent-session'))
   const close = () => {
     setSourcesOpen(false)
     setView(null)
   }
-  const sourceControls = useNativeChatModelSourceControls(ccSwitch, selectedClient, (open) => {
-    if (!open) {
-      close()
-    }
-  })
+  const sourceControls = useNativeChatModelSourceControls(ccSwitch, selectedClient, close)
+  const canOpenModel = sourceControls.canOpenModel(
+    ccSwitch.selection,
+    model,
+    shownOptions.length,
+    canBrowseSources,
+    pendingIds,
+    props.isWorking
+  )
   const { refresh } = ccSwitch
   useEffect(() => {
     refresh()
@@ -189,13 +190,15 @@ export function NativeChatSessionOptionPopover(
     }
   }
   const modelList = model.kind.type === 'select' && !model.action
-  const canChangeCurrentOptions = Boolean(
-    route && (ccSwitch.selection?.canChange || ccSwitch.selection?.canChangeOptions)
+  const { canChangeCurrentOptions, footerReadOnlyReason } = sourceControls.readOnlyState(
+    ccSwitch.selection,
+    currentProviderId,
+    model.settable,
+    editingCurrentSource,
+    provider?.unavailableReason,
+    sourceControls.routeReason,
+    modelReason
   )
-  const footerReadOnlyReason = !editingCurrentSource
-    ? null
-    : (provider?.unavailableReason ??
-      (route ? (canChangeCurrentOptions ? null : sourceControls.routeReason) : modelReason))
   const providerField =
     canBrowseSources && currentClientApp ? (
       <NativeChatOptionProviderControl
@@ -308,7 +311,7 @@ export function NativeChatSessionOptionPopover(
       }
       choices={browsingCurrent && model.kind.type === 'select' ? model.kind.choices : []}
       currentValue={browsingCurrent ? currentModel : undefined}
-      currentProvider={browsingCurrent ? activeProviderId : undefined}
+      currentProvider={browsingCurrent ? currentProviderId : undefined}
       providers={browser.providers}
       canUseNative={route ? ccSwitch.selection?.canChange === true : model.settable}
       canChangeRoute={ccSwitch.selection?.canChange === true}

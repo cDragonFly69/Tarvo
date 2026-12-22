@@ -69,6 +69,7 @@ export function resolveSessionProviderDisplay(args: {
 }): {
   activeProviderId?: string
   effectiveProviderId?: string
+  currentProviderId?: string
   provider?: CcSwitchProvider
   providerLabel?: string
   apiProvider: boolean
@@ -118,6 +119,7 @@ export function resolveSessionProviderDisplay(args: {
   return {
     activeProviderId,
     effectiveProviderId: resolvedProviderId,
+    currentProviderId: activeProviderId ?? resolvedProviderId,
     provider,
     providerLabel: provider?.name ?? matchingRoute?.providerLabel ?? nativeLabel,
     apiProvider
