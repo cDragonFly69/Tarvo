@@ -7712,6 +7712,24 @@
         }
       },
       "stats": {
+        "modelPricing": {
+          "title": "Custom model pricing",
+          "back": "Back to session usage",
+          "resetAll": "Reset defaults",
+          "subtitle": "Override USD per 1M tokens for specific models. Takes effect immediately for session estimates.",
+          "sessionModels": "In session:",
+          "modelLabel": "Model ID",
+          "modelPlaceholder": "e.g. deepseek-chat or claude-sonnet-4-5",
+          "inputRate": "Input ($/1M)",
+          "cachedRate": "Cached ($/1M)",
+          "outputRate": "Output ($/1M)",
+          "invalidModel": "Enter a valid model name.",
+          "invalidRates": "Rates must be non-negative numbers ($ / 1M tokens).",
+          "save": "Save rate",
+          "editModel": "Edit {{model}}",
+          "removeModel": "Remove {{model}}",
+          "empty": "No custom overrides yet. Built-in reference rates are active."
+        },
         "ClaudeUsageDailyChart": {
           "2a6360c7cb": "Cache write",
           "61c58f8976": "Cache read",
@@ -23972,6 +23990,26 @@
         "cacheTooltip": "Cache read: {{tokens}}",
         "cacheTooltipWithPercent": "Cache read: {{tokens}} ({{percent}}%)",
         "speedTooltip": "Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)"
+      },
+      "sessionUsage": {
+        "openDetails": "Session usage details",
+        "title": "Session usage",
+        "turnCount": "{{count}} turns",
+        "totalTok": "{{tokens}} tok",
+        "cacheHit": "Cache hit",
+        "estimatedCost": "Estimated cost",
+        "partial": "(partial)",
+        "unpricedSet": "Unpriced · Set rate",
+        "outputSpeed": "Output speed",
+        "avgSpeed": "(avg {{speed}})",
+        "inTok": "In {{tokens}}",
+        "cacheTok": "Cache {{tokens}}",
+        "outTok": "Out {{tokens}}",
+        "byModel": "By model",
+        "customBadge": "Custom",
+        "unpriced": "Unpriced",
+        "customPricing": "Custom pricing",
+        "globalBreakdown": "Global breakdown"
       },
       "creationChatNotOpened": "Your worktree is ready, but the chat could not open. Retry to open it with your message.",
       "fork": {

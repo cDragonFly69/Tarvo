@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModelPricingDialogTrigger } from '../model-pricing/ModelPricingDialogTrigger'
 import {
   Select,
   SelectContent,
@@ -108,11 +109,8 @@ export function T3UsageModalBody({
       data.selectedRange === 'all' || !data.selectedRange ? '30d' : data.selectedRange
     )
   }, [data])
-  const selectWindow = (value: string) => {
-    if (isUsageWindowOption(value)) {
-      data.setRangeForAll(value)
-    }
-  }
+  const selectWindow = (value: string) =>
+    isUsageWindowOption(value) ? data.setRangeForAll(value) : undefined
   const selectMetric = (value: string) => {
     if (isUsageMetricTab(value)) {
       setLimitsNow(Date.now())
@@ -256,6 +254,7 @@ export function T3UsageModalBody({
             {refreshButton}
           </div>
         </div>
+        <ModelPricingDialogTrigger />
         <Button
           type="button"
           variant="ghost"
@@ -358,16 +357,16 @@ export function T3UsageModalHost(): React.JSX.Element {
   const handleManageProviders = (providerId?: UsageLimitProviderGroup['id']): void => {
     setOpen(false)
     const state = useAppStore.getState()
-    if (providerId === 'muse') {
-      state.openSettingsTarget({ pane: 'agents', repoId: null, hostScope: { kind: 'local' } })
-    } else {
-      state.openSettingsTarget({
-        pane: 'accounts',
-        repoId: null,
-        hostScope: { kind: 'local' },
-        ...(providerId ? { sectionId: providerId } : {})
-      })
-    }
+    state.openSettingsTarget(
+      providerId === 'muse'
+        ? { pane: 'agents', repoId: null, hostScope: { kind: 'local' } }
+        : {
+            pane: 'accounts',
+            repoId: null,
+            hostScope: { kind: 'local' },
+            ...(providerId ? { sectionId: providerId } : {})
+          }
+    )
     state.openSettingsPage()
   }
 

@@ -16,6 +16,7 @@ import type {
 } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentContextUsage } from '../../../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
+import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { NativeChatComposerErrorDetail } from '../controls/native-chat-composer-error-detail'
 import type { NativeChatSideChat } from '../../messages/actions/use-native-chat-side-chat'
 
@@ -55,6 +56,8 @@ export type NativeChatStructuredComposerTransport = {
   contextUsage?: StructuredAgentContextUsage | null
   /** Latest root turn cache read & output throughput for the composer footer. */
   turnTelemetry?: NativeChatTurnTelemetry | null
+  /** Root session journal items used to aggregate multi-model session usage in the footer popover. */
+  journalItems?: readonly AgentJournalRenderItem[]
   /** The agent's guess at the next prompt, absent while a queued message will be sent next. */
   promptSuggestion?: AgentSessionPromptSuggestion | null
   /** Presentation owner of a staged composer; its transport and attachments remain local. */

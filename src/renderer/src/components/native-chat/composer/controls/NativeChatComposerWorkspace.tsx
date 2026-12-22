@@ -16,8 +16,14 @@ import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMir
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
+import {
+  summarizeSessionUsage,
+  type SessionUsageSummary
+} from '../../../../../../shared/agent-usage/session-pricing/session-usage-summary'
+import { useCustomModelPricing } from '../../../stats/model-pricing/use-custom-model-pricing'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
 import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
 
 // Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
@@ -116,9 +122,16 @@ function NativeChatComposerWorkspaceMetrics({
         ? (head ?? identity.shortHead)
         : undefined)
   const telemetry = structuredTransport?.turnTelemetry
+  const journalItems = structuredTransport?.journalItems
+  const customPricing = useCustomModelPricing()
+  const sessionUsage = useMemo(
+    () => (journalItems ? summarizeSessionUsage(journalItems, customPricing) : null),
+    [journalItems, customPricing]
+  )
   const showCache = Boolean(
     telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
   )
+  const showSessionCapsule = showCache || Boolean(sessionUsage && sessionUsage.turnCount > 0)
 
   return (
     <div
@@ -161,13 +174,15 @@ function NativeChatComposerWorkspaceMetrics({
             </TooltipContent>
           </Tooltip>
         )}
-        {workspaceLabel && (showCache || contextUsage) ? (
+        {workspaceLabel && (showSessionCapsule || contextUsage) ? (
           <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
             ·
           </span>
         ) : null}
-        {showCache && telemetry ? <TurnTelemetryFooter telemetry={telemetry} /> : null}
-        {showCache && contextUsage ? (
+        {showSessionCapsule ? (
+          <TurnTelemetryFooter telemetry={telemetry ?? null} sessionUsage={sessionUsage} />
+        ) : null}
+        {showSessionCapsule && contextUsage ? (
           <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
             ·
           </span>
@@ -199,66 +214,94 @@ export function NativeChatComposerContextUsageFooter({
 }
 
 function TurnTelemetryFooter({
-  telemetry
+  telemetry,
+  sessionUsage
 }: {
-  telemetry: NativeChatTurnTelemetry
+  telemetry: NativeChatTurnTelemetry | null
+  sessionUsage: SessionUsageSummary | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const showCache = telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null
-  if (!showCache) {
+  const showCache = Boolean(
+    telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
+  )
+  const hasSessionTurns = Boolean(sessionUsage && sessionUsage.turnCount > 0)
+  if (!showCache && !hasSessionTurns) {
     return null
   }
-  const cacheText = formatContextTokenCount(telemetry.cacheReadTokens)
+  const cacheText = telemetry ? formatContextTokenCount(telemetry.cacheReadTokens) : '0'
   const speedText =
-    telemetry.tokensPerSecond !== null
+    telemetry && telemetry.tokensPerSecond !== null
       ? telemetry.tokensPerSecond >= 100
         ? Math.round(telemetry.tokensPerSecond).toString()
         : telemetry.tokensPerSecond.toFixed(1)
       : null
-  const tooltipParts: string[] = [
-    telemetry.cacheHitPercent !== null
-      ? t(
-          'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
-          'Cache read: {{tokens}} ({{percent}}%)',
-          { tokens: cacheText, percent: telemetry.cacheHitPercent }
-        )
-      : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
-          tokens: cacheText
-        })
-  ]
-  if (speedText && telemetry.tokensPerSecond !== null) {
+  const tooltipParts: string[] = []
+  if (showCache && telemetry) {
     tooltipParts.push(
-      telemetry.durationMs !== null
+      telemetry.cacheHitPercent !== null
         ? t(
-            'components.native-chat.composerWorkspace.speedTooltip',
-            'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
-            {
-              output: formatContextTokenCount(telemetry.outputTokens),
-              seconds: (telemetry.durationMs / 1000).toFixed(1),
-              speed: speedText
-            }
+            'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
+            'Cache read: {{tokens}} ({{percent}}%)',
+            { tokens: cacheText, percent: telemetry.cacheHitPercent }
           )
-        : `${speedText} tok/s`
+        : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
+            tokens: cacheText
+          })
+    )
+    if (speedText && telemetry.tokensPerSecond !== null) {
+      tooltipParts.push(
+        telemetry.durationMs !== null
+          ? t(
+              'components.native-chat.composerWorkspace.speedTooltip',
+              'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
+              {
+                output: formatContextTokenCount(telemetry.outputTokens),
+                seconds: (telemetry.durationMs / 1000).toFixed(1),
+                speed: speedText
+              }
+            )
+          : `${speedText} tok/s`
+      )
+    }
+  } else if (sessionUsage) {
+    tooltipParts.push(
+      t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
+        tokens: formatContextTokenCount(sessionUsage.totalTokens)
+      })
     )
   }
-  const cacheLabel =
-    telemetry.cacheHitPercent !== null
-      ? t('components.native-chat.composerWorkspace.cacheHitShort', 'Cache {{percent}}%', {
-          percent: telemetry.cacheHitPercent
-        })
-      : t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
-          tokens: cacheText
+  const compactLabel =
+    showCache && telemetry
+      ? telemetry.cacheHitPercent !== null
+        ? t('components.native-chat.composerWorkspace.cacheHitShort', 'Cache {{percent}}%', {
+            percent: telemetry.cacheHitPercent
+          })
+        : t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
+            tokens: cacheText
+          })
+      : t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
+          tokens: formatContextTokenCount(sessionUsage?.totalTokens ?? 0)
         })
   const tooltip = tooltipParts.join(' · ')
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span
-          data-composer-turn-telemetry=""
-          title={tooltip}
-          className="inline-flex h-6 shrink-0 items-center rounded-md px-1 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground"
-        >
-          <span className={FOOTER_TEXT}>{cacheLabel}</span>
+        <span className="inline-flex shrink-0">
+          <SessionUsageCapsulePopover summary={sessionUsage} fallbackTelemetry={telemetry}>
+            <button
+              type="button"
+              data-composer-turn-telemetry=""
+              title={tooltip}
+              aria-label={t(
+                'components.native-chat.sessionUsage.openDetails',
+                'Session usage details'
+              )}
+              onMouseDown={(event) => event.preventDefault()}
+              className="inline-flex h-6 shrink-0 items-center rounded-md px-1 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className={FOOTER_TEXT}>{compactLabel}</span>
+            </button>
+          </SessionUsageCapsulePopover>
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>

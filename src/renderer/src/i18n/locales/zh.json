@@ -6772,6 +6772,24 @@
         }
       },
       "stats": {
+        "modelPricing": {
+          "title": "自定义模型单价",
+          "back": "返回本会话用量",
+          "resetAll": "恢复默认",
+          "subtitle": "为指定模型覆盖美元/百万 Token 单价，保存后立即重算本会话估算费用。",
+          "sessionModels": "当前会话：",
+          "modelLabel": "模型名称",
+          "modelPlaceholder": "例如 deepseek-chat 或 claude-sonnet-4-5",
+          "inputRate": "输入 ($/1M)",
+          "cachedRate": "缓存 ($/1M)",
+          "outputRate": "输出 ($/1M)",
+          "invalidModel": "请输入有效的模型名称。",
+          "invalidRates": "单价必须为非负数字（美元 / 百万 Token）。",
+          "save": "保存单价",
+          "editModel": "编辑 {{model}}",
+          "removeModel": "删除 {{model}}",
+          "empty": "暂无自定义覆盖，当前使用内置参考单价。"
+        },
         "ClaudeUsageDailyChart": {
           "2a6360c7cb": "缓存写入",
           "61c58f8976": "缓存读取",
@@ -22609,6 +22627,26 @@
         "cacheTooltip": "缓存命中：{{tokens}}",
         "cacheTooltipWithPercent": "缓存命中：{{tokens}}（{{percent}}%）",
         "speedTooltip": "输出：{{output}} tok / {{seconds}}s（{{speed}} tok/s）"
+      },
+      "sessionUsage": {
+        "openDetails": "本会话用量明细",
+        "title": "本会话用量",
+        "turnCount": "{{count}} 轮",
+        "totalTok": "{{tokens}} tok",
+        "cacheHit": "缓存命中",
+        "estimatedCost": "估算费用",
+        "partial": "（部分未定价）",
+        "unpricedSet": "未定价 · 设置单价",
+        "outputSpeed": "输出速率",
+        "avgSpeed": "（均 {{speed}}）",
+        "inTok": "输入 {{tokens}}",
+        "cacheTok": "缓存 {{tokens}}",
+        "outTok": "输出 {{tokens}}",
+        "byModel": "按模型拆分",
+        "customBadge": "自定义",
+        "unpriced": "未定价",
+        "customPricing": "自定义模型单价",
+        "globalBreakdown": "查看全局消耗明细"
       },
       "explicitChatWindows": "此智能体的聊天暂不支持 Windows。请改为在终端中打开。",
       "fork": {
