@@ -1,0 +1,3 @@
+installed_codesign=0
+cc844aad178269bfe28081200175aa52c5f7c396e5ef72c524728805d3018bbd  /Applications/Tavro.app/Contents/Resources/app.asar
+alive_10s pid=20633 exited_gracefully profile=/tmp/tavro-wave30-profile.2cthG1

@@ -1,0 +1,17 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.test.tsx (16 tests) 205ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-auto-detect.test.ts (8 tests) 15ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-exit.test.ts (9 tests) 77ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts (6 tests) 2012ms
+   ✓ rejects a hung CLI and leaves no executable backend 2005ms
+ ✓ |node| src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx (4 tests) 34ms
+ ✓ |node| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx (6 tests) 73ms
+ ✓ |node| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx (22 tests) 254ms
+
+ Test Files  7 passed (7)
+      Tests  71 passed (71)
+   Start at  16:38:45
+   Duration  7.05s (transform 67%, import 19%, tests 11%, environment 2%, setup 1%)
+
