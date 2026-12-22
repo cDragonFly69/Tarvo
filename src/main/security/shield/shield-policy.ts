@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { scrubShieldEnvironment } from './shield-environment-scrubber'
 import type { ShieldLaunch } from './shield-types'
+
 export function validShieldBinding(value: unknown) {
   return z
     .strictObject({
@@ -19,6 +21,16 @@ export function validShieldBinding(value: unknown) {
     .optional()
     .safeParse(value).success
 }
+
+export const PERSONAL_PRIVACY_HOME_PATHS = [
+  'Desktop',
+  'Documents',
+  'Downloads',
+  'Library/Containers',
+  '.zsh_history',
+  '.bash_history',
+  '.lesshst'
+] as const
 
 export const SENSITIVE_HOME_PATHS = [
   '.netrc',
@@ -46,35 +58,13 @@ export const SENSITIVE_HOME_PATHS = [
     'Chromium'
   ].map((name) => `Library/Application Support/${name}`)
 ]
-const safeKeys = new Set(
-  'HOME USER LOGNAME SHELL PATH LANG LC_ALL LC_CTYPE TERM COLORTERM TMPDIR TMP TEMP PWD ZDOTDIR XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME'.split(
-    ' '
-  )
-)
-const providerKeys = {
-  claude: ['CLAUDE_CONFIG_DIR', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL'],
-  codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'],
-  antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],
-  acp: []
-}
-export function shieldEnvironment(env: NodeJS.ProcessEnv, { endpoint, provider }: ShieldLaunch) {
-  const allowed = new Set([...safeKeys, ...(provider ? providerKeys[provider] : [])])
-  const clean: Record<string, string> = {}
-  for (const [key, value] of Object.entries(env)) {
-    if (value !== undefined && allowed.has(key)) {
-      clean[key] = value
-    }
-  }
-  if (endpoint) {
-    Object.assign(clean, {
-      HTTP_PROXY: endpoint,
-      HTTPS_PROXY: endpoint,
-      ALL_PROXY: endpoint,
-      http_proxy: endpoint,
-      https_proxy: endpoint,
-      all_proxy: endpoint
-    })
-  }
-  clean.NO_PROXY = clean.no_proxy = '127.0.0.1,localhost,::1'
-  return clean
+
+export function shieldEnvironment(env: NodeJS.ProcessEnv, launch: ShieldLaunch) {
+  return scrubShieldEnvironment(env, {
+    endpoint: launch.endpoint,
+    provider: launch.provider,
+    timezone: launch.timezone,
+    scrubEnvironment: launch.policy.scrubEnvironment,
+    extraAllowedEnvKeys: launch.extraAllowedEnvKeys
+  })
 }

@@ -59,6 +59,7 @@ import { createWebWorkspacePortsApi } from './preload-api/host-capabilities/web-
 import { createWebLinkPreviewApi } from './preload-api/browser/web-link-preview-api'
 import { createWebWorkspaceSessionApi } from './preload-api/workspaces/web-workspace-session-api'
 import { createWorktreesApi } from './preload-api/workspaces/web-worktrees-api'
+import { createWebShieldApi } from './preload-api/security/web-shield-api'
 import { readStoredWebRuntimeEnvironment } from './pairing/web-runtime-environment'
 
 export function installWebPreloadApi(): void {
@@ -82,6 +83,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     ...createWebTavroProfilesApi(),
     ...createWebE2EApi(),
     ...createWebSettingsApi(),
+    shield: createWebShieldApi(),
     keybindings: createWebKeybindingsApi(),
     ui: createWebUiApi(),
     plugins: createWebPluginsApi(),

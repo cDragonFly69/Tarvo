@@ -1,11 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, symlinkSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  realpathSync,
+  symlinkSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer, type Server } from 'node:net'
 import { once } from 'node:events'
-import { seatbeltProfile, wrapSpawnWithShield } from '../shield-seatbelt-profile'
+import {
+  prepareSeatbeltPolicy,
+  seatbeltProfile,
+  wrapSpawnWithShield
+} from '../shield-seatbelt-profile'
 import { assertProxyReadyForLaunch } from '../shield-kill-switch'
 import { checkExitDrift, trustShieldExit } from '../shield-exit-probe'
 import { spawnManagedProviderProcess } from '../../../provider-process/managed-provider-process'
@@ -53,7 +65,7 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
       rmSync(root, { recursive: true, force: true })
     }
   })
-  it('denies protected reads and writes inside a writable workspace', () => {
+  it('denies protected reads and writes inside a writable workspace', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'shield-')))
     try {
       mkdirSync(join(root, '.ssh'))
@@ -64,10 +76,11 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
       symlinkSync('actual-token', join(root, '.npmrc'))
       symlinkSync('.ssh', join(root, 'alias'))
       symlinkSync(root, join(root, 'home'))
-      const profile = seatbeltProfile(
+      const prepared = await prepareSeatbeltPolicy(
         { ...policy, allowedWorkspacePaths: [join(root, 'home')] },
         join(root, 'home')
       )
+      const profile = seatbeltProfile(prepared, join(root, 'home'))
       const run = (script: string) =>
         spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh', '-c', script], {
           cwd: root,
@@ -104,7 +117,11 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
     const servers = [allowed, other].map((path) => createServer((s) => s.end()).listen(path))
     try {
       await Promise.all(servers.map((server) => once(server, 'listening')))
-      const profile = seatbeltProfile({ ...policy, allowedUnixSocketPaths: [allowed, dns, alias] })
+      const prepared = await prepareSeatbeltPolicy({
+        ...policy,
+        allowedUnixSocketPaths: [allowed, dns, alias]
+      })
+      const profile = seatbeltProfile(prepared)
       const run = (path: string) =>
         spawnSync(
           '/usr/bin/sandbox-exec',
@@ -169,6 +186,49 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
     } finally {
       server.close()
     }
+  })
+  it('blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable', async () => {
+    const fakeHome = realpathSync(mkdtempSync(join(tmpdir(), 'shield-privacy-')))
+    try {
+      mkdirSync(join(fakeHome, 'Desktop', 'my-project'), { recursive: true })
+      mkdirSync(join(fakeHome, '.ssh'), { recursive: true })
+      writeFileSync(join(fakeHome, 'Desktop', 'secret-note.txt'), 'private-desktop')
+      writeFileSync(join(fakeHome, '.zsh_history'), 'export SECRET=1')
+      writeFileSync(join(fakeHome, '.ssh', 'id_ed25519'), 'ssh-key')
+
+      const workspace = join(fakeHome, 'Desktop', 'my-project')
+      const prepared = await prepareSeatbeltPolicy(
+        { ...policy, blockPersonalPrivacyPaths: true, allowedWorkspacePaths: [workspace] },
+        fakeHome
+      )
+      const profile = seatbeltProfile(prepared, fakeHome)
+      const run = (script: string) =>
+        spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh', '-c', script], {
+          cwd: workspace,
+          encoding: 'utf8'
+        })
+
+      // Explicit workspace inside Desktop is readable & writable.
+      expect(run('echo ok > work.txt && cat work.txt').stdout).toBe('ok\n')
+
+      // Personal privacy paths outside workspace & ~/.ssh are denied.
+      for (const cmd of [
+        `cat ${JSON.stringify(join(fakeHome, 'Desktop', 'secret-note.txt'))}`,
+        `cat ${JSON.stringify(join(fakeHome, '.zsh_history'))}`,
+        `cat ${JSON.stringify(join(fakeHome, '.ssh', 'id_ed25519'))}`
+      ]) {
+        const res = run(cmd)
+        expect(res.status, cmd).not.toBe(0)
+        expect(res.stderr, cmd).toMatch(/Operation not permitted|EPERM/)
+      }
+    } finally {
+      rmSync(fakeHome, { recursive: true, force: true })
+    }
+  })
+  it('uses async fs.promises.realpath without any main-thread synchronous fs calls', () => {
+    const source = readFileSync(join(__dirname, '../shield-seatbelt-profile.ts'), 'utf8')
+    expect(source).not.toMatch(/realpathSync|readFileSync|writeFileSync|statSync|existsSync/)
+    expect(source).toMatch(/from 'node:fs\/promises'/)
   })
 })
 it('fails closed in under 100ms for a closed proxy', async () => {

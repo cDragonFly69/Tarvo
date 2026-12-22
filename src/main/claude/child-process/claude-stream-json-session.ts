@@ -7,6 +7,7 @@ import type {
 import type { resolveClaudeStreamJsonLaunchOptions } from './claude-stream-json-launch-options'
 import { createClaudeCodeProcessSpawn } from './claude-agent-sdk-process-spawn'
 import { createClaudeUserMessageQueue } from '../sdk-transport/claude-agent-sdk-user-message-queue'
+import { prepareShieldLaunch } from '../../security/shield/shield-session-launch'
 
 export async function startClaudeStreamJsonSession(
   launch: ClaudeStreamJsonLaunch,
@@ -16,6 +17,11 @@ export async function startClaudeStreamJsonSession(
   onStdout: (chunk: Buffer | string) => void,
   resolved: Awaited<ReturnType<typeof resolveClaudeStreamJsonLaunchOptions>>
 ) {
+  const shield = await prepareShieldLaunch({
+    agent: 'claude',
+    accountKey: resolved.env.CLAUDE_CONFIG_DIR,
+    workspacePaths: launch.cwd ? [launch.cwd] : []
+  })
   const spawner = createClaudeCodeProcessSpawn(
     spawnImpl,
     process.platform,
@@ -25,22 +31,27 @@ export async function startClaudeStreamJsonSession(
   const inbox = createClaudeUserMessageQueue()
   let disposal: Promise<void> | undefined
   const dispose = (): Promise<void> =>
-    (disposal ??= (resolved.dispose?.() ?? Promise.resolve()).catch((error) => {
-      console.error('[claude-stream-json] Could not remove temporary route settings', error)
-    }))
+    (disposal ??= Promise.all([
+      (resolved.dispose?.() ?? Promise.resolve()).catch((error) => {
+        console.error('[claude-stream-json] Could not remove temporary route settings', error)
+      }),
+      shield.dispose().catch(() => {})
+    ]).then(() => undefined))
   try {
-    const session = query({
-      prompt: inbox.messages,
-      options: {
-        ...resolved.options,
-        cwd: launch.cwd,
-        env: resolved.env,
-        pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
-        spawnClaudeCodeProcess: spawner.spawn,
-        ...(handlers.canUseTool ? { canUseTool: handlers.canUseTool } : {}),
-        ...(handlers.onUserDialog ? { onUserDialog: handlers.onUserDialog } : {})
-      }
-    })
+    const session = shield.run(() =>
+      query({
+        prompt: inbox.messages,
+        options: {
+          ...resolved.options,
+          cwd: launch.cwd,
+          env: shield.enabled ? { ...resolved.env, ...shield.envOverlay } : resolved.env,
+          pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
+          spawnClaudeCodeProcess: spawner.spawn,
+          ...(handlers.canUseTool ? { canUseTool: handlers.canUseTool } : {}),
+          ...(handlers.onUserDialog ? { onUserDialog: handlers.onUserDialog } : {})
+        }
+      })
+    )
     const managed = spawner.managed
     if (!managed) {
       session.close()

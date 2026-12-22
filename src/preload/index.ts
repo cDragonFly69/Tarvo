@@ -106,6 +106,7 @@ import { ccSwitchApi } from './api/cc-switch/cc-switch-bridge'
 import { tavroToolsApi } from './api/tavro-tools-bridge'
 import { nativeChatTranslationApi } from './api/native-chat-translation-bridge'
 import { codeServerApi } from './api/code-workbench/code-server-bridge'
+import { shieldApi } from './api/security/shield-bridge'
 
 installBrowserFindListener()
 
@@ -232,7 +233,8 @@ const api = {
   e2e: e2eApi,
   mobile: mobileApi,
   agentStatus: agentStatusApi,
-  speech: speechApi
+  speech: speechApi,
+  shield: shieldApi
 } satisfies PreloadApi
 
 if (process.contextIsolated) {

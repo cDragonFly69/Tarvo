@@ -1,4 +1,5 @@
 import type { DatabaseApi } from '../shared/code-workbench/database'
+import type { ShieldApi } from '../shared/security/shield-types'
 import type {
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -223,6 +224,7 @@ export type PreloadApi = {
   agentStatus: AgentStatusApi
   mobile: MobileApi
   speech: SpeechApi
+  shield?: ShieldApi
 }
 
 declare global {

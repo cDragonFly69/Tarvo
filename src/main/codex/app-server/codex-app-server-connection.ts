@@ -18,6 +18,7 @@ import { createCodexAppServerRecordDispatcher } from './codex-app-server-record-
 import { createProviderRecordReader } from '../../provider-process/provider-record-reader'
 import { withProviderRequestTimeout } from '../../provider-process/provider-request-timeout'
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
+import { prepareShieldLaunch } from '../../security/shield/shield-session-launch'
 import type {
   CodexAppServerConnection,
   CodexAppServerConnectionHandlers
@@ -35,9 +36,23 @@ async function connectCodexAppServer(
   spawnImpl: ProviderProcessSpawner,
   initialize: boolean
 ): Promise<CodexAppServerConnection> {
-  const managed = spawnManagedProviderProcess(managedExecutorLaunch(launch), {
-    spawnImpl,
-    site: 'codex-app-server-teardown'
+  const shield = await prepareShieldLaunch({
+    agent: 'codex',
+    accountKey: launch.env?.CODEX_HOME,
+    workspacePaths: launch.cwd ? [launch.cwd] : []
+  })
+  const shieldedLaunch =
+    shield.enabled && Object.keys(shield.envOverlay).length > 0
+      ? { ...launch, env: { ...launch.env, ...shield.envOverlay } }
+      : launch
+  const managed = shield.run(() =>
+    spawnManagedProviderProcess(managedExecutorLaunch(shieldedLaunch), {
+      spawnImpl,
+      site: 'codex-app-server-teardown'
+    })
+  )
+  managed.onExit(() => {
+    void shield.dispose()
   })
   const { child } = managed
   const tree = createClaudeChildTreeReaper(child, {

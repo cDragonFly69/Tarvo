@@ -46,6 +46,7 @@ import { setTrustedBrowserRendererWebContentsId } from '../browser/browser-rende
 import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
 import { registerDiagnosticsHandlers } from '../diagnostics'
+import { registerShieldHandlers } from '../shield'
 import { registerSkillsHandlers } from '../skills/skills'
 import { registerSkillDeleteIpcHandlers } from '../skill-delete/handlers'
 import { registerWorkspaceSpaceHandlers } from '../workspace-space/workspace-space'
@@ -201,6 +202,7 @@ export async function registerCoreHandlers(
     registerDeveloperPermissionHandlers()
     // Diagnostics and telemetry register independent channels and keep separate data paths.
     registerDiagnosticsHandlers()
+    registerShieldHandlers(store.getProfileStorageDirectory())
     registerTerminalRenderDesyncEvidenceHandler()
     registerComputerUsePermissionHandlers()
     registerSettingsHandlers(store, agentAwakeService)

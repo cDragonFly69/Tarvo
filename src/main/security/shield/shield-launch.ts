@@ -4,6 +4,7 @@ import { validShieldBinding } from './shield-policy'
 import { shieldContext } from './shield-context'
 import { assertProxyReadyForLaunch } from './shield-kill-switch'
 import { probeShieldExit } from './shield-exit-probe'
+import { prepareSeatbeltPolicy } from './shield-seatbelt-profile'
 import { buildStructuredProxyServerUrl } from '../../../shared/network/structured-proxy-routing'
 import { parseStructuredProxyConfig } from '../../../shared/network/structured-proxy-storage'
 
@@ -26,26 +27,33 @@ export function resolveShieldRoute({ accountId, accounts, config }: ShieldAccoun
   }
   return { upstream: buildStructuredProxyServerUrl(node, parsed?.proxyDnsViaSocks), binding }
 }
+
 export type ShieldRequest = {
   policy: ShieldPolicy
   provider: ShieldLaunch['provider']
   route?: ShieldAccountRoute
+  timezone?: string
+  extraAllowedEnvKeys?: readonly string[]
   forceRefresh?: boolean
 }
+
 export async function withShieldLaunch<T>(
-  { policy: input, provider, route, forceRefresh }: ShieldRequest,
+  { policy: input, provider, route, timezone, extraAllowedEnvKeys, forceRefresh }: ShieldRequest,
   listen: (upstream: string, run: (endpoint: string) => Promise<T>) => Promise<T>,
   run: () => Promise<T>
 ): Promise<T> {
-  const policy = structuredClone(input)
+  const policy = await prepareSeatbeltPolicy(structuredClone(input))
   if (!policy.killSwitchEnabled && !policy.driftGuardEnabled && !route) {
-    return policy.tier === 'standard' ? run() : shieldContext.run({ policy, provider }, run)
+    return policy.tier === 'standard'
+      ? run()
+      : shieldContext.run({ policy, provider, timezone, extraAllowedEnvKeys }, run)
   }
   if (!route) {
     throw new TavroShieldBlockedError('SHIELD_NO_PROXY_CONFIGURED')
   }
   const { upstream, binding } = resolveShieldRoute(route)
   await assertProxyReadyForLaunch(upstream)
+  let resolvedTimezone = timezone
   if (policy.driftGuardEnabled) {
     const result = await probeShieldExit(upstream, binding?.lastExit, {
       accountId: route.accountId,
@@ -68,6 +76,7 @@ export async function withShieldLaunch<T>(
     if (!result.ok) {
       throw new TavroShieldBlockedError(result.code)
     }
+    resolvedTimezone = result.current.timezone ?? resolvedTimezone
   }
   return listen(upstream, async (endpoint) => {
     const url = new URL(endpoint)
@@ -76,6 +85,9 @@ export async function withShieldLaunch<T>(
     }
     await assertProxyReadyForLaunch(endpoint)
     const scoped = { ...policy, allowedLoopbackPorts: [Number(url.port)] }
-    return shieldContext.run({ policy: scoped, endpoint, provider }, run)
+    return shieldContext.run(
+      { policy: scoped, endpoint, provider, timezone: resolvedTimezone, extraAllowedEnvKeys },
+      run
+    )
   })
 }

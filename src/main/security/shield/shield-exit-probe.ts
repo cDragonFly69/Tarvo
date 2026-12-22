@@ -7,33 +7,47 @@ import type {
   ShieldBinding,
   ShieldExitSnapshot
 } from '../../../shared/agent-accounts/managed-account-types'
+
 const CACHE_MS = 60000
 const TIMEOUT_MS = 1500
+
+export type DetailedExitInfo = ShieldExitSnapshot & {
+  city?: string
+  timezone?: string
+  isp?: string
+  hosting?: boolean
+  proxy?: boolean
+}
+
 type ProbeOptions = {
   provider?: string
   accountId?: string
   nodeId?: string
   forceRefresh?: boolean
 }
+
 const cache = new Map<
   string,
-  { until: number; endpoint: string; exit: Promise<ShieldExitSnapshot> }
+  { until: number; endpoint: string; exit: Promise<DetailedExitInfo> }
 >()
+
 export function checkExitDrift(
   previous: ShieldExitSnapshot | undefined,
-  current: ShieldExitSnapshot
+  current: DetailedExitInfo
 ) {
   return previous && (previous.country !== current.country || previous.asn !== current.asn)
     ? ({ ok: false, code: 'SHIELD_EXIT_DRIFT', current, previous } as const)
     : ({ ok: true, current } as const)
 }
+
 export function trustShieldExit(
   binding: ShieldBinding,
   lastExit: ShieldExitSnapshot
 ): ShieldBinding {
   return { ...binding, lastExit: { ...lastExit } }
 }
-async function fetchExit(proxy: string): Promise<ShieldExitSnapshot> {
+
+async function fetchExit(proxy: string): Promise<DetailedExitInfo> {
   const response = await nodeProxyFetch(
     'https://ipapi.co/json/',
     { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' },
@@ -42,7 +56,8 @@ async function fetchExit(proxy: string): Promise<ShieldExitSnapshot> {
   if (!response.ok) {
     throw new Error('Shield exit unavailable')
   }
-  const { ip, country, asn, org } = await response.json()
+  const payload = (await response.json()) as Record<string, unknown>
+  const { ip, country, asn, org, city, timezone, isp, hosting, proxy: isProxy } = payload
   if (
     typeof ip !== 'string' ||
     !isIP(ip) ||
@@ -54,9 +69,20 @@ async function fetchExit(proxy: string): Promise<ShieldExitSnapshot> {
   ) {
     throw new Error('Invalid Shield exit')
   }
-  return { ip, country, asn, org }
+  return {
+    ip,
+    country,
+    asn,
+    org,
+    ...(typeof city === 'string' && city ? { city } : {}),
+    ...(typeof timezone === 'string' && timezone ? { timezone } : {}),
+    ...(typeof isp === 'string' && isp ? { isp } : { isp: org }),
+    ...(typeof hosting === 'boolean' ? { hosting } : {}),
+    ...(typeof isProxy === 'boolean' ? { proxy: isProxy } : {})
+  }
 }
-async function readExit(proxy: string, options: ProbeOptions) {
+
+async function readExit(proxy: string, options: ProbeOptions): Promise<DetailedExitInfo> {
   const key = JSON.stringify([options.provider, options.accountId])
   const endpoint = createHash('sha256')
     .update(JSON.stringify([options.nodeId, proxy]))
@@ -81,6 +107,7 @@ async function readExit(proxy: string, options: ProbeOptions) {
     throw error
   }
 }
+
 export async function probeShieldExit(
   proxy: string,
   previous?: ShieldExitSnapshot,

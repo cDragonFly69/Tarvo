@@ -34,6 +34,7 @@ import { reportsAcpOptions, routeAcpSessionEvent } from '../timeline/acp-session
 import type { AcpStructuredSessionAdapterDeps } from './acp-structured-session-adapter-deps'
 import type { AcpStructuredTurnsDeps } from '../turns/acp-turn-dispatch-contract'
 import { createStructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
+import { prepareShieldLaunch } from '../../security/shield/shield-session-launch'
 
 const MAX_EARLY_FRAMES = 2_048
 
@@ -100,53 +101,74 @@ export async function acquireAcpStructuredSession(input: {
   }
   // Keep the last abort check and spawn synchronous when no temp directory is needed.
   const connect = await acpLaunchConnect(deps, launch, closedBeforeSpawn)
+  const processEnv = acpProcessEnvironment(launch)
+  const shield = await prepareShieldLaunch({
+    agent: spec.agent,
+    accountKey:
+      (typeof launch.launchedAccountHome === 'string' ? launch.launchedAccountHome : undefined) ??
+      processEnv.env?.ANTIGRAVITY_HOME ??
+      processEnv.env?.DSH_HOME,
+    workspacePaths: launch.cwd ? [launch.cwd] : []
+  })
   let sharedTools: SharedToolProcessSession | null = null
-  const connection = connect(
-    {
-      command: launch.command,
-      args: launch.args,
-      cwd: launch.cwd,
-      ...acpProcessEnvironment(launch)
-    },
-    {
-      clientInfo: acpClientInfo(spec),
-      // Only a chat can show a URL request's card, so other connections never advertise it.
-      clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
-      retryBusyPrompts: spec.agent === 'omp',
-      ...(spec.signIn ? { signIn: spec.signIn } : {}),
-      ...acpRunRequests(launch, () => session, prompts),
-      onExtensionNotification: (method, params) =>
-        whenLane(() => {
-          if (slot.reattaching) {
-            slot.history?.keep(method, params)
+  let connection: AcpStructuredConnection
+  try {
+    connection = shield.run(() =>
+      connect(
+        {
+          command: launch.command,
+          args: launch.args,
+          cwd: launch.cwd,
+          ...processEnv,
+          ...(shield.enabled && Object.keys(shield.envOverlay).length > 0
+            ? { env: { ...processEnv.env, ...shield.envOverlay } }
+            : {})
+        },
+        {
+          clientInfo: acpClientInfo(spec),
+          // Only a chat can show a URL request's card, so other connections never advertise it.
+          clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
+          retryBusyPrompts: spec.agent === 'omp',
+          ...(spec.signIn ? { signIn: spec.signIn } : {}),
+          ...acpRunRequests(launch, () => session, prompts),
+          onExtensionNotification: (method, params) =>
+            whenLane(() => {
+              if (slot.reattaching) {
+                slot.history?.keep(method, params)
+              }
+              slot.lane?.apply(
+                slot.lane.translator.notification(
+                  method,
+                  slot.reattaching ? asReattachHistory(params) : params,
+                  now()
+                )
+              )
+            }),
+          onDiagnostic: (message) =>
+            deps.logger?.warn('ACP agent protocol diagnostic', {
+              scope: 'acp-diagnostic',
+              sessionId,
+              message
+            }),
+          // Protocol loss may leave the process alive; stdout EOF alone does not trigger this.
+          onClose: (error) => {
+            session?.historyCatchUp?.abort()
+            input.onConnectionLost(session, error)
+          },
+          // Read final diagnostics at process exit, which may follow stdout EOF.
+          onExit: () => {
+            void shield.dispose()
+            sharedTools?.end()
+            session?.historyCatchUp?.abort()
+            input.onExit(session)
           }
-          slot.lane?.apply(
-            slot.lane.translator.notification(
-              method,
-              slot.reattaching ? asReattachHistory(params) : params,
-              now()
-            )
-          )
-        }),
-      onDiagnostic: (message) =>
-        deps.logger?.warn('ACP agent protocol diagnostic', {
-          scope: 'acp-diagnostic',
-          sessionId,
-          message
-        }),
-      // Protocol loss may leave the process alive; stdout EOF alone does not trigger this.
-      onClose: (error) => {
-        session?.historyCatchUp?.abort()
-        input.onConnectionLost(session, error)
-      },
-      // Read final diagnostics at process exit, which may follow stdout EOF.
-      onExit: () => {
-        sharedTools?.end()
-        session?.historyCatchUp?.abort()
-        input.onExit(session)
-      }
-    }
-  )
+        }
+      )
+    )
+  } catch (error) {
+    await shield.dispose()
+    throw error
+  }
   // Until the process exits, only its session's tools can name the chat.
   sharedTools = SharedToolProcessSession.forLaunch(spec, launch.env, launch.version)
   if (!spec.permissionModeConfig) {
