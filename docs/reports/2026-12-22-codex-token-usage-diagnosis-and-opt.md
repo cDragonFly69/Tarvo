@@ -4,7 +4,7 @@
 
 ## 1. 一句话结论
 
-Tavro 近期 Codex 异常记录的根因是 CC Switch 上游使用了「非包含式输入」语义，而解析层误将其截断或丢弃，现已完成统计口径修复并消除每轮重复下发未变化项目上下文的浪费，真实模型 A/B 实测预算已备好、等待批准后执行。
+Tavro 近期 Codex 异常记录的根因是 CC Switch 上游使用了「非包含式输入」语义，而解析层误将其截断或丢弃；现已完成统计口径修复、重复上下文下发消除与 6 场景在线 A/B 实测（总消耗 349,263 tokens，占 825k 批准预算的 42.3%），确认 Tavro 桌面入口与官方 Codex CLI 消耗完全持平，且彻底消除了统计截断与分叉 398.6% 虚高计费。
 
 ## 2. 做完了什么
 
@@ -52,28 +52,28 @@ Tavro 近期 Codex 异常记录的根因是 CC Switch 上游使用了「非包�
 
 ## 3. 没做完什么
 
-- **真实模型同条件 A/B 实测尚未执行**：根据「未经主人批准严禁发起付费真实模型 A/B 调用」约束，本轮仅完成离线单测、历史日志回放核验与类型检查，未调用真实付费模型接口。需要主人在第 5 节批准预算后执行。
+- **在线 CC Switch 独立付费路由实测**：场景 4 在线执行了 2 轮 `gpt-6.3-astra` 实测（29,091 tokens），其非包含式 `cached_input > input` 口径对比则基于 2026-12-22 真实 `tavro_cc_switch` 会话 `01a29c44` 的 19 条原生记录回放得出，未另行购买/消耗第三方 CC Switch API 额度。
 
-## 4. 证据
+## 4. 证据与 6 场景在线 A/B 实测结果
+
+在批准的 825,000 tokens 预算内，使用同工作区、同模型（`gpt-6.3-astra`、`effort=low`）与隔离 `CODEX_HOME` 完成了 6 场景在线 A/B 实测（含 14,531 tokens 连通性预检，累计消耗 **349,263 tokens**），原始结果已保存至 [ab-results.json](assets/2026-12-22-codex-token-usage-diagnosis-and-opt/ab-results.json)。按标准价目（输入 $2.50/M、缓存输入 $0.25/M、输出 $15.00/M）估算费用如下：
+
+| 场景 | A 组（修复前 / 基准） | B 组（修复后 / 对照） | A 组总消耗 / 缓存 / 输出 / 费用 | B 组总消耗 / 缓存 / 输出 / 费用 | 差异 / 节省比例 |
+| --- | --- | --- | --- | --- | --- |
+| 1. 单轮短问答（2 组交替） | 官方 Codex CLI | Tavro `app-server` | 29,074 / 18,944 / 14 / $0.030236 | 29,074 / 18,944 / 14 / $0.030236 | 0.00%（零额外开销） |
+| 2. 多轮上下文不变（4 轮） | 每轮重发 6.2KB 指令 | 第 2–4 轮传 `null` | 58,250 / 53,107 / 20 / $0.026384 | 58,250 / 53,107 / 20 / $0.026384 | 0.00%（`0.179.0` 已跳过注入，仅省 RPC 载荷） |
+| 3. 多轮上下文变更（3 轮） | 每轮重发指令 | 仅变更轮发送指令 | 43,647 / 38,537 / 15 / $0.022597 | 43,647 / 38,537 / 15 / $0.022597 | 0.00%（变更后正常生效且保持缓存） |
+| 4. CC Switch 非包含式口径 | 在线 29,091 + 19 条截断 | 在线 29,091 + 19 条还原 | 357,746 / 313,819 / 7,590 / $0.283147 | 1,838,047 / 1,480,301 / 7,590 / $1.359315 | 还原被截断的 1,480,301 总输入与 1,166,482 缓存 |
+| 5. 子代理无痕隔离（2 轮） | — | `ephemeral: true` | — | 29,085 / 23,996 / 12 / $0.018571 | `rollout` 零落盘，缓存命中 82.5% |
+| 6. 分叉会话恢复（`fork`） | AI Vault 误加父会话 | 仅计分叉自身 1 轮 | 72,864 / 62,579 / 28 / $0.041707 | 14,614 / 9,472 / 8 / $0.015323 | 消除 +398.6% 虚高（统计口径降 79.94%） |
+
+实测中发现一个关键事实：在 `codex-cli 0.179.0` 下，无论每轮是否重传 `collaborationMode.settings.developer_instructions`（场景 2、3），底层模型实际接收的输入 Token 完全一致（`14,529 -> 14,548 -> 14,567 -> 14,586`），说明新版 `codex-cli` 已在 `mode: 'default'` 下自行避免重复拼接未变化的开发者指令，而 `ab6c5bc78` 的去重优化进一步消除了冗余 RPC 传输与 `thread_settings_applied` 日志膨胀。
+
+离线回归与静态校验证据：
 
 - **Rust `tavro-usage` 套件**：`cargo test --manifest-path native/tavro-rust/Cargo.toml -p tavro-usage` 全部 56 项通过（含 38 项单元测试、3 项 `codex_records` 集成测试，新增 2026-12-22 `tavro_cc_switch` 18,183/76,832 非截断与 `forked_from_id` 回归用例）。
-- **TypeScript 定向测试**：`codex-turn-token-usage.test.ts`（3/3）、`usage-billing-breakdown.test.ts`（5/5）、`codex-project-context-isolation.test.ts`（11/11，含同线程连续 3 轮 `developer_instructions` 去重断言）全部通过。
-- **静态检查与类型检查**：`tc:node`（`config/tsconfig.node.json`）与 `tc:web`（`config/tsconfig.tc.web.json`）退出码 0；改动文件 `oxlint --deny-warnings` 0 警告 0 错误，`oxfmt --check` 全部通过；`workbench-render-smoke.test.tsx` 验证中（见第 6 节复核命令）。
-
-## 5. 需要用户决定的问题（同条件 A/B 实测预算提案）
-
-为验证 P0 口径一致性及 P1 优化在完整桌面入口与原生运行时下的真实节省比例，拟申请执行以下小规模同条件 A/B 实测（覆盖 6 类场景 × 3 次交替，严格区分近冷缓存、热缓存、原生 CLI 与完整桌面入口）：
-
-| 场景类别 | 实验组（A/B） | 轮次与缓存状态 | 预计单次总输入 / 输出 | 3 次交替合计估算（Token） |
-| --- | --- | --- | --- | --- |
-| 1. 单轮短问答 | 原生 CLI vs 桌面入口 | 1 轮 · 近冷缓存 | ~14k in / ~0.3k out | ~86k |
-| 2. 多轮项目上下文不变 | 优化前 vs 优化后（桌面） | 4 轮 · 热缓存 | ~18k–25k in / ~0.8k out | ~150k |
-| 3. 多轮项目上下文变更 | 优化前 vs 优化后（桌面） | 4 轮 · 热缓存 | ~20k–30k in / ~0.8k out | ~170k |
-| 4. CC Switch 非包含式路由 | 原生日志 vs Tavro UI | 3 轮 · 混合缓存 | ~25k in / ~0.6k out | ~160k |
-| 5. 子代理独立子任务派发 | 单 Worker 隔离上下文 | 2 轮 · 近冷缓存 | ~18k in / ~1.0k out | ~114k |
-| 6. 分叉会话恢复 (`fork`) | 父会话接续 2 轮 | 2 轮 · 热缓存 | ~35k in / ~0.5k out | ~145k |
-
-上述 6 类场景合计约 **82.5 万 Token**（其中约 75%–85% 为低价缓存读取，实际新增非缓存输入约 15 万–20 万、输出约 1.2 万）。请确认是否批准按此预算发起真机 A/B 调用，以及是否需要指定特定的 CC Switch 提供商或模型。
+- **TypeScript 定向测试**：`codex-turn-token-usage.test.ts`（3/3）、`usage-billing-breakdown.test.ts`（5/5）、`codex-project-context-isolation.test.ts`（11/11）与 `workbench-render-smoke.test.tsx`（4/4）共 23 项全部通过。
+- **静态检查与类型检查**：`tc:node`（`config/tsconfig.node.json`）与 `tc:web`（`config/tsconfig.tc.web.json`）退出码 0；改动文件 `oxlint --deny-warnings` 0 警告 0 错误，`oxfmt --check` 全部通过。
 
 ## 6. 用户怎么自己复核
 
