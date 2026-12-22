@@ -305,7 +305,7 @@ function renderSwitcher() {
   return { ...utils, trigger }
 }
 
-describe('SidebarAccountSwitcher quota pill', () => {
+describe('SidebarAccountSwitcher quota ring', () => {
   it('summarizes both windows and opens the full account switcher from the personal row', () => {
     mockState.current = rosterStateWith(
       codexReading(24, 57, {
@@ -323,11 +323,11 @@ describe('SidebarAccountSwitcher quota pill', () => {
     )!
     expect(trigger.title).toContain('Codex · 林舟 (lin@example.com)')
     expect(trigger.title).toMatch(/76% · Resets.+\n.+43% · Resets/)
-    expect(trigger.textContent).toContain('43%')
+    expect(trigger.getAttribute('aria-label')).toBe('Codex · 43%')
     const ring = trigger.querySelector('[data-sidebar-quota-ring]')!
-    expect(ring.getAttribute('width')).toBe('14')
-    expect(ring.getAttribute('height')).toBe('14')
-    expect(ring.getAttribute('viewBox')).toBe('0 0 16 16')
+    expect(ring.getAttribute('width')).toBe('22')
+    expect(ring.getAttribute('height')).toBe('22')
+    expect(ring.getAttribute('viewBox')).toBe('0 0 22 22')
     expect(
       ring.querySelector('circle[stroke-linecap="round"]')?.getAttribute('stroke-dashoffset')
     ).toBe('57')
@@ -340,17 +340,17 @@ describe('SidebarAccountSwitcher quota pill', () => {
   })
 
   it.each([
-    [64, 1, '#10B981'],
+    [49, 1, '#10B981'],
+    [50, 1, '#F59E0B'],
+    [80, 1, '#F59E0B'],
     [10, 65, '#F59E0B'],
-    [85, null, '#F59E0B'],
+    [81, null, '#EF4444'],
     [null, 86, '#EF4444'],
     [100, 0, '#EF4444']
   ] as const)('colors the tighter window for usage %s / %s', (session, weekly, color) => {
     mockState.current = rosterStateWith(codexReading(session, weekly))
     const { trigger } = renderSwitcher()
-    expect(trigger.querySelector('circle[stroke-linecap="round"]')?.getAttribute('stroke')).toBe(
-      color
-    )
+    expect(trigger.style.color).toBe(color)
   })
 
   it('keeps the provider accessible without inventing a quota reading', () => {
@@ -360,7 +360,7 @@ describe('SidebarAccountSwitcher quota pill', () => {
     expect(trigger.title).toContain('lin@example.com')
   })
 
-  it('leaves settings available without an empty pill when no account exists', () => {
+  it('leaves settings available without an empty ring when no account exists', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarToolbar />
@@ -402,7 +402,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     )
     expect(document.querySelectorAll('[data-sidebar-quota-bar]')).toHaveLength(2)
 
-    // Leave pill and enter summary card within the 220ms hover-bridge window -> stays open.
+    // Leave ring and enter summary card within the 220ms hover-bridge window -> stays open.
     fireEvent.mouseLeave(trigger)
     act(() => {
       vi.advanceTimersByTime(100)
@@ -452,7 +452,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
   })
 
-  it('opens L2 directly on micro-pill click from closed or summary state and closes on Escape or re-click', () => {
+  it('opens L2 directly on ring click from closed or summary state and closes on Escape or re-click', () => {
     vi.useFakeTimers()
     mockState.current = rosterStateWith(codexReading(24, 57))
     const { trigger } = renderSwitcher()
@@ -465,7 +465,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     fireEvent.keyDown(document.querySelector('[data-sidebar-quota-popover]')!, { key: 'Escape' })
     expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
 
-    // Hover to L1, then click pill -> upgrades directly to L2 (does not close).
+    // Hover to L1, then click ring -> upgrades directly to L2 (does not close).
     fireEvent.mouseEnter(trigger)
     act(() => {
       vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
@@ -475,7 +475,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
     expect(document.querySelector('[data-sidebar-quota-summary-card]')).toBeNull()
 
-    // Clicking pill again while L2 is open closes it.
+    // Clicking ring again while L2 is open closes it.
     fireEvent.click(trigger)
     expect(document.querySelector('[data-sidebar-quota-popover]')).toBeNull()
   })
@@ -512,7 +512,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(pinnedCard.getAttribute('data-sidebar-quota-summary-variant')).toBe('pinned')
     expect(window.localStorage.getItem(PIN_QUOTA_SUMMARY_STORAGE_KEY)).toBe('1')
 
-    // Hovering micro-pill while pinned does NOT open duplicate floating L1 popover.
+    // Hovering ring while pinned does NOT open duplicate floating L1 popover.
     fireEvent.mouseEnter(trigger)
     act(() => {
       vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS + 100)
@@ -589,7 +589,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(card.textContent).toContain('80%')
   })
 
-  it('displays all logged-in providers simultaneously in L1 summary card (hover and pinned) and shows +N badge on L0 pill', () => {
+  it('displays all logged-in providers simultaneously in L1 summary card (hover and pinned) with independent rings', () => {
     vi.useFakeTimers()
     const codex = codexReading(82, 40)
     const antigravity: ProviderRateLimits = {
@@ -662,12 +662,20 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     )!
     expect(trigger.className).toContain('shrink-0')
     expect(settingsBtn.className).toContain('shrink-0')
-    expect(trigger.querySelector('[data-sidebar-quota-provider-count]')?.textContent).toBe('+2')
-    expect(trigger.textContent).toContain('18%')
-    expect(trigger.title).toContain('Antigravity')
-    expect(trigger.title).toContain('Claude')
-
-    fireEvent.mouseEnter(trigger)
+    const rings = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
+    expect(rings).toHaveLength(3)
+    expect(trigger.parentElement?.textContent).not.toMatch(/\+\d/)
+    expect(trigger.parentElement?.className).not.toMatch(/border|bg-/)
+    for (const ring of rings) {
+      expect(ring.className).toContain('size-[22px]')
+      expect(ring.querySelector('[data-sidebar-quota-ring]')?.getAttribute('stroke-width')).toBe(
+        '1.75'
+      )
+    }
+    const claudeRing = container.querySelector<HTMLButtonElement>(
+      '[data-sidebar-account-switcher="claude"]'
+    )!
+    fireEvent.mouseEnter(claudeRing)
     act(() => {
       vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
     })
@@ -684,6 +692,14 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     )
     expect(card.querySelector('[data-sidebar-quota-summary-switch]')?.textContent).toContain('(3)')
 
+    expect(
+      card
+        .querySelector('[data-sidebar-quota-provider]')
+        ?.getAttribute('data-sidebar-quota-provider')
+    ).toBe('claude')
+    expect(
+      card.querySelector('[data-sidebar-quota-provider="claude"]')?.hasAttribute('data-focused')
+    ).toBe(true)
     // Pinning also keeps all providers visible inline.
     fireEvent.click(card.querySelector<HTMLButtonElement>('[data-sidebar-quota-pin-button]')!)
     const pinnedCard = container.querySelector(
@@ -692,5 +708,21 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="codex"]')).not.toBeNull()
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="antigravity"]')).not.toBeNull()
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="claude"]')).not.toBeNull()
+    fireEvent.click(claudeRing)
+    const group = document.querySelector('[data-account-provider]')!
+    expect(group.getAttribute('data-account-provider')).toBe('claude')
+    expect(group.getAttribute('aria-expanded')).toBe('true')
+    expect(group.hasAttribute('data-focused')).toBe(true)
+  })
+
+  it('clears pending hover timers on unmount', () => {
+    vi.useFakeTimers()
+    mockState.current = rosterStateWith(codexReading(10, 20))
+    const { trigger, unmount } = renderSwitcher()
+    const before = vi.getTimerCount()
+    fireEvent.mouseEnter(trigger)
+    expect(vi.getTimerCount()).toBeGreaterThan(before)
+    unmount()
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before)
   })
 })

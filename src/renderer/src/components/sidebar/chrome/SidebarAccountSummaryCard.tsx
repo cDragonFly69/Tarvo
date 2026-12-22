@@ -138,9 +138,10 @@ type ProviderSummarySection = {
 
 type SidebarAccountSummaryCardProps = {
   variant: 'popover' | 'pinned'
+  focusedProvider?: ProviderRateLimits['provider']
   activeProvider: ProviderRateLimits['provider']
   currentAccount: ProviderQuotaAccountEntry
-  providers?: readonly ProviderRateLimits[]
+  providers: readonly ProviderRateLimits[]
   accountsByProvider?: Partial<
     Record<ProviderRateLimits['provider'], readonly ProviderQuotaAccountEntry[]>
   >
@@ -154,6 +155,7 @@ type SidebarAccountSummaryCardProps = {
 
 export function SidebarAccountSummaryCard({
   variant,
+  focusedProvider,
   activeProvider,
   currentAccount,
   providers,
@@ -173,15 +175,7 @@ export function SidebarAccountSummaryCard({
   const switchLabel = t('sidebar.accountSwitcher.title', 'Switch Account')
 
   const providerSummaries = useMemo<readonly ProviderSummarySection[]>(() => {
-    const orderedProviders =
-      providers && providers.length > 0
-        ? [
-            ...providers.filter((item) => item.provider === activeProvider),
-            ...providers.filter((item) => item.provider !== activeProvider)
-          ]
-        : [currentAccount.rateLimits]
-
-    return orderedProviders.map((item) => {
+    return providers.map((item) => {
       const provider = item.provider
       const providerName = getProviderDisplayName(provider)
       const list = accountsByProvider?.[provider]
@@ -235,8 +229,9 @@ export function SidebarAccountSummaryCard({
           <div
             key={section.provider}
             data-sidebar-quota-provider={section.provider}
+            data-focused={section.provider === focusedProvider || undefined}
             className={cn(
-              'flex min-w-0 flex-col',
+              'flex min-w-0 flex-col data-focused:rounded-lg data-focused:bg-primary/5 data-focused:ring-1 data-focused:ring-inset data-focused:ring-primary/10 data-focused:p-1.5',
               isMulti ? 'gap-1.5' : 'gap-2',
               index > 0 && 'border-t border-border/50 pt-2'
             )}

@@ -223,6 +223,7 @@ vi.mock('@/components/code-mode/project-runtime-operations', () => ({
 }))
 
 import { NativeChatStructuredSession } from '@/components/native-chat/NativeChatStructuredSession'
+import { SidebarAccountSwitcher } from '@/components/sidebar/chrome/SidebarAccountSwitcher'
 import CodeModeHost from '@/components/code-mode/CodeModeHost'
 import { useCodeMode } from '@/components/code-mode/code-project-session'
 
@@ -410,7 +411,7 @@ describe('TCode mode real-render smoke', () => {
     })
   })
 
-  it('mounts CodeModeHost without ErrorBoundary or React #185', () => {
+  it('mounts CodeModeHost and sidebar quota controls without ErrorBoundary or React #185', () => {
     ;(window as unknown as { api: unknown }).api = stubApi()
     seedWorkspaceState()
     const session = {
@@ -436,6 +437,7 @@ describe('TCode mode real-render smoke', () => {
               title="工作区工作台遇到错误"
               description="Terminal, browser, or editor rendering failed in this workspace."
             >
+              <SidebarAccountSwitcher />
               <CodeModeHost layout={{ activeView: 'terminal' } as never} />
             </RecoverableRenderErrorBoundary>
           </ConfirmationDialogProvider>

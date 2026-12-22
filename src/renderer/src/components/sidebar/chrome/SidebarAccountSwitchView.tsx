@@ -137,13 +137,14 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
               <button
                 type="button"
                 data-account-provider={provider}
+                data-focused={provider === props.activeProvider || undefined}
                 aria-expanded={open}
                 onClick={() => {
                   setCollapsedProviders((current) =>
                     open ? [...current, provider] : current.filter((item) => item !== provider)
                   )
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-xs data-focused:bg-primary/5 data-focused:ring-1 data-focused:ring-inset data-focused:ring-primary/15 hover:bg-accent"
               >
                 <ProviderIcon provider={provider} size={16} />
                 <span className="font-medium">{getProviderDisplayName(provider)}</span>
