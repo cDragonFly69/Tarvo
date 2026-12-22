@@ -1,0 +1,5 @@
+$ pnpm exec oxfmt --check <44 changed files>
+
+All matched files use the correct format.
+Finished in 9ms on 43 files using 14 threads.
+EXIT:0

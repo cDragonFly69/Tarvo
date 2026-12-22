@@ -1,0 +1,4 @@
+$ pnpm exec oxlint --deny-warnings <44 changed files>
+Found 0 warnings and 0 errors.
+Finished in 31ms on 44 files with 172 rules using 14 threads.
+EXIT:0

@@ -1,0 +1,4 @@
+version: 1.4.217-local.1797958472860.7b55b71fe77e
+installed tavro-rust: 109 implemented, 109 unique
+app.asar sha: 834a631a65aa64d399bd74c749a59338505a9548e7264a17f937108d618de8f9
+main proc 1603 alive: YES
