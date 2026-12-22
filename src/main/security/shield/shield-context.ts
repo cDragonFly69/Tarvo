@@ -24,7 +24,17 @@ function decodeLaunch(value: string): ShieldLaunch {
       endpoint: z.string().optional(),
       timezone: z.string().optional(),
       extraAllowedEnvKeys: z.array(z.string()).optional(),
+      vm: z
+        .strictObject({
+          host: z.string().startsWith('unix:///'),
+          name: z.string(),
+          workspace: z.string().min(1),
+          profile: z.string().min(1)
+        })
+        .optional(),
       policy: z.strictObject({
+        isolationTier: z.literal('vm-isolation').optional(),
+        vmProfile: z.string().optional(),
         tier: z.enum(['standard', 'privacy-shield', 'container']),
         killSwitchEnabled: z.boolean(),
         driftGuardEnabled: z.boolean(),
@@ -68,5 +78,5 @@ export function shieldPty(file: string, args: string[], env: NodeJS.ProcessEnv, 
   const launch: ShieldLaunch | undefined = serialized
     ? decodeLaunch(serialized)
     : shieldContext.getStore()
-  return wrapSpawnWithShield(file, args, env, launch)
+  return wrapSpawnWithShield(file, args, env, launch, true)
 }

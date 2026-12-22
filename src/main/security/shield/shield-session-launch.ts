@@ -1,8 +1,4 @@
-import {
-  SHIELD_VM_ISOLATION_NOTICE,
-  type ShieldAccountBinding,
-  type ShieldProxyNode
-} from '../../../shared/security/shield-types'
+import type { ShieldAccountBinding, ShieldProxyNode } from '../../../shared/security/shield-types'
 import type { StructuredProxyNode } from '../../../shared/network/structured-proxy-types'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from './shield-account-isolation'
@@ -18,6 +14,7 @@ import {
 
 export type ShieldSessionLaunchInput = {
   agent: string
+  remote?: boolean
   accountKey?: string
   workspacePaths?: readonly string[]
   extraAllowedEnvKeys?: readonly string[]
@@ -106,15 +103,11 @@ export async function prepareShieldLaunch(
   if (!settings.enabled || settings.isolationTier === 'off') {
     return NOOP_PREPARED_LAUNCH
   }
-  if (settings.isolationTier === 'vm-isolation') {
-    const err = new TavroShieldBlockedError(
-      'SHIELD_PLATFORM_UNSUPPORTED',
-      SHIELD_VM_ISOLATION_NOTICE
-    )
-    store.recordBlockedReason(err.message)
-    throw err
-  }
+  const vm = settings.isolationTier === 'vm-isolation'
 
+  if (vm && input.remote) {
+    throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE', '极限隔离仅支持本机工作区')
+  }
   const network = getManagedNetworkIfConfigured()
   const accountKey = input.accountKey?.trim() || 'default'
   const binding = settings.bindings.find(
@@ -122,10 +115,11 @@ export async function prepareShieldLaunch(
   )
   const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
-  const accountProfileDir = input.accountKey?.trim()
-    ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
-    : undefined
-  const envOverlay = accountProfileDir ? shieldAccountHomeEnv(input.agent, accountProfileDir) : {}
+  const profile =
+    vm || input.accountKey?.trim()
+      ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
+      : undefined
+  const envOverlay = profile ? shieldAccountHomeEnv(input.agent, profile) : {}
 
   const route = buildRouteFromStore(binding, node, accountKey)
   const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
@@ -148,10 +142,11 @@ export async function prepareShieldLaunch(
 
   const allowedWorkspacePaths = [
     ...(input.workspacePaths ?? []),
-    ...(accountProfileDir ? [accountProfileDir] : [])
+    ...(profile ? [profile] : [])
   ].filter(Boolean)
 
   const policy: ShieldPolicy = {
+    ...(vm ? ({ isolationTier: 'vm-isolation', vmProfile: profile } as const) : {}),
     tier: 'privacy-shield',
     killSwitchEnabled: settings.killSwitchEnabled,
     driftGuardEnabled: settings.blockOnExitDrift,
@@ -162,9 +157,19 @@ export async function prepareShieldLaunch(
   }
 
   if (!network) {
-    // Only reachable when both killSwitchEnabled and blockOnExitDrift are false.
+    if (vm) {
+      throw new TavroShieldBlockedError(
+        'SHIELD_VM_UNAVAILABLE',
+        '无法建立受管代理，极限隔离已阻止启动'
+      )
+    }
+    // Without NetworkService (e.g. headless/unit tests), still enforce filesystem & env isolation.
     const { prepareSeatbeltPolicy } = await import('./shield-seatbelt-profile.js')
-    const preparedPolicy = await prepareSeatbeltPolicy(policy)
+    const preparedPolicy = await prepareSeatbeltPolicy({
+      ...policy,
+      killSwitchEnabled: false,
+      driftGuardEnabled: false
+    })
     const launch: ShieldLaunch = {
       policy: preparedPolicy,
       provider: toShieldProvider(input.agent),
@@ -196,13 +201,16 @@ export async function prepareShieldLaunch(
       {
         policy,
         provider: toShieldProvider(input.agent),
-        route: policy.killSwitchEnabled || policy.driftGuardEnabled ? route : undefined,
+        route: vm || policy.killSwitchEnabled || policy.driftGuardEnabled ? route : undefined,
         timezone: binding?.trustedTimezone ?? node?.timezone,
         extraAllowedEnvKeys: input.extraAllowedEnvKeys,
         forceRefresh: input.forceRefresh
       },
       async () => {
         capturedLaunch = shieldContext.getStore()
+        if (vm && !capturedLaunch?.vm) {
+          throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE')
+        }
         resolveReady()
         await sessionLifetime
       }

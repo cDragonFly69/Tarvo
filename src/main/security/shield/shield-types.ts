@@ -11,6 +11,8 @@ export type ResolvedSeatbeltPaths = {
 }
 
 export type ShieldPolicy = {
+  isolationTier?: 'vm-isolation'
+  vmProfile?: string
   tier: 'standard' | 'privacy-shield' | 'container'
   killSwitchEnabled: boolean
   driftGuardEnabled: boolean
@@ -31,6 +33,7 @@ export type ShieldAccountRoute = {
 export type ShieldProvider = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'acp'
 
 export type ShieldLaunch = {
+  vm?: { host: string; name: string; workspace: string; profile: string }
   policy: ShieldPolicy
   endpoint?: string
   provider?: ShieldProvider
@@ -41,6 +44,7 @@ export type ShieldLaunch = {
 export class TavroShieldBlockedError extends Error {
   constructor(
     readonly code:
+      | 'SHIELD_VM_UNAVAILABLE'
       | 'SHIELD_PROXY_UNREACHABLE'
       | 'SHIELD_NO_PROXY_CONFIGURED'
       | 'SHIELD_PROXY_NOT_CONFIGURED'

@@ -2,6 +2,7 @@ import type { ShieldAccountRoute, ShieldLaunch, ShieldPolicy } from './shield-ty
 import { TavroShieldBlockedError } from './shield-types'
 import { validShieldBinding } from './shield-policy'
 import { shieldContext } from './shield-context'
+import { ensureShieldVmReady, withShieldVm, unavailable } from './vm/shield-vm-orchestrator'
 import { assertProxyReadyForLaunch } from './shield-kill-switch'
 import { probeShieldExit } from './shield-exit-probe'
 import { prepareSeatbeltPolicy } from './shield-seatbelt-profile'
@@ -42,7 +43,11 @@ export async function withShieldLaunch<T>(
   listen: (upstream: string, run: (endpoint: string) => Promise<T>) => Promise<T>,
   run: () => Promise<T>
 ): Promise<T> {
-  const policy = await prepareSeatbeltPolicy(structuredClone(input))
+  const vm = input.isolationTier === 'vm-isolation'
+  const host = vm ? await ensureShieldVmReady() : undefined
+  const policy = vm
+    ? { ...structuredClone(input), killSwitchEnabled: true, driftGuardEnabled: true }
+    : await prepareSeatbeltPolicy(structuredClone(input))
   if (!policy.killSwitchEnabled && !policy.driftGuardEnabled && !route) {
     return policy.tier === 'standard'
       ? run()
@@ -59,7 +64,7 @@ export async function withShieldLaunch<T>(
       accountId: route.accountId,
       nodeId: binding?.proxyNodeId,
       provider,
-      forceRefresh
+      forceRefresh: vm || forceRefresh
     })
     if (result.dns.status !== 'ok') {
       throw new TavroShieldBlockedError(
@@ -85,9 +90,21 @@ export async function withShieldLaunch<T>(
     }
     await assertProxyReadyForLaunch(endpoint)
     const scoped = { ...policy, allowedLoopbackPorts: [Number(url.port)] }
-    return shieldContext.run(
-      { policy: scoped, endpoint, provider, timezone: resolvedTimezone, extraAllowedEnvKeys },
-      run
-    )
+    const launch = {
+      policy: scoped,
+      endpoint,
+      provider,
+      timezone: resolvedTimezone,
+      extraAllowedEnvKeys
+    }
+    if (vm) {
+      if (!host || !policy.vmProfile) {
+        return unavailable('缺少隔离账号目录')
+      }
+      return withShieldVm(host, policy.vmProfile, launch, (context) =>
+        shieldContext.run(context, run)
+      )
+    }
+    return shieldContext.run(launch, run)
   })
 }

@@ -9,6 +9,8 @@ export const shieldApi: ShieldApi = {
   testShieldNode: (nodeId) => ipcRenderer.invoke('shield:testNode', nodeId),
   bindShieldAccount: (binding) => ipcRenderer.invoke('shield:bindAccount', binding),
   clearShieldTrustedExit: (target) => ipcRenderer.invoke('shield:clearTrustedExit', target),
+  probeShieldVmRuntime: () => ipcRenderer.invoke('shield:probeVmRuntime'),
+  bootstrapShieldVm: () => ipcRenderer.invoke('shield:bootstrapVm'),
   probeShieldHealth: (params) => ipcRenderer.invoke('shield:probeHealth', params),
   exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport')
 }
