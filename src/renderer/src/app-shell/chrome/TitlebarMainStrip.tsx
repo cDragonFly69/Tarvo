@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { TOGGLE_TERMINAL_PANE_EXPAND_EVENT } from '@/constants/terminal'
 import { ActivityTitlebarControls } from '../../components/activity/ActivityTitlebarControls'
 import { useAppStore } from '../../store/index'
+import { AppBundleUpdatedBanner } from '../AppBundleUpdatedBanner'
 import { RightSidebarToggle } from './RightSidebarToggle'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import { hasCustomTitleBar, hasWindowsNativeTitleBar } from './app-window-chrome'
@@ -34,6 +35,9 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
           className={`flex flex-1 min-w-0 self-stretch${!layout.workspaceChromeActive ? ' invisible pointer-events-none' : ''}`}
         />
       )}
+      <div className="mr-2 flex min-w-0 shrink items-center empty:hidden">
+        <AppBundleUpdatedBanner />
+      </div>
       {layout.showTitlebarExpandButton && (
         <Tooltip>
           <TooltipTrigger asChild>

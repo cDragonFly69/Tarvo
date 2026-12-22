@@ -2662,8 +2662,8 @@
       "ce37cf5279": "切换侧边栏 ({{value0}})",
       "e4b9e7dff7": "切换侧边栏",
       "pluginCommandFailed": "无法运行插件命令",
-      "appBundleUpdated": "检测到 Tavro 应用文件已更新，重启后恢复完整功能并生效新版",
-      "appBundleUpdatedRestart": "立即重启",
+      "appBundleUpdated": "重启生效",
+      "appBundleUpdatedTooltip": "新版本已就绪，点击立即重启生效",
       "appBundleUpdatedDismiss": "关闭"
     },
     "web": {

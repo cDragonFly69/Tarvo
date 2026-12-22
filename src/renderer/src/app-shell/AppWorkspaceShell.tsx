@@ -207,6 +207,8 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
   const showStatusBar = statusBarVisible && !codeModeVisible
+  const showFloatingRightToggle = showsFloatingRightSidebarToggle(layout)
+  const showFloatingTopRightActions = layout.workspaceChromeActive || layout.creationLayoutActive
   const statusBarDockedInRightSidebar = layout.showRightSidebarControls && rightSidebarOpen
   const statusBarNode =
     showStatusBar && statusBarDockedInRightSidebar ? (
@@ -283,25 +285,27 @@ export function AppWorkspaceShell(props: {
                 className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
                 data-workspace-shell-content=""
               >
-                <AppBundleUpdatedBanner />
                 {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
                 {layout.stackedSidebarOpen ? (
                   <div className="titlebar">{titlebarMainStrip}</div>
                 ) : null}
                 <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                   {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                  {showsFloatingRightSidebarToggle(layout) && (
+                  {showFloatingTopRightActions && (
                     <div
-                      className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
+                      className="pointer-events-none absolute top-0 z-10 flex h-(--app-header-height) max-w-[calc(100%-1rem)] items-center gap-1.5"
                       style={
                         {
                           // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
-                          right: 'var(--window-controls-width)',
+                          right: showFloatingRightToggle
+                            ? 'var(--window-controls-width)'
+                            : '0.5rem',
                           WebkitAppRegion: 'no-drag'
                         } as React.CSSProperties
                       }
                     >
-                      <RightSidebarToggle />
+                      <AppBundleUpdatedBanner />
+                      {showFloatingRightToggle ? <RightSidebarToggle /> : null}
                     </div>
                   )}
                   <div ref={pageColumnRef} className="flex flex-1 min-w-0 min-h-0 flex-col">
