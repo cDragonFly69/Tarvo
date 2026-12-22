@@ -1494,3 +1494,19 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `ccswitch_bridge::tests::extra_ca_pem_bundle_trusts_custom_ca_and_rejects_untrusted_tls`：使用 `openssl` 自签 CA 与局部 TLS 服务验证未加载自定义 CA 时严格拒绝连接、加载后正常返回 `200 OK`。
   - 通过实机 `tavro-rust models-ccswitch-bridge`（清空代理环境变量）直连 `https://192.168.0.103:9000/v1/messages` 验证 TLS 握手通过并收到上游响应。
 - **重构注意事项**：严禁在 `ccswitch_bridge.rs` 中启用 `danger_accept_invalid_certs(true)`；`is_direct_local_or_lan_target()` 仅在未显式配置 `route.proxy_url` 时绕行系统代理，显式传入代理（如 Tavro Shield 或抓包代理）时仍遵循 `route.proxy_bypass`。
+
+### BUG-073：聊天翻译「本机免费」一键安装报「网络连接失败，无法下载所需文件」
+
+- **状态**：已修复并验证
+- **分类**：聊天翻译 / 本机模型下载 / Electron 系统代理
+- **现象**：用户在「设置 → 聊天与输入 → 聊天翻译」选择「本机免费」并点击一键安装（尤其是「阿里通义高精度版（约 4.7 GB）」`qwen2.5-7b`）时，直接报错 `网络连接失败，无法下载所需文件，请检查网络后重试。`
+- **根因**：
+  1. `src/main/tavro-tools/translation/local-translation-catalog.ts` 中 `qwen2.5-7b` 指向 `Qwen/Qwen2.5-7B-Instruct-GGUF` 的单文件 `qwen2.5-7b-instruct-q4_k_m.gguf`，但官方仓库将该量化文件拆分为分片（`00001-of-00002`），导致 ModelScope 与 HF-Mirror/HuggingFace 主备源均返回 `HTTP 404`。
+  2. `local-translation-downloader.ts` 与 `local-translation-manager.ts` 默认使用 Node 原生 `globalThis.fetch`，在 macOS Electron 主进程下不读取系统代理设置，且单源缺少独立连接超时与流停滞超时，导致部分网络环境下直接连接失败或长时间挂起。
+  3. 镜像下载失败时未记录具体 URL 与 HTTP 状态码/错误原因，不利于定位哪一源失效。
+- **修复方案**：
+  - `src/main/tavro-tools/translation/local-translation-catalog.ts`：将 `qwen2.5-7b` 切换为实测返回 HTTP 200 的单文件 GGUF 镜像（`bartowski/Qwen2.5-7B-Instruct-GGUF` 的 ModelScope / HF-Mirror / HuggingFace 三源），并为 `1.5B` 与 `3B` 补齐 HuggingFace 直连第三备用源。
+  - `src/main/tavro-tools/translation/local-translation-downloader.ts` 与 `local-translation-manager.ts`：新增 `resolveDefaultFetcher()`，在 Electron 主进程下优先复用 `fetchWithSessionProxyLogin`（走 Electron `net.fetch` 自动继承 macOS 系统代理并支持代理认证），在非 Electron 单测环境平滑回退到 `globalThis.fetch`；将单源固定 600s 总超时拆分为 `20s` 连接超时 + `45s` 流停滞超时，避免 4.7 GB 大文件正常下载被误杀同时快速切换失效镜像；在 `downloadWithMirrors` 记录 `console.warn` 失败 URL 与状态码，全部源失败仍返回大白话提示。
+- **回归测试**：
+  - `local-translation-manager.test.ts` 新增 3 档模型多镜像 URL 校验、单源 404 自动回退备用源及 `console.warn` 日志、Electron `net.fetch` 代理包装器优先与非 Electron 回退测试；全部翻译 vitest 测试与 `electron-proxy-login-fetch.test.ts` 通过，实机 `curl -sIL` 验证 3 档模型与 `llama-server` 全部 11 个 URL 均返回 HTTP 200。
+- **重构注意事项**：主进程不得绕过 `fetchWithSessionProxyLogin` 直接调用 `electron.net.fetch`（受 `electron-proxy-login-fetch.test.ts` 门禁约束）；面向用户的错误文案保持大白话，不暴露内部工程术语。

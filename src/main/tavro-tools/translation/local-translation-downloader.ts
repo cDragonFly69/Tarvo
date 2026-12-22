@@ -1,14 +1,31 @@
 import { createHash } from 'node:crypto'
-import { execFile } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { chmod, lstat, mkdtemp, open, readdir, rename, rm, stat } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { promisify } from 'node:util'
+import { open, rename, rm, stat } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { assertRegularToolFile, privateToolDirectory } from '../tavro-tool-files'
 
-const execFileAsync = promisify(execFile)
-const DOWNLOAD_TIMEOUT_MS = 600_000
+export { extractLocalEngineArchive } from './local-translation-engine-archive'
+
+const CONNECT_TIMEOUT_MS = 20_000
+const STREAM_STALL_TIMEOUT_MS = 45_000
 const GGUF_MAGIC = Buffer.from('GGUF', 'ascii')
+
+/** Use Electron's session fetch (honors macOS system proxy & proxy auth) when inside Electron; fall back to global fetch in Node tests. */
+export async function resolveDefaultFetcher(): Promise<typeof fetch> {
+  if (process.versions.electron) {
+    try {
+      const { fetchWithSessionProxyLogin } = await import('../../host/electron-proxy-login-fetch')
+      return (input, init) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        return fetchWithSessionProxyLogin(url, init)
+      }
+    } catch {
+      // Fall back to global fetch outside Electron runtime.
+    }
+  }
+  return globalThis.fetch
+}
 
 export type DownloadProgress = {
   downloadedBytes: number
@@ -93,12 +110,23 @@ async function downloadFromSingleUrl(
     headers.Range = `bytes=${resumeOffset}-`
   }
 
-  const response = await fetcher(url, {
-    headers,
-    redirect: 'follow',
-    credentials: 'omit',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)])
-  })
+  const requestController = new AbortController()
+  const requestSignal = AbortSignal.any([signal, requestController.signal])
+  const connectTimer = setTimeout(() => {
+    requestController.abort(new Error(`连接超时 (${CONNECT_TIMEOUT_MS}ms)`))
+  }, CONNECT_TIMEOUT_MS)
+
+  let response: Response
+  try {
+    response = await fetcher(url, {
+      headers,
+      redirect: 'follow',
+      credentials: 'omit',
+      signal: requestSignal
+    })
+  } finally {
+    clearTimeout(connectTimer)
+  }
 
   if (response.status === 416 && resumeOffset > 0) {
     await response.body?.cancel()
@@ -109,7 +137,7 @@ async function downloadFromSingleUrl(
 
   if (!response.ok || !response.body) {
     await response.body?.cancel()
-    throw new Error('下载服务暂时不可用，请稍后重试。')
+    throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
   }
 
   const isPartial = response.status === 206 && resumeOffset > 0
@@ -145,14 +173,26 @@ async function downloadFromSingleUrl(
     onProgress?.({ downloadedBytes, totalBytes, percent, bytesPerSec })
   }
 
+  let stallTimer: ReturnType<typeof setTimeout> | null = null
+  const resetStallTimer = () => {
+    if (stallTimer) {
+      clearTimeout(stallTimer)
+    }
+    stallTimer = setTimeout(() => {
+      requestController.abort(new Error(`下载流停滞超时 (${STREAM_STALL_TIMEOUT_MS}ms)`))
+    }, STREAM_STALL_TIMEOUT_MS)
+  }
+
   try {
     emitProgress(true)
+    resetStallTimer()
     while (true) {
-      signal.throwIfAborted()
+      requestSignal.throwIfAborted()
       const { done, value } = await reader.read()
       if (done) {
         break
       }
+      resetStallTimer()
       if (value && value.byteLength > 0) {
         await new Promise<void>((resolve, reject) => {
           writer.write(value, (err) => (err ? reject(err) : resolve()))
@@ -169,6 +209,10 @@ async function downloadFromSingleUrl(
     writer.destroy()
     await reader.cancel().catch(() => {})
     throw error
+  } finally {
+    if (stallTimer) {
+      clearTimeout(stallTimer)
+    }
   }
 
   const finalSize = (await stat(partialPath)).size
@@ -183,7 +227,7 @@ export async function downloadWithMirrors(options: ResumableDownloadOptions): Pr
     urls,
     destination,
     signal,
-    fetcher = fetch,
+    fetcher: providedFetcher,
     minBytes = 1,
     expectedSha256,
     verifyGgufHeader = false,
@@ -191,6 +235,7 @@ export async function downloadWithMirrors(options: ResumableDownloadOptions): Pr
   } = options
 
   signal.throwIfAborted()
+  const fetcher = providedFetcher ?? (await resolveDefaultFetcher())
   await privateToolDirectory(dirname(destination))
   const partialPath = `${destination}.partial`
 
@@ -206,6 +251,11 @@ export async function downloadWithMirrors(options: ResumableDownloadOptions): Pr
         throw error
       }
       lastError = error
+      console.warn(
+        `[local-translation] Mirror download failed (${url}): ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      )
     }
   }
 
@@ -238,84 +288,4 @@ export async function downloadWithMirrors(options: ResumableDownloadOptions): Pr
   signal.throwIfAborted()
   await rename(partialPath, destination)
   return destination
-}
-
-async function findFilesRecursively(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { withFileTypes: true })
-  const results: string[] = []
-  for (const entry of entries) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      results.push(...(await findFilesRecursively(full)))
-    } else if (entry.isFile()) {
-      results.push(full)
-    }
-  }
-  return results
-}
-
-async function chmodExtractedExecutables(dir: string, binaryName: string): Promise<void> {
-  const entries = await readdir(dir, { withFileTypes: true })
-  for (const entry of entries) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      await chmodExtractedExecutables(full, binaryName)
-    } else if (
-      entry.isFile() &&
-      !entry.isSymbolicLink() &&
-      (entry.name === binaryName || entry.name.endsWith('.dylib'))
-    ) {
-      await chmod(full, 0o755)
-    }
-  }
-}
-
-export async function extractLocalEngineArchive(
-  archivePath: string,
-  engineDir: string,
-  binaryName: string
-): Promise<string> {
-  const parentDir = await privateToolDirectory(dirname(engineDir))
-  const stagingRoot = await mkdtemp(join(parentDir, '.llama-server-staging-'))
-  try {
-    await execFileAsync('/usr/bin/ditto', ['-x', '-k', archivePath, stagingRoot], {
-      timeout: 60_000
-    })
-    const files = await findFilesRecursively(stagingRoot)
-    const serverFile = files.find((file) => file.endsWith(`/${binaryName}`))
-    if (!serverFile) {
-      throw new Error('安装本机翻译组件失败，未找到可执行程序。')
-    }
-    const sourceBinDir = dirname(serverFile)
-    await chmodExtractedExecutables(sourceBinDir, binaryName)
-    await execFileAsync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', sourceBinDir], {
-      timeout: 15_000
-    }).catch(() => {})
-
-    await assertRegularToolFile(join(sourceBinDir, binaryName))
-
-    const existing = await lstat(engineDir).catch(() => null)
-    const backupDir = existing ? `${engineDir}.backup-${Date.now()}` : null
-    if (backupDir) {
-      await rename(engineDir, backupDir)
-    }
-    try {
-      await rename(sourceBinDir, engineDir)
-    } catch (error) {
-      if (backupDir) {
-        await rename(backupDir, engineDir).catch(() => {})
-      }
-      throw error
-    }
-    if (backupDir) {
-      await rm(backupDir, { recursive: true, force: true })
-    }
-
-    const targetBin = join(engineDir, binaryName)
-    await assertRegularToolFile(targetBin)
-    return targetBin
-  } finally {
-    await rm(stagingRoot, { recursive: true, force: true })
-    await rm(archivePath, { force: true })
-  }
 }
