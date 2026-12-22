@@ -22907,6 +22907,7 @@
           "launchOrbStack": "Start OrbStack",
           "launchDocker": "Start Docker",
           "launchVmGeneric": "Start Docker / OrbStack",
+          "downloadOrbStack": "Download OrbStack (Recommended)",
           "useStandardFirstBtn": "Use Standard protection",
           "reprobeBtn": "Check again",
           "redetectProxyBtn": "Re-detect local proxy",

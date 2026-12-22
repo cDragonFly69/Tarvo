@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest'
-import { probeShieldVmRuntime, execute } from '../vm/shield-vm-runtime-probe'
+import {
+  detectInstalledVmAppName,
+  execute,
+  probeShieldVmRuntime
+} from '../vm/shield-vm-runtime-probe'
 
 it.each(['lima-vz', 'orbstack', 'container'])(
   'selects the highest usable backend %s',
@@ -51,4 +55,25 @@ it('requires a local image even with a running daemon', async () => {
     'x64'
   )
   expect(status).toMatchObject({ available: false, state: 'running' })
+})
+it('detects OrbStack or Docker in /Applications and ~/Applications and returns undefined when absent', async () => {
+  await expect(
+    detectInstalledVmAppName('darwin', async (p) => {
+      if (!p.endsWith('Applications/OrbStack.app')) {
+        throw new Error('ENOENT')
+      }
+    })
+  ).resolves.toBe('OrbStack')
+  await expect(
+    detectInstalledVmAppName('darwin', async (p) => {
+      if (p !== '/Applications/Docker.app') {
+        throw new Error('ENOENT')
+      }
+    })
+  ).resolves.toBe('Docker')
+  await expect(
+    detectInstalledVmAppName('darwin', async () => {
+      throw new Error('ENOENT')
+    })
+  ).resolves.toBeUndefined()
 })

@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
 import { autoConfigureShieldProxy, launchLocalVmApp } from '../security/shield/shield-auto-detect'
 import {
   probeShieldVmRuntime,
@@ -31,6 +31,11 @@ export function registerShieldHandlers(userDataDir?: string): void {
       autoConfigureShieldProxy(store, params)
   )
   ipcMain.handle('shield:launchVmApp', () => launchLocalVmApp())
+  ipcMain.handle('shield:openVmInstallPage', async () => {
+    const url = 'https://orbstack.dev/download'
+    await shell.openExternal(url)
+    return { ok: true, url }
+  })
 
   ipcMain.handle('shield:getSnapshot', (_event, params?: { agent?: string; accountKey?: string }) =>
     store.getSnapshot(params)

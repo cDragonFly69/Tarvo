@@ -73,7 +73,7 @@ function buildChecksFromShared(
   settings: SharedShieldSettings,
   health: SharedShieldHealthSnapshot | null
 ): ShieldCheckItem[] {
-  if (tier === 'off') {
+  if (tier === 'off' || !health?.probedAt) {
     return [
       { id: 'seatbelt', status: 'off' },
       { id: 'killSwitch', status: 'off' },

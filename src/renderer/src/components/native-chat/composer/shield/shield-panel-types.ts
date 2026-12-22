@@ -120,6 +120,7 @@ export type TavroShieldApi = {
     vmRuntime?: ShieldVmRuntimeStatus
     message?: string
   }>
+  openShieldVmInstallPage?: () => Promise<{ ok: boolean; url?: string } | void>
 }
 
 export type ManagedNetworkFallbackApi = {
@@ -145,6 +146,7 @@ export type UseTavroShieldPanelResult = {
   updateSettings: (patch: Partial<ShieldSettings>) => Promise<void>
   autoConfigureProxy: () => Promise<void>
   launchVmApp: () => Promise<void>
+  openVmInstallPage: () => Promise<void>
   switchToStandardAndAutoConfigure: () => Promise<void>
   upsertNode: (node: ShieldNodeInput) => Promise<void>
   deleteNode: (nodeId: string) => Promise<void>

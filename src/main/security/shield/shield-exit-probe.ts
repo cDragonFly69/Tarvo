@@ -9,7 +9,13 @@ import type {
 } from '../../../shared/agent-accounts/managed-account-types'
 
 const CACHE_MS = 60000
-const TIMEOUT_MS = 1500
+const TIMEOUT_MS = 4000
+
+const EXIT_PROBE_URLS = [
+  'https://ipinfo.io/json',
+  'http://ip-api.com/json/?fields=status,countryCode,city,isp,org,as,timezone,hosting,proxy,query',
+  'https://ipapi.co/json/'
+] as const
 
 export type DetailedExitInfo = ShieldExitSnapshot & {
   city?: string
@@ -50,28 +56,41 @@ export function trustShieldExit(
   return { ...binding, lastExit: { ...lastExit } }
 }
 
-async function fetchExit(proxy: string): Promise<DetailedExitInfo> {
-  const response = await nodeProxyFetch(
-    'https://ipapi.co/json/',
-    { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' },
-    { HTTPS_PROXY: proxy, HTTP_PROXY: proxy, NO_PROXY: '' }
-  )
-  if (!response.ok) {
-    throw new Error('Shield exit unavailable')
+function parseAsnAndOrg(payload: Record<string, unknown>): { asn: string; org: string } {
+  const rawAsn = typeof payload.asn === 'string' ? payload.asn.trim() : ''
+  const rawAs = typeof payload.as === 'string' ? payload.as.trim() : ''
+  const rawOrg = typeof payload.org === 'string' ? payload.org.trim() : ''
+  const rawIsp = typeof payload.isp === 'string' ? payload.isp.trim() : ''
+
+  if (/^AS\d+$/.test(rawAsn)) {
+    return { asn: rawAsn, org: rawOrg || rawIsp || 'Unknown' }
   }
-  const payload = (await response.json()) as Record<string, unknown>
-  const { ip, country, asn, org, city, timezone, isp, hosting, proxy: isProxy } = payload
+  const asMatch = /^(AS\d+)\s*(.*)$/.exec(rawAs) ?? /^(AS\d+)\s*(.*)$/.exec(rawOrg)
+  if (asMatch) {
+    return {
+      asn: asMatch[1]!,
+      org: asMatch[2]?.trim() || rawOrg || rawIsp || 'Unknown'
+    }
+  }
+  return { asn: 'AS0', org: rawOrg || rawIsp || 'Unknown' }
+}
+
+function parseExitPayload(payload: Record<string, unknown>): DetailedExitInfo | null {
+  if (payload.status === 'fail') {
+    return null
+  }
+  const ip = typeof payload.ip === 'string' ? payload.ip : payload.query
+  const country = typeof payload.country === 'string' ? payload.country : payload.countryCode
   if (
     typeof ip !== 'string' ||
     !isIP(ip) ||
     typeof country !== 'string' ||
-    !/^[A-Z]{2}$/.test(country) ||
-    typeof asn !== 'string' ||
-    !/^AS\d+$/.test(asn) ||
-    typeof org !== 'string'
+    !/^[A-Z]{2}$/.test(country)
   ) {
-    throw new Error('Invalid Shield exit')
+    return null
   }
+  const { asn, org } = parseAsnAndOrg(payload)
+  const { city, timezone, isp, hosting, proxy: isProxy } = payload
   return {
     ip,
     country,
@@ -83,6 +102,29 @@ async function fetchExit(proxy: string): Promise<DetailedExitInfo> {
     ...(typeof hosting === 'boolean' ? { hosting } : {}),
     ...(typeof isProxy === 'boolean' ? { proxy: isProxy } : {})
   }
+}
+
+async function fetchExit(proxy: string): Promise<DetailedExitInfo> {
+  for (const url of EXIT_PROBE_URLS) {
+    try {
+      const response = await nodeProxyFetch(
+        url,
+        { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' },
+        { HTTPS_PROXY: proxy, HTTP_PROXY: proxy, NO_PROXY: '' }
+      )
+      if (!response.ok) {
+        continue
+      }
+      const payload = (await response.json()) as Record<string, unknown>
+      const parsed = parseExitPayload(payload)
+      if (parsed) {
+        return parsed
+      }
+    } catch {
+      continue
+    }
+  }
+  throw new Error('Shield exit unavailable')
 }
 
 async function readExit(proxy: string, options: ProbeOptions): Promise<DetailedExitInfo> {

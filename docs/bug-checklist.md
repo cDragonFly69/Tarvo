@@ -1424,3 +1424,24 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `src/main/app-bundle/app-asar-integrity.test.ts`（7/7 通过）：覆盖 `NaN` 虚拟指纹不触发、`original-fs` `statOriginal` 默认调用与非有限值拒绝、冷启动焦点/异步基准竞态零误报、基准读取失败不误报、真实指纹变化才触发通知。
   - `src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx`（2/2 通过）与 `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）。
 - **重构注意事项**：打包态读取 `app.asar` 文件自身元数据必须走 `original-fs` 异步接口，禁止改回被 Electron patch 的 `node:fs`；指纹比对必须保留有限数值校验，防止 `NaN !== NaN` 假阳性；未建立有效初始基准前禁止将 `bundleUpdated` 置为 `true`。
+
+### BUG-071：Tavro Shield 标准防护误判本机存活代理离线/熔断，且未装 Docker/OrbStack 时按钮仍显示「启动」
+
+- **状态**：已修复并验证
+- **分类**：安全防护 / 网络探针 / 虚拟机引导 / 桌面 UI
+- **现象**：
+  1. 宿主机 `FlClashCore` 正常监听 `127.0.0.1:7890` 时，点击「标准防护」/「测速连通」/「刷新体检」后节点误报红标「离线」、顶部显示「尚未检测网络出口」、「DNS 防泄漏」与「IPv6 防泄漏」亮红灯、整体状态误判「已熔断」。
+  2. 宿主机未安装 `OrbStack.app` 或 `Docker.app` 时，完全隔离卡片主按钮仍显示「启动 Docker / OrbStack」，点击仅提示未安装而无下载引导。
+  3. 尚未完成首次体检（`probedAt` 为空）时，4 盏体检灯可能提前显示红灯或绿灯而非中性灰。
+- **根因**：
+  1. `src/main/security/shield/shield-exit-probe.ts` 仅请求单点 `https://ipapi.co/json/` 且超时仅 `1500ms`，一旦触发 `ipapi.co` 429 限流或冷握手超时即整体失败，导致测速离线与出口为空。
+  2. `src/main/security/shield/shield-health-probe.ts` 直接将 `dns.status !== 'ok'` 和 `ipv6.status !== 'ok'` 映射为 `dnsLeak: true` / `ipv6Leak: true`；在 macOS 系统代理模式下，`checkSystemDns()` 与 `checkGlobalIpv6()` 对路由器 DNS 和物理网卡公网 IPv6 返回 `warn`，被 `shield-panel-backend-adapter.ts` 转为 `error` 红灯并触发 `deriveShieldChipState()` 误报「已熔断」。
+  3. `shield-vm-runtime-probe.ts` 与 `shield-vm-app-launch.ts` 仅探测 `/Applications` 而未覆盖 `~/Applications`，且 `TavroShieldBlockedCard.tsx` 在 `installedAppName` 为空时仍渲染启动按钮而非下载引导。
+- **修复方案**：
+  - `src/main/security/shield/shield-exit-probe.ts`：超时放宽至 `4000ms`，增加 `ipinfo.io/json` → `ip-api.com/json` → `ipapi.co/json` 多源降级容错与统一字段解析。
+  - `src/main/security/shield/shield-health-probe.ts`：仅在 `status === 'error'` 或 `status === 'warn' && !killSwitchReady` 时标记 `dnsLeak` / `ipv6Leak`，标准防护（Seatbelt + 代理可达）不再因系统 DNS / 物理网卡 IPv6 的 `warn` 误报熔断（保留 `shield-launch.ts` 启动前严格校验不变）。
+  - `shield-panel-backend-adapter.ts` 与 `shield-panel-view-model.ts`：未完成首次体检（`probedAt` 为空 / `managedHealth` 为空）时，4 盏灯统一呈中性灰（`off`）。
+  - `shield-vm-runtime-probe.ts`、`shield-vm-app-launch.ts`、`src/main/ipc/shield.ts`、`shield-bridge.ts`、`TavroShieldBlockedCard.tsx`：异步补齐 `~/Applications` 探测；新增 `shield:openVmInstallPage`（`shell.openExternal('https://orbstack.dev/download')`），未安装时主按钮切换为「下载 OrbStack（轻量推荐）」，已安装时显示「启动 OrbStack」或「启动 Docker」。
+- **回归测试**：
+  - `shield-exit.test.ts`（9/9）、`shield-auto-detect.test.ts`（8/8）、`shield-vm-runtime-probe.test.ts`（6/6）、`TavroShieldPopover.test.tsx`（16/16）、`workbench-render-smoke.test.tsx`（4/4）全部通过，并完成真机 `127.0.0.1:7890` 实测。
+- **重构注意事项**：出口探针必须保留多源降级与共享解析逻辑；标准防护下不得把系统级 `warn` 直接等价为会话红灯熔断；`~/Applications` 与 `/Applications` 探测必须保持全异步 `fs.promises.access`，禁止引入同步 fs/exec。

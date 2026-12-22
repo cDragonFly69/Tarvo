@@ -2,11 +2,15 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { createServer } from 'node:net'
 import { once } from 'node:events'
 import * as health from '../../../network/managed/claude-leak-health'
+import * as tcpProbe from '../../../network/managed/tcp-proxy-probe'
 import * as transport from '../../../network/node-proxy-fetch'
 import { ManagedNetworkRouting } from '../../../network/managed/managed-network-routing'
 import { DEFAULT_MANAGED_NETWORK_SETTINGS } from '../../../../shared/network/managed-network'
+import { DEFAULT_SHIELD_SETTINGS } from '../../../../shared/security/shield-types'
 import { probeShieldExit } from '../shield-exit-probe'
+import { runShieldHealthProbe, testShieldProxyNode } from '../shield-health-probe'
 import { withShieldLaunch } from '../shield-launch'
+import * as seatbelt from '../shield-seatbelt-profile'
 import { TavroShieldBlockedError } from '../shield-types'
 
 afterEach(() => {
@@ -104,7 +108,10 @@ it('separates accounts, nodes and ports and invalidates a failed forced refresh'
   expect(await read('a', 'two', 1081)).toBe('AS3')
   asn = 'AS4'
   expect(await read('a', 'two', 1081, true)).toBe('AS4')
-  fetch.mockRejectedValueOnce(new Error('offline'))
+  fetch
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockRejectedValueOnce(new Error('offline'))
   await expect(read('a', 'two', 1081, true)).rejects.toBeInstanceOf(TavroShieldBlockedError)
   asn = 'AS5'
   expect(await read('a', 'two', 1081)).toBe('AS5')
@@ -148,4 +155,89 @@ it('refuses unavailable strict and account channels before bypass rules', () => 
   expect(() =>
     closed.proxyFor('executor', 'example.org', { config, accountId: 'a', accounts: [{ id: 'a' }] })
   ).toThrow(TavroShieldBlockedError)
+})
+it('falls back to secondary exit probe source when primary returns 429', async () => {
+  diagnostics('ok', 'ok')
+  const fetch = vi
+    .spyOn(transport, 'nodeProxyFetch')
+    .mockResolvedValueOnce(new Response('rate limited', { status: 429 }))
+    .mockResolvedValueOnce(
+      Response.json({
+        status: 'success',
+        query: '40.233.7.32',
+        countryCode: 'MX',
+        city: 'Monterrey',
+        isp: 'Oracle Corporation',
+        org: 'Oracle Cloud Infrastructure',
+        as: 'AS31898 Oracle Corporation',
+        timezone: 'America/Monterrey',
+        hosting: true,
+        proxy: false
+      })
+    )
+  const probed = await probeShieldExit('socks5h://127.0.0.1:7890', undefined, {
+    nodeId: 'fallback-test',
+    forceRefresh: true
+  })
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(probed.current).toMatchObject({
+    ip: '40.233.7.32',
+    country: 'MX',
+    city: 'Monterrey',
+    asn: 'AS31898',
+    isp: 'Oracle Corporation',
+    timezone: 'America/Monterrey',
+    hosting: true,
+    proxy: false
+  })
+})
+it('marks local mixed proxy online and all 4 health checks green in standard mode', async () => {
+  diagnostics('warn', 'warn')
+  vi.spyOn(seatbelt, 'isSeatbeltAvailable').mockReturnValue(true)
+  vi.spyOn(tcpProbe, 'probeTcpProxyEndpoint').mockResolvedValue({ reachable: true, latencyMs: 4 })
+  vi.spyOn(transport, 'nodeProxyFetch').mockImplementation(async () =>
+    Response.json({
+      ip: '40.233.7.32',
+      country: 'MX',
+      city: 'Ciudad Apodaca',
+      org: 'AS31898 Oracle Corporation',
+      timezone: 'America/Monterrey'
+    })
+  )
+  const settings = {
+    ...DEFAULT_SHIELD_SETTINGS,
+    enabled: true,
+    isolationTier: 'seatbelt-standard' as const,
+    nodes: [
+      {
+        id: 'local-7890',
+        name: '本机代理 (127.0.0.1:7890)',
+        protocol: 'socks5' as const,
+        host: '127.0.0.1',
+        port: 7890
+      }
+    ]
+  }
+  const nodeResult = await testShieldProxyNode(settings, 'local-7890')
+  expect(nodeResult).toMatchObject({
+    ok: true,
+    nodeId: 'local-7890',
+    exitIp: '40.233.7.32',
+    country: 'MX'
+  })
+  expect(typeof nodeResult.latencyMs).toBe('number')
+
+  const healthSnap = await runShieldHealthProbe('/tmp/shield-test', {
+    settings,
+    forceRefresh: true
+  })
+  expect(healthSnap).toMatchObject({
+    exitIp: '40.233.7.32',
+    country: 'MX',
+    seatbeltAvailable: true,
+    killSwitchReady: true,
+    dnsLeak: false,
+    ipv6Leak: false,
+    driftDetected: false
+  })
 })

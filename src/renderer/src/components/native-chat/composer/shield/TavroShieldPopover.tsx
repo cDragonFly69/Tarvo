@@ -204,6 +204,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         onAutoConfigureProxy={panel.autoConfigureProxy}
         onOpenManualAdd={() => setNodesExpanded(true)}
         onLaunchVmApp={panel.launchVmApp}
+        onOpenVmInstallPage={panel.openVmInstallPage}
         onFallbackToStandard={panel.switchToStandardAndAutoConfigure}
         onProbeHealth={panel.probeHealth}
         onTrustNewExit={panel.trustNewExit}

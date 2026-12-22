@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process'
 import { access } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { ShieldLaunchVmAppResult } from '../../../../shared/security/shield-types'
 import { probeShieldVmRuntime } from './shield-vm-runtime-probe'
@@ -39,9 +41,12 @@ export async function launchLocalVmApp(
     }
   }
 
+  const userAppsDir = join(homedir(), 'Applications')
   const candidates: readonly { appName: 'OrbStack' | 'Docker'; appPath: string }[] = [
     { appName: 'OrbStack', appPath: '/Applications/OrbStack.app' },
-    { appName: 'Docker', appPath: '/Applications/Docker.app' }
+    { appName: 'OrbStack', appPath: join(userAppsDir, 'OrbStack.app') },
+    { appName: 'Docker', appPath: '/Applications/Docker.app' },
+    { appName: 'Docker', appPath: join(userAppsDir, 'Docker.app') }
   ]
 
   let found: { appName: 'OrbStack' | 'Docker'; appPath: string } | null = null

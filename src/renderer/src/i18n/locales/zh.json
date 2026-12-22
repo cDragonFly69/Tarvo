@@ -21619,6 +21619,7 @@
           "launchOrbStack": "启动 OrbStack",
           "launchDocker": "启动 Docker",
           "launchVmGeneric": "启动 Docker / OrbStack",
+          "downloadOrbStack": "下载 OrbStack（轻量推荐）",
           "useStandardFirstBtn": "先用标准防护",
           "reprobeBtn": "重新检测",
           "redetectProxyBtn": "重新识别本机代理",
