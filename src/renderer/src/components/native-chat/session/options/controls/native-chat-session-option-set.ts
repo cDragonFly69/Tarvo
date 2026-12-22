@@ -88,16 +88,25 @@ export async function selectNativeChatModelOption(args: {
     notePick()
     return
   }
+  const sameEffectiveProvider = Boolean(
+    !route &&
+    ccSwitchSupplier &&
+    ccSwitch.selection?.effectiveRoute?.providerId === ccSwitchSupplier.id
+  )
   const sameProvider = Boolean(
     ccSwitchSupplier && route && ccSwitchSupplier.id === route.providerId
   )
   const canPick =
     ccSwitchSupplier || route
-      ? ccSwitch.selection?.canChange || (sameProvider && ccSwitch.selection?.canChangeOptions)
+      ? ccSwitch.selection?.canChange ||
+        (sameProvider && ccSwitch.selection?.canChangeOptions) ||
+        (sameEffectiveProvider && model.settable)
       : model.settable
   const explicitPick = !sourceOnly && canPick ? true : undefined
   if (!sameModel || (explicitPick && !picked)) {
-    await (ccSwitchSupplier && ccSwitch.app
+    await (ccSwitchSupplier &&
+    ccSwitch.app &&
+    !(sameEffectiveProvider && !ccSwitch.selection?.canChange)
       ? ccSwitch.select(routeFor(value, ccSwitchSupplier, ccSwitch.app), undefined, explicitPick)
       : route
         ? ccSwitch.select(null, value, explicitPick, effort)

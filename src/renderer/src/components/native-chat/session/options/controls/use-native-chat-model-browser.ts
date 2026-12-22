@@ -110,7 +110,10 @@ export function useNativeChatModelBrowser(
     ]
   )
   const currentBrand = nativeChatModelBrand(currentModel)
-  const selectedProviderId = browse?.providerId ?? control.selection?.route?.providerId
+  const selectedProviderId =
+    browse?.providerId ??
+    control.selection?.route?.providerId ??
+    control.selection?.effectiveRoute?.providerId
   const routedAntigravity =
     selectedClient === 'antigravity' &&
     agyCcsProviders.some((entry) => entry.id === selectedProviderId)
@@ -145,7 +148,8 @@ export function useNativeChatModelBrowser(
         primaryApp,
         alternateApp,
         browse,
-        routeProviderId: control.selection?.route?.providerId,
+        routeProviderId:
+          control.selection?.route?.providerId ?? control.selection?.effectiveRoute?.providerId,
         activeProviders,
         alternateProviders: alternateCatalog.providers,
         antigravityProviders: antigravityCatalog.providers,
