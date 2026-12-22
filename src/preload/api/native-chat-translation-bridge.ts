@@ -1,8 +1,11 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron'
 import type {
   IncomingTranslationRequest,
+  LocalTranslationModelId,
+  LocalTranslationSettingsPatch,
   OutgoingTranslationRequest,
   TranslationFlags,
+  TranslationMode,
   TranslationProfileInput,
   TranslationProgress,
   TranslationProviderOption,
@@ -14,6 +17,11 @@ import type {
 export type NativeChatTranslationApi = {
   state: () => Promise<TranslationState>
   setFlag: (direction: keyof TranslationFlags, enabled: boolean) => Promise<TranslationState>
+  setMode: (mode: TranslationMode) => Promise<TranslationState>
+  setLocalSettings: (patch: LocalTranslationSettingsPatch) => Promise<TranslationState>
+  installLocalModel: (modelId: LocalTranslationModelId) => Promise<TranslationState>
+  cancelLocalInstall: () => Promise<TranslationState>
+  removeLocalModel: (modelId: LocalTranslationModelId) => Promise<TranslationState>
   providers: (app: 'codex' | 'claude') => Promise<TranslationProviderOption[]>
   saveProfile: (input: TranslationProfileInput) => Promise<TranslationState>
   selectSource: (source: TranslationSource | null) => Promise<TranslationState>
@@ -35,6 +43,13 @@ export const nativeChatTranslationApi: NativeChatTranslationApi = {
   state: () => ipcRenderer.invoke('nativeChatTranslation:state'),
   setFlag: (direction, enabled) =>
     ipcRenderer.invoke('nativeChatTranslation:setFlag', { direction, enabled }),
+  setMode: (mode) => ipcRenderer.invoke('nativeChatTranslation:setMode', mode),
+  setLocalSettings: (patch) => ipcRenderer.invoke('nativeChatTranslation:setLocalSettings', patch),
+  installLocalModel: (modelId) =>
+    ipcRenderer.invoke('nativeChatTranslation:installLocalModel', modelId),
+  cancelLocalInstall: () => ipcRenderer.invoke('nativeChatTranslation:cancelLocalInstall'),
+  removeLocalModel: (modelId) =>
+    ipcRenderer.invoke('nativeChatTranslation:removeLocalModel', modelId),
   providers: (app) => ipcRenderer.invoke('nativeChatTranslation:providers', app),
   saveProfile: (input) => ipcRenderer.invoke('nativeChatTranslation:saveProfile', input),
   selectSource: (source) => ipcRenderer.invoke('nativeChatTranslation:selectSource', source),

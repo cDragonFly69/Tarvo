@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import {
   incomingTranslationRequest,
+  localTranslationModelId,
+  localTranslationSettingsPatch,
   outgoingTranslationRequest,
+  translationMode,
   translationProfileInput,
   translationSource,
   translationText,
@@ -19,6 +22,7 @@ import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
 import { getMainHttpClient } from '../../network/http-client'
 import { openToolDatabase } from '../tavro-tool-db'
 import { ChatTranslationService } from './chat-translation-service'
+import { LocalTranslationManager } from './local-translation-manager'
 import { readCompletedTranslationReply, waitForTranslationReply } from './translation-journal-read'
 import { translationProtocolForCcSwitch } from './translation-cc-switch-protocol'
 import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
@@ -47,6 +51,25 @@ function handle(
 export function registerNativeChatTranslationHandlers(profileDirectory: string): void {
   let opening: Promise<ChatTranslationService> | undefined
   let closeDatabase: (() => Promise<void>) | undefined
+  const localManager = new LocalTranslationManager({
+    fetcher: (url, options) => getMainHttpClient().fetch(url, options),
+    onStatusChange: (localStatus) => {
+      if (!opening) {
+        return
+      }
+      void opening
+        .then((translation) => translation.storage.state(localStatus))
+        .then((state) => {
+          sendToTrustedUIRenderer('nativeChatTranslation:changed', state)
+        })
+        .catch(() => {})
+    },
+    onInstalled: async (modelId) => {
+      const translation = await service()
+      await translation.setMode('local')
+      await translation.setLocalSettings({ modelId })
+    }
+  })
   const service = () =>
     (opening ??= Promise.resolve(
       openToolDatabase(profileDirectory, 'chat-translation.sqlite', TRANSLATION_SCHEMA)
@@ -69,7 +92,15 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
               bearer: provider.bearer,
               customHeaders: provider.customHeaders
             }
-          }
+          },
+          resolveLocal: (settings, signal) => localManager.resolveProviderConfig(settings, signal),
+          localStatus: () => localManager.status(),
+          beginLocalRequest: () => localManager.beginTranslationRequest(),
+          endLocalRequest: () => localManager.endTranslationRequest(),
+          onLocalSettingsChanged: (settings) => {
+            localManager.configureIdleSleep(settings.idleSleepEnabled, settings.idleSleepMinutes)
+          },
+          shutdownLocal: () => localManager.shutdown()
         })
       })
       .catch((error: unknown) => {
@@ -80,14 +111,14 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   registerTavroToolShutdown('translation', async () => {
     const translation = await opening
     try {
-      await translation?.shutdown()
+      await (translation ? translation.shutdown() : localManager.shutdown())
     } finally {
       await closeDatabase?.()
     }
   })
 
   const publish = async (translation: ChatTranslationService) => {
-    const state = await translation.storage.state()
+    const state = await translation.state()
     sendToTrustedUIRenderer('nativeChatTranslation:changed', state)
     return state
   }
@@ -101,11 +132,40 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
     }
   }
 
-  handle('state', async () => (await service()).storage.state())
+  handle('state', async () => (await service()).state())
   handle('setFlag', async (_event, raw) => {
     const { direction, enabled } = flagRequest.parse(raw)
     const translation = await service()
     await translation.setFlag(direction, enabled)
+    return publish(translation)
+  })
+  handle('setMode', async (_event, raw) => {
+    const mode = translationMode.parse(raw)
+    const translation = await service()
+    await translation.setMode(mode)
+    return publish(translation)
+  })
+  handle('setLocalSettings', async (_event, raw) => {
+    const patch = localTranslationSettingsPatch.parse(raw)
+    const translation = await service()
+    await translation.setLocalSettings(patch)
+    return publish(translation)
+  })
+  handle('installLocalModel', async (_event, raw) => {
+    const modelId = localTranslationModelId.parse(raw)
+    const translation = await service()
+    await localManager.install(modelId)
+    return publish(translation)
+  })
+  handle('cancelLocalInstall', async () => {
+    const translation = await service()
+    localManager.cancelInstall()
+    return publish(translation)
+  })
+  handle('removeLocalModel', async (_event, raw) => {
+    const modelId = localTranslationModelId.parse(raw)
+    const translation = await service()
+    await localManager.removeModel(modelId)
     return publish(translation)
   })
   handle('providers', async (_event, raw): Promise<TranslationProviderOption[]> => {

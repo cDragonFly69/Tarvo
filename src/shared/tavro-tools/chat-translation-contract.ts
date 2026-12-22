@@ -55,6 +55,84 @@ export const translationProfileInput = lazyZodSchema(() =>
 export const translationFlags = lazyZodSchema(() =>
   z.strictObject({ outgoing: z.boolean(), incoming: z.boolean() })
 )
+export const translationMode = lazyZodSchema(() => z.enum(['local', 'api']))
+export const localTranslationModelId = lazyZodSchema(() =>
+  z.enum(['qwen2.5-3b', 'qwen2.5-1.5b', 'qwen2.5-7b'])
+)
+export const localTranslationSettings = lazyZodSchema(() =>
+  z.strictObject({
+    modelId: localTranslationModelId,
+    idleSleepEnabled: z.boolean(),
+    idleSleepMinutes: z.number().int().min(1).max(120)
+  })
+)
+export const localTranslationSettingsPatch = lazyZodSchema(() =>
+  z.strictObject({
+    modelId: localTranslationModelId.optional(),
+    idleSleepEnabled: z.boolean().optional(),
+    idleSleepMinutes: z.number().int().min(1).max(120).optional()
+  })
+)
+
+export type LocalTranslationModelId = z.infer<typeof localTranslationModelId>
+export type LocalTranslationModelOption = {
+  id: LocalTranslationModelId
+  label: string
+  recommended?: boolean
+}
+
+export const LOCAL_TRANSLATION_MODEL_OPTIONS: readonly LocalTranslationModelOption[] = [
+  {
+    id: 'qwen2.5-3b',
+    label: '阿里通义轻量版（推荐 · 约 2.1 GB）',
+    recommended: true
+  },
+  {
+    id: 'qwen2.5-1.5b',
+    label: '阿里通义极速版（约 1.1 GB）'
+  },
+  {
+    id: 'qwen2.5-7b',
+    label: '阿里通义高精度版（约 4.7 GB）'
+  }
+] as const
+
+export const DEFAULT_LOCAL_TRANSLATION_SETTINGS: z.infer<typeof localTranslationSettings> = {
+  modelId: 'qwen2.5-3b',
+  idleSleepEnabled: true,
+  idleSleepMinutes: 10
+}
+
+export type LocalTranslationInstallState =
+  | { status: 'idle' }
+  | {
+      status: 'downloading'
+      modelId: LocalTranslationModelId
+      phase: 'engine' | 'model'
+      downloadedBytes: number
+      totalBytes: number
+      percent: number
+      bytesPerSec: number
+    }
+  | { status: 'verifying'; modelId: LocalTranslationModelId }
+  | { status: 'starting'; modelId: LocalTranslationModelId }
+  | { status: 'error'; modelId: LocalTranslationModelId; message: string }
+
+export type LocalTranslationRuntimeStatus = {
+  installedModels: LocalTranslationModelId[]
+  engineInstalled: boolean
+  runtimeState: 'stopped' | 'starting' | 'running' | 'sleeping'
+  activeModelId: LocalTranslationModelId | null
+  installState: LocalTranslationInstallState
+}
+
+export const EMPTY_LOCAL_TRANSLATION_STATUS: LocalTranslationRuntimeStatus = {
+  installedModels: [],
+  engineInstalled: false,
+  runtimeState: 'stopped',
+  activeModelId: null,
+  installState: { status: 'idle' }
+}
 const journalId = lazyZodSchema(() => z.string().min(1).max(512))
 export const outgoingTranslationRequest = lazyZodSchema(() =>
   z.strictObject({
@@ -74,6 +152,9 @@ export const incomingTranslationRequest = lazyZodSchema(() =>
 
 export type TranslationProtocol = z.infer<typeof translationProtocol>
 export type TranslationFlags = z.infer<typeof translationFlags>
+export type TranslationMode = z.infer<typeof translationMode>
+export type LocalTranslationSettings = z.infer<typeof localTranslationSettings>
+export type LocalTranslationSettingsPatch = z.infer<typeof localTranslationSettingsPatch>
 export type TranslationProfileInput = z.infer<typeof translationProfileInput>
 export type TranslationProfile = z.infer<typeof translationProfileFields> & { id: string }
 export type TranslationSource = z.infer<typeof translationSource>
@@ -85,6 +166,9 @@ export type TranslationProviderOption = {
   unavailableReason?: string
 }
 export type TranslationState = TranslationFlags & {
+  mode: TranslationMode
+  local: LocalTranslationSettings
+  localStatus: LocalTranslationRuntimeStatus
   source: TranslationSource | null
   profiles: TranslationProfile[]
   revision: number

@@ -2,7 +2,11 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TranslationState } from '../../../../../shared/tavro-tools/chat-translation-contract'
+import {
+  DEFAULT_LOCAL_TRANSLATION_SETTINGS,
+  EMPTY_LOCAL_TRANSLATION_STATUS,
+  type TranslationState
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { NativeChatTranslationToggle } from './NativeChatTranslationToggle'
 import { observeNativeChatTranslationState } from './native-chat-translation-state'
@@ -10,6 +14,9 @@ import { observeNativeChatTranslationState } from './native-chat-translation-sta
 const baseState: TranslationState = {
   outgoing: false,
   incoming: false,
+  mode: 'local',
+  local: DEFAULT_LOCAL_TRANSLATION_SETTINGS,
+  localStatus: EMPTY_LOCAL_TRANSLATION_STATUS,
   profiles: [],
   source: null,
   revision: 1
