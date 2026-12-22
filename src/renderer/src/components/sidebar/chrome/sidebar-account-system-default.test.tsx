@@ -246,8 +246,8 @@ describe('sidebar account card with signed-in system default accounts', () => {
     // No active session -> tightest remaining quota (Codex 18% < Claude 70% < Antigravity 90%).
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-      expect(trigger.textContent).toContain('18%')
-      expect(trigger.textContent).toContain('+2')
+      expect(trigger.getAttribute('aria-label')).toContain('18%')
+      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(3)
       expect(trigger.title).toContain('Codex · codex@example.com')
     })
 
@@ -284,7 +284,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     })
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-      expect(trigger.textContent).toContain('70%')
+      expect(trigger.getAttribute('aria-label')).toContain('70%')
       expect(trigger.title).toContain('Claude · claude@example.com')
     })
 
@@ -297,7 +297,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     })
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-      expect(trigger.textContent).toContain('90%')
+      expect(trigger.getAttribute('aria-label')).toContain('90%')
       expect(trigger.title).toContain('Antigravity · agy@example.com')
     })
 

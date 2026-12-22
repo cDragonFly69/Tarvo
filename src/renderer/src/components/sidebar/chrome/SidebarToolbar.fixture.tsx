@@ -67,7 +67,7 @@ const worktree = {
 
 const baseSettings = getDefaultSettings('/home/fixture')
 
-const signedInAuth: TavroProfileAuthStatus = {
+const signedInAuth = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -79,7 +79,7 @@ const signedInAuth: TavroProfileAuthStatus = {
     displayName: 'Alex Chen',
     linkedAt: 1
   }
-}
+} satisfies TavroProfileAuthStatus
 
 const signedOutAuth: TavroProfileAuthStatus = {
   activeProfileId: 'local-default',
@@ -306,6 +306,52 @@ export const accountCardZeroAccounts = defineFixture({
   },
   render: () => <SidebarFooter width={256} />
 })
+
+export const quotaRings = defineFixture({
+  width: 420,
+  store: {
+    ...toolbarStore(
+      reading(82, 40),
+      { ...signedInAuth, cloud: { ...signedInAuth.cloud, displayName: 'Seraph' } },
+      'zh'
+    ),
+    statusBarItems: ['codex', 'claude', 'cursor'],
+    detectedAgentIds: ['codex', 'claude', 'cursor'],
+    rateLimits: createEmptyRateLimitState({
+      codex: reading(82, 40),
+      claude: {
+        ...reading(15, 25),
+        provider: 'claude',
+        usageMetadata: { source: 'oauth', authProvenance: 'system' }
+      },
+      cursor: { ...reading(40, 60), provider: 'cursor' },
+      cursorAuthConfigured: true
+    }),
+    fetchInactiveClaudeAccountUsage: async () => {}
+  } as never,
+  setup: stubUpdateCenterApi,
+  render: () => <SidebarFooter width={256} />
+})
+
+function quotaPanel(event: 'mouseover' | 'click') {
+  return defineFixture({
+    ...quotaRings,
+    render: () => <SidebarFooter width={256} height={540} />,
+    interact: async (frame) => {
+      const ring = frame.querySelector<HTMLButtonElement>(
+        '[data-sidebar-account-switcher="claude"]'
+      )
+      if (!ring) {
+        throw new Error('Missing Claude ring')
+      }
+      ring.dispatchEvent(new MouseEvent(event, { bubbles: true }))
+      await waitForMs(450)
+    }
+  })
+}
+
+export const quotaRingsSummary = quotaPanel('mouseover')
+export const quotaRingsSwitcher = quotaPanel('click')
 
 export const accountCardFilteredPopover = defineFixture({
   width: 420,

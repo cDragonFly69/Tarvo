@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-22 侧栏额度微环
+
+对应 [R97](../requirements.md)。品牌微环替换底部额度胶囊，速览与切号面板跟随目标供应商置顶。见[验证结果与明暗截图](../reports/2026-12-22-sidebar-footer-plan-b-micro-rings.md)。
+
 ## 2026-12-22 Shield 三期完成记录
 
 对应 [R97](../requirements.md)。极限隔离接入本地 Linux 容器、受管代理和运行时探测，后端停机时阻止启动。真机运行验收范围见[交付报告](../reports/2026-12-22-tavro-shield-phase3-vm-isolation.md)。

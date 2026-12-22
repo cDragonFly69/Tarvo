@@ -58,6 +58,8 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
 
     const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
     expect(settings).not.toBeNull()
+    expect(settings?.classList.contains('shrink-0')).toBe(true)
+    expect(row.classList.contains('gap-1.5')).toBe(true)
     expect(switcher.nextElementSibling).toBe(settings)
     const identity = container.querySelector('[data-sidebar-tavro-account-button]')
     expect(switcher.previousElementSibling).toBe(identity)
