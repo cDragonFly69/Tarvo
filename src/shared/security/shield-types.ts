@@ -35,7 +35,16 @@ export type ShieldSettings = {
   bindings: ShieldAccountBinding[]
 }
 
+export type ShieldVmRuntimeStatus = {
+  available: boolean
+  backend: 'lima-vz' | 'orbstack' | 'container' | 'none'
+  version: string | null
+  vmName: string | null
+  state: 'running' | 'stopped' | 'missing'
+  installHint: string
+}
 export type ShieldHealthSnapshot = {
+  vmRuntime: ShieldVmRuntimeStatus
   probedAt: number
   staleAfterMs: number
   exitIp?: string
@@ -89,6 +98,8 @@ export type ShieldRedactedReport = {
 }
 
 export type ShieldApi = {
+  probeShieldVmRuntime: () => Promise<ShieldVmRuntimeStatus>
+  bootstrapShieldVm: () => Promise<ShieldVmRuntimeStatus>
   getShieldSnapshot: (params?: { agent?: string; accountKey?: string }) => Promise<ShieldSnapshot>
   updateShieldSettings: (patch: Partial<ShieldSettings>) => Promise<ShieldSnapshot>
   upsertShieldNode: (node: ShieldProxyNode) => Promise<ShieldSnapshot>
@@ -106,7 +117,7 @@ export type ShieldApi = {
 
 export const SHIELD_HEALTH_STALE_AFTER_MS = 30 * 60 * 1000
 export const SHIELD_REDACTED_PASSWORD_MASK = '********'
-export const SHIELD_VM_ISOLATION_NOTICE = '三期极限隔离待启用'
+export const SHIELD_VM_ISOLATION_NOTICE = '极限隔离需要本机虚拟环境和受管代理，未就绪时将阻止启动。'
 
 export const DEFAULT_SHIELD_SETTINGS: ShieldSettings = {
   enabled: false,

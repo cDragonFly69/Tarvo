@@ -35,7 +35,10 @@ export function checkExitDrift(
   previous: ShieldExitSnapshot | undefined,
   current: DetailedExitInfo
 ) {
-  return previous && (previous.country !== current.country || previous.asn !== current.asn)
+  // Settings bindings persist an IP and country without an ASN.
+  return previous &&
+    (previous.country !== current.country ||
+      (previous.asn === 'AS0' ? previous.ip !== current.ip : previous.asn !== current.asn))
     ? ({ ok: false, code: 'SHIELD_EXIT_DRIFT', current, previous } as const)
     : ({ ok: true, current } as const)
 }

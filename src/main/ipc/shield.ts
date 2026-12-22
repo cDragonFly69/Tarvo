@@ -1,4 +1,8 @@
 import { app, ipcMain } from 'electron'
+import {
+  probeShieldVmRuntime,
+  bootstrapShieldVm
+} from '../security/shield/vm/shield-vm-runtime-probe'
 import type {
   ShieldAccountBinding,
   ShieldAccountTarget,
@@ -18,6 +22,8 @@ function resolveStore(userDataDir?: string) {
 
 export function registerShieldHandlers(userDataDir?: string): void {
   const store = resolveStore(userDataDir)
+  ipcMain.handle('shield:probeVmRuntime', () => probeShieldVmRuntime())
+  ipcMain.handle('shield:bootstrapVm', () => bootstrapShieldVm())
 
   ipcMain.handle('shield:getSnapshot', (_event, params?: { agent?: string; accountKey?: string }) =>
     store.getSnapshot(params)

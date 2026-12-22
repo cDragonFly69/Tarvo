@@ -26,7 +26,17 @@ export function createWebShieldApi(): ShieldApi {
       : {})
   })
 
+  const vmRuntime = {
+    available: false,
+    backend: 'none',
+    version: null,
+    vmName: null,
+    state: 'missing',
+    installHint: '请使用 macOS 桌面端'
+  } as const
   return {
+    probeShieldVmRuntime: async () => ({ ...vmRuntime }),
+    bootstrapShieldVm: async () => ({ ...vmRuntime }),
     getShieldSnapshot: async () => snapshot(),
     updateShieldSettings: async (patch) => {
       settings = { ...settings, ...patch }
@@ -81,6 +91,7 @@ export function createWebShieldApi(): ShieldApi {
       return snapshot()
     },
     probeShieldHealth: async () => ({
+      vmRuntime: { ...vmRuntime },
       probedAt: Date.now(),
       staleAfterMs: SHIELD_HEALTH_STALE_AFTER_MS,
       dnsLeak: false,

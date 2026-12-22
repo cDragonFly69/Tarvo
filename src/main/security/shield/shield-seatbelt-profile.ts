@@ -1,3 +1,4 @@
+import { buildVmExecCommand } from './vm/shield-vm-orchestrator'
 import { realpath } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, normalize, resolve } from 'node:path'
@@ -179,12 +180,16 @@ export function wrapSpawnWithShield(
   file: string,
   args: string[],
   env: NodeJS.ProcessEnv,
-  launch?: ShieldLaunch
+  launch?: ShieldLaunch,
+  tty = false
 ) {
   if (!launch) {
     return { file, args, env }
   }
   const { policy } = launch
+  if (policy.isolationTier === 'vm-isolation') {
+    return buildVmExecCommand(file, args, launch, tty, env)
+  }
   const clean = shieldEnvironment(env, launch)
   if (policy.tier === 'standard' && !policy.killSwitchEnabled) {
     return { file, args, env: clean }

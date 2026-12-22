@@ -25,7 +25,7 @@ const SAFE_SYSTEM_ENV_KEYS = new Set([
   'TAVRO_CLAUDE_CHAT_ENTRYPOINT'
 ])
 
-const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]> = {
+export const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]> = {
   claude: ['CLAUDE_CONFIG_DIR', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL'],
   codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'],
   antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],

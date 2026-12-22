@@ -1,3 +1,4 @@
+import { SHIELD_PROXY_TIMEOUT_MS } from './shield-kill-switch'
 import {
   SHIELD_HEALTH_STALE_AFTER_MS,
   type ShieldHealthSnapshot,
@@ -7,6 +8,7 @@ import {
 import { checkGlobalIpv6, checkSystemDns } from '../../network/managed/claude-leak-health'
 import { probeTcpProxyEndpoint } from '../../network/managed/tcp-proxy-probe'
 import { probeShieldExit } from './shield-exit-probe'
+import { probeShieldVmRuntime } from './vm/shield-vm-runtime-probe'
 import { redactShieldText } from './shield-redacted-report'
 import { isSeatbeltAvailable } from './shield-seatbelt-profile'
 import { buildShieldNodeUrl } from './shield-settings-store'
@@ -60,9 +62,14 @@ export async function runShieldHealthProbe(params: {
       : undefined
   const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
-  const [dns, ipv6] = await Promise.all([checkSystemDns(), Promise.resolve(checkGlobalIpv6())])
+  const [dns, ipv6, vmRuntime] = await Promise.all([
+    checkSystemDns(),
+    Promise.resolve(checkGlobalIpv6()),
+    probeShieldVmRuntime()
+  ])
   const seatbeltAvailable = isSeatbeltAvailable()
-  let killSwitchReady = seatbeltAvailable && settings.killSwitchEnabled
+  const vm = settings.isolationTier === 'vm-isolation'
+  let killSwitchReady = !vm && seatbeltAvailable && settings.killSwitchEnabled
   let exitIp: string | undefined
   let country: string | undefined
   let city: string | undefined
@@ -75,8 +82,8 @@ export async function runShieldHealthProbe(params: {
 
   if (node) {
     const url = buildShieldNodeUrl(node)
-    const tcp = await probeTcpProxyEndpoint(url, 1500)
-    killSwitchReady = seatbeltAvailable && settings.killSwitchEnabled && tcp.reachable
+    const tcp = await probeTcpProxyEndpoint(url, vm ? SHIELD_PROXY_TIMEOUT_MS : 1500)
+    killSwitchReady = (vm ? vmRuntime.available : killSwitchReady) && tcp.reachable
     if (tcp.reachable) {
       try {
         const previous =
@@ -101,9 +108,7 @@ export async function runShieldHealthProbe(params: {
         timezone = probed.current.timezone ?? node.timezone
         hosting = probed.current.hosting
         proxy = probed.current.proxy
-        driftDetected = Boolean(
-          binding?.trustedCountry && binding.trustedCountry !== probed.current.country
-        )
+        driftDetected = !probed.ok
       } catch (error) {
         lastBlockedReason = redactShieldText(
           error instanceof Error ? error.message : '出口探测失败'
@@ -115,6 +120,7 @@ export async function runShieldHealthProbe(params: {
   }
 
   return {
+    vmRuntime,
     probedAt: Date.now(),
     staleAfterMs: SHIELD_HEALTH_STALE_AFTER_MS,
     ...(exitIp ? { exitIp } : {}),

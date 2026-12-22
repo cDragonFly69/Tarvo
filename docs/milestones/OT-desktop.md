@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-22 Shield 三期完成记录
+
+对应 [R97](../requirements.md)。极限隔离接入本地 Linux 容器、受管代理和运行时探测，后端停机时阻止启动。真机运行验收范围见[交付报告](../reports/2026-12-22-tavro-shield-phase3-vm-isolation.md)。
+
 ## 2026-12-21 聊天阅读与左侧栏
 
 对应 [R97](../requirements.md)。统一正文文件链接，调整段落、滚动遮罩、回底入口、输入卡片与左侧栏配色。详见[交付报告](../reports/2026-12-21-t3code-typography-file-links-and-palette.md)。

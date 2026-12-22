@@ -11,6 +11,7 @@ export async function spawnProviderWithShield(
   }
   const shield = await prepareShieldLaunch({
     agent,
+    remote: Boolean(ctx.args.connectionId),
     accountKey:
       ctx.spawnOptions.env?.CLAUDE_CONFIG_DIR ??
       ctx.spawnOptions.env?.CODEX_HOME ??

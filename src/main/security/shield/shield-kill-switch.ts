@@ -1,6 +1,6 @@
 import { probeTcpProxyEndpoint } from '../../network/managed/tcp-proxy-probe'
 import { TavroShieldBlockedError } from './shield-types'
-const PROBE_MS = 80
+export const SHIELD_PROXY_TIMEOUT_MS = 80
 export async function assertProxyReadyForLaunch(endpoint?: string) {
   const url = endpoint && URL.canParse(endpoint) ? new URL(endpoint) : null
   if (
@@ -10,7 +10,7 @@ export async function assertProxyReadyForLaunch(endpoint?: string) {
   ) {
     throw new TavroShieldBlockedError('SHIELD_NO_PROXY_CONFIGURED')
   }
-  if (!(await probeTcpProxyEndpoint(url.href, PROBE_MS)).reachable) {
+  if (!(await probeTcpProxyEndpoint(url.href, SHIELD_PROXY_TIMEOUT_MS)).reachable) {
     throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE')
   }
 }
