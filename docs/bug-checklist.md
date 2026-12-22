@@ -1494,3 +1494,20 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `ccswitch_bridge::tests::extra_ca_pem_bundle_trusts_custom_ca_and_rejects_untrusted_tls`：使用 `openssl` 自签 CA 与局部 TLS 服务验证未加载自定义 CA 时严格拒绝连接、加载后正常返回 `200 OK`。
   - 通过实机 `tavro-rust models-ccswitch-bridge`（清空代理环境变量）直连 `https://192.168.0.103:9000/v1/messages` 验证 TLS 握手通过并收到上游响应。
 - **重构注意事项**：严禁在 `ccswitch_bridge.rs` 中启用 `danger_accept_invalid_certs(true)`；`is_direct_local_or_lan_target()` 仅在未显式配置 `route.proxy_url` 时绕行系统代理，显式传入代理（如 Tavro Shield 或抓包代理）时仍遵循 `route.proxy_bypass`。
+
+### BUG-075：Bot 主聊天输入框上方「需你确认」横条撑满全宽且遮挡输入框顶边小宠物
+
+- **状态**：已修复并验证
+- **分类**：Bot 聊天界面 / 横幅对齐 / 桌面小宠物屋顶高度
+- **现象**：Bot 主聊天界面中，输入框正上方的浅黄色「需你确认 … 立即处理 >」横条撑满了整个右侧聊天区宽度，与下方居中固定最大宽度（`--chat-content-max-width`）的输入框明显错位；同时横条紧贴在输入框上方，直接压住并遮挡了趴在输入框顶边的小宠物（半个身子被横条盖住，头上的音符透在半透明横条里）。
+- **根因**：
+  1. `BotComposerNeedsYouBar`（`src/renderer/src/components/bots/dispatches/BotComposerNeedsYouBar.tsx`）直接作为 `NativeChatDock` 的子元素渲染，根节点仅设置了 `w-full`，缺少与 `NativeChatComposerField` 一致的外层水平留白（`px-3 sm:px-4`）及内层居中最大宽度约束（`mx-auto max-w-(--chat-content-max-width)`），导致横条撑满整个右侧聊天区；同时行容器缺少 `min-w-0`、标签缺少 `whitespace-nowrap`。
+  2. `watchNativeChatMascotRoof`（`src/renderer/src/components/native-chat/composer/controls/native-chat-mascot-roof.ts`）仅监听了排队消息托盘 `[data-native-chat-queue]` 来计算 `--queue-roof-height`，未计入上方动态挂载的 `[data-bot-composer-needs-you]` 横条，导致 84px 高的小宠物舞台仍锚定在输入框卡片顶边，直接与横条在垂直方向重叠穿帮。
+- **修复方案**：
+  - 在 `BotComposerNeedsYouBar.tsx` 外层增加 `w-full px-3 sm:px-4` 对齐容器，内层横条增加 `mx-auto max-w-(--chat-content-max-width)`，使左右边距和最大宽度与下方居中输入框严格对齐；同时为行容器补充 `min-w-0`、为标签补充 `whitespace-nowrap`，保证窄屏下长标题省略号截断且右侧「立即处理 >」按钮不换行、不挤压。
+  - 在 `native-chat-mascot-roof.ts` 中通过 `MutationObserver` 与 `ResizeObserver` 同步监听 `[data-native-chat-dock]` 内的 `[data-bot-composer-needs-you]`，当横条存在时将 `--queue-roof-height` 抬升至横条顶边与输入框卡片顶边的距离（并在横条消失时平滑落回），确保小宠物无论在横条顶边任何水平位置都与横条零重叠、零遮挡。
+- **回归测试**：
+  - `src/renderer/src/components/bots/dispatches/BotComposerNeedsYouBar.test.tsx`（1/1 通过）：验证外层留白、内层居中最大宽度、截断与不换行类。
+  - `src/renderer/src/components/native-chat/composer/controls/native-chat-mascot-roof.test.ts`（4/4 通过）：验证横条挂载时 `--queue-roof-height` 抬升及移除时平滑落回并触发 `land`。
+- **重构注意事项**：
+  - 凡挂载在 `NativeChatDock` 内、位于输入框上方的提示/确认横条，均需使用 `px-3 sm:px-4` + `mx-auto w-full max-w-(--chat-content-max-width)` 与 `NativeChatComposerField` 对齐，且必须纳入 `watchNativeChatMascotRoof` 的屋顶高度计算，避免与桌面小宠物垂直重叠。

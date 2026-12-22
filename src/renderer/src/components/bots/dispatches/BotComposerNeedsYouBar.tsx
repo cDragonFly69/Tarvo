@@ -72,39 +72,45 @@ export function BotComposerNeedsYouBar({ bot }: { bot: Bot }): React.JSX.Element
     return null
   }
   return (
-    <div
-      data-bot-composer-needs-you=""
-      role="region"
-      aria-label={t('bots.needsYou.bannerLabel', 'Needs you')}
-      className="scrollbar-sleek mb-2.5 max-h-[22vh] w-full overflow-y-auto rounded-lg bg-status-warning-background px-3 py-1 text-xs"
-    >
-      {[...actions].slice(0, expanded ? actions.size : 1).map(([key, action], index) => (
-        <div key={key} data-bot-needs-you-item={key} className="flex min-h-9 items-center gap-2">
-          <CircleAlert className="size-4 shrink-0 text-status-warning-foreground" />
-          {index === 0 && (
-            <span className="shrink-0 font-semibold">
-              {t('bots.needsYou.bannerLabel', 'Needs you')}
-            </span>
-          )}
-          <span className="min-w-0 flex-1 truncate">{action.title}</span>
-          {index === 0 && actions.size > 1 && (
-            <Button
-              variant="ghost"
-              size="xs"
-              aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}
-            >
-              {expanded
-                ? t('bots.items.view.showLess', 'Show less')
-                : t('bots.needsYou.all', 'All {{count}}', { count: actions.size })}
+    <div data-bot-composer-needs-you-wrapper="" className="w-full px-3 sm:px-4">
+      <div
+        data-bot-composer-needs-you=""
+        role="region"
+        aria-label={t('bots.needsYou.bannerLabel', 'Needs you')}
+        className="scrollbar-sleek mx-auto mb-2.5 max-h-[22vh] w-full max-w-(--chat-content-max-width) overflow-y-auto rounded-lg bg-status-warning-background px-3 py-1 text-xs"
+      >
+        {[...actions].slice(0, expanded ? actions.size : 1).map(([key, action], index) => (
+          <div
+            key={key}
+            data-bot-needs-you-item={key}
+            className="flex min-h-9 min-w-0 items-center gap-2"
+          >
+            <CircleAlert className="size-4 shrink-0 text-status-warning-foreground" />
+            {index === 0 && (
+              <span className="shrink-0 whitespace-nowrap font-semibold">
+                {t('bots.needsYou.bannerLabel', 'Needs you')}
+              </span>
+            )}
+            <span className="min-w-0 flex-1 truncate">{action.title}</span>
+            {index === 0 && actions.size > 1 && (
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded
+                  ? t('bots.items.view.showLess', 'Show less')
+                  : t('bots.needsYou.all', 'All {{count}}', { count: actions.size })}
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={action.open} data-bot-needs-you-action={key}>
+              {t('bots.needsYou.respondNow', 'Respond now')}
+              <ChevronRight />
             </Button>
-          )}
-          <Button variant="ghost" size="sm" onClick={action.open} data-bot-needs-you-action={key}>
-            {t('bots.needsYou.respondNow', 'Respond now')}
-            <ChevronRight />
-          </Button>
-        </div>
-      ))}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

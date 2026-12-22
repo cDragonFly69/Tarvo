@@ -89,3 +89,50 @@ it('snaps directly to the roof with reduced motion', () => {
   expect(land).not.toHaveBeenCalled()
   stop()
 })
+
+it('lifts the mascot above the needs-you banner in the dock and drops when dismissed', async () => {
+  const dock = document.createElement('div')
+  dock.setAttribute('data-native-chat-dock', '')
+  const queue = document.createElement('div')
+  const cardWrapper = document.createElement('div')
+  const stage = document.createElement('div')
+  cardWrapper.appendChild(stage)
+  dock.appendChild(queue)
+  dock.appendChild(cardWrapper)
+
+  const needsYou = document.createElement('div')
+  needsYou.setAttribute('data-bot-composer-needs-you', '')
+
+  const land = vi.fn()
+  let resize: () => void = () => {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(sync: () => void) {
+        resize = sync
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+
+  queue.getBoundingClientRect = () => new DOMRect(0, 500, 600, 0)
+  cardWrapper.getBoundingClientRect = () => new DOMRect(0, 508, 600, 120)
+  needsYou.getBoundingClientRect = () => new DOMRect(0, 446, 600, 44)
+
+  const stop = watchNativeChatMascotRoof(stage, queue, false, land)
+  expect(stage.style.getPropertyValue('--queue-roof-height')).toBe('')
+
+  dock.insertBefore(needsYou, queue)
+  await Promise.resolve()
+  resize()
+  expect(stage.style.getPropertyValue('--queue-roof-height')).toBe('62px')
+
+  needsYou.remove()
+  await Promise.resolve()
+  expect(stage.style.getPropertyValue('--queue-roof-height')).toBe('0px')
+  stage.getAnimations().at(-1)!.finish()
+  expect(land).toHaveBeenCalledTimes(1)
+  stop()
+})

@@ -1,6 +1,7 @@
 const ROOF_OFFSET = '--queue-roof-height'
 const MAX_DROP_MS = 320
 const DROP_MS_PER_SQRT_PX = 30
+const NEEDS_YOU_SELECTOR = '[data-bot-composer-needs-you]'
 
 /** Move the whole stage so the rig retains its own drag, stack and mini-pet coordinates. */
 export function watchNativeChatMascotRoof(
@@ -9,6 +10,8 @@ export function watchNativeChatMascotRoof(
   reducedMotion: boolean,
   land: () => void
 ): () => void {
+  const dock = stage.closest<HTMLElement>('[data-native-chat-dock]')
+  let observedNeedsYou: HTMLElement | null = null
   let height = 0
   let drop: Animation | undefined
   const cancel = (): void => {
@@ -18,9 +21,27 @@ export function watchNativeChatMascotRoof(
       drop = undefined
     }
   }
+  const measureRoof = (): { next: number; width: number } => {
+    const queueBounds = queue.getBoundingClientRect()
+    let next = queueBounds.height
+    let width = queueBounds.width
+    const needsYou = dock?.querySelector<HTMLElement>(NEEDS_YOU_SELECTOR) ?? null
+    if (needsYou) {
+      const needsYouBounds = needsYou.getBoundingClientRect()
+      if (needsYouBounds.height > 0) {
+        const cardBounds = stage.parentElement?.getBoundingClientRect()
+        const distanceFromCardTop =
+          cardBounds && cardBounds.top > needsYouBounds.top
+            ? cardBounds.top - needsYouBounds.top
+            : queueBounds.height + needsYouBounds.height
+        next = Math.max(next, distanceFromCardTop)
+      }
+      width = width || needsYouBounds.width
+    }
+    return { next, width }
+  }
   const sync = (): void => {
-    const bounds = queue.getBoundingClientRect()
-    const next = bounds.height
+    const { next, width } = measureRoof()
     if (height === next) {
       return
     }
@@ -30,7 +51,7 @@ export function watchNativeChatMascotRoof(
     const descent = height - next
     height = next
     stage.style.setProperty(ROOF_OFFSET, `${height}px`)
-    if (descent <= 0 || reducedMotion || !bounds.width) {
+    if (descent <= 0 || reducedMotion || !width) {
       return
     }
     const distance =
@@ -50,10 +71,29 @@ export function watchNativeChatMascotRoof(
       land()
     }
   }
-  sync()
   const resize = new ResizeObserver(sync)
   resize.observe(queue)
+  const syncObservedNeedsYou = (): void => {
+    const current = dock?.querySelector<HTMLElement>(NEEDS_YOU_SELECTOR) ?? null
+    if (current !== observedNeedsYou) {
+      if (observedNeedsYou) {
+        resize.unobserve(observedNeedsYou)
+      }
+      observedNeedsYou = current
+      if (observedNeedsYou) {
+        resize.observe(observedNeedsYou)
+      }
+    }
+    sync()
+  }
+  syncObservedNeedsYou()
+  let mutation: MutationObserver | undefined
+  if (dock) {
+    mutation = new MutationObserver(syncObservedNeedsYou)
+    mutation.observe(dock, { childList: true, subtree: true })
+  }
   return () => {
+    mutation?.disconnect()
     resize.disconnect()
     cancel()
     stage.style.removeProperty(ROOF_OFFSET)
