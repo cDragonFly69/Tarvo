@@ -33,49 +33,113 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
 }).on('close',()=>process.exit())
 `
 
-export function attachProxy(child: ChildProcessWithoutNullStreams, port: number) {
+/**
+ * Attaches the host side of the stdio bridge to the host-side forwarder at
+ * `port` (the managed listener port). The guest bridge (container) already
+ * opens an unauthenticated loopback socket; the host forwarder injects the
+ * managed credential on CONNECT before it reaches that listener.
+ *
+ * The child (`guestBridge` inside the gateway, or `hostBridgeForwarder`)
+ * prints `ready:<guestPort>` only after its listener is listening; this
+ * promise resolves with that port and never earlier. Only the startup wait
+ * uses one-shot listeners: after `ready`, stdin `drain`/`error` and child
+ * `error`/`close` listeners stay attached so backpressure recovers, a broken
+ * pipe never crashes the host, and child exit tears every socket down and
+ * detaches the listeners.
+ */
+export function attachProxy(child: ChildProcessWithoutNullStreams, port: number): Promise<number> {
   return new Promise<number>((resolve, reject) => {
     const sockets = new Map<number, Socket>()
     const lines = createInterface({ input: child.stdout })
-    const closed = () => fail(new Error('虚拟环境代理已关闭'))
-    const fail = (error: Error) => {
-      clearTimeout(timer)
-      child.off('error', fail)
-      child.off('close', closed)
-      child.stdin.off('error', fail)
-      child.stdin.off('drain', drain)
+    let settled = false
+    const stopLines = () => {
       lines.removeAllListeners('line')
-      reject(error)
       lines.close()
+    }
+    const destroyChannels = () => {
       for (const s of sockets.values()) {
         s.destroy()
       }
+      sockets.clear()
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let drain: (() => void) | undefined
+    // Once the bridge is closed, detach every listener so no error event is
+    // left unhandled on the child or its stdin.
+    const detach = () => {
+      clearTimeout(timer)
+      child.off('error', fail)
+      child.off('close', startupClosed)
+      child.off('error', runtimeClosed)
+      child.off('close', runtimeClosed)
+      child.stdin.off('error', runtimeClosed)
+      if (drain) {
+        child.stdin.off('drain', drain)
+      }
+    }
+    const fail = (error: Error) => {
+      if (settled) {
+        return
+      }
+      settled = true
+      detach()
+      stopLines()
+      destroyChannels()
       child.stdin.destroy()
+      reject(error)
       child.kill()
     }
-    const timer = setTimeout(() => fail(new Error('虚拟环境启动超时')), 15000)
+    function startupClosed() {
+      fail(new Error('虚拟环境代理已关闭'))
+    }
+    // Runtime listeners stay attached after `ready`: a stream or child error
+    // tears the bridge down instead of crashing the host, and a child exit
+    // reclaims every channel immediately.
+    function runtimeClosed() {
+      if (settled) {
+        return
+      }
+      settled = true
+      detach()
+      stopLines()
+      destroyChannels()
+      if (!child.stdin.destroyed) {
+        child.stdin.destroy()
+      }
+    }
+    timer = setTimeout(() => fail(new Error('虚拟环境启动超时')), 15000)
     child.on('error', fail)
-    child.stdin.on('error', fail)
+    child.on('close', startupClosed)
+    child.on('error', runtimeClosed)
+    child.on('close', runtimeClosed)
+    child.stdin.on('error', runtimeClosed)
     child.stderr.resume()
-    child.once('close', closed)
     const send = (id: number, data: string | null) => {
+      if (!child.stdin.writable) {
+        return
+      }
       if (!child.stdin.write(`${JSON.stringify([id, data])}\n`)) {
         for (const s of sockets.values()) {
           s.pause()
         }
       }
     }
-    function drain() {
+    drain = () => {
       for (const s of sockets.values()) {
         s.resume()
       }
     }
     child.stdin.on('drain', drain)
     lines.on('line', (line) => {
-      const ready = /^ready:(\d{1,5})$/.exec(line)
-      if (ready) {
+      if (settled) {
+        return
+      }
+      const readyMatch = /^ready:(\d{1,5})$/.exec(line)
+      if (readyMatch) {
         clearTimeout(timer)
-        resolve(Number(ready[1]))
+        child.off('error', fail)
+        child.off('close', startupClosed)
+        resolve(Number(readyMatch[1]))
         return
       }
       try {

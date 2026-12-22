@@ -1,0 +1,6 @@
+api.anthropic.com => {"ok":true}
+api.openai.com => {"ok":true}
+generativelanguage.googleapis.com => {"ok":true}
+dead upstream => {"ok":false,"reason":"隔离环境内连通性检测未能完成"}
+docker inspect/env/argv credential hits: []
+host forwarder argv contains secret: false

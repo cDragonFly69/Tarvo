@@ -1,18 +1,33 @@
 import { spawnProcess } from '@tavro/process-host'
+import { randomUUID } from 'node:crypto'
 import { nativeExecutableResolver } from '@tavro/process-host/native-executable-resolution'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { once } from 'node:events'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { TavroShieldBlockedError } from '../shield-types'
 import { attachProxy, guestBridge } from './shield-vm-proxy'
+import { startHostBridge } from './shield-vm-host-bridge'
+import { stopShieldVm } from './shield-vm-process'
 import { hostEnv, image } from './shield-vm-runtime-probe'
+import { runSandboxEgressProbe } from './shield-vm-egress-probe'
 
 const bridgePort = 8123
-const resolver = '127.0.0.1'
+// Resolver lives on the TUN address (not loopback) so DNS packets enter tun0 and sing-box hijacks them.
+const resolver = '172.19.0.2'
+
+/**
+ * The agent namespace has no external interface: only the guest stdio bridge
+ * at 127.0.0.1:8123 (no credentials in the container) reaches the host-side
+ * forwarder, which injects the per-session Basic credential in host memory
+ * and dials the managed listener. The DoH upstream is dialed through the
+ * managed proxy, so sing-box needs an explicit `default_domain_resolver`;
+ * without it the proxy dial resolves through this very hijacked DNS and every
+ * lookup times out.
+ */
 export function buildTunConfig() {
   return {
+    log: { level: 'warn' },
     dns: {
       servers: [
         {
@@ -37,12 +52,17 @@ export function buildTunConfig() {
       }
     ],
     outbounds: [{ type: 'http', tag: 'managed', server: '127.0.0.1', server_port: bridgePort }],
-    route: { rules: [{ port: 53, action: 'hijack-dns' }], final: 'managed' }
+    route: {
+      default_domain_resolver: 'remote',
+      rules: [{ port: 53, action: 'hijack-dns' }],
+      final: 'managed'
+    }
   }
 }
 
 // The namespace has no external NIC. Only the stdio bridge can reach the host.
-export function buildSidecarArgs(name: string, hostname: string) {
+// No credential appears in argv or env: the host forwarder injects it on CONNECT.
+export function buildSidecarArgs(name: string, hostname: string, resolvConf?: string) {
   const gateway = `
  const gateway=require('node:child_process').spawn('sing-box',['run','-c','stdin'],{stdio:['pipe','ignore','inherit']})
  gateway.on('exit',()=>process.exit(1))
@@ -63,6 +83,7 @@ export function buildSidecarArgs(name: string, hostname: string) {
     '--cap-add=NET_ADMIN',
     '--device=/dev/net/tun',
     '--security-opt=no-new-privileges',
+    ...(resolvConf ? ['--mount', `type=bind,src=${resolvConf},dst=/etc/resolv.conf,readonly`] : []),
     '--entrypoint',
     'node',
     image,
@@ -71,20 +92,6 @@ export function buildSidecarArgs(name: string, hostname: string) {
     String(bridgePort),
     JSON.stringify(buildTunConfig())
   ]
-}
-
-export async function stopShieldVm(child: ChildProcessWithoutNullStreams) {
-  if (child.exitCode !== null || child.signalCode !== null || !child.pid) {
-    return
-  }
-  const closed = once(child, 'close')
-  const timer = setTimeout(() => child.kill('SIGKILL'), 3000)
-  child.stdin.end()
-  try {
-    await closed
-  } finally {
-    clearTimeout(timer)
-  }
 }
 
 export const agentProbe = `
@@ -96,12 +103,12 @@ async function probe(){
  const mounts=await fs.readFile('/proc/self/mountinfo','utf8')
  if(!mounts.includes(' /etc/resolv.conf ro,'))throw Error('Writable DNS configuration')
  for(let i=0;i<100;i++){
- if(os.networkInterfaces().tun0){
- await dns.resolve4('cloudflare.com')
- console.log('ready')
- return
- }
- await new Promise(resolve=>setTimeout(resolve,50))
+  if(os.networkInterfaces().tun0){
+   await dns.resolve4('api.anthropic.com')
+   console.log('ready')
+   return
+  }
+  await new Promise(resolve=>setTimeout(resolve,50))
  }
  throw Error('TUN unavailable')
 }
@@ -172,6 +179,7 @@ export async function withSidecar<T>(
     `type=bind,src=${resolvConf},dst=/etc/resolv.conf,readonly`,
     ...agentArgs.slice(agentArgs.indexOf('--workdir'))
   ]
+  let bridge: ChildProcessWithoutNullStreams | undefined
   let child: ChildProcessWithoutNullStreams | undefined
   let agent: ChildProcessWithoutNullStreams | undefined
   try {
@@ -180,7 +188,9 @@ export async function withSidecar<T>(
       if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !Number(url.port)) {
         throw new Error('Invalid managed endpoint')
       }
-      child = await start(host, buildSidecarArgs(net, hostname), Number(url.port))
+      const forwarder = await startHostBridge(endpoint)
+      bridge = forwarder.child
+      child = await start(host, buildSidecarArgs(net, hostname, resolvConf), forwarder.port)
       child.once('close', () => agent?.kill('SIGKILL'))
       agent = await start(host, isolatedAgentArgs)
       if (child.exitCode !== null || child.signalCode !== null) {
@@ -195,17 +205,91 @@ export async function withSidecar<T>(
     return await run()
   } finally {
     try {
-      if (agent) {
-        await stopShieldVm(agent)
+      try {
+        if (agent) {
+          await stopShieldVm(agent)
+        }
+      } finally {
+        try {
+          if (child) {
+            await stopShieldVm(child)
+          }
+        } finally {
+          try {
+            if (bridge) {
+              await stopShieldVm(bridge)
+            }
+          } finally {
+            await rm(dnsDir, { recursive: true, force: true })
+          }
+        }
       }
-    } finally {
+    } catch {
+      // Cleanup best-effort: surface only the primary outcome.
+    }
+  }
+}
+
+/**
+ * Starts the real isolated namespace (gateway only) and probes from inside it:
+ * the exec shares the gateway's network namespace, so it exercises the same
+ * hijacked DNS and host-authenticated bridge a real session uses.
+ */
+export async function probeSandboxEgress(
+  host: string,
+  hostname: string,
+  endpoint: string,
+  target = 'api.anthropic.com'
+): Promise<{ ok: boolean; reason?: string }> {
+  const name = `tavro-probe-${randomUUID()}`
+  const dnsDir = await mkdtemp(join(tmpdir(), 'tavro-shield-probe-'))
+  const resolvConf = join(dnsDir, 'resolv.conf')
+  await writeFile(resolvConf, `nameserver ${resolver}\noptions attempts:1 timeout:2\n`, {
+    mode: 0o400
+  })
+  let bridge: ChildProcessWithoutNullStreams | undefined
+  let child: ChildProcessWithoutNullStreams | undefined
+  try {
+    const url = new URL(endpoint)
+    if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !Number(url.port)) {
+      return { ok: false, reason: '受管代理服务未就绪' }
+    }
+    const forwarder = await startHostBridge(endpoint)
+    bridge = forwarder.child
+    child = await startContainer(
+      host,
+      buildSidecarArgs(`${name}-net`, hostname, resolvConf),
+      forwarder.port
+    )
+    const result = await runSandboxEgressProbe(host, `${name}-net`, hostname, target)
+    return result.ok
+      ? { ok: true }
+      : { ok: false, reason: result.reason ?? '隔离环境内无法访问 AI 服务' }
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : '隔离环境内连通性检测失败'
+    }
+  } finally {
+    try {
       try {
         if (child) {
           await stopShieldVm(child)
         }
       } finally {
-        await rm(dnsDir, { recursive: true, force: true })
+        try {
+          if (bridge) {
+            await stopShieldVm(bridge)
+          }
+        } finally {
+          await rm(dnsDir, { recursive: true, force: true })
+        }
       }
+    } catch {
+      // Cleanup best-effort: surface only the probe verdict.
     }
   }
 }
+
+export { stopShieldVm } from './shield-vm-process'
+export { startHostBridge } from './shield-vm-host-bridge'

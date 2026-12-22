@@ -1,0 +1,5 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 9ms on 6 files using 14 threads.
+EXIT=0
