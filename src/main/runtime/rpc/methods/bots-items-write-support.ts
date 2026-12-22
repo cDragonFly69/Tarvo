@@ -17,6 +17,7 @@ import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import { noteBotItemWrite } from '../../../bots/bot-item-chat-notes'
 import { notifyBotItemQuestion } from '../../../bots/bot-item-question-notice'
 import { runtimeBotOwnerNotice } from '../../../bots/bot-could-not-finish'
+import { acknowledgeClosedBotItemChanges } from '../../orchestration/dock/worker-dock-acknowledgment'
 import { sessionCallerOf } from '../../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext } from '../core'
 import { itemsWriter, type BotItemWriter } from './bots-items-caller'
@@ -79,6 +80,7 @@ export async function writeResult(
     throw new BotItemError('not_found', 'The item is gone.')
   }
   runtime.botItems.changed([record])
+  acknowledgeClosedBotItemChanges(() => runtime.getOrchestrationDb(), [record])
   const [view] = await runtime.botItems.views([record])
   const [item] = botItemsForClient([view!], context)
   if (outcome.eventId !== null) {

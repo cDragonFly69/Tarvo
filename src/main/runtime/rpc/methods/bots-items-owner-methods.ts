@@ -18,6 +18,7 @@ import { BotItemError } from '../../../bots/bot-item-error'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import type { BotItemsRemote } from '../../../bots/bot-items-ops'
 import { defineMethod } from '../core'
+import { acknowledgeClosedBotItemChanges } from '../../orchestration/dock/worker-dock-acknowledgment'
 import { botItemOwnerActor } from './bots-caller-gates'
 import { BOT_ITEM_OWNER_COMMENT_METHOD } from './bots-items-owner-comment'
 import { BOT_ITEM_OWNER_QUOTA_FALLBACK_METHOD } from './bots-items-owner-quota-fallback'
@@ -174,6 +175,12 @@ const STATUS = defineMethod({
       actor
     )
     botItems.changed(items)
+    if (params.status === 'done' || params.status === 'canceled') {
+      acknowledgeClosedBotItemChanges(
+        () => context.runtime.getOrchestrationDb(),
+        items.map((item) => ({ uid: item.uid, status: params.status }))
+      )
+    }
     await botItems.sendOwedMail()
     return {
       items: result.items.map((entry) => ({

@@ -1,6 +1,10 @@
 export { workerDockSession } from './worker-dock-source'
 import { workerDockSession } from './worker-dock-source'
-export { acknowledgeWorkerDock } from './worker-dock-acknowledgment'
+export {
+  acknowledgeClosedBotItemDispatches,
+  acknowledgeWorkerDock,
+  readUnacknowledgedFailedBotItemUids
+} from './worker-dock-acknowledgment'
 import { readWorkerDockSnapshot } from './worker-dock-read-snapshot'
 import { workerDockIdentity, workerDockLaunchOptions } from './worker-dock-identity'
 import { z } from 'zod'

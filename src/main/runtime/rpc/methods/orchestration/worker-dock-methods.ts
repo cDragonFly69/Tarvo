@@ -23,8 +23,50 @@ import { subscribeWorkerDock } from '../../../orchestration/dock/worker-dock-str
 import { stopWorkerAndHelpers } from './worker/worker-stop'
 import { isUserKeptWorkerTerminalOwner } from '../../../orchestration/db/worker-terminal/worker-terminal-user-keep'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
+import {
+  acknowledgeClosedBotItemDispatches,
+  readUnacknowledgedFailedBotItemUids
+} from '../../../orchestration/dock/worker-dock-acknowledgment'
+import { isOpenBotItemStatus } from '../../../../../shared/bots/bot-items'
+import type { TavroRuntimeService } from '../../../tavro-runtime'
 import { isPersonCaller } from './access/worker-approval-access'
 import type { RpcContext } from '../../core'
+
+const pendingBotItemReconciliations = new WeakMap<TavroRuntimeService, Promise<void>>()
+
+function reconcileClosedBotItemDockFailures(runtime: TavroRuntimeService): void {
+  if (pendingBotItemReconciliations.has(runtime)) {
+    return
+  }
+  const db = runtime.getOrchestrationDb()
+  const uids = readUnacknowledgedFailedBotItemUids(db)
+  if (uids.length === 0) {
+    return
+  }
+  const task = (async () => {
+    try {
+      if (!runtime.bots?.enabled?.() || !runtime.botItems) {
+        return
+      }
+      const store = runtime.botItems.store()
+      const closedUids: string[] = []
+      for (const uid of uids) {
+        const item = await store.get(uid)
+        if (item && !isOpenBotItemStatus(item.status)) {
+          closedUids.push(uid)
+        }
+      }
+      if (closedUids.length > 0) {
+        acknowledgeClosedBotItemDispatches(db, closedUids)
+      }
+    } catch {
+      // Best-effort reconciliation; dock read still returns current orchestration state.
+    } finally {
+      pendingBotItemReconciliations.delete(runtime)
+    }
+  })()
+  pendingBotItemReconciliations.set(runtime, task)
+}
 
 /** Clear and Stop are the person's: this computer's Tavro window, or a paired window or phone that
  *  says it is one. The tavro CLI, agents and a paired Tavro's forwarded calls are refused. */
@@ -52,6 +94,7 @@ export const ORCHESTRATION_WORKER_DOCK_METHODS = [
       }
       if (!request.seed) {
         refreshWorkerDockActivity(db, request.party, runtime)
+        reconcileClosedBotItemDockFailures(runtime)
       }
       const result = readWorkerDock(db, request)
       return result
@@ -131,6 +174,7 @@ export const ORCHESTRATION_WORKER_DOCK_METHODS = [
         const key = `worker-dock:${connectionId ?? 'local'}:${++sequence}`
         const close = () => runtime.cleanupSubscription(key)
         const db = runtime.getOrchestrationDb()
+        reconcileClosedBotItemDockFailures(runtime)
         const stop = subscribeWorkerDock(
           db,
           party,
