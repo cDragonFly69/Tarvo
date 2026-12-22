@@ -1,0 +1,35 @@
+
+  x eslint(max-lines): File has too many lines (322).
+     ,-[src/main/acp/session/acp-structured-acquire.ts:341:2]
+ 340 |   }
+ 341 | }
+     :  ^
+     `----
+  help: Maximum allowed is 300.
+
+  x eslint(max-lines): File has too many lines (301).
+     ,-[src/main/ipc/register-core-handlers/register-core-handlers.ts:307:2]
+ 306 |   })())
+ 307 | }
+     :  ^
+     `----
+  help: Maximum allowed is 300.
+
+  x eslint(max-lines): File has too many lines (307).
+     ,-[src/main/antigravity/antigravity-chat-sign-in.ts:336:2]
+ 335 |   return { revision, auth: value.auth, flow }
+ 336 | }
+     :  ^
+     `----
+  help: Maximum allowed is 300.
+
+  x eslint(max-lines): File has too many lines (309).
+     ,-[src/main/codex/app-server/codex-app-server-session.ts:346:2]
+ 345 |   )
+ 346 | }
+     :  ^
+     `----
+  help: Maximum allowed is 300.
+
+Found 0 warnings and 4 errors.
+Finished in 38ms on 87 files with 172 rules using 14 threads.

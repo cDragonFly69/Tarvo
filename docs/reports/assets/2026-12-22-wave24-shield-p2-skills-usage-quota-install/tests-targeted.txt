@@ -1,0 +1,50 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.test.tsx (10 tests) 121ms
+ ✓ |bun| src/renderer/src/components/native-chat/usage/SessionUsageCapsulePopover.test.tsx (2 tests) 74ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx (19 tests) 192ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/controls/NativeChatComposerActions.test.tsx (3 tests) 84ms
+ ✓ |bun| src/renderer/src/components/stats/skill-stats/SkillUsageStatsPane.test.tsx (1 test) 87ms
+ ✓ |bun| src/shared/agent-usage/session-pricing/session-pricing.test.ts (8 tests) 5ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-environment-scrubber.test.ts (3 tests) 5ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-settings-store.test.ts (7 tests) 20ms
+stderr | src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > picks the tightest-quota provider when no session is active, follows active session agent switches, and shows all providers in L1
+[active-workspace] none -> wt-1
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:21:11
+    at forEach (native)
+    at setState (/Users/dragonfly/Library/pnpm/store/v11/links/@/zustand/5.1.0/b3079eb1c80937fb1b1d9fb3db7794df0efc0162f8bf2e0b0ffe0a9227628330/node_modules/zustand/esm/vanilla.mjs:9:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:60:9
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/browser/hosts/browser-initialization-presentation-store.ts:23:10)
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/editor/buffers/editor-buffer-record-lifecycle.ts:198:10)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/agent-status/conversation/agent-conversation-retention.ts:40:11
+    at forward (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:157:11)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:162:11
+
+stderr | src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > picks the tightest-quota provider when no session is active, follows active session agent switches, and shows all providers in L1
+[active-workspace] wt-1 -> none
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:21:11
+    at forEach (native)
+    at setState (/Users/dragonfly/Library/pnpm/store/v11/links/@/zustand/5.1.0/b3079eb1c80937fb1b1d9fb3db7794df0efc0162f8bf2e0b0ffe0a9227628330/node_modules/zustand/esm/vanilla.mjs:9:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:60:9
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/browser/hosts/browser-initialization-presentation-store.ts:23:10)
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/editor/buffers/editor-buffer-record-lifecycle.ts:198:10)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/agent-status/conversation/agent-conversation-retention.ts:31:11
+    at forward (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:155:11)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:162:11
+    at callAroundHooks (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3637:9)
+
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx (5 tests) 84ms
+ ✓ |bun-shared| src/main/skill-stats/skill-stats.test.ts (3 tests) 17ms
+ ✓ |bun-shared| src/shared/skill-stats/skill-stats.test.ts (6 tests) 4ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield.test.ts (10 tests) 1710ms
+   ✓ Seatbelt (7)
+     ✓ enforces the policy inside a supervised provider and its descendants 695ms
+     ✓ permits only designated IPC sockets, refusing system DNS even when listed 395ms
+     ✓ blocks direct TCP and UDP after proxy removal but permits only the pinned listener 324ms
+
+ Test Files  12 passed (12)
+      Tests  77 passed (77)
+   Start at  10:07:14
+   Duration  11.37s (transform 67%, import 18%, tests 12%, environment 2%, setup 1%)
+

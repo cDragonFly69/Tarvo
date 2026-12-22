@@ -1,0 +1,10 @@
+{
+  "changelogId": true,
+  "shieldGetSnapshot": true,
+  "shieldExportReport": true,
+  "skillsGetUsageStats": true,
+  "authHost": true,
+  "relayHost": true,
+  "modelPricing": true,
+  "skillUsageStatsRenderer": true
+}

@@ -1,0 +1,54 @@
+=== codesign ===
+codesign=0
+Identifier=com.stablyai.tavro
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+=== arch ===
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro:                                                Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust:                                           Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Electron Framework: Mach-O 64-bit dynamically linked shared library arm64
+=== rust capabilities ===
+{"name":"tavro-rust","version":"0.1.0","desktopReplacementComplete":false,"implemented":["usage.aggregate.codex","usage.parse.codex","usage.aggregate.opencode","usage.read.opencode-sqlite","usage.aggregate.muse","usage.parse.muse","usage.parse.claude","usage.project.claude-file","usage.rollups.claude","usage.read.antigravity-sqlite","usage.merge.antigravity-usage","usage.read.antigravity-journal","usage.parse.quota-responses","usage.aggregate.windows","usage.schedule.refresh","models.normalize-catalog","models.ccswitch-bridge","accounts.project.metadata","accounts.project.providers","provider.protocol.normalize-model","provider.protocol.normalize-params","provider.protocol.codec","stream.terminal.evaluate","usage.classify.errors","usage.sanitize.error-summary","history.pi-active-branch","history.codex-local-history","history.hermes-sqlite-history","history.opencode-sqlite","history.claude-transcript","history.omp-transcript","history.grok-transcript","history.antigravity-transcript","search.session-fts5","search.session-index-writer","search.session-index-compaction","history.session-journal-read","history.session-journal-write","session.domain-list","workspace.search-paths","workspace.list-files","workspace.search-text","workspace.list-markdown","workspace.catalog-ops","workspace.watcher-ops","workspace.file-watch","workspace.git-status-porcelain","workspace.git-diff-stamp","workspace.git-index-lock-wait","workspace.git-worktree-list","runtime.controlled-process","runtime.process-tree-probe","runtime.pty-scrollback","runtime.producer-pause","runtime.multiplex","runtime.daemon-lifecycle","runtime.terminal-daemon","runtime.admission","runtime.process-host","runtime.codex-startup","runtime.workspace-setup-policy","tools.policy-ops","tools.manifest-validation","tools.mcp-registry","tools.bot-projection","tools.automation-rules","tools.automation-execution","remote.execution-host-routing","remote.ssh-config","remote.ssh-include-expand","remote.ssh-identity-tokens","remote.ssh-host-keys","remote.ssh-posix-command-wrap","remote.ssh-reconnect-ladder","remote.ssh-reconnect-errors","remote.ssh-host-sleep-hold","remote.ssh-mux-scheduler","remote.ssh-remote-files","remote.ssh-terminal-args","remote.ssh-frame-protocol","remote.ssh-daemon-recovery","remote.mobile-e2ee-v2","remote.mobile-e2ee-auth","remote.mobile-pairing","remote.mobile-relay-protocol","remote.wsl-paths","desktop.window-bounds","desktop.updater-policy","desktop.updater-manifest","desktop.menu-rules","desktop.tray-state","desktop.notification-policy","desktop.windows-metadata","desktop.dpapi-metadata","desktop.browser-navigation","desktop.browser-snapshot","desktop.password-vault","desktop.code-workbench","desktop.updater-verify","desktop.startup-handshake","knowledge.search","knowledge.read","knowledge.save","knowledge.source","knowledge.revision","knowledge.import","mcp.stdio","memory.explicit-text-read","workspace.local-read"],"limits":["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only","desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript","Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured","MCP knowledge search covers the recent 60 cards","external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]}
+=== tavrod-template ===
+total 62192
+drwxr-xr-x@  35 dragonfly  staff      1120 Dec 22 10:10 .
+drwxr-xr-x@ 245 dragonfly  staff      7840 Dec 22 10:11 ..
+-rw-r--r--@   1 dragonfly  staff    125313 Dec 22 10:10 agent-identity-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff    177933 Dec 22 10:10 bots-db-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff   1767233 Dec 22 10:10 claude-conversation-fork-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff    696445 Dec 22 10:10 claude-profile-setup-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff    168136 Dec 22 10:10 codex-project-trust-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff      4448 Dec 22 10:10 command-path-directory-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff     88515 Dec 22 10:10 computer-sidecar.js
+drwxr-xr-x@   3 dragonfly  staff        96 Dec 22 10:10 computer-use-linux
+drwxr-xr-x@   3 dragonfly  staff        96 Dec 22 10:10 computer-use-windows
+-rw-r--r--@   1 dragonfly  staff   1428688 Dec 22 10:10 daemon-entry.js
+-rw-r--r--@   1 dragonfly  staff    605849 Dec 22 10:10 foreign-sqlite-reader-entry.js
+-rw-r--r--@   1 dragonfly  staff   1755557 Dec 22 10:10 google-pdf-text-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff   1134624 Dec 22 10:10 journal-sql-reader-entry.js
+-rw-r--r--@   1 dragonfly  staff   1235393 Dec 22 10:10 journal-sql-worker-entry.js
+drwxr-xr-x@   4 dragonfly  staff       128 Dec 22 10:10 native-chat-visuals
+drwxr-xr-x@   6 dragonfly  staff       192 Dec 22 10:10 node_modules
+-rw-r--r--@   1 dragonfly  staff    141311 Dec 22 10:10 orchestration-reader-entry.js
+drwxr-xr-x@   5 dragonfly  staff       160 Dec 22 10:10 out
+-rw-r--r--@   1 dragonfly  staff     50033 Dec 22 10:10 parcel-watcher-process-entry.js
+-rw-r--r--@   1 dragonfly  staff     42274 Dec 22 10:10 port-scan-command-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff     30121 Dec 22 10:10 profile-state-backup-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff    140665 Dec 22 10:10 profile-state-writer-worker-entry.js
+drwxr-xr-x@   3 dragonfly  staff        96 Dec 22 10:10 ripgrep
+-rw-r--r--@   1 dragonfly  staff    516968 Dec 22 10:10 runtime-environment-store-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff    890585 Dec 22 10:10 session-scanner-service-entry.js
+-rw-r--r--@   1 dragonfly  staff     48955 Dec 22 10:10 session-search-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff     13171 Dec 22 10:10 stt-worker.js
+drwxr-xr-x@   5 dragonfly  staff       160 Dec 22 10:10 targets
+-rw-r--r--@   1 dragonfly  staff  19897406 Dec 22 10:10 tavrod-server.js
+-rw-r--r--@   1 dragonfly  staff     52683 Dec 22 10:10 tavrod-template.json
+-rw-r--r--@   1 dragonfly  staff     40026 Dec 22 10:10 tavrod.js
+-rw-r--r--@   1 dragonfly  staff    685912 Dec 22 10:10 usage-scan-worker-entry.js
+-rw-r--r--@   1 dragonfly  staff     39422 Dec 22 10:10 worker-thread-child-process-entry.js
+=== mysql2 / pg ===
+mysql2: false pg: true
+=== app.asar sha256 ===
+14fdb9112f8e42f0eb7fe64fe207de1308e9644c808505e9a96081748608b454  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

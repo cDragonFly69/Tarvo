@@ -1,0 +1,37 @@
+file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2745
+		validateTags(runner.config, suiteTags);
+		                    ^
+
+TypeError: Cannot read properties of undefined (reading 'config')
+    at initSuite (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2745:23)
+    at createSuiteCollector (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2626:2)
+    at Object.suiteFn (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2826:10)
+    at chain (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1870:14)
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/scripts/install-macos-app-safely.test.mjs:11:1
+
+Node.js v26.12.1
+✖ scripts/install-macos-app-safely.test.mjs (96.884583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.376792
+
+✖ failing tests:
+
+test at scripts/install-macos-app-safely.test.mjs:1:1
+✖ scripts/install-macos-app-safely.test.mjs (96.884583ms)
+  'test failed'
+{"status":"staged-awaiting-exit","source":"dist/mac-arm64/Tavro.app","stagingDir":"/Users/dragonfly/Applications/Tavro-Staging.app","message":"已暂存，等待退出后原子切换"}
+staging_codesign=0
+staging_asar_sha=14fdb9112f8e42f0eb7fe64fe207de1308e9644c808505e9a96081748608b454
+profile=/tmp/tavro-wave24-profile.XEYxRa
+isolated_pid=55646
+alive_after_10s=1
+isolated_term_timeout=0
+daemon_pids_term=55788 
+profile_removed=1
+main_after=22588 
