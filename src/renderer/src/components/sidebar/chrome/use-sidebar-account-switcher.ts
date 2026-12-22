@@ -28,8 +28,46 @@ import {
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
 import { useTranslate } from '@/i18n/use-translate'
 import { filterProvidersWithAddedAccounts } from './sidebar-account-presence'
+import { selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
 
 const EMPTY_PROVIDERS: readonly ProviderRateLimits[] = []
+
+const AGENT_TO_QUOTA_PROVIDER: Record<string, ProviderRateLimits['provider']> = {
+  codex: 'codex',
+  claude: 'claude',
+  antigravity: 'antigravity',
+  opencode: 'opencode-go',
+  'opencode-go': 'opencode-go',
+  kimi: 'kimi',
+  minimax: 'minimax',
+  grok: 'grok',
+  cursor: 'cursor',
+  zcode: 'zcode',
+  muse: 'muse'
+}
+
+function resolveTightestProvider(
+  providers: readonly ProviderRateLimits[],
+  accountsByProvider: Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>>
+): ProviderRateLimits['provider'] | undefined {
+  let bestProvider: ProviderRateLimits['provider'] | undefined
+  let lowestRemaining = Infinity
+  for (const item of providers) {
+    const activeAccount =
+      accountsByProvider[item.provider]?.find((entry) => entry.isActive) ??
+      accountsByProvider[item.provider]?.[0]
+    const bars = selectSidebarQuotaBars(activeAccount?.rateLimits ?? item)
+    if (bars.length === 0) {
+      continue
+    }
+    const minRemaining = Math.min(...bars.map((bar) => bar.remainingPercent))
+    if (minRemaining < lowestRemaining) {
+      lowestRemaining = minRemaining
+      bestProvider = item.provider
+    }
+  }
+  return bestProvider
+}
 
 export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   const t = useTranslate()
@@ -45,7 +83,11 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
   const [switchingProvider, setSwitchingProvider] = useState<ProviderRateLimits['provider'] | null>(
     null
   )
-  const { activeSessionId, accounts: sessionActiveAccounts } = useActiveSessionQuotaAccounts()
+  const {
+    activeSessionId,
+    activeAgent,
+    accounts: sessionActiveAccounts
+  } = useActiveSessionQuotaAccounts()
 
   const allProviders = controller?.accountProviders ?? EMPTY_PROVIDERS
   const hasAntigravitySnapshot = allProviders.some((item) => item.provider === 'antigravity')
@@ -196,13 +238,21 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
         systemDefaultEmails: systemEmails.emails
       })
     : {}
-  const sessionProvider = providers.find(
+  const routedSessionProvider = providers.find(
     ({ provider }) =>
       (provider === 'codex' || provider === 'claude' || provider === 'antigravity') &&
       sessionActiveAccounts[provider]
   )?.provider
+  const mappedAgentProvider = activeAgent ? AGENT_TO_QUOTA_PROVIDER[activeAgent] : undefined
+  const agentSessionProvider = mappedAgentProvider
+    ? providers.find(({ provider }) => provider === mappedAgentProvider)?.provider
+    : undefined
+  const sessionProvider = routedSessionProvider ?? agentSessionProvider
   const activeProvider: ProviderRateLimits['provider'] =
-    sessionProvider ?? (hasAntigravity ? 'antigravity' : (providers[0]?.provider ?? 'codex'))
+    sessionProvider ??
+    resolveTightestProvider(providers, accountsByProvider) ??
+    providers[0]?.provider ??
+    'codex'
   const activeProviderRateLimits =
     providers.find((p) => p.provider === activeProvider) ?? providers[0] ?? fallbackRateLimits
   const providerAccounts = accountsByProvider[activeProvider]

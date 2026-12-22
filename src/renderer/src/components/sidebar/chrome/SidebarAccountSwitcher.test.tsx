@@ -588,4 +588,109 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(card.textContent).toContain('55%')
     expect(card.textContent).toContain('80%')
   })
+
+  it('displays all logged-in providers simultaneously in L1 summary card (hover and pinned) and shows +N badge on L0 pill', () => {
+    vi.useFakeTimers()
+    const codex = codexReading(82, 40)
+    const antigravity: ProviderRateLimits = {
+      provider: 'antigravity',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      buckets: [
+        {
+          name: 'Gemini 3 Pro 5h',
+          usedPercent: 10,
+          windowMinutes: 300,
+          resetsAt: 1_700_003_600_000,
+          resetDescription: null
+        }
+      ],
+      updatedAt: 1,
+      error: null
+    }
+    const claude: ProviderRateLimits = {
+      provider: 'claude',
+      status: 'ok',
+      session: quotaWindow(35, 300),
+      weekly: quotaWindow(50, 10_080),
+      updatedAt: 1,
+      error: null
+    }
+    const codexAcct = {
+      id: 'codex-1',
+      label: 'codex@example.com',
+      isActive: true,
+      canSwitch: true,
+      rateLimits: codex
+    }
+    const agyAcct = {
+      id: 'agy-1',
+      label: 'agy@example.com',
+      isActive: true,
+      canSwitch: true,
+      rateLimits: antigravity
+    }
+    const claudeAcct = {
+      id: 'claude-1',
+      label: 'claude@example.com',
+      isActive: true,
+      canSwitch: true,
+      rateLimits: claude
+    }
+    mockState.current = {
+      ...baseState(),
+      hasAccounts: true,
+      providers: [codex, antigravity, claude],
+      activeProvider: 'codex',
+      accountsByProvider: {
+        codex: [codexAcct],
+        antigravity: [agyAcct],
+        claude: [claudeAcct]
+      },
+      currentAccount: codexAcct
+    }
+
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarToolbar />
+      </TooltipProvider>
+    )
+    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
+    const settingsBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sidebar-settings-button]'
+    )!
+    expect(trigger.className).toContain('shrink-0')
+    expect(settingsBtn.className).toContain('shrink-0')
+    expect(trigger.querySelector('[data-sidebar-quota-provider-count]')?.textContent).toBe('+2')
+    expect(trigger.textContent).toContain('18%')
+    expect(trigger.title).toContain('Antigravity')
+    expect(trigger.title).toContain('Claude')
+
+    fireEvent.mouseEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
+    })
+
+    const card = document.querySelector('[data-sidebar-quota-summary-card]')!
+    expect(card.querySelector('[data-sidebar-quota-provider="codex"]')?.textContent).toContain(
+      'codex@example.com'
+    )
+    expect(
+      card.querySelector('[data-sidebar-quota-provider="antigravity"]')?.textContent
+    ).toContain('agy@example.com')
+    expect(card.querySelector('[data-sidebar-quota-provider="claude"]')?.textContent).toContain(
+      'claude@example.com'
+    )
+    expect(card.querySelector('[data-sidebar-quota-summary-switch]')?.textContent).toContain('(3)')
+
+    // Pinning also keeps all providers visible inline.
+    fireEvent.click(card.querySelector<HTMLButtonElement>('[data-sidebar-quota-pin-button]')!)
+    const pinnedCard = container.querySelector(
+      '[data-sidebar-pinned-quota-slot] [data-sidebar-quota-summary-card]'
+    )!
+    expect(pinnedCard.querySelector('[data-sidebar-quota-provider="codex"]')).not.toBeNull()
+    expect(pinnedCard.querySelector('[data-sidebar-quota-provider="antigravity"]')).not.toBeNull()
+    expect(pinnedCard.querySelector('[data-sidebar-quota-provider="claude"]')).not.toBeNull()
+  })
 })
