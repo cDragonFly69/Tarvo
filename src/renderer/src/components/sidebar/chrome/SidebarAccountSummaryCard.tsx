@@ -94,10 +94,56 @@ function summaryPercentClass(percent: number | null): string {
   return 'text-worktree-sidebar-foreground/75'
 }
 
+function buildSummaryBars(limits: ProviderRateLimits, t: Translate): readonly SummaryBarItem[] {
+  if (limits.buckets && limits.buckets.length > 0) {
+    return buildFlatQuotaMetrics(limits, t, 4).map((metric) => {
+      const pct =
+        metric.remainingPercent === null
+          ? null
+          : Math.max(0, Math.min(100, Math.round(metric.remainingPercent)))
+      return {
+        key: metric.key,
+        label: metric.label,
+        rawLabel: metric.rawLabel,
+        remainingPercent: pct,
+        resetsAt: metric.resetsAt ?? null,
+        isShortWindow: metric.windowMinutes > 0 && metric.windowMinutes <= 1440,
+        status: classifyRemainingQuota(pct)
+      }
+    })
+  }
+  const barLabels: Record<SidebarQuotaBarWindow, string> = {
+    short: t('sidebar.quotaCard.short', '5h limit'),
+    weekly: t('sidebar.quotaCard.weekly', 'Weekly limit'),
+    monthly: t('sidebar.quotaCard.monthly', 'Monthly limit')
+  }
+  return selectSidebarQuotaBars(limits).map((bar) => ({
+    key: bar.window,
+    label: barLabels[bar.window],
+    remainingPercent: bar.remainingPercent,
+    resetsAt: bar.resetsAt ?? null,
+    isShortWindow: bar.window === 'short',
+    status: bar.status
+  }))
+}
+
+type ProviderSummarySection = {
+  provider: ProviderRateLimits['provider']
+  providerName: string
+  accountName: string
+  plan: string | null
+  avatarUrl: string | null | undefined
+  bars: readonly SummaryBarItem[]
+}
+
 type SidebarAccountSummaryCardProps = {
   variant: 'popover' | 'pinned'
   activeProvider: ProviderRateLimits['provider']
   currentAccount: ProviderQuotaAccountEntry
+  providers?: readonly ProviderRateLimits[]
+  accountsByProvider?: Partial<
+    Record<ProviderRateLimits['provider'], readonly ProviderQuotaAccountEntry[]>
+  >
   avatarUrl?: string | null
   totalAccounts: number
   now: number
@@ -110,6 +156,8 @@ export function SidebarAccountSummaryCard({
   variant,
   activeProvider,
   currentAccount,
+  providers,
+  accountsByProvider,
   avatarUrl,
   totalAccounts,
   now,
@@ -119,52 +167,51 @@ export function SidebarAccountSummaryCard({
 }: SidebarAccountSummaryCardProps): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const providerName = getProviderDisplayName(activeProvider)
-  const fullAccountLabel = currentAccount.label || providerName
-  const { email } = splitAccountDisplay(fullAccountLabel)
-  const accountName = email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)
-  const plan = formatPlanLabel(
-    currentAccount.planType || currentAccount.rateLimits.planType,
-    activeProvider
-  )
   const pinLabel = isPinned
     ? t('sidebar.quotaCard.unpin', 'Unpin')
     : t('sidebar.quotaCard.pin', 'Pin to bottom-left')
   const switchLabel = t('sidebar.accountSwitcher.title', 'Switch Account')
 
-  const bars = useMemo<readonly SummaryBarItem[]>(() => {
-    const limits = currentAccount.rateLimits
-    if (limits.buckets && limits.buckets.length > 0) {
-      return buildFlatQuotaMetrics(limits, t, 4).map((metric) => {
-        const pct =
-          metric.remainingPercent === null
-            ? null
-            : Math.max(0, Math.min(100, Math.round(metric.remainingPercent)))
-        return {
-          key: metric.key,
-          label: metric.label,
-          rawLabel: metric.rawLabel,
-          remainingPercent: pct,
-          resetsAt: metric.resetsAt ?? null,
-          isShortWindow: metric.windowMinutes > 0 && metric.windowMinutes <= 1440,
-          status: classifyRemainingQuota(pct)
-        }
-      })
-    }
-    const barLabels: Record<SidebarQuotaBarWindow, string> = {
-      short: t('sidebar.quotaCard.short', '5h limit'),
-      weekly: t('sidebar.quotaCard.weekly', 'Weekly limit'),
-      monthly: t('sidebar.quotaCard.monthly', 'Monthly limit')
-    }
-    return selectSidebarQuotaBars(limits).map((bar) => ({
-      key: bar.window,
-      label: barLabels[bar.window],
-      remainingPercent: bar.remainingPercent,
-      resetsAt: bar.resetsAt ?? null,
-      isShortWindow: bar.window === 'short',
-      status: bar.status
-    }))
-  }, [currentAccount.rateLimits, t])
+  const providerSummaries = useMemo<readonly ProviderSummarySection[]>(() => {
+    const orderedProviders =
+      providers && providers.length > 0
+        ? [
+            ...providers.filter((item) => item.provider === activeProvider),
+            ...providers.filter((item) => item.provider !== activeProvider)
+          ]
+        : [currentAccount.rateLimits]
+
+    return orderedProviders.map((item) => {
+      const provider = item.provider
+      const providerName = getProviderDisplayName(provider)
+      const list = accountsByProvider?.[provider]
+      const account =
+        provider === activeProvider
+          ? currentAccount
+          : (list?.find((entry) => entry.isActive) ??
+            list?.[0] ?? {
+              id: provider,
+              label: providerName,
+              isActive: true,
+              rateLimits: item
+            })
+      const fullAccountLabel = account.label || providerName
+      const { email } = splitAccountDisplay(fullAccountLabel)
+      const accountName = email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)
+      const plan = formatPlanLabel(account.planType || account.rateLimits.planType, provider)
+      return {
+        provider,
+        providerName,
+        accountName,
+        plan: plan || null,
+        avatarUrl:
+          provider === activeProvider ? (avatarUrl ?? account.avatarUrl) : account.avatarUrl,
+        bars: buildSummaryBars(account.rateLimits, t)
+      }
+    })
+  }, [providers, activeProvider, currentAccount, accountsByProvider, avatarUrl, t])
+
+  const isMulti = providerSummaries.length > 1
 
   return (
     <div
@@ -178,123 +225,154 @@ export function SidebarAccountSummaryCard({
           : 'p-3'
       )}
     >
-      <div className="flex w-full min-w-0 items-center gap-1.5 text-xs leading-4 text-worktree-sidebar-foreground">
-        <ProviderIcon provider={activeProvider} size={activeProvider === 'codex' ? 16 : 15} />
-        <span className="shrink-0 font-semibold">{providerName}</span>
-        {plan && (
-          <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">· {plan}</span>
+      <div
+        className={cn(
+          'flex min-w-0 flex-col',
+          isMulti ? 'max-h-[min(55vh,380px)] gap-2 overflow-y-auto scrollbar-sleek' : 'gap-2'
         )}
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                data-sidebar-quota-pin-button=""
-                aria-label={pinLabel}
-                aria-pressed={isPinned}
-                title={pinLabel}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onTogglePin()
-                }}
-                className={cn(
-                  'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  isPinned && 'bg-accent/80 text-foreground'
-                )}
-              >
-                {isPinned ? (
-                  <PinOff className="size-3.5" aria-hidden />
-                ) : (
-                  <Pin className="size-3.5" aria-hidden />
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {pinLabel}
-            </TooltipContent>
-          </Tooltip>
-          <ChevronRight
-            aria-hidden
-            className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
-          />
-        </div>
-      </div>
-
-      {accountName && (
-        <div className="flex w-full min-w-0 items-center gap-1.5 text-xs">
-          <TavroProfileAvatar
-            name={accountName}
-            avatarUrl={avatarUrl}
-            className="size-[16px] text-3xs"
-          />
-          <span
-            data-sidebar-account-name=""
-            className="min-w-0 truncate text-worktree-sidebar-foreground/70"
-            title={accountName}
+      >
+        {providerSummaries.map((section, index) => (
+          <div
+            key={section.provider}
+            data-sidebar-quota-provider={section.provider}
+            className={cn(
+              'flex min-w-0 flex-col',
+              isMulti ? 'gap-1.5' : 'gap-2',
+              index > 0 && 'border-t border-border/50 pt-2'
+            )}
           >
-            {accountName}
-          </span>
-        </div>
-      )}
-
-      {bars.length > 0 && (
-        <div data-sidebar-quota-bars="" className="flex min-w-0 flex-col gap-1.5">
-          {bars.map((bar) => {
-            const reset = formatResetCaption(bar.resetsAt, bar.isShortWindow, now, locale, t)
-            const width =
-              bar.status === 'exhausted' || bar.remainingPercent === null ? 0 : bar.remainingPercent
-            return (
-              <div
-                key={bar.key}
-                data-sidebar-quota-bar={bar.key}
-                data-sidebar-quota-tone={bar.status}
-                className="flex min-w-0 flex-col gap-1 text-xs leading-4"
-              >
-                <div className="flex items-center gap-1.5 tabular-nums">
-                  <span
-                    data-sidebar-quota-label=""
-                    className="min-w-0 truncate text-worktree-sidebar-foreground/85"
-                    title={bar.rawLabel ?? bar.label}
-                  >
-                    {bar.label}
-                  </span>
-                  {reset && (
-                    <span
-                      data-sidebar-quota-reset=""
-                      className="min-w-0 truncate text-[11px] text-worktree-sidebar-foreground/60"
-                      title={reset.countdown}
-                    >
-                      {reset.label}
-                    </span>
-                  )}
-                  <span
-                    data-sidebar-quota-percent=""
-                    className={cn('ml-auto shrink-0', summaryPercentClass(bar.remainingPercent))}
-                  >
-                    {bar.remainingPercent !== null ? `${bar.remainingPercent}%` : '—'}
-                  </span>
-                </div>
-                <div
-                  data-sidebar-quota-track=""
-                  className={cn(
-                    'h-1 w-full overflow-hidden rounded-full',
-                    summaryTrackClass(bar.status)
-                  )}
-                >
-                  <div
-                    data-sidebar-quota-fill=""
-                    className={cn(
-                      'h-full rounded-full transition-[width] duration-300 ease-out',
-                      summaryFillClass(bar.remainingPercent)
-                    )}
-                    style={{ width: `${width}%` }}
+            <div className="flex w-full min-w-0 items-center gap-1.5 text-xs leading-4 text-worktree-sidebar-foreground">
+              <ProviderIcon
+                provider={section.provider}
+                size={section.provider === 'codex' ? 16 : 15}
+              />
+              <span className="shrink-0 font-semibold">{section.providerName}</span>
+              {section.plan && (
+                <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">
+                  · {section.plan}
+                </span>
+              )}
+              {index === 0 && (
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        data-sidebar-quota-pin-button=""
+                        aria-label={pinLabel}
+                        aria-pressed={isPinned}
+                        title={pinLabel}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onTogglePin()
+                        }}
+                        className={cn(
+                          'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          isPinned && 'bg-accent/80 text-foreground'
+                        )}
+                      >
+                        {isPinned ? (
+                          <PinOff className="size-3.5" aria-hidden />
+                        ) : (
+                          <Pin className="size-3.5" aria-hidden />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={4}>
+                      {pinLabel}
+                    </TooltipContent>
+                  </Tooltip>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
                   />
                 </div>
+              )}
+            </div>
+
+            {section.accountName && (
+              <div className="flex w-full min-w-0 items-center gap-1.5 text-xs">
+                <TavroProfileAvatar
+                  name={section.accountName}
+                  avatarUrl={section.avatarUrl}
+                  className="size-[16px] text-3xs"
+                />
+                <span
+                  data-sidebar-account-name=""
+                  className="min-w-0 truncate text-worktree-sidebar-foreground/70"
+                  title={section.accountName}
+                >
+                  {section.accountName}
+                </span>
               </div>
-            )
-          })}
-        </div>
-      )}
+            )}
+
+            {section.bars.length > 0 && (
+              <div data-sidebar-quota-bars="" className="flex min-w-0 flex-col gap-1.5">
+                {section.bars.map((bar) => {
+                  const reset = formatResetCaption(bar.resetsAt, bar.isShortWindow, now, locale, t)
+                  const width =
+                    bar.status === 'exhausted' || bar.remainingPercent === null
+                      ? 0
+                      : bar.remainingPercent
+                  return (
+                    <div
+                      key={bar.key}
+                      data-sidebar-quota-bar={bar.key}
+                      data-sidebar-quota-tone={bar.status}
+                      className="flex min-w-0 flex-col gap-1 text-xs leading-4"
+                    >
+                      <div className="flex items-center gap-1.5 tabular-nums">
+                        <span
+                          data-sidebar-quota-label=""
+                          className="min-w-0 truncate text-worktree-sidebar-foreground/85"
+                          title={bar.rawLabel ?? bar.label}
+                        >
+                          {bar.label}
+                        </span>
+                        {reset && (
+                          <span
+                            data-sidebar-quota-reset=""
+                            className="min-w-0 truncate text-[11px] text-worktree-sidebar-foreground/60"
+                            title={reset.countdown}
+                          >
+                            {reset.label}
+                          </span>
+                        )}
+                        <span
+                          data-sidebar-quota-percent=""
+                          className={cn(
+                            'ml-auto shrink-0',
+                            summaryPercentClass(bar.remainingPercent)
+                          )}
+                        >
+                          {bar.remainingPercent !== null ? `${bar.remainingPercent}%` : '—'}
+                        </span>
+                      </div>
+                      <div
+                        data-sidebar-quota-track=""
+                        className={cn(
+                          'h-1 w-full overflow-hidden rounded-full',
+                          summaryTrackClass(bar.status)
+                        )}
+                      >
+                        <div
+                          data-sidebar-quota-fill=""
+                          className={cn(
+                            'h-full rounded-full transition-[width] duration-300 ease-out',
+                            summaryFillClass(bar.remainingPercent)
+                          )}
+                          style={{ width: `${width}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
 
       <div className="flex items-center justify-between border-t border-border/55 pt-1.5">
         <button

@@ -66,18 +66,20 @@ function withPendingQuotaMatch(
 /** Tracks the account bound to the currently focused agent-session tab in this window. */
 export function useActiveSessionQuotaAccounts(): {
   activeSessionId: string | null
+  activeAgent: string | null
   accounts: ActiveSessionQuotaAccounts
 } {
   const activeSessionId = useAppStore(
     (state) => selectActiveAgentSessionTarget(state)?.sessionId ?? null
   )
+  const activeAgent = useAppStore((state) => selectActiveAgentSessionTarget(state)?.agent ?? null)
 
   const [accounts, setAccounts] = useState<ActiveSessionQuotaAccounts>({})
   const revision = useRef(0)
 
   useEffect(() => {
     const api = window.api?.ccSwitch
-    if (!activeSessionId || !api) {
+    if (!activeSessionId || typeof api?.selection !== 'function') {
       setAccounts({})
       return
     }
@@ -124,7 +126,7 @@ export function useActiveSessionQuotaAccounts(): {
     }
   }, [activeSessionId])
 
-  return { activeSessionId, accounts }
+  return { activeSessionId, activeAgent, accounts }
 }
 
 export function useSystemDefaultQuotaEmails(

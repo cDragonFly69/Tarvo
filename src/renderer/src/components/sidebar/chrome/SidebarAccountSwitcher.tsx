@@ -186,12 +186,24 @@ function SidebarAccountSwitcherInner({
     weekly: t('sidebar.quotaCard.weekly', 'Weekly limit'),
     monthly: t('sidebar.quotaCard.monthly', 'Monthly limit')
   }
+  const otherProviderSummaries = providers
+    .filter((item) => item.provider !== activeProvider)
+    .map((item) => {
+      const name = getProviderDisplayName(item.provider)
+      const acct =
+        accountsByProvider[item.provider]?.find((entry) => entry.isActive) ??
+        accountsByProvider[item.provider]?.[0]
+      const bars = selectSidebarQuotaBars(acct?.rateLimits ?? item)
+      const pct = bars.length ? Math.min(...bars.map((bar) => bar.remainingPercent)) : null
+      return pct !== null ? `${name}: ${pct}%` : name
+    })
   const title = [
     fullAccountLabel === providerName ? providerName : `${providerName} · ${fullAccountLabel}`,
     ...quotaBars.map((bar) => {
       const reset = resetTitle(bar, now, locale, t)
       return `${barLabels[bar.window]}: ${bar.remainingPercent}%${reset ? ` · ${reset}` : ''}`
-    })
+    }),
+    ...otherProviderSummaries
   ].join('\n')
 
   const closePopover = (): void => {
@@ -299,6 +311,8 @@ function SidebarAccountSwitcherInner({
         variant="pinned"
         activeProvider={activeProvider}
         currentAccount={currentAccount}
+        providers={providers}
+        accountsByProvider={accountsByProvider}
         avatarUrl={avatarUrl}
         totalAccounts={totalAccounts}
         now={now}
@@ -349,6 +363,14 @@ function SidebarAccountSwitcherInner({
                 </span>
               </>
             )}
+            {providers.length > 1 && (
+              <span
+                data-sidebar-quota-provider-count=""
+                className="text-[10px] font-medium leading-none text-muted-foreground tabular-nums"
+              >
+                +{providers.length - 1}
+              </span>
+            )}
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -378,6 +400,8 @@ function SidebarAccountSwitcherInner({
               variant="popover"
               activeProvider={activeProvider}
               currentAccount={currentAccount}
+              providers={providers}
+              accountsByProvider={accountsByProvider}
               avatarUrl={avatarUrl}
               totalAccounts={totalAccounts}
               now={now}

@@ -1392,3 +1392,19 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复方案**：`scripts/install-macos-app-safely.mjs` 检测 Tavro 主进程，运行中复制到独立暂存包，退出后以同卷 rename 原子替换；非运行态直接复制到同目录临时包再 rename。打包主进程异步记录 inode、mtime 和大小，在焦点恢复及模块加载故障时异步核对并通知工作台；横幅提供重启和关闭操作。
 - **回归测试**：安全安装脚本测试覆盖运行中识别与暂存计划、非运行态替换调用、缺失暂存包拒绝；主进程测试覆盖文件指纹变化与损坏模块错误识别；工作台覆盖依赖 `workbench-render-smoke.test.tsx`。
 - **重构注意事项**：检测必须只在打包态运行且使用异步文件 I/O；子进程错误只触发检查，不能仅凭一次错误就提示升级；原子切换必须先保留旧包并在替换失败时恢复，不能先删除目标。横幅订阅使用稳定回调，无 Zustand 派生 selector 或动效。
+
+### BUG-069：左下角额度微胶囊与速览卡只显示 Antigravity、不显示其他供应商额度
+
+- **状态**：已修复并验证
+- **分类**：侧边栏额度微胶囊 / 速览卡 / 多供应商账号联动
+- **现象**：用户同时登录 Codex、Antigravity、Claude 等多个供应商账号时，左侧底部微胶囊与悬停/固定 L1 速览卡仅显示 Antigravity 额度，其他供应商额度不可见。
+- **根因**：
+  1. `use-sidebar-account-switcher.ts` 中 `sessionProvider` 仅从 `ccSwitch.selection` 推导且未读取当前会话的 `agentSessionAgent`；当无活动会话或原生会话无 ccSwitch 路由时，回退逻辑写死 `hasAntigravity ? 'antigravity' : ...`，导致只要登录了 Antigravity 就强制选中它。
+  2. `SidebarAccountSummaryCard.tsx` 仅接收单个 `activeProvider` 与 `currentAccount` 属性，未接收 `providers` 与 `accountsByProvider`，导致 L1 悬停/固定速览卡只能渲染单一供应商，其余已登录供应商完全被隐藏。
+- **修复方案**：
+  - `src/renderer/src/components/status-bar/usage/use-active-session-quota-accounts.ts`：额外返回当前焦点会话原始 `activeAgent`（经原始值 selector 读取 `selectActiveAgentSessionTarget(state)?.agent ?? null`，无派生引用）。
+  - `src/renderer/src/components/sidebar/chrome/use-sidebar-account-switcher.ts`：移除 `hasAntigravity` 硬编码回退；优先匹配 `ccSwitch` 路由与焦点会话 `activeAgent` 对应的供应商，无绑定会话时改按 `resolveTightestProvider` 选取所有已登录供应商中剩余额度最紧的供应商。
+  - `src/renderer/src/components/sidebar/chrome/SidebarAccountSummaryCard.tsx`：支持传入 `providers` 与 `accountsByProvider`，L1 悬停与固定速览卡同时渲染全部已登录且有活跃账号的供应商（焦点供应商置顶，其余紧随其后并带独立图标、账号邮箱与限额进度条）。
+  - `src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.tsx`：向 L1 传递全部 `providers` 与 `accountsByProvider`；多供应商时 L0 微胶囊保留 24px 紧凑宽度并显示 `+{N}` 轻量指示，原生 `title` 悬浮提示汇总所有供应商剩余额度。
+- **回归测试**：更新 `SidebarAccountSwitcher.test.tsx` 与 `sidebar-account-system-default.test.tsx`，覆盖同时登录 Codex + Antigravity + Claude 时无会话取最紧额度、切换不同引擎会话联动对应供应商、L1 悬停与固定速览卡同时展示全部供应商、以及单供应商与窄栏不挤压齿轮零回归。
+- **重构注意事项**：禁止在 `use-sidebar-account-switcher.ts` 恢复对任意单一供应商的硬编码回退；`useActiveSessionQuotaAccounts` 新增的 `activeAgent` selector 必须保持返回原始 `string | null`，禁止返回新建对象或数组引用以免触发 React #185；L1 速览卡在多供应商时需保留可滚动上限与既有三层单状态机属性。
