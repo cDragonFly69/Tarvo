@@ -149,7 +149,8 @@ describe('NativeChatProviderFailureRow', () => {
     expect(screen.getByText('Codex 额度不足，未能完成此次回复。')).toBeTruthy()
     expect(screen.getByText('剩余额度 ¥-0.0686 · 已自动重试 5 次')).toBeTruthy()
     expect(screen.getByRole('button', { name: '重试' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '切换账号 / 模型' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '切换账号' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '换模型' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '查看技术详情 (HTTP 403)' })).toBeTruthy()
   })
 
@@ -174,12 +175,37 @@ describe('NativeChatProviderFailureRow', () => {
     expect(copied).toContain('CF-Ray: 8f00-SJC')
   })
 
-  it('wires switch account/model and retry actions', () => {
-    const { retry, switchAccountOrModel } = renderFailure(quotaFailureBlock())
-    fireEvent.click(screen.getByRole('button', { name: '切换账号 / 模型' }))
+  it('opens quick-switch popover on accounts or models tab and wires retry', async () => {
+    const { retry } = renderFailure(quotaFailureBlock())
+    fireEvent.click(screen.getByRole('button', { name: '切换账号' }))
+    await waitFor(() => {
+      const accountsTab = screen.getByRole('tab', { name: '切换账号' })
+      expect(accountsTab.getAttribute('aria-selected')).toBe('true')
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    fireEvent.click(screen.getByRole('button', { name: '换模型' }))
+    await waitFor(() => {
+      const modelsTab = screen.getByRole('tab', { name: '换其他模型' })
+      expect(modelsTab.getAttribute('aria-selected')).toBe('true')
+    })
+
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
-    expect(switchAccountOrModel).toHaveBeenCalledTimes(1)
     expect(retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('wires legacy switchAccountOrModel for non-quota failures', () => {
+    const { switchAccountOrModel } = renderFailure({
+      type: 'text',
+      tone: 'error',
+      text: "Codex couldn't finish this response.",
+      failure: {
+        kind: 'providerResponseFailed',
+        detail: { audience: 'person', text: 'API Error: 401 token expired' }
+      }
+    })
+    fireEvent.click(screen.getByRole('button', { name: '切换账号 / 模型' }))
+    expect(switchAccountOrModel).toHaveBeenCalledTimes(1)
   })
 
   it.each([

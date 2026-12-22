@@ -13,6 +13,8 @@ import {
   parseNativeChatProviderFailure,
   type NativeChatProviderFailureParse
 } from './native-chat-provider-failure-view'
+import { NativeChatQuotaSwitchPopover } from './NativeChatQuotaSwitchPopover'
+import type { QuotaSwitchTab } from './quota-switch-model'
 
 function failureTitle(
   t: Translate,
@@ -148,6 +150,8 @@ export function NativeChatProviderFailureRow({
   const usageActions = useNativeChatUsageLimitActions()
   const [detailsShown, setDetailsShown] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [quotaPopoverOpen, setQuotaPopoverOpen] = useState(false)
+  const [quotaPopoverTab, setQuotaPopoverTab] = useState<QuotaSwitchTab>('accounts')
   const detailsId = useId()
   const parsed = parseNativeChatProviderFailure({
     detail: agentSessionFailureDetailText(failure),
@@ -175,8 +179,32 @@ export function NativeChatProviderFailureRow({
 
   const switchAction = failureActions.switchAccountOrModel ?? usageActions?.switchModel
   const retryAction = failureActions.retry
+  const isQuotaFailure = parsed.kind === 'quota' || parsed.kind === 'rate-limit'
   const actions: RowAction[] = []
-  if (!resolved && switchAction) {
+  if (!resolved && isQuotaFailure) {
+    actions.push(
+      {
+        key: 'switch-account',
+        className:
+          'rounded-sm text-chat-file-link transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        label: t('components.native-chat.providerFailure.switchAccount', 'Switch account'),
+        onClick: () => {
+          setQuotaPopoverTab('accounts')
+          setQuotaPopoverOpen(true)
+        }
+      },
+      {
+        key: 'switch-model',
+        className:
+          'rounded-sm text-chat-file-link transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        label: t('components.native-chat.providerFailure.switchModel', 'Switch model'),
+        onClick: () => {
+          setQuotaPopoverTab('models')
+          setQuotaPopoverOpen(true)
+        }
+      }
+    )
+  } else if (!resolved && switchAction) {
     actions.push({
       key: 'switch',
       className:
@@ -277,6 +305,16 @@ export function NativeChatProviderFailureRow({
               {detailsLabel}
             </button>
           </div>
+          {!resolved && isQuotaFailure ? (
+            <NativeChatQuotaSwitchPopover
+              open={quotaPopoverOpen}
+              onOpenChange={setQuotaPopoverOpen}
+              activeTab={quotaPopoverTab}
+              onTabChange={setQuotaPopoverTab}
+              anchor={<span className="block h-0 w-0" aria-hidden="true" />}
+              onRetry={retryAction}
+            />
+          ) : null}
           {detailsShown ? (
             <div
               id={detailsId}
