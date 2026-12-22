@@ -1,5 +1,6 @@
 import { RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ModelPricingDialogTrigger } from '../model-pricing/ModelPricingDialogTrigger'
 import {
   Select,
   SelectContent,
@@ -173,6 +174,7 @@ export function T3UsageModalHeader({
           {refreshButton}
         </div>
       </div>
+      <ModelPricingDialogTrigger />
       <Button
         type="button"
         variant="ghost"

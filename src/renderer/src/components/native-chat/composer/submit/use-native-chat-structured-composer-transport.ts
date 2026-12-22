@@ -228,6 +228,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       acceptsImages,
       contextUsage: controller.contextUsage,
       turnTelemetry: selectLatestTurnTelemetry(controller.journalItems),
+      journalItems: controller.journalItems,
       promptSuggestion: showsPromptSuggestions ? controller.promptSuggestion : null,
       worktreeId,
       onError,
