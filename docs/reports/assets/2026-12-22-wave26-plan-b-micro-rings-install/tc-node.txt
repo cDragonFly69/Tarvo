@@ -1,0 +1,8 @@
+.                                        |  WARN  Unsupported engine: wanted: {"node":"24"} (current: {"node":"v26.12.1","pnpm":"10.33.0"})
+native/windows-notifications             |  WARN  Unsupported platform: wanted: {"cpu":["any"],"os":["win32"],"libc":["any"]} (current: {"os":"darwin","cpu":"arm64","libc":"unknown"})
+native/windows-registry                  |  WARN  Unsupported platform: wanted: {"cpu":["any"],"os":["win32"],"libc":["any"]} (current: {"os":"darwin","cpu":"arm64","libc":"unknown"})
+native/windows-security                  |  WARN  Unsupported platform: wanted: {"cpu":["any"],"os":["win32"],"libc":["any"]} (current: {"os":"darwin","cpu":"arm64","libc":"unknown"})
+
+> @tavro/process-host@0.0.0 build /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/packages/process-host
+> tsx --conditions=tavro-source scripts/build-dist.mjs
+

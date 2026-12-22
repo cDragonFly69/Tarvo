@@ -1,0 +1,37 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+stderr | src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > picks the tightest-quota provider when no session is active, follows active session agent switches, and shows all providers in L1
+[active-workspace] none -> wt-1
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:21:11
+    at forEach (native)
+    at setState (/Users/dragonfly/Library/pnpm/store/v11/links/@/zustand/5.1.0/b3079eb1c80937fb1b1d9fb3db7794df0efc0162f8bf2e0b0ffe0a9227628330/node_modules/zustand/esm/vanilla.mjs:9:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:60:9
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/browser/hosts/browser-initialization-presentation-store.ts:23:10)
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/editor/buffers/editor-buffer-record-lifecycle.ts:198:10)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/agent-status/conversation/agent-conversation-retention.ts:40:11
+    at forward (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:157:11)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:162:11
+
+stderr | src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx > sidebar account card with signed-in system default accounts > picks the tightest-quota provider when no session is active, follows active session agent switches, and shows all providers in L1
+[active-workspace] wt-1 -> none
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:21:11
+    at forEach (native)
+    at setState (/Users/dragonfly/Library/pnpm/store/v11/links/@/zustand/5.1.0/b3079eb1c80937fb1b1d9fb3db7794df0efc0162f8bf2e0b0ffe0a9227628330/node_modules/zustand/esm/vanilla.mjs:9:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/status-transaction/status-transaction-boundary.ts:60:9
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/browser/hosts/browser-initialization-presentation-store.ts:23:10)
+    at wrapped (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/editor/buffers/editor-buffer-record-lifecycle.ts:198:10)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/agent-status/conversation/agent-conversation-retention.ts:31:11
+    at forward (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:155:11)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/diagnostics/store-identity-churn-probe.ts:162:11
+    at callAroundHooks (/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3637:9)
+
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx (5 tests) 74ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx (22 tests) 176ms
+ ✓ |bun| src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx (6 tests) 65ms
+
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  11:42:40
+   Duration  3.11s (transform 58%, import 32%, tests 6%, environment 3%, setup 1%)
+
