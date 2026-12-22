@@ -1,0 +1,31 @@
+=== codesign ===
+codesign=0
+Identifier=com.stablyai.tavro
+Format=app bundle with Mach-O thin (arm64)
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+=== arch ===
+Non-fat file: dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro is architecture: arm64
+Non-fat file: dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust is architecture: arm64
+Non-fat file: dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Electron Framework is architecture: arm64
+=== tavro-rust binary sha256 ===
+d087498e20bf76d53eea24465a134eaa7ff7cfbe71e53dcb5be4fe8326c4e7de  native/tavro-rust/.build/darwin-arm64/tavro-rust
+d42c61671fb0c0fa6bd07d1fa7f2266f1bf8646ccd0ffab744e71766081b992a  dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust
+=== rust capabilities ===
+{"name":"tavro-rust","version":"0.1.0","desktopReplacementComplete":false,"implemented":["usage.aggregate.codex","usage.parse.codex","usage.aggregate.opencode","usage.read.opencode-sqlite","usage.aggregate.muse","usage.parse.muse","usage.parse.claude","usage.project.claude-file","usage.rollups.claude","usage.read.antigravity-sqlite","usage.merge.antigravity-usage","usage.read.antigravity-journal","usage.parse.quota-responses","usage.aggregate.windows","usage.schedule.refresh","models.normalize-catalog","models.ccswitch-bridge","accounts.project.metadata","accounts.project.providers","provider.protocol.normalize-model","provider.protocol.normalize-params","provider.protocol.codec","stream.terminal.evaluate","usage.classify.errors","usage.sanitize.error-summary","history.pi-active-branch","history.codex-local-history","history.hermes-sqlite-history","history.opencode-sqlite","history.claude-transcript","history.omp-transcript","history.grok-transcript","history.antigravity-transcript","search.session-fts5","search.session-index-writer","search.session-index-compaction","history.session-journal-read","history.session-journal-write","session.domain-list","workspace.search-paths","workspace.list-files","workspace.search-text","workspace.list-markdown","workspace.catalog-ops","workspace.watcher-ops","workspace.file-watch","workspace.git-status-porcelain","workspace.git-diff-stamp","workspace.git-index-lock-wait","workspace.git-worktree-list","runtime.controlled-process","runtime.process-tree-probe","runtime.pty-scrollback","runtime.producer-pause","runtime.multiplex","runtime.daemon-lifecycle","runtime.terminal-daemon","runtime.admission","runtime.process-host","runtime.codex-startup","runtime.workspace-setup-policy","tools.policy-ops","tools.manifest-validation","tools.mcp-registry","tools.bot-projection","tools.automation-rules","tools.automation-execution","remote.execution-host-routing","remote.ssh-config","remote.ssh-include-expand","remote.ssh-identity-tokens","remote.ssh-host-keys","remote.ssh-posix-command-wrap","remote.ssh-reconnect-ladder","remote.ssh-reconnect-errors","remote.ssh-host-sleep-hold","remote.ssh-mux-scheduler","remote.ssh-remote-files","remote.ssh-terminal-args","remote.ssh-frame-protocol","remote.ssh-daemon-recovery","remote.mobile-e2ee-v2","remote.mobile-e2ee-auth","remote.mobile-pairing","remote.mobile-relay-protocol","remote.wsl-paths","desktop.window-bounds","desktop.updater-policy","desktop.updater-manifest","desktop.menu-rules","desktop.tray-state","desktop.notification-policy","desktop.windows-metadata","desktop.dpapi-metadata","desktop.browser-navigation","desktop.browser-snapshot","desktop.password-vault","desktop.code-workbench","desktop.updater-verify","desktop.startup-handshake","knowledge.search","knowledge.read","knowledge.save","knowledge.source","knowledge.revision","knowledge.import","mcp.stdio","memory.explicit-text-read","workspace.local-read"],"limits":["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only","desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript","Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured","MCP knowledge search covers the recent 60 cards","external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]}
+implemented: 109 unique: 109
+=== tavrod-template targets ===
+total 0
+drwxr-xr-x@  5 dragonfly  staff   160 Dec 20 16:41 .
+drwxr-xr-x@ 35 dragonfly  staff  1120 Dec 20 16:41 ..
+drwxr-xr-x@  7 dragonfly  staff   224 Dec 20 16:41 darwin-arm64
+drwxr-xr-x@  7 dragonfly  staff   224 Dec 20 16:41 linux-arm64-glibc
+drwxr-xr-x@  7 dragonfly  staff   224 Dec 20 16:41 linux-x64-glibc
+=== mysql2 / pg ===
+mysql2: true pg: true
+=== app.asar sha256 ===
+f7327e071fdfeac6e78dac0aaf6422f583242c6351dd768825356f117a3ac6e6  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+=== Info.plist version ===
+1.4.217-local.1797932095614.e770e407c784

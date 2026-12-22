@@ -1,0 +1,6 @@
+staged_codesign=0
+installed_codesign=0
+1.4.217-local.1797932095614.e770e407c784
+f7327e071fdfeac6e78dac0aaf6422f583242c6351dd768825356f117a3ac6e6  /Applications/Tavro.app/Contents/Resources/app.asar
+installed_tavro_rust_capabilities: 109 unique: 109
+alive_10s pid=38019 exited_gracefully profile=/tmp/tavro-wave32-profile.Z6mkfR

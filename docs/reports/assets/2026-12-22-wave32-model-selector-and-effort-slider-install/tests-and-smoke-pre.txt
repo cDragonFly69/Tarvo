@@ -1,0 +1,71 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node| src/renderer/src/components/ui/effort-slider.drag.test.tsx (1 test) 31ms
+ ✓ |node-shared| src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-set.test.ts (3 tests) 5ms
+stderr | src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.effective-route.test.tsx > NativeChatSessionOptionPopover effective provider model selection > allows selecting custom provider models while busy when the session runs on that effective provider
+Failed to refresh rate limits: TypeError: Cannot read properties of undefined (reading 'rateLimits')
+    at refreshRateLimits (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/store/slices/usage/rate-limits.ts:36:38)
+    at t1 (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/native-chat/session/options/controls/NativeChatProviderField.tsx:296:12)
+    at /Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:8685:25
+    at t2 (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/native-chat/session/options/controls/NativeChatProviderField.tsx:300:5)
+    at Object.react_stack_bottom_frame (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+    at recursivelyTraversePassiveMountEffects (/Users/dragonfly/Library/pnpm/store/v11/links/@/react-dom/19.2.9/928bfb0ddb610a2fdbda2fd0824be7c7a7029729d419410a6547e05482989903/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+
+ ✓ |node| src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.effective-route.test.tsx (2 tests) 94ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at Object.load (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:22)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:11)
+Failed to read bot activity: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:18)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:11)
+Failed to read bot items: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:19)
+Failed to read bot chats: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:18)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:190:11)
+
+ ✓ |node| src/renderer/src/app-shell/workbench-render-smoke.test.tsx (4 tests) 104ms
+
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+   Start at  17:33:12
+   Duration  13.92s (transform 78%, import 18%, environment 3%, tests 1%, setup 1%)
+
