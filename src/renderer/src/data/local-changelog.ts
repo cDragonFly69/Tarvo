@@ -25,6 +25,35 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-usage-accounting-and-context-opt',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复与性能优化。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复用量统计与费用偏高或显示异常的问题',
+            text: '修正部分服务商缓存命中与常规输入分别计数的统计口径，消除分叉会话重复累计和思考用量重复计算。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '性能优化',
+        entries: [
+          {
+            lead: '减少长对话每轮重复发送的系统提示开销',
+            text: '会话规则未变化时不再每轮重复附带，降低长对话输入 Token 消耗。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-local-translation-download-and-needs-you-bar',
     date: '2026-12-22',
     version: '1.4.217',
@@ -235,43 +264,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '修复重启后仍误报「应用文件已更新」提示',
             text: '解决了重新打开应用后顶部重启横幅误弹的问题，现在仅在实际发生应用文件更新时才提示。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-skills-usage-quota',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '全新防泄漏盾牌面板与隐私保护',
-            text: '输入框底部防泄漏盾牌全面覆盖全部主流模型引擎，支持实时查看出口地区与防泄漏体检、多代理节点管理与账号独立绑定、屏蔽个人桌面/历史等隐私目录并自动对齐出口时区，支持一键复制脱敏诊断报告。'
-          },
-          {
-            lead: 'Skill 使用统计与吃灰排查',
-            text: '用量统计弹窗新增「Skill 统计」页签，可按时间、引擎与触发方式查看调用趋势和排行，列出长期未使用的 Skill 并支持一键定位目录或导出数据。'
-          },
-          {
-            lead: '单会话用量与费用明细',
-            text: '点击聊天底栏用量指标可查看当前会话按模型拆分的 Token、缓存命中率、输出速率与估算费用，支持自定义模型单价。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复左侧额度只显示单一账号问题',
-            text: '左下角额度微胶囊现自动跟随当前会话供应商，悬停或固定速览卡时同时展示全部已登录供应商的活跃账号额度与重置时间。'
           }
         ]
       }
