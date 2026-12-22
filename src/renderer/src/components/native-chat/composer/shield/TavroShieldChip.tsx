@@ -16,9 +16,9 @@ type TavroShieldChipProps = {
 function chipLabel(tone: ShieldChipTone, t: ReturnType<typeof useTranslate>): string {
   switch (tone) {
     case 'protected':
-      return t('components.native-chat.composer.shield.chipProtected', 'Shield')
+      return t('components.native-chat.composer.shield.chipProtected', 'Protected')
     case 'stale':
-      return t('components.native-chat.composer.shield.chipStale', 'Check')
+      return t('components.native-chat.composer.shield.chipStale', 'Check needed')
     case 'blocked':
       return t('components.native-chat.composer.shield.chipBlocked', 'Blocked')
     case 'off':

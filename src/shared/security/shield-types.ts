@@ -35,7 +35,11 @@ export type ShieldSettings = {
   bindings: ShieldAccountBinding[]
 }
 
-export type ShieldVmRuntimeStatus = {
+type VmSummary = {
+  networkMode?: 'transparent-tun' | 'loopback-bridge'
+  identityHostname?: string
+}
+export type ShieldVmRuntimeStatus = VmSummary & {
   available: boolean
   backend: 'lima-vz' | 'orbstack' | 'container' | 'none'
   version: string | null
@@ -43,7 +47,7 @@ export type ShieldVmRuntimeStatus = {
   state: 'running' | 'stopped' | 'missing'
   installHint: string
 }
-export type ShieldHealthSnapshot = {
+export type ShieldHealthSnapshot = VmSummary & {
   vmRuntime: ShieldVmRuntimeStatus
   probedAt: number
   staleAfterMs: number

@@ -230,7 +230,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
     await screen.findByTestId('tavro-shield-popover')
 
-    // Tier switching including Phase 3 container notice
+    // Tier switching with mode description
     fireEvent.click(screen.getByTestId('shield-tier-container'))
     await waitFor(() =>
       expect(api.updateShieldSettings).toHaveBeenCalledWith({
@@ -238,7 +238,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         engine: 'antigravity'
       })
     )
-    expect(await screen.findByTestId('shield-phase3-note')).toBeTruthy()
+    expect((await screen.findByTestId('shield-mode-description')).textContent).toContain(
+      'separate environment'
+    )
 
     // Toggle switches
     fireEvent.click(screen.getByTestId('shield-switch-killswitch'))
@@ -345,6 +347,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       health: {
         vmRuntime: {
           available: true,
+          identityHostname: 'dev-abc123',
+          networkMode: 'transparent-tun' as const,
           backend: 'lima-vz' as const,
           version: '1.0.2',
           vmName: 'tavro-shield',
@@ -406,12 +410,14 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     render(<TavroShieldChip agent="claude" />)
     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
     await screen.findByTestId('shield-vm-runtime-ready')
-    expect(screen.getByTestId('shield-vm-runtime-ready').textContent).toContain('lima-vz v1.0.2')
+    expect(screen.getByTestId('shield-vm-runtime-ready').textContent).toContain(
+      'All traffic via proxy · dev-abc123'
+    )
 
     fireEvent.click(screen.getByTestId('shield-refresh-btn'))
     await screen.findByTestId('shield-vm-runtime-missing')
     expect(screen.getByTestId('shield-vm-runtime-missing').textContent).toContain(
-      'brew install lima'
+      'Start Docker or OrbStack'
     )
   })
 })

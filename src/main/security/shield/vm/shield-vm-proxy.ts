@@ -37,8 +37,14 @@ export function attachProxy(child: ChildProcessWithoutNullStreams, port: number)
   return new Promise<number>((resolve, reject) => {
     const sockets = new Map<number, Socket>()
     const lines = createInterface({ input: child.stdout })
+    const closed = () => fail(new Error('虚拟环境代理已关闭'))
     const fail = (error: Error) => {
       clearTimeout(timer)
+      child.off('error', fail)
+      child.off('close', closed)
+      child.stdin.off('error', fail)
+      child.stdin.off('drain', drain)
+      lines.removeAllListeners('line')
       reject(error)
       lines.close()
       for (const s of sockets.values()) {
@@ -51,7 +57,7 @@ export function attachProxy(child: ChildProcessWithoutNullStreams, port: number)
     child.on('error', fail)
     child.stdin.on('error', fail)
     child.stderr.resume()
-    child.once('close', () => fail(new Error('虚拟环境代理已关闭')))
+    child.once('close', closed)
     const send = (id: number, data: string | null) => {
       if (!child.stdin.write(`${JSON.stringify([id, data])}\n`)) {
         for (const s of sockets.values()) {
@@ -59,11 +65,12 @@ export function attachProxy(child: ChildProcessWithoutNullStreams, port: number)
         }
       }
     }
-    child.stdin.on('drain', () => {
+    function drain() {
       for (const s of sockets.values()) {
         s.resume()
       }
-    })
+    }
+    child.stdin.on('drain', drain)
     lines.on('line', (line) => {
       const ready = /^ready:(\d{1,5})$/.exec(line)
       if (ready) {
