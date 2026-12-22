@@ -1392,3 +1392,19 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复方案**：`scripts/install-macos-app-safely.mjs` 检测 Tavro 主进程，运行中复制到独立暂存包，退出后以同卷 rename 原子替换；非运行态直接复制到同目录临时包再 rename。打包主进程异步记录 inode、mtime 和大小，在焦点恢复及模块加载故障时异步核对并通知工作台；横幅提供重启和关闭操作。
 - **回归测试**：安全安装脚本测试覆盖运行中识别与暂存计划、非运行态替换调用、缺失暂存包拒绝；主进程测试覆盖文件指纹变化与损坏模块错误识别；工作台覆盖依赖 `workbench-render-smoke.test.tsx`。
 - **重构注意事项**：检测必须只在打包态运行且使用异步文件 I/O；子进程错误只触发检查，不能仅凭一次错误就提示升级；原子切换必须先保留旧包并在替换失败时恢复，不能先删除目标。横幅订阅使用稳定回调，无 Zustand 派生 selector 或动效。
+
+### BUG-069：点击「立即重启」重开 Tavro 后顶部依然误报「应用文件已更新」横幅
+
+- **状态**：已修复并验证
+- **分类**：桌面应用生命周期 / Electron ASAR 文件系统 / 指纹校验
+- **现象**：用户重启进入包含 Wave 23（`app-asar-integrity.ts` + `AppBundleUpdatedBanner.tsx`）的新版 Tavro 后，窗口刚获得焦点便立即弹出「检测到 Tavro 应用文件已更新，重启后恢复完整功能并生效新版」横幅，即使磁盘 `app.asar` 未发生任何改动。
+- **根因**：
+  1. `src/main/app-bundle/app-asar-integrity.ts` 直接导入 `node:fs` 的 `promises.stat` 读取 `app.asar` 指纹；在打包态 Electron 中，`node:fs` 经过虚拟 ASAR 补丁层，会把 `app.asar` 当作虚拟目录返回虚拟 `Stats`（`ino` 为 `undefined`/`0`、或时间戳/大小与真实磁盘文件不一致），既无法感知真实磁盘替换，又在 `Number(stat.ino)` 产生 `NaN` 时使 `NaN !== NaN` 在首次 `browser-window-focus` 立即误判为变更。
+  2. `appAsarFingerprintChanged` 与 `readAppAsarFingerprint` 缺少 `Number.isFinite` 校验；`installAppAsarIntegrityGuard` 的 `lastCheck` 初始值为 `0`、且卸载清理未重置 `disposed` 与 `bundleUpdated` 状态。
+- **修复方案**：
+  - `src/main/filesystem/asar-transparent-fs.ts` 新增并导出 `statOriginal`（通过 `original-fs` 的异步 `promises.stat` / callback `stat`，在纯 Node 测试环境回退 `node:fs`），绕过 Electron 虚拟 ASAR 补丁层读取真实 `app.asar` 文件元数据，不新增任何同步 fs 调用。
+  - `src/main/app-bundle/app-asar-integrity.ts` 改用 `statOriginal`（并支持测试注入 `stat`），补充 `isValidAppAsarFingerprint` 对 `ino`、`mtimeMs`、`size` 做 `Number.isFinite` 校验；`installAppAsarIntegrityGuard` 等待 `initialReady` 且确认基准指纹有效后再比对，初始 `lastCheck = -Infinity`，并在卸载时标记 `disposed = true` 与复位状态。
+- **回归测试**：
+  - `src/main/app-bundle/app-asar-integrity.test.ts`（7/7 通过）：覆盖 `NaN` 虚拟指纹不触发、`original-fs` `statOriginal` 默认调用与非有限值拒绝、冷启动焦点/异步基准竞态零误报、基准读取失败不误报、真实指纹变化才触发通知。
+  - `src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx`（2/2 通过）与 `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）。
+- **重构注意事项**：打包态读取 `app.asar` 文件自身元数据必须走 `original-fs` 异步接口，禁止改回被 Electron patch 的 `node:fs`；指纹比对必须保留有限数值校验，防止 `NaN !== NaN` 假阳性；未建立有效初始基准前禁止将 `bundleUpdated` 置为 `true`。

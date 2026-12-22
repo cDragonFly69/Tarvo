@@ -48,6 +48,9 @@ export const lstat = (path: string): Promise<nodeFs.Stats> => nativeFs().lstat(p
 export const lstatBigInt = (path: string) => nativeFs().promises.lstat(path, { bigint: true })
 export const readUtf8File = (path: string): Promise<string> =>
   nativeFs().promises.readFile(path, 'utf8')
+/** `fs.promises.stat` via `original-fs` so `*.asar` archives report real file metadata. */
+export const statOriginal = (path: string): Promise<nodeFs.Stats> =>
+  nativeFs().promises?.stat ? nativeFs().promises.stat(path) : nativeFs().stat(path)
 
 type PathProbeFs = Pick<NativeFs, 'stat' | 'lstat' | 'realpath'>
 
