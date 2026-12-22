@@ -25,6 +25,25 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-rust-gateway-lan-tls',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复局域网模型服务连接报 502 错误',
+            text: '局域网内自建模型服务现可自动绕开系统代理直接连接，并支持加载本机自定义信任证书，解决部分局域网提供商无法对话的问题。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-bottom-left-restart-and-shield-probe',
     date: '2026-12-22',
     version: '1.4.217',
