@@ -222,8 +222,9 @@ export class LocalTranslationManager {
         if (platform !== 'darwin' || arch !== 'arm64') {
           throw new Error('当前设备暂不支持自动安装本机翻译引擎。')
         }
-        const engineDir = await privateToolDirectory(localTranslationEngineDirectory(this.dataRoot))
-        const archivePath = join(engineDir, 'local-engine.zip')
+        const engineDir = localTranslationEngineDirectory(this.dataRoot)
+        const binParentDir = await privateToolDirectory(join(this.dataRoot, 'bin'))
+        const archivePath = join(binParentDir, '.local-engine.zip')
         this.setInstallState({
           status: 'downloading',
           modelId,

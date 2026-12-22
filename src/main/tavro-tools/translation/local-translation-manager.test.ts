@@ -1,28 +1,51 @@
-import { EventEmitter } from 'node:events'
+import { execFile } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
-import { mkdtemp, readFile, rm, stat, writeFile, chmod } from 'node:fs/promises'
+import { EventEmitter } from 'node:events'
+import {
+  chmod,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readlink,
+  rm,
+  stat,
+  symlink,
+  writeFile
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { PassThrough } from 'node:stream'
+import { promisify } from 'node:util'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
 import { ChatTranslationService } from './chat-translation-service'
 import {
+  LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64,
   LOCAL_TRANSLATION_MODEL_SPECS,
+  localTranslationEngineDirectory,
   localTranslationModelFilePath
 } from './local-translation-catalog'
+import { extractLocalEngineArchive } from './local-translation-downloader'
 import { LocalTranslationManager } from './local-translation-manager'
 import { LocalTranslationRuntime } from './local-translation-runtime'
 import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
+
+const execFileAsync = promisify(execFile)
 
 class MockChildProcess extends EventEmitter {
   killed = false
   exitCode: number | null = null
   readonly signals: string[] = []
+  readonly stderr = new PassThrough()
+  readonly stdout = new PassThrough()
 
   kill(signal: NodeJS.Signals | number = 'SIGTERM'): boolean {
     this.signals.push(String(signal))
     this.killed = true
     this.exitCode = 0
+    this.stderr.end()
+    this.stdout.end()
     queueMicrotask(() => this.emit('exit', 0))
     return true
   }
@@ -362,5 +385,105 @@ describe('Dual-mode store migration and service routing', () => {
     } finally {
       await fixture.close()
     }
+  })
+})
+
+describe('Hardening: engine archive symlinks, stderr drain, concurrent abort isolation, and URLs', () => {
+  test('engine download catalog excludes 404 ModelScope URL and prioritizes gh-proxy with GitHub fallback', () => {
+    expect(
+      LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64.some((u) => u.includes('modelscope.cn'))
+    ).toBe(false)
+    expect(LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64[0]).toContain('gh-proxy.com')
+    expect(LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64[1]).toContain('github.com')
+  })
+
+  test('extractLocalEngineArchive preserves .dylib symlinks and atomically replaces existing engine directory', async () => {
+    const root = await createTempRoot()
+    const sourceRoot = await createTempRoot()
+    const binSubdir = join(sourceRoot, 'build', 'bin')
+    await mkdir(binSubdir, { recursive: true })
+    await writeFile(join(binSubdir, 'llama-server'), '#!/bin/sh\nexit 0\n', 'utf8')
+    await writeFile(join(binSubdir, 'libllama.0.dylib'), 'dylib-binary', 'utf8')
+    await symlink('libllama.0.dylib', join(binSubdir, 'libllama.dylib'))
+
+    const archivePath = join(root, 'engine.zip')
+    await execFileAsync('/usr/bin/ditto', ['-c', '-k', '--keepParent', sourceRoot, archivePath])
+
+    const engineDir = localTranslationEngineDirectory(root)
+    // Seed a stale engine directory to verify atomic replacement.
+    await mkdir(engineDir, { recursive: true })
+    await writeFile(join(engineDir, 'stale-file.txt'), 'old', 'utf8')
+
+    const binaryPath = await extractLocalEngineArchive(archivePath, engineDir, 'llama-server')
+    expect(binaryPath).toBe(join(engineDir, 'llama-server'))
+
+    const linkStat = await lstat(join(engineDir, 'libllama.dylib'))
+    expect(linkStat.isSymbolicLink()).toBe(true)
+    expect(await readlink(join(engineDir, 'libllama.dylib'))).toBe('libllama.0.dylib')
+    await expect(stat(join(engineDir, 'stale-file.txt'))).rejects.toThrow()
+    await expect(stat(archivePath)).rejects.toThrow()
+  })
+
+  test('drains child stderr into bounded 8KB ring buffer without blocking', async () => {
+    const child = new MockChildProcess()
+    const runtime = new LocalTranslationRuntime({
+      allocatePort: async () => 45680,
+      spawnServer: () => child as unknown as ChildProcess,
+      checkHealth: async () => true
+    })
+
+    await runtime.ensureReady({
+      binaryPath: '/tmp/bin',
+      modelPath: '/tmp/model.gguf',
+      modelId: 'qwen2.5-3b'
+    })
+
+    // Write 20KB of logs to stderr.
+    const bigChunk = 'X'.repeat(10_000)
+    child.stderr.write(bigChunk)
+    child.stderr.write(`${bigChunk}TAIL_MARKER`)
+    await new Promise((r) => setTimeout(r, 15))
+
+    const logs = runtime.recentLogs()
+    expect(logs.length).toBe(8192)
+    expect(logs.endsWith('TAIL_MARKER')).toBe(true)
+    await runtime.shutdown()
+  })
+
+  test('single caller abort during concurrent ensureReady does not interrupt other healthy callers', async () => {
+    let healthChecks = 0
+    let spawnCount = 0
+    const runtime = new LocalTranslationRuntime({
+      allocatePort: async () => 45681,
+      spawnServer: () => {
+        spawnCount++
+        return new MockChildProcess() as unknown as ChildProcess
+      },
+      checkHealth: async () => {
+        healthChecks++
+        return healthChecks >= 2
+      }
+    })
+
+    const abortA = new AbortController()
+    const reqA = runtime.ensureReady({
+      binaryPath: '/tmp/bin',
+      modelPath: '/tmp/model.gguf',
+      modelId: 'qwen2.5-3b',
+      signal: abortA.signal
+    })
+    const reqB = runtime.ensureReady({
+      binaryPath: '/tmp/bin',
+      modelPath: '/tmp/model.gguf',
+      modelId: 'qwen2.5-3b'
+    })
+
+    abortA.abort(new Error('Caller A cancelled'))
+    await expect(reqA).rejects.toThrow('Caller A cancelled')
+    await expect(reqB).resolves.toBe(45681)
+    expect(spawnCount).toBe(1)
+    expect(runtime.snapshot().runtimeState).toBe('running')
+
+    await runtime.shutdown()
   })
 })

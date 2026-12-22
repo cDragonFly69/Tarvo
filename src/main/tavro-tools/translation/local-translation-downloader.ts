@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { chmod, copyFile, mkdtemp, open, readdir, rename, rm, stat } from 'node:fs/promises'
+import { chmod, lstat, mkdtemp, open, readdir, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { assertRegularToolFile, privateToolDirectory } from '../tavro-tool-files'
@@ -254,43 +254,68 @@ async function findFilesRecursively(dir: string): Promise<string[]> {
   return results
 }
 
+async function chmodExtractedExecutables(dir: string, binaryName: string): Promise<void> {
+  const entries = await readdir(dir, { withFileTypes: true })
+  for (const entry of entries) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      await chmodExtractedExecutables(full, binaryName)
+    } else if (
+      entry.isFile() &&
+      !entry.isSymbolicLink() &&
+      (entry.name === binaryName || entry.name.endsWith('.dylib'))
+    ) {
+      await chmod(full, 0o755)
+    }
+  }
+}
+
 export async function extractLocalEngineArchive(
   archivePath: string,
   engineDir: string,
   binaryName: string
 ): Promise<string> {
-  const root = await privateToolDirectory(engineDir)
-  const tempExtract = await mkdtemp(join(root, '.extract-'))
+  const parentDir = await privateToolDirectory(dirname(engineDir))
+  const stagingRoot = await mkdtemp(join(parentDir, '.llama-server-staging-'))
   try {
-    await execFileAsync('/usr/bin/ditto', ['-x', '-k', archivePath, tempExtract], {
+    await execFileAsync('/usr/bin/ditto', ['-x', '-k', archivePath, stagingRoot], {
       timeout: 60_000
     })
-    const files = await findFilesRecursively(tempExtract)
+    const files = await findFilesRecursively(stagingRoot)
     const serverFile = files.find((file) => file.endsWith(`/${binaryName}`))
     if (!serverFile) {
       throw new Error('安装本机翻译组件失败，未找到可执行程序。')
     }
     const sourceBinDir = dirname(serverFile)
-    const siblings = await readdir(sourceBinDir, { withFileTypes: true })
-    for (const item of siblings) {
-      if (
-        item.isFile() &&
-        (item.name === binaryName ||
-          item.name.endsWith('.dylib') ||
-          item.name.endsWith('.metallib'))
-      ) {
-        const dest = join(root, item.name)
-        await copyFile(join(sourceBinDir, item.name), dest)
-        if (item.name === binaryName || item.name.endsWith('.dylib')) {
-          await chmod(dest, 0o755)
-        }
-      }
+    await chmodExtractedExecutables(sourceBinDir, binaryName)
+    await execFileAsync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', sourceBinDir], {
+      timeout: 15_000
+    }).catch(() => {})
+
+    await assertRegularToolFile(join(sourceBinDir, binaryName))
+
+    const existing = await lstat(engineDir).catch(() => null)
+    const backupDir = existing ? `${engineDir}.backup-${Date.now()}` : null
+    if (backupDir) {
+      await rename(engineDir, backupDir)
     }
-    const targetBin = join(root, binaryName)
+    try {
+      await rename(sourceBinDir, engineDir)
+    } catch (error) {
+      if (backupDir) {
+        await rename(backupDir, engineDir).catch(() => {})
+      }
+      throw error
+    }
+    if (backupDir) {
+      await rm(backupDir, { recursive: true, force: true })
+    }
+
+    const targetBin = join(engineDir, binaryName)
     await assertRegularToolFile(targetBin)
     return targetBin
   } finally {
-    await rm(tempExtract, { recursive: true, force: true })
+    await rm(stagingRoot, { recursive: true, force: true })
     await rm(archivePath, { force: true })
   }
 }

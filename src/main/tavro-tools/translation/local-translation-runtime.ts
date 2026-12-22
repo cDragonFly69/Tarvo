@@ -1,7 +1,11 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { LocalTranslationModelId } from '../../../shared/tavro-tools/chat-translation-contract'
+import {
+  allocateLoopbackPort,
+  awaitWithAbort,
+  checkLocalHealth
+} from './local-translation-process-io'
 
 export type LocalRuntimeState = 'stopped' | 'starting' | 'running' | 'sleeping'
 
@@ -20,41 +24,7 @@ export type LocalRuntimePorts = {
   onStateChange?: (snapshot: LocalRuntimeSnapshot) => void
 }
 
-async function defaultAllocateLoopbackPort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.unref()
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      const port = typeof address === 'object' && address ? address.port : 0
-      server.close((closeErr) => {
-        if (closeErr) {
-          reject(closeErr)
-          return
-        }
-        if (!port) {
-          reject(new Error('无法分配本机服务端口。'))
-          return
-        }
-        resolve(port)
-      })
-    })
-  })
-}
-
-async function defaultCheckHealth(port: number, signal: AbortSignal): Promise<boolean> {
-  try {
-    const response = await fetch(`http://127.0.0.1:${port}/health`, {
-      method: 'GET',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(1500)])
-    })
-    await response.body?.cancel()
-    return response.ok
-  } catch {
-    return false
-  }
-}
+const MAX_LOG_TAIL_CHARS = 8_192
 
 export class LocalTranslationRuntime {
   private process: ChildProcess | null = null
@@ -62,10 +32,12 @@ export class LocalTranslationRuntime {
   private activeModelId: LocalTranslationModelId | null = null
   private port: number | null = null
   private startingPromise: Promise<number> | null = null
+  private startupController: AbortController | null = null
   private idleTimer: ReturnType<typeof setTimeout> | null = null
   private idleConfig = { enabled: true, minutes: 10 }
   private activeRequests = 0
   private disposed = false
+  private logTail = ''
 
   constructor(private readonly ports: LocalRuntimePorts = {}) {}
 
@@ -75,6 +47,10 @@ export class LocalTranslationRuntime {
       activeModelId: this.activeModelId,
       port: this.port
     }
+  }
+
+  recentLogs(): string {
+    return this.logTail
   }
 
   configureIdleSleep(enabled: boolean, minutes: number): void {
@@ -106,46 +82,61 @@ export class LocalTranslationRuntime {
     modelId: LocalTranslationModelId
     signal?: AbortSignal
   }): Promise<number> {
-    if (this.disposed) {
-      throw new Error('本机翻译服务正在关闭。')
-    }
-    options.signal?.throwIfAborted()
-
-    if (
-      this.runtimeState === 'running' &&
-      this.activeModelId === options.modelId &&
-      this.port !== null &&
-      this.process &&
-      !this.process.killed
-    ) {
-      this.scheduleIdleSleep()
-      return this.port
-    }
-
-    if (this.startingPromise && this.activeModelId === options.modelId) {
-      return this.startingPromise
-    }
-
-    if (this.startingPromise) {
-      await this.startingPromise.catch(() => {})
-    }
-
-    if (this.process) {
-      await this.stopProcess('stopped')
-    }
-
-    this.activeModelId = options.modelId
-    this.setState('starting')
-    const startup = this.startProcess(options)
-    this.startingPromise = startup
+    this.beginRequest()
     try {
-      const port = await startup
-      this.scheduleIdleSleep()
-      return port
-    } finally {
-      if (this.startingPromise === startup) {
-        this.startingPromise = null
+      while (true) {
+        if (this.disposed) {
+          throw new Error('本机翻译服务正在关闭。')
+        }
+        options.signal?.throwIfAborted()
+
+        if (
+          this.runtimeState === 'running' &&
+          this.activeModelId === options.modelId &&
+          this.port !== null &&
+          this.process &&
+          !this.process.killed
+        ) {
+          return this.port
+        }
+
+        if (this.startingPromise) {
+          if (this.activeModelId === options.modelId) {
+            return await awaitWithAbort(this.startingPromise, options.signal)
+          }
+          await awaitWithAbort(
+            this.startingPromise.catch(() => {}),
+            options.signal
+          )
+          continue
+        }
+
+        const startupController = new AbortController()
+        this.activeModelId = options.modelId
+        this.setState('starting')
+        const transition = (async () => {
+          if (this.process) {
+            await this.stopProcess('stopped')
+          }
+          this.startupController = startupController
+          this.activeModelId = options.modelId
+          this.setState('starting')
+          return this.startProcess(options, startupController.signal)
+        })()
+        this.startingPromise = transition
+        transition.finally(() => {
+          if (this.startingPromise === transition) {
+            this.startingPromise = null
+          }
+          if (this.startupController === startupController) {
+            this.startupController = null
+          }
+        })
+
+        return await awaitWithAbort(transition, options.signal)
       }
+    } finally {
+      this.endRequest()
     }
   }
 
@@ -196,13 +187,28 @@ export class LocalTranslationRuntime {
     this.idleTimer.unref?.()
   }
 
-  private async startProcess(options: {
-    binaryPath: string
-    modelPath: string
-    modelId: LocalTranslationModelId
-    signal?: AbortSignal
-  }): Promise<number> {
-    const allocatePort = this.ports.allocatePort ?? defaultAllocateLoopbackPort
+  private appendLogChunk(chunk: string | Buffer): void {
+    const text = typeof chunk === 'string' ? chunk : chunk.toString('utf8')
+    const combined = this.logTail + text
+    this.logTail =
+      combined.length > MAX_LOG_TAIL_CHARS ? combined.slice(-MAX_LOG_TAIL_CHARS) : combined
+  }
+
+  private drainChildLogs(child: ChildProcess): void {
+    const onData = (chunk: string | Buffer) => this.appendLogChunk(chunk)
+    child.stderr?.on('data', onData)
+    child.stdout?.on('data', onData)
+  }
+
+  private async startProcess(
+    options: {
+      binaryPath: string
+      modelPath: string
+      modelId: LocalTranslationModelId
+    },
+    sharedSignal: AbortSignal
+  ): Promise<number> {
+    const allocatePort = this.ports.allocatePort ?? allocateLoopbackPort
     const port = await allocatePort()
     this.port = port
 
@@ -229,6 +235,9 @@ export class LocalTranslationRuntime {
     )(options.binaryPath, args)
 
     this.process = child
+    this.logTail = ''
+    this.drainChildLogs(child)
+
     let exitedEarly = false
     let exitCode: number | null = null
     const onExit = (code: number | null) => {
@@ -248,12 +257,10 @@ export class LocalTranslationRuntime {
     })
 
     const timeoutMs = this.ports.startupTimeoutMs ?? 45_000
-    const startupController = new AbortController()
-    const timer = setTimeout(() => startupController.abort(new Error('启动超时')), timeoutMs)
-    const combined = options.signal
-      ? AbortSignal.any([options.signal, startupController.signal])
-      : startupController.signal
-    const checkHealth = this.ports.checkHealth ?? defaultCheckHealth
+    const timeoutController = new AbortController()
+    const timer = setTimeout(() => timeoutController.abort(new Error('启动超时')), timeoutMs)
+    const combined = AbortSignal.any([sharedSignal, timeoutController.signal])
+    const checkHealth = this.ports.checkHealth ?? checkLocalHealth
 
     try {
       while (true) {
@@ -285,6 +292,7 @@ export class LocalTranslationRuntime {
 
   private async stopProcess(targetState: 'stopped' | 'sleeping'): Promise<void> {
     this.clearIdleTimer()
+    this.startupController?.abort(new Error('本机翻译服务已停止。'))
     const child = this.process
     this.process = null
     if (!child || child.killed || child.exitCode !== null) {

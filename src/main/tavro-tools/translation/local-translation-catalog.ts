@@ -43,7 +43,6 @@ export const LOCAL_TRANSLATION_MODEL_SPECS: Record<
 }
 
 export const LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64: readonly string[] = [
-  'https://www.modelscope.cn/models/ggml-org/llama.cpp-releases/resolve/master/llama-b5092-bin-macos-arm64.zip',
   'https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b5092/llama-b5092-bin-macos-arm64.zip',
   'https://github.com/ggml-org/llama.cpp/releases/download/b5092/llama-b5092-bin-macos-arm64.zip'
 ]
