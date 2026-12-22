@@ -18,6 +18,7 @@ import {
 import {
   downloadWithMirrors,
   extractLocalEngineArchive,
+  resolveDefaultFetcher,
   verifyGgufFile
 } from './local-translation-downloader'
 import { LocalTranslationRuntime, type LocalRuntimePorts } from './local-translation-runtime'
@@ -213,7 +214,7 @@ export class LocalTranslationManager {
     modelId: LocalTranslationModelId,
     signal: AbortSignal
   ): Promise<void> {
-    const fetcher = this.ports.fetcher ?? fetch
+    const fetcher = this.ports.fetcher ?? (await resolveDefaultFetcher())
     try {
       let engineBinary = await this.resolveEngineBinary()
       if (!engineBinary) {

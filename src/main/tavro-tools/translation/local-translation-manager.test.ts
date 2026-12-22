@@ -26,7 +26,11 @@ import {
   localTranslationEngineDirectory,
   localTranslationModelFilePath
 } from './local-translation-catalog'
-import { extractLocalEngineArchive } from './local-translation-downloader'
+import {
+  downloadWithMirrors,
+  extractLocalEngineArchive,
+  resolveDefaultFetcher
+} from './local-translation-downloader'
 import { LocalTranslationManager } from './local-translation-manager'
 import { LocalTranslationRuntime } from './local-translation-runtime'
 import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
@@ -395,6 +399,85 @@ describe('Hardening: engine archive symlinks, stderr drain, concurrent abort iso
     ).toBe(false)
     expect(LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64[0]).toContain('gh-proxy.com')
     expect(LOCAL_TRANSLATION_ENGINE_URLS_DARWIN_ARM64[1]).toContain('github.com')
+  })
+
+  test('all three model tiers have valid multi-mirror HTTPS URLs and 7B uses single-file GGUF repos', () => {
+    for (const modelId of ['qwen2.5-1.5b', 'qwen2.5-3b', 'qwen2.5-7b'] as const) {
+      const spec = LOCAL_TRANSLATION_MODEL_SPECS[modelId]
+      expect(spec.urls.length).toBeGreaterThanOrEqual(2)
+      for (const url of spec.urls) {
+        expect(url.startsWith('https://')).toBe(true)
+        expect(url.endsWith('.gguf')).toBe(true)
+      }
+    }
+    for (const url of LOCAL_TRANSLATION_MODEL_SPECS['qwen2.5-7b'].urls) {
+      expect(url).not.toContain('Qwen/Qwen2.5-7B-Instruct-GGUF')
+      expect(url).toContain('bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/')
+    }
+  })
+
+  test('downloadWithMirrors logs warning on HTTP 404 and automatically falls back to next mirror', async () => {
+    const root = await createTempRoot()
+    const destination = join(root, 'model.gguf')
+    const payload = makeValidGgufBytes(32)
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      const attempted: string[] = []
+      await downloadWithMirrors({
+        urls: ['https://primary.example/404.gguf', 'https://backup.example/ok.gguf'],
+        destination,
+        signal: new AbortController().signal,
+        minBytes: 16,
+        verifyGgufHeader: true,
+        fetcher: async (url) => {
+          const href = String(url)
+          attempted.push(href)
+          if (href.includes('primary.example')) {
+            return new Response(null, { status: 404, statusText: 'Not Found' })
+          }
+          return new Response(Buffer.from(payload), {
+            status: 200,
+            headers: { 'Content-Length': String(payload.byteLength) }
+          })
+        }
+      })
+
+      expect(attempted).toEqual([
+        'https://primary.example/404.gguf',
+        'https://backup.example/ok.gguf'
+      ])
+      expect(warnSpy).toHaveBeenCalledTimes(1)
+      expect(warnSpy.mock.calls[0]?.[0]).toContain('https://primary.example/404.gguf')
+      expect(warnSpy.mock.calls[0]?.[0]).toContain('404')
+      expect((await readFile(destination)).byteLength).toBe(32)
+    } finally {
+      warnSpy.mockRestore()
+    }
+  })
+
+  test('resolveDefaultFetcher falls back to globalThis.fetch outside Electron and uses proxy-login fetch inside Electron', async () => {
+    const prevElectron = process.versions.electron
+    try {
+      delete (process.versions as Record<string, string | undefined>).electron
+      expect(await resolveDefaultFetcher()).toBe(globalThis.fetch)
+
+      vi.doMock('../../host/electron-proxy-login-fetch', () => ({
+        fetchWithSessionProxyLogin: vi.fn(async () => new Response('ok', { status: 200 }))
+      }))
+      ;(process.versions as Record<string, string | undefined>).electron = '43.0.0'
+      const electronFetcher = await resolveDefaultFetcher()
+      expect(electronFetcher).not.toBe(globalThis.fetch)
+      const res = await electronFetcher('https://example.com/test.gguf')
+      expect(res.status).toBe(200)
+    } finally {
+      vi.doUnmock('../../host/electron-proxy-login-fetch')
+      if (prevElectron === undefined) {
+        delete (process.versions as Record<string, string | undefined>).electron
+      } else {
+        ;(process.versions as Record<string, string | undefined>).electron = prevElectron
+      }
+    }
   })
 
   test('extractLocalEngineArchive preserves .dylib symlinks and atomically replaces existing engine directory', async () => {
