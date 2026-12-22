@@ -1,4 +1,5 @@
 import { app, ipcMain } from 'electron'
+import { autoConfigureShieldProxy, launchLocalVmApp } from '../security/shield/shield-auto-detect'
 import {
   probeShieldVmRuntime,
   bootstrapShieldVm
@@ -24,6 +25,12 @@ export function registerShieldHandlers(userDataDir?: string): void {
   const store = resolveStore(userDataDir)
   ipcMain.handle('shield:probeVmRuntime', () => probeShieldVmRuntime())
   ipcMain.handle('shield:bootstrapVm', () => bootstrapShieldVm())
+  ipcMain.handle(
+    'shield:autoConfigureProxy',
+    (_event, params?: { agent?: string; accountKey?: string }) =>
+      autoConfigureShieldProxy(store, params)
+  )
+  ipcMain.handle('shield:launchVmApp', () => launchLocalVmApp())
 
   ipcMain.handle('shield:getSnapshot', (_event, params?: { agent?: string; accountKey?: string }) =>
     store.getSnapshot(params)

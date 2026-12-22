@@ -1,4 +1,5 @@
 import { runProcess } from '@tavro/process-host'
+import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { ShieldVmRuntimeStatus as Status } from '../../../../shared/security/shield-types'
@@ -42,11 +43,33 @@ export async function execute(file: string, args: string[], input?: string): Pro
 }
 const install =
   'brew install lima docker && limactl start --name=tavro --vm-type=vz --mount-only="${SHIELD_WORKSPACE:?}:w,${SHIELD_PROFILE:?}:w" --yes template:docker'
+export async function detectInstalledVmAppName(
+  platform = process.platform,
+  checkAccess: (path: string) => Promise<void> = (p) => access(p)
+): Promise<'OrbStack' | 'Docker' | undefined> {
+  if (platform !== 'darwin') {
+    return undefined
+  }
+  const hasOrbStack = await checkAccess('/Applications/OrbStack.app').then(
+    () => true,
+    () => false
+  )
+  if (hasOrbStack) {
+    return 'OrbStack'
+  }
+  const hasDocker = await checkAccess('/Applications/Docker.app').then(
+    () => true,
+    () => false
+  )
+  return hasDocker ? 'Docker' : undefined
+}
+
 export async function probeShieldVmRuntime(
   run = execute,
   platform = process.platform,
   arch = process.arch
 ): Promise<Status> {
+  const installedAppName = await detectInstalledVmAppName(platform)
   const missing: Status = {
     networkMode: 'transparent-tun',
     available: false,
@@ -54,7 +77,8 @@ export async function probeShieldVmRuntime(
     version: null,
     vmName: null,
     state: 'missing',
-    installHint: platform === 'darwin' ? install : '仅支持 macOS 桌面端'
+    installHint: platform === 'darwin' ? install : '仅支持 macOS 桌面端',
+    ...(installedAppName ? { installedAppName } : {})
   }
   if (platform !== 'darwin') {
     return missing
@@ -113,6 +137,7 @@ export async function probeShieldVmRuntime(
         vmName,
         version: server || version,
         state: server ? 'running' : 'stopped',
+        ...(installedAppName ? { installedAppName } : {}),
         installHint: available
           ? ''
           : server

@@ -391,6 +391,16 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         clearShieldTrustedExit: vi.fn(async () => sharedSnapshot),
         probeShieldVmRuntime: vi.fn(async () => sharedSnapshot.health.vmRuntime),
         bootstrapShieldVm: vi.fn(async () => sharedSnapshot.health.vmRuntime),
+        autoConfigureShieldProxy: vi.fn(async () => ({
+          ok: true,
+          snapshot: sharedSnapshot,
+          message: 'ok'
+        })),
+        launchShieldVmApp: vi.fn(async () => ({
+          ok: true,
+          vmRuntime: sharedSnapshot.health.vmRuntime,
+          message: 'ok'
+        })),
         probeShieldHealth,
         exportRedactedShieldReport: vi.fn(async () => ({
           generatedAt: new Date().toISOString(),
@@ -418,6 +428,128 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     await screen.findByTestId('shield-vm-runtime-missing')
     expect(screen.getByTestId('shield-vm-runtime-missing').textContent).toContain(
       'Start Docker or OrbStack'
+    )
+  })
+
+  it('shows plain-language missing-proxy reason and auto-detects local proxy on click', async () => {
+    const base = createMockSnapshot({
+      engine: 'claude',
+      nodes: [],
+      proxyConnected: false,
+      exit: null
+    })
+    const configured = createMockSnapshot({
+      engine: 'claude',
+      proxyConnected: true
+    })
+    const api = installMockShieldApi(base)
+    api.autoConfigureShieldProxy = vi.fn(async () => ({
+      ok: true,
+      snapshot: configured,
+      message: '已自动识别并配置本机代理 (127.0.0.1:7890)'
+    }))
+
+    render(<TavroShieldChip agent="claude" />)
+    const chip = await screen.findByTestId('tavro-shield-chip')
+    expect(chip.dataset.shieldTone).toBe('blocked')
+
+    fireEvent.click(chip)
+    await screen.findByTestId('shield-blocked-reason-card')
+    expect(screen.getByTestId('shield-blocked-reason-text').textContent).toContain(
+      'No proxy route configured yet'
+    )
+
+    fireEvent.click(screen.getByTestId('shield-auto-detect-proxy-btn'))
+    await waitFor(() => expect(api.autoConfigureShieldProxy).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('protected')
+    )
+    expect(screen.queryByTestId('shield-blocked-reason-card')).toBeNull()
+  })
+
+  it('auto-triggers local proxy detection when switching from Off to Standard with zero nodes', async () => {
+    const offNoNodes = createMockSnapshot({
+      engine: 'codex',
+      settings: {
+        tier: 'off',
+        killSwitchEnabled: true,
+        driftGuardEnabled: true,
+        privacySanitizeEnabled: true
+      },
+      nodes: [],
+      proxyConnected: false,
+      exit: null
+    })
+    const configured = createMockSnapshot({
+      engine: 'codex',
+      proxyConnected: true
+    })
+    const api = installMockShieldApi(offNoNodes)
+    api.autoConfigureShieldProxy = vi.fn(async () => ({
+      ok: true,
+      snapshot: configured
+    }))
+
+    render(<TavroShieldChip agent="codex" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('tavro-shield-popover')
+
+    fireEvent.click(screen.getByTestId('shield-tier-standard'))
+    await waitFor(() => expect(api.autoConfigureShieldProxy).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('protected')
+    )
+  })
+
+  it('shows Start Docker and Use Standard protection buttons when full isolation has Docker stopped', async () => {
+    const vmStopped = createMockSnapshot({
+      engine: 'claude',
+      settings: {
+        tier: 'container',
+        killSwitchEnabled: true,
+        driftGuardEnabled: true,
+        privacySanitizeEnabled: true
+      },
+      vmRuntime: {
+        available: false,
+        backend: 'container',
+        version: null,
+        vmName: null,
+        state: 'stopped',
+        installHint: '启动 Docker Desktop',
+        installedAppName: 'Docker'
+      }
+    })
+    const api = installMockShieldApi(vmStopped)
+    api.launchShieldVmApp = vi.fn(async () => ({
+      ok: true,
+      appName: 'Docker' as const,
+      vmRuntime: vmStopped.vmRuntime!,
+      message: '正在启动 Docker，请稍候…'
+    }))
+
+    render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('shield-blocked-reason-card')
+
+    expect(screen.getByTestId('shield-blocked-reason-text').textContent).toContain(
+      'Local virtual environment is not running'
+    )
+    const launchBtn = screen.getByTestId('shield-launch-vm-btn')
+    expect(launchBtn.textContent).toContain('Start Docker')
+    expect(screen.getByTestId('shield-fallback-standard-btn').textContent).toContain(
+      'Use Standard protection'
+    )
+
+    fireEvent.click(launchBtn)
+    await waitFor(() => expect(api.launchShieldVmApp).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByTestId('shield-fallback-standard-btn'))
+    await waitFor(() =>
+      expect(api.updateShieldSettings).toHaveBeenCalledWith({
+        tier: 'standard',
+        engine: 'claude'
+      })
     )
   })
 })

@@ -37,6 +37,16 @@ export function createWebShieldApi(): ShieldApi {
   return {
     probeShieldVmRuntime: async () => ({ ...vmRuntime }),
     bootstrapShieldVm: async () => ({ ...vmRuntime }),
+    autoConfigureShieldProxy: async () => ({
+      ok: false,
+      snapshot: snapshot(),
+      message: 'Web 客户端不支持自动识别本机代理'
+    }),
+    launchShieldVmApp: async () => ({
+      ok: false,
+      vmRuntime: { ...vmRuntime },
+      message: '请使用 macOS 桌面端启动虚拟环境'
+    }),
     getShieldSnapshot: async () => snapshot(),
     updateShieldSettings: async (patch) => {
       settings = { ...settings, ...patch }

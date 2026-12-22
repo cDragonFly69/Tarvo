@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { TavroShieldBlockedCard } from './TavroShieldBlockedCard'
 import { TavroShieldHealthCard } from './TavroShieldHealthCard'
 import { TavroShieldNodeManager } from './TavroShieldNodeManager'
 import type { ShieldChipTone, ShieldTier } from './shield-panel-types'
@@ -55,7 +56,18 @@ function statusBadgeMeta(
 
 export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JSX.Element {
   const t = useTranslate()
-  const { snapshot, chipTone, isStale, probing, saving, testingNodeId, error } = panel
+  const {
+    snapshot,
+    chipTone,
+    isStale,
+    probing,
+    saving,
+    autoConfiguring,
+    launchingVm,
+    testingNodeId,
+    error,
+    actionNotice
+  } = panel
   const [copied, setCopied] = useState(false)
   const [nodesExpanded, setNodesExpanded] = useState(false)
 
@@ -178,6 +190,21 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         isStale={isStale}
         probing={probing}
         saving={saving}
+        onProbeHealth={panel.probeHealth}
+        onTrustNewExit={panel.trustNewExit}
+      />
+
+      <TavroShieldBlockedCard
+        snapshot={snapshot}
+        probing={probing}
+        saving={saving}
+        autoConfiguring={autoConfiguring}
+        launchingVm={launchingVm}
+        actionNotice={actionNotice}
+        onAutoConfigureProxy={panel.autoConfigureProxy}
+        onOpenManualAdd={() => setNodesExpanded(true)}
+        onLaunchVmApp={panel.launchVmApp}
+        onFallbackToStandard={panel.switchToStandardAndAutoConfigure}
         onProbeHealth={panel.probeHealth}
         onTrustNewExit={panel.trustNewExit}
       />
@@ -371,7 +398,9 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
           <TavroShieldNodeManager
             nodes={snapshot.nodes}
             saving={saving}
+            autoConfiguring={autoConfiguring}
             testingNodeId={testingNodeId}
+            onAutoConfigureProxy={panel.autoConfigureProxy}
             onUpsertNode={panel.upsertNode}
             onDeleteNode={panel.deleteNode}
             onTestNode={panel.testNode}
