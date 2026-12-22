@@ -1,0 +1,2 @@
+No files found to lint. Please check your paths and ignore patterns.
+Finished in 14ms on 0 files with 172 rules using 14 threads.

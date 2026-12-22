@@ -1,0 +1,16 @@
+=== codesign ===
+codesign OK
+=== arch ===
+arm64
+arm64
+arm64
+=== Info.plist ===
+1.4.217-local.1797936214834.05079552f286
+=== tavro-rust capabilities ===
+109 implemented, 109 unique
+=== tavrod-template targets ===
+darwin-arm64
+linux-arm64-glibc
+linux-x64-glibc
+=== app.asar sha256 ===
+2c1446c85615bfd9566d2b684fc9521b9f91f9533710a4bb7bff31e0ae291942  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
