@@ -124,6 +124,7 @@ export type ShieldApi = {
     accountKey?: string
   }) => Promise<ShieldAutoConfigureResult>
   launchShieldVmApp: () => Promise<ShieldLaunchVmAppResult>
+  openShieldVmInstallPage: () => Promise<{ ok: boolean; url: string }>
   getShieldSnapshot: (params?: { agent?: string; accountKey?: string }) => Promise<ShieldSnapshot>
   updateShieldSettings: (patch: Partial<ShieldSettings>) => Promise<ShieldSnapshot>
   upsertShieldNode: (node: ShieldProxyNode) => Promise<ShieldSnapshot>

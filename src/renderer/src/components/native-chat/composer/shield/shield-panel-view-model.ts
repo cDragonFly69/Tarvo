@@ -78,7 +78,7 @@ function buildDefaultChecks(
   proxyConnected: boolean,
   managedHealth?: ClaudeLeakHealthReport | null
 ): ShieldCheckItem[] {
-  if (tier === 'off') {
+  if (tier === 'off' || !managedHealth) {
     return [
       { id: 'seatbelt', status: 'off' },
       { id: 'killSwitch', status: 'off' },

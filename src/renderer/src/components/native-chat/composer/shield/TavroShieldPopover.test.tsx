@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ShieldApi as SharedShieldApi } from '../../../../../../shared/security/shield-types'
 import { TavroShieldChip } from './TavroShieldChip'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
 import { buildRedactedDiagnosticReport, SHIELD_STALE_THRESHOLD_MS } from './shield-panel-view-model'
@@ -551,5 +552,93 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         engine: 'claude'
       })
     )
+  })
+
+  it('shows neutral gray check dots when health has not been probed yet', async () => {
+    const sharedApi: SharedShieldApi = {
+      probeShieldVmRuntime: vi.fn(),
+      bootstrapShieldVm: vi.fn(),
+      autoConfigureShieldProxy: vi.fn(),
+      launchShieldVmApp: vi.fn(),
+      openShieldVmInstallPage: vi.fn(async () => ({
+        ok: true,
+        url: 'https://orbstack.dev/download'
+      })),
+      getShieldSnapshot: vi.fn(async () => ({
+        settings: {
+          enabled: true,
+          isolationTier: 'seatbelt-standard' as const,
+          killSwitchEnabled: true,
+          blockOnExitDrift: true,
+          scrubEnvironment: true,
+          blockPersonalPrivacyPaths: true,
+          nodes: [
+            {
+              id: 'local-7890',
+              name: '本机代理 (127.0.0.1:7890)',
+              protocol: 'socks5' as const,
+              host: '127.0.0.1',
+              port: 7890
+            }
+          ],
+          bindings: []
+        },
+        health: null
+      })),
+      updateShieldSettings: vi.fn(),
+      upsertShieldNode: vi.fn(),
+      deleteShieldNode: vi.fn(),
+      testShieldNode: vi.fn(),
+      bindShieldAccount: vi.fn(),
+      clearShieldTrustedExit: vi.fn(),
+      probeShieldHealth: vi.fn(),
+      exportRedactedShieldReport: vi.fn()
+    }
+    ;(window as unknown as { api?: { shield?: SharedShieldApi } }).api = { shield: sharedApi }
+
+    render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('shield-checks-grid')
+
+    expect(screen.getByTestId('shield-check-seatbelt').dataset.status).toBe('off')
+    expect(screen.getByTestId('shield-check-killSwitch').dataset.status).toBe('off')
+    expect(screen.getByTestId('shield-check-dns').dataset.status).toBe('off')
+    expect(screen.getByTestId('shield-check-ipv6').dataset.status).toBe('off')
+  })
+
+  it('shows Download OrbStack CTA when neither OrbStack nor Docker is installed', async () => {
+    const vmMissing = createMockSnapshot({
+      engine: 'claude',
+      settings: {
+        tier: 'container',
+        killSwitchEnabled: true,
+        driftGuardEnabled: true,
+        privacySanitizeEnabled: true
+      },
+      vmRuntime: {
+        available: false,
+        backend: 'none',
+        version: null,
+        vmName: null,
+        state: 'missing',
+        installHint: 'brew install lima docker'
+      }
+    })
+    const api = installMockShieldApi(vmMissing)
+    api.openShieldVmInstallPage = vi.fn(async () => ({
+      ok: true,
+      url: 'https://orbstack.dev/download'
+    }))
+
+    render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('shield-blocked-reason-card')
+
+    expect(screen.queryByTestId('shield-launch-vm-btn')).toBeNull()
+    const installBtn = screen.getByTestId('shield-install-vm-btn')
+    expect(installBtn.textContent).toContain('Download OrbStack (Recommended)')
+
+    fireEvent.click(installBtn)
+    await waitFor(() => expect(api.openShieldVmInstallPage).toHaveBeenCalledTimes(1))
   })
 })

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   autoConfigureShieldProxyViaApi,
   launchShieldVmAppViaApi,
+  openShieldVmInstallPageViaApi,
   readShieldApi,
   updateSettingsAndMaybeAutoDetectViaApi
 } from './shield-panel-api-dispatch'
@@ -120,6 +121,22 @@ export function useShieldAutoActions({
     [commitSnapshot, probeHealth, runMutation, snapshot]
   )
 
+  const openVmInstallPage = useCallback(
+    () =>
+      runMutation(async () => {
+        setActionNotice(null)
+        const shieldApi = readShieldApi()
+        if (shieldApi) {
+          await openShieldVmInstallPageViaApi(shieldApi)
+          return
+        }
+        if (typeof window !== 'undefined') {
+          window.open('https://orbstack.dev/download', '_blank', 'noopener,noreferrer')
+        }
+      }),
+    [runMutation]
+  )
+
   const testNode = useCallback(
     async (nodeId: string): Promise<ShieldNodeTestResult | null> => {
       const shieldApi = readShieldApi()
@@ -160,6 +177,7 @@ export function useShieldAutoActions({
     setActionNotice,
     autoConfigureProxy,
     launchVmApp,
+    openVmInstallPage,
     switchToStandardAndAutoConfigure,
     testNode
   }

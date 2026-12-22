@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, Play, RefreshCw, ShieldCheck, Wand2 } from 'lucide-react'
+import { AlertCircle, Download, Loader2, Play, RefreshCw, ShieldCheck, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ShieldSnapshot } from './shield-panel-types'
@@ -15,6 +15,7 @@ type TavroShieldBlockedCardProps = {
   onAutoConfigureProxy: () => Promise<void>
   onOpenManualAdd: () => void
   onLaunchVmApp: () => Promise<void>
+  onOpenVmInstallPage: () => Promise<void>
   onFallbackToStandard: () => Promise<void>
   onProbeHealth: () => Promise<void>
   onTrustNewExit: () => Promise<void>
@@ -49,6 +50,7 @@ export function TavroShieldBlockedCard({
   onAutoConfigureProxy,
   onOpenManualAdd,
   onLaunchVmApp,
+  onOpenVmInstallPage,
   onFallbackToStandard,
   onProbeHealth,
   onTrustNewExit
@@ -142,21 +144,38 @@ export function TavroShieldBlockedCard({
 
       {reason === 'vm-not-running' && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            type="button"
-            size="xs"
-            disabled={busy}
-            data-testid="shield-launch-vm-btn"
-            onClick={() => void onLaunchVmApp()}
-            className="h-7 gap-1 px-2.5 text-2xs"
-          >
-            {launchingVm ? (
-              <Loader2 className="size-3 animate-spin" aria-hidden />
-            ) : (
-              <Play className="size-3" aria-hidden />
-            )}
-            {launchLabel}
-          </Button>
+          {installedApp ? (
+            <Button
+              type="button"
+              size="xs"
+              disabled={busy}
+              data-testid="shield-launch-vm-btn"
+              onClick={() => void onLaunchVmApp()}
+              className="h-7 gap-1 px-2.5 text-2xs"
+            >
+              {launchingVm ? (
+                <Loader2 className="size-3 animate-spin" aria-hidden />
+              ) : (
+                <Play className="size-3" aria-hidden />
+              )}
+              {launchLabel}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="xs"
+              disabled={busy}
+              data-testid="shield-install-vm-btn"
+              onClick={() => void onOpenVmInstallPage()}
+              className="h-7 gap-1 px-2.5 text-2xs"
+            >
+              <Download className="size-3" aria-hidden />
+              {t(
+                'components.native-chat.composer.shield.downloadOrbStack',
+                'Download OrbStack (Recommended)'
+              )}
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"

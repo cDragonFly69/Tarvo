@@ -47,6 +47,13 @@ export function createWebShieldApi(): ShieldApi {
       vmRuntime: { ...vmRuntime },
       message: '请使用 macOS 桌面端启动虚拟环境'
     }),
+    openShieldVmInstallPage: async () => {
+      const url = 'https://orbstack.dev/download'
+      if (typeof window !== 'undefined') {
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }
+      return { ok: true, url }
+    },
     getShieldSnapshot: async () => snapshot(),
     updateShieldSettings: async (patch) => {
       settings = { ...settings, ...patch }

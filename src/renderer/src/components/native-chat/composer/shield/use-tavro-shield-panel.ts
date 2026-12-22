@@ -143,6 +143,7 @@ export function useTavroShieldPanel(
     setActionNotice,
     autoConfigureProxy,
     launchVmApp,
+    openVmInstallPage,
     switchToStandardAndAutoConfigure,
     testNode
   } = useShieldAutoActions({
@@ -293,6 +294,7 @@ export function useTavroShieldPanel(
     updateSettings,
     autoConfigureProxy,
     launchVmApp,
+    openVmInstallPage,
     switchToStandardAndAutoConfigure,
     upsertNode,
     deleteNode,

@@ -50,18 +50,23 @@ export async function detectInstalledVmAppName(
   if (platform !== 'darwin') {
     return undefined
   }
-  const hasOrbStack = await checkAccess('/Applications/OrbStack.app').then(
-    () => true,
-    () => false
-  )
-  if (hasOrbStack) {
-    return 'OrbStack'
+  const userAppsDir = join(homedir(), 'Applications')
+  const candidates: readonly { appName: 'OrbStack' | 'Docker'; path: string }[] = [
+    { appName: 'OrbStack', path: '/Applications/OrbStack.app' },
+    { appName: 'OrbStack', path: join(userAppsDir, 'OrbStack.app') },
+    { appName: 'Docker', path: '/Applications/Docker.app' },
+    { appName: 'Docker', path: join(userAppsDir, 'Docker.app') }
+  ]
+  for (const candidate of candidates) {
+    const exists = await checkAccess(candidate.path).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
+      return candidate.appName
+    }
   }
-  const hasDocker = await checkAccess('/Applications/Docker.app').then(
-    () => true,
-    () => false
-  )
-  return hasDocker ? 'Docker' : undefined
+  return undefined
 }
 
 export async function probeShieldVmRuntime(

@@ -13,6 +13,7 @@ export const shieldApi: ShieldApi = {
   bootstrapShieldVm: () => ipcRenderer.invoke('shield:bootstrapVm'),
   autoConfigureShieldProxy: (params) => ipcRenderer.invoke('shield:autoConfigureProxy', params),
   launchShieldVmApp: () => ipcRenderer.invoke('shield:launchVmApp'),
+  openShieldVmInstallPage: () => ipcRenderer.invoke('shield:openVmInstallPage'),
   probeShieldHealth: (params) => ipcRenderer.invoke('shield:probeHealth', params),
   exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport')
 }
