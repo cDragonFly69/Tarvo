@@ -25,6 +25,25 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-full-isolation-network-fix',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
+            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-footer-failed-dispatch-count',
     date: '2026-12-22',
     version: '1.4.217',
@@ -254,35 +273,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '左下角额度升级为极简无框品牌微环',
             text: '去掉原有外围胶囊框和 +1 角标，每个已登录服务商独立展示为一枚精致圆形进度微环并内嵌品牌图标；悬停时浮现柔和同色光晕、轻微抬升并置顶速览该服务商额度，点击可直接展开并定位对应账号分组。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-vm-isolation-and-restart-banner-fix',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '防泄漏「极限隔离」档位',
-            text: '新增轻量虚拟环境隔离模式，仅向隔离环境开放当前项目目录，宿主机个人文件与环境信息完全不可见，并复用多节点代理与断网熔断保护。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复重启后仍误报「应用文件已更新」提示',
-            text: '解决了重新打开应用后顶部重启横幅误弹的问题，现在仅在实际发生应用文件更新时才提示。'
           }
         ]
       }

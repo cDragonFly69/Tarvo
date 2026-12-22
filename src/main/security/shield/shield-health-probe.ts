@@ -10,7 +10,12 @@ import {
 import { checkGlobalIpv6, checkSystemDns } from '../../network/managed/claude-leak-health'
 import { probeTcpProxyEndpoint } from '../../network/managed/tcp-proxy-probe'
 import { probeShieldExit } from './shield-exit-probe'
-import { probeShieldVmRuntime } from './vm/shield-vm-runtime-probe'
+import { dockerHost, probeShieldVmRuntime } from './vm/shield-vm-runtime-probe'
+import { probeSandboxEgress } from './vm/shield-vm-net-sidecar'
+import { withProbeProxyListener } from './vm/shield-vm-egress-probe'
+import { buildRouteFromStore } from './shield-session-launch'
+import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
+import { resolveShieldRoute } from './shield-launch'
 import { redactShieldText } from './shield-redacted-report'
 import { isSeatbeltAvailable } from './shield-seatbelt-profile'
 import { buildShieldNodeUrl } from './shield-settings-store'
@@ -93,10 +98,43 @@ export async function runShieldHealthProbe(
   let driftDetected = false
   let lastBlockedReason = params.lastBlockedReason
 
+  let sandboxEgressOk: boolean | undefined
   if (node) {
     const url = buildShieldNodeUrl(node)
     const tcp = await probeTcpProxyEndpoint(url, vm ? SHIELD_PROXY_TIMEOUT_MS : 1500)
     killSwitchReady = (vm ? vmRuntime.available : killSwitchReady) && tcp.reachable
+    if (vm && vmRuntime.available && vmRuntime.vmName && tcp.reachable) {
+      const network = getManagedNetworkIfConfigured()
+      const hostname = identityHostname
+      const route = buildRouteFromStore(binding, node, accountKey || 'default')
+      if (!network || !hostname || !route) {
+        sandboxEgressOk = false
+        lastBlockedReason = '隔离环境尚未就绪，无法确认能正常上网'
+      } else {
+        try {
+          await network.start()
+          const verdict = await withProbeProxyListener(
+            resolveShieldRoute(route).upstream,
+            (endpoint) =>
+              probeSandboxEgress(
+                dockerHost(vmRuntime.vmName!, vmRuntime.backend),
+                hostname,
+                endpoint
+              )
+          )
+          sandboxEgressOk = verdict.ok
+          if (!verdict.ok) {
+            lastBlockedReason = redactShieldText(verdict.reason ?? '隔离环境内无法访问 AI 服务')
+          }
+        } catch (error) {
+          sandboxEgressOk = false
+          lastBlockedReason = redactShieldText(
+            error instanceof Error ? error.message : '隔离环境内连通性检测失败'
+          )
+        }
+      }
+      killSwitchReady = killSwitchReady && sandboxEgressOk === true
+    }
     if (tcp.reachable) {
       try {
         const previous =

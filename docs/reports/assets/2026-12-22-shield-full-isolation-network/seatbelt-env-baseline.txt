@@ -1,0 +1,9 @@
+# baseline: seatbelt sandbox-exec availability in this execution host
+$ /usr/bin/sandbox-exec -p '(version 1)(allow default)' echo hi
+sandbox-exec: sandbox_apply: Operation not permitted
+exit=71
+
+# HEAD 未改动的 shield.test.ts 同样 6 项 Seatbelt 失败（sandbox_apply 被宿主环境拒绝）
+grep 'sandbox_apply' from shield-tests.txt:
+AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
+AssertionError: sandbox-exec: sandbox_apply: Operation not permitted

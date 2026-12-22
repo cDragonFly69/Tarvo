@@ -1,0 +1,21 @@
+# OrbStack 实机验证 2026-12-22T15:35:25Z
+## docker images
+IMAGE                                ID             DISK USAGE   CONTENT SIZE   EXTRA
+busybox:musl                         d08c8fa1bd2f       2.64MB          919kB        
+ghcr.io/sagernet/sing-box:v1.12.12   2b3c5449f5ca       83.2MB         21.4MB        
+node:24.14.0-bookworm                5a593d74b632       1.62GB          415MB        
+tavro-shield:3.5.0                   0a9bb99cab1a       1.66GB          414MB   U    
+## upstream: FlClash 7890
+COMMAND    PID      USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+FlClashCo 1453 dragonfly   62u  IPv6 0x74afc525828aab16      0t0  TCP *:7890 (LISTEN)
+## egress probes
+api.openai.com => {"ok":true}
+generativelanguage.googleapis.com => {"ok":true}
+api.anthropic.com => {"ok":true}
+## dead upstream (fail closed)
+dead upstream verdict: {"ok":false,"reason":"隔离环境内连通性检测未能完成"}
+## sandbox interfaces + direct egress
+[probe] ifaces ["lo","tun0"]
+[probe] tcp-connect-to-1.1.1.1 (captured by tun)
+## real agentProbe (buildVmRunArgs) via withSidecar
+withSidecar result: agent-ready

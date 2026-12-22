@@ -5,17 +5,37 @@ import { buildSidecarArgs, buildTunConfig, withSidecar } from '../vm/shield-vm-n
 import { buildVmRunArgs } from '../vm/shield-vm-orchestrator'
 import { TavroShieldBlockedError } from '../shield-types'
 
+const endpoint = 'http://tavro-executor:secret@127.0.0.1:43123'
+
 it('routes DNS and all egress through the isolated managed gateway', () => {
   const config = buildTunConfig()
   expect(config.outbounds).toEqual([
-    { type: 'http', tag: 'managed', server: '127.0.0.1', server_port: 8123 }
+    { type: 'http', tag: 'managed', server: '127.0.0.1', server_port: 8124 }
   ])
   expect(config.dns.servers).toMatchObject([{ type: 'https', detour: 'managed' }])
-  expect(config.route).toEqual({ rules: [{ port: 53, action: 'hijack-dns' }], final: 'managed' })
-  expect(buildSidecarArgs('test-net', 'dev-abc123')).toEqual(
+  expect(config.route).toEqual({
+    default_domain_resolver: 'remote',
+    rules: [{ port: 53, action: 'hijack-dns' }],
+    final: 'managed'
+  })
+  expect(buildSidecarArgs('test-net', 'dev-abc123', endpoint)).toEqual(
     expect.arrayContaining(['--network=none', '--cap-add=NET_ADMIN', '--device=/dev/net/tun'])
   )
 })
+
+it('gives the sandbox a TUN-address resolver and a credentialed local bridge proxy', () => {
+  const args = buildSidecarArgs('test-net', 'dev-abc123', endpoint)
+  const script = args[args.indexOf('-e') + 1]!
+  expect(script).toContain('Proxy-Authorization')
+  expect(args.at(-1)).toBe(`Basic ${Buffer.from('tavro-executor:secret').toString('base64')}`)
+  expect(script).toContain("listen(port+1,'127.0.0.1')")
+  expect(args).toContain('8123')
+  expect(args).toContain(JSON.stringify(buildTunConfig()))
+  expect(() => buildSidecarArgs('test-net', 'dev-abc123', 'http://127.0.0.1:43123')).toThrow(
+    'Missing managed endpoint credential'
+  )
+})
+
 it('shares only the network and exposes no host paths or proxy environment to the agent', async () => {
   const profile = await mkdtemp(join(process.cwd(), 'shield-test-'))
   try {
@@ -47,13 +67,14 @@ it('shares only the network and exposes no host paths or proxy environment to th
     await rm(profile, { recursive: true })
   }
 })
+
 it('blocks before executing the agent on gateway failure', async () => {
   await expect(
     withSidecar(
       'unix:///local',
       'agent',
       'dev-abc123',
-      'http://127.0.0.1:1234',
+      endpoint,
       [],
       async () => true,
       async () => {

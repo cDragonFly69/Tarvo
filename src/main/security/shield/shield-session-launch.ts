@@ -46,7 +46,7 @@ function toStructuredProxyNode(node: ShieldProxyNode): StructuredProxyNode {
   }
 }
 
-function buildRouteFromStore(
+export function buildRouteFromStore(
   binding: ShieldAccountBinding | undefined,
   node: ShieldProxyNode | undefined,
   accountKey: string
