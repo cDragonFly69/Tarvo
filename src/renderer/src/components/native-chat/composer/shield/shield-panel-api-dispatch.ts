@@ -1,3 +1,7 @@
+import type {
+  ShieldVmRuntimeStatus,
+  ShieldVmSetupProgress
+} from '../../../../../../shared/security/shield-types'
 import {
   adaptShieldHealthIntoSnapshot,
   adaptShieldSnapshot,
@@ -211,4 +215,36 @@ export async function openShieldVmInstallPageViaApi(api: AnyWindowShieldApi): Pr
   if (typeof window !== 'undefined') {
     window.open('https://orbstack.dev/download', '_blank', 'noopener,noreferrer')
   }
+}
+
+export async function probeShieldVmRuntimeViaApi(
+  api: AnyWindowShieldApi
+): Promise<ShieldVmRuntimeStatus | null> {
+  if ('probeShieldVmRuntime' in api && typeof api.probeShieldVmRuntime === 'function') {
+    const result = await api.probeShieldVmRuntime()
+    if (result && typeof result === 'object' && 'state' in result) {
+      return result
+    }
+  }
+  return null
+}
+
+export async function getShieldVmSetupProgressViaApi(
+  api: AnyWindowShieldApi
+): Promise<ShieldVmSetupProgress | null> {
+  if ('getShieldVmSetupProgress' in api && typeof api.getShieldVmSetupProgress === 'function') {
+    return (await api.getShieldVmSetupProgress()) ?? null
+  }
+  return null
+}
+
+export async function setupShieldVmIsolationViaApi(
+  api: AnyWindowShieldApi,
+  engine: ShieldEngineId,
+  accountId: string
+): Promise<ShieldVmSetupProgress | null> {
+  if ('setupShieldVmIsolation' in api && typeof api.setupShieldVmIsolation === 'function') {
+    return (await api.setupShieldVmIsolation({ agent: engine, accountKey: accountId })) ?? null
+  }
+  return null
 }

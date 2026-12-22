@@ -64,6 +64,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
     saving,
     autoConfiguring,
     launchingVm,
+    vmSetupProgress,
     testingNodeId,
     error,
     actionNotice
@@ -200,6 +201,7 @@ export function TavroShieldPopover({ panel }: TavroShieldPopoverProps): React.JS
         saving={saving}
         autoConfiguring={autoConfiguring}
         launchingVm={launchingVm}
+        vmSetupProgress={vmSetupProgress}
         actionNotice={actionNotice}
         onAutoConfigureProxy={panel.autoConfigureProxy}
         onOpenManualAdd={() => setNodesExpanded(true)}

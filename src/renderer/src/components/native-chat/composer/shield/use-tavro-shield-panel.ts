@@ -12,6 +12,7 @@ import {
   upsertShieldNodeViaApi
 } from './shield-panel-api-dispatch'
 import { useShieldAutoActions } from './use-shield-auto-actions'
+import { useShieldVmRuntimePolling } from './use-shield-vm-runtime-polling'
 import {
   applyFallbackDeleteNode,
   applyFallbackSettings,
@@ -27,7 +28,8 @@ import type {
 import {
   buildRedactedDiagnosticReport,
   createFallbackShieldSnapshot,
-  deriveShieldChipState
+  deriveShieldChipState,
+  toPlainShieldUiError
 } from './shield-panel-view-model'
 
 export type { UseTavroShieldPanelResult } from './shield-panel-types'
@@ -53,6 +55,9 @@ export function useTavroShieldPanel(
     }
   }, [])
 
+  const snapshotRef = useRef(snapshot)
+  snapshotRef.current = snapshot
+
   const commitSnapshot = useCallback(
     (updater: ShieldSnapshot | ((prev: ShieldSnapshot) => ShieldSnapshot)) => {
       if (mountedRef.current) {
@@ -73,7 +78,7 @@ export function useTavroShieldPanel(
         await task()
       } catch (cause: unknown) {
         if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          setError(toPlainShieldUiError(cause, '操作未能完成，请稍后重试。'))
         }
       } finally {
         if (mountedRef.current) {
@@ -106,12 +111,10 @@ export function useTavroShieldPanel(
     [commitSnapshot, engine, runMutation]
   )
 
+  const initialLoadRef = useRef(false)
   useEffect(() => {
-    void loadSnapshot()
-  }, [loadSnapshot])
-
-  useEffect(() => {
-    if (open) {
+    if (open || !initialLoadRef.current) {
+      initialLoadRef.current = true
       void loadSnapshot()
     }
   }, [open, loadSnapshot])
@@ -121,7 +124,7 @@ export function useTavroShieldPanel(
       runMutation(async () => {
         const shieldApi = readShieldApi()
         if (shieldApi) {
-          commitSnapshot(await probeShieldHealthViaApi(shieldApi, engine, snapshot))
+          commitSnapshot(await probeShieldHealthViaApi(shieldApi, engine, snapshotRef.current))
           return
         }
         const managedApi = readManagedNetworkApi()
@@ -132,15 +135,17 @@ export function useTavroShieldPanel(
         }
         commitSnapshot((prev) => ({ ...prev, lastProbedAt: Date.now() }))
       }, setProbing),
-    [commitSnapshot, engine, runMutation, snapshot]
+    [commitSnapshot, engine, runMutation]
   )
 
   const {
     autoConfiguring,
     launchingVm,
+    vmSetupProgress,
     testingNodeId,
     actionNotice,
     setActionNotice,
+    syncVmSetupProgress,
     autoConfigureProxy,
     launchVmApp,
     openVmInstallPage,
@@ -152,7 +157,19 @@ export function useTavroShieldPanel(
     commitSnapshot,
     runMutation,
     setError,
-    probeHealth
+    probeHealth,
+    refreshPanel: loadSnapshot
+  })
+
+  useShieldVmRuntimePolling({
+    open,
+    tier: snapshot.settings.tier,
+    vmAvailable: Boolean(snapshot.vmRuntime?.available),
+    vmSetupProgress,
+    mountedRef,
+    commitSnapshot,
+    probeHealth,
+    syncVmSetupProgress
   })
 
   const updateSettings = useCallback(
@@ -193,11 +210,11 @@ export function useTavroShieldPanel(
     (node: ShieldNodeInput) =>
       runMutation(async () => {
         const shieldApi = readShieldApi()
-        if (shieldApi) {
-          commitSnapshot(await upsertShieldNodeViaApi(shieldApi, engine, node))
-        } else {
-          commitSnapshot((prev) => applyFallbackUpsertNode(prev, node))
-        }
+        commitSnapshot(
+          shieldApi
+            ? await upsertShieldNodeViaApi(shieldApi, engine, node)
+            : (prev) => applyFallbackUpsertNode(prev, node)
+        )
       }),
     [commitSnapshot, engine, runMutation]
   )
@@ -206,11 +223,11 @@ export function useTavroShieldPanel(
     (nodeId: string) =>
       runMutation(async () => {
         const shieldApi = readShieldApi()
-        if (shieldApi) {
-          commitSnapshot(await deleteShieldNodeViaApi(shieldApi, engine, nodeId))
-        } else {
-          commitSnapshot((prev) => applyFallbackDeleteNode(prev, nodeId))
-        }
+        commitSnapshot(
+          shieldApi
+            ? await deleteShieldNodeViaApi(shieldApi, engine, nodeId)
+            : (prev) => applyFallbackDeleteNode(prev, nodeId)
+        )
       }),
     [commitSnapshot, engine, runMutation]
   )
@@ -219,22 +236,17 @@ export function useTavroShieldPanel(
     (proxyNodeId: string | null) =>
       runMutation(async () => {
         const shieldApi = readShieldApi()
-        if (shieldApi) {
-          commitSnapshot(
-            await bindShieldAccountViaApi(
-              shieldApi,
-              engine,
-              snapshot.account.id,
-              proxyNodeId,
-              snapshot
-            )
-          )
-        } else {
-          commitSnapshot((prev) => ({
-            ...prev,
-            account: { ...prev.account, boundNodeId: proxyNodeId }
-          }))
-        }
+        commitSnapshot(
+          shieldApi
+            ? await bindShieldAccountViaApi(
+                shieldApi,
+                engine,
+                snapshot.account.id,
+                proxyNodeId,
+                snapshot
+              )
+            : (prev) => ({ ...prev, account: { ...prev.account, boundNodeId: proxyNodeId } })
+        )
       }),
     [commitSnapshot, engine, runMutation, snapshot]
   )
@@ -243,18 +255,16 @@ export function useTavroShieldPanel(
     () =>
       runMutation(async () => {
         const shieldApi = readShieldApi()
-        if (shieldApi) {
-          commitSnapshot(
-            await clearTrustedExitViaApi(shieldApi, engine, snapshot.account.id, snapshot)
-          )
-        } else {
-          commitSnapshot((prev) => ({
-            ...prev,
-            trustedExit: prev.exit,
-            driftDetected: false,
-            account: { ...prev.account, trustedExit: prev.exit }
-          }))
-        }
+        commitSnapshot(
+          shieldApi
+            ? await clearTrustedExitViaApi(shieldApi, engine, snapshot.account.id, snapshot)
+            : (prev) => ({
+                ...prev,
+                trustedExit: prev.exit,
+                driftDetected: false,
+                account: { ...prev.account, trustedExit: prev.exit }
+              })
+        )
       }),
     [commitSnapshot, engine, runMutation, snapshot]
   )
@@ -285,6 +295,7 @@ export function useTavroShieldPanel(
     saving,
     autoConfiguring,
     launchingVm,
+    vmSetupProgress,
     testingNodeId,
     error,
     actionNotice,

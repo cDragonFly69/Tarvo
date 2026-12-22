@@ -2,7 +2,10 @@ import type {
   ManagedNetworkStatus,
   ClaudeLeakHealthReport
 } from '../../../../../../shared/network/managed-network'
-import type { ShieldVmRuntimeStatus } from '../../../../../../shared/security/shield-types'
+import type {
+  ShieldVmRuntimeStatus,
+  ShieldVmSetupProgress
+} from '../../../../../../shared/security/shield-types'
 
 export type ShieldEngineId = 'claude' | 'codex' | 'antigravity' | 'deepseek'
 
@@ -120,6 +123,12 @@ export type TavroShieldApi = {
     vmRuntime?: ShieldVmRuntimeStatus
     message?: string
   }>
+  setupShieldVmIsolation?: (params?: {
+    agent?: string
+    accountKey?: string
+  }) => Promise<ShieldVmSetupProgress>
+  getShieldVmSetupProgress?: () => Promise<ShieldVmSetupProgress | null>
+  probeShieldVmRuntime?: () => Promise<ShieldVmRuntimeStatus>
   openShieldVmInstallPage?: () => Promise<{ ok: boolean; url?: string } | void>
 }
 
@@ -137,6 +146,7 @@ export type UseTavroShieldPanelResult = {
   saving: boolean
   autoConfiguring: boolean
   launchingVm: boolean
+  vmSetupProgress: ShieldVmSetupProgress | null
   testingNodeId: string | null
   error: string | null
   actionNotice: string | null

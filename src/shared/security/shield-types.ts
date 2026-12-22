@@ -116,6 +116,41 @@ export type ShieldLaunchVmAppResult = {
   message: string
 }
 
+export type ShieldVmSetupStep =
+  | 'starting-vm'
+  | 'waiting-ready'
+  | 'configuring-isolation'
+  | 'completed'
+  | 'failed'
+
+export type ShieldVmSetupProgress = {
+  runId: string
+  active: boolean
+  step: ShieldVmSetupStep
+  stepIndex: 1 | 2 | 3
+  totalSteps: 3
+  appName?: 'OrbStack' | 'Docker'
+  message: string
+  error?: string
+  vmRuntime?: ShieldVmRuntimeStatus
+  snapshot?: ShieldSnapshot
+  updatedAt: number
+}
+
+export const SHIELD_VM_SETUP_IDLE_RUN_ID = 'idle'
+
+export function createIdleShieldVmSetupProgress(): ShieldVmSetupProgress {
+  return {
+    runId: SHIELD_VM_SETUP_IDLE_RUN_ID,
+    active: false,
+    step: 'failed',
+    stepIndex: 1,
+    totalSteps: 3,
+    message: '',
+    updatedAt: 0
+  }
+}
+
 export type ShieldApi = {
   probeShieldVmRuntime: () => Promise<ShieldVmRuntimeStatus>
   bootstrapShieldVm: () => Promise<ShieldVmRuntimeStatus>
@@ -124,6 +159,11 @@ export type ShieldApi = {
     accountKey?: string
   }) => Promise<ShieldAutoConfigureResult>
   launchShieldVmApp: () => Promise<ShieldLaunchVmAppResult>
+  setupShieldVmIsolation: (params?: {
+    agent?: string
+    accountKey?: string
+  }) => Promise<ShieldVmSetupProgress>
+  getShieldVmSetupProgress: () => Promise<ShieldVmSetupProgress | null>
   openShieldVmInstallPage: () => Promise<{ ok: boolean; url: string }>
   getShieldSnapshot: (params?: { agent?: string; accountKey?: string }) => Promise<ShieldSnapshot>
   updateShieldSettings: (patch: Partial<ShieldSettings>) => Promise<ShieldSnapshot>

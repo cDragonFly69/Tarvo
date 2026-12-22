@@ -1,9 +1,25 @@
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import {
   detectInstalledVmAppName,
+  detectVmInstallation,
   execute,
   probeShieldVmRuntime
 } from '../vm/shield-vm-runtime-probe'
+
+const noAccess = async () => {
+  throw new Error('ENOENT')
+}
+
+const accessFor = (existingPaths: readonly string[]) => {
+  const set = new Set(existingPaths)
+  return async (targetPath: string) => {
+    if (!set.has(targetPath)) {
+      throw new Error('ENOENT')
+    }
+  }
+}
 
 it.each(['lima-vz', 'orbstack', 'container'])(
   'selects the highest usable backend %s',
@@ -25,7 +41,8 @@ it.each(['lima-vz', 'orbstack', 'container'])(
         return '24'
       },
       'darwin',
-      'arm64'
+      'arm64',
+      { checkAccess: noAccess, envPath: '' }
     )
     expect(status).toMatchObject({ available: true, backend, state: 'running' })
   }
@@ -39,7 +56,8 @@ it('rejects a hung CLI and leaves no executable backend', async () => {
       throw new Error('timeout')
     },
     'darwin',
-    'arm64'
+    'arm64',
+    { checkAccess: noAccess, envPath: '' }
   )
   expect(status).toMatchObject({
     available: false,
@@ -52,7 +70,8 @@ it('requires a local image even with a running daemon', async () => {
   const status = await probeShieldVmRuntime(
     async (file, args) => (file === 'docker' && !args.includes('inspect') ? '24' : ''),
     'darwin',
-    'x64'
+    'x64',
+    { checkAccess: noAccess, envPath: '' }
   )
   expect(status).toMatchObject({ available: false, state: 'running' })
 })
@@ -71,9 +90,147 @@ it('detects OrbStack or Docker in /Applications and ~/Applications and returns u
       }
     })
   ).resolves.toBe('Docker')
-  await expect(
-    detectInstalledVmAppName('darwin', async () => {
-      throw new Error('ENOENT')
-    })
-  ).resolves.toBeUndefined()
+  await expect(detectInstalledVmAppName('darwin', noAccess, '')).resolves.toBeUndefined()
+})
+
+it('detects OrbStack and Docker across app bundles, CLI paths, sockets, and empty Electron PATH', async () => {
+  const home = homedir()
+
+  // Electron GUI app with empty PATH, only /Applications/OrbStack.app & ~/.orbstack/run/docker.sock
+  const orbOnly = await detectVmInstallation(
+    'darwin',
+    accessFor(['/Applications/OrbStack.app', join(home, '.orbstack/run/docker.sock')]),
+    ''
+  )
+  expect(orbOnly).toMatchObject({
+    installedAppName: 'OrbStack',
+    installedAppPath: '/Applications/OrbStack.app',
+    hasOrbStackSocket: true,
+    hasOrbStack: true
+  })
+
+  // Homebrew /usr/local/bin orbctl & ~/Applications/OrbStack.app
+  const orbHome = await detectVmInstallation(
+    'darwin',
+    accessFor([join(home, 'Applications/OrbStack.app'), '/opt/homebrew/bin/orbctl']),
+    ''
+  )
+  expect(orbHome).toMatchObject({
+    installedAppName: 'OrbStack',
+    installedAppPath: join(home, 'Applications/OrbStack.app'),
+    orbCliPath: '/opt/homebrew/bin/orbctl',
+    hasOrbStack: true
+  })
+
+  // Stopped OrbStack when CLI fails (e.g. GUI app installed, daemon not started)
+  const stoppedOrb = await probeShieldVmRuntime(
+    async () => {
+      throw new Error('not running')
+    },
+    'darwin',
+    'arm64',
+    {
+      checkAccess: accessFor(['/Applications/OrbStack.app', '/opt/homebrew/bin/orb']),
+      envPath: ''
+    }
+  )
+  expect(stoppedOrb).toMatchObject({
+    available: false,
+    backend: 'orbstack',
+    state: 'stopped',
+    installedAppName: 'OrbStack'
+  })
+
+  // Docker Desktop via ~/.docker/run/docker.sock and custom PATH fallback
+  const dockerCustom = await detectVmInstallation(
+    'darwin',
+    accessFor([join(home, '.docker/run/docker.sock'), '/custom/bin/docker']),
+    '/custom/bin'
+  )
+  expect(dockerCustom).toMatchObject({
+    installedAppName: 'Docker',
+    dockerCliPath: '/custom/bin/docker',
+    hasDockerSocket: true,
+    hasDocker: true
+  })
+})
+
+it('labels a running Docker Desktop as Docker even when OrbStack is installed but stopped', async () => {
+  const status = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file === 'orbctl' || file === 'orb') {
+        throw new Error('orbstack not running')
+      }
+      if (file === 'docker') {
+        if (args.includes('--version')) {
+          return 'Docker version 27.3.1'
+        }
+        if (args[1]?.includes('.orbstack')) {
+          throw new Error('stopped')
+        }
+        if (args[1]?.includes('.docker/run/docker.sock')) {
+          return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        }
+        throw new Error('stopped')
+      }
+      throw new Error('unexpected command')
+    },
+    'darwin',
+    'arm64',
+    {
+      checkAccess: accessFor(['/Applications/OrbStack.app', '/Applications/Docker.app']),
+      envPath: ''
+    }
+  )
+  expect(status).toMatchObject({
+    available: true,
+    backend: 'container',
+    vmName: 'desktop-linux',
+    state: 'running',
+    installedAppName: 'Docker'
+  })
+})
+
+it('reports no appName for colima containers and keeps OrbStack for a running orbstack backend', async () => {
+  const colima = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file !== 'docker') {
+        throw new Error('stopped')
+      }
+      if (args.includes('--version')) {
+        return 'Docker version 27.3.1'
+      }
+      if (args[1]?.includes('.colima')) {
+        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+      }
+      throw new Error('stopped')
+    },
+    'darwin',
+    'arm64',
+    { checkAccess: noAccess, envPath: '' }
+  )
+  expect(colima).toMatchObject({ available: true, backend: 'container', vmName: 'colima' })
+  expect(colima.installedAppName).toBeUndefined()
+
+  const orb = await probeShieldVmRuntime(
+    async (file, args) => {
+      if (file === 'orbctl') {
+        return '1'
+      }
+      if (file === 'docker' && args.includes('--version')) {
+        return 'Docker version 27.3.1'
+      }
+      if (file === 'docker' && args[1]?.includes('.orbstack')) {
+        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+      }
+      throw new Error('stopped')
+    },
+    'darwin',
+    'arm64',
+    {
+      checkAccess: accessFor(['/Applications/OrbStack.app', '/Applications/Docker.app']),
+      envPath: ''
+    }
+  )
+  expect(orb).toMatchObject({ available: true, backend: 'orbstack', installedAppName: 'OrbStack' })
 })

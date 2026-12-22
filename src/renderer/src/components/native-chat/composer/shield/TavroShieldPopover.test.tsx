@@ -2,7 +2,10 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ShieldApi as SharedShieldApi } from '../../../../../../shared/security/shield-types'
+import type {
+  ShieldApi as SharedShieldApi,
+  ShieldVmSetupProgress
+} from '../../../../../../shared/security/shield-types'
 import { TavroShieldChip } from './TavroShieldChip'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
 import { buildRedactedDiagnosticReport, SHIELD_STALE_THRESHOLD_MS } from './shield-panel-view-model'
@@ -560,6 +563,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       bootstrapShieldVm: vi.fn(),
       autoConfigureShieldProxy: vi.fn(),
       launchShieldVmApp: vi.fn(),
+      setupShieldVmIsolation: vi.fn(),
+      getShieldVmSetupProgress: vi.fn(),
       openShieldVmInstallPage: vi.fn(async () => ({
         ok: true,
         url: 'https://orbstack.dev/download'
@@ -640,5 +645,119 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
     fireEvent.click(installBtn)
     await waitFor(() => expect(api.openShieldVmInstallPage).toHaveBeenCalledTimes(1))
+  })
+
+  it('shows multi-step setup progress and restores retry button on failure without disappearing', async () => {
+    const vmStopped = createMockSnapshot({
+      engine: 'claude',
+      settings: {
+        tier: 'container',
+        killSwitchEnabled: true,
+        driftGuardEnabled: true,
+        privacySanitizeEnabled: true
+      },
+      vmRuntime: {
+        available: false,
+        backend: 'orbstack',
+        version: null,
+        vmName: 'orbstack',
+        state: 'stopped',
+        installHint: '启动 OrbStack',
+        installedAppName: 'OrbStack'
+      }
+    })
+    const api = installMockShieldApi(vmStopped)
+    let resolveSetup!: (value: ShieldVmSetupProgress) => void
+    let setupStarted = false
+    api.setupShieldVmIsolation = vi.fn(() => {
+      setupStarted = true
+      return new Promise<ShieldVmSetupProgress>((resolve) => {
+        resolveSetup = resolve
+      })
+    })
+    api.getShieldVmSetupProgress = vi.fn(async () =>
+      setupStarted
+        ? {
+            runId: 'run-1',
+            active: true,
+            step: 'waiting-ready' as const,
+            stepIndex: 2 as const,
+            totalSteps: 3 as const,
+            appName: 'OrbStack' as const,
+            message: '正在等待虚拟环境就绪…',
+            updatedAt: Date.now()
+          }
+        : null
+    )
+
+    render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('shield-launch-vm-btn')
+
+    fireEvent.click(screen.getByTestId('shield-launch-vm-btn'))
+    await screen.findByTestId('shield-vm-setup-progress')
+    expect(screen.getByTestId('shield-vm-setup-progress').textContent).toContain('1/3')
+
+    resolveSetup({
+      runId: 'run-1',
+      active: false,
+      step: 'failed',
+      stepIndex: 2,
+      totalSteps: 3,
+      appName: 'OrbStack',
+      message: '等待 OrbStack 启动超时，请确认软件已正常运行后点击重试。',
+      error: '等待 OrbStack 启动超时，请确认软件已正常运行后点击重试。',
+      updatedAt: Date.now()
+    })
+
+    await screen.findByTestId('shield-vm-setup-error')
+    expect(screen.getByTestId('shield-vm-setup-error').textContent).toContain('超时')
+    const retryBtn = await screen.findByTestId('shield-launch-vm-btn')
+    expect(retryBtn.textContent).toContain('Retry setup')
+  })
+
+  it('refreshes vmRuntime on popover open, focus, visibilitychange, and cleans up polling on unmount', async () => {
+    const vmMissing = createMockSnapshot({
+      engine: 'claude',
+      settings: {
+        tier: 'container',
+        killSwitchEnabled: true,
+        driftGuardEnabled: true,
+        privacySanitizeEnabled: true
+      },
+      vmRuntime: {
+        available: false,
+        backend: 'none',
+        version: null,
+        vmName: null,
+        state: 'missing',
+        installHint: '请先安装 OrbStack 或 Docker'
+      }
+    })
+    const api = installMockShieldApi(vmMissing)
+    const probeVm = vi.fn(async () => vmMissing.vmRuntime!)
+    api.probeShieldVmRuntime = probeVm
+
+    const { unmount } = render(<TavroShieldChip agent="claude" />)
+    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    await screen.findByTestId('tavro-shield-popover')
+
+    await waitFor(() => expect(probeVm).toHaveBeenCalledTimes(1))
+
+    fireEvent(window, new Event('focus'))
+    await waitFor(() => expect(probeVm).toHaveBeenCalledTimes(2), { timeout: 1000 })
+
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: 'visible'
+    })
+    fireEvent(document, new Event('visibilitychange'))
+    await waitFor(() => expect(probeVm).toHaveBeenCalledTimes(3), { timeout: 1000 })
+
+    const callsBeforeUnmount = probeVm.mock.calls.length
+    unmount()
+    fireEvent(window, new Event('focus'))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(probeVm.mock.calls.length).toBe(callsBeforeUnmount)
   })
 })
