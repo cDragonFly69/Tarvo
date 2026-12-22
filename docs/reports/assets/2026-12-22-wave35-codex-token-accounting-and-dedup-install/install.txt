@@ -1,0 +1,9 @@
+staged codesign: OK
+installed codesign: OK
+1.4.217-local.1797938705602.43fc58f4b10f
+installed tavro-rust: 109 implemented, 109 unique
+abd9f24b7b720a0fadf76778e46ec7e744aa9450860fe969a422068ce26c3616  /Applications/Tavro.app/Contents/Resources/app.asar
+TMP_PROF=/tmp/tavro-wave35-profile.DIAehv
+APP_PID=44995
+alive_after_10s: YES
+cleanup: DONE

@@ -1,0 +1,5 @@
+ WARN  Unsupported engine: wanted: {"node":"24"} (current: {"node":"v26.12.1","pnpm":"10.33.0"})
+
+> tavro@1.4.217 tc:node /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json
+
