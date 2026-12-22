@@ -173,8 +173,12 @@ export async function runShieldHealthProbe(
       } else if (identityError) {
         sandboxEgressOk = false
         lastBlockedReason = '隔离环境的账号资料无法读取，请重新打开「完全隔离」后再试'
+      } else if (!identityHostname) {
+        // No agent means no account profile to read: never probe with an
+        // undefined hostname, and do not report "ready" either.
+        sandboxEgressOk = false
+        lastBlockedReason = '隔离环境尚未就绪，无法确认能正常上网'
       } else {
-        const hostname = identityHostname!
         try {
           await network.start()
           const verdict = await withProbeProxyListener(
@@ -182,7 +186,7 @@ export async function runShieldHealthProbe(
             (endpoint) =>
               probeSandboxEgress(
                 dockerHost(vmRuntime.vmName!, vmRuntime.backend),
-                hostname,
+                identityHostname,
                 endpoint
               )
           )

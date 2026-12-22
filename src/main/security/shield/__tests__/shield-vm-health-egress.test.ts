@@ -212,6 +212,41 @@ it('probes the real sandbox on first enable even without a historical vm-identit
   }
 })
 
+it('fails closed without probing when no agent is supplied, never passing an undefined hostname', async () => {
+  const userDataDir = await mkdtemp(join(tmpdir(), 'shield-health-'))
+  try {
+    mocks.probeShieldVmRuntime.mockResolvedValue({
+      available: true,
+      backend: 'orbstack',
+      vmName: 'orbstack',
+      version: '1',
+      state: 'running',
+      installHint: ''
+    })
+    mocks.probeTcpProxyEndpoint.mockResolvedValue({ reachable: true, latencyMs: 1 })
+    mocks.probeShieldExit.mockResolvedValue(exitInfo)
+    mocks.checkSystemDns.mockResolvedValue({ id: 'dns', status: 'ok', summary: '' })
+    mocks.checkGlobalIpv6.mockReturnValue({ id: 'ipv6', status: 'ok', summary: '' })
+    mocks.network.start.mockResolvedValue(undefined)
+    mocks.withProbeProxyListener.mockImplementation(
+      async (_upstream: unknown, run: (endpoint: string) => Promise<unknown>) =>
+        run('http://tavro-executor:secret@127.0.0.1:43123')
+    )
+    mocks.probeSandboxEgress.mockResolvedValue({ ok: true })
+
+    const snapshot = await runShieldHealthProbe(userDataDir, {
+      settings,
+      forceRefresh: true
+    })
+    expect(snapshot.killSwitchReady).toBe(false)
+    expect(snapshot.identityHostname).toBeUndefined()
+    expect(mocks.probeSandboxEgress).not.toHaveBeenCalled()
+    expect(snapshot.lastBlockedReason).toBe('隔离环境尚未就绪，无法确认能正常上网')
+  } finally {
+    await rm(userDataDir, { recursive: true, force: true })
+  }
+})
+
 it('maps low-level probe reasons to plain Chinese without leaking engineering terms', async () => {
   const { toPlainBlockedReason } = await import('../shield-health-probe')
   for (const raw of [

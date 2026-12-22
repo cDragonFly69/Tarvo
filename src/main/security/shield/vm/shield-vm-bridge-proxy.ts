@@ -213,6 +213,8 @@ export async function withAuthorizedBridge<T>(
  * Each guest connection is a plain TCP stream: the CONNECT head is rewritten
  * with the injected credential, buffered until complete so trailing bytes
  * survive, then relayed to the managed listener with error/close/idle cleanup.
+ * stdin is kept flowing and its EOF tears the forwarder down, so the host
+ * ending stdin (stopShieldVm) exits at once instead of waiting for SIGKILL.
  */
 export const hostBridgeForwarder = `
 const net=require('node:net')
@@ -220,10 +222,21 @@ const authorization=process.env.TAVRO_SHIELD_BRIDGE_AUTH||''
 delete process.env.TAVRO_SHIELD_BRIDGE_AUTH
 const listenerPort=Number(process.env.TAVRO_SHIELD_BRIDGE_PORT||'0')
 if(!authorization||!listenerPort)process.exit(1)
+const channels=new Set()
+let exiting=false
+function shutdown(){
+ if(exiting)return
+ exiting=true
+ for(const channel of channels)channel.close()
+ server.close()
+ process.exit(0)
+}
 const server=net.createServer(guest=>{
  const upstream=net.connect(listenerPort,'127.0.0.1')
  let timer=null,injected=false,buffered=Buffer.alloc(0)
- function close(){clearTimeout(timer);guest.destroy();upstream.destroy()}
+ function close(){clearTimeout(timer);channels.delete(channel);guest.destroy();upstream.destroy()}
+ const channel={close}
+ channels.add(channel)
  const arm=()=>{clearTimeout(timer);timer=setTimeout(close,60000)}
  arm()
  guest.on('error',close);guest.on('close',close)
@@ -248,5 +261,8 @@ const server=net.createServer(guest=>{
  })
 })
 server.on('error',()=>process.exit(1))
+process.stdin.resume()
+process.stdin.on('end',shutdown)
+process.stdin.on('close',shutdown)
 server.listen(0,'127.0.0.1',()=>process.stdout.write('ready:'+server.address().port+'\\n'))
 `

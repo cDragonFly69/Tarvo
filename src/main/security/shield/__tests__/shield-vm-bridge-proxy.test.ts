@@ -134,3 +134,29 @@ it('host forwarder process injects the credential and never carries it in argv o
   expect(output).not.toContain('secret')
   listener.close()
 })
+
+it('host forwarder process exits cleanly when stdin reaches EOF', async () => {
+  const listener = createServer(() => {})
+  const port = await listen(listener)
+  const auth = endpointAuthorization(`http://tavro-executor:secret@127.0.0.1:${port}`)
+  const child = spawn('node', ['-e', hostBridgeForwarder], {
+    env: {
+      PATH: process.env.PATH ?? '',
+      TAVRO_SHIELD_BRIDGE_AUTH: auth,
+      TAVRO_SHIELD_BRIDGE_PORT: String(port)
+    }
+  })
+  children.push(child)
+  let output = ''
+  child.stdout.on('data', (chunk) => {
+    output += chunk.toString('latin1')
+  })
+  await once(child.stdout, 'data')
+  expect(/^ready:(\d+)\n/.exec(output)).not.toBeNull()
+  const startedAt = Date.now()
+  child.stdin.end()
+  const [code] = await once(child, 'close')
+  expect(code).toBe(0)
+  expect(Date.now() - startedAt).toBeLessThan(1500)
+  listener.close()
+})

@@ -1,0 +1,21 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/security/shield/__tests__/shield-vm-proxy.test.ts src/main/security/shield/__tests__/shield-vm-bridge-proxy.test.ts src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts src/main/security/shield/__tests__/shield-vm-health-egress.test.ts --maxWorkers=2
+(node:34441) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/fix-shield-full-isolation-no-network/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/fix-shield-full-isolation-no-network/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-shield-full-isolation-no-network
+
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-proxy.test.ts (5 tests) 416ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts (2 tests) 93ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-health-egress.test.ts (5 tests) 12ms
+ ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-bridge-proxy.test.ts (5 tests) 1127ms
+   ✓ injects Basic on CONNECT and keeps bytes that follow the head in the same packet 359ms
+   ✓ tears down a channel when the client aborts or the upstream listener is gone 406ms
+
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+   Start at  00:42:48
+   Duration  1.21s (tests 90%, transform 4%, import 3%, setup 2%, worker 1%)
+
+EXIT=0
