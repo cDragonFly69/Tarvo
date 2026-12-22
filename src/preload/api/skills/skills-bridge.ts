@@ -42,11 +42,14 @@ import type {
   BundledSkillPlan,
   LocalBundledSkillPlanRequest
 } from '../../../shared/skills/bundled/bundled-skill-plan'
+import type { SkillStatsSnapshot } from '../../../shared/skill-stats/skill-stats-types'
 import type { PreloadApi } from '../../api-types'
 
 export const skillsApi = {
   discover: (target?: SkillDiscoveryTarget): Promise<SkillDiscoveryResult> =>
     ipcRenderer.invoke('skills:discover', target),
+  getUsageStats: (options?: { forceRefresh?: boolean }): Promise<SkillStatsSnapshot> =>
+    ipcRenderer.invoke('skills:getUsageStats', options ?? {}),
   bundledPlan: (request?: LocalBundledSkillPlanRequest): Promise<BundledSkillPlan> =>
     ipcRenderer.invoke('skills:bundledPlan', request ?? {}),
   bundledExecute: (request: LocalBundledSkillExecuteRequest): Promise<BundledSkillInstallResult> =>

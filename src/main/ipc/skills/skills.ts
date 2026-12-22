@@ -20,6 +20,8 @@ import { unavailableWhileWslDistroStopped } from '../../skills/discovery/skill-d
 import { runAsWslUserAct, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { registerSkillCloudIpcHandlers } from './skill-cloud-ipc-handlers'
 import { handleMainWindowSkillIpc } from './skill-ipc-main-window'
+import type { SkillStatsSnapshot } from '../../../shared/skill-stats/skill-stats-types'
+import { getSkillUsageStats } from '../../skill-stats/skill-stats-service'
 
 export function registerSkillsHandlers(store: Store, runtime?: TavroRuntimeService): void {
   const discoverResolved = async (
@@ -66,6 +68,14 @@ export function registerSkillsHandlers(store: Store, runtime?: TavroRuntimeServi
   handleMainWindowSkillIpc(
     'skills:discover',
     async (_event, target?: SkillDiscoveryTarget): Promise<SkillDiscoveryResult> => discover(target)
+  )
+  handleMainWindowSkillIpc(
+    'skills:getUsageStats',
+    async (_event, options?: { forceRefresh?: boolean }): Promise<SkillStatsSnapshot> =>
+      getSkillUsageStats({
+        forceRefresh: options?.forceRefresh === true,
+        repos: store.getRepos()
+      })
   )
 
   if (!runtime) {

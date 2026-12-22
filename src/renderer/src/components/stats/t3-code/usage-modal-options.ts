@@ -9,7 +9,8 @@ export const USAGE_METRIC_OPTIONS = [
   { value: 'tokens', label: 'Tokens' },
   { value: 'limits', label: 'Limits' },
   { value: 'log', label: 'Usage log' },
-  { value: 'breakdown', label: 'Token breakdown' }
+  { value: 'breakdown', label: 'Token breakdown' },
+  { value: 'skills', label: 'Skills' }
 ] as const
 export type UsageWindowRange = (typeof USAGE_WINDOW_OPTIONS)[number]['value']
 export function isUsageWindowOption(value: string): value is UsageWindowRange {
