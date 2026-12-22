@@ -1,0 +1,2 @@
+b1ad8a8c1f73a14d9f83c20b2cc522148c00d8b317143c4115c41993d260ac96  /Applications/Tavro.app/Contents/Resources/app.asar
+alive_10s pid=90658 exited_gracefully profile=/tmp/tavro-wave25-profile.e1N4Ev

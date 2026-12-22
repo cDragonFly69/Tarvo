@@ -1,0 +1,24 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node| src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx (2 tests) 17ms
+ ✓ |node-shared| src/main/app-bundle/app-asar-integrity.test.ts (7 tests) 6ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-environment-scrubber.test.ts (3 tests) 2ms
+ ✓ |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.test.tsx (11 tests) 141ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-exit.test.ts (7 tests) 13ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-launch.test.ts (3 tests) 3ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-settings-store.test.ts (7 tests) 75ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts (2 tests) 79ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts (5 tests) 2006ms
+   ✓ rejects a hung CLI and leaves no executable backend 2004ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield.test.ts (10 tests) 1771ms
+   ✓ Seatbelt (7)
+     ✓ enforces the policy inside a supervised provider and its descendants 804ms
+     ✓ permits only designated IPC sockets, refusing system DNS even when listed 380ms
+     ✓ blocks direct TCP and UDP after proxy removal but permits only the pinned listener 316ms
+
+ Test Files  10 passed (10)
+      Tests  57 passed (57)
+   Start at  10:27:21
+   Duration  3.08s (tests 72%, transform 14%, import 7%, environment 4%, setup 2%)
+
