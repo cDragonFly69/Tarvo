@@ -1,16 +1,7 @@
 // Ported from pingdotgg/t3code@34846ca8d66b90e6da7323c447e24c2631e50cf9 (MIT, Copyright 2026 T3 Tools Inc.).
 // See resources/licenses/t3-code/LICENSE and docs/source-provenance.md.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { RefreshCw, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { useOwnerUsageRateLimits } from '@/components/status-bar/usage/use-owner-usage-rate-limits'
@@ -18,31 +9,20 @@ import { useUsageOverviewData } from '../use-usage-overview-data'
 import { UsageOverviewFeedback } from '../UsageOverviewFeedback'
 import { UsageLogPane } from '../UsageLogPane'
 import { TokenUsageBreakdownPane } from '../token-usage-breakdown/TokenUsageBreakdownPane'
+import { SkillUsageStatsPane } from '../skill-stats/SkillUsageStatsPane'
 import { AntigravityUsageNotice } from '../AntigravityUsageNotice'
 import { UsageTrackingControls } from '../UsageTrackingControls'
 import { UsageOverview } from './UsageOverview'
 import { UsageLimitsPanel } from './UsageLimitsPanel'
 import { rateLimitsToUsageLimitGroups, type UsageLimitProviderGroup } from './usage-limits'
-import { Toggle, ToggleGroup } from './UsageToggleGroup'
-import { UsageProviderFilter, UsageEnvironmentFilter } from './UsageFilters'
-import {
-  WorkspaceBreadcrumb,
-  WorkspaceBreadcrumbItem,
-  WorkspaceBreadcrumbSeparator
-} from './WorkspaceBreadcrumb'
 import { WorkspacePageContainer } from './WorkspacePageContainer'
+import { T3UsageModalHeader } from './T3UsageModalHeader'
 import { PROVIDER_ORDER } from './usage-providers'
 import type { UsageProviderKind } from './usage-view-types'
 import { usageModalIssues } from './usage-environment-issues'
 import { refreshUsageModalControls } from './usage-modal-refresh'
 import { useUsageMessages } from './usage-messages'
-import {
-  USAGE_WINDOW_OPTIONS as WINDOWS,
-  USAGE_METRIC_OPTIONS as METRICS,
-  isUsageMetricTab,
-  isUsageWindowOption,
-  type UsageMetricTab
-} from './usage-modal-options'
+import { isUsageMetricTab, isUsageWindowOption, type UsageMetricTab } from './usage-modal-options'
 
 export type T3UsageModalTab = UsageMetricTab
 export const OPEN_T3_USAGE_MODAL_EVENT = 'tavro:open-t3-usage-modal'
@@ -95,7 +75,9 @@ export function T3UsageModalBody({
   )
   const showingLog = tab === 'log'
   const showingBreakdown = tab === 'breakdown'
+  const showingSkills = tab === 'skills'
   const showingLimits = tab === 'limits'
+  const showingCustomPane = showingLog || showingBreakdown || showingSkills
   const isRefreshing = showingLimits ? refreshingLimits : data.isScanning
   const initialized = useRef(false)
   useEffect(() => {
@@ -128,145 +110,42 @@ export function T3UsageModalBody({
       setLimitsNow,
       setRefreshingLimits
     })
-  const showIssues = !showingLimits && !showingLog && !showingBreakdown
+  const showIssues = !showingLimits && !showingCustomPane
   const issues = usageModalIssues(data.overview.providers, showIssues, gt)
-  const pageWidth = showingLog ? 'full' : showingBreakdown ? 'expanded' : 'wide'
+  const pageWidth = showingLog ? 'full' : showingBreakdown || showingSkills ? 'expanded' : 'wide'
   const showAntigravityNotice =
     environmentSelected &&
     !showingLimits &&
     !showingBreakdown &&
+    !showingSkills &&
     visibleProviders.has('antigravity')
-  const hideRefresh = showingLog || showingBreakdown
-  const refreshButton = hideRefresh ? null : (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      className="t3-usage-icon-button"
-      onClick={refresh}
-      disabled={isRefreshing || (!showingLimits && !data.canRefresh)}
-      aria-busy={isRefreshing}
-      aria-label={gt(showingLimits ? 'Refresh limits' : 'Refresh usage')}
-    >
-      <RefreshCw className={isRefreshing ? 'size-4 animate-spin' : 'size-4'} />
-    </Button>
-  )
+  const hideRefresh = showingCustomPane
   return (
     <div
       data-slot="t3-usage-modal"
       className="flex h-full min-h-0 min-w-0 flex-col bg-background text-foreground"
     >
-      <header className="@container/usage-header flex min-h-12 shrink-0 items-center gap-1 border-b ps-5 pe-2">
-        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
-          <WorkspaceBreadcrumb ariaLabel={gt('Usage breadcrumb')} className="min-w-0">
-            <WorkspaceBreadcrumbItem>
-              <h1>{gt('Usage')}</h1>
-            </WorkspaceBreadcrumbItem>
-            <WorkspaceBreadcrumbSeparator />
-            <WorkspaceBreadcrumbItem className="min-w-10 shrink">
-              <UsageEnvironmentFilter
-                label={
-                  statsHost.kind === 'local'
-                    ? gt('This device')
-                    : (hostName ?? statsHost.environmentId)
-                }
-                selected={environmentSelected}
-                onChange={setEnvironmentSelected}
-                issues={issues}
-              />
-            </WorkspaceBreadcrumbItem>
-            <WorkspaceBreadcrumbSeparator />
-            <WorkspaceBreadcrumbItem current className="min-w-10">
-              <UsageProviderFilter
-                hiddenProviders={new Set(hiddenProviders)}
-                onChange={setHiddenProviders}
-              />
-            </WorkspaceBreadcrumbItem>
-          </WorkspaceBreadcrumb>
-          <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
-            {!showingLimits && !showingLog && !showingBreakdown && (
-              <ToggleGroup
-                aria-label={gt('Usage period')}
-                value={[data.selectedRange ?? '30d']}
-                onValueChange={(next) => {
-                  if (next[0]) {
-                    selectWindow(next[0])
-                  }
-                }}
-              >
-                {WINDOWS.map((o) => (
-                  <Toggle key={o.value} value={o.value}>
-                    {gt(o.label)}
-                  </Toggle>
-                ))}
-              </ToggleGroup>
-            )}
-            <ToggleGroup
-              aria-label={gt('Usage metric')}
-              value={[tab]}
-              onValueChange={(next) => {
-                if (next[0]) {
-                  selectMetric(next[0])
-                }
-              }}
-            >
-              {METRICS.map((o) => (
-                <Toggle key={o.value} value={o.value}>
-                  {gt(o.label)}
-                </Toggle>
-              ))}
-            </ToggleGroup>
-            {refreshButton}
-          </div>
-          <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
-            {!showingLimits && !showingLog && !showingBreakdown && (
-              <Select value={data.selectedRange ?? '30d'} onValueChange={selectWindow}>
-                <SelectTrigger
-                  size="xs"
-                  className="w-auto min-w-0 border-0 bg-transparent px-2 text-sm shadow-none"
-                  aria-label={gt('Usage period')}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end" position="popper">
-                  {WINDOWS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {gt(o.label)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            <Select value={tab} onValueChange={selectMetric}>
-              <SelectTrigger
-                size="xs"
-                className="w-auto min-w-0 border-0 bg-transparent px-2 text-sm shadow-none"
-                aria-label={gt('Usage metric')}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end" position="popper">
-                {METRICS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {gt(o.label)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {refreshButton}
-          </div>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="t3-usage-icon-button"
-          onClick={onClose}
-          aria-label={gt('Close')}
-        >
-          <X className="size-4" />
-        </Button>
-      </header>
+      <T3UsageModalHeader
+        tab={tab}
+        selectedRange={data.selectedRange ?? '30d'}
+        environmentLabel={
+          statsHost.kind === 'local' ? gt('This device') : (hostName ?? statsHost.environmentId)
+        }
+        environmentSelected={environmentSelected}
+        issues={issues}
+        hiddenProviders={hiddenProviders}
+        showingLimits={showingLimits}
+        showingCustomPane={showingCustomPane}
+        hideRefresh={hideRefresh}
+        isRefreshing={isRefreshing}
+        canRefresh={data.canRefresh}
+        onEnvironmentSelectedChange={setEnvironmentSelected}
+        onHiddenProvidersChange={setHiddenProviders}
+        onSelectWindow={selectWindow}
+        onSelectMetric={selectMetric}
+        onRefresh={refresh}
+        onClose={onClose}
+      />
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek" data-slot="t3-usage-scroll">
         <WorkspacePageContainer width={pageWidth} data-slot="t3-usage-page">
           {showAntigravityNotice ? (
@@ -302,6 +181,8 @@ export function T3UsageModalBody({
               providers={data.selectedProviders.map((p) => p.id)}
               scope={data.selectedScope ?? 'all'}
             />
+          ) : showingSkills ? (
+            <SkillUsageStatsPane />
           ) : (
             <>
               <UsageOverviewFeedback data={data} />

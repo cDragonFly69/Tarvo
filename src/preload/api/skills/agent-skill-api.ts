@@ -42,9 +42,11 @@ import type {
   SkillDeleteRequest,
   SkillDeleteResult
 } from '../../../shared/skills/deletion/skill-delete-contract'
+import type { SkillStatsSnapshot } from '../../../shared/skill-stats/skill-stats-types'
 
 export type SkillsApi = {
   discover: (target?: SkillDiscoveryTarget) => Promise<SkillDiscoveryResult>
+  getUsageStats: (options?: { forceRefresh?: boolean }) => Promise<SkillStatsSnapshot>
   /** This machine's plan for Tavro's installed skills; paired hosts plan over RPC. */
   bundledPlan: (request?: LocalBundledSkillPlanRequest) => Promise<BundledSkillPlan>
   bundledExecute: (request: LocalBundledSkillExecuteRequest) => Promise<BundledSkillInstallResult>

@@ -13,6 +13,7 @@ import type {
   SkillDeleteResult
 } from '../../../../../shared/skills/deletion/skill-delete-contract'
 import { SKILL_DELETE_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
+import type { SkillStatsSnapshot } from '../../../../../shared/skill-stats/skill-stats-types'
 import { callRuntimeResult, getRemoteRuntimeStatus } from '../../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { getBrowserPlatform } from '../web-storage'
@@ -156,6 +157,12 @@ export function createSkillsApi(): NonNullable<Partial<PreloadApi>['skills']> {
   return {
     discover: (target) =>
       callRuntimeResult<SkillDiscoveryResult>('skills.discover', target, 15_000),
+    getUsageStats: async (): Promise<SkillStatsSnapshot> => ({
+      inventory: [],
+      events: [],
+      scannedAt: Date.now(),
+      cached: false
+    }),
     // Why: browser clients have no local skill homes; remote hosts plan their own (not here).
     bundledPlan: () => Promise.reject(new Error('Updating Tavro skills requires the desktop app.')),
     bundledExecute: () =>
