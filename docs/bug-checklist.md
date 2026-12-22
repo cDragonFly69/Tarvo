@@ -1560,3 +1560,21 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复方案**：在 `CodexTurnHost`（`codex-structured-turn-contract.ts`）记录 `lastSentDeveloperInstructions?: { threadId: string; text: string }`；`startCodexTurn` 在 `turn/start` 成功后写入该状态，后续同线程请求若 `combinedDeveloperInstructions` 未变化则向 `collaborationMode.settings.developer_instructions` 传 `null`。
 - **回归测试**：`codex-project-context-isolation.test.ts`（11/11 通过），覆盖同线程连续两轮相同指令跳过重复下发、以及指令修订后重新下发。
 - **重构注意事项**：必须在 `turn/start` 成功后才更新 `lastSentDeveloperInstructions`，避免请求失败时误跳过后续重试；不得影响不同 `threadId` 之间的独立注入。
+
+## 三十二、底部状态栏与 Worker Dock 失败计数口径（Footer Failed Dispatch Count）
+
+### BUG-079：Bot 主聊天底部状态栏「X 个失败」红点持续统计已被接棒重试或所属 Item 已关闭的历史失败记录
+
+- **状态**：已修复（待提交）
+- **分类**：Worker Dock / 底部状态栏 / Bot Item 联动
+- **现象**：Bot 主聊天底部状态栏（例如 `● 4 个失败  rust · 缓存 98% · 上下文 16%`）在当前所有任务已完成或已关闭后，仍长期保留红点 `4 个失败`。
+- **根因**：
+  1. `workerDockCurrentRowsSql`（`src/main/runtime/orchestration/db/worker-dock-eligibility.ts`）仅排除同 `task_id` 下有更新 `dispatch_contexts` 或 `tasks.status = 'completed'` 的失败记录，未排除已交接（`worker_dispatches.handover_json IS NOT NULL`）以及跨 `task_id` 明确重试/接续（`retry_of_dispatch_id` / `follow_up_of_dispatch_id`）的旧失败记录。
+  2. `bot_items` 独立存储，所属 Bot Item 关闭（`done` / `canceled`）时未同步确认（acknowledge）并刷新对应 `origin_ref` 的历史失败记录。
+- **修复方案**：
+  - `worker-dock-eligibility.ts`：在 `workerDockCurrentRowsSql` 中排除已交接（`handover_json IS NOT NULL`）以及存在 `retry_of_dispatch_id` / `follow_up_of_dispatch_id` 后续派发的失败记录（不以同 `origin_ref` 泛化排除，避免误吞同一未关闭 Item 下并行独立任务的真实失败）。
+  - `create-graph-tables-sql.ts` / `schema-column-probes.ts`：为 `dispatch_contexts(retry_of_dispatch_id)` 补齐局部索引 `idx_dispatch_contexts_retry_of`（`WHERE retry_of_dispatch_id IS NOT NULL`），避免候选失败行触发全表扫描。
+  - `dispatch-context-store.ts`：创建包含 `retry_of_dispatch_id` / `follow_up_of_dispatch_id` 的派发时同步失效原派发所在 `workerDockSources`。
+  - `worker-dock-acknowledgment.ts` / `bots-items-write-support.ts` / `bots-items-owner-methods.ts` / `bots-items-owner-quota-switch.ts` / `worker-dock-methods.ts`：新增 `acknowledgeClosedBotItemDispatches` 与 `readUnacknowledgedFailedBotItemUids`，在 Bot Item 关闭时立即确认对应 `bot-item:<uid>` 失败记录并推送刷新，同时在 `workerDockRead` / `workerDockSubscribe` 时对存量已关闭 Item 做幂等异步对账。
+- **回归测试**：`worker-dock-current.test.ts` 新增纯未解决失败计数、交接/重试/接续覆盖归零、同 `origin_ref` 并行独立任务不误吞未解决失败、已关闭 Item 确认归零及混合场景过滤用例；`src/main/runtime/orchestration/dock/` 全部 5 个测试文件通过。
+- **重构注意事项**：不得仅按同工作区（`worktree_id`）其他任务成功来隐藏无关任务的真实未解决失败；跨表关闭状态须通过 `worker_dock_acknowledgments` 持久化并触发 `workerDockSources` 失效，确保顶部/展开面板与底部状态栏读数同源一致。

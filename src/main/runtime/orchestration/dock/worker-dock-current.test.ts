@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../db/orchestration-db'
-import { acknowledgeWorkerDock, readWorkerDock } from './worker-dock-read'
+import {
+  acknowledgeClosedBotItemDispatches,
+  acknowledgeWorkerDock,
+  readUnacknowledgedFailedBotItemUids,
+  readWorkerDock
+} from './worker-dock-read'
 import { refreshWorkerDockActivity } from './worker-dock-activity'
 import { subscribeWorkerDock } from './worker-dock-stream'
 
@@ -179,4 +184,108 @@ it('re-reads when a task completes whose failed dispatch was already settled', a
   } finally {
     unsubscribe()
   }
+})
+
+it('keeps unresolved failures counted accurately when none are superseded', () => {
+  const failA = dispatch()
+  settle(failA, 'failed', HOUR)
+  const failB = dispatch()
+  settle(failB, 'failed', 30 * 60_000)
+  expect(new Set(current())).toEqual(new Set([failA, failB]))
+})
+
+it('drops a failure that was handed over to a replacement worker that succeeded', () => {
+  const failed = dispatch()
+  settle(failed, 'failed', HOUR)
+  expect(current()).toEqual([failed])
+  const replacement = dispatch()
+  settle(replacement, 'succeeded', 30 * 60_000)
+  db.recordWorkerHandover(failed, {
+    reason: 'quota-paused',
+    handedOverTo: {
+      dispatchId: replacement,
+      agent: 'codex',
+      model: 'gpt-5.4',
+      effort: 'medium',
+      providerId: null,
+      terminalId: null,
+      title: 'Replacement'
+    },
+    at: NOW
+  })
+  expect(current()).toEqual([])
+})
+
+it('drops a failure replaced by a retry or follow-up on a new task', () => {
+  const retried = dispatch()
+  settle(retried, 'failed', HOUR)
+  const retryDispatch = dispatch()
+  db.db
+    .prepare('UPDATE dispatch_contexts SET retry_of_dispatch_id = ? WHERE id = ?')
+    .run(retried, retryDispatch)
+  settle(retryDispatch, 'succeeded', 30 * 60_000)
+
+  const followed = dispatch()
+  settle(followed, 'failed', HOUR)
+  const followDispatch = dispatch()
+  db.db
+    .prepare('UPDATE dispatch_contexts SET follow_up_of_dispatch_id = ? WHERE id = ?')
+    .run(followed, followDispatch)
+  settle(followDispatch, 'succeeded', 30 * 60_000)
+
+  expect(current()).toEqual([])
+})
+
+it('keeps an unresolved failure when another independent parallel task on the same open bot-item succeeds', () => {
+  const parallelFailed = dispatch()
+  db.db
+    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-parallel' WHERE id = ?")
+    .run(parallelFailed)
+  settle(parallelFailed, 'failed', HOUR)
+
+  const parallelSucceeded = dispatch()
+  db.db
+    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-parallel' WHERE id = ?")
+    .run(parallelSucceeded)
+  settle(parallelSucceeded, 'succeeded', 30 * 60_000)
+
+  expect(current()).toEqual([parallelFailed])
+})
+
+it('keeps only unresolved failures in mixed scenarios and drops closed bot-item failures', () => {
+  const unresolvedA = dispatch()
+  settle(unresolvedA, 'failed', HOUR)
+  const unresolvedB = dispatch()
+  settle(unresolvedB, 'failed', 30 * 60_000)
+
+  const closedItemFailed = dispatch()
+  db.db
+    .prepare("UPDATE dispatch_contexts SET origin_ref = 'bot-item:item-closed' WHERE id = ?")
+    .run(closedItemFailed)
+  settle(closedItemFailed, 'failed', 45 * 60_000)
+
+  const handedOver = dispatch()
+  settle(handedOver, 'failed', 50 * 60_000)
+  const takeover = dispatch()
+  settle(takeover, 'succeeded', 20 * 60_000)
+  db.recordWorkerHandover(handedOver, {
+    reason: 'failed',
+    handedOverTo: {
+      dispatchId: takeover,
+      agent: 'codex',
+      model: 'gpt-5.4',
+      effort: 'medium',
+      providerId: null,
+      terminalId: null,
+      title: 'Takeover'
+    },
+    at: NOW
+  })
+
+  expect(readUnacknowledgedFailedBotItemUids(db)).toEqual(['item-closed'])
+  expect(new Set(current())).toEqual(new Set([unresolvedA, unresolvedB, closedItemFailed]))
+
+  expect(acknowledgeClosedBotItemDispatches(db, ['item-closed'])).toBe(1)
+  expect(readUnacknowledgedFailedBotItemUids(db)).toEqual([])
+  expect(new Set(current())).toEqual(new Set([unresolvedA, unresolvedB]))
 })

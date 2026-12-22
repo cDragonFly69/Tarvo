@@ -34,6 +34,10 @@ export function createMailboxDeliveryIndexesIfPossible(this: OrchestrationDb): v
     this.db.exec(`CREATE INDEX IF NOT EXISTS idx_dispatch_crew_recent
       ON dispatch_contexts(julianday(completed_at)) WHERE status NOT IN ('pending', 'dispatched');`)
   }
+  if (this.hasColumn('dispatch_contexts', 'retry_of_dispatch_id')) {
+    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_dispatch_contexts_retry_of
+      ON dispatch_contexts(retry_of_dispatch_id) WHERE retry_of_dispatch_id IS NOT NULL;`)
+  }
   if (this.hasColumn('dispatch_contexts', 'assignee_pane_key')) {
     this.db.exec(`CREATE INDEX IF NOT EXISTS idx_crew_dispatch_pane
       ON dispatch_contexts(assignee_pane_key) WHERE assignee_pane_key IS NOT NULL;

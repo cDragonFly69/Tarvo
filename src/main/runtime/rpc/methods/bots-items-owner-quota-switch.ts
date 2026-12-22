@@ -17,6 +17,7 @@ import {
   type RemoteDispatchRow
 } from '../../orchestration/db/remote-owned/remote-dispatch-records'
 import { defineMethod, type RpcContext } from '../core'
+import { acknowledgeClosedBotItemChanges } from '../../orchestration/dock/worker-dock-acknowledgment'
 import { botItemOwnerActor } from './bots-caller-gates'
 import { resolveItem } from './bots-items-write-support'
 import {
@@ -239,6 +240,10 @@ export const BOT_ITEM_OWNER_QUOTA_SWITCH_METHOD = defineMethod({
         actor
       )
       botItems.changed([item])
+      acknowledgeClosedBotItemChanges(
+        () => runtime.getOrchestrationDb(),
+        [{ uid: item.uid, status: 'canceled' }]
+      )
       await botItems.sendOwedMail()
       const itemOutcome = outcome.items[0]
       return {

@@ -230,6 +230,8 @@ CREATE TABLE IF NOT EXISTS dispatch_contexts (
 CREATE INDEX IF NOT EXISTS idx_dispatch_task ON dispatch_contexts(task_id);
 CREATE INDEX IF NOT EXISTS idx_dispatch_status ON dispatch_contexts(status);
 CREATE INDEX IF NOT EXISTS idx_dispatch_assignee_handle ON dispatch_contexts(assignee_handle);
+CREATE INDEX IF NOT EXISTS idx_dispatch_contexts_retry_of
+  ON dispatch_contexts(retry_of_dispatch_id) WHERE retry_of_dispatch_id IS NOT NULL;
 
 ${ADDITIVE_LIFECYCLE_DELETE_TRIGGERS_SQL}
 

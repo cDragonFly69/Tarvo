@@ -118,6 +118,12 @@ export function createDispatchContext(
     this.hasAnyDispatchContextsCache = true
     this.workerDockSources?.rememberDispatch(dispatch)
     this.workerDockSources?.changedDispatch(dispatch.id)
+    if (dispatch.retry_of_dispatch_id) {
+      this.workerDockSources?.changedDispatch(dispatch.retry_of_dispatch_id)
+    }
+    if (dispatch.follow_up_of_dispatch_id) {
+      this.workerDockSources?.changedDispatch(dispatch.follow_up_of_dispatch_id)
+    }
     return dispatch
   } catch (error) {
     this.db.exec('ROLLBACK TO create_dispatch_context')
