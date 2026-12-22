@@ -25,6 +25,29 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-local-translation-download-and-needs-you-bar',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复本机翻译一键安装提示网络连接失败的问题',
+            text: '更新全档位翻译模型下载地址并自动跟随系统网络代理，高精度版及其他档位均可顺畅下载安装。'
+          },
+          {
+            lead: '修复输入框上方「需你确认」横条过宽且遮挡小宠物的问题',
+            text: '提醒横条现与下方居中输入框对齐，并自动为小宠物留出顶部空间，不再遮挡穿帮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-dual-mode-local-translation',
     date: '2026-12-22',
     version: '1.4.217',
@@ -249,25 +272,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '修复左侧额度只显示单一账号问题',
             text: '左下角额度微胶囊现自动跟随当前会话供应商，悬停或固定速览卡时同时展示全部已登录供应商的活跃账号额度与重置时间。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-app-restart-banner',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '应用更新后顶部一键重启提示',
-            text: '当本地应用文件完成覆盖更新时，顶部会自动显示温和提示并支持「立即重启」，避免旧窗口继续读取旧文件出现报错。'
           }
         ]
       }

@@ -2,6 +2,25 @@ import type { LocalChangelogBatch } from './local-changelog'
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-app-restart-banner',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '应用更新后顶部一键重启提示',
+            text: '当本地应用文件完成覆盖更新时，顶部会自动显示温和提示并支持「立即重启」，避免旧窗口继续读取旧文件出现报错。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-wave22',
     date: '2026-12-21',
     version: '1.4.217',
