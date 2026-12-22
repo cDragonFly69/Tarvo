@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx (3 tests) 35ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx (16 tests) 84ms
+ ✓ |bun| src/renderer/src/components/native-chat/messages/notices/NativeChatQuotaSwitchPopover.test.tsx (9 tests) 149ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  15:36:05
+   Duration  5.31s (transform 72%, import 24%, tests 2%, environment 2%)
+
