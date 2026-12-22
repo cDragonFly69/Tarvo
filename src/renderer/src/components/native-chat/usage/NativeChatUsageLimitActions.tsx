@@ -23,6 +23,10 @@ import { NativeChatTavroStopContext } from '@/components/native-chat/messages/no
 import type { NativeChatTavroStopView } from '@/components/native-chat/messages/notices/native-chat-tavro-stop-context'
 import { resolveNativeChatSessionContext } from '@/components/native-chat/pane/routing/native-chat-session-context'
 import type { AgentSessionOptionsResult } from '../../../../../shared/agent-session/options/protocol/agent-session-options-result'
+import type {
+  SessionOptionDescriptor,
+  SessionOptionValue
+} from '../../../../../shared/native-chat/input/native-chat-session-options'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
@@ -59,16 +63,61 @@ export function NativeChatUsageLimitActionsProvider({
     readCurrent: boolean
     canSwitchAccount: boolean | undefined
     epoch?: string | null
+    optionSnapshot?: readonly SessionOptionDescriptor[]
+    setStructuredOption?: (id: string, value: SessionOptionValue) => Promise<unknown> | void
   }
   switchModel?: UsageLimitActions['switchModel']
   children: ReactNode
 }): React.JSX.Element {
+  const modelDescriptor = useMemo(
+    () => recovery.optionSnapshot?.find((option) => option.category === 'model'),
+    [recovery.optionSnapshot]
+  )
+  const modelChoices = useMemo(
+    () =>
+      modelDescriptor?.kind.type === 'select'
+        ? modelDescriptor.kind.choices
+            .filter((choice) => !choice.unlisted)
+            .map((choice) => ({ value: choice.value, label: choice.label }))
+        : undefined,
+    [modelDescriptor]
+  )
+  const currentModel =
+    modelDescriptor?.fallbackModel ??
+    modelDescriptor?.activeValue ??
+    (modelDescriptor?.kind.type === 'select' ? modelDescriptor.kind.currentValue : undefined)
+  const modelId = modelDescriptor?.id ?? 'model'
+  const setStructuredOption = recovery.setStructuredOption
   const failureActions = useMemo<NativeChatFailureActions>(
     () => ({
       ...(view.retryLastTurn ? { retry: view.retryLastTurn } : {}),
-      ...(switchModel ? { switchAccountOrModel: switchModel } : {})
+      ...(switchModel ? { switchAccountOrModel: switchModel } : {}),
+      quotaSwitch: {
+        agent: pane.agent,
+        sessionId: pane.sessionId,
+        target: pane.target,
+        currentModel,
+        ...(modelChoices ? { modelChoices } : {}),
+        ...(setStructuredOption
+          ? {
+              onSelectModel: async (nextModelId: string) => {
+                await setStructuredOption(modelId, nextModelId)
+              }
+            }
+          : {})
+      }
     }),
-    [view.retryLastTurn, switchModel]
+    [
+      view.retryLastTurn,
+      switchModel,
+      pane.agent,
+      pane.sessionId,
+      pane.target,
+      currentModel,
+      modelChoices,
+      setStructuredOption,
+      modelId
+    ]
   )
   const loading = !recovery.readCurrent
   const canSwitchAccount = recovery.canSwitchAccount
