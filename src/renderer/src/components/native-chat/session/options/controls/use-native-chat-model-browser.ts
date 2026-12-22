@@ -20,7 +20,7 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
-import { isProviderAccountAuth } from './provider-auth-mode'
+import { isProviderAccountAuth, resolveSessionProviderDisplay } from './provider-auth-mode'
 import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
   useAntigravityProviderSources
@@ -109,11 +109,15 @@ export function useNativeChatModelBrowser(
       antigravityCatalog.modelCatalog.models
     ]
   )
+  const { currentProviderId } = resolveSessionProviderDisplay({
+    selection: control.selection,
+    antigravityActiveProviderId: antigravityCatalog.activeProviderId,
+    currentClientApp: currentClient,
+    providers: control.providers,
+    antigravityProviders: mergedAntigravityProviders
+  })
   const currentBrand = nativeChatModelBrand(currentModel)
-  const selectedProviderId =
-    browse?.providerId ??
-    control.selection?.route?.providerId ??
-    control.selection?.effectiveRoute?.providerId
+  const selectedProviderId = browse?.providerId ?? currentProviderId
   const routedAntigravity =
     selectedClient === 'antigravity' &&
     agyCcsProviders.some((entry) => entry.id === selectedProviderId)
@@ -148,8 +152,7 @@ export function useNativeChatModelBrowser(
         primaryApp,
         alternateApp,
         browse,
-        routeProviderId:
-          control.selection?.route?.providerId ?? control.selection?.effectiveRoute?.providerId,
+        routeProviderId: currentProviderId,
         activeProviders,
         alternateProviders: alternateCatalog.providers,
         antigravityProviders: antigravityCatalog.providers,

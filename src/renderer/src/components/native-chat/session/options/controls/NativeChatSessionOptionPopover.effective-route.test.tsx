@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
 import { NativeChatSessionOptionPopover } from './NativeChatSessionOptionPopover'
 
 const kernex: CcSwitchProvider = {
@@ -170,5 +171,37 @@ describe('NativeChatSessionOptionPopover effective provider model selection', ()
       expect(onPickModel).toHaveBeenCalledWith('deepseek-v4-pro')
     })
     expect(select).not.toHaveBeenCalled()
+  })
+
+  it('keeps cross-provider models disabled while busy', () => {
+    const onSelect = vi.fn(async () => {})
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="claude"
+          browse={{ app: 'claude', providerId: otherProvider.id }}
+          choices={[]}
+          currentValue="claude-opus-5-5"
+          currentProvider={kernex.id}
+          providers={[kernex, otherProvider]}
+          canUseNative
+          canChangeRoute={false}
+          canChangeCurrentRouteOptions
+          readOnlyReason="Finish or stop the current work and queued messages before changing the API provider."
+          busy={false}
+          onSelect={onSelect}
+        />
+      </TooltipProvider>
+    )
+
+    const crossOption = container.querySelector<HTMLElement>(
+      '[role="option"][data-value="claude-sonnet-4-6"]'
+    )!
+    expect(crossOption).not.toBeNull()
+    expect(crossOption.getAttribute('aria-disabled')).toBe('true')
+
+    fireEvent.click(crossOption)
+    expect(onSelect).not.toHaveBeenCalled()
   })
 })
