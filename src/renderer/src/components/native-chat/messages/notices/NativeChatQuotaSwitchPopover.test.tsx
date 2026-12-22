@@ -5,10 +5,14 @@ import { useMemo, useState } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n/i18n'
+import { useAppStore } from '@/store/index'
+import { createEmptyRateLimitState } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
+import * as accountSelection from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
 import { NativeChatFailureActionsContext } from './native-chat-failure-actions-context'
 import { NativeChatQuotaSwitchPopover } from './NativeChatQuotaSwitchPopover'
+import { buildStoreQuotaSwitchModels } from './quota-switch-store-items'
 import type {
   QuotaSwitchAccountItem,
   QuotaSwitchModelItem,
@@ -372,5 +376,119 @@ describe('NativeChatQuotaSwitchPopover', () => {
       expect(onRetry2).not.toHaveBeenCalled()
       expect(screen.getByTestId('popover-state').textContent).toBe('closed')
     })
+  })
+
+  it('forwards remote environment target when switching accounts from store', async () => {
+    const selectCodexSpy = vi
+      .spyOn(accountSelection, 'selectCodexProviderAccount')
+      .mockResolvedValue({ accounts: [], activeAccountId: 'acc-remote-1' })
+    const prevState = useAppStore.getState()
+    useAppStore.setState({
+      settings: {
+        ...(prevState.settings ?? ({} as NonNullable<typeof prevState.settings>)),
+        codexManagedAccounts: [
+          {
+            id: 'acc-remote-1',
+            email: 'remote@example.com',
+            managedHomePath: '/tmp/codex-remote-1',
+            createdAt: 1,
+            updatedAt: 1,
+            lastAuthenticatedAt: 1
+          }
+        ],
+        activeCodexManagedAccountId: null
+      } as NonNullable<typeof prevState.settings>,
+      rateLimits: createEmptyRateLimitState(),
+      runtimeEnvironments: []
+    })
+
+    const remoteTarget = { kind: 'environment', environmentId: 'env-remote-1' } as const
+    const onRetry = vi.fn()
+    function RemoteScope() {
+      const [open, setOpen] = useState(true)
+      const [tab, setTab] = useState<QuotaSwitchTab>('accounts')
+      const value = useMemo(
+        () => ({
+          retry: onRetry,
+          quotaSwitch: { agent: 'codex', target: remoteTarget }
+        }),
+        []
+      )
+      return (
+        <NativeChatFailureActionsContext.Provider value={value}>
+          <NativeChatQuotaSwitchPopover
+            open={open}
+            onOpenChange={setOpen}
+            activeTab={tab}
+            onTabChange={setTab}
+            anchor={<button type="button">anchor</button>}
+          />
+        </NativeChatFailureActionsContext.Provider>
+      )
+    }
+
+    try {
+      render(<RemoteScope />)
+      fireEvent.click(screen.getByRole('button', { name: '切换并继续' }))
+      await waitFor(() => {
+        expect(selectCodexSpy).toHaveBeenCalledWith(remoteTarget, {
+          accountId: 'acc-remote-1',
+          runtime: 'host',
+          wslDistro: null
+        })
+        expect(onRetry).toHaveBeenCalledTimes(1)
+      })
+    } finally {
+      useAppStore.setState({
+        settings: prevState.settings,
+        rateLimits: prevState.rateLimits,
+        runtimeEnvironments: prevState.runtimeEnvironments
+      })
+    }
+  })
+
+  it('disables exhausted models in buildStoreQuotaSwitchModels and keeps popover open on switch failure', async () => {
+    const rateLimits = createEmptyRateLimitState({
+      claude: {
+        provider: 'claude',
+        session: { usedPercent: 100, windowMinutes: 300, resetsAt: null, resetDescription: null },
+        weekly: null,
+        updatedAt: Date.now(),
+        error: null,
+        status: 'ok'
+      }
+    })
+    const builtModels = buildStoreQuotaSwitchModels({
+      modelChoices: [
+        { value: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+        { value: 'deepseek-r1', label: 'DeepSeek-R1' }
+      ],
+      rateLimits,
+      t: ((_k: string, d?: string) => d ?? _k) as never
+    })
+    expect(builtModels[0]?.disabled).toBe(true)
+    expect(builtModels[1]?.disabled).toBe(false)
+
+    const failingSelect = vi.fn(async () => {
+      throw new Error('network error')
+    })
+    const onRetry = vi.fn()
+    render(
+      <PopoverHarness
+        accounts={makeAccounts({ top: failingSelect })}
+        models={builtModels}
+        onRetry={onRetry}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '切换并继续' }))
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain('暂时无法完成切换')
+    })
+    expect(onRetry).not.toHaveBeenCalled()
+    expect(screen.getByTestId('popover-state').textContent).toBe('open')
+    expect((screen.getByRole('button', { name: '切换并继续' }) as HTMLButtonElement).disabled).toBe(
+      false
+    )
   })
 })

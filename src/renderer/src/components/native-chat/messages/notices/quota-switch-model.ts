@@ -165,3 +165,65 @@ export function filterAndGroupQuotaSwitchModels(
   }
   return Array.from(groups.values())
 }
+
+export function nextQuotaSwitchSelectedId(args: {
+  key: string
+  selectableItems: readonly { id: string }[]
+  effectiveSelectedId: string | null
+}): string | null {
+  const { key, selectableItems, effectiveSelectedId } = args
+  if (selectableItems.length === 0) {
+    return null
+  }
+  const currentIndex = selectableItems.findIndex((item) => item.id === effectiveSelectedId)
+  if (key === 'ArrowDown') {
+    const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % selectableItems.length
+    return selectableItems[nextIndex].id
+  }
+  if (key === 'ArrowUp') {
+    const prevIndex =
+      currentIndex <= 0 ? selectableItems.length - 1 : (currentIndex - 1) % selectableItems.length
+    return selectableItems[prevIndex].id
+  }
+  return null
+}
+
+export function deriveQuotaSwitchCollections(args: {
+  rawAccounts: readonly QuotaSwitchAccountItem[]
+  rawModels: readonly QuotaSwitchModelItem[]
+  activeTab: QuotaSwitchTab
+  searchQuery: string
+  selectedId: string | null
+}) {
+  const { rawAccounts, rawModels, activeTab, searchQuery, selectedId } = args
+  const sortedAccounts = sortQuotaSwitchAccounts(rawAccounts)
+  const recommendedId = recommendedQuotaSwitchAccountId(sortedAccounts)
+  const filteredAccounts = filterQuotaSwitchAccounts(sortedAccounts, searchQuery)
+  const modelGroups = filterAndGroupQuotaSwitchModels(rawModels, searchQuery)
+  const selectableItems =
+    activeTab === 'accounts'
+      ? filteredAccounts
+          .filter((account) => !account.exhausted)
+          .map((account) => ({ id: account.id, onSelect: account.onSelect }))
+      : modelGroups
+          .flatMap((group) => group.models)
+          .filter((model) => !model.disabled)
+          .map((model) => ({ id: model.id, onSelect: model.onSelect }))
+  const defaultSelectedId =
+    activeTab === 'accounts' &&
+    recommendedId &&
+    selectableItems.some((item) => item.id === recommendedId)
+      ? recommendedId
+      : (selectableItems[0]?.id ?? null)
+  const effectiveSelectedId =
+    selectedId && selectableItems.some((item) => item.id === selectedId)
+      ? selectedId
+      : defaultSelectedId
+  return {
+    recommendedId,
+    filteredAccounts,
+    modelGroups,
+    selectableItems,
+    effectiveSelectedId
+  }
+}

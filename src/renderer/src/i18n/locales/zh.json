@@ -21452,7 +21452,9 @@
         "addAccount": "添加新账号",
         "keyboardHint": "↑↓ 选择 · Enter 确认 · Esc 关闭",
         "autoRetryLabel": "切换后自动重试上一条",
-        "switchAndContinue": "切换并继续"
+        "switchAndContinue": "切换并继续",
+        "sessionAndWeeklyRemaining": "5h {{session}}% · 周 {{weekly}}%",
+        "switchFailed": "暂时无法完成切换，请改选其他账号或模型重试。"
       },
       "retryNotice": {
         "reconnecting": "正在重连 {{provider}}…",

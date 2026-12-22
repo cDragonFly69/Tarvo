@@ -2,22 +2,22 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import {
-  selectClaudeProviderAccount,
-  selectCodexProviderAccount
-} from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
+  wslHostDistroForTarget,
+  type AccountOwner
+} from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { useNativeChatFailureActions } from './native-chat-failure-actions-context'
 import {
-  filterAndGroupQuotaSwitchModels,
-  filterQuotaSwitchAccounts,
-  recommendedQuotaSwitchAccountId,
-  sortQuotaSwitchAccounts,
+  deriveQuotaSwitchCollections,
+  nextQuotaSwitchSelectedId,
   type QuotaSwitchAccountItem,
   type QuotaSwitchModelItem,
   type QuotaSwitchTab
 } from './quota-switch-model'
 import {
   buildStoreQuotaSwitchAccounts,
-  buildStoreQuotaSwitchModels
+  buildStoreQuotaSwitchModels,
+  refreshStoreQuotaLimits,
+  switchStoreProviderAccount
 } from './quota-switch-store-items'
 
 export function useQuotaSwitchState({
@@ -51,36 +51,54 @@ export function useQuotaSwitchState({
   )
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+  const runtimeEnvironments = useAppStore((state) => state.runtimeEnvironments)
+  const refreshClaudeRateLimitsForTarget = useAppStore(
+    (state) => state.refreshClaudeRateLimitsForTarget
+  )
+  const refreshCodexRateLimitsForTarget = useAppStore(
+    (state) => state.refreshCodexRateLimitsForTarget
+  )
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [autoRetry, setAutoRetry] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [switchError, setSwitchError] = useState<string | null>(null)
 
   const quotaContext = failureActions.quotaSwitch
   const retryHandler = onRetryProp ?? failureActions.retry
+  const target: AccountOwner['target'] = useMemo(
+    () => quotaContext?.target ?? { kind: 'local' },
+    [quotaContext?.target]
+  )
+  const wslHostDistro = useMemo(
+    () => wslHostDistroForTarget(target, runtimeEnvironments),
+    [target, runtimeEnvironments]
+  )
 
   const handleSelectCodexAccount = useCallback(
-    async (accountId: string | null) => {
-      await selectCodexProviderAccount(
-        { kind: 'local' },
-        { accountId, runtime: 'host', wslDistro: null }
-      )
-      await fetchSettings()
-    },
-    [fetchSettings]
+    (accountId: string | null) =>
+      switchStoreProviderAccount({
+        provider: 'codex',
+        accountId,
+        target,
+        wslHostDistro,
+        fetchSettings
+      }),
+    [target, wslHostDistro, fetchSettings]
   )
 
   const handleSelectClaudeAccount = useCallback(
-    async (accountId: string | null) => {
-      await selectClaudeProviderAccount(
-        { kind: 'local' },
-        { accountId, runtime: 'host', wslDistro: null }
-      )
-      await fetchSettings()
-    },
-    [fetchSettings]
+    (accountId: string | null) =>
+      switchStoreProviderAccount({
+        provider: 'claude',
+        accountId,
+        target,
+        wslHostDistro,
+        fetchSettings
+      }),
+    [target, wslHostDistro, fetchSettings]
   )
 
   const rawAccounts = useMemo<readonly QuotaSwitchAccountItem[]>(() => {
@@ -133,49 +151,18 @@ export function useQuotaSwitchState({
     t
   ])
 
-  const sortedAccounts = useMemo(() => sortQuotaSwitchAccounts(rawAccounts), [rawAccounts])
-  const recommendedId = useMemo(
-    () => recommendedQuotaSwitchAccountId(sortedAccounts),
-    [sortedAccounts]
-  )
-  const filteredAccounts = useMemo(
-    () => filterQuotaSwitchAccounts(sortedAccounts, searchQuery),
-    [sortedAccounts, searchQuery]
-  )
-  const modelGroups = useMemo(
-    () => filterAndGroupQuotaSwitchModels(rawModels, searchQuery),
-    [rawModels, searchQuery]
-  )
-
-  const selectableItems = useMemo(() => {
-    if (activeTab === 'accounts') {
-      return filteredAccounts
-        .filter((account) => !account.exhausted)
-        .map((account) => ({ id: account.id, onSelect: account.onSelect }))
-    }
-    return modelGroups
-      .flatMap((group) => group.models)
-      .filter((model) => !model.disabled)
-      .map((model) => ({ id: model.id, onSelect: model.onSelect }))
-  }, [activeTab, filteredAccounts, modelGroups])
-
-  const defaultSelectedId = useMemo(() => {
-    if (
-      activeTab === 'accounts' &&
-      recommendedId &&
-      selectableItems.some((item) => item.id === recommendedId)
-    ) {
-      return recommendedId
-    }
-    return selectableItems[0]?.id ?? null
-  }, [activeTab, recommendedId, selectableItems])
-
-  const effectiveSelectedId = useMemo(() => {
-    if (selectedId && selectableItems.some((item) => item.id === selectedId)) {
-      return selectedId
-    }
-    return defaultSelectedId
-  }, [selectedId, selectableItems, defaultSelectedId])
+  const { recommendedId, filteredAccounts, modelGroups, selectableItems, effectiveSelectedId } =
+    useMemo(
+      () =>
+        deriveQuotaSwitchCollections({
+          rawAccounts,
+          rawModels,
+          activeTab,
+          searchQuery,
+          selectedId
+        }),
+      [rawAccounts, rawModels, activeTab, searchQuery, selectedId]
+    )
 
   const handleRefresh = useCallback(async () => {
     if (refreshing) {
@@ -186,11 +173,14 @@ export function useQuotaSwitchState({
       const customRefresh = onRefreshQuotaProp ?? quotaContext?.onRefreshQuota
       await (customRefresh
         ? customRefresh()
-        : Promise.all([
-            refreshRateLimits(),
-            fetchInactiveClaudeAccountUsage(),
-            fetchInactiveCodexAccountUsage()
-          ]))
+        : refreshStoreQuotaLimits({
+            wslHostDistro,
+            refreshRateLimits,
+            refreshClaudeRateLimitsForTarget,
+            refreshCodexRateLimitsForTarget,
+            fetchInactiveClaudeAccountUsage,
+            fetchInactiveCodexAccountUsage
+          }))
     } finally {
       setRefreshing(false)
     }
@@ -198,7 +188,10 @@ export function useQuotaSwitchState({
     refreshing,
     onRefreshQuotaProp,
     quotaContext?.onRefreshQuota,
+    wslHostDistro,
     refreshRateLimits,
+    refreshClaudeRateLimitsForTarget,
+    refreshCodexRateLimitsForTarget,
     fetchInactiveClaudeAccountUsage,
     fetchInactiveCodexAccountUsage
   ])
@@ -210,30 +203,50 @@ export function useQuotaSwitchState({
       onClose()
       return
     }
-    openSettingsTarget({ pane: 'accounts', repoId: null, intent: 'native-accounts' })
+    openSettingsTarget({
+      pane: 'accounts',
+      repoId: null,
+      hostScope: target,
+      intent: 'native-accounts'
+    })
     openSettingsPage()
     onClose()
-  }, [onAddAccountProp, quotaContext?.onAddAccount, openSettingsTarget, openSettingsPage, onClose])
+  }, [
+    onAddAccountProp,
+    quotaContext?.onAddAccount,
+    openSettingsTarget,
+    target,
+    openSettingsPage,
+    onClose
+  ])
 
   const handleConfirm = useCallback(async () => {
     if (submitting || !effectiveSelectedId) {
       return
     }
-    const target = selectableItems.find((item) => item.id === effectiveSelectedId)
-    if (!target) {
+    const item = selectableItems.find((entry) => entry.id === effectiveSelectedId)
+    if (!item) {
       return
     }
+    setSwitchError(null)
     setSubmitting(true)
     try {
-      await target.onSelect()
+      await item.onSelect()
       if (autoRetry) {
         retryHandler?.()
       }
       onClose()
+    } catch {
+      setSwitchError(
+        t(
+          'components.native-chat.quotaSwitch.switchFailed',
+          'Could not switch right now. Please try another account or model.'
+        )
+      )
     } finally {
       setSubmitting(false)
     }
-  }, [submitting, effectiveSelectedId, selectableItems, autoRetry, retryHandler, onClose])
+  }, [submitting, effectiveSelectedId, selectableItems, autoRetry, retryHandler, onClose, t])
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -243,35 +256,21 @@ export function useQuotaSwitchState({
         onClose()
         return
       }
-      if (event.key === 'ArrowDown') {
-        if (selectableItems.length === 0) {
-          return
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const nextId = nextQuotaSwitchSelectedId({
+          key: event.key,
+          selectableItems,
+          effectiveSelectedId
+        })
+        if (nextId) {
+          event.preventDefault()
+          setSelectedId(nextId)
         }
-        event.preventDefault()
-        const currentIndex = selectableItems.findIndex((item) => item.id === effectiveSelectedId)
-        const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % selectableItems.length
-        setSelectedId(selectableItems[nextIndex].id)
-        return
-      }
-      if (event.key === 'ArrowUp') {
-        if (selectableItems.length === 0) {
-          return
-        }
-        event.preventDefault()
-        const currentIndex = selectableItems.findIndex((item) => item.id === effectiveSelectedId)
-        const prevIndex =
-          currentIndex <= 0
-            ? selectableItems.length - 1
-            : (currentIndex - 1) % selectableItems.length
-        setSelectedId(selectableItems[prevIndex].id)
         return
       }
       if (event.key === 'Enter') {
         const targetEl = event.target instanceof HTMLElement ? event.target : null
-        if (targetEl?.closest('[data-no-enter-confirm="true"]')) {
-          return
-        }
-        if (effectiveSelectedId) {
+        if (!targetEl?.closest('[data-no-enter-confirm="true"]') && effectiveSelectedId) {
           event.preventDefault()
           void handleConfirm()
         }
@@ -280,14 +279,20 @@ export function useQuotaSwitchState({
     [onClose, selectableItems, effectiveSelectedId, handleConfirm]
   )
 
+  const selectItem = useCallback((id: string | null) => {
+    setSwitchError(null)
+    setSelectedId(id)
+  }, [])
+
   return {
     searchQuery,
     setSearchQuery,
-    setSelectedId,
+    setSelectedId: selectItem,
     autoRetry,
     setAutoRetry,
     refreshing,
     submitting,
+    switchError,
     recommendedId,
     filteredAccounts,
     modelGroups,

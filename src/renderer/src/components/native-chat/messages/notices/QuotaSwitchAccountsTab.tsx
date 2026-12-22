@@ -1,5 +1,5 @@
 import { User } from 'lucide-react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { QuotaSwitchAccountItem } from './quota-switch-model'
 import { formatAccountResetLabel, quotaBarToneClass } from './quota-switch-store-items'
@@ -7,7 +7,8 @@ import { formatAccountResetLabel, quotaBarToneClass } from './quota-switch-store
 function accountQuotaText(
   account: QuotaSwitchAccountItem,
   exhaustedLabel: string,
-  uncheckedLabel: string
+  uncheckedLabel: string,
+  t: Translate
 ): string {
   if (account.exhausted) {
     return account.remainingPercent !== null ? `${account.remainingPercent}%` : exhaustedLabel
@@ -18,7 +19,14 @@ function accountQuotaText(
     account.weeklyRemainingPercent !== null &&
     account.weeklyRemainingPercent !== undefined
   ) {
-    return `5h ${account.sessionRemainingPercent}% · 周 ${account.weeklyRemainingPercent}%`
+    return t(
+      'components.native-chat.quotaSwitch.sessionAndWeeklyRemaining',
+      '5h {{session}}% · Wk {{weekly}}%',
+      {
+        session: account.sessionRemainingPercent,
+        weekly: account.weeklyRemainingPercent
+      }
+    )
   }
   if (account.remainingPercent !== null) {
     return `${account.remainingPercent}%`
@@ -134,7 +142,7 @@ export function QuotaSwitchAccountsTab({
 
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span className="text-[11px] font-medium tabular-nums text-foreground">
-                {accountQuotaText(account, exhaustedLabel, uncheckedLabel)}
+                {accountQuotaText(account, exhaustedLabel, uncheckedLabel, t)}
               </span>
               <div className="h-1 w-14 overflow-hidden rounded-full bg-muted">
                 <div

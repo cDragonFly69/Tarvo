@@ -95,6 +95,7 @@ export function NativeChatUsageLimitActionsProvider({
       quotaSwitch: {
         agent: pane.agent,
         sessionId: pane.sessionId,
+        target: pane.target,
         currentModel,
         ...(modelChoices ? { modelChoices } : {}),
         ...(setStructuredOption
@@ -111,6 +112,7 @@ export function NativeChatUsageLimitActionsProvider({
       switchModel,
       pane.agent,
       pane.sessionId,
+      pane.target,
       currentModel,
       modelChoices,
       setStructuredOption,

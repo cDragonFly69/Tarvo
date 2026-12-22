@@ -17,6 +17,7 @@
 
 所有测试、类型检查与代码规范检查均在最终修改后通过，所有 Zustand selector 仅读取稳定引用，排序、过滤与分组逻辑均在 `useMemo` 与纯函数中完成。
 
-- 定向 Vitest：执行 `./node_modules/.bin/vitest run --config config/vitest.config.ts src/renderer/src/components/native-chat/messages/notices/NativeChatQuotaSwitchPopover.test.tsx src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx src/renderer/src/app-shell/workbench-render-smoke.test.tsx`，3 个测试文件共 27 条用例全部通过（包含 `workbench-render-smoke.test.tsx` 4/4）。
+- 审查加固（P1 + 3×P2）：透传真实会话环境 `target`（含 WSL 与远端环境），移除 `QuotaSwitchAccountsTab.tsx` 硬编码中文并接入 `zh.json` / `en.json`，为已用尽模型设置 `disabled: Boolean(stats.exhausted)`，并为 `handleConfirm` 补充 `try/catch` 友好错误提示与状态恢复。
+- 定向 Vitest：执行 `./node_modules/.bin/vitest run --config config/vitest.config.ts src/renderer/src/components/native-chat/messages/notices/NativeChatQuotaSwitchPopover.test.tsx src/renderer/src/components/native-chat/messages/notices/NativeChatProviderFailureRow.test.tsx src/renderer/src/app-shell/workbench-render-smoke.test.tsx`，3 个测试文件共 29 条用例全部通过（包含 `workbench-render-smoke.test.tsx` 4/4）。
 - Web 类型检查：执行 `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json`，退出码 0。
 - 代码检查与格式化：对本次改动文件执行 `./node_modules/.bin/oxlint --deny-warnings` 与 `./node_modules/.bin/oxfmt --check`，均以 0 警告、0 错误通过。

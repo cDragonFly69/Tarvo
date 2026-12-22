@@ -22670,7 +22670,9 @@
         "addAccount": "Add new account",
         "keyboardHint": "↑↓ Select · Enter Confirm · Esc Close",
         "autoRetryLabel": "Auto-retry last message after switching",
-        "switchAndContinue": "Switch & continue"
+        "switchAndContinue": "Switch & continue",
+        "sessionAndWeeklyRemaining": "5h {{session}}% · Wk {{weekly}}%",
+        "switchFailed": "Could not switch right now. Please try another account or model."
       },
       "retryNotice": {
         "reconnecting": "Reconnecting to {{provider}}…",

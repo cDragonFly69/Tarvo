@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { AccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import type {
   QuotaSwitchAccountItem,
   QuotaSwitchModelChoiceInput,
@@ -8,6 +9,7 @@ import type {
 export type NativeChatQuotaSwitchData = {
   agent?: string
   sessionId?: string
+  target?: AccountOwner['target']
   currentModel?: string
   modelChoices?: readonly QuotaSwitchModelChoiceInput[]
   onSelectModel?: (modelId: string) => Promise<void> | void

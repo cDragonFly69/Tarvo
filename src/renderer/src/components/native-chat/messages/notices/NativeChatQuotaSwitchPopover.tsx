@@ -94,6 +94,7 @@ function QuotaSwitchPopoverBody({
     setAutoRetry,
     refreshing,
     submitting,
+    switchError,
     recommendedId,
     filteredAccounts,
     modelGroups,
@@ -264,6 +265,15 @@ function QuotaSwitchPopoverBody({
               '↑↓ Select · Enter Confirm · Esc Close'
             )}
           </span>
+        </div>
+      ) : null}
+
+      {switchError ? (
+        <div
+          role="alert"
+          className="border-t border-destructive/20 bg-destructive/10 px-3.5 py-1.5 text-[11px] text-destructive"
+        >
+          {switchError}
         </div>
       ) : null}
 

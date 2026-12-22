@@ -8,6 +8,41 @@ import {
   emptyClaudeAccountsState,
   emptyCodexAccountsState
 } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import {
+  selectClaudeProviderAccount,
+  selectCodexProviderAccount
+} from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
+import type { AccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
+import type { RateLimitRuntimeTarget } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+
+export async function refreshStoreQuotaLimits(args: {
+  wslHostDistro: string | null
+  refreshRateLimits: () => Promise<void>
+  refreshClaudeRateLimitsForTarget: (target: RateLimitRuntimeTarget) => Promise<void>
+  refreshCodexRateLimitsForTarget: (target: RateLimitRuntimeTarget) => Promise<void>
+  fetchInactiveClaudeAccountUsage: () => Promise<void>
+  fetchInactiveCodexAccountUsage: () => Promise<void>
+}): Promise<void> {
+  const {
+    wslHostDistro,
+    refreshRateLimits,
+    refreshClaudeRateLimitsForTarget,
+    refreshCodexRateLimitsForTarget,
+    fetchInactiveClaudeAccountUsage,
+    fetchInactiveCodexAccountUsage
+  } = args
+  await Promise.all([
+    refreshRateLimits(),
+    ...(wslHostDistro
+      ? [
+          refreshClaudeRateLimitsForTarget({ runtime: 'wsl', wslDistro: wslHostDistro }),
+          refreshCodexRateLimitsForTarget({ runtime: 'wsl', wslDistro: wslHostDistro })
+        ]
+      : []),
+    fetchInactiveClaudeAccountUsage(),
+    fetchInactiveCodexAccountUsage()
+  ])
+}
 import { resolveClaudeStatusAccountState } from '@/components/status-bar/accounts/status-bar-claude-accounts'
 import { resolveCodexStatusAccountState } from '@/components/status-bar/accounts/status-bar-codex-accounts'
 import type { Translate } from '@/i18n/use-translate'
@@ -47,6 +82,27 @@ export function quotaBarToneClass(remainingPercent: number | null, exhausted: bo
   return 'bg-emerald-500'
 }
 
+export async function switchStoreProviderAccount(args: {
+  provider: 'codex' | 'claude'
+  accountId: string | null
+  target: AccountOwner['target']
+  wslHostDistro: string | null
+  fetchSettings: () => Promise<void>
+}): Promise<void> {
+  const { provider, accountId, target, wslHostDistro, fetchSettings } = args
+  const payload = {
+    accountId,
+    runtime: (wslHostDistro ? 'wsl' : 'host') as 'wsl' | 'host',
+    wslDistro: wslHostDistro
+  }
+  await (provider === 'codex'
+    ? selectCodexProviderAccount(target, payload)
+    : selectClaudeProviderAccount(target, payload))
+  if (target.kind === 'local') {
+    await fetchSettings()
+  }
+}
+
 export function buildStoreQuotaSwitchAccounts(args: {
   agent?: string
   rateLimits: RateLimitState | null | undefined
@@ -57,8 +113,10 @@ export function buildStoreQuotaSwitchAccounts(args: {
 }): QuotaSwitchAccountItem[] {
   const { agent, rateLimits, settings, onSelectCodexAccount, onSelectClaudeAccount, t } = args
   const items: QuotaSwitchAccountItem[] = []
-  const codexSettings = resolveCodexStatusAccountState(settings, emptyCodexAccountsState(), null)
-  if ((agent === 'codex' || !agent) && codexSettings.accounts.length > 0) {
+  const codexSettings = settings?.codexManagedAccounts
+    ? resolveCodexStatusAccountState(settings, emptyCodexAccountsState(), null)
+    : null
+  if ((agent === 'codex' || !agent) && codexSettings && codexSettings.accounts.length > 0) {
     const activeId =
       codexSettings.activeAccountIdsByRuntime?.host ?? codexSettings.activeAccountId ?? null
     for (const account of codexSettings.accounts) {
@@ -80,8 +138,10 @@ export function buildStoreQuotaSwitchAccounts(args: {
       })
     }
   }
-  const claudeSettings = resolveClaudeStatusAccountState(settings, emptyClaudeAccountsState(), null)
-  if ((agent === 'claude' || !agent) && claudeSettings.accounts.length > 0) {
+  const claudeSettings = settings?.claudeManagedAccounts
+    ? resolveClaudeStatusAccountState(settings, emptyClaudeAccountsState(), null)
+    : null
+  if ((agent === 'claude' || !agent) && claudeSettings && claudeSettings.accounts.length > 0) {
     const activeId =
       claudeSettings.activeAccountIdsByRuntime?.host ?? claudeSettings.activeAccountId ?? null
     for (const account of claudeSettings.accounts) {
@@ -173,6 +233,7 @@ export function buildStoreQuotaSwitchModels(args: {
       quotaPercent: stats.remainingPercent,
       quotaStatusLabel,
       isCurrent: currentModel === choice.value,
+      disabled: Boolean(stats.exhausted),
       onSelect: () => onSelectModel?.(choice.value)
     }
   })
