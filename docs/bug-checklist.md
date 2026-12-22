@@ -1445,3 +1445,21 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **回归测试**：
   - `shield-exit.test.ts`（9/9）、`shield-auto-detect.test.ts`（8/8）、`shield-vm-runtime-probe.test.ts`（6/6）、`TavroShieldPopover.test.tsx`（16/16）、`workbench-render-smoke.test.tsx`（4/4）全部通过，并完成真机 `127.0.0.1:7890` 实测。
 - **重构注意事项**：出口探针必须保留多源降级与共享解析逻辑；标准防护下不得把系统级 `warn` 直接等价为会话红灯熔断；`~/Applications` 与 `/Applications` 探测必须保持全异步 `fs.promises.access`，禁止引入同步 fs/exec。
+
+### BUG-072：Rust 推理网关直连局域网自签 CA HTTPS 端点误走系统代理且未加载 `NODE_EXTRA_CA_CERTS` 导致 `502: tls handshake eof`
+
+- **状态**：已修复并验证
+- **分类**：Rust 推理网关 / TLS 根证书 / 系统代理绕行
+- **现象**：调用局域网自签 CA HTTPS 提供商（如 `https://192.168.0.103:9000/v1/messages`，`issuer=CN=Kernex LAN CA`）时，宿主机 `curl` 正常返回 `HTTP/2 200`，但 Tavro 本地 Rust 网关（`tavro-rust models-ccswitch-bridge`）持续返回 `502 error sending request for url (...): client error (Connect): tls handshake eof`。
+- **根因**：
+  1. `native/tavro-rust/crates/tavro-models/src/ccswitch_bridge.rs` 中 `route_client()` 仅对回环地址（`is_loopback_target`）使用 `.no_proxy()` 直连客户端；当 `route.proxy_url` 为空时，局域网私有 IP（如 `192.168.0.103`）落入启用 `system-proxy` 的默认 `reqwest::Client`。在 macOS GUI 进程未继承终端 `NO_PROXY` 环境变量时，`reqwest` 0.12 读取 `SCDynamicStore` 系统代理（如 `127.0.0.1:7890`）却忽略 `ExceptionsList`，将局域网 TLS 流量转发到本机代理后被对端直接 EOF 断开。
+  2. `build_http_client()` 与 `build_local_http_client()` 依赖 `reqwest` `rustls-tls-native-roots` 加载系统钥匙串与 `SSL_CERT_FILE`，但未额外解析 Electron/Node 常用的 `NODE_EXTRA_CA_CERTS` 自定义 CA PEM 包。
+- **修复方案**：
+  - 在 `native/tavro-rust/crates/tavro-models/src/ccswitch_bridge.rs` 新增 `is_direct_local_or_lan_target()`，当 `route.proxy_url` 为空时对回环地址、RFC1918 私有 IPv4、链路本地地址、IPv6 ULA/链路本地地址以及 `localhost` / `*.local` 域名统一路由到 `no_proxy()` 直连客户端 `local_client`。
+  - 新增 `extra_ca_cert_paths_from_env()`、`load_extra_root_certificates()` 与 `apply_tls_root_certificates()`，在保留 `tls_built_in_root_certs(true)`（OS 原生根证书）的前提下，将 `SSL_CERT_FILE` 与 `NODE_EXTRA_CA_CERTS` 指定的 PEM 证书包叠加注入两个客户端，严禁使用 `danger_accept_invalid_certs(true)`。
+- **回归测试**：
+  - `ccswitch_bridge::tests::local_or_lan_target_bypasses_system_proxy_for_loopback_and_private_lan`：覆盖私有 LAN IPv4/IPv6、链路本地、`*.local` 与公网地址区分。
+  - `ccswitch_bridge::tests::extra_ca_pem_bundle_trusts_custom_ca_and_rejects_untrusted_tls`：使用 `openssl` 自签 CA 与局部 TLS 服务验证未加载自定义 CA 时严格拒绝连接、加载后正常返回 `200 OK`。
+  - 通过实机 `tavro-rust models-ccswitch-bridge`（清空代理环境变量）直连 `https://192.168.0.103:9000/v1/messages` 验证 TLS 握手通过并收到上游响应。
+- **重构注意事项**：严禁在 `ccswitch_bridge.rs` 中启用 `danger_accept_invalid_certs(true)`；`is_direct_local_or_lan_target()` 仅在未显式配置 `route.proxy_url` 时绕行系统代理，显式传入代理（如 Tavro Shield 或抓包代理）时仍遵循 `route.proxy_bypass`。
+

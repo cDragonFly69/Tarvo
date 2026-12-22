@@ -658,13 +658,56 @@ async fn read_request_body(body: Incoming) -> Result<Bytes, ProtocolFailure> {
     }
 }
 
-fn build_http_client(
+fn extra_ca_cert_paths_from_env() -> Vec<std::path::PathBuf> {
+    let mut paths = Vec::new();
+    for key in ["SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS"] {
+        if let Some(value) = std::env::var_os(key)
+            && !value.is_empty()
+        {
+            let path = std::path::PathBuf::from(value);
+            if !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
+    }
+    paths
+}
+
+fn load_extra_root_certificates(paths: &[std::path::PathBuf]) -> Vec<reqwest::Certificate> {
+    let mut certs = Vec::new();
+    for path in paths {
+        let Ok(pem) = std::fs::read(path) else {
+            continue;
+        };
+        if let Ok(bundle) = reqwest::Certificate::from_pem_bundle(&pem) {
+            certs.extend(bundle);
+        }
+    }
+    certs
+}
+
+fn apply_tls_root_certificates(
+    mut builder: reqwest::ClientBuilder,
+    extra_ca_paths: &[std::path::PathBuf],
+) -> reqwest::ClientBuilder {
+    // Keep OS native root certificates enabled (macOS Keychain, Windows/Linux store)
+    // and layer any SSL_CERT_FILE / NODE_EXTRA_CA_CERTS PEM bundles on top.
+    builder = builder.tls_built_in_root_certs(true);
+    for cert in load_extra_root_certificates(extra_ca_paths) {
+        builder = builder.add_root_certificate(cert);
+    }
+    builder
+}
+
+fn build_http_client_with_extra_ca_paths(
     proxy_url: Option<&str>,
     proxy_bypass: Option<&str>,
+    extra_ca_paths: &[std::path::PathBuf],
 ) -> Result<reqwest::Client, String> {
     let mut builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(15));
+    builder = apply_tls_root_certificates(builder, extra_ca_paths);
     if let Some(proxy_url) = proxy_url.map(str::trim).filter(|url| !url.is_empty()) {
         let mut proxy = reqwest::Proxy::all(proxy_url)
             .map_err(|_| "Invalid model bridge proxy configuration.".to_string())?;
@@ -680,25 +723,60 @@ fn build_http_client(
         .map_err(|error| format!("Failed to initialize model bridge HTTP client: {error}"))
 }
 
-fn build_local_http_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+fn build_http_client(
+    proxy_url: Option<&str>,
+    proxy_bypass: Option<&str>,
+) -> Result<reqwest::Client, String> {
+    let extra_ca_paths = extra_ca_cert_paths_from_env();
+    build_http_client_with_extra_ca_paths(proxy_url, proxy_bypass, &extra_ca_paths)
+}
+
+fn build_local_http_client_with_extra_ca_paths(
+    extra_ca_paths: &[std::path::PathBuf],
+) -> Result<reqwest::Client, String> {
+    let builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(15))
-        .no_proxy()
+        .no_proxy();
+    apply_tls_root_certificates(builder, extra_ca_paths)
         .build()
         .map_err(|error| format!("Failed to initialize local model bridge HTTP client: {error}"))
 }
 
-fn is_loopback_target(upstream_url: &str) -> bool {
-    reqwest::Url::parse(upstream_url)
-        .ok()
-        .and_then(|url| url.host_str().map(ToString::to_string))
-        .is_some_and(|host| {
-            host.eq_ignore_ascii_case("localhost")
-                || host == "127.0.0.1"
-                || host == "::1"
-                || host.starts_with("127.")
-        })
+fn build_local_http_client() -> Result<reqwest::Client, String> {
+    let extra_ca_paths = extra_ca_cert_paths_from_env();
+    build_local_http_client_with_extra_ca_paths(&extra_ca_paths)
+}
+
+fn is_local_or_lan_ipv4(ip: std::net::Ipv4Addr) -> bool {
+    ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified()
+}
+
+fn is_direct_local_or_lan_target(upstream_url: &str) -> bool {
+    let Ok(url) = reqwest::Url::parse(upstream_url) else {
+        return false;
+    };
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    let unbracketed = host
+        .strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+        .unwrap_or(host);
+    if let Ok(ip) = unbracketed.parse::<std::net::IpAddr>() {
+        return match ip {
+            std::net::IpAddr::V4(v4) => is_local_or_lan_ipv4(v4),
+            std::net::IpAddr::V6(v6) => {
+                v6.is_loopback()
+                    || v6.is_unspecified()
+                    || v6.is_unique_local()
+                    || v6.is_unicast_link_local()
+                    || v6.to_ipv4_mapped().is_some_and(is_local_or_lan_ipv4)
+            }
+        };
+    }
+    let trimmed = unbracketed.trim_end_matches('.').to_ascii_lowercase();
+    trimmed == "localhost" || trimmed.ends_with(".localhost") || trimmed.ends_with(".local")
 }
 
 async fn read_response_error_body(
@@ -898,7 +976,7 @@ impl BridgeStateHandle {
             clients.insert(key, client.clone());
             return Ok(client);
         }
-        if is_loopback_target(upstream_url) {
+        if is_direct_local_or_lan_target(upstream_url) {
             return Ok(self.state.local_client.clone());
         }
         Ok(self.state.client.clone())
@@ -2157,6 +2235,187 @@ mod tests {
         );
         assert!(!text.contains("delegate-secret-value"));
         assert!(!text.contains("proxy-pass"));
+    }
+
+    #[test]
+    fn local_or_lan_target_bypasses_system_proxy_for_loopback_and_private_lan() {
+        for direct in [
+            "https://192.168.0.103:9000/v1/messages",
+            "https://10.0.0.5:8443/v1/messages",
+            "https://172.16.1.2/v1/messages",
+            "https://172.31.255.254/v1/messages",
+            "http://169.254.1.10/v1/messages",
+            "http://127.0.0.1:8080/v1/messages",
+            "http://localhost:3000/v1/messages",
+            "https://kernex.local:9000/v1/messages",
+            "https://[::1]:9000/v1/messages",
+            "https://[fc00::1]:9000/v1/messages",
+            "https://[fe80::1]:9000/v1/messages",
+        ] {
+            assert!(
+                is_direct_local_or_lan_target(direct),
+                "expected direct LAN/local bypass for {direct}"
+            );
+        }
+        for proxied in [
+            "https://api.anthropic.com/v1/messages",
+            "https://8.8.8.8/v1/messages",
+            "https://172.32.0.1/v1/messages",
+            "https://192.169.0.1/v1/messages",
+        ] {
+            assert!(
+                !is_direct_local_or_lan_target(proxied),
+                "expected non-LAN target to keep proxy routing for {proxied}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn extra_ca_pem_bundle_trusts_custom_ca_and_rejects_untrusted_tls() {
+        let test_dir = std::env::temp_dir().join(format!(
+            "tavro-models-ca-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&test_dir).unwrap();
+        let ca_key = test_dir.join("ca.key");
+        let ca_pem = test_dir.join("ca.pem");
+        let leaf_key = test_dir.join("leaf.key");
+        let leaf_csr = test_dir.join("leaf.csr");
+        let leaf_pem = test_dir.join("leaf.pem");
+        let ext_cfg = test_dir.join("ext.cnf");
+
+        std::fs::write(
+            &ext_cfg,
+            "basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=IP:127.0.0.1\n",
+        )
+        .unwrap();
+
+        let ca_status = std::process::Command::new("openssl")
+            .args([
+                "req",
+                "-x509",
+                "-newkey",
+                "ec",
+                "-pkeyopt",
+                "ec_paramgen_curve:prime256v1",
+                "-nodes",
+                "-days",
+                "1",
+                "-subj",
+                "/CN=Tavro Test CA",
+                "-keyout",
+            ])
+            .arg(&ca_key)
+            .arg("-out")
+            .arg(&ca_pem)
+            .status()
+            .expect("openssl must be available");
+        assert!(ca_status.success(), "openssl CA generation failed");
+
+        let csr_status = std::process::Command::new("openssl")
+            .args([
+                "req",
+                "-new",
+                "-newkey",
+                "ec",
+                "-pkeyopt",
+                "ec_paramgen_curve:prime256v1",
+                "-nodes",
+                "-subj",
+                "/CN=127.0.0.1",
+                "-keyout",
+            ])
+            .arg(&leaf_key)
+            .arg("-out")
+            .arg(&leaf_csr)
+            .status()
+            .unwrap();
+        assert!(csr_status.success(), "openssl CSR generation failed");
+
+        let sign_status = std::process::Command::new("openssl")
+            .args(["x509", "-req", "-days", "1", "-CAcreateserial", "-in"])
+            .arg(&leaf_csr)
+            .arg("-CA")
+            .arg(&ca_pem)
+            .arg("-CAkey")
+            .arg(&ca_key)
+            .arg("-extfile")
+            .arg(&ext_cfg)
+            .arg("-out")
+            .arg(&leaf_pem)
+            .status()
+            .unwrap();
+        assert!(sign_status.success(), "openssl leaf signing failed");
+
+        let loaded = load_extra_root_certificates(&[
+            test_dir.join("missing-ca.pem"),
+            ca_pem.clone(),
+        ]);
+        assert_eq!(loaded.len(), 1, "expected 1 parsed CA cert from bundle");
+
+        let py_script = r#"
+import http.server, ssl, sys
+cert, key = sys.argv[1], sys.argv[2]
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Length', '2')
+        self.end_headers()
+        self.wfile.write(b'ok')
+    def log_message(self, *args): pass
+srv = http.server.HTTPServer(('127.0.0.1', 0), H)
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(certfile=cert, keyfile=key)
+srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
+print(srv.server_address[1], flush=True)
+srv.serve_forever()
+"#;
+        let mut server = std::process::Command::new("python3")
+            .args(["-u", "-c", py_script])
+            .arg(&leaf_pem)
+            .arg(&leaf_key)
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .expect("python3 must be available");
+
+        let stdout = server.stdout.take().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut port_line = String::new();
+        std::io::BufRead::read_line(&mut reader, &mut port_line).unwrap();
+        let port: u16 = port_line.trim().parse().expect("valid server port");
+        let url = format!("https://127.0.0.1:{port}/");
+
+        let untrusted_client = build_local_http_client_with_extra_ca_paths(&[]).unwrap();
+        let err = untrusted_client
+            .get(&url)
+            .send()
+            .await
+            .expect_err("untrusted self-signed CA must be rejected");
+        let err_chain = format_error_chain(&err);
+        assert!(
+            err_chain.to_ascii_lowercase().contains("certificate")
+                || err_chain.to_ascii_lowercase().contains("unknownissuer")
+                || err_chain.to_ascii_lowercase().contains("tls"),
+            "expected TLS verification error, got: {err_chain}"
+        );
+
+        let trusted_client =
+            build_local_http_client_with_extra_ca_paths(std::slice::from_ref(&ca_pem)).unwrap();
+        let resp = trusted_client
+            .get(&url)
+            .send()
+            .await
+            .expect("client with custom CA PEM must succeed");
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(resp.text().await.unwrap(), "ok");
+
+        let _ = server.kill();
+        let _ = server.wait();
+        let _ = std::fs::remove_dir_all(&test_dir);
     }
 
 }
