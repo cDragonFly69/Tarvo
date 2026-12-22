@@ -10,6 +10,9 @@ import {
   type KeyboardLayoutChangeEvent
 } from '../../shared/keybindings/keyboard-layout-events'
 import { prepareAndInvokeAppRestart } from '../renderer/restart/renderer-restart-wiring'
+
+const APP_ASAR_RELAUNCH_CHANNEL = 'app:relaunchForUpdatedBundle'
+const APP_ASAR_UPDATED_CHANNEL = 'app:asarUpdated'
 import {
   awaitBeforeUnloadCheckpoint,
   invokeRendererRequestedReload,
@@ -44,6 +47,18 @@ export const appApi = {
     ipcRenderer.invoke('app:getFeatureWallAssetBaseUrl'),
   setWindowMaterialSuppressed: (suppressed: boolean): Promise<void> =>
     ipcRenderer.invoke('app:setWindowMaterialSuppressed', suppressed),
+  relaunchForUpdatedBundle: (): Promise<void> =>
+    prepareAndInvokeAppRestart(
+      window,
+      () => ipcRenderer.invoke(APP_ASAR_RELAUNCH_CHANNEL),
+      awaitBeforeUnloadCheckpoint
+    ),
+  onAppBundleUpdated: (callback: () => void): (() => void) => {
+    const listener = (): void => callback()
+    ipcRenderer.on(APP_ASAR_UPDATED_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(APP_ASAR_UPDATED_CHANNEL, listener)
+  },
+  getAppBundleUpdatedState: (): Promise<boolean> => ipcRenderer.invoke('app:getAsarUpdatedState'),
   relaunch: (): Promise<void> =>
     prepareAndInvokeAppRestart(
       window,

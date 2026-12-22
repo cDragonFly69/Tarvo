@@ -20,6 +20,7 @@ import { recordProcessGoneCrash } from './main-window/main-window-lifecycle-flag
 import { handleGpuChildCrash } from './gpu-recovery/gpu-lifecycle'
 import { isGpuFallbackCrashCandidate } from '../crash-reporting/recovery/gpu-crash-fallback-decision'
 import { mainProcessState as state } from './main-process-state'
+import { installAppAsarIntegrityGuard } from '../app-bundle/app-asar-integrity'
 import { isNativeUpdateInstallUnderWay } from '../updater/updater-service'
 import { initializeMainProcessObservers, startUsageBackend } from './main-process-observers'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
@@ -147,6 +148,9 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   }
   // Renderers fork from zygotes that exist already, so this must land before the first window.
   await refuseRealtimeSchedulingUnderZeroRtTime()
+  if (app.isPackaged) {
+    installAppAsarIntegrityGuard({ getWindow: () => state.mainWindow ?? null })
+  }
   await composeDesktopCore(state.core, {
     store,
     paths: {
