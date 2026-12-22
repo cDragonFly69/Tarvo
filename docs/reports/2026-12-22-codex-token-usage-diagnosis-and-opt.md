@@ -92,4 +92,4 @@ rm -f node_modules
 
 - 提交记录：`c070c9f77`（P0 统计口径修复）、`ab6c5bc78`（P1 `developer_instructions` 去重）
 - 核心源码：`native/tavro-rust/crates/tavro-usage/src/codex_record.rs`、`src/main/codex/structured/journal/codex-turn-token-usage.ts`、`src/main/codex/structured/turns/codex-structured-turn-start.ts`
-- 历史基线：[上下文压缩质量与 Codex 运行时对照](2026-12-03-context-quality-experiment.md)、[防回归清单](../bug-checklist.md#三十一codex-token-统计口径与上下文重复注入codex-token-accounting--context-deduplication)
+- 历史基线：[上下文压缩质量与 Codex 运行时对照](2026-12-03-context-quality-experiment.md)、[防回归清单（BUG-077 / BUG-078）](../bug-checklist.md#三十一codex-token-统计口径与上下文重复注入codex-token-accounting--context-deduplication)

@@ -1427,7 +1427,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ## 三十一、Codex Token 统计口径与上下文重复注入（Codex Token Accounting & Context Deduplication）
 
-### BUG-071：非包含式 CC Switch 上游触发 `cached_input > input` 时被 Rust 截断且被实时 UI 丢弃，分叉会话与推理输出在扫描器中重复计费
+### BUG-077：非包含式 CC Switch 上游触发 `cached_input > input` 时被 Rust 截断且被实时 UI 丢弃，分叉会话与推理输出在扫描器中重复计费
 
 - **状态**：已修复（`c070c9f77`）
 - **分类**：Token 统计口径 / Rust 解析 / 实时转写 / AI Vault 扫描器
@@ -1448,7 +1448,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Codex `output_tokens` 已包含 `reasoning_output_tokens`，任何总计计算不得再把两者相加。
   - 分叉会话的 `total_token_usage` 包含父线程历史累计，首次增量必须优先取 `last_token_usage` 或建立基线。
 
-### BUG-072：Codex 每轮 `turn/start` 重复发送未变化的 12 KB `Tavro project context` 开发者指令
+### BUG-078：Codex 每轮 `turn/start` 重复发送未变化的 12 KB `Tavro project context` 开发者指令
 
 - **状态**：已修复（`ab6c5bc78`）
 - **分类**：Codex 上下文注入 / 提示词缓存 / Token 优化
