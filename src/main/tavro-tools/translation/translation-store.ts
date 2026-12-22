@@ -2,10 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import {
+  DEFAULT_LOCAL_TRANSLATION_SETTINGS,
+  EMPTY_LOCAL_TRANSLATION_STATUS,
+  localTranslationSettings,
   translationFlags,
+  translationMode,
   translationProfileFields,
   translationSource,
+  type LocalTranslationRuntimeStatus,
+  type LocalTranslationSettings,
+  type LocalTranslationSettingsPatch,
   type TranslationFlags,
+  type TranslationMode,
   type TranslationProfile,
   type TranslationProfileInput,
   type TranslationSource,
@@ -63,7 +71,25 @@ export class TranslationStore {
     await this.db.write([optionWrite('source', source), CONFIGURATION_CHANGED])
   }
 
-  async state(): Promise<TranslationState> {
+  async setMode(mode: TranslationMode): Promise<void> {
+    await this.db.write([optionWrite('mode', mode), CONFIGURATION_CHANGED])
+  }
+
+  async localSettings(): Promise<LocalTranslationSettings> {
+    const raw = await this.option('local')
+    return raw ? localTranslationSettings.parse(raw) : DEFAULT_LOCAL_TRANSLATION_SETTINGS
+  }
+
+  async setLocalSettings(patch: LocalTranslationSettingsPatch): Promise<LocalTranslationSettings> {
+    const current = await this.localSettings()
+    const next = localTranslationSettings.parse({ ...current, ...patch })
+    await this.db.write([optionWrite('local', next), CONFIGURATION_CHANGED])
+    return next
+  }
+
+  async state(
+    localStatus: LocalTranslationRuntimeStatus = EMPTY_LOCAL_TRANSLATION_STATUS
+  ): Promise<TranslationState> {
     const rows = await this.db
       .all(`SELECT 'setting' AS kind, key, value, 0 AS position FROM translation_settings
       UNION ALL SELECT 'profile',id,profile,rowid FROM translation_profiles ORDER BY position`)
@@ -72,17 +98,33 @@ export class TranslationStore {
         .filter((row) => row.kind === 'setting')
         .map((row) => [row.key, JSON.parse(String(row.value))])
     )
+    const profiles = rows
+      .filter((row) => row.kind === 'profile')
+      .map((row) => storedProfile.parse(JSON.parse(String(row.value))))
+    const source = translationSource.nullable().parse(options.get('source') ?? null)
+    const rawMode = options.get('mode')
+    const mode: TranslationMode =
+      rawMode !== undefined
+        ? translationMode.parse(rawMode)
+        : source !== null || profiles.length > 0
+          ? 'api'
+          : 'local'
+    const rawLocal = options.get('local')
+    const local = rawLocal
+      ? localTranslationSettings.parse(rawLocal)
+      : DEFAULT_LOCAL_TRANSLATION_SETTINGS
     return {
       ...translationFlags.parse(options.get('flags') ?? { outgoing: false, incoming: false }),
-      source: translationSource.nullable().parse(options.get('source') ?? null),
+      mode,
+      local,
+      localStatus,
+      source,
       revision: z
         .number()
         .int()
         .nonnegative()
         .parse(options.get('configuration-revision') ?? 0),
-      profiles: rows
-        .filter((row) => row.kind === 'profile')
-        .map((row) => storedProfile.parse(JSON.parse(String(row.value))))
+      profiles
     }
   }
 

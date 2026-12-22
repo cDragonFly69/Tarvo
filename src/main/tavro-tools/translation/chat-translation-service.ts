@@ -1,9 +1,14 @@
 import { createHash } from 'node:crypto'
 import type {
-  TranslationResult,
+  LocalTranslationRuntimeStatus,
+  LocalTranslationSettings,
+  LocalTranslationSettingsPatch,
+  TranslationFlags,
+  TranslationMode,
   TranslationProfileInput,
+  TranslationResult,
   TranslationSource,
-  TranslationFlags
+  TranslationState
 } from '../../../shared/tavro-tools/chat-translation-contract'
 import {
   needsTranslation,
@@ -47,8 +52,37 @@ export class ChatTranslationService {
       resolveCcSwitch: (
         source: Extract<TranslationSource, { kind: 'cc-switch' }>
       ) => TranslationProviderConfig | Promise<TranslationProviderConfig>
+      resolveLocal?: (
+        settings: LocalTranslationSettings,
+        signal: AbortSignal
+      ) => TranslationProviderConfig | Promise<TranslationProviderConfig>
+      localStatus?: () => Promise<LocalTranslationRuntimeStatus>
+      beginLocalRequest?: () => void
+      endLocalRequest?: () => void
+      onLocalSettingsChanged?: (settings: LocalTranslationSettings) => void
+      shutdownLocal?: () => Promise<void>
     }
   ) {}
+
+  async state(): Promise<TranslationState> {
+    const localStatus = await this.ports.localStatus?.()
+    return this.storage.state(localStatus)
+  }
+
+  setMode(mode: TranslationMode): Promise<void> {
+    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertIdle()
+      await this.storage.setMode(mode)
+    })
+  }
+
+  setLocalSettings(patch: LocalTranslationSettingsPatch): Promise<void> {
+    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertIdle()
+      const next = await this.storage.setLocalSettings(patch)
+      this.ports.onLocalSettingsChanged?.(next)
+    })
+  }
 
   saveProfile(input: TranslationProfileInput): Promise<void> {
     return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
@@ -100,6 +134,7 @@ export class ChatTranslationService {
       ...this.configuration.values(),
       ...[...this.active.values()].map((task) => task.done)
     ])
+    await this.ports.shutdownLocal?.()
   }
 
   cancel(id: string): void {
@@ -146,33 +181,56 @@ export class ChatTranslationService {
       if (task.automaticDirection && !state[task.automaticDirection]) {
         return null
       }
+      if (state.mode === 'local') {
+        if (!this.ports.resolveLocal) {
+          throw new Error('本机翻译服务当前不可用。')
+        }
+        const config = resolveTranslationProvider(
+          await this.ports.resolveLocal(state.local, controller.signal)
+        )
+        controller.signal.throwIfAborted()
+        task.admitted = true
+        return {
+          mode: 'local' as const,
+          cacheScope: { kind: 'local' as const, modelId: state.local.modelId },
+          config
+        }
+      }
       if (!state.source) {
         throw new Error('请在聊天设置中选择翻译 API。')
       }
       const config = await this.provider(state.source)
       controller.signal.throwIfAborted()
       task.admitted = true
-      return { source: state.source, config }
+      return {
+        mode: 'api' as const,
+        cacheScope: state.source,
+        config
+      }
     })
     if (!admitted) {
       return { state: 'skipped' }
     }
-    const { source, config } = admitted
+    const { mode, cacheScope, config } = admitted
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TRANSLATION_TIMEOUT_MS)])
     const cacheKey = createHash('sha256')
       .update(
-        JSON.stringify([
-          3,
-          direction,
-          text,
-          source,
-          config.model,
-          config.endpoint,
-          config.protocol,
-          config.bearer,
-          config.key,
-          config.customHeaders ?? null
-        ])
+        JSON.stringify(
+          mode === 'local'
+            ? [3, direction, text, cacheScope]
+            : [
+                3,
+                direction,
+                text,
+                cacheScope,
+                config.model,
+                config.endpoint,
+                config.protocol,
+                config.bearer,
+                config.key,
+                config.customHeaders ?? null
+              ]
+        )
       )
       .digest('hex')
     const cached = await this.storage.getCached(cacheKey)
@@ -181,20 +239,29 @@ export class ChatTranslationService {
       return { state: 'translated', text: cached }
     }
     const protectedSpans = protectTranslation(text).values
-    const result = await translateWithProvider(
-      this.ports.fetch,
-      config,
-      translationPrompt(text, from, to),
-      signal,
-      (partial) => {
-        progress(restorePartialTranslation(partial, protectedSpans))
+    if (mode === 'local') {
+      this.ports.beginLocalRequest?.()
+    }
+    try {
+      const result = await translateWithProvider(
+        this.ports.fetch,
+        config,
+        translationPrompt(text, from, to),
+        signal,
+        (partial) => {
+          progress(restorePartialTranslation(partial, protectedSpans))
+        }
+      )
+      signal.throwIfAborted()
+      const translated = restoreTranslation(result, protectedSpans)
+      await this.storage.cache(cacheKey, translated)
+      signal.throwIfAborted()
+      return { state: 'translated', text: translated }
+    } finally {
+      if (mode === 'local') {
+        this.ports.endLocalRequest?.()
       }
-    )
-    signal.throwIfAborted()
-    const translated = restoreTranslation(result, protectedSpans)
-    await this.storage.cache(cacheKey, translated)
-    signal.throwIfAborted()
-    return { state: 'translated', text: translated }
+    }
   }
 
   private assertRunning(): void {

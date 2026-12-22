@@ -7,10 +7,16 @@ import {
 } from '@/components/native-chat/translation/native-chat-translation-state'
 import type {
   TranslationFlags,
+  TranslationMode,
   TranslationState
 } from '../../../../../shared/tavro-tools/chat-translation-contract'
+import { LocalTranslationSetting } from './LocalTranslationSetting'
 import { TranslationSourcePicker } from './TranslationSourcePicker'
-import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
+import {
+  SettingsRow,
+  SettingsSegmentedControl,
+  SettingsSwitchRow
+} from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
 export function ChatTranslationSetting() {
@@ -43,6 +49,16 @@ export function ChatTranslationSetting() {
       void change(() => api.setFlag(id, !state[id]))
     }
   }
+  const modeOptions: readonly { value: TranslationMode; label: string }[] = [
+    { value: 'local', label: t('chatTranslation.modeLocal', '本机免费') },
+    { value: 'api', label: t('chatTranslation.modeApi', '使用 API') }
+  ]
+  const visibleError =
+    error ??
+    (state?.localStatus.installState.status === 'error'
+      ? state.localStatus.installState.message
+      : null)
+
   return (
     <div id="chat-translation" className="space-y-4">
       <SettingsGroup title={t('chatTranslation.title', 'Chat translation')}>
@@ -67,19 +83,48 @@ export function ChatTranslationSetting() {
           onChange={() => flip('incoming')}
         />
         {state && (
-          <TranslationSourcePicker
-            state={state}
-            api={api}
-            pending={pending}
-            onSelect={(source) => change(() => api.selectSource(source))}
-            onSave={(input) => change(() => api.saveProfile({ ...input, activate: true }))}
-            onClearError={() => setError(null)}
-          />
+          <>
+            <SettingsRow
+              label={t('chatTranslation.mode', '翻译方式')}
+              control={
+                <SettingsSegmentedControl
+                  size="sm"
+                  ariaLabel={t('chatTranslation.mode', '翻译方式')}
+                  value={state.mode}
+                  options={modeOptions}
+                  onChange={(nextMode) => {
+                    if (nextMode !== state.mode && !pending) {
+                      void change(() => api.setMode(nextMode))
+                    }
+                  }}
+                />
+              }
+            />
+            {state.mode === 'local' ? (
+              <LocalTranslationSetting
+                state={state}
+                pending={pending}
+                onUpdateSettings={(patch) => change(() => api.setLocalSettings(patch))}
+                onInstall={(modelId) => change(() => api.installLocalModel(modelId))}
+                onCancelInstall={() => change(() => api.cancelLocalInstall())}
+                onRemove={(modelId) => change(() => api.removeLocalModel(modelId))}
+              />
+            ) : (
+              <TranslationSourcePicker
+                state={state}
+                api={api}
+                pending={pending}
+                onSelect={(source) => change(() => api.selectSource(source))}
+                onSave={(input) => change(() => api.saveProfile({ ...input, activate: true }))}
+                onClearError={() => setError(null)}
+              />
+            )}
+          </>
         )}
       </SettingsGroup>
-      {error ? (
+      {visibleError ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {visibleError}
         </p>
       ) : null}
     </div>

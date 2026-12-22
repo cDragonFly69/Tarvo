@@ -8,7 +8,11 @@ import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
 } from '../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { TranslationState } from '../../../../../../shared/tavro-tools/chat-translation-contract'
+import {
+  DEFAULT_LOCAL_TRANSLATION_SETTINGS,
+  EMPTY_LOCAL_TRANSLATION_STATUS,
+  type TranslationState
+} from '../../../../../../shared/tavro-tools/chat-translation-contract'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { NativeChatTranslationToggle } from '../../translation/NativeChatTranslationToggle'
 import { observeNativeChatTranslationState } from '../../translation/native-chat-translation-state'
@@ -127,16 +131,21 @@ const worktree: Worktree = {
   lastActivityAt: 1
 }
 
-let translationState: TranslationState = {
+const initialTranslationState: TranslationState = {
   outgoing: false,
   incoming: false,
+  mode: 'local',
+  local: DEFAULT_LOCAL_TRANSLATION_SETTINGS,
+  localStatus: EMPTY_LOCAL_TRANSLATION_STATUS,
   profiles: [],
   source: null,
   revision: 1
 }
 
+let translationState: TranslationState = initialTranslationState
+
 function installTranslationPreview(): void {
-  translationState = { outgoing: false, incoming: false, profiles: [], source: null, revision: 1 }
+  translationState = initialTranslationState
   observeNativeChatTranslationState(translationState)
   Reflect.set(window.api, 'nativeChatTranslation', {
     state: async () => translationState,
