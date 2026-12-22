@@ -200,7 +200,9 @@ export async function withSidecar<T>(
       }
     } finally {
       try {
-        if (child) await stopShieldVm(child)
+        if (child) {
+          await stopShieldVm(child)
+        }
       } finally {
         await rm(dnsDir, { recursive: true, force: true })
       }
