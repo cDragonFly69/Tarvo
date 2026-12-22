@@ -1408,3 +1408,19 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.tsx`：向 L1 传递全部 `providers` 与 `accountsByProvider`；多供应商时 L0 微胶囊保留 24px 紧凑宽度并显示 `+{N}` 轻量指示，原生 `title` 悬浮提示汇总所有供应商剩余额度。
 - **回归测试**：更新 `SidebarAccountSwitcher.test.tsx` 与 `sidebar-account-system-default.test.tsx`，覆盖同时登录 Codex + Antigravity + Claude 时无会话取最紧额度、切换不同引擎会话联动对应供应商、L1 悬停与固定速览卡同时展示全部供应商、以及单供应商与窄栏不挤压齿轮零回归。
 - **重构注意事项**：禁止在 `use-sidebar-account-switcher.ts` 恢复对任意单一供应商的硬编码回退；`useActiveSessionQuotaAccounts` 新增的 `activeAgent` selector 必须保持返回原始 `string | null`，禁止返回新建对象或数组引用以免触发 React #185；L1 速览卡在多供应商时需保留可滚动上限与既有三层单状态机属性。
+
+### BUG-070：点击「立即重启」重开 Tavro 后顶部依然误报「应用文件已更新」横幅
+
+- **状态**：已修复并验证
+- **分类**：桌面应用生命周期 / Electron ASAR 文件系统 / 指纹校验
+- **现象**：用户重启进入包含 Wave 23（`app-asar-integrity.ts` + `AppBundleUpdatedBanner.tsx`）的新版 Tavro 后，窗口刚获得焦点便立即弹出「检测到 Tavro 应用文件已更新，重启后恢复完整功能并生效新版」横幅，即使磁盘 `app.asar` 未发生任何改动。
+- **根因**：
+  1. `src/main/app-bundle/app-asar-integrity.ts` 直接导入 `node:fs` 的 `promises.stat` 读取 `app.asar` 指纹；在打包态 Electron 中，`node:fs` 经过虚拟 ASAR 补丁层，会把 `app.asar` 当作虚拟目录返回虚拟 `Stats`（`ino` 为 `undefined`/`0`、或时间戳/大小与真实磁盘文件不一致），既无法感知真实磁盘替换，又在 `Number(stat.ino)` 产生 `NaN` 时使 `NaN !== NaN` 在首次 `browser-window-focus` 立即误判为变更。
+  2. `appAsarFingerprintChanged` 与 `readAppAsarFingerprint` 缺少 `Number.isFinite` 校验；`installAppAsarIntegrityGuard` 的 `lastCheck` 初始值为 `0`、且卸载清理未重置 `disposed` 与 `bundleUpdated` 状态。
+- **修复方案**：
+  - `src/main/filesystem/asar-transparent-fs.ts` 新增并导出 `statOriginal`（通过 `original-fs` 的异步 `promises.stat` / callback `stat`，在纯 Node 测试环境回退 `node:fs`），绕过 Electron 虚拟 ASAR 补丁层读取真实 `app.asar` 文件元数据，不新增任何同步 fs 调用。
+  - `src/main/app-bundle/app-asar-integrity.ts` 改用 `statOriginal`（并支持测试注入 `stat`），补充 `isValidAppAsarFingerprint` 对 `ino`、`mtimeMs`、`size` 做 `Number.isFinite` 校验；`installAppAsarIntegrityGuard` 等待 `initialReady` 且确认基准指纹有效后再比对，初始 `lastCheck = -Infinity`，并在卸载时标记 `disposed = true` 与复位状态。
+- **回归测试**：
+  - `src/main/app-bundle/app-asar-integrity.test.ts`（7/7 通过）：覆盖 `NaN` 虚拟指纹不触发、`original-fs` `statOriginal` 默认调用与非有限值拒绝、冷启动焦点/异步基准竞态零误报、基准读取失败不误报、真实指纹变化才触发通知。
+  - `src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx`（2/2 通过）与 `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）。
+- **重构注意事项**：打包态读取 `app.asar` 文件自身元数据必须走 `original-fs` 异步接口，禁止改回被 Electron patch 的 `node:fs`；指纹比对必须保留有限数值校验，防止 `NaN !== NaN` 假阳性；未建立有效初始基准前禁止将 `bundleUpdated` 置为 `true`。

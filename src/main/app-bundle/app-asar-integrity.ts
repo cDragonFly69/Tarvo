@@ -1,8 +1,11 @@
-import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { app, ipcMain, type BrowserWindow } from 'electron'
+import { statOriginal } from '../filesystem/asar-transparent-fs'
 
 export type AppAsarFingerprint = { ino: number; mtimeMs: number; size: number }
+export type AppAsarStatFn = (
+  filePath: string
+) => Promise<Pick<AppAsarFingerprint, 'ino' | 'mtimeMs' | 'size'>>
 export const APP_ASAR_UPDATED_CHANNEL = 'app:asarUpdated'
 export const APP_ASAR_RELAUNCH_CHANNEL = 'app:relaunchForUpdatedBundle'
 export const APP_ASAR_STATE_CHANNEL = 'app:getAsarUpdatedState'
@@ -25,13 +28,22 @@ export function appAsarFingerprintFromStat(
   return { ino: Number(stat.ino), mtimeMs: Number(stat.mtimeMs), size: Number(stat.size) }
 }
 
+function isValidAppAsarFingerprint(fp: AppAsarFingerprint | null): fp is AppAsarFingerprint {
+  return (
+    fp !== null &&
+    Number.isFinite(fp.ino) &&
+    Number.isFinite(fp.mtimeMs) &&
+    Number.isFinite(fp.size)
+  )
+}
+
 export function appAsarFingerprintChanged(
   initial: AppAsarFingerprint | null,
   current: AppAsarFingerprint | null
 ): boolean {
   return (
-    initial !== null &&
-    current !== null &&
+    isValidAppAsarFingerprint(initial) &&
+    isValidAppAsarFingerprint(current) &&
     (initial.ino !== current.ino ||
       initial.mtimeMs !== current.mtimeMs ||
       initial.size !== current.size)
@@ -42,9 +54,13 @@ export function resolveAppAsarPath(resourcesPath = process.resourcesPath): strin
   return path.join(resourcesPath, 'app.asar')
 }
 
-export async function readAppAsarFingerprint(filePath: string): Promise<AppAsarFingerprint | null> {
+export async function readAppAsarFingerprint(
+  filePath: string,
+  stat: AppAsarStatFn = statOriginal
+): Promise<AppAsarFingerprint | null> {
   try {
-    return appAsarFingerprintFromStat(await fs.stat(filePath))
+    const fingerprint = appAsarFingerprintFromStat(await stat(filePath))
+    return isValidAppAsarFingerprint(fingerprint) ? fingerprint : null
   } catch {
     return null
   }
@@ -55,6 +71,7 @@ type GuardOptions = {
   asarPath?: string
   throttleMs?: number
   now?: () => number
+  stat?: AppAsarStatFn
 }
 
 export function installAppAsarIntegrityGuard(options: GuardOptions): () => void {
@@ -62,11 +79,14 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
     return () => {}
   }
   guardInstalled = true
+  bundleUpdated = false
+  let disposed = false
   const asarPath = options.asarPath ?? resolveAppAsarPath()
   const throttleMs = options.throttleMs ?? 5_000
   const now = options.now ?? Date.now
+  const statFn = options.stat ?? statOriginal
   let initial: AppAsarFingerprint | null = null
-  let lastCheck = 0
+  let lastCheck = -Infinity
   let checkInFlight: Promise<void> | null = null
   let initialReady: Promise<void>
   const check = async (force = false): Promise<void> => {
@@ -80,7 +100,13 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
     lastCheck = timestamp
     checkInFlight = (async () => {
       await initialReady
-      const current = await readAppAsarFingerprint(asarPath)
+      if (disposed || !isValidAppAsarFingerprint(initial)) {
+        return
+      }
+      const current = await readAppAsarFingerprint(asarPath, statFn)
+      if (disposed) {
+        return
+      }
       if (appAsarFingerprintChanged(initial, current) && !bundleUpdated) {
         bundleUpdated = true
       }
@@ -95,7 +121,7 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
     })
     return checkInFlight
   }
-  initialReady = readAppAsarFingerprint(asarPath).then((fingerprint) => {
+  initialReady = readAppAsarFingerprint(asarPath, statFn).then((fingerprint) => {
     initial = fingerprint
   })
   const focusListener = (): void => {
@@ -129,11 +155,13 @@ export function installAppAsarIntegrityGuard(options: GuardOptions): () => void 
   process.on('uncaughtExceptionMonitor', uncaughtListener)
   process.on('unhandledRejection', rejectionListener)
   return () => {
+    disposed = true
     app.off('browser-window-focus', focusListener)
     app.off('child-process-gone', processListener)
     process.off('uncaughtExceptionMonitor', uncaughtListener)
     process.off('unhandledRejection', rejectionListener)
     guardInstalled = false
+    bundleUpdated = false
   }
 }
 
