@@ -46,6 +46,7 @@ export type ShieldVmRuntimeStatus = VmSummary & {
   vmName: string | null
   state: 'running' | 'stopped' | 'missing'
   installHint: string
+  installedAppName?: 'OrbStack' | 'Docker'
 }
 export type ShieldHealthSnapshot = VmSummary & {
   vmRuntime: ShieldVmRuntimeStatus
@@ -101,9 +102,28 @@ export type ShieldRedactedReport = {
   }
 }
 
+export type ShieldAutoConfigureResult = {
+  ok: boolean
+  snapshot: ShieldSnapshot
+  detectedNode?: ShieldProxyNode
+  message: string
+}
+
+export type ShieldLaunchVmAppResult = {
+  ok: boolean
+  appName?: 'OrbStack' | 'Docker'
+  vmRuntime: ShieldVmRuntimeStatus
+  message: string
+}
+
 export type ShieldApi = {
   probeShieldVmRuntime: () => Promise<ShieldVmRuntimeStatus>
   bootstrapShieldVm: () => Promise<ShieldVmRuntimeStatus>
+  autoConfigureShieldProxy: (params?: {
+    agent?: string
+    accountKey?: string
+  }) => Promise<ShieldAutoConfigureResult>
+  launchShieldVmApp: () => Promise<ShieldLaunchVmAppResult>
   getShieldSnapshot: (params?: { agent?: string; accountKey?: string }) => Promise<ShieldSnapshot>
   updateShieldSettings: (patch: Partial<ShieldSettings>) => Promise<ShieldSnapshot>
   upsertShieldNode: (node: ShieldProxyNode) => Promise<ShieldSnapshot>

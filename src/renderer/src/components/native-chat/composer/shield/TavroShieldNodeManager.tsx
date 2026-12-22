@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Activity, Loader2, Pencil, Plus, Trash2, Wand2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -52,7 +52,9 @@ function draftFromNode(node: ShieldNode): NodeDraft {
 type TavroShieldNodeManagerProps = {
   nodes: readonly ShieldNode[]
   saving: boolean
+  autoConfiguring?: boolean
   testingNodeId: string | null
+  onAutoConfigureProxy?: () => Promise<void>
   onUpsertNode: (node: ShieldNodeInput) => Promise<void>
   onDeleteNode: (nodeId: string) => Promise<void>
   onTestNode: (nodeId: string) => Promise<ShieldNodeTestResult | null>
@@ -61,7 +63,9 @@ type TavroShieldNodeManagerProps = {
 export function TavroShieldNodeManager({
   nodes,
   saving,
+  autoConfiguring = false,
   testingNodeId,
+  onAutoConfigureProxy,
   onUpsertNode,
   onDeleteNode,
   onTestNode
@@ -114,20 +118,43 @@ export function TavroShieldNodeManager({
           {t('components.native-chat.composer.shield.proxyNodesTitle', 'Proxy nodes')}
         </span>
         {!editing && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            data-testid="shield-node-add-btn"
-            onClick={() => {
-              setFormError(null)
-              setEditing(EMPTY_DRAFT)
-            }}
-            className="h-6 gap-1 px-1.5 text-2xs"
-          >
-            <Plus className="size-3" aria-hidden />
-            {t('components.native-chat.composer.shield.addNode', 'Add node')}
-          </Button>
+          <div className="flex items-center gap-1">
+            {onAutoConfigureProxy && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={saving || autoConfiguring}
+                data-testid="shield-node-manager-auto-detect-btn"
+                onClick={() => void onAutoConfigureProxy()}
+                className="h-6 gap-1 px-1.5 text-2xs"
+              >
+                {autoConfiguring ? (
+                  <Loader2 className="size-3 animate-spin" aria-hidden />
+                ) : (
+                  <Wand2 className="size-3" aria-hidden />
+                )}
+                {t(
+                  'components.native-chat.composer.shield.autoDetectProxyBtn',
+                  'Auto-detect local proxy'
+                )}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              data-testid="shield-node-add-btn"
+              onClick={() => {
+                setFormError(null)
+                setEditing(EMPTY_DRAFT)
+              }}
+              className="h-6 gap-1 px-1.5 text-2xs"
+            >
+              <Plus className="size-3" aria-hidden />
+              {t('components.native-chat.composer.shield.addNode', 'Add node')}
+            </Button>
+          </div>
         )}
       </div>
 

@@ -11,6 +11,8 @@ export const shieldApi: ShieldApi = {
   clearShieldTrustedExit: (target) => ipcRenderer.invoke('shield:clearTrustedExit', target),
   probeShieldVmRuntime: () => ipcRenderer.invoke('shield:probeVmRuntime'),
   bootstrapShieldVm: () => ipcRenderer.invoke('shield:bootstrapVm'),
+  autoConfigureShieldProxy: (params) => ipcRenderer.invoke('shield:autoConfigureProxy', params),
+  launchShieldVmApp: () => ipcRenderer.invoke('shield:launchVmApp'),
   probeShieldHealth: (params) => ipcRenderer.invoke('shield:probeHealth', params),
   exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport')
 }

@@ -110,9 +110,46 @@ export type TavroShieldApi = {
     forceRefresh?: boolean
   }) => Promise<ShieldSnapshot>
   exportRedactedShieldReport: (params: { engine: ShieldEngineId }) => Promise<string>
+  autoConfigureShieldProxy?: (params: {
+    engine: ShieldEngineId
+    accountId?: string
+  }) => Promise<{ ok: boolean; snapshot: ShieldSnapshot; message?: string }>
+  launchShieldVmApp?: () => Promise<{
+    ok: boolean
+    appName?: 'OrbStack' | 'Docker'
+    vmRuntime?: ShieldVmRuntimeStatus
+    message?: string
+  }>
 }
 
 export type ManagedNetworkFallbackApi = {
   get: () => Promise<ManagedNetworkStatus>
   healthCheck: () => Promise<ClaudeLeakHealthReport>
+}
+
+export type UseTavroShieldPanelResult = {
+  snapshot: ShieldSnapshot
+  chipTone: ShieldChipTone
+  isStale: boolean
+  loading: boolean
+  probing: boolean
+  saving: boolean
+  autoConfiguring: boolean
+  launchingVm: boolean
+  testingNodeId: string | null
+  error: string | null
+  actionNotice: string | null
+  isFallbackMode: boolean
+  reload: () => Promise<void>
+  probeHealth: () => Promise<void>
+  updateSettings: (patch: Partial<ShieldSettings>) => Promise<void>
+  autoConfigureProxy: () => Promise<void>
+  launchVmApp: () => Promise<void>
+  switchToStandardAndAutoConfigure: () => Promise<void>
+  upsertNode: (node: ShieldNodeInput) => Promise<void>
+  deleteNode: (nodeId: string) => Promise<void>
+  testNode: (nodeId: string) => Promise<ShieldNodeTestResult | null>
+  bindAccount: (proxyNodeId: string | null) => Promise<void>
+  trustNewExit: () => Promise<void>
+  exportReport: () => Promise<string>
 }

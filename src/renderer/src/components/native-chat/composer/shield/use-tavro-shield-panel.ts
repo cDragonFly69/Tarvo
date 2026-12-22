@@ -8,22 +8,21 @@ import {
   probeShieldHealthViaApi,
   readManagedNetworkApi,
   readShieldApi,
-  updateShieldSettingsViaApi,
+  updateSettingsAndMaybeAutoDetectViaApi,
   upsertShieldNodeViaApi
 } from './shield-panel-api-dispatch'
-import { adaptSharedNodeTestResult } from './shield-panel-backend-adapter'
+import { useShieldAutoActions } from './use-shield-auto-actions'
 import {
   applyFallbackDeleteNode,
   applyFallbackSettings,
   applyFallbackUpsertNode
 } from './shield-panel-fallback-state'
 import type {
-  ShieldChipTone,
   ShieldEngineId,
   ShieldNodeInput,
-  ShieldNodeTestResult,
   ShieldSettings,
-  ShieldSnapshot
+  ShieldSnapshot,
+  UseTavroShieldPanelResult
 } from './shield-panel-types'
 import {
   buildRedactedDiagnosticReport,
@@ -31,26 +30,7 @@ import {
   deriveShieldChipState
 } from './shield-panel-view-model'
 
-export type UseTavroShieldPanelResult = {
-  snapshot: ShieldSnapshot
-  chipTone: ShieldChipTone
-  isStale: boolean
-  loading: boolean
-  probing: boolean
-  saving: boolean
-  testingNodeId: string | null
-  error: string | null
-  isFallbackMode: boolean
-  reload: () => Promise<void>
-  probeHealth: () => Promise<void>
-  updateSettings: (patch: Partial<ShieldSettings>) => Promise<void>
-  upsertNode: (node: ShieldNodeInput) => Promise<void>
-  deleteNode: (nodeId: string) => Promise<void>
-  testNode: (nodeId: string) => Promise<ShieldNodeTestResult | null>
-  bindAccount: (proxyNodeId: string | null) => Promise<void>
-  trustNewExit: () => Promise<void>
-  exportReport: () => Promise<string>
-}
+export type { UseTavroShieldPanelResult } from './shield-panel-types'
 
 export function useTavroShieldPanel(
   engine: ShieldEngineId,
@@ -62,7 +42,6 @@ export function useTavroShieldPanel(
   const [loading, setLoading] = useState(false)
   const [probing, setProbing] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [testingNodeId, setTestingNodeId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isFallbackMode, setIsFallbackMode] = useState(() => !readShieldApi())
   const mountedRef = useRef(true)
@@ -156,17 +135,57 @@ export function useTavroShieldPanel(
     [commitSnapshot, engine, runMutation, snapshot]
   )
 
+  const {
+    autoConfiguring,
+    launchingVm,
+    testingNodeId,
+    actionNotice,
+    setActionNotice,
+    autoConfigureProxy,
+    launchVmApp,
+    switchToStandardAndAutoConfigure,
+    testNode
+  } = useShieldAutoActions({
+    engine,
+    snapshot,
+    commitSnapshot,
+    runMutation,
+    setError,
+    probeHealth
+  })
+
   const updateSettings = useCallback(
     (patch: Partial<ShieldSettings>) =>
       runMutation(async () => {
+        setActionNotice(null)
+        const shouldAutoDetect =
+          snapshot.settings.tier === 'off' &&
+          patch.tier === 'standard' &&
+          snapshot.nodes.length === 0
         const shieldApi = readShieldApi()
-        if (shieldApi) {
-          commitSnapshot(await updateShieldSettingsViaApi(shieldApi, engine, patch))
-        } else {
+        if (!shieldApi) {
           commitSnapshot((prev) => applyFallbackSettings(prev, patch))
+          return
+        }
+        const { snapshot: next, notice } = await updateSettingsAndMaybeAutoDetectViaApi(
+          shieldApi,
+          engine,
+          patch,
+          shouldAutoDetect
+        )
+        commitSnapshot(next)
+        if (notice && mountedRef.current) {
+          setActionNotice(notice)
         }
       }),
-    [commitSnapshot, engine, runMutation]
+    [
+      commitSnapshot,
+      engine,
+      runMutation,
+      setActionNotice,
+      snapshot.nodes.length,
+      snapshot.settings.tier
+    ]
   )
 
   const upsertNode = useCallback(
@@ -193,38 +212,6 @@ export function useTavroShieldPanel(
         }
       }),
     [commitSnapshot, engine, runMutation]
-  )
-
-  const testNode = useCallback(
-    async (nodeId: string): Promise<ShieldNodeTestResult | null> => {
-      const shieldApi = readShieldApi()
-      setTestingNodeId(nodeId)
-      setError(null)
-      try {
-        const result: ShieldNodeTestResult = shieldApi
-          ? adaptSharedNodeTestResult(await shieldApi.testShieldNode(nodeId))
-          : { nodeId, ok: true, latencyMs: 42 }
-        commitSnapshot((prev) => ({
-          ...prev,
-          nodes: prev.nodes.map((item) =>
-            item.id === nodeId
-              ? { ...item, lastLatencyMs: result.latencyMs, lastTestOk: result.ok }
-              : item
-          )
-        }))
-        return result
-      } catch (cause: unknown) {
-        if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : String(cause))
-        }
-        return null
-      } finally {
-        if (mountedRef.current) {
-          setTestingNodeId(null)
-        }
-      }
-    },
-    [commitSnapshot]
   )
 
   const bindAccount = useCallback(
@@ -295,12 +282,18 @@ export function useTavroShieldPanel(
     loading,
     probing,
     saving,
+    autoConfiguring,
+    launchingVm,
     testingNodeId,
     error,
+    actionNotice,
     isFallbackMode,
     reload: loadSnapshot,
     probeHealth,
     updateSettings,
+    autoConfigureProxy,
+    launchVmApp,
+    switchToStandardAndAutoConfigure,
     upsertNode,
     deleteNode,
     testNode,

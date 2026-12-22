@@ -130,3 +130,75 @@ export async function exportShieldReportViaApi(
     ? (await api.exportRedactedShieldReport()).markdown
     : await api.exportRedactedShieldReport({ engine })
 }
+
+export async function autoConfigureShieldProxyViaApi(
+  api: AnyWindowShieldApi,
+  engine: ShieldEngineId,
+  accountId: string,
+  prev: ShieldSnapshot
+): Promise<{ ok: boolean; snapshot: ShieldSnapshot; message: string }> {
+  if (isSharedShieldApi(api)) {
+    const result = await api.autoConfigureShieldProxy({ agent: engine, accountKey: accountId })
+    return {
+      ok: result.ok,
+      snapshot: adaptShieldSnapshot(engine, result.snapshot),
+      message: result.message
+    }
+  }
+  if (typeof api.autoConfigureShieldProxy === 'function') {
+    const result = await api.autoConfigureShieldProxy({ engine, accountId })
+    return {
+      ok: result.ok,
+      snapshot: adaptShieldSnapshot(engine, result.snapshot),
+      message: result.message ?? ''
+    }
+  }
+  return { ok: false, snapshot: prev, message: '' }
+}
+
+export async function updateSettingsAndMaybeAutoDetectViaApi(
+  api: AnyWindowShieldApi,
+  engine: ShieldEngineId,
+  patch: Partial<ShieldSettings>,
+  shouldAutoDetect: boolean
+): Promise<{ snapshot: ShieldSnapshot; notice: string | null }> {
+  const updated = await updateShieldSettingsViaApi(api, engine, patch)
+  if (
+    !shouldAutoDetect ||
+    (!isSharedShieldApi(api) && typeof api.autoConfigureShieldProxy !== 'function')
+  ) {
+    return { snapshot: updated, notice: null }
+  }
+  const result = await autoConfigureShieldProxyViaApi(api, engine, updated.account.id, updated)
+  return {
+    snapshot: result.snapshot,
+    notice: !result.ok && result.message ? result.message : null
+  }
+}
+
+export async function launchShieldVmAppViaApi(
+  api: AnyWindowShieldApi,
+  prev: ShieldSnapshot
+): Promise<{
+  ok: boolean
+  vmRuntime: ShieldSnapshot['vmRuntime']
+  message: string
+}> {
+  if (isSharedShieldApi(api)) {
+    const result = await api.launchShieldVmApp()
+    return {
+      ok: result.ok,
+      vmRuntime: result.vmRuntime,
+      message: result.message
+    }
+  }
+  if (typeof api.launchShieldVmApp === 'function') {
+    const result = await api.launchShieldVmApp()
+    return {
+      ok: result.ok,
+      vmRuntime: result.vmRuntime ?? prev.vmRuntime ?? null,
+      message: result.message ?? ''
+    }
+  }
+  return { ok: false, vmRuntime: prev.vmRuntime ?? null, message: '' }
+}
