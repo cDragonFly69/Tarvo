@@ -1,6 +1,10 @@
 import { app, ipcMain, shell } from 'electron'
 import { autoConfigureShieldProxy, launchLocalVmApp } from '../security/shield/shield-auto-detect'
 import {
+  getShieldVmSetupProgress,
+  setupShieldVmIsolation
+} from '../security/shield/vm/shield-vm-app-launch'
+import {
   probeShieldVmRuntime,
   bootstrapShieldVm
 } from '../security/shield/vm/shield-vm-runtime-probe'
@@ -31,6 +35,12 @@ export function registerShieldHandlers(userDataDir?: string): void {
       autoConfigureShieldProxy(store, params)
   )
   ipcMain.handle('shield:launchVmApp', () => launchLocalVmApp())
+  ipcMain.handle(
+    'shield:setupVmIsolation',
+    (_event, params?: { agent?: string; accountKey?: string }) =>
+      setupShieldVmIsolation(store, params)
+  )
+  ipcMain.handle('shield:getVmSetupProgress', () => getShieldVmSetupProgress())
   ipcMain.handle('shield:openVmInstallPage', async () => {
     const url = 'https://orbstack.dev/download'
     await shell.openExternal(url)

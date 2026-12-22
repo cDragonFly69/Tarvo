@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
 import {
   autoConfigureShieldProxyViaApi,
+  getShieldVmSetupProgressViaApi,
   launchShieldVmAppViaApi,
   openShieldVmInstallPageViaApi,
   readShieldApi,
+  setupShieldVmIsolationViaApi,
   updateSettingsAndMaybeAutoDetectViaApi
 } from './shield-panel-api-dispatch'
-import { adaptSharedNodeTestResult } from './shield-panel-backend-adapter'
+import { adaptSharedNodeTestResult, adaptShieldSnapshot } from './shield-panel-backend-adapter'
 import { applyFallbackSettings } from './shield-panel-fallback-state'
 import type { ShieldEngineId, ShieldNodeTestResult, ShieldSnapshot } from './shield-panel-types'
 
@@ -29,10 +32,19 @@ export function useShieldAutoActions({
 }: UseShieldAutoActionsParams) {
   const [autoConfiguring, setAutoConfiguring] = useState(false)
   const [launchingVm, setLaunchingVm] = useState(false)
+  const [vmSetupProgress, setVmSetupProgress] = useState<ShieldVmSetupProgress | null>(null)
   const [testingNodeId, setTestingNodeId] = useState<string | null>(null)
   const [actionNotice, setActionNotice] = useState<string | null>(null)
   const mountedRef = useRef(true)
   const vmReprobeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const vmSetupPollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const stopVmSetupPolling = useCallback(() => {
+    if (vmSetupPollTimerRef.current) {
+      clearInterval(vmSetupPollTimerRef.current)
+      vmSetupPollTimerRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     mountedRef.current = true
@@ -42,8 +54,9 @@ export function useShieldAutoActions({
         clearTimeout(vmReprobeTimerRef.current)
         vmReprobeTimerRef.current = null
       }
+      stopVmSetupPolling()
     }
-  }, [])
+  }, [stopVmSetupPolling])
 
   const autoConfigureProxy = useCallback(
     () =>
@@ -90,6 +103,20 @@ export function useShieldAutoActions({
     [commitSnapshot, engine, runMutation, snapshot.nodes.length]
   )
 
+  const syncVmSetupProgress = useCallback(async () => {
+    const shieldApi = readShieldApi()
+    if (!shieldApi) {
+      return
+    }
+    const progress = await getShieldVmSetupProgressViaApi(shieldApi).catch(() => null)
+    if (!mountedRef.current || !progress) {
+      return
+    }
+    if (progress.active) {
+      setVmSetupProgress(progress)
+    }
+  }, [])
+
   const launchVmApp = useCallback(
     () =>
       runMutation(async () => {
@@ -98,27 +125,127 @@ export function useShieldAutoActions({
         if (!shieldApi) {
           return
         }
+
+        const appName = snapshot.vmRuntime?.installedAppName
+        const alreadyRunning = snapshot.vmRuntime?.state === 'running'
+        const optimisticApp = appName ?? 'OrbStack'
+        setVmSetupProgress({
+          runId: 'pending',
+          active: true,
+          step: alreadyRunning ? 'configuring-isolation' : 'starting-vm',
+          stepIndex: alreadyRunning ? 3 : 1,
+          totalSteps: 3,
+          ...(appName ? { appName } : {}),
+          message: alreadyRunning ? '正在完成完全隔离配置与体检…' : `正在启动 ${optimisticApp}…`,
+          updatedAt: Date.now()
+        })
+
+        if (
+          'setupShieldVmIsolation' in shieldApi &&
+          typeof shieldApi.setupShieldVmIsolation === 'function'
+        ) {
+          stopVmSetupPolling()
+          vmSetupPollTimerRef.current = setInterval(() => {
+            void getShieldVmSetupProgressViaApi(shieldApi)
+              .then((progress) => {
+                if (!mountedRef.current || !progress) {
+                  return
+                }
+                setVmSetupProgress(progress)
+                if (progress.vmRuntime) {
+                  commitSnapshot((prev) => ({
+                    ...prev,
+                    vmRuntime: progress.vmRuntime ?? prev.vmRuntime
+                  }))
+                }
+              })
+              .catch(() => {})
+          }, 350)
+
+          try {
+            const finalProgress = await setupShieldVmIsolationViaApi(
+              shieldApi,
+              engine,
+              snapshot.account.id
+            )
+            if (!mountedRef.current || !finalProgress) {
+              return
+            }
+            if (finalProgress.snapshot) {
+              commitSnapshot(adaptShieldSnapshot(engine, finalProgress.snapshot))
+            } else if (finalProgress.vmRuntime) {
+              commitSnapshot((prev) => ({
+                ...prev,
+                vmRuntime: finalProgress.vmRuntime ?? prev.vmRuntime
+              }))
+            }
+            if (finalProgress.step === 'completed') {
+              setVmSetupProgress(null)
+              setActionNotice(finalProgress.message)
+            } else {
+              setVmSetupProgress(finalProgress)
+            }
+            return
+          } catch (cause: unknown) {
+            if (mountedRef.current) {
+              const msg = cause instanceof Error ? cause.message : String(cause)
+              setVmSetupProgress({
+                runId: 'failed',
+                active: false,
+                step: 'failed',
+                stepIndex: 1,
+                totalSteps: 3,
+                ...(appName ? { appName } : {}),
+                message: msg,
+                error: msg,
+                updatedAt: Date.now()
+              })
+            }
+            return
+          } finally {
+            stopVmSetupPolling()
+          }
+        }
+
         const result = await launchShieldVmAppViaApi(shieldApi, snapshot)
         commitSnapshot((prev) => ({
           ...prev,
           vmRuntime: result.vmRuntime ?? prev.vmRuntime
         }))
-        if (result.message && mountedRef.current) {
-          setActionNotice(result.message)
-        }
-        if (result.ok) {
-          if (vmReprobeTimerRef.current) {
-            clearTimeout(vmReprobeTimerRef.current)
+        if (!result.ok) {
+          if (mountedRef.current) {
+            const msg = result.message || '启动虚拟环境失败，请重试。'
+            setVmSetupProgress({
+              runId: 'failed',
+              active: false,
+              step: 'failed',
+              stepIndex: 1,
+              totalSteps: 3,
+              ...(appName ? { appName } : {}),
+              message: msg,
+              error: msg,
+              updatedAt: Date.now()
+            })
           }
-          vmReprobeTimerRef.current = setTimeout(() => {
-            vmReprobeTimerRef.current = null
-            if (mountedRef.current) {
-              void probeHealth()
-            }
-          }, 3500)
+          return
         }
+        if (mountedRef.current) {
+          setVmSetupProgress(null)
+          if (result.message) {
+            setActionNotice(result.message)
+          }
+        }
+        if (vmReprobeTimerRef.current) {
+          clearTimeout(vmReprobeTimerRef.current)
+        }
+        vmReprobeTimerRef.current = setTimeout(() => {
+          vmReprobeTimerRef.current = null
+          if (mountedRef.current) {
+            void probeHealth()
+          }
+        }, 3500)
       }, setLaunchingVm),
-    [commitSnapshot, probeHealth, runMutation, snapshot]
+    [commitSnapshot, engine, probeHealth, runMutation, snapshot, stopVmSetupPolling]
   )
 
   const openVmInstallPage = useCallback(
@@ -172,9 +299,11 @@ export function useShieldAutoActions({
   return {
     autoConfiguring,
     launchingVm,
+    vmSetupProgress,
     testingNodeId,
     actionNotice,
     setActionNotice,
+    syncVmSetupProgress,
     autoConfigureProxy,
     launchVmApp,
     openVmInstallPage,

@@ -47,6 +47,18 @@ export function createWebShieldApi(): ShieldApi {
       vmRuntime: { ...vmRuntime },
       message: '请使用 macOS 桌面端启动虚拟环境'
     }),
+    setupShieldVmIsolation: async () => ({
+      runId: 'web-unsupported',
+      active: false,
+      step: 'failed',
+      stepIndex: 1,
+      totalSteps: 3,
+      message: '请使用 macOS 桌面端开启完全隔离',
+      error: '请使用 macOS 桌面端开启完全隔离',
+      vmRuntime: { ...vmRuntime },
+      updatedAt: Date.now()
+    }),
+    getShieldVmSetupProgress: async () => null,
     openShieldVmInstallPage: async () => {
       const url = 'https://orbstack.dev/download'
       if (typeof window !== 'undefined') {

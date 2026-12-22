@@ -1,19 +1,42 @@
 import { runProcess } from '@tavro/process-host'
-import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import type { ShieldVmRuntimeStatus as Status } from '../../../../shared/security/shield-types'
+import {
+  detectInstalledVmAppName,
+  detectVmInstallation,
+  type VmInstallationInfo
+} from './shield-vm-installation-detect'
+
+export { detectInstalledVmAppName, detectVmInstallation, type VmInstallationInfo }
 
 export const image = 'tavro-shield:3.5.0'
-export const hostEnv: Record<string, string> = {
-  HOME: homedir(),
-  // Do not inherit Docker contexts or automatic proxy injection from ~/.docker/config.json.
-  DOCKER_CONFIG: '/var/empty',
-  PATH: `/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Applications/Docker.app/Contents/Resources/bin:${join(
-    homedir(),
-    '.orbstack/bin'
-  )}`
+
+export function buildHostEnv(baseEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const home = homedir()
+  const preferredPaths = [
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    '/usr/bin',
+    '/bin',
+    '/Applications/Docker.app/Contents/Resources/bin',
+    join(home, '.orbstack/bin'),
+    join(home, '.docker/bin')
+  ]
+  const inheritedPaths = (baseEnv.PATH ?? '')
+    .split(delimiter)
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  const mergedPath = Array.from(new Set([...preferredPaths, ...inheritedPaths])).join(delimiter)
+  return {
+    HOME: home,
+    // Do not inherit Docker contexts or automatic proxy injection from ~/.docker/config.json.
+    DOCKER_CONFIG: '/var/empty',
+    PATH: mergedPath
+  }
 }
+
+export const hostEnv: Record<string, string> = buildHostEnv()
 export const dockerHost = (name: string, backend: Status['backend']) => {
   const paths: Record<string, string> = {
     orbstack: '.orbstack/run/docker.sock',
@@ -28,7 +51,7 @@ export async function execute(file: string, args: string[], input?: string): Pro
   const result = await runProcess({
     program: file,
     args,
-    env: hostEnv,
+    env: buildHostEnv(),
     timeoutMs: input ? 180000 : 2000,
     input,
     killOnOutputLimit: true
@@ -43,38 +66,20 @@ export async function execute(file: string, args: string[], input?: string): Pro
 }
 const install =
   'brew install lima docker && limactl start --name=tavro --vm-type=vz --mount-only="${SHIELD_WORKSPACE:?}:w,${SHIELD_PROFILE:?}:w" --yes template:docker'
-export async function detectInstalledVmAppName(
-  platform = process.platform,
-  checkAccess: (path: string) => Promise<void> = (p) => access(p)
-): Promise<'OrbStack' | 'Docker' | undefined> {
-  if (platform !== 'darwin') {
-    return undefined
-  }
-  const userAppsDir = join(homedir(), 'Applications')
-  const candidates: readonly { appName: 'OrbStack' | 'Docker'; path: string }[] = [
-    { appName: 'OrbStack', path: '/Applications/OrbStack.app' },
-    { appName: 'OrbStack', path: join(userAppsDir, 'OrbStack.app') },
-    { appName: 'Docker', path: '/Applications/Docker.app' },
-    { appName: 'Docker', path: join(userAppsDir, 'Docker.app') }
-  ]
-  for (const candidate of candidates) {
-    const exists = await checkAccess(candidate.path).then(
-      () => true,
-      () => false
-    )
-    if (exists) {
-      return candidate.appName
-    }
-  }
-  return undefined
+
+export type ProbeShieldVmRuntimeDeps = {
+  checkAccess?: (path: string) => Promise<void>
+  envPath?: string
 }
 
 export async function probeShieldVmRuntime(
   run = execute,
   platform = process.platform,
-  arch = process.arch
+  arch = process.arch,
+  deps: ProbeShieldVmRuntimeDeps = {}
 ): Promise<Status> {
-  const installedAppName = await detectInstalledVmAppName(platform)
+  const installation = await detectVmInstallation(platform, deps.checkAccess, deps.envPath)
+  const installedAppName = installation.installedAppName
   const missing: Status = {
     networkMode: 'transparent-tun',
     available: false,
@@ -89,10 +94,12 @@ export async function probeShieldVmRuntime(
     return missing
   }
   const read = async (file: string, ...args: string[]) => run(file, args).catch(() => null)
+  const orbProgram = installation.orbCliPath ?? 'orbctl'
+  const dockerProgram = installation.dockerCliPath ?? 'docker'
   const [lima, orb, client] = await Promise.all([
     arch === 'arm64' ? read('limactl', 'list', '--json') : null,
-    read('orbctl', 'version').then((v) => v ?? read('orb', '--version')),
-    read('docker', '--version')
+    read(orbProgram, 'version').then((v) => v ?? read('orb', '--version')),
+    read(dockerProgram, '--version')
   ])
   const candidates: [Status['backend'], string, string | null, string][] = []
   for (const line of lima?.split('\n') ?? []) {
@@ -114,23 +121,26 @@ export async function probeShieldVmRuntime(
       continue
     }
   }
-  if (orb) {
-    candidates.push(['orbstack', 'orbstack', orb, 'orbctl start'])
+  if (orb || installation.hasOrbStack) {
+    candidates.push(['orbstack', 'orbstack', orb, '启动 OrbStack'])
   }
-  if (client) {
-    for (const name of ['desktop-linux', 'colima', 'default']) {
+  if (client || installation.hasDocker) {
+    const dockerNames = client
+      ? (['desktop-linux', 'colima', 'default'] as const)
+      : (['desktop-linux', 'default'] as const)
+    for (const name of dockerNames) {
       candidates.push([
         'container',
         name,
         client,
-        name === 'colima' ? 'colima start' : '启动 Docker Desktop 或 Colima'
+        name === 'colima' ? '启动 Colima' : '启动 Docker Desktop'
       ])
     }
   }
   const results = await Promise.all(
     candidates.map(async ([backend, vmName, version, hint]): Promise<Status> => {
       const docker = (...args: string[]) =>
-        read('docker', '--host', dockerHost(vmName, backend), ...args)
+        read(dockerProgram, '--host', dockerHost(vmName, backend), ...args)
       const server = client && (await docker('version', '--format', '{{.Server.Version}}'))
       const available = Boolean(
         server && (await docker('image', 'inspect', '--format', '{{.Id}}', image))
@@ -146,10 +156,10 @@ export async function probeShieldVmRuntime(
         installHint: available
           ? ''
           : server
-            ? '点击初始化，构建 Tavro Shield Linux 镜像'
-            : client
+            ? '点击一键完成隔离配置'
+            : client || installedAppName
               ? hint
-              : 'brew install docker'
+              : '请先安装 OrbStack 或 Docker'
       }
     })
   )
@@ -164,8 +174,10 @@ export async function probeShieldVmRuntime(
 export async function bootstrapShieldVm() {
   const status = await probeShieldVmRuntime()
   if (status.state === 'running' && !status.available && status.vmName) {
+    const installation = await detectVmInstallation()
+    const dockerProgram = installation.dockerCliPath ?? 'docker'
     await execute(
-      'docker',
+      dockerProgram,
       ['--host', dockerHost(status.vmName, status.backend), 'build', '-t', image, '-'],
       shieldDockerfile
     )
