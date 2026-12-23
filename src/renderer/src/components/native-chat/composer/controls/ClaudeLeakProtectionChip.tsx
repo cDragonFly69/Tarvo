@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, RefreshCw, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Check, Copy, RefreshCw, Settings2, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import type {
   ClaudeLeakHealthReport,
   ManagedNetworkStatus
@@ -246,19 +246,33 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
               )}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            disabled={checking}
-            aria-label={t(
-              'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.4d41381170',
-              'Check again'
-            )}
-            onClick={() => void load()}
-          >
-            <RefreshCw className={cn('size-3.5', checking && 'animate-spin')} />
-          </Button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              disabled={checking}
+              aria-label={t(
+                'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.4d41381170',
+                'Check again'
+              )}
+              onClick={() => void load()}
+            >
+              <RefreshCw className={cn('size-3.5', checking && 'animate-spin')} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t('common.close', '关闭')}
+              title={t('common.close', '关闭')}
+              data-testid="claude-leak-close-btn"
+              onClick={() => setOpen(false)}
+              className="size-7 shrink-0 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden />
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-1 rounded-md bg-muted/60 p-1">

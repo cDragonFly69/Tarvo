@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Mountain, ShieldCheck, ShieldOff, Waves } from 'lucide-react'
+import { ArrowRight, Check, Mountain, ShieldCheck, ShieldOff, Waves, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -8,6 +8,7 @@ import type { UseTavroShieldPanelResult } from './use-tavro-shield-panel'
 type TavroShieldGuideProps = {
   panel: UseTavroShieldPanelResult
   onOpenNetworkPanel: () => void
+  onClose: () => void
 }
 
 type TierCard = {
@@ -51,7 +52,8 @@ function statusSummary(
 
 export function TavroShieldGuide({
   panel,
-  onOpenNetworkPanel
+  onOpenNetworkPanel,
+  onClose
 }: TavroShieldGuideProps): React.JSX.Element {
   const t = useTranslate()
   const { snapshot, chipTone, saving, vmSetupProgress } = panel
@@ -88,38 +90,53 @@ export function TavroShieldGuide({
       className="w-[340px] max-w-[calc(100vw-2rem)] space-y-3 p-3.5 text-xs text-foreground"
     >
       <header className="space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5">
-            {summary.tone === 'warn' ? (
-              <ShieldOff className="size-4 shrink-0 text-status-warning" aria-hidden />
-            ) : (
-              <ShieldCheck
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {summary.tone === 'warn' ? (
+                <ShieldOff className="size-4 shrink-0 text-status-warning" aria-hidden />
+              ) : (
+                <ShieldCheck
+                  className={cn(
+                    'size-4 shrink-0',
+                    summary.tone === 'safe' ? 'text-status-success' : 'text-muted-foreground'
+                  )}
+                  aria-hidden
+                />
+              )}
+              <span className="font-semibold tracking-tight">
+                {t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
+              </span>
+              <span
+                data-testid="shield-guide-status"
                 className={cn(
-                  'size-4 shrink-0',
-                  summary.tone === 'safe' ? 'text-status-success' : 'text-muted-foreground'
+                  'shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium',
+                  summary.tone === 'safe' && 'bg-status-success-background text-status-success',
+                  summary.tone === 'warn' &&
+                    'bg-status-warning-background text-status-warning-text',
+                  summary.tone === 'muted' && 'bg-muted text-muted-foreground'
                 )}
-                aria-hidden
-              />
-            )}
-            <span className="font-semibold tracking-tight">
-              {t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
-            </span>
-          </span>
-          <span
-            data-testid="shield-guide-status"
-            className={cn(
-              'rounded-full px-2 py-0.5 text-2xs font-medium',
-              summary.tone === 'safe' && 'bg-status-success-background text-status-success',
-              summary.tone === 'warn' && 'bg-status-warning-background text-status-warning-text',
-              summary.tone === 'muted' && 'bg-muted text-muted-foreground'
-            )}
+              >
+                {summary.label}
+              </span>
+            </div>
+            <p data-testid="shield-guide-exit" className="truncate text-2xs text-muted-foreground">
+              {exitSummary}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            data-testid="shield-guide-close-btn"
+            aria-label={t('common.close', '关闭')}
+            title={t('common.close', '关闭')}
+            onClick={onClose}
+            className="-mt-1 -mr-1 size-7 shrink-0 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            {summary.label}
-          </span>
+            <X className="size-3.5" aria-hidden />
+          </Button>
         </div>
-        <p data-testid="shield-guide-exit" className="truncate text-2xs text-muted-foreground">
-          {exitSummary}
-        </p>
       </header>
 
       <div

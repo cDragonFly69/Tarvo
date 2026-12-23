@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Shield, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -49,6 +49,7 @@ function TavroShieldChipInner({
 }): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
+  const chipRef = useRef<HTMLButtonElement>(null)
   const setRightSidebarTab = useAppStore((state) => state.setRightSidebarTab)
   const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
   const internalPanel = useTavroShieldPanel(engine, open)
@@ -73,6 +74,7 @@ function TavroShieldChipInner({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          ref={chipRef}
           type="button"
           size="xs"
           variant={chipTone === 'blocked' ? 'ghost-destructive' : 'ghost-muted'}
@@ -112,10 +114,19 @@ function TavroShieldChipInner({
         collisionPadding={8}
         role="dialog"
         aria-label={t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
-        className="w-[340px] overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-floating"
+        className="w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-floating"
         onOpenAutoFocus={(event) => event.preventDefault()}
+        onPointerDownOutside={(event) => {
+          if (event.target instanceof Node && chipRef.current?.contains(event.target)) {
+            event.preventDefault()
+          }
+        }}
       >
-        <TavroShieldGuide panel={panel} onOpenNetworkPanel={openNetworkPanel} />
+        <TavroShieldGuide
+          panel={panel}
+          onOpenNetworkPanel={openNetworkPanel}
+          onClose={() => setOpen(false)}
+        />
       </PopoverContent>
     </Popover>
   )

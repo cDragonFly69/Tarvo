@@ -6,7 +6,8 @@
  * offer.json，以后 Kernex 把同一份结构递过来即可，Tavro 不用改。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Wrench } from 'lucide-react'
+import { ChevronDown, ChevronRight, Wrench, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAppStore } from '@/store'
@@ -199,7 +200,21 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                     </span>
                   ) : null}
                 </div>
-                {output ? <NativeChatCopyButton text={output} className="size-5" /> : null}
+                <div className="flex shrink-0 items-center gap-0.5">
+                  {output ? <NativeChatCopyButton text={output} className="size-5" /> : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t('common.close', '关闭')}
+                    title={t('common.close', '关闭')}
+                    data-testid="dsh-purge-close-btn"
+                    onClick={() => setOpen(false)}
+                    className="size-7 shrink-0 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <X className="size-3.5" aria-hidden />
+                  </Button>
+                </div>
               </div>
 
               {installed ? (
