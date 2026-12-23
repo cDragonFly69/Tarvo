@@ -1,11 +1,10 @@
 // Drives the real built Tavro Electron app over Playwright/CDP in a background, isolated profile.
 import { _electron as electron } from 'playwright-core'
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync, copyFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
 const root = process.env.TAVRO_HARNESS_ROOT || process.cwd()
-const mainPath = path.join(root, 'out', 'main', 'index.js')
 const outDir = path.join(root, 'docs', 'reports', 'assets', 'network-connection-detail')
 mkdirSync(outDir, { recursive: true })
 
@@ -41,13 +40,7 @@ const env = {
 let app
 try {
   app = await electron.launch({
-    args: [
-      '--no-sandbox',
-      '--disable-gpu',
-      '--password-store=basic',
-      '--use-mock-keychain',
-      root
-    ],
+    args: ['--no-sandbox', '--disable-gpu', '--password-store=basic', '--use-mock-keychain', root],
     env,
     timeout: 120000
   })
@@ -57,7 +50,9 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 })
   page.on('pageerror', (e) => report.pageErrors.push(String(e)))
   page.on('console', (m) => {
-    if (m.type() === 'error') report.consoleErrors.push(m.text())
+    if (m.type() === 'error') {
+      report.consoleErrors.push(m.text())
+    }
   })
 
   // Open the right sidebar's network tab through the real store action.
@@ -103,7 +98,9 @@ try {
       const label = (b.getAttribute('aria-label') ?? '').toLowerCase()
       return label === 'dismiss' || label === '关闭' || label.includes('dismiss')
     })
-    for (const button of buttons) button.click()
+    for (const button of buttons) {
+      button.click()
+    }
     return buttons.length
   })
   report.assertions.dismissedNotificationButtons = dismissed
@@ -202,25 +199,36 @@ try {
   // Click again to collapse.
   const beforeSecond = await page.evaluate(() => {
     const li = document.querySelector('[data-network-connection]')
-    return { expanded: li?.getAttribute('data-expanded'), aria: li?.querySelector('button')?.getAttribute('aria-expanded') }
+    return {
+      expanded: li?.getAttribute('data-expanded'),
+      aria: li?.querySelector('button')?.getAttribute('aria-expanded')
+    }
   })
   report.assertions.beforeSecondClick = beforeSecond
   await firstRow.click({ force: false })
   report.assertions.afterSecondClickSync = await page.evaluate(() => {
     const li = document.querySelector('[data-network-connection]')
-    return { expanded: li?.getAttribute('data-expanded'), aria: li?.querySelector('button')?.getAttribute('aria-expanded') }
+    return {
+      expanded: li?.getAttribute('data-expanded'),
+      aria: li?.querySelector('button')?.getAttribute('aria-expanded')
+    }
   })
-  await page.waitForFunction(
-    () => {
-      const li = document.querySelector('[data-network-connection]')
-      const detail = li?.querySelector('[data-network-connection-detail]')?.parentElement?.parentElement
-      return li?.getAttribute('data-expanded') === 'false' &&
-        detail !== null &&
-        detail.getBoundingClientRect().height < 1
-    },
-    null,
-    { timeout: 5000 }
-  ).catch((e) => report.collapseWaitError = String(e))
+  await page
+    .waitForFunction(
+      () => {
+        const li = document.querySelector('[data-network-connection]')
+        const detail = li?.querySelector('[data-network-connection-detail]')?.parentElement
+          ?.parentElement
+        return (
+          li?.getAttribute('data-expanded') === 'false' &&
+          detail !== null &&
+          detail.getBoundingClientRect().height < 1
+        )
+      },
+      null,
+      { timeout: 5000 }
+    )
+    .catch((e) => (report.collapseWaitError = String(e)))
   await page.waitForTimeout(400)
   report.assertions.collapsedAgain = await page.evaluate(() => {
     const li = document.querySelector('[data-network-connection]')
@@ -240,7 +248,9 @@ try {
     const detail = li?.querySelector('[data-network-connection-detail]')
     const inner = detail?.parentElement
     const grid = inner?.parentElement
-    if (!grid) return null
+    if (!grid) {
+      return null
+    }
     const cs = getComputedStyle(grid)
     return {
       gridRows: cs.gridTemplateRows,
@@ -252,7 +262,6 @@ try {
       gridHeight: grid.getBoundingClientRect().height
     }
   })
-
 } catch (error) {
   report.fatal = String(error?.stack ?? error)
 } finally {
@@ -260,6 +269,9 @@ try {
     await app.close().catch(() => {})
   }
   rmSync(userDataDir, { recursive: true, force: true })
-  writeFileSync(path.join(outDir, 'harness-report-first-pass.json'), JSON.stringify(report, null, 2))
+  writeFileSync(
+    path.join(outDir, 'harness-report-first-pass.json'),
+    JSON.stringify(report, null, 2)
+  )
 }
 console.log(JSON.stringify(report, null, 2))
