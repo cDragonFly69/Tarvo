@@ -1,0 +1,23 @@
+--- installed app
+1.4.218-local.1797995355413.e923455a16b7
+arm64
+fd1d2d33a2dbaccac05f90fa6c9aaae2d5ecbfe5411a74b5e720e95c6e3f6265  /Applications/Tavro.app/Contents/Resources/app.asar
+/Applications/Tavro.app: valid on disk
+/Applications/Tavro.app: satisfies its Designated Requirement
+codesign_exit=0
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+TeamIdentifier=GLW4LC32UW
+--- previous app backup
+1.4.217-local.1797958472860.7b55b71fe77e
+--- live process check after swap
+main process pid (via pgrep matching MacOS/Tavro):
+helper pids still alive:
+57417
+57420
+57441
+57500
+crashpad version annotations:
+_version=1.4.217-local.1797941330915.d7b90bd4524a
+_version=1.4.217-local.1797958472860.7b55b71fe77e
+_version=19.56994.1
+_version=2.02.2607161

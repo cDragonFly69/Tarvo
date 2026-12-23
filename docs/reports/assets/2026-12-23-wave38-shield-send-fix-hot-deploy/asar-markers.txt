@@ -1,0 +1,8 @@
+--- app.asar main-bundle markers
+ 109 Antigravity
+   1 getShieldVmSetupProgress
+   1 setupShieldVmIsolation
+--- unpacked renderer bundle: changelog id count
+1
+--- note phrases (unicode-escaped in bundle) matched: 自动升级隔离运行环境并补全常用 AI 工具 / 避免发消息被误拦 / 实时进度 -> True/True/True
+--- banned internal terms in new note: 0

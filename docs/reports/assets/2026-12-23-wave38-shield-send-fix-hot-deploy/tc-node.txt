@@ -1,0 +1,534 @@
+Scope: all 5 workspace projects
+[WARN] The store at /Users/dragonfly/Library/pnpm/store/v11 is not used because packages cannot be hard linked from it into this project. Using the store at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11 instead. Set storeDir to choose the store.
+✓ Lockfile passes supply-chain policies (verified 4d ago)
+Lockfile is up to date, resolution step is skipped
+Update available! 12.18.0 → 12.30.1.
+Changelog: https://pnpm.io/v/12.30.1
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 0.00 B/9.27 MB
+Downloading node-pty@1.1.0: 0.00 B/15.46 MB
+Downloading node-pty@1.1.0: 12.25 MB/15.46 MB
+Progress: resolved 1296, reused 0, downloaded 145, added 145
+Progress: resolved 1296, reused 0, downloaded 216, added 217
+Progress: resolved 1296, reused 0, downloaded 278, added 282
+Downloading @oxlint-tsgolint/darwin-arm64@7.0.2007: 0.00 B/7.53 MB
+Downloading cytoscape-fcose@2.2.0: 0.00 B/7.60 MB
+Progress: resolved 1296, reused 0, downloaded 370, added 359
+Downloading @oxlint/binding-darwin-arm64@1.94.0: 0.00 B/5.88 MB
+Downloading pdfjs-dist@6.3.289: 0.00 B/8.50 MB
+Progress: resolved 1296, reused 0, downloaded 502, added 506
+Downloading electron-winstaller@5.4.0: 0.00 B/9.14 MB
+Downloading @swc/core-darwin-arm64@1.16.2: 0.00 B/10.89 MB
+Downloading @ast-grep/cli-darwin-arm64@0.51.1: 0.00 B/8.89 MB
+Downloading monaco-editor@0.55.1: 0.00 B/13.67 MB
+Downloading monaco-editor@0.55.1: 13.67 MB/13.67 MB, done
+Downloading @tsrs/darwin-arm64@0.23.0-ts7.1.0-beta: 0.00 B/10.52 MB
+Progress: resolved 1296, reused 0, downloaded 773, added 777
+Downloading @rolldown/binding-darwin-arm64@1.2.16: 0.00 B/8.01 MB
+Progress: resolved 1296, reused 0, downloaded 847, added 810
+Downloading @vscode/ripgrep-universal@1.18.0: 0.00 B/23.90 MB
+Downloading emoji-picker-react@4.22.3: 0.00 B/8.00 MB
+Downloading react-grab@0.1.34: 0.00 B/7.92 MB
+Progress: resolved 1296, reused 0, downloaded 1003, added 1009
+Downloading @napi-rs/canvas-darwin-arm64@1.0.3: 0.00 B/12.57 MB
+Progress: resolved 1296, reused 0, downloaded 1114, added 1120
+Progress: resolved 1296, reused 0, downloaded 1163, added 1169
+Downloading @agent-browser/cli-darwin-arm64@0.43.0: 0.00 B/8.20 MB
+Downloading @oven/bun-darwin-aarch64@1.4.4: 0.00 B/41.54 MB
+Downloading emojibase-data@17.0.0: 0.00 B/6.71 MB
+Downloading mermaid@11.17.2: 0.00 B/17.79 MB
+Downloading mermaid@11.17.2: 13.07 MB/17.79 MB
+Packages: +1296
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1296, reused 0, downloaded 1289, added 1296, done
+.../node_modules/@ast-grep/cli postinstall$ node postinstall.js
+.../node_modules/esbuild postinstall$ node install.js
+.../node_modules/bun postinstall$ node install.js
+.../node_modules/@ast-grep/cli postinstall: Done
+.../node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+.../node_modules/node-pty install: > Checking prebuilds...
+.../node_modules/node-pty install: Done
+.../node_modules/node-pty postinstall$ node scripts/post-install.js
+.../node_modules/node-pty postinstall: > Cleaning release folder...
+.../node_modules/node-pty postinstall: > Moving conpty.dll...
+.../node_modules/node-pty postinstall:   SKIPPED (not Windows)
+.../node_modules/node-pty postinstall: Done
+.../node_modules/cpu-features install$ node buildcheck.js > buildcheck.gypi && node-gyp rebuild
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node_modules/@parcel/watcher install: Done
+.../node_modules/esbuild postinstall: Done
+.../node_modules/cpu-features install: gyp info it worked if it ends with ok
+.../node_modules/cpu-features install: gyp info using node-gyp@12.4.0
+.../node_modules/cpu-features install: gyp info using node@26.12.1 | darwin | arm64
+.../node_modules/cpu-features install: gyp info find Python using Python version 3.12.10 found at "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+.../node_modules/cpu-features install: 
+.../node_modules/cpu-features install: gyp info spawn /Library/Frameworks/Python.framework/Versions/3.12/bin/python3
+.../node_modules/cpu-features install: gyp info spawn args [
+.../node_modules/cpu-features install: gyp info spawn args '/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/gyp/gyp_main.py',
+.../node_modules/cpu-features install: gyp info spawn args 'binding.gyp',
+.../node_modules/cpu-features install: gyp info spawn args '-f',
+.../node_modules/cpu-features install: gyp info spawn args 'make',
+.../node_modules/cpu-features install: gyp info spawn args '-I',
+.../node_modules/cpu-features install: gyp info spawn args '/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/cpu-features/0.0.10/39c0f8c7b38555d75172387d71baa3dcbde40c6c6a8b365e5a29918b3e204ec6/node_modules/cpu-features/build/config.gypi',
+.../node_modules/cpu-features install: gyp info spawn args '-I',
+.../node_modules/cpu-features install: gyp info spawn args '/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
+.../node_modules/cpu-features install: gyp info spawn args '-I',
+.../node_modules/cpu-features install: gyp info spawn args '/Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/common.gypi',
+.../node_modules/cpu-features install: gyp info spawn args '-Dlibrary=shared_library',
+.../node_modules/cpu-features install: gyp info spawn args '-Dvisibility=default',
+.../node_modules/cpu-features install: gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/26.12.1',
+.../node_modules/cpu-features install: gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
+.../node_modules/cpu-features install: gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/26.12.1/<(target_arch)/node.lib',
+.../node_modules/cpu-features install: gyp info spawn args '-Dmodule_root_dir=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/cpu-features/0.0.10/39c0f8c7b38555d75172387d71baa3dcbde40c6c6a8b365e5a29918b3e204ec6/node_modules/cpu-features',
+.../node_modules/cpu-features install: gyp info spawn args '-Dnode_engine=v8',
+.../node_modules/cpu-features install: gyp info spawn args '--depth=.',
+.../node_modules/cpu-features install: gyp info spawn args '--no-parallel',
+.../node_modules/cpu-features install: gyp info spawn args '--generator-output',
+.../node_modules/cpu-features install: gyp info spawn args 'build',
+.../node_modules/cpu-features install: gyp info spawn args '-Goutput_dir=.'
+.../node_modules/cpu-features install: gyp info spawn args ]
+.../node_modules/bun postinstall: Done
+.../node_modules/cpu-features install: gyp info spawn make
+.../node_modules/cpu-features install: gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_aarch64_linux_or_android.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_aarch64_macos_or_iphone.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_aarch64_windows.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_arm_linux_or_android.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_mips_linux_or_android.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_ppc_linux.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_x86_freebsd.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_x86_linux_or_android.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_x86_macos.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/impl_x86_windows.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/filesystem.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/stack_line_reader.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/string_view.o
+.../node_modules/cpu-features install:   CC(target) Release/obj.target/cpu_features/deps/cpu_features/src/hwcaps.o
+.../node_modules/cpu-features install:   LIBTOOL-STATIC Release/cpu_features.a
+.../node_modules/cpu-features install: libtool: warning: 'impl_aarch64_linux_or_android.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_aarch64_windows.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_arm_linux_or_android.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_mips_linux_or_android.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_ppc_linux.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_x86_freebsd.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_x86_linux_or_android.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_x86_macos.o' has no symbols
+.../node_modules/cpu-features install: libtool: warning: 'impl_x86_windows.o' has no symbols
+.../node_modules/cpu-features install:   CXX(target) Release/obj.target/cpufeatures/src/binding.o
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:188:48: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   188 |           .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:207:48: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   207 |           .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:225:48: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   225 |           .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:286:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   286 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:304:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   304 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:361:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   361 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:380:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   380 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:398:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   398 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:539:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   539 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:557:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   557 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:614:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   614 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:632:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   632 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:187:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks.h:136:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_callbacks_12_inl.h:648:52: warning: 'Value' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   648 |               .As<v8::Value>().As<v8::External>()->Value()));
+.../node_modules/cpu-features install:       |                                                    ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:54:3: note: 'Value' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    54 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:313:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_new.h:189:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_implementation_12_inl.h:79:24: warning: 'New' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:    79 |   return v8::External::New(v8::Isolate::GetCurrent(), value);
+.../node_modules/cpu-features install:       |                        ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:31:3: note: 'New' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    31 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:313:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_new.h:189:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_implementation_12_inl.h:95:21: warning: 'New' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:    95 |     , v8::External::New(isolate, reinterpret_cast<void *>(callback)));
+.../node_modules/cpu-features install:       |                     ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:31:3: note: 'New' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    31 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: In file included from ../src/binding.cc:3:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan.h:313:
+.../node_modules/cpu-features install: In file included from ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_new.h:189:
+.../node_modules/cpu-features install: ../../../../../../nan/2.26.2/2183979c790ae10deaf5050d2ed7eae0302aecb0099dcc6064aac42f8bf545b1/node_modules/nan/nan_implementation_12_inl.h:131:23: warning: 'New' is deprecated: Use the version with the type tag. [-Wdeprecated-declarations]
+.../node_modules/cpu-features install:   131 |       , v8::External::New(isolate, reinterpret_cast<void *>(callback)));
+.../node_modules/cpu-features install:       |                       ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8-external.h:31:3: note: 'New' has been explicitly marked deprecated here
+.../node_modules/cpu-features install:    31 |   V8_DEPRECATED("Use the version with the type tag.")
+.../node_modules/cpu-features install:       |   ^
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/v8config.h:615:35: note: expanded from macro 'V8_DEPRECATED'
+.../node_modules/cpu-features install:   615 | # define V8_DEPRECATED(message) [[deprecated(message)]]
+.../node_modules/cpu-features install:       |                                   ^
+.../node_modules/cpu-features install: ../src/binding.cc:151:1: warning: cast from 'void (*)(Nan::ADDON_REGISTER_FUNCTION_ARGS_TYPE)' (aka 'void (*)(Local<v8::Object>)') to 'node::addon_register_func' (aka 'void (*)(v8::Local<v8::Object>, v8::Local<v8::Value>, void *)') converts to incompatible function type [-Wcast-function-type-mismatch]
+.../node_modules/cpu-features install:   151 | NODE_MODULE(cpufeatures, init)
+.../node_modules/cpu-features install:       | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/node.h:1409:3: note: expanded from macro 'NODE_MODULE'
+.../node_modules/cpu-features install:  1409 |   NODE_MODULE_X(modname, regfunc, NULL, 0)  // NOLINT (readability/null_usage)
+.../node_modules/cpu-features install:       |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.../node_modules/cpu-features install: /Users/dragonfly/Library/Caches/node-gyp/26.12.1/include/node/node.h:1375:7: note: expanded from macro 'NODE_MODULE_X'
+.../node_modules/cpu-features install:  1375 |       (node::addon_register_func) (regfunc),                          \
+.../node_modules/cpu-features install:       |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.../node_modules/cpu-features install: 17 warnings generated.
+.../node_modules/cpu-features install:   SOLINK_MODULE(target) Release/cpufeatures.node
+.../node_modules/cpu-features install: gyp info ok 
+.../node_modules/cpu-features install: Done
+. postinstall$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/rebuild-native-deps.mjs
+. postinstall: $ tsx --conditions=tavro-source scripts/build-dist.mjs
+. postinstall: [rebuild] Skipping optional Electron rebuild modules: cpu-features
+. postinstall: [rebuild] Electron package binary is missing; installing Electron package binary.
+. postinstall: (node:4611) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
+. postinstall: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. postinstall: To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+. postinstall: (Use `node --trace-warnings ...` to show where the warning was created)
+. postinstall: [electron-package] Electron package binary is missing; running Electron install.
+. postinstall: [electron-package] Shared Electron 45.4.1 from /Users/dragonfly/codeproject/Tavro/.git/tavro-cache/electron/45.4.1-darwin-arm64
+. postinstall: [electron-package] Repaired Electron path.txt -> Electron.app/Contents/MacOS/Electron
+. postinstall: [rebuild] Patched node-pty build artifacts are missing; rebuilding from source.
+. postinstall: Done
+. prepare$ husky
+. prepare: error: could not lock config file /Users/dragonfly/codeproject/Tavro/.git/config: Operation not permitted
+. prepare: Done
+
+dependencies:
++ @anthropic-ai/claude-agent-sdk 0.3.330
++ @codemirror/merge 6.13.0
++ @floating-ui/dom 1.8.0
++ @lezer/common 1.5.7
++ @linear/sdk 97.0.0
++ @parcel/watcher 2.5.6
++ @remixicon/react 4.9.0
++ @tavro/process-host <- src/packages/process-host
++ @xterm/addon-serialize 0.15.0-beta.330
++ @xterm/headless 6.1.0-beta.334
++ agent-browser 0.43.0
++ electron-updater 6.8.12
++ fflate 0.8.3
++ i18next 26.7.2
++ jsonc-parser 3.3.1
++ mime-types 3.0.2
++ mysql2 3.26.6
++ node-pty 1.1.0
++ pg 8.23.1
++ posthog-node 5.52.5
++ proper-lockfile 4.1.2
++ qrcode 1.5.4
++ react-i18next 17.0.19
++ semver 7.8.6
++ serve-sim 0.1.47
++ smol-toml 1.9.1
++ ssh2 1.17.0
++ stream-chain 4.2.6
++ stream-json 3.7.0
++ tldts 7.4.19
++ tweetnacl 1.0.3
++ ws 8.22.0
++ yaml 2.9.1
++ zod 4.6.7
+
+optionalDependencies:
++ @tavro/windows-notifications <- native/windows-notifications
++ @tavro/windows-registry <- native/windows-registry
++ @tavro/windows-security <- native/windows-security
++ @transcribe-cpp/darwin-arm64-metal 0.4.1
+- @transcribe-cpp/darwin-x64-cpu 0.4.1
+- @transcribe-cpp/linux-arm64-cpu-vulkan 0.4.1
+- @transcribe-cpp/linux-x64-cpu-vulkan 0.4.1
+- @transcribe-cpp/win32-x64-cpu-vulkan 0.4.1
+- @vscode/windows-process-tree 0.8.0
++ transcribe-cpp 0.4.1
+
+devDependencies:
++ @actions/expressions 0.3.61
++ @ast-grep/cli 0.51.1
++ @codemirror/autocomplete 6.20.4
++ @codemirror/commands 6.11.2
++ @codemirror/language 6.13.1
++ @codemirror/language-data 6.5.2
++ @codemirror/search 6.7.3
++ @codemirror/state 6.7.6
++ @codemirror/view 6.44.3
++ @dnd-kit/core 6.3.1
++ @dnd-kit/sortable 10.0.0
++ @electron-toolkit/tsconfig 2.0.0
++ @electron/osx-sign 2.7.2
++ @electron/rebuild 4.2.1
++ @lezer/highlight 1.2.5
++ @modelcontextprotocol/sdk 1.32.1
++ @monaco-editor/react 4.7.0
++ @noble/hashes 1.8.0
++ @oxlint/plugins 1.94.0
++ @playwright/test 1.64.1
++ @sanity/diff-match-patch 3.2.1
++ @shadcn/lint 0.2.5
++ @stablyai/playwright-test 2.1.16
++ @tailwindcss/vite 4.3.5
++ @tanstack/react-virtual 3.14.13
++ @testing-library/jest-dom 6.9.1
++ @testing-library/react 16.3.3
++ @testing-library/user-event 14.6.8
++ @tiptap/extension-code-block 3.31.3
++ @tiptap/extension-code-block-lowlight 3.31.3
++ @tiptap/extension-details 3.31.3
++ @tiptap/extension-image 3.31.3
++ @tiptap/extension-link 3.31.3
++ @tiptap/extension-list 3.31.3
++ @tiptap/extension-mathematics 3.31.3
++ @tiptap/extension-placeholder 3.31.3
++ @tiptap/extension-table 3.31.3
++ @tiptap/markdown 3.31.3
++ @tiptap/pm 3.31.3
++ @tiptap/react 3.31.3
++ @tiptap/starter-kit 3.31.3
++ @types/chrome 0.0.287
++ @types/hast 3.0.5
++ @types/mdast 4.0.4
++ @types/node 24.19.2
++ @types/pg 8.23.1
++ @types/proper-lockfile 4.1.4
++ @types/qrcode 1.5.6
++ @types/react 19.2.18
++ @types/react-dom 19.2.7
++ @types/semver 7.7.1
++ @types/ssh2 1.15.6
++ @types/ws 8.18.2
++ @vitejs/plugin-react 6.1.2
++ @vscode/ripgrep-universal 1.18.0
++ @xterm/addon-fit 0.12.0-beta.332
++ @xterm/addon-image 0.10.0-beta.331
++ @xterm/addon-ligatures 0.11.0-beta.330
++ @xterm/addon-search 0.17.0-beta.330
++ @xterm/addon-unicode11 0.10.0-beta.330
++ @xterm/addon-web-links 0.13.0-beta.330
++ @xterm/addon-webgl 0.20.0-beta.329
++ @xterm/xterm 6.1.0-beta.336
++ @yogesharc/thinking-orbs 0.1.2
++ ajv 8.20.0
++ bun 1.4.4
++ class-variance-authority 0.7.1
++ clsx 2.1.1
++ cmdk 1.1.1
++ devalue 6.0.3
++ diff 8.0.4
++ dompurify 3.4.17
++ electron 45.4.1
++ electron-builder 26.15.3
++ electron-vite 6.0.0
++ emoji-picker-react 4.22.3
++ emojibase-data 17.0.0
++ es-module-lexer 1.7.0
++ esbuild 0.28.2
++ github-slugger 2.0.0
++ graphql 16.14.2
++ happy-dom 21.0.4
++ hast-util-from-html-isomorphic 2.0.0
++ hast-util-to-jsx-runtime 2.3.7
++ hast-util-to-text 4.0.3
++ highlight.js 11.11.1
++ html-to-image 1.11.13
++ husky 9.1.7
++ i18next-cli 1.74.2
++ katex 0.18.10
++ lint-staged 16.4.0
++ lowlight 3.3.0
++ lucide-react 0.577.0
++ markdown-table 3.0.4
++ marked 17.0.6
++ mermaid 11.17.2
++ monaco-editor 0.55.1
++ node-gyp 12.4.0
++ oxc-transform-react 0.152.0
++ oxfmt 0.79.0
++ oxlint 1.94.0
++ oxlint-plugin-anti-slop 0.1.2
++ oxlint-plugin-react-doctor 0.9.14
++ oxlint-tsgolint 7.0.2007
++ pdfjs-dist 6.3.289
++ playwright-core 1.64.1
++ pngjs 7.0.0
++ radix-ui 1.6.7
++ react 19.2.9
++ react-colorful 5.8.1
++ react-dom 19.2.9
++ react-grab 0.1.34
++ react-markdown 10.1.0
++ rehype-highlight 7.0.2
++ rehype-katex 7.0.1
++ rehype-raw 7.0.0
++ rehype-sanitize 6.0.0
++ rehype-slug 6.0.0
++ remark-breaks 4.0.0
++ remark-cjk-friendly 2.3.4
++ remark-frontmatter 5.0.0
++ remark-gfm 4.0.1
++ remark-math 6.0.0
++ remark-parse 11.0.0
++ remark-rehype 11.1.2
++ remend 1.4.0
++ shiki 4.6.0
++ sonner 2.0.7
++ std-env 4.3.0
++ sucrase 3.35.1
++ tailwind-merge 3.7.0
++ tailwindcss 4.3.5
++ tar 7.5.22
++ tsrs 0.23.0-ts7.1.0-beta
++ tw-animate-css 1.4.0
++ typescript 7.0.2
++ typescript-api <- typescript 6.0.3
++ unified 11.0.5
++ unist-util-visit-parents 6.0.2
++ vite 8.3.6
++ vitest 5.1.0
++ vscode-oniguruma 2.0.1
++ zustand 5.1.0
+
+Done in 33.7s using pnpm v12.18.0
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json

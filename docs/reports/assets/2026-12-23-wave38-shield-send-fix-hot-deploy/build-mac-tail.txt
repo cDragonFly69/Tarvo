@@ -1,0 +1,8 @@
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  • executing custom sign  file=dist/mac-arm64/Tavro.app platform=darwin type=development identityName=Apple Development: 8615085084938 (AMS33SRKPH) identityHash=A77F94A409470DB39D17639678DDAC3DB1BE6FDE provisioningProfile=none
+[mac-sign] batched signing completed in 9896ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`
+  • building        target=macOS zip arch=arm64 file=dist/Tavro-1.4.218-local.1797995355413.e923455a16b7-arm64-mac.zip
+  • building        target=DMG arch=arm64 file=dist/Tavro-macos-arm64.dmg
+  • building block map  blockMapFile=dist/Tavro-macos-arm64.dmg.blockmap
+  • building block map  blockMapFile=dist/Tavro-1.4.218-local.1797995355413.e923455a16b7-arm64-mac.zip.blockmap

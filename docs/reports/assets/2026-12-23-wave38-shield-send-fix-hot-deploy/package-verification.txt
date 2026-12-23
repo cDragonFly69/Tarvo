@@ -1,0 +1,22 @@
+--- version
+1.4.218-local.1797995355413.e923455a16b7
+--- arch
+arm64
+--- codesign verify
+--prepared:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+dist/mac-arm64/Tavro.app: valid on disk
+dist/mac-arm64/Tavro.app: satisfies its Designated Requirement
+exit=0
+--- codesign info
+Identifier=com.stablyai.tavro
+CodeDirectory v=20400 size=438 flags=0x0(none) hashes=3+7 location=embedded
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+--- asar sha256
+fd1d2d33a2dbaccac05f90fa6c9aaae2d5ecbfe5411a74b5e720e95c6e3f6265  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+--- rust cli
+{"name":"tavro-rust","version":"0.1.0","desktopReplacementComplete":false,"implemented":["usage.aggregate.codex","usage.parse.codex","usage.aggregate.opencode","usage.read.opencode-sqlite","usage.aggr

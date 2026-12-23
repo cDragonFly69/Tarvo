@@ -1,0 +1,3 @@
+$ pnpm run build:desktop && pnpm run build:computer-macos && pnpm run build:keyboard-layout-macos && pnpm run build:process-footprint-macos && pnpm run build:socket-owner-macos && pnpm run build:notification-status-macos && pnpm run build:doubao-macos && pnpm run build:rust-runtime && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/macos/build-mac-local.mjs
+$ pnpm run typecheck && pnpm run build:desktop:assets
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs
