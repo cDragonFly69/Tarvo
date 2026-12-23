@@ -1,0 +1,22 @@
+COPIED ["/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-codex-EwXHs0/codex/auth.json"]
+total 8
+drwxr-xr-x 1  501 dialout   96 Dec 23 12:08 .
+drwxr-xr-x 1 root root      52 Dec 23 12:08 ..
+-rw------- 1  501 dialout 4108 Dec 23 12:08 auth.json
+---
+2026-12-23T12:08:24.756500Z ERROR codex_core::models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-12-23T12:08:29.784946Z ERROR codex_core::models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-12-23T12:08:34.806524Z ERROR codex_core::models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+OpenAI Codex v0.110.0 (research preview)
+--------
+workdir: /workspace
+model: gpt-5.3-codex
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2a2cd-a0f6-71c0-b6ca-a87662f4126e
+--------
+user
+

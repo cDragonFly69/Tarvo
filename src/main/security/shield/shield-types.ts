@@ -39,6 +39,8 @@ export type ShieldLaunch = {
   provider?: ShieldProvider
   timezone?: string
   extraAllowedEnvKeys?: readonly string[]
+  /** Host account directory of the active Claude/Codex account; the VM sync copies only its auth. */
+  credentialHome?: string
 }
 
 export class TavroShieldBlockedError extends Error {

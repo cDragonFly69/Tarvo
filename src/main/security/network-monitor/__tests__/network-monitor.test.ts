@@ -153,6 +153,17 @@ describe('agent traffic telemetry', () => {
     ])
   })
 
+  it('filters bare address probe noise out of recent connections', () => {
+    const t = new NetworkTelemetry()
+    t.record({ agent: 'claude', domain: '1.1.1.1', routeType: 'direct', at: 1 })
+    t.record({ agent: 'claude', domain: '8.8.8.8', routeType: 'direct', at: 2 })
+    t.record({ agent: 'claude', domain: '172.217.119.4', routeType: 'direct', at: 3 })
+    t.record({ agent: 'claude', domain: '2001:4860:4860::8888', routeType: 'direct', at: 4 })
+    t.record({ agent: 'claude', domain: 'api.anthropic.com', routeType: 'direct', at: 5 })
+    const domains = t.snapshot(10).recentConnections.map((c) => c.domain)
+    expect(domains).toEqual(['api.anthropic.com'])
+  })
+
   it('shows zero health segments when every recorded request was blocked', () => {
     const t = new NetworkTelemetry()
     t.record({ agent: 'codex', domain: 'api.openai.com', routeType: 'blocked', bytes: 0, at: 1000 })

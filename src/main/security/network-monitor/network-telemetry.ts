@@ -23,6 +23,18 @@ export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
 const MAX_RECENT_CONNECTIONS = 50
 const HEALTH_WINDOW_MS = 5 * 60 * 1000
 
+/** Internal connectivity / DNS probes (1.1.1.1, 8.8.8.8, 172.217.*) are noise in the list. */
+export function isBareAddressDomain(domain: string): boolean {
+  const trimmed = domain.trim().replace(/^\[|\]$/g, '')
+  if (!trimmed) {
+    return false
+  }
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(trimmed)) {
+    return true
+  }
+  return trimmed.includes(':') && /^[0-9a-f:]+$/i.test(trimmed)
+}
+
 export function normalizeMonitorAgent(agent: string | undefined): NetworkMonitorAgentId {
   const value = agent?.trim().toLowerCase() ?? ''
   if (value.includes('claude')) {
@@ -147,7 +159,7 @@ export class NetworkTelemetry {
 
   record(event: NetworkTrafficEvent): void {
     const domain = event.domain.trim().toLowerCase()
-    if (!domain) {
+    if (!domain || isBareAddressDomain(domain)) {
       return
     }
     const at = event.at ?? Date.now()
@@ -175,7 +187,7 @@ export class NetworkTelemetry {
   ): NetworkMonitorAgentId {
     const domain = domainInput.trim().toLowerCase()
     const agent = this.resolveAgent(agentInput, domain)
-    if (!domain) {
+    if (!domain || isBareAddressDomain(domain)) {
       return agent
     }
     const state = this.ensureAgent(agent)

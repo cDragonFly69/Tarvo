@@ -1,0 +1,11 @@
+{
+  "scope": "Production TavroShieldChip with guidance popover in hidden Electron/CDP",
+  "assertions": {
+    "chipToneAfterClick": "protected",
+    "sidebarOpenedBeforeCta": "rightSidebarOpen=false · tab=explorer",
+    "popoverVisible": true,
+    "sidebarStillClosed": true,
+    "sidebarOpenedAfterCta": true,
+    "errors": []
+  }
+}

@@ -149,7 +149,12 @@ export function adaptShieldSnapshot(
     exit: buildExitFromHealth(health),
     trustedExit,
     driftDetected: health?.driftDetected ?? false,
-    proxyConnected: tier === 'off' ? false : (health?.killSwitchReady ?? settings.nodes.length > 0),
+    proxyConnected:
+      tier === 'container' && health?.vmRuntime?.available
+        ? true
+        : tier === 'off'
+          ? false
+          : (health?.killSwitchReady ?? settings.nodes.length > 0),
     lastProbedAt: health?.probedAt ?? null,
     checks: buildChecksFromShared(tier, settings, health),
     nodes: settings.nodes.map(mapSharedNodeToPanel),
@@ -198,6 +203,10 @@ export function adaptShieldHealthIntoSnapshot(
   prev: ShieldSnapshot,
   health: SharedShieldHealthSnapshot
 ): ShieldSnapshot {
+  // A ready isolation environment runs in its own network namespace, so the host-side
+  // kill-switch flag is not the health signal there; the sandbox being ready is.
+  const isolated = prev.settings.tier === 'container' && Boolean(health.vmRuntime?.available)
+  const killSwitchOk = prev.settings.killSwitchEnabled && (isolated || health.killSwitchReady)
   const checks =
     prev.settings.tier === 'off'
       ? prev.checks
@@ -216,7 +225,7 @@ export function adaptShieldHealthIntoSnapshot(
             id: 'killSwitch' as const,
             status: !prev.settings.killSwitchEnabled
               ? ('warn' as const)
-              : health.killSwitchReady
+              : killSwitchOk
                 ? ('ok' as const)
                 : ('error' as const)
           },
@@ -227,7 +236,7 @@ export function adaptShieldHealthIntoSnapshot(
     ...prev,
     exit: buildExitFromHealth(health),
     driftDetected: health.driftDetected,
-    proxyConnected: prev.settings.tier === 'off' ? false : health.killSwitchReady,
+    proxyConnected: prev.settings.tier === 'off' ? false : isolated ? true : health.killSwitchReady,
     lastProbedAt: health.probedAt,
     checks,
     vmRuntime: health.vmRuntime ?? prev.vmRuntime ?? null

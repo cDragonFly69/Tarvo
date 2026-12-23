@@ -99,7 +99,7 @@ export function NetworkEgressCard({
                   {isolationBusy
                     ? '正在保存…'
                     : isolationEnabled
-                      ? '已开启，下次对话生效'
+                      ? '已开启，当前及后续对话均在独立隔离环境中运行'
                       : '开启后对话会走单独的隔离环境'}
                 </span>
               </span>

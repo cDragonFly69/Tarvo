@@ -36,11 +36,20 @@ export type ShieldRequest = {
   route?: ShieldAccountRoute
   timezone?: string
   extraAllowedEnvKeys?: readonly string[]
+  credentialHome?: string
   forceRefresh?: boolean
 }
 
 export async function withShieldLaunch<T>(
-  { policy: input, provider, route, timezone, extraAllowedEnvKeys, forceRefresh }: ShieldRequest,
+  {
+    policy: input,
+    provider,
+    route,
+    timezone,
+    extraAllowedEnvKeys,
+    credentialHome,
+    forceRefresh
+  }: ShieldRequest,
   listen: (upstream: string, run: (endpoint: string) => Promise<T>) => Promise<T>,
   run: () => Promise<T>
 ): Promise<T> {
@@ -109,7 +118,8 @@ export async function withShieldLaunch<T>(
       endpoint,
       provider,
       timezone: resolvedTimezone,
-      extraAllowedEnvKeys
+      extraAllowedEnvKeys,
+      ...(credentialHome ? { credentialHome } : {})
     }
     if (vm) {
       if (!host || !policy.vmProfile) {

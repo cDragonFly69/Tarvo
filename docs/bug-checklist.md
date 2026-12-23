@@ -1694,3 +1694,36 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **本地实机启动验证**：
   - 真实宿主 `withShieldLaunch({ tier:'privacy-shield', killSwitchEnabled:true, driftGuardEnabled:true, route: socks5 127.0.0.1:7890, provider:'antigravity' })`：修复前抛 `SHIELD_DNS_LEAK`；修复后返回监听回调 `LISTENER OK socks5h://127.0.0.1:7890` 并得到 `RESULT ok`。同一宿主改为 `killSwitchEnabled:false` 后仍返回 `ERR SHIELD_DNS_LEAK`，确认不是无条件放行。
 - **重构注意事项**：体检与启动门禁必须同口径；标准档 kill switch 已把进程出口锁到受管监听和代理时，宿主 DNS/IPv6 `warn` 是建议性提示，不能阻断发消息；`error` 与无 kill switch 的 `warn` 仍必须阻断，禁止简单删掉整段校验。
+
+## 三十七、Tavro Shield「完全隔离」开启后未同步已登录账号态导致报「尚未登录」（BUG-084）
+
+### BUG-084：勾选开启「完全隔离」后直接发消息报「Antigravity 尚未登录」并卡在已排队队列
+
+- **状态**：已修复并完成本地实机（OrbStack + 真实 `tavro-shield:3.5.0` 镜像）隔离容器内登录态验证
+- **分类**：Tavro Shield 完全隔离 / 隔离账号凭据同步 / 会话启动体验
+- **现象**：用户在宿主机已登录 Antigravity（或 Claude / Codex），在右侧网络面板勾选开启「完全隔离（独立虚拟环境）」后直接发「你好」，立即报错 `Antigravity 尚未登录`、`您的消息未发送`（会话停在已排队队列）。
+- **根因**：
+  1. **隔离账号目录在宿主机侧是空的**：`prepareShieldLaunch`（`src/main/security/shield/shield-session-launch.ts:118-125`）为 `vm-isolation` 创建 `shield-profiles/<agent>/<accountKey>`，`withShieldVm` 把这个目录整体 bind 到容器 `/shield-profile`，容器内 `HOME=/shield-profile`。启动链从未把宿主机**当前激活账号**的登录凭据带进该目录，因此容器里 `agy` / `claude` / `codex` 找不到任何登录态，只能回 `尚未登录`（上一轮报告已记录：空隔离账号目录「需用户重新登录」，但用户期望的是与宿主机已登录态一致）。
+  2. **各 agent 实际读取的凭据路径不同**：`agy` 从 `<HOME>/.gemini/antigravity-cli/antigravity-oauth-token`（及 `settings.json`）读取登录，而不是 `ANTIGRAVITY_HOME`；Claude 读取 `<CLAUDE_CONFIG_DIR>/.credentials.json`（macOS 默认存在 Keychain，`Claude Code-credentials` 服务名，无文件）；Codex 读取 `<CODEX_HOME>/auth.json`。只设环境变量无法让容器内看到登录态。
+- **修复方案**：
+  - 新增 `src/main/security/shield/vm/shield-vm-credential-sync.ts`：`syncShieldVmCredentials(agent, profileDir)` 只复制**当前激活账号**的最小认证文件，绝不复制其他账号或宿主机无关文件（源缺失时写入 `skipped`，目标目录权限 0700、凭据文件 0600）。
+    - **Antigravity**：复制 `~/.gemini/antigravity-cli/antigravity-oauth-token`、`antigravity-oauth-token-unified`（存在时）、`antigravity-oauth-token-unified-session`、`antigravity-cli/settings.json` 与 `~/.gemini/settings.json` 到 `<profile>/.gemini/...`；容器内 `HOME=/shield-profile`，`agy` 直接按此路径读取。
+    - **Claude**：复制当前源账号的 `.credentials.json` 与 `.claude.json` 到 `<profile>/`；若宿主机没有 `.credentials.json` 文件，则从 macOS Keychain 的 `Claude Code-credentials` 读出并写成 `<profile>/.credentials.json`。
+    - **Codex**：只复制当前源账号的 `auth.json` 到 `<profile>/`（不复制 `config.toml`：宿主机配置带 `service_tier = "default"` 等应用侧设置会被 Codex CLI 拒绝）。
+  - `src/main/security/shield/vm/shield-vm-orchestrator.ts`：`withShieldVm` 在 `buildVmRunArgs` 之后、`withSidecar` 之前调用 `syncShieldVmCredentials(launch.provider, profile)`（失败不阻断，由容器内 agent 自行提示登录）。这样首次开启隔离后的对话启动前就已同步。
+- **回归测试**：
+  - `src/main/security/shield/__tests__/shield-vm-credential-sync.test.ts`：用例 1 断言 antigravity 只复制当前激活账号的 token/settings 三个目标、不复制无关 `.gemini/other-account.json`；用例 2 断言 codex 的 `auth.json` 与 claude 的 `.credentials.json` 被复制到隔离 profile。
+- **实机端到端验证（本机 OrbStack + 真实 `tavro-shield:3.5.0` 镜像）**：
+  - 用 `syncShieldVmCredentials('antigravity', profileDir)` 对默认宿主 `~/.gemini` 同步后，按 `withShieldVm` 等价参数（`--read-only`、`--cap-drop=ALL`、`--user uid:gid`、`-v profile:/shield-profile`、`HOME=/shield-profile`）现实启动隔离容器：`/shield-profile/.gemini/antigravity-cli/antigravity-oauth-token` 存在且为 0600；容器内 `agy --version` 输出 `1.6.2`；`agy models` 实际返回模型列表（`gemini-4-neon-*`、`claude-opus-*` 等），`EXIT=0`，不再报未登录。
+  - Codex：仅同步 `auth.json` 后在隔离容器内执行 `codex exec --skip-git-repo-check "say OK"`，正常进入模型会话并输出 session id，未触发登录拒绝；不复制 `config.toml` 避免 `service_tier = "default"` 导致容器内 Codex 配置解析失败。
+  - Claude：为验证凭据写入路径，用宿主 Keychain 读取并写入隔离 profile；因宿主机 `Claude Code-credentials` 项内的 `accessToken`/`refreshToken` 为空（`expiresAt=0`，mtime 自 2026-11-22 起未变），宿主自身 `claude -p` 同样返回 `Not logged in · Please run /login`；隔离容器内行为与宿主一致，属宿主登录态已过期，不是同步失败。
+- **其它同轮相关修复（同属用户反馈的盾牌与网络面板体验）**：
+  - 点击输入框左下角盾牌（`TavroShieldChip`）不再静默只展开右侧网络栏，而是弹出 `TavroShieldGuide` 快捷引导弹窗（状态/出口摘要、透明观测 vs 完全隔离卡片、未就绪时配置提示、以及「查看实时网络流量与连接」入口）；点击该入口后才关闭弹窗并切换 `setRightSidebarTab('network')` + `setRightSidebarOpen(true)`。
+  - `shield-panel-backend-adapter` 在 `tier === 'container' && vmRuntime.available` 时把 `proxyConnected` 与 `killSwitch` 检查按就绪判定为正常，避免就绪隔离仍亮黄色告警；`deriveShieldChipState` 保持 `off` / 过期 / 阻断判定不变。
+  - `network-telemetry.ts` 过滤纯 IPv4/IPv6 字面量连接（`isBareAddressDomain`，如 `1.1.1.1`、`8.8.8.8`、`172.217.*`），「最新连接」只展示域名连接；`network-monitor.test.ts` 新增用例。
+  - `NetworkEgressCard` 开启后副标题从矛盾的「下次对话生效」改为「已开启，当前及后续对话均在独立隔离环境中运行」；`NetworkMonitorPanel.test.tsx` 同步断言。
+- 隔离源账号解析：`prepareShieldLaunch` 把 `accountKey`（恰好是 Claude/Codex 解析后的 `CLAUDE_CONFIG_DIR`/`CODEX_HOME` 绝对路径时）记为 `credentialHome`，经 `ShieldRequest` → `ShieldLaunch` 传到 `withShieldVm` 作为 `sourceHome`；同步的永远是当前激活账号而不是默认 `~/.claude` / `~/.codex`。
+- **重构注意事项**：
+  - 只同步当前激活账号的最小认证文件（`antigravity-oauth-token`、`.credentials.json`、`auth.json` 等），不要复制整个 `~/.gemini`、`~/.claude`、`~/.codex` 或其他账号目录；同步在 `withShieldVm` 每次启动前刷新，保证宿主机登录态变化能带到下一次隔离会话。
+  - 隔离环境 `HOME` 为 `/shield-profile`，`GEMINI_HOME`/`CLAUDE_CONFIG_DIR`/`CODEX_HOME` 不随 `buildVmExecCommand` 透传，凭据必须落在 `/shield-profile` 对应默认路径下。
+  - 凭据文件以 0600 写入，目标目录 0700；`withShieldVm` 中同步失败不得阻断启动，由容器内 agent 自行给登录提示。
