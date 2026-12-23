@@ -3,6 +3,48 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-auto-setup',
+    date: '2026-12-23',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '优化「完全隔离」的安装与启动体验',
+            text: '现在能自动识别电脑上已装好的隔离环境，也能一键启动并完成配置；点过启动按钮后不再一闪就消失，弹窗会显示分步进度并自动刷新状态，失败时还能直接重试。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.218-shield-isolation-send-fix',
+    date: '2026-12-23',
+    version: '1.4.218',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后无法发送消息的问题',
+            text: '现在会自动升级隔离运行环境并补全常用 AI 工具，避免发消息被误拦；运行环境不完整时会自动重新准备，准备期间可在面板里查看实时进度。'
+          },
+          {
+            lead: '修复开启「标准防护」后发消息仍被误拦的问题',
+            text: '现在网络连接已交给受保护的代理时，不会再因为电脑网络里还有其它设备的提示而挡住发送消息。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.219-network-monitor-and-dns-send-fix',
     date: '2026-12-23',
     version: '1.4.219',

@@ -25,6 +25,41 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.221-shield-auth-sync-and-guide',
+    date: '2026-12-23',
+    version: '1.4.221',
+    title: '近期更新',
+    summary: '本次更新优化了「完全隔离」与网络引导体验。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '开启「完全隔离」后不再提示未登录',
+            text: '打开完全隔离时，会自动把当前已登录的账号同步进隔离环境，发消息时不用再重新登录，也不会再弹出「尚未登录」的提示。'
+          },
+          {
+            lead: '点击输入框盾牌即可快捷切换防护模式',
+            text: '恢复盾牌图标的快捷引导弹窗，可以一键在「透明观测」和「完全隔离」之间切换，也能直接打开右侧的网络面板查看实时连接。'
+          },
+          {
+            lead: '盾牌颜色与网络状况保持一致',
+            text: '盾牌图标只在网络真正异常时才亮起警示色，正常连接时不再误显示警告。'
+          },
+          {
+            lead: '「最新连接」列表更干净',
+            text: '列表会自动过滤掉程序内部探测用的小连接，只显示真正有意义的网络访问。'
+          },
+          {
+            lead: '「完全隔离」开关说明与实际生效时机一致',
+            text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.220-network-panel-polish',
     date: '2026-12-23',
     version: '1.4.220',
@@ -54,48 +89,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '连接统计更稳定',
             text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.218-shield-isolation-send-fix',
-    date: '2026-12-23',
-    version: '1.4.218',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复开启「完全隔离」后无法发送消息的问题',
-            text: '现在会自动升级隔离运行环境并补全常用 AI 工具，避免发消息被误拦；运行环境不完整时会自动重新准备，准备期间可在面板里查看实时进度。'
-          },
-          {
-            lead: '修复开启「标准防护」后发消息仍被误拦的问题',
-            text: '现在网络连接已交给受保护的代理时，不会再因为电脑网络里还有其它设备的提示而挡住发送消息。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-auto-setup',
-    date: '2026-12-23',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '优化「完全隔离」的安装与启动体验',
-            text: '现在能自动识别电脑上已装好的隔离环境，也能一键启动并完成配置；点过启动按钮后不再一闪就消失，弹窗会显示分步进度并自动刷新状态，失败时还能直接重试。'
           }
         ]
       }
@@ -297,4 +290,4 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.220'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.221'
