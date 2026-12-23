@@ -1,5 +1,6 @@
 import type { DatabaseApi } from '../shared/code-workbench/database'
 import type { ShieldApi } from '../shared/security/shield-types'
+import type { NetworkMonitorApi } from '../shared/security/network-monitor-types'
 import type {
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -225,6 +226,7 @@ export type PreloadApi = {
   mobile: MobileApi
   speech: SpeechApi
   shield?: ShieldApi
+  networkMonitor?: NetworkMonitorApi
 }
 
 declare global {

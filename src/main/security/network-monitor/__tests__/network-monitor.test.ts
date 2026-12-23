@@ -1,0 +1,216 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { buildNetworkEgress, classifyExitKind } from '../network-egress-grade'
+import { identifyProxyClient, resolveProxyClientName } from '../proxy-client-detect'
+import { NetworkTelemetry } from '../network-telemetry'
+import { NetworkMonitorService } from '../network-monitor-service'
+import { providerTrafficDomain } from '../provider-domain'
+
+afterEach(() => {
+  delete process.env.TAVRO_TEST_MONITOR_FORCE
+})
+
+describe('network egress grading', () => {
+  it('recognises residential ISP as A and cloud hosting as C', () => {
+    const residential = buildNetworkEgress({
+      ip: '91.245.92.38',
+      countryCode: 'US',
+      org: 'Comcast Cable Communications'
+    })
+    expect(residential).toEqual({
+      ip: '91.245.92.38',
+      countryCode: 'US',
+      countryName: '美国',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    const cloud = buildNetworkEgress({
+      ip: '203.0.113.9',
+      countryCode: 'jp',
+      org: 'Amazon AWS Data Center',
+      hosting: true
+    })
+    expect(cloud?.grade).toBe('C')
+    expect(cloud?.countryName).toBe('日本')
+    expect(cloud?.ipTypeLabel).toBe('机房')
+  })
+
+  it('falls back to unknown type when signals are thin and rejects missing ip', () => {
+    expect(classifyExitKind({ org: 'Some Local Provider' })).toBe('unknown')
+    expect(buildNetworkEgress({ ip: '91.245.92.38', countryCode: 'US' })).toMatchObject({
+      ipTypeLabel: '未知类型',
+      grade: 'C'
+    })
+    expect(buildNetworkEgress({ ip: '', countryCode: 'US' })).toBeNull()
+  })
+})
+
+describe('proxy client detection', () => {
+  it('matches known clients and falls back to direct connection', () => {
+    expect(identifyProxyClient(['/Applications/FlClash.app/Contents/MacOS/FlClash'])).toBe(
+      'FlClash'
+    )
+    expect(identifyProxyClient(['Clash Verge'])).toBe('Clash Verge')
+    expect(identifyProxyClient(['surge-bin'])).toBe('Surge')
+    expect(resolveProxyClientName([], [])).toBe('系统直连')
+    expect(
+      resolveProxyClientName(
+        ['mihomo'],
+        [{ host: '127.0.0.1', port: 7890, protocol: 'socks5', source: 'scutil' }]
+      )
+    ).toBe('Mihomo')
+  })
+})
+
+describe('agent traffic telemetry', () => {
+  it('accumulates bytes, blocked and direct counts per agent', () => {
+    const t = new NetworkTelemetry()
+    t.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'direct',
+      bytes: 2048,
+      at: 1000
+    })
+    t.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'blocked',
+      bytes: 0,
+      at: 1000
+    })
+    t.record({
+      agent: 'codex',
+      domain: 'api.openai.com',
+      routeType: 'direct',
+      bytes: 1024,
+      at: 1000
+    })
+    const snap = t.snapshot(2000)
+    const claude = snap.agents.find((a) => a.agent === 'claude')!
+    expect(claude.bytesTotal).toBe(2048)
+    expect(claude.blockedCount).toBe(1)
+    expect(claude.directCount).toBe(1)
+    expect(snap.totals).toEqual({ blocked: 1, direct: 2 })
+  })
+
+  it('aggregates recent connections by domain+agent+route+country and caps the buffer', () => {
+    const t = new NetworkTelemetry()
+    for (let i = 0; i < 3; i += 1) {
+      t.record({
+        agent: 'claude',
+        domain: 'API.Anthropic.com',
+        routeType: 'direct',
+        countryCode: 'us',
+        at: 10 + i
+      })
+    }
+    for (let i = 0; i < 60; i += 1) {
+      t.record({
+        agent: 'codex',
+        domain: `d${i}.example.com`,
+        routeType: 'direct',
+        countryCode: 'US',
+        at: 100 + i
+      })
+    }
+    const snap = t.snapshot(1000)
+    expect(snap.recentConnections.length).toBe(50)
+    expect(snap.recentConnections[0].domain).toBe('d59.example.com')
+    const fresh = new NetworkTelemetry()
+    fresh.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'direct',
+      countryCode: 'us',
+      at: 1
+    })
+    fresh.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'direct',
+      countryCode: 'US',
+      at: 2
+    })
+    expect(fresh.snapshot(3).recentConnections).toEqual([
+      {
+        domain: 'api.anthropic.com',
+        agent: 'claude',
+        routeType: 'direct',
+        countryCode: 'US',
+        count: 2,
+        lastSeenAt: 2
+      }
+    ])
+  })
+
+  it('computes health segments from connectivity and egress grade', () => {
+    const t = new NetworkTelemetry()
+    t.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'direct',
+      bytes: 100,
+      at: 5000
+    })
+    expect(t.snapshot(6000).agents.find((a) => a.agent === 'claude')!.healthSegments).toBe(1)
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    t.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'direct',
+      bytes: 100,
+      at: 5100
+    })
+    expect(t.snapshot(6000).agents.find((a) => a.agent === 'claude')!.healthSegments).toBe(10)
+    expect(
+      t.snapshot(6000 + 5 * 60 * 1000 + 1).agents.find((a) => a.agent === 'claude')!.healthSegments
+    ).toBe(0)
+  })
+})
+
+describe('NetworkMonitorService', () => {
+  it('uses transparent direct route when no proxy client is present', async () => {
+    const service = new NetworkMonitorService({
+      listProcessNames: async () => [],
+      detectProxyCandidates: async () => [],
+      fetchExitSignals: async () => null
+    })
+    const snap = await service.refresh()
+    expect(snap.proxyClientName).toBe('系统直连')
+    expect(snap.egress).toBeNull()
+  })
+
+  it('dedupes concurrent egress refreshes and maps provider domains', async () => {
+    let probes = 0
+    const service = new NetworkMonitorService({
+      listProcessNames: async () => ['FlClash'],
+      detectProxyCandidates: async () => [
+        { host: '127.0.0.1', port: 7890, protocol: 'socks5', source: 'scutil' }
+      ],
+      fetchExitSignals: async () => {
+        probes += 1
+        return { ip: '91.245.92.38', countryCode: 'US', org: 'Comcast' }
+      }
+    })
+    const [a, b] = await Promise.all([service.refreshEgress(), service.refreshEgress()])
+    expect(probes).toBe(1)
+    expect(a.egress?.grade).toBe('A')
+    expect(b.proxyClientName).toBe('FlClash')
+    service.recordTraffic({
+      agent: 'claude',
+      domain: providerTrafficDomain('claude'),
+      routeType: 'direct',
+      bytes: 512
+    })
+    expect(service.getSnapshot().recentConnections[0]).toMatchObject({
+      domain: 'api.anthropic.com',
+      countryCode: 'US'
+    })
+  })
+})

@@ -186,9 +186,9 @@ export const SHIELD_VM_ISOLATION_NOTICE = '极限隔离需要本机虚拟环境�
 
 export const DEFAULT_SHIELD_SETTINGS: ShieldSettings = {
   enabled: false,
-  isolationTier: 'seatbelt-standard',
-  killSwitchEnabled: true,
-  blockOnExitDrift: true,
+  isolationTier: 'off',
+  killSwitchEnabled: false,
+  blockOnExitDrift: false,
   scrubEnvironment: true,
   blockPersonalPrivacyPaths: true,
   nodes: [],

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
 import { TavroShieldPopover } from './TavroShieldPopover'
 import type { ShieldChipTone, ShieldEngineId } from './shield-panel-types'
 import { resolveShieldEngine } from './shield-panel-view-model'
@@ -36,9 +37,16 @@ export function TavroShieldChip({ agent }: TavroShieldChipProps): React.JSX.Elem
 
 function TavroShieldChipInner({ engine }: { engine: ShieldEngineId }): React.JSX.Element {
   const t = useTranslate()
-  const [open, setOpen] = useState(false)
-  const panel = useTavroShieldPanel(engine, open)
+  const setRightSidebarTab = useAppStore((state) => state.setRightSidebarTab)
+  const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
+  const [showQuickEntry, setShowQuickEntry] = useState(false)
+  const panel = useTavroShieldPanel(engine, showQuickEntry)
   const { chipTone } = panel
+  const openNetworkPanel = (): void => {
+    setRightSidebarTab('network')
+    setRightSidebarOpen(true)
+    setShowQuickEntry(false)
+  }
 
   const Icon =
     chipTone === 'blocked'
@@ -50,7 +58,7 @@ function TavroShieldChipInner({ engine }: { engine: ShieldEngineId }): React.JSX
           : Shield
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={showQuickEntry} onOpenChange={setShowQuickEntry}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -60,6 +68,7 @@ function TavroShieldChipInner({ engine }: { engine: ShieldEngineId }): React.JSX
           data-shield-tone={chipTone}
           data-shield-engine={engine}
           aria-label={t('components.native-chat.composer.shield.chipAria', 'Tavro Shield')}
+          onClick={openNetworkPanel}
           className={cn(
             'h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150',
             chipTone === 'protected' &&
@@ -84,6 +93,13 @@ function TavroShieldChipInner({ engine }: { engine: ShieldEngineId }): React.JSX
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" side="top" sideOffset={8} className="w-auto p-3 shadow-lg">
+        <button
+          type="button"
+          className="mb-2 text-xs font-medium text-foreground hover:underline"
+          onClick={openNetworkPanel}
+        >
+          {t('components.nativeChat.composer.shield.openNetworkPanel', '打开网络面板')}
+        </button>
         <TavroShieldPopover panel={panel} />
       </PopoverContent>
     </Popover>

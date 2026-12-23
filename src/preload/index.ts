@@ -107,6 +107,7 @@ import { tavroToolsApi } from './api/tavro-tools-bridge'
 import { nativeChatTranslationApi } from './api/native-chat-translation-bridge'
 import { codeServerApi } from './api/code-workbench/code-server-bridge'
 import { shieldApi } from './api/security/shield-bridge'
+import { networkMonitorApi } from './api/security/network-monitor-bridge'
 
 installBrowserFindListener()
 
@@ -234,7 +235,8 @@ const api = {
   mobile: mobileApi,
   agentStatus: agentStatusApi,
   speech: speechApi,
-  shield: shieldApi
+  shield: shieldApi,
+  networkMonitor: networkMonitorApi
 } satisfies PreloadApi
 
 if (process.contextIsolated) {

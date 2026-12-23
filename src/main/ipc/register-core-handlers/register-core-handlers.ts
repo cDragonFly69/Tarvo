@@ -47,6 +47,7 @@ import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
 import { registerDiagnosticsHandlers } from '../diagnostics'
 import { registerShieldHandlers } from '../shield'
+import { registerNetworkMonitorHandlers } from '../network-monitor'
 import { registerSkillsHandlers } from '../skills/skills'
 import { registerSkillDeleteIpcHandlers } from '../skill-delete/handlers'
 import { registerWorkspaceSpaceHandlers } from '../workspace-space/workspace-space'
@@ -203,6 +204,7 @@ export async function registerCoreHandlers(
     // Diagnostics and telemetry register independent channels and keep separate data paths.
     registerDiagnosticsHandlers()
     registerShieldHandlers(store.getProfileStorageDirectory())
+    registerNetworkMonitorHandlers()
     registerTerminalRenderDesyncEvidenceHandler()
     registerComputerUsePermissionHandlers()
     registerSettingsHandlers(store, agentAwakeService)

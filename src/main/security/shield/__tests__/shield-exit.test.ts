@@ -208,6 +208,8 @@ it('marks local mixed proxy online and all 4 health checks green in standard mod
     ...DEFAULT_SHIELD_SETTINGS,
     enabled: true,
     isolationTier: 'seatbelt-standard' as const,
+    killSwitchEnabled: true,
+    blockOnExitDrift: true,
     nodes: [
       {
         id: 'local-7890',

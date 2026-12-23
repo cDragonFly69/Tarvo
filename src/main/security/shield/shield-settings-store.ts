@@ -62,6 +62,14 @@ const shieldSettingsSchema = z.object({
   bindings: z.array(shieldAccountBindingSchema)
 })
 
+function migrateLegacyIsolationDefault(settings: ShieldSettings): ShieldSettings {
+  // Older builds enabled blocking isolation by default; observation mode starts quiet.
+  if (settings.isolationTier === 'seatbelt-standard') {
+    return { ...settings, isolationTier: 'off', killSwitchEnabled: false, blockOnExitDrift: false }
+  }
+  return settings
+}
+
 function cloneSettings(settings: ShieldSettings): ShieldSettings {
   return {
     ...settings,
@@ -106,7 +114,7 @@ export class ShieldSettingsStore {
       const raw = await readFile(this.settingsPath, 'utf8')
       const parsed = shieldSettingsSchema.safeParse(JSON.parse(raw))
       if (parsed.success) {
-        this.settings = parsed.data
+        this.settings = migrateLegacyIsolationDefault(parsed.data)
         return this.settings
       }
     } catch {
