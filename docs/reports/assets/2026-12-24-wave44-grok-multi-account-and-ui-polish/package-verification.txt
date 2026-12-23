@@ -1,0 +1,10 @@
+version 1.4.224-local.1798047516104.01066daee693
+arch-tavro dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro: Mach-O 64-bit executable arm64
+arch-rust dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
+codesign-verify 0
+Identifier=com.stablyai.tavro
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+a2505e9b7834a02a8babc87a678cb5aa281cf1599845a97192eb574cdd2eed8c  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

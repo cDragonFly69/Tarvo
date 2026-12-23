@@ -1,0 +1,18 @@
+14:[32m✓[0m No type errors[2m in 5,287 files [0m[2m[[1m258.54ms[0m[2m][0m[0m
+2188:[build:mac] local update version 1.4.224-local.1798047516104.01066daee693
+2199:[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+2326:[mac-sign] batched signing completed in 7185ms
+2332:BUILD_MAC_EXIT:0
+--- tail ---
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app: replacing existing signature
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  [34m•[39m executing custom sign  [34mfile[39m=dist/mac-arm64/Tavro.app [34mplatform[39m=darwin [34mtype[39m=development [34midentityName[39m=Apple Development: 8615085084938 (AMS33SRKPH) [34midentityHash[39m=A77F94A409470DB39D17639678DDAC3DB1BE6FDE [34mprovisioningProfile[39m=none
+[mac-sign] batched signing completed in 7185ms
+  [34m•[39m skipped macOS notarization  [34mreason[39m=`notarize` options were set explicitly `false`
+  [34m•[39m building        [34mtarget[39m=macOS zip [34march[39m=arm64 [34mfile[39m=dist/Tavro-1.4.224-local.1798047516104.01066daee693-arm64-mac.zip
+  [34m•[39m building        [34mtarget[39m=DMG [34march[39m=arm64 [34mfile[39m=dist/Tavro-macos-arm64.dmg
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-macos-arm64.dmg.blockmap
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-1.4.224-local.1798047516104.01066daee693-arm64-mac.zip.blockmap
+BUILD_MAC_EXIT:0

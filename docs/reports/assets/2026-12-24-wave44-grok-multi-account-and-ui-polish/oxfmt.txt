@@ -1,0 +1,6 @@
+(node:24314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 4ms on 67 files using 14 threads.
