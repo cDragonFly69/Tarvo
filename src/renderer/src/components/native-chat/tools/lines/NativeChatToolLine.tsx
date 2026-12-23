@@ -167,9 +167,11 @@ export function NativeChatToolLine({
     [block, result]
   )
   const isCall = isToolCallBlock(block)
-  const defaultExpanded = Boolean(
-    view && (view.failed || (isGemini && isCall && view.label?.command === true))
-  )
+  // Antigravity command rows stay one line (preview + status) until the reader opens them.
+  // The initial value stays stable across streaming updates, so a manual toggle is not reset.
+  // Other tools still open on failure. A command's exit badge stays on the row itself.
+  const antigravityCommand = Boolean(isGemini && isCall && view?.label?.command === true)
+  const defaultExpanded = Boolean(view?.failed && !antigravityCommand)
   const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
     disclosureKey,
     defaultExpanded

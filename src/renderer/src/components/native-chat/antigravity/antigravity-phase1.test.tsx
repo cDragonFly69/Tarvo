@@ -167,7 +167,7 @@ describe('Antigravity phase-1 UI and antigravity-cli mapping', () => {
     expect(commandCard).not.toBeNull()
     expect(
       commandCard?.querySelector('[data-native-chat-tool-line]')?.getAttribute('aria-expanded')
-    ).toBe('true')
+    ).toBe('false')
     expect(commandCard?.textContent).toContain('exit 0')
     run.unmount()
   })
