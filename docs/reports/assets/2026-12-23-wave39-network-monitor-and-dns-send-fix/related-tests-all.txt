@@ -1,0 +1,687 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.test.tsx (18 tests) 749ms
+   ✓ TavroShieldChip & TavroShieldPopover (18)
+     ✓ refreshes vmRuntime on popover open, focus, visibilitychange, and cleans up polling on unmount 568ms
+ ✓ |node| src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx (5 tests) 100ms
+ ✓ |node-shared| src/main/network/managed/capture-proxy-auth.test.ts (2 tests) 5ms
+ ✓ |node-shared| src/main/network/managed/capture-proxy-environment.test.ts (5 tests) 4ms
+ ✓ |node-shared| src/main/network/managed/capture-route.test.ts (8 tests) 8ms
+ ✓ |node-shared| src/main/network/managed/connection-process-owner.test.ts (4 tests) 3ms
+ ✓ |node-shared| src/main/network/managed/network-capture.test.ts (8 tests) 105ms
+ ✓ |node-shared| src/main/network/managed/network-policy-lan-proxy.test.ts (5 tests) 6ms
+ ✓ |node-shared| src/main/network/managed/network-protection.test.ts (6 tests) 16ms
+ ✓ |node-shared| src/main/network/managed/network-request-observer.test.ts (3 tests) 3ms
+ ✓ |node-shared| src/main/network/managed/proxy-probe-service.test.ts (3 tests) 11ms
+ ✓ |node-shared| src/main/network/managed/system-network.test.ts (1 test) 6ms
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor-egress-probe.test.ts (3 tests) 6ms
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor-proxy.e2e.test.ts (5 tests) 30ms
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor.test.ts (10 tests) 4ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-auto-detect.test.ts (8 tests) 9ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-environment-scrubber.test.ts (3 tests) 2ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-exit.test.ts (12 tests) 259ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-settings-store.test.ts (8 tests) 399ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-app-launch.test.ts (5 tests) 11ms
+stderr | src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts > bootstrapShieldVm single-flight > runs one docker build for concurrent callers and clears after failure for retry
+[shield] vm image rebuild failed after 0ms: Shield VM command timeout
+
+stderr | src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts > bootstrapShieldVm single-flight > runs one docker build for concurrent callers and clears after failure for retry
+[shield] vm image rebuild failed after 0ms: Shield VM command timeout
+
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts (7 tests) 10ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-bridge-proxy.test.ts (5 tests) 1131ms
+   ✓ injects Basic on CONNECT and keeps bytes that follow the head in the same packet 354ms
+   ✓ tears down a channel when the client aborts or the upstream listener is gone 411ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-egress-probe.test.ts (5 tests) 2ms
+ ❯ |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx (5 tests | 5 failed) 5052ms
+   ❯ full isolation setup recovery (5)
+     × restores 350ms polling for an active run found on reopen and exits loading on a non-active frame 1024ms
+     × drops late progress from the previous failed run after retry so it cannot flash back 1004ms
+     × does not start a second concurrent setup when launch is clicked repeatedly 1005ms
+     × maps raw IPC error text to plain-language copy when setup throws 1007ms
+     × stops the 3.5s runtime poll while document is hidden and resumes once visible again 1011ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-health-egress.test.ts (5 tests) 17ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-identity.test.ts (1 test) 6ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-launch.test.ts (8 tests) 16ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-net-sidecar.test.ts (4 tests) 81ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts (2 tests) 91ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-probe-listener.test.ts (3 tests) 7ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-proxy.test.ts (5 tests) 411ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts (12 tests) 2018ms
+   ✓ rejects a hung CLI and leaves no executable backend 2009ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-egress-tun-wait.test.ts (2 tests) 8559ms
+   ✓ waits for tun0 to appear instead of failing the first probe 393ms
+   ✓ fails closed after the bounded wait when tun0 never appears 8164ms
+stderr | src/renderer/src/components/native-chat/composer/shield/shield-vm-setup-progress.test.ts > shield vm setup progress state machine > maps a setup failure to a plain-language message without raw IPC text
+[TavroShield] Error: Error invoking remote method shield:setupVmIsolation: EPERM not permitted
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/native-chat/composer/shield/shield-vm-setup-progress.test.ts:96:7
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3922:64
+
+ ✓ |node-shared| src/renderer/src/components/native-chat/composer/shield/shield-vm-setup-progress.test.ts (5 tests) 4ms
+ ❯ |node-shared| src/main/security/shield/__tests__/shield.test.ts (10 tests | 6 failed) 9103ms
+   ❯ Seatbelt (7)
+     × enforces the policy inside a supervised provider and its descendants 9040ms
+     × denies protected reads and writes inside a writable workspace 14ms
+     × permits only designated IPC sockets, refusing system DNS even when listed 10ms
+     × blocks direct TCP and UDP after proxy removal but permits only the pinned listener 8ms
+     × blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable 10ms
+     ✓ uses async fs.promises.realpath without any main-thread synchronous fs calls 0ms
+     × allows reading/writing account isolated shield-profiles dir while denying Desktop, .zsh_history, and .ssh 11ms
+   ✓ fails closed in under 100ms for a closed proxy 1ms
+   ✓ requires trust for a country or ASN change 0ms
+   ✓ isolates concurrent account CONNECT tunnels through distinct SOCKS5 upstreams 7ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > enforces the policy inside a supervised provider and its descendants
+AssertionError: expected '' to match /Operation not permitted|EPERM/
+
+- Expected:
+/Operation not permitted|EPERM/
+
++ Received:
+""
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:65:38
+     63|           )
+     64|           await child.exitPromise
+     65|           expect(child.stderrTail()).toMatch(/Operation not permitted|…
+       |                                      ^
+     66|           expect(child.exitStatus?.code).not.toBe(0)
+     67|         }
+ ❯ src/main/security/shield/__tests__/shield.test.ts:57:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > denies protected reads and writes inside a writable workspace
+AssertionError: expected '' to be 'ok\n' // Object.is equality
+
+- Expected
++ Received
+
+- ok
+-
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:95:62
+     93|           encoding: 'utf8'
+     94|         })
+     95|       expect(run('echo ok > allowed && cat allowed').stdout).toBe('ok\…
+       |                                                              ^
+     96|       writeFileSync(join(root, '.git-credentials'), 'private')
+     97|       for (const command of [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > permits only designated IPC sockets, refusing system DNS even when listed
+AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
+: expected 71 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 71
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:145:44
+    143|         )
+    144|       const result = run(allowed)
+    145|       expect(result.status, result.stderr).toBe(0)
+       |                                            ^
+    146|       for (const path of [other, alias, dns, '/private/var/run/mDNSRes…
+    147|         const attempt = run(path)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks direct TCP and UDP after proxy removal but permits only the pinned listener
+AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
+: expected 71 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 71
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:182:42
+    180|         `require('net').connect(${port},'127.0.0.1').on('connect',()=>…
+    181|       )
+    182|       expect(local.status, local.stderr).toBe(0)
+       |                                          ^
+    183|       for (const script of [
+    184|         "require('net').connect(443,'192.0.2.1')",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable
+AssertionError: expected '' to be 'ok\n' // Object.is equality
+
+- Expected
++ Received
+
+- ok
+-
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:218:64
+    216|
+    217|       // Explicit workspace inside Desktop is readable & writable.
+    218|       expect(run('echo ok > work.txt && cat work.txt').stdout).toBe('o…
+       |                                                                ^
+    219|
+    220|       // Personal privacy paths outside workspace & ~/.ssh are denied.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > allows reading/writing account isolated shield-profiles dir while denying Desktop, .zsh_history, and .ssh
+AssertionError: expected '' to be 'auth-ok\n' // Object.is equality
+
+- Expected
++ Received
+
+- auth-ok
+-
+
+ ❯ src/main/security/shield/__tests__/shield.test.ts:261:71
+    259|         })
+    260|
+    261|       expect(run('echo auth-ok > auth.json && cat auth.json').stdout).…
+       |                                                                       ^
+    262|       for (const cmd of [
+    263|         `cat ${JSON.stringify(join(fakeHome, 'Desktop', 'secret.txt'))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > restores 350ms polling for an active run found on reopen and exits loading on a non-active frame
+TestingLibraryElementError: Unable to find an element by: [data-testid="shield-vm-setup-progress"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:141:18
+    139|     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    140|
+    141|     await screen.findByTestId('shield-vm-setup-progress')
+       |                  ^
+    142|     await waitFor(() =>
+    143|       expect(screen.getByTestId('shield-vm-setup-progress').textConten…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > drops late progress from the previous failed run after retry so it cannot flash back
+TestingLibraryElementError: Unable to find an element by: [data-testid="shield-launch-vm-btn"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:189:34
+    187|     render(<TavroShieldChip agent="claude" />)
+    188|     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    189|     fireEvent.click(await screen.findByTestId('shield-launch-vm-btn'))
+       |                                  ^
+    190|     await screen.findByTestId('shield-vm-setup-progress')
+    191|     act(() => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > does not start a second concurrent setup when launch is clicked repeatedly
+TestingLibraryElementError: Unable to find an element by: [data-testid="shield-launch-vm-btn"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:224:36
+    222|     render(<TavroShieldChip agent="claude" />)
+    223|     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    224|     const launchBtn = await screen.findByTestId('shield-launch-vm-btn')
+       |                                    ^
+    225|     fireEvent.click(launchBtn)
+    226|     fireEvent.click(launchBtn)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > maps raw IPC error text to plain-language copy when setup throws
+TestingLibraryElementError: Unable to find an element by: [data-testid="shield-launch-vm-btn"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Tavro Shield"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+      [33mdata-shield-engine[39m=[32m"claude"[39m
+      [33mdata-shield-tone[39m=[32m"protected"[39m
+      [33mdata-size[39m=[32m"xs"[39m
+      [33mdata-slot[39m=[32m"button"[39m
+      [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+      [33mdata-variant[39m=[32m"ghost-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 12 2 2 4-4"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span>[39m
+          [0mProtected[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:247:34
+    245|     render(<TavroShieldChip agent="claude" />)
+    246|     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    247|     fireEvent.click(await screen.findByTestId('shield-launch-vm-btn'))
+       |                                  ^
+    248|
+    249|     const error = await screen.findByTestId('shield-vm-setup-error')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > stops the 3.5s runtime poll while document is hidden and resumes once visible again
+AssertionError: expected "vi.fn()" to be called at least once
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Tavro Shield"[39m
+        [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center cursor-pointer whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 dark:hover:bg-accent/50 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3 h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150 text-status-success hover:bg-status-success-background hover:text-status-success"[39m
+        [33mdata-shield-engine[39m=[32m"claude"[39m
+        [33mdata-shield-tone[39m=[32m"protected"[39m
+        [33mdata-size[39m=[32m"xs"[39m
+        [33mdata-slot[39m=[32m"button"[39m
+        [33mdata-testid[39m=[32m"tavro-shield-chip"[39m
+        [33mdata-variant[39m=[32m"ghost-muted"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"relative inline-flex items-center gap-1"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-shield-check size-3.5 shrink-0"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m9 12 2 2 4-4"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span>[39m
+            [0mProtected[0m
+          [36m</span>[39m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m...
+ ❯ src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:264:58
+    262|     render(<TavroShieldChip agent="claude" />)
+    263|     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    264|     await waitFor(() => expect(api.probeShieldVmRuntime).toHaveBeenCal…
+       |                                                          ^
+    265|
+    266|     Object.defineProperty(document, 'visibilityState', { configurable:…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm-store/v11/links/@testing-library/dom/10.4.1/02c3a37fad86adb3b8e263072146ec7fd3a52cc47a458a1e802a0c13c01b77a0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed | 33 passed (35)
+      Tests  11 failed | 190 passed (201)
+   Start at  15:21:28
+   Duration  23.34s (tests 67%, transform 24%, import 8%, environment 1%)
+
+EXIT=1

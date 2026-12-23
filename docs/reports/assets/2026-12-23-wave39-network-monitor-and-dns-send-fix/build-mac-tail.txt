@@ -1,0 +1,22 @@
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: replacing existing signature
+(node:42224) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-iJFP8x/Tavro Agents: replacing existing signature
+[macos-executable-uuid] Tavro Agents cpu 16777228: A46022D7-8AFC-36E5-83BE-0E29CC1736D4 -> 57694595-F6A7-8465-B30D-0B5FC4452625
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app: replacing existing signature
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  • executing custom sign  file=dist/mac-arm64/Tavro.app platform=darwin type=development identityName=Apple Development: 8615085084938 (AMS33SRKPH) identityHash=A77F94A409470DB39D17639678DDAC3DB1BE6FDE provisioningProfile=none
+[mac-sign] batched signing completed in 9757ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`
+  • building        target=macOS zip arch=arm64 file=dist/Tavro-1.4.219-local.1798010325695.21e6b6e3a66b-arm64-mac.zip
+  • building        target=DMG arch=arm64 file=dist/Tavro-macos-arm64.dmg
+  • building block map  blockMapFile=dist/Tavro-macos-arm64.dmg.blockmap
+  • building block map  blockMapFile=dist/Tavro-1.4.219-local.1798010325695.21e6b6e3a66b-arm64-mac.zip.blockmap
+BUILD_EXIT=0

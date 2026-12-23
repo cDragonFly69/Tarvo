@@ -1,0 +1,4 @@
+$ pnpm exec oxlint --deny-warnings <changed ts/tsx files>
+Found 0 warnings and 0 errors.
+Finished in 31ms on 45 files with 172 rules using 14 threads.
+EXIT=0

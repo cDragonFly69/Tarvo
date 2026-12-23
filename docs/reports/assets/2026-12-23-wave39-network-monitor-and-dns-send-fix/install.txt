@@ -1,0 +1,16 @@
+--- installed app
+1.4.219-local.1798010325695.21e6b6e3a66b
+arm64
+da303f0bca2f748e024f364e24aad203f2a50c39a66c9cc3144a7ef87a55e595  /Applications/Tavro.app/Contents/Resources/app.asar
+codesign_exit=0
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+--- previous app backup
+1.4.217-local.1797958472860.7b55b71fe77e
+--- live process check (no kill/restart performed)
+1636
+13828
+57409
+helper_pids_above

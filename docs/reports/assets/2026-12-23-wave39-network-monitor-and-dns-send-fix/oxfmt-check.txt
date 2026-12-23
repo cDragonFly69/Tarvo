@@ -1,0 +1,6 @@
+$ pnpm exec oxfmt --check <changed ts/tsx files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 9ms on 45 files using 14 threads.
+EXIT=0
