@@ -13471,7 +13471,7 @@
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
           "f6e5d4c3b2": "显示来自 Grok CLI 登录的每周额度使用量(会话文件 ~/.grok/auth.json)",
-          "0d8e77bc40": "Grok CLI 文档",
+          "0d8e77bc40": "Grok 命令行文档",
           "ad47a33f72": "正在加载…",
           "b2c3d4e5f6": "已登录",
           "e5f6a7b8c9": "未登录 Grok CLI",
@@ -26663,6 +26663,46 @@
       "claudeWslLanesNotReset": "暂时还不能从这里重置 WSL 的 Claude 账户。",
       "codexSystemDefaultIncludingWsl": "使用你当前 {{value0}} 的 Codex 登录（包括 WSL）。",
       "systemDefaultIncludingWsl": "{{value0}} · 包括 WSL"
+    }
+  },
+  "grokAccounts": {
+    "section": {
+      "description": "可以登录多个 Grok 账号，随时切换。每个账号的登录单独存放，并记住当前正在使用的是哪一个。"
+    },
+    "addAccount": "添加账号",
+    "empty": "还没有 Grok 账号。点「添加账号」，登录第一个。",
+    "usage": {
+      "description": "这里的每周额度，和命令行用量页看到的是同一个数字。"
+    },
+    "row": {
+      "inUse": "使用中",
+      "current": "使用中",
+      "use": "使用",
+      "needsSignIn": "需要重新登录",
+      "expired": "已过期",
+      "resets": "{{when}} 后重置",
+      "rename": "重命名",
+      "remove": "移除"
+    },
+    "systemDefault": {
+      "name": "本机已登录的 Grok 账号",
+      "unknown": "已在终端登录"
+    },
+    "remove": {
+      "title": "要移除这个 Grok 账号吗？",
+      "description": "只会删除这个账号自己的 Grok 登录文件夹。其他 Grok 账号，以及你电脑上原来的登录，都不会动。",
+      "cancel": "取消",
+      "confirm": "移除"
+    },
+    "login": {
+      "waiting": "正在等你在浏览器里完成登录…",
+      "instructions": "浏览器会打开 Grok 登录页。在那里登录完成后回到这里，账号会自己出现。",
+      "openLink": "打开登录页",
+      "cancel": "取消登录"
+    },
+    "cliMissing": {
+      "title": "尚未安装 Grok 命令行工具",
+      "body": "添加账号需要先安装 Grok 命令行工具。把下面这条命令粘贴到终端里执行一次，然后再点「添加账号」。"
     }
   },
   "osDocumentOpen": {

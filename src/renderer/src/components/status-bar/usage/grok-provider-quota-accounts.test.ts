@@ -53,4 +53,9 @@ describe('buildGrokAccountEntries', () => {
     expect(entries[1]?.rateLimits).toBe(reading)
     expect(entries[0]?.rateLimits.status).toBe('idle')
   })
+
+  it('uses the translated name for this computer’s login', () => {
+    const entries = buildGrokAccountEntries(reading, null, placeholder, '本机已登录的 Grok 账号')
+    expect(entries[0]?.label).toBe('本机已登录的 Grok 账号')
+  })
 })

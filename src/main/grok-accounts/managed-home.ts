@@ -1,17 +1,5 @@
-import {
-  chmodSync,
-  closeSync,
-  lstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  rmSync,
-  writeSync
-} from 'node:fs'
-import { randomUUID } from 'node:crypto'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { chmodSync, lstatSync, mkdirSync, realpathSync, rmSync, unlinkSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { resolveGrokHomeDir } from '../../shared/agent-hook-listener/providers/grok/grok-session-paths'
@@ -19,9 +7,14 @@ import {
   GROK_ACCOUNTS_DIR_NAME,
   GROK_ACCOUNT_ID_PATTERN
 } from '../../shared/agent-accounts/grok/grok-managed-accounts'
+import {
+  UntrustedGrokAccountPathError,
+  assertSafeGrokAuthFile,
+  readRegularFileTextNoFollow,
+  writeFileAtomicallyOwnerOnly
+} from './grok-credential-file'
 
-/** Thrown when a saved account path could be redirected or replaced by a link. */
-export class UntrustedGrokAccountPathError extends Error {}
+export { UntrustedGrokAccountPathError, writeFileAtomicallyOwnerOnly } from './grok-credential-file'
 
 const AUTH_FILE = 'auth.json'
 const MARKER_FILE = '.tavro-managed-grok-account'
@@ -30,6 +23,11 @@ function assertAccountId(accountId: string): void {
   if (!GROK_ACCOUNT_ID_PATTERN.test(accountId)) {
     throw new Error('Invalid Grok account id')
   }
+}
+
+function userDataAnchor(userDataPath?: string): string {
+  const userData = userDataPath ?? getAppEnvironment().getPath('userData')
+  return realpathSync(userData)
 }
 
 /** Root for Tavro-managed Grok account homes. Never created from a symlinked component. */
@@ -60,23 +58,48 @@ function isPathWithin(root: string, candidate: string): boolean {
   return rel.length > 0 && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)
 }
 
-/** Walks from `candidate` up to `stop`, refusing any symlinked component in between. */
-function assertNoLinkComponent(stop: string, candidate: string): void {
-  const stopResolved = resolve(stop)
-  let cursor = resolve(candidate)
-  while (cursor !== stopResolved && cursor !== dirname(cursor)) {
-    try {
-      const stat = lstatSync(cursor)
-      if (stat.isSymbolicLink()) {
-        throw new UntrustedGrokAccountPathError('Grok account path is a symbolic link')
-      }
-    } catch (error) {
-      if (!isDefinitiveAbsence(error)) {
-        throw error
-      }
-    }
-    cursor = dirname(cursor)
+/** One real directory directly inside an already-canonical parent. Symlinks are refused. */
+function ensureRealChildDir(parentCanonical: string, name: string, create: boolean): string {
+  if (
+    name.length === 0 ||
+    name === '.' ||
+    name === '..' ||
+    name.includes('/') ||
+    name.includes('\\')
+  ) {
+    throw new UntrustedGrokAccountPathError('Grok account path is not a real directory')
   }
+  const next = join(parentCanonical, name)
+  let stat: ReturnType<typeof lstatSync> | null = null
+  try {
+    stat = lstatSync(next)
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
+  if (!stat) {
+    if (!create) {
+      const missing = new Error('ENOENT') as NodeJS.ErrnoException
+      missing.code = 'ENOENT'
+      throw missing
+    }
+    mkdirSync(next, { mode: 0o700 })
+    stat = lstatSync(next)
+  }
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new UntrustedGrokAccountPathError('Grok account path is a symbolic link')
+  }
+  const resolved = realpathSync(next)
+  if (resolved !== next) {
+    throw new UntrustedGrokAccountPathError('Grok account path is a symbolic link')
+  }
+  chmodSync(next, 0o700)
+  return resolved
+}
+
+function canonicalManagedRoot(userDataPath: string | undefined, create: boolean): string {
+  return ensureRealChildDir(userDataAnchor(userDataPath), GROK_ACCOUNTS_DIR_NAME, create)
 }
 
 /**
@@ -88,39 +111,14 @@ export function assertOwnedGrokAccountHome(
   options: { userDataPath?: string; create?: boolean } = {}
 ): string {
   assertAccountId(accountId)
-  const root = grokAccountsRoot(options.userDataPath)
-  const home = grokAccountHomePath(accountId, options.userDataPath)
-
-  if (options.create) {
-    mkdirSync(root, { recursive: true, mode: 0o700 })
-    // Walk the same spelling the caller used: /var vs /private/var on macOS would otherwise misread.
-    assertNoLinkComponent(root, home)
-    mkdirSync(home, { recursive: true, mode: 0o700 })
-  }
-
-  let canonicalRoot: string
-  let canonicalHome: string
-  try {
-    canonicalRoot = realpathSync(root)
-    canonicalHome = realpathSync(home)
-  } catch (error) {
-    if (isDefinitiveAbsence(error)) {
-      throw error
-    }
-    throw new UntrustedGrokAccountPathError('Grok account home is unreadable')
-  }
-  if (!isPathWithin(canonicalRoot, canonicalHome)) {
+  const create = options.create === true
+  const root = canonicalManagedRoot(options.userDataPath, create)
+  const accountDir = ensureRealChildDir(root, accountId, create)
+  const home = ensureRealChildDir(accountDir, 'grok', create)
+  if (!isPathWithin(root, home)) {
     throw new UntrustedGrokAccountPathError('Grok account home is outside Tavro storage')
   }
-  if (canonicalHome !== resolve(home) && canonicalHome !== home) {
-    // A link in the tree resolves elsewhere even when still under the root.
-    assertNoLinkComponent(canonicalRoot, canonicalHome)
-  }
-  const homeStat = lstatSync(home)
-  if (!homeStat.isDirectory() || homeStat.isSymbolicLink()) {
-    throw new UntrustedGrokAccountPathError('Grok account home is not a real directory')
-  }
-  if (options.create) {
+  if (create) {
     writeMarker(home, accountId)
   } else {
     const marker = readMarker(home)
@@ -128,7 +126,16 @@ export function assertOwnedGrokAccountHome(
       throw new UntrustedGrokAccountPathError('Grok account home belongs to another account')
     }
   }
-  return canonicalHome
+  assertSafeGrokAuthFile(home)
+  return home
+}
+
+/** The directory `grok login` is about to use must already be a real folder, not a link. */
+export function assertRealGrokLoginHome(home: string): void {
+  const stat = lstatSync(home)
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new UntrustedGrokAccountPathError('Grok account home is not a real directory')
+  }
 }
 
 function writeMarker(home: string, accountId: string): void {
@@ -144,61 +151,13 @@ function writeMarker(home: string, accountId: string): void {
 
 function readMarker(home: string): string | null {
   try {
-    const stat = lstatSync(join(home, MARKER_FILE))
-    if (!stat.isFile() || stat.isSymbolicLink()) {
-      throw new UntrustedGrokAccountPathError('Grok account marker is not a regular file')
-    }
-    return readFileSync(join(home, MARKER_FILE), 'utf-8').trim()
+    return readRegularFileTextNoFollow(join(home, MARKER_FILE))?.trim() ?? null
   } catch (error) {
+    if (error instanceof UntrustedGrokAccountPathError) {
+      throw error
+    }
     if (isDefinitiveAbsence(error)) {
       return null
-    }
-    throw error
-  }
-}
-
-/** Throws unless the existing file is a regular file (not a link) inside its account home. */
-export function assertSafeGrokAuthFile(home: string): void {
-  try {
-    const stat = lstatSync(join(home, AUTH_FILE))
-    if (stat.isSymbolicLink() || !stat.isFile()) {
-      throw new UntrustedGrokAccountPathError('Grok auth file is not a regular file')
-    }
-  } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
-      throw error
-    }
-  }
-}
-
-/** Write a credential file with 0600 and an atomic rename; links are refused first. */
-export function writeFileAtomicallyOwnerOnly(targetPath: string, contents: string): void {
-  try {
-    const stat = lstatSync(targetPath)
-    if (stat.isSymbolicLink() || !stat.isFile()) {
-      throw new UntrustedGrokAccountPathError('Grok credential path is not a regular file')
-    }
-  } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
-      throw error
-    }
-  }
-  const tmpPath = `${targetPath}.${process.pid}.${randomUUID()}.tmp`
-  try {
-    const fd = openSync(tmpPath, 'w', 0o600)
-    try {
-      writeSync(fd, contents)
-    } finally {
-      closeSync(fd)
-    }
-    chmodSync(tmpPath, 0o600)
-    renameSync(tmpPath, targetPath)
-    chmodSync(targetPath, 0o600)
-  } catch (error) {
-    try {
-      rmSync(tmpPath, { force: true })
-    } catch {
-      /* best effort cleanup */
     }
     throw error
   }
@@ -206,24 +165,78 @@ export function writeFileAtomicallyOwnerOnly(targetPath: string, contents: strin
 
 /** Read a credential file only if it is a regular file inside an owned home. */
 export function readAuthFileText(home: string): string | null {
+  assertRealGrokLoginHome(home)
   assertSafeGrokAuthFile(home)
+  return readRegularFileTextNoFollow(join(home, AUTH_FILE))
+}
+
+function refuseIfTouchesHostGrok(targetDir: string, env: NodeJS.ProcessEnv = process.env): void {
+  let hostHome: string
   try {
-    return readFileSync(join(home, AUTH_FILE), 'utf-8')
+    hostHome = realpathSync(systemGrokHomePath(env))
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
-      return null
+      return
     }
     throw error
   }
+  if (
+    targetDir === hostHome ||
+    isPathWithin(targetDir, hostHome) ||
+    isPathWithin(hostHome, targetDir)
+  ) {
+    throw new UntrustedGrokAccountPathError('Refusing to change the computer Grok login')
+  }
 }
 
-/** Removes one account's home and marker. Never touches the system ~/.grok. */
+/**
+ * Removes one account's home. A symlinked name is unlinked and never followed.
+ * The host ~/.grok directory is never deleted.
+ */
 export function removeGrokAccountHome(accountId: string, userDataPath?: string): void {
-  const home = assertOwnedGrokAccountHome(accountId, { userDataPath })
-  const canonicalRoot = realpathSync(grokAccountsRoot(userDataPath))
-  const accountDir = dirname(home)
-  if (!isPathWithin(canonicalRoot, accountDir)) {
+  assertAccountId(accountId)
+  const root = canonicalManagedRoot(userDataPath, false)
+  const accountDir = join(root, accountId)
+  let stat: ReturnType<typeof lstatSync>
+  try {
+    stat = lstatSync(accountDir)
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return
+    }
+    throw error
+  }
+  if (stat.isSymbolicLink()) {
+    unlinkSync(accountDir)
+    return
+  }
+  if (!stat.isDirectory()) {
+    throw new UntrustedGrokAccountPathError('Grok account folder is not a real directory')
+  }
+  const canonical = realpathSync(accountDir)
+  if (canonical !== accountDir || !isPathWithin(root, canonical)) {
     throw new UntrustedGrokAccountPathError('Grok account folder is outside Tavro storage')
   }
-  rmSync(accountDir, { recursive: true, force: true })
+  refuseIfTouchesHostGrok(canonical)
+  const homeLink = join(canonical, 'grok')
+  try {
+    if (lstatSync(homeLink).isSymbolicLink()) {
+      unlinkSync(homeLink)
+    }
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
+  const authLink = join(homeLink, AUTH_FILE)
+  try {
+    if (lstatSync(authLink).isSymbolicLink()) {
+      unlinkSync(authLink)
+    }
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
+  rmSync(canonical, { recursive: true, force: true })
 }

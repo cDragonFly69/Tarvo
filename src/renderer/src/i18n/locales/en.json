@@ -27318,6 +27318,46 @@
       "unsupportedHost": "Update Tavro on {{host}} to change this setting there."
     }
   },
+  "grokAccounts": {
+    "section": {
+      "description": "Sign in to one or more Grok accounts and switch between them any time. Tavro keeps each sign-in in its own folder and remembers which one is in use."
+    },
+    "addAccount": "Add account",
+    "empty": "No Grok accounts yet. Press Add account to sign in to your first one.",
+    "usage": {
+      "description": "Same weekly credit figure the grok /usage screen shows."
+    },
+    "row": {
+      "inUse": "In use",
+      "current": "In use",
+      "use": "Use",
+      "needsSignIn": "Sign in again",
+      "expired": "Expired",
+      "resets": "Resets {{when}}",
+      "rename": "Rename",
+      "remove": "Remove"
+    },
+    "systemDefault": {
+      "name": "This computer’s Grok login",
+      "unknown": "Signed in from the terminal"
+    },
+    "remove": {
+      "title": "Remove Grok account?",
+      "description": "Tavro deletes this account's own Grok sign-in folder. Your other Grok sign-ins and the login in your home folder are not touched.",
+      "cancel": "Cancel",
+      "confirm": "Remove"
+    },
+    "login": {
+      "waiting": "Waiting for you to finish signing in…",
+      "instructions": "Your browser should open to the Grok sign-in page. Finish signing in there, then come back here — the account appears on its own.",
+      "openLink": "Open sign-in page",
+      "cancel": "Cancel sign-in"
+    },
+    "cliMissing": {
+      "title": "Grok tool is not installed yet",
+      "body": "Tavro needs the Grok command-line tool to sign you in. Install it once by pasting this command in a terminal, then press Add account again:"
+    }
+  },
   "fileSearch": {
     "failed": "Search failed. Try again.",
     "filters": {

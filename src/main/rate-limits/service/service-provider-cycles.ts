@@ -159,12 +159,14 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
       return
     }
     const previousState = this.state
+    const grokScope = this.captureGrokReadingScope()
     const grokAuthReadResult = this.readActiveGrokAuthSession()
     this.grokAuthConfigured = grokAuthReadResult.status === 'ok'
+    const previousForAccount = this.grokBoundKey === grokScope.key ? previousState.grok : null
 
     this.updateState({
       ...previousState,
-      grok: this.withFetchingStatus(previousState.grok, 'grok')
+      grok: this.withFetchingStatus(previousForAccount, 'grok')
     })
 
     const grok = await fetchGrokRateLimits({
@@ -179,14 +181,18 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
       status: 'error'
     }))
 
-    if (signal.aborted) {
+    if (signal.aborted || !this.grokReadingStillCurrent(grokScope)) {
       return
     }
 
     this.trackActiveFailureStreak('grok', grok)
+    const applied = this.applyCurrentGrokReading(grok, previousForAccount, grokScope)
+    if (!applied) {
+      return
+    }
     this.updateState({
       ...this.state,
-      grok: this.applyStalePolicy(grok, previousState.grok)
+      grok: applied
     })
   }
 }

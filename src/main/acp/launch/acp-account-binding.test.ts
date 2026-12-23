@@ -78,12 +78,23 @@ describe('grokAccountBinding', () => {
     }
   })
 
-  it('lets an explicit launch-env GROK_HOME win over the managed account', async () => {
+  it('keeps the managed account when launch env also sets GROK_HOME', async () => {
     const managed = scratch()
     const explicit = scratch()
     setActiveGrokAuthHome(managed)
     const binding = grokAccountBinding()
     const home = await binding.resolve({ launchEnv: { GROK_HOME: explicit }, stateDirectory: 'x' })
+    expect(legacy(home).path).toBe(managed)
+    expect(binding.environment(legacy(home), {}).GROK_HOME).toBe(managed)
+  })
+
+  it('uses an explicit launch-env GROK_HOME only while System default is active', async () => {
+    const explicit = scratch()
+    setActiveGrokAuthHome(null)
+    const home = await grokAccountBinding().resolve({
+      launchEnv: { GROK_HOME: explicit },
+      stateDirectory: 'x'
+    })
     expect(legacy(home).path).toBe(explicit)
   })
 })

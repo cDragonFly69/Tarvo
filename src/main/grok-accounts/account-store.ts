@@ -270,7 +270,16 @@ export class GrokAccountStoreState {
     const account = this.store
       .getSettings()
       .grokManagedAccounts.find((entry) => entry.id === activeId)
-    return account ? account.managedHomePath : null
+    if (!account) {
+      return null
+    }
+    try {
+      // Re-check the saved folder on every read so a swapped symlink cannot become GROK_HOME.
+      return assertOwnedGrokAccountHome(account.id, { userDataPath: this.userDataPath })
+    } catch (error) {
+      console.warn('[grok-accounts] Ignoring an untrusted active Grok account folder:', error)
+      return null
+    }
   }
 
   /** Where a new managed account's home is created (used before the id is fully known). */

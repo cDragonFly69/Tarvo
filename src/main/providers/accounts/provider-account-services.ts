@@ -58,6 +58,9 @@ export function createProviderAccountServices(
   claudeAccounts.onSelectionApplied((committed) => {
     void releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'claude', committed)
   })
+  grokAccounts.onSelectionApplied((committed) => {
+    void releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'grok', committed)
+  })
   // Background quota polls must not boot stopped distros; user-driven resets may prepare them.
   rateLimits.setCodexHomePathResolver((target) =>
     resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)

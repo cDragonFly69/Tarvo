@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
 import { withCliRuntimeOnPathAsync } from '../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { getSpawnArgsForWindows } from '../../shared/shell/launch/windows-batch-spawn'
 import { GROK_LOGIN_TIMEOUT_MS } from '../../shared/agent-accounts/grok/grok-managed-accounts'
 import { readGrokAuthFileIdentity } from './auth-file'
+import { assertRealGrokLoginHome } from './managed-home'
 
 export class GrokLoginCancelledError extends Error {
   constructor() {
@@ -65,39 +65,71 @@ export type GrokLoginSessionCallbacks = {
 export async function runGrokLoginSession(
   homeDir: string,
   deps: GrokLoginSessionDeps,
-  callbacks: GrokLoginSessionCallbacks = {}
+  callbacks: GrokLoginSessionCallbacks = {},
+  /** Checked before spawn and again immediately after, so a cancel during startup still wins. */
+  isCancelled: () => boolean = () => false
 ): Promise<{ email: string | null; userId: string | null; teamId: string | null }> {
+  let child: ChildProcess | null = null
+  let cancelled = false
+  const cancelledNow = (): boolean => cancelled || isCancelled()
+  const killChild = (): void => {
+    if (child && !child.killed) {
+      child.kill()
+    }
+  }
+  // Register before the first await so cancel during command lookup is remembered.
+  const cancel = (): boolean => {
+    cancelled = true
+    killChild()
+    return true
+  }
+  callbacks.setCancel?.(cancel)
+
   const command = await deps.resolveCommand('grok')
+  if (cancelledNow()) {
+    throw new GrokLoginCancelledError()
+  }
   if (!command) {
     throw new GrokCliMissingError()
   }
-  mkdirSync(homeDir, { recursive: true, mode: 0o700 })
+  assertRealGrokLoginHome(homeDir)
+  if (cancelledNow()) {
+    throw new GrokLoginCancelledError()
+  }
 
   const env = await withCliRuntimeOnPathAsync(command, {
     ...process.env,
     GROK_HOME: homeDir
   })
+  if (cancelledNow()) {
+    throw new GrokLoginCancelledError()
+  }
   const { spawnCmd, spawnArgs } = getSpawnArgsForWindows(command, ['login'])
 
   const initial = readGrokAuthFileIdentity(homeDir)
   const initialFresh = initial.kind === 'ok' && initial.identity.tokenFresh
 
   const spawnProcess = deps.spawnProcess ?? spawn
-  const child: ChildProcess = spawnProcess(spawnCmd, spawnArgs, {
+  child = spawnProcess(spawnCmd, spawnArgs, {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   })
+  child.on('error', () => {
+    /* attached before the cancel check so a killed child cannot raise an unhandled error */
+  })
+  if (cancelledNow()) {
+    killChild()
+    throw new GrokLoginCancelledError()
+  }
+  const activeChild = child
 
-  let cancelled = false
   let settled = false
   let publishedUrl = false
   let output = ''
 
   const kill = (): void => {
-    if (!child.killed) {
-      child.kill()
-    }
+    killChild()
   }
 
   return await new Promise((resolvePromise, rejectPromise) => {
@@ -107,9 +139,9 @@ export async function runGrokLoginSession(
     const cleanup = (): void => {
       clearTimeout(timeout)
       clearInterval(poll)
-      child.stdout?.removeAllListeners()
-      child.stderr?.removeAllListeners()
-      child.removeAllListeners()
+      activeChild.stdout?.removeAllListeners()
+      activeChild.stderr?.removeAllListeners()
+      activeChild.removeAllListeners()
     }
 
     const settle = (fn: () => void): void => {
@@ -157,8 +189,8 @@ export async function runGrokLoginSession(
         }
       }
     }
-    child.stdout?.on('data', readStream)
-    child.stderr?.on('data', readStream)
+    activeChild.stdout?.on('data', readStream)
+    activeChild.stderr?.on('data', readStream)
 
     const timeout = setTimeout(() => {
       settle(() => rejectPromise(new Error('Grok sign-in took too long. Please try again.')))
@@ -171,7 +203,7 @@ export async function runGrokLoginSession(
       }
     }, pollIntervalMs)
 
-    child.on('error', (error: NodeJS.ErrnoException) => {
+    activeChild.on('error', (error: NodeJS.ErrnoException) => {
       settle(() =>
         rejectPromise(
           error.code === 'ENOENT'
@@ -181,7 +213,7 @@ export async function runGrokLoginSession(
       )
     })
 
-    child.on('exit', () => {
+    activeChild.on('exit', () => {
       const auth = checkAuth()
       if (auth) {
         settle(() => resolvePromise(auth))
@@ -205,7 +237,7 @@ export async function runGrokLoginSession(
       settle(() => rejectPromise(new GrokLoginCancelledError()))
       return true
     }
-    ;(child as unknown as { tavroGrokCancel?: () => boolean }).tavroGrokCancel = cancel
+    ;(activeChild as unknown as { tavroGrokCancel?: () => boolean }).tavroGrokCancel = cancel
     callbacks.setCancel?.(cancel)
   })
 }

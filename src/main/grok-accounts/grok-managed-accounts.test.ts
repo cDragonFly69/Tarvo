@@ -21,6 +21,7 @@ import { GrokAccountStoreState, type GrokAccountSettings } from './account-store
 import {
   grokAccountAuthPath,
   grokAccountHomePath,
+  removeGrokAccountHome,
   writeFileAtomicallyOwnerOnly
 } from './managed-home'
 import {
@@ -266,6 +267,58 @@ describe('Grok managed account store', () => {
     }
   )
 
+  it.skipIf(process.platform === 'win32')(
+    'does not follow a symlinked accounts root or a symlinked auth file into the host login',
+    () => {
+      const userDataPath = scratch()
+      const outside = scratch()
+      const hostHome = scratch()
+      writeFileSync(join(hostHome, 'auth.json'), authJson({ email: 'host@example.com' }), {
+        mode: 0o600
+      })
+      symlinkSync(outside, join(userDataPath, 'grok-accounts'))
+      const store = makeStore()
+      const state = new GrokAccountStoreState(store, {
+        userDataPath,
+        systemHomePath: () => hostHome
+      })
+      expect(() =>
+        state.upsertFromLogin({
+          accountId: 'acct-root-link',
+          managedHomePath: grokAccountHomePath('acct-root-link', userDataPath),
+          email: 'root@example.com',
+          userId: 'user-1',
+          teamId: 'team-1'
+        })
+      ).toThrow()
+      expect(existsSync(join(outside, 'acct-root-link'))).toBe(false)
+      expect(readFileSync(join(hostHome, 'auth.json'), 'utf-8')).toContain('host@example.com')
+
+      rmSync(join(userDataPath, 'grok-accounts'))
+      mkdirSync(join(userDataPath, 'grok-accounts', 'acct-file', 'grok'), { recursive: true })
+      const managedAuth = grokAccountAuthPath('acct-file', userDataPath)
+      symlinkSync(join(hostHome, 'auth.json'), managedAuth)
+      expect(readGrokAuthFileIdentity(join(managedAuth, '..')).kind).toBe('invalid')
+      expect(readFileSync(join(hostHome, 'auth.json'), 'utf-8')).toContain('host@example.com')
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'unlinks a managed account symlink without deleting the host Grok login',
+    () => {
+      const userDataPath = scratch()
+      const hostHome = scratch()
+      writeFileSync(join(hostHome, 'auth.json'), authJson({ email: 'host@example.com' }), {
+        mode: 0o600
+      })
+      mkdirSync(join(userDataPath, 'grok-accounts'), { recursive: true })
+      symlinkSync(hostHome, join(userDataPath, 'grok-accounts', 'acct-host'))
+      removeGrokAccountHome('acct-host', userDataPath)
+      expect(existsSync(join(userDataPath, 'grok-accounts', 'acct-host'))).toBe(false)
+      expect(readFileSync(join(hostHome, 'auth.json'), 'utf-8')).toContain('host@example.com')
+    }
+  )
+
   it('writes the credential file with owner-only permissions', () => {
     const userDataPath = scratch()
     const store = makeStore()
@@ -376,6 +429,59 @@ describe('GrokAccountService login', () => {
     // The cancelled attempt's account folder is gone; only the empty root remains.
     expect(existsSync(join(userDataPath, 'grok-accounts'))).toBe(true)
     expect(readdirSync(join(userDataPath, 'grok-accounts'))).toEqual([])
+  })
+
+  it('does not spawn grok login when cancel happens before the CLI starts', async () => {
+    let releaseResolve: (value: string) => void = () => {}
+    let spawned = false
+    const service = new GrokAccountService({
+      store,
+      rateLimits: { refreshGrok },
+      userDataPath,
+      resolveGrokCommand: () =>
+        new Promise<string>((resolve) => {
+          releaseResolve = resolve
+        }),
+      loginDeps: {
+        spawnProcess: (() => {
+          spawned = true
+          return fakeChild()
+        }) as unknown as GrokLoginSessionDeps['spawnProcess']
+      }
+    })
+    const pending = service.addAccount()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(service.cancelLogin()).toBe(true)
+    releaseResolve('/fake/bin/grok')
+    const result = await pending
+    expect(result.outcome).toBe('cancelled')
+    expect(spawned).toBe(false)
+    expect(service.listAccounts().accounts).toHaveLength(0)
+  })
+
+  it('tells selection listeners when the active Grok account changes', async () => {
+    const service = new GrokAccountService({
+      store,
+      rateLimits: { refreshGrok },
+      userDataPath,
+      resolveGrokCommand: async () => null
+    })
+    const committedFlags: (() => boolean)[] = []
+    service.onSelectionApplied((committed) => {
+      committedFlags.push(committed)
+    })
+    new GrokAccountStoreState(store, { userDataPath }).upsertFromLogin({
+      accountId: 'acct-switch',
+      managedHomePath: grokAccountHomePath('acct-switch', userDataPath),
+      email: 'switch@example.com',
+      userId: 'user-1',
+      teamId: 'team-1'
+    })
+    await service.selectAccount('acct-switch')
+    expect(committedFlags[0]?.()).toBe(true)
+    await service.selectAccount(null)
+    expect(committedFlags[0]?.()).toBe(false)
+    expect(committedFlags[1]?.()).toBe(true)
   })
 })
 

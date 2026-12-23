@@ -4,7 +4,8 @@ import { GROK_SYSTEM_DEFAULT_ACCOUNT_ID } from '../../../../../../shared/agent-a
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import type { ProviderRateLimits } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { UsagePercentageDisplay } from '../../../../../../shared/agent-usage/display/usage-percentage-display'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { formatGrokResetWhen } from './grok-reset-when'
 import { cn } from '@/lib/class-names'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
@@ -33,8 +34,10 @@ export function GrokAccountRow({
   onRemove
 }: GrokAccountRowProps): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const label = getManagedAccountPrimaryLabel(account)
   const window = usage?.weekly ?? usage?.monthly ?? null
+  const resetWhen = formatGrokResetWhen(window?.resetsAt, locale)
   const signedOut = account.needsSignIn === true
   return (
     <div
@@ -97,12 +100,8 @@ export function GrokAccountRow({
                 className="h-[5px] w-24"
               />
               <span className="tabular-nums">{Math.round(window.usedPercent)}%</span>
-              {window.resetDescription ? (
-                <span>
-                  {t('grokAccounts.row.resets', 'Resets {{when}}', {
-                    when: window.resetDescription
-                  })}
-                </span>
+              {resetWhen ? (
+                <span>{t('grokAccounts.row.resets', 'Resets {{when}}', { when: resetWhen })}</span>
               ) : null}
             </span>
           ) : null}

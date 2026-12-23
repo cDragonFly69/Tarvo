@@ -59,19 +59,24 @@ export function directoryAccountBinding(
 export function grokAccountBinding(): AcpAccountBinding {
   return {
     pin: { accountHomeVariable: 'GROK_HOME' },
-    resolve: async ({ launchEnv }) => ({
-      variable: 'GROK_HOME',
-      path: await resolveStructuredEnvAccountHomePath({
-        launchEnv,
+    resolve: async ({ launchEnv }) => {
+      const active = getActiveGrokAuthHome()
+      // A saved account always wins. An inherited or launch-env GROK_HOME must not point the
+      // session at another login while that account is selected.
+      if (active) {
+        return { variable: 'GROK_HOME', path: active }
+      }
+      return {
         variable: 'GROK_HOME',
-        // The desktop process may inherit GROK_HOME. That must not hide the account the user selected.
-        processEnv: {},
-        defaultPath: () => {
-          const active = getActiveGrokAuthHome()
-          return active ?? join(homedir(), '.grok')
-        }
-      })
-    }),
+        path: await resolveStructuredEnvAccountHomePath({
+          launchEnv,
+          variable: 'GROK_HOME',
+          // System default follows an explicit launch override, not a GROK_HOME this desktop inherited.
+          processEnv: {},
+          defaultPath: () => join(homedir(), '.grok')
+        })
+      }
+    },
     environment: (home, env) => {
       if (!isLegacyAgentSessionAccountHome(home) || home.variable !== 'GROK_HOME') {
         throw new Error('sessions of this agent pin GROK_HOME')

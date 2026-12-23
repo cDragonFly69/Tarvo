@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ExternalLink, Loader2, Plus, RefreshCw } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { formatGrokResetWhen } from './grok-reset-when'
 import { useAppStore } from '../../../../store/index'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
@@ -246,14 +247,6 @@ export function GrokAccountsSection(): React.JSX.Element {
             {cliMissing ? <GrokCliMissingNotice /> : null}
 
             <div data-grok-account-list="" className="space-y-2">
-              {!systemDefaultActive && systemDefault.hasAuth ? (
-                <GrokSystemDefaultRow
-                  busy={busyAccountId !== null}
-                  email={systemDefault.email}
-                  tokenFresh={systemDefault.tokenFresh}
-                  onSelect={handleUseSystemDefault}
-                />
-              ) : null}
               {accountsState.accounts.map((account) => (
                 <GrokAccountRow
                   key={account.id}
@@ -267,12 +260,12 @@ export function GrokAccountsSection(): React.JSX.Element {
                   onRemove={() => setRemoveTarget(account)}
                 />
               ))}
-              {activeAccountId === null ? (
+              {systemDefault.hasAuth ? (
                 <GrokSystemDefaultRow
                   busy={busyAccountId !== null}
                   email={systemDefault.email}
                   tokenFresh={systemDefault.tokenFresh}
-                  active
+                  active={systemDefaultActive}
                   onSelect={handleUseSystemDefault}
                 />
               ) : null}
@@ -329,10 +322,11 @@ function GrokUsageSummary({
   usageWindow,
   weekly
 }: {
-  usageWindow: { usedPercent: number; resetDescription?: string | null }
+  usageWindow: { usedPercent: number; resetsAt?: number | null }
   weekly: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const resetWhen = formatGrokResetWhen(usageWindow.resetsAt, useIntlLocale())
   return (
     <SearchableSetting
       title={
@@ -351,11 +345,9 @@ function GrokUsageSummary({
         <Badge variant="secondary" className="tabular-nums">
           {Math.round(usageWindow.usedPercent)}%
         </Badge>
-        {usageWindow.resetDescription ? (
+        {resetWhen ? (
           <span className="text-muted-foreground">
-            {t('auto.components.settings.GrokAccountsSection.c6d1a8f4e2', 'Resets {{when}}', {
-              when: usageWindow.resetDescription
-            })}
+            {t('grokAccounts.row.resets', 'Resets {{when}}', { when: resetWhen })}
           </span>
         ) : null}
       </div>

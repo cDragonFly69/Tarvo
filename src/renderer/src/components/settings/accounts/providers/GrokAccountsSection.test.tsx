@@ -151,6 +151,18 @@ describe('GrokAccountsSection', () => {
     const addButton = screen.getByRole('button', { name: /Add account/i })
     expect(addButton).toBeTruthy()
     expect(screen.getByRole('button', { name: /Refresh usage/i })).toBeTruthy()
+    expect(screen.queryByText(/^In use$/)).toBeNull()
+    expect(document.querySelector('[data-grok-account-active]')).toBeNull()
+  })
+
+  it('uses plain Chinese and does not mark an empty login as in use', async () => {
+    await setRendererUiLanguage('zh')
+    await renderSection()
+    expect(await screen.findByRole('button', { name: '添加账号' })).toBeTruthy()
+    expect(screen.getByText(/还没有 Grok 账号/)).toBeTruthy()
+    expect(screen.queryByText('使用中')).toBeNull()
+    expect(screen.queryByText('System Default')).toBeNull()
+    expect(screen.queryByText('In use')).toBeNull()
   })
 
   it('explains how to install the Grok tool when the CLI is missing', async () => {

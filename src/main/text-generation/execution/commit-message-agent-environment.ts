@@ -7,6 +7,7 @@ import {
   processEnvWithoutAgentSession,
   stripInheritedAgentSessionEnv
 } from '../../../shared/agent-launch/startup/parent-agent-session-env'
+import { getActiveGrokAuthHome } from '../../grok-accounts/active-home'
 
 export type CommitMessageAgentEnvironmentResolvers = {
   prepareForCodexLaunch?: (
@@ -72,6 +73,12 @@ function prepareShellConfigDirEnv(
           : null
   if (!configVar) {
     return null
+  }
+  if (agentId === 'grok') {
+    const activeHome = getActiveGrokAuthHome()
+    if (activeHome) {
+      return { ok: true, env: { ...(base ?? cloneProcessEnv()), GROK_HOME: activeHome } }
+    }
   }
   // Pi/OMP share a binary config var but need distinct source shadows or nested legacy overlays restore the wrong agent directory.
   const sourceVar =

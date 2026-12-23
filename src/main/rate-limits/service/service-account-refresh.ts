@@ -104,6 +104,8 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
   }
 
   async refreshGrok(): Promise<RateLimitState> {
+    // A switch must not keep the previous login's numbers while the new fetch is still running.
+    this.noteGrokAccountChange()
     await this.fetchGrokOnly({ force: true })
     return this.getState()
   }

@@ -234,14 +234,20 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       previousZcodeAccount !== undefined &&
       zcodeAccount !== undefined &&
       previousZcodeAccount === zcodeAccount
-    this.trackActiveFailureStreak('grok', grok)
+    const grokStillCurrent = this.grokReadingStillCurrent(prepared.grokScope)
+    if (grokStillCurrent) {
+      this.trackActiveFailureStreak('grok', grok)
+    }
     this.trackActiveFailureStreak('cursor', cursor)
     if (shouldApplyZcode) {
       this.trackActiveFailureStreak('zcode', zcode)
     }
     this.updateState({
       ...this.state,
-      grok: this.applyStalePolicy(grok, previousState.grok),
+      grok: grokStillCurrent
+        ? (this.applyCurrentGrokReading(grok, previousState.grok, prepared.grokScope) ??
+          this.state.grok)
+        : this.state.grok,
       cursor: cursorAccountChanged ? cursor : this.applyStalePolicy(cursor, previousState.cursor),
       zcode: !shouldApplyZcode
         ? this.state.zcode

@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { rmSync } from 'node:fs'
 import {
   GROK_CLI_DOCS_URL,
   GROK_CLI_INSTALL_COMMAND,
@@ -16,7 +15,7 @@ import {
   runGrokLoginSession,
   type GrokLoginSessionDeps
 } from './login-session'
-import { assertOwnedGrokAccountHome } from './managed-home'
+import { assertOwnedGrokAccountHome, removeGrokAccountHome } from './managed-home'
 import { setActiveGrokAuthHome, setActiveGrokAuthHomeResolver } from './active-home'
 
 export type GrokAccountServiceDeps = {
@@ -43,6 +42,8 @@ export class GrokAccountService {
   private pending: PendingLogin | null = null
   private pendingState: GrokLoginState = { status: 'idle' }
   private readonly loginListeners = new Set<(state: GrokLoginState) => void>()
+  private readonly selectionListeners = new Set<(committed: () => boolean) => void>()
+  private selectionRevision = 0
   private authUrlOpener: ((url: string) => void) | null = null
 
   constructor(private readonly deps: GrokAccountServiceDeps) {
@@ -87,6 +88,20 @@ export class GrokAccountService {
     return () => this.loginListeners.delete(listener)
   }
 
+  /** Idle Grok chats should drop the previous account after a switch, the same way Claude does. */
+  onSelectionApplied(listener: (committed: () => boolean) => void): () => void {
+    this.selectionListeners.add(listener)
+    return () => this.selectionListeners.delete(listener)
+  }
+
+  private notifySelectionApplied(): void {
+    const revision = ++this.selectionRevision
+    const committed = (): boolean => this.selectionRevision === revision
+    for (const listener of this.selectionListeners) {
+      listener(committed)
+    }
+  }
+
   private publishLoginState(next: GrokLoginState): void {
     this.pendingState = next
     for (const listener of this.loginListeners) {
@@ -129,7 +144,8 @@ export class GrokAccountService {
             const opener = this.authUrlOpener ?? this.deps.openAuthUrl
             opener?.(url)
           }
-        }
+        },
+        () => pending.cancelled
       )
       if (pending.cancelled) {
         this.cleanupHome(accountId)
@@ -154,6 +170,7 @@ export class GrokAccountService {
       }
       this.pending = null
       this.publishActiveHome()
+      this.notifySelectionApplied()
       await this.refreshAfterMutation()
       this.publishLoginState({ status: 'idle' })
       return { outcome: 'added', state: this.listAccounts() }
@@ -197,8 +214,7 @@ export class GrokAccountService {
 
   private cleanupHome(accountId: string): void {
     try {
-      rmSync(this.state.expectedHomeFor(accountId), { recursive: true, force: true })
-      rmSync(this.state.expectedAccountDir(accountId), { recursive: true, force: true })
+      removeGrokAccountHome(accountId, this.deps.userDataPath)
     } catch (error) {
       console.warn('[grok-accounts] Could not clean up a cancelled Grok sign-in folder:', error)
     }
@@ -207,6 +223,7 @@ export class GrokAccountService {
   async selectAccount(accountId: string | null): Promise<GrokRateLimitAccountsState> {
     this.state.select(accountId)
     this.publishActiveHome()
+    this.notifySelectionApplied()
     await this.refreshAfterMutation()
     return this.listAccounts()
   }
@@ -216,8 +233,12 @@ export class GrokAccountService {
   }
 
   async removeAccount(accountId: string): Promise<GrokRateLimitAccountsState> {
+    const wasActive = this.deps.store.getSettings().activeGrokManagedAccountId === accountId
     this.state.remove(accountId)
     this.publishActiveHome()
+    if (wasActive) {
+      this.notifySelectionApplied()
+    }
     await this.refreshAfterMutation()
     return this.listAccounts()
   }

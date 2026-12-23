@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { UntrustedGrokAccountPathError, readRegularFileTextNoFollow } from './grok-credential-file'
 
 /** Identity read from a Grok CLI auth.json without keeping the token in memory longer than needed. */
 export type GrokAuthFileIdentity = {
@@ -48,11 +48,20 @@ export type GrokAuthFileSnapshot =
 /** Reads identity fields from `home/auth.json`, preferring the default xAI issuer entry. */
 export function readGrokAuthFileIdentity(home: string): GrokAuthFileSnapshot {
   const path = join(home, 'auth.json')
-  if (!existsSync(path)) {
+  let text: string | null
+  try {
+    text = readRegularFileTextNoFollow(path)
+  } catch (error) {
+    if (error instanceof UntrustedGrokAccountPathError) {
+      return { kind: 'invalid' }
+    }
+    return { kind: 'invalid' }
+  }
+  if (text === null) {
     return { kind: 'missing' }
   }
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf-8'))
+    const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== 'object' || parsed === null) {
       return { kind: 'invalid' }
     }

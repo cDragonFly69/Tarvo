@@ -14,7 +14,8 @@ type GrokSettings = {
 export function buildGrokAccountEntries(
   provider: ProviderRateLimits,
   settings: GrokSettings,
-  placeholderReading: (provider: ProviderRateLimits['provider']) => ProviderRateLimits
+  placeholderReading: (provider: ProviderRateLimits['provider']) => ProviderRateLimits,
+  systemDefaultLabel = 'System Default'
 ): ProviderQuotaAccountEntry[] {
   const managed = settings?.grokManagedAccounts ?? []
   const activeId = settings?.activeGrokManagedAccountId ?? null
@@ -22,7 +23,7 @@ export function buildGrokAccountEntries(
   const entries: ProviderQuotaAccountEntry[] = [
     {
       id: 'grok:system-default',
-      label: 'System Default',
+      label: systemDefaultLabel,
       isActive: systemActive,
       canSwitch: !systemActive,
       rateLimits: systemActive ? provider : placeholderReading('grok')

@@ -182,7 +182,7 @@ export function buildProviderQuotaAccountEntries(args: {
     )
   }
   if (provider.provider === 'grok') {
-    return buildGrokAccountEntries(provider, settings, placeholderReading)
+    return buildGrokAccountEntries(provider, settings, placeholderReading, systemDefaultLabel)
   }
   if (provider.provider !== 'codex' && provider.provider !== 'claude') {
     return [{ id: provider.provider, label: '', isActive: true, rateLimits: provider }]
