@@ -1,0 +1,9 @@
+=== build artifact ===
+1.4.221-local.1798030806095.f0cd8a717baa
+arm64
+codesign --verify --deep --strict: OK
+dfe98edd5110228ec3741178d9bdbab149622d9389b808d1efc4c4a138145464  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+=== installed /Applications/Tavro.app ===
+1.4.221-local.1798030806095.f0cd8a717baa
+codesign --verify --deep --strict: OK
+dfe98edd5110228ec3741178d9bdbab149622d9389b808d1efc4c4a138145464  /Applications/Tavro.app/Contents/Resources/app.asar

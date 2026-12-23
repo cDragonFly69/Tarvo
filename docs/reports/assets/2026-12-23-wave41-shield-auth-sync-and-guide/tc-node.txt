@@ -1,0 +1,2 @@
+tc:node exit 0 (no diagnostics)
+tc:web exit 0 (no diagnostics)
