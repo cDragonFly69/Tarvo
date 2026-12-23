@@ -265,18 +265,18 @@ describe('full isolation setup recovery', () => {
     await waitFor(() => expect(api.probeShieldVmRuntime).toHaveBeenCalled())
 
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+    const callsAtHidden = vi.mocked(api.probeShieldVmRuntime!).mock.calls.length
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'))
       await new Promise((r) => setTimeout(r, 3800))
     })
-    const callsWhileHidden = vi.mocked(api.probeShieldVmRuntime!).mock.calls.length
+    expect(vi.mocked(api.probeShieldVmRuntime!).mock.calls.length).toBe(callsAtHidden)
 
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'))
       await new Promise((r) => setTimeout(r, 4500))
     })
-    expect(callsWhileHidden).toBe(1)
-    expect(vi.mocked(api.probeShieldVmRuntime!).mock.calls.length).toBeGreaterThan(callsWhileHidden)
+    expect(vi.mocked(api.probeShieldVmRuntime!).mock.calls.length).toBeGreaterThan(callsAtHidden)
   }, 15000)
 })

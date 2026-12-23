@@ -25,33 +25,35 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
-    id: 'release-1.4.219-network-monitor-and-dns-send-fix',
+    id: 'release-1.4.220-network-panel-polish',
     date: '2026-12-23',
-    version: '1.4.219',
+    version: '1.4.220',
     title: '近期更新',
-    summary: '本次更新带来的新功能和问题修复。',
+    summary: '本次更新改进了右侧「网络」面板的使用体验。',
     groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '全新右侧「网络」实时观测面板',
-            text: '一眼查看当前使用的代理软件与出口 IP 质量评分，按 AI 智能体分别显示累计流量和 10 格健康条，还能查看最新连接的域名与出口地区。'
-          },
-          {
-            lead: '网络保护默认改为不打扰对话的透明观测',
-            text: '日常使用默认只观察网络状态、不再挡住 AI 对话；需要更强保护时，可在高级设置里按需开启完全隔离。'
-          }
-        ]
-      },
       {
         kind: 'fixes',
         title: '问题修复',
         entries: [
           {
-            lead: '修复标准防护偶尔误拦发送消息',
-            text: '当电脑网络里还有其它设备的提示时，只要连接已经走受保护的代理，就不会再被误判并挡住发消息。'
+            lead: '「完全隔离」开关点击后立刻生效',
+            text: '在「高级隔离设置」里打开或关闭「完全隔离」时，开关会马上跟着变，并提示是否已开启、下次对话生效；如果保存失败会自动恢复原样并提示重试。'
+          },
+          {
+            lead: '顶部标签只展开当前选中的一项',
+            text: '右侧栏顶部只有当前激活的标签显示「图标 + 名字」（例如「🌐 网络」），其余标签保持干净的纯图标，不再被挤成省略号，看起来更清爽。'
+          },
+          {
+            lead: '更准确地识别各家智能体的流量',
+            text: 'Antigravity 等智能体的请求会被归到对应的服务名下，不再混进「其他服务」里。'
+          },
+          {
+            lead: '最新连接的出口地区自动显示',
+            text: '通过代理的连接会自动带上当前出口地区，最新连接列表里不再大片显示「--」。'
+          },
+          {
+            lead: '连接统计更稳定',
+            text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
           }
         ]
       }
@@ -295,4 +297,4 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.219'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.220'
