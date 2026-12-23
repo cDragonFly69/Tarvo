@@ -21634,7 +21634,7 @@
           "guideStatusBlocked": "已暂停发送 · 需要处理",
           "guideExitPending": "出口信息检测中…",
           "guideModeGroup": "选择运行方式",
-          "guideStandardTitle": "透明观测（推荐）",
+          "guideStandardTitle": "透明观测",
           "guideStandardDesc": "不挡对话，实时看到每次连接去了哪里。",
           "guideContainerTitle": "完全隔离",
           "guideContainerDesc": "在独立虚拟环境里运行，宿主机文件完全看不到。",

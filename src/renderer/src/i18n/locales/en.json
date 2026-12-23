@@ -22922,7 +22922,7 @@
           "guideStatusBlocked": "Sending paused · action needed",
           "guideExitPending": "Checking exit…",
           "guideModeGroup": "Choose how chats run",
-          "guideStandardTitle": "Transparent watch (recommended)",
+          "guideStandardTitle": "Transparent watch",
           "guideStandardDesc": "Doesn't block chats; shows where each connection goes.",
           "guideContainerTitle": "Full isolation",
           "guideContainerDesc": "Runs in a separate environment; host files are hidden.",
