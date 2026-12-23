@@ -8,6 +8,7 @@ import type {
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
 import { gradeRank } from './network-egress-grade'
+import { providerForHost } from './provider-domain'
 
 export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
   'claude',
@@ -61,6 +62,60 @@ export class NetworkTelemetry {
 
   setEgress(egress: NetworkEgress | null): void {
     this.egress = egress
+    const code = (egress?.countryCode ?? '').trim().toUpperCase()
+    if (!code) {
+      return
+    }
+    // Backfill rows recorded before the first exit probe resolved, so they stop showing `--`.
+    for (const [key, connection] of Array.from(this.connections.entries())) {
+      if (
+        connection.routeType === 'blocked' ||
+        (connection.countryCode && connection.countryCode !== '--')
+      ) {
+        continue
+      }
+      const nextKey = this.connectionKey(
+        connection.agent,
+        connection.domain,
+        connection.routeType,
+        code
+      )
+      const existing = this.connections.get(nextKey)
+      this.connections.delete(key)
+      this.connections.set(nextKey, {
+        ...connection,
+        countryCode: code,
+        count: connection.count + (existing ? existing.count : 0),
+        lastSeenAt: Math.max(connection.lastSeenAt, existing?.lastSeenAt ?? 0)
+      })
+    }
+  }
+
+  private resolveAgent(agentInput: string | undefined, domain: string): NetworkMonitorAgentId {
+    const tagged = normalizeMonitorAgent(agentInput)
+    return tagged === 'other' ? (providerForHost(domain) ?? 'other') : tagged
+  }
+
+  private resolveCountryCode(
+    routeType: NetworkConnectionStatus,
+    countryCode: string | undefined,
+    existing: NetworkRecentConnection | undefined
+  ): string {
+    const explicit = (countryCode ?? '').trim().toUpperCase()
+    if (explicit && explicit !== '--') {
+      return explicit
+    }
+    const inherited = existing?.countryCode?.trim().toUpperCase()
+    if (inherited && inherited !== '--') {
+      return inherited
+    }
+    if (routeType !== 'blocked') {
+      const egressCode = (this.egress?.countryCode ?? '').trim().toUpperCase()
+      if (egressCode) {
+        return egressCode
+      }
+    }
+    return ''
   }
 
   private ensureAgent(agent: NetworkMonitorAgentId): AgentState {
@@ -94,7 +149,7 @@ export class NetworkTelemetry {
       return
     }
     const at = event.at ?? Date.now()
-    const agent = normalizeMonitorAgent(event.agent)
+    const agent = this.resolveAgent(event.agent, domain)
     const isNewConnection = event.incrementConnection !== false
     this.recordConnection(
       agent,
@@ -117,7 +172,7 @@ export class NetworkTelemetry {
     at: number
   ): NetworkMonitorAgentId {
     const domain = domainInput.trim().toLowerCase()
-    const agent = normalizeMonitorAgent(agentInput)
+    const agent = this.resolveAgent(agentInput, domain)
     if (!domain) {
       return agent
     }
@@ -164,22 +219,25 @@ export class NetworkTelemetry {
     at: number,
     increment: boolean
   ): void {
-    const key = this.connectionKey(agent, domain, routeType, countryCode)
-    const existing = this.connections.get(key)
+    const explicit = (countryCode ?? '').trim().toUpperCase()
+    const probeKey = this.connectionKey(
+      agent,
+      domain,
+      routeType,
+      explicit && explicit !== '--' ? explicit : undefined
+    )
+    const existing = this.connections.get(probeKey)
     const next: NetworkRecentConnection = {
       domain,
       agent,
       routeType,
-      countryCode: (
-        countryCode ??
-        existing?.countryCode ??
-        this.egress?.countryCode ??
-        ''
-      ).toUpperCase(),
+      countryCode: this.resolveCountryCode(routeType, explicit, existing),
       count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
       lastSeenAt: at
     }
+    const key = this.connectionKey(agent, domain, routeType, next.countryCode || undefined)
     this.connections.delete(key)
+    this.connections.delete(probeKey)
     this.connections.set(key, next)
     while (this.connections.size > MAX_RECENT_CONNECTIONS) {
       const oldest = this.connections.keys().next().value

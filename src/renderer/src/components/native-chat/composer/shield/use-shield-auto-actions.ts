@@ -48,6 +48,7 @@ export function useShieldAutoActions({
   const mountedRef = useRef(true)
   const vmReprobeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const vmSetupPollTimerRef = useRef<{ clear: () => void } | null>(null)
+  const restorePollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const vmSetupPollGenRef = useRef(0)
   const launchingVmRef = useRef(false)
   const shownRunIdRef = useRef<string | null>(null)
@@ -66,6 +67,10 @@ export function useShieldAutoActions({
       if (vmReprobeTimerRef.current) {
         clearTimeout(vmReprobeTimerRef.current)
         vmReprobeTimerRef.current = null
+      }
+      if (restorePollTimerRef.current) {
+        clearTimeout(restorePollTimerRef.current)
+        restorePollTimerRef.current = null
       }
       stopVmSetupPolling()
     }
@@ -98,6 +103,10 @@ export function useShieldAutoActions({
 
   const startVmSetupPolling = useCallback(
     (shieldApi: ShieldApiSource) => {
+      if (restorePollTimerRef.current) {
+        clearTimeout(restorePollTimerRef.current)
+        restorePollTimerRef.current = null
+      }
       vmSetupPollTimerRef.current?.clear()
       const gen = vmSetupPollGenRef.current
       vmSetupPollTimerRef.current = startVmSetupProgressPolling(
@@ -126,7 +135,17 @@ export function useShieldAutoActions({
     if (progress.active) {
       shownRunIdRef.current = progress.runId
       setVmSetupProgress(progress)
-      startVmSetupPolling(shieldApi)
+      vmSetupPollTimerRef.current?.clear()
+      const genAtRestore = vmSetupPollGenRef.current
+      // The restore read and the first poll can resolve in the same tick; give the restored frame a beat to paint.
+      if (restorePollTimerRef.current) {
+        clearTimeout(restorePollTimerRef.current)
+      }
+      restorePollTimerRef.current = setTimeout(() => {
+        if (mountedRef.current && genAtRestore === vmSetupPollGenRef.current) {
+          startVmSetupPolling(shieldApi)
+        }
+      }, VM_SETUP_POLL_INTERVAL_MS)
       return
     }
     applyFrame(progress)

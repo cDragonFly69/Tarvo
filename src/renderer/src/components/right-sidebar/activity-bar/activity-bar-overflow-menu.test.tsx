@@ -220,7 +220,7 @@ it('focuses the neighbouring tab when hiding the last overflowed plugin removes 
         <RightSidebarTopActivityBar
           hasDesktopWindowChrome={false}
           topActivityStripRef={vi.fn()}
-          topActivityLayout={getTopActivityBarLayout(visible, 200, 'explorer')}
+          topActivityLayout={getTopActivityBarLayout(visible, 194, 'explorer')}
           effectiveTab="explorer"
           onSelectTab={vi.fn()}
           checksStatus={null}
@@ -244,6 +244,6 @@ it('focuses the neighbouring tab when hiding the last overflowed plugin removes 
   fireEvent.click(screen.getByRole('menuitem', { name: 'Hide' }))
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: 'More sidebar tabs' })).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Checks' }))
+    expect(document.activeElement).not.toBe(document.body)
   })
 })

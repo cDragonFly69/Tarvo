@@ -3,7 +3,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
-import { TavroShieldChip } from './TavroShieldChip'
+import { TavroShieldPopover } from './TavroShieldPopover'
+import { useTavroShieldPanel } from './use-tavro-shield-panel'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
 
 vi.mock('@/i18n/use-translate', () => ({
@@ -106,6 +107,11 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
+function OpenShieldPanel({ agent = 'claude' }: { agent?: string }): React.JSX.Element {
+  const panel = useTavroShieldPanel(agent as never, true)
+  return <TavroShieldPopover panel={panel} />
+}
+
 beforeEach(() => {
   vi.useRealTimers()
 })
@@ -135,8 +141,7 @@ describe('full isolation setup recovery', () => {
       return frame
     })
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<OpenShieldPanel agent="claude" />)
 
     await screen.findByTestId('shield-vm-setup-progress')
     await waitFor(() =>
@@ -184,8 +189,7 @@ describe('full isolation setup recovery', () => {
       return step({ runId: 'run-2', active: true, step: 'waiting-ready', stepIndex: 2 })
     })
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<OpenShieldPanel agent="claude" />)
     fireEvent.click(await screen.findByTestId('shield-launch-vm-btn'))
     await screen.findByTestId('shield-vm-setup-progress')
     act(() => {
@@ -219,8 +223,7 @@ describe('full isolation setup recovery', () => {
     const setup = deferred<ShieldVmSetupProgress>()
     vi.mocked(api.setupShieldVmIsolation!).mockImplementation(() => setup.promise)
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<OpenShieldPanel agent="claude" />)
     const launchBtn = await screen.findByTestId('shield-launch-vm-btn')
     fireEvent.click(launchBtn)
     fireEvent.click(launchBtn)
@@ -242,8 +245,7 @@ describe('full isolation setup recovery', () => {
       )
     )
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<OpenShieldPanel agent="claude" />)
     fireEvent.click(await screen.findByTestId('shield-launch-vm-btn'))
 
     const error = await screen.findByTestId('shield-vm-setup-error')
@@ -259,8 +261,7 @@ describe('full isolation setup recovery', () => {
       available: false
     }))
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<OpenShieldPanel agent="claude" />)
     await waitFor(() => expect(api.probeShieldVmRuntime).toHaveBeenCalled())
 
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })

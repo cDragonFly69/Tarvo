@@ -109,7 +109,7 @@ describe('NetworkMonitorPanel', () => {
     expect(api.setNetworkMonitorActive).toHaveBeenLastCalledWith(false)
   })
 
-  it('writes enabled together with isolation tier when toggling full isolation', async () => {
+  it('toggles full isolation through the shared shield API and reflects what the store saved', async () => {
     const unsubscribe = vi.fn()
     const api: NetworkMonitorApi = {
       getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
@@ -117,32 +117,89 @@ describe('NetworkMonitorPanel', () => {
       setNetworkMonitorActive: vi.fn(),
       onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
     }
-    const shield = {
-      getSnapshot: vi.fn(async () => ({ settings: { enabled: false, isolationTier: 'off' } })),
-      updateSettings: vi.fn(async () => undefined)
-    }
-    Object.defineProperty(window, 'api', { configurable: true, value: { shield } })
+    let saved = { enabled: false, isolationTier: 'off' }
+    const getShieldSnapshot = vi.fn(async () => ({ settings: saved }))
+    const updateShieldSettings = vi.fn(async (patch: Partial<typeof saved>) => {
+      saved = { ...saved, ...patch }
+      return { settings: saved }
+    })
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: { shield: { getShieldSnapshot, updateShieldSettings } }
+    })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
       await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
       fireEvent.click(screen.getByText('高级隔离设置'))
-      fireEvent.click(screen.getByRole('switch'))
+      const toggle = screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' })
+      expect((toggle as HTMLInputElement).checked).toBe(false)
+      fireEvent.click(toggle)
       await vi.waitFor(() =>
-        expect(shield.updateSettings).toHaveBeenCalledWith({
+        expect(updateShieldSettings).toHaveBeenCalledWith({
           enabled: true,
           isolationTier: 'vm-isolation'
         })
       )
       await vi.waitFor(() =>
-        expect(screen.getByRole('switch').hasAttribute('disabled')).toBe(false)
+        expect(
+          screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }).hasAttribute('disabled')
+        ).toBe(false)
       )
-      fireEvent.click(screen.getByRole('switch'))
+      expect(
+        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
+          .checked
+      ).toBe(true)
+      expect(screen.getByText('已开启，下次对话生效')).toBeTruthy()
+      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
       await vi.waitFor(() =>
-        expect(shield.updateSettings).toHaveBeenLastCalledWith({
+        expect(updateShieldSettings).toHaveBeenLastCalledWith({
           enabled: false,
           isolationTier: 'off'
         })
       )
+      await vi.waitFor(() =>
+        expect(
+          (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
+            .checked
+        ).toBe(false)
+      )
+      expect(saved).toEqual({ enabled: false, isolationTier: 'off' })
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
+  })
+
+  it('does not flip the switch when the store rejects the write', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: {
+        shield: {
+          getShieldSnapshot: vi.fn(async () => ({
+            settings: { enabled: false, isolationTier: 'off' }
+          })),
+          updateShieldSettings: vi.fn(async () => {
+            throw new Error('ipc failed')
+          })
+        }
+      }
+    })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+      fireEvent.click(screen.getByText('高级隔离设置'))
+      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      await screen.findByRole('alert')
+      expect(
+        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
+          .checked
+      ).toBe(false)
     } finally {
       delete (window as { api?: unknown }).api
     }

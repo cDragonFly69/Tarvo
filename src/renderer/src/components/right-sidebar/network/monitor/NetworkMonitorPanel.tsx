@@ -3,7 +3,13 @@ import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
+import type { ShieldApi } from '../../../../../../shared/security/shield-types'
 import { useTranslate } from '@/i18n/use-translate'
+import {
+  readIsolationEnabled,
+  readIsolationBridge,
+  writeIsolationEnabled
+} from './NetworkIsolationBridge'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkEgressCard } from './NetworkEgressCard'
 import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
@@ -17,21 +23,12 @@ const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
   updatedAt: 0
 }
 
-type IsolationBridge = {
-  getSnapshot: () => Promise<{ settings: { isolationTier: string; enabled?: boolean } }>
-  updateSettings: (patch: { isolationTier: string; enabled: boolean }) => Promise<unknown>
-}
-
 function resolveBridge(): {
   monitor: NetworkMonitorApi | undefined
-  isolation: IsolationBridge | undefined
+  isolation: ShieldApi | undefined
 } {
-  const api = (window as { api?: { networkMonitor?: NetworkMonitorApi; shield?: IsolationBridge } })
-    .api
-  return {
-    monitor: api?.networkMonitor,
-    isolation: api?.shield?.getSnapshot ? api.shield : undefined
-  }
+  const api = (window as { api?: { networkMonitor?: NetworkMonitorApi; shield?: ShieldApi } }).api
+  return { monitor: api?.networkMonitor, isolation: readIsolationBridge() }
 }
 
 export function NetworkMonitorPanel({
@@ -46,6 +43,7 @@ export function NetworkMonitorPanel({
   const [refreshing, setRefreshing] = useState(false)
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
+  const [isolationError, setIsolationError] = useState<string | null>(null)
   const bridgeRef = useRef(resolveBridge())
 
   const applySnapshot = useCallback((next: NetworkMonitorSnapshot | undefined) => {
@@ -117,18 +115,15 @@ export function NetworkMonitorPanel({
     if (!visible) {
       return
     }
-    const isolation = bridgeRef.current.isolation
+    const isolation = readIsolationBridge()
     if (!isolation) {
       return
     }
     let cancelled = false
-    void isolation
-      .getSnapshot()
-      .then((snap) => {
+    void readIsolationEnabled(isolation)
+      .then((enabled) => {
         if (!cancelled) {
-          setIsolationEnabled(
-            snap.settings.isolationTier === 'vm-isolation' && snap.settings.enabled !== false
-          )
+          setIsolationEnabled(enabled)
         }
       })
       .catch(() => {})
@@ -151,19 +146,23 @@ export function NetworkMonitorPanel({
   }, [api, applySnapshot])
 
   const handleToggleIsolation = useCallback((enabled: boolean) => {
-    const isolation = bridgeRef.current.isolation
+    const isolation = readIsolationBridge()
     if (!isolation) {
       return
     }
     setIsolationBusy(true)
-    void isolation
-      .updateSettings(
-        enabled
-          ? { enabled: true, isolationTier: 'vm-isolation' }
-          : { enabled: false, isolationTier: 'off' }
-      )
-      .then(() => setIsolationEnabled(enabled))
-      .catch(() => {})
+    setIsolationError(null)
+    // Flip the switch immediately; the store's saved value settles it when the write answers.
+    setIsolationEnabled(enabled)
+    void writeIsolationEnabled(isolation, enabled)
+      .then((result) => {
+        setIsolationEnabled(result.enabled)
+        setIsolationError(result.ok ? null : '设置没有保存成功，请重试')
+      })
+      .catch(() => {
+        setIsolationEnabled(!enabled)
+        setIsolationError('设置没有保存成功，请重试')
+      })
       .finally(() => setIsolationBusy(false))
   }, [])
 
@@ -174,6 +173,7 @@ export function NetworkMonitorPanel({
         refreshing={refreshing}
         isolationEnabled={isolationEnabled}
         isolationBusy={isolationBusy}
+        isolationError={isolationError}
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
       />
