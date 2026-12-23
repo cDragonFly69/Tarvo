@@ -1,0 +1,8 @@
+2026-12-22T15:49:53Z ['TavroShieldBlockedError: 已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点 [SHIELD_PROXY_NOT_CONFIGURED]']
+2026-12-22T16:18:15Z ['TavroShieldBlockedError: 点击初始化，构建 Tavro Shield Linux 镜像 [SHIELD_VM_UNAVAILABLE]']
+2026-12-22T16:18:45Z ['TavroShieldBlockedError: 点击初始化，构建 Tavro Shield Linux 镜像 [SHIELD_VM_UNAVAILABLE]']
+2026-12-22T16:19:09Z ['TavroShieldBlockedError: 点击初始化，构建 Tavro Shield Linux 镜像 [SHIELD_VM_UNAVAILABLE]']
+2026-12-22T18:49:50Z ['TavroShieldBlockedError: 点击初始化，构建 Tavro Shield Linux 镜像 [SHIELD_VM_UNAVAILABLE]']
+2026-12-22T20:21:50Z ['TavroShieldBlockedError: 点击初始化，构建 Tavro Shield Linux 镜像 [SHIELD_VM_UNAVAILABLE]']
+2026-12-22T20:22:06Z ['TavroShieldBlockedError: DNS 防泄漏检查未通过。系统 DNS 仍指向路由器或运营商 [SHIELD_DNS_LEAK]']
+2026-12-23T09:57:07Z ['TavroShieldBlockedError: DNS 防泄漏检查未通过。系统 DNS 仍指向路由器或运营商 [SHIELD_DNS_LEAK]']

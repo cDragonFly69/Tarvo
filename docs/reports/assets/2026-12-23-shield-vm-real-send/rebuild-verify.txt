@@ -1,0 +1,5 @@
+rebuild: bootstrapShieldVm() 127125ms -> available:true
+image inspect tavro.shield.recipe: shield-image-4
+claude: /usr/local/bin/claude (2.1.63)
+codex: /usr/local/bin/codex (codex-cli 0.110.0)
+agy: /usr/local/bin/agy (1.6.2)

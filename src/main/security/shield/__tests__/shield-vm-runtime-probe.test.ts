@@ -5,6 +5,7 @@ import {
   detectInstalledVmAppName,
   detectVmInstallation,
   execute,
+  imageRecipe,
   probeShieldVmRuntime
 } from '../vm/shield-vm-runtime-probe'
 
@@ -37,6 +38,9 @@ it.each(['lima-vz', 'orbstack', 'container'])(
         }
         if (args[1]?.includes('.orbstack') && backend === 'container') {
           throw new Error('stopped')
+        }
+        if (args.join(' ').includes('tavro.shield.recipe')) {
+          return imageRecipe
         }
         return '24'
       },
@@ -74,6 +78,32 @@ it('requires a local image even with a running daemon', async () => {
     { checkAccess: noAccess, envPath: '' }
   )
   expect(status).toMatchObject({ available: false, state: 'running' })
+})
+it('treats an image built without the current recipe (missing CLIs) as not ready', async () => {
+  const calls: string[][] = []
+  const status = await probeShieldVmRuntime(
+    async (file, args) => {
+      calls.push(args)
+      if (file !== 'docker') {
+        throw new Error('stopped')
+      }
+      if (args.includes('--version')) {
+        return '24'
+      }
+      if (args.join(' ').includes('tavro.shield.recipe')) {
+        return ''
+      }
+      if (args.includes('inspect')) {
+        return 'sha256:old-partial-image'
+      }
+      return '24'
+    },
+    'darwin',
+    'arm64',
+    { checkAccess: noAccess, envPath: '' }
+  )
+  expect(status).toMatchObject({ available: false, state: 'running' })
+  expect(calls.some((args) => args.join(' ').includes('tavro.shield.recipe'))).toBe(true)
 })
 it('detects OrbStack or Docker in /Applications and ~/Applications and returns undefined when absent', async () => {
   await expect(
@@ -169,7 +199,11 @@ it('labels a running Docker Desktop as Docker even when OrbStack is installed bu
           throw new Error('stopped')
         }
         if (args[1]?.includes('.docker/run/docker.sock')) {
-          return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+          return args.join(' ').includes('tavro.shield.recipe')
+            ? imageRecipe
+            : args.includes('inspect')
+              ? 'sha256:abc'
+              : '27.3.1'
         }
         throw new Error('stopped')
       }
@@ -201,7 +235,11 @@ it('reports no appName for colima containers and keeps OrbStack for a running or
         return 'Docker version 27.3.1'
       }
       if (args[1]?.includes('.colima')) {
-        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        return args.join(' ').includes('tavro.shield.recipe')
+          ? imageRecipe
+          : args.includes('inspect')
+            ? 'sha256:abc'
+            : '27.3.1'
       }
       throw new Error('stopped')
     },
@@ -221,7 +259,11 @@ it('reports no appName for colima containers and keeps OrbStack for a running or
         return 'Docker version 27.3.1'
       }
       if (file === 'docker' && args[1]?.includes('.orbstack')) {
-        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        return args.join(' ').includes('tavro.shield.recipe')
+          ? imageRecipe
+          : args.includes('inspect')
+            ? 'sha256:abc'
+            : '27.3.1'
       }
       throw new Error('stopped')
     },

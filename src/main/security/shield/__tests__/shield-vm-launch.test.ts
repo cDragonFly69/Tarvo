@@ -1,4 +1,4 @@
-import { image, shieldDockerfile } from '../vm/shield-vm-runtime-probe'
+import { image, imageRecipe, shieldDockerfile } from '../vm/shield-vm-runtime-probe'
 import { expect, it, vi, afterEach } from 'vitest'
 import { shieldPty } from '../shield-context'
 import { withShieldLaunch, type ShieldRequest } from '../shield-launch'
@@ -56,6 +56,21 @@ it('fails closed before launch when unavailable', async () => {
     name: 'TavroShieldBlockedError',
     code: 'SHIELD_VM_UNAVAILABLE'
   })
+})
+it('does not gate vm-isolation launch on the host resolver or host IPv6', async () => {
+  const current = { timezone: 'UTC', country: 'US', ip: '192.0.2.1', asn: 'AS1234', org: 'test' }
+  vi.spyOn(vm, 'ensureShieldVmReady').mockResolvedValue('unix:///local')
+  vi.spyOn(guard, 'assertProxyReadyForLaunch').mockResolvedValue(undefined)
+  vi.spyOn(exit, 'probeShieldExit').mockResolvedValue({
+    ...exit.checkExitDrift(undefined, current),
+    dns: { id: 'dns', status: 'warn', summary: '系统 DNS 仍指向路由器或运营商' },
+    ipv6: { id: 'ipv6', status: 'warn', summary: '检测到 3 个公网 IPv6 地址' }
+  })
+  const name = 'tavro-12345678-1234-1234-1234-123456789abc'
+  vi.spyOn(vm, 'withShieldVm').mockImplementation(async (host, profile, launch, run) =>
+    run({ ...launch, vm: { host, profile, name, workspace: '/project' } })
+  )
+  await expect(start()).resolves.toMatchObject({ file: 'docker' })
 })
 it('forces kill switch, drift guard, and parameterized exec', async () => {
   vi.spyOn(vm, 'ensureShieldVmReady').mockResolvedValue('unix:///local')
@@ -117,4 +132,11 @@ it('pins the VM toolchain', () => {
   expect(shieldDockerfile).toContain('sing-box:v1.12.12')
   expect(shieldDockerfile).toContain('@openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63')
   expect(shieldDockerfile).not.toContain('latest')
+})
+it('stamps the recipe and installs the Linux Antigravity CLI', () => {
+  expect(shieldDockerfile).toContain(`LABEL tavro.shield.recipe="${imageRecipe}"`)
+  expect(shieldDockerfile).toContain('AGY_ARCH=linux-arm; AGY_FILE=cli_linux_arm64.tar.gz')
+  expect(shieldDockerfile).toContain('AGY_ARCH=linux-x64; AGY_FILE=cli_linux_x64.tar.gz')
+  expect(shieldDockerfile).toContain('sha512sum -c -')
+  expect(shieldDockerfile).toContain('/usr/local/bin/agy')
 })

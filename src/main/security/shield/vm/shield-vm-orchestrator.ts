@@ -12,7 +12,8 @@ import {
   dockerHost,
   execute,
   image,
-  probeShieldVmRuntime
+  probeShieldVmRuntime,
+  bootstrapShieldVm
 } from './shield-vm-runtime-probe'
 
 export const getShieldVmDiagnostics = probeShieldVmRuntime
@@ -20,7 +21,14 @@ export function unavailable(reason: string): never {
   throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE', reason)
 }
 export async function ensureShieldVmReady() {
-  const status = await probeShieldVmRuntime()
+  let status = await probeShieldVmRuntime()
+  // A running engine with a missing or stale image (e.g. built before the CLI
+  // install step) would leave the agent without claude/codex inside. Rebuild
+  // once so sending a message does not fail on a half-provisioned sandbox.
+  if (status.state === 'running' && !status.available && status.vmName) {
+    await bootstrapShieldVm().catch(() => undefined)
+    status = await probeShieldVmRuntime()
+  }
   if (!status.available || !status.vmName) {
     return unavailable(status.installHint)
   }
