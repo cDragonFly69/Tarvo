@@ -25,6 +25,25 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.218-shield-isolation-send-fix',
+    date: '2026-12-23',
+    version: '1.4.218',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后无法发送消息的问题',
+            text: '现在会自动升级隔离运行环境并补全常用 AI 工具，避免发消息被误拦；运行环境不完整时会自动重新准备，准备期间可在面板里查看实时进度。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-auto-setup',
     date: '2026-12-23',
     version: '1.4.217',
@@ -273,25 +292,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '「完全隔离」升级与盾牌界面大白话优化',
             text: '安全防护弹窗全面改为通俗易懂的「关闭 / 标准防护 / 完全隔离」与一键说明，隐藏所有专业术语；「完全隔离」模式现支持透明加密流量接管、每账号独立固定设备标识以及隐藏本机用户名路径，进一步保护个人隐私。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-sidebar-footer-micro-rings',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '左下角额度升级为极简无框品牌微环',
-            text: '去掉原有外围胶囊框和 +1 角标，每个已登录服务商独立展示为一枚精致圆形进度微环并内嵌品牌图标；悬停时浮现柔和同色光晕、轻微抬升并置顶速览该服务商额度，点击可直接展开并定位对应账号分组。'
           }
         ]
       }
