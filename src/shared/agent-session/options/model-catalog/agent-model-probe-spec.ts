@@ -2,6 +2,7 @@ import {
   getCommitMessageAgentSpec,
   type CommitMessageAgentSpec
 } from '../../../source-control/ai/generation/commit-message-agent-spec'
+import { GROK_SESSION_OPTION_CATALOG } from '../catalog-providers/agent-session-option-catalog-grok'
 import { GROK_MODEL_LIST_ARGS, parseGrokModelList } from './grok-model-list-probe'
 import { OMP_MODEL_LIST_ARGS, parseOmpModelList } from './omp-model-list-probe'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
@@ -24,8 +25,13 @@ const MODEL_DISCOVERY_ONLY_SPECS: Partial<Record<TuiAgent, AgentModelProbeSpec>>
       args: GROK_MODEL_LIST_ARGS,
       parse: parseGrokModelList
     },
-    // Fall back to the catalog seed instead of maintaining a second model list.
-    models: [],
+    // Same seed the picker shows when `grok models` is missing or empty.
+    models: GROK_SESSION_OPTION_CATALOG.models.map((model) => ({
+      id: model.id,
+      label: model.label,
+      ...(model.description ? { description: model.description } : {}),
+      ...(model.isDefault ? { isDefault: true as const } : {})
+    })),
     defaultModelId: 'grok-4.7'
   },
   omp: {

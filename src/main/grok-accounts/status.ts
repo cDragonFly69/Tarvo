@@ -3,9 +3,10 @@ import {
   isGrokAccessTokenFresh,
   readGrokAuthSession
 } from '../rate-limits/providers/grok/grok-auth'
+import { getActiveGrokAuthHome } from './active-home'
 
 export function getGrokAccountStatus(): GrokAccountStatus {
-  const readResult = readGrokAuthSession()
+  const readResult = readGrokAuthSession({ grokHome: getActiveGrokAuthHome() ?? undefined })
   if (readResult.status === 'missing') {
     return {
       signedIn: false,

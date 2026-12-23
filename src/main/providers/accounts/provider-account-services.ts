@@ -6,6 +6,7 @@ import { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-servi
 import { CodexAccountService } from '../../codex-accounts/service'
 import { ClaudeRuntimeAuthService } from '../../claude-accounts/runtime-auth-service'
 import { ClaudeAccountService } from '../../claude-accounts/service'
+import { GrokAccountService } from '../../grok-accounts/service'
 import { getInitialCodexRateLimitTarget } from '../../rate-limits/providers/codex/codex-rate-limit-target'
 import { getInitialClaudeRateLimitTarget } from '../../rate-limits/providers/claude/claude-rate-limit-target'
 import { resolveKimiHome } from '../../kimi/kimi-runtime-home'
@@ -30,6 +31,7 @@ export type ProviderAccountServices = {
   codexAccounts: CodexAccountService
   claudeRuntimeAuth: ClaudeRuntimeAuthService
   claudeAccounts: ClaudeAccountService
+  grokAccounts: GrokAccountService
 }
 
 export function createProviderAccountServices(
@@ -51,9 +53,13 @@ export function createProviderAccountServices(
   )
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
+  const grokAccounts = new GrokAccountService({ store, rateLimits })
   // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
   claudeAccounts.onSelectionApplied((committed) => {
     void releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'claude', committed)
+  })
+  grokAccounts.onSelectionApplied((committed) => {
+    void releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'grok', committed)
   })
   // Background quota polls must not boot stopped distros; user-driven resets may prepare them.
   rateLimits.setCodexHomePathResolver((target) =>
@@ -156,6 +162,8 @@ export function createProviderAccountServices(
   rateLimits.setMuseUsageEnabledResolver(() => store.getUI().statusBarItems.includes('muse'))
   configureAntigravityUsage(store, rateLimits)
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
+  // Quota reads follow the active Grok account, not always the host's ~/.grok login.
+  rateLimits.setGrokHomeResolver(() => grokAccounts.activeManagedHome())
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()
     const selection = normalizeClaudeRuntimeSelection(settings)
@@ -178,5 +186,12 @@ export function createProviderAccountServices(
   )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
-  return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
+  return {
+    rateLimits,
+    codexRuntimeHome,
+    codexAccounts,
+    claudeRuntimeAuth,
+    claudeAccounts,
+    grokAccounts
+  }
 }

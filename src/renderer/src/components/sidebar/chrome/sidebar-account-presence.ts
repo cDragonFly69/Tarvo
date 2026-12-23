@@ -20,7 +20,10 @@ export const SIDEBAR_ADD_ACCOUNT_PROVIDERS = [
 type AccountPresenceSettings = Pick<
   GlobalSettings,
   'codexManagedAccounts' | 'claudeManagedAccounts' | 'opencodeSessionCookie'
->
+> & {
+  /** Optional so older callers that only know Claude/Codex still type-check. */
+  grokManagedAccounts?: GlobalSettings['grokManagedAccounts']
+}
 
 type AccountPresenceRateLimits = Partial<
   Pick<
@@ -82,7 +85,9 @@ export function providerHasAddedAccounts(
         rateLimits?.minimaxCookieConfigured === true || rateLimits?.minimaxApiKeyConfigured === true
       )
     case 'grok':
-      return rateLimits?.grokAuthConfigured === true
+      return (
+        (settings?.grokManagedAccounts?.length ?? 0) > 0 || rateLimits?.grokAuthConfigured === true
+      )
     case 'cursor':
       return rateLimits?.cursorAuthConfigured === true
     case 'zcode':

@@ -5,6 +5,7 @@ import type { CodexAccountService } from '../codex-accounts/service'
 import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
 import type { ClaudeAccountService } from '../claude-accounts/service'
 import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'
+import type { GrokAccountService } from '../grok-accounts/service'
 import type { TavroAccountService } from '../tavro-profiles/tavro-account-service'
 import type { TavroRuntimeService } from '../runtime/tavro-runtime'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
@@ -40,6 +41,7 @@ export class DesktopCore {
   codexSessionMigration: ReturnType<typeof createCodexSessionMigrationScheduler> | null = null
   claudeAccounts: ClaudeAccountService | null = null
   claudeRuntimeAuth: ClaudeRuntimeAuthService | null = null
+  grokAccounts: GrokAccountService | null = null
   tavroAccount: TavroAccountService | null = null
   stopTeamPolicyRefresh: (() => void) | null = null
   runtime: TavroRuntimeService | null = null

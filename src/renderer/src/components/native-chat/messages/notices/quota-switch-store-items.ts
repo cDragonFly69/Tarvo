@@ -3,6 +3,7 @@ import type {
   RateLimitState
 } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { formatUsageLimitResetShort } from '../../../../../../shared/agent-session/failures/agent-session-usage-limit'
+import { getManagedAccountDisplayName } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import type { AppState } from '@/store/types'
 import {
   emptyClaudeAccountsState,
@@ -109,9 +110,18 @@ export function buildStoreQuotaSwitchAccounts(args: {
   settings: AppState['settings'] | null | undefined
   onSelectCodexAccount?: (accountId: string | null) => Promise<void> | void
   onSelectClaudeAccount?: (accountId: string | null) => Promise<void> | void
+  onSelectGrokAccount?: (accountId: string | null) => Promise<void> | void
   t: Translate
 }): QuotaSwitchAccountItem[] {
-  const { agent, rateLimits, settings, onSelectCodexAccount, onSelectClaudeAccount, t } = args
+  const {
+    agent,
+    rateLimits,
+    settings,
+    onSelectCodexAccount,
+    onSelectClaudeAccount,
+    onSelectGrokAccount,
+    t
+  } = args
   const items: QuotaSwitchAccountItem[] = []
   const codexSettings = settings?.codexManagedAccounts
     ? resolveCodexStatusAccountState(settings, emptyCodexAccountsState(), null)
@@ -160,6 +170,39 @@ export function buildStoreQuotaSwitchAccounts(args: {
         isCurrent,
         ...stats,
         onSelect: () => onSelectClaudeAccount?.(account.id)
+      })
+    }
+  }
+  const grokAccounts = settings?.grokManagedAccounts ?? []
+  if ((agent === 'grok' || !agent) && grokAccounts.length > 0) {
+    const activeGrokId = settings?.activeGrokManagedAccountId ?? null
+    const grokStats = remainingPercentFromLimits(rateLimits?.grok)
+    const systemCurrent = activeGrokId === null
+    items.push({
+      id: 'grok:system-default',
+      accountId: null,
+      provider: 'Grok',
+      name: t('components.native-chat.quotaSwitch.systemDefault', 'System Default'),
+      isCurrent: systemCurrent,
+      ...(systemCurrent ? grokStats : remainingPercentFromLimits(null)),
+      onSelect: () => onSelectGrokAccount?.(null)
+    })
+    for (const account of grokAccounts) {
+      const isCurrent = account.id === activeGrokId
+      const displayName = getManagedAccountDisplayName(
+        settings?.managedAccountDisplayNames,
+        'grok',
+        account.id
+      )
+      items.push({
+        id: `grok:${account.id}`,
+        accountId: account.id,
+        provider: 'Grok',
+        name: displayName || account.email || account.id,
+        email: account.email ?? null,
+        isCurrent,
+        ...(isCurrent ? grokStats : remainingPercentFromLimits(null)),
+        onSelect: () => onSelectGrokAccount?.(account.id)
       })
     }
   }

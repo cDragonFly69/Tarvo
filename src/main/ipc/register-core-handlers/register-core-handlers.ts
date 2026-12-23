@@ -77,6 +77,7 @@ import { registerOpenCodeGoCredentialsHandlers } from '../accounts/opencode-go-c
 import { registerMiniMaxCredentialsHandlers } from '../accounts/minimax-credentials'
 import { registerZcodePlanCredentialsHandlers } from '../accounts/zcode-plan-credentials'
 import { registerGrokAccountHandlers } from '../accounts/grok-accounts'
+import type { GrokAccountService } from '../../grok-accounts/service'
 import { registerCursorAccountHandlers } from '../accounts/cursor-accounts'
 import { registerUpdaterHandlers } from '../../updater/lifecycle/main-window-updater'
 import { registerClipboardHandlers } from '../../window/clipboard/clipboard-ipc-handlers'
@@ -119,6 +120,7 @@ export async function registerCoreHandlers(
   stats: StatsCollector,
   codexAccounts: CodexAccountService,
   claudeAccounts: ClaudeAccountService,
+  grokAccounts: GrokAccountService,
   rateLimits: RateLimitService,
   mainWindowWebContentsId: number | null = null,
   automations?: AutomationService,
@@ -169,7 +171,7 @@ export async function registerCoreHandlers(
     registerOpenCodeGoCredentialsHandlers(rateLimits)
     registerMiniMaxCredentialsHandlers(rateLimits)
     registerZcodePlanCredentialsHandlers(rateLimits)
-    registerGrokAccountHandlers()
+    registerGrokAccountHandlers(grokAccounts, () => store.getSettings())
     registerCursorAccountHandlers()
     registerRateLimitHandlers(rateLimits, codexAccounts, () => store.getSettings())
     registerGitHubHandlers(store, stats, runtime)

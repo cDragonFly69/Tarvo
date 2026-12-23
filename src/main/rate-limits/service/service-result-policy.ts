@@ -116,6 +116,47 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
     }
   }
 
+  protected grokReadingStillCurrent(scope: { generation: number; key: string }): boolean {
+    return scope.generation === this.grokFetchGeneration && scope.key === this.grokAccountKey()
+  }
+
+  /** Drop the previous account's quota as soon as the selection moves. */
+  protected noteGrokAccountChange(): void {
+    const key = this.grokAccountKey()
+    if (this.grokBoundKey === key) {
+      return
+    }
+    this.grokFetchGeneration += 1
+    this.grokBoundKey = key
+    this.updateState({
+      ...this.state,
+      grok: {
+        provider: 'grok',
+        session: null,
+        weekly: null,
+        monthly: null,
+        updatedAt: 0,
+        error: null,
+        status: 'fetching'
+      }
+    })
+  }
+
+  /** Null when this reading belongs to an account that is no longer selected. */
+  protected applyCurrentGrokReading(
+    fresh: ProviderRateLimits,
+    previous: ProviderRateLimits | null,
+    scope: { generation: number; key: string }
+  ): ProviderRateLimits | null {
+    if (!this.grokReadingStillCurrent(scope)) {
+      return null
+    }
+    const sameAccountPrevious =
+      this.grokBoundKey === null || this.grokBoundKey === scope.key ? previous : null
+    this.grokBoundKey = scope.key
+    return this.applyStalePolicy(fresh, sameAccountPrevious)
+  }
+
   protected withFetchingStatus(
     current: ProviderRateLimits | null,
     provider: ActiveRateLimitProvider

@@ -29,6 +29,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { filterProvidersWithAddedAccounts } from './sidebar-account-presence'
 import { selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
+import { switchGrokAccount } from './grok-account-switch'
 
 const EMPTY_PROVIDERS: readonly ProviderRateLimits[] = []
 
@@ -170,6 +171,16 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
           )
         })
         .finally(() => setSwitchingProvider(null))
+      return
+    }
+    if (provider === 'grok') {
+      switchGrokAccount({
+        accountId,
+        fetchSettings,
+        handleRefresh: controller.handleRefresh,
+        setSwitching: (busy) => setSwitchingProvider(busy ? provider : null),
+        t
+      })
       return
     }
     if (provider !== 'codex' && provider !== 'claude') {

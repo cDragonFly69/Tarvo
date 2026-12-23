@@ -1,11 +1,13 @@
 import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { chmod, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { homedir } from 'node:os'
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { resolveStructuredEnvAccountHomePath } from '../../runtime/agent-session/environment/structured-agent-account-home'
+import { getActiveGrokAuthHome } from '../../grok-accounts/active-home'
 
 type AccountPin = { accountHomeVariable: string } | { accountLocatorKind: 'opencode' }
 
@@ -46,6 +48,40 @@ export function directoryAccountBinding(
         throw new Error(`sessions of this agent pin ${variable}`)
       }
       return { ...env, [variable]: home.path }
+    }
+  }
+}
+
+/**
+ * Grok's account home follows the selected Tavro account: a managed account's isolated GROK_HOME
+ * when one is active, otherwise the host's own ~/.grok (or a launch-env override).
+ */
+export function grokAccountBinding(): AcpAccountBinding {
+  return {
+    pin: { accountHomeVariable: 'GROK_HOME' },
+    resolve: async ({ launchEnv }) => {
+      const active = getActiveGrokAuthHome()
+      // A saved account always wins. An inherited or launch-env GROK_HOME must not point the
+      // session at another login while that account is selected.
+      if (active) {
+        return { variable: 'GROK_HOME', path: active }
+      }
+      return {
+        variable: 'GROK_HOME',
+        path: await resolveStructuredEnvAccountHomePath({
+          launchEnv,
+          variable: 'GROK_HOME',
+          // System default follows an explicit launch override, not a GROK_HOME this desktop inherited.
+          processEnv: {},
+          defaultPath: () => join(homedir(), '.grok')
+        })
+      }
+    },
+    environment: (home, env) => {
+      if (!isLegacyAgentSessionAccountHome(home) || home.variable !== 'GROK_HOME') {
+        throw new Error('sessions of this agent pin GROK_HOME')
+      }
+      return { ...env, GROK_HOME: home.path }
     }
   }
 }
