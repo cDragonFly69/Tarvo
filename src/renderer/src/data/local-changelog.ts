@@ -25,6 +25,33 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.222-shield-popover-close',
+    date: '2026-12-24',
+    version: '1.4.222',
+    title: '近期更新',
+    summary: '本次更新让防护弹窗可以明确关掉，关掉后主界面马上能继续操作。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '防护弹窗右上角增加关闭按钮',
+            text: '点开输入框盾牌后，弹窗右上角有一枚清晰的「×」。点它、点弹窗外面、按 Esc，或再点一次盾牌，都能把弹窗收起。'
+          },
+          {
+            lead: '关掉弹窗后输入框立刻恢复可点',
+            text: '弹窗收起后不再挡住主界面，输入框和发送按钮马上可以继续使用。窗口比较窄时，弹窗也会收在屏幕里面，不再撑出去。'
+          },
+          {
+            lead: '防泄漏和清理弹窗同样可以关闭',
+            text: '防泄漏提示和清理确认弹窗的标题旁也补上了同样的关闭按钮，点一下就能收起。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.221-shield-auth-sync-and-guide',
     date: '2026-12-23',
     version: '1.4.221',
@@ -245,49 +272,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.217-bottom-left-restart-and-shield-probe',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复防泄漏盾牌误判本机代理离线',
-            text: '多源出口检测容错升级，正常运行的本机代理端口现可稳定识别在线并亮绿进入「防护中」，尚未检测时不再误亮红灯；未安装虚拟环境软件时直接提供一键下载引导。'
-          },
-          {
-            lead: '新版本重启提醒移至左下角',
-            text: '从顶栏移回左侧边栏左下角悬浮轻卡（紧贴头像与额度微环上方），不打扰主聊天与顶栏空间。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-foolproof-autoconfig',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '防泄漏盾牌一键自动配置与直白引导',
-            text: '开启「标准防护」时若尚未添加线路，会自动识别本机运行中的代理端口并完成配置与出口检测；遇到未就绪或保护熔断时，界面会直接说明具体原因并提供「一键自动识别本机代理」「一键启动本机虚拟环境」「先用标准防护」等傻瓜式快捷按钮。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.221'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.222'
