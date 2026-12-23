@@ -54,6 +54,7 @@ export async function withShieldLaunch<T>(
   const policy = vm
     ? { ...structuredClone(input), killSwitchEnabled: true, driftGuardEnabled: true }
     : await prepareSeatbeltPolicy(structuredClone(input))
+  const hostLeakBlocked = !vm && !policy.killSwitchEnabled
   if (!policy.killSwitchEnabled && !policy.driftGuardEnabled && !route) {
     return policy.tier === 'standard'
       ? run()
@@ -72,16 +73,20 @@ export async function withShieldLaunch<T>(
       provider,
       forceRefresh: vm || forceRefresh
     })
-    // vm-isolation has no host NIC inside the sandbox: DNS goes to the TUN gateway and
-    // every packet leaves through the authenticated bridge, so the host resolver and
-    // global IPv6 interface cannot leak. Host DNS/IPv6 are not launch gates for it.
-    if (!vm && result.dns.status !== 'ok') {
+    // A host resolver or public IPv6 interface is advisory once the kill switch pins egress.
+    if (
+      !vm &&
+      (result.dns.status === 'error' || (hostLeakBlocked && result.dns.status === 'warn'))
+    ) {
       throw new TavroShieldBlockedError(
         'SHIELD_DNS_LEAK',
         `DNS 防泄漏检查未通过。${result.dns.summary}`
       )
     }
-    if (!vm && result.ipv6.status !== 'ok') {
+    if (
+      !vm &&
+      (result.ipv6.status === 'error' || (hostLeakBlocked && result.ipv6.status === 'warn'))
+    ) {
       throw new TavroShieldBlockedError(
         'SHIELD_IPV6_LEAK',
         `IPv6 防泄漏检查未通过。${result.ipv6.summary}`

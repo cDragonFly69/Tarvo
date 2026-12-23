@@ -1675,3 +1675,22 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 镜像配方变更时同步递增 `imageRecipe`；`bootstrapShieldVm` 的入口依赖配方标签判定，不可退回只看镜像 ID。
   - 新增/变更镜像里的 CLI 安装时保持版本与 sha512 固定，使用 `dpkg --print-architecture` 选择架构以兼容旧版 Docker builder（无 `TARGETARCH`）。
   - 审查加固：`bootstrapShieldVm` / `ensureShieldVmReady` 单飞并带测试重置钩子；重建进度同步到一键配置状态、失败原因大白话不吞错且最多重建一次；`agy` 下载加 `--proto '=https' --tlsv1.2` 与 root 所有安装；镜像检查合并为单次 `docker image inspect`（缺 ID 或配方不符即未就绪）。
+
+## 三十六、Tavro Shield「标准防护」开启后发消息仍被 DNS 警告拦截（BUG-083）
+
+### BUG-083：标准防护下体检显示正常，但发消息仍被宿主 DNS/IPv6 告警拒绝
+
+- **状态**：已修复并完成本地实机启动验证
+- **分类**：Tavro Shield 标准防护 / 启动门禁 / 体检口径一致性
+- **现象**：用户更新到 `1.4.218-local.1797995355413.e923455a16b7`（含 BUG-080~082）后，在 2026-12-23 13:58–14:00 反复发送「现在」和反馈「不行，我开 tavro shield 后，还是无法使用，不能发出去消息」。主进程在 `13:59:02.549` 记录 `TavroShieldBlockedError: DNS 防泄漏检查未通过。系统 DNS 仍指向路由器或运营商 [SHIELD_DNS_LEAK]`（`~/Library/Application Support/Tavro/logs/main.trace.ndjson:7597`）；当时 `scutil --dns` 解析器为 `fe80::…%en0, 2400:3200::1, 192.168.1.1, 192.168.0.1`，`checkSystemDns()` 返回 `warn`，`ifconfig` 也有公网 IPv6。
+- **根因**：
+  1. **标准档启动门禁把 `warn` 当成阻断性泄漏**：`src/main/security/shield/shield-launch.ts:78,84` 对非 `vm-isolation` 使用 `result.dns.status !== 'ok'` / `result.ipv6.status !== 'ok'`，而 macOS 系统代理下 `checkSystemDns()` 与 `checkGlobalIpv6()` 对路由器 DNS、物理网卡公网 IPv6 返回的是 `warn`（仅建议开启 TUN/DNS 劫持，并非会话流量实际泄漏）。BUG-071 在 `shield-health-probe.ts:252-253` 已把这些 `warn` 在 `killSwitchReady` 时降级为不报红，却明确保留了启动侧严格校验，于是面板四灯全绿、真实发送仍被 `SHIELD_DNS_LEAK` 拦下。
+  2. **发送链路归属**：13:58:37 起已进入 Antigravity Structured Chat（`ce1a36cd-2b67-45c3-8433-587152f5992f`），启动走 `src/main/acp/session/acp-structured-acquire.ts:105` → `prepareShieldLaunch` → `NetworkService.withShieldSession` → `withShieldLaunch`；渲染进程 `Composer` 没有 `shieldState.blocked` 置灰门禁。10 条「现在」在 `13:58:37/13:59:02` 的 `submissions` 里已入库，被主进程启动门禁拒绝后只留下 `restartFailed`（`ownerVerdict: exited`），原始 `SHIELD_DNS_LEAK` 只出现在主进程 trace，前端看起来就是「发不出去」。
+  3. **配置时序证据**：`profiles/local-default/shield-settings.json` 的 APFS 创建/修改时间均为 `13:59:08.639`，文件内容为 `enabled: false, isolationTier: "off"`（`killSwitchEnabled: true`，节点 `127.0.0.1:7890`，绑定 `antigravity/default`）。该文件在 13:59:08 才首次生成，晚于失败时刻 6 秒，因此无法用当前 off 配置解释 13:59:02 的失败；13:59:02 的失败由当时内存中的标准档（隐私盾）启动路径触发。`docker ps -a` 在 14:00 后仅有 10:21 退出的 `thirsty_satoshi`，证明当时不是 VM 完全隔离档。
+- **修复方案**：
+  - `src/main/security/shield/shield-launch.ts`：新增 `hostLeakBlocked = !vm && !policy.killSwitchEnabled`；非 VM 且 kill switch 已启用时，DNS/IPv6 只有 `status === 'error'` 才抛 `SHIELD_DNS_LEAK` / `SHIELD_IPV6_LEAK`，`warn` 与体检口径一致不再拦发送；未启用 kill switch 时 `warn` 仍阻断（fail-closed）；`status === 'error'` 任何情况都阻断；`result.ok` 的出口漂移、上游不可达等仍照旧阻断。
+- **回归测试**：
+  - `src/main/security/shield/__tests__/shield-exit.test.ts`：新增 kill switch 开启时 `warn/warn` 通过启动的用例；新增 `SHIELD_DNS_LEAK` / `SHIELD_IPV6_LEAK` 分别在 `error` 以及无 kill switch 的 `warn` 下仍断开的用例（共 12 条通过）。
+- **本地实机启动验证**：
+  - 真实宿主 `withShieldLaunch({ tier:'privacy-shield', killSwitchEnabled:true, driftGuardEnabled:true, route: socks5 127.0.0.1:7890, provider:'antigravity' })`：修复前抛 `SHIELD_DNS_LEAK`；修复后返回监听回调 `LISTENER OK socks5h://127.0.0.1:7890` 并得到 `RESULT ok`。同一宿主改为 `killSwitchEnabled:false` 后仍返回 `ERR SHIELD_DNS_LEAK`，确认不是无条件放行。
+- **重构注意事项**：体检与启动门禁必须同口径；标准档 kill switch 已把进程出口锁到受管监听和代理时，宿主 DNS/IPv6 `warn` 是建议性提示，不能阻断发消息；`error` 与无 kill switch 的 `warn` 仍必须阻断，禁止简单删掉整段校验。

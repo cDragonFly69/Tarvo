@@ -16,14 +16,14 @@ import { TavroShieldBlockedError } from '../shield-types'
 afterEach(() => {
   vi.restoreAllMocks()
 })
-function diagnostics(dns: 'warn' | 'ok', ipv6: 'warn' | 'ok') {
+function diagnostics(dns: 'warn' | 'ok' | 'error', ipv6: 'warn' | 'ok' | 'error') {
   vi.spyOn(health, 'checkSystemDns').mockResolvedValue({ id: 'dns', status: dns, summary: 'DNS' })
   vi.spyOn(health, 'checkGlobalIpv6').mockReturnValue({ id: 'ipv6', status: ipv6, summary: 'IPv6' })
 }
 function snapshot(asn = 'AS1234') {
   return Response.json({ country: 'US', ip: '192.0.2.1', asn, org: 'test' })
 }
-async function strictLaunch() {
+async function strictLaunch(killSwitchEnabled = true) {
   const server = createServer((s) => s.end()).listen(0, '127.0.0.1')
   try {
     await once(server, 'listening')
@@ -46,7 +46,7 @@ async function strictLaunch() {
     const policy = {
       tier: 'standard' as const,
       driftGuardEnabled: true,
-      killSwitchEnabled: true,
+      killSwitchEnabled,
       allowedWorkspacePaths: [],
       allowedLoopbackPorts: []
     }
@@ -64,12 +64,28 @@ async function strictLaunch() {
   }
 }
 it.each([
-  ['warn', 'ok', 'SHIELD_DNS_LEAK'],
-  ['ok', 'warn', 'SHIELD_IPV6_LEAK']
+  ['error', 'ok', 'SHIELD_DNS_LEAK'],
+  ['ok', 'error', 'SHIELD_IPV6_LEAK']
 ] as const)('blocks before launch for DNS %s and IPv6 %s', async (dns, ipv6, code) => {
   diagnostics(dns, ipv6)
   vi.spyOn(transport, 'nodeProxyFetch').mockResolvedValue(snapshot())
   await expect(strictLaunch()).rejects.toMatchObject({ name: 'TavroShieldBlockedError', code })
+})
+it.each([
+  ['warn', 'ok', 'SHIELD_DNS_LEAK'],
+  ['ok', 'warn', 'SHIELD_IPV6_LEAK']
+] as const)('blocks DNS %s or IPv6 %s warnings without a kill switch', async (dns, ipv6, code) => {
+  diagnostics(dns, ipv6)
+  vi.spyOn(transport, 'nodeProxyFetch').mockResolvedValue(snapshot())
+  await expect(strictLaunch(false)).rejects.toMatchObject({
+    name: 'TavroShieldBlockedError',
+    code
+  })
+})
+it('allows advisory DNS and IPv6 warnings once the standard kill switch pins egress', async () => {
+  diagnostics('warn', 'warn')
+  vi.spyOn(transport, 'nodeProxyFetch').mockResolvedValue(snapshot())
+  await expect(strictLaunch()).rejects.toThrow('Listener reached')
 })
 it.each(['timeout', 'http', 'json'])(
   'classifies probe failure %s without starting the listener',
