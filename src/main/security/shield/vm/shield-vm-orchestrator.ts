@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { relative, isAbsolute, basename, join } from 'node:path'
 import type { ShieldVmRuntimeStatus } from '../../../../shared/security/shield-types'
 import { ensureVmIdentity } from './shield-vm-identity'
+import { syncShieldVmCredentials } from './shield-vm-credential-sync'
 import { agentProbe, withSidecar } from './shield-vm-net-sidecar'
 import { TavroShieldBlockedError, type ShieldLaunch } from '../shield-types'
 import { normalizeShieldTimezone, PROVIDER_ALLOWED_ENV_KEYS } from '../shield-environment-scrubber'
@@ -232,6 +233,15 @@ export async function withShieldVm<T>(
     name,
     security.includes('name=rootless')
   )
+  // The isolated HOME starts empty; bring only the active account's login across so the agent
+  // inside sees the same signed-in state as the host instead of reporting "not signed in".
+  if (launch.provider) {
+    await syncShieldVmCredentials(
+      launch.provider,
+      profile,
+      launch.credentialHome ? { sourceHome: launch.credentialHome } : undefined
+    ).catch(() => undefined)
+  }
   return withSidecar(host, name, hostname, launch.endpoint, args, () =>
     run({ ...launch, vm: { host, name, workspace, profile } })
   )

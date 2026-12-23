@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildNetworkEgress, classifyExitKind } from '../network-egress-grade'
 import { identifyProxyClient, resolveProxyClientName } from '../proxy-client-detect'
-import { NetworkTelemetry } from '../network-telemetry'
+import { NetworkTelemetry, isBareAddressDomain } from '../network-telemetry'
 import { NetworkMonitorService } from '../network-monitor-service'
 import { providerForHost, providerTrafficDomain } from '../provider-domain'
 
@@ -151,6 +151,17 @@ describe('agent traffic telemetry', () => {
         lastSeenAt: 2
       }
     ])
+  })
+
+  it('filters bare address probe noise out of recent connections', () => {
+    const t = new NetworkTelemetry()
+    t.record({ agent: 'claude', domain: '1.1.1.1', routeType: 'direct', at: 1 })
+    t.record({ agent: 'claude', domain: '8.8.8.8', routeType: 'direct', at: 2 })
+    t.record({ agent: 'claude', domain: '172.217.119.4', routeType: 'direct', at: 3 })
+    t.record({ agent: 'claude', domain: '2001:4860:4860::8888', routeType: 'direct', at: 4 })
+    t.record({ agent: 'claude', domain: 'api.anthropic.com', routeType: 'direct', at: 5 })
+    const domains = t.snapshot(10).recentConnections.map((c) => c.domain)
+    expect(domains).toEqual(['api.anthropic.com'])
   })
 
   it('shows zero health segments when every recorded request was blocked', () => {
@@ -385,5 +396,23 @@ describe('recent connection country inheritance', () => {
     const snap = t.snapshot(4)
     expect(snap.recentConnections).toHaveLength(1)
     expect(snap.recentConnections[0]).toMatchObject({ countryCode: 'US', count: 3 })
+  })
+})
+
+describe('isBareAddressDomain', () => {
+  it('filters IPv4-mapped IPv6 and bare IPs with ports without rejecting hostnames', () => {
+    expect(isBareAddressDomain('::ffff:1.1.1.1')).toBe(true)
+    expect(isBareAddressDomain('1.1.1.1:443')).toBe(true)
+    expect(isBareAddressDomain('[2001:db8::1]:443')).toBe(true)
+    expect(isBareAddressDomain('2001:db8::1')).toBe(true)
+    expect(isBareAddressDomain('example.com')).toBe(false)
+    expect(isBareAddressDomain('api.anthropic.com:443')).toBe(false)
+  })
+
+  it('keeps loopback telemetry visible because local IPC/proxy traffic is not a bare-IP probe', () => {
+    expect(isBareAddressDomain('127.0.0.1')).toBe(false)
+    expect(isBareAddressDomain('127.0.0.1:443')).toBe(false)
+    expect(isBareAddressDomain('[::1]:443')).toBe(false)
+    expect(isBareAddressDomain('::ffff:127.0.0.1')).toBe(false)
   })
 })

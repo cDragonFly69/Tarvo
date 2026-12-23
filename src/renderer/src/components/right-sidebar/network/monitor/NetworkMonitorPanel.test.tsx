@@ -149,7 +149,7 @@ describe('NetworkMonitorPanel', () => {
         (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
           .checked
       ).toBe(true)
-      expect(screen.getByText('已开启，下次对话生效')).toBeTruthy()
+      expect(screen.getByText('已开启，当前及后续对话均在独立隔离环境中运行')).toBeTruthy()
       fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
       await vi.waitFor(() =>
         expect(updateShieldSettings).toHaveBeenLastCalledWith({

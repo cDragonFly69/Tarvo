@@ -222,6 +222,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     const chip = await screen.findByTestId('tavro-shield-chip')
     expect(chip.dataset.shieldTone).toBe('blocked')
     fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-guide')
+    expect(useAppStore.getState().rightSidebarOpen).toBe(false)
+    fireEvent.click(screen.getByTestId('shield-guide-open-network'))
     expect(useAppStore.getState().rightSidebarOpen).toBe(true)
 
     expect(screen.getByTestId('shield-isp-badge').textContent).toBe('Datacenter IP')
@@ -256,7 +259,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
     render(<ShieldPanelHarness agent="antigravity" withChip />)
     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    expect(useAppStore.getState().rightSidebarOpen).toBe(true)
+    await screen.findByTestId('tavro-shield-guide')
+    expect(useAppStore.getState().rightSidebarOpen).toBe(false)
 
     // Tier switching with mode description
     fireEvent.click(screen.getByTestId('shield-tier-container'))

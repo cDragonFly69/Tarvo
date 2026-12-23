@@ -1,0 +1,221 @@
+import { ArrowRight, Check, Mountain, ShieldCheck, ShieldOff, Waves } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import type { ShieldChipTone, ShieldTier } from './shield-panel-types'
+import type { UseTavroShieldPanelResult } from './use-tavro-shield-panel'
+
+type TavroShieldGuideProps = {
+  panel: UseTavroShieldPanelResult
+  onOpenNetworkPanel: () => void
+}
+
+type TierCard = {
+  id: ShieldTier
+  icon: typeof ShieldCheck
+  title: string
+  description: string
+}
+
+function statusSummary(
+  tone: ShieldChipTone,
+  tier: ShieldTier,
+  t: ReturnType<typeof useTranslate>
+): { label: string; tone: 'safe' | 'warn' | 'muted' } {
+  if (tier === 'off') {
+    return {
+      label: t('components.native-chat.composer.shield.guideStatusOff', '防护已关闭'),
+      tone: 'muted'
+    }
+  }
+  if (tone === 'blocked') {
+    return {
+      label: t(
+        'components.native-chat.composer.shield.guideStatusBlocked',
+        '已暂停发送 · 需要处理'
+      ),
+      tone: 'warn'
+    }
+  }
+  if (tier === 'container') {
+    return {
+      label: t('components.native-chat.composer.shield.guideStatusIsolated', '完全隔离已开启'),
+      tone: 'safe'
+    }
+  }
+  return {
+    label: t('components.native-chat.composer.shield.guideStatusStandard', '网络观测中'),
+    tone: 'safe'
+  }
+}
+
+export function TavroShieldGuide({
+  panel,
+  onOpenNetworkPanel
+}: TavroShieldGuideProps): React.JSX.Element {
+  const t = useTranslate()
+  const { snapshot, chipTone, saving, vmSetupProgress } = panel
+  const summary = statusSummary(chipTone, snapshot.settings.tier, t)
+  const exit = snapshot.exit
+  const exitSummary = exit
+    ? `${exit.ip} · ${exit.region ? `${exit.country} · ${exit.region}` : exit.country}`
+    : t('components.native-chat.composer.shield.guideExitPending', '出口信息检测中…')
+
+  const tiers: readonly TierCard[] = [
+    {
+      id: 'standard',
+      icon: Waves,
+      title: t('components.native-chat.composer.shield.guideStandardTitle', '透明观测'),
+      description: t(
+        'components.native-chat.composer.shield.guideStandardDesc',
+        '不挡对话，实时看到每次连接去了哪里。'
+      )
+    },
+    {
+      id: 'container',
+      icon: Mountain,
+      title: t('components.native-chat.composer.shield.guideContainerTitle', '完全隔离'),
+      description: t(
+        'components.native-chat.composer.shield.guideContainerDesc',
+        '独立虚拟环境里运行，宿主机文件完全看不到。'
+      )
+    }
+  ]
+
+  return (
+    <div
+      data-testid="tavro-shield-guide"
+      className="w-[340px] max-w-[calc(100vw-2rem)] space-y-3 p-3.5 text-xs text-foreground"
+    >
+      <header className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5">
+            {summary.tone === 'warn' ? (
+              <ShieldOff className="size-4 shrink-0 text-status-warning" aria-hidden />
+            ) : (
+              <ShieldCheck
+                className={cn(
+                  'size-4 shrink-0',
+                  summary.tone === 'safe' ? 'text-status-success' : 'text-muted-foreground'
+                )}
+                aria-hidden
+              />
+            )}
+            <span className="font-semibold tracking-tight">
+              {t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
+            </span>
+          </span>
+          <span
+            data-testid="shield-guide-status"
+            className={cn(
+              'rounded-full px-2 py-0.5 text-2xs font-medium',
+              summary.tone === 'safe' && 'bg-status-success-background text-status-success',
+              summary.tone === 'warn' && 'bg-status-warning-background text-status-warning-text',
+              summary.tone === 'muted' && 'bg-muted text-muted-foreground'
+            )}
+          >
+            {summary.label}
+          </span>
+        </div>
+        <p data-testid="shield-guide-exit" className="truncate text-2xs text-muted-foreground">
+          {exitSummary}
+        </p>
+      </header>
+
+      <div
+        className="grid gap-1.5"
+        role="radiogroup"
+        aria-label={t('components.native-chat.composer.shield.guideModeGroup', '选择运行方式')}
+      >
+        {tiers.map((tier) => {
+          const active = snapshot.settings.tier === tier.id
+          const Icon = tier.icon
+          return (
+            <button
+              key={tier.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={saving}
+              data-testid={`shield-guide-mode-${tier.id}`}
+              onClick={() => {
+                if (!active) {
+                  void panel.updateSettings({ tier: tier.id })
+                }
+              }}
+              className={cn(
+                'flex cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors disabled:opacity-60',
+                active
+                  ? 'border-primary/50 bg-primary/8'
+                  : 'border-border/70 bg-background/60 hover:border-border hover:bg-muted/50'
+              )}
+            >
+              <span
+                className={cn(
+                  'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md',
+                  active ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-foreground">{tier.title}</span>
+                  {tier.id === 'standard' && (
+                    <span className="rounded bg-status-success-background px-1 py-px text-3xs font-medium text-status-success">
+                      {t('components.native-chat.composer.shield.guideRecommended', '推荐')}
+                    </span>
+                  )}
+                </span>
+                <span className="block text-2xs leading-snug text-muted-foreground">
+                  {tier.description}
+                </span>
+              </span>
+              {active && <Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden />}
+            </button>
+          )
+        })}
+      </div>
+
+      {snapshot.settings.tier === 'container' && !snapshot.vmRuntime?.available && (
+        <p
+          data-testid="shield-guide-vm-hint"
+          className="rounded-md bg-status-warning-background px-2.5 py-1.5 text-2xs text-status-warning-text"
+        >
+          {vmSetupProgress?.active
+            ? `${vmSetupProgress.stepIndex}/${vmSetupProgress.totalSteps} ${vmSetupProgress.message}`
+            : t(
+                'components.native-chat.composer.shield.guideVmSetupHint',
+                '隔离环境还没准备好，点开下方查看并完成一键配置。'
+              )}
+        </p>
+      )}
+
+      {snapshot.settings.tier === 'container' &&
+        snapshot.vmRuntime?.available &&
+        vmSetupProgress?.active && (
+          <p
+            data-testid="shield-guide-vm-progress"
+            className="rounded-md bg-primary/8 px-2.5 py-1.5 text-2xs text-primary"
+          >
+            {vmSetupProgress.stepIndex}/{vmSetupProgress.totalSteps} {vmSetupProgress.message}
+          </p>
+        )}
+
+      <Button
+        type="button"
+        variant="outline"
+        size="xs"
+        data-testid="shield-guide-open-network"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={onOpenNetworkPanel}
+        className="h-8 w-full justify-between gap-2 px-2.5 text-2xs"
+      >
+        <span>
+          {t('components.native-chat.composer.shield.guideOpenNetwork', '查看实时网络流量与连接')}
+        </span>
+        <ArrowRight className="size-3.5" aria-hidden />
+      </Button>
+    </div>
+  )
+}

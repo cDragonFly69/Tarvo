@@ -1,3 +1,4 @@
+import { isIP } from 'node:net'
 import type {
   NetworkAgentMetrics,
   NetworkConnectionStatus,
@@ -22,6 +23,29 @@ export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
 
 const MAX_RECENT_CONNECTIONS = 50
 const HEALTH_WINDOW_MS = 5 * 60 * 1000
+
+/** Internal connectivity / DNS probes (1.1.1.1, 8.8.8.8, 172.217.*) are noise in the list. */
+export function isBareAddressDomain(domain: string): boolean {
+  let host = domain.trim()
+  if (!host) {
+    return false
+  }
+  const bracketed = /^\[([^\]]+)\](?::\d+)?$/.exec(host)
+  if (bracketed) {
+    host = bracketed[1]
+  } else if (/^[^:]+:\d+$/.test(host)) {
+    host = host.slice(0, host.lastIndexOf(':'))
+  }
+  if (isIP(host) === 0) {
+    return false
+  }
+  // Loopback is the app's own local IPC/proxy traffic, not an external bare IP probe.
+  if (host === '127.0.0.1' || host === '::1' || host === '0:0:0:0:0:0:0:1') {
+    return false
+  }
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(host)
+  return !(mapped && mapped[1] === '127.0.0.1')
+}
 
 export function normalizeMonitorAgent(agent: string | undefined): NetworkMonitorAgentId {
   const value = agent?.trim().toLowerCase() ?? ''
@@ -147,7 +171,7 @@ export class NetworkTelemetry {
 
   record(event: NetworkTrafficEvent): void {
     const domain = event.domain.trim().toLowerCase()
-    if (!domain) {
+    if (!domain || isBareAddressDomain(domain)) {
       return
     }
     const at = event.at ?? Date.now()
@@ -175,7 +199,7 @@ export class NetworkTelemetry {
   ): NetworkMonitorAgentId {
     const domain = domainInput.trim().toLowerCase()
     const agent = this.resolveAgent(agentInput, domain)
-    if (!domain) {
+    if (!domain || isBareAddressDomain(domain)) {
       return agent
     }
     const state = this.ensureAgent(agent)

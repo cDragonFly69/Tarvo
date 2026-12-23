@@ -1,0 +1,19 @@
+=== claude SYNC === ["/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cc-QLOejH/claude/.claude.json","/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cc-QLOejH/claude/.credentials.json"] SKIPPED ["/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cc-QLOejH/claude/.credentials.json"]
+total 12
+drwxr-xr-x 1 root root  128 Dec 23 12:08 .
+drwxr-xr-x 1 root root   34 Dec 23 12:08 ..
+-rw------- 1 root root  893 Dec 23 12:08 .claude.json
+-rw------- 1 root root 4934 Dec 23 12:08 .credentials.json
+---
+Not logged in · Please run /login
+EXIT=0
+
+=== codex SYNC === ["/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cc-QLOejH/codex/auth.json"] SKIPPED []
+total 8
+drwxr-xr-x 1 root root   96 Dec 23 12:08 .
+drwxr-xr-x 1 root root   34 Dec 23 12:08 ..
+-rw------- 1 root root 4108 Dec 23 12:08 auth.json
+---
+Not inside a trusted directory and --skip-git-repo-check was not specified.
+EXIT=0
+

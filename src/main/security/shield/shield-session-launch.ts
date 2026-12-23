@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import type { ShieldAccountBinding, ShieldProxyNode } from '../../../shared/security/shield-types'
 import type { StructuredProxyNode } from '../../../shared/network/structured-proxy-types'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
@@ -120,6 +121,10 @@ export async function prepareShieldLaunch(
       ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
       : undefined
   const envOverlay = profile ? shieldAccountHomeEnv(input.agent, profile) : {}
+  // Claude/Codex callers pass their resolved account home as the account key; VM isolation
+  // must copy that account's auth, not an arbitrary one.
+  const rawAccountKey = input.accountKey?.trim()
+  const credentialHome = rawAccountKey && isAbsolute(rawAccountKey) ? rawAccountKey : undefined
 
   const route = buildRouteFromStore(binding, node, accountKey)
   const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
@@ -174,7 +179,8 @@ export async function prepareShieldLaunch(
       policy: preparedPolicy,
       provider: toShieldProvider(input.agent),
       timezone: binding?.trustedTimezone ?? node?.timezone,
-      extraAllowedEnvKeys: input.extraAllowedEnvKeys
+      extraAllowedEnvKeys: input.extraAllowedEnvKeys,
+      ...(credentialHome ? { credentialHome } : {})
     }
     return {
       enabled: true,
@@ -204,6 +210,7 @@ export async function prepareShieldLaunch(
         route: vm || policy.killSwitchEnabled || policy.driftGuardEnabled ? route : undefined,
         timezone: binding?.trustedTimezone ?? node?.timezone,
         extraAllowedEnvKeys: input.extraAllowedEnvKeys,
+        ...(credentialHome ? { credentialHome } : {}),
         forceRefresh: input.forceRefresh
       },
       async () => {

@@ -1,0 +1,44 @@
+SYNCED {
+  "copied": [
+    "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cred-hi8U0i/profile/.gemini/antigravity-cli/antigravity-oauth-token",
+    "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cred-hi8U0i/profile/.gemini/antigravity-cli/settings.json",
+    "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cred-hi8U0i/profile/.gemini/settings.json"
+  ],
+  "skipped": [
+    "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cred-hi8U0i/profile/.gemini/antigravity-cli/antigravity-oauth-token-unified",
+    "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/e2e-shield-cred-hi8U0i/profile/.gemini/antigravity-cli/antigravity-oauth-token-unified-session"
+  ]
+}
+total 8
+drwx------ 1 root root 128 Dec 23 12:06 .
+drwx------ 1 root root 128 Dec 23 12:06 ..
+-rw------- 1 root root 643 Dec 23 12:06 antigravity-oauth-token
+-rw------- 1 root root 225 Dec 23 12:06 settings.json
+---TOKEN---
+{"token":{"access_token":"<REDACTED>", ...}}
+---AGY---
+/usr/local/bin/agy
+1.6.2
+
+MODELS_CHECK: Fetching available models...
+gemini-4-neon-high	Gemini Neon (High)
+gemini-4-neon-xhigh	Gemini Neon (XHigh)
+gemini-4-neon-medium	Gemini Neon (Medium)
+gemini-4-neon-low	Gemini Neon (Low)
+gemini-4-carbon-medium	Gemini Carbon (Medium)
+gemini-4-carbon-high	Gemini Carbon (High)
+gemini-4-carbon-low	Gemini Carbon (Low)
+gemini-helium-high	Gemini Helium (High)
+gemini-helium-xhigh	Gemini Helium (XHigh)
+gemini-helium-medium	Gemini Helium (Medium)
+gemini-helium-low	Gemini Helium (Low)
+gemini-4-hydrogen-high	Gemini Hydrogen (High)
+gemini-4-hydrogen-xhigh	Gemini Hydrogen (XHigh)
+gemini-4-hydrogen-medium	Gemini Hydrogen (Medium)
+gemini-4-hydrogen-low	Gemini Hydrogen (Low)
+gemini-pro-orchestrator-neon	Orchestrator (Neon)
+gemini-pro-orchestrator	Orchestrator (Carbon)
+claude-opus-5-5-low	Claude Opus 5.5 (Low)
+claude-opus-5-5-medium	Claude Opus 5.5 (Medium)
+EXIT=0
+

@@ -68,12 +68,21 @@ function buildExitFromHealth(health: SharedShieldHealthSnapshot | null): ShieldE
   }
 }
 
-function buildChecksFromShared(
-  tier: ShieldTier,
-  settings: SharedShieldSettings,
-  health: SharedShieldHealthSnapshot | null
-): ShieldCheckItem[] {
-  if (tier === 'off' || !health?.probedAt) {
+type ShieldChecksInput = {
+  tier: ShieldTier
+  killSwitchEnabled: boolean
+  seatbeltAvailable?: boolean
+  killSwitchReady?: boolean
+  vmAvailable: boolean
+  dnsLeak?: boolean
+  ipv6Leak?: boolean
+  probed: boolean
+}
+
+// Single source of truth for the initial load and the live health probe: a ready isolation
+// runtime (its own network namespace) satisfies the kill-switch check without the host flag.
+function buildShieldChecks(input: ShieldChecksInput): ShieldCheckItem[] {
+  if (input.tier === 'off' || !input.probed) {
     return [
       { id: 'seatbelt', status: 'off' },
       { id: 'killSwitch', status: 'off' },
@@ -81,21 +90,49 @@ function buildChecksFromShared(
       { id: 'ipv6', status: 'off' }
     ]
   }
-  const seatbeltOk =
-    tier === 'container'
-      ? Boolean(health?.vmRuntime?.available)
-      : (health?.seatbeltAvailable ?? true)
-  const killSwitchStatus = !settings.killSwitchEnabled
-    ? 'warn'
-    : (health?.killSwitchReady ?? true)
-      ? 'ok'
-      : 'error'
+  const isolated = input.tier === 'container' && input.vmAvailable
+  const seatbeltOk = input.tier === 'container' ? isolated : (input.seatbeltAvailable ?? true)
+  const killSwitchOk = input.killSwitchEnabled && (isolated || Boolean(input.killSwitchReady))
   return [
     { id: 'seatbelt', status: seatbeltOk ? 'ok' : 'error' },
-    { id: 'killSwitch', status: killSwitchStatus },
-    { id: 'dns', status: health?.dnsLeak ? 'error' : 'ok' },
-    { id: 'ipv6', status: health?.ipv6Leak ? 'error' : 'ok' }
+    {
+      id: 'killSwitch',
+      status: !input.killSwitchEnabled ? 'warn' : killSwitchOk ? 'ok' : 'error'
+    },
+    { id: 'dns', status: input.dnsLeak ? 'error' : 'ok' },
+    { id: 'ipv6', status: input.ipv6Leak ? 'error' : 'ok' }
   ]
+}
+
+function isShieldProxyConnected(
+  tier: ShieldTier,
+  settings: SharedShieldSettings,
+  health: SharedShieldHealthSnapshot | null
+): boolean {
+  if (tier === 'off') {
+    return false
+  }
+  if (tier === 'container' && health?.vmRuntime?.available) {
+    return true
+  }
+  return health?.killSwitchReady ?? settings.nodes.length > 0
+}
+
+function buildChecksFromShared(
+  tier: ShieldTier,
+  settings: SharedShieldSettings,
+  health: SharedShieldHealthSnapshot | null
+): ShieldCheckItem[] {
+  return buildShieldChecks({
+    tier,
+    killSwitchEnabled: settings.killSwitchEnabled,
+    seatbeltAvailable: health?.seatbeltAvailable,
+    killSwitchReady: health?.killSwitchReady,
+    vmAvailable: Boolean(health?.vmRuntime?.available),
+    dnsLeak: health?.dnsLeak,
+    ipv6Leak: health?.ipv6Leak,
+    probed: Boolean(health?.probedAt)
+  })
 }
 
 function mapSharedNodeToPanel(node: SharedShieldProxyNode): ShieldNode {
@@ -149,7 +186,7 @@ export function adaptShieldSnapshot(
     exit: buildExitFromHealth(health),
     trustedExit,
     driftDetected: health?.driftDetected ?? false,
-    proxyConnected: tier === 'off' ? false : (health?.killSwitchReady ?? settings.nodes.length > 0),
+    proxyConnected: isShieldProxyConnected(tier, settings, health),
     lastProbedAt: health?.probedAt ?? null,
     checks: buildChecksFromShared(tier, settings, health),
     nodes: settings.nodes.map(mapSharedNodeToPanel),
@@ -198,36 +235,27 @@ export function adaptShieldHealthIntoSnapshot(
   prev: ShieldSnapshot,
   health: SharedShieldHealthSnapshot
 ): ShieldSnapshot {
+  // A ready isolation environment runs in its own network namespace, so the host-side
+  // kill-switch flag is not the health signal there; the sandbox being ready is.
+  const isolated = prev.settings.tier === 'container' && Boolean(health.vmRuntime?.available)
   const checks =
     prev.settings.tier === 'off'
       ? prev.checks
-      : [
-          {
-            id: 'seatbelt' as const,
-            status: (
-              prev.settings.tier === 'container'
-                ? Boolean(health.vmRuntime?.available)
-                : health.seatbeltAvailable
-            )
-              ? ('ok' as const)
-              : ('error' as const)
-          },
-          {
-            id: 'killSwitch' as const,
-            status: !prev.settings.killSwitchEnabled
-              ? ('warn' as const)
-              : health.killSwitchReady
-                ? ('ok' as const)
-                : ('error' as const)
-          },
-          { id: 'dns' as const, status: health.dnsLeak ? ('error' as const) : ('ok' as const) },
-          { id: 'ipv6' as const, status: health.ipv6Leak ? ('error' as const) : ('ok' as const) }
-        ]
+      : buildShieldChecks({
+          tier: prev.settings.tier,
+          killSwitchEnabled: prev.settings.killSwitchEnabled,
+          seatbeltAvailable: health.seatbeltAvailable,
+          killSwitchReady: health.killSwitchReady,
+          vmAvailable: Boolean(health.vmRuntime?.available),
+          dnsLeak: health.dnsLeak,
+          ipv6Leak: health.ipv6Leak,
+          probed: true
+        })
   return {
     ...prev,
     exit: buildExitFromHealth(health),
     driftDetected: health.driftDetected,
-    proxyConnected: prev.settings.tier === 'off' ? false : health.killSwitchReady,
+    proxyConnected: prev.settings.tier === 'off' ? false : isolated ? true : health.killSwitchReady,
     lastProbedAt: health.probedAt,
     checks,
     vmRuntime: health.vmRuntime ?? prev.vmRuntime ?? null
