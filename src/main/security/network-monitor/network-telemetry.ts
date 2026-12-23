@@ -9,6 +9,7 @@ import type {
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
 import { gradeRank } from './network-egress-grade'
+import { RecentConnectionLedger, recentConnectionKey } from './network-connection-ledger'
 import { providerForHost } from './provider-domain'
 
 export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
@@ -21,7 +22,6 @@ export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
   'other'
 ]
 
-const MAX_RECENT_CONNECTIONS = 50
 const HEALTH_WINDOW_MS = 5 * 60 * 1000
 
 /** Internal connectivity / DNS probes (1.1.1.1, 8.8.8.8, 172.217.*) are noise in the list. */
@@ -76,7 +76,7 @@ export class NetworkTelemetry {
   private proxyClientName = '系统直连'
   private egress: NetworkEgress | null = null
   private readonly agents = new Map<NetworkMonitorAgentId, AgentState>()
-  private readonly connections = new Map<string, NetworkRecentConnection>()
+  private readonly ledger = new RecentConnectionLedger()
   private totals = { blocked: 0, direct: 0 }
   private updatedAt = 0
 
@@ -91,28 +91,7 @@ export class NetworkTelemetry {
       return
     }
     // Backfill rows recorded before the first exit probe resolved, so they stop showing `--`.
-    for (const [key, connection] of Array.from(this.connections.entries())) {
-      if (
-        connection.routeType === 'blocked' ||
-        (connection.countryCode && connection.countryCode !== '--')
-      ) {
-        continue
-      }
-      const nextKey = this.connectionKey(
-        connection.agent,
-        connection.domain,
-        connection.routeType,
-        code
-      )
-      const existing = this.connections.get(nextKey)
-      this.connections.delete(key)
-      this.connections.set(nextKey, {
-        ...connection,
-        countryCode: code,
-        count: connection.count + (existing ? existing.count : 0),
-        lastSeenAt: Math.max(connection.lastSeenAt, existing?.lastSeenAt ?? 0)
-      })
-    }
+    this.ledger.backfillCountry(code)
   }
 
   private resolveAgent(agentInput: string | undefined, domain: string): NetworkMonitorAgentId {
@@ -160,15 +139,6 @@ export class NetworkTelemetry {
     return state
   }
 
-  private connectionKey(
-    agent: NetworkMonitorAgentId,
-    domain: string,
-    routeType: NetworkConnectionStatus,
-    countryCode: string | undefined
-  ): string {
-    return [domain, agent, routeType, (countryCode ?? '').toUpperCase()].join('|')
-  }
-
   record(event: NetworkTrafficEvent): void {
     const domain = event.domain.trim().toLowerCase()
     if (!domain || isBareAddressDomain(domain)) {
@@ -206,7 +176,7 @@ export class NetworkTelemetry {
     state.bytesTotal += Math.max(0, bytes)
     state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
     state.healthSegments = this.computeSegments(state, at)
-    this.upsertConnection(agent, domain, routeType, countryCode, at, false)
+    this.upsertConnection(agent, domain, routeType, countryCode, at, false, Math.max(0, bytes))
     this.updatedAt = at
     return agent
   }
@@ -233,7 +203,15 @@ export class NetworkTelemetry {
     }
     state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
     state.healthSegments = this.computeSegments(state, at)
-    this.upsertConnection(agent, domain, routeType, countryCode, at, incrementConnection)
+    this.upsertConnection(
+      agent,
+      domain,
+      routeType,
+      countryCode,
+      at,
+      incrementConnection,
+      Math.max(0, bytes)
+    )
     this.updatedAt = at
   }
 
@@ -243,40 +221,34 @@ export class NetworkTelemetry {
     routeType: NetworkConnectionStatus,
     countryCode: string | undefined,
     at: number,
-    increment: boolean
+    increment: boolean,
+    bytes: number
   ): void {
     const explicit = (countryCode ?? '').trim().toUpperCase()
     const given = explicit && explicit !== '--' ? explicit : undefined
     const inherited = this.inheritedCountryCode(routeType)
     const keyOf = (code: string | undefined): string =>
-      this.connectionKey(agent, domain, routeType, code)
+      recentConnectionKey(agent, domain, routeType, code)
     const ownKey = keyOf(given ?? inherited)
     // An explicit country only merges rows with the same explicit country or an unset one.
     const candidates = given
       ? [keyOf(given), keyOf(undefined)]
       : [keyOf(inherited), keyOf(undefined)]
     const lookup = [ownKey, ...candidates.filter((key) => key !== ownKey)]
-    const existing = lookup.map((key) => this.connections.get(key)).find(Boolean)
-    const next: NetworkRecentConnection = {
-      domain,
-      agent,
-      routeType,
-      countryCode: this.resolveCountryCode(routeType, given, existing),
-      count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
-      lastSeenAt: at
-    }
-    const key = this.connectionKey(agent, domain, routeType, next.countryCode || undefined)
-    for (const candidate of [key, ...lookup]) {
-      this.connections.delete(candidate)
-    }
-    this.connections.set(key, next)
-    while (this.connections.size > MAX_RECENT_CONNECTIONS) {
-      const oldest = this.connections.keys().next()
-      if (oldest.done) {
-        break
-      }
-      this.connections.delete(oldest.value)
-    }
+    const existing = lookup.map((key) => this.ledger.get(key)).find(Boolean)
+    this.ledger.upsert(
+      {
+        agent,
+        domain,
+        routeType,
+        countryCode: this.resolveCountryCode(routeType, given, existing),
+        count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
+        lastSeenAt: at,
+        bytesTotal: bytes
+      },
+      lookup,
+      keyOf(this.resolveCountryCode(routeType, given, existing) || undefined)
+    )
   }
 
   private computeSegments(state: AgentState, now: number): number {
@@ -308,9 +280,7 @@ export class NetworkTelemetry {
         healthSegments: this.computeSegments(state, now)
       }
     })
-    const recentConnections = Array.from(this.connections.values()).sort(
-      (a, b) => b.lastSeenAt - a.lastSeenAt
-    )
+    const recentConnections = this.ledger.snapshot()
     return {
       proxyClientName: this.proxyClientName,
       egress: this.egress,

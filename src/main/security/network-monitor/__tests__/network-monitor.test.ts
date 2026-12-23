@@ -148,7 +148,8 @@ describe('agent traffic telemetry', () => {
         routeType: 'direct',
         countryCode: 'US',
         count: 2,
-        lastSeenAt: 2
+        lastSeenAt: 2,
+        bytesTotal: 0
       }
     ])
   })
@@ -379,6 +380,53 @@ describe('recent connection country inheritance', () => {
     snap = t.snapshot(6)
     expect(snap.recentConnections).toHaveLength(2)
     expect(counts(snap.recentConnections)).toEqual({ US: 2, JP: 2 })
+  })
+
+  it('accumulates observed bytes per connection across live chunks and country backfill', () => {
+    const t = new NetworkTelemetry()
+    t.record({ agent: 'claude', domain: 'api.anthropic.com', routeType: 'proxied', at: 1 })
+    expect(t.snapshot(2).recentConnections[0].bytesTotal).toBe(0)
+    t.recordLiveBytes('claude', 'api.anthropic.com', 'proxied', 1024, undefined, 2)
+    t.record({
+      agent: 'claude',
+      domain: 'api.anthropic.com',
+      routeType: 'proxied',
+      at: 3,
+      bytes: 512
+    })
+    t.recordLiveBytes('claude', 'api.anthropic.com', 'proxied', 2048, undefined, 4)
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    const snap = t.snapshot(5)
+    expect(snap.recentConnections).toHaveLength(1)
+    expect(snap.recentConnections[0]).toMatchObject({
+      countryCode: 'US',
+      count: 2,
+      bytesTotal: 3584
+    })
+  })
+
+  it('merges byte totals when country rows collapse into one', () => {
+    const t = new NetworkTelemetry()
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    const base = { agent: 'codex', domain: 'api.openai.com', routeType: 'proxied' as const }
+    t.record({ ...base, countryCode: 'US', bytes: 100, at: 1 })
+    t.record({ ...base, bytes: 50, at: 2 })
+    t.record({ ...base, countryCode: 'US', bytes: 25, at: 3 })
+    const snap = t.snapshot(4)
+    expect(snap.recentConnections).toHaveLength(1)
+    expect(snap.recentConnections[0]).toMatchObject({ count: 3, bytesTotal: 175 })
   })
 
   it('merges a row recorded before the exit country resolved into the inherited row', () => {

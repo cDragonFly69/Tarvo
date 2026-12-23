@@ -36,6 +36,8 @@ export type NetworkRecentConnection = {
   countryCode: string
   count: number
   lastSeenAt: number
+  /** Cumulative bytes actually observed for this connection; 0 when none were recorded yet. */
+  bytesTotal?: number
 }
 
 export type NetworkMonitorSnapshot = {
