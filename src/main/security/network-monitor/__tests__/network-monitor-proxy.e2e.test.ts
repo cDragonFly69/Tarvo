@@ -63,26 +63,38 @@ async function connectTunnel(proxyUrl: string, targetAuthority: string): Promise
         ].join('\r\n')
       )
     })
-    let buffer = ''
+    let buffer = Buffer.alloc(0)
     let connected = false
+    const finishUpstream = (): void => {
+      socket.destroy()
+      resolve(200)
+    }
     socket.on('data', (chunk) => {
       if (!connected) {
-        buffer += chunk.toString('latin1')
-        if (!buffer.includes('\r\n\r\n')) {
+        buffer = Buffer.concat([buffer, chunk])
+        const headerEnd = buffer.indexOf('\r\n\r\n')
+        if (headerEnd === -1) {
           return
         }
         connected = true
-        const status = Number(buffer.split(' ')[1])
+        const status = Number(buffer.subarray(0, headerEnd).toString('latin1').split(' ')[1])
         if (status !== 200) {
           socket.destroy()
           resolve(status)
           return
         }
+        // Loopback may coalesce the CONNECT reply with the upstream bytes; the ping goes out either way.
+        const rest = buffer.subarray(headerEnd + 4)
+        if (rest.length > 0) {
+          socket.write('ping-through-tunnel')
+          finishUpstream()
+          return
+        }
+        // Stay disconnected-bound until the ping is written, or a re-entrant upstream chunk resolves early.
         socket.write('ping-through-tunnel')
         return
       }
-      socket.destroy()
-      resolve(200)
+      finishUpstream()
     })
     socket.on('error', reject)
   })
@@ -99,7 +111,8 @@ async function listenTcp(): Promise<ServerHandle> {
   }
   return {
     server: server as unknown as Server,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () =>
+      new Promise<void>((resolve) => server.close(() => resolve()).once('error', () => resolve())),
     port: () => address.port
   }
 }
@@ -136,7 +149,10 @@ describe('network monitor real proxy telemetry', () => {
       expect(connection?.count).toBe(1)
     } finally {
       await service.close()
-      await upstream.close()
+      await Promise.race([
+        upstream.close(),
+        new Promise<void>((resolve) => setTimeout(resolve, 1000).unref())
+      ])
     }
   })
 

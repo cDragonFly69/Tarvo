@@ -226,8 +226,12 @@ export class NetworkTelemetry {
     const inherited = this.inheritedCountryCode(routeType)
     const keyOf = (code: string | undefined): string =>
       this.connectionKey(agent, domain, routeType, code)
-    const lookup = [keyOf(given), keyOf(inherited), keyOf(undefined)]
-    // Existing rows may sit under the inherited or bare key, so match those too and merge counts.
+    const ownKey = keyOf(given ?? inherited)
+    // An explicit country only merges rows with the same explicit country or an unset one.
+    const candidates = given
+      ? [keyOf(given), keyOf(undefined)]
+      : [keyOf(inherited), keyOf(undefined)]
+    const lookup = [ownKey, ...candidates.filter((key) => key !== ownKey)]
     const existing = lookup.map((key) => this.connections.get(key)).find(Boolean)
     const next: NetworkRecentConnection = {
       domain,

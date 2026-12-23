@@ -346,6 +346,30 @@ describe('recent connection country inheritance', () => {
     expect(snap.agents.find((a) => a.agent === 'claude')?.bytesTotal).toBe(512)
   })
 
+  it('keeps rows with different explicit countries apart while merging unset rows', () => {
+    const t = new NetworkTelemetry()
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    const base = { agent: 'codex', domain: 'api.openai.com', routeType: 'proxied' as const }
+    t.record({ ...base, countryCode: 'US', at: 1 })
+    t.record({ ...base, countryCode: 'JP', at: 2 })
+    t.record({ ...base, at: 3 })
+    let snap = t.snapshot(4)
+    const counts = (rows: typeof snap.recentConnections): Record<string, number> =>
+      Object.fromEntries(rows.map((c) => [c.countryCode, c.count]))
+    expect(snap.recentConnections).toHaveLength(2)
+    expect(counts(snap.recentConnections)).toEqual({ US: 2, JP: 1 })
+    t.record({ ...base, countryCode: 'JP', at: 5 })
+    snap = t.snapshot(6)
+    expect(snap.recentConnections).toHaveLength(2)
+    expect(counts(snap.recentConnections)).toEqual({ US: 2, JP: 2 })
+  })
+
   it('merges a row recorded before the exit country resolved into the inherited row', () => {
     const t = new NetworkTelemetry()
     t.record({ agent: 'antigravity', domain: 'aicode.googleapis.com', routeType: 'proxied', at: 1 })
