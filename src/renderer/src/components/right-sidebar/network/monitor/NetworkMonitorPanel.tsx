@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { agentShowsNetworkActivity, observedConnectionsByAgent } from './network-monitor-format'
 import {
   readIsolationBridge,
   readIsolationEnabled,
@@ -165,6 +166,14 @@ export function NetworkMonitorPanel({
       .finally(() => setIsolationBusy(false))
   }, [])
 
+  // Derived here, not inside a store selector: filtering allocates a new array.
+  const activeAgents = useMemo(() => {
+    const observed = observedConnectionsByAgent(snapshot.recentConnections)
+    return snapshot.agents.filter((entry) =>
+      agentShowsNetworkActivity(entry, observed.get(entry.agent))
+    )
+  }, [snapshot.agents, snapshot.recentConnections])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-network-monitor-panel="">
       <NetworkEgressCard
@@ -176,9 +185,21 @@ export function NetworkMonitorPanel({
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek">
         <div className="border-b border-border pb-1">
-          <NetworkAgentHealthList agents={snapshot.agents} />
+          {activeAgents.length > 0 ? (
+            <NetworkAgentHealthList agents={activeAgents} />
+          ) : (
+            <p
+              className="px-3 py-3 text-xs leading-5 text-muted-foreground"
+              data-network-agent-empty=""
+            >
+              {t(
+                'components.rightSidebar.network.noAgentActivity',
+                'No agent has used the network yet. They show up here after a conversation starts.'
+              )}
+            </p>
+          )}
         </div>
         <h3 className="px-3 pt-2.5 pb-1 text-2xs font-medium text-muted-foreground">
           {t('components.rightSidebar.network.recentConnections', '最新连接')}

@@ -1,0 +1,10 @@
+{
+  "scope": "Built Electron app · network panel hides agents that have not used the network",
+  "assertions": {
+    "activeAgents": ["claude", "codex"],
+    "emptyText": "当前还没有智能体产生联网活动，开始对话后会自动显示"
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "ok": true
+}

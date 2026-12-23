@@ -6,8 +6,10 @@ import type {
   NetworkMonitorSnapshot,
   NetworkTrafficEvent
 } from '../../../../../../shared/security/network-monitor-types'
+import { setRendererUiLanguage } from '@/i18n/i18n'
 import { NetworkMonitorPanel } from './NetworkMonitorPanel'
 import {
+  agentShowsNetworkActivity,
   formatRegionWithCode,
   formatTrafficBytes,
   regionNameFromCode
@@ -59,6 +61,28 @@ const SNAPSHOT: NetworkMonitorSnapshot = {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+})
+
+const idleAgent = (
+  agent: NetworkMonitorSnapshot['agents'][number]['agent']
+): NetworkMonitorSnapshot['agents'][number] => ({
+  agent,
+  bytesTotal: 0,
+  blockedCount: 0,
+  directCount: 0,
+  healthSegments: 0
+})
+
+describe('agentShowsNetworkActivity', () => {
+  it('keeps an agent when any traffic, request, block, or direct count is present', () => {
+    const idle = idleAgent('grok')
+    expect(agentShowsNetworkActivity(idle)).toBe(false)
+    expect(agentShowsNetworkActivity({ ...idle, bytesTotal: 1 })).toBe(true)
+    expect(agentShowsNetworkActivity({ ...idle, blockedCount: 1 })).toBe(true)
+    expect(agentShowsNetworkActivity({ ...idle, directCount: 1 })).toBe(true)
+    expect(agentShowsNetworkActivity(idle, { requests: 2, bytes: 0 })).toBe(true)
+    expect(agentShowsNetworkActivity(idle, { requests: 0, bytes: 32 })).toBe(true)
+  })
 })
 
 describe('formatTrafficBytes', () => {
@@ -467,5 +491,116 @@ describe('NetworkMonitorPanel', () => {
     view.rerender(<NetworkMonitorPanel api={api} visible />)
     expect(onUpdate).toHaveBeenCalledTimes(1)
     void firstEvent
+  })
+
+  it('renders only agents that already used the network and hides the idle ones', async () => {
+    const snapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [
+        { ...idleAgent('claude'), bytesTotal: 34.5 * 1024 * 1024, healthSegments: 9 },
+        { ...idleAgent('codex'), blockedCount: 1, directCount: 2 },
+        idleAgent('antigravity'),
+        idleAgent('grok'),
+        idleAgent('cursor'),
+        idleAgent('deepseek'),
+        idleAgent('other')
+      ],
+      recentConnections: [
+        {
+          domain: 'api.deepseek.com',
+          agent: 'deepseek',
+          routeType: 'proxied',
+          countryCode: 'SG',
+          count: 3,
+          lastSeenAt: 1,
+          bytesTotal: 0
+        }
+      ]
+    }
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
+      refreshNetworkEgress: vi.fn(async () => snapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+    }
+    const { container } = render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText('流量 34.5 MB')
+    const shown = Array.from(container.querySelectorAll('[data-network-agent]')).map((row) =>
+      row.getAttribute('data-network-agent')
+    )
+    expect(shown).toEqual(['claude', 'codex', 'deepseek'])
+    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
+    expect(screen.queryByText('Grok')).toBeNull()
+    expect(screen.queryByText('Cursor')).toBeNull()
+    expect(screen.queryByText('Antigravity')).toBeNull()
+  })
+
+  it('shows a short empty hint when no agent has used the network yet', async () => {
+    const snapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [
+        idleAgent('claude'),
+        idleAgent('codex'),
+        idleAgent('grok'),
+        idleAgent('cursor'),
+        idleAgent('deepseek')
+      ],
+      recentConnections: [],
+      totals: { blocked: 0, direct: 0 }
+    }
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
+      refreshNetworkEgress: vi.fn(async () => snapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+    }
+    try {
+      await setRendererUiLanguage('zh')
+      render(<NetworkMonitorPanel api={api} visible />)
+      expect(
+        await screen.findByText('当前还没有智能体产生联网活动，开始对话后会自动显示')
+      ).toBeTruthy()
+      expect(document.querySelectorAll('[data-network-agent]').length).toBe(0)
+    } finally {
+      await setRendererUiLanguage('en')
+    }
+  })
+
+  it('shows an agent row after new traffic arrives', async () => {
+    let listener: ((snap: NetworkMonitorSnapshot) => void) | undefined
+    const idleSnapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [idleAgent('claude'), idleAgent('codex'), idleAgent('grok')],
+      recentConnections: [],
+      totals: { blocked: 0, direct: 0 }
+    }
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => idleSnapshot),
+      refreshNetworkEgress: vi.fn(async () => idleSnapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn((cb) => {
+        listener = cb
+        return vi.fn()
+      })
+    }
+    render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText(
+      'No agent has used the network yet. They show up here after a conversation starts.'
+    )
+    act(() => {
+      listener?.({
+        ...idleSnapshot,
+        agents: [
+          { ...idleAgent('claude'), bytesTotal: 4096, healthSegments: 4 },
+          idleAgent('codex'),
+          idleAgent('grok')
+        ]
+      })
+    })
+    expect(await screen.findByText('流量 4.0 KB')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="codex"]')).toBeNull()
+    expect(document.querySelector('[data-network-agent="grok"]')).toBeNull()
+    expect(document.querySelector('[data-network-agent-empty]')).toBeNull()
   })
 })
