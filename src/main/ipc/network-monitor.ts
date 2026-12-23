@@ -3,42 +3,16 @@ import type {
   NetworkMonitorLivePayload,
   NetworkMonitorSnapshot
 } from '../../shared/security/network-monitor-types'
-import type {
-  ManagedConnectionTraffic,
-  ManagedConnectionTrafficObserver
-} from '../network/managed/network-service'
-import { NetworkMonitorService } from '../security/network-monitor/network-monitor-service'
-import type { CaptureChannel } from '../network/managed/capture-channels'
+import type { ManagedConnectionTrafficObserver } from '../network/managed/network-service'
+import {
+  getOrCreateNetworkMonitorService,
+  installManagedNetworkMonitorTap as installTap,
+  resetNetworkMonitorTapForTests,
+  setNetworkMonitorListeners
+} from '../security/network-monitor/network-monitor-tap'
 
-let monitor: NetworkMonitorService | null = null
 const liveContents = new Set<WebContents>()
 const watchedContents = new WeakSet<WebContents>()
-
-function monitorAgentForChannel(channel: CaptureChannel): string {
-  switch (channel.key) {
-    case 'app':
-      return 'other'
-    case 'browser':
-      return 'other'
-    case 'claude':
-    case 'claude-deepseek':
-    case 'claude-zhipu':
-    case 'claude-openai':
-    case 'claude-agy':
-    case 'agent-claude':
-      return channel.processName ?? 'claude'
-    case 'codex':
-      return channel.processName ?? 'codex'
-    case 'agy':
-      return channel.processName ?? 'antigravity'
-    case 'deepseek':
-      return channel.processName ?? 'deepseek'
-    case 'executor':
-      return channel.processName ?? 'other'
-    default:
-      return channel.processName ?? channel.key
-  }
-}
 
 function broadcast<T>(channel: string, payload: T): void {
   for (const contents of liveContents) {
@@ -50,27 +24,22 @@ function broadcast<T>(channel: string, payload: T): void {
   }
 }
 
-function ensureMonitor(): NetworkMonitorService {
-  if (monitor) {
-    return monitor
-  }
-  const service = new NetworkMonitorService()
-  monitor = service
-  service.subscribe((snapshot) => broadcast('networkMonitor:update', snapshot))
-  service.subscribeLive((event) => {
-    const payload: NetworkMonitorLivePayload = { event }
-    broadcast('networkMonitor:live', payload)
+function ensureMonitor() {
+  setNetworkMonitorListeners({
+    onSnapshot: (snapshot) =>
+      broadcast('networkMonitor:update', snapshot as NetworkMonitorSnapshot),
+    onLive: (payload) => broadcast('networkMonitor:live', payload as NetworkMonitorLivePayload)
   })
-  return service
+  return getOrCreateNetworkMonitorService()
 }
 
-export function getNetworkMonitorService(): NetworkMonitorService {
+export function getNetworkMonitorService() {
   return ensureMonitor()
 }
 
 /** Real proxy/session telemetry entry: every call comes from an observed transfer, never a synthetic launch. */
 export function recordNetworkMonitorTraffic(
-  event: Parameters<NetworkMonitorService['recordTraffic']>[0]
+  event: Parameters<ReturnType<typeof ensureMonitor>['recordTraffic']>[0]
 ): void {
   if (event.incrementConnection) {
     ensureMonitor().recordTraffic(event)
@@ -79,37 +48,10 @@ export function recordNetworkMonitorTraffic(
   ensureMonitor().recordLiveTrafficBytes(event)
 }
 
-/** Apply connection-level deltas from the managed proxy forwarding layer. */
-export function recordManagedNetworkMonitorTraffic(traffic: ManagedConnectionTraffic): void {
-  const base = {
-    agent: monitorAgentForChannel(traffic.channel),
-    domain: traffic.host,
-    routeType: traffic.route,
-    countryCode: undefined as string | undefined
-  }
-  const bytes = traffic.bytesSent + traffic.bytesReceived
-  if (traffic.firstObservation) {
-    ensureMonitor().recordTraffic({ ...base, bytes })
-    return
-  }
-  if (bytes > 0) {
-    ensureMonitor().recordLiveTrafficBytes({ ...base, bytes })
-  }
-}
-
-let managedObserverInstalled = false
-
 export function installManagedNetworkMonitorTap(service: {
   setConnectionTrafficObserver?: (observer: ManagedConnectionTrafficObserver) => void
 }): void {
-  if (managedObserverInstalled) {
-    return
-  }
-  if (typeof service.setConnectionTrafficObserver !== 'function') {
-    return
-  }
-  managedObserverInstalled = true
-  service.setConnectionTrafficObserver((traffic) => recordManagedNetworkMonitorTraffic(traffic))
+  installTap(service)
 }
 
 let registered = false
@@ -139,16 +81,14 @@ export function registerNetworkMonitorHandlers(): void {
       return
     }
     if (liveContents.size === 0) {
-      monitor?.setActive(false)
+      getOrCreateNetworkMonitorService().setActive(false)
     }
   })
 }
 
 export function resetNetworkMonitorForTests(): void {
-  monitor?.setActive(false)
-  monitor = null
   liveContents.clear()
-  managedObserverInstalled = false
+  resetNetworkMonitorTapForTests()
 }
 
 export type { NetworkMonitorSnapshot }

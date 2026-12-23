@@ -13,7 +13,7 @@ import {
 import { sessionProxyUsesCapture } from '../capture-session-coverage'
 import { findSessionProxyApplicationState } from '../proxy-session-application-state'
 import type { ProxySession } from '../electron-default-proxy-session'
-import { installManagedNetworkMonitorTap } from '../../ipc/network-monitor'
+import { installManagedNetworkMonitorTap } from '../../security/network-monitor/network-monitor-tap'
 
 type ObservedSession = ProxySession
 const requestObservers = new WeakMap<ObservedSession, NetworkRequestObserver>()
