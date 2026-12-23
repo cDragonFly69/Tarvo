@@ -35,10 +35,12 @@ function openTitleReserve(
   item: TopActivityItem | undefined,
   titleWidth: (item: TopActivityItem) => number
 ): number {
-  if (!item?.labeledTab) {
+  if (!item) {
     return 0
   }
-  return Math.max(0, LABELED_TAB_MIN_TITLE_WIDTH - titleWidth(item))
+  return item.labeledTab
+    ? Math.max(0, LABELED_TAB_MIN_TITLE_WIDTH - titleWidth(item))
+    : Math.max(0, LABELED_TAB_MIN_TITLE_WIDTH)
 }
 
 export type TopActivityBarLayout<T> = {
@@ -66,13 +68,16 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   const titleWidth = (item: TopActivityItem): number =>
     measureTitle(item.title) ?? estimateTitle(item.title)
   const buttonWidth = (item: TopActivityItem, compact: boolean): number => {
+    const extraCount = item.count ? LABELED_TAB_COUNT_WIDTH : 0
     if (!item.labeledTab) {
-      return TOP_ACTIVITY_BUTTON_WIDTH
+      return item.id === activeId
+        ? LABELED_TAB_CHROME_WIDTH + titleWidth(item) + extraCount
+        : TOP_ACTIVITY_BUTTON_WIDTH
     }
     if (compact) {
       return LABELED_TAB_COMPACT_WIDTH
     }
-    return LABELED_TAB_CHROME_WIDTH + titleWidth(item) + (item.count ? LABELED_TAB_COUNT_WIDTH : 0)
+    return LABELED_TAB_CHROME_WIDTH + titleWidth(item) + extraCount
   }
   const compactIds = new Set<ActiveRightSidebarTab>()
   if (!availableWidth || !Number.isFinite(availableWidth)) {
@@ -91,7 +96,7 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
       totalWidth += buttonWidth(item, true) - buttonWidth(item, false)
     }
   }
-  if (compactIds.size > 0 && stripPadding + totalWidth + reserve + moreWidth <= availableWidth) {
+  if (stripPadding + totalWidth + reserve + moreWidth <= availableWidth) {
     return { visibleItems: [...items], overflowItems: [], compactIds }
   }
 
@@ -102,14 +107,15 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   let used = stripPadding + TOP_ACTIVITY_MORE_BUTTON_WIDTH
   if (activeItem) {
     visibleIds.add(activeItem.id)
-    used += fittedWidth(activeItem) + reserve
+    used += fittedWidth(activeItem)
   }
   for (const item of items) {
     if (item.id === activeId) {
       continue
     }
     used += fittedWidth(item)
-    if (used > availableWidth) {
+    // Reserve the title room of the open tab as if it came first, so its label never gets squeezed out.
+    if (used + reserve > availableWidth) {
       break
     }
     visibleIds.add(item.id)

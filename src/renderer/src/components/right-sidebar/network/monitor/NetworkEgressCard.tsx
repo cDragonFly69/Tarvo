@@ -8,6 +8,7 @@ export function NetworkEgressCard({
   refreshing,
   isolationEnabled,
   isolationBusy,
+  isolationError,
   onRefresh,
   onToggleIsolation
 }: {
@@ -15,6 +16,7 @@ export function NetworkEgressCard({
   refreshing: boolean
   isolationEnabled: boolean
   isolationBusy?: boolean
+  isolationError?: string | null
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
 }): React.JSX.Element {
@@ -83,20 +85,40 @@ export function NetworkEgressCard({
           高级隔离设置
         </button>
         {advancedOpen && (
-          <label className="flex items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-1.5 text-2xs text-foreground">
-            <span className="flex flex-col">
-              <span>完全隔离（独立虚拟环境）</span>
-              <span className="text-3xs text-muted-foreground">开启后对话会走单独的隔离环境</span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="accent-primary"
-              disabled={isolationBusy}
-              checked={isolationEnabled}
-              onChange={(event) => onToggleIsolation(event.currentTarget.checked)}
-            />
-          </label>
+          <div className="flex flex-col gap-1">
+            <label
+              className={cn(
+                'flex items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-1.5 text-2xs text-foreground',
+                isolationBusy ? 'cursor-progress opacity-80' : 'cursor-pointer'
+              )}
+              data-network-isolation-row=""
+            >
+              <span className="flex min-w-0 flex-col">
+                <span>完全隔离（独立虚拟环境）</span>
+                <span className="text-3xs text-muted-foreground" data-network-isolation-hint="">
+                  {isolationBusy
+                    ? '正在保存…'
+                    : isolationEnabled
+                      ? '已开启，下次对话生效'
+                      : '开启后对话会走单独的隔离环境'}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="完全隔离（独立虚拟环境）"
+                className="size-4 shrink-0 accent-primary"
+                disabled={isolationBusy}
+                checked={isolationEnabled}
+                onChange={(event) => onToggleIsolation(event.currentTarget.checked)}
+              />
+            </label>
+            {isolationError && (
+              <span role="alert" className="text-3xs text-destructive">
+                {isolationError}
+              </span>
+            )}
+          </div>
         )}
       </div>
     </header>

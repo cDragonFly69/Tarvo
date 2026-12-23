@@ -50,6 +50,9 @@ export function useShieldVmRuntimePolling({
   }, [])
 
   const refreshVmRuntime = useCallback((): Promise<void> => {
+    if (!readDocumentVisible()) {
+      return Promise.resolve()
+    }
     if (vmProbeInFlightRef.current) {
       return vmProbeInFlightRef.current
     }
@@ -100,11 +103,16 @@ export function useShieldVmRuntimePolling({
     return task
   }, [commitSnapshot, mountedRef, probeHealth])
 
+  const restoreSyncDoneRef = useRef(false)
   useEffect(() => {
     if (!open || !visible) {
+      restoreSyncDoneRef.current = false
       return
     }
-    void syncVmSetupProgress()
+    if (!restoreSyncDoneRef.current) {
+      restoreSyncDoneRef.current = true
+      void syncVmSetupProgress()
+    }
     void refreshVmRuntime()
 
     const scheduleRefresh = () => {

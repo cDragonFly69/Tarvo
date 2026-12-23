@@ -274,7 +274,8 @@ export function ActivityBarButton({
   const isTop = layout === 'top'
   const effectiveStatus = item.statusIndicator ?? statusIndicator
   const isPill = isTop && item.labeledTab === true
-  const showLabel = isPill && (active || !compact)
+  // Only the open tab names itself; the rest stay quiet as icons (with a tooltip) on every page.
+  const showLabel = isTop && (isPill ? active || !compact : active)
 
   const button = (
     <button
@@ -295,13 +296,20 @@ export function ActivityBarButton({
                 ? 'bg-foreground/10 text-foreground'
                 : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
             )
-          : cn(
-              'shrink-0 hover:bg-accent [&>svg]:transition-opacity',
-              'size-10',
-              active
-                ? 'text-foreground'
-                : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
-            )
+          : showLabel
+            ? cn(
+                'h-9 min-w-0 shrink gap-1.5 rounded-md px-2 text-xs font-medium',
+                active
+                  ? 'bg-foreground/10 text-foreground'
+                  : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
+              )
+            : cn(
+                'shrink-0 hover:bg-accent [&>svg]:transition-opacity',
+                'size-10',
+                active
+                  ? 'text-foreground'
+                  : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
+              )
       )}
       // Enter and Space fire click with detail 0.
       onClick={(event) => onClick(event.detail === 0)}

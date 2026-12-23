@@ -1,0 +1,76 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel
+
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor.test.ts (34 tests) 11ms
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor-egress-probe.test.ts (3 tests) 16ms
+ ✓ |node-shared| src/main/security/network-monitor/__tests__/network-monitor-proxy.e2e.test.ts (5 tests) 46ms
+ ✓ |node| src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx (7 tests) 123ms
+stderr | src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > maps raw IPC error text to plain-language copy when setup throws
+[TavroShield] Error: Error invoking remote method 'shield:setupVmIsolation': Error: connect ECONNREFUSED 127.0.0.1:7890
+    at /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:243:7
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
+    at file:///Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3922:64
+
+ ✓ |node| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx (5 tests) 9094ms
+   ✓ full isolation setup recovery (5)
+     ✓ restores 350ms polling for an active run found on reopen and exits loading on a non-active frame 735ms
+     ✓ stops the 3.5s runtime poll while document is hidden and resumes once visible again 8312ms
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[official-model-catalog] TypeError: Cannot read properties of undefined (reading 'length')
+    at load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/hooks/official-model-catalog-store.ts:77:68)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at Object.load (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/use-paired-server-asks.ts:33:22)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/bot-host-read-store.ts:189:11)
+Failed to read bot activity: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/bot-read-authority.ts:51:18)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/bot-host-read-store.ts:190:11)
+Failed to read bot items: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/shared/bots/bot-items-list-load.ts:160:19)
+Failed to read bot chats: TypeError: Cannot read properties of null (reading 'ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:11)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/bot-read-authority.ts:51:18)
+    at read (/Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-panel/src/renderer/src/components/bots/bot-host-read-store.ts:190:11)
+
+ ✓ |node| src/renderer/src/app-shell/workbench-render-smoke.test.tsx (4 tests) 109ms
+
+ Test Files  6 passed (6)
+      Tests  58 passed (58)
+   Start at  17:00:45
+   Duration  12.48s (transform 48%, tests 37%, import 12%, environment 2%)
+

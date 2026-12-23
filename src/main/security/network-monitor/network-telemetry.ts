@@ -8,6 +8,7 @@ import type {
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
 import { gradeRank } from './network-egress-grade'
+import { providerForHost } from './provider-domain'
 
 export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
   'claude',
@@ -61,6 +62,62 @@ export class NetworkTelemetry {
 
   setEgress(egress: NetworkEgress | null): void {
     this.egress = egress
+    const code = (egress?.countryCode ?? '').trim().toUpperCase()
+    if (!code) {
+      return
+    }
+    // Backfill rows recorded before the first exit probe resolved, so they stop showing `--`.
+    for (const [key, connection] of Array.from(this.connections.entries())) {
+      if (
+        connection.routeType === 'blocked' ||
+        (connection.countryCode && connection.countryCode !== '--')
+      ) {
+        continue
+      }
+      const nextKey = this.connectionKey(
+        connection.agent,
+        connection.domain,
+        connection.routeType,
+        code
+      )
+      const existing = this.connections.get(nextKey)
+      this.connections.delete(key)
+      this.connections.set(nextKey, {
+        ...connection,
+        countryCode: code,
+        count: connection.count + (existing ? existing.count : 0),
+        lastSeenAt: Math.max(connection.lastSeenAt, existing?.lastSeenAt ?? 0)
+      })
+    }
+  }
+
+  private resolveAgent(agentInput: string | undefined, domain: string): NetworkMonitorAgentId {
+    const tagged = normalizeMonitorAgent(agentInput)
+    return tagged === 'other' ? (providerForHost(domain) ?? 'other') : tagged
+  }
+
+  private inheritedCountryCode(routeType: NetworkConnectionStatus): string | undefined {
+    if (routeType === 'blocked') {
+      return undefined
+    }
+    const egressCode = (this.egress?.countryCode ?? '').trim().toUpperCase()
+    return egressCode || undefined
+  }
+
+  private resolveCountryCode(
+    routeType: NetworkConnectionStatus,
+    countryCode: string | undefined,
+    existing: NetworkRecentConnection | undefined
+  ): string {
+    const explicit = (countryCode ?? '').trim().toUpperCase()
+    if (explicit && explicit !== '--') {
+      return explicit
+    }
+    const inherited = existing?.countryCode?.trim().toUpperCase()
+    if (inherited && inherited !== '--') {
+      return inherited
+    }
+    return this.inheritedCountryCode(routeType) ?? ''
   }
 
   private ensureAgent(agent: NetworkMonitorAgentId): AgentState {
@@ -94,7 +151,7 @@ export class NetworkTelemetry {
       return
     }
     const at = event.at ?? Date.now()
-    const agent = normalizeMonitorAgent(event.agent)
+    const agent = this.resolveAgent(event.agent, domain)
     const isNewConnection = event.incrementConnection !== false
     this.recordConnection(
       agent,
@@ -117,7 +174,7 @@ export class NetworkTelemetry {
     at: number
   ): NetworkMonitorAgentId {
     const domain = domainInput.trim().toLowerCase()
-    const agent = normalizeMonitorAgent(agentInput)
+    const agent = this.resolveAgent(agentInput, domain)
     if (!domain) {
       return agent
     }
@@ -164,29 +221,37 @@ export class NetworkTelemetry {
     at: number,
     increment: boolean
   ): void {
-    const key = this.connectionKey(agent, domain, routeType, countryCode)
-    const existing = this.connections.get(key)
+    const explicit = (countryCode ?? '').trim().toUpperCase()
+    const given = explicit && explicit !== '--' ? explicit : undefined
+    const inherited = this.inheritedCountryCode(routeType)
+    const keyOf = (code: string | undefined): string =>
+      this.connectionKey(agent, domain, routeType, code)
+    const ownKey = keyOf(given ?? inherited)
+    // An explicit country only merges rows with the same explicit country or an unset one.
+    const candidates = given
+      ? [keyOf(given), keyOf(undefined)]
+      : [keyOf(inherited), keyOf(undefined)]
+    const lookup = [ownKey, ...candidates.filter((key) => key !== ownKey)]
+    const existing = lookup.map((key) => this.connections.get(key)).find(Boolean)
     const next: NetworkRecentConnection = {
       domain,
       agent,
       routeType,
-      countryCode: (
-        countryCode ??
-        existing?.countryCode ??
-        this.egress?.countryCode ??
-        ''
-      ).toUpperCase(),
+      countryCode: this.resolveCountryCode(routeType, given, existing),
       count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
       lastSeenAt: at
     }
-    this.connections.delete(key)
+    const key = this.connectionKey(agent, domain, routeType, next.countryCode || undefined)
+    for (const candidate of [key, ...lookup]) {
+      this.connections.delete(candidate)
+    }
     this.connections.set(key, next)
     while (this.connections.size > MAX_RECENT_CONNECTIONS) {
-      const oldest = this.connections.keys().next().value
-      if (oldest === undefined) {
+      const oldest = this.connections.keys().next()
+      if (oldest.done) {
         break
       }
-      this.connections.delete(oldest)
+      this.connections.delete(oldest.value)
     }
   }
 
