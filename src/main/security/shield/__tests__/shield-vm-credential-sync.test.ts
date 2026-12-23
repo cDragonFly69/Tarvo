@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -131,6 +131,8 @@ describe('shield vm credential sync', () => {
     await expect(
       readFile(join(outside, 'antigravity-cli', 'antigravity-oauth-token'), 'utf8')
     ).rejects.toThrow()
+    await expect(lstat(join(outside, 'antigravity-cli'))).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(await readdir(outside)).toEqual([])
   })
 
   it('keeps managed claude accounts on their own Keychain entry and never falls back to system default', async () => {

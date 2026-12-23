@@ -6,9 +6,9 @@
 
 import { randomUUID } from 'node:crypto'
 import { constants } from 'node:fs'
-import { chmod, lstat, mkdir, open, realpath, rename, unlink } from 'node:fs/promises'
+import { lstat, mkdir, open, realpath, rename, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { readActiveClaudeKeychainCredentialsStrict } from '../../../claude-accounts/runtime-auth/keychain'
 
 const AGY_TOKEN = 'antigravity-oauth-token'
@@ -48,48 +48,21 @@ function isInside(root: string, candidate: string): boolean {
   return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)
 }
 
-/**
- * Returns a boundary-safe absolute path inside `root` when no existing segment between the
- * canonical root and `target` is a symlink. Missing tail segments are allowed (caller creates
- * them); the leaf, if present, must be a regular file.
- */
-async function resolveContained(root: string, target: string): Promise<string | null> {
-  const canonicalRoot = await realpath(root).catch(() => null)
-  if (!canonicalRoot) {
+function isSymlinkOrNonDir(stat: Awaited<ReturnType<typeof lstat>>): boolean {
+  return stat.isSymbolicLink() || !stat.isDirectory()
+}
+
+/** Realpath of `dir` when it stays strictly inside the canonical profile root and is a real dir. */
+async function verifiedDir(canonicalRoot: string, dir: string): Promise<string | null> {
+  if (!isInside(canonicalRoot, dir)) {
     return null
   }
-  const canonicalTarget = join(canonicalRoot, relative(canonicalRoot, target))
-  if (!isInside(canonicalRoot, canonicalTarget)) {
+  const stat = await lstat(dir).catch(() => null)
+  if (!stat || isSymlinkOrNonDir(stat)) {
     return null
   }
-  const segments = relative(canonicalRoot, canonicalTarget).split(sep).filter(Boolean)
-  if (segments.length === 0 || segments.some((segment) => segment === '..')) {
-    return null
-  }
-  let current = canonicalRoot
-  for (let index = 0; index < segments.length; index += 1) {
-    current = join(current, segments[index])
-    let stat: Awaited<ReturnType<typeof lstat>>
-    try {
-      stat = await lstat(current)
-    } catch (error) {
-      if (isMissing(error)) {
-        return canonicalTarget
-      }
-      return null
-    }
-    if (stat.isSymbolicLink()) {
-      return null
-    }
-    if (index < segments.length - 1) {
-      if (!stat.isDirectory()) {
-        return null
-      }
-    } else if (!stat.isFile()) {
-      return null
-    }
-  }
-  return canonicalTarget
+  const resolved = await realpath(dir).catch(() => null)
+  return resolved === dir ? resolved : null
 }
 
 /** Refuse symlinks, FIFOs and oversized files; never follow a link or block on a special file. */
@@ -101,7 +74,8 @@ async function readOptional(file: string): Promise<Buffer | null> {
     }
     const handle = await open(file, constants.O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
     try {
-      if (!(await handle.stat()).isFile()) {
+      const opened = await handle.stat()
+      if (!opened.isFile() || opened.size > MAX_CREDENTIAL_BYTES) {
         return null
       }
       const data = await handle.readFile()
@@ -122,25 +96,36 @@ async function writePrivate(root: string, target: string, data: Buffer): Promise
   if (!canonicalRoot) {
     throw new Error('shield credential sync refused missing profile root')
   }
-  const relativeTarget = relative(root, target)
+  const relativeTarget = relative(resolve(root), resolve(target))
+  const segments = relativeTarget.split(sep).filter(Boolean)
   if (
     relativeTarget === '' ||
     relativeTarget === '..' ||
     relativeTarget.startsWith(`..${sep}`) ||
-    isAbsolute(relativeTarget)
+    isAbsolute(relativeTarget) ||
+    segments.some((segment) => segment === '..' || segment === '')
   ) {
     throw new Error('shield credential sync refused target outside profile')
   }
-  const safeTarget = join(canonicalRoot, relativeTarget)
-  const parent = dirname(target)
-  await mkdir(parent, { recursive: true, mode: 0o700 })
-  const verified = await resolveContained(canonicalRoot, safeTarget)
-  if (verified !== safeTarget) {
+  const leaf = segments.at(-1) ?? ''
+  const refused = (): never => {
     throw new Error('shield credential sync refused unsafe target')
   }
-  const safeParent = dirname(safeTarget)
+  let parent = canonicalRoot
+  // Validate each existing ancestor before creating anything; any symlink or non-dir segment aborts.
+  for (const segment of segments.slice(0, -1)) {
+    const next = join(parent, segment)
+    const stat = await lstat(next).catch((error) => (isMissing(error) ? null : undefined))
+    if (stat === null) {
+      await mkdir(next, { mode: 0o700 }).catch(refused)
+    } else if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) {
+      refused()
+    }
+    parent = (await verifiedDir(canonicalRoot, next)) ?? refused()
+  }
+  const safeTarget = join(parent, leaf)
   try {
-    const existing = await lstat(target)
+    const existing = await lstat(safeTarget)
     if (existing.isSymbolicLink() || !existing.isFile()) {
       throw new Error('shield credential sync refused non-regular target')
     }
@@ -149,7 +134,7 @@ async function writePrivate(root: string, target: string, data: Buffer): Promise
       throw error
     }
   }
-  const temp = join(safeParent, `.${randomUUID()}.shield-tmp`)
+  const temp = join(parent, `.${randomUUID()}.shield-tmp`)
   let handle: Awaited<ReturnType<typeof open>> | null = null
   try {
     handle = await open(
@@ -162,7 +147,6 @@ async function writePrivate(root: string, target: string, data: Buffer): Promise
     await handle.close()
     handle = null
     await rename(temp, safeTarget)
-    await chmod(safeTarget, 0o600)
   } catch (error) {
     await handle?.close().catch(() => undefined)
     await unlink(temp).catch(() => undefined)
