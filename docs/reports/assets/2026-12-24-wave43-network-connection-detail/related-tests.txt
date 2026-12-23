@@ -1,0 +1,21 @@
+(node:47757) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/security/network-monitor/__tests__/network-monitor.test.ts src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx --maxWorkers=2
+(node:47781) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47811) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun.exe --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun-shared| src/main/security/network-monitor/__tests__/network-monitor.test.ts (40 tests) 12ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx (12 tests) 221ms
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  00:19:11
+   Duration  1.73s (transform 71%, import 14%, tests 8%, setup 3%, environment 3%, worker 1%)
+
+RELATED:0

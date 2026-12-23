@@ -1,0 +1,40 @@
+[verify-packaged-serve-payload] OK — 75 asset(s) unpacked
+[verify-packaged-serve-payload] OK — serve-selection entry unpacked
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/agent-browser-darwin-arm64: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/bin/tavro-provider-exec: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/bin/tavro-rust: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/@parcel/watcher/watcher.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/node-pty/build/Release/journal-file-lock: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/ripgrep/darwin-arm64/rg: replacing existing signature
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/bin/journal-file-lock: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/Tavro Computer Use.app: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-notification-status: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-keyboard-layout: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-process-footprint: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-socket-owner: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: replacing existing signature
+(node:52838) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-21Macn/Tavro Agents: replacing existing signature
+[macos-executable-uuid] Tavro Agents cpu 16777228: A46022D7-8AFC-36E5-83BE-0E29CC1736D4 -> 57694595-F6A7-8465-B30D-0B5FC4452625
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app: replacing existing signature
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  [34m•[39m executing custom sign  [34mfile[39m=dist/mac-arm64/Tavro.app [34mplatform[39m=darwin [34mtype[39m=development [34midentityName[39m=Apple Development: 8615085084938 (AMS33SRKPH) [34midentityHash[39m=A77F94A409470DB39D17639678DDAC3DB1BE6FDE [34mprovisioningProfile[39m=none
+[mac-sign] batched signing completed in 8444ms
+  [34m•[39m skipped macOS notarization  [34mreason[39m=`notarize` options were set explicitly `false`
+  [34m•[39m building        [34mtarget[39m=macOS zip [34march[39m=arm64 [34mfile[39m=dist/Tavro-1.4.223-local.1798042892182.4c7ed5fc088c-arm64-mac.zip
+  [34m•[39m building        [34mtarget[39m=DMG [34march[39m=arm64 [34mfile[39m=dist/Tavro-macos-arm64.dmg
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-macos-arm64.dmg.blockmap
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-1.4.223-local.1798042892182.4c7ed5fc088c-arm64-mac.zip.blockmap
+BUILD_EXIT:0

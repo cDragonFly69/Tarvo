@@ -1,0 +1,27 @@
+(node:49149) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+$ pnpm run build:desktop && pnpm run build:computer-macos && pnpm run build:keyboard-layout-macos && pnpm run build:process-footprint-macos && pnpm run build:socket-owner-macos && pnpm run build:notification-status-macos && pnpm run build:doubao-macos && pnpm run build:rust-runtime && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/macos/build-mac-local.mjs
+$ pnpm run typecheck && pnpm run build:desktop:assets
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs
+$ pnpm run build:wsl-guest && pnpm run build:cli && pnpm run build:electron-vite && pnpm run verify:built-skills-cli && pnpm run build:web-from-renderer && pnpm run build:mobile-web
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/remote-host-build/wsl-guest/build-wsl-guest.mjs
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+Built WSL hook relay → /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/out/relay/wsl/wsl-agent-hook-relay.js
+Built WSL browser network relay → /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/out/relay/wsl/wsl-browser-network-relay.js
+WSL guest build complete.
+$ pnpm run build:packages && node config/scripts/cli-build/build-cli.mjs && pnpm run prepare:cli-output
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[32m✓[0m No type errors[2m in 5,286 files [0m[2m[[1m307.30ms[0m[2m][0m[0m
+$ node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json && node config/scripts/development/setup/install-dev-cli.mjs
+[cli-bin] verified out/cli/index.js (14417 bytes)
+ln: /usr/local/bin/tavro-dev: Permission denied
+[tavro-dev] Could not create /usr/local/bin/tavro-dev (permission denied). Run once with:
+  sudo ln -s /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/config/scripts/development/launch/tavro-dev.mjs /usr/local/bin/tavro-dev
+$ pnpm run build:packages && node config/scripts/desktop-build/execution/run-electron-vite-build.mjs
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+(node:49519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+vite v8.3.6 building ssr environment for production...
+transforming...
+[32m✓[0m 15000 modules transformed.
+rendering chunks...

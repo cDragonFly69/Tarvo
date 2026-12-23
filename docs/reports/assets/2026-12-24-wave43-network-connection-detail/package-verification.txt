@@ -1,0 +1,6 @@
+VERSION:1.4.223-local.1798042892182.4c7ed5fc088c
+CODESIGN_EXIT:0
+AUTHORITY:Apple Development: 8615085084938 (AMS33SRKPH)
+ASAR:05b610a556386a9112ea8f9f9aed28da6bdded06d7d68a4b73f063548d1ab4ce
+dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro: Mach-O 64-bit executable arm64
+dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: Mach-O 64-bit executable arm64
