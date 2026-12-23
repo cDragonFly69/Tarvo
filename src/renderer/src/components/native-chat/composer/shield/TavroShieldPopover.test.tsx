@@ -161,17 +161,19 @@ afterEach(() => {
 
 function ShieldPanelHarness({
   agent,
-  withChip = false
+  withChip = false,
+  onClose
 }: {
   agent: string
   withChip?: boolean
+  onClose?: () => void
 }): React.JSX.Element {
   const engine = (agent === 'dsh' ? 'deepseek' : agent === 'agy' ? 'antigravity' : agent) as never
   const panel = useTavroShieldPanel(engine, true)
   return (
     <>
       {withChip ? <TavroShieldChip agent={agent} panel={panel} /> : null}
-      <TavroShieldPopover panel={panel} />
+      <TavroShieldPopover panel={panel} onClose={onClose} />
     </>
   )
 }
@@ -771,5 +773,50 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     fireEvent(window, new Event('focus'))
     await new Promise((r) => setTimeout(r, 300))
     expect(probeVm.mock.calls.length).toBe(callsBeforeUnmount)
+  })
+  it('closes the shield guide from the × button, outside click, Escape, and chip toggle with no leftover overlay', async () => {
+    installMockShieldApi(createMockSnapshot({ engine: 'claude' }))
+    render(
+      <div>
+        <button type="button" data-testid="outside-target">
+          outside
+        </button>
+        <TavroShieldChip agent="claude" />
+      </div>
+    )
+    const chip = await screen.findByTestId('tavro-shield-chip')
+
+    fireEvent.click(chip)
+    const closeBtn = await screen.findByTestId('shield-guide-close-btn')
+    expect(closeBtn.getAttribute('aria-label')).toBe('关闭')
+    expect(closeBtn.getAttribute('title')).toBe('关闭')
+    fireEvent.click(closeBtn)
+    await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-guide')
+    fireEvent.pointerDown(screen.getByTestId('outside-target'), { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(screen.getByTestId('outside-target'), { button: 0, pointerType: 'mouse' })
+    fireEvent.click(screen.getByTestId('outside-target'))
+    await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-guide')
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-guide')
+    fireEvent.click(chip)
+    await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
+    expect(chip.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('renders the × close button on the full shield popover when onClose is provided', () => {
+    installMockShieldApi(createMockSnapshot({ engine: 'claude' }))
+    const onClose = vi.fn()
+    render(<ShieldPanelHarness agent="claude" onClose={onClose} />)
+    fireEvent.click(screen.getByTestId('shield-popover-close-btn'))
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

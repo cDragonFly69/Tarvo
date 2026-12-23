@@ -1,0 +1,25 @@
+{
+  "scope": "Production TavroShieldChip with guidance popover in hidden Electron/CDP — close button, outside click, Esc, chip toggle",
+  "assertions": {
+    "chipToneAfterClick": "protected",
+    "sidebarOpenedBeforeCta": "rightSidebarOpen=false · tab=explorer",
+    "popoverVisible": true,
+    "sidebarStillClosed": true,
+    "closeButtonBox": {
+      "x": 322.5866394042969,
+      "y": 528.87060546875,
+      "width": 31.8974609375,
+      "height": 31.8974609375
+    },
+    "closeButtonInsideGuide": true,
+    "closedByXBtn": true,
+    "leftoverPopoverWrapper": 0,
+    "mainUiHitTarget": true,
+    "closedByOutsideClick": true,
+    "closedByEscape": true,
+    "closedByChipToggle": true,
+    "reopenedAfterToggle": true,
+    "sidebarOpenedAfterCta": true,
+    "errors": []
+  }
+}

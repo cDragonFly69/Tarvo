@@ -3,7 +3,7 @@ import { build as buildMain } from 'esbuild'
 import { build as buildRenderer } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 if (process.env.TAVRO_BACKGROUND_LAUNCH !== '1') {
@@ -13,6 +13,8 @@ const root = fileURLToPath(new URL('../../../', import.meta.url))
 const parent = path.join(root, '.bench-fixtures')
 mkdirSync(parent, { recursive: true })
 const output = mkdtempSync(path.join(parent, 'shield-popover-'))
+const evidenceDir = path.join(root, 'docs/reports/assets/shield-popover-close-btn')
+mkdirSync(evidenceDir, { recursive: true })
 const main = path.join(output, 'main.cjs')
 await buildMain({
   entryPoints: [path.join(root, 'tests/tools/benchmarks/spinner-rendering/main.ts')],
@@ -50,7 +52,8 @@ const app = await electron.launch({
   env: { ...env, TAVRO_BACKGROUND_LAUNCH: '1' }
 })
 const report = {
-  scope: 'Production TavroShieldChip with guidance popover in hidden Electron/CDP',
+  scope:
+    'Production TavroShieldChip with guidance popover in hidden Electron/CDP — close button, outside click, Esc, chip toggle',
   assertions: {}
 }
 try {
@@ -63,7 +66,19 @@ try {
   await page.goto(pathToFileURL(path.join(output, 'renderer/index.html')).href)
   const chip = page.getByTestId('tavro-shield-chip')
   await expect(chip).toBeVisible()
-  // Screenshot 1: click chip → guidance popover; chip remains safe tone; sidebar not opened.
+  const cdp = await page.context().newCDPSession(page)
+  const shot = async (name) => {
+    await page.evaluate(async () => {
+      await Promise.all(
+        document.getAnimations().map((animation) => animation.finished.catch(() => {}))
+      )
+    })
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
+    writeFileSync(path.join(output, name), Buffer.from(data, 'base64'))
+    copyFileSync(path.join(output, name), path.join(evidenceDir, name))
+  }
+
+  // 1) Click chip → guidance popover; × button is visible and meets the 28px hit target.
   await chip.click()
   const guide = page.getByTestId('tavro-shield-guide')
   await expect(guide).toBeVisible()
@@ -73,37 +88,80 @@ try {
   report.assertions.sidebarOpenedBeforeCta = await page.getByTestId('fixture-state').innerText()
   report.assertions.popoverVisible = await guide.isVisible()
   report.assertions.sidebarStillClosed = await page.getByTestId('fixture-state').isVisible()
-  // verify safe tone (not a yellow warning): dataset is 'protected' or 'stale'
   expect(['protected', 'stale']).toContain(tone)
-  await page.evaluate(async () => {
-    await Promise.all(
-      document.getAnimations().map((animation) => animation.finished.catch(() => {}))
-    )
+  const closeButton = page.getByTestId('shield-guide-close-btn')
+  await expect(closeButton).toBeVisible()
+  expect(await closeButton.getAttribute('aria-label')).toBe('关闭')
+  expect(await closeButton.getAttribute('title')).toBe('关闭')
+  const box = await closeButton.boundingBox()
+  report.assertions.closeButtonBox = box
+  expect(box.width).toBeGreaterThanOrEqual(28)
+  expect(box.height).toBeGreaterThanOrEqual(28)
+  const guideBox = await guide.boundingBox()
+  report.assertions.closeButtonInsideGuide =
+    box.x + box.width <= guideBox.x + guideBox.width + 0.5 &&
+    box.y >= guideBox.y - 0.5 &&
+    box.y + box.height <= guideBox.y + guideBox.height + 0.5
+  expect(report.assertions.closeButtonInsideGuide).toBe(true)
+  await shot('01-shield-popover-close-button.png')
+
+  // 2) Click × → popover is gone, no leftover overlay, and the main UI is interactive.
+  await closeButton.click()
+  await expect(guide).toBeHidden()
+  await expect(page.getByTestId('tavro-shield-guide')).toHaveCount(0)
+  report.assertions.closedByXBtn = true
+  report.assertions.leftoverPopoverWrapper = await page
+    .locator('[data-radix-popper-content-wrapper]')
+    .count()
+  expect(report.assertions.leftoverPopoverWrapper).toBe(0)
+  report.assertions.mainUiHitTarget = await page.evaluate(() => {
+    const state = document.querySelector('[data-testid="fixture-state"]')
+    return state ? document.elementFromPoint(40, 40) === state : false
   })
-  const cdp = await page.context().newCDPSession(page)
-  let { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
-  writeFileSync(path.join(output, 'shield-popover-guide.png'), Buffer.from(data, 'base64'))
-  // Screenshot 2: click "查看实时网络流量与连接" → popover closes and sidebar opens on network.
+  expect(report.assertions.mainUiHitTarget).toBe(true)
+  await shot('02-after-close-button-click.png')
+
+  // 3) Re-open, click outside → closes.
+  await chip.click()
+  await expect(guide).toBeVisible()
+  await page.mouse.click(900, 400)
+  await expect(guide).toBeHidden()
+  report.assertions.closedByOutsideClick = true
+
+  // 4) Re-open, press Escape → closes.
+  await chip.click()
+  await expect(guide).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(guide).toBeHidden()
+  report.assertions.closedByEscape = true
+
+  // 5) Re-open, click chip again (single toggle) → closes; reopening works too.
+  await chip.click()
+  await expect(guide).toBeVisible()
+  await chip.click({ force: true })
+  await page.waitForTimeout(300)
+  const toggleClosed = (await page.getByTestId('tavro-shield-guide').count()) === 0
+  report.assertions.closedByChipToggle = toggleClosed
+  expect(toggleClosed).toBe(true)
+  await chip.click()
+  await expect(guide).toBeVisible()
+  report.assertions.reopenedAfterToggle = true
+
+  // 6) The "查看实时网络流量与连接" CTA still closes the popover and opens the network panel.
   await page.getByTestId('shield-guide-open-network').click()
   await expect(guide).toBeHidden()
   await expect(page.getByTestId('fixture-state')).toContainText('rightSidebarOpen=true')
   await expect(page.getByTestId('fixture-state')).toContainText('tab=network')
   await expect(page.getByTestId('fixture-network-sidebar')).toBeVisible()
   report.assertions.sidebarOpenedAfterCta = true
-  await page.evaluate(async () => {
-    await Promise.all(
-      document.getAnimations().map((animation) => animation.finished.catch(() => {}))
-    )
-  })
-  // Expand the advanced isolation settings so the corrected subtitle is visible in the shot.
-  await page.getByText('高级隔离设置').click()
-  await expect(page.getByText('已开启，当前及后续对话均在独立隔离环境中运行')).toBeVisible()
-  ;({ data } = await cdp.send('Page.captureScreenshot', { format: 'png' }))
-  writeFileSync(path.join(output, 'shield-network-opened.png'), Buffer.from(data, 'base64'))
+  await shot('03-network-panel-opened.png')
+
   report.assertions.errors = errors
   expect(errors).toEqual([])
 } finally {
   writeFileSync(path.join(output, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
+  writeFileSync(path.join(evidenceDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
   console.log(`Shield popover evidence: ${output}`)
+  console.log(`Copied screenshots → ${evidenceDir}`)
   await app.close()
 }

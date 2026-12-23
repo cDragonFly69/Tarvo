@@ -1727,3 +1727,33 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 只同步当前激活账号的最小认证文件（`antigravity-oauth-token`、`.credentials.json`、`auth.json` 等），不要复制整个 `~/.gemini`、`~/.claude`、`~/.codex` 或其他账号目录；同步在 `withShieldVm` 每次启动前刷新，保证宿主机登录态变化能带到下一次隔离会话。
   - 隔离环境 `HOME` 为 `/shield-profile`，`GEMINI_HOME`/`CLAUDE_CONFIG_DIR`/`CODEX_HOME` 不随 `buildVmExecCommand` 透传，凭据必须落在 `/shield-profile` 对应默认路径下。
   - 凭据文件以 0600 写入，目标目录 0700；`withShieldVm` 中同步失败不得阻断启动，由容器内 agent 自行给登录提示。
+
+## 三十八、Tavro Shield 快捷引导弹窗缺少关闭按钮、遮挡主界面无法操作（BUG-085）
+
+### BUG-085：点开盾牌快捷引导弹窗后没有关闭按钮，弹窗挡住输入框和按钮点不了
+
+- **状态**：已修复并完成本地实机（隐藏 Electron + CDP）交互验证
+- **分类**：Tavro Shield 快捷引导弹窗 / 关闭路径 / 点击遮挡
+- **现象**：用户在 `1.4.221` 反馈「防护弹窗来一个关闭按钮，不然我的都按不了」。点击输入框左下角盾牌弹出「网络与隔离」快捷引导弹窗（`TavroShieldGuide`）后，标题栏右上角只有状态标签，没有可见的关闭按钮；弹窗浮在输入框与发送按钮上方，想关掉只能靠点外面或按 Esc 或再点一次盾牌，用户不知道也不容易脱离。
+- **根因**：
+  1. **快捷引导弹窗从没有关闭控件**：`TavroShieldGuide` 头部只有标题和状态胶囊，没有 × 按钮；`TavroShieldPopover`（完整盾牌面板）同样没有关闭按钮。用户没有一条看得见、点得到的关闭路径。
+  2. **同一体系的弹窗缺少显式关闭**：`ClaudeLeakProtectionChip` 的防护弹窗只有「重新检测」按钮；`DshPurgeChip` 的清理弹窗头部也只有复制按钮，都没有 ×。
+  3. **盾牌按钮与弹窗的点击边界没隔离**：`TavroShieldChip` 的 `PopoverContent` 没把盾牌触发器本身排除在「点外部关闭」之外，也没给弹窗加 `max-w-[calc(100vw-2rem)]` 约束；在小窗口下弹窗可能撑出可视区。此前 `1.4.221` 刚把盾牌的「静默开右栏」改成快捷引导弹窗，同时保留了 Radix 的默认外部点击与 Esc 关闭，但用户最直觉的「点 × 关掉」路径完全缺失。
+- **修复方案**：
+  - `src/renderer/src/components/native-chat/composer/shield/TavroShieldGuide.tsx`：头部改为「标题 + 状态胶囊 + 副标题」左列、右上角独立 `×` 按钮；使用现有图标库 `X`，`size="icon-xs"` 且 `size-7`（约 32×32 热区，≥28×28），带 `aria-label`/`title`（`common.close`，中文「关闭」）和 hover 背景反馈。
+  - `src/renderer/src/components/native-chat/composer/shield/TavroShieldChip.tsx`：向 `TavroShieldGuide` 传 `onClose={() => setOpen(false)}`；给盾牌按钮挂 `chipRef`，`onPointerDownOutside` 命中盾牌本身时 `preventDefault()`，确保再点盾牌走 toggle 收起而不是「先关再开」；弹窗加 `max-w-[calc(100vw-2rem)]`。
+  - `src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.tsx`：头部抽到 `TavroShieldPopoverHeader.tsx`（原文件已达 max-lines 400 上限），新增可选 `onClose` 时在刷新/复制诊断按钮右侧渲染同样的 `×`（`shield-popover-close-btn`）。
+  - `src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx`：防护弹窗头部「重新检测」右侧补 `×`（`claude-leak-close-btn`），点击 `setOpen(false)`。
+  - `src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx`：清理弹窗头部补 `×`（`dsh-purge-close-btn`），点击 `setOpen(false)`。
+  - 全部沿用 `common.close` 既有中英文文案与现有 `Button`/`X` 规范，没有新增内部工程术语。
+- **回归测试**：
+  - `src/renderer/src/components/native-chat/composer/shield/TavroShieldPopover.test.tsx` 新增两条：一条覆盖 `×` 点击关闭且无残留 popover 节点/定位包装层、点外部关闭、Esc 关闭、再点盾牌 toggle 关闭（`aria-expanded=false`）；另一条断言 `TavroShieldPopover` 传入 `onClose` 时渲染 `shield-popover-close-btn` 并触发回调。原有 18 条全部保留。
+  - `tests/tools/shield-popover-rendered/run.mjs`：隐藏 Electron + CDP 实机测试扩为 10 项断言——打开弹窗后 `×` 可见、`aria-label/title` 为「关闭」、实测按钮盒 ≥28×28 且在弹窗内；点 `×` 后弹窗节点为 0、Radix 定位包装层为 0、主界面坐标可命中；点外部、Esc、再点盾牌 toggle 均关闭且能再次打开；CTA 打开网络面板行为不变；全程 `pageerror` 为空。
+- **实机验证（隐藏 Electron + CDP）**：
+  - `env -u ELECTRON_RUN_AS_NODE TAVRO_BACKGROUND_LAUNCH=1 node tests/tools/shield-popover-rendered/run.mjs` 全部断言通过；截图 `docs/reports/assets/shield-popover-close-btn/01-shield-popover-close-button.png`（弹窗右上角 × 清晰可见、无截断）、`02-after-close-button-click.png`（点 × 后弹窗彻底消失、主界面可见）、`03-network-panel-opened.png`（CTA 打开右侧网络面板）；断言明细 `report.json`。
+  - 门禁：`pnpm tc:node` 退出 0、`pnpm tc:web` 退出 0；改动文件 `oxlint --deny-warnings` 0 错 0 警、`oxfmt --check` 通过；相关 Vitest 3 文件 28/28（含 `TavroShieldPopover` 20 条、`TavroShieldVmSetupRecovery` 5 条、`NativeChatComposerActions` 3 条）；`workbench-render-smoke.test.tsx` 4/4。
+- **重构注意事项**：
+  - 所有防护/安全浮层（盾牌快捷引导、完整盾牌面板、防泄漏、DSH 清理）都必须同时保留 `×` 按钮、点外部关闭、Esc 关闭与触发器 toggle 四条关闭路径；新增同类浮层时在 `PopoverContent` 上给触发器加 ref 并排除其 `onPointerDownOutside`，不要只依赖外部点击。
+  - `×` 按钮须保持 `size-7` 以上热区（≥28×28）与 `aria-label`/`title`；不要再把按钮缩到图标本身大小。
+  - 浮层标题栏不要放回让宽度撑出视口的布局，内容宽度固定时务必带 `max-w-[calc(100vw-2rem)]`。
+  - `TavroShieldPopover.tsx` 已接近 max-lines 预算，继续加内容前先拆子组件（头部已拆到 `TavroShieldPopoverHeader.tsx`）。
