@@ -25,6 +25,39 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.219-network-monitor-and-dns-send-fix',
+    date: '2026-12-23',
+    version: '1.4.219',
+    title: '近期更新',
+    summary: '本次更新带来的新功能和问题修复。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '全新右侧「网络」实时观测面板',
+            text: '一眼查看当前使用的代理软件与出口 IP 质量评分，按 AI 智能体分别显示累计流量和 10 格健康条，还能查看最新连接的域名与出口地区。'
+          },
+          {
+            lead: '网络保护默认改为不打扰对话的透明观测',
+            text: '日常使用默认只观察网络状态、不再挡住 AI 对话；需要更强保护时，可在高级设置里按需开启完全隔离。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复标准防护偶尔误拦发送消息',
+            text: '当电脑网络里还有其它设备的提示时，只要连接已经走受保护的代理，就不会再被误判并挡住发消息。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.218-shield-isolation-send-fix',
     date: '2026-12-23',
     version: '1.4.218',
@@ -259,49 +292,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.217-topbar-restart-pill-and-quota-switch',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '额度不足快捷切换面板升级',
-            text: '对话触发额度不足时，可一键打开新版双标签切换面板（切换账号 / 换其他模型），支持实时搜索、按剩余额度自动推荐排序、已用尽账号防误选、刷新额度、添加新账号、键盘上下回车操作以及「切换后自动重试上一条」闭环。'
-          },
-          {
-            lead: '新版本重启提醒改到顶栏右侧',
-            text: '去掉占满顶部的通栏横幅，改为嵌入顶栏最右侧的精致「重启生效」小胶囊，不挤压页面空间，点一下即可重启生效。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-isolation-plain-ui',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '「完全隔离」升级与盾牌界面大白话优化',
-            text: '安全防护弹窗全面改为通俗易懂的「关闭 / 标准防护 / 完全隔离」与一键说明，隐藏所有专业术语；「完全隔离」模式现支持透明加密流量接管、每账号独立固定设备标识以及隐藏本机用户名路径，进一步保护个人隐私。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.217'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.219'
