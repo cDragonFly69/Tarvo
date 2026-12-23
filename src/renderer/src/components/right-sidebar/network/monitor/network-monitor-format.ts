@@ -1,4 +1,8 @@
-import type { NetworkMonitorAgentId } from '../../../../../../shared/security/network-monitor-types'
+import type {
+  NetworkConnectionStatus,
+  NetworkMonitorAgentId,
+  NetworkRecentConnection
+} from '../../../../../../shared/security/network-monitor-types'
 
 export const NETWORK_AGENT_LABELS: Record<NetworkMonitorAgentId, string> = {
   claude: 'Claude',
@@ -8,6 +12,75 @@ export const NETWORK_AGENT_LABELS: Record<NetworkMonitorAgentId, string> = {
   cursor: 'Cursor',
   deepseek: 'DeepSeek',
   other: '其他服务'
+}
+
+export const NETWORK_ROUTE_LABELS: Record<NetworkConnectionStatus, string> = {
+  proxied: '经代理转发（安全）',
+  direct: '直连',
+  blocked: '已拦截'
+}
+
+const FALLBACK_REGION_NAMES: Record<string, string> = {
+  ES: '西班牙',
+  US: '美国',
+  JP: '日本',
+  SG: '新加坡',
+  GB: '英国',
+  UK: '英国',
+  DE: '德国',
+  FR: '法国',
+  NL: '荷兰',
+  CA: '加拿大',
+  AU: '澳大利亚',
+  HK: '中国香港',
+  TW: '中国台湾',
+  KR: '韩国',
+  ZZ: '未知地区'
+}
+
+let regionDisplayNames: Intl.DisplayNames | null | undefined
+
+function getRegionDisplayNames(): Intl.DisplayNames | null {
+  if (regionDisplayNames !== undefined) {
+    return regionDisplayNames
+  }
+  try {
+    regionDisplayNames = new Intl.DisplayNames(['zh-CN'], { type: 'region' })
+  } catch {
+    regionDisplayNames = null
+  }
+  return regionDisplayNames
+}
+
+/** Plain-language Chinese name for a two-letter exit region code; unknown codes stay readable. */
+export function regionNameFromCode(code: string | undefined): string {
+  const upper = (code ?? '').trim().toUpperCase()
+  if (!upper || upper === '--') {
+    return '未知地区'
+  }
+  const mapped = FALLBACK_REGION_NAMES[upper]
+  if (mapped) {
+    return mapped
+  }
+  try {
+    const display = getRegionDisplayNames()?.of(upper)
+    if (display && display.toUpperCase() !== upper) {
+      return display
+    }
+  } catch {
+    // Non-region codes (e.g. EU) fall through to the raw code.
+  }
+  return upper
+}
+
+/** `西班牙 (ES)` / `西班牙` when no code is known. */
+export function formatRegionWithCode(code: string | undefined): string {
+  const upper = (code ?? '').trim().toUpperCase()
+  const name = regionNameFromCode(upper)
+  if (!upper || upper === '--') {
+    return name
+  }
+  return `${name} (${upper})`
 }
 
 export function formatTrafficBytes(bytes: number): string {
@@ -31,4 +104,48 @@ export function formatTrafficSubtitle(bytes: number): string {
     return '还没有联网'
   }
   return `流量 ${formatTrafficBytes(bytes)}`
+}
+
+export function formatConnectionMoment(
+  lastSeenAt: number | undefined,
+  now: number = Date.now()
+): string {
+  if (!lastSeenAt || lastSeenAt <= 0) {
+    return '还没记录到时间'
+  }
+  const elapsed = Math.max(0, now - lastSeenAt)
+  if (elapsed < 5_000) {
+    return '刚刚'
+  }
+  if (elapsed < 60_000) {
+    return `${Math.floor(elapsed / 1000)} 秒前`
+  }
+  if (elapsed < 3_600_000) {
+    return `${Math.floor(elapsed / 60_000)} 分钟前`
+  }
+  if (elapsed < 86_400_000) {
+    return `${Math.floor(elapsed / 3_600_000)} 小时前`
+  }
+  return `${Math.floor(elapsed / 86_400_000)} 天前`
+}
+
+export function formatConnectionClock(lastSeenAt: number | undefined): string {
+  if (!lastSeenAt || lastSeenAt <= 0) {
+    return '--:--:--'
+  }
+  const date = new Date(lastSeenAt)
+  const pad = (value: number): string => String(value).padStart(2, '0')
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
+/** Stable identity for a recent-connection row across snapshot refreshes. */
+export function connectionRowKey(
+  connection: Pick<NetworkRecentConnection, 'domain' | 'agent' | 'routeType' | 'countryCode'>
+): string {
+  return [
+    connection.domain,
+    connection.agent,
+    connection.routeType,
+    (connection.countryCode ?? '').toUpperCase()
+  ].join('|')
 }

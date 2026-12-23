@@ -1,0 +1,98 @@
+{
+  "scope": "Built Electron app · right-sidebar network panel · real CDP click",
+  "assertions": {
+    "initial": {
+      "text": "系统代理0 拦截0 直连80.174.61.71 · 西班牙 · 原生住宅 · 评分 A高级隔离设置Claude还没有联网拦截 0直连 0Codex还没有联网拦截 0直连 0Antigravity还没有联网拦截 0直连 0Grok还没有联网拦截 0直连 0Cursor还没有联网拦截 0直连 0DDeepSeek还没有联网拦截 0直连 0其他服务流量 32.0 KB拦截 0直连 0最新连接api.github.com×5西班牙api.github.com复制域名归属智能体其他服务路由方式经代理转发（安全）出口地区西班牙 (ES)请求次数×5流量32.0 KB最近连接刚刚 · 00:07:56",
+      "rows": 1
+    },
+    "dismissedNotificationButtons": 1,
+    "rows": [
+      {
+        "domain": "api.github.com",
+        "expanded": "false",
+        "ariaExpanded": "false",
+        "region": "西班牙",
+        "regionTitle": "出口地区：西班牙 (ES)",
+        "count": "×5",
+        "rect": {
+          "top": 554,
+          "height": 28
+        }
+      }
+    ],
+    "rowDetails": [
+      {
+        "badgeText": "西班牙",
+        "badgeClipped": false,
+        "badgeWidth": 30,
+        "ariaLabel": "api.github.com，其他服务，经代理转发（安全），西班牙，共 5 次",
+        "title": "api.github.com · 经代理转发（安全）",
+        "rowWidth": 343
+      }
+    ],
+    "collapsed": {
+      "liHeight": 28,
+      "detailHeight": 0,
+      "opacity": "0"
+    },
+    "expanded": {
+      "ariaExpanded": "true",
+      "dataExpanded": "true",
+      "labels": [
+        "归属智能体",
+        "路由方式",
+        "出口地区",
+        "请求次数",
+        "流量",
+        "最近连接"
+      ],
+      "values": [
+        "其他服务",
+        "经代理转发（安全）",
+        "西班牙 (ES)",
+        "×5",
+        "32.0 KB",
+        "刚刚 · 00:07:56"
+      ],
+      "domainText": "api.github.com",
+      "copyLabel": "复制域名",
+      "copyAria": "复制域名",
+      "detailRect": {
+        "width": 337,
+        "height": 150
+      },
+      "overflowX": 0,
+      "wrapperOpacity": "1",
+      "wrapperRows": "150px"
+    },
+    "copied": {
+      "label": "已复制",
+      "aria": "已复制域名"
+    },
+    "beforeSecondClick": {
+      "expanded": "true",
+      "aria": "true"
+    },
+    "afterSecondClickSync": {
+      "expanded": "false",
+      "aria": "false"
+    },
+    "collapsedAgain": {
+      "ariaExpanded": "false",
+      "gridHeight": 0,
+      "gridRows": "0px",
+      "liHeight": 28
+    },
+    "collapseStyles": {
+      "gridRows": "0px",
+      "opacity": "0",
+      "transition": "grid-template-rows 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s cubic-bezier(0, 0, 0.2, 1)",
+      "innerHeight": 0,
+      "innerOverflow": "hidden",
+      "detailHeight": 150,
+      "gridHeight": 0
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

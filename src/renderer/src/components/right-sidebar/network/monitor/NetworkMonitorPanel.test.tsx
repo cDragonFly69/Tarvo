@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   NetworkMonitorApi,
@@ -7,7 +7,11 @@ import type {
   NetworkTrafficEvent
 } from '../../../../../../shared/security/network-monitor-types'
 import { NetworkMonitorPanel } from './NetworkMonitorPanel'
-import { formatTrafficBytes } from './network-monitor-format'
+import {
+  formatRegionWithCode,
+  formatTrafficBytes,
+  regionNameFromCode
+} from './network-monitor-format'
 
 const SNAPSHOT: NetworkMonitorSnapshot = {
   proxyClientName: 'FlClash',
@@ -36,7 +40,17 @@ const SNAPSHOT: NetworkMonitorSnapshot = {
       routeType: 'proxied',
       countryCode: 'US',
       count: 41,
-      lastSeenAt: 2
+      lastSeenAt: 2,
+      bytesTotal: 185 * 1024
+    },
+    {
+      domain: 'oauth2.googleapis.com',
+      agent: 'antigravity',
+      routeType: 'proxied',
+      countryCode: 'ES',
+      count: 12,
+      lastSeenAt: 1,
+      bytesTotal: 0
     }
   ],
   updatedAt: 2
@@ -52,6 +66,22 @@ describe('formatTrafficBytes', () => {
     expect(formatTrafficBytes(0)).toBe('还没有联网')
     expect(formatTrafficBytes(185 * 1024)).toBe('185.0 KB')
     expect(formatTrafficBytes(34.5 * 1024 * 1024)).toBe('34.5 MB')
+  })
+})
+
+describe('regionNameFromCode', () => {
+  it('turns exit country codes into plain Chinese names and keeps unknown codes readable', () => {
+    expect(regionNameFromCode('ES')).toBe('西班牙')
+    expect(regionNameFromCode('US')).toBe('美国')
+    expect(regionNameFromCode('JP')).toBe('日本')
+    expect(regionNameFromCode('SG')).toBe('新加坡')
+    expect(regionNameFromCode('es')).toBe('西班牙')
+    expect(regionNameFromCode('QQ')).toBe('QQ')
+    expect(regionNameFromCode('ZZ')).toBe('未知地区')
+    expect(regionNameFromCode('')).toBe('未知地区')
+    expect(regionNameFromCode('--')).toBe('未知地区')
+    expect(formatRegionWithCode('ES')).toBe('西班牙 (ES)')
+    expect(formatRegionWithCode('')).toBe('未知地区')
   })
 })
 
@@ -71,8 +101,8 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.getAllByText('还没有联网').length).toBeGreaterThanOrEqual(1)
     const meter = screen.getByRole('meter', { name: 'Claude 网络健康' })
     expect(meter.getAttribute('aria-valuenow')).toBe('9')
-    expect(screen.getByText('×41')).toBeTruthy()
-    expect(screen.getByTitle('api.anthropic.com · 走代理')).toBeTruthy()
+    expect(screen.getAllByText('×41').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByTitle('api.anthropic.com · 经代理转发（安全）')).toBeTruthy()
     expect(api.refreshNetworkEgress).toHaveBeenCalled()
   })
 
@@ -96,7 +126,7 @@ describe('NetworkMonitorPanel', () => {
         recentConnections: [{ ...SNAPSHOT.recentConnections[0], count: 99 }]
       })
     })
-    expect(await screen.findByText('×99')).toBeTruthy()
+    expect((await screen.findAllByText('×99')).length).toBeGreaterThanOrEqual(1)
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
@@ -250,6 +280,170 @@ describe('NetworkMonitorPanel', () => {
     } finally {
       delete (window as { api?: unknown }).api
     }
+  })
+
+  it('expands one connection on click, collapses on a second click and switches rows', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    const { container } = render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    const rowA = screen.getByTitle('api.anthropic.com · 经代理转发（安全）')
+    const rowB = screen.getByTitle('oauth2.googleapis.com · 经代理转发（安全）')
+    expect(rowA.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelectorAll('[data-network-connection-detail]').length).toBe(2)
+    expect(container.querySelectorAll('[data-network-connection][data-expanded=true]').length).toBe(
+      0
+    )
+
+    fireEvent.click(rowA)
+    expect(rowA.getAttribute('aria-expanded')).toBe('true')
+    expect(container.querySelectorAll('[data-network-connection][data-expanded=true]').length).toBe(
+      1
+    )
+    const detailA = rowA.closest('li')!.querySelector('[data-network-connection-detail]')!
+    expect(detailA.textContent).toContain('api.anthropic.com')
+    expect(detailA.textContent).toContain('归属智能体')
+    expect(detailA.textContent).toContain('Claude')
+    expect(detailA.textContent).toContain('经代理转发（安全）')
+    expect(detailA.textContent).toContain('出口地区')
+    expect(detailA.textContent).toContain('美国 (US)')
+    expect(detailA.textContent).toContain('请求次数')
+    expect(detailA.textContent).toContain('×41')
+    expect(detailA.textContent).toContain('185.0 KB')
+    expect(detailA.textContent).toContain('最近连接')
+    expect(
+      within(detailA.parentElement as HTMLElement).getByRole('button', { name: '复制域名' })
+    ).toBeTruthy()
+
+    fireEvent.click(rowA)
+    expect(rowA.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelectorAll('[data-network-connection][data-expanded=true]').length).toBe(
+      0
+    )
+
+    fireEvent.click(rowB)
+    expect(rowB.getAttribute('aria-expanded')).toBe('true')
+    expect(rowA.getAttribute('aria-expanded')).toBe('false')
+    const detailB = rowB.closest('li')!.querySelector('[data-network-connection-detail]')!
+    expect(detailB.textContent).toContain('西班牙 (ES)')
+    expect(detailB.textContent).toContain('Antigravity')
+    expect(detailB.textContent).toContain('还没有采到流量')
+
+    fireEvent.click(rowA)
+    expect(rowA.getAttribute('aria-expanded')).toBe('true')
+    expect(rowB.getAttribute('aria-expanded')).toBe('false')
+    expect(
+      rowA.closest('li')!.querySelector('[data-network-connection-detail]')!.textContent
+    ).toContain('美国 (US)')
+  })
+
+  it('shows plain Chinese region names in the row tail and copies the full domain', async () => {
+    const longDomain = 'antigravity-cli-auto-updater-9741f2b6c8d34e5f9a0b1c2d3e4f5a6b.example.com'
+    const snapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      recentConnections: [
+        { ...SNAPSHOT.recentConnections[0], domain: longDomain, bytesTotal: 2048 },
+        { ...SNAPSHOT.recentConnections[1], countryCode: '' }
+      ]
+    }
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
+      refreshNetworkEgress: vi.fn(async () => snapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    const writeClipboardText = vi.fn(async () => {})
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: { ui: { writeClipboardText } }
+    })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+      expect(screen.getAllByText('美国').length).toBe(1)
+      expect(screen.queryByText('US')).toBeNull()
+      expect(screen.queryByText('ES')).toBeNull()
+      const regionBadge = screen.getByTitle('出口地区：美国 (US)')
+      expect(regionBadge.textContent).toBe('美国')
+      const unknownBadge = screen.getByTitle('出口地区：未知地区')
+      expect(unknownBadge.textContent).toBe('未知地区')
+      const row = screen.getByTitle(`${longDomain} · 经代理转发（安全）`)
+      fireEvent.click(row)
+      const detail = row
+        .closest('li')!
+        .querySelector('[data-network-connection-detail]') as HTMLElement
+      expect(detail.textContent).toContain(longDomain)
+      expect(detail.textContent).toContain('2.0 KB')
+      expect(detail.textContent).toContain('美国 (US)')
+      const copyButton = within(detail.parentElement as HTMLElement).getByRole('button', {
+        name: '复制域名'
+      })
+      fireEvent.click(copyButton)
+      await vi.waitFor(() => expect(writeClipboardText).toHaveBeenCalledWith(longDomain))
+      await vi.waitFor(() =>
+        expect(
+          within(detail.parentElement as HTMLElement).getByRole('button', { name: '已复制域名' })
+        ).toBeTruthy()
+      )
+      expect(within(detail.parentElement as HTMLElement).getByText('已复制')).toBeTruthy()
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
+  })
+
+  it('keeps snapshot identities stable across re-renders for selector safety', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    const view = render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    const firstList = view.container.querySelector('[data-network-recent-list]') as HTMLElement
+    view.rerender(<NetworkMonitorPanel api={api} visible />)
+    expect(view.container.querySelector('[data-network-recent-list]')).toBe(firstList)
+    expect(firstList.querySelectorAll('[data-network-connection]').length).toBe(2)
+  })
+
+  it('does not remount connection details when the snapshot refreshes with the same rows', async () => {
+    let listener: ((snap: NetworkMonitorSnapshot) => void) | undefined
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn((cb) => {
+        listener = cb
+        return unsubscribe
+      })
+    }
+    render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    const row = screen.getByTitle('api.anthropic.com · 经代理转发（安全）')
+    fireEvent.click(row)
+    expect(row.getAttribute('aria-expanded')).toBe('true')
+    act(() => {
+      listener?.({
+        ...SNAPSHOT,
+        recentConnections: SNAPSHOT.recentConnections.map((item) => ({
+          ...item,
+          count: item.count + 1
+        }))
+      })
+    })
+    const refreshedRow = screen.getByTitle('api.anthropic.com · 经代理转发（安全）')
+    expect(refreshedRow.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      refreshedRow.closest('li')!.querySelector('[data-network-connection-detail]')!.textContent
+    ).toContain('Claude')
   })
 
   it('does not resubscribe when event object identity changes', async () => {
