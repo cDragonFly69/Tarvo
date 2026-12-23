@@ -66,9 +66,8 @@ export function providerForHost(hostInput: string): NetworkMonitorAgentId | null
   if (!host) {
     return null
   }
-  const bare = stripScheme(hostInput).split(/[/?#]/)[0]
   for (const [agent, suffixes] of PROVIDER_HOST_SUFFIXES) {
-    if (suffixes.some((suffix) => matchesDomain(host, suffix) || matchesDomain(bare, suffix))) {
+    if (suffixes.some((suffix) => matchesDomain(host, suffix))) {
       return agent
     }
   }

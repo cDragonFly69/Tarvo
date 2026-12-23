@@ -205,6 +205,53 @@ describe('NetworkMonitorPanel', () => {
     }
   })
 
+  it('keeps the user toggle when the initial isolation read resolves late', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    let resolveInitial!: (snap: { settings: { enabled: boolean; isolationTier: string } }) => void
+    let saved = { enabled: false, isolationTier: 'off' }
+    const getShieldSnapshot = vi.fn(
+      () =>
+        new Promise<{ settings: { enabled: boolean; isolationTier: string } }>((resolve) => {
+          resolveInitial = resolve
+        })
+    )
+    const updateShieldSettings = vi.fn(async (patch: Partial<typeof saved>) => {
+      saved = { ...saved, ...patch }
+      return { settings: saved }
+    })
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: { shield: { getShieldSnapshot, updateShieldSettings } }
+    })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+      fireEvent.click(screen.getByText('高级隔离设置'))
+      const toggle = (): HTMLInputElement =>
+        screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement
+      fireEvent.click(toggle())
+      await vi.waitFor(() =>
+        expect(updateShieldSettings).toHaveBeenCalledWith({
+          enabled: true,
+          isolationTier: 'vm-isolation'
+        })
+      )
+      await vi.waitFor(() => expect(toggle().checked).toBe(true))
+      await act(async () => {
+        resolveInitial({ settings: { enabled: false, isolationTier: 'off' } })
+      })
+      expect(toggle().checked).toBe(true)
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
+  })
+
   it('does not resubscribe when event object identity changes', async () => {
     const unsubscribe = vi.fn()
     const listeners: ((s: NetworkMonitorSnapshot) => void)[] = []

@@ -3,11 +3,10 @@ import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
-import type { ShieldApi } from '../../../../../../shared/security/shield-types'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  readIsolationEnabled,
   readIsolationBridge,
+  readIsolationEnabled,
   writeIsolationEnabled
 } from './NetworkIsolationBridge'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
@@ -23,12 +22,8 @@ const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
   updatedAt: 0
 }
 
-function resolveBridge(): {
-  monitor: NetworkMonitorApi | undefined
-  isolation: ShieldApi | undefined
-} {
-  const api = (window as { api?: { networkMonitor?: NetworkMonitorApi; shield?: ShieldApi } }).api
-  return { monitor: api?.networkMonitor, isolation: readIsolationBridge() }
+function resolveMonitorBridge(): NetworkMonitorApi | undefined {
+  return (window as { api?: { networkMonitor?: NetworkMonitorApi } }).api?.networkMonitor
 }
 
 export function NetworkMonitorPanel({
@@ -44,7 +39,9 @@ export function NetworkMonitorPanel({
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
-  const bridgeRef = useRef(resolveBridge())
+  const monitorRef = useRef(resolveMonitorBridge())
+  // Bumped by every user toggle so a slow initial read can never roll back the click.
+  const isolationGeneration = useRef(0)
 
   const applySnapshot = useCallback((next: NetworkMonitorSnapshot | undefined) => {
     if (next) {
@@ -56,7 +53,7 @@ export function NetworkMonitorPanel({
     if (!visible) {
       return
     }
-    const monitor = api ?? bridgeRef.current.monitor
+    const monitor = api ?? monitorRef.current
     if (!monitor) {
       return
     }
@@ -120,9 +117,10 @@ export function NetworkMonitorPanel({
       return
     }
     let cancelled = false
+    const generation = isolationGeneration.current
     void readIsolationEnabled(isolation)
       .then((enabled) => {
-        if (!cancelled) {
+        if (!cancelled && isolationGeneration.current === generation) {
           setIsolationEnabled(enabled)
         }
       })
@@ -133,7 +131,7 @@ export function NetworkMonitorPanel({
   }, [visible])
 
   const handleRefresh = useCallback(() => {
-    const monitor = api ?? bridgeRef.current.monitor
+    const monitor = api ?? monitorRef.current
     if (!monitor) {
       return
     }
@@ -150,6 +148,7 @@ export function NetworkMonitorPanel({
     if (!isolation) {
       return
     }
+    isolationGeneration.current += 1
     setIsolationBusy(true)
     setIsolationError(null)
     // Flip the switch immediately; the store's saved value settles it when the write answers.

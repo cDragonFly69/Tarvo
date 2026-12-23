@@ -96,6 +96,14 @@ export class NetworkTelemetry {
     return tagged === 'other' ? (providerForHost(domain) ?? 'other') : tagged
   }
 
+  private inheritedCountryCode(routeType: NetworkConnectionStatus): string | undefined {
+    if (routeType === 'blocked') {
+      return undefined
+    }
+    const egressCode = (this.egress?.countryCode ?? '').trim().toUpperCase()
+    return egressCode || undefined
+  }
+
   private resolveCountryCode(
     routeType: NetworkConnectionStatus,
     countryCode: string | undefined,
@@ -109,13 +117,7 @@ export class NetworkTelemetry {
     if (inherited && inherited !== '--') {
       return inherited
     }
-    if (routeType !== 'blocked') {
-      const egressCode = (this.egress?.countryCode ?? '').trim().toUpperCase()
-      if (egressCode) {
-        return egressCode
-      }
-    }
-    return ''
+    return this.inheritedCountryCode(routeType) ?? ''
   }
 
   private ensureAgent(agent: NetworkMonitorAgentId): AgentState {
@@ -220,31 +222,32 @@ export class NetworkTelemetry {
     increment: boolean
   ): void {
     const explicit = (countryCode ?? '').trim().toUpperCase()
-    const probeKey = this.connectionKey(
-      agent,
-      domain,
-      routeType,
-      explicit && explicit !== '--' ? explicit : undefined
-    )
-    const existing = this.connections.get(probeKey)
+    const given = explicit && explicit !== '--' ? explicit : undefined
+    const inherited = this.inheritedCountryCode(routeType)
+    const keyOf = (code: string | undefined): string =>
+      this.connectionKey(agent, domain, routeType, code)
+    const lookup = [keyOf(given), keyOf(inherited), keyOf(undefined)]
+    // Existing rows may sit under the inherited or bare key, so match those too and merge counts.
+    const existing = lookup.map((key) => this.connections.get(key)).find(Boolean)
     const next: NetworkRecentConnection = {
       domain,
       agent,
       routeType,
-      countryCode: this.resolveCountryCode(routeType, explicit, existing),
+      countryCode: this.resolveCountryCode(routeType, given, existing),
       count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
       lastSeenAt: at
     }
     const key = this.connectionKey(agent, domain, routeType, next.countryCode || undefined)
-    this.connections.delete(key)
-    this.connections.delete(probeKey)
+    for (const candidate of [key, ...lookup]) {
+      this.connections.delete(candidate)
+    }
     this.connections.set(key, next)
     while (this.connections.size > MAX_RECENT_CONNECTIONS) {
-      const oldest = this.connections.keys().next().value
-      if (oldest === undefined) {
+      const oldest = this.connections.keys().next()
+      if (oldest.done) {
         break
       }
-      this.connections.delete(oldest)
+      this.connections.delete(oldest.value)
     }
   }
 

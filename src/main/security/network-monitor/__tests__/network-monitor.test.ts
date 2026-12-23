@@ -324,4 +324,42 @@ describe('recent connection country inheritance', () => {
     })
     expect(t.snapshot(2).recentConnections[0].countryCode).toBe('JP')
   })
+
+  it('keeps incrementing count and bytes for inherited-country events without an explicit country', () => {
+    const t = new NetworkTelemetry()
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    const event = { agent: 'claude', domain: 'api.anthropic.com', routeType: 'proxied' as const }
+    t.record({ ...event, at: 1 })
+    expect(t.snapshot(2).recentConnections[0]).toMatchObject({ countryCode: 'US', count: 1 })
+    t.record({ ...event, at: 2 })
+    t.recordLiveBytes('claude', 'api.anthropic.com', 'proxied', 512, undefined, 3)
+    t.record({ ...event, at: 4 })
+    const snap = t.snapshot(5)
+    expect(snap.recentConnections).toHaveLength(1)
+    expect(snap.recentConnections[0]).toMatchObject({ countryCode: 'US', count: 3 })
+    expect(snap.agents.find((a) => a.agent === 'claude')?.bytesTotal).toBe(512)
+  })
+
+  it('merges a row recorded before the exit country resolved into the inherited row', () => {
+    const t = new NetworkTelemetry()
+    t.record({ agent: 'antigravity', domain: 'aicode.googleapis.com', routeType: 'proxied', at: 1 })
+    t.setEgress({
+      ip: '91.245.92.38',
+      countryName: '美国',
+      countryCode: 'US',
+      ipTypeLabel: '原生住宅',
+      grade: 'A'
+    })
+    t.record({ agent: 'antigravity', domain: 'aicode.googleapis.com', routeType: 'proxied', at: 2 })
+    t.record({ agent: 'antigravity', domain: 'aicode.googleapis.com', routeType: 'proxied', at: 3 })
+    const snap = t.snapshot(4)
+    expect(snap.recentConnections).toHaveLength(1)
+    expect(snap.recentConnections[0]).toMatchObject({ countryCode: 'US', count: 3 })
+  })
 })
