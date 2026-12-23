@@ -1,0 +1,9 @@
+--- installed app
+1.4.220-local.1798019169007.4dfccb7ae303
+arm64
+e15da5bafb9470f2f1a3a00a423478cd4d91f57f89a1059f9aaa50b5fcff7992  /Applications/Tavro.app/Contents/Resources/app.asar
+codesign_exit=0
+--- previous app backup
+1.4.219-local.1798010325695.21e6b6e3a66b
+--- live process check (no kill/restart performed)
+main pid 48101 present after swap (ps grep)

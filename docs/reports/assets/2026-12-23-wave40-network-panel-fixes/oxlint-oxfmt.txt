@@ -1,0 +1,10 @@
+$ pnpm exec oxlint --deny-warnings <18 changed files>
+Found 0 warnings and 0 errors.
+Finished in 27ms on 18 files with 172 rules using 14 threads.
+exit=0
+$ pnpm exec oxfmt --check <18 changed files>
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 18 files using 14 threads.
+exit=0

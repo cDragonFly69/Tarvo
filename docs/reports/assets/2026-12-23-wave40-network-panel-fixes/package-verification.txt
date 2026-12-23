@@ -1,0 +1,16 @@
+--- version
+1.4.220-local.1798019169007.4dfccb7ae303
+--- arch
+arm64
+--- codesign verify
+codesign_exit=0
+--- codesign info
+Identifier=com.stablyai.tavro
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=GLW4LC32UW
+--- asar sha256
+e15da5bafb9470f2f1a3a00a423478cd4d91f57f89a1059f9aaa50b5fcff7992  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+--- build commit marker
+4dfccb7ae303

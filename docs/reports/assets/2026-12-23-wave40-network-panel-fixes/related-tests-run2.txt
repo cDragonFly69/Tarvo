@@ -1,0 +1,71 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx src/main/security/network-monitor/__tests__/network-monitor-proxy.e2e.test.ts src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx src/renderer/src/app-shell/workbench-render-smoke.test.tsx src/main/security/network-monitor/__tests__/network-monitor.test.ts src/renderer/src/components/right-sidebar/activity-bar/activity-bar-label.test.tsx --maxWorkers=2
+(node:86167) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+stderr | src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx > full isolation setup recovery > maps raw IPC error text to plain-language copy when setup throws
+[TavroShield] Error: Error invoking remote method 'shield:setupVmIsolation': Error: connect ECONNREFUSED 127.0.0.1:7890
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx:243:7
+    at <anonymous> (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35)
+    at <anonymous> (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26)
+    at <anonymous> (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20)
+    at Promise (native)
+    at runWithCancel (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
+    at <anonymous> (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20)
+    at Promise (native)
+    at runWithTimeout (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
+    at run (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1352:20)
+    at callAroundHooks (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3637:9)
+    at callAroundEachHooks (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/node_modules/.pnpm-store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3764:8)
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+[official-model-catalog] TypeError: undefined is not an object (evaluating 'entry.state.models.length')
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/hooks/official-model-catalog-store.ts:77:61
+
+stderr | src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185
+Failed to read messages waiting from paired servers: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/use-paired-server-asks.ts:33:28
+    at /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-host-read-store.ts:189:25
+Failed to read bot activity: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+Failed to read bot items: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at loadAsked (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/bots/bot-items-list-load.ts:160:25)
+Failed to read bot chats: TypeError: null is not an object (evaluating 'envelope.ok')
+    at callRuntimeRpcResponse (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:104:8)
+    at callRuntimeRpc (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts:40:17)
+    at callBotRpcWithAuthority (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/renderer/src/components/bots/bot-read-authority.ts:51:24)
+
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx (4 tests) 94ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/activity-bar/activity-bar-label.test.tsx (2 tests) 24ms
+ ✓ |bun| src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx (7 tests) 119ms
+ ✓ |bun-shared| src/main/security/network-monitor/__tests__/network-monitor-proxy.e2e.test.ts (5 tests) 64ms
+ ✓ |bun-shared| src/main/security/network-monitor/__tests__/network-monitor.test.ts (35 tests) 8ms
+ ✓ |bun| src/renderer/src/components/native-chat/composer/shield/TavroShieldVmSetupRecovery.test.tsx (5 tests) 9103ms
+   ✓ full isolation setup recovery (5)
+     ✓ restores 350ms polling for an active run found on reopen and exits loading on a non-active frame 735ms
+     ✓ stops the 3.5s runtime poll while document is hidden and resumes once visible again 8317ms
+
+ Test Files  6 passed (6)
+      Tests  58 passed (58)
+   Start at  17:42:28
+   Duration  9.52s (tests 68%, transform 16%, import 13%, environment 2%)
+
