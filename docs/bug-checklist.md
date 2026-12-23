@@ -1644,3 +1644,34 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - P1-4：`withProbeProxyListener` 全程追踪并回收 socket/tunnel/AbortController；所有底层英文错误经 `toPlainBlockedReason` 映射为大白话中文，技术细节不进 `lastBlockedReason`。
   - P2-1：`ShieldSettingsStore.probeHealth` 对同一账号做 in-flight 并发去重。
   - P2-2：新增桥接代理/宿主机注入转发器、探针监听器异常清理、`tun0` 轮询、无历史身份首次探测、大白话映射、体检去重的真实单测。
+
+## 三十五、Tavro Shield「完全隔离」开启后真实发消息仍被拦住 / 隔离环境缺少 Agent CLI（BUG-082）
+
+### BUG-082：开启 Tavro Shield「完全隔离」后实际聊天仍发不出去消息
+
+- **状态**：已修复并实机端到端验证
+- **分类**：Tavro Shield 完全隔离 / 真实消息发送链路 / 镜像供给
+- **现象**：用户更新到 `1.4.217-local.1797958472860.7b55b71fe77e`（已含 BUG-080 / BUG-081）并重启后，在桌面端开启「完全隔离」发消息依然失败；上一轮单测与隔离容器内 `curl` 体检均通过，但真实聊天发不出去。
+- **实机日志证据**（`~/Library/Application Support/Tavro/logs/main.trace.ndjson`）：
+  - `2026-12-22T20:21:50Z`、`2026-12-23T09:57:07Z` 的 `agentSession.provider-start` 均记录 `TavroShieldBlockedError: DNS 防泄漏检查未通过。系统 DNS 仍指向路由器或运营商 [SHIELD_DNS_LEAK]`；本机 `scutil --dns` 解析器为 `fe80::…%en0, 2400:3200::1, 192.168.1.1, 192.168.0.1`，`checkSystemDns()` 返回 `warn`。
+  - 本机 `checkGlobalIpv6()` 同样返回 `warn`（3 个公网 IPv6）。
+  - 镜像 `tavro-shield:3.5.0`（本机 2026-12-22 23:21 构建）`docker image history` 只有两层 RUN，缺 `locales` 与 `npm install` 层；容器内 `command -v claude codex agy` 三者全部缺失，`claude` / `codex` 无法执行；`agy` 根本没有出现在 Dockerfile 里。
+- **根因**：
+  1. **启动门禁与体检口径不一致，宿主 DNS/IPv6 被错误地当成完全隔离的启动门槛**：`src/main/security/shield/shield-launch.ts:69-83` 在 `vm-isolation` 下仍由 `probeShieldExit()` 的宿主 `checkSystemDns()` / `checkGlobalIpv6()` 判定 `SHIELD_DNS_LEAK` / `SHIELD_IPV6_LEAK`。但完全隔离沙箱里没有宿主网卡（只有 `lo` + `tun0`），宿主解析器和公网 IPv6 根本进不了容器，真正该验的是沙箱内 TUN 出口。BUG-081 只改了体检（`shield-health-probe.ts` 的沙箱探测通过后 `dnsLeak/ipv6Leak` 归零），没改启动门禁，于是「面板绿灯、发消息仍被拦」。
+  2. **镜像没有按当前配方重建，Agent CLI 缺失**：`probeShieldVmRuntime`（`shield-vm-runtime-probe.ts:166`）只检查镜像是否存在（`docker image inspect --format {{.Id}}`），旧/残缺镜像也算 `available`，`bootstrapShieldVm` 不会重建；容器里没有 `claude` / `codex`，`docker exec` 直接「executable file not found」。
+  3. **完全隔离镜像压根没装 Antigravity CLI（`agy`）**：用户 Shield 绑定的是 `antigravity`（`shield-settings.json:19`），Antigravity 聊天走 `agy acp`，而 `shieldDockerfile` 只装了 OpenAI Codex 与 Claude Code，`docker exec … agy …` 必然找不到可执行文件。
+- **修复方案**：
+  - `src/main/security/shield/shield-launch.ts`：`vm-isolation` 启动时跳过宿主 `dns`/`ipv6` 两个门禁（仍保留出口可达性、出口漂移与时区校验）；标准隐私档行为不变。
+  - `src/main/security/shield/vm/shield-vm-runtime-probe.ts`：新增 `imageRecipe`（`shield-image-4`）与 `LABEL tavro.shield.recipe` 标签；`probeShieldVmRuntime` 要求镜像带当前配方标签才算 `available`，旧镜像/缺 CLI 镜像判为未就绪。镜像配方新增按 `dpkg --print-architecture` 选择 `linux-arm64` / `linux-x64` 的 `agy` 1.6.2 安装（`sha512sum -c -` 校验后解出 `antigravity` 并安装到 `/usr/local/bin/agy`）。
+  - `src/main/security/shield/vm/shield-vm-orchestrator.ts`：`ensureShieldVmReady` 在引擎运行但镜像未就绪（缺失或配方过旧）时先 `bootstrapShieldVm()` 重建一次再继续，避免带着半成品镜像发消息失败。
+- **回归测试**：
+  - `shield-vm-launch.test.ts`：新增「`vm-isolation` 启动不因宿主 DNS/IPv6 告警被拦」用例（把 `probeShieldExit` 的 `dns/ipv6` mock 成 `warn` 仍能启动；回退 `shield-launch.ts` 该用例即失败）；新增「镜像打配方标签并安装 Linux Antigravity CLI」断言。
+  - `shield-vm-runtime-probe.test.ts`：新增「镜像存在但没有当前配方标签（缺 CLI）判为未就绪」用例，并同步更新 mock 返回值。
+- **实机端到端验证（本机 OrbStack + FlClash 127.0.0.1:7890）**：
+  - 真实 `bootstrapShieldVm()` 重建镜像成功（证据 `rebuild-verify.txt` 记录约 127 秒），`docker image inspect` 配方标签为 `shield-image-4`；容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行。
+  - 用真实 `NetworkService.withShieldSession({ isolationTier: 'vm-isolation', … })` 走 `withShieldLaunch` 启动（真实 socks5 节点、真实隔离 sidecar、真实账号 profile）：修复前会抛 `SHIELD_DNS_LEAK`，修复后 `LAUNCH OK`；隔离容器内 `claude --version`、`codex --version`、`agy --version` 成功；容器内 `https://api.anthropic.com/` 经 TUN 返回 `404`，`https://turborouter.net` 经 TUN 可达（当前该中转站返回「TurboRouter is asleep」页面，属上游状态，与隔离无关）；`agy acp` 在隔离容器内能启动。
+- **重构注意事项**：
+  - 完全隔离的防泄漏验证必须在沙箱内做（TUN + 受管鉴权桥），宿主 DNS/IPv6 只适用于标准隐私档；不要在 `vm-isolation` 上重新加回宿主 DNS/IPv6 启动门禁。
+  - 镜像配方变更时同步递增 `imageRecipe`；`bootstrapShieldVm` 的入口依赖配方标签判定，不可退回只看镜像 ID。
+  - 新增/变更镜像里的 CLI 安装时保持版本与 sha512 固定，使用 `dpkg --print-architecture` 选择架构以兼容旧版 Docker builder（无 `TARGETARCH`）。
+  - 审查加固：`bootstrapShieldVm` / `ensureShieldVmReady` 单飞并带测试重置钩子；重建进度同步到一键配置状态、失败原因大白话不吞错且最多重建一次；`agy` 下载加 `--proto '=https' --tlsv1.2` 与 root 所有安装；镜像检查合并为单次 `docker image inspect`（缺 ID 或配方不符即未就绪）。

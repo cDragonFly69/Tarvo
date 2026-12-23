@@ -1,0 +1,6 @@
+$ pnpm exec oxfmt --check src/main/security/shield/vm/shield-vm-app-launch.ts src/main/security/shield/vm/shield-vm-setup-progress-state.ts src/main/security/shield/vm/shield-vm-orchestrator.ts src/main/security/shield/vm/shield-vm-runtime-probe.ts src/main/security/shield/shield-launch.ts src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts src/main/security/shield/__tests__/shield-vm-launch.test.ts src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 1ms on 8 files using 14 threads.
+EXIT=0

@@ -5,7 +5,9 @@ import {
   detectInstalledVmAppName,
   detectVmInstallation,
   execute,
-  probeShieldVmRuntime
+  imageRecipe,
+  probeShieldVmRuntime,
+  shieldDockerfile
 } from '../vm/shield-vm-runtime-probe'
 
 const noAccess = async () => {
@@ -37,6 +39,9 @@ it.each(['lima-vz', 'orbstack', 'container'])(
         }
         if (args[1]?.includes('.orbstack') && backend === 'container') {
           throw new Error('stopped')
+        }
+        if (args.includes('inspect')) {
+          return `sha256:ok|${imageRecipe}`
         }
         return '24'
       },
@@ -74,6 +79,63 @@ it('requires a local image even with a running daemon', async () => {
     { checkAccess: noAccess, envPath: '' }
   )
   expect(status).toMatchObject({ available: false, state: 'running' })
+})
+it('treats an image built without the current recipe (missing CLIs) as not ready', async () => {
+  const calls: string[][] = []
+  const status = await probeShieldVmRuntime(
+    async (file, args) => {
+      calls.push(args)
+      if (file !== 'docker') {
+        throw new Error('stopped')
+      }
+      if (args.includes('--version')) {
+        return '24'
+      }
+      if (args.includes('inspect')) {
+        return 'sha256:old-partial-image|'
+      }
+      return '24'
+    },
+    'darwin',
+    'arm64',
+    { checkAccess: noAccess, envPath: '' }
+  )
+  expect(status).toMatchObject({ available: false, state: 'running' })
+  const inspectCalls = calls.filter((args) => args.includes('inspect'))
+  const hosts = new Set(inspectCalls.map((args) => args[1]))
+  expect(inspectCalls.length).toBeGreaterThan(0)
+  expect(inspectCalls.length).toBe(hosts.size)
+  expect(inspectCalls[0]).toContain('{{.Id}}|{{index .Config.Labels "tavro.shield.recipe"}}')
+})
+it('treats a missing image id or mismatched recipe as not ready from the single inspect', async () => {
+  for (const inspected of [`|${imageRecipe}`, 'sha256:abc|stale-recipe', '']) {
+    const status = await probeShieldVmRuntime(
+      async (file, args) => {
+        if (file !== 'docker') {
+          throw new Error('stopped')
+        }
+        if (args.includes('--version')) {
+          return '24'
+        }
+        if (args.includes('inspect')) {
+          return inspected
+        }
+        return '24'
+      },
+      'darwin',
+      'arm64',
+      { checkAccess: noAccess, envPath: '' }
+    )
+    expect(status).toMatchObject({ available: false, state: 'running' })
+  }
+})
+it('downloads agy over pinned TLS only and installs it root-owned', () => {
+  expect(shieldDockerfile).toContain("curl -fsSL --proto '=https' --tlsv1.2 -o /tmp/agy.tgz")
+  expect(shieldDockerfile).toContain(
+    'install -m 0755 -o root -g root /tmp/antigravity /usr/local/bin/agy'
+  )
+  expect(shieldDockerfile).not.toContain('mv /tmp/antigravity /usr/local/bin/agy')
+  expect(shieldDockerfile).toContain('rm -rf /tmp/antigravity')
 })
 it('detects OrbStack or Docker in /Applications and ~/Applications and returns undefined when absent', async () => {
   await expect(
@@ -169,7 +231,7 @@ it('labels a running Docker Desktop as Docker even when OrbStack is installed bu
           throw new Error('stopped')
         }
         if (args[1]?.includes('.docker/run/docker.sock')) {
-          return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+          return args.includes('inspect') ? `sha256:abc|${imageRecipe}` : '27.3.1'
         }
         throw new Error('stopped')
       }
@@ -201,7 +263,7 @@ it('reports no appName for colima containers and keeps OrbStack for a running or
         return 'Docker version 27.3.1'
       }
       if (args[1]?.includes('.colima')) {
-        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        return args.includes('inspect') ? `sha256:abc|${imageRecipe}` : '27.3.1'
       }
       throw new Error('stopped')
     },
@@ -221,7 +283,7 @@ it('reports no appName for colima containers and keeps OrbStack for a running or
         return 'Docker version 27.3.1'
       }
       if (file === 'docker' && args[1]?.includes('.orbstack')) {
-        return args.includes('inspect') ? 'sha256:abc' : '27.3.1'
+        return args.includes('inspect') ? `sha256:abc|${imageRecipe}` : '27.3.1'
       }
       throw new Error('stopped')
     },

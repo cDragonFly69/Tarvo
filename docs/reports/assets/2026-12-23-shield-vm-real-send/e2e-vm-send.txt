@@ -1,0 +1,9 @@
+LAUNCH OK vm= tavro-948f5ef0-141e-459a-a1d7-d7d1a9c8d39c endpoint set= true
+CLAUDE VERSION: [code=0] out=2.1.63 (Claude Code)
+ err=
+CODEX VERSION: [code=0] out=codex-cli 0.110.0
+ err=
+CLAUDE E2E: [code=1] out=Not logged in · Please run /login
+ err=
+SANDBOX HTTPS: [code=0] out=status 404
+ err=
