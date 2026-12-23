@@ -33,6 +33,7 @@ export type ShieldSettings = {
   blockPersonalPrivacyPaths: boolean
   nodes: ShieldProxyNode[]
   bindings: ShieldAccountBinding[]
+  isolationDefaultVersion?: number
 }
 
 type VmSummary = {
@@ -184,13 +185,16 @@ export const SHIELD_HEALTH_STALE_AFTER_MS = 30 * 60 * 1000
 export const SHIELD_REDACTED_PASSWORD_MASK = '********'
 export const SHIELD_VM_ISOLATION_NOTICE = '极限隔离需要本机虚拟环境和受管代理，未就绪时将阻止启动。'
 
+export const SHIELD_ISOLATION_DEFAULT_VERSION = 1
+
 export const DEFAULT_SHIELD_SETTINGS: ShieldSettings = {
   enabled: false,
-  isolationTier: 'seatbelt-standard',
-  killSwitchEnabled: true,
-  blockOnExitDrift: true,
+  isolationTier: 'off',
+  killSwitchEnabled: false,
+  blockOnExitDrift: false,
   scrubEnvironment: true,
   blockPersonalPrivacyPaths: true,
   nodes: [],
-  bindings: []
+  bindings: [],
+  isolationDefaultVersion: SHIELD_ISOLATION_DEFAULT_VERSION
 }

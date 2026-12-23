@@ -131,7 +131,7 @@ export function getDefaultRightSidebarActivityItems({
     {
       id: 'network',
       icon: Globe,
-      title: t('settings.managedNetwork.panelTitle', 'Network'),
+      title: t('components.rightSidebar.network.tabTitle', '网络'),
       shortcut: '',
       onBotPage: true
     }

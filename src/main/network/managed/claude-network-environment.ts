@@ -8,6 +8,8 @@ import {
   type AgentStartupShell
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { captureProxyEnvironmentForChannel } from './capture-proxy-environment'
+import { ensureCaptureProxyEndpoint } from './network-desktop'
+import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
 import { managedClaudeProxy } from './network-desktop'
 import { isNetworkProxyEnvKey, managedProxyEnvironment } from './proxy-environment'
 
@@ -39,7 +41,12 @@ export async function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
     if (launch.remote) {
       return parent
     }
-    return captureProxyEnvironmentForChannel(parent, 'claude') ?? parent
+    const capture = captureProxyEnvironmentForChannel(parent, 'claude')
+    if (capture) {
+      return capture
+    }
+    const endpoint = await ensureCaptureProxyEndpoint('claude')
+    return endpoint ? managedProxyEnvironment(parent, endpoint, CAPTURE_PROXY_NO_PROXY) : parent
   }
   if (launch.remote) {
     throw new Error(

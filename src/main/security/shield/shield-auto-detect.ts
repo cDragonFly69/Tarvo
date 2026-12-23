@@ -8,6 +8,7 @@ import type {
   ShieldProxyProtocol
 } from '../../../shared/security/shield-types'
 import type { ShieldSettingsStore } from './shield-settings-store'
+import { DEFAULT_ISOLATION_DEFAULT_VERSION } from './shield-settings-migration'
 
 export { launchLocalVmApp, type LaunchVmAppDeps } from './vm/shield-vm-app-launch'
 
@@ -268,7 +269,8 @@ export async function autoConfigureShieldProxy(
   if (!current.enabled || current.isolationTier === 'off') {
     await store.updateSettings({
       enabled: true,
-      isolationTier: 'seatbelt-standard'
+      isolationTier: 'seatbelt-standard',
+      isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
     })
   }
 

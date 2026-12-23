@@ -16,13 +16,8 @@ import { registerFilesystemWatcherHandlers } from '../filesystem/watchers/filesy
 import { registerGitHubHandlers } from '../source-control/github'
 import { registerGitLabHandlers } from '../source-control/gitlab'
 import { registerHostedReviewHandlers } from '../source-control/hosted-review'
-import { registerLinearHandlers } from '../linear/register-handlers'
-import { registerJiraHandlers } from '../jira/register-handlers'
 import { registerJiraIssueSummaryGenerationHandlers } from '../jira/issue-summary-generation'
-import { registerBitbucketHandlers } from '../source-control/bitbucket'
-import { registerFeedbackHandlers } from '../feedback/feedback'
 import { registerCrashReportingHandlers } from '../crash-reporting/crash-reporting'
-import { registerExportHandlers } from '../export'
 import { registerStatsHandlers } from '../stats'
 import { registerMemoryHandlers } from '../memory'
 import { registerRateLimitHandlers } from '../rate-limits'
@@ -38,8 +33,6 @@ import { registerOnboardingHandlers } from '../onboarding'
 import { registerDashboardPopoutHandlers } from '../dashboard/dashboard-popout'
 import { registerWorkspaceSpaceWindowHandlers } from '../workspace-space/workspace-space-window'
 import { registerTerminalPreviewHandlers } from '../terminal-views/terminal-preview'
-import { registerDeveloperPermissionHandlers } from '../developer-permissions/developer-permissions'
-import { registerComputerUsePermissionHandlers } from '../computer-use-permissions'
 import { setAgentBrowserBridgeRef, registerBrowserHandlers } from '../browser/browser'
 import { registerBrowserServerDownloadCopyHandlers } from '../browser/browser-server-download-copy-ipc'
 import { setTrustedBrowserRendererWebContentsId } from '../browser/browser-renderer-trust'
@@ -47,6 +40,8 @@ import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
 import { registerDiagnosticsHandlers } from '../diagnostics'
 import { registerShieldHandlers } from '../shield'
+import { registerMonitorHandlers } from './monitor-handler-registration'
+import { registerIndependentHandlers } from './independent-handler-registration'
 import { registerSkillsHandlers } from '../skills/skills'
 import { registerSkillDeleteIpcHandlers } from '../skill-delete/handlers'
 import { registerWorkspaceSpaceHandlers } from '../workspace-space/workspace-space'
@@ -65,7 +60,6 @@ import { registerEmulatorVideoStreamHandlers } from '../emulator/emulator-video-
 import { registerEmulatorScrcpyTouchHandler } from '../emulator/emulator-scrcpy-touch'
 import { registerEmulatorScrcpyKeyboardHandler } from '../emulator/emulator-scrcpy-keyboard'
 import { registerSpeechHandlers } from '../speech'
-import { registerTerminalRenderDesyncEvidenceHandler } from '../terminal-views/terminal-render-desync-evidence'
 import { registerTavroProfileHandlers } from '../profiles/tavro-profiles'
 import { registerCodexAccountHandlers } from '../accounts/codex-accounts'
 import { registerTavroToolHandlers } from '../../tavro-tools/tavro-tool-ipc'
@@ -136,7 +130,6 @@ export async function registerCoreHandlers(
   pluginService?: PluginService,
   marketplaceServices?: PluginMarketplaceHandlerServices
 ): Promise<void> {
-  // macOS activation can replace the window without ending the app; refresh trusted IDs but register IPC once.
   setTrustedBrowserRendererWebContentsId(mainWindowWebContentsId)
   setTrustedClipboardRendererWebContentsId(mainWindowWebContentsId)
   setTrustedUIRendererWebContentsId(mainWindowWebContentsId)
@@ -182,15 +175,10 @@ export async function registerCoreHandlers(
     registerGitHubHandlers(store, stats, runtime)
     registerGitLabHandlers(store)
     registerHostedReviewHandlers(store, stats)
-    registerLinearHandlers()
-    registerJiraHandlers()
     registerJiraIssueSummaryGenerationHandlers(store, commitMessageAgentEnv)
-    registerBitbucketHandlers()
-    registerFeedbackHandlers()
     if (crashReports) {
       registerCrashReportingHandlers(crashReports)
     }
-    registerExportHandlers()
     registerStatsHandlers(stats)
     registerMemoryHandlers(store)
     registerNotificationHandlers(store, runtime)
@@ -199,12 +187,10 @@ export async function registerCoreHandlers(
     registerDashboardPopoutHandlers(store, keybindings)
     registerWorkspaceSpaceWindowHandlers(store)
     registerTerminalPreviewHandlers(runtime)
-    registerDeveloperPermissionHandlers()
-    // Diagnostics and telemetry register independent channels and keep separate data paths.
     registerDiagnosticsHandlers()
+    registerIndependentHandlers()
     registerShieldHandlers(store.getProfileStorageDirectory())
-    registerTerminalRenderDesyncEvidenceHandler()
-    registerComputerUsePermissionHandlers()
+    registerMonitorHandlers()
     registerSettingsHandlers(store, agentAwakeService)
     registerSkillsHandlers(store, runtime)
     registerSkillDeleteIpcHandlers(store, runtime)
@@ -250,7 +236,6 @@ export async function registerCoreHandlers(
     registerWslDriveProjectHandlers(store, runtime)
     installProjectRuntimeGitRouter(store)
     registerEphemeralVmHandlers(store, pluginService)
-    // Session history and terminal resume are not chats; skip booting an empty chat journal host.
     const ensureStructuredSessionOwnership = () =>
       ensurePersistedStructuredAgentSessionHostUnlessRefused(() =>
         runtime.ensureStructuredAgentSessionHost()

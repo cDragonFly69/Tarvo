@@ -13,6 +13,7 @@ import {
 import { sessionProxyUsesCapture } from '../capture-session-coverage'
 import { findSessionProxyApplicationState } from '../proxy-session-application-state'
 import type { ProxySession } from '../electron-default-proxy-session'
+import { installManagedNetworkMonitorTap } from '../../ipc/network-monitor'
 
 type ObservedSession = ProxySession
 const requestObservers = new WeakMap<ObservedSession, NetworkRequestObserver>()
@@ -58,10 +59,31 @@ export function closeSessionNetworkObservation(session: ObservedSession): void {
 }
 
 let desktopNetwork: NetworkService | undefined
+let captureStartup: Promise<void> | null = null
+
+/** Start the loopback capture listeners once; failures degrade to direct connections, never block sends. */
+async function ensureCaptureProxyStarted(): Promise<NetworkService | undefined> {
+  if (!desktopNetwork) {
+    return undefined
+  }
+  if (!captureStartup) {
+    captureStartup = desktopNetwork
+      .start()
+      .catch((error) => {
+        console.warn('[managed-network] Local capture proxy could not start:', error)
+      })
+      .finally(() => {
+        captureStartup = null
+      })
+  }
+  await captureStartup
+  return desktopNetwork
+}
 
 export function configureManagedNetworkDesktop(app: App, profileRoot: string): void {
   const network = new NetworkService(join(profileRoot, 'managed-network-settings.json'))
   desktopNetwork = network
+  installManagedNetworkMonitorTap(network)
   const claudeProtected = network.claudeProxyMode === 'proxy' || network.claudeProxyMode === 'auto'
   if (network.protectionActive || claudeProtected) {
     // Prevent QUIC UDP and WebRTC STUN from bypassing HTTP proxies in strict or Claude-protected modes.
@@ -104,6 +126,20 @@ export function captureProxyEndpoint(channel: CaptureChannelKey = 'app'): string
     return undefined
   }
   return network.channelProxyUrl(channel)
+}
+
+/** Resolve a capture endpoint for a new session, starting listeners lazily when the app did not. */
+export async function ensureCaptureProxyEndpoint(
+  channel: CaptureChannelKey = 'executor'
+): Promise<string | undefined> {
+  const existing = captureProxyEndpoint(channel)
+  if (existing) {
+    return existing
+  }
+  const network = await ensureCaptureProxyStarted()
+  return network && network.capture.policySupportedSync()
+    ? network.channelProxyUrl(channel)
+    : undefined
 }
 
 export async function captureProxyEndpointForSession(
