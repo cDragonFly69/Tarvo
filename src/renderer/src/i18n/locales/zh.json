@@ -21248,6 +21248,11 @@
     }
   },
   "components": {
+    "rightSidebar": {
+      "network": {
+        "noAgentActivity": "当前还没有智能体产生联网活动，开始对话后会自动显示"
+      }
+    },
     "native-chat": {
       "deepSeek": {
         "analysis": "已完成分析",

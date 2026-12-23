@@ -22342,6 +22342,11 @@
     }
   },
   "components": {
+    "rightSidebar": {
+      "network": {
+        "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts."
+      }
+    },
     "onboarding": {
       "flow": {
         "stepTooltip": {

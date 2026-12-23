@@ -1,4 +1,5 @@
 import type {
+  NetworkAgentMetrics,
   NetworkConnectionStatus,
   NetworkMonitorAgentId,
   NetworkRecentConnection
@@ -12,6 +13,37 @@ export const NETWORK_AGENT_LABELS: Record<NetworkMonitorAgentId, string> = {
   cursor: 'Cursor',
   deepseek: 'DeepSeek',
   other: '其他服务'
+}
+
+const NO_OBSERVED_CONNECTIONS = { requests: 0, bytes: 0 }
+
+export type ObservedAgentConnections = { requests: number; bytes: number }
+
+/** True when this agent has already moved traffic, requests, blocks, or direct connections. */
+export function agentShowsNetworkActivity(
+  entry: NetworkAgentMetrics,
+  observed: ObservedAgentConnections = NO_OBSERVED_CONNECTIONS
+): boolean {
+  return (
+    entry.bytesTotal > 0 ||
+    observed.bytes > 0 ||
+    observed.requests > 0 ||
+    entry.blockedCount > 0 ||
+    entry.directCount > 0
+  )
+}
+
+export function observedConnectionsByAgent(
+  connections: readonly NetworkRecentConnection[]
+): Map<NetworkMonitorAgentId, ObservedAgentConnections> {
+  const observed = new Map<NetworkMonitorAgentId, ObservedAgentConnections>()
+  for (const connection of connections) {
+    const current = observed.get(connection.agent) ?? { requests: 0, bytes: 0 }
+    current.requests += connection.count
+    current.bytes += connection.bytesTotal ?? 0
+    observed.set(connection.agent, current)
+  }
+  return observed
 }
 
 export const NETWORK_ROUTE_LABELS: Record<NetworkConnectionStatus, string> = {
