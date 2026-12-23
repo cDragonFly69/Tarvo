@@ -308,5 +308,6 @@ RUN set -eux; \\
   tar -xzf /tmp/agy.tgz -C /tmp antigravity; \\
   install -m 0755 -o root -g root /tmp/antigravity /usr/local/bin/agy; \\
   rm -f /tmp/agy.tgz; \\
+  rm -rf /tmp/antigravity; \\
   agy --version
 `

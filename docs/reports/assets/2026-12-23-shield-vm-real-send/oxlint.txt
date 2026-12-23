@@ -1,2 +1,4 @@
+$ pnpm exec oxlint --deny-warnings src/main/security/shield/vm/shield-vm-app-launch.ts src/main/security/shield/vm/shield-vm-setup-progress-state.ts src/main/security/shield/vm/shield-vm-orchestrator.ts src/main/security/shield/vm/shield-vm-runtime-probe.ts src/main/security/shield/shield-launch.ts src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts src/main/security/shield/__tests__/shield-vm-launch.test.ts src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts
 Found 0 warnings and 0 errors.
-Finished in 20ms on 5 files with 172 rules using 14 threads.
+Finished in 5ms on 8 files with 172 rules using 14 threads.
+EXIT=0

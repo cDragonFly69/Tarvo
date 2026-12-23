@@ -1,51 +1,53 @@
 $ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/security/shield
-(node:78759) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/fix-shield-real-send-failure/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
-Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/fix-shield-real-send-failure/package.json.
-(Use `node --trace-warnings ...` to show where the warning was created)
 
  RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/fix-shield-real-send-failure
 
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-app-launch.test.ts (5 tests) 28ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-probe-listener.test.ts (3 tests) 38ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-launch.test.ts (6 tests) 12ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-health-egress.test.ts (5 tests) 42ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-egress-probe.test.ts (5 tests) 4ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-identity.test.ts (1 test) 12ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-environment-scrubber.test.ts (3 tests) 2ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-auto-detect.test.ts (8 tests) 13ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-net-sidecar.test.ts (4 tests) 109ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts (2 tests) 117ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-proxy.test.ts (5 tests) 415ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-exit.test.ts (9 tests) 337ms
-   ✓ marks local mixed proxy online and all 4 health checks green in standard mode 317ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-settings-store.test.ts (8 tests) 692ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-app-launch.test.ts (5 tests) 21ms
+stderr | src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts > bootstrapShieldVm single-flight > runs one docker build for concurrent callers and clears after failure for retry
+[shield] vm image rebuild failed after 0ms: Shield VM command timeout
+
+stderr | src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts > bootstrapShieldVm single-flight > runs one docker build for concurrent callers and clears after failure for retry
+[shield] vm image rebuild failed after 0ms: Shield VM command timeout
+
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-probe-listener.test.ts (3 tests) 12ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-bootstrap-recovery.test.ts (7 tests) 21ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-identity.test.ts (1 test) 9ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-launch.test.ts (8 tests) 19ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-health-egress.test.ts (5 tests) 25ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-egress-probe.test.ts (5 tests) 3ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-environment-scrubber.test.ts (3 tests) 3ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-proxy.test.ts (5 tests) 413ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-net-sidecar.test.ts (4 tests) 93ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-orchestrator.test.ts (2 tests) 101ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-auto-detect.test.ts (8 tests) 10ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-exit.test.ts (9 tests) 276ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-settings-store.test.ts (8 tests) 562ms
    ✓ shield-settings-store (8)
-     ✓ caches health probes for 30 minutes and bypasses cache on forceRefresh 439ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-bridge-proxy.test.ts (5 tests) 1127ms
-   ✓ injects Basic on CONNECT and keeps bytes that follow the head in the same packet 357ms
+     ✓ caches health probes for 30 minutes and bypasses cache on forceRefresh 349ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-bridge-proxy.test.ts (5 tests) 1111ms
+   ✓ injects Basic on CONNECT and keeps bytes that follow the head in the same packet 355ms
    ✓ tears down a channel when the client aborts or the upstream listener is gone 404ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts (10 tests) 2027ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-runtime-probe.test.ts (12 tests) 2025ms
    ✓ rejects a hung CLI and leaves no executable backend 2012ms
- ✓ |bun-shared| src/main/security/shield/__tests__/shield-vm-egress-tun-wait.test.ts (2 tests) 8566ms
-   ✓ waits for tun0 to appear instead of failing the first probe 405ms
-   ✓ fails closed after the bounded wait when tun0 never appears 8158ms
- ❯ |bun-shared| src/main/security/shield/__tests__/shield.test.ts (10 tests | 6 failed) 9020ms
+ ✓ |node-shared| src/main/security/shield/__tests__/shield-vm-egress-tun-wait.test.ts (2 tests) 8577ms
+   ✓ waits for tun0 to appear instead of failing the first probe 404ms
+   ✓ fails closed after the bounded wait when tun0 never appears 8169ms
+ ❯ |node-shared| src/main/security/shield/__tests__/shield.test.ts (10 tests | 6 failed) 9040ms
    ❯ Seatbelt (7)
-     × enforces the policy inside a supervised provider and its descendants 8932ms
-     × denies protected reads and writes inside a writable workspace 12ms
+     × enforces the policy inside a supervised provider and its descendants 8960ms
+     × denies protected reads and writes inside a writable workspace 20ms
      × permits only designated IPC sockets, refusing system DNS even when listed 12ms
-     × blocks direct TCP and UDP after proxy removal but permits only the pinned listener 9ms
-     × blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable 9ms
+     × blocks direct TCP and UDP after proxy removal but permits only the pinned listener 10ms
+     × blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable 10ms
      ✓ uses async fs.promises.realpath without any main-thread synchronous fs calls 0ms
      × allows reading/writing account isolated shield-profiles dir while denying Desktop, .zsh_history, and .ssh 10ms
    ✓ fails closed in under 100ms for a closed proxy 2ms
    ✓ requires trust for a country or ASN change 0ms
-   ✓ isolates concurrent account CONNECT tunnels through distinct SOCKS5 upstreams 32ms
+   ✓ isolates concurrent account CONNECT tunnels through distinct SOCKS5 upstreams 12ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > enforces the policy inside a supervised provider and its descendants
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > enforces the policy inside a supervised provider and its descendants
 AssertionError: expected '' to match /Operation not permitted|EPERM/
 
 - Expected:
@@ -61,10 +63,11 @@ AssertionError: expected '' to match /Operation not permitted|EPERM/
        |                                      ^
      66|           expect(child.exitStatus?.code).not.toBe(0)
      67|         }
+ ❯ src/main/security/shield/__tests__/shield.test.ts:57:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > denies protected reads and writes inside a writable workspace
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > denies protected reads and writes inside a writable workspace
 AssertionError: expected '' to be 'ok\n' // Object.is equality
 
 - Expected
@@ -83,7 +86,7 @@ AssertionError: expected '' to be 'ok\n' // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > permits only designated IPC sockets, refusing system DNS even when listed
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > permits only designated IPC sockets, refusing system DNS even when listed
 AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
 : expected 71 to be +0 // Object.is equality
 
@@ -103,7 +106,7 @@ AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks direct TCP and UDP after proxy removal but permits only the pinned listener
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks direct TCP and UDP after proxy removal but permits only the pinned listener
 AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
 : expected 71 to be +0 // Object.is equality
 
@@ -123,7 +126,7 @@ AssertionError: sandbox-exec: sandbox_apply: Operation not permitted
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > blocks personal privacy paths (Desktop, .zsh_history) while keeping explicit workspace inside Desktop writable
 AssertionError: expected '' to be 'ok\n' // Object.is equality
 
 - Expected
@@ -142,7 +145,7 @@ AssertionError: expected '' to be 'ok\n' // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
 
- FAIL  |bun-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > allows reading/writing account isolated shield-profiles dir while denying Desktop, .zsh_history, and .ssh
+ FAIL  |node-shared| src/main/security/shield/__tests__/shield.test.ts > Seatbelt > allows reading/writing account isolated shield-profiles dir while denying Desktop, .zsh_history, and .ssh
 AssertionError: expected '' to be 'auth-ok\n' // Object.is equality
 
 - Expected
@@ -162,9 +165,9 @@ AssertionError: expected '' to be 'auth-ok\n' // Object.is equality
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
 
 
- Test Files  1 failed | 16 passed (17)
-      Tests  6 failed | 85 passed (91)
-   Start at  10:25:05
-   Duration  9.49s (tests 90%, transform 5%, import 3%, setup 2%)
+ Test Files  1 failed | 17 passed (18)
+      Tests  6 failed | 96 passed (102)
+   Start at  10:57:12
+   Duration  9.98s (tests 80%, transform 14%, import 4%, setup 1%, worker 1%)
 
-[ELIFECYCLE] Test failed. See above for more details.
+EXIT=1

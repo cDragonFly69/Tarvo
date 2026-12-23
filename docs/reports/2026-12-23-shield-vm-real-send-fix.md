@@ -27,7 +27,7 @@
 
 在本机用真实 `NetworkService.withShieldSession({ isolationTier: 'vm-isolation', … })`、真实 socks5 节点 `127.0.0.1:7890`、真实隔离 sidecar 与真实账号目录跑了启动链路。修复前会抛 `SHIELD_DNS_LEAK`，修复后打印 `LAUNCH OK`（容器 `tavro-…` 正常拉起）。真实 `bootstrapShieldVm()` 重建镜像成功（证据 `rebuild-verify.txt` 记录 127 秒），配方标签为 `shield-image-4`，容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行；容器内经 TUN 访问 `https://api.anthropic.com/` 返回 404，访问用户配置的 `https://turborouter.net` 可达（该中转站当时返回 “TurboRouter is asleep” 页面，属上游状态）。隔离容器内 `claude -p` 因隔离账号目录为空提示 `Not logged in · Please run /login`，这是隔离账号要单独登录的设计，不是断链。
 
-门禁：`tc:node`、`tc:web` 均退出 0；改动文件 `oxlint --deny-warnings` 0 错 0 警、`oxfmt --check` 通过；Shield Vitest 92 passed / 6 failed（6 项均为宿主机 `sandbox-exec` 基线限制的 Seatbelt 用例，与本轮加固无关）；`workbench-render-smoke.test.tsx` 4/4 通过。
+门禁：`tc:node`、`tc:web` 均退出 0；改动文件 `oxlint --deny-warnings` 0 错 0 警、`oxfmt --check` 通过；Shield Vitest 96 passed / 6 failed（6 项均为宿主机 `sandbox-exec` 基线限制的 Seatbelt 用例，与本轮加固无关）；`workbench-render-smoke.test.tsx` 4/4 通过。
 
 ## 4. 证据
 
@@ -51,6 +51,18 @@
 
 `bootstrapShieldVm` 与 `ensureShieldVmReady` 都加了模块级 single-flight，并发发消息或与一键配置重叠时只跑一份 `docker build`，并在 `finally` 里清理；同时导出测试用重置钩子。镜像重建不再 `.catch(() => undefined)` 静默吞错：重建前向一键配置的进度状态推送「正在自动更新隔离运行环境，请稍候…」，失败时技术诊断写入 trace 与主进程日志，调用方拿到的是超时、网络拉取失败或通用重试引导的大白话说明，最多重建一次、不会死循环。
 
-镜像下载 `agy` 改用 `curl --proto '=https' --tlsv1.2` 并以 `install -m 0755 -o root -g root` 安装；`probeShieldVmRuntime` 把两次 `docker image inspect` 合并为一次 `{{.Id}}|{{index .Config.Labels "tavro.shield.recipe"}}` 读取，缺 ID 或配方不匹配都判未就绪（fail-closed）。本报告的耗时与测试数据已按 `rebuild-verify.txt`（127 秒）和最新 Shield Vitest（92 passed / 6 failed）对齐。
+镜像下载 `agy` 改用 `curl --proto '=https' --tlsv1.2` 并以 `install -m 0755 -o root -g root` 安装；`probeShieldVmRuntime` 把两次 `docker image inspect` 合并为一次 `{{.Id}}|{{index .Config.Labels "tavro.shield.recipe"}}` 读取，缺 ID 或配方不匹配都判未就绪（fail-closed）。本报告的耗时与测试数据已按 `rebuild-verify.txt`（127 秒）和最新 Shield Vitest（96 passed / 6 failed）对齐。
 
 新增 `shield-vm-bootstrap-recovery.test.ts` 覆盖 5 个场景：旧配方触发一次重建并返回就绪、重建超时只尝试一次且保留大白话原因、重建后仍不匹配只重建一次并抛 `SHIELD_VM_UNAVAILABLE`、并发调用共享一次重建、失败后清理可重试。
+
+## 7. 二轮定点加固（基于 848878de9）
+
+独立复审确认其余问题闭环，仅剩 1 项 P1 与 3 项 P2，本轮精准收口。
+
+P1 补齐发消息触发自动镜像重建时的面板进度同步：`withShieldLaunch` 在调用 `ensureShieldVmReady` 时接入 `onProgress` 与 `onSettled` 回调。`ensureShieldVmReady` 的 single-flight 改为把回调广播给当前在等的调用方，重建完成后调用 `onSettled`。主进程进度状态抽到 `shield-vm-setup-progress-state.ts`：当前为 `idle` 或终态时，自动重建开一个独立 run（`step: configuring-isolation`、`3/3`、文案「正在自动更新隔离运行环境，请稍候…」）；当前已有一键配置处于 `active` 时，不覆盖它的 runId、步骤与进度，只更新可见步骤文案；重建成功后收尾回 `idle`，失败后收尾为 `failed` 并写入固定大白话错误「自动更新隔离运行环境失败，请稍候点击重试。」。一键配置继续只在自己仍持有当前 runId 时写进度，避免陈旧手动流程覆盖自动 run。
+
+P2-1 移除 `shield-vm-bootstrap-recovery.test.ts` 中第 101/136 行两处手动 `reset`，真实断言 `finally` 在成功与失败后自动清理 in-flight Promise 并允许再次触发；补充 2 条用例覆盖发消息路径的进度同步、失败收尾、再次重建以及一键配置 `active` 期间不抢占 runId。`shield-vm-launch.test.ts` 补 2 条 `withShieldLaunch` 接线断言（成功与失败收尾）。
+
+P2-2 在 `shieldDockerfile` 安装 `/usr/local/bin/agy` 后执行 `rm -rf /tmp/antigravity`，并在 `shield-vm-runtime-probe.test.ts` 断言该清理。
+
+P2-3 同步刷新 `assets/2026-12-23-shield-vm-real-send/shield-tests.txt` 为最新结果：Shield Vitest 96 passed / 6 failed（6 项仍为宿主 `sandbox-exec` 基线限制）；同目录 `tc-node`、`tc-web`、`oxlint`、`oxfmt-check`、`workbench-render-smoke` 一并刷新。

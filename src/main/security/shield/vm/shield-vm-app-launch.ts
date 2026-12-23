@@ -2,10 +2,9 @@ import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import {
-  createIdleShieldVmSetupProgress,
-  type ShieldLaunchVmAppResult,
-  type ShieldVmSetupProgress
+import type {
+  ShieldLaunchVmAppResult,
+  ShieldVmSetupProgress
 } from '../../../../shared/security/shield-types'
 import { autoConfigureShieldProxy } from '../shield-auto-detect'
 import type { ShieldSettingsStore } from '../shield-settings-store'
@@ -15,6 +14,15 @@ import {
   detectVmInstallation,
   probeShieldVmRuntime
 } from './shield-vm-runtime-probe'
+import {
+  noteShieldVmSetupProgress,
+  readShieldVmSetupProgress,
+  resetShieldVmSetupProgressState,
+  settleShieldVmAutoUpdate,
+  writeShieldVmSetupProgress
+} from './shield-vm-setup-progress-state'
+
+export { noteShieldVmSetupProgress, settleShieldVmAutoUpdate }
 
 const execFileAsync = promisify(execFile)
 
@@ -38,23 +46,14 @@ const DEFAULT_POLL_INTERVAL_MS = 1000
 const DEFAULT_READY_TIMEOUT_MS = 75_000
 
 let activeSetupPromise: Promise<ShieldVmSetupProgress> | null = null
-let latestSetupProgress: ShieldVmSetupProgress = createIdleShieldVmSetupProgress()
 
 export function getShieldVmSetupProgress(): ShieldVmSetupProgress {
-  return { ...latestSetupProgress }
+  return readShieldVmSetupProgress()
 }
 
 export function resetShieldVmSetupStateForTests(): void {
   activeSetupPromise = null
-  latestSetupProgress = createIdleShieldVmSetupProgress()
-}
-
-// Surface image rebuild progress on the same setup status the panel polls.
-export function noteShieldVmSetupProgress(message: string): void {
-  if (!latestSetupProgress.active) {
-    return
-  }
-  latestSetupProgress = { ...latestSetupProgress, message, updatedAt: Date.now() }
+  resetShieldVmSetupProgressState()
 }
 
 async function defaultRunOpenApp(appPath: string): Promise<void> {
@@ -149,22 +148,24 @@ export async function setupShieldVmIsolation(
   const readyTimeoutMs = deps.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS
 
   const runId = randomUUID()
+  // A send-triggered auto rebuild may own the shared progress row; a one-click run only
+  // writes while it is the current owner, so a stale manual run can never clobber it.
+  const ownsProgress = () => readShieldVmSetupProgress().runId === runId
   const updateProgress = (
     patch: Omit<ShieldVmSetupProgress, 'runId' | 'totalSteps' | 'updatedAt'>
   ): ShieldVmSetupProgress => {
-    if (latestSetupProgress.runId !== runId) {
-      return { ...latestSetupProgress }
+    if (!ownsProgress()) {
+      return readShieldVmSetupProgress()
     }
-    latestSetupProgress = {
+    return writeShieldVmSetupProgress({
       runId,
       totalSteps: 3,
       updatedAt: Date.now(),
       ...patch
-    }
-    return { ...latestSetupProgress }
+    })
   }
 
-  latestSetupProgress = {
+  writeShieldVmSetupProgress({
     runId,
     active: true,
     totalSteps: 3,
@@ -172,7 +173,7 @@ export async function setupShieldVmIsolation(
     step: 'starting-vm',
     stepIndex: 1,
     message: '正在准备虚拟环境…'
-  }
+  })
 
   const run = async (): Promise<ShieldVmSetupProgress> => {
     if (platform !== 'darwin') {

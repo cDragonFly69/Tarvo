@@ -135,6 +135,7 @@ it('downloads agy over pinned TLS only and installs it root-owned', () => {
     'install -m 0755 -o root -g root /tmp/antigravity /usr/local/bin/agy'
   )
   expect(shieldDockerfile).not.toContain('mv /tmp/antigravity /usr/local/bin/agy')
+  expect(shieldDockerfile).toContain('rm -rf /tmp/antigravity')
 })
 it('detects OrbStack or Docker in /Applications and ~/Applications and returns undefined when absent', async () => {
   await expect(

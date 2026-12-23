@@ -3,6 +3,7 @@ import { TavroShieldBlockedError } from './shield-types'
 import { validShieldBinding } from './shield-policy'
 import { shieldContext } from './shield-context'
 import { ensureShieldVmReady, withShieldVm, unavailable } from './vm/shield-vm-orchestrator'
+import { noteShieldVmSetupProgress, settleShieldVmAutoUpdate } from './vm/shield-vm-app-launch'
 import { assertProxyReadyForLaunch } from './shield-kill-switch'
 import { probeShieldExit } from './shield-exit-probe'
 import { prepareSeatbeltPolicy } from './shield-seatbelt-profile'
@@ -44,7 +45,12 @@ export async function withShieldLaunch<T>(
   run: () => Promise<T>
 ): Promise<T> {
   const vm = input.isolationTier === 'vm-isolation'
-  const host = vm ? await ensureShieldVmReady() : undefined
+  const host = vm
+    ? await ensureShieldVmReady({
+        onProgress: noteShieldVmSetupProgress,
+        onSettled: settleShieldVmAutoUpdate
+      })
+    : undefined
   const policy = vm
     ? { ...structuredClone(input), killSwitchEnabled: true, driftGuardEnabled: true }
     : await prepareSeatbeltPolicy(structuredClone(input))

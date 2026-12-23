@@ -6,6 +6,10 @@ import { TavroShieldBlockedError } from '../shield-types'
 import * as vm from '../vm/shield-vm-orchestrator'
 import * as exit from '../shield-exit-probe'
 import * as guard from '../shield-kill-switch'
+import {
+  getShieldVmSetupProgress,
+  resetShieldVmSetupStateForTests
+} from '../vm/shield-vm-app-launch'
 
 const node = {
   id: 'a',
@@ -47,6 +51,7 @@ const start = (path = '/project') =>
   )
 afterEach(() => {
   vi.restoreAllMocks()
+  resetShieldVmSetupStateForTests()
 })
 it('fails closed before launch when unavailable', async () => {
   vi.spyOn(vm, 'ensureShieldVmReady').mockRejectedValue(
@@ -133,6 +138,40 @@ it('pins the VM toolchain', () => {
   expect(shieldDockerfile).toContain('@openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63')
   expect(shieldDockerfile).not.toContain('latest')
 })
+
+it('wires send-triggered auto rebuild progress into the panel setup status', async () => {
+  resetShieldVmSetupStateForTests()
+  vi.spyOn(vm, 'ensureShieldVmReady').mockImplementation(async (deps) => {
+    deps?.onProgress?.('检测到隔离运行环境需要更新，正在自动更新，请稍候…')
+    expect(getShieldVmSetupProgress()).toMatchObject({
+      active: true,
+      step: 'configuring-isolation',
+      stepIndex: 3,
+      message: '正在自动更新隔离运行环境，请稍候…'
+    })
+    deps?.onSettled?.()
+    expect(getShieldVmSetupProgress()).toMatchObject({ active: false, runId: 'idle' })
+    return 'unix:///local'
+  })
+  vi.spyOn(guard, 'assertProxyReadyForLaunch').mockResolvedValue(undefined)
+  await expect(start()).rejects.toBeInstanceOf(TavroShieldBlockedError)
+  expect(getShieldVmSetupProgress().active).toBe(false)
+})
+
+it('settles a failed send-triggered rebuild with a plain-language status, never stuck active', async () => {
+  resetShieldVmSetupStateForTests()
+  vi.spyOn(vm, 'ensureShieldVmReady').mockImplementation(async (deps) => {
+    deps?.onProgress?.('检测到隔离运行环境需要更新，正在自动更新，请稍候…')
+    deps?.onSettled?.('自动更新隔离运行环境超时，请检查网络连接后点击重试。')
+    throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE')
+  })
+  await expect(start()).rejects.toMatchObject({ code: 'SHIELD_VM_UNAVAILABLE' })
+  const failed = getShieldVmSetupProgress()
+  expect(failed).toMatchObject({ active: false, step: 'failed' })
+  expect(failed.error).toBe('自动更新隔离运行环境失败，请稍候点击重试。')
+  expect(failed.error).not.toMatch(/timeout|docker|trace/i)
+})
+
 it('stamps the recipe and installs the Linux Antigravity CLI', () => {
   expect(shieldDockerfile).toContain(`LABEL tavro.shield.recipe="${imageRecipe}"`)
   expect(shieldDockerfile).toContain('AGY_ARCH=linux-arm; AGY_FILE=cli_linux_arm64.tar.gz')

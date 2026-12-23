@@ -26,35 +26,67 @@ export type EnsureShieldVmReadyDeps = {
   probe?: () => Promise<ShieldVmRuntimeStatus>
   bootstrap?: () => Promise<ShieldVmRuntimeStatus>
   onProgress?: (message: string) => void
+  onSettled?: (error?: string) => void
 }
 
 let inflightEnsure: Promise<string> | null = null
+let inflightProgress: ((message: string) => void) | undefined
+let inflightSettled: ((error?: string) => void) | undefined
 
 export function ensureShieldVmReady(deps: EnsureShieldVmReadyDeps = {}): Promise<string> {
   if (inflightEnsure) {
+    if (deps.onProgress) {
+      inflightProgress = deps.onProgress
+    }
+    if (deps.onSettled) {
+      inflightSettled = deps.onSettled
+    }
     return inflightEnsure
   }
-  const task = resolveReadyHost(deps).finally(() => {
-    if (inflightEnsure === task) {
-      inflightEnsure = null
-    }
-  })
+  inflightProgress = deps.onProgress
+  inflightSettled = deps.onSettled
+  const report = (message: string) => {
+    inflightProgress?.(message)
+  }
+  const task = resolveReadyHost(deps, report)
+    .then(
+      (host) => {
+        inflightSettled?.()
+        return host
+      },
+      (cause: unknown) => {
+        inflightSettled?.(cause instanceof Error ? cause.message : String(cause))
+        throw cause
+      }
+    )
+    .finally(() => {
+      if (inflightEnsure === task) {
+        inflightEnsure = null
+        inflightProgress = undefined
+        inflightSettled = undefined
+      }
+    })
   inflightEnsure = task
   return task
 }
 
 export function resetShieldVmReadyForTests(): void {
   inflightEnsure = null
+  inflightProgress = undefined
+  inflightSettled = undefined
 }
 
-async function resolveReadyHost(deps: EnsureShieldVmReadyDeps): Promise<string> {
+async function resolveReadyHost(
+  deps: EnsureShieldVmReadyDeps,
+  report: (message: string) => void
+): Promise<string> {
   const probe = deps.probe ?? probeShieldVmRuntime
   const bootstrap = deps.bootstrap ?? bootstrapShieldVm
   let status = await probe()
   // A running engine with a missing or stale image would leave the agent
   // without claude/codex/agy inside, so rebuild once and re-check.
   if (status.state === 'running' && !status.available && status.vmName) {
-    deps.onProgress?.('检测到隔离运行环境需要更新，正在自动更新，请稍候…')
+    report('检测到隔离运行环境需要更新，正在自动更新，请稍候…')
     try {
       await bootstrap()
     } catch (cause) {
