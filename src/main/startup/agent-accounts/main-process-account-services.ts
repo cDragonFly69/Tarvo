@@ -12,7 +12,10 @@ import { browserManager } from '../../browser/guest-lifecycle/manager/browser-ma
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import { createDesktopTavroAccountService } from '../desktop-tavro-account-service'
-import { installTavroServerSignIn, TavroServerSignIn } from '../../tavro-profiles/tavro-server-sign-in'
+import {
+  installTavroServerSignIn,
+  TavroServerSignIn
+} from '../../tavro-profiles/tavro-server-sign-in'
 import { GoogleConnect, installGoogleConnect } from '../../google/google-connect'
 import { setBotToolSignInBrowser } from '../../bots/tool-oauth/bot-tool-sign-in-flows'
 
@@ -55,6 +58,7 @@ export async function initializeMainProcessAccountServices(
   core.codexAccounts = services.codexAccounts
   core.claudeRuntimeAuth = services.claudeRuntimeAuth
   core.claudeAccounts = services.claudeAccounts
+  core.grokAccounts = services.grokAccounts
   core.tavroAccount = createDesktopTavroAccountService(openExternal)
   // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
   installTavroServerSignIn(new TavroServerSignIn({ account: core.tavroAccount }))

@@ -55,6 +55,7 @@ async function installMainWindowCoreServices(
   const stats = state.core.stats
   const codexAccounts = state.core.codexAccounts
   const claudeAccounts = state.core.claudeAccounts
+  const grokAccounts = state.core.grokAccounts
   const rateLimits = state.core.rateLimits
   const automations = state.core.automations
   const keybindings = state.core.keybindings
@@ -68,6 +69,7 @@ async function installMainWindowCoreServices(
     !stats ||
     !codexAccounts ||
     !claudeAccounts ||
+    !grokAccounts ||
     !rateLimits ||
     !automations ||
     !keybindings ||
@@ -83,6 +85,7 @@ async function installMainWindowCoreServices(
     stats,
     codexAccounts,
     claudeAccounts,
+    grokAccounts,
     rateLimits,
     window.webContents.id,
     automations,

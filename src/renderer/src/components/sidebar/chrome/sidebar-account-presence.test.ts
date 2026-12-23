@@ -101,6 +101,15 @@ const unsavedAntigravity: AntigravityAccountState = {
 }
 
 describe('sidebar account presence', () => {
+  it('keeps a saved Grok account visible before usage has been read', () => {
+    expect(
+      providerHasAddedAccounts('grok', {
+        settings: { ...emptySettings, grokManagedAccounts: [{ id: 'acct' } as never] },
+        rateLimits: noConfiguredCredentials
+      })
+    ).toBe(true)
+  })
+
   it('treats an empty configuration and an unsaved agy login as no added accounts', () => {
     expect(
       filterProvidersWithAddedAccounts(allProviders, {

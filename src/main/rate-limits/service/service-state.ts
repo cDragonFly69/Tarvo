@@ -122,6 +122,13 @@ export abstract class RateLimitServiceState {
   }
   // Runtime policy may change between cycles.
   protected kimiHomeResolver: KimiHomeResolver | null = null
+  /** GROK_HOME of the active Grok account, or null for the host's own ~/.grok login. */
+  protected grokHomeResolver: (() => string | null) | null = null
+
+  /** Reads the active Grok account's auth file (managed home when selected, else ~/.grok). */
+  protected readActiveGrokAuthSession(): ReturnType<typeof readGrokAuthSession> {
+    return readGrokAuthSession({ grokHome: this.grokHomeResolver?.() ?? undefined })
+  }
   protected claudeAuthPreparationResolver: ClaudeAuthPreparationResolver | null = null
   protected claudeFetchTarget: NormalizedClaudeAccountSelectionTarget = {
     runtime: 'host',

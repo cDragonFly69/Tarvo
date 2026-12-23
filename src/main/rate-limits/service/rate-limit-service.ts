@@ -76,6 +76,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.openCodeGoApiKeyResolver = apiKeyResolver ?? null
   }
 
+  setGrokHomeResolver(resolver: () => string | null): void {
+    this.grokHomeResolver = resolver
+  }
+
   setMiniMaxConfigResolver(
     resolver: () => MiniMaxRateLimitConfig | Promise<MiniMaxRateLimitConfig>
   ): void {

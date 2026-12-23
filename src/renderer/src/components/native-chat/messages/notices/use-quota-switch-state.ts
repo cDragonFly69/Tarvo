@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { selectGrokQuotaSwitchAccount } from './select-grok-quota-switch-account'
 import { useAppStore } from '@/store/index'
 import {
   wslHostDistroForTarget,
@@ -101,6 +102,12 @@ export function useQuotaSwitchState({
     [target, wslHostDistro, fetchSettings]
   )
 
+  const handleSelectGrokAccount = useCallback(
+    (accountId: string | null) =>
+      selectGrokQuotaSwitchAccount({ accountId, target, fetchSettings }),
+    [target, fetchSettings]
+  )
+
   const rawAccounts = useMemo<readonly QuotaSwitchAccountItem[]>(() => {
     if (accountsProp) {
       return accountsProp
@@ -114,6 +121,7 @@ export function useQuotaSwitchState({
       settings,
       onSelectCodexAccount: handleSelectCodexAccount,
       onSelectClaudeAccount: handleSelectClaudeAccount,
+      onSelectGrokAccount: handleSelectGrokAccount,
       t
     })
   }, [
@@ -124,6 +132,7 @@ export function useQuotaSwitchState({
     settings,
     handleSelectCodexAccount,
     handleSelectClaudeAccount,
+    handleSelectGrokAccount,
     t
   ])
 

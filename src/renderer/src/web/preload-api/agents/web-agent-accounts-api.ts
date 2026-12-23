@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { PreloadApi } from '../../../../../preload/api-types'
+import type { GrokRateLimitAccountsState } from '../../../../../shared/agent-accounts/grok/grok-managed-accounts'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
@@ -87,8 +88,26 @@ export function createGrokAccountsApi(): NonNullable<Partial<PreloadApi>['grokAc
     tokenFresh: false,
     error: null
   }
+  const emptyAccounts: GrokRateLimitAccountsState = {
+    accounts: [],
+    activeAccountId: null,
+    systemDefault: { hasAuth: false, email: null, userId: null, teamId: null, tokenFresh: false }
+  }
   return {
-    getStatus: () => Promise.resolve(unsigned)
+    getStatus: () => Promise.resolve(unsigned),
+    list: () => Promise.resolve(emptyAccounts),
+    add: () =>
+      Promise.resolve({
+        outcome: 'failed' as const,
+        state: emptyAccounts,
+        error: 'Grok accounts are managed on the computer running Tavro.'
+      }),
+    cancelLogin: () => Promise.resolve(false),
+    getLoginState: () => Promise.resolve({ status: 'idle' as const }),
+    select: () => Promise.resolve(emptyAccounts),
+    rename: () => Promise.resolve(emptyAccounts),
+    remove: () => Promise.resolve(emptyAccounts),
+    openDocs: () => Promise.resolve(false)
   }
 }
 

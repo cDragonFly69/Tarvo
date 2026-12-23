@@ -10,6 +10,9 @@ export function getGrokAuthPath(): string {
   return join(getGrokHome(), 'auth.json')
 }
 
+/** An explicit GROK_HOME directory to read instead of the host's configured one. */
+export type GrokAuthReadOptions = { grokHome?: string }
+
 export type GrokAuthSession = {
   accessToken: string
   userId: string | null
@@ -80,8 +83,8 @@ function isPreferredGrokAuthKey(key: string): boolean {
   return key === PREFERRED_GROK_AUTH_ISSUER || key.startsWith(`${PREFERRED_GROK_AUTH_ISSUER}::`)
 }
 
-export function readGrokAuthSession(): GrokAuthReadResult {
-  const path = getGrokAuthPath()
+export function readGrokAuthSession(options: GrokAuthReadOptions = {}): GrokAuthReadResult {
+  const path = options.grokHome ? join(options.grokHome, 'auth.json') : getGrokAuthPath()
   if (!existsSync(path)) {
     return { status: 'missing' }
   }

@@ -7,6 +7,7 @@ import type {
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { selectProviderQuotaRingPair } from './ProviderQuotaRing'
+import { buildGrokAccountEntries } from './grok-provider-quota-accounts'
 import type { SessionQuotaAccountMatch } from './use-active-session-quota-accounts'
 
 function promoteSessionActiveAccount(
@@ -179,6 +180,9 @@ export function buildProviderQuotaAccountEntries(args: {
       buildAntigravityAccountEntries(provider, rateLimits, antigravityAccounts),
       sessionActiveAccount
     )
+  }
+  if (provider.provider === 'grok') {
+    return buildGrokAccountEntries(provider, settings, placeholderReading)
   }
   if (provider.provider !== 'codex' && provider.provider !== 'claude') {
     return [{ id: provider.provider, label: '', isActive: true, rateLimits: provider }]

@@ -2,7 +2,6 @@ import { RateLimitServiceFullCycleApplication } from './service-full-cycle-appli
 import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchGrokRateLimits } from '../providers/grok/grok-fetcher'
-import { readGrokAuthSession } from '../providers/grok/grok-auth'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFullCycleApplication {
@@ -160,7 +159,7 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
       return
     }
     const previousState = this.state
-    const grokAuthReadResult = readGrokAuthSession()
+    const grokAuthReadResult = this.readActiveGrokAuthSession()
     this.grokAuthConfigured = grokAuthReadResult.status === 'ok'
 
     this.updateState({
