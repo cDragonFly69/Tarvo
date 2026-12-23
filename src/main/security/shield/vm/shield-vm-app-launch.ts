@@ -49,6 +49,14 @@ export function resetShieldVmSetupStateForTests(): void {
   latestSetupProgress = createIdleShieldVmSetupProgress()
 }
 
+// Surface image rebuild progress on the same setup status the panel polls.
+export function noteShieldVmSetupProgress(message: string): void {
+  if (!latestSetupProgress.active) {
+    return
+  }
+  latestSetupProgress = { ...latestSetupProgress, message, updatedAt: Date.now() }
+}
+
 async function defaultRunOpenApp(appPath: string): Promise<void> {
   await execFileAsync('/usr/bin/open', ['-a', appPath], { timeout: 5000 })
 }
@@ -133,7 +141,8 @@ export async function setupShieldVmIsolation(
   const runOpen = deps.runOpenApp ?? defaultRunOpenApp
   const runOrbStart = deps.runOrbStart ?? defaultRunOrbStart
   const probeVm = deps.probeVmRuntime ?? probeShieldVmRuntime
-  const bootstrapVm = deps.bootstrapVm ?? bootstrapShieldVm
+  const bootstrapVm =
+    deps.bootstrapVm ?? (() => bootstrapShieldVm({ onProgress: noteShieldVmSetupProgress }))
   const autoConfigureProxy = deps.autoConfigureProxy ?? autoConfigureShieldProxy
   const sleep = deps.sleep ?? defaultSleep
   const pollIntervalMs = deps.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS

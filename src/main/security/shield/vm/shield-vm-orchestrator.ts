@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { relative, isAbsolute, basename, join } from 'node:path'
+import type { ShieldVmRuntimeStatus } from '../../../../shared/security/shield-types'
 import { ensureVmIdentity } from './shield-vm-identity'
 import { agentProbe, withSidecar } from './shield-vm-net-sidecar'
 import { TavroShieldBlockedError, type ShieldLaunch } from '../shield-types'
@@ -20,17 +21,53 @@ export const getShieldVmDiagnostics = probeShieldVmRuntime
 export function unavailable(reason: string): never {
   throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE', reason)
 }
-export async function ensureShieldVmReady() {
-  let status = await probeShieldVmRuntime()
-  // A running engine with a missing or stale image (e.g. built before the CLI
-  // install step) would leave the agent without claude/codex inside. Rebuild
-  // once so sending a message does not fail on a half-provisioned sandbox.
+
+export type EnsureShieldVmReadyDeps = {
+  probe?: () => Promise<ShieldVmRuntimeStatus>
+  bootstrap?: () => Promise<ShieldVmRuntimeStatus>
+  onProgress?: (message: string) => void
+}
+
+let inflightEnsure: Promise<string> | null = null
+
+export function ensureShieldVmReady(deps: EnsureShieldVmReadyDeps = {}): Promise<string> {
+  if (inflightEnsure) {
+    return inflightEnsure
+  }
+  const task = resolveReadyHost(deps).finally(() => {
+    if (inflightEnsure === task) {
+      inflightEnsure = null
+    }
+  })
+  inflightEnsure = task
+  return task
+}
+
+export function resetShieldVmReadyForTests(): void {
+  inflightEnsure = null
+}
+
+async function resolveReadyHost(deps: EnsureShieldVmReadyDeps): Promise<string> {
+  const probe = deps.probe ?? probeShieldVmRuntime
+  const bootstrap = deps.bootstrap ?? bootstrapShieldVm
+  let status = await probe()
+  // A running engine with a missing or stale image would leave the agent
+  // without claude/codex/agy inside, so rebuild once and re-check.
   if (status.state === 'running' && !status.available && status.vmName) {
-    await bootstrapShieldVm().catch(() => undefined)
-    status = await probeShieldVmRuntime()
+    deps.onProgress?.('检测到隔离运行环境需要更新，正在自动更新，请稍候…')
+    try {
+      await bootstrap()
+    } catch (cause) {
+      unavailable(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : '自动更新隔离运行环境失败，请稍候点击重试。'
+      )
+    }
+    status = await probe()
   }
   if (!status.available || !status.vmName) {
-    return unavailable(status.installHint)
+    return unavailable(status.installHint || '完全隔离运行环境尚未准备就绪，请点击重试。')
   }
   return dockerHost(status.vmName, status.backend)
 }

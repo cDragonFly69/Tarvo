@@ -1668,9 +1668,10 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `shield-vm-launch.test.ts`：新增「`vm-isolation` 启动不因宿主 DNS/IPv6 告警被拦」用例（把 `probeShieldExit` 的 `dns/ipv6` mock 成 `warn` 仍能启动；回退 `shield-launch.ts` 该用例即失败）；新增「镜像打配方标签并安装 Linux Antigravity CLI」断言。
   - `shield-vm-runtime-probe.test.ts`：新增「镜像存在但没有当前配方标签（缺 CLI）判为未就绪」用例，并同步更新 mock 返回值。
 - **实机端到端验证（本机 OrbStack + FlClash 127.0.0.1:7890）**：
-  - 真实 `bootstrapShieldVm()` 重建镜像成功（113s），`docker image inspect` 配方标签为 `shield-image-4`；容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行。
+  - 真实 `bootstrapShieldVm()` 重建镜像成功（证据 `rebuild-verify.txt` 记录约 127 秒），`docker image inspect` 配方标签为 `shield-image-4`；容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行。
   - 用真实 `NetworkService.withShieldSession({ isolationTier: 'vm-isolation', … })` 走 `withShieldLaunch` 启动（真实 socks5 节点、真实隔离 sidecar、真实账号 profile）：修复前会抛 `SHIELD_DNS_LEAK`，修复后 `LAUNCH OK`；隔离容器内 `claude --version`、`codex --version`、`agy --version` 成功；容器内 `https://api.anthropic.com/` 经 TUN 返回 `404`，`https://turborouter.net` 经 TUN 可达（当前该中转站返回「TurboRouter is asleep」页面，属上游状态，与隔离无关）；`agy acp` 在隔离容器内能启动。
 - **重构注意事项**：
   - 完全隔离的防泄漏验证必须在沙箱内做（TUN + 受管鉴权桥），宿主 DNS/IPv6 只适用于标准隐私档；不要在 `vm-isolation` 上重新加回宿主 DNS/IPv6 启动门禁。
   - 镜像配方变更时同步递增 `imageRecipe`；`bootstrapShieldVm` 的入口依赖配方标签判定，不可退回只看镜像 ID。
   - 新增/变更镜像里的 CLI 安装时保持版本与 sha512 固定，使用 `dpkg --print-architecture` 选择架构以兼容旧版 Docker builder（无 `TARGETARCH`）。
+  - 审查加固：`bootstrapShieldVm` / `ensureShieldVmReady` 单飞并带测试重置钩子；重建进度同步到一键配置状态、失败原因大白话不吞错且最多重建一次；`agy` 下载加 `--proto '=https' --tlsv1.2` 与 root 所有安装；镜像检查合并为单次 `docker image inspect`（缺 ID 或配方不符即未就绪）。

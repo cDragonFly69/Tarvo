@@ -25,9 +25,9 @@
 
 ## 3. 验证结果
 
-在本机用真实 `NetworkService.withShieldSession({ isolationTier: 'vm-isolation', … })`、真实 socks5 节点 `127.0.0.1:7890`、真实隔离 sidecar 与真实账号目录跑了启动链路。修复前会抛 `SHIELD_DNS_LEAK`，修复后打印 `LAUNCH OK`（容器 `tavro-…` 正常拉起）。真实 `bootstrapShieldVm()` 重建镜像成功（约 113 秒），配方标签为 `shield-image-4`，容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行；容器内经 TUN 访问 `https://api.anthropic.com/` 返回 404，访问用户配置的 `https://turborouter.net` 可达（该中转站当时返回 “TurboRouter is asleep” 页面，属上游状态）。隔离容器内 `claude -p` 因隔离账号目录为空提示 `Not logged in · Please run /login`，这是隔离账号要单独登录的设计，不是断链。
+在本机用真实 `NetworkService.withShieldSession({ isolationTier: 'vm-isolation', … })`、真实 socks5 节点 `127.0.0.1:7890`、真实隔离 sidecar 与真实账号目录跑了启动链路。修复前会抛 `SHIELD_DNS_LEAK`，修复后打印 `LAUNCH OK`（容器 `tavro-…` 正常拉起）。真实 `bootstrapShieldVm()` 重建镜像成功（证据 `rebuild-verify.txt` 记录 127 秒），配方标签为 `shield-image-4`，容器内 `claude 2.1.63`、`codex-cli 0.110.0`、`agy 1.6.2` 均可执行；容器内经 TUN 访问 `https://api.anthropic.com/` 返回 404，访问用户配置的 `https://turborouter.net` 可达（该中转站当时返回 “TurboRouter is asleep” 页面，属上游状态）。隔离容器内 `claude -p` 因隔离账号目录为空提示 `Not logged in · Please run /login`，这是隔离账号要单独登录的设计，不是断链。
 
-门禁：`tc:node`、`tc:web` 均退出 0；改动文件 `oxlint --deny-warnings` 0 错 0 警、`oxfmt --check` 通过；Shield Vitest 85 passed / 6 failed（6 项均为宿主机 `sandbox-exec` 基线限制的 Seatbelt 用例，与本轮改动无关）；`workbench-render-smoke.test.tsx` 4/4 通过。
+门禁：`tc:node`、`tc:web` 均退出 0；改动文件 `oxlint --deny-warnings` 0 错 0 警、`oxfmt --check` 通过；Shield Vitest 92 passed / 6 failed（6 项均为宿主机 `sandbox-exec` 基线限制的 Seatbelt 用例，与本轮加固无关）；`workbench-render-smoke.test.tsx` 4/4 通过。
 
 ## 4. 证据
 
@@ -44,3 +44,13 @@
 ## 5. 没做完什么
 
 隔离账号目录是空的，Antigravity / Claude 在完全隔离下的首次登录仍需用户在隔离账号里走一次登录流程（属设计行为）。6 项 Seatbelt 单测受宿主 `sandbox-exec` 基线限制未通过，与改动前一致。按要求未执行 `git push`。
+
+## 6. 审查加固（2026-12-23 复核后）
+
+独立审查给出 0 P0 / 3 P1 / 2 P2，本轮全部收紧，未改变既有行为对外契约。
+
+`bootstrapShieldVm` 与 `ensureShieldVmReady` 都加了模块级 single-flight，并发发消息或与一键配置重叠时只跑一份 `docker build`，并在 `finally` 里清理；同时导出测试用重置钩子。镜像重建不再 `.catch(() => undefined)` 静默吞错：重建前向一键配置的进度状态推送「正在自动更新隔离运行环境，请稍候…」，失败时技术诊断写入 trace 与主进程日志，调用方拿到的是超时、网络拉取失败或通用重试引导的大白话说明，最多重建一次、不会死循环。
+
+镜像下载 `agy` 改用 `curl --proto '=https' --tlsv1.2` 并以 `install -m 0755 -o root -g root` 安装；`probeShieldVmRuntime` 把两次 `docker image inspect` 合并为一次 `{{.Id}}|{{index .Config.Labels "tavro.shield.recipe"}}` 读取，缺 ID 或配方不匹配都判未就绪（fail-closed）。本报告的耗时与测试数据已按 `rebuild-verify.txt`（127 秒）和最新 Shield Vitest（92 passed / 6 failed）对齐。
+
+新增 `shield-vm-bootstrap-recovery.test.ts` 覆盖 5 个场景：旧配方触发一次重建并返回就绪、重建超时只尝试一次且保留大白话原因、重建后仍不匹配只重建一次并抛 `SHIELD_VM_UNAVAILABLE`、并发调用共享一次重建、失败后清理可重试。
