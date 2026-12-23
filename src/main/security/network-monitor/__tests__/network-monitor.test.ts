@@ -45,6 +45,16 @@ describe('network egress grading', () => {
 })
 
 describe('proxy client detection', () => {
+  it('parses Windows tasklist CSV rows safely and degrades on unsupported platforms', async () => {
+    const { listProxyClientProcessNames, parseWindowsTasklistCsv } =
+      await import('../proxy-client-detect')
+    expect(parseWindowsTasklistCsv('"FlClash.exe","1453","Console","1","120,000 K"')).toEqual([
+      'FlClash.exe'
+    ])
+    expect(parseWindowsTasklistCsv('"INFO: No tasks are running"')).toEqual([])
+    await expect(listProxyClientProcessNames('aix')).resolves.toEqual([])
+  })
+
   it('matches known clients and falls back to direct connection', () => {
     expect(identifyProxyClient(['/Applications/FlClash.app/Contents/MacOS/FlClash'])).toBe(
       'FlClash'
@@ -141,6 +151,13 @@ describe('agent traffic telemetry', () => {
         lastSeenAt: 2
       }
     ])
+  })
+
+  it('shows zero health segments when every recorded request was blocked', () => {
+    const t = new NetworkTelemetry()
+    t.record({ agent: 'codex', domain: 'api.openai.com', routeType: 'blocked', bytes: 0, at: 1000 })
+    t.record({ agent: 'codex', domain: 'api.openai.com', routeType: 'blocked', bytes: 0, at: 1001 })
+    expect(t.snapshot(2000).agents.find((a) => a.agent === 'codex')!.healthSegments).toBe(0)
   })
 
   it('computes health segments from connectivity and egress grade', () => {

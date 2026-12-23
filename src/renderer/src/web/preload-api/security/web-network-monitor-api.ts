@@ -17,6 +17,7 @@ export function createWebNetworkMonitorApi(): NetworkMonitorApi {
     getNetworkMonitorSnapshot: async () => EMPTY_SNAPSHOT,
     refreshNetworkEgress: async () => EMPTY_SNAPSHOT,
     setNetworkMonitorActive: () => {},
-    onNetworkMonitorUpdate: () => () => {}
+    onNetworkMonitorUpdate: () => () => {},
+    onNetworkMonitorLiveEvent: () => () => {}
   }
 }

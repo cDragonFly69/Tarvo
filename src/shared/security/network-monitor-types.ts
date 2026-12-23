@@ -54,11 +54,25 @@ export type NetworkTrafficEvent = {
   bytes?: number
   countryCode?: string
   at?: number
+  incrementConnection?: boolean
 }
+
+export type NetworkMonitorLiveEvent = {
+  id: string
+  agent: string
+  domain: string
+  routeType: NetworkConnectionStatus
+  bytes: number
+  countryCode?: string
+  at: number
+}
+
+export type NetworkMonitorLivePayload = { event: NetworkMonitorLiveEvent }
 
 export type NetworkMonitorApi = {
   getNetworkMonitorSnapshot: () => Promise<NetworkMonitorSnapshot>
   refreshNetworkEgress: () => Promise<NetworkMonitorSnapshot>
   setNetworkMonitorActive: (active: boolean) => void
   onNetworkMonitorUpdate: (cb: (snapshot: NetworkMonitorSnapshot) => void) => () => void
+  onNetworkMonitorLiveEvent?: (cb: (event: NetworkMonitorLiveEvent) => void) => () => void
 }

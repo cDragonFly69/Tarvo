@@ -30,6 +30,7 @@ export type NetworkForwarding = {
   ) => ManagedConnection
   connect: (connection: ManagedConnection) => Promise<Duplex>
   finish: (connection: ManagedConnection, error?: unknown) => void
+  onTraffic?: (connection: ManagedConnection) => void
 }
 
 const HOP_HEADERS = new Set([
@@ -91,10 +92,12 @@ export async function tunnelManagedConnection(
     }
     client.on('data', (chunk) => {
       entry.bytesSent += chunk.length
+      owner.onTraffic?.(connection)
     })
     upstream.on('data', (chunk) => {
       entry.bytesReceived += chunk.length
       owner.onDownload?.()
+      owner.onTraffic?.(connection)
     })
     client.pipe(upstream)
     upstream.pipe(client)
@@ -193,6 +196,10 @@ export async function forwardManagedHttp(
       if (owner.onDownload) {
         answer.on('data', owner.onDownload)
       }
+      answer.on('data', () => {
+        connection.countBytes?.()
+        owner.onTraffic?.(connection)
+      })
       answer.on('error', (error) => {
         finish(error)
         response.destroy()
@@ -280,9 +287,11 @@ export async function upgradeManagedWebSocket(
     }
     client.on('data', (chunk) => {
       entry.bytesSent += chunk.length
+      owner.onTraffic?.(connection)
     })
     upstream.on('data', (chunk) => {
       entry.bytesReceived += chunk.length
+      owner.onTraffic?.(connection)
     })
     client.pipe(upstream)
     upstream.pipe(client)

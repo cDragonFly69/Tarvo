@@ -7,6 +7,9 @@ import type {
   ShieldVmSetupProgress
 } from '../../../../../../shared/security/shield-types'
 import { TavroShieldChip } from './TavroShieldChip'
+import { TavroShieldPopover } from './TavroShieldPopover'
+import { useTavroShieldPanel } from './use-tavro-shield-panel'
+import { useAppStore } from '@/store/index'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
 import { buildRedactedDiagnosticReport, SHIELD_STALE_THRESHOLD_MS } from './shield-panel-view-model'
 
@@ -152,8 +155,30 @@ function installMockShieldApi(initial: ShieldSnapshot): TavroShieldApi {
 afterEach(() => {
   cleanup()
   delete (window as unknown as { api?: unknown }).api
+  resetRightSidebar()
   vi.restoreAllMocks()
 })
+
+function ShieldPanelHarness({
+  agent,
+  withChip = false
+}: {
+  agent: string
+  withChip?: boolean
+}): React.JSX.Element {
+  const engine = (agent === 'dsh' ? 'deepseek' : agent === 'agy' ? 'antigravity' : agent) as never
+  const panel = useTavroShieldPanel(engine, true)
+  return (
+    <>
+      {withChip ? <TavroShieldChip agent={agent} panel={panel} /> : null}
+      <TavroShieldPopover panel={panel} />
+    </>
+  )
+}
+
+function resetRightSidebar(): void {
+  useAppStore.getState().setRightSidebarOpen(false)
+}
 
 describe('TavroShieldChip & TavroShieldPopover', () => {
   it.each([
@@ -193,12 +218,11 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       })
     )
 
-    render(<TavroShieldChip agent="codex" />)
+    render(<ShieldPanelHarness agent="codex" withChip />)
     const chip = await screen.findByTestId('tavro-shield-chip')
     expect(chip.dataset.shieldTone).toBe('blocked')
-
     fireEvent.click(chip)
-    await screen.findByTestId('tavro-shield-popover')
+    expect(useAppStore.getState().rightSidebarOpen).toBe(true)
 
     expect(screen.getByTestId('shield-isp-badge').textContent).toBe('Datacenter IP')
     expect(screen.getByTestId('shield-exit-summary').className).toContain('opacity-65')
@@ -230,9 +254,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       value: { writeText }
     })
 
-    render(<TavroShieldChip agent="antigravity" />)
+    render(<ShieldPanelHarness agent="antigravity" withChip />)
     fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('tavro-shield-popover')
+    expect(useAppStore.getState().rightSidebarOpen).toBe(true)
 
     // Tier switching with mode description
     fireEvent.click(screen.getByTestId('shield-tier-container'))
@@ -314,14 +338,11 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
   it('degrades gracefully without window.api.shield without throwing', async () => {
     delete (window as unknown as { api?: unknown }).api
-    render(<TavroShieldChip agent="deepseek" />)
+    render(<ShieldPanelHarness agent="deepseek" withChip />)
 
     const chip = await screen.findByTestId('tavro-shield-chip')
     expect(chip.dataset.shieldEngine).toBe('deepseek')
     expect(chip.dataset.shieldTone).toBe('stale')
-
-    fireEvent.click(chip)
-    await screen.findByTestId('tavro-shield-popover')
 
     // Local fallback interactions should work without errors
     fireEvent.click(screen.getByTestId('shield-tier-off'))
@@ -421,8 +442,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       }
     }
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
+    render(<ShieldPanelHarness agent="claude" />)
     await screen.findByTestId('shield-vm-runtime-ready')
     expect(screen.getByTestId('shield-vm-runtime-ready').textContent).toContain(
       'All traffic via proxy · dev-abc123'
@@ -453,11 +473,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       message: '已自动识别并配置本机代理 (127.0.0.1:7890)'
     }))
 
-    render(<TavroShieldChip agent="claude" />)
+    render(<ShieldPanelHarness agent="claude" withChip />)
     const chip = await screen.findByTestId('tavro-shield-chip')
     expect(chip.dataset.shieldTone).toBe('blocked')
-
-    fireEvent.click(chip)
     await screen.findByTestId('shield-blocked-reason-card')
     expect(screen.getByTestId('shield-blocked-reason-text').textContent).toContain(
       'No proxy route configured yet'
@@ -494,10 +512,10 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       snapshot: configured
     }))
 
-    render(<TavroShieldChip agent="codex" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('tavro-shield-popover')
-
+    render(<ShieldPanelHarness agent="codex" withChip />)
+    await waitFor(() =>
+      expect(screen.getByTestId('tavro-shield-chip').dataset.shieldTone).toBe('off')
+    )
     fireEvent.click(screen.getByTestId('shield-tier-standard'))
     await waitFor(() => expect(api.autoConfigureShieldProxy).toHaveBeenCalled())
     await waitFor(() =>
@@ -532,9 +550,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       message: '正在启动 Docker，请稍候…'
     }))
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('shield-blocked-reason-card')
+    render(<ShieldPanelHarness agent="claude" />)
+    await screen.findByTestId('shield-launch-vm-btn')
 
     expect(screen.getByTestId('shield-blocked-reason-text').textContent).toContain(
       'Local virtual environment is not running'
@@ -601,9 +618,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     }
     ;(window as unknown as { api?: { shield?: SharedShieldApi } }).api = { shield: sharedApi }
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('shield-checks-grid')
+    render(<ShieldPanelHarness agent="claude" />)
 
     expect(screen.getByTestId('shield-check-seatbelt').dataset.status).toBe('off')
     expect(screen.getByTestId('shield-check-killSwitch').dataset.status).toBe('off')
@@ -635,12 +650,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       url: 'https://orbstack.dev/download'
     }))
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('shield-blocked-reason-card')
-
+    render(<ShieldPanelHarness agent="claude" />)
+    const installBtn = await screen.findByTestId('shield-install-vm-btn')
     expect(screen.queryByTestId('shield-launch-vm-btn')).toBeNull()
-    const installBtn = screen.getByTestId('shield-install-vm-btn')
     expect(installBtn.textContent).toContain('Download OrbStack (Recommended)')
 
     fireEvent.click(installBtn)
@@ -690,11 +702,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         : null
     )
 
-    render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('shield-launch-vm-btn')
+    render(<ShieldPanelHarness agent="claude" />)
 
-    fireEvent.click(screen.getByTestId('shield-launch-vm-btn'))
+    fireEvent.click(await screen.findByTestId('shield-launch-vm-btn'))
     await screen.findByTestId('shield-vm-setup-progress')
     expect(screen.getByTestId('shield-vm-setup-progress').textContent).toContain('1/3')
 
@@ -738,9 +748,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     const probeVm = vi.fn(async () => vmMissing.vmRuntime!)
     api.probeShieldVmRuntime = probeVm
 
-    const { unmount } = render(<TavroShieldChip agent="claude" />)
-    fireEvent.click(await screen.findByTestId('tavro-shield-chip'))
-    await screen.findByTestId('tavro-shield-popover')
+    const { unmount } = render(<ShieldPanelHarness agent="claude" />)
 
     await waitFor(() => expect(probeVm).toHaveBeenCalledTimes(1))
 

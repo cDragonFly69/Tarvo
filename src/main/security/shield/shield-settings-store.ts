@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { z } from 'zod'
 import {
   DEFAULT_SHIELD_SETTINGS,
   SHIELD_REDACTED_PASSWORD_MASK,
@@ -24,51 +23,16 @@ import {
 } from './shield-redacted-report'
 import { isSeatbeltAvailable } from './shield-seatbelt-profile'
 import { redactShieldSettings } from './shield-node-url'
+import {
+  DEFAULT_ISOLATION_DEFAULT_VERSION,
+  migrateLegacyIsolationDefault,
+  shieldAccountBindingSchema,
+  shieldProxyNodeSchema,
+  shieldSettingsSchema
+} from './shield-settings-migration'
 
 export { buildShieldNodeUrl, redactShieldSettings } from './shield-node-url'
-
 export { redactShieldText, type ShieldBlockedEvent }
-
-const shieldProxyNodeSchema = z.object({
-  id: z.string().min(1).max(128),
-  name: z.string().min(1).max(128),
-  protocol: z.enum(['socks5', 'http', 'https']),
-  host: z.string().min(1).max(255),
-  port: z.number().int().min(1).max(65535),
-  username: z.string().max(256).optional(),
-  password: z.string().max(512).optional(),
-  regionLabel: z.string().max(128).optional(),
-  timezone: z.string().max(128).optional()
-})
-
-const shieldAccountBindingSchema = z.object({
-  agent: z.string().min(1).max(64),
-  accountKey: z.string().min(1).max(256),
-  nodeId: z.string().min(1).max(128),
-  trustedExitIp: z.string().max(64).optional(),
-  trustedCountry: z.string().max(16).optional(),
-  trustedTimezone: z.string().max(128).optional(),
-  trustedAt: z.number().int().nonnegative().optional()
-})
-
-const shieldSettingsSchema = z.object({
-  enabled: z.boolean(),
-  isolationTier: z.enum(['off', 'seatbelt-standard', 'vm-isolation']),
-  killSwitchEnabled: z.boolean(),
-  blockOnExitDrift: z.boolean(),
-  scrubEnvironment: z.boolean(),
-  blockPersonalPrivacyPaths: z.boolean(),
-  nodes: z.array(shieldProxyNodeSchema),
-  bindings: z.array(shieldAccountBindingSchema)
-})
-
-function migrateLegacyIsolationDefault(settings: ShieldSettings): ShieldSettings {
-  // Older builds enabled blocking isolation by default; observation mode starts quiet.
-  if (settings.isolationTier === 'seatbelt-standard') {
-    return { ...settings, isolationTier: 'off', killSwitchEnabled: false, blockOnExitDrift: false }
-  }
-  return settings
-}
 
 function cloneSettings(settings: ShieldSettings): ShieldSettings {
   return {
@@ -80,7 +44,7 @@ function cloneSettings(settings: ShieldSettings): ShieldSettings {
 
 export class ShieldSettingsStore {
   private settings: ShieldSettings | null = null
-  private loadPromise: Promise<ShieldSettings> | null = null
+  private loadPromise: Promise<{ settings: ShieldSettings; migrated: boolean }> | null = null
   private writeQueue: Promise<void> = Promise.resolve()
   private readonly healthCache = new Map<string, ShieldHealthSnapshot>()
   private readonly healthInFlight = new Map<string, Promise<ShieldHealthSnapshot>>()
@@ -106,22 +70,31 @@ export class ShieldSettingsStore {
         this.loadPromise = null
       })
     }
-    return cloneSettings(await this.loadPromise)
+    const loaded = await this.loadPromise
+    if (loaded.migrated) {
+      loaded.migrated = false
+      this.persist(loaded.settings).catch(() => {})
+    }
+    return cloneSettings(loaded.settings)
   }
 
-  private async readFromDisk(): Promise<ShieldSettings> {
+  private async readFromDisk(): Promise<{ settings: ShieldSettings; migrated: boolean }> {
     try {
       const raw = await readFile(this.settingsPath, 'utf8')
       const parsed = shieldSettingsSchema.safeParse(JSON.parse(raw))
       if (parsed.success) {
+        const migrated = parsed.data.isolationDefaultVersion === undefined
         this.settings = migrateLegacyIsolationDefault(parsed.data)
-        return this.settings
+        return { settings: this.settings, migrated }
       }
     } catch {
       // Missing or invalid file falls back to defaults without blocking startup.
     }
-    this.settings = cloneSettings(DEFAULT_SHIELD_SETTINGS)
-    return this.settings
+    this.settings = cloneSettings({
+      ...DEFAULT_SHIELD_SETTINGS,
+      isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
+    })
+    return { settings: this.settings, migrated: false }
   }
 
   private async persist(next: ShieldSettings): Promise<void> {

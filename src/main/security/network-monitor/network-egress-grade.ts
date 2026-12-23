@@ -7,6 +7,7 @@ import type {
 export type EgressSignals = {
   ip?: string
   countryCode?: string
+  countryName?: string
   org?: string
   isp?: string
   hosting?: boolean
@@ -36,15 +37,63 @@ const REGION_NAMES: Record<string, string> = {
   PH: '菲律宾',
   ID: '印度尼西亚',
   BR: '巴西',
+  ES: '西班牙',
+  IT: '意大利',
+  CH: '瑞士',
+  SE: '瑞典',
+  NO: '挪威',
+  FI: '芬兰',
+  DK: '丹麦',
+  PL: '波兰',
+  CZ: '捷克',
+  AT: '奥地利',
+  BE: '比利时',
+  IE: '爱尔兰',
+  PT: '葡萄牙',
+  GR: '希腊',
+  HU: '匈牙利',
+  RO: '罗马尼亚',
+  UA: '乌克兰',
+  IL: '以色列',
+  AE: '阿联酋',
+  SA: '沙特阿拉伯',
+  EG: '埃及',
+  ZA: '南非',
+  MX: '墨西哥',
+  AR: '阿根廷',
+  CL: '智利',
+  CO: '哥伦比亚',
+  PE: '秘鲁',
+  NZ: '新西兰',
+  CN: '中国',
+  MO: '中国澳门',
   ZZ: '未知地区'
 }
+
+const COUNTRY_NAME_BY_CODE = new Intl.DisplayNames(['zh-CN'], { type: 'region' })
 
 export function countryNameFromCode(code: string): string {
   const upper = code.trim().toUpperCase()
   if (!upper) {
     return '未知地区'
   }
-  return REGION_NAMES[upper] ?? upper
+  const mapped = REGION_NAMES[upper]
+  if (mapped) {
+    return mapped
+  }
+  try {
+    const display = COUNTRY_NAME_BY_CODE.of(upper)
+    if (display && display !== upper) {
+      return display
+    }
+  } catch {
+    // Fall back to the raw code for non-region codes.
+  }
+  return upper
+}
+
+export function countryNameByCode(code: string): string {
+  return countryNameFromCode(code)
 }
 
 const CLOUD_ORG_PATTERN =
@@ -113,10 +162,14 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
   }
   const normalized: EgressSignals = { ...signals, ip, countryCode }
   const kind = classifyExitKind(normalized)
+  const providedName = signals.countryName?.trim()
   return {
     ip,
     countryCode,
-    countryName: countryNameFromCode(countryCode),
+    countryName:
+      providedName && /[\u4e00-\u9fff]/.test(providedName)
+        ? providedName
+        : countryNameFromCode(countryCode),
     ipTypeLabel: exitKindLabel(kind),
     grade: gradeExit(kind, normalized)
   }

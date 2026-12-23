@@ -1,20 +1,20 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 import type {
+  NetworkMonitorAgentId,
+  NetworkMonitorLiveEvent,
   NetworkMonitorSnapshot,
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
+import { nodeProxyFetch } from '../../network/node-proxy-fetch'
 import { detectLocalProxyCandidates, type LocalProxyCandidate } from '../shield/shield-auto-detect'
 import { buildNetworkEgress, type EgressSignals } from './network-egress-grade'
 import { NetworkTelemetry } from './network-telemetry'
-import { resolveProxyClientName } from './proxy-client-detect'
+import { listProxyClientProcessNames, resolveProxyClientName } from './proxy-client-detect'
 
-const execFileAsync = promisify(execFile)
 const PUSH_INTERVAL_MS = 600
 const EXIT_PROBE_TIMEOUT_MS = 3500
 const EXIT_PROBE_URLS = [
+  'http://ip-api.com/json/?fields=status,country,countryCode,query,isp,org,hosting,proxy',
   'https://ipinfo.io/json',
-  'http://ip-api.com/json/?fields=status,countryCode,query,isp,org,hosting,proxy',
   'https://ipapi.co/json/'
 ] as const
 
@@ -25,58 +25,122 @@ type MonitorDeps = {
   now?: () => number
 }
 
-async function defaultListProcessNames(): Promise<string[]> {
+function candidateProxyUrl(candidate: LocalProxyCandidate): string {
+  const host = candidate.host.includes(':') ? `[${candidate.host}]` : candidate.host
+  const scheme =
+    candidate.protocol === 'socks5' ? 'socks5h' : candidate.protocol === 'https' ? 'https' : 'http'
+  return `${scheme}://${host}:${candidate.port}`
+}
+
+function proxyEnvFor(proxyUrl: string): Record<string, string> {
+  return {
+    HTTP_PROXY: proxyUrl,
+    HTTPS_PROXY: proxyUrl,
+    ALL_PROXY: proxyUrl,
+    http_proxy: proxyUrl,
+    https_proxy: proxyUrl,
+    all_proxy: proxyUrl,
+    NO_PROXY: '',
+    no_proxy: ''
+  }
+}
+
+function parseExitPayload(payload: Record<string, unknown>): EgressSignals | null {
+  if (payload.status === 'fail') {
+    return null
+  }
+  const rawIp =
+    typeof payload.ip === 'string'
+      ? payload.ip
+      : typeof payload.query === 'string'
+        ? payload.query
+        : undefined
+  const countryCodeRaw =
+    typeof payload.country_code === 'string'
+      ? payload.country_code
+      : typeof payload.countryCode === 'string'
+        ? payload.countryCode
+        : typeof payload.country === 'string'
+          ? payload.country
+          : undefined
+  const countryCode =
+    typeof countryCodeRaw === 'string' && /^[A-Za-z]{2}$/.test(countryCodeRaw)
+      ? countryCodeRaw.toUpperCase()
+      : undefined
+  if (!rawIp || !countryCode) {
+    return null
+  }
+  const org =
+    typeof payload.org === 'string'
+      ? payload.org
+      : typeof payload.asn === 'string'
+        ? undefined
+        : undefined
+  return {
+    ip: rawIp,
+    countryCode,
+    ...(typeof payload.country_name === 'string' ? { countryName: payload.country_name } : {}),
+    ...(org ? { org } : {}),
+    ...(typeof payload.isp === 'string' ? { isp: payload.isp } : {}),
+    ...(typeof payload.hosting === 'boolean' ? { hosting: payload.hosting } : {}),
+    ...(typeof payload.proxy === 'boolean' ? { proxy: payload.proxy } : {})
+  }
+}
+
+async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSignals | null> {
   try {
-    const { stdout } = await execFileAsync('ps', ['-axo', 'comm='], { timeout: 1500 })
-    return stdout
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean)
+    const init = {
+      signal: AbortSignal.timeout(EXIT_PROBE_TIMEOUT_MS),
+      headers: { accept: 'application/json' }
+    }
+    const response = proxyUrl
+      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl))
+      : await fetch(url, init)
+    if (!response.ok) {
+      return null
+    }
+    const payload = (await response.json()) as Record<string, unknown>
+    return parseExitPayload(payload)
   } catch {
-    return []
+    return null
   }
 }
 
 async function defaultFetchExitSignals(
   candidates: readonly LocalProxyCandidate[]
 ): Promise<EgressSignals | null> {
-  // Best-effort direct fetch; proxy tunnelling reuses the existing exit probe when a node is bound.
-  void candidates
-  for (const url of EXIT_PROBE_URLS) {
-    try {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(EXIT_PROBE_TIMEOUT_MS),
-        headers: { accept: 'application/json' }
-      })
-      if (!response.ok) {
-        continue
-      }
-      const payload = (await response.json()) as Record<string, unknown>
-      const ip = typeof payload.ip === 'string' ? payload.ip : payload.query
-      const countryCode =
-        typeof payload.country_code === 'string'
-          ? payload.country_code
-          : typeof payload.country === 'string' && payload.country.length === 2
-            ? payload.country
-            : undefined
-      if (typeof ip === 'string' && ip && typeof countryCode === 'string') {
-        return {
-          ip,
-          countryCode,
-          org: typeof payload.org === 'string' ? payload.org : undefined,
-          isp: typeof payload.isp === 'string' ? payload.isp : undefined,
-          hosting: typeof payload.hosting === 'boolean' ? payload.hosting : undefined
-        }
-      }
-    } catch {
+  // Own-machine proxy clients (Clash/Surge/sing-box) share one exit; prefer an HTTP proxy port.
+  const ordered = [...candidates].sort((a, b) => {
+    const rank = (value: LocalProxyCandidate) =>
+      value.protocol === 'http' ? 0 : value.protocol === 'https' ? 1 : 2
+    return rank(a) - rank(b)
+  })
+  const proxies: (string | null)[] = [
+    ...ordered.map((candidate) => candidateProxyUrl(candidate)),
+    null
+  ]
+  const tried = new Set<string>()
+  for (const proxyUrl of proxies) {
+    if (proxyUrl && tried.has(proxyUrl)) {
       continue
+    }
+    if (proxyUrl) {
+      tried.add(proxyUrl)
+    }
+    for (const url of EXIT_PROBE_URLS) {
+      const signals = await probeOnce(url, proxyUrl)
+      if (signals) {
+        return signals
+      }
     }
   }
   return null
 }
 
+export const defaultFetchExitSignalsForTests = defaultFetchExitSignals
+
 const EMPTY_DEPS: Required<MonitorDeps> = {
-  listProcessNames: defaultListProcessNames,
+  listProcessNames: () => listProxyClientProcessNames(),
   detectProxyCandidates: () => detectLocalProxyCandidates(),
   fetchExitSignals: defaultFetchExitSignals,
   now: () => Date.now()
@@ -91,6 +155,8 @@ export class NetworkMonitorService {
   private active = false
   private dirty = false
   private readonly listeners = new Set<(snapshot: NetworkMonitorSnapshot) => void>()
+  private readonly liveListeners = new Set<(event: NetworkMonitorLiveEvent) => void>()
+  private liveSequence = 0
 
   constructor(deps: MonitorDeps = {}) {
     this.deps = { ...EMPTY_DEPS, ...deps }
@@ -99,6 +165,17 @@ export class NetworkMonitorService {
   subscribe(listener: (snapshot: NetworkMonitorSnapshot) => void): () => void {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
+  }
+
+  subscribeLive(listener: (event: NetworkMonitorLiveEvent) => void): () => void {
+    this.liveListeners.add(listener)
+    return () => this.liveListeners.delete(listener)
+  }
+
+  private emitLive(event: NetworkMonitorLiveEvent): void {
+    for (const listener of this.liveListeners) {
+      listener(event)
+    }
   }
 
   private emit(): void {
@@ -111,18 +188,59 @@ export class NetworkMonitorService {
   recordActivity(
     agent: string,
     domain: string,
-    routeType: 'direct' | 'proxied' | 'blocked' = 'direct'
+    routeType: 'direct' | 'proxied' | 'blocked' = 'direct',
+    bytes = 0
   ): void {
-    this.recordTraffic({ agent, domain, routeType })
+    this.recordTraffic({ agent, domain, routeType, bytes })
   }
 
   recordTraffic(event: NetworkTrafficEvent): void {
+    const at = event.at ?? this.deps.now()
     this.telemetry.record(event)
+    this.emitLive({
+      id: String(++this.liveSequence),
+      agent: event.agent,
+      domain: event.domain,
+      routeType: event.routeType,
+      bytes: Math.max(0, event.bytes ?? 0),
+      countryCode: event.countryCode,
+      at
+    })
     if (!this.active) {
       return
     }
     this.dirty = true
     this.scheduleFlush()
+  }
+
+  /** Append a live byte delta to an existing connection without bumping its connection count. */
+  recordLiveTrafficBytes(
+    event: Omit<NetworkTrafficEvent, 'incrementConnection'>
+  ): NetworkMonitorAgentId {
+    const at = event.at ?? this.deps.now()
+    const bytes = Math.max(0, event.bytes ?? 0)
+    const agent: NetworkMonitorAgentId = this.telemetry.recordLiveBytes(
+      event.agent,
+      event.domain,
+      event.routeType,
+      bytes,
+      event.countryCode,
+      at
+    )
+    this.emitLive({
+      id: String(++this.liveSequence),
+      agent: event.agent,
+      domain: event.domain,
+      routeType: event.routeType,
+      bytes,
+      countryCode: event.countryCode,
+      at
+    })
+    if (this.active) {
+      this.dirty = true
+      this.scheduleFlush()
+    }
+    return agent
   }
 
   private scheduleFlush(): void {

@@ -1,8 +1,6 @@
 import type { PtySpawnResult } from '../../providers/pty/spawn-result'
 import type { PtySpawnOperationState } from '../../ipc/pty/spawn/spawn-operation-state'
 import { prepareShieldLaunch } from './shield-session-launch'
-import { recordNetworkMonitorTraffic } from '../../ipc/network-monitor'
-import { providerTrafficDomain } from '../network-monitor/provider-domain'
 
 export async function spawnProviderWithShield(
   ctx: PtySpawnOperationState,
@@ -21,19 +19,8 @@ export async function spawnProviderWithShield(
       ctx.spawnOptions.env?.DSH_HOME,
     workspacePaths: ctx.cwd ? [ctx.cwd] : []
   })
-  const routeType = shield.enabled ? 'proxied' : 'direct'
-  const recordLaunch = (): void => {
-    recordNetworkMonitorTraffic({
-      agent,
-      domain: providerTrafficDomain(agent),
-      routeType,
-      bytes: 1024
-    })
-  }
   if (!shield.enabled) {
-    const spawned = await ctx.provider.spawn(ctx.spawnOptions)
-    recordLaunch()
-    return spawned
+    return ctx.provider.spawn(ctx.spawnOptions)
   }
   const spawnOptions =
     Object.keys(shield.envOverlay).length > 0

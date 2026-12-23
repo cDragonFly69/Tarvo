@@ -79,42 +79,104 @@ export class NetworkTelemetry {
     return state
   }
 
-  private connectionKey(event: NetworkTrafficEvent, agent: NetworkMonitorAgentId): string {
-    return [
-      event.domain.toLowerCase(),
-      agent,
-      event.routeType,
-      (event.countryCode ?? '').toUpperCase()
-    ].join('|')
+  private connectionKey(
+    agent: NetworkMonitorAgentId,
+    domain: string,
+    routeType: NetworkConnectionStatus,
+    countryCode: string | undefined
+  ): string {
+    return [domain, agent, routeType, (countryCode ?? '').toUpperCase()].join('|')
   }
 
   record(event: NetworkTrafficEvent): void {
-    const at = event.at ?? Date.now()
     const domain = event.domain.trim().toLowerCase()
     if (!domain) {
       return
     }
+    const at = event.at ?? Date.now()
     const agent = normalizeMonitorAgent(event.agent)
+    const isNewConnection = event.incrementConnection !== false
+    this.recordConnection(
+      agent,
+      domain,
+      event.routeType,
+      event.bytes ?? 0,
+      event.countryCode,
+      at,
+      isNewConnection
+    )
+  }
+
+  /** Merge live byte chunks into the same connection counter without double counting it. */
+  recordLiveBytes(
+    agentInput: string,
+    domainInput: string,
+    routeType: NetworkConnectionStatus,
+    bytes: number,
+    countryCode: string | undefined,
+    at: number
+  ): NetworkMonitorAgentId {
+    const domain = domainInput.trim().toLowerCase()
+    const agent = normalizeMonitorAgent(agentInput)
+    if (!domain) {
+      return agent
+    }
     const state = this.ensureAgent(agent)
-    const routeType: NetworkConnectionStatus = event.routeType
-    state.bytesTotal += Math.max(0, event.bytes ?? 0)
-    if (routeType === 'blocked') {
-      state.blockedCount += 1
-      this.totals.blocked += 1
-    } else if (routeType === 'direct') {
-      state.directCount += 1
-      this.totals.direct += 1
+    state.bytesTotal += Math.max(0, bytes)
+    state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
+    state.healthSegments = this.computeSegments(state, at)
+    this.upsertConnection(agent, domain, routeType, countryCode, at, false)
+    this.updatedAt = at
+    return agent
+  }
+
+  private recordConnection(
+    agent: NetworkMonitorAgentId,
+    domain: string,
+    routeType: NetworkConnectionStatus,
+    bytes: number,
+    countryCode: string | undefined,
+    at: number,
+    incrementConnection: boolean
+  ): void {
+    const state = this.ensureAgent(agent)
+    state.bytesTotal += Math.max(0, bytes)
+    if (incrementConnection) {
+      if (routeType === 'blocked') {
+        state.blockedCount += 1
+        this.totals.blocked += 1
+      } else if (routeType === 'direct') {
+        state.directCount += 1
+        this.totals.direct += 1
+      }
     }
     state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
     state.healthSegments = this.computeSegments(state, at)
-    const key = this.connectionKey(event, agent)
+    this.upsertConnection(agent, domain, routeType, countryCode, at, incrementConnection)
+    this.updatedAt = at
+  }
+
+  private upsertConnection(
+    agent: NetworkMonitorAgentId,
+    domain: string,
+    routeType: NetworkConnectionStatus,
+    countryCode: string | undefined,
+    at: number,
+    increment: boolean
+  ): void {
+    const key = this.connectionKey(agent, domain, routeType, countryCode)
     const existing = this.connections.get(key)
     const next: NetworkRecentConnection = {
       domain,
       agent,
       routeType,
-      countryCode: (event.countryCode ?? this.egress?.countryCode ?? '').toUpperCase(),
-      count: (existing?.count ?? 0) + 1,
+      countryCode: (
+        countryCode ??
+        existing?.countryCode ??
+        this.egress?.countryCode ??
+        ''
+      ).toUpperCase(),
+      count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
       lastSeenAt: at
     }
     this.connections.delete(key)
@@ -126,7 +188,6 @@ export class NetworkTelemetry {
       }
       this.connections.delete(oldest)
     }
-    this.updatedAt = at
   }
 
   private computeSegments(state: AgentState, now: number): number {
@@ -136,6 +197,9 @@ export class NetworkTelemetry {
       return 0
     }
     const connected = state.recentEvents.filter((event) => event.healthy).length
+    if (connected === 0) {
+      return 0
+    }
     const grade = this.egress ? gradeRank(this.egress.grade) - 1 : 0
     const ratio = Math.max(0, Math.min(1, (connected / state.recentEvents.length) * (grade / 3)))
     return Math.max(1, Math.min(10, Math.round(ratio * 10)))

@@ -18,8 +18,8 @@ const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
 }
 
 type IsolationBridge = {
-  getSnapshot: () => Promise<{ settings: { isolationTier: string } }>
-  updateSettings: (patch: { isolationTier: string }) => Promise<unknown>
+  getSnapshot: () => Promise<{ settings: { isolationTier: string; enabled?: boolean } }>
+  updateSettings: (patch: { isolationTier: string; enabled: boolean }) => Promise<unknown>
 }
 
 function resolveBridge(): {
@@ -126,7 +126,9 @@ export function NetworkMonitorPanel({
       .getSnapshot()
       .then((snap) => {
         if (!cancelled) {
-          setIsolationEnabled(snap.settings.isolationTier === 'vm-isolation')
+          setIsolationEnabled(
+            snap.settings.isolationTier === 'vm-isolation' && snap.settings.enabled !== false
+          )
         }
       })
       .catch(() => {})
@@ -155,7 +157,11 @@ export function NetworkMonitorPanel({
     }
     setIsolationBusy(true)
     void isolation
-      .updateSettings({ isolationTier: enabled ? 'vm-isolation' : 'off' })
+      .updateSettings(
+        enabled
+          ? { enabled: true, isolationTier: 'vm-isolation' }
+          : { enabled: false, isolationTier: 'off' }
+      )
       .then(() => setIsolationEnabled(enabled))
       .catch(() => {})
       .finally(() => setIsolationBusy(false))

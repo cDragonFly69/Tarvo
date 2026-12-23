@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, render, screen, cleanup } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   NetworkMonitorApi,
@@ -107,6 +107,45 @@ describe('NetworkMonitorPanel', () => {
     view.unmount()
     expect(api.setNetworkMonitorActive).toHaveBeenLastCalledWith(false)
     expect(api.setNetworkMonitorActive).toHaveBeenLastCalledWith(false)
+  })
+
+  it('writes enabled together with isolation tier when toggling full isolation', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    const shield = {
+      getSnapshot: vi.fn(async () => ({ settings: { enabled: false, isolationTier: 'off' } })),
+      updateSettings: vi.fn(async () => undefined)
+    }
+    Object.defineProperty(window, 'api', { configurable: true, value: { shield } })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+      fireEvent.click(screen.getByText('高级隔离设置'))
+      fireEvent.click(screen.getByRole('switch'))
+      await vi.waitFor(() =>
+        expect(shield.updateSettings).toHaveBeenCalledWith({
+          enabled: true,
+          isolationTier: 'vm-isolation'
+        })
+      )
+      await vi.waitFor(() =>
+        expect(screen.getByRole('switch').hasAttribute('disabled')).toBe(false)
+      )
+      fireEvent.click(screen.getByRole('switch'))
+      await vi.waitFor(() =>
+        expect(shield.updateSettings).toHaveBeenLastCalledWith({
+          enabled: false,
+          isolationTier: 'off'
+        })
+      )
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
   })
 
   it('does not resubscribe when event object identity changes', async () => {

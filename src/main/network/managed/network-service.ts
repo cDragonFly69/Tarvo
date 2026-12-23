@@ -9,22 +9,26 @@ import type {
 import { withShieldLaunch, type ShieldRequest } from '../../security/shield/shield-launch'
 import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { CaptureEndpointDirectory } from './capture-endpoint-directory'
-import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
+import type { CaptureChannel, CaptureChannelKey } from './capture-channels'
 import { ManagedNetworkRouting } from './managed-network-routing'
-import { saveManagedNetworkSettings } from './managed-network-settings-save'
 import {
   NetworkCaptureController,
   type NetworkCaptureOptions,
   type ResolvedHttpRoute
 } from './network-capture-controller'
-import { NetworkMonitor } from './network-monitor'
+import { NetworkMonitor, type TrackedNetworkEntry } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
-import { connectNetworkTarget } from './network-transport'
+import {
+  beginServiceConnection,
+  connectServiceConnection,
+  finishServiceConnection
+} from './network-service-connections'
+import {
+  ManagedConnectionTrafficRecorder,
+  type ManagedConnectionTrafficObserver
+} from './network-connection-traffic'
 import type { ManagedConnection, NetworkForwarding } from './network-forwarding'
 import {
-  closeManagedProxyServers,
-  openManagedProxyListeners,
-  ownsManagedEndpoint,
   withAccountListener,
   withExecutorDownload,
   type ListenerOptions,
@@ -32,15 +36,21 @@ import {
   type ManagedNetworkSource
 } from './network-listeners'
 import {
-  hostMatches,
-  localListenerHost,
-  normalizeHost,
-  safeNetworkError,
-  validateNetworkTarget
-} from './network-policy'
+  closeNetworkServiceListeners,
+  openNetworkServiceListeners,
+  saveManagedNetworkServiceSettings
+} from './network-service-lifecycle'
 
 export type { ManagedNetworkSource, ResolvedHttpRoute }
-export type NetworkServiceOptions = NetworkCaptureOptions
+
+export type {
+  ManagedConnectionTraffic,
+  ManagedConnectionTrafficObserver
+} from './network-connection-traffic'
+
+export type NetworkServiceOptions = NetworkCaptureOptions & {
+  onConnectionTraffic?: ManagedConnectionTrafficObserver
+}
 
 export class NetworkService {
   readonly monitor = new NetworkMonitor()
@@ -55,10 +65,13 @@ export class NetworkService {
   private closed = false
   private ready = false
   private startup?: Promise<void>
+  private readonly connectionTraffic = new ManagedConnectionTrafficRecorder()
   private readonly forwarding: NetworkForwarding = {
-    begin: (...args) => this.begin(...args),
+    begin: (channel, host, port, protocol, client) =>
+      this.begin(channel, host, port, protocol, client),
     connect: (connection) => this.connect(connection),
-    finish: (connection, error) => this.finish(connection, error)
+    finish: (connection, error) => this.finish(connection, error),
+    onTraffic: (connection) => this.connectionTraffic.report(connection, false)
   }
   private readonly listenerOptions: ListenerOptions = {
     forwarding: this.forwarding,
@@ -73,6 +86,7 @@ export class NetworkService {
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
     this.capture = new NetworkCaptureController(options)
+    this.connectionTraffic.setObserver(options.onConnectionTraffic)
     this.routing = new ManagedNetworkRouting(
       () => this.activeSettings,
       () => this.ready,
@@ -96,12 +110,11 @@ export class NetworkService {
 
   private async openListeners(): Promise<void> {
     try {
-      this.directory.auth.reset(CAPTURE_CHANNELS.map((channel) => channel.key))
-      await openManagedProxyListeners({
-        ...this.listenerOptions,
-        auth: this.directory.auth
+      await openNetworkServiceListeners({
+        directory: this.directory,
+        listenerOptions: this.listenerOptions,
+        onReady: () => (this.ready = true)
       })
-      this.ready = true
       if (this.activeSettings.claudeProxy.mode === 'auto') {
         void this.routing.refreshAutoClaudeProxy()
       }
@@ -121,24 +134,18 @@ export class NetworkService {
   channelEndpoint(key: CaptureChannelKey): string | undefined {
     return this.ready && !this.closed ? this.directory.channelEndpoint(key) : undefined
   }
-
   channelProxyUrl(key: CaptureChannelKey): string | undefined {
     return this.ready && !this.closed ? this.directory.channelProxyUrl(key) : undefined
   }
-
   channelCredential(key: CaptureChannelKey) {
     return this.ready && !this.closed ? this.directory.channelCredential(key) : undefined
   }
-
   ownsEndpoint(value: string): boolean {
     return this.directory.ownsEndpoint(value)
   }
 
   async captureRoutingSupported(): Promise<boolean> {
-    if (!this.ready || this.closed) {
-      return false
-    }
-    return this.capture.routingSupported()
+    return this.ready && !this.closed && this.capture.routingSupported()
   }
 
   captureUpstreamPolicies() {
@@ -154,6 +161,10 @@ export class NetworkService {
       : this.capture.resolveUrlRoute(url)
   }
 
+  setConnectionTrafficObserver(observer: ManagedConnectionTrafficObserver | undefined): void {
+    this.connectionTraffic.setObserver(observer)
+  }
+
   get protectionActive(): boolean {
     return this.activeSettings.strictProxy
   }
@@ -166,7 +177,6 @@ export class NetworkService {
   get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
     return this.activeSettings.claudeProxy.mode
   }
-
   snapshot() {
     for (const connection of this.active.values()) {
       connection.countBytes?.()
@@ -179,9 +189,9 @@ export class NetworkService {
   }
 
   saveSettings(raw: unknown): Promise<ManagedNetworkStatus> {
-    return saveManagedNetworkSettings({
+    return saveManagedNetworkServiceSettings({
       raw,
-      store: this.settings,
+      settings: this.settings,
       previous: this.activeSettings,
       protectionActive: this.protectionActive,
       endpoints: this.directory.endpoints.values(),
@@ -204,29 +214,23 @@ export class NetworkService {
 
   private async closeListeners(): Promise<void> {
     this.ready = false
-    this.capture.close()
-    for (const connection of this.active.values()) {
-      connection.countBytes?.()
-      this.monitor.finish(connection.entry)
-      connection.abort.abort()
-    }
-    for (const socket of this.sockets) {
-      socket.destroy()
-    }
-    await closeManagedProxyServers(this.listenerOptions.listeners.values())
-    this.listenerOptions.listeners.clear()
-    this.directory.clear()
+    await closeNetworkServiceListeners({
+      directory: this.directory,
+      listenerOptions: this.listenerOptions,
+      capture: this.capture,
+      active: this.active,
+      monitor: this.monitor,
+      sockets: this.sockets as Set<NodeJS.ReadWriteStream & { destroy: () => void }>
+    })
   }
 
   private track(socket: Duplex) {
     this.sockets.add(socket)
     socket.once('close', () => this.sockets.delete(socket))
   }
-
   proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
     return this.routing.proxyFor(source, host, account)
   }
-
   /** Keep the account listener alive until the session callback settles. */
   withShieldSession<T>(request: ShieldRequest, run: () => Promise<T>) {
     return withShieldLaunch(
@@ -243,6 +247,25 @@ export class NetworkService {
   healthCheck(): Promise<ClaudeLeakHealthReport> {
     return this.routing.healthCheck()
   }
+  private connectionsDeps() {
+    return {
+      directory: this.directory,
+      capture: this.capture,
+      monitor: this.monitor,
+      socketTracker: (socket: Duplex) => this.track(socket),
+      active: this.active,
+      rememberChannel: (client: Duplex, channel: CaptureChannel) =>
+        this.connectionTraffic.rememberChannel(client, channel),
+      reportTrafficEnd: (connection: ManagedConnection, error?: unknown) => {
+        this.connectionTraffic.report(connection, true)
+        void error
+      },
+      blockedHosts: () => this.activeSettings.blockedHosts,
+      isClosed: () => this.closed,
+      routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
+        this.routing.connectionRoute(entry, this.capture, pinnedProxy)
+    }
+  }
 
   private begin(
     channel: CaptureChannel,
@@ -251,78 +274,14 @@ export class NetworkService {
     protocol: string,
     client: Duplex
   ): ManagedConnection {
-    validateNetworkTarget(host, port)
-    if (
-      [...this.directory.endpoints.values()].some(
-        (u) => localListenerHost(host) && Number(new URL(u).port) === port
-      )
-    ) {
-      throw new Error('Proxy loop refused.')
-    }
-    const entry = this.monitor.start(channel.source, {
-      host: normalizeHost(host),
-      port,
-      protocol
-    })
-    if (channel.processName) {
-      entry.processName = channel.processName
-    } else if (channel.source === 'executor' && !channel.ephemeral) {
-      const socket = client as Duplex & { localPort?: number; remotePort?: number }
-      this.capture.queueOwnerAttribution(channel.key, entry, socket.localPort, socket.remotePort)
-    }
-    const active: ManagedConnection = { entry, client, abort: new AbortController() }
-    this.active.set(entry.id, active)
-    const abandon = () => {
-      active.abort.abort()
-      this.finish(active)
-      active.upstream?.destroy()
-    }
-    client.once('close', abandon)
-    active.detach = () => client.off('close', abandon)
-    if (hostMatches(entry.host, this.activeSettings.blockedHosts)) {
-      entry.route = 'blocked'
-      this.monitor.finish(entry)
-    }
-    return active
+    return beginServiceConnection(this.connectionsDeps(), channel, host, port, protocol, client)
   }
 
-  private finish(active: ManagedConnection, error?: unknown) {
-    active.countBytes?.()
-    this.monitor.finish(active.entry, error ? safeNetworkError(error) : undefined)
-    active.detach?.()
-    this.active.delete(active.entry.id)
+  private connect(active: ManagedConnection, pinnedProxy?: string): Promise<Duplex> {
+    return connectServiceConnection(this.connectionsDeps(), active, pinnedProxy)
   }
 
-  private async connect(active: ManagedConnection, pinnedProxy?: string) {
-    const { entry } = active
-    const { proxy, proxyEndpoint } = await this.routing.connectionRoute(
-      entry,
-      this.capture,
-      pinnedProxy
-    )
-    if (this.closed || active.abort.signal.aborted || active.client.destroyed) {
-      throw new Error('Connection cancelled.')
-    }
-    if (proxy && ownsManagedEndpoint(this.directory.endpoints.values(), proxy)) {
-      throw new Error('Proxy loop refused.')
-    }
-    entry.route = proxy ? 'proxy' : 'direct'
-    entry.routeEvidence = 'connection'
-    if (proxyEndpoint) {
-      entry.proxyEndpoint = proxyEndpoint
-    }
-    const upstream = await connectNetworkTarget(
-      entry.host,
-      Number(entry.port),
-      proxy,
-      active.abort.signal
-    )
-    this.track(upstream)
-    active.upstream = upstream
-    if (this.closed || active.abort.signal.aborted || active.client.destroyed) {
-      upstream.destroy()
-      throw new Error('Connection cancelled.')
-    }
-    return upstream
+  private finish(active: ManagedConnection, error?: unknown): void {
+    finishServiceConnection(this.connectionsDeps(), active, error)
   }
 }
