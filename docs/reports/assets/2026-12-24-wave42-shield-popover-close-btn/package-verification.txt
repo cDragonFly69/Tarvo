@@ -1,0 +1,47 @@
+BUILD_TAIL_MARKERS
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/tavrod-template/targets/darwin-arm64/ripgrep/darwin-arm64/rg: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/bin/journal-file-lock: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/Tavro Computer Use.app: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-notification-status: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-keyboard-layout: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-process-footprint: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-socket-owner: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-doubao-bridge: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app: replacing existing signature
+[macos-terminal-host] OK — /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  [34m•[39m executing custom sign  [34mfile[39m=dist/mac-arm64/Tavro.app [34mplatform[39m=darwin [34mtype[39m=development [34midentityName[39m=Apple Development: 8615085084938 (AMS33SRKPH) [34midentityHash[39m=A77F94A409470DB39D17639678DDAC3DB1BE6FDE [34mprovisioningProfile[39m=none
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-macos-arm64.dmg.blockmap
+  [34m•[39m building block map  [34mblockMapFile[39m=dist/Tavro-1.4.222-local.1798042038104.e91cd27b0786-arm64-mac.zip.blockmap
+BUILD_EXIT:0
+=== CODESIGN ===
+CODESIGN_EXIT:0
+=== VERSION ===
+1.4.222-local.1798042038104.e91cd27b0786
+1.4.222-local.1798042038104.e91cd27b0786
+=== ARCH ===
+Non-fat file: dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro is architecture: arm64
+Non-fat file: dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust is architecture: arm64
+=== ASAR ===
+9e0fc6ebd835adcc6c742e225f30b9bee761da86ab1c27a29e1e3adc7c223603  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+=== SIGN INFO ===
+Executable=/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro
+Identifier=com.stablyai.tavro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=438 flags=0x0(none) hashes=3+7 location=embedded
+Signature size=4780
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=Dec 24, 2026 at 0:07:59
+Info.plist entries=46
+TeamIdentifier=GLW4LC32UW
+Sealed Resources version=2 rules=13 files=18454
+Internal requirements count=1 size=184
+Total signatures=1
+Chosen signature=1
