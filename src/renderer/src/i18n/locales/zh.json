@@ -21652,6 +21652,7 @@
           "guideStatusOff": "防护已关闭",
           "guideStatusStandard": "透明观测中",
           "guideStatusIsolated": "完全隔离已开启",
+          "guideHostBot": "管家留在本机调度，项目工作区已完全隔离",
           "guideStatusBlocked": "已暂停发送 · 需要处理",
           "guideExitPending": "出口信息检测中…",
           "guideModeGroup": "选择运行方式",

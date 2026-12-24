@@ -181,14 +181,15 @@ export function wrapSpawnWithShield(
   args: string[],
   env: NodeJS.ProcessEnv,
   launch?: ShieldLaunch,
-  tty = false
+  tty = false,
+  cwd?: string
 ) {
   if (!launch) {
     return { file, args, env }
   }
   const { policy } = launch
   if (policy.isolationTier === 'vm-isolation') {
-    return buildVmExecCommand(file, args, launch, tty, env)
+    return buildVmExecCommand(file, args, launch, tty, env, cwd)
   }
   const clean = shieldEnvironment(env, launch)
   if (policy.tier === 'standard' && !policy.killSwitchEnabled) {

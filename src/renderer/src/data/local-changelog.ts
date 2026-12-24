@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.228-bot-host-and-isolation-tools',
+    date: '2026-12-24',
+    version: '1.4.228',
+    title: '近期更新',
+    summary:
+      '开启「完全隔离」后，智能体管家仍留在本机方便调度和打包，普通项目里的对话进入隔离环境，并且隔离环境补上了常用开发工具。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '智能体管家在完全隔离时留在本机',
+            text: '管家对话继续在这台电脑上运行，可以调度其他工作区、使用本机命令和打包。普通项目里的对话仍进入完全隔离。防护浮层会说明当前是哪一种。'
+          },
+          {
+            lead: '完全隔离里的 Claude 能找到项目目录',
+            text: 'Claude 在隔离环境中会使用隔离后的项目路径，不再把本机用户目录传进去导致启动失败。'
+          },
+          {
+            lead: '隔离环境带上常用开发工具',
+            text: '新的隔离环境包含 git、pnpm、搜索工具、Python 和下载所需的证书。已有旧环境会提示更新，点一次即可重建。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.227-isolation-one-click-setup',
     date: '2026-12-24',
     version: '1.4.227',
@@ -266,26 +294,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.217-shield-full-isolation-network-fix',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
-            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.227'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.228'

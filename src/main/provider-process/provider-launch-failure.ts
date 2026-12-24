@@ -3,6 +3,7 @@ import { stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import {
   isDefinitiveAbsence,
+  isShieldContainerWorkdir,
   withProviderSpawnAbsence,
   type ProviderSpawnAbsence
 } from './provider-executable-missing'
@@ -17,11 +18,13 @@ export async function reportProviderLaunchFailure(
   const source = error instanceof Error ? error : new Error(String(error))
   let absence: ProviderSpawnAbsence | null = null
   if ('code' in source && source.code === 'ENOENT') {
-    try {
-      await stat(launch.cwd)
-    } catch (failure) {
-      if (isDefinitiveAbsence(failure)) {
-        absence = 'launchFolder'
+    if (launch.cwd && !isShieldContainerWorkdir(launch.cwd)) {
+      try {
+        await stat(launch.cwd)
+      } catch (failure) {
+        if (isDefinitiveAbsence(failure)) {
+          absence = 'launchFolder'
+        }
       }
     }
     if (!absence && 'path' in source && source.path === launch.command) {

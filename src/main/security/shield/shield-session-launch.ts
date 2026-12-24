@@ -8,6 +8,7 @@ import { shieldContext } from './shield-context'
 import { getShieldSettingsStore } from './shield-settings-store'
 import { syncShieldVmCredentials } from './vm/shield-vm-credential-sync'
 import { mapHostPathToShieldContainer } from './vm/shield-vm-orchestrator'
+import { isBotCoordinatorWorkspace } from './shield-bot-host'
 import {
   TavroShieldBlockedError,
   type ShieldAccountRoute,
@@ -27,6 +28,8 @@ export type ShieldSessionLaunchInput = {
 
 export type PreparedShieldLaunch = {
   enabled: boolean
+  /** True only while this launch is inside the full-isolation container. */
+  container: boolean
   envOverlay: Record<string, string>
   /** Maps a host workspace/profile path into the active runtime path (e.g. `/workspace` in VM mode). */
   mapPath: (hostPath: string) => string
@@ -99,6 +102,7 @@ export function buildRouteFromStore(
 
 const NOOP_PREPARED_LAUNCH: PreparedShieldLaunch = {
   enabled: false,
+  container: false,
   envOverlay: {},
   mapPath: (hostPath) => hostPath,
   run: (fn) => fn(),
@@ -117,6 +121,11 @@ export async function prepareShieldLaunch(
     return NOOP_PREPARED_LAUNCH
   }
   const vm = settings.isolationTier === 'vm-isolation'
+  // The coordinator stays on this computer so it can call Tavro, see other repos, and run
+  // packaging. Project workspaces still enter the container below.
+  if (vm && isBotCoordinatorWorkspace(input.workspacePaths)) {
+    return NOOP_PREPARED_LAUNCH
+  }
 
   if (vm && input.remote) {
     throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE', '极限隔离仅支持本机工作区')
@@ -206,6 +215,7 @@ export async function prepareShieldLaunch(
     }
     return {
       enabled: true,
+      container: false,
       envOverlay,
       mapPath: (hostPath) => hostPath,
       run: (fn) => shieldContext.run(launch, fn),
@@ -265,6 +275,7 @@ export async function prepareShieldLaunch(
   const vmTarget = capturedLaunch?.vm
   return {
     enabled: true,
+    container: Boolean(vmTarget),
     envOverlay,
     mapPath: vmTarget
       ? (hostPath) => mapHostPathToShieldContainer(hostPath, vmTarget)

@@ -220,6 +220,7 @@ export function spawnManagedProviderProcess(
       return absence
     }
     if (spawnError) {
+      // Container workdirs are not host folders. providerSpawnAbsence must not stat `/workspace`.
       absence = providerSpawnAbsence(spawnError, launch.command, launch.cwd)
       return absence
     }

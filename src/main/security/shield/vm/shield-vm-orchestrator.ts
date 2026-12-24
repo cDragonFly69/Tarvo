@@ -250,7 +250,11 @@ export async function withShieldVm<T>(
     run({ ...launch, vm: { host, name, workspace, profile } })
   )
 }
-import { mapHostPathToShieldContainer, rewriteVmExecArgs } from './shield-vm-path-map'
+import {
+  containerWorkdir,
+  mapHostPathToShieldContainer,
+  rewriteVmExecArgs
+} from './shield-vm-path-map'
 export { mapHostPathToShieldContainer }
 
 export function buildVmExecCommand(
@@ -258,7 +262,8 @@ export function buildVmExecCommand(
   args: string[],
   launch: ShieldLaunch,
   tty = false,
-  env: NodeJS.ProcessEnv = {}
+  env: NodeJS.ProcessEnv = {},
+  cwd?: string
 ) {
   const vm = launch.vm
   if (!vm || !launch.endpoint || !/^tavro-[a-f0-9-]{36}$/.test(vm.name)) {
@@ -288,6 +293,7 @@ export function buildVmExecCommand(
     }
     return value
   }
+  const workdir = containerWorkdir(cwd, vm)
   return {
     file: 'docker',
     args: [
@@ -295,6 +301,7 @@ export function buildVmExecCommand(
       vm.host,
       'exec',
       tty ? '-it' : '-i',
+      ...(workdir ? ['-w', workdir] : []),
       ...credentials.flatMap((key) => ['--env', key]),
       '--',
       vm.name,

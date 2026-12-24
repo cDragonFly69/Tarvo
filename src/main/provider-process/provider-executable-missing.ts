@@ -8,7 +8,20 @@ export { isDefinitiveAbsence }
 /** What a spawn's ENOENT proves absent: the provider's executable or the folder it ran in. */
 export type ProviderSpawnAbsence = 'executable' | 'launchFolder'
 
+/** Docker's `-w` paths. They are not directories on this computer, so a missing `/workspace` must not be reported as a deleted project folder. */
+export function isShieldContainerWorkdir(cwd: string): boolean {
+  return (
+    cwd === '/workspace' ||
+    cwd.startsWith('/workspace/') ||
+    cwd === '/shield-profile' ||
+    cwd.startsWith('/shield-profile/')
+  )
+}
+
 function folderGone(cwd: string): boolean {
+  if (isShieldContainerWorkdir(cwd)) {
+    return false
+  }
   try {
     statSync(cwd)
     return false
@@ -30,6 +43,10 @@ export function providerSpawnAbsence(
 ): ProviderSpawnAbsence | null {
   if (typeof error === 'object' && error !== null && 'providerSpawnAbsence' in error) {
     const absence = error.providerSpawnAbsence
+    // A container workdir is not a host folder. Drop a stamp that blamed `/workspace` for a failed docker start.
+    if (absence === 'launchFolder' && cwd !== undefined && isShieldContainerWorkdir(cwd)) {
+      return command.length > 0 ? 'executable' : null
+    }
     return absence === 'executable' || absence === 'launchFolder' ? absence : null
   }
   if (
@@ -43,7 +60,8 @@ export function providerSpawnAbsence(
   if ('path' in error && error.path !== command) {
     return null
   }
-  if (cwd !== undefined && folderGone(cwd)) {
+  const hostCwd = cwd !== undefined && !isShieldContainerWorkdir(cwd) ? cwd : undefined
+  if (hostCwd !== undefined && folderGone(hostCwd)) {
     return 'launchFolder'
   }
   return !isAbsolute(command) || !existsSync(command) ? 'executable' : null
