@@ -86,13 +86,9 @@ describe('agentShowsNetworkActivity', () => {
 })
 
 describe('selectVisibleNetworkAgents', () => {
-  it('keeps every provider after a restart before any traffic is counted', () => {
+  it('shows nobody when every agent is still idle', () => {
     const agents = [idleAgent('claude'), idleAgent('codex'), idleAgent('grok')]
-    expect(selectVisibleNetworkAgents(agents, []).map((entry) => entry.agent)).toEqual([
-      'claude',
-      'codex',
-      'grok'
-    ])
+    expect(selectVisibleNetworkAgents(agents, [])).toEqual([])
   })
 
   it('keeps a provider that already has a connection row when its counters are still zero', () => {
@@ -578,7 +574,7 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.queryByText('Antigravity')).toBeNull()
   })
 
-  it('shows every provider after a restart before anyone has used the network', async () => {
+  it('shows the empty hint when nobody has used the network', async () => {
     const snapshot: NetworkMonitorSnapshot = {
       ...SNAPSHOT,
       agents: [
@@ -598,12 +594,12 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: vi.fn(() => vi.fn())
     }
     const { container } = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('Claude')
-    const shown = Array.from(container.querySelectorAll('[data-network-agent]')).map((row) =>
-      row.getAttribute('data-network-agent')
+    await screen.findByText(
+      'No agent has used the network yet. They show up here after a conversation starts.'
     )
-    expect(shown).toEqual(['claude', 'codex', 'grok', 'cursor', 'deepseek'])
-    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
+    expect(container.querySelectorAll('[data-network-agent]')).toHaveLength(0)
+    expect(container.querySelector('[data-network-agent-empty]')).toBeTruthy()
+    expect(screen.queryByText('Claude')).toBeNull()
   })
 
   it('shows a provider whose connection row has not filled in bytes or request counts', async () => {

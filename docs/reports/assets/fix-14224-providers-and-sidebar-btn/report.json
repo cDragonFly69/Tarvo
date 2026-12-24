@@ -1,47 +1,51 @@
 {
+  "scope": "Built Electron app · floating workspace sidebar toggle and provider list",
   "assertions": {
-    "buttonReceivesHit": {
-      "label": "切换右侧边栏",
-      "pointerEvents": "auto",
-      "hitIsButton": true,
-      "floating": false,
-      "count": 1
+    "workspace": {
+      "ok": true,
+      "id": "3b53b076-f2be-4afa-aea4-f25d793a1d6b",
+      "activeWorktreeId": "folder:3b53b076-f2be-4afa-aea4-f25d793a1d6b",
+      "activeView": "terminal",
+      "rightSidebarOpen": false
     },
-    "opened": true,
-    "closed": true,
+    "closedButton": {
+      "ok": true,
+      "inWorkspaceShell": true,
+      "inTitlebar": false,
+      "pointerEvents": "auto",
+      "width": 36,
+      "height": 36,
+      "top": 6,
+      "right": 1432,
+      "bottom": 42,
+      "left": 1396,
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "hitIsButton": true,
+      "hitTag": "BUTTON"
+    },
+    "opened": {
+      "rightSidebarOpen": true,
+      "widths": 256
+    },
     "providers": {
-      "count": 10,
-      "ids": [
+      "openedOthers": "其他提供商（8）",
+      "selectedGrok": true,
+      "otherLabel": "其他提供商（7）",
+      "listedBelow": [
         "claude",
         "codex",
+        "grok",
         "antigravity",
         "opencode",
         "devin",
         "opencode-go",
         "minimax",
-        "grok",
         "cursor",
         "zcode"
       ]
-    },
-    "switchedTo": "true",
-    "accountSwitcher": "present",
-    "networkAgentsAfterRestart": [
-      "claude",
-      "codex",
-      "antigravity",
-      "grok",
-      "cursor",
-      "deepseek",
-      "other"
-    ],
-    "pageErrors": []
+    }
   },
-  "screenshots": [
-    "/Users/dragonfly/tavro/workspaces/Tavro/fix-14224-providers-and-sidebar-btn/docs/reports/assets/fix-14224-providers-and-sidebar-btn/01-right-sidebar-closed.png",
-    "/Users/dragonfly/tavro/workspaces/Tavro/fix-14224-providers-and-sidebar-btn/docs/reports/assets/fix-14224-providers-and-sidebar-btn/02-right-sidebar-open.png",
-    "/Users/dragonfly/tavro/workspaces/Tavro/fix-14224-providers-and-sidebar-btn/docs/reports/assets/fix-14224-providers-and-sidebar-btn/03-settings-providers.png",
-    "/Users/dragonfly/tavro/workspaces/Tavro/fix-14224-providers-and-sidebar-btn/docs/reports/assets/fix-14224-providers-and-sidebar-btn/04-network-providers-after-restart.png"
-  ],
-  "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-fix-14224-QeVhV8"
+  "pageErrors": [],
+  "ok": true
 }

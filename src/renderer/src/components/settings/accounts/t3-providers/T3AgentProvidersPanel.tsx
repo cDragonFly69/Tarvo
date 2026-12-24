@@ -178,7 +178,11 @@ export function T3AgentProvidersPanel({
   const pinned = searching
     ? matching
     : providers.filter((provider) => !hidden.includes(provider.id) || provider.id === active?.id)
-  const stored = searching ? [] : providers.filter((provider) => hidden.includes(provider.id))
+  const pinnedIds = new Set(pinned.map((provider) => provider.id))
+  // A hidden provider promoted into the top list must leave "Other providers", or it renders twice.
+  const stored = searching
+    ? []
+    : providers.filter((provider) => hidden.includes(provider.id) && !pinnedIds.has(provider.id))
   const activeStored = active ? hidden.includes(active.id) : false
   const readyCount = providers.filter((provider) => provider.status.key === 'ready').length
 

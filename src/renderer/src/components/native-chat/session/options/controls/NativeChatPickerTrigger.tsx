@@ -182,10 +182,14 @@ export function NativeChatPickerTrigger({
                 {props.icon}
                 <span
                   data-model-trigger-body=""
-                  className="flex min-w-0 flex-col items-start gap-0"
+                  className="flex w-full min-w-0 max-w-full flex-col gap-0 overflow-hidden"
                 >
-                  <span className="flex min-w-0 items-center gap-1">
-                    <span data-model-trigger-name="" translate="no">
+                  <span className="flex w-full min-w-0 max-w-full items-center gap-1">
+                    <span
+                      data-model-trigger-name=""
+                      translate="no"
+                      className="block min-w-0 max-w-full"
+                    >
                       {props.label}
                     </span>
                     {model.effortLabel ? (

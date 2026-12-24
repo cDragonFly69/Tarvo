@@ -49,8 +49,8 @@ export function observedConnectionsByAgent(
 
 /**
  * Providers that should appear in the network list.
- * Idle agents stay hidden once someone has used the network.
- * A restart (or a connection row whose counters are still 0) must not blank the whole list.
+ * Only agents with traffic, requests, blocks, direct connections, or a connection row are shown.
+ * When nobody has connected, the list stays empty and the panel shows the empty hint.
  */
 export function selectVisibleNetworkAgents(
   agents: readonly NetworkAgentMetrics[],
@@ -58,14 +58,10 @@ export function selectVisibleNetworkAgents(
 ): NetworkAgentMetrics[] {
   const observed = observedConnectionsByAgent(connections)
   const connected = new Set(connections.map((connection) => connection.agent))
-  const active = agents.filter(
+  return agents.filter(
     (entry) =>
       agentShowsNetworkActivity(entry, observed.get(entry.agent)) || connected.has(entry.agent)
   )
-  if (active.length === 0) {
-    return [...agents]
-  }
-  return active
 }
 
 export const NETWORK_ROUTE_LABELS: Record<NetworkConnectionStatus, string> = {

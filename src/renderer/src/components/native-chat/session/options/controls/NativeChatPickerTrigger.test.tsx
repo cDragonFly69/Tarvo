@@ -45,6 +45,11 @@ describe('NativeChatPickerTrigger', () => {
     const body = trigger.querySelector<HTMLElement>('[data-model-trigger-body]')!
     expect(body.className).toContain('flex-col')
     const name = trigger.querySelector<HTMLElement>('[data-model-trigger-name]')!
+    const nameRow = name.parentElement!
+    expect(nameRow.className).toContain('min-w-0')
+    expect(nameRow.className).toContain('max-w-full')
+    expect(name.className).toContain('min-w-0')
+    expect(name.className).toContain('max-w-full')
     const effort = trigger.querySelector<HTMLElement>('[data-model-trigger-effort]')!
     expect(name.textContent).toBe('GPT-6')
     expect(effort.textContent).toBe('High')
