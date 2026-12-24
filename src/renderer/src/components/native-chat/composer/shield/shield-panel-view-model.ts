@@ -17,7 +17,8 @@ const ENGINE_LABELS: Record<ShieldEngineId, string> = {
   claude: 'Claude',
   codex: 'Codex',
   antigravity: 'Antigravity',
-  deepseek: 'DeepSeek'
+  deepseek: 'DeepSeek',
+  grok: 'Grok'
 }
 
 export function resolveShieldEngine(agent: string | undefined): ShieldEngineId | null {
@@ -27,6 +28,9 @@ export function resolveShieldEngine(agent: string | undefined): ShieldEngineId |
   }
   if (normalized === 'deepseek') {
     return 'deepseek'
+  }
+  if (normalized === 'grok') {
+    return 'grok'
   }
   const runtime = agentRuntimeId(normalized)
   switch (runtime) {
@@ -38,6 +42,8 @@ export function resolveShieldEngine(agent: string | undefined): ShieldEngineId |
       return 'antigravity'
     case 'deepseek-harness':
       return 'deepseek'
+    case 'grok-build':
+      return 'grok'
     default:
       return null
   }

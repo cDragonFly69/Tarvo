@@ -6,6 +6,11 @@ import type {
 import { useTranslate } from '@/i18n/use-translate'
 import { selectVisibleNetworkAgents } from './network-monitor-format'
 import {
+  isSharedIsolationEnabled,
+  showShieldEnvironmentSwitchToast,
+  subscribeShieldSnapshotSync
+} from '../../../native-chat/composer/shield/shield-snapshot-sync'
+import {
   readIsolationBridge,
   readIsolationEnabled,
   writeIsolationEnabled
@@ -126,8 +131,18 @@ export function NetworkMonitorPanel({
         }
       })
       .catch(() => {})
+    const syncFromSnapshot = (snap: Parameters<typeof isSharedIsolationEnabled>[0]): void => {
+      if (!cancelled) {
+        isolationGeneration.current += 1
+        setIsolationEnabled(isSharedIsolationEnabled(snap))
+      }
+    }
+    const unsubLocal = subscribeShieldSnapshotSync(syncFromSnapshot)
+    const unsubIpc = isolation.onShieldSnapshotChange?.(syncFromSnapshot)
     return () => {
       cancelled = true
+      unsubLocal()
+      unsubIpc?.()
     }
   }, [visible])
 
@@ -158,6 +173,13 @@ export function NetworkMonitorPanel({
       .then((result) => {
         setIsolationEnabled(result.enabled)
         setIsolationError(result.ok ? null : '设置没有保存成功，请重试')
+        if (result.ok) {
+          showShieldEnvironmentSwitchToast({
+            prevTier: enabled ? 'off' : 'container',
+            nextTier: result.enabled ? 'container' : 'off',
+            environmentSwitch: result.snapshot?.environmentSwitch
+          })
+        }
       })
       .catch(() => {
         setIsolationEnabled(!enabled)

@@ -1,10 +1,13 @@
-import { isAbsolute } from 'node:path'
+import { homedir } from 'node:os'
+import { isAbsolute, join } from 'node:path'
 import type { ShieldAccountBinding, ShieldProxyNode } from '../../../shared/security/shield-types'
 import type { StructuredProxyNode } from '../../../shared/network/structured-proxy-types'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from './shield-account-isolation'
 import { shieldContext } from './shield-context'
 import { getShieldSettingsStore } from './shield-settings-store'
+import { syncShieldVmCredentials } from './vm/shield-vm-credential-sync'
+import { mapHostPathToShieldContainer } from './vm/shield-vm-orchestrator'
 import {
   TavroShieldBlockedError,
   type ShieldAccountRoute,
@@ -25,12 +28,20 @@ export type ShieldSessionLaunchInput = {
 export type PreparedShieldLaunch = {
   enabled: boolean
   envOverlay: Record<string, string>
+  /** Maps a host workspace/profile path into the active runtime path (e.g. `/workspace` in VM mode). */
+  mapPath: (hostPath: string) => string
   run: <T>(fn: () => T) => T
   dispose: () => Promise<void>
 }
 
 function toShieldProvider(agent: string): ShieldProvider {
-  if (agent === 'claude' || agent === 'codex' || agent === 'antigravity' || agent === 'dsh') {
+  if (
+    agent === 'claude' ||
+    agent === 'codex' ||
+    agent === 'antigravity' ||
+    agent === 'dsh' ||
+    agent === 'grok'
+  ) {
     return agent
   }
   return 'acp'
@@ -89,6 +100,7 @@ export function buildRouteFromStore(
 const NOOP_PREPARED_LAUNCH: PreparedShieldLaunch = {
   enabled: false,
   envOverlay: {},
+  mapPath: (hostPath) => hostPath,
   run: (fn) => fn(),
   dispose: async () => {}
 }
@@ -116,15 +128,22 @@ export async function prepareShieldLaunch(
   )
   const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
+  const rawAccountKey = input.accountKey?.trim()
+  const credentialHome = rawAccountKey && isAbsolute(rawAccountKey) ? rawAccountKey : undefined
   const profile =
-    vm || input.accountKey?.trim()
+    vm || input.agent === 'grok' || Boolean(rawAccountKey)
       ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
       : undefined
   const envOverlay = profile ? shieldAccountHomeEnv(input.agent, profile) : {}
-  // Claude/Codex callers pass their resolved account home as the account key; VM isolation
-  // must copy that account's auth, not an arbitrary one.
-  const rawAccountKey = input.accountKey?.trim()
-  const credentialHome = rawAccountKey && isAbsolute(rawAccountKey) ? rawAccountKey : undefined
+  // In non-VM Seatbelt mode, Grok writes state/cache under GROK_HOME/XDG_*; copy its auth into the
+  // writable profile dir so it never fails with FS_PERMISSION_DENIED (os error 1).
+  if (!vm && profile && input.agent === 'grok') {
+    await syncShieldVmCredentials(
+      'grok',
+      profile,
+      credentialHome ? { sourceHome: credentialHome } : undefined
+    ).catch(() => undefined)
+  }
 
   const route = buildRouteFromStore(binding, node, accountKey)
   const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
@@ -145,9 +164,12 @@ export async function prepareShieldLaunch(
     throw err
   }
 
+  const grokHostHome =
+    !vm && input.agent === 'grok' ? (credentialHome ?? join(homedir(), '.grok')) : undefined
   const allowedWorkspacePaths = [
     ...(input.workspacePaths ?? []),
-    ...(profile && !vm ? [profile] : [])
+    ...(profile && !vm ? [profile] : []),
+    ...(grokHostHome ? [grokHostHome] : [])
   ].filter(Boolean)
 
   const policy: ShieldPolicy = {
@@ -185,6 +207,7 @@ export async function prepareShieldLaunch(
     return {
       enabled: true,
       envOverlay,
+      mapPath: (hostPath) => hostPath,
       run: (fn) => shieldContext.run(launch, fn),
       dispose: async () => {}
     }
@@ -239,9 +262,13 @@ export async function prepareShieldLaunch(
   }
 
   let disposed = false
+  const vmTarget = capturedLaunch?.vm
   return {
     enabled: true,
     envOverlay,
+    mapPath: vmTarget
+      ? (hostPath) => mapHostPathToShieldContainer(hostPath, vmTarget)
+      : (hostPath) => hostPath,
     run: (fn) => (capturedLaunch ? shieldContext.run(capturedLaunch, fn) : fn()),
     dispose: async () => {
       if (disposed) {

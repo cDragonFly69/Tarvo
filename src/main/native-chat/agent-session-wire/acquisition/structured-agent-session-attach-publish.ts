@@ -10,6 +10,7 @@ import type { StructuredAgentSessionAttachContext } from './structured-agent-ses
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { DeferredStructuredAgentSessionEventSink } from '../journal-ingress/structured-agent-session-event-sink'
 import { currentAgyLoginGeneration } from '../../../antigravity/antigravity-chat-route'
+import { currentShieldIsolationGeneration } from '../../../security/shield/shield-isolation-generation'
 import { indexProviderChild } from '../host/structured-agent-session-provider-child'
 import { noteStructuredAgentSessionProviderStarted } from '../startup/structured-agent-session-provider-started'
 import type { StructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-contract'
@@ -91,6 +92,8 @@ export async function publishAttachedChild(
     context.deps.store.getConversation(sessionId)?.provider === 'antigravity'
       ? currentAgyLoginGeneration()
       : current?.agyLoginGeneration
+  const shieldIsolationGeneration =
+    owner === 'acquired' ? currentShieldIsolationGeneration() : current?.shieldIsolationGeneration
   const child =
     owner === 'acquired'
       ? {
@@ -103,7 +106,8 @@ export async function publishAttachedChild(
           ...(startedFor === undefined ? {} : { startedFor }),
           ...(permissionMode === undefined ? {} : { permissionMode }),
           ...(accountHome === undefined ? {} : { accountHome }),
-          ...(agyLoginGeneration === undefined ? {} : { agyLoginGeneration })
+          ...(agyLoginGeneration === undefined ? {} : { agyLoginGeneration }),
+          ...(shieldIsolationGeneration === undefined ? {} : { shieldIsolationGeneration })
         }
       : owner === 'kept' && current
         ? current

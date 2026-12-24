@@ -1,5 +1,5 @@
 import { ipcRenderer } from 'electron'
-import type { ShieldApi } from '../../../shared/security/shield-types'
+import type { ShieldApi, ShieldSnapshot } from '../../../shared/security/shield-types'
 
 export const shieldApi: ShieldApi = {
   getShieldSnapshot: (params) => ipcRenderer.invoke('shield:getSnapshot', params),
@@ -17,5 +17,14 @@ export const shieldApi: ShieldApi = {
   getShieldVmSetupProgress: () => ipcRenderer.invoke('shield:getVmSetupProgress'),
   openShieldVmInstallPage: () => ipcRenderer.invoke('shield:openVmInstallPage'),
   probeShieldHealth: (params) => ipcRenderer.invoke('shield:probeHealth', params),
-  exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport')
+  exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport'),
+  onShieldSnapshotChange: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, snapshot: ShieldSnapshot): void => {
+      listener(snapshot)
+    }
+    ipcRenderer.on('shield:snapshotChanged', handler)
+    return () => {
+      ipcRenderer.removeListener('shield:snapshotChanged', handler)
+    }
+  }
 }

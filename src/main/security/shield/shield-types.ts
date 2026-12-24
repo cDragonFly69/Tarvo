@@ -30,7 +30,7 @@ export type ShieldAccountRoute = {
   config: StructuredProxyConfig
 }
 
-export type ShieldProvider = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'acp'
+export type ShieldProvider = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'grok' | 'acp'
 
 export type ShieldLaunch = {
   vm?: { host: string; name: string; workspace: string; profile: string }

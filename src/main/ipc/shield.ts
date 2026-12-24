@@ -1,4 +1,4 @@
-import { app, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { autoConfigureShieldProxy, launchLocalVmApp } from '../security/shield/shield-auto-detect'
 import {
   getShieldVmSetupProgress,
@@ -12,17 +12,65 @@ import type {
   ShieldAccountBinding,
   ShieldAccountTarget,
   ShieldProxyNode,
-  ShieldSettings
+  ShieldSettings,
+  ShieldSnapshot
 } from '../../shared/security/shield-types'
 import {
   configureShieldSettingsStore,
   getShieldSettingsStore
 } from '../security/shield/shield-settings-store'
+import {
+  bumpShieldIsolationGeneration,
+  currentShieldIsolationGeneration
+} from '../security/shield/shield-isolation-generation'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { releaseIdleChatsOnShieldModeChange } from '../native-chat/agent-session-wire/host/structured-agent-session-shield-switch'
 
 function resolveStore(userDataDir?: string) {
   return (
     getShieldSettingsStore() ?? configureShieldSettingsStore(userDataDir ?? app.getPath('userData'))
   )
+}
+
+function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) {
+      win.webContents.send('shield:snapshotChanged', snapshot)
+    }
+  }
+  return snapshot
+}
+
+/** Shared post-mutation hook: bumps isolation generation, recycles idle sessions when mode
+ *  changes, attaches `environmentSwitch`, and broadcasts the updated snapshot to all windows. */
+async function syncSessionsAndBroadcast(
+  before: ShieldSettings,
+  snapshot: ShieldSnapshot
+): Promise<ShieldSnapshot> {
+  const beforeVm = before.enabled && before.isolationTier === 'vm-isolation'
+  const afterVm = snapshot.settings.enabled && snapshot.settings.isolationTier === 'vm-isolation'
+  const modeChanged =
+    before.enabled !== snapshot.settings.enabled ||
+    before.isolationTier !== snapshot.settings.isolationTier
+  let enriched = snapshot
+  if (modeChanged) {
+    const generation = bumpShieldIsolationGeneration()
+    const switchSummary = await releaseIdleChatsOnShieldModeChange(
+      getStructuredAgentSessionHost(),
+      () => currentShieldIsolationGeneration() === generation
+    )
+    if (beforeVm !== afterVm) {
+      enriched = {
+        ...snapshot,
+        environmentSwitch: {
+          target: afterVm ? 'container' : 'host',
+          recycledCount: switchSummary.recycledCount,
+          deferredCount: switchSummary.deferredCount
+        }
+      }
+    }
+  }
+  return broadcastShieldSnapshot(enriched)
 }
 
 export function registerShieldHandlers(userDataDir?: string): void {
@@ -31,14 +79,24 @@ export function registerShieldHandlers(userDataDir?: string): void {
   ipcMain.handle('shield:bootstrapVm', () => bootstrapShieldVm())
   ipcMain.handle(
     'shield:autoConfigureProxy',
-    (_event, params?: { agent?: string; accountKey?: string }) =>
-      autoConfigureShieldProxy(store, params)
+    async (_event, params?: { agent?: string; accountKey?: string }) => {
+      const before = await store.load()
+      const result = await autoConfigureShieldProxy(store, params)
+      result.snapshot = await syncSessionsAndBroadcast(before, result.snapshot)
+      return result
+    }
   )
   ipcMain.handle('shield:launchVmApp', () => launchLocalVmApp())
   ipcMain.handle(
     'shield:setupVmIsolation',
-    (_event, params?: { agent?: string; accountKey?: string }) =>
-      setupShieldVmIsolation(store, params)
+    async (_event, params?: { agent?: string; accountKey?: string }) => {
+      const before = await store.load()
+      const progress = await setupShieldVmIsolation(store, params)
+      if (progress.snapshot) {
+        progress.snapshot = await syncSessionsAndBroadcast(before, progress.snapshot)
+      }
+      return progress
+    }
   )
   ipcMain.handle('shield:getVmSetupProgress', () => getShieldVmSetupProgress())
   ipcMain.handle('shield:openVmInstallPage', async () => {
@@ -50,17 +108,23 @@ export function registerShieldHandlers(userDataDir?: string): void {
   ipcMain.handle('shield:getSnapshot', (_event, params?: { agent?: string; accountKey?: string }) =>
     store.getSnapshot(params)
   )
-  ipcMain.handle('shield:updateSettings', (_event, patch: Partial<ShieldSettings>) =>
-    store.updateSettings(patch)
+  ipcMain.handle('shield:updateSettings', async (_event, patch: Partial<ShieldSettings>) => {
+    const before = await store.load()
+    const snapshot = await store.updateSettings(patch)
+    return syncSessionsAndBroadcast(before, snapshot)
+  })
+  ipcMain.handle('shield:upsertNode', async (_event, node: ShieldProxyNode) =>
+    broadcastShieldSnapshot(await store.upsertNode(node))
   )
-  ipcMain.handle('shield:upsertNode', (_event, node: ShieldProxyNode) => store.upsertNode(node))
-  ipcMain.handle('shield:deleteNode', (_event, nodeId: string) => store.deleteNode(nodeId))
+  ipcMain.handle('shield:deleteNode', async (_event, nodeId: string) =>
+    broadcastShieldSnapshot(await store.deleteNode(nodeId))
+  )
   ipcMain.handle('shield:testNode', (_event, nodeId: string) => store.testNode(nodeId))
-  ipcMain.handle('shield:bindAccount', (_event, binding: ShieldAccountBinding) =>
-    store.bindAccount(binding)
+  ipcMain.handle('shield:bindAccount', async (_event, binding: ShieldAccountBinding) =>
+    broadcastShieldSnapshot(await store.bindAccount(binding))
   )
-  ipcMain.handle('shield:clearTrustedExit', (_event, target: ShieldAccountTarget) =>
-    store.clearTrustedExit(target)
+  ipcMain.handle('shield:clearTrustedExit', async (_event, target: ShieldAccountTarget) =>
+    broadcastShieldSnapshot(await store.clearTrustedExit(target))
   )
   ipcMain.handle(
     'shield:probeHealth',

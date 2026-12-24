@@ -65,6 +65,15 @@ export function TavroShieldGuide({
 
   const tiers: readonly TierCard[] = [
     {
+      id: 'off',
+      icon: ShieldOff,
+      title: t('components.native-chat.composer.shield.guideOffTitle', '关闭防护'),
+      description: t(
+        'components.native-chat.composer.shield.guideOffDesc',
+        '不开启隔离或观测，按本机默认方式运行。'
+      )
+    },
+    {
       id: 'standard',
       icon: Waves,
       title: t('components.native-chat.composer.shield.guideStandardTitle', '透明观测'),
@@ -219,20 +228,35 @@ export function TavroShieldGuide({
           </p>
         )}
 
-      <Button
-        type="button"
-        variant="outline"
-        size="xs"
-        data-testid="shield-guide-open-network"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={onOpenNetworkPanel}
-        className="h-8 w-full justify-between gap-2 px-2.5 text-2xs"
-      >
-        <span>
-          {t('components.native-chat.composer.shield.guideOpenNetwork', '查看实时网络流量与连接')}
-        </span>
-        <ArrowRight className="size-3.5" aria-hidden />
-      </Button>
+      <div className="flex items-center gap-1.5">
+        {snapshot.settings.tier !== 'off' && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={saving}
+            data-testid="shield-guide-disable-btn"
+            onClick={() => void panel.updateSettings({ tier: 'off' })}
+            className="h-8 shrink-0 px-2.5 text-2xs text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            {t('components.native-chat.composer.shield.guideTurnOffBtn', '关闭防护')}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          data-testid="shield-guide-open-network"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onOpenNetworkPanel}
+          className="h-8 flex-1 justify-between gap-2 px-2.5 text-2xs"
+        >
+          <span className="truncate">
+            {t('components.native-chat.composer.shield.guideOpenNetwork', '查看实时网络流量与连接')}
+          </span>
+          <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+        </Button>
+      </div>
     </div>
   )
 }

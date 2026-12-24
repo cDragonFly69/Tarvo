@@ -1,6 +1,7 @@
-import type { ShieldApi } from '../../../../../../shared/security/shield-types'
+import type { ShieldApi, ShieldSnapshot } from '../../../../../../shared/security/shield-types'
+import { notifyShieldSnapshotSync } from '../../../native-chat/composer/shield/shield-snapshot-sync'
 
-export type IsolationToggleResult = { enabled: boolean; ok: boolean }
+export type IsolationToggleResult = { enabled: boolean; ok: boolean; snapshot?: ShieldSnapshot }
 
 /** Shared window.api.shield, or undefined when the host exposes no shield IPC (plain web). */
 export function readIsolationBridge(): ShieldApi | undefined {
@@ -28,6 +29,9 @@ export function writeIsolationEnabled(
     const stored = saved
       ? saved.isolationTier === 'vm-isolation' && saved.enabled !== false
       : enabled
-    return { enabled: stored, ok: stored === enabled }
+    if (snap) {
+      notifyShieldSnapshotSync(snap)
+    }
+    return { enabled: stored, ok: stored === enabled, ...(snap ? { snapshot: snap } : {}) }
   })
 }

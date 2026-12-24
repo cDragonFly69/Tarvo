@@ -14,7 +14,7 @@ export { detectInstalledVmAppName, detectVmInstallation, type VmInstallationInfo
 export const image = 'tavro-shield:3.5.0'
 // Bump when the image recipe changes (CLI installs, locales) so an old/partial
 // image left on the host is treated as not ready and gets rebuilt by setup.
-export const imageRecipe = 'shield-image-4'
+export const imageRecipe = 'shield-image-5'
 
 export function buildHostEnv(baseEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
   const home = homedir()
@@ -307,7 +307,11 @@ RUN set -eux; \\
   echo "\${AGY_SHA}  /tmp/agy.tgz" | sha512sum -c -; \\
   tar -xzf /tmp/agy.tgz -C /tmp antigravity; \\
   install -m 0755 -o root -g root /tmp/antigravity /usr/local/bin/agy; \\
-  rm -f /tmp/agy.tgz; \\
-  rm -rf /tmp/antigravity; \\
-  agy --version
+  rm -f /tmp/agy.tgz; rm -rf /tmp/antigravity; agy --version
+RUN set -eux; \\
+  case "$(dpkg --print-architecture)" in arm64) GROK_ARCH=arm64;; amd64) GROK_ARCH=x64;; *) exit 1;; esac; \\
+  curl -fsSL --proto '=https' --tlsv1.2 -o /tmp/grok.tgz "https://registry.npmjs.org/@xai-official/grok-linux-\${GROK_ARCH}/-/grok-linux-\${GROK_ARCH}-1.0.70.tgz"; \\
+  tar -xzf /tmp/grok.tgz -C /tmp package/bin/grok.br; \\
+  node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('/usr/local/bin/grok',z.brotliDecompressSync(fs.readFileSync('/tmp/package/bin/grok.br')),{mode:0o755})"; \\
+  rm -rf /tmp/grok.tgz /tmp/package; grok --version
 `

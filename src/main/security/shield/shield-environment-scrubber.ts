@@ -30,6 +30,7 @@ export const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]
   codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'],
   antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],
   dsh: ['DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DSH_HOME'],
+  grok: ['GROK_HOME', 'XAI_API_KEY', 'GROK_API_KEY', 'XAI_BASE_URL', 'GROK_BASE_URL'],
   acp: []
 }
 

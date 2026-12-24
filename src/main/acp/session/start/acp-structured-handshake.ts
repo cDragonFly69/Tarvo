@@ -46,6 +46,8 @@ type AcpHandshakeInput = {
   deps: AcpStructuredSessionAdapterDeps
   generation: string
   launch: AcpStructuredLaunch
+  /** Maps host workspace paths into the agent runtime (e.g. `/workspace/...` under VM isolation). */
+  mapPath?: (hostPath: string) => string
   connection: AcpStructuredConnection
   options: AcpStructuredOptions
   prompts: AcpStructuredPrompts
@@ -66,6 +68,7 @@ export async function initializeAcpStructuredSession(
 ): Promise<StructuredAgentSessionProviderOpenResult> {
   const { acquire, deps, launch, connection, options, prompts, child, onSettled } = input
   const { spec } = launch
+  const mapCwd = input.mapPath ?? ((p: string) => p)
   const sessionId = acquire.identity.sessionId
   const now = deps.now ?? Date.now
   const assertStarting = () => assertAcpStartingSession(child, input.abandoned)
@@ -116,6 +119,13 @@ export async function initializeAcpStructuredSession(
     }
     options.adoptSession(accepted.response, accepted.kind === 'new' ? 'new' : 'loaded')
   }
+  const startOptions = (cwd: string, extraMeta: typeof sessionMeta, sessionIdToLoad?: string) => ({
+    cwd: mapCwd(cwd),
+    mcpServers: launch.mcpServers ?? [],
+    ...(sessionIdToLoad ? { sessionId: sessionIdToLoad } : {}),
+    ...acpSessionStartMeta(spec, meta, extraMeta),
+    ...setup
+  })
   if (resume) {
     const reopenMeta = launch.sessionMetaOnReopen ? sessionMeta : undefined
     const reopenIn = (cwd: string) =>
@@ -125,17 +135,8 @@ export async function initializeAcpStructuredSession(
           input.lanes.clear()
           const attaching = input.lanes.create(resume.sessionId, true)
           liveLane = attaching
-          const opened = await withAcpSessionOpen(launch, cwd, () =>
-            connection.start(
-              {
-                cwd,
-                mcpServers: launch.mcpServers ?? [],
-                sessionId: resume.sessionId,
-                ...acpSessionStartMeta(spec, meta, reopenMeta),
-                ...setup
-              },
-              acceptSession
-            )
+          const opened = await withAcpSessionOpen(launch, launch.cwd, () =>
+            connection.start(startOptions(cwd, reopenMeta, resume.sessionId), acceptSession)
           )
           assertStarting()
           const frames = input.lanes.finishLoad()
@@ -193,15 +194,7 @@ export async function initializeAcpStructuredSession(
     liveLane?.dispose()
     input.lanes.clear()
     started = await withAcpSessionOpen(launch, launch.cwd, () =>
-      connection.start(
-        {
-          cwd: launch.cwd,
-          mcpServers: launch.mcpServers ?? [],
-          ...acpSessionStartMeta(spec, meta, sessionMeta),
-          ...setup
-        },
-        acceptSession
-      )
+      connection.start(startOptions(launch.cwd, sessionMeta), acceptSession)
     )
     assertStarting()
   }

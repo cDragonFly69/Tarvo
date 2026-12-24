@@ -11,6 +11,11 @@ import {
   updateSettingsAndMaybeAutoDetectViaApi,
   upsertShieldNodeViaApi
 } from './shield-panel-api-dispatch'
+import {
+  notifyShieldSnapshotSync,
+  showShieldEnvironmentSwitchToast,
+  useShieldExternalSnapshotSync
+} from './shield-snapshot-sync'
 import { useShieldAutoActions } from './use-shield-auto-actions'
 import { useShieldVmRuntimePolling } from './use-shield-vm-runtime-polling'
 import {
@@ -119,6 +124,8 @@ export function useTavroShieldPanel(
     }
   }, [open, loadSnapshot])
 
+  useShieldExternalSnapshotSync(engine, commitSnapshot)
+
   const probeHealth = useCallback(
     () =>
       runMutation(async () => {
@@ -176,34 +183,25 @@ export function useTavroShieldPanel(
     (patch: Partial<ShieldSettings>) =>
       runMutation(async () => {
         setActionNotice(null)
+        const prevTier = snapshotRef.current.settings.tier
         const shouldAutoDetect =
-          snapshot.settings.tier === 'off' &&
-          patch.tier === 'standard' &&
-          snapshot.nodes.length === 0
+          prevTier === 'off' && patch.tier === 'standard' && snapshot.nodes.length === 0
         const shieldApi = readShieldApi()
-        if (!shieldApi) {
-          commitSnapshot((prev) => applyFallbackSettings(prev, patch))
-          return
-        }
-        const { snapshot: next, notice } = await updateSettingsAndMaybeAutoDetectViaApi(
-          shieldApi,
-          engine,
-          patch,
-          shouldAutoDetect
-        )
+        const { snapshot: next, notice } = shieldApi
+          ? await updateSettingsAndMaybeAutoDetectViaApi(shieldApi, engine, patch, shouldAutoDetect)
+          : { snapshot: applyFallbackSettings(snapshotRef.current, patch), notice: undefined }
         commitSnapshot(next)
+        notifyShieldSnapshotSync(next)
+        showShieldEnvironmentSwitchToast({
+          prevTier,
+          nextTier: next.settings.tier,
+          environmentSwitch: next.environmentSwitch
+        })
         if (notice && mountedRef.current) {
           setActionNotice(notice)
         }
       }),
-    [
-      commitSnapshot,
-      engine,
-      runMutation,
-      setActionNotice,
-      snapshot.nodes.length,
-      snapshot.settings.tier
-    ]
+    [commitSnapshot, engine, runMutation, setActionNotice, snapshot.nodes.length]
   )
 
   const upsertNode = useCallback(

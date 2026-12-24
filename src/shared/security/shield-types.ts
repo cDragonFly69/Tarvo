@@ -73,11 +73,18 @@ export type ShieldAccountTarget = {
   accountKey: string
 }
 
+export type ShieldEnvironmentSwitchSummary = {
+  target: 'host' | 'container'
+  recycledCount: number
+  deferredCount: number
+}
+
 export type ShieldSnapshot = {
   settings: ShieldSettings
   health: ShieldHealthSnapshot | null
   vmIsolationNotice?: string
   profileRoot?: string
+  environmentSwitch?: ShieldEnvironmentSwitchSummary
 }
 
 export type ShieldNodeTestResult = {
@@ -179,6 +186,7 @@ export type ShieldApi = {
     forceRefresh?: boolean
   }) => Promise<ShieldHealthSnapshot>
   exportRedactedShieldReport: () => Promise<ShieldRedactedReport>
+  onShieldSnapshotChange?: (listener: (snapshot: ShieldSnapshot) => void) => () => void
 }
 
 export const SHIELD_HEALTH_STALE_AFTER_MS = 30 * 60 * 1000

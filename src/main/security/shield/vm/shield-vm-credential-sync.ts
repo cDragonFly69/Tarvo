@@ -18,6 +18,9 @@ const AGY_SETTINGS = 'settings.json'
 const CLAUDE_CREDENTIALS = '.credentials.json'
 const CLAUDE_CONFIG = '.claude.json'
 const CODEX_AUTH = 'auth.json'
+const GROK_AUTH = 'auth.json'
+const GROK_CONFIG = 'config.json'
+const GROK_SETTINGS = 'settings.json'
 const MAX_CREDENTIAL_BYTES = 1024 * 1024
 const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0
 const O_NONBLOCK = constants.O_NONBLOCK ?? 0
@@ -215,9 +218,10 @@ export async function syncShieldVmCredentials(
   const root = profileDir
   switch (agent) {
     case 'antigravity': {
-      // agy reads its own login from ~/.gemini/antigravity-cli and its settings.json (model
-      // choice) from the same folder; GEMINI_HOME is not honoured by agy.
-      const sourceCli = join(home, '.gemini', 'antigravity-cli')
+      // agy reads its own login from ~/.gemini/antigravity-cli (or a Tavro-managed GEMINI_HOME
+      // passed via sourceHome) and its settings.json from the same folder.
+      const sourceGemini = options.sourceHome || join(home, '.gemini')
+      const sourceCli = join(sourceGemini, 'antigravity-cli')
       const targetGemini = join(root, '.gemini')
       await copyIfPresent(
         root,
@@ -245,7 +249,7 @@ export async function syncShieldVmCredentials(
       )
       await copyIfPresent(
         root,
-        join(home, '.gemini', 'settings.json'),
+        join(sourceGemini, 'settings.json'),
         join(targetGemini, 'settings.json'),
         result
       )
@@ -270,6 +274,14 @@ export async function syncShieldVmCredentials(
       // (e.g. service_tier = "default") that Codex CLI rejects, a broken launch.
       const source = options.sourceHome || join(home, '.codex')
       await copyIfPresent(root, join(source, CODEX_AUTH), join(root, CODEX_AUTH), result)
+      break
+    }
+    case 'grok': {
+      const source = options.sourceHome || join(home, '.grok')
+      await copyIfPresent(root, join(source, GROK_AUTH), join(root, GROK_AUTH), result)
+      await copyIfPresent(root, join(source, GROK_AUTH), join(root, '.grok', GROK_AUTH), result)
+      await copyIfPresent(root, join(source, GROK_CONFIG), join(root, GROK_CONFIG), result)
+      await copyIfPresent(root, join(source, GROK_SETTINGS), join(root, GROK_SETTINGS), result)
       break
     }
     default:
