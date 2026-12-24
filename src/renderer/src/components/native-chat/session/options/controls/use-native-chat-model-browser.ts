@@ -122,7 +122,9 @@ export function useNativeChatModelBrowser(
     selectedClient === 'antigravity' &&
     agyCcsProviders.some((entry) => entry.id === selectedProviderId)
   const catalogApp: CcSwitchApp | undefined =
-    selectedClient === 'dsh' || (selectedClient === 'antigravity' && !routedAntigravity)
+    selectedClient === 'dsh' ||
+    selectedClient === 'grok' ||
+    (selectedClient === 'antigravity' && !routedAntigravity)
       ? undefined
       : selectedClient
   const catalog = useOfficialModelCatalog(
@@ -200,12 +202,12 @@ export function useNativeChatModelBrowser(
       setBrowse({ ...target, brand: 'google' })
       return false
     }
-    if (target.app === 'dsh') {
-      if (currentClient === 'dsh') {
+    if (target.app === 'dsh' || target.app === 'grok') {
+      if (currentClient === target.app) {
         setBrowse(null)
         return true
       }
-      setBrowse({ ...target, brand: 'deepseek' })
+      setBrowse({ ...target, brand: target.app === 'grok' ? 'xai' : 'deepseek' })
       return false
     }
     if (target.app === currentClient && !target.providerId && control.selection?.canChange) {
@@ -253,7 +255,7 @@ export function useNativeChatModelBrowser(
     const baseProviders =
       selectedClient === 'antigravity'
         ? mergedAntigravityProviders
-        : selectedClient === 'dsh'
+        : selectedClient === 'dsh' || selectedClient === 'grok'
           ? []
           : selectedClient === 'codex' && needsCodexCatalog
             ? codexCatalog.providers

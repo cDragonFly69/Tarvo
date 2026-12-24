@@ -596,8 +596,10 @@
     "quotaApiBadge": "API 直连",
     "quotaNoWindowCap": "无窗口限额",
     "quotaApiTooltip": "使用 API 密钥直连，不受订阅窗口额度限制。",
+    "grok": "Grok",
     "brandShort": {
       "all": "全部",
+      "xai": "Grok",
       "other": "其他"
     },
     "capability": {

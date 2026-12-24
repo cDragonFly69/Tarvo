@@ -8,6 +8,7 @@ const imageAndReasoning = new Set([
   'gpt-5.5',
   'claude-opus-5',
   'claude-sonnet-5',
+  'grok-4.7',
   'grok-4.6',
   'grok-4.20',
   'grok-4.5',
@@ -58,7 +59,7 @@ export function NativeChatModelCapabilities({
 }) {
   const t = useTranslate()
   const both = imageAndReasoning.has(model)
-  const reasoning = both || hasEffort
+  const reasoning = both || hasEffort || model.startsWith('grok-')
   const fast = listedFastMode ?? fastModels.has(model)
   const image = both || imageOnly.has(model)
   return (

@@ -22,7 +22,9 @@ function categoryFullLabel(item: ProviderSourceCategoryItem, t: Translate): stri
           ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
           : item.clientApp === 'dsh'
             ? 'DeepSeek Harness'
-            : t('modelRoute.codexClient', 'Codex')
+            : item.clientApp === 'grok'
+              ? 'Grok'
+              : t('modelRoute.codexClient', 'Codex')
     case 'ccs-brand':
       return item.brand ? modelBrandName(item.brand, t) : ''
     case 'ccs-other':

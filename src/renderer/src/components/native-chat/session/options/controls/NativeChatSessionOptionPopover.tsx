@@ -1,45 +1,34 @@
 import { useEffect, useState } from 'react'
-import { Popover, PopoverContent } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { useNativeChatModelBrowser } from './use-native-chat-model-browser'
 import { useNativeChatModelSourceControls } from './use-native-chat-model-source-controls'
 import type {
   CcSwitchApp,
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
-import {
-  sessionOptionDispatchUnconfirmed,
-  type SessionOptionDescriptor,
-  type SessionOptionValue
+import type {
+  SessionOptionDescriptor,
+  SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import {
-  nativeChatSessionOptionActionLabel,
-  nativeChatSessionOptionDisabledReason
-} from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+import { nativeChatSessionOptionDisabledReason } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
 import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
-import { NativeChatModelIcon } from './NativeChatModelIcon'
-import { agentModelBrand } from './native-chat-model-brand'
 import { NativeChatModelPopoverFooter } from './NativeChatReasoningCard'
+import { NativeChatSessionOptionPopoverFrame } from './NativeChatSessionOptionPopoverFrame'
 import { NativeChatOptionProviderControl } from './NativeChatProviderField'
 import type { NativeChatSessionOptionPopoverProps } from './native-chat-session-option-popover-props'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
-import { NativeChatSessionOptionActionContent } from './NativeChatSessionOptionActionContent'
-import {
-  NativeChatPickerTrigger,
-  focusNativeChatPicker,
-  nativeChatPickerAccessibleName,
-  preventModelSearchEscape
-} from './NativeChatPickerTrigger'
+import { nativeChatPickerAccessibleName } from './NativeChatPickerTrigger'
 import { buildNativeChatModelRoute } from './native-chat-route-model-choices'
 import {
   selectNativeChatModelOption,
   setNativeChatSessionOption
 } from './native-chat-session-option-set'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
-import { resolveSessionProviderDisplay } from './provider-auth-mode'
+import { modelBrowseEfforts } from './grok-switcher-catalog'
+import { useGrokBrowseEffort } from './use-grok-browse-effort'
+import { browsedSourceLabel, resolveSessionProviderDisplay } from './provider-auth-mode'
 export function NativeChatSessionOptionPopover(
   props: NativeChatSessionOptionPopoverProps
 ): React.JSX.Element {
@@ -47,7 +36,6 @@ export function NativeChatSessionOptionPopover(
   const { model, options, pendingIds, ccSwitch } = props
   const [view, setView] = useState<'models' | null>(null)
   const [sourcesOpen, setSourcesOpen] = useState(false)
-  const [pendingEffort, setPendingEffort] = useState<string>('medium')
   const route = ccSwitch.selection?.route
   const eff = ccSwitch.selection?.effectiveRoute
   const nativeValue = model.kind.type === 'select' ? model.kind.currentValue : undefined
@@ -59,7 +47,8 @@ export function NativeChatSessionOptionPopover(
   const setSourceBrowse = browser.setBrowse
   const { selectedClient, browsingCurrent, antigravityCatalog } = browser
   const currentClientApp = ccSwitch.currentClientApp ?? ccSwitch.app
-  const isDirectClient = currentClientApp === 'antigravity' || currentClientApp === 'dsh'
+  const isDirectClient =
+    currentClientApp === 'antigravity' || currentClientApp === 'dsh' || currentClientApp === 'grok'
   const canBrowseSources = ccSwitch.available || isDirectClient
   const { currentProviderId, provider, providerLabel, apiProvider } = resolveSessionProviderDisplay(
     {
@@ -121,8 +110,14 @@ export function NativeChatSessionOptionPopover(
   const browsedProvider = sourceBrowse
     ? browser.providers.find((entry) => entry.id === sourceBrowse.providerId)
     : provider
-  const sourceLabel =
-    browsedProvider?.name ?? providerLabel ?? t('modelRoute.nativeSource', 'Client configuration')
+  const sourceLabel = browsedSourceLabel({
+    sourceBrowse,
+    browsedProviderName: browsedProvider?.name,
+    selectedClient,
+    providerLabel,
+    fallback: t('modelRoute.nativeSource', 'Client configuration')
+  })
+  const grokEffort = useGrokBrowseEffort({ currentClientApp, effortValue })
   const sourceName = nativeChatPickerAccessibleName(
     t('modelRoute.sources', 'API providers and subscriptions'),
     sourceLabel,
@@ -240,14 +235,16 @@ export function NativeChatSessionOptionPopover(
       editingCurrentSource={editingCurrentSource}
       effort={effort}
       speed={speed}
-      pendingEffort={pendingEffort}
-      browsedEfforts={
-        selectedClient === 'antigravity'
-          ? antigravityCatalog.modelCatalog.models
-              .find((m) => m.id === currentModel)
-              ?.efforts.map((c) => c.value)
-          : undefined
+      pendingEffort={
+        selectedClient === 'grok'
+          ? grokEffort.launchEffort(currentModel ?? 'grok-4.7')
+          : grokEffort.pendingEffort
       }
+      browsedEfforts={modelBrowseEfforts(
+        selectedClient,
+        currentModel,
+        antigravityCatalog.modelCatalog.models
+      )}
       modelList={modelList}
       shownOptions={shownOptions}
       pendingIds={pendingIds}
@@ -260,7 +257,7 @@ export function NativeChatSessionOptionPopover(
       onRefreshCatalog={
         modelEffort.catalog.error && modelEffort.message ? modelEffort.catalog.refresh : undefined
       }
-      onPendingEffort={setPendingEffort}
+      onPendingEffort={grokEffort.choosePendingEffort}
       onSet={set}
       onAction={act}
     />
@@ -268,7 +265,14 @@ export function NativeChatSessionOptionPopover(
   const handleStartChat =
     canBrowseSources && selectedClient
       ? async (value: string, supplier?: CcSwitchProvider) => {
-          await browser.startSelectedChat(value, supplier, routeFor, pendingEffort)
+          await browser.startSelectedChat(
+            value,
+            supplier,
+            routeFor,
+            selectedClient === 'grok'
+              ? grokEffort.launchEffort(value)
+              : (grokEffort.chosenPendingEffort ?? grokEffort.pendingEffort)
+          )
           close()
         }
       : undefined
@@ -284,6 +288,7 @@ export function NativeChatSessionOptionPopover(
       ccSwitch,
       routeFor,
       effort: effortValue,
+      pendingEffort: grokEffort.chosenPendingEffort,
       onPickModel: props.onPickModel,
       notePick: modelFocus.notePick
     })
@@ -329,72 +334,29 @@ export function NativeChatSessionOptionPopover(
     />
   )
   return (
-    <Popover open={view === 'models'} onOpenChange={(next) => onOpenChange(next && canOpenModel)}>
-      <NativeChatPickerTrigger
-        icon={
-          <NativeChatModelIcon
-            model={currentModel}
-            label={modelLabel}
-            fallbackBrand={agentModelBrand(props.agent ?? currentClientApp)}
-            size={18}
-          />
-        }
-        label={modelLabel}
-        model={trigger}
-        tooltipLabel={modelName}
-        accessibleName={modelName}
-        disabled={!canOpenModel}
-        disabledReason={modelReason}
-        dispatched={
-          sessionOptionDispatchUnconfirmed(model) ||
-          shownOptions.some(sessionOptionDispatchUnconfirmed)
-        }
-        triggerRef={modelFocus.triggerRef}
-        onOpen={() => onOpenChange(true)}
-      />
-      <PopoverContent
-        tone="model-picker"
-        align="center"
-        side="bottom"
-        sideOffset={10}
-        collisionPadding={8}
-        className={cn(
-          'flex max-h-(--radix-popover-content-available-height) w-[min(32rem,calc(100vw-1.5rem))] max-w-(--radix-popover-content-available-width) flex-col overflow-hidden',
-          modelList && 'h-[28rem]'
-        )}
-        onEscapeKeyDown={preventModelSearchEscape}
-        onOpenAutoFocus={(event) => {
-          void (sourcesOpen
-            ? event.preventDefault()
-            : focusNativeChatPicker(event, requestedOptionId))
-          setRequestedOptionId(null)
-        }}
-        onInteractOutside={(event) => {
-          if (
-            sourcesOpen ||
-            (event.target instanceof Element && event.target.closest('[data-source-picker]'))
-          ) {
-            event.preventDefault()
-            return
-          }
-          modelFocus.onInteractOutside(event)
-        }}
-        onCloseAutoFocus={modelFocus.onCloseAutoFocus}
-      >
-        {modelList ? (
-          modelPicker
-        ) : (
-          <NativeChatSessionOptionActionContent
-            model={model}
-            modelReason={modelReason}
-            busy={pendingIds.has(model.id)}
-            actionLabel={nativeChatSessionOptionActionLabel(model, say)}
-            onAction={() => act(model)}
-          >
-            {reasoningCard}
-          </NativeChatSessionOptionActionContent>
-        )}
-      </PopoverContent>
-    </Popover>
+    <NativeChatSessionOptionPopoverFrame
+      open={view === 'models'}
+      canOpen={canOpenModel}
+      onOpenChange={onOpenChange}
+      currentModel={currentModel}
+      modelLabel={modelLabel}
+      agent={props.agent ?? currentClientApp}
+      trigger={trigger}
+      modelName={modelName}
+      modelReason={modelReason}
+      model={model}
+      shownOptions={shownOptions}
+      triggerRef={modelFocus.triggerRef}
+      onInteractOutside={modelFocus.onInteractOutside}
+      onCloseAutoFocus={modelFocus.onCloseAutoFocus}
+      sourcesOpen={sourcesOpen}
+      requestedOptionId={requestedOptionId}
+      clearRequestedOption={() => setRequestedOptionId(null)}
+      modelList={modelList}
+      modelPicker={modelPicker}
+      reasoningCard={reasoningCard}
+      pendingModel={pendingIds.has(model.id)}
+      onAction={() => act(model)}
+    />
   )
 }

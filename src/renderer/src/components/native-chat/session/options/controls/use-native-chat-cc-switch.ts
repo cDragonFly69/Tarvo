@@ -27,7 +27,7 @@ import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
   const currentClientApp: ModelRouteClientApp | undefined =
-    app ?? (sessionId && agent === 'dsh' ? agent : undefined)
+    app ?? (sessionId && (agent === 'dsh' || agent === 'grok') ? agent : undefined)
   const api = sessionId && app ? window.api?.ccSwitch : undefined
   const catalog = useCcSwitchProviders(app)
   const [selection, setSelection] = useState<CcSwitchSelection | null>(null)
@@ -254,7 +254,9 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     available: Boolean(
       api ||
       (sessionId &&
-        (currentClientApp === 'antigravity' || currentClientApp === 'dsh') &&
+        (currentClientApp === 'antigravity' ||
+          currentClientApp === 'dsh' ||
+          currentClientApp === 'grok') &&
         window.api?.ccSwitch)
     ),
     providers: api ? catalog.providers : [],

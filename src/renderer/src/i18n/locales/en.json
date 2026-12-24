@@ -597,8 +597,10 @@
     "quotaApiBadge": "API key",
     "quotaNoWindowCap": "No window cap",
     "quotaApiTooltip": "Direct API key route — no subscription window cap.",
+    "grok": "Grok",
     "brandShort": {
       "all": "All",
+      "xai": "Grok",
       "other": "Other"
     },
     "capability": {

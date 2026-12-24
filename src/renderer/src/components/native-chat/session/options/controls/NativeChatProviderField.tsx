@@ -288,11 +288,11 @@ export function NativeChatOptionProviderControl(props: {
     t
   })
   const refreshOnOpen = useEffectEvent(() => {
-    const active = effectiveApp === 'dsh' ? null : rateLimits[effectiveApp]
-    if (
-      effectiveApp !== 'dsh' &&
-      (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS)
-    ) {
+    if (effectiveApp === 'dsh') {
+      return
+    }
+    const active = effectiveApp === 'grok' ? rateLimits.grok : rateLimits[effectiveApp]
+    if (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS) {
       void refreshRateLimits()
     }
   })
@@ -304,13 +304,17 @@ export function NativeChatOptionProviderControl(props: {
       ? 'gemini-4-neon'
       : props.selectedClient === 'dsh'
         ? 'deepseek-chat'
-        : props.currentModel
+        : props.selectedClient === 'grok'
+          ? 'grok-4.7'
+          : props.currentModel
   const iconLabel =
     props.selectedClient === 'antigravity'
       ? 'Gemini'
       : props.selectedClient === 'dsh'
         ? 'DeepSeek'
-        : props.modelLabel
+        : props.selectedClient === 'grok'
+          ? 'Grok'
+          : props.modelLabel
   return (
     <NativeChatProviderField
       icon={<NativeChatModelIcon model={iconModel} label={iconLabel} size={14} />}

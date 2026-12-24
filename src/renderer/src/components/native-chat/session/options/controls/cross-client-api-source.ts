@@ -74,7 +74,7 @@ function providersForApp(
   if (app === 'antigravity') {
     return catalogs.antigravityProviders
   }
-  if (app === 'dsh') {
+  if (app === 'dsh' || app === 'grok') {
     return []
   }
   if (app === catalogs.currentClient || app === catalogs.controlApp) {

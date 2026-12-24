@@ -35,6 +35,29 @@ export function resolveModelChoices(input: {
   return [...input.officialChoices]
 }
 
+export function antigravityRouteChoices(input: {
+  provider: CcSwitchProvider | undefined
+  antigravityModels:
+    | { models: readonly { id: string; label: string; description?: string }[] }
+    | undefined
+  app: string | undefined
+  choices: readonly SessionOptionSelectChoice[]
+}): SessionOptionSelectChoice[] {
+  if (input.provider?.subscription && !input.provider.current) {
+    return input.provider.models.map((entry) => ({ value: entry.id, label: entry.label }))
+  }
+  if (!input.antigravityModels && input.app === 'antigravity') {
+    return [...input.choices]
+  }
+  return (
+    input.antigravityModels?.models.map((entry) => ({
+      value: entry.id,
+      label: entry.label,
+      description: entry.description
+    })) ?? []
+  )
+}
+
 /** provider 自带模型时，官方目录的 loading/error 不该影响这个面板。 */
 export function providerSuppliesOwnModels(provider: CcSwitchProvider | undefined): boolean {
   return (provider?.models?.length ?? 0) > 0

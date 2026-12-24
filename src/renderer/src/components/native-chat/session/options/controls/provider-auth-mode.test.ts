@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  browsedSourceLabel,
   isProviderAccountAuth,
   isProviderApiAuth,
   resolveSessionProviderDisplay,
@@ -138,5 +139,40 @@ describe('provider-auth-mode', () => {
         nativeAccountKind: 'api-key'
       })
     ).toBe(api.id)
+  })
+
+  it('names a direct Grok or DeepSeek browse instead of the open chat provider', () => {
+    expect(
+      browsedSourceLabel({
+        sourceBrowse: { app: 'grok' },
+        selectedClient: 'grok',
+        providerLabel: 'ChatGPT',
+        fallback: 'Client configuration'
+      })
+    ).toBe('Grok')
+    expect(
+      browsedSourceLabel({
+        sourceBrowse: { app: 'dsh' },
+        selectedClient: 'dsh',
+        providerLabel: 'ChatGPT',
+        fallback: 'Client configuration'
+      })
+    ).toBe('DeepSeek Harness')
+    expect(
+      browsedSourceLabel({
+        sourceBrowse: null,
+        providerLabel: 'ChatGPT',
+        fallback: 'Client configuration'
+      })
+    ).toBe('ChatGPT')
+    expect(
+      browsedSourceLabel({
+        sourceBrowse: { app: 'grok' },
+        browsedProviderName: 'xAI API',
+        selectedClient: 'grok',
+        providerLabel: 'ChatGPT',
+        fallback: 'Client configuration'
+      })
+    ).toBe('xAI API')
   })
 })
