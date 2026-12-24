@@ -2,7 +2,9 @@ import { ArrowRight, Check, Mountain, ShieldCheck, ShieldOff, Waves, X } from 'l
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { ShieldVmSetupCallout } from './ShieldVmSetupCallout'
 import type { ShieldChipTone, ShieldTier } from './shield-panel-types'
+import { shouldAutoStartVmSetup } from './shield-vm-setup-card-model'
 import type { UseTavroShieldPanelResult } from './use-tavro-shield-panel'
 
 type TavroShieldGuideProps = {
@@ -56,7 +58,7 @@ export function TavroShieldGuide({
   onClose
 }: TavroShieldGuideProps): React.JSX.Element {
   const t = useTranslate()
-  const { snapshot, chipTone, saving, vmSetupProgress } = panel
+  const { snapshot, chipTone, saving, launchingVm, vmSetupProgress, actionNotice } = panel
   const summary = statusSummary(chipTone, snapshot.settings.tier, t)
   const exit = snapshot.exit
   const exitSummary = exit
@@ -165,9 +167,17 @@ export function TavroShieldGuide({
               disabled={saving}
               data-testid={`shield-guide-mode-${tier.id}`}
               onClick={() => {
-                if (!active) {
-                  void panel.updateSettings({ tier: tier.id })
+                if (active) {
+                  return
                 }
+                const autoStart =
+                  tier.id === 'container' &&
+                  shouldAutoStartVmSetup(snapshot.vmRuntime, vmSetupProgress)
+                void panel.updateSettings({ tier: tier.id }).then(() => {
+                  if (autoStart && !panel.vmSetupProgress?.active) {
+                    void panel.setupVmIsolation()
+                  }
+                })
               }}
               className={cn(
                 'flex cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors disabled:opacity-60',
@@ -204,17 +214,17 @@ export function TavroShieldGuide({
       </div>
 
       {snapshot.settings.tier === 'container' && !snapshot.vmRuntime?.available && (
-        <p
-          data-testid="shield-guide-vm-hint"
-          className="rounded-md bg-status-warning-background px-2.5 py-1.5 text-2xs text-status-warning-text"
-        >
-          {vmSetupProgress?.active
-            ? `${vmSetupProgress.stepIndex}/${vmSetupProgress.totalSteps} ${vmSetupProgress.message}`
-            : t(
-                'components.native-chat.composer.shield.guideVmSetupHint',
-                '隔离环境还没准备好，点开下方查看并完成一键配置。'
-              )}
-        </p>
+        <ShieldVmSetupCallout
+          runtime={snapshot.vmRuntime}
+          progress={vmSetupProgress}
+          actionNotice={actionNotice}
+          disabled={saving || launchingVm}
+          onSetup={() => void panel.setupVmIsolation()}
+          onLaunch={() => void panel.launchVmApp()}
+          onDownload={() => void panel.openOrbStackDownload()}
+          onRedetect={() => void panel.probeHealth()}
+          testId="shield-guide-vm"
+        />
       )}
 
       {snapshot.settings.tier === 'container' &&

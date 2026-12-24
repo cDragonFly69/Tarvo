@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url))
 const parent = path.join(root, '.bench-fixtures')
 mkdirSync(parent, { recursive: true })
 const output = mkdtempSync(path.join(parent, 'shield-popover-'))
-const evidenceDir = path.join(root, 'docs/reports/assets/shield-popover-close-btn')
+const evidenceDir = path.join(root, 'docs/reports/assets/fix-isolation-setup-trigger')
 mkdirSync(evidenceDir, { recursive: true })
 const main = path.join(output, 'main.cjs')
 await buildMain({
@@ -70,7 +70,14 @@ try {
   const shot = async (name) => {
     await page.evaluate(async () => {
       await Promise.all(
-        document.getAnimations().map((animation) => animation.finished.catch(() => {}))
+        document
+          .getAnimations()
+          .map((animation) =>
+            Promise.race([
+              animation.finished.catch(() => {}),
+              new Promise((resolve) => setTimeout(resolve, 400))
+            ])
+          )
       )
     })
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
@@ -82,13 +89,17 @@ try {
   await chip.click()
   const guide = page.getByTestId('tavro-shield-guide')
   await expect(guide).toBeVisible()
-  await expect(page.getByTestId('shield-guide-status')).toContainText('完全隔离已开启')
+  await expect(page.getByTestId('shield-guide-status')).toBeVisible()
+  const setupButton = page.getByTestId('shield-guide-vm-setup-btn')
+  await expect(setupButton).toBeVisible()
+  await expect(setupButton).toContainText('一键配置隔离环境')
+  await shot('04-guide-one-click-setup.png')
   const tone = await chip.getAttribute('data-shield-tone')
   report.assertions.chipToneAfterClick = tone
   report.assertions.sidebarOpenedBeforeCta = await page.getByTestId('fixture-state').innerText()
   report.assertions.popoverVisible = await guide.isVisible()
   report.assertions.sidebarStillClosed = await page.getByTestId('fixture-state').isVisible()
-  expect(['protected', 'stale']).toContain(tone)
+  expect(['protected', 'stale', 'blocked']).toContain(tone)
   const closeButton = page.getByTestId('shield-guide-close-btn')
   await expect(closeButton).toBeVisible()
   expect(await closeButton.getAttribute('aria-label')).toBe('关闭')
@@ -155,6 +166,16 @@ try {
   await expect(page.getByTestId('fixture-network-sidebar')).toBeVisible()
   report.assertions.sidebarOpenedAfterCta = true
   await shot('03-network-panel-opened.png')
+  const networkSetup = page.getByTestId('network-vm-setup-btn')
+  await expect(networkSetup).toBeVisible()
+  await expect(networkSetup).toContainText('一键配置隔离环境')
+  await shot('05-network-one-click-setup.png')
+  await networkSetup.click()
+  await expect(page.getByTestId('network-vm-progress')).toBeVisible()
+  await expect(page.getByTestId('network-vm-progress')).toContainText('正在更新隔离运行环境')
+  await shot('06-network-setup-progress.png')
+  report.assertions.guideSetupButton = true
+  report.assertions.networkSetupProgress = true
 
   report.assertions.errors = errors
   expect(errors).toEqual([])

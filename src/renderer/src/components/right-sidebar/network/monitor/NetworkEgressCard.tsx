@@ -1,5 +1,5 @@
 import { ChevronDown, RefreshCw, Shield } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { NetworkMonitorSnapshot } from '../../../../../../shared/security/network-monitor-types'
 import { cn } from '@/lib/class-names'
 
@@ -9,6 +9,7 @@ export function NetworkEgressCard({
   isolationEnabled,
   isolationBusy,
   isolationError,
+  isolationSetup,
   onRefresh,
   onToggleIsolation
 }: {
@@ -17,6 +18,7 @@ export function NetworkEgressCard({
   isolationEnabled: boolean
   isolationBusy?: boolean
   isolationError?: string | null
+  isolationSetup?: ReactNode
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
 }): React.JSX.Element {
@@ -120,6 +122,7 @@ export function NetworkEgressCard({
             )}
           </div>
         )}
+        {isolationSetup}
       </div>
     </header>
   )

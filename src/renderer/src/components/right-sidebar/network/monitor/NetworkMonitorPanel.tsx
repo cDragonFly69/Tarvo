@@ -15,9 +15,11 @@ import {
   readIsolationEnabled,
   writeIsolationEnabled
 } from './NetworkIsolationBridge'
+import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkEgressCard } from './NetworkEgressCard'
 import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
+import { useNetworkVmSetup } from './use-network-vm-setup'
 
 const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
   proxyClientName: '系统直连',
@@ -45,6 +47,8 @@ export function NetworkMonitorPanel({
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
+  const vmSetup = useNetworkVmSetup(isolationEnabled)
+  const { prepareAfterEnable } = vmSetup
   const monitorRef = useRef(resolveMonitorBridge())
   // Bumped by every user toggle so a slow initial read can never roll back the click.
   const isolationGeneration = useRef(0)
@@ -159,34 +163,40 @@ export function NetworkMonitorPanel({
       .finally(() => setRefreshing(false))
   }, [api, applySnapshot])
 
-  const handleToggleIsolation = useCallback((enabled: boolean) => {
-    const isolation = readIsolationBridge()
-    if (!isolation) {
-      return
-    }
-    isolationGeneration.current += 1
-    setIsolationBusy(true)
-    setIsolationError(null)
-    // Flip the switch immediately; the store's saved value settles it when the write answers.
-    setIsolationEnabled(enabled)
-    void writeIsolationEnabled(isolation, enabled)
-      .then((result) => {
-        setIsolationEnabled(result.enabled)
-        setIsolationError(result.ok ? null : '设置没有保存成功，请重试')
-        if (result.ok) {
-          showShieldEnvironmentSwitchToast({
-            prevTier: enabled ? 'off' : 'container',
-            nextTier: result.enabled ? 'container' : 'off',
-            environmentSwitch: result.snapshot?.environmentSwitch
-          })
-        }
-      })
-      .catch(() => {
-        setIsolationEnabled(!enabled)
-        setIsolationError('设置没有保存成功，请重试')
-      })
-      .finally(() => setIsolationBusy(false))
-  }, [])
+  const handleToggleIsolation = useCallback(
+    (enabled: boolean) => {
+      const isolation = readIsolationBridge()
+      if (!isolation) {
+        return
+      }
+      isolationGeneration.current += 1
+      setIsolationBusy(true)
+      setIsolationError(null)
+      // Flip the switch immediately; the store's saved value settles it when the write answers.
+      setIsolationEnabled(enabled)
+      void writeIsolationEnabled(isolation, enabled)
+        .then((result) => {
+          setIsolationEnabled(result.enabled)
+          setIsolationError(result.ok ? null : '设置没有保存成功，请重试')
+          if (result.ok) {
+            showShieldEnvironmentSwitchToast({
+              prevTier: enabled ? 'off' : 'container',
+              nextTier: result.enabled ? 'container' : 'off',
+              environmentSwitch: result.snapshot?.environmentSwitch
+            })
+            if (result.enabled) {
+              void prepareAfterEnable()
+            }
+          }
+        })
+        .catch(() => {
+          setIsolationEnabled(!enabled)
+          setIsolationError('设置没有保存成功，请重试')
+        })
+        .finally(() => setIsolationBusy(false))
+    },
+    [prepareAfterEnable]
+  )
 
   // Derived here, not inside a store selector: filtering allocates a new array.
   const activeAgents = useMemo(
@@ -202,6 +212,20 @@ export function NetworkMonitorPanel({
         isolationEnabled={isolationEnabled}
         isolationBusy={isolationBusy}
         isolationError={isolationError}
+        isolationSetup={
+          vmSetup.showCallout ? (
+            <ShieldVmSetupCallout
+              runtime={vmSetup.runtime}
+              progress={vmSetup.progress}
+              actionNotice={vmSetup.actionNotice}
+              onSetup={() => void vmSetup.setup()}
+              onLaunch={() => void vmSetup.launch()}
+              onDownload={() => void vmSetup.download()}
+              onRedetect={() => void vmSetup.redetect()}
+              testId="network-vm"
+            />
+          ) : null
+        }
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
       />
