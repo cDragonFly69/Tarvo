@@ -1,0 +1,51 @@
+{
+  "scope": "Built Electron app · floating workspace sidebar toggle and provider list",
+  "assertions": {
+    "workspace": {
+      "ok": true,
+      "id": "3b53b076-f2be-4afa-aea4-f25d793a1d6b",
+      "activeWorktreeId": "folder:3b53b076-f2be-4afa-aea4-f25d793a1d6b",
+      "activeView": "terminal",
+      "rightSidebarOpen": false
+    },
+    "closedButton": {
+      "ok": true,
+      "inWorkspaceShell": true,
+      "inTitlebar": false,
+      "pointerEvents": "auto",
+      "width": 36,
+      "height": 36,
+      "top": 6,
+      "right": 1432,
+      "bottom": 42,
+      "left": 1396,
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "hitIsButton": true,
+      "hitTag": "BUTTON"
+    },
+    "opened": {
+      "rightSidebarOpen": true,
+      "widths": 256
+    },
+    "providers": {
+      "openedOthers": "其他提供商（8）",
+      "selectedGrok": true,
+      "otherLabel": "其他提供商（7）",
+      "listedBelow": [
+        "claude",
+        "codex",
+        "grok",
+        "antigravity",
+        "opencode",
+        "devin",
+        "opencode-go",
+        "minimax",
+        "cursor",
+        "zcode"
+      ]
+    }
+  },
+  "pageErrors": [],
+  "ok": true
+}

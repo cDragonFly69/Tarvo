@@ -1757,3 +1757,33 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `×` 按钮须保持 `size-7` 以上热区（≥28×28）与 `aria-label`/`title`；不要再把按钮缩到图标本身大小。
   - 浮层标题栏不要放回让宽度撑出视口的布局，内容宽度固定时务必带 `max-w-[calc(100vw-2rem)]`。
   - `TavroShieldPopover.tsx` 已接近 max-lines 预算，继续加内容前先拆子组件（头部已拆到 `TavroShieldPopoverHeader.tsx`）。
+
+## 三十九、1.4.224 重启后提供商不显示、顶栏右侧边栏按钮点不了（BUG-086 / BUG-087）
+
+### BUG-086：重启后聊天输入框和网络面板里的提供商整行消失
+
+- **状态**：提供商名称显示已修复。全 0 快照回退显示全部未联网智能体已撤回：谁都没联网时只展示空态提示，已联网的才出现在列表里。截图 `docs/reports/assets/fix-14224-providers-and-sidebar-btn/03-settings-providers.png`。
+- **分类**：模型选择触发器 / 网络面板提供商列表
+- **现象**：升级到 `1.4.224` 并重启后，用户看到「提供商没有显示」。聊天输入框里模型名和思考等级还在，提供商名称被收成仅供读屏的隐藏文字。右侧网络面板在进程刚启动、流量计数还是 0 时，把全部提供商滤掉，只剩一句「还没有智能体联网」。设置里的「AI 提供商账户」和左下角「切换账号」在已有账号时仍会列出提供商，这两处没有被这次改动清空。
+- **根因**：
+  1. `NativeChatPickerTrigger` 把 `sourceLabel`（提供商）放进 `sr-only`，按钮高度又被锁成单行，提供商画不出来。
+  2. `05cec35a4` 的 `agentShowsNetworkActivity` 只认大于 0 的字节、次数、拦截和直连。连接记录若 `count` 还是 0、`NaN` 或还没写入字节，对应提供商会消失。全员都还没联网时列表为空是预期空态。`6b270c959` 在全 0 快照时把全部未联网智能体放了回来，和「没联网的不用显示」相反，这一回退已撤回。
+- **修复方案**：
+  - 模型名和思考等级保持同一行，提供商名称显示在这一行下方（`data-model-trigger-provider`）。读屏用的「提供商 · 思考等级」全文仍留在 `data-model-trigger-detail`。
+  - `selectVisibleNetworkAgents`：只保留已经有流量、请求、拦截、直连，或已经有一条连接记录的智能体。全 0 且没有任何连接记录时返回空列表，面板展示「当前还没有智能体产生联网活动」。不要在全员未联网时把列表回退成全部提供商。连接记录的次数还是 0 或 `NaN` 时，仍显示这一条对应的提供商，非数字次数按 0 累加。
+- **回归测试**：`NativeChatPickerTrigger.test.tsx` 断言提供商在模型行下方且不是 `sr-only`，模型名行带 `min-w-0 max-w-full`，长名称不会把思考等级和闪电图标挤出按钮。`NetworkMonitorPanel.test.tsx` 覆盖全 0 快照为空列表并出现空态、零计数连接仍显示对应提供商、已有流量时继续隐藏空闲提供商。`T3AgentProvidersPanel.test.tsx` 覆盖选中原本藏在「其他提供商」里的 Grok 后只出现一行，计数与下方列表同步。
+- **重构注意事项**：
+  - 不要再把提供商名称只留给读屏。模型与思考等级同一行，提供商在下一行。
+  - 网络面板只显示已经产生联网活动的智能体。全部未联网时展示空态，不要用全 0 快照把未联网智能体整表放回来。
+  - 设置里选中「其他提供商」中的某一项时，它只留在上方列表，下方列表和计数都要去掉这一项。
+  - squeeze 态不要把模型选择按钮锁成单行高度 `1.875rem`，否则会裁切下面的提供商名称。
+
+### BUG-087：工作区顶栏右上角右侧边栏按钮点击没有反应
+
+- **状态**：已修复。2026-12-24 本机 Electron 点击顶栏「切换右侧边栏」：`elementFromPoint` 命中按钮，`pointer-events` 为 `auto`，点击后 `rightSidebarOpen` 从 false 变为 true，再点关闭按钮回到 false。截图 `docs/reports/assets/fix-14224-providers-and-sidebar-btn/01-right-sidebar-closed.png`、`02-right-sidebar-open.png`。
+- **分类**：顶栏 / 右侧边栏开关 / 点击命中
+- **现象**：工作区（以及新建工作区）顶栏右上角的右侧边栏按钮（竖栏图标）看得到，点下去侧栏不展开。Bot 页、普通页面走标题栏里的同一按钮时，按钮本身带 `no-drag`，不走这条浮层。
+- **根因**：`165e13e75` 把重启提示和右侧边栏按钮放进同一个绝对定位槽，并给槽加了 `pointer-events-none`，免得挡住标签页。重启提示卡片自己加了 `pointer-events-auto`，右侧边栏按钮没有加，点击穿过按钮落到下面的页面。
+- **修复方案**：`RightSidebarToggle` 的按钮加上 `pointer-events-auto`。外层槽继续 `pointer-events-none`，标签页区域仍可点击。按钮继续使用 `titlebar` 变体自带的 `-webkit-app-region: no-drag`，避免被标题栏拖拽区吃掉。
+- **回归测试**：`RightSidebarToggle.test.tsx` 把按钮放进 `pointer-events-none` 父节点，断言按钮带 `pointer-events-auto`。
+- **重构注意事项**：凡是放进 `pointer-events-none` 标题栏槽里的可点控件，必须自己恢复 `pointer-events-auto`。不要为了给槽让路而去掉按钮上的 `no-drag`。

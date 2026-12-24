@@ -39,11 +39,29 @@ export function observedConnectionsByAgent(
   const observed = new Map<NetworkMonitorAgentId, ObservedAgentConnections>()
   for (const connection of connections) {
     const current = observed.get(connection.agent) ?? { requests: 0, bytes: 0 }
-    current.requests += connection.count
+    // A row can arrive before count/bytes are filled in. Missing numbers must not become NaN.
+    current.requests += Number.isFinite(connection.count) ? connection.count : 0
     current.bytes += connection.bytesTotal ?? 0
     observed.set(connection.agent, current)
   }
   return observed
+}
+
+/**
+ * Providers that should appear in the network list.
+ * Only agents with traffic, requests, blocks, direct connections, or a connection row are shown.
+ * When nobody has connected, the list stays empty and the panel shows the empty hint.
+ */
+export function selectVisibleNetworkAgents(
+  agents: readonly NetworkAgentMetrics[],
+  connections: readonly NetworkRecentConnection[]
+): NetworkAgentMetrics[] {
+  const observed = observedConnectionsByAgent(connections)
+  const connected = new Set(connections.map((connection) => connection.agent))
+  return agents.filter(
+    (entry) =>
+      agentShowsNetworkActivity(entry, observed.get(entry.agent)) || connected.has(entry.agent)
+  )
 }
 
 export const NETWORK_ROUTE_LABELS: Record<NetworkConnectionStatus, string> = {

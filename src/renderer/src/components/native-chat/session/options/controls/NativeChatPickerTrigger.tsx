@@ -180,25 +180,39 @@ export function NativeChatPickerTrigger({
             {model ? (
               <>
                 {props.icon}
-                <span data-model-trigger-body="" className="flex min-w-0 items-baseline gap-1">
-                  <span data-model-trigger-name="" translate="no">
-                    {props.label}
+                <span
+                  data-model-trigger-body=""
+                  className="flex w-full min-w-0 max-w-full flex-col gap-0 overflow-hidden"
+                >
+                  <span className="flex w-full min-w-0 max-w-full items-center gap-1">
+                    <span
+                      data-model-trigger-name=""
+                      translate="no"
+                      className="block min-w-0 max-w-full"
+                    >
+                      {props.label}
+                    </span>
+                    {model.effortLabel ? (
+                      <AutoMarqueeText
+                        text={model.effortLabel}
+                        slot="effort"
+                        effortTier={effortTier}
+                        className="shrink-0 whitespace-nowrap font-normal"
+                      />
+                    ) : null}
+                    {model.fast ? (
+                      <Zap
+                        aria-hidden
+                        data-model-trigger-fast="on"
+                        className="size-3 shrink-0 self-center text-amber-500"
+                        strokeWidth={2.25}
+                      />
+                    ) : null}
                   </span>
-                  {model.effortLabel ? (
-                    <AutoMarqueeText
-                      text={model.effortLabel}
-                      slot="effort"
-                      effortTier={effortTier}
-                      className="shrink-0 whitespace-nowrap font-normal"
-                    />
-                  ) : null}
-                  {model.fast ? (
-                    <Zap
-                      aria-hidden
-                      data-model-trigger-fast="on"
-                      className="size-3 shrink-0 self-center text-amber-500"
-                      strokeWidth={2.25}
-                    />
+                  {model.sourceLabel ? (
+                    <span data-model-trigger-provider="" className="flex w-full min-w-0">
+                      <AutoMarqueeText text={model.sourceLabel} slot="source" />
+                    </span>
                   ) : null}
                 </span>
                 {chevron}

@@ -289,7 +289,8 @@ export function AppWorkspaceShell(props: {
                   <div className="titlebar">{titlebarMainStrip}</div>
                 ) : null}
                 <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
-                  {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
+                  {/* Match the open sidebar header’s alignment to prevent toggle jitter.
+                      The slot is pointer-events-none so it does not cover the tab strip; the toggle button opts back in. */}
                   {showFloatingTopRightActions && (
                     <div
                       className="pointer-events-none absolute top-0 z-10 flex h-(--app-header-height) max-w-[calc(100%-1rem)] items-center gap-1.5"
