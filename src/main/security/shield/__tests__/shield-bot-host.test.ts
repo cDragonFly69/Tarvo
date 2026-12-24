@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -69,6 +69,22 @@ describe('bot coordinator host exemption', () => {
     expect(isBotCoordinatorWorkspace([root], root)).toBe(false)
     expect(isBotCoordinatorWorkspace(['/tmp/project'], root)).toBe(false)
     expect(isBotCoordinatorWorkspace([`${root}-extra/name`], root)).toBe(false)
+  })
+
+  it('rejects dotdot traversal, a symlink out of the bots root, and a mixed path list', () => {
+    const root = mkdtempSync(join(tmpdir(), 'shield-bots-root-'))
+    const outside = mkdtempSync(join(tmpdir(), 'shield-bots-outside-'))
+    tempDirs.push(root, outside)
+    const steward = join(root, 'rust-migration')
+    mkdirSync(steward)
+    const link = join(root, 'linked-repo')
+    symlinkSync(outside, link)
+    const escaped = join(root, 'rust-migration', '..', '..', 'code', 'repo')
+
+    expect(isBotCoordinatorWorkspace([escaped], root)).toBe(false)
+    expect(isBotCoordinatorWorkspace([link], root)).toBe(false)
+    expect(isBotCoordinatorWorkspace([steward, outside], root)).toBe(false)
+    expect(isBotCoordinatorWorkspace([steward, join(root, 'other-bot')], root)).toBe(true)
   })
 
   it('keeps a bot home on the host while a project workspace still asks for the container', async () => {
