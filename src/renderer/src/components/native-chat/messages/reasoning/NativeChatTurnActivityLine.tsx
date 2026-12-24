@@ -1,4 +1,5 @@
 import { ThinkingIcon } from './NativeChatThinkingGlyph'
+import { GrokBuildLiveActivity } from '../../grok/GrokBuildLiveActivity'
 import { resolveNativeChatLiveLinePhase } from './native-chat-activity-phase'
 import { DeepSeekActivity } from './DeepSeekActivity'
 import {
@@ -283,6 +284,23 @@ export function NativeChatTurnActivityLine({
           </CollapsibleContent>
         ) : null}
       </Collapsible>
+    )
+  }
+
+  if (thinkingStyle === 'grok') {
+    return (
+      <GrokBuildLiveActivity
+        label={displayLabel}
+        labelId={labelId}
+        live={!line.stopping}
+        seconds={line.stopping ? null : elapsedSeconds}
+        open={open}
+        onOpenChange={disclosure.setOpen}
+        reasoning={reasoning}
+        disclosureKey={disclosureKey}
+        heldReveals={heldReveals}
+        context={context}
+      />
     )
   }
 

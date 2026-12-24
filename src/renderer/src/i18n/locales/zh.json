@@ -21261,6 +21261,21 @@
         "elapsed": "{{title}}，用时 {{duration}}",
         "thinking": "深度求索中"
       },
+      "grok": {
+        "result": "思考结果",
+        "thoughtFor": "思考了 {{duration}}",
+        "worked": "用时 {{duration}}",
+        "finished": "已完成",
+        "read": "读取",
+        "edit": "编辑",
+        "create": "创建",
+        "run": "运行",
+        "searchedFiles": "已搜索“{{query}}”的文件",
+        "searchingFiles": "正在搜索“{{query}}”的文件",
+        "runningNow": "进行中",
+        "done": "完成",
+        "failed": "未完成"
+      },
       "install": {
         "checking": "正在检查 {{agent}} 是否已在此主机上就绪…",
         "cliInstall": "安装",

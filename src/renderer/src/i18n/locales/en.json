@@ -22486,6 +22486,21 @@
         "elapsed": "{{title}}, {{duration}} elapsed",
         "thinking": "Deep thinking"
       },
+      "grok": {
+        "result": "Thinking result",
+        "thoughtFor": "Thought for {{duration}}",
+        "worked": "Finished in {{duration}}",
+        "finished": "Finished",
+        "read": "Read",
+        "edit": "Edit",
+        "create": "Create",
+        "run": "Run",
+        "searchedFiles": "Searched files for “{{query}}”",
+        "searchingFiles": "Searching files for “{{query}}”",
+        "runningNow": "Running",
+        "done": "Done",
+        "failed": "Failed"
+      },
       "install": {
         "checking": "Checking whether {{agent}} is ready on this host…",
         "cliInstall": "Install",
