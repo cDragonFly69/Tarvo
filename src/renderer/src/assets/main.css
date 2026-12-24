@@ -3472,6 +3472,19 @@ html[data-window-inactive] *::after {
   animation-delay: 400ms;
 }
 
+/* Grok Build live progress: the same continuous opacity wave, paused only when hidden. */
+.grok-build-dot-grid > * {
+  opacity: 0.35;
+  animation: worker-dock-dot-wave 1.6s ease-in-out infinite both;
+}
+
+.grok-build-dot-grid[data-window-hidden] > *,
+.grok-build-dot-grid[data-animation-offscreen] > *,
+[data-row-offscreen] .grok-build-dot-grid > * {
+  animation: none;
+  opacity: 0.9;
+}
+
 /* Offscreen, the cells drop the wave instead of pausing it, so the reveal re-anchors their phase. */
 .worker-dock-dot-grid[data-animation-offscreen] > *,
 .native-chat-activity-dots[data-animation-offscreen] > *,
@@ -3510,8 +3523,15 @@ html[data-window-inactive] *::after {
   .animate-pulse,
   .worker-dock-dot-grid > *,
   .native-chat-activity-dots > *,
+  .grok-build-dot-grid > *,
   .native-chat-thinking-pulse {
     animation: none;
+  }
+
+  [data-grok-build-progress] [data-task-working-shimmer] {
+    animation: none;
+    color: inherit;
+    background: none;
   }
 }
 

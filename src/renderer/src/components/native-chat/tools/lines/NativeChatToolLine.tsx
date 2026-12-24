@@ -34,6 +34,7 @@ import {
 import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
 import { nativeChatToolCategoryBucket } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 import { NativeChatClassicToolLine } from './NativeChatClassicToolLine'
+import { GrokBuildToolLine } from '../../grok/GrokBuildToolLine'
 
 /** Mount detail separately so collapsed rows do no diff work. */
 function ToolLineDetail({
@@ -158,7 +159,9 @@ export function NativeChatToolLine({
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const isGemini = useNativeChatThinkingStyle() === 'gemini'
+  const thinkingStyle = useNativeChatThinkingStyle()
+  const isGemini = thinkingStyle === 'gemini'
+  const isGrok = thinkingStyle === 'grok'
   const view = useMemo(
     () =>
       isToolCallBlock(block) || isToolResultBlock(block)
@@ -203,6 +206,39 @@ export function NativeChatToolLine({
   const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
 
   const command = isCall && label?.command === true && label.target.length > 0
+  if (isGrok) {
+    const creating = isCall && block.name.trim().toLowerCase() === 'write'
+    return (
+      <GrokBuildToolLine
+        block={block}
+        isCall={isCall}
+        category={category}
+        categoryBucket={categoryBucket}
+        command={command}
+        failed={failed}
+        verb={label?.verb ?? null}
+        target={label?.target ?? resultPreview}
+        filePath={label?.filePath ?? null}
+        query={category === 'search' ? (label?.target ?? null) : null}
+        searching={sharedLabel?.verb === 'searching'}
+        creating={creating}
+        diffCounts={diffCounts}
+        hasDetail={hasDetail}
+        expanded={expanded}
+        onToggle={() => hasDetail && setExpanded(!expanded)}
+        detail={
+          <ToolLineDetail
+            block={block}
+            body={body}
+            fullCommand={fullCommand}
+            commandLanguage={label?.commandLanguage ?? null}
+            results={results}
+          />
+        }
+      />
+    )
+  }
+
   if (isGemini) {
     return (
       <NativeChatClassicToolLine

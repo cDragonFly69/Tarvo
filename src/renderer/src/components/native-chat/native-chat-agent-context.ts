@@ -11,3 +11,7 @@ export function useNativeChatAgent(): string | undefined {
 export function useIsAntigravityNativeChat(): boolean {
   return agentRuntimeId(useNativeChatAgent()) === 'antigravity'
 }
+
+export function useIsGrokNativeChat(): boolean {
+  return agentRuntimeId(useNativeChatAgent()) === 'grok-build'
+}

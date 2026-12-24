@@ -1,4 +1,6 @@
 import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
+import { GrokBuildProgress } from '../../grok/GrokBuildProgress'
+import { formatGrokBuildDuration } from '../../grok/grok-build-duration'
 import { DeepSeekActivity, DeepSeekAnalysis } from '../../messages/reasoning/DeepSeekActivity'
 import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
@@ -120,6 +122,7 @@ export function NativeChatToolRun({
   const locale = useIntlLocale()
   const thinkingStyle = useNativeChatThinkingStyle()
   const isAntigravity = useIsAntigravityNativeChat()
+  const grok = thinkingStyle === 'grok'
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
@@ -170,7 +173,7 @@ export function NativeChatToolRun({
   // Classic Antigravity runs stay expanded by default; WorkLog follows the reader instead.
   const { open, setOpen } = useNativeChatToolRunDisclosure({
     disclosureId,
-    live: isAntigravity && live,
+    live: (isAntigravity || grok) && live,
     expandSignal,
     revealedDiff,
     defaultOpen: isAntigravity
@@ -324,7 +327,7 @@ export function NativeChatToolRun({
               data-native-chat-tool-run-state={live ? 'live' : 'settled'}
               data-native-chat-activity-summary=""
               icon={
-                deepSeek ? undefined : live ? (
+                grok || deepSeek ? undefined : live ? (
                   usesPhasedActivityIcon ? (
                     <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live />
                   ) : thoughtCount ? (
@@ -335,7 +338,25 @@ export function NativeChatToolRun({
                 ) : undefined
               }
               label={
-                deepSeek && (live || finished) ? (
+                grok ? (
+                  <GrokBuildProgress
+                    live={live}
+                    label={
+                      live
+                        ? liveLabelText
+                        : recordedTurnSeconds != null
+                          ? t('components.native-chat.grok.worked', 'Finished in {{duration}}', {
+                              duration: formatGrokBuildDuration(recordedTurnSeconds, locale)
+                            })
+                          : recordedSegmentSeconds != null
+                            ? t('components.native-chat.grok.worked', 'Finished in {{duration}}', {
+                                duration: formatGrokBuildDuration(recordedSegmentSeconds, locale)
+                              })
+                            : t('components.native-chat.grok.finished', 'Finished')
+                    }
+                    seconds={live ? liveElapsedSeconds : null}
+                  />
+                ) : deepSeek && (live || finished) ? (
                   <DeepSeekActivity
                     live={live}
                     seconds={
@@ -378,7 +399,7 @@ export function NativeChatToolRun({
           </div>
           <NativeChatActivityPreview
             entries={previewEntries}
-            open={live && !open && showsHeader}
+            open={!grok && live && !open && showsHeader}
             className={cn(
               'ps-5.5',
               usesPhasedActivityIcon &&

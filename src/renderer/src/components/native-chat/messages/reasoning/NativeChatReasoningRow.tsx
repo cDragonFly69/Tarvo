@@ -1,4 +1,5 @@
 import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
+import { GrokBuildReasoningFold } from '../../grok/GrokBuildReasoningFold'
 import { DeepSeekAnalysis, DeepSeekReasoningStatus } from './DeepSeekActivity'
 import { ChevronDown } from 'lucide-react'
 import { useInWorkLogList } from '../../tools/runs/WorkLog'
@@ -140,6 +141,31 @@ export function NativeChatReasoningRow({
           {streaming ? body : <DeepSeekAnalysis thought>{body}</DeepSeekAnalysis>}
         </CollapsibleContent>
       </Collapsible>
+    )
+  }
+  if (thinkingStyle === 'grok') {
+    const thoughtSeconds =
+      !history &&
+      fact.kind === 'thoughtFor' &&
+      message.completedAt != null &&
+      message.timestamp != null
+        ? Math.max(1, (message.completedAt - message.timestamp) / 1000)
+        : null
+    return (
+      <div
+        className="min-w-0 text-sm text-chat-foreground-faint"
+        data-native-chat-thinking={thinkingStyle}
+        data-native-chat-reasoning-id={message.id}
+        data-native-chat-reasoning-state={streaming ? 'live' : 'settled'}
+      >
+        <GrokBuildReasoningFold
+          open={disclosure.open}
+          onOpenChange={disclosure.setOpen}
+          seconds={thoughtSeconds}
+        >
+          {body}
+        </GrokBuildReasoningFold>
+      </div>
     )
   }
   return (
