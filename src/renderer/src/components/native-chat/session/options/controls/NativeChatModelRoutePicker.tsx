@@ -3,7 +3,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
 import { cn } from '@/lib/class-names'
-import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import type {
   CcSwitchApp,
   CcSwitchProvider
@@ -26,10 +25,14 @@ import {
 import { NativeChatModelRouteSidebar } from './NativeChatModelRouteSidebar'
 import { NativeChatModelRouteStatus } from './NativeChatModelRouteStatus'
 import { NativeChatModelCatalogState } from './NativeChatModelCatalogState'
-import { providerSuppliesOwnModels, resolveModelChoices } from './native-chat-model-choices'
+import {
+  antigravityRouteChoices,
+  providerSuppliesOwnModels,
+  resolveModelChoices
+} from './native-chat-model-choices'
 import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 import {
-  grokSwitcherModelChoices,
+  grokSwitcherRowsForSurface,
   selectGrokCliInstalled,
   useGrokSwitcherCatalog
 } from './grok-switcher-catalog'
@@ -104,17 +107,12 @@ export function NativeChatModelRoutePicker(
       remoteCatalog.refresh()
     }
   }
-  const antigravityChoices: SessionOptionSelectChoice[] =
-    provider?.subscription && !provider.current
-      ? provider.models.map((entry) => ({ value: entry.id, label: entry.label }))
-      : !props.antigravityModels && app === 'antigravity'
-        ? [...props.choices]
-        : (props.antigravityModels?.models.map((entry) => ({
-            value: entry.id,
-            label: entry.label,
-            description: entry.description
-          })) ?? [])
-  // 模型与提供商解耦：provider 自带 models 就用它，见 native-chat-model-choices.ts。
+  const antigravityChoices = antigravityRouteChoices({
+    provider,
+    antigravityModels: props.antigravityModels,
+    app,
+    choices: props.choices
+  })
   const modelProvider =
     providerApi && provider && remoteCatalog.models.length
       ? {
@@ -136,12 +134,14 @@ export function NativeChatModelRoutePicker(
     provider: modelProvider,
     officialChoices: remoteCatalog.models.map((entry) => ({ value: entry.id, label: entry.label }))
   })
-  const choices = grokSwitcherModelChoices({
+  const grokRows = grokSwitcherRowsForSurface({
+    surface,
     app,
     grokCliInstalled,
     resolved: resolvedChoices,
     grokChoices: grokCatalog.choices
   })
+  const choices = grokRows.choices
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
     : usesNativeCatalog || providerHasOwnModels
@@ -341,6 +341,7 @@ export function NativeChatModelRoutePicker(
                       refreshing: catalogLoading,
                       showAllChoices:
                         usesAntigravityCatalog || providerHasOwnModels || codexAccount,
+                      brandScopedChoices: grokRows.brandScopedChoices,
                       reasoning: new Set(
                         accountChoices.length
                           ? accountChoices

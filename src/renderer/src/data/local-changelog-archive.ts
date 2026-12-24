@@ -1,7 +1,9 @@
 import type { LocalChangelogBatch } from './local-changelog'
 import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archive-earlier'
+import { LOCAL_CHANGELOG_NETWORK_PANEL_ARCHIVE_BATCHES } from './local-changelog-archive-network-panel'
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
+  ...LOCAL_CHANGELOG_NETWORK_PANEL_ARCHIVE_BATCHES,
   {
     id: 'release-1.4.217-shield-full-isolation-network-fix',
     date: '2026-12-22',

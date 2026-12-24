@@ -56,6 +56,8 @@ type NativeChatModelComboboxProps = {
     refreshing: boolean
     reasoning: ReadonlySet<string>
     showAllChoices?: boolean
+    /** Appended rows that stay on their own brand tab even when showAllChoices is set. */
+    brandScopedChoices?: readonly SessionOptionSelectChoice[]
   }
   footer?: ReactNode
 }
@@ -103,6 +105,8 @@ export function NativeChatModelCombobox({
   const customModel = query.trim()
   const sourceChoices = sourceModels?.choices ?? []
   const catalog = new Map(choices.map((choice) => [choice.value, choice]))
+  const brandScopedChoices = brandBrowser?.brandScopedChoices ?? []
+  const brandScopedIds = new Set(brandScopedChoices.map((choice) => choice.value))
   if (brandBrowser) {
     for (const choice of sourceChoices) {
       catalog.set(choice.value, {
@@ -110,8 +114,13 @@ export function NativeChatModelCombobox({
         description: choice.description ?? catalog.get(choice.value)?.description
       })
     }
+    for (const choice of brandScopedChoices) {
+      if (!catalog.has(choice.value)) {
+        catalog.set(choice.value, choice)
+      }
+    }
   }
-  const catalogRows = [...catalog.values()]
+  const catalogRows = [...catalog.values()].filter((choice) => !brandScopedIds.has(choice.value))
   const sourceIds = new Set(sourceChoices.map((choice) => choice.value))
   const brandOf = (value: string) => {
     const known = nativeChatModelBrand(value, catalog.get(value)?.label)
@@ -131,11 +140,8 @@ export function NativeChatModelCombobox({
           ? currentBrand
           : (availableBrands.values().next().value ?? brandBrowser?.sourceBrand ?? 'all')
   const matchesBrand = (value: string) =>
-    !brandBrowser ||
-    brandBrowser.showAllChoices ||
-    brand === 'all' ||
-    searching ||
-    brandOf(value) === brand
+    !brandBrowser || brand === 'all' || searching || brandOf(value) === brand
+  const matchesListedBrand = (value: string) => brandBrowser?.showAllChoices || matchesBrand(value)
   const sourceCurrent = sourceChoices.some((choice) => choice.value === currentValue)
   const canAddModel =
     allowCustomModel &&
@@ -143,12 +149,13 @@ export function NativeChatModelCombobox({
     ![...choices, ...sourceChoices].some(
       (choice) => choice.value === customModel || choice.label === customModel
     )
-  const listed = (brandBrowser ? catalogRows : choices).filter((choice) =>
-    matchesBrand(choice.value)
-  )
+  const listed = [
+    ...(brandBrowser ? catalogRows : choices).filter((choice) => matchesListedBrand(choice.value)),
+    ...brandScopedChoices.filter((choice) => matchesBrand(choice.value))
+  ]
   // A model the CLI already lists is pickable, whatever the list says it needs.
   const needsUpdate = cliUpdate
-    ? cliUpdate.models.filter((model) => matchesBrand(model.id) && !catalog.has(model.id))
+    ? cliUpdate.models.filter((model) => matchesListedBrand(model.id) && !catalog.has(model.id))
     : []
   const renderChoice = (choice: SessionOptionSelectChoice, fromSource = false) => {
     const label = nativeChatSessionChoiceLabel(choice, say)

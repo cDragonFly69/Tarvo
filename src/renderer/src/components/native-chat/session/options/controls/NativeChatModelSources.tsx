@@ -36,6 +36,60 @@ export type NativeChatSourceBrowse = {
 
 const AUTO_REFRESH_STALE_MS = 60_000
 
+export function providerSourceClientGroups(args: {
+  currentApp: ModelRouteClientApp
+  controlProviders: readonly CcSwitchProvider[]
+  controlNativeAccount?: CcSwitchNativeAccount
+  alternateProviders: readonly CcSwitchProvider[]
+  codexProviders: readonly CcSwitchProvider[]
+  antigravityProviders: readonly CcSwitchProvider[]
+  antigravityNativeAccount?: CcSwitchNativeAccount
+}): ProviderSourceClientGroup[] {
+  const shouldShowNative = (providers: readonly CcSwitchProvider[]): boolean =>
+    !providers.some((entry) => isProviderAccountAuth(entry))
+  const antigravityGroup: ProviderSourceClientGroup = {
+    app: 'antigravity',
+    providers: args.antigravityProviders,
+    nativeAccount: args.antigravityNativeAccount,
+    showNative: args.antigravityProviders.length === 0
+  }
+  const codexGroup: ProviderSourceClientGroup = {
+    app: 'codex',
+    providers: args.codexProviders,
+    showNative: shouldShowNative(args.codexProviders)
+  }
+  const claudeFromAlternate: ProviderSourceClientGroup = {
+    app: 'claude',
+    providers: args.alternateProviders,
+    showNative: shouldShowNative(args.alternateProviders)
+  }
+  if (args.currentApp === 'dsh' || args.currentApp === 'grok') {
+    return [
+      { app: args.currentApp, providers: [], showNative: true },
+      codexGroup,
+      claudeFromAlternate,
+      antigravityGroup
+    ]
+  }
+  if (args.currentApp === 'antigravity') {
+    return [antigravityGroup, codexGroup, claudeFromAlternate]
+  }
+  return [
+    {
+      app: args.currentApp,
+      providers: args.controlProviders,
+      nativeAccount: args.controlNativeAccount,
+      showNative: shouldShowNative(args.controlProviders)
+    },
+    {
+      app: args.currentApp === 'codex' ? 'claude' : 'codex',
+      providers: args.alternateProviders,
+      showNative: shouldShowNative(args.alternateProviders)
+    },
+    antigravityGroup
+  ]
+}
+
 export function NativeChatModelSources(props: {
   control: NativeChatCcSwitchControl
   alternate: { providers: readonly CcSwitchProvider[]; error: string | null }
@@ -99,60 +153,15 @@ export function NativeChatModelSources(props: {
     refreshOnOpen()
   }, [])
 
-  const shouldShowNative = (providers: readonly CcSwitchProvider[]): boolean =>
-    !providers.some((entry) => isProviderAccountAuth(entry))
-
-  const antigravityGroup: ProviderSourceClientGroup = {
-    app: 'antigravity',
-    providers: props.antigravity?.providers ?? [],
-    nativeAccount: props.antigravity?.nativeAccount,
-    showNative: (props.antigravity?.providers.length ?? 0) === 0
-  }
-  const codexProviders = props.codex?.providers ?? props.control.providers
-  const clients: ProviderSourceClientGroup[] =
-    props.currentApp === 'dsh'
-      ? [
-          { app: 'dsh', providers: [], showNative: true },
-          {
-            app: 'codex',
-            providers: codexProviders,
-            showNative: shouldShowNative(codexProviders)
-          },
-          {
-            app: 'claude',
-            providers: props.alternate.providers,
-            showNative: shouldShowNative(props.alternate.providers)
-          },
-          antigravityGroup
-        ]
-      : props.currentApp === 'antigravity'
-        ? [
-            antigravityGroup,
-            {
-              app: 'codex',
-              providers: codexProviders,
-              showNative: shouldShowNative(codexProviders)
-            },
-            {
-              app: 'claude',
-              providers: props.alternate.providers,
-              showNative: shouldShowNative(props.alternate.providers)
-            }
-          ]
-        : [
-            {
-              app: props.currentApp,
-              providers: props.control.providers,
-              nativeAccount: props.control.selection?.nativeAccount,
-              showNative: shouldShowNative(props.control.providers)
-            },
-            {
-              app: props.currentApp === 'codex' ? 'claude' : 'codex',
-              providers: props.alternate.providers,
-              showNative: shouldShowNative(props.alternate.providers)
-            },
-            antigravityGroup
-          ]
+  const clients = providerSourceClientGroups({
+    currentApp: props.currentApp,
+    controlProviders: props.control.providers,
+    controlNativeAccount: props.control.selection?.nativeAccount,
+    alternateProviders: props.alternate.providers,
+    codexProviders: props.codex?.providers ?? props.control.providers,
+    antigravityProviders: props.antigravity?.providers ?? [],
+    antigravityNativeAccount: props.antigravity?.nativeAccount
+  })
   const categories = buildProviderSourceCategories(clients)
   const activeCategory: ProviderSourceCategoryId =
     selectedCategory && categories.some((category) => category.id === selectedCategory)

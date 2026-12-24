@@ -24,6 +24,29 @@ export function isProviderAccountAuth(provider: ProviderAuthShape | undefined | 
   )
 }
 
+/** A direct CLI browse has no provider row. Name that client instead of the open chat's provider. */
+export function browsedSourceLabel(args: {
+  sourceBrowse: { app: string } | null
+  browsedProviderName?: string
+  selectedClient?: string
+  providerLabel?: string
+  fallback: string
+}): string {
+  if (args.browsedProviderName) {
+    return args.browsedProviderName
+  }
+  if (args.sourceBrowse) {
+    const app = args.selectedClient ?? args.sourceBrowse.app
+    if (app === 'grok') {
+      return 'Grok'
+    }
+    if (app === 'dsh') {
+      return 'DeepSeek Harness'
+    }
+  }
+  return args.providerLabel ?? args.fallback
+}
+
 /** True only for direct API-key providers, never for an account-backed provider with stale API metadata. */
 export function isProviderApiAuth(provider: ProviderAuthShape | undefined | null): boolean {
   return Boolean(provider && !isProviderAccountAuth(provider) && provider.authentication === 'api')

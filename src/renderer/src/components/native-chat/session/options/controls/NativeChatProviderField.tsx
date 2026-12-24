@@ -288,13 +288,11 @@ export function NativeChatOptionProviderControl(props: {
     t
   })
   const refreshOnOpen = useEffectEvent(() => {
-    const active =
-      effectiveApp === 'dsh' || effectiveApp === 'grok' ? null : rateLimits[effectiveApp]
-    if (
-      effectiveApp !== 'dsh' &&
-      effectiveApp !== 'grok' &&
-      (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS)
-    ) {
+    if (effectiveApp === 'dsh') {
+      return
+    }
+    const active = effectiveApp === 'grok' ? rateLimits.grok : rateLimits[effectiveApp]
+    if (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS) {
       void refreshRateLimits()
     }
   })

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 import { GROK_SESSION_OPTION_CATALOG } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-grok'
+import type { CatalogOption } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import { discoverRuntimeCommitMessageModels } from '@/runtime/source-control/git/runtime-git-generation-client'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -143,13 +144,49 @@ export function useGrokSwitcherCatalog(active: boolean): GrokSwitcherSnapshot {
   return state
 }
 
+function grokEffortKind(
+  modelId: string | undefined
+): Extract<CatalogOption['kind'], { type: 'select' }> | undefined {
+  const model = GROK_SESSION_OPTION_CATALOG.models.find((entry) => entry.id === modelId)
+  const options = model?.options ?? GROK_SESSION_OPTION_CATALOG.unknownModelOptions ?? []
+  const option = options.find((entry) => entry.id === 'effort')
+  return option?.kind.type === 'select' ? option.kind : undefined
+}
+
+/** Legal thinking stops for one Grok model. grok-4.5 stops at high; later models include xhigh. */
+export function grokModelEffortValues(modelId: string | undefined): readonly string[] {
+  return (
+    grokEffortKind(modelId)?.choices.map((choice) => choice.value) ?? [...GROK_SWITCHER_EFFORTS]
+  )
+}
+
+export function resolveGrokLaunchEffort(input: {
+  modelId: string
+  sessionEffort?: string
+  pendingEffort?: string
+  fromOtherClient: boolean
+}): string {
+  const legal = grokModelEffortValues(input.modelId)
+  const fallback = grokEffortKind(input.modelId)?.defaultValue ?? 'high'
+  const pending =
+    input.pendingEffort && legal.includes(input.pendingEffort) ? input.pendingEffort : undefined
+  const session =
+    input.sessionEffort && legal.includes(input.sessionEffort) ? input.sessionEffort : undefined
+  const safeFallback = legal.includes(fallback) ? fallback : (legal.at(-1) ?? 'high')
+  // Another client's effort is not a Grok choice, even when the same word exists on both ladders.
+  if (input.fromOtherClient || !session) {
+    return pending ?? safeFallback
+  }
+  return pending ?? session
+}
+
 export function modelBrowseEfforts(
   selectedClient: string | undefined,
   currentModel: string | undefined,
   antigravityModels: readonly { id: string; efforts: readonly { value: string }[] }[]
 ): readonly string[] | undefined {
   if (selectedClient === 'grok') {
-    return GROK_SWITCHER_EFFORTS
+    return grokModelEffortValues(currentModel)
   }
   if (selectedClient !== 'antigravity') {
     return undefined
@@ -159,19 +196,60 @@ export function modelBrowseEfforts(
     ?.efforts.map((choice) => choice.value)
 }
 
+export function splitGrokSwitcherModelChoices(input: {
+  app: string | undefined
+  grokCliInstalled: boolean
+  resolved: readonly SessionOptionSelectChoice[]
+  grokChoices: readonly SessionOptionSelectChoice[]
+}): {
+  choices: readonly SessionOptionSelectChoice[]
+  brandScopedChoices: readonly SessionOptionSelectChoice[]
+} {
+  if (input.app === 'grok' && input.resolved.length === 0) {
+    return { choices: input.grokChoices, brandScopedChoices: [] }
+  }
+  const include = input.grokCliInstalled && input.app !== 'grok'
+  if (!include) {
+    return { choices: input.resolved, brandScopedChoices: [] }
+  }
+  const seen = new Set(input.resolved.map((choice) => choice.value))
+  return {
+    choices: input.resolved,
+    brandScopedChoices: input.grokChoices.filter((choice) => !seen.has(choice.value))
+  }
+}
+
+export function grokSwitcherRowsForSurface(
+  input: Parameters<typeof splitGrokSwitcherModelChoices>[0] & { surface: string }
+): {
+  choices: readonly SessionOptionSelectChoice[]
+  brandScopedChoices: readonly SessionOptionSelectChoice[]
+} {
+  const split = splitGrokSwitcherModelChoices(input)
+  if (input.surface === 'models') {
+    return split
+  }
+  return {
+    choices: appendGrokSwitcherChoices(
+      split.choices,
+      split.brandScopedChoices,
+      split.brandScopedChoices.length > 0
+    ),
+    brandScopedChoices: []
+  }
+}
+
 export function grokSwitcherModelChoices(input: {
   app: string | undefined
   grokCliInstalled: boolean
   resolved: readonly SessionOptionSelectChoice[]
   grokChoices: readonly SessionOptionSelectChoice[]
 }): readonly SessionOptionSelectChoice[] {
-  if (input.app === 'grok' && input.resolved.length === 0) {
-    return input.grokChoices
-  }
+  const split = splitGrokSwitcherModelChoices(input)
   return appendGrokSwitcherChoices(
-    input.resolved,
-    input.grokChoices,
-    input.grokCliInstalled && input.app !== 'grok'
+    split.choices,
+    split.brandScopedChoices,
+    split.brandScopedChoices.length > 0
   )
 }
 

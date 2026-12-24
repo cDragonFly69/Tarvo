@@ -11,7 +11,7 @@ import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { ANTIGRAVITY_ACCOUNT_PREFIX } from './use-antigravity-provider-sources'
 import { nativeChatModelBrand, providerMatchesBrand } from './native-chat-model-brand'
-import { grokCliInstalledNow } from './grok-switcher-catalog'
+import { grokCliInstalledNow, resolveGrokLaunchEffort } from './grok-switcher-catalog'
 
 export function setNativeChatSessionOption(args: {
   descriptor: SessionOptionDescriptor
@@ -62,6 +62,7 @@ export async function selectNativeChatModelOption(args: {
   ccSwitch: NativeChatCcSwitchControl
   routeFor: (value: string, supplier: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute
   effort?: string
+  pendingEffort?: string
   onPickModel: (value: string) => Promise<unknown>
   notePick: () => void
 }): Promise<void> {
@@ -76,6 +77,7 @@ export async function selectNativeChatModelOption(args: {
     ccSwitch,
     routeFor,
     effort,
+    pendingEffort,
     onPickModel,
     notePick
   } = args
@@ -89,7 +91,18 @@ export async function selectNativeChatModelOption(args: {
     ccSwitch.currentClientApp !== 'grok' &&
     !(ccSwitchSupplier && providerMatchesBrand(ccSwitchSupplier, 'xai'))
   ) {
-    await ccSwitch.startChat('grok', null, value, undefined, effort)
+    await ccSwitch.startChat(
+      'grok',
+      null,
+      value,
+      undefined,
+      resolveGrokLaunchEffort({
+        modelId: value,
+        sessionEffort: effort,
+        pendingEffort,
+        fromOtherClient: true
+      })
+    )
     notePick()
     return
   }

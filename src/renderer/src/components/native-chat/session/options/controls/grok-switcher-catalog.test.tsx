@@ -11,6 +11,7 @@ import {
   grokCliInstalledFromAgents,
   modelBrowseEfforts,
   refreshGrokSwitcherCatalog,
+  resolveGrokLaunchEffort,
   resetGrokSwitcherCatalogForTests,
   selectGrokCliInstalled
 } from './grok-switcher-catalog'
@@ -137,6 +138,15 @@ describe('Grok CLI model switcher', () => {
       </TooltipProvider>
     )
     expect(screen.getByRole('button', { name: 'Grok' })).toBeTruthy()
+    expect(optionFor(container, 'GPT-5.5')).toBeTruthy()
+    expect(optionFor(container, 'Grok 4.7')).toBeUndefined()
+    for (const brand of ['Claude · Anthropic', 'Gemini', 'DeepSeek', 'Zhipu']) {
+      fireEvent.click(screen.getByRole('button', { name: brand }))
+      expect(optionFor(container, 'Grok 4.7')).toBeUndefined()
+      expect(optionFor(container, 'Grok 4.5')).toBeUndefined()
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'GPT · OpenAI' }))
+    expect(optionFor(container, 'Grok 4.7')).toBeUndefined()
     fireEvent.click(screen.getByRole('button', { name: 'Grok' }))
     const grok47 = optionFor(container, 'Grok 4.7')
     expect(grok47?.textContent).toContain('Thinking')
@@ -176,6 +186,23 @@ describe('Grok CLI model switcher', () => {
 
   it('uses the Grok thinking stops and starts a Grok chat from another agent', async () => {
     expect(modelBrowseEfforts('grok', 'grok-4.7', [])).toEqual(['low', 'medium', 'high', 'xhigh'])
+    expect(modelBrowseEfforts('grok', 'grok-4.6', [])).toEqual(['low', 'medium', 'high', 'xhigh'])
+    expect(modelBrowseEfforts('grok', 'grok-4.5', [])).toEqual(['low', 'medium', 'high'])
+    expect(
+      resolveGrokLaunchEffort({
+        modelId: 'grok-4.5',
+        sessionEffort: 'xhigh',
+        fromOtherClient: true
+      })
+    ).toBe('high')
+    expect(
+      resolveGrokLaunchEffort({
+        modelId: 'grok-4.7',
+        sessionEffort: 'xhigh',
+        pendingEffort: 'low',
+        fromOtherClient: true
+      })
+    ).toBe('low')
     useAppStore.setState({ detectedAgentIds: ['grok'] })
     const startChat = vi.fn(async () => {})
     const notePick = vi.fn()
@@ -189,12 +216,29 @@ describe('Grok CLI model switcher', () => {
       routeFor: () => {
         throw new Error('A Grok model must not stay on the current provider')
       },
-      effort: 'high',
+      effort: 'xhigh',
       onPickModel: async () => {},
       notePick
     })
     expect(startChat).toHaveBeenCalledWith('grok', null, 'grok-4.7', undefined, 'high')
     expect(notePick).toHaveBeenCalledOnce()
+    const clipped = vi.fn(async () => {})
+    await selectNativeChatModelOption({
+      value: 'grok-4.5',
+      currentModel: 'gpt-5.5',
+      picked: false,
+      route: null,
+      model: { id: 'model', settable: true } as never,
+      ccSwitch: { currentClientApp: 'codex', app: 'codex', startChat: clipped } as never,
+      routeFor: () => {
+        throw new Error('A Grok model must not stay on the current provider')
+      },
+      effort: 'xhigh',
+      pendingEffort: 'medium',
+      onPickModel: async () => {},
+      notePick: () => {}
+    })
+    expect(clipped).toHaveBeenCalledWith('grok', null, 'grok-4.5', undefined, 'medium')
     useAppStore.setState({ detectedAgentIds: ['codex'] })
     const idleStart = vi.fn(async () => {})
     const onPickModel = vi.fn(async () => {})
