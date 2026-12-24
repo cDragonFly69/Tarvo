@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.230-deepseek-relay-in-model-picker',
+    date: '2026-12-24',
+    version: '1.4.230',
+    title: '近期更新',
+    summary:
+      '在 CC Switch 里给 DeepSeek 配的中转商和模型（例如 NBapi）现在会自动出现在 Tavro 的模型选择器里，DeepSeek 栏和提供商列表都能直接点选切换。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
+            text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.229-isolation-memory-reclaim',
     date: '2026-12-24',
     version: '1.4.229',
@@ -250,42 +270,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.221-shield-auth-sync-and-guide',
-    date: '2026-12-23',
-    version: '1.4.221',
-    title: '近期更新',
-    summary: '本次更新优化了「完全隔离」与网络引导体验。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '开启「完全隔离」后不再提示未登录',
-            text: '打开完全隔离时，会自动把当前已登录的账号同步进隔离环境，发消息时不用再重新登录，也不会再弹出「尚未登录」的提示。'
-          },
-          {
-            lead: '点击输入框盾牌即可快捷切换防护模式',
-            text: '恢复盾牌图标的快捷引导弹窗，可以一键在「透明观测」和「完全隔离」之间切换，也能直接打开右侧的网络面板查看实时连接。'
-          },
-          {
-            lead: '盾牌颜色与网络状况保持一致',
-            text: '盾牌图标只在网络真正异常时才亮起警示色，正常连接时不再误显示警告。'
-          },
-          {
-            lead: '「最新连接」列表更干净',
-            text: '列表会自动过滤掉程序内部探测用的小连接，只显示真正有意义的网络访问。'
-          },
-          {
-            lead: '「完全隔离」开关说明与实际生效时机一致',
-            text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.229'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.230'
