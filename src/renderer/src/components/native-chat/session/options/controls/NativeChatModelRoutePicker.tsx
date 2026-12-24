@@ -28,6 +28,11 @@ import { NativeChatModelRouteStatus } from './NativeChatModelRouteStatus'
 import { NativeChatModelCatalogState } from './NativeChatModelCatalogState'
 import { providerSuppliesOwnModels, resolveModelChoices } from './native-chat-model-choices'
 import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
+import {
+  grokSwitcherModelChoices,
+  selectGrokCliInstalled,
+  useGrokSwitcherCatalog
+} from './grok-switcher-catalog'
 
 export function NativeChatModelRoutePicker(
   props: NativeChatModelRoutePickerProps
@@ -35,6 +40,8 @@ export function NativeChatModelRoutePicker(
   const t = useTranslate()
   const surface = props.surface ?? 'combined'
   const rateLimits = useAppStore((state) => (surface === 'combined' ? state.rateLimits : null))
+  const grokCliInstalled = useAppStore(selectGrokCliInstalled)
+  const grokCatalog = useGrokSwitcherCatalog(props.app === 'grok' || grokCliInstalled)
   const settings = useAppStore((state) => (surface === 'combined' ? state.settings : null))
   const app = props.client?.value ?? props.app
   const initialBrand = nativeChatModelBrand(props.currentValue)
@@ -67,7 +74,7 @@ export function NativeChatModelRoutePicker(
         !provider.models.length &&
         !antigravityGatewayAccountId(provider.id)))
   const accountChoices = codexAccount ? props.choices.filter((choice) => !choice.unlisted) : []
-  const usesNativeCatalog = !app || app === 'dsh' || accountChoices.length > 0
+  const usesNativeCatalog = !app || app === 'dsh' || app === 'grok' || accountChoices.length > 0
   const isAntigravitySubscription = Boolean(
     provider && antigravityGatewayAccountId(provider.id) !== undefined
   )
@@ -79,11 +86,11 @@ export function NativeChatModelRoutePicker(
     (app === 'antigravity' || !provider.models.length) &&
     provider.id.startsWith('ccs-')
   const providerCatalog = useCcSwitchModelCatalog(
-    providerApi && app !== 'dsh' ? app : undefined,
+    providerApi && app !== 'dsh' && app !== 'grok' ? app : undefined,
     providerApi ? provider : undefined
   )
   const ownCatalogApp: CcSwitchApp | undefined =
-    usesAntigravityCatalog || app === 'dsh' ? undefined : app
+    usesAntigravityCatalog || app === 'dsh' || app === 'grok' ? undefined : app
   const ownCatalog = useOfficialModelCatalog(
     props.catalog || usesAntigravityCatalog || providerApi ? undefined : ownCatalogApp,
     catalogBrand
@@ -121,13 +128,19 @@ export function NativeChatModelRoutePicker(
         }
       : provider
   const providerHasOwnModels = providerSuppliesOwnModels(modelProvider)
-  const choices = resolveModelChoices({
+  const resolvedChoices = resolveModelChoices({
     usesAntigravityCatalog,
     antigravityChoices,
     usesNativeCatalog,
     nativeChoices: codexAccount ? accountChoices : props.choices,
     provider: modelProvider,
     officialChoices: remoteCatalog.models.map((entry) => ({ value: entry.id, label: entry.label }))
+  })
+  const choices = grokSwitcherModelChoices({
+    app,
+    grokCliInstalled,
+    resolved: resolvedChoices,
+    grokChoices: grokCatalog.choices
   })
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)

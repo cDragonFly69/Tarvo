@@ -39,6 +39,7 @@ import {
   setNativeChatSessionOption
 } from './native-chat-session-option-set'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
+import { modelBrowseEfforts } from './grok-switcher-catalog'
 import { resolveSessionProviderDisplay } from './provider-auth-mode'
 export function NativeChatSessionOptionPopover(
   props: NativeChatSessionOptionPopoverProps
@@ -59,7 +60,8 @@ export function NativeChatSessionOptionPopover(
   const setSourceBrowse = browser.setBrowse
   const { selectedClient, browsingCurrent, antigravityCatalog } = browser
   const currentClientApp = ccSwitch.currentClientApp ?? ccSwitch.app
-  const isDirectClient = currentClientApp === 'antigravity' || currentClientApp === 'dsh'
+  const isDirectClient =
+    currentClientApp === 'antigravity' || currentClientApp === 'dsh' || currentClientApp === 'grok'
   const canBrowseSources = ccSwitch.available || isDirectClient
   const { currentProviderId, provider, providerLabel, apiProvider } = resolveSessionProviderDisplay(
     {
@@ -241,13 +243,11 @@ export function NativeChatSessionOptionPopover(
       effort={effort}
       speed={speed}
       pendingEffort={pendingEffort}
-      browsedEfforts={
-        selectedClient === 'antigravity'
-          ? antigravityCatalog.modelCatalog.models
-              .find((m) => m.id === currentModel)
-              ?.efforts.map((c) => c.value)
-          : undefined
-      }
+      browsedEfforts={modelBrowseEfforts(
+        selectedClient,
+        currentModel,
+        antigravityCatalog.modelCatalog.models
+      )}
       modelList={modelList}
       shownOptions={shownOptions}
       pendingIds={pendingIds}

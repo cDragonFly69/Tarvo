@@ -203,6 +203,9 @@ export function resolveProviderSourceRateLimits(args: {
   if (app === 'dsh') {
     return null
   }
+  if (app === 'grok') {
+    return provider ? null : (rateLimits.grok ?? null)
+  }
   if (app === 'antigravity') {
     if (!provider) {
       return rateLimits.antigravity ?? null

@@ -12,7 +12,7 @@ import type {
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 
-export type ModelRouteClientApp = CcSwitchApp | 'antigravity' | 'dsh'
+export type ModelRouteClientApp = CcSwitchApp | 'antigravity' | 'dsh' | 'grok'
 
 import {
   optimisticAntigravitySelection,

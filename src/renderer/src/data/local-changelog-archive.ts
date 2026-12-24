@@ -3,6 +3,25 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-full-isolation-network-fix',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
+            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-footer-failed-dispatch-count',
     date: '2026-12-22',
     version: '1.4.217',
@@ -269,25 +288,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '新版本重启提醒改到顶栏右侧',
             text: '去掉占满顶部的通栏横幅，改为嵌入顶栏最右侧的精致「重启生效」小胶囊，不挤压页面空间，点一下即可重启生效。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-isolation-plain-ui',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '「完全隔离」升级与盾牌界面大白话优化',
-            text: '安全防护弹窗全面改为通俗易懂的「关闭 / 标准防护 / 完全隔离」与一键说明，隐藏所有专业术语；「完全隔离」模式现支持透明加密流量接管、每账号独立固定设备标识以及隐藏本机用户名路径，进一步保护个人隐私。'
           }
         ]
       }

@@ -44,12 +44,12 @@ function modelRouteChatSource(sourceSessionId: string) {
 /** A separate empty conversation owns the chosen route; the source keeps its history and draft. */
 export async function openModelRouteChat(
   sourceSessionId: string,
-  app: CcSwitchApp | 'dsh',
+  app: CcSwitchApp | 'dsh' | 'grok',
   route: CcSwitchRoute | null,
   model: string,
   effort?: string
 ): Promise<void> {
-  const isDirectOnlyClient = app === 'dsh'
+  const isDirectOnlyClient = app === 'dsh' || app === 'grok'
   if (
     (!isDirectOnlyClient && !isCcSwitchApp(app)) ||
     !isCcSwitchModelId(model) ||

@@ -271,6 +271,12 @@ export function filterClientGroupsForCategory(
     return [...nativeGroups, ...ccsDeepSeekGroups]
   }
 
+  if (categoryId === 'grok') {
+    return clients.filter(
+      (client) => client.app === 'grok' && (client.showNative || client.providers.length > 0)
+    )
+  }
+
   if (categoryId === 'codex' || categoryId === 'claude') {
     return clients
       .filter((client) => client.app === categoryId)

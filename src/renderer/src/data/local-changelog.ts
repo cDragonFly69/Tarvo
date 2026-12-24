@@ -25,6 +25,25 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.228-grok-model-picker',
+    date: '2026-12-24',
+    version: '1.4.228',
+    title: '近期更新',
+    summary: '电脑上已经装了 Grok 之后，聊天里的模型菜单会自动出现 Grok，并列出可用模型。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '模型菜单自动显示 Grok',
+            text: '本机装有 Grok 命令行时，打开模型菜单就能在左侧看到 Grok，右侧列出可用模型。没装 Grok、也没有手动添加时，菜单里不会多出这一项。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.227-isolation-one-click-setup',
     date: '2026-12-24',
     version: '1.4.227',
@@ -266,26 +285,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.217-shield-full-isolation-network-fix',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
-            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.227'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.228'

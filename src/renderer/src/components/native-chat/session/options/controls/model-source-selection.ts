@@ -36,7 +36,7 @@ export function launchBrowsedModel(
   const nativeAntigravity = client === 'antigravity' && !isProviderApiAuth(provider)
   return control.startChat(
     client,
-    provider && client !== 'dsh' && !nativeAntigravity
+    provider && client !== 'dsh' && client !== 'grok' && !nativeAntigravity
       ? routeFor(model, provider, client, effort)
       : null,
     model,
@@ -65,7 +65,7 @@ export function useModelSourceSelection(
     accounts: CcSwitchProvider[],
     catalogs?: ModelSourceCatalogs
   ) {
-    if (!client || client === 'dsh') {
+    if (!client || client === 'dsh' || client === 'grok') {
       return
     }
     let app: CcSwitchApp

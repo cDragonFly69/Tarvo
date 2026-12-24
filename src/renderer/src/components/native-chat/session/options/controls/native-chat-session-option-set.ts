@@ -10,6 +10,8 @@ import type {
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { ANTIGRAVITY_ACCOUNT_PREFIX } from './use-antigravity-provider-sources'
+import { nativeChatModelBrand, providerMatchesBrand } from './native-chat-model-brand'
+import { grokCliInstalledNow } from './grok-switcher-catalog'
 
 export function setNativeChatSessionOption(args: {
   descriptor: SessionOptionDescriptor
@@ -81,6 +83,16 @@ export async function selectNativeChatModelOption(args: {
     supplier?.id.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX) && ccSwitch.app === 'antigravity'
       ? undefined
       : supplier
+  if (
+    grokCliInstalledNow() &&
+    nativeChatModelBrand(value) === 'xai' &&
+    ccSwitch.currentClientApp !== 'grok' &&
+    !(ccSwitchSupplier && providerMatchesBrand(ccSwitchSupplier, 'xai'))
+  ) {
+    await ccSwitch.startChat('grok', null, value, undefined, effort)
+    notePick()
+    return
+  }
   const sameModel = value === currentModel && ccSwitchSupplier?.id === route?.providerId
   if (!sourceOnly && sameModel && !picked && route && model.settable) {
     await onPickModel(value)

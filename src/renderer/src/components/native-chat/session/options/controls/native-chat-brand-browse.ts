@@ -13,6 +13,7 @@ import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
   type ModelRouteClientApp
 } from './use-antigravity-provider-sources'
+import { grokCliInstalledNow } from './grok-switcher-catalog'
 
 export function resolveBrandBrowseTarget(input: {
   brand: NativeChatModelBrand
@@ -44,6 +45,15 @@ export function resolveBrandBrowseTarget(input: {
     antigravityActiveProviderId,
     antigravityModels
   } = input
+  const configuredGrokProvider = [
+    ...activeProviders,
+    ...alternateProviders,
+    ...antigravityProviders,
+    ...mergedAntigravityProviders
+  ].some((entry) => providerMatchesBrand(entry, 'xai'))
+  if (brand === 'xai' && grokCliInstalledNow() && !configuredGrokProvider) {
+    return { app: 'grok', brand: 'xai' }
+  }
   const antigravityCarriesBrand =
     antigravityProviders.length > 0 &&
     (brand === 'google' ||

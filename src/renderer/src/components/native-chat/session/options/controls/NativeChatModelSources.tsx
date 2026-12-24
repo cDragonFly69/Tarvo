@@ -204,7 +204,9 @@ export function NativeChatModelSources(props: {
               ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
               : app === 'dsh'
                 ? 'DeepSeek Harness'
-                : t('modelRoute.codexClient', 'Codex')
+                : app === 'grok'
+                  ? 'Grok'
+                  : t('modelRoute.codexClient', 'Codex')
     return (
       <div key={app} data-source-client={app}>
         <NativeChatModelSourceList

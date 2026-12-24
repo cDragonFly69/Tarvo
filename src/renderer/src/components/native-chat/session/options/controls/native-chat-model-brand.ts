@@ -48,7 +48,7 @@ export function modelBrandShortName(brand: NativeChatModelBrand | 'all', t: Tran
     case 'google':
       return 'Google'
     case 'xai':
-      return 'xAI'
+      return t('modelRoute.brandShort.xai', 'Grok')
     case 'deepseek':
       return 'DeepSeek'
     case 'zhipu':
@@ -81,7 +81,7 @@ export function modelBrandName(brand: NativeChatModelBrand | 'all', t: Translate
     case 'zhipu':
       return 'Zhipu'
     case 'xai':
-      return 'xAI'
+      return t('modelRoute.grok', 'Grok')
     case 'qwen':
       return 'Qwen'
     case 'kimi':
@@ -120,7 +120,9 @@ export function nativeChatModelBrand(model?: string, label?: string): NativeChat
   return 'other'
 }
 
-export function clientModelBrand(app: CcSwitchApp | 'antigravity' | 'dsh'): NativeChatModelBrand {
+export function clientModelBrand(
+  app: CcSwitchApp | 'antigravity' | 'dsh' | 'grok'
+): NativeChatModelBrand {
   if (app === 'claude') {
     return 'anthropic'
   }
@@ -129,6 +131,9 @@ export function clientModelBrand(app: CcSwitchApp | 'antigravity' | 'dsh'): Nati
   }
   if (app === 'dsh') {
     return 'deepseek'
+  }
+  if (app === 'grok') {
+    return 'xai'
   }
   return 'openai'
 }
@@ -167,7 +172,7 @@ export function providerMatchesBrand(
 }
 
 export function collectConfiguredBrands(input: {
-  currentApp?: CcSwitchApp | 'dsh'
+  currentApp?: CcSwitchApp | 'dsh' | 'grok'
   currentModel?: string
   providers: readonly CcSwitchProvider[]
   alternateApp: CcSwitchApp
