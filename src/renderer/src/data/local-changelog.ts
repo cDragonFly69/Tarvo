@@ -25,6 +25,38 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.226-shield-close-sync-grok-and-host-switch',
+    date: '2026-12-24',
+    version: '1.4.226',
+    title: '近期更新',
+    summary:
+      '本次更新集中修好了网络与隔离的 5 项使用问题：防护弹窗可以直接关闭、与右侧网络面板实时同步、Grok 输入框补齐防护按钮、开启隔离后 Grok 和 Antigravity 都能正常启动对话，切回本机后已有对话也会自动切回并弹出提示。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '防护弹窗可直接关闭，与右侧网络面板实时同步',
+            text: '「网络与隔离」弹窗新增直观的「关闭防护」选项和快捷按钮，在右侧网络面板取消「完全隔离」后，底部输入框状态会立刻同步更新，不再残留绿色「已防护」。'
+          },
+          {
+            lead: 'Grok 聊天输入框补齐防护按钮',
+            text: 'Grok 聊天页面输入框左下角现在和其他智能体一样显示「网络与隔离」入口，随时可查看或切换防护状态。'
+          },
+          {
+            lead: '修复隔离模式下 Grok 启动失败与 Antigravity 路径报错',
+            text: '开启防护或完全隔离后，Grok 不再启动秒退，Antigravity 也能正确访问项目目录，不再报找不到目录。'
+          },
+          {
+            lead: '切回本机或关闭隔离后自动生效并提醒',
+            text: '从「完全隔离」切回「透明观测」或关闭防护时，已有对话会自动切回本机运行并弹出提示，无需重启应用或重开对话。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.225-grok-chat-and-sidebar-fix',
     date: '2026-12-24',
     version: '1.4.225',
@@ -252,36 +284,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.217-usage-accounting-and-context-opt',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复与性能优化。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复用量统计与费用偏高或显示异常的问题',
-            text: '修正部分服务商缓存命中与常规输入分别计数的统计口径，消除分叉会话重复累计和思考用量重复计算。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '性能优化',
-        entries: [
-          {
-            lead: '减少长对话每轮重复发送的系统提示开销',
-            text: '会话规则未变化时不再每轮重复附带，降低长对话输入 Token 消耗。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.225'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.226'
