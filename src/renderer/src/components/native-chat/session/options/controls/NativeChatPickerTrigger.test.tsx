@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe('NativeChatPickerTrigger', () => {
-  it('shows model, effort and chevron on one compact line while keeping detail for machines', () => {
+  it('shows the model and effort on one line and the provider underneath', () => {
     render(
       <TooltipProvider>
         <Popover open={false}>
@@ -43,11 +43,17 @@ describe('NativeChatPickerTrigger', () => {
     const trigger = screen.getByRole('button', { name: 'Model GPT-6 High' })
     expect(trigger.dataset.variant).toBe('model-picker')
     const body = trigger.querySelector<HTMLElement>('[data-model-trigger-body]')!
-    expect(body.className).toContain('flex')
-    expect(body.className).not.toContain('flex-col')
-    expect(trigger.querySelector('[data-model-trigger-name]')?.textContent).toBe('GPT-6')
-    expect(trigger.querySelector('[data-model-trigger-effort]')?.textContent).toBe('High')
+    expect(body.className).toContain('flex-col')
+    const name = trigger.querySelector<HTMLElement>('[data-model-trigger-name]')!
+    const effort = trigger.querySelector<HTMLElement>('[data-model-trigger-effort]')!
+    expect(name.textContent).toBe('GPT-6')
+    expect(effort.textContent).toBe('High')
+    expect(name.parentElement).toBe(effort.parentElement)
+    expect(name.parentElement).not.toBe(body)
     expect(trigger.querySelector('[data-model-trigger-chevron]')).not.toBeNull()
+    const provider = trigger.querySelector<HTMLElement>('[data-model-trigger-provider]')!
+    expect(provider.textContent).toBe('OpenAI')
+    expect(provider.className).not.toContain('sr-only')
     const detail = trigger.querySelector<HTMLElement>('[data-model-trigger-detail]')!
     expect(detail.className).toContain('sr-only')
     expect(detail.textContent).toBe('OpenAI · High')

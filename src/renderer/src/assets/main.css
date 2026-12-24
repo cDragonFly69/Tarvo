@@ -99,7 +99,7 @@
   align-items: center;
   width: auto;
   max-width: min(100%, 18rem);
-  height: 1.875rem;
+  height: auto;
   min-height: 1.875rem;
   justify-content: flex-start;
   gap: 0.375rem;
@@ -158,13 +158,25 @@
 [data-variant='model-picker'] [data-model-trigger-body] {
   display: flex;
   flex: 0 1 auto;
-  align-items: center;
-  gap: 0.3125rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
   min-width: 0;
   max-width: 13.5rem;
   padding-block: 0.0625rem;
   overflow: hidden;
   line-height: 1.35;
+}
+
+[data-variant='model-picker'] [data-model-trigger-provider] {
+  max-width: 100%;
+  color: var(--muted-foreground);
+  opacity: 0.78;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  font-weight: 400;
 }
 
 [data-variant='model-picker'] [data-model-trigger-chevron] {
@@ -223,7 +235,7 @@
   color: var(--chat-foreground-strong, var(--foreground));
 }
 
-/* Kept for the model picker's machine-readable detail; the trigger shows one calm line. */
+/* Screen-reader copy of "provider · effort". The visible provider sits on the line below the model. */
 [data-model-trigger-detail] {
   padding-inline-start: 0;
   color: var(--muted-foreground);

@@ -4,7 +4,7 @@ import type {
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { agentShowsNetworkActivity, observedConnectionsByAgent } from './network-monitor-format'
+import { selectVisibleNetworkAgents } from './network-monitor-format'
 import {
   readIsolationBridge,
   readIsolationEnabled,
@@ -167,12 +167,10 @@ export function NetworkMonitorPanel({
   }, [])
 
   // Derived here, not inside a store selector: filtering allocates a new array.
-  const activeAgents = useMemo(() => {
-    const observed = observedConnectionsByAgent(snapshot.recentConnections)
-    return snapshot.agents.filter((entry) =>
-      agentShowsNetworkActivity(entry, observed.get(entry.agent))
-    )
-  }, [snapshot.agents, snapshot.recentConnections])
+  const activeAgents = useMemo(
+    () => selectVisibleNetworkAgents(snapshot.agents, snapshot.recentConnections),
+    [snapshot.agents, snapshot.recentConnections]
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-network-monitor-panel="">

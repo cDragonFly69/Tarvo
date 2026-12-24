@@ -31,7 +31,7 @@ export function RightSidebarToggle(): React.JSX.Element {
           type="button"
           variant="titlebar"
           size="icon-sm"
-          className="relative mr-2"
+          className="pointer-events-auto relative mr-2"
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}

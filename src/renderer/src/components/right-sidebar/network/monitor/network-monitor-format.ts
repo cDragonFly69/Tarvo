@@ -39,11 +39,33 @@ export function observedConnectionsByAgent(
   const observed = new Map<NetworkMonitorAgentId, ObservedAgentConnections>()
   for (const connection of connections) {
     const current = observed.get(connection.agent) ?? { requests: 0, bytes: 0 }
-    current.requests += connection.count
+    // A row can arrive before count/bytes are filled in. Missing numbers must not become NaN.
+    current.requests += Number.isFinite(connection.count) ? connection.count : 0
     current.bytes += connection.bytesTotal ?? 0
     observed.set(connection.agent, current)
   }
   return observed
+}
+
+/**
+ * Providers that should appear in the network list.
+ * Idle agents stay hidden once someone has used the network.
+ * A restart (or a connection row whose counters are still 0) must not blank the whole list.
+ */
+export function selectVisibleNetworkAgents(
+  agents: readonly NetworkAgentMetrics[],
+  connections: readonly NetworkRecentConnection[]
+): NetworkAgentMetrics[] {
+  const observed = observedConnectionsByAgent(connections)
+  const connected = new Set(connections.map((connection) => connection.agent))
+  const active = agents.filter(
+    (entry) =>
+      agentShowsNetworkActivity(entry, observed.get(entry.agent)) || connected.has(entry.agent)
+  )
+  if (active.length === 0) {
+    return [...agents]
+  }
+  return active
 }
 
 export const NETWORK_ROUTE_LABELS: Record<NetworkConnectionStatus, string> = {

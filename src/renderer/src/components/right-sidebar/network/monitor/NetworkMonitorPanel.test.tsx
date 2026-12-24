@@ -1,18 +1,18 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot,
   NetworkTrafficEvent
 } from '../../../../../../shared/security/network-monitor-types'
-import { setRendererUiLanguage } from '@/i18n/i18n'
 import { NetworkMonitorPanel } from './NetworkMonitorPanel'
 import {
   agentShowsNetworkActivity,
   formatRegionWithCode,
   formatTrafficBytes,
-  regionNameFromCode
+  regionNameFromCode,
+  selectVisibleNetworkAgents
 } from './network-monitor-format'
 
 const SNAPSHOT: NetworkMonitorSnapshot = {
@@ -82,6 +82,49 @@ describe('agentShowsNetworkActivity', () => {
     expect(agentShowsNetworkActivity({ ...idle, directCount: 1 })).toBe(true)
     expect(agentShowsNetworkActivity(idle, { requests: 2, bytes: 0 })).toBe(true)
     expect(agentShowsNetworkActivity(idle, { requests: 0, bytes: 32 })).toBe(true)
+  })
+})
+
+describe('selectVisibleNetworkAgents', () => {
+  it('keeps every provider after a restart before any traffic is counted', () => {
+    const agents = [idleAgent('claude'), idleAgent('codex'), idleAgent('grok')]
+    expect(selectVisibleNetworkAgents(agents, []).map((entry) => entry.agent)).toEqual([
+      'claude',
+      'codex',
+      'grok'
+    ])
+  })
+
+  it('keeps a provider that already has a connection row when its counters are still zero', () => {
+    const agents = [idleAgent('claude'), idleAgent('codex'), idleAgent('grok')]
+    const shown = selectVisibleNetworkAgents(agents, [
+      {
+        domain: 'api.x.ai',
+        agent: 'grok',
+        routeType: 'proxied',
+        countryCode: 'US',
+        count: 0,
+        lastSeenAt: 1,
+        bytesTotal: 0
+      }
+    ]).map((entry) => entry.agent)
+    expect(shown).toEqual(['grok'])
+  })
+
+  it('ignores a non-numeric request count instead of hiding every provider', () => {
+    const agents = [idleAgent('claude'), idleAgent('grok')]
+    const shown = selectVisibleNetworkAgents(agents, [
+      {
+        domain: 'api.x.ai',
+        agent: 'grok',
+        routeType: 'direct',
+        countryCode: 'US',
+        count: Number.NaN,
+        lastSeenAt: 1,
+        bytesTotal: 0
+      }
+    ]).map((entry) => entry.agent)
+    expect(shown).toEqual(['grok'])
   })
 })
 
@@ -535,7 +578,7 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.queryByText('Antigravity')).toBeNull()
   })
 
-  it('shows a short empty hint when no agent has used the network yet', async () => {
+  it('shows every provider after a restart before anyone has used the network', async () => {
     const snapshot: NetworkMonitorSnapshot = {
       ...SNAPSHOT,
       agents: [
@@ -554,16 +597,44 @@ describe('NetworkMonitorPanel', () => {
       setNetworkMonitorActive: vi.fn(),
       onNetworkMonitorUpdate: vi.fn(() => vi.fn())
     }
-    try {
-      await setRendererUiLanguage('zh')
-      render(<NetworkMonitorPanel api={api} visible />)
-      expect(
-        await screen.findByText('当前还没有智能体产生联网活动，开始对话后会自动显示')
-      ).toBeTruthy()
-      expect(document.querySelectorAll('[data-network-agent]').length).toBe(0)
-    } finally {
-      await setRendererUiLanguage('en')
+    const { container } = render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findByText('Claude')
+    const shown = Array.from(container.querySelectorAll('[data-network-agent]')).map((row) =>
+      row.getAttribute('data-network-agent')
+    )
+    expect(shown).toEqual(['claude', 'codex', 'grok', 'cursor', 'deepseek'])
+    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
+  })
+
+  it('shows a provider whose connection row has not filled in bytes or request counts', async () => {
+    const snapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [idleAgent('claude'), idleAgent('grok'), idleAgent('codex')],
+      recentConnections: [
+        {
+          domain: 'api.x.ai',
+          agent: 'grok',
+          routeType: 'proxied',
+          countryCode: 'US',
+          count: 0,
+          lastSeenAt: 1,
+          bytesTotal: 0
+        }
+      ],
+      totals: { blocked: 0, direct: 0 }
     }
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
+      refreshNetworkEgress: vi.fn(async () => snapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+    }
+    const { container } = render(<NetworkMonitorPanel api={api} visible />)
+    await waitFor(() => {
+      expect(container.querySelector('[data-network-agent="grok"]')).toBeTruthy()
+    })
+    expect(container.querySelector('[data-network-agent="claude"]')).toBeNull()
+    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
   })
 
   it('shows an agent row after new traffic arrives', async () => {
