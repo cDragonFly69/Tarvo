@@ -210,6 +210,68 @@ describe('Grok Build chat UI', () => {
     expect(claude.container.textContent).not.toContain('Searched files for')
   })
 
+  it('truncates a long search query and a long command without dropping the status', () => {
+    const longQuery = `shimmer-${'layout-token-'.repeat(12)}overflow`
+    const longCommand = `pnpm tc:web --filter ${'native-chat-package-'.repeat(8)}`
+    const view = render(
+      <NativeChatAgentContext value="grok">
+        <Store>
+          <NativeChatToolLine
+            block={{
+              type: 'tool-call',
+              callId: 'search-long',
+              name: 'Grep',
+              state: 'completed',
+              input: { pattern: longQuery }
+            }}
+            disclosureKey="search-long"
+          />
+          <NativeChatToolLine
+            block={{
+              type: 'tool-call',
+              callId: 'cmd-long',
+              name: 'bash',
+              state: 'completed',
+              exitCode: 0,
+              input: { command: longCommand }
+            }}
+            disclosureKey="command-long"
+          />
+        </Store>
+      </NativeChatAgentContext>
+    )
+
+    const searchLine = view.container.querySelectorAll('[data-native-chat-tool-line]')[0]
+    expect(searchLine?.className).toContain('min-w-0')
+    expect(searchLine?.className).toContain('overflow-hidden')
+    const searchSentence = searchLine?.querySelector('span')
+    expect(searchSentence?.textContent).toContain('Searched files for')
+    expect(searchSentence?.textContent).toContain('shimmer-layout-token')
+    expect(searchSentence?.textContent).toContain('…')
+    expect(searchSentence?.textContent).not.toContain(longQuery)
+    expect(searchSentence?.className).toContain('min-w-0')
+    expect(searchSentence?.className).toContain('truncate')
+    expect(searchSentence?.className.split(/\s+/)).not.toContain('shrink-0')
+
+    const commandLine = view.container.querySelectorAll('[data-native-chat-tool-line]')[1]
+    const commandCapsule = commandLine?.querySelector('span[title]')
+    const commandTitle = commandCapsule?.getAttribute('title') ?? ''
+    expect(commandTitle.startsWith('pnpm tc:web --filter')).toBe(true)
+    expect(commandTitle).toContain('…')
+    expect(commandTitle).not.toBe(longCommand)
+    expect(commandCapsule?.className).toContain('min-w-0')
+    expect(commandCapsule?.className).toContain('max-w-full')
+    expect(commandCapsule?.className).toContain('overflow-hidden')
+    expect(commandCapsule?.className.split(/\s+/)).not.toContain('truncate')
+    const commandText = commandCapsule?.querySelector('span')
+    expect(commandText?.textContent).toBe(commandTitle)
+    expect(commandText?.className).toContain('truncate')
+    expect(commandText?.className).toContain('max-w-full')
+    const status = commandLine?.querySelector('[data-grok-build-tool-status]')
+    expect(status?.className).toContain('shrink-0')
+    expect(status?.textContent).toBe('Done')
+  })
+
   it('keeps the live tool stream open and settles it without the shimmer', () => {
     const blocks = [readBlock, searchBlock]
     const live = render(

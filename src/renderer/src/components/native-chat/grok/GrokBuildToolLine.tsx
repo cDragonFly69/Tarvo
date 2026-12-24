@@ -10,8 +10,9 @@ import { NativeChatExpandable } from '../messages/disclosure/NativeChatExpandabl
 import type { NativeChatToolCategory } from '../../../../../shared/native-chat/tools/native-chat-tool-icon'
 import type { NativeChatToolRunCategory } from '../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
 
-const PILL =
-  'inline-flex min-w-0 max-w-full items-center truncate rounded-md bg-foreground/[0.05] px-1.5 py-px font-mono text-chat-code text-chat-foreground-faint'
+const PILL_CHROME =
+  'rounded-md bg-foreground/[0.05] px-1.5 py-px font-mono text-chat-code text-chat-foreground-faint'
+const PILL = `inline-flex min-w-0 max-w-full items-center overflow-hidden ${PILL_CHROME}`
 
 type DiffCounts = { added: number; removed: number }
 
@@ -106,7 +107,7 @@ export function GrokBuildToolLine({
         type="button"
         onClick={() => hasDetail && onToggle()}
         className={cn(
-          'group/tool-line flex w-full min-w-0 items-center gap-1.5 bg-transparent px-0.5 py-0.5 text-left text-chat-preview text-chat-foreground-faint hover:text-chat-foreground',
+          'group/tool-line flex w-full min-w-0 items-center gap-1.5 overflow-hidden bg-transparent px-0.5 py-0.5 text-left text-chat-preview text-chat-foreground-faint hover:text-chat-foreground',
           hasDetail ? 'cursor-pointer' : 'cursor-default'
         )}
         data-native-chat-tool-line=""
@@ -114,18 +115,20 @@ export function GrokBuildToolLine({
         aria-expanded={hasDetail ? expanded : undefined}
       >
         {grokGlyph(category, command)}
-        {sentence ? <span className="shrink-0">{sentence}</span> : null}
+        {sentence ? (
+          <span className={query ? 'min-w-0 truncate' : 'shrink-0'}>{sentence}</span>
+        ) : null}
         {filePath ? (
           <span className={PILL}>
             <NativeChatToolFileTarget
               path={filePath}
               label={filePath}
-              className="min-w-0 truncate"
+              className="block min-w-0 max-w-full truncate"
             />
           </span>
         ) : command && target ? (
           <span className={PILL} title={target}>
-            {target}
+            <span className="block min-w-0 max-w-full truncate">{target}</span>
           </span>
         ) : !query && target ? (
           <span className="min-w-0 flex-1 truncate">{target}</span>
