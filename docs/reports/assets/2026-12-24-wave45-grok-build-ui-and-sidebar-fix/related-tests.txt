@@ -1,0 +1,54 @@
+(node:13465) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/app-shell/chrome/RightSidebarToggle.test.tsx src/renderer/src/components/native-chat/session/options/controls/NativeChatPickerTrigger.test.tsx src/renderer/src/components/settings/accounts/t3-providers/T3AgentProvidersPanel.test.tsx src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx src/renderer/src/components/native-chat/grok/grok-build-chat-ui.test.tsx --maxWorkers=2
+(node:13487) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun.exe --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration
+
+ ✓ |bun| src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.test.tsx (20 tests) 223ms
+ ✓ |bun| src/renderer/src/components/native-chat/session/options/controls/NativeChatPickerTrigger.test.tsx (1 test) 16ms
+ ✓ |bun| src/renderer/src/components/settings/accounts/t3-providers/T3AgentProvidersPanel.test.tsx (1 test) 32ms
+ ✓ |bun| src/renderer/src/app-shell/chrome/RightSidebarToggle.test.tsx (1 test) 18ms
+ ✓ |bun| src/renderer/src/components/native-chat/grok/grok-build-chat-ui.test.tsx (7 tests) 57ms
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  10:16:27
+   Duration  7.21s (transform 75%, import 17%, tests 4%, environment 3%, setup 1%)
+
+[0m[1m541 |[0m     }
+[0m[1m542 |[0m     /**
+[0m[1m543 |[0m      * Triggered when the [0m[35masync[0m task manager aborts.
+[0m[1m544 |[0m      */
+[0m[1m545 |[0m     onAsyncTaskManagerAbort() {
+[0m[1m546 |[0m         [0m[35mconst[0m error = [0m[35mnew[0m [0m[33mthis[0m.#window[0m[3m[1m.DOMException[0m([0m[32m'The operation was aborted.'[0m, DOMExceptionNameEnum.abortError)[0m[2m;[0m
+                            [31m[1m^[0m
+[0m[31mAbortError[0m[2m:[0m [1mThe operation was aborted.[0m
+[0m      [2mat [0monAsyncTaskManagerAbort[2m ([0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js[0m[2m:[0m[33m546[0m[2m:[33m23[0m[2m)[0m
+[0m      [2mat [0mabortAll[2m ([0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/async-task-manager/AsyncTaskManager.js[0m[2m:[0m[33m292[0m[2m:[33m26[0m[2m)[0m
+[0m      [2mat [0mteardownWindow[2m ([0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js[0m[2m:[0m[33m1281[0m[2m:[33m22[0m[2m)[0m
+[0m      [2mat [0mteardown[2m ([0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js[0m[2m:[0m[33m1343[0m[2m:[33m10[0m[2m)[0m
+[0m      [2mat [0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/base.Cof-UHJf.js[0m[2m:[0m[33m188[0m[2m:[33m14[0m
+[0m      [2mat [0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js[0m[2m:[0m[33m415[0m[2m:[33m13[0m
+[0m      [2mat [0monMessage[2m ([0m[0m[36m/Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/875a418c68cabffbf62b06ae3f5f010c5d186e17734b0ae92db4cc245df2454d/node_modules/vitest/dist/chunks/init.CO4AB7HZ.js[0m[2m:[0m[33m413[0m[2m:[33m33[0m[2m)[0m
+
+stderr | unknown test
+[syntax-highlight] failed to load a grammar; code stays plain DOMException [NetworkError]: Failed to execute "fetch()" on "Window" with URL "http://localhost:3000/@fs/Users/dragonfly/Library/pnpm/store/v11/links/@/vscode-oniguruma/2.0.1/fe2c7648fc6fc71365994de55e8c8f0466e22c759c7f2c1906b65979794aa708/node_modules/vscode-oniguruma/release/onig.wasm": The operation was aborted.
+    at onError (/Users/dragonfly/Library/pnpm/store/v11/links/@/happy-dom/21.0.4/e0810497bcf7a57a2534d9726593cfc36f5c8067be12e687ff9479b95261fa7a/node_modules/happy-dom/lib/fetch/Fetch.js:540:21)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorEvent (node:_http_client:23:48)
+    at socketErrorListenerInner (node:_http_client:319:42)
+    at applyHandlers (node:events:64:20)
+    at emitError (node:events:44:27)
+    at emitErrorNT (internal:streams/destroy:88:12)
+    at emitErrorCloseNT (internal:streams/destroy:69:14)
+    at processTicksAndRejections (native)
+
+RELATED_EXIT:0
+TESTS_DONE

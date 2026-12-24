@@ -1,0 +1,9 @@
+codesign --verify --deep --strict dist/mac-arm64/Tavro.app => 0
+version: 1.4.225-local.1798078675530.84cbcfad3e17
+identity: Apple Development: 8615085084938 (AMS33SRKPH)
+TeamIdentifier: GLW4LC32UW
+Format: app bundle with Mach-O thin (arm64)
+MacOS/Tavro: Mach-O 64-bit executable arm64
+MacOS/tavro-rust: Mach-O 64-bit executable arm64
+app.asar sha256: 07cbc54aca6329f09818f162f227e549b4679fbf754e0906c88822a2944ca345
+notarize: skipped because notarize is explicitly false
