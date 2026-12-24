@@ -3,18 +3,22 @@ import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
+import type {
+  ShieldSnapshot,
+  ShieldVmMemoryReclaim
+} from '../../../../../../shared/security/shield-types'
+
+const IDLE_VM_MEMORY_RECLAIM: ShieldVmMemoryReclaim = { state: 'idle' }
 import { useTranslate } from '@/i18n/use-translate'
 import { selectVisibleNetworkAgents } from './network-monitor-format'
 import {
   isSharedIsolationEnabled,
+  notifyShieldSnapshotSync,
   showShieldEnvironmentSwitchToast,
   subscribeShieldSnapshotSync
 } from '../../../native-chat/composer/shield/shield-snapshot-sync'
-import {
-  readIsolationBridge,
-  readIsolationEnabled,
-  writeIsolationEnabled
-} from './NetworkIsolationBridge'
+import { readIsolationBridge, writeIsolationEnabled } from './NetworkIsolationBridge'
+import { ShieldVmMemoryReclaimControls } from '../../../native-chat/composer/shield/ShieldVmMemoryReclaimControls'
 import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkEgressCard } from './NetworkEgressCard'
@@ -47,6 +51,9 @@ export function NetworkMonitorPanel({
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
+  const [autoStopVm, setAutoStopVm] = useState(true)
+  const [vmMemoryReclaim, setVmMemoryReclaim] =
+    useState<ShieldVmMemoryReclaim>(IDLE_VM_MEMORY_RECLAIM)
   const vmSetup = useNetworkVmSetup(isolationEnabled)
   const { prepareAfterEnable, applyRuntimeFromSnapshot } = vmSetup
   const monitorRef = useRef(resolveMonitorBridge())
@@ -128,11 +135,15 @@ export function NetworkMonitorPanel({
     }
     let cancelled = false
     const generation = isolationGeneration.current
-    void readIsolationEnabled(isolation)
-      .then((enabled) => {
-        if (!cancelled && isolationGeneration.current === generation) {
-          setIsolationEnabled(enabled)
+    void isolation
+      .getShieldSnapshot()
+      .then((snap) => {
+        if (cancelled || isolationGeneration.current !== generation) {
+          return
         }
+        setIsolationEnabled(isSharedIsolationEnabled(snap))
+        setAutoStopVm(snap.settings.autoStopVmOnClose !== false)
+        setVmMemoryReclaim(snap.vmMemoryReclaim ?? IDLE_VM_MEMORY_RECLAIM)
       })
       .catch(() => {})
     const syncFromSnapshot = (snap: Parameters<typeof isSharedIsolationEnabled>[0]): void => {
@@ -141,6 +152,8 @@ export function NetworkMonitorPanel({
       }
       isolationGeneration.current += 1
       setIsolationEnabled(isSharedIsolationEnabled(snap))
+      setAutoStopVm(snap.settings.autoStopVmOnClose !== false)
+      setVmMemoryReclaim(snap.vmMemoryReclaim ?? IDLE_VM_MEMORY_RECLAIM)
       const vmRuntime = vmRuntimeFromShieldSync(snap)
       if (vmRuntime) {
         applyRuntimeFromSnapshot(vmRuntime)
@@ -203,6 +216,37 @@ export function NetworkMonitorPanel({
     [prepareAfterEnable]
   )
 
+  const handleToggleAutoStop = useCallback((enabled: boolean) => {
+    const isolation = readIsolationBridge()
+    if (!isolation) {
+      return
+    }
+    setAutoStopVm(enabled)
+    void isolation
+      .updateShieldSettings({ autoStopVmOnClose: enabled })
+      .then((snap: ShieldSnapshot) => {
+        setAutoStopVm(snap.settings.autoStopVmOnClose !== false)
+        setVmMemoryReclaim(snap.vmMemoryReclaim ?? IDLE_VM_MEMORY_RECLAIM)
+        notifyShieldSnapshotSync(snap)
+      })
+      .catch(() => setAutoStopVm(!enabled))
+  }, [])
+
+  const handleReclaimNow = useCallback(() => {
+    const isolation = readIsolationBridge()
+    if (!isolation?.reclaimShieldVmMemory) {
+      return
+    }
+    setVmMemoryReclaim({ state: 'reclaiming' })
+    void isolation
+      .reclaimShieldVmMemory()
+      .then((snap) => {
+        setVmMemoryReclaim(snap.vmMemoryReclaim ?? IDLE_VM_MEMORY_RECLAIM)
+        notifyShieldSnapshotSync(snap)
+      })
+      .catch(() => setVmMemoryReclaim(IDLE_VM_MEMORY_RECLAIM))
+  }, [])
+
   // Derived here, not inside a store selector: filtering allocates a new array.
   const activeAgents = useMemo(
     () => selectVisibleNetworkAgents(snapshot.agents, snapshot.recentConnections),
@@ -230,6 +274,16 @@ export function NetworkMonitorPanel({
               testId="network-vm"
             />
           ) : null
+        }
+        memoryReclaim={
+          <ShieldVmMemoryReclaimControls
+            idPrefix="network"
+            autoStop={autoStopVm}
+            reclaim={vmMemoryReclaim}
+            disabled={isolationBusy}
+            onToggle={handleToggleAutoStop}
+            onReclaimNow={handleReclaimNow}
+          />
         }
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}

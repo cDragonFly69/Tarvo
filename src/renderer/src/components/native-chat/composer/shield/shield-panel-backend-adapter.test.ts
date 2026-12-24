@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type {
-  ShieldHealthSnapshot as SharedShieldHealthSnapshot,
-  ShieldSnapshot as SharedShieldSnapshot,
-  ShieldVmRuntimeStatus
+import {
+  DEFAULT_SHIELD_SETTINGS,
+  type ShieldHealthSnapshot as SharedShieldHealthSnapshot,
+  type ShieldSnapshot as SharedShieldSnapshot,
+  type ShieldVmRuntimeStatus
 } from '../../../../../../shared/security/shield-types'
 import { adaptShieldHealthIntoSnapshot, adaptShieldSnapshot } from './shield-panel-backend-adapter'
 
@@ -22,14 +23,9 @@ function sharedSnapshot(
 ): SharedShieldSnapshot {
   return {
     settings: {
+      ...DEFAULT_SHIELD_SETTINGS,
       enabled: true,
       isolationTier: 'vm-isolation',
-      killSwitchEnabled: true,
-      blockOnExitDrift: true,
-      scrubEnvironment: true,
-      blockPersonalPrivacyPaths: true,
-      nodes: [],
-      bindings: [],
       ...settings
     },
     health: {

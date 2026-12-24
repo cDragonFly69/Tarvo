@@ -125,6 +125,7 @@ describe('NetworkMonitorPanel isolation setup hardening', () => {
           blockOnExitDrift: true,
           scrubEnvironment: true,
           blockPersonalPrivacyPaths: true,
+          autoStopVmOnClose: true,
           nodes: [],
           bindings: []
         },

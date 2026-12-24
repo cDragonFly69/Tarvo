@@ -6,11 +6,11 @@ import type { ShieldVmRuntimeStatus } from '../../../../shared/security/shield-t
 import { ensureVmIdentity } from './shield-vm-identity'
 import { syncShieldVmCredentials } from './shield-vm-credential-sync'
 import { agentProbe, withSidecar } from './shield-vm-net-sidecar'
+import { retainShieldVmContainer } from './shield-vm-lifecycle'
 import { TavroShieldBlockedError, type ShieldLaunch } from '../shield-types'
-import { normalizeShieldTimezone, PROVIDER_ALLOWED_ENV_KEYS } from '../shield-environment-scrubber'
+import { normalizeShieldTimezone } from '../shield-environment-scrubber'
 import { SENSITIVE_HOME_PATHS, PERSONAL_PRIVACY_HOME_PATHS } from '../shield-policy'
 import {
-  hostEnv,
   dockerHost,
   execute,
   image,
@@ -246,68 +246,15 @@ export async function withShieldVm<T>(
       launch.credentialHome ? { sourceHome: launch.credentialHome } : undefined
     ).catch(() => undefined)
   }
-  return withSidecar(host, name, hostname, launch.endpoint, args, () =>
-    run({ ...launch, vm: { host, name, workspace, profile } })
-  )
+  const releaseContainer = retainShieldVmContainer(name)
+  try {
+    return await withSidecar(host, name, hostname, launch.endpoint, args, () =>
+      run({ ...launch, vm: { host, name, workspace, profile } })
+    )
+  } finally {
+    releaseContainer()
+  }
 }
-import {
-  containerWorkdir,
-  mapHostPathToShieldContainer,
-  rewriteVmExecArgs
-} from './shield-vm-path-map'
-export { mapHostPathToShieldContainer }
 
-export function buildVmExecCommand(
-  file: string,
-  args: string[],
-  launch: ShieldLaunch,
-  tty = false,
-  env: NodeJS.ProcessEnv = {},
-  cwd?: string
-) {
-  const vm = launch.vm
-  if (!vm || !launch.endpoint || !/^tavro-[a-f0-9-]{36}$/.test(vm.name)) {
-    return unavailable('缺少极限隔离会话')
-  }
-  const credentials = (launch.provider ? PROVIDER_ALLOWED_ENV_KEYS[launch.provider] : []).filter(
-    (key) => /_(API_KEY|AUTH_TOKEN|BASE_URL)$/.test(key) && env[key] !== undefined
-  )
-  const convert = (value: string) => {
-    const split = value.startsWith('--') ? value.indexOf('=') + 1 : 0
-    const path = value.slice(split)
-    const prefix = value.slice(0, split)
-    for (const [root, target] of [
-      [vm.workspace, '/workspace'],
-      [vm.profile, '/shield-profile']
-    ]) {
-      if (!isAbsolute(path) || !path.startsWith(root)) {
-        continue
-      }
-      if (!within(path, root) || (path !== root && !path.startsWith(`${root}/`))) {
-        return unavailable('路径超出授权目录')
-      }
-      return prefix + join(target, relative(root, path))
-    }
-    if (value.includes('/Users/') || value.includes(vm.workspace) || value.includes(vm.profile)) {
-      return unavailable('参数包含未授权的本机路径')
-    }
-    return value
-  }
-  const workdir = containerWorkdir(cwd, vm)
-  return {
-    file: 'docker',
-    args: [
-      '--host',
-      vm.host,
-      'exec',
-      tty ? '-it' : '-i',
-      ...(workdir ? ['-w', workdir] : []),
-      ...credentials.flatMap((key) => ['--env', key]),
-      '--',
-      vm.name,
-      basename(file),
-      ...rewriteVmExecArgs(args, vm).map(convert)
-    ],
-    env: { ...hostEnv, ...Object.fromEntries(credentials.map((key) => [key, convert(env[key]!)])) }
-  }
-}
+export { buildVmExecCommand } from './shield-vm-exec'
+export { mapHostPathToShieldContainer } from './shield-vm-path-map'

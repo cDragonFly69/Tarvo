@@ -25,6 +25,15 @@ import {
 } from '../security/shield/shield-isolation-generation'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { releaseIdleChatsOnShieldModeChange } from '../native-chat/agent-session-wire/host/structured-agent-session-shield-switch'
+import {
+  cancelVmMemoryReclaim,
+  handleShieldIsolationTransition,
+  readVmMemoryReclaim,
+  reclaimShieldVmOnQuit,
+  reclaimVmMemoryNow,
+  setShieldVmReclaimListener,
+  wasShieldVmLaunchedByTavro
+} from '../security/shield/vm/shield-vm-lifecycle'
 
 function resolveStore(userDataDir?: string) {
   return (
@@ -32,13 +41,18 @@ function resolveStore(userDataDir?: string) {
   )
 }
 
+function withVmMemoryReclaim(snapshot: ShieldSnapshot): ShieldSnapshot {
+  return { ...snapshot, vmMemoryReclaim: readVmMemoryReclaim() }
+}
+
 function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
+  const enriched = withVmMemoryReclaim(snapshot)
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
-      win.webContents.send('shield:snapshotChanged', snapshot)
+      win.webContents.send('shield:snapshotChanged', enriched)
     }
   }
-  return snapshot
+  return enriched
 }
 
 /** Shared post-mutation hook: bumps isolation generation, recycles idle sessions when mode
@@ -69,12 +83,34 @@ async function syncSessionsAndBroadcast(
         }
       }
     }
+    await handleShieldIsolationTransition({
+      before,
+      after: snapshot.settings,
+      deferredSessions: switchSummary.deferredCount
+    })
+  } else if (snapshot.settings.autoStopVmOnClose === false && before.autoStopVmOnClose !== false) {
+    cancelVmMemoryReclaim()
   }
   return broadcastShieldSnapshot(enriched)
 }
 
 export function registerShieldHandlers(userDataDir?: string): void {
   const store = resolveStore(userDataDir)
+  setShieldVmReclaimListener(() => {
+    void store
+      .getSnapshot()
+      .then((snapshot) => broadcastShieldSnapshot(snapshot))
+      .catch(() => undefined)
+  })
+  app.once('will-quit', () => {
+    void (async () => {
+      const settings = await store.load().catch(() => null)
+      await reclaimShieldVmOnQuit({
+        autoStop: settings?.autoStopVmOnClose !== false,
+        launchedByTavro: wasShieldVmLaunchedByTavro()
+      })
+    })().catch(() => undefined)
+  })
   ipcMain.handle('shield:probeVmRuntime', () => probeShieldVmRuntime())
   ipcMain.handle('shield:bootstrapVm', () => bootstrapShieldVm())
   ipcMain.handle(
@@ -86,10 +122,14 @@ export function registerShieldHandlers(userDataDir?: string): void {
       return result
     }
   )
-  ipcMain.handle('shield:launchVmApp', () => launchLocalVmApp())
+  ipcMain.handle('shield:launchVmApp', () => {
+    cancelVmMemoryReclaim()
+    return launchLocalVmApp()
+  })
   ipcMain.handle(
     'shield:setupVmIsolation',
     async (_event, params?: { agent?: string; accountKey?: string }) => {
+      cancelVmMemoryReclaim()
       const before = await store.load()
       const progress = await setupShieldVmIsolation(store, params)
       if (progress.snapshot) {
@@ -105,9 +145,15 @@ export function registerShieldHandlers(userDataDir?: string): void {
     return { ok: true, url }
   })
 
-  ipcMain.handle('shield:getSnapshot', (_event, params?: { agent?: string; accountKey?: string }) =>
-    store.getSnapshot(params)
+  ipcMain.handle(
+    'shield:getSnapshot',
+    async (_event, params?: { agent?: string; accountKey?: string }) =>
+      withVmMemoryReclaim(await store.getSnapshot(params))
   )
+  ipcMain.handle('shield:reclaimVmMemory', async () => {
+    await reclaimVmMemoryNow()
+    return broadcastShieldSnapshot(await store.getSnapshot())
+  })
   ipcMain.handle('shield:updateSettings', async (_event, patch: Partial<ShieldSettings>) => {
     const before = await store.load()
     const snapshot = await store.updateSettings(patch)

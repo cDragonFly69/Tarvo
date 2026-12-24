@@ -83,12 +83,14 @@ export class ShieldSettingsStore {
       const raw = await readFile(this.settingsPath, 'utf8')
       const parsed = shieldSettingsSchema.safeParse(JSON.parse(raw))
       if (parsed.success) {
-        const migrated = parsed.data.isolationDefaultVersion === undefined
+        const migrated =
+          parsed.data.isolationDefaultVersion === undefined ||
+          parsed.data.autoStopVmOnClose === undefined
         this.settings = migrateLegacyIsolationDefault(parsed.data)
         return { settings: this.settings, migrated }
       }
     } catch {
-      // Missing or invalid file falls back to defaults without blocking startup.
+      /* Invalid or missing settings fall back to defaults. */
     }
     this.settings = cloneSettings({
       ...DEFAULT_SHIELD_SETTINGS,
@@ -150,7 +152,7 @@ export class ShieldSettingsStore {
       nodes: patch.nodes ? patch.nodes.map((n) => ({ ...n })) : current.nodes,
       bindings: patch.bindings ? patch.bindings.map((b) => ({ ...b })) : current.bindings
     }
-    const validated = shieldSettingsSchema.parse(merged)
+    const validated = migrateLegacyIsolationDefault(shieldSettingsSchema.parse(merged))
     await this.persist(validated)
     return this.getSnapshot()
   }
@@ -250,8 +252,6 @@ export class ShieldSettingsStore {
       return { ...existing }
     }
 
-    // Coalesce concurrent probes for the same account: opening the popover or
-    // refocusing the window must not start parallel docker exec rounds.
     const pending = this.healthInFlight.get(key)
     if (pending) {
       return { ...(await pending) }

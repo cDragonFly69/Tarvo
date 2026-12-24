@@ -24,6 +24,20 @@ export type ShieldAccountBinding = {
   trustedAt?: number
 }
 
+export type ShieldVmMemoryReclaimState =
+  | 'scheduled'
+  | 'reclaiming'
+  | 'reclaimed'
+  | 'kept-other-containers'
+  | 'idle'
+
+export type ShieldVmMemoryReclaim = {
+  state: ShieldVmMemoryReclaimState
+  scheduledAt?: number
+  executeAt?: number
+  message?: string
+}
+
 export type ShieldSettings = {
   enabled: boolean
   isolationTier: ShieldIsolationTier
@@ -31,6 +45,8 @@ export type ShieldSettings = {
   blockOnExitDrift: boolean
   scrubEnvironment: boolean
   blockPersonalPrivacyPaths: boolean
+  /** Pause the virtual environment after isolation closes and nothing else is running. */
+  autoStopVmOnClose: boolean
   nodes: ShieldProxyNode[]
   bindings: ShieldAccountBinding[]
   isolationDefaultVersion?: number
@@ -85,6 +101,7 @@ export type ShieldSnapshot = {
   vmIsolationNotice?: string
   profileRoot?: string
   environmentSwitch?: ShieldEnvironmentSwitchSummary
+  vmMemoryReclaim?: ShieldVmMemoryReclaim
 }
 
 export type ShieldNodeTestResult = {
@@ -186,6 +203,7 @@ export type ShieldApi = {
     forceRefresh?: boolean
   }) => Promise<ShieldHealthSnapshot>
   exportRedactedShieldReport: () => Promise<ShieldRedactedReport>
+  reclaimShieldVmMemory: () => Promise<ShieldSnapshot>
   onShieldSnapshotChange?: (listener: (snapshot: ShieldSnapshot) => void) => () => void
 }
 
@@ -202,6 +220,7 @@ export const DEFAULT_SHIELD_SETTINGS: ShieldSettings = {
   blockOnExitDrift: false,
   scrubEnvironment: true,
   blockPersonalPrivacyPaths: true,
+  autoStopVmOnClose: true,
   nodes: [],
   bindings: [],
   isolationDefaultVersion: SHIELD_ISOLATION_DEFAULT_VERSION

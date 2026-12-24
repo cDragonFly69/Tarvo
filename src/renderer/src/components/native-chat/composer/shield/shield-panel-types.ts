@@ -4,6 +4,7 @@ import type {
 } from '../../../../../../shared/network/managed-network'
 import type {
   ShieldEnvironmentSwitchSummary,
+  ShieldVmMemoryReclaim,
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
 } from '../../../../../../shared/security/shield-types'
@@ -73,6 +74,7 @@ export type ShieldSettings = {
   killSwitchEnabled: boolean
   driftGuardEnabled: boolean
   privacySanitizeEnabled: boolean
+  autoStopVmOnClose?: boolean
 }
 
 export type ShieldSnapshot = {
@@ -89,6 +91,7 @@ export type ShieldSnapshot = {
   vmRuntime?: ShieldVmRuntimeStatus | null
   vmIsolationNotice?: string
   environmentSwitch?: ShieldEnvironmentSwitchSummary
+  vmMemoryReclaim?: ShieldVmMemoryReclaim
 }
 
 export type ShieldChipTone = 'protected' | 'stale' | 'blocked' | 'off'
@@ -132,6 +135,7 @@ export type TavroShieldApi = {
   getShieldVmSetupProgress?: () => Promise<ShieldVmSetupProgress | null>
   probeShieldVmRuntime?: () => Promise<ShieldVmRuntimeStatus>
   openShieldVmInstallPage?: () => Promise<{ ok: boolean; url?: string } | void>
+  reclaimShieldVmMemory?: () => Promise<ShieldSnapshot>
 }
 
 export type ManagedNetworkFallbackApi = {
@@ -168,4 +172,5 @@ export type UseTavroShieldPanelResult = {
   bindAccount: (proxyNodeId: string | null) => Promise<void>
   trustNewExit: () => Promise<void>
   exportReport: () => Promise<string>
+  reclaimVmMemory?: () => Promise<void>
 }

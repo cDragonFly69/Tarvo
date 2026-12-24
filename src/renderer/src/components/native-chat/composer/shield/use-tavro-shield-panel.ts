@@ -1,37 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  bindShieldAccountViaApi,
-  clearTrustedExitViaApi,
-  deleteShieldNodeViaApi,
-  exportShieldReportViaApi,
   fetchShieldSnapshotViaApi,
   probeShieldHealthViaApi,
   readManagedNetworkApi,
-  readShieldApi,
-  updateSettingsAndMaybeAutoDetectViaApi,
-  upsertShieldNodeViaApi
+  readShieldApi
 } from './shield-panel-api-dispatch'
-import {
-  notifyShieldSnapshotSync,
-  showShieldEnvironmentSwitchToast,
-  useShieldExternalSnapshotSync
-} from './shield-snapshot-sync'
+import { useShieldExternalSnapshotSync } from './shield-snapshot-sync'
 import { useShieldAutoActions } from './use-shield-auto-actions'
+import { useShieldPanelMutations } from './use-shield-panel-mutations'
 import { useShieldVmRuntimePolling } from './use-shield-vm-runtime-polling'
-import {
-  applyFallbackDeleteNode,
-  applyFallbackSettings,
-  applyFallbackUpsertNode
-} from './shield-panel-fallback-state'
 import type {
   ShieldEngineId,
-  ShieldNodeInput,
-  ShieldSettings,
   ShieldSnapshot,
   UseTavroShieldPanelResult
 } from './shield-panel-types'
 import {
-  buildRedactedDiagnosticReport,
   createFallbackShieldSnapshot,
   deriveShieldChipState,
   toPlainShieldUiError
@@ -179,112 +162,23 @@ export function useTavroShieldPanel(
     syncVmSetupProgress
   })
 
-  const updateSettings = useCallback(
-    async (patch: Partial<ShieldSettings>): Promise<boolean> => {
-      let savedContainer = false
-      await runMutation(async () => {
-        setActionNotice(null)
-        const prevTier = snapshotRef.current.settings.tier
-        const shouldAutoDetect =
-          prevTier === 'off' && patch.tier === 'standard' && snapshot.nodes.length === 0
-        const shieldApi = readShieldApi()
-        const { snapshot: next, notice } = shieldApi
-          ? await updateSettingsAndMaybeAutoDetectViaApi(shieldApi, engine, patch, shouldAutoDetect)
-          : { snapshot: applyFallbackSettings(snapshotRef.current, patch), notice: undefined }
-        commitSnapshot(next)
-        notifyShieldSnapshotSync(next)
-        showShieldEnvironmentSwitchToast({
-          prevTier,
-          nextTier: next.settings.tier,
-          environmentSwitch: next.environmentSwitch
-        })
-        if (notice && mountedRef.current) {
-          setActionNotice(notice)
-        }
-        savedContainer = next.settings.tier === 'container'
-      })
-      return savedContainer
-    },
-    [commitSnapshot, engine, runMutation, setActionNotice, snapshot.nodes.length]
-  )
-
-  const upsertNode = useCallback(
-    (node: ShieldNodeInput) =>
-      runMutation(async () => {
-        const shieldApi = readShieldApi()
-        commitSnapshot(
-          shieldApi
-            ? await upsertShieldNodeViaApi(shieldApi, engine, node)
-            : (prev) => applyFallbackUpsertNode(prev, node)
-        )
-      }),
-    [commitSnapshot, engine, runMutation]
-  )
-
-  const deleteNode = useCallback(
-    (nodeId: string) =>
-      runMutation(async () => {
-        const shieldApi = readShieldApi()
-        commitSnapshot(
-          shieldApi
-            ? await deleteShieldNodeViaApi(shieldApi, engine, nodeId)
-            : (prev) => applyFallbackDeleteNode(prev, nodeId)
-        )
-      }),
-    [commitSnapshot, engine, runMutation]
-  )
-
-  const bindAccount = useCallback(
-    (proxyNodeId: string | null) =>
-      runMutation(async () => {
-        const shieldApi = readShieldApi()
-        commitSnapshot(
-          shieldApi
-            ? await bindShieldAccountViaApi(
-                shieldApi,
-                engine,
-                snapshot.account.id,
-                proxyNodeId,
-                snapshot
-              )
-            : (prev) => ({ ...prev, account: { ...prev.account, boundNodeId: proxyNodeId } })
-        )
-      }),
-    [commitSnapshot, engine, runMutation, snapshot]
-  )
-
-  const trustNewExit = useCallback(
-    () =>
-      runMutation(async () => {
-        const shieldApi = readShieldApi()
-        commitSnapshot(
-          shieldApi
-            ? await clearTrustedExitViaApi(shieldApi, engine, snapshot.account.id, snapshot)
-            : (prev) => ({
-                ...prev,
-                trustedExit: prev.exit,
-                driftDetected: false,
-                account: { ...prev.account, trustedExit: prev.exit }
-              })
-        )
-      }),
-    [commitSnapshot, engine, runMutation, snapshot]
-  )
-
-  const exportReport = useCallback(async (): Promise<string> => {
-    const shieldApi = readShieldApi()
-    if (shieldApi) {
-      try {
-        const report = await exportShieldReportViaApi(shieldApi, engine)
-        if (report.trim()) {
-          return report
-        }
-      } catch {
-        // Fall through to local redacted report generator
-      }
-    }
-    return buildRedactedDiagnosticReport(snapshot)
-  }, [engine, snapshot])
+  const {
+    updateSettings,
+    upsertNode,
+    deleteNode,
+    bindAccount,
+    trustNewExit,
+    exportReport,
+    reclaimVmMemory
+  } = useShieldPanelMutations({
+    engine,
+    snapshot,
+    snapshotRef,
+    mountedRef,
+    commitSnapshot,
+    runMutation,
+    setActionNotice
+  })
 
   const chipState = useMemo(() => deriveShieldChipState(snapshot), [snapshot])
 
@@ -316,6 +210,7 @@ export function useTavroShieldPanel(
     testNode,
     bindAccount,
     trustNewExit,
-    exportReport
+    exportReport,
+    reclaimVmMemory
   }
 }
