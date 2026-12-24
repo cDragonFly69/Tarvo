@@ -74,7 +74,7 @@ export async function readBotWorkerRoutes(
       }
       const { record } = running
       const agent = record.provider
-      if (!isCcSwitchApp(agent)) {
+      if (!isCcSwitchApp(agent) || agent === 'dsh') {
         continue
       }
       seen.add(running.sessionId)

@@ -92,7 +92,13 @@ export function createCcSwitchOfficialPublicCatalog(deps: {
   return async (input: CcSwitchOfficialModelCatalogRequest): Promise<CcSwitchOfficialCatalog> => {
     const brand =
       input.brand ??
-      (input.app === 'codex' ? 'openai' : input.app === 'antigravity' ? 'google' : 'anthropic')
+      (input.app === 'codex'
+        ? 'openai'
+        : input.app === 'antigravity'
+          ? 'google'
+          : input.app === 'dsh'
+            ? 'deepseek'
+            : 'anthropic')
     if (!publicCatalogSource(brand)) {
       return { models: [], error: 'unavailable', nextCheckAt: Number.MAX_SAFE_INTEGER }
     }

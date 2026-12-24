@@ -1,0 +1,184 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { useAppStore } from '@/store/index'
+import type {
+  CcSwitchApp,
+  CcSwitchProvider
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
+import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
+import {
+  buildProviderSourceCategories,
+  filterClientGroupsForCategory
+} from './provider-source-categories'
+import { providerSourceClientGroups } from './NativeChatModelSources'
+import { launchBrowsedModel } from './model-source-selection'
+import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
+
+const providerId = `ccs-${'ab'.repeat(32)}`
+const nbapi: CcSwitchProvider = {
+  id: providerId,
+  name: 'NBapi',
+  current: true,
+  authentication: 'api',
+  models: [
+    {
+      id: 'nb-ds/deepseek-flash',
+      label: 'deepseek-flash',
+      reasoningLevels: ['low', 'medium', 'high'],
+      reasoningConfigured: true,
+      configured: true
+    }
+  ]
+}
+const zhipu: CcSwitchProvider = {
+  id: `ccs-${'cd'.repeat(32)}`,
+  name: 'Zhipu relay',
+  current: false,
+  authentication: 'api',
+  models: [{ id: 'glm-4.5', label: 'GLM-4.5', reasoningLevels: [] }]
+}
+
+const catalog = {
+  models: [{ id: 'gpt-5.5', label: 'GPT-5.5', reasoningLevels: ['low', 'high'] }],
+  error: null,
+  nextCheckAt: Number.MAX_SAFE_INTEGER,
+  loading: false,
+  reload: () => {},
+  refresh: () => {}
+}
+
+function optionFor(container: HTMLElement, label: string): HTMLElement | undefined {
+  return [...container.querySelectorAll<HTMLElement>('[role="option"]')].find((option) =>
+    option.textContent?.includes(label)
+  )
+}
+
+afterEach(() => {
+  cleanup()
+  useAppStore.setState({ detectedAgentIds: null, localDetectedAgentIdsByContext: {} })
+})
+
+describe('DeepSeek Harness CC Switch models', () => {
+  it('shows NBapi on the DeepSeek tab and keeps it off other vendors', async () => {
+    useAppStore.setState({ detectedAgentIds: ['codex'] })
+    const onStartChat = vi.fn(async () => {})
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="codex"
+          choices={[{ value: 'gpt-5.5', label: 'GPT-5.5' }]}
+          catalog={catalog}
+          currentValue="gpt-5.5"
+          providers={[]}
+          dshProviders={[nbapi]}
+          canUseNative
+          canChangeRoute
+          readOnlyReason={null}
+          busy={false}
+          onSelect={async () => {}}
+          onStartChat={onStartChat}
+        />
+      </TooltipProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'DeepSeek' }))
+    expect(optionFor(container, 'deepseek-flash')?.textContent).toContain('NBapi')
+    expect(optionFor(container, 'GPT-5.5')).toBeUndefined()
+    for (const brand of ['GPT · OpenAI', 'Claude · Anthropic', 'Gemini', 'Grok', 'Zhipu']) {
+      fireEvent.click(screen.getByRole('button', { name: brand }))
+      expect(optionFor(container, 'deepseek-flash')).toBeUndefined()
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'DeepSeek' }))
+    fireEvent.click(optionFor(container, 'deepseek-flash')!)
+    await waitFor(() =>
+      expect(onStartChat).toHaveBeenCalledWith(
+        'nb-ds/deepseek-flash',
+        expect.objectContaining({ name: 'NBapi' })
+      )
+    )
+  })
+
+  it('lists NBapi in the DeepSeek provider group and not under other clients', () => {
+    const groups = providerSourceClientGroups({
+      currentApp: 'codex',
+      controlProviders: [zhipu],
+      alternateProviders: [],
+      codexProviders: [zhipu],
+      antigravityProviders: [],
+      dshProviders: [nbapi]
+    })
+    const categories = buildProviderSourceCategories(groups)
+    const dsh = filterClientGroupsForCategory(groups, 'dsh')
+    expect(dsh.some((group) => group.providers.some((provider) => provider.name === 'NBapi'))).toBe(
+      true
+    )
+    expect(
+      filterClientGroupsForCategory(groups, 'codex').some((group) =>
+        group.providers.some((provider) => provider.name === 'NBapi')
+      )
+    ).toBe(false)
+    expect(categories.some((category) => category.id === 'ccs-brand:zhipu')).toBe(true)
+    expect(categories.some((category) => category.id === 'ccs-brand:deepseek')).toBe(false)
+    const emptyDsh = providerSourceClientGroups({
+      currentApp: 'grok',
+      controlProviders: [],
+      alternateProviders: [],
+      codexProviders: [],
+      antigravityProviders: []
+    })
+    expect(emptyDsh.map((group) => group.app)).toEqual(['grok', 'codex', 'claude', 'antigravity'])
+  })
+
+  it('starts a DeepSeek chat with the selected provider route', async () => {
+    const startChat = vi.fn(async () => {})
+    const routeFor = (model: string, provider: CcSwitchProvider, app: CcSwitchApp) => ({
+      app,
+      providerId: provider.id,
+      model
+    })
+    await launchBrowsedModel(
+      { startChat } as never,
+      'dsh',
+      'nb-ds/deepseek-flash',
+      nbapi,
+      undefined,
+      routeFor
+    )
+    expect(startChat).toHaveBeenCalledWith(
+      'dsh',
+      { app: 'dsh', providerId, model: 'nb-ds/deepseek-flash' },
+      'nb-ds/deepseek-flash',
+      undefined,
+      undefined
+    )
+    await expect(
+      startNativeChatModelRoute({
+        sessionId: 'session-1',
+        hasApi: true,
+        client: 'dsh',
+        route: { app: 'dsh', providerId, model: 'nb-ds/deepseek-flash' },
+        model: 'nb-ds/deepseek-flash'
+      })
+    ).rejects.toThrow('source chat')
+    await expect(
+      startNativeChatModelRoute({
+        sessionId: 'session-1',
+        hasApi: true,
+        client: 'grok',
+        route: { app: 'claude', providerId, model: 'grok-4' },
+        model: 'grok-4'
+      })
+    ).rejects.toThrow('source chat')
+    await expect(
+      startNativeChatModelRoute({
+        sessionId: 'session-1',
+        hasApi: true,
+        client: 'dsh',
+        route: { app: 'dsh', providerId, model: 'other-model' },
+        model: 'nb-ds/deepseek-flash'
+      })
+    ).rejects.toThrow('does not match')
+  })
+})

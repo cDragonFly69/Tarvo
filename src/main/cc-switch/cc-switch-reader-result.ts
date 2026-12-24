@@ -40,7 +40,7 @@ export const ccSwitchProvidersSchema = lazyZodSchema(() =>
 
 export const ccSwitchResolvedProviderSchema = lazyZodSchema(() => {
   const common = {
-    app: z.enum(['claude', 'codex', 'antigravity']),
+    app: z.enum(['claude', 'codex', 'antigravity', 'dsh']),
     providerId: z.string(),
     name: z.string(),
     model: z.string(),
@@ -58,7 +58,11 @@ export const ccSwitchResolvedProviderSchema = lazyZodSchema(() => {
       key: z.string().min(1).max(4096),
       bearer: z.boolean(),
       protocol: z.enum(['anthropic', 'responses', 'chat-completions', 'gemini']),
-      customHeaders: z.record(z.string(), z.string()).optional()
+      customHeaders: z.record(z.string(), z.string()).optional(),
+      apiKeyEnv: z
+        .string()
+        .regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
+        .optional()
     })
   ])
 })

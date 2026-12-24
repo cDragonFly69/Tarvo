@@ -40,6 +40,7 @@ import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release
 import { acpInstructionsWithVisuals, visualsByInstructions } from './acp-visuals-instructions'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
+import { dshCcSwitchLaunchEnv } from '../../dsh/dsh-cc-switch-launch-env'
 import type {
   AcpLaunchInvocation,
   AcpLaunchInvocationDeps,
@@ -100,6 +101,9 @@ async function readAcpLaunchInvocation(
     Object.assign(env, ccSwitchLaunch.env)
   } else if (antigravityChatAuth) {
     Object.assign(env, await antigravityChatAuthEnvironment(antigravityChatAuth, env))
+  }
+  if (spec.agent === 'dsh' && deps.ccSwitchRoute?.route.app === 'dsh') {
+    Object.assign(env, await dshCcSwitchLaunchEnv(deps.ccSwitchRoute))
   }
   Object.assign(env, spec.env)
   Object.assign(env, await withAgentSystemProxyEnvironment(spec.agent, env, deps))

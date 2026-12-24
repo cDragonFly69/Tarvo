@@ -59,7 +59,8 @@ export function scrubShieldEnvironment(
 
   const clean: Record<string, string> = {}
   for (const [key, value] of Object.entries(env)) {
-    if (value !== undefined && (!scrub || allowed.has(key))) {
+    const dshSwitchKey = launch.provider === 'dsh' && /^CC_SWITCH_DSH_[A-Z0-9_]+$/.test(key)
+    if (value !== undefined && (!scrub || allowed.has(key) || dshSwitchKey)) {
       clean[key] = value
     }
   }

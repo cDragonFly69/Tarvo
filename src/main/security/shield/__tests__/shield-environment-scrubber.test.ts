@@ -47,6 +47,18 @@ describe('shield-environment-scrubber', () => {
     expect(dsh.DEEPSEEK_API_KEY).toBe('ds-key')
     expect(dsh.DSH_HOME).toBe('/tmp/dsh')
     expect(dsh.UNRELATED).toBeUndefined()
+    expect(dsh.CC_SWITCH_DSH_NB_DS).toBeUndefined()
+    const switched = scrubShieldEnvironment(
+      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value', OTHER_SECRET: 'nope' },
+      { provider: 'dsh' }
+    )
+    expect(switched.CC_SWITCH_DSH_NB_DS).toBe('fixture-dsh-secret-value')
+    expect(switched.OTHER_SECRET).toBeUndefined()
+    const claude = scrubShieldEnvironment(
+      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value' },
+      { provider: 'claude' }
+    )
+    expect(claude.CC_SWITCH_DSH_NB_DS).toBeUndefined()
     expect(dsh.TZ).toBe('Asia/Tokyo')
 
     const codex = scrubShieldEnvironment(

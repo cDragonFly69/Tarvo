@@ -103,12 +103,14 @@ const agyBase: CcSwitchProvider = {
 const lists: Record<CcSwitchApp, CcSwitchProvider[]> = {
   claude: [kernex, codexApi, claudeOfficial, geminiApi],
   codex: [codexBase, kernex, codexApi, geminiApi],
-  antigravity: [geminiApi]
+  antigravity: [geminiApi],
+  dsh: []
 }
 const accountsByApp: Record<CcSwitchApp, CcSwitchProvider[]> = {
   claude: [claudeAccount],
   codex: [codexAccount],
-  antigravity: []
+  antigravity: [],
+  dsh: []
 }
 
 function installCcSwitchApi(): void {

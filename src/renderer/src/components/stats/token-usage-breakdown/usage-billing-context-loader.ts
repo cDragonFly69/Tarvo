@@ -3,11 +3,11 @@ import {
   type UsageBillingContext,
   type UsageBillingProviderSourceInput
 } from '../../../../../shared/agent-usage/analytics/usage-billing-classification'
-import type { CcSwitchApp, CcSwitchProvider } from '../../../../../shared/cc-switch/cc-switch-types'
+import type { CcSwitchProvider } from '../../../../../shared/cc-switch/cc-switch-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 
-const CC_SWITCH_APPS: readonly CcSwitchApp[] = ['claude', 'codex', 'antigravity']
+const CC_SWITCH_APPS = ['claude', 'codex', 'antigravity'] as const
 
 export async function loadUsageBillingContext(
   host: RuntimeClientTarget

@@ -15,6 +15,8 @@ export type ResolvedCcSwitchProvider = {
   identity: string
   endpointIdentity: string
   reasoningLevels: string[]
+  /** DeepSeek Harness env var that receives the key at launch. Never sent to the renderer. */
+  apiKeyEnv?: string
   claudeModelEnvironment?: Record<string, string>
 }
 

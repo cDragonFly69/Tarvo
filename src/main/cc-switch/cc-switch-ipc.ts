@@ -73,7 +73,7 @@ export function registerCcSwitchHandlers(
     if (!isCcSwitchApp(app)) {
       throw new Error('Unknown subscription client.')
     }
-    if (app === 'antigravity') {
+    if (app === 'antigravity' || app === 'dsh') {
       return []
     }
     const state =

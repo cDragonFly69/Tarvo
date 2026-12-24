@@ -40,7 +40,7 @@ function nonempty(value: unknown): string | undefined {
   return typeof value === 'string' ? value.trim() || undefined : undefined
 }
 
-function endpoint(value: unknown, protocol: CcSwitchProtocol): string {
+export function endpoint(value: unknown, protocol: CcSwitchProtocol): string {
   const address = nonempty(value)
   let url: URL | undefined
   try {

@@ -35,7 +35,7 @@ const MAX_QUEUED_READS = 8
 const MAX_CONSECUTIVE_DEATHS = 2
 const catalogSourceSchema = lazyZodSchema(() =>
   z.strictObject({
-    app: z.enum(['claude', 'codex', 'antigravity']),
+    app: z.enum(['claude', 'codex', 'antigravity', 'dsh']),
     protocol: z.enum(['anthropic', 'responses', 'chat-completions', 'gemini']),
     baseURL: z.url().max(2048),
     key: z.string().min(1).max(4096),

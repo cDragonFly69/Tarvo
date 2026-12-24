@@ -63,7 +63,8 @@ export function useCcSwitchModelCatalog(
 export function useOfficialModelCatalog(app: CcSwitchApp | undefined, brand?: string) {
   const api = window.api?.ccSwitch
   const store = app && api ? officialModelCatalogStore(api) : null
-  const selectedBrand = brand ?? (app === 'claude' ? 'anthropic' : 'openai')
+  const selectedBrand =
+    brand ?? (app === 'claude' ? 'anthropic' : app === 'dsh' ? 'deepseek' : 'openai')
   const snapshot = useCallback(
     () => store?.snapshot(selectedBrand) ?? emptyOfficialModelCatalog,
     [store, selectedBrand]

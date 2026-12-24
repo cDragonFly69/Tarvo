@@ -44,6 +44,7 @@ export function providerSourceClientGroups(args: {
   codexProviders: readonly CcSwitchProvider[]
   antigravityProviders: readonly CcSwitchProvider[]
   antigravityNativeAccount?: CcSwitchNativeAccount
+  dshProviders?: readonly CcSwitchProvider[]
 }): ProviderSourceClientGroup[] {
   const shouldShowNative = (providers: readonly CcSwitchProvider[]): boolean =>
     !providers.some((entry) => isProviderAccountAuth(entry))
@@ -63,18 +64,34 @@ export function providerSourceClientGroups(args: {
     providers: args.alternateProviders,
     showNative: shouldShowNative(args.alternateProviders)
   }
+  const withDsh = (groups: ProviderSourceClientGroup[]): ProviderSourceClientGroup[] => {
+    const dshProviders = args.dshProviders ?? []
+    if (dshProviders.length === 0) {
+      return groups
+    }
+    const dshGroup: ProviderSourceClientGroup = {
+      app: 'dsh',
+      providers: dshProviders,
+      showNative: true
+    }
+    const index = groups.findIndex((group) => group.app === 'dsh')
+    if (index === -1) {
+      return [...groups, dshGroup]
+    }
+    return groups.map((group, position) => (position === index ? dshGroup : group))
+  }
   if (args.currentApp === 'dsh' || args.currentApp === 'grok') {
-    return [
+    return withDsh([
       { app: args.currentApp, providers: [], showNative: true },
       codexGroup,
       claudeFromAlternate,
       antigravityGroup
-    ]
+    ])
   }
   if (args.currentApp === 'antigravity') {
-    return [antigravityGroup, codexGroup, claudeFromAlternate]
+    return withDsh([antigravityGroup, codexGroup, claudeFromAlternate])
   }
-  return [
+  return withDsh([
     {
       app: args.currentApp,
       providers: args.controlProviders,
@@ -87,7 +104,7 @@ export function providerSourceClientGroups(args: {
       showNative: shouldShowNative(args.alternateProviders)
     },
     antigravityGroup
-  ]
+  ])
 }
 
 export function NativeChatModelSources(props: {
@@ -108,6 +125,7 @@ export function NativeChatModelSources(props: {
   onRefresh: () => void
   onManageAccount?: (app: ModelRouteClientApp) => void
   brand?: NativeChatModelBrand
+  dshProviders?: readonly CcSwitchProvider[]
 }) {
   const t = useTranslate()
   const rateLimits = useAppStore((state) => state.rateLimits)
@@ -160,7 +178,8 @@ export function NativeChatModelSources(props: {
     alternateProviders: props.alternate.providers,
     codexProviders: props.codex?.providers ?? props.control.providers,
     antigravityProviders: props.antigravity?.providers ?? [],
-    antigravityNativeAccount: props.antigravity?.nativeAccount
+    antigravityNativeAccount: props.antigravity?.nativeAccount,
+    dshProviders: props.dshProviders
   })
   const categories = buildProviderSourceCategories(clients)
   const activeCategory: ProviderSourceCategoryId =

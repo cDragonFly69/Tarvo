@@ -31,6 +31,7 @@ export type NativeChatModelRoutePickerProps = {
     current: ModelRouteClientApp
   }
   providers: readonly CcSwitchProvider[]
+  dshProviders?: readonly CcSwitchProvider[]
   canUseNative: boolean
   canChangeRoute: boolean
   canChangeCurrentRouteOptions?: boolean

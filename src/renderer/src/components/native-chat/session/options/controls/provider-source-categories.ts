@@ -142,6 +142,8 @@ export function buildProviderSourceCategories(
         if (!antigravityCcsIds.has(provider.id)) {
           googleCcsCount += 1
         }
+      } else if (client.app === 'dsh' && brand === 'deepseek') {
+        // Already listed on the DeepSeek client group.
       } else if (!CORE_CLIENT_BRANDS.has(brand) && brand !== 'other') {
         ccsBrandCounts.set(brand, (ccsBrandCounts.get(brand) ?? 0) + 1)
       } else if (brand === 'other') {
