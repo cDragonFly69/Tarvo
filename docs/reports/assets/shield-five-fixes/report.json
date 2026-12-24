@@ -1,0 +1,16 @@
+{
+  "scope": "Tavro Shield 5 fixes verification in hidden Electron/CDP",
+  "screenshots": {
+    "01-grok-composer-shield-chip.png": "/Users/dragonfly/tavro/workspaces/Tavro/snapper/docs/reports/assets/shield-five-fixes/01-grok-composer-shield-chip.png",
+    "02-shield-popover-with-disable-and-close.png": "/Users/dragonfly/tavro/workspaces/Tavro/snapper/docs/reports/assets/shield-five-fixes/02-shield-popover-with-disable-and-close.png",
+    "03-network-panel-off-synced-to-composer.png": "/Users/dragonfly/tavro/workspaces/Tavro/snapper/docs/reports/assets/shield-five-fixes/03-network-panel-off-synced-to-composer.png",
+    "04-close-paths-and-host-switch-toast.png": "/Users/dragonfly/tavro/workspaces/Tavro/snapper/docs/reports/assets/shield-five-fixes/04-close-paths-and-host-switch-toast.png"
+  },
+  "assertions": {
+    "grokChipVisible": true,
+    "popoverHasOffModeAndCloseBtn": true,
+    "syncedOffFromNetworkPanel": true,
+    "closedByXOutsideEscAndToastVisible": true,
+    "errors": []
+  }
+}

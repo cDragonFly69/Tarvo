@@ -164,6 +164,10 @@ export async function buildVmRunArgs(
     CLAUDE_CONFIG_DIR: '/shield-profile',
     ANTIGRAVITY_HOME: '/shield-profile',
     DSH_HOME: '/shield-profile',
+    GROK_HOME: '/shield-profile',
+    XDG_CONFIG_HOME: '/shield-profile',
+    XDG_DATA_HOME: '/shield-profile',
+    XDG_CACHE_HOME: '/shield-profile',
     LANG: 'en_US.UTF-8',
     LC_ALL: 'en_US.UTF-8',
     TZ: timezone
@@ -246,6 +250,9 @@ export async function withShieldVm<T>(
     run({ ...launch, vm: { host, name, workspace, profile } })
   )
 }
+import { mapHostPathToShieldContainer, rewriteVmExecArgs } from './shield-vm-path-map'
+export { mapHostPathToShieldContainer }
+
 export function buildVmExecCommand(
   file: string,
   args: string[],
@@ -292,7 +299,7 @@ export function buildVmExecCommand(
       '--',
       vm.name,
       basename(file),
-      ...args.map(convert)
+      ...rewriteVmExecArgs(args, vm).map(convert)
     ],
     env: { ...hostEnv, ...Object.fromEntries(credentials.map((key) => [key, convert(env[key]!)])) }
   }

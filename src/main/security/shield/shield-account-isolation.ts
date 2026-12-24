@@ -51,6 +51,13 @@ export function shieldAccountHomeEnv(agent: string, profileDir: string): Record<
       return { ANTIGRAVITY_HOME: profileDir }
     case 'dsh':
       return { DSH_HOME: profileDir }
+    case 'grok':
+      return {
+        GROK_HOME: profileDir,
+        XDG_CONFIG_HOME: profileDir,
+        XDG_DATA_HOME: profileDir,
+        XDG_CACHE_HOME: profileDir
+      }
     default:
       return { XDG_CONFIG_HOME: profileDir }
   }

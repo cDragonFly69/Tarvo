@@ -172,10 +172,85 @@ it('settles a failed send-triggered rebuild with a plain-language status, never 
   expect(failed.error).not.toMatch(/timeout|docker|trace/i)
 })
 
-it('stamps the recipe and installs the Linux Antigravity CLI', () => {
+it('stamps the recipe and installs the Linux Antigravity and Grok CLIs', () => {
   expect(shieldDockerfile).toContain(`LABEL tavro.shield.recipe="${imageRecipe}"`)
   expect(shieldDockerfile).toContain('AGY_ARCH=linux-arm; AGY_FILE=cli_linux_arm64.tar.gz')
   expect(shieldDockerfile).toContain('AGY_ARCH=linux-x64; AGY_FILE=cli_linux_x64.tar.gz')
   expect(shieldDockerfile).toContain('sha512sum -c -')
   expect(shieldDockerfile).toContain('/usr/local/bin/agy')
+  expect(shieldDockerfile).toContain('@xai-official/grok-linux-')
+  expect(shieldDockerfile).toContain('/usr/local/bin/grok')
+})
+
+it('maps host workspace and profile paths into container /workspace and /shield-profile', () => {
+  const vmTarget = {
+    workspace: '/Users/dragonfly/.tavro/bots/rust',
+    profile:
+      '/Users/dragonfly/Library/Application Support/Tavro/shield-profiles/antigravity/default'
+  }
+  expect(vm.mapHostPathToShieldContainer('/Users/dragonfly/.tavro/bots/rust', vmTarget)).toBe(
+    '/workspace'
+  )
+  expect(vm.mapHostPathToShieldContainer('/Users/dragonfly/.tavro/bots/rust/src', vmTarget)).toBe(
+    '/workspace/src'
+  )
+  expect(
+    vm.mapHostPathToShieldContainer(
+      '/Users/dragonfly/Library/Application Support/Tavro/shield-profiles/antigravity/default/cfg',
+      vmTarget
+    )
+  ).toBe('/shield-profile/cfg')
+  expect(vm.mapHostPathToShieldContainer('/unrelated/path', vmTarget)).toBe('/unrelated/path')
+})
+
+it('rewrites --gemini-dir to /shield-profile/.gemini and strips host-only --plugin-dir in VM exec', () => {
+  const launch = {
+    provider: 'grok' as const,
+    endpoint: 'http://127.0.0.1:7890',
+    timezone: 'UTC',
+    policy: {
+      isolationTier: 'vm-isolation' as const,
+      tier: 'privacy-shield' as const,
+      killSwitchEnabled: true,
+      driftGuardEnabled: true,
+      allowedWorkspacePaths: ['/Users/dragonfly/.tavro/bots/rust'],
+      allowedLoopbackPorts: []
+    },
+    vm: {
+      host: 'unix:///orbstack',
+      name: 'tavro-11111111-1111-1111-1111-111111111111',
+      workspace: '/Users/dragonfly/.tavro/bots/rust',
+      profile: '/Users/dragonfly/Library/Application Support/Tavro/shield-profiles/grok/default'
+    }
+  }
+  const grokCmd = vm.buildVmExecCommand(
+    '/usr/local/bin/grok',
+    [
+      'agent',
+      '--plugin-dir',
+      '/Users/dragonfly/Library/Application Support/Tavro/visuals',
+      '--plugin-dir',
+      '/Users/dragonfly/.tavro/bots/rust/skills',
+      'stdio'
+    ],
+    launch
+  )
+  expect(grokCmd.args).not.toContain('/Users/dragonfly/Library/Application Support/Tavro/visuals')
+  expect(grokCmd.args).toContain('/workspace/skills')
+  expect(grokCmd.args).toContain('stdio')
+
+  const agyCmd = vm.buildVmExecCommand(
+    '/usr/local/bin/agy',
+    [
+      '--gemini-dir',
+      '/Users/dragonfly/Library/Application Support/Tavro/antigravity-agy-chat',
+      '--app-data-dir',
+      'antigravity-cli',
+      'acp'
+    ],
+    { ...launch, provider: 'antigravity' }
+  )
+  const idx = agyCmd.args.indexOf('--gemini-dir')
+  expect(idx).toBeGreaterThan(-1)
+  expect(agyCmd.args[idx + 1]).toBe('/shield-profile/.gemini')
 })

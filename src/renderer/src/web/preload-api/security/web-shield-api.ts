@@ -13,6 +13,7 @@ export function createWebShieldApi(): ShieldApi {
     nodes: [],
     bindings: []
   }
+  const listeners = new Set<(snapshot: ShieldSnapshot) => void>()
 
   const snapshot = (): ShieldSnapshot => ({
     settings: {
@@ -25,6 +26,14 @@ export function createWebShieldApi(): ShieldApi {
       ? { vmIsolationNotice: SHIELD_VM_ISOLATION_NOTICE }
       : {})
   })
+
+  const notify = (): ShieldSnapshot => {
+    const next = snapshot()
+    for (const listener of listeners) {
+      listener(next)
+    }
+    return next
+  }
 
   const vmRuntime = {
     available: false,
@@ -69,7 +78,7 @@ export function createWebShieldApi(): ShieldApi {
     getShieldSnapshot: async () => snapshot(),
     updateShieldSettings: async (patch) => {
       settings = { ...settings, ...patch }
-      return snapshot()
+      return notify()
     },
     upsertShieldNode: async (node) => {
       const exists = settings.nodes.some((n) => n.id === node.id)
@@ -79,7 +88,7 @@ export function createWebShieldApi(): ShieldApi {
           ? settings.nodes.map((n) => (n.id === node.id ? node : n))
           : [...settings.nodes, node]
       }
-      return snapshot()
+      return notify()
     },
     deleteShieldNode: async (nodeId) => {
       settings = {
@@ -87,7 +96,7 @@ export function createWebShieldApi(): ShieldApi {
         nodes: settings.nodes.filter((n) => n.id !== nodeId),
         bindings: settings.bindings.filter((b) => b.nodeId !== nodeId)
       }
-      return snapshot()
+      return notify()
     },
     testShieldNode: async (nodeId) => ({
       ok: false,
@@ -106,7 +115,7 @@ export function createWebShieldApi(): ShieldApi {
             )
           : [...settings.bindings, binding]
       }
-      return snapshot()
+      return notify()
     },
     clearShieldTrustedExit: async (target) => {
       settings = {
@@ -117,7 +126,7 @@ export function createWebShieldApi(): ShieldApi {
             : b
         )
       }
-      return snapshot()
+      return notify()
     },
     probeShieldHealth: async () => ({
       vmRuntime: { ...vmRuntime },
@@ -140,6 +149,12 @@ export function createWebShieldApi(): ShieldApi {
         seatbeltAvailable: false,
         blockedCount: 0
       }
-    })
+    }),
+    onShieldSnapshotChange: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
   }
 }

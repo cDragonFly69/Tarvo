@@ -34,9 +34,11 @@ import { settleInterruptedStructuredAgentSessionCommands } from '../rewind/struc
 import { structuredAgentSessionChildOwesWork } from '../recovery/structured-agent-session-outgrown-child'
 import { structuredAgentSessionImmediatePermission } from '../options/structured-agent-session-launch-permission'
 import {
+  createShieldModeRetirement,
   createStructuredAgentSessionOutgrownRetirement,
   retireStructuredAgentSessionChildOnOtherAccount
 } from './structured-agent-session-outgrown-retirement'
+import type { ShieldModeReleaseOutcome } from '../host/structured-agent-session-shield-switch'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -57,6 +59,8 @@ export type StructuredAgentSessionConversationDelivery = {
   dispose: () => void
   /** After an account switch; see `retireStructuredAgentSessionChildOnOtherAccount`. */
   offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
+  /** After a Shield isolation mode switch; see `retireStructuredAgentSessionChildOnShieldModeChange`. */
+  offShieldMode: (sessionId: string, committed: () => boolean) => Promise<ShieldModeReleaseOutcome>
   launchChanges: ReturnType<typeof createStructuredAgentSessionLaunchChanges>
   adoptOpened: (
     sessionId: string,
@@ -113,14 +117,14 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   const owesWork = async (sessionId: string, id: string): Promise<boolean> =>
     sessions.has(sessionId) &&
     (await structuredAgentSessionChildOwesWork(retainedWork(sessionId, id)))
+  const stopResting = (id: string, onlyIf?: () => boolean) =>
+    input.stopAgent(id, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
   const retireOutgrownChild = createStructuredAgentSessionOutgrownRetirement({
     deps,
     sessions,
     retainedWork,
     readStopping: input.clientDelivery.readStopping,
-    // Retire at rest; the next start refreshes login and permission mode.
-    stopOutgrownAgent: (sessionId, onlyIf) =>
-      input.stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
+    stopOutgrownAgent: stopResting
   })
   const loop = new StructuredAgentSessionDeliveryLoop({
     activityChanged: (id) => sessions.get(id)?.workChanged?.(),
@@ -264,15 +268,16 @@ export function createStructuredAgentSessionConversationDelivery(input: {
         )
     }
   })
+  const delivering = (id: string) => loop.isRunning(id)
   return {
     loop,
     launchChanges: createStructuredAgentSessionLaunchChanges({
       store: deps.store,
       sessions,
       serialize: input.serialize,
-      delivering: (id) => loop.isRunning(id) || input.startFlights?.get(id) !== undefined,
+      delivering: (id) => delivering(id) || input.startFlights?.get(id) !== undefined,
       retainedWork,
-      stopAgent: (id, onlyIf) => input.stopAgent(id, { cause: 'evict', resting: true, onlyIf }),
+      stopAgent: stopResting,
       publish: input.clientDelivery.publishStatusAndSettlement
     }),
     afterCommit,
@@ -286,9 +291,18 @@ export function createStructuredAgentSessionConversationDelivery(input: {
         committed,
         sessions,
         serialize: input.serialize,
-        delivering: (id) => loop.isRunning(id),
+        delivering,
         retire: retireOutgrownChild
       }),
+    offShieldMode: createShieldModeRetirement({
+      deps,
+      sessions,
+      serialize: input.serialize,
+      delivering,
+      retainedWork,
+      readStopping: input.clientDelivery.readStopping,
+      stopOutgrownAgent: stopResting
+    }),
     dispose: () => {
       loop.dispose()
       stopResettling()

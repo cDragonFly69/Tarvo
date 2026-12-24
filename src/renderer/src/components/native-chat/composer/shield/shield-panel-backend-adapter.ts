@@ -191,7 +191,8 @@ export function adaptShieldSnapshot(
     checks: buildChecksFromShared(tier, settings, health),
     nodes: settings.nodes.map(mapSharedNodeToPanel),
     vmRuntime: health?.vmRuntime ?? null,
-    vmIsolationNotice: raw.vmIsolationNotice
+    vmIsolationNotice: raw.vmIsolationNotice,
+    ...(raw.environmentSwitch ? { environmentSwitch: raw.environmentSwitch } : {})
   }
 }
 

@@ -154,6 +154,8 @@ export class StructuredAgentSessionHost {
   readModelCatalog = this.reads.readModelCatalog
   childAccountHome = this.reads.childAccountHome
   releaseOffAccount = (...a: [string, () => boolean]) => this.conversationDelivery.offAccount(...a)
+  releaseOffShieldMode = (id: string, ok: () => boolean) =>
+    this.conversationDelivery.offShieldMode(id, ok)
   launchChanges = () => this.conversationDelivery.launchChanges
 
   handleAdapterEvent = (e: Parameters<EventRecovery['handle']>[0]) => this.eventRecovery.handle(e)
@@ -164,7 +166,7 @@ export class StructuredAgentSessionHost {
       deps: this.deps,
       runtimeState: this.runtimeState,
       sessions: this.sessions,
-      now: () => this.now(),
+      now: this.now,
       publishStatus: this.clientDelivery.publishStatus,
       generationEnded: this.clientDelivery.publishGenerationEnded,
       wakeDelivery: (sessionId: string) => this.conversationDelivery.loop.wake(sessionId),
@@ -175,8 +177,8 @@ export class StructuredAgentSessionHost {
     ...this.lifetimeContext(),
     subscribers: this.clientDelivery.subscribers,
     tasks: this.tasks,
-    reconcileLeases: (sessionId) => this.runtimeState.reconcileLeases(sessionId),
-    serialize: (sessionId, task) => this.serialize(sessionId, task),
+    reconcileLeases: this.runtimeState.reconcileLeases,
+    serialize: this.serialize,
     openProviderChild: this.eventRecovery.openProviderChild,
     openConversation: this.conversationDelivery.open
   })
@@ -247,17 +249,11 @@ export class StructuredAgentSessionHost {
 
   private mutationContext = () =>
     mutationWiring.createStructuredAgentSessionHostMutationContext({
-      deps: this.deps,
-      sessions: this.sessions,
-      lifetime: this.lifetime,
-      clientDelivery: this.clientDelivery,
-      conversationDelivery: this.conversationDelivery,
+      ...this.collaborators(),
       queued: this.queued,
-      runtimeState: this.runtimeState,
-      attachContext: () => this.attachContext(),
+      attachContext: this.attachContext,
       trackProviderOperation: (operation) => this.tasks.trackAttach(operation),
-      serialize: (sessionId, task) => this.serialize(sessionId, task),
-      now: () => this.now()
+      now: this.now
     })
 
   send = this.conversationCommands.send

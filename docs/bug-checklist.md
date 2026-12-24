@@ -1787,3 +1787,65 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复方案**：`RightSidebarToggle` 的按钮加上 `pointer-events-auto`。外层槽继续 `pointer-events-none`，标签页区域仍可点击。按钮继续使用 `titlebar` 变体自带的 `-webkit-app-region: no-drag`，避免被标题栏拖拽区吃掉。
 - **回归测试**：`RightSidebarToggle.test.tsx` 把按钮放进 `pointer-events-none` 父节点，断言按钮带 `pointer-events-auto`。
 - **重构注意事项**：凡是放进 `pointer-events-none` 标题栏槽里的可点控件，必须自己恢复 `pointer-events-auto`。不要为了给槽让路而去掉按钮上的 `no-drag`。
+
+## 四十、Tavro Shield 实机 5 项问题根治（BUG-088 ~ BUG-092）
+
+### BUG-088：防护弹窗缺少「关闭防护」入口，右侧网络面板取消「完全隔离」后输入框仍残留绿色「已防护」
+
+- **状态**：已修复
+- **分类**：Tavro Shield 状态同步 / 弹窗关闭与停用入口
+- **现象**：1）点击输入框左下角盾牌弹出的「网络与隔离」浮层里只有「透明观测」和「完全隔离」，没有关闭防护入口；2）在右侧「网络」面板关闭「完全隔离」后，底部输入框左下角仍长期残留绿色的「已防护」徽章，且浮层内仍显示「完全隔离已开启」，两边状态不同步。
+- **根因**：
+  1. `TavroShieldGuide` 的模式列表只渲染了 `standard` 与 `container`，未提供 `off` 模式及停用按钮。
+  2. `NetworkMonitorPanel` 与 `useTavroShieldPanel` 各自只在挂载或打开弹窗时拉取一次快照，主进程变更设置后没有广播事件，导致跨组件状态长期陈旧。
+  3. `TavroShieldChip` 在 `standard`（透明观测）模式下也使用绿色 `text-status-success` +「已防护」，与「完全隔离」混淆。
+- **修复方案**：
+  - 主进程 `src/main/ipc/shield.ts` 在所有变更类 IPC 完成后向全部窗口广播 `shield:snapshotChanged`，并通过 `preload`（`onShieldSnapshotChange`）与前端同窗口事件总线 `shield-snapshot-sync.ts` 实现双向实时同步。
+  - `TavroShieldGuide` 新增 `关闭防护` 模式卡片（`shield-guide-mode-off`）和底部快捷「关闭防护」按钮（`shield-guide-disable-btn`），保持右上角 `×`、点外部、按 `Esc` 均可关闭。
+  - `TavroShieldChip` 仅在真正开启 `container`（完全隔离）时显示绿色「已防护」，`standard` 显示中性「仅观测」，`off` 显示灰色「已关闭」。
+- **回归测试**：`TavroShieldPopover.test.tsx` 断言弹窗含关闭防护入口且右侧网络面板关闭隔离后徽章立即从绿色 `container` 变为灰色 `off`。
+- **重构注意事项**：所有读写 Shield 设置的 UI 必须共享 `onShieldSnapshotChange` + `shield-snapshot-sync.ts`，禁止组件私自缓存隔离状态而不订阅变更事件。
+
+### BUG-089：Grok 智能体聊天界面输入框左下角缺少「防护（网络与隔离）」按钮
+
+- **状态**：已修复
+- **分类**：Grok 原生聊天 / 输入框工具栏
+- **现象**：Antigravity / Claude / Codex / DeepSeek 聊天界面输入框左下角都有「网络与隔离」按钮，但 Grok 聊天界面完全缺失。
+- **根因**：`ShieldEngineId` 与 `resolveShieldEngine()` 白名单未包含 `grok`，导致 `NativeChatComposerActions` 过滤掉了 `TavroShieldChip`。
+- **修复方案**：在 `shield-panel-types.ts` 与 `shield-panel-view-model.ts` 中将 `grok` 加入 `ShieldEngineId`、`ENGINE_LABELS` 与 `resolveShieldEngine()`。
+- **回归测试**：`TavroShieldPopover.test.tsx` 参数化用例新增 `['grok', 'grok']`。
+
+### BUG-090：开启防护/完全隔离后 Grok 启动直接失败（`FS_PERMISSION_DENIED: Operation not permitted (os error 1)` 与容器内启动退出）
+
+- **状态**：已修复
+- **分类**：Grok 沙箱与容器运行
+- **现象**：开启完全隔离或标准防护后，Grok 启动即报错 `FS_PERMISSION_DENIED: Operation not permitted (os error 1)` 或 `Grok stopped before it finished starting`。
+- **根因**：
+  1. `ShieldProvider`、`PROVIDER_ALLOWED_ENV_KEYS`、`shieldAccountHomeEnv`、`syncShieldVmCredentials` 与 `shieldDockerfile` 均遗漏了 `grok`：环境变量 `GROK_HOME`/`XAI_API_KEY` 被清洗，容器内未安装 `grok` 二进制，也没有同步 `auth.json`。
+  2. 非容器沙箱模式下，Grok 未被分配可写的 `GROK_HOME`/`XDG_*` 目录，且未将账号目录加入可写白名单，触发系统 `EPERM (os error 1)`。
+- **修复方案**：
+  - 在 `shield-types.ts`、`shield-environment-scrubber.ts`、`shield-account-isolation.ts`、`shield-vm-credential-sync.ts`、`shield-vm-orchestrator.ts`、`shield-vm-runtime-probe.ts`（升级镜像 recipe 至 `shield-image-5` 并安装 Linux `grok` CLI）与 `shield-session-launch.ts` 中完整接入 `grok`；非容器模式下为其分配可写 profile 并同步 `auth.json`，避免 `os error 1`。
+  - 在 `acp-structured-acquire.ts` 传递 `GROK_HOME` 并补充启动失败日志。
+- **回归测试**：`shield-vm-launch.test.ts` 与 `shield-session-switch.test.ts` 覆盖 Dockerfile 安装 `grok`、环境变量白名单、可写目录映射及 `auth.json` 同步。
+
+### BUG-091：Antigravity 在「完全隔离」容器内工作区路径错误（报 `no such directory`）
+
+- **状态**：已修复
+- **分类**：完全隔离容器路径映射 / ACP 握手
+- **现象**：开启完全隔离后，容器内挂载的是 `/workspace`，但 Antigravity 收到的 `Command Working Directory` 仍是宿主机路径 `/Users/...`，导致执行命令或读目录时报 `no such directory`。
+- **根因**：`acp-structured-handshake.ts` 调用 `connection.start({ cwd: launch.cwd })` 时直接发送了宿主机路径，未映射为容器内 `/workspace`。
+- **修复方案**：在 `shield-vm-orchestrator.ts` 新增 `mapHostPathToShieldContainer`，在 `PreparedShieldLaunch` 暴露 `mapPath`，并由 `acp-structured-acquire.ts` 将映射后的 `runtimeCwd` 传给 `initializeAcpStructuredSession` 的 `connection.start`（宿主机侧 `withAcpSessionOpen` 仍保持宿主机路径）。
+- **回归测试**：`shield-vm-launch.test.ts` 覆盖工作区根路径、子路径与 profile 路径映射。
+
+### BUG-092：切回「透明观测」或关闭「完全隔离」时，已有会话进程仍滞留在容器内且无提示
+
+- **状态**：已修复
+- **分类**：会话生命周期 / 隔离模式切换
+- **现象**：从「完全隔离」切回宿主机后，已打开的老会话子进程仍停留在容器内继续运行，后续命令仍在容器里报错，且界面无任何提示。
+- **根因**：切换隔离模式只写入了配置，未通知 `StructuredAgentSessionHost` 回收旧环境子进程，也没有向用户提示生效时机。
+- **修复方案**：
+  - 新增单调递增的 `shield-isolation-generation.ts`，在子进程创建时记录 `shieldIsolationGeneration`。
+  - `shield:updateSettings` 检测到隔离模式变化时递增代数，调用 `releaseIdleChatsOnShieldModeChange` 立即回收所有空闲会话子进程；正在执行中的会话标记为延迟回收，并在下条消息发送前由 `retireOutgrownStructuredAgentSessionChild` 自动切到新环境。
+  - 前端在切换模式后通过 `sonner` 弹出大白话轻提示（「已切回本机运行，当前会话将在下条消息生效」等）。
+- **回归测试**：`shield-session-switch.test.ts` 覆盖空闲会话立即回收与忙碌会话延迟切换统计。
+

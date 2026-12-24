@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import type { ShieldChipTone, ShieldEngineId } from './shield-panel-types'
+import type { ShieldChipTone, ShieldEngineId, ShieldTier } from './shield-panel-types'
 import { resolveShieldEngine } from './shield-panel-view-model'
 import { TavroShieldGuide } from './TavroShieldGuide'
 import { useTavroShieldPanel } from './use-tavro-shield-panel'
@@ -16,10 +16,16 @@ type TavroShieldChipProps = {
   panel?: ReturnType<typeof useTavroShieldPanel>
 }
 
-function chipLabel(tone: ShieldChipTone, t: ReturnType<typeof useTranslate>): string {
+function chipLabel(
+  tone: ShieldChipTone,
+  tier: ShieldTier,
+  t: ReturnType<typeof useTranslate>
+): string {
   switch (tone) {
     case 'protected':
-      return t('components.native-chat.composer.shield.chipProtected', 'Protected')
+      return tier === 'container'
+        ? t('components.native-chat.composer.shield.chipProtected', 'Protected')
+        : t('components.native-chat.composer.shield.chipWatching', 'Watching')
     case 'stale':
       return t('components.native-chat.composer.shield.chipStale', 'Check needed')
     case 'blocked':
@@ -54,7 +60,9 @@ function TavroShieldChipInner({
   const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
   const internalPanel = useTavroShieldPanel(engine, open)
   const panel = externalPanel ?? internalPanel
-  const { chipTone } = panel
+  const { chipTone, snapshot } = panel
+  const tier = snapshot.settings.tier
+  const isFullIsolationProtected = chipTone === 'protected' && tier === 'container'
   const openNetworkPanel = (): void => {
     setOpen(false)
     setRightSidebarTab('network')
@@ -64,7 +72,7 @@ function TavroShieldChipInner({
   const Icon =
     chipTone === 'blocked'
       ? ShieldAlert
-      : chipTone === 'protected'
+      : isFullIsolationProtected
         ? ShieldCheck
         : chipTone === 'off'
           ? ShieldOff
@@ -80,14 +88,18 @@ function TavroShieldChipInner({
           variant={chipTone === 'blocked' ? 'ghost-destructive' : 'ghost-muted'}
           data-testid="tavro-shield-chip"
           data-shield-tone={chipTone}
+          data-shield-tier={tier}
           data-shield-engine={engine}
           aria-label={t('components.native-chat.composer.shield.chipAria', 'Tavro Shield')}
           aria-expanded={open}
           aria-haspopup="dialog"
           className={cn(
             'h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150',
-            chipTone === 'protected' &&
+            isFullIsolationProtected &&
               'text-status-success hover:bg-status-success-background hover:text-status-success',
+            chipTone === 'protected' &&
+              !isFullIsolationProtected &&
+              'text-muted-foreground hover:bg-accent hover:text-chat-foreground',
             chipTone === 'stale' &&
               'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground',
             chipTone === 'off' &&
@@ -103,7 +115,7 @@ function TavroShieldChipInner({
                 className="size-1.5 rounded-full bg-status-warning"
               />
             )}
-            <span>{chipLabel(chipTone, t)}</span>
+            <span>{chipLabel(chipTone, tier, t)}</span>
           </span>
         </Button>
       </PopoverTrigger>

@@ -3,11 +3,12 @@ import type {
   ClaudeLeakHealthReport
 } from '../../../../../../shared/network/managed-network'
 import type {
+  ShieldEnvironmentSwitchSummary,
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
 } from '../../../../../../shared/security/shield-types'
 
-export type ShieldEngineId = 'claude' | 'codex' | 'antigravity' | 'deepseek'
+export type ShieldEngineId = 'claude' | 'codex' | 'antigravity' | 'deepseek' | 'grok'
 
 export type ShieldTier = 'off' | 'standard' | 'container'
 
@@ -87,6 +88,7 @@ export type ShieldSnapshot = {
   nodes: readonly ShieldNode[]
   vmRuntime?: ShieldVmRuntimeStatus | null
   vmIsolationNotice?: string
+  environmentSwitch?: ShieldEnvironmentSwitchSummary
 }
 
 export type ShieldChipTone = 'protected' | 'stale' | 'blocked' | 'off'

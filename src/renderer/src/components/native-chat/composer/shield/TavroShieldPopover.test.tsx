@@ -189,7 +189,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     ['antigravity', 'antigravity'],
     ['deepseek', 'deepseek'],
     ['dsh', 'deepseek'],
-    ['agy', 'antigravity']
+    ['agy', 'antigravity'],
+    ['grok', 'grok']
   ])('renders shield chip for %s engine (%s)', async (agent, expectedEngine) => {
     installMockShieldApi(createMockSnapshot({ engine: expectedEngine as ShieldSnapshot['engine'] }))
     render(<TavroShieldChip agent={agent} />)
@@ -818,5 +819,55 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
     render(<ShieldPanelHarness agent="claude" onClose={onClose} />)
     fireEvent.click(screen.getByTestId('shield-popover-close-btn'))
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows off mode and disable button in shield guide and syncs immediately when network panel disables isolation', async () => {
+    const { notifyShieldSnapshotSync } = await import('./shield-snapshot-sync')
+    installMockShieldApi(
+      createMockSnapshot({
+        engine: 'grok',
+        settings: {
+          tier: 'container',
+          killSwitchEnabled: true,
+          driftGuardEnabled: true,
+          privacySanitizeEnabled: true
+        }
+      })
+    )
+    render(<TavroShieldChip agent="grok" />)
+
+    const chip = await screen.findByTestId('tavro-shield-chip')
+    expect(chip.dataset.shieldEngine).toBe('grok')
+    expect(chip.dataset.shieldTier).toBe('container')
+    expect(chip.className).toContain('text-status-success')
+
+    fireEvent.click(chip)
+    await screen.findByTestId('tavro-shield-guide')
+    expect(screen.getByTestId('shield-guide-mode-off')).toBeTruthy()
+    expect(screen.getByTestId('shield-guide-disable-btn')).toBeTruthy()
+
+    // Close popover, then simulate right-side Network panel turning off full isolation.
+    fireEvent.click(screen.getByTestId('shield-guide-close-btn'))
+    await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
+
+    notifyShieldSnapshotSync({
+      settings: {
+        enabled: false,
+        isolationTier: 'off',
+        killSwitchEnabled: false,
+        blockOnExitDrift: false,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        nodes: [],
+        bindings: []
+      },
+      health: null
+    })
+
+    await waitFor(() => {
+      expect(chip.dataset.shieldTier).toBe('off')
+      expect(chip.dataset.shieldTone).toBe('off')
+      expect(chip.className).not.toContain('text-status-success')
+    })
   })
 })
