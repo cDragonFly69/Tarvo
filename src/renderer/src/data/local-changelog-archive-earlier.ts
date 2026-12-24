@@ -3,6 +3,25 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-full-isolation-network-fix',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
+            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-topbar-restart-pill-and-quota-switch',
     date: '2026-12-22',
     version: '1.4.217',

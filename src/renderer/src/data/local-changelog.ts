@@ -25,28 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
-    id: 'release-1.4.228-bot-host-and-isolation-tools',
+    id: 'release-1.4.228-isolation-steward-and-grok-models',
     date: '2026-12-24',
     version: '1.4.228',
     title: '近期更新',
     summary:
-      '开启「完全隔离」后，智能体管家仍留在本机方便调度和打包，普通项目里的对话进入隔离环境，并且隔离环境补上了常用开发工具。',
+      '开启「完全隔离」时，智能体管家留在本机继续调度工作区，项目工作区照常完全隔离；隔离环境里的 Claude 能找到项目，并带上常用开发工具。本机安装 Grok 后，模型菜单左侧会自动出现 Grok 和可用模型。',
     groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '完全隔离时，管家留在本机，项目照常隔离',
+            text: '开启「完全隔离」后，智能体管家继续在这台电脑上运行，方便调度工作区。项目里的对话仍进入完全隔离。防护说明会写清当前是哪一种。'
+          },
+          {
+            lead: '隔离环境里的 Claude 能找到项目，并带上常用工具',
+            text: 'Claude 会走隔离后的项目路径，不再把本机用户目录传进去。新的隔离环境带上 git、pnpm、代码搜索和 Python。已有旧环境会提示更新，点一次即可补齐。'
+          }
+        ]
+      },
       {
         kind: 'fixes',
         title: '问题修复',
         entries: [
           {
-            lead: '智能体管家在完全隔离时留在本机',
-            text: '管家对话继续在这台电脑上运行，可以调度其他工作区、使用本机命令和打包。普通项目里的对话仍进入完全隔离。防护浮层会说明当前是哪一种。'
-          },
-          {
-            lead: '完全隔离里的 Claude 能找到项目目录',
-            text: 'Claude 在隔离环境中会使用隔离后的项目路径，不再把本机用户目录传进去导致启动失败。'
-          },
-          {
-            lead: '隔离环境带上常用开发工具',
-            text: '新的隔离环境包含 git、pnpm、搜索工具、Python 和下载所需的证书。已有旧环境会提示更新，点一次即可重建。'
+            lead: '模型菜单自动识别并显示 Grok',
+            text: '本机安装 Grok 后，模型菜单左侧会自动出现 Grok，右侧同步列出可用模型，可以搜索并一键切换。Grok 的模型只出现在 Grok 和「全部」里。选中之后，思考等级会和这个模型实际支持的档位对齐。'
           }
         ]
       }
@@ -254,41 +260,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '「完全隔离」开关说明与实际生效时机一致',
             text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.220-network-panel-polish',
-    date: '2026-12-23',
-    version: '1.4.220',
-    title: '近期更新',
-    summary: '本次更新改进了右侧「网络」面板的使用体验。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '「完全隔离」开关点击后立刻生效',
-            text: '在「高级隔离设置」里打开或关闭「完全隔离」时，开关会马上跟着变，并提示是否已开启、下次对话生效；如果保存失败会自动恢复原样并提示重试。'
-          },
-          {
-            lead: '顶部标签只展开当前选中的一项',
-            text: '右侧栏顶部只有当前激活的标签显示「图标 + 名字」（例如「🌐 网络」），其余标签保持干净的纯图标，不再被挤成省略号，看起来更清爽。'
-          },
-          {
-            lead: '更准确地识别各家智能体的流量',
-            text: 'Antigravity 等智能体的请求会被归到对应的服务名下，不再混进「其他服务」里。'
-          },
-          {
-            lead: '最新连接的出口地区自动显示',
-            text: '通过代理的连接会自动带上当前出口地区，最新连接列表里不再大片显示「--」。'
-          },
-          {
-            lead: '连接统计更稳定',
-            text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
           }
         ]
       }
