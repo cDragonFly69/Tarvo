@@ -203,6 +203,9 @@ export function collectConfiguredBrands(input: {
       }
     }
   }
+  if ((input.extraProviders ?? []).some((provider) => !provider.unavailableReason)) {
+    brands.add('deepseek')
+  }
   for (const provider of [
     ...input.providers,
     ...input.alternateProviders,

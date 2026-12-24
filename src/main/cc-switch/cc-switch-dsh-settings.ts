@@ -1,10 +1,10 @@
 import type { CcSwitchModel } from '../../shared/cc-switch/cc-switch-types'
 import { isCcSwitchEffort, isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
 import { endpoint, type CcSwitchProtocol } from './cc-switch-settings'
+import { isSafeDshApiKeyEnv } from './cc-switch-dsh-api-key-env'
 
 const MAX_MODELS = 256
 export const DSH_SOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
-const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 const BUILTIN_BASE_URL = 'https://api.deepseek.com'
 
 export type DshConfiguration = {
@@ -144,7 +144,7 @@ export function parseDshSettings(
     return { ok: false, name, reason: 'This provider does not have a usable API key.' }
   }
   const apiKeyEnv = text(settings.apiKeyEnv)
-  if (!apiKeyEnv || !ENV_NAME.test(apiKeyEnv)) {
+  if (!isSafeDshApiKeyEnv(apiKeyEnv)) {
     return { ok: false, name, reason: 'This provider does not name a usable key variable.' }
   }
   const protocol = protocolOf(settings.api)

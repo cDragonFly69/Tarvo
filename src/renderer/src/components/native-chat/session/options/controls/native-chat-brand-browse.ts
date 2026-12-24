@@ -29,6 +29,7 @@ export function resolveBrandBrowseTarget(input: {
   mergedAntigravityProviders: readonly CcSwitchProvider[]
   antigravityActiveProviderId?: string
   antigravityModels: readonly { id: string; label?: string }[]
+  dshProviders?: readonly CcSwitchProvider[]
 }): NativeChatSourceBrowse | null {
   const {
     brand,
@@ -45,6 +46,7 @@ export function resolveBrandBrowseTarget(input: {
     antigravityActiveProviderId,
     antigravityModels
   } = input
+  const dshProviders = input.dshProviders ?? []
   const configuredGrokProvider = [
     ...activeProviders,
     ...alternateProviders,
@@ -53,6 +55,22 @@ export function resolveBrandBrowseTarget(input: {
   ].some((entry) => providerMatchesBrand(entry, 'xai'))
   if (brand === 'xai' && grokCliInstalledNow() && !configuredGrokProvider) {
     return { app: 'grok', brand: 'xai' }
+  }
+  if (brand === 'deepseek') {
+    const usable = dshProviders.filter(
+      (entry) => !entry.unavailableReason && entry.models.length > 0
+    )
+    if (usable.length > 0) {
+      const preferred =
+        (browse?.app === 'dsh'
+          ? usable.find((entry) => entry.id === browse.providerId)
+          : undefined) ??
+        usable.find((entry) => entry.id === routeProviderId) ??
+        usable.find((entry) => entry.current) ??
+        usable.find((entry) => entry.models.some((model) => model.reasoningLevels.length > 0)) ??
+        usable[0]
+      return { app: 'dsh', providerId: preferred?.id, brand: 'deepseek' }
+    }
   }
   const antigravityCarriesBrand =
     antigravityProviders.length > 0 &&

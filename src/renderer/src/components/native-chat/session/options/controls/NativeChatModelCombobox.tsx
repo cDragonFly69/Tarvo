@@ -57,7 +57,9 @@ type NativeChatModelComboboxProps = {
     reasoning: ReadonlySet<string>
     showAllChoices?: boolean
     /** Appended rows that stay on their own brand tab even when showAllChoices is set. */
-    brandScopedChoices?: readonly SessionOptionSelectChoice[]
+    brandScopedChoices?: readonly (SessionOptionSelectChoice & {
+      brand?: NativeChatModelBrand
+    })[]
   }
   footer?: ReactNode
 }
@@ -107,6 +109,12 @@ export function NativeChatModelCombobox({
   const catalog = new Map(choices.map((choice) => [choice.value, choice]))
   const brandScopedChoices = brandBrowser?.brandScopedChoices ?? []
   const brandScopedIds = new Set(brandScopedChoices.map((choice) => choice.value))
+  const lockedBrand = new Map(
+    brandScopedChoices.flatMap((choice) =>
+      choice.brand ? [[choice.value, choice.brand] as const] : []
+    )
+  )
+  const openedBrand = useRef(brandBrowser?.initialBrand)
   if (brandBrowser) {
     for (const choice of sourceChoices) {
       catalog.set(choice.value, {
@@ -123,12 +131,19 @@ export function NativeChatModelCombobox({
   const catalogRows = [...catalog.values()].filter((choice) => !brandScopedIds.has(choice.value))
   const sourceIds = new Set(sourceChoices.map((choice) => choice.value))
   const brandOf = (value: string) => {
+    const locked = lockedBrand.get(value)
+    if (locked) {
+      return locked
+    }
     const known = nativeChatModelBrand(value, catalog.get(value)?.label)
     return known === 'other' && sourceIds.has(value) ? (brandBrowser?.sourceBrand ?? known) : known
   }
   const availableBrands = new Set(
     [...catalog.keys(), ...(cliUpdate?.models.map((model) => model.id) ?? [])].map(brandOf)
   )
+  for (const brandLock of lockedBrand.values()) {
+    availableBrands.add(brandLock)
+  }
   const currentBrand = currentValue ? brandOf(currentValue) : undefined
   const brand =
     browsedBrand === 'all'
@@ -141,7 +156,14 @@ export function NativeChatModelCombobox({
           : (availableBrands.values().next().value ?? brandBrowser?.sourceBrand ?? 'all')
   const matchesBrand = (value: string) =>
     !brandBrowser || brand === 'all' || searching || brandOf(value) === brand
-  const matchesListedBrand = (value: string) => brandBrowser?.showAllChoices || matchesBrand(value)
+  const viewingOpenedBrand =
+    !brandBrowser ||
+    browsedBrand === undefined ||
+    browsedBrand === 'all' ||
+    browsedBrand === openedBrand.current ||
+    brand === openedBrand.current
+  const matchesListedBrand = (value: string) =>
+    (Boolean(brandBrowser?.showAllChoices) && viewingOpenedBrand) || matchesBrand(value)
   const sourceCurrent = sourceChoices.some((choice) => choice.value === currentValue)
   const canAddModel =
     allowCustomModel &&

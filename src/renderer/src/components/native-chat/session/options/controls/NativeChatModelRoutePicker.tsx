@@ -38,6 +38,7 @@ import {
 } from './grok-switcher-catalog'
 import {
   dshCcSwitchModelChoices,
+  dshProvidersForModelList,
   mergeBrandScopedModelChoices
 } from './dsh-cc-switch-model-choices'
 import { chooseListedModel, chooseModelRouteSource } from './model-route-source-choice'
@@ -147,6 +148,26 @@ export function NativeChatModelRoutePicker(
     grokChoices: grokCatalog.choices
   })
   const choices = grokRows.choices
+  const dshChoices = dshCcSwitchModelChoices(
+    dshProvidersForModelList(props.dshProviders, app, providerId)
+  )
+  const reasoningModels = new Set<string>([
+    ...(accountChoices.length
+      ? accountChoices.flatMap((choice) => (choice.listedEfforts?.length ? [choice.value] : []))
+      : usesAntigravityCatalog
+        ? (props.antigravityModels?.models
+            .filter((entry) => entry.efforts.length > 0)
+            .map((entry) => entry.id) ?? [])
+        : remoteCatalog.models
+            .filter(
+              (entry) =>
+                entry.reasoningLevels.length > 0 ||
+                (!entry.reasoningUnavailable &&
+                  (resolveOfficialModelReasoningLevels(entry.id)?.levels.length ?? 0) > 0)
+            )
+            .map((entry) => entry.id)),
+    ...dshChoices.flatMap((choice) => (choice.listedEfforts?.length ? [choice.value] : []))
+  ])
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
     : usesNativeCatalog || providerHasOwnModels
@@ -335,27 +356,9 @@ export function NativeChatModelRoutePicker(
                         usesAntigravityCatalog || providerHasOwnModels || codexAccount,
                       brandScopedChoices: mergeBrandScopedModelChoices(
                         grokRows.brandScopedChoices,
-                        dshCcSwitchModelChoices(props.dshProviders)
+                        dshChoices
                       ),
-                      reasoning: new Set(
-                        accountChoices.length
-                          ? accountChoices
-                              .filter((choice) => choice.listedEfforts?.length)
-                              .map((choice) => choice.value)
-                          : usesAntigravityCatalog
-                            ? (props.antigravityModels?.models
-                                .filter((entry) => entry.efforts.length > 0)
-                                .map((entry) => entry.id) ?? [])
-                            : remoteCatalog.models
-                                .filter(
-                                  (entry) =>
-                                    entry.reasoningLevels.length > 0 ||
-                                    (!entry.reasoningUnavailable &&
-                                      (resolveOfficialModelReasoningLevels(entry.id)?.levels
-                                        .length ?? 0) > 0)
-                                )
-                                .map((entry) => entry.id)
-                      )
+                      reasoning: reasoningModels
                     }
                   : undefined
               }

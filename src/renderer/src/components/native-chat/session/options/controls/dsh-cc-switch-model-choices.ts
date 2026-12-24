@@ -1,15 +1,30 @@
 import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
 
-const NO_DSH_CHOICES: readonly SessionOptionSelectChoice[] = []
+export type DshBrandScopedChoice = SessionOptionSelectChoice & { brand: 'deepseek' }
+
+const NO_DSH_CHOICES: readonly DshBrandScopedChoice[] = []
+
+/** A chosen DeepSeek provider lists only its own models. Brand browse still passes every provider. */
+export function dshProvidersForModelList(
+  providers: readonly CcSwitchProvider[] | undefined,
+  app: string | undefined,
+  providerId: string | undefined
+): readonly CcSwitchProvider[] | undefined {
+  if (!providers || app !== 'dsh' || !providerId) {
+    return providers
+  }
+  const matched = providers.filter((provider) => provider.id === providerId)
+  return matched.length > 0 ? matched : providers
+}
 
 export function dshCcSwitchModelChoices(
   providers: readonly CcSwitchProvider[] | undefined
-): readonly SessionOptionSelectChoice[] {
+): readonly DshBrandScopedChoice[] {
   if (!providers || providers.length === 0) {
     return NO_DSH_CHOICES
   }
-  const choices: SessionOptionSelectChoice[] = []
+  const choices: DshBrandScopedChoice[] = []
   for (const provider of providers) {
     if (provider.unavailableReason) {
       continue
@@ -19,6 +34,7 @@ export function dshCcSwitchModelChoices(
         value: model.id,
         label: `${model.label} · ${provider.name}`,
         description: provider.name,
+        brand: 'deepseek',
         ...(model.reasoningLevels.length > 0 ? { listedEfforts: model.reasoningLevels } : {})
       })
     }
@@ -26,10 +42,10 @@ export function dshCcSwitchModelChoices(
   return choices
 }
 
-export function mergeBrandScopedModelChoices(
-  primary: readonly SessionOptionSelectChoice[],
-  extra: readonly SessionOptionSelectChoice[]
-): readonly SessionOptionSelectChoice[] {
+export function mergeBrandScopedModelChoices<T extends SessionOptionSelectChoice>(
+  primary: readonly T[],
+  extra: readonly T[]
+): readonly T[] {
   if (extra.length === 0) {
     return primary
   }

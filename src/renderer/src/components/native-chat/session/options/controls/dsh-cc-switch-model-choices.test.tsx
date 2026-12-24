@@ -8,6 +8,7 @@ import type {
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
+import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
 import {
   buildProviderSourceCategories,
   filterClientGroupsForCategory
@@ -31,6 +32,28 @@ const nbapi: CcSwitchProvider = {
       configured: true
     }
   ]
+}
+const customNamed: CcSwitchProvider = {
+  id: `ccs-${'ef'.repeat(32)}`,
+  name: 'Private relay',
+  current: false,
+  authentication: 'api',
+  models: [
+    {
+      id: 'nb-ds/r1',
+      label: 'Custom R1',
+      reasoningLevels: ['high'],
+      reasoningConfigured: true,
+      configured: true
+    }
+  ]
+}
+const codexRelay: CcSwitchProvider = {
+  id: `ccs-${'11'.repeat(32)}`,
+  name: 'NBapi',
+  current: true,
+  authentication: 'api',
+  models: [{ id: 'gpt-5.6', label: 'GPT-5.6', reasoningLevels: ['high'], configured: true }]
 }
 const zhipu: CcSwitchProvider = {
   id: `ccs-${'cd'.repeat(32)}`,
@@ -98,6 +121,86 @@ describe('DeepSeek Harness CC Switch models', () => {
         expect.objectContaining({ name: 'NBapi' })
       )
     )
+  })
+
+  it('keeps Codex GPT models off the DeepSeek tab, including unnamed DeepSeek ids', async () => {
+    useAppStore.setState({ detectedAgentIds: ['codex'] })
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="codex"
+          choices={[{ value: 'gpt-5.6', label: 'GPT-5.6', listedEfforts: ['high'] }]}
+          catalog={catalog}
+          currentValue="gpt-5.6"
+          currentProvider={codexRelay.id}
+          providers={[codexRelay]}
+          dshProviders={[nbapi, customNamed]}
+          canUseNative
+          canChangeRoute
+          readOnlyReason={null}
+          busy={false}
+          onSelect={async () => {}}
+        />
+      </TooltipProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'DeepSeek' }))
+    expect(optionFor(container, 'GPT-5.6')).toBeUndefined()
+    expect(optionFor(container, 'deepseek-flash')?.textContent).toContain('Thinking')
+    expect(optionFor(container, 'Custom R1')?.textContent).toContain('Thinking')
+    fireEvent.click(screen.getByRole('button', { name: 'GPT · OpenAI' }))
+    expect(optionFor(container, 'GPT-5.6')).toBeDefined()
+    expect(optionFor(container, 'Custom R1')).toBeUndefined()
+    expect(optionFor(container, 'deepseek-flash')).toBeUndefined()
+    for (const brand of ['Claude · Anthropic', 'Gemini', 'Grok', 'Zhipu']) {
+      fireEvent.click(screen.getByRole('button', { name: brand }))
+      expect(optionFor(container, 'Custom R1')).toBeUndefined()
+    }
+  })
+
+  it('lists only the dsh provider selected in the provider browser', () => {
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="dsh"
+          browse={{ app: 'dsh', providerId: nbapi.id, brand: 'deepseek' }}
+          client={{ value: 'dsh', current: 'codex' }}
+          choices={[{ value: 'gpt-5.5', label: 'GPT-5.5' }]}
+          currentValue="gpt-5.5"
+          providers={[nbapi, customNamed]}
+          dshProviders={[nbapi, customNamed]}
+          canUseNative
+          canChangeRoute
+          readOnlyReason={null}
+          busy={false}
+          onSelect={async () => {}}
+        />
+      </TooltipProvider>
+    )
+    expect(optionFor(container, 'deepseek-flash')?.textContent).toContain('NBapi')
+    expect(optionFor(container, 'Custom R1')).toBeUndefined()
+    expect(optionFor(container, 'GPT-5.5')).toBeUndefined()
+  })
+
+  it('opens a dsh provider from a Codex session instead of the current Codex route', () => {
+    expect(
+      resolveBrandBrowseTarget({
+        brand: 'deepseek',
+        currentClient: 'codex',
+        currentBrand: 'openai',
+        primaryApp: 'codex',
+        alternateApp: 'claude',
+        browse: null,
+        routeProviderId: codexRelay.id,
+        activeProviders: [codexRelay],
+        alternateProviders: [],
+        antigravityProviders: [],
+        mergedAntigravityProviders: [],
+        antigravityModels: [],
+        dshProviders: [customNamed, nbapi]
+      })
+    ).toEqual({ app: 'dsh', providerId: nbapi.id, brand: 'deepseek' })
   })
 
   it('lists NBapi in the DeepSeek provider group and not under other clients', () => {

@@ -225,7 +225,7 @@ export function NativeChatModelSources(props: {
       activeCategory === 'antigravity' && app !== 'antigravity'
         ? t('modelRoute.ccSwitchGeminiGroup', 'CC Switch · Gemini')
         : activeCategory === 'dsh' && app !== 'dsh'
-          ? 'CC Switch · DeepSeek'
+          ? t('modelRoute.ccSwitchDeepSeekGroup', 'CC Switch · DeepSeek')
           : app === 'claude'
             ? t('modelRoute.claudeClient', 'Claude Code')
             : app === 'antigravity'

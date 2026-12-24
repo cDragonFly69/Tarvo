@@ -54,6 +54,17 @@ describe('shield-environment-scrubber', () => {
     )
     expect(switched.CC_SWITCH_DSH_NB_DS).toBe('fixture-dsh-secret-value')
     expect(switched.OTHER_SECRET).toBeUndefined()
+    const custom = scrubShieldEnvironment(
+      { NBAPI_API_KEY: 'nb-key', PATH: '/usr/bin' },
+      { provider: 'dsh' }
+    )
+    expect(custom.NBAPI_API_KEY).toBeUndefined()
+    const allowed = scrubShieldEnvironment(
+      { NBAPI_API_KEY: 'nb-key', PATH: '/usr/bin', NODE_OPTIONS: '--require /tmp/x.js' },
+      { provider: 'dsh', extraAllowedEnvKeys: ['NBAPI_API_KEY'] }
+    )
+    expect(allowed.NBAPI_API_KEY).toBe('nb-key')
+    expect(allowed.NODE_OPTIONS).toBeUndefined()
     const claude = scrubShieldEnvironment(
       { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value' },
       { provider: 'claude' }

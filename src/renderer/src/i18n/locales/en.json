@@ -616,6 +616,7 @@
     "failedAccountsHeading": "需处理 / 异常账号",
     "antigravityClient": "Gemini · Antigravity",
     "ccSwitchGeminiGroup": "CC Switch · Gemini",
+    "ccSwitchDeepSeekGroup": "CC Switch · DeepSeek",
     "quotaWeeklyShort": "Wk",
     "quotaDepletedReset": "{{tag}} 5h 已耗尽 · {{reset}}",
     "quotaResetHint": "5h 重置 {{reset}}",

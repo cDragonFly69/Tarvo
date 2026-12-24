@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
+  continueModelSourceSelection,
   launchBrowsedModel,
   useModelSourceSelection,
   type ModelRouteBuilder
@@ -155,7 +156,8 @@ export function useNativeChatModelBrowser(
         antigravityProviders: antigravityCatalog.providers,
         mergedAntigravityProviders,
         antigravityActiveProviderId: antigravityCatalog.activeProviderId,
-        antigravityModels: antigravityCatalog.modelCatalog.models
+        antigravityModels: antigravityCatalog.modelCatalog.models,
+        dshProviders
       })
     )
   }
@@ -180,38 +182,17 @@ export function useNativeChatModelBrowser(
     if (compatible) {
       return compatible
     }
-    if (target.app === 'antigravity') {
-      if (currentClient === 'antigravity') {
-        if (control.selection?.route) {
-          if (!control.selection.canChange) {
-            return false
-          }
-          const route = control.selection.route
-          await control.select(null, route.model, undefined, route.effort)
-        }
-        setBrowse(null)
-        await antigravityCatalog.selectAccount(target.providerId)
-        onRelist?.()
-        return true
-      }
-      setBrowse({ ...target, brand: 'google' })
-      return false
-    }
-    if (target.app === 'dsh' || target.app === 'grok') {
-      if (currentClient === target.app) {
-        setBrowse(null)
-        return true
-      }
-      setBrowse({ ...target, brand: target.app === 'grok' ? 'xai' : 'deepseek' })
-      return false
-    }
-    if (target.app === currentClient && !target.providerId && control.selection?.canChange) {
-      await control.select(null, currentModel)
-      setBrowse(null)
-      return true
-    }
-    setBrowse(target)
-    return false
+    return continueModelSourceSelection({
+      target,
+      currentClient,
+      canChange: control.selection?.canChange,
+      currentModel,
+      select: control.select,
+      setBrowse,
+      selectAntigravityAccount: antigravityCatalog.selectAccount,
+      onRelist,
+      route: control.selection?.route ?? undefined
+    })
   }
   const startSelectedChat = async (
     value: string,

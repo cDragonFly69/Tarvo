@@ -1,22 +1,26 @@
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
-import { resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
+import { isSafeDshApiKeyEnv } from '../cc-switch/cc-switch-dsh-api-key-env'
+import { resolveBoundCcSwitchCliRouteOffMain } from '../cc-switch/cc-switch-route-worker-client'
 
-const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+export type DshCcSwitchLaunchEnv = {
+  env: Record<string, string>
+  apiKeyEnv?: string
+}
 
 /** Inject the selected DeepSeek provider key. The address stays in the DeepSeek profile. */
 export async function dshCcSwitchLaunchEnv(
-  binding: CcSwitchRouteBinding
-): Promise<Record<string, string>> {
+  binding: CcSwitchRouteBinding,
+  resolve: typeof resolveBoundCcSwitchCliRouteOffMain = resolveBoundCcSwitchCliRouteOffMain
+): Promise<DshCcSwitchLaunchEnv> {
   if (binding.route.app !== 'dsh') {
-    return {}
+    return { env: {} }
   }
-  const resolved = resolveCcSwitchProvider(binding.route)
+  const resolved = await resolve(binding)
   if (resolved.endpointIdentity !== binding.endpointIdentity) {
     throw new Error('The selected DeepSeek provider changed. Choose it again.')
   }
-  const name = resolved.apiKeyEnv
-  if (!name || !ENV_NAME.test(name)) {
+  if (resolved.authentication !== 'api' || !isSafeDshApiKeyEnv(resolved.apiKeyEnv)) {
     throw new Error('This DeepSeek provider does not name a usable key variable.')
   }
-  return { [name]: resolved.key }
+  return { env: { [resolved.apiKeyEnv]: resolved.key }, apiKeyEnv: resolved.apiKeyEnv }
 }

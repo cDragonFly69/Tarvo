@@ -102,8 +102,11 @@ async function readAcpLaunchInvocation(
   } else if (antigravityChatAuth) {
     Object.assign(env, await antigravityChatAuthEnvironment(antigravityChatAuth, env))
   }
+  let dshApiKeyEnv: string | undefined
   if (spec.agent === 'dsh' && deps.ccSwitchRoute?.route.app === 'dsh') {
-    Object.assign(env, await dshCcSwitchLaunchEnv(deps.ccSwitchRoute))
+    const dshLaunch = await dshCcSwitchLaunchEnv(deps.ccSwitchRoute)
+    Object.assign(env, dshLaunch.env)
+    dshApiKeyEnv = dshLaunch.apiKeyEnv
   }
   Object.assign(env, spec.env)
   Object.assign(env, await withAgentSystemProxyEnvironment(spec.agent, env, deps))
@@ -115,7 +118,8 @@ async function readAcpLaunchInvocation(
     env: { ...env, ...invocation.env },
     envToDelete,
     spec,
-    ...(antigravityChatAuth ? { antigravityChatAuth } : {})
+    ...(antigravityChatAuth ? { antigravityChatAuth } : {}),
+    ...(dshApiKeyEnv ? { dshApiKeyEnv } : {})
   }
 }
 
@@ -135,19 +139,27 @@ export function acpStructuredLaunchPart(
         : ccSwitchAntigravityHome
       : await homeBeforeFirstTurn(agentSpec, record, basis, deps.dataDirectory)
     const accountHome = movedHome ?? record.accountHome
-    const { env, envToDelete, command, prefixArgs, spec, antigravityChatAuth, version } =
-      await resolveAcpLaunchInvocation(agentSpec, accountHome, {
-        resolveEnvironment: basis.baseEnvironment,
-        resolveLaunchEnv: () => basis.launchEnv(),
-        resolveCommandSettings: basis.commandSettings,
-        refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
-        resolveWorkingDirectory: basis.launchDirectory,
-        ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
-        ...(deps.homePath ? { homePath: deps.homePath } : {}),
-        ...(deps.inheritedEnv ? { inheritedEnv: deps.inheritedEnv } : {}),
-        ...(record.ccSwitch ? { ccSwitchRoute: record.ccSwitch } : {}),
-        dataDirectory: deps.dataDirectory
-      })
+    const {
+      env,
+      envToDelete,
+      command,
+      prefixArgs,
+      spec,
+      antigravityChatAuth,
+      version,
+      dshApiKeyEnv
+    } = await resolveAcpLaunchInvocation(agentSpec, accountHome, {
+      resolveEnvironment: basis.baseEnvironment,
+      resolveLaunchEnv: () => basis.launchEnv(),
+      resolveCommandSettings: basis.commandSettings,
+      refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
+      resolveWorkingDirectory: basis.launchDirectory,
+      ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
+      ...(deps.homePath ? { homePath: deps.homePath } : {}),
+      ...(deps.inheritedEnv ? { inheritedEnv: deps.inheritedEnv } : {}),
+      ...(record.ccSwitch ? { ccSwitchRoute: record.ccSwitch } : {}),
+      dataDirectory: deps.dataDirectory
+    })
     noteManagedServerUse(spec.agent, spec.managedRuntime, version)
     const cwd = await basis.launchDirectory()
     const visuals = spec.skillRoots || visualsByInstructions(spec) ? await basis.visuals() : null
@@ -263,6 +275,7 @@ export function acpStructuredLaunchPart(
         ...(model ? { launchModel: model } : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),
+        ...(dshApiKeyEnv ? { shieldExtraEnvKeys: [dshApiKeyEnv] } : {}),
         resume: head
           ? {
               sessionId: head.handle.nativeId,
