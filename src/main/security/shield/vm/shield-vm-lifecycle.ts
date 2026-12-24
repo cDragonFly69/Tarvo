@@ -7,6 +7,7 @@ import type {
 import { buildHostEnv, probeShieldVmRuntime } from './shield-vm-runtime-probe'
 import {
   classifyRunningContainers,
+  idleVmMemoryReclaim,
   pauseVmIfSafe,
   sweepKnownHost,
   TAVRO_SHIELD_CONTAINER_NAME,
@@ -19,9 +20,7 @@ export const VM_QUIT_RECLAIM_TIMEOUT_MS = 2_500
 
 const SCHEDULED_MESSAGE = '将在 2 分钟后暂停虚拟环境并释放内存'
 const RECLAIMING_MESSAGE = '正在释放内存…'
-const BUSY_MESSAGE = '还有隔离会话在运行，已保留虚拟环境'
 const KEPT_MESSAGE = '检测到还有其他容器在运行，已保留虚拟环境'
-const UNSURE_MESSAGE = '暂时无法确认是否还有其他容器，已保留虚拟环境'
 
 export const IDLE_VM_MEMORY_RECLAIM: ShieldVmMemoryReclaim = { state: 'idle' }
 
@@ -140,7 +139,7 @@ export function retainShieldVmContainer(name: string): () => void {
 
 export function cancelVmMemoryReclaim(): void {
   dropTimer()
-  if (status.state !== 'idle' || status.message) {
+  if (status.state !== 'idle' || status.message || status.reason) {
     emit(IDLE_VM_MEMORY_RECLAIM)
   }
 }
@@ -185,10 +184,9 @@ function armTimer(): void {
         return
       }
       emit({ state: 'reclaiming', scheduledAt, executeAt, message: RECLAIMING_MESSAGE })
-      const next = await pauseVmIfSafe(actionDeps(gen), 8_000).catch((): ShieldVmMemoryReclaim => ({
-        state: 'idle',
-        message: UNSURE_MESSAGE
-      }))
+      const next = await pauseVmIfSafe(actionDeps(gen), 8_000).catch(() =>
+        idleVmMemoryReclaim('probe-unavailable')
+      )
       if (gen !== generation) {
         return
       }
@@ -220,7 +218,7 @@ export async function handleShieldIsolationTransition(input: {
     return
   }
   if (input.deferredSessions > 0 || retained.size > 0) {
-    emit({ state: 'idle', message: BUSY_MESSAGE })
+    emit(idleVmMemoryReclaim('active-sessions'))
     return
   }
   const running = await classifyRunningContainers(context)
@@ -229,11 +227,11 @@ export async function handleShieldIsolationTransition(input: {
     return
   }
   if (running === 'busy') {
-    emit({ state: 'idle', message: BUSY_MESSAGE })
+    emit(idleVmMemoryReclaim('active-sessions'))
     return
   }
   if (running === 'unknown') {
-    emit({ state: 'idle', message: UNSURE_MESSAGE })
+    emit(idleVmMemoryReclaim('probe-unavailable'))
     return
   }
   armTimer()
@@ -243,10 +241,9 @@ export async function reclaimVmMemoryNow(): Promise<ShieldVmMemoryReclaim> {
   dropTimer()
   const gen = generation
   emit({ state: 'reclaiming', message: RECLAIMING_MESSAGE })
-  const next = await pauseVmIfSafe(actionDeps(gen), 15_000).catch((): ShieldVmMemoryReclaim => ({
-    state: 'idle',
-    message: UNSURE_MESSAGE
-  }))
+  const next = await pauseVmIfSafe(actionDeps(gen), 15_000).catch(() =>
+    idleVmMemoryReclaim('probe-unavailable')
+  )
   if (gen !== generation) {
     return readVmMemoryReclaim()
   }
@@ -263,23 +260,27 @@ export async function reclaimShieldVmOnQuit(input: {
     return
   }
   const timeoutMs = input.timeoutMs ?? VM_QUIT_RECLAIM_TIMEOUT_MS
-  let expired = false
-  const watchdog = setTimeout(() => {
-    expired = true
-  }, timeoutMs)
-  try {
-    if (expired) {
-      return
-    }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const work = (async () => {
     await sweepKnownHost({ run: deps.run, probe: deps.probe, retained }, Math.min(1_000, timeoutMs))
-    if (expired || !input.launchedByTavro) {
+    if (!input.launchedByTavro) {
       return
     }
     const next = await pauseVmIfSafe(actionDeps(generation), Math.min(1_000, timeoutMs))
-    if (!expired && next.state === 'reclaimed') {
+    if (next.state === 'reclaimed') {
       emit(next)
     }
+  })().catch(() => undefined)
+  try {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, timeoutMs)
+        timer.unref?.()
+      })
+    ])
   } finally {
-    clearTimeout(watchdog)
+    timer?.unref?.()
+    clearTimeout(timer)
   }
 }

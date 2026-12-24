@@ -29,10 +29,8 @@ import {
   cancelVmMemoryReclaim,
   handleShieldIsolationTransition,
   readVmMemoryReclaim,
-  reclaimShieldVmOnQuit,
   reclaimVmMemoryNow,
-  setShieldVmReclaimListener,
-  wasShieldVmLaunchedByTavro
+  setShieldVmReclaimListener
 } from '../security/shield/vm/shield-vm-lifecycle'
 
 function resolveStore(userDataDir?: string) {
@@ -101,15 +99,6 @@ export function registerShieldHandlers(userDataDir?: string): void {
       .getSnapshot()
       .then((snapshot) => broadcastShieldSnapshot(snapshot))
       .catch(() => undefined)
-  })
-  app.once('will-quit', () => {
-    void (async () => {
-      const settings = await store.load().catch(() => null)
-      await reclaimShieldVmOnQuit({
-        autoStop: settings?.autoStopVmOnClose !== false,
-        launchedByTavro: wasShieldVmLaunchedByTavro()
-      })
-    })().catch(() => undefined)
   })
   ipcMain.handle('shield:probeVmRuntime', () => probeShieldVmRuntime())
   ipcMain.handle('shield:bootstrapVm', () => bootstrapShieldVm())

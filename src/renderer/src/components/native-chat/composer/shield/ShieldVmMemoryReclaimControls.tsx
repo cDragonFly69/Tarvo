@@ -1,5 +1,23 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { ShieldVmMemoryReclaim } from '../../../../../../shared/security/shield-types'
+import type {
+  ShieldVmMemoryReclaim,
+  ShieldVmMemoryReclaimReason
+} from '../../../../../../shared/security/shield-types'
+
+const IDLE_REASON_COPY: Record<ShieldVmMemoryReclaimReason, readonly [string, string]> = {
+  'active-sessions': [
+    'components.native-chat.composer.shield.reclaimActiveSessions',
+    '还有隔离会话在运行，已保留虚拟环境'
+  ],
+  'probe-unavailable': [
+    'components.native-chat.composer.shield.reclaimProbeUnavailable',
+    '暂时无法确认是否还有其他容器，已保留虚拟环境'
+  ],
+  'unsupported-backend': [
+    'components.native-chat.composer.shield.reclaimUnsupported',
+    '当前虚拟环境不支持安全暂停，已保留运行，避免影响这台电脑上的其他软件。'
+  ]
+}
 
 type ShieldVmMemoryReclaimControlsProps = {
   idPrefix: string
@@ -39,8 +57,8 @@ export function ShieldVmMemoryReclaimControls({
                 'components.native-chat.composer.shield.reclaimKept',
                 '检测到还有其他容器在运行，已保留虚拟环境'
               )
-            : reclaim?.message && state === 'idle'
-              ? reclaim.message
+            : state === 'idle' && reclaim?.reason
+              ? t(...IDLE_REASON_COPY[reclaim.reason])
               : null
   const showButton = state === 'scheduled' || state === 'reclaiming'
   return (

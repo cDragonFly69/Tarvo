@@ -31,11 +31,18 @@ export type ShieldVmMemoryReclaimState =
   | 'kept-other-containers'
   | 'idle'
 
+/** Why an idle reclaim left the virtual environment running. The UI maps this, never `message`. */
+export type ShieldVmMemoryReclaimReason =
+  | 'active-sessions'
+  | 'probe-unavailable'
+  | 'unsupported-backend'
+
 export type ShieldVmMemoryReclaim = {
   state: ShieldVmMemoryReclaimState
   scheduledAt?: number
   executeAt?: number
   message?: string
+  reason?: ShieldVmMemoryReclaimReason
 }
 
 export type ShieldSettings = {

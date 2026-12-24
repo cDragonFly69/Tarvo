@@ -228,4 +228,40 @@ describe('shield vm memory reclaim', () => {
     await reclaimShieldVmOnQuit({ autoStop: true, launchedByTavro: true, timeoutMs: 200 })
     expect(busy.calls.some((args) => args[0] === 'orbctl')).toBe(false)
   })
+
+  it('records a structured reason instead of only a display string', async () => {
+    harness({ probe: runtime('none', null) })
+    await handleShieldIsolationTransition({
+      before: baseSettings,
+      after: { ...baseSettings, enabled: false, isolationTier: 'off' },
+      deferredSessions: 0
+    })
+    expect(readVmMemoryReclaim()).toMatchObject({
+      state: 'idle',
+      reason: 'probe-unavailable'
+    })
+
+    resetShieldVmLifecycleForTests()
+    const release = retainShieldVmContainer(TAVRO_NAME)
+    harness({ runningIds: '' })
+    await handleShieldIsolationTransition({
+      before: baseSettings,
+      after: { ...baseSettings, enabled: false, isolationTier: 'off' },
+      deferredSessions: 0
+    })
+    expect(readVmMemoryReclaim().reason).toBe('active-sessions')
+    release()
+  })
+
+  it('cuts off a stuck probe with Promise.race before quit can wait on it', async () => {
+    configureShieldVmLifecycleForTests({
+      probe: () => new Promise<ShieldVmRuntimeStatus>(() => undefined),
+      run: vi.fn(async () => {
+        throw new Error('pause must not run after the probe stalls')
+      })
+    })
+    const started = Date.now()
+    await reclaimShieldVmOnQuit({ autoStop: true, launchedByTavro: true, timeoutMs: 40 })
+    expect(Date.now() - started).toBeLessThan(1_000)
+  })
 })

@@ -1,5 +1,6 @@
 import type {
   ShieldVmMemoryReclaim,
+  ShieldVmMemoryReclaimReason,
   ShieldVmRuntimeStatus
 } from '../../../../shared/security/shield-types'
 import { dockerHost } from './shield-vm-runtime-probe'
@@ -14,11 +15,18 @@ export type ShieldVmCommandRunner = (
 ) => Promise<string>
 
 const KEPT_MESSAGE = '检测到还有其他容器在运行，已保留虚拟环境'
-const BUSY_MESSAGE = '还有隔离会话在运行，已保留虚拟环境'
-const UNSURE_MESSAGE = '暂时无法确认是否还有其他容器，已保留虚拟环境'
-const UNSUPPORTED_MESSAGE = '当前虚拟环境不支持安全暂停，已保留运行，避免影响这台电脑上的其他软件。'
 const ALREADY_MESSAGE = '虚拟环境已经暂停，内存已释放'
 const RECLAIMED_MESSAGE = '已暂停虚拟环境释放内存'
+
+const IDLE_REASON_MESSAGE: Record<ShieldVmMemoryReclaimReason, string> = {
+  'active-sessions': '还有隔离会话在运行，已保留虚拟环境',
+  'probe-unavailable': '暂时无法确认是否还有其他容器，已保留虚拟环境',
+  'unsupported-backend': '当前虚拟环境不支持安全暂停，已保留运行，避免影响这台电脑上的其他软件。'
+}
+
+export function idleVmMemoryReclaim(reason: ShieldVmMemoryReclaimReason): ShieldVmMemoryReclaim {
+  return { state: 'idle', reason, message: IDLE_REASON_MESSAGE[reason] }
+}
 
 export type ReclaimActionDeps = {
   run: ShieldVmCommandRunner
@@ -92,7 +100,7 @@ async function pauseRuntime(
     await run('limactl', ['stop', runtime.vmName], timeoutMs)
     return { state: 'reclaimed', message: RECLAIMED_MESSAGE }
   }
-  return { state: 'idle', message: UNSUPPORTED_MESSAGE }
+  return idleVmMemoryReclaim('unsupported-backend')
 }
 
 export async function pauseVmIfSafe(
@@ -101,10 +109,10 @@ export async function pauseVmIfSafe(
 ): Promise<ShieldVmMemoryReclaim> {
   const endpoint = await resolveEndpoint(deps.probe)
   if (!deps.stillCurrent() || !endpoint) {
-    return endpoint ? deps.readStatus() : { state: 'idle', message: UNSURE_MESSAGE }
+    return endpoint ? deps.readStatus() : idleVmMemoryReclaim('probe-unavailable')
   }
   if (deps.retained.size > 0) {
-    return { state: 'idle', message: BUSY_MESSAGE }
+    return idleVmMemoryReclaim('active-sessions')
   }
   let ids: string[]
   let names: string[]
@@ -115,7 +123,7 @@ export async function pauseVmIfSafe(
         ? await dockerLines(deps.run, endpoint.host, ['ps', '--format', '{{.Names}}'], timeoutMs)
         : []
   } catch {
-    return { state: 'idle', message: UNSURE_MESSAGE }
+    return idleVmMemoryReclaim('probe-unavailable')
   }
   if (names.some((name) => !TAVRO_SHIELD_CONTAINER_NAME.test(name))) {
     return { state: 'kept-other-containers', message: KEPT_MESSAGE }
@@ -125,10 +133,10 @@ export async function pauseVmIfSafe(
       await removeOrphanTavroContainers(deps.run, endpoint.host, deps.retained, timeoutMs)
       ids = await dockerLines(deps.run, endpoint.host, ['ps', '-q'], timeoutMs)
     } catch {
-      return { state: 'idle', message: UNSURE_MESSAGE }
+      return idleVmMemoryReclaim('probe-unavailable')
     }
     if (ids.length > 0 || deps.retained.size > 0) {
-      return { state: 'idle', message: BUSY_MESSAGE }
+      return idleVmMemoryReclaim('active-sessions')
     }
   }
   if (!deps.stillCurrent()) {
