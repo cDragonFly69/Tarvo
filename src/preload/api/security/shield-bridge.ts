@@ -18,6 +18,7 @@ export const shieldApi: ShieldApi = {
   openShieldVmInstallPage: () => ipcRenderer.invoke('shield:openVmInstallPage'),
   probeShieldHealth: (params) => ipcRenderer.invoke('shield:probeHealth', params),
   exportRedactedShieldReport: () => ipcRenderer.invoke('shield:exportRedactedReport'),
+  reclaimShieldVmMemory: () => ipcRenderer.invoke('shield:reclaimVmMemory'),
   onShieldSnapshotChange: (listener) => {
     const handler = (_event: Electron.IpcRendererEvent, snapshot: ShieldSnapshot): void => {
       listener(snapshot)

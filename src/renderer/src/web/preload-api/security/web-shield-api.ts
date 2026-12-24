@@ -138,6 +138,13 @@ export function createWebShieldApi(): ShieldApi {
       killSwitchReady: false,
       driftDetected: false
     }),
+    reclaimShieldVmMemory: async () => ({
+      ...snapshot(),
+      vmMemoryReclaim: {
+        state: 'idle',
+        message: '请使用 macOS 桌面端释放虚拟环境内存'
+      }
+    }),
     exportRedactedShieldReport: async () => ({
       generatedAt: new Date().toISOString(),
       markdown: '# Tavro Shield 脱敏诊断报告\n- Web 客户端模式',

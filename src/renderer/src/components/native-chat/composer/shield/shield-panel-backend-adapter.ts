@@ -181,7 +181,8 @@ export function adaptShieldSnapshot(
       tier,
       killSwitchEnabled: settings.killSwitchEnabled,
       driftGuardEnabled: settings.blockOnExitDrift,
-      privacySanitizeEnabled: settings.scrubEnvironment || settings.blockPersonalPrivacyPaths
+      privacySanitizeEnabled: settings.scrubEnvironment || settings.blockPersonalPrivacyPaths,
+      autoStopVmOnClose: settings.autoStopVmOnClose !== false
     },
     exit: buildExitFromHealth(health),
     trustedExit,
@@ -192,7 +193,8 @@ export function adaptShieldSnapshot(
     nodes: settings.nodes.map(mapSharedNodeToPanel),
     vmRuntime: health?.vmRuntime ?? null,
     vmIsolationNotice: raw.vmIsolationNotice,
-    ...(raw.environmentSwitch ? { environmentSwitch: raw.environmentSwitch } : {})
+    ...(raw.environmentSwitch ? { environmentSwitch: raw.environmentSwitch } : {}),
+    ...(raw.vmMemoryReclaim ? { vmMemoryReclaim: raw.vmMemoryReclaim } : {})
   }
 }
 
@@ -214,6 +216,9 @@ export function toSharedSettingsPatch(
   if (patch.privacySanitizeEnabled !== undefined) {
     next.scrubEnvironment = patch.privacySanitizeEnabled
     next.blockPersonalPrivacyPaths = patch.privacySanitizeEnabled
+  }
+  if (patch.autoStopVmOnClose !== undefined) {
+    next.autoStopVmOnClose = patch.autoStopVmOnClose
   }
   return next
 }

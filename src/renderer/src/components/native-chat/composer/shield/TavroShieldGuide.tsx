@@ -2,6 +2,7 @@ import { ArrowRight, Check, Mountain, ShieldCheck, ShieldOff, Waves, X } from 'l
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { ShieldVmMemoryReclaimControls } from './ShieldVmMemoryReclaimControls'
 import { ShieldVmSetupCallout } from './ShieldVmSetupCallout'
 import type { ShieldChipTone, ShieldTier } from './shield-panel-types'
 import { shouldAutoStartVmSetup } from './shield-vm-setup-card-model'
@@ -226,6 +227,15 @@ export function TavroShieldGuide({
           )
         })}
       </div>
+
+      <ShieldVmMemoryReclaimControls
+        idPrefix="shield-guide"
+        autoStop={snapshot.settings.autoStopVmOnClose !== false}
+        reclaim={snapshot.vmMemoryReclaim}
+        disabled={saving}
+        onToggle={(enabled) => void panel.updateSettings({ autoStopVmOnClose: enabled })}
+        onReclaimNow={() => void panel.reclaimVmMemory?.()}
+      />
 
       {snapshot.settings.tier === 'container' && !snapshot.vmRuntime?.available && (
         <ShieldVmSetupCallout

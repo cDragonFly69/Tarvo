@@ -10,6 +10,7 @@ export function NetworkEgressCard({
   isolationBusy,
   isolationError,
   isolationSetup,
+  memoryReclaim,
   onRefresh,
   onToggleIsolation
 }: {
@@ -19,6 +20,7 @@ export function NetworkEgressCard({
   isolationBusy?: boolean
   isolationError?: string | null
   isolationSetup?: ReactNode
+  memoryReclaim?: ReactNode
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
 }): React.JSX.Element {
@@ -123,6 +125,7 @@ export function NetworkEgressCard({
           </div>
         )}
         {isolationSetup}
+        {memoryReclaim}
       </div>
     </header>
   )

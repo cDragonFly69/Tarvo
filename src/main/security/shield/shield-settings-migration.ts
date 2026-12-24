@@ -34,6 +34,7 @@ export const shieldSettingsSchema = z
     blockOnExitDrift: z.boolean(),
     scrubEnvironment: z.boolean(),
     blockPersonalPrivacyPaths: z.boolean(),
+    autoStopVmOnClose: z.boolean().optional(),
     nodes: z.array(shieldProxyNodeSchema),
     bindings: z.array(shieldAccountBindingSchema),
     isolationDefaultVersion: z.number().int().nonnegative().optional()
@@ -47,9 +48,12 @@ export const DEFAULT_ISOLATION_DEFAULT_VERSION = SHIELD_ISOLATION_DEFAULT_VERSIO
  * Only unversioned records that still match the old default move to transparent observation; an
  * explicit user choice is preserved, and the version marker keeps later reads stable.
  */
-export function migrateLegacyIsolationDefault(settings: ShieldSettings): ShieldSettings {
+export function migrateLegacyIsolationDefault(
+  settings: z.infer<typeof shieldSettingsSchema>
+): ShieldSettings {
+  const autoStopVmOnClose = settings.autoStopVmOnClose ?? true
   if (settings.isolationDefaultVersion !== undefined) {
-    return settings
+    return { ...settings, autoStopVmOnClose }
   }
   const isLegacyDefault =
     settings.enabled &&
@@ -58,6 +62,7 @@ export function migrateLegacyIsolationDefault(settings: ShieldSettings): ShieldS
     settings.bindings.length === 0
   return {
     ...settings,
+    autoStopVmOnClose,
     isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION,
     ...(isLegacyDefault
       ? {

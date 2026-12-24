@@ -601,6 +601,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
           blockOnExitDrift: true,
           scrubEnvironment: true,
           blockPersonalPrivacyPaths: true,
+          autoStopVmOnClose: true,
           nodes: [
             {
               id: 'local-7890',
@@ -621,7 +622,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       bindShieldAccount: vi.fn(),
       clearShieldTrustedExit: vi.fn(),
       probeShieldHealth: vi.fn(),
-      exportRedactedShieldReport: vi.fn()
+      exportRedactedShieldReport: vi.fn(),
+      reclaimShieldVmMemory: vi.fn()
     }
     ;(window as unknown as { api?: { shield?: SharedShieldApi } }).api = { shield: sharedApi }
 
@@ -858,6 +860,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         blockOnExitDrift: false,
         scrubEnvironment: true,
         blockPersonalPrivacyPaths: true,
+        autoStopVmOnClose: true,
         nodes: [],
         bindings: []
       },
