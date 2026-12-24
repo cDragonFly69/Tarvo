@@ -36,6 +36,12 @@ import {
   selectGrokCliInstalled,
   useGrokSwitcherCatalog
 } from './grok-switcher-catalog'
+import {
+  dshCcSwitchModelChoices,
+  dshProvidersForModelList,
+  mergeBrandScopedModelChoices
+} from './dsh-cc-switch-model-choices'
+import { chooseListedModel, chooseModelRouteSource } from './model-route-source-choice'
 
 export function NativeChatModelRoutePicker(
   props: NativeChatModelRoutePickerProps
@@ -125,7 +131,7 @@ export function NativeChatModelRoutePicker(
           ]
         }
       : provider
-  const providerHasOwnModels = providerSuppliesOwnModels(modelProvider)
+  const providerHasOwnModels = app !== 'dsh' && providerSuppliesOwnModels(modelProvider)
   const resolvedChoices = resolveModelChoices({
     usesAntigravityCatalog,
     antigravityChoices,
@@ -142,6 +148,26 @@ export function NativeChatModelRoutePicker(
     grokChoices: grokCatalog.choices
   })
   const choices = grokRows.choices
+  const dshChoices = dshCcSwitchModelChoices(
+    dshProvidersForModelList(props.dshProviders, app, providerId)
+  )
+  const reasoningModels = new Set<string>([
+    ...(accountChoices.length
+      ? accountChoices.flatMap((choice) => (choice.listedEfforts?.length ? [choice.value] : []))
+      : usesAntigravityCatalog
+        ? (props.antigravityModels?.models
+            .filter((entry) => entry.efforts.length > 0)
+            .map((entry) => entry.id) ?? [])
+        : remoteCatalog.models
+            .filter(
+              (entry) =>
+                entry.reasoningLevels.length > 0 ||
+                (!entry.reasoningUnavailable &&
+                  (resolveOfficialModelReasoningLevels(entry.id)?.levels.length ?? 0) > 0)
+            )
+            .map((entry) => entry.id)),
+    ...dshChoices.flatMap((choice) => (choice.listedEfforts?.length ? [choice.value] : []))
+  ])
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
     : usesNativeCatalog || providerHasOwnModels
@@ -189,53 +215,40 @@ export function NativeChatModelRoutePicker(
         props.readOnlyReason ??
         t('modelRoute.modelUnavailable', 'Models cannot be changed in this chat.'))
   const readOnlyReason = unavailableReason ?? (!canSelect ? reason : null)
-  const save = (model: string, startChat: boolean): void => {
-    setSaving(true)
-    setError(null)
-    void Promise.resolve()
-      .then(() =>
-        startChat ? props.onStartChat!(model, provider) : props.onSelect(model, provider)
-      )
-      .catch((cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : String(cause))
-      })
-      .finally(() => setSaving(false))
-  }
   const chooseSource = (next?: CcSwitchProvider): void => {
-    if (busy) {
-      return
-    }
-    setChosenProviderId(next?.id ?? null)
-    setError(null)
-    if (!currentClient || !props.canChangeRoute || next?.unavailableReason) {
-      return
-    }
-    const models = next?.models.length ? next.models : next?.catalogSnapshot?.models
-    const current = props.currentValue
-    const model =
-      models?.length && !models.some((entry) => entry.id === current)
-        ? (models.find((entry) => entry.configured) ?? models[0])?.id
-        : (current ?? props.choices[0]?.value)
-    if (!model) {
-      return
-    }
-    setSaving(true)
-    void props
-      .onSelect(model, next, true)
-      .catch((cause: unknown) => {
-        setChosenProviderId(undefined)
-        setError(cause instanceof Error ? cause.message : String(cause))
-      })
-      .finally(() => setSaving(false))
+    chooseModelRouteSource({
+      next,
+      busy,
+      currentClient,
+      canChangeRoute: props.canChangeRoute,
+      currentValue: props.currentValue,
+      fallbackModel: props.choices[0]?.value,
+      setChosenProviderId,
+      setError,
+      setSaving,
+      onSelect: props.onSelect
+    })
   }
   const choose = (model: string): void => {
-    const current =
-      currentClient && providerId === props.currentProvider && model === props.currentValue
-    if (!selected || busy || (!current && (!canSelect || unavailableReason))) {
-      return
-    }
-    setError(null)
-    save(model, requiresNewChat)
+    chooseListedModel({
+      model,
+      dshProviders: props.dshProviders,
+      provider,
+      app,
+      requiresNewChat,
+      currentClient,
+      providerId,
+      currentProvider: props.currentProvider,
+      currentValue: props.currentValue,
+      selected,
+      busy,
+      canSelect,
+      unavailableReason,
+      onStartChat: props.onStartChat,
+      onSelect: props.onSelect,
+      setError,
+      setSaving
+    })
   }
 
   return (
@@ -341,26 +354,11 @@ export function NativeChatModelRoutePicker(
                       refreshing: catalogLoading,
                       showAllChoices:
                         usesAntigravityCatalog || providerHasOwnModels || codexAccount,
-                      brandScopedChoices: grokRows.brandScopedChoices,
-                      reasoning: new Set(
-                        accountChoices.length
-                          ? accountChoices
-                              .filter((choice) => choice.listedEfforts?.length)
-                              .map((choice) => choice.value)
-                          : usesAntigravityCatalog
-                            ? (props.antigravityModels?.models
-                                .filter((entry) => entry.efforts.length > 0)
-                                .map((entry) => entry.id) ?? [])
-                            : remoteCatalog.models
-                                .filter(
-                                  (entry) =>
-                                    entry.reasoningLevels.length > 0 ||
-                                    (!entry.reasoningUnavailable &&
-                                      (resolveOfficialModelReasoningLevels(entry.id)?.levels
-                                        .length ?? 0) > 0)
-                                )
-                                .map((entry) => entry.id)
-                      )
+                      brandScopedChoices: mergeBrandScopedModelChoices(
+                        grokRows.brandScopedChoices,
+                        dshChoices
+                      ),
+                      reasoning: reasoningModels
                     }
                   : undefined
               }

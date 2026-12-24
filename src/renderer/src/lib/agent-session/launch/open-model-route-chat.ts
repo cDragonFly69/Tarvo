@@ -49,7 +49,7 @@ export async function openModelRouteChat(
   model: string,
   effort?: string
 ): Promise<void> {
-  const isDirectOnlyClient = app === 'dsh' || app === 'grok'
+  const isDirectOnlyClient = app === 'grok'
   if (
     (!isDirectOnlyClient && !isCcSwitchApp(app)) ||
     !isCcSwitchModelId(model) ||

@@ -4,6 +4,7 @@ import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import type { AcpStructuredSessionAdapterDeps } from './acp-structured-session-adapter-deps'
 import type { ProviderTimelineSink } from '../../native-chat/agent-session-timeline/provider-timeline-plan'
 import type { StructuredAgentSessionAcquireInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
+import { isSafeDshApiKeyEnv } from '../../cc-switch/cc-switch-dsh-api-key-env'
 import { agentSessionAccountHomePath } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
@@ -16,6 +17,7 @@ export async function prepareAcpShieldLaunch(
   launch: AcpStructuredLaunch,
   processEnv: { env?: Record<string, string> }
 ): Promise<{ shield: PreparedShieldLaunch; runtimeCwd: string }> {
+  const extraAllowedEnvKeys = launch.shieldExtraEnvKeys?.filter(isSafeDshApiKeyEnv)
   const shield = await prepareShieldLaunch({
     agent: launch.spec.agent,
     accountKey:
@@ -24,7 +26,8 @@ export async function prepareAcpShieldLaunch(
       processEnv.env?.GEMINI_HOME ??
       processEnv.env?.DSH_HOME ??
       processEnv.env?.GROK_HOME,
-    workspacePaths: launch.cwd ? [launch.cwd] : []
+    workspacePaths: launch.cwd ? [launch.cwd] : [],
+    ...(extraAllowedEnvKeys && extraAllowedEnvKeys.length > 0 ? { extraAllowedEnvKeys } : {})
   })
   return { shield, runtimeCwd: shield.mapPath(launch.cwd) }
 }

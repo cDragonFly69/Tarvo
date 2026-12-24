@@ -179,6 +179,7 @@ export function collectConfiguredBrands(input: {
   alternateProviders: readonly CcSwitchProvider[]
   antigravityProviders: readonly CcSwitchProvider[]
   antigravityModels?: readonly { id: string; label?: string }[]
+  extraProviders?: readonly CcSwitchProvider[]
 }): Set<NativeChatModelBrand> {
   const brands = new Set<NativeChatModelBrand>()
   if (input.currentApp) {
@@ -202,7 +203,14 @@ export function collectConfiguredBrands(input: {
       }
     }
   }
-  for (const provider of [...input.providers, ...input.alternateProviders]) {
+  if ((input.extraProviders ?? []).some((provider) => !provider.unavailableReason)) {
+    brands.add('deepseek')
+  }
+  for (const provider of [
+    ...input.providers,
+    ...input.alternateProviders,
+    ...(input.extraProviders ?? [])
+  ]) {
     const nameBrand = nativeChatModelBrand(provider.name)
     if (nameBrand !== 'other') {
       brands.add(nameBrand)

@@ -32,7 +32,7 @@ export async function listCcSwitchAppProviders(
   deps: CcSwitchEffectiveRouteDeps
 ): Promise<CcSwitchProvider[]> {
   const subscriptionPromise =
-    appName === 'antigravity'
+    appName === 'antigravity' || appName === 'dsh'
       ? Promise.resolve<CcSwitchProvider[]>([])
       : (async () => {
           const state =
@@ -107,7 +107,10 @@ export async function attachSessionEffectiveRoute(
     record.launchedAccount?.accountHome ?? record.accountHome
   )
   const account =
-    !selection.route && record.provider !== 'antigravity' && deps.settings
+    !selection.route &&
+    record.provider !== 'antigravity' &&
+    record.provider !== 'dsh' &&
+    deps.settings
       ? accountSource(record.provider, home, deps.settings)
       : undefined
   const effectiveRoute = await resolveSessionEffectiveRouteViaRust({

@@ -35,7 +35,7 @@ export function resolveWorkerStartCcSwitchRoute(
   if (!isCcSwitchProviderId(providerId)) {
     throw new Error('Invalid --provider-id.')
   }
-  if (!input.agent || !isCcSwitchApp(input.agent)) {
+  if (!input.agent || !isCcSwitchApp(input.agent) || input.agent === 'dsh') {
     throw new Error('--provider-id requires a CC Switch agent: claude, codex or antigravity.')
   }
   if (!input.model) {

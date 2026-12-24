@@ -258,6 +258,7 @@ export function NativeChatOptionProviderControl(props: {
   onBrowse: (target: NativeChatSourceBrowse) => Promise<void>
   onRefresh: () => void
   onManageAccount?: (app: ModelRouteClientApp) => void
+  dshProviders?: readonly CcSwitchProvider[]
 }): React.JSX.Element {
   const t = useTranslate()
   const rateLimits = useAppStore((state) => state.rateLimits)
@@ -342,6 +343,7 @@ export function NativeChatOptionProviderControl(props: {
         onBrowse={props.onBrowse}
         onRefresh={props.onRefresh}
         onManageAccount={props.onManageAccount}
+        dshProviders={props.dshProviders}
       />
     </NativeChatProviderField>
   )

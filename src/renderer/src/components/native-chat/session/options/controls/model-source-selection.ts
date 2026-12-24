@@ -36,7 +36,7 @@ export function launchBrowsedModel(
   const nativeAntigravity = client === 'antigravity' && !isProviderApiAuth(provider)
   return control.startChat(
     client,
-    provider && client !== 'dsh' && client !== 'grok' && !nativeAntigravity
+    provider && client !== 'grok' && !nativeAntigravity
       ? routeFor(model, provider, client, effort)
       : null,
     model,
@@ -65,8 +65,47 @@ export function useModelSourceSelection(
     accounts: CcSwitchProvider[],
     catalogs?: ModelSourceCatalogs
   ) {
-    if (!client || client === 'dsh' || client === 'grok') {
+    if (!client || client === 'grok') {
       return
+    }
+    if (client === 'dsh') {
+      if (target.app !== 'dsh') {
+        return
+      }
+      if (!target.providerId) {
+        if (!control.selection?.canChange) {
+          return
+        }
+        const started = revision.current
+        return control.select(null, currentModel).then(() => {
+          if (revision.current !== started) {
+            return false
+          }
+          setBrowse(null)
+          return true
+        })
+      }
+      const found = control.providers.find((entry) => entry.id === target.providerId)
+      if (!found) {
+        return
+      }
+      const started = revision.current
+      const current = () => revision.current === started
+      setBrowse(target)
+      return switchCompatibleModelSource(
+        control,
+        'dsh',
+        found,
+        currentModel,
+        routeFor,
+        current
+      ).then((switched) => {
+        if (!current()) {
+          return false
+        }
+        setBrowse(switched ? null : target)
+        return switched
+      })
     }
     let app: CcSwitchApp
     let provider: CcSwitchProvider
@@ -120,6 +159,54 @@ export function useModelSourceSelection(
     })
   }
   return { selectCompatible, cancelSelection }
+}
+
+export async function continueModelSourceSelection(input: {
+  target: NativeChatSourceBrowse
+  currentClient: ModelRouteClientApp | undefined
+  canChange: boolean | undefined
+  currentModel: string | undefined
+  select: NativeChatCcSwitchControl['select']
+  setBrowse: (target: NativeChatSourceBrowse | null) => void
+  selectAntigravityAccount: (providerId?: string) => Promise<void>
+  onRelist?: () => void
+  route?: { model: string; effort?: string }
+}): Promise<boolean> {
+  const { target, currentClient } = input
+  if (target.app === 'antigravity') {
+    if (currentClient === 'antigravity') {
+      if (input.route) {
+        if (!input.canChange) {
+          return false
+        }
+        await input.select(null, input.route.model, undefined, input.route.effort)
+      }
+      input.setBrowse(null)
+      await input.selectAntigravityAccount(target.providerId)
+      input.onRelist?.()
+      return true
+    }
+    input.setBrowse({ ...target, brand: 'google' })
+    return false
+  }
+  if (target.app === 'dsh' || target.app === 'grok') {
+    if (currentClient === target.app) {
+      if (!target.providerId && target.app === 'dsh' && input.canChange) {
+        await input.select(null, input.currentModel)
+      }
+      input.setBrowse(null)
+      return true
+    }
+    input.setBrowse({ ...target, brand: target.app === 'grok' ? 'xai' : 'deepseek' })
+    return false
+  }
+  if (target.app === currentClient && !target.providerId && input.canChange) {
+    await input.select(null, input.currentModel)
+    input.setBrowse(null)
+    return true
+  }
+  input.setBrowse(target)
+  return false
 }
 
 export async function switchCompatibleModelSource(

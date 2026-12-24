@@ -47,6 +47,29 @@ describe('shield-environment-scrubber', () => {
     expect(dsh.DEEPSEEK_API_KEY).toBe('ds-key')
     expect(dsh.DSH_HOME).toBe('/tmp/dsh')
     expect(dsh.UNRELATED).toBeUndefined()
+    expect(dsh.CC_SWITCH_DSH_NB_DS).toBeUndefined()
+    const switched = scrubShieldEnvironment(
+      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value', OTHER_SECRET: 'nope' },
+      { provider: 'dsh' }
+    )
+    expect(switched.CC_SWITCH_DSH_NB_DS).toBe('fixture-dsh-secret-value')
+    expect(switched.OTHER_SECRET).toBeUndefined()
+    const custom = scrubShieldEnvironment(
+      { NBAPI_API_KEY: 'nb-key', PATH: '/usr/bin' },
+      { provider: 'dsh' }
+    )
+    expect(custom.NBAPI_API_KEY).toBeUndefined()
+    const allowed = scrubShieldEnvironment(
+      { NBAPI_API_KEY: 'nb-key', PATH: '/usr/bin', NODE_OPTIONS: '--require /tmp/x.js' },
+      { provider: 'dsh', extraAllowedEnvKeys: ['NBAPI_API_KEY'] }
+    )
+    expect(allowed.NBAPI_API_KEY).toBe('nb-key')
+    expect(allowed.NODE_OPTIONS).toBeUndefined()
+    const claude = scrubShieldEnvironment(
+      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value' },
+      { provider: 'claude' }
+    )
+    expect(claude.CC_SWITCH_DSH_NB_DS).toBeUndefined()
     expect(dsh.TZ).toBe('Asia/Tokyo')
 
     const codex = scrubShieldEnvironment(

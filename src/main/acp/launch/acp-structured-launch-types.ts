@@ -42,6 +42,8 @@ export type AcpStructuredLaunch = StructuredAgentCommand & {
   version?: string
   /** The home this launch moved the chat to, which the chat keeps from now on. */
   launchedAccountHome?: AgentSessionAccountHome
+  /** Shield may keep these launch-resolved key names. Never a system variable. */
+  shieldExtraEnvKeys?: readonly string[]
   resume: {
     sessionId: string
     key: string
@@ -90,4 +92,6 @@ export type AcpLaunchInvocation = StructuredAgentCommand & {
   envToDelete: string[]
   spec: AcpLaunchSpec
   antigravityChatAuth?: AntigravityChatAuthConfig
+  /** Safe DeepSeek key variable resolved for this launch, when one was injected. */
+  dshApiKeyEnv?: string
 }

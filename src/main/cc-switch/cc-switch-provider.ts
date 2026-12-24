@@ -17,6 +17,7 @@ import type {
   ResolvedCcSwitchProvider
 } from './cc-switch-provider-types'
 import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
+import { listDshCcSwitchProviders, resolveDshCcSwitchProvider } from './cc-switch-dsh-provider'
 
 export type {
   ResolvedCcSwitchCliProvider,
@@ -151,6 +152,9 @@ export function listCcSwitchProviders(
   if (!isCcSwitchApp(app)) {
     throw new Error('Unknown CC Switch client.')
   }
+  if (app === 'dsh') {
+    return listDshCcSwitchProviders(path)
+  }
   return readDatabase(path, (db) => {
     const output: CcSwitchProvider[] = []
     const queryApp = app === 'antigravity' ? 'gemini' : app
@@ -217,6 +221,9 @@ export function resolveCcSwitchCliProvider(
       endpointIdentity: hash(JSON.stringify([app, providerId, 'official'])),
       reasoningLevels: []
     }
+  }
+  if (app === 'dsh') {
+    return resolveDshCcSwitchProvider(request, path)
   }
   return readDatabase(path, (db) => {
     const identities = db

@@ -29,8 +29,12 @@ export async function startNativeChatModelRoute(input: {
     await openModelRouteChat(sessionId, 'antigravity', null, model, effort)
     return
   }
-  if (client === 'dsh' || client === 'grok') {
+  if (client === 'grok') {
     await openModelRouteChat(sessionId, client, null, model, effort)
+    return
+  }
+  if (client === 'dsh') {
+    await openModelRouteChat(sessionId, client, route, model, effort)
     return
   }
   if (!input.hasApi) {

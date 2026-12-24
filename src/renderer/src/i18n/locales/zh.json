@@ -613,7 +613,8 @@
     "quotaModeWindowsShort": "5h / 7d",
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude",
-    "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。"
+    "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。",
+    "ccSwitchDeepSeekGroup": "CC Switch · DeepSeek"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",

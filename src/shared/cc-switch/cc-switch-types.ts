@@ -1,4 +1,4 @@
-export type CcSwitchApp = 'claude' | 'codex' | 'antigravity'
+export type CcSwitchApp = 'claude' | 'codex' | 'antigravity' | 'dsh'
 import { antigravityGatewayAccountId, subscriptionAccountId } from './cc-switch-subscriptions'
 
 export type CcSwitchModel = {
@@ -126,7 +126,7 @@ export type CcSwitchOfficialCatalog = {
 }
 
 export function isCcSwitchApp(value: unknown): value is CcSwitchApp {
-  return value === 'claude' || value === 'codex' || value === 'antigravity'
+  return value === 'claude' || value === 'codex' || value === 'antigravity' || value === 'dsh'
 }
 
 export function isCcSwitchProviderId(value: unknown): value is string {

@@ -180,6 +180,7 @@ export function NativeChatSessionOptionPopover(
     browser.alternateCatalog.refresh()
     browser.codexCatalog.refresh()
     antigravityCatalog.refresh(forceModels)
+    browser.dshCatalog.refresh()
     if (forceModels && (isDirectClient || browser.codexAccount)) {
       props.onDemandModels?.(true)
     }
@@ -213,7 +214,8 @@ export function NativeChatSessionOptionPopover(
           reason: sourceControls.routeReason,
           open: sourcesOpen,
           onRefresh: refreshSources,
-          onManageAccount: sourceControls.manageAccount
+          onManageAccount: sourceControls.manageAccount,
+          dshProviders: browser.dshProviders
         }}
         onOpenChange={(next) => {
           setSourcesOpen(next)
@@ -318,6 +320,7 @@ export function NativeChatSessionOptionPopover(
       currentValue={browsingCurrent ? currentModel : undefined}
       currentProvider={browsingCurrent ? currentProviderId : undefined}
       providers={browser.providers}
+      dshProviders={browser.dshProviders}
       canUseNative={route ? ccSwitch.selection?.canChange === true : model.settable}
       canChangeRoute={ccSwitch.selection?.canChange === true}
       canChangeCurrentRouteOptions={canChangeCurrentOptions}
