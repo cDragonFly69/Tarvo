@@ -155,10 +155,12 @@ export type UseTavroShieldPanelResult = {
   isFallbackMode: boolean
   reload: () => Promise<void>
   probeHealth: () => Promise<void>
-  updateSettings: (patch: Partial<ShieldSettings>) => Promise<void>
+  updateSettings: (patch: Partial<ShieldSettings>) => Promise<boolean>
   autoConfigureProxy: () => Promise<void>
   launchVmApp: () => Promise<void>
+  setupVmIsolation: () => Promise<void>
   openVmInstallPage: () => Promise<void>
+  openOrbStackDownload: () => Promise<void>
   switchToStandardAndAutoConfigure: () => Promise<void>
   upsertNode: (node: ShieldNodeInput) => Promise<void>
   deleteNode: (nodeId: string) => Promise<void>

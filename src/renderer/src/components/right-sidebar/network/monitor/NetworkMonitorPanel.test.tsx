@@ -670,4 +670,129 @@ describe('NetworkMonitorPanel', () => {
     expect(document.querySelector('[data-network-agent="grok"]')).toBeNull()
     expect(document.querySelector('[data-network-agent-empty]')).toBeNull()
   })
+
+  it('starts one-click setup from the network panel and keeps retry until isolation is ready', async () => {
+    const unsubscribe = vi.fn()
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
+    }
+    let saved = { enabled: false, isolationTier: 'off' }
+    const runtime = {
+      available: false,
+      backend: 'orbstack' as const,
+      version: '2',
+      vmName: 'orbstack',
+      state: 'running' as const,
+      installHint: '',
+      installedAppName: 'OrbStack' as const
+    }
+    let resolveSetup!: (value: unknown) => void
+    const setupShieldVmIsolation = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveSetup = resolve
+        })
+    )
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: {
+        shield: {
+          getShieldSnapshot: vi.fn(async () => ({ settings: saved })),
+          updateShieldSettings: vi.fn(async (patch: Partial<typeof saved>) => {
+            saved = { ...saved, ...patch }
+            return { settings: saved }
+          }),
+          probeShieldVmRuntime: vi.fn(async () => runtime),
+          setupShieldVmIsolation,
+          getShieldVmSetupProgress: vi.fn(async () => null),
+          openShieldVmInstallPage: vi.fn(async () => ({ ok: true }))
+        }
+      }
+    })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+      fireEvent.click(screen.getByText('高级隔离设置'))
+      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      await screen.findByTestId('network-vm-progress')
+      expect(screen.getByTestId('network-vm-setup-btn').hasAttribute('disabled')).toBe(true)
+      expect(setupShieldVmIsolation).toHaveBeenCalledTimes(1)
+      resolveSetup({
+        runId: 'fail',
+        active: false,
+        step: 'failed',
+        stepIndex: 2,
+        totalSteps: 3,
+        message: '网络连接异常，请检查本地代理或网络后重试。',
+        error: '网络连接异常，请检查本地代理或网络后重试。',
+        updatedAt: 1
+      })
+      expect((await screen.findByTestId('network-vm-error')).textContent).toContain('网络连接异常')
+      const retry = screen.getByTestId('network-vm-setup-btn')
+      expect(retry.textContent).toContain('重试配置')
+      fireEvent.click(retry)
+      await vi.waitFor(() => expect(setupShieldVmIsolation).toHaveBeenCalledTimes(2))
+      resolveSetup({
+        runId: 'done',
+        active: false,
+        step: 'completed',
+        stepIndex: 3,
+        totalSteps: 3,
+        message: '隔离环境已经准备好',
+        vmRuntime: { ...runtime, available: true },
+        snapshot: {
+          settings: { enabled: true, isolationTier: 'vm-isolation' },
+          health: { vmRuntime: { ...runtime, available: true } }
+        },
+        updatedAt: 2
+      })
+      await vi.waitFor(() => expect(screen.queryByTestId('network-vm-setup-btn')).toBeNull())
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
+  })
+
+  it('shows the setup button for an already enabled isolation switch without starting setup', async () => {
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+    }
+    const setupShieldVmIsolation = vi.fn()
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: {
+        shield: {
+          getShieldSnapshot: vi.fn(async () => ({
+            settings: { enabled: true, isolationTier: 'vm-isolation' }
+          })),
+          updateShieldSettings: vi.fn(),
+          probeShieldVmRuntime: vi.fn(async () => ({
+            available: false,
+            backend: 'orbstack',
+            version: null,
+            vmName: null,
+            state: 'running',
+            installHint: '',
+            installedAppName: 'OrbStack'
+          })),
+          setupShieldVmIsolation,
+          getShieldVmSetupProgress: vi.fn(async () => null)
+        }
+      }
+    })
+    try {
+      render(<NetworkMonitorPanel api={api} visible />)
+      expect((await screen.findByTestId('network-vm-setup-btn')).textContent).toContain(
+        '一键配置隔离环境'
+      )
+      expect(setupShieldVmIsolation).not.toHaveBeenCalled()
+    } finally {
+      delete (window as { api?: unknown }).api
+    }
+  })
 })

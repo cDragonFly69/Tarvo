@@ -2,6 +2,7 @@ import type { ShieldVmSetupProgress } from '../../../../../../shared/security/sh
 import { launchShieldVmAppViaApi, setupShieldVmIsolationViaApi } from './shield-panel-api-dispatch'
 import { adaptShieldSnapshot } from './shield-panel-backend-adapter'
 import type { ShieldEngineId, ShieldSnapshot } from './shield-panel-types'
+import { shieldVmLaunchStatusNotice } from './shield-vm-setup-card-model'
 import { failedShieldVmSetupProgress } from './shield-vm-setup-progress'
 import type { ShieldApiSource } from './shield-vm-setup-polling'
 
@@ -89,9 +90,7 @@ export async function runShieldVmSetupFlow(
     return
   }
   setVmSetupProgress(null)
-  if (result.message) {
-    setActionNotice(result.message)
-  }
+  setActionNotice(shieldVmLaunchStatusNotice(result.message))
   if (vmReprobeTimerRef.current) {
     clearTimeout(vmReprobeTimerRef.current)
   }

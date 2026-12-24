@@ -39,17 +39,28 @@ const snapshot = {
     killSwitchReady: true,
     driftDetected: false,
     vmRuntime: {
-      available: true,
+      available: false,
       identityHostname: 'dev-abc123',
       networkMode: 'transparent-tun' as const,
       backend: 'orbstack' as const,
       version: '2.2.5',
       vmName: 'orbstack',
       state: 'running' as const,
-      installHint: ''
+      installHint: '',
+      installedAppName: 'OrbStack' as const
     }
   }
 }
+
+let setupProgress: {
+  runId: string
+  active: boolean
+  step: 'configuring-isolation'
+  stepIndex: 1
+  totalSteps: 3
+  message: string
+  updatedAt: number
+} | null = null
 
 const monitorSnapshot = {
   proxyClientName: 'FlClash',
@@ -126,8 +137,19 @@ function App() {
         probeShieldHealth: async () => snapshot.health,
         exportRedactedShieldReport: async () => ({ markdown: '# ok' }),
         probeShieldVmRuntime: async () => snapshot.health.vmRuntime,
-        setupShieldVmIsolation: async () => ({ active: false }),
-        getShieldVmSetupProgress: async () => null,
+        setupShieldVmIsolation: async () => {
+          setupProgress = {
+            runId: 'shot',
+            active: true,
+            step: 'configuring-isolation' as const,
+            stepIndex: 1 as const,
+            totalSteps: 3 as const,
+            message: '正在更新隔离运行环境…',
+            updatedAt: Date.now()
+          }
+          return setupProgress
+        },
+        getShieldVmSetupProgress: async () => setupProgress,
         autoConfigureShieldProxy: async () => ({ ok: true, snapshot }),
         launchShieldVmApp: async () => ({ ok: true, vmRuntime: snapshot.health.vmRuntime })
       },
