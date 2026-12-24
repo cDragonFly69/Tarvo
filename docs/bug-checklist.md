@@ -1861,3 +1861,20 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 右侧网络面板在完全隔离已打开且环境未就绪时显示同一套提示、进度和按钮。刚打开开关且软件已安装时，直接开始配置。完成后刷新隔离状态，输入框徽章跟着更新。
 - **回归测试**：`TavroShieldPopover.vm-setup.test.tsx` 覆盖浮层按钮、自动开始、下载、失败重试和完成后按钮消失。`NetworkMonitorPanel.test.tsx` 覆盖右侧面板的自动配置、进度、重试和完成后消失。原 `TavroShieldPopover.test.tsx` 已到单测行数上限，浮层新用例放在旁边的文件里。
 - **重构注意事项**：不要再只留一句「去下面配置」而不放按钮。配置进行中可以禁用按钮，失败后按钮必须还在。不要在 Zustand 选择器里新造数组或对象。用户能看到的句子保持白话。
+
+### BUG-094：完全隔离把智能体管家关进容器，且 Claude 启动参数仍带本机路径
+
+- **状态**：已修复
+- **分类**：完全隔离 / 会话启动 / 容器路径
+- **现象**：开启完全隔离后，Bot 管家进了 Linux 容器，看不到本机其他仓库，也不能执行本机打包。Claude 在容器里收到的工作目录和 `--settings`、`--mcp-config`、`--add-dir` 等参数仍是 `/Users/...`，启动被拦截或找不到目录。容器里还缺少 git、pnpm、ripgrep、python3。
+- **根因**：
+  1. `prepareShieldLaunch` 只要全局是完全隔离，就把所有工作区送进容器，没有区分 `~/.tavro/bots/<name>` 管家目录和普通项目。
+  2. Claude 流式会话把宿主机 `cwd` 原样交给启动参数；`rewriteVmExecArgs` 只处理了 Antigravity / Grok 的个别参数，Claude 的配置路径要么被红线拦住，要么原样漏进容器。
+  3. 镜像配方 `shield-image-5` 的系统包只有 locales 和 zsh。
+- **修复方案**：
+  - 管家工作区在完全隔离开启时直接在本机启动，不进容器。普通项目仍进入容器；没有容器时继续报环境未就绪。
+  - 容器模式下把 Claude 的 `cwd` 映射为 `/workspace`。挂载内的 `--settings`、`--mcp-config`、`--add-dir`、`--plugin-dir` 映射进容器；挂载外的配置文件先复制到账号目录再引用；挂载外的目录参数直接丢掉。裸露的 `/Users/...` 参数仍然拒绝。
+  - 镜像配方升到 `shield-image-6`，安装 git、ripgrep、python3、curl、ca-certificates 和 pnpm@12.18.0。
+  - 防护浮层在管家对话且全局为完全隔离时说明：管家留在本机调度，项目工作区已完全隔离。
+- **回归测试**：`shield-bot-host.test.ts`、`shield-vm-claude-args.test.ts`、`TavroShieldGuide.host-bot.test.tsx`
+- **重构注意事项**：不要为了让管家跑起来而放宽未授权本机路径的拦截。管家豁免只看 bots 根目录之下的工作区，派到普通项目里的会话仍要进容器。镜像内容变化必须同时递增 `imageRecipe`。

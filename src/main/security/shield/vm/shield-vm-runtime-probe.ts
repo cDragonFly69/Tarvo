@@ -14,7 +14,7 @@ export { detectInstalledVmAppName, detectVmInstallation, type VmInstallationInfo
 export const image = 'tavro-shield:3.5.0'
 // Bump when the image recipe changes (CLI installs, locales) so an old/partial
 // image left on the host is treated as not ready and gets rebuilt by setup.
-export const imageRecipe = 'shield-image-5'
+export const imageRecipe = 'shield-image-6'
 
 export function buildHostEnv(baseEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
   const home = homedir()
@@ -294,9 +294,9 @@ export const shieldDockerfile = `FROM ghcr.io/sagernet/sing-box:v1.12.12 AS gate
 FROM node:24.14.0-bookworm
 LABEL tavro.shield.recipe="${imageRecipe}"
 COPY --from=gateway /usr/local/bin/sing-box /usr/local/bin/sing-box
-RUN rm -f /etc/apt/sources.list.d/debian.sources && echo 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260401T000000Z bookworm main' > /etc/apt/sources.list && apt-get update && apt-get install -y --no-install-recommends locales zsh && localedef -i en_US -f UTF-8 en_US.UTF-8 && rm -rf /var/lib/apt/lists/*
+RUN rm -f /etc/apt/sources.list.d/debian.sources && echo 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260401T000000Z bookworm main' > /etc/apt/sources.list && apt-get update && apt-get install -y --no-install-recommends locales zsh git ripgrep python3 curl ca-certificates && localedef -i en_US -f UTF-8 en_US.UTF-8 && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /var/lib/dbus && touch /etc/machine-id /var/lib/dbus/machine-id && sing-box version
-RUN npm install -g @openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63 && npm cache clean --force
+RUN npm install -g @openai/codex@0.110.0 @anthropic-ai/claude-code@2.1.63 pnpm@12.18.0 && npm cache clean --force
 RUN set -eux; \\
   case "$(dpkg --print-architecture)" in \\
     arm64) AGY_ARCH=linux-arm; AGY_FILE=cli_linux_arm64.tar.gz; AGY_SHA=5c5bdf9015fb5df32726e4e79d87ff19739288135281958f8c79291e2b14421283a454c3933600cc11dc0e4bc905bc62103d09df5b53046604afea968a35d05d;; \\

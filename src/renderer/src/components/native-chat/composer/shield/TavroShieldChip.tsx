@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useBotForWorkspace, useBotGroupForWorkspace } from '@/components/bots/bot-workspace'
 import { useAppStore } from '@/store/index'
 import type { ShieldChipTone, ShieldEngineId, ShieldTier } from './shield-panel-types'
 import { resolveShieldEngine } from './shield-panel-view-model'
@@ -58,6 +59,10 @@ function TavroShieldChipInner({
   const chipRef = useRef<HTMLButtonElement>(null)
   const setRightSidebarTab = useAppStore((state) => state.setRightSidebarTab)
   const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
+  const workspaceId = useAppStore((state) => state.activeWorkspaceKey ?? state.activeWorktreeId)
+  const hostBotWorkspace = useBotForWorkspace(workspaceId)
+  const hostBotGroup = useBotGroupForWorkspace(workspaceId)
+  const hostBot = hostBotWorkspace !== null || hostBotGroup !== null
   const internalPanel = useTavroShieldPanel(engine, open)
   const panel = externalPanel ?? internalPanel
   const { chipTone, snapshot } = panel
@@ -136,6 +141,7 @@ function TavroShieldChipInner({
       >
         <TavroShieldGuide
           panel={panel}
+          hostBot={hostBot}
           onOpenNetworkPanel={openNetworkPanel}
           onClose={() => setOpen(false)}
         />

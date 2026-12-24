@@ -11,6 +11,8 @@ type TavroShieldGuideProps = {
   panel: UseTavroShieldPanelResult
   onOpenNetworkPanel: () => void
   onClose: () => void
+  /** This chat is the agent steward's home, so it stays on this computer while projects stay isolated. */
+  hostBot?: boolean
 }
 
 type TierCard = {
@@ -55,7 +57,8 @@ function statusSummary(
 export function TavroShieldGuide({
   panel,
   onOpenNetworkPanel,
-  onClose
+  onClose,
+  hostBot = false
 }: TavroShieldGuideProps): React.JSX.Element {
   const t = useTranslate()
   const { snapshot, chipTone, saving, launchingVm, vmSetupProgress, actionNotice } = panel
@@ -134,6 +137,17 @@ export function TavroShieldGuide({
             <p data-testid="shield-guide-exit" className="truncate text-2xs text-muted-foreground">
               {exitSummary}
             </p>
+            {hostBot && snapshot.settings.tier === 'container' && (
+              <p
+                data-testid="shield-guide-host-bot"
+                className="text-2xs leading-snug text-muted-foreground"
+              >
+                {t(
+                  'components.native-chat.composer.shield.guideHostBot',
+                  '管家留在本机调度，项目工作区已完全隔离'
+                )}
+              </p>
+            )}
           </div>
           <Button
             type="button"

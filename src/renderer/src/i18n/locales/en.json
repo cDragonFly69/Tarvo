@@ -22940,6 +22940,7 @@
           "guideStatusOff": "Protection off",
           "guideStatusStandard": "Watching traffic",
           "guideStatusIsolated": "Full isolation is on",
+          "guideHostBot": "The agent steward stays on this computer so it can coordinate work. Project workspaces stay fully isolated.",
           "guideStatusBlocked": "Sending paused · action needed",
           "guideExitPending": "Checking exit…",
           "guideModeGroup": "Choose how chats run",
