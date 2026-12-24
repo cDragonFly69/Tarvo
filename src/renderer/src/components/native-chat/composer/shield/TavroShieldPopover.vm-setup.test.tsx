@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   ShieldVmRuntimeStatus,
@@ -165,5 +165,39 @@ describe('TavroShieldPopover full isolation setup', () => {
     fireEvent.click(retry)
     await waitFor(() => expect(screen.queryByTestId('shield-guide-vm-setup-btn')).toBeNull())
     expect(setup).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not start setup when saving full isolation fails or stays off container', async () => {
+    const failed = install(snapshot('standard', runtime({ state: 'stopped' })))
+    let rejectSave: (error: Error) => void = () => {}
+    const saveGate = new Promise<ShieldSnapshot>((_resolve, reject) => {
+      rejectSave = reject
+    })
+    failed.updateShieldSettings = vi.fn(() => saveGate)
+    await openGuide()
+    fireEvent.click(screen.getByTestId('shield-guide-mode-container'))
+    await waitFor(() => expect(failed.updateShieldSettings).toHaveBeenCalled())
+    rejectSave(new Error('save failed'))
+    await act(async () => {
+      await saveGate.catch(() => undefined)
+    })
+    expect(failed.setupShieldVmIsolation).not.toHaveBeenCalled()
+
+    cleanup()
+    delete (window as unknown as { api?: unknown }).api
+    const kept = install(snapshot('standard', runtime({ state: 'stopped' })))
+    let finishSave: (value: ShieldSnapshot) => void = () => {}
+    const keptGate = new Promise<ShieldSnapshot>((resolve) => {
+      finishSave = resolve
+    })
+    kept.updateShieldSettings = vi.fn(() => keptGate)
+    await openGuide()
+    fireEvent.click(screen.getByTestId('shield-guide-mode-container'))
+    await waitFor(() => expect(kept.updateShieldSettings).toHaveBeenCalled())
+    finishSave(snapshot('standard', runtime({ state: 'stopped' })))
+    await act(async () => {
+      await keptGate
+    })
+    expect(kept.setupShieldVmIsolation).not.toHaveBeenCalled()
   })
 })

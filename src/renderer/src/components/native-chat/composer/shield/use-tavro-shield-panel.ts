@@ -180,8 +180,9 @@ export function useTavroShieldPanel(
   })
 
   const updateSettings = useCallback(
-    (patch: Partial<ShieldSettings>) =>
-      runMutation(async () => {
+    async (patch: Partial<ShieldSettings>): Promise<boolean> => {
+      let savedContainer = false
+      await runMutation(async () => {
         setActionNotice(null)
         const prevTier = snapshotRef.current.settings.tier
         const shouldAutoDetect =
@@ -200,7 +201,10 @@ export function useTavroShieldPanel(
         if (notice && mountedRef.current) {
           setActionNotice(notice)
         }
-      }),
+        savedContainer = next.settings.tier === 'container'
+      })
+      return savedContainer
+    },
     [commitSnapshot, engine, runMutation, setActionNotice, snapshot.nodes.length]
   )
 

@@ -3,7 +3,10 @@ import type {
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
 } from '../../../../../../shared/security/shield-types'
-import { notifyShieldSnapshotSync } from '../../../native-chat/composer/shield/shield-snapshot-sync'
+import {
+  notifyShieldSnapshotSync,
+  type ShieldSnapshotSyncPayload
+} from '../../../native-chat/composer/shield/shield-snapshot-sync'
 import {
   failedShieldVmSetupProgress,
   pendingVmSetupProgress
@@ -11,6 +14,16 @@ import {
 import { startVmSetupProgressPolling } from '../../../native-chat/composer/shield/shield-vm-setup-polling'
 import { vmRuntimeInstalled } from '../../../native-chat/composer/shield/shield-vm-setup-card-model'
 import { readIsolationBridge } from './NetworkIsolationBridge'
+
+/** vmRuntime from a shared health snapshot, or from an already adapted panel snapshot. */
+export function vmRuntimeFromShieldSync(
+  snap: ShieldSnapshotSyncPayload
+): ShieldVmRuntimeStatus | null {
+  if ('health' in snap) {
+    return snap.health?.vmRuntime ?? null
+  }
+  return snap.vmRuntime ?? null
+}
 
 export function useNetworkVmSetup(isolationEnabled: boolean): {
   runtime: ShieldVmRuntimeStatus | null
@@ -22,6 +35,7 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
   download: () => Promise<void>
   redetect: () => Promise<void>
   prepareAfterEnable: () => Promise<void>
+  applyRuntimeFromSnapshot: (runtime: ShieldVmRuntimeStatus) => void
 } {
   const [runtime, setRuntime] = useState<ShieldVmRuntimeStatus | null>(null)
   const [progress, setProgress] = useState<ShieldVmSetupProgress | null>(null)
@@ -33,6 +47,8 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
   const runningRef = useRef(false)
   const pollRef = useRef<{ clear: () => void } | null>(null)
   const genRef = useRef(0)
+  const isolationEnabledRef = useRef(isolationEnabled)
+  isolationEnabledRef.current = isolationEnabled
 
   const stopPoll = useCallback(() => {
     pollRef.current?.clear()
@@ -59,6 +75,37 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
         stopPoll()
         return
       }
+      setProgress(null)
+      setActionNotice(null)
+      stopPoll()
+    },
+    [stopPoll]
+  )
+
+  const watchProgress = useCallback(
+    (api: NonNullable<ReturnType<typeof readIsolationBridge>>, generation: number) => {
+      if (typeof api.getShieldVmSetupProgress !== 'function') {
+        return
+      }
+      stopPoll()
+      pollRef.current = startVmSetupProgressPolling(api, (frame) => {
+        if (generation === genRef.current) {
+          applyFrame(frame)
+        }
+      })
+    },
+    [applyFrame, stopPoll]
+  )
+
+  const applyRuntimeFromSnapshot = useCallback(
+    (next: ShieldVmRuntimeStatus) => {
+      setRuntime(next)
+      if (!next.available) {
+        return
+      }
+      // The popover finished elsewhere. Drop the stale hint instead of waiting on this panel's poll.
+      genRef.current += 1
+      runningRef.current = false
       setProgress(null)
       setActionNotice(null)
       stopPoll()
@@ -93,14 +140,7 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
     genRef.current = gen
     setActionNotice(null)
     setProgress(pendingVmSetupProgress(runtimeRef.current, gen))
-    if (typeof api.getShieldVmSetupProgress === 'function') {
-      stopPoll()
-      pollRef.current = startVmSetupProgressPolling(api, (frame) => {
-        if (gen === genRef.current) {
-          applyFrame(frame)
-        }
-      })
-    }
+    watchProgress(api, gen)
     try {
       if (typeof api.setupShieldVmIsolation === 'function') {
         const finalFrame = await api.setupShieldVmIsolation({})
@@ -134,7 +174,7 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
     } finally {
       runningRef.current = false
     }
-  }, [applyFrame, stopPoll])
+  }, [applyFrame, stopPoll, watchProgress])
 
   const download = useCallback(async () => {
     const api = readIsolationBridge()
@@ -149,6 +189,9 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
 
   const prepareAfterEnable = useCallback(async () => {
     const next = await probe()
+    if (!isolationEnabledRef.current) {
+      return
+    }
     if (!next || next.available || progressRef.current?.active) {
       return
     }
@@ -174,19 +217,25 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
         return
       }
       const frame = await api.getShieldVmSetupProgress().catch(() => null)
-      if (
-        !cancelled &&
-        genRef.current === generationAtStart &&
-        frame &&
-        (frame.active || frame.step === 'failed')
-      ) {
+      if (cancelled || genRef.current !== generationAtStart || !frame) {
+        return
+      }
+      if (frame.active) {
+        applyFrame(frame)
+        watchProgress(api, generationAtStart)
+        return
+      }
+      if (frame.step === 'failed') {
         applyFrame(frame)
       }
     })()
     return () => {
       cancelled = true
+      if (genRef.current === generationAtStart) {
+        stopPoll()
+      }
     }
-  }, [applyFrame, isolationEnabled, probe])
+  }, [applyFrame, isolationEnabled, probe, stopPoll, watchProgress])
 
   const unavailable = Boolean(runtime && !runtime.available)
   const showCallout =
@@ -203,6 +252,7 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
     redetect: async () => {
       await probe()
     },
-    prepareAfterEnable
+    prepareAfterEnable,
+    applyRuntimeFromSnapshot
   }
 }

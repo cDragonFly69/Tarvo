@@ -19,7 +19,7 @@ import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/Shiel
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkEgressCard } from './NetworkEgressCard'
 import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
-import { useNetworkVmSetup } from './use-network-vm-setup'
+import { useNetworkVmSetup, vmRuntimeFromShieldSync } from './use-network-vm-setup'
 
 const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
   proxyClientName: '系统直连',
@@ -48,7 +48,7 @@ export function NetworkMonitorPanel({
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
   const vmSetup = useNetworkVmSetup(isolationEnabled)
-  const { prepareAfterEnable } = vmSetup
+  const { prepareAfterEnable, applyRuntimeFromSnapshot } = vmSetup
   const monitorRef = useRef(resolveMonitorBridge())
   // Bumped by every user toggle so a slow initial read can never roll back the click.
   const isolationGeneration = useRef(0)
@@ -136,9 +136,14 @@ export function NetworkMonitorPanel({
       })
       .catch(() => {})
     const syncFromSnapshot = (snap: Parameters<typeof isSharedIsolationEnabled>[0]): void => {
-      if (!cancelled) {
-        isolationGeneration.current += 1
-        setIsolationEnabled(isSharedIsolationEnabled(snap))
+      if (cancelled) {
+        return
+      }
+      isolationGeneration.current += 1
+      setIsolationEnabled(isSharedIsolationEnabled(snap))
+      const vmRuntime = vmRuntimeFromShieldSync(snap)
+      if (vmRuntime) {
+        applyRuntimeFromSnapshot(vmRuntime)
       }
     }
     const unsubLocal = subscribeShieldSnapshotSync(syncFromSnapshot)
@@ -148,7 +153,7 @@ export function NetworkMonitorPanel({
       unsubLocal()
       unsubIpc?.()
     }
-  }, [visible])
+  }, [applyRuntimeFromSnapshot, visible])
 
   const handleRefresh = useCallback(() => {
     const monitor = api ?? monitorRef.current

@@ -173,8 +173,8 @@ export function TavroShieldGuide({
                 const autoStart =
                   tier.id === 'container' &&
                   shouldAutoStartVmSetup(snapshot.vmRuntime, vmSetupProgress)
-                void panel.updateSettings({ tier: tier.id }).then(() => {
-                  if (autoStart && !panel.vmSetupProgress?.active) {
+                void panel.updateSettings({ tier: tier.id }).then((savedContainer) => {
+                  if (savedContainer && autoStart && !panel.vmSetupProgress?.active) {
                     void panel.setupVmIsolation()
                   }
                 })
