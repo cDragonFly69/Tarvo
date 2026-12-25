@@ -66,15 +66,21 @@ export async function dshListingSessionArgs(folder: string): Promise<string[]> {
 /** Write an ephemeral `--patch` overlay for the bound CC Switch provider; never touches `~/.dsh`. */
 export async function writeDshCcSwitchProviderPatch(
   patch: DshCcSwitchProviderPatch | undefined,
-  instructionsRelease?: () => Promise<void>
+  instructionsRelease?: () => Promise<void>,
+  writePatchFile: typeof writeFile = writeFile
 ): Promise<{ args: string[]; release?: () => Promise<void> }> {
   if (!patch) {
     return { args: [], ...(instructionsRelease ? { release: instructionsRelease } : {}) }
   }
   const directory = await mkdtemp(join(tmpdir(), 'tavro-dsh-cc-switch-'))
   const patchPath = join(directory, 'cc-switch-provider.patch.yml')
-  await writeFile(patchPath, JSON.stringify(patch), { mode: 0o600 })
   const removePatch = () => rm(directory, { recursive: true, force: true }).catch(() => undefined)
+  try {
+    await writePatchFile(patchPath, JSON.stringify(patch), { mode: 0o600 })
+  } catch (error) {
+    await removePatch()
+    throw error
+  }
   return {
     args: ['--patch', patchPath],
     release: instructionsRelease

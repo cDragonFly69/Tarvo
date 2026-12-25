@@ -1,5 +1,20 @@
 import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
-import { formatHumanReadableModelId } from './dsh-model-id'
+import { formatHumanReadableModelId, parseDshSlashModelId } from './dsh-model-id'
+
+const PRESERVED_UPSTREAM_MODEL_NAMESPACES = new Set([
+  'anthropic',
+  'cohere',
+  'google',
+  'meta',
+  'meta-llama',
+  'mistral',
+  'mistralai',
+  'moonshotai',
+  'openai',
+  'qwen',
+  'x-ai',
+  'z-ai'
+])
 
 export const AGENT_SESSION_MODEL_SELECTION_PRESENTATION = 'model-selection-changed'
 
@@ -53,12 +68,26 @@ function formatEffortLabel(effort: string): string {
   return normalized ? normalized[0]!.toUpperCase() + normalized.slice(1) : effort
 }
 
+function shouldStripSlashProviderPrefix(model: string): boolean {
+  const slash = parseDshSlashModelId(model)
+  if (!slash) {
+    return false
+  }
+  return (
+    slash.model.toLowerCase().startsWith('deepseek') ||
+    !PRESERVED_UPSTREAM_MODEL_NAMESPACES.has(slash.provider.toLowerCase())
+  )
+}
+
 export function agentSessionModelSelectionText(
   selection: AgentSessionModelSelection,
   copy: ModelSelectionCopy = ENGLISH_COPY
 ): string {
   const baseModel = selection.model
-    ? formatHumanReadableModelId(selection.model, { sourceName: selection.sourceName })
+    ? formatHumanReadableModelId(selection.model, {
+        stripProviderPrefix: shouldStripSlashProviderPrefix(selection.model),
+        sourceName: selection.sourceName
+      })
     : copy.defaultModel
   const model = selection.effort
     ? `${baseModel} · ${formatEffortLabel(selection.effort)}`

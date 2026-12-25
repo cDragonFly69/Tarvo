@@ -1,3 +1,4 @@
+import { TAVRO_DSH_CC_SWITCH_API_KEY_ENV } from '../../cc-switch/cc-switch-dsh-api-key-env'
 import type { ShieldLaunch, ShieldProvider } from './shield-types'
 
 const SAFE_SYSTEM_ENV_KEYS = new Set([
@@ -29,7 +30,7 @@ export const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]
   claude: ['CLAUDE_CONFIG_DIR', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL'],
   codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'],
   antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],
-  dsh: ['DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DSH_HOME'],
+  dsh: ['DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DSH_HOME', TAVRO_DSH_CC_SWITCH_API_KEY_ENV],
   grok: ['GROK_HOME', 'XAI_API_KEY', 'GROK_API_KEY', 'XAI_BASE_URL', 'GROK_BASE_URL'],
   acp: []
 }

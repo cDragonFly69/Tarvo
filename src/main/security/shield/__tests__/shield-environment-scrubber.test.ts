@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { TAVRO_DSH_CC_SWITCH_API_KEY_ENV } from '../../../dsh/dsh-cc-switch-launch-env'
 import { scrubShieldEnvironment, normalizeShieldTimezone } from '../shield-environment-scrubber'
 
 describe('shield-environment-scrubber', () => {
@@ -49,10 +50,17 @@ describe('shield-environment-scrubber', () => {
     expect(dsh.UNRELATED).toBeUndefined()
     expect(dsh.CC_SWITCH_DSH_NB_DS).toBeUndefined()
     const switched = scrubShieldEnvironment(
-      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value', OTHER_SECRET: 'nope' },
+      {
+        CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value',
+        [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'fixture-dsh-internal-key',
+        TAVRO_USER_API_KEY: 'must-be-stripped',
+        OTHER_SECRET: 'nope'
+      },
       { provider: 'dsh' }
     )
     expect(switched.CC_SWITCH_DSH_NB_DS).toBe('fixture-dsh-secret-value')
+    expect(switched[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBe('fixture-dsh-internal-key')
+    expect(switched.TAVRO_USER_API_KEY).toBeUndefined()
     expect(switched.OTHER_SECRET).toBeUndefined()
     const custom = scrubShieldEnvironment(
       { NBAPI_API_KEY: 'nb-key', PATH: '/usr/bin' },
@@ -66,10 +74,14 @@ describe('shield-environment-scrubber', () => {
     expect(allowed.NBAPI_API_KEY).toBe('nb-key')
     expect(allowed.NODE_OPTIONS).toBeUndefined()
     const claude = scrubShieldEnvironment(
-      { CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value' },
+      {
+        CC_SWITCH_DSH_NB_DS: 'fixture-dsh-secret-value',
+        [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'fixture-dsh-internal-key'
+      },
       { provider: 'claude' }
     )
     expect(claude.CC_SWITCH_DSH_NB_DS).toBeUndefined()
+    expect(claude[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBeUndefined()
     expect(dsh.TZ).toBe('Asia/Tokyo')
 
     const codex = scrubShieldEnvironment(

@@ -1,5 +1,8 @@
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 
+/** Tavro-owned env var that never collides with `~/.dsh/.credentials.yaml` `refs`. */
+export const TAVRO_DSH_CC_SWITCH_API_KEY_ENV = 'TAVRO_DSH_CC_SWITCH_API_KEY'
+
 const RESERVED_ENV_NAMES = new Set([
   'PATH',
   'HOME',

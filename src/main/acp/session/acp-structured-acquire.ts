@@ -16,11 +16,7 @@ import type { AcpStructuredConnection } from '../process/acp-structured-connecti
 import { acpAgentName } from './acp-structured-agent-definitions'
 import type { AcpStructuredLane } from '../journal/acp-structured-lane'
 import { NO_ACP_CHILD_STOPS } from '../turns/acp-structured-child-stop'
-import {
-  acpLaunchConnect,
-  prepareAcpStructuredLaunch
-} from '../launch/acp-structured-launch-preparation'
-import { acpProcessEnvironment } from '../launch/acp-structured-launch-resolution'
+import { prepareAcpStructuredLaunch } from '../launch/acp-structured-launch-preparation'
 import { SharedToolProcessSession } from '../../runtime/agent-session/environment/shared-tool-process-callers'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { acpLaunchPermission } from '../launch/acp-launch-permission-modes'
@@ -35,10 +31,8 @@ import type { AcpStructuredTurnsDeps } from '../turns/acp-turn-dispatch-contract
 import { createStructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
   assertAcpSpawnedPid,
-  buildShieldedAcpSpawnSpec,
-  createAcpAcquireLane,
-  prepareAcpShieldLaunch,
-  spawnShieldedAcpConnection
+  connectShieldedAcpLaunch,
+  createAcpAcquireLane
 } from './acp-structured-acquire-shield'
 
 const MAX_EARLY_FRAMES = 2_048
@@ -103,55 +97,50 @@ export async function acquireAcpStructuredSession(input: {
       early.push(deliver)
     }
   }
-  const connect = await acpLaunchConnect(deps, launch, closedBeforeSpawn)
-  const processEnv = acpProcessEnvironment(launch)
-  const { shield, runtimeCwd } = await prepareAcpShieldLaunch(launch, processEnv)
   let sharedTools: SharedToolProcessSession | null = null
-  const connection: AcpStructuredConnection = await spawnShieldedAcpConnection({
-    shield,
+  const { shield, runtimeCwd, connection } = await connectShieldedAcpLaunch({
+    deps,
     launch,
-    processEnv,
+    closedBeforeSpawn,
     logger,
     agentName,
     sessionId,
-    runtimeCwd,
-    connect: () =>
-      connect(buildShieldedAcpSpawnSpec(launch, processEnv, shield), {
-        clientInfo: acpClientInfo(spec),
-        clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
-        retryBusyPrompts: spec.agent === 'omp',
-        ...(spec.signIn ? { signIn: spec.signIn } : {}),
-        ...acpRunRequests(launch, () => session, prompts),
-        onExtensionNotification: (method, params) =>
-          whenLane(() => {
-            if (slot.reattaching) {
-              slot.history?.keep(method, params)
-            }
-            slot.lane?.apply(
-              slot.lane.translator.notification(
-                method,
-                slot.reattaching ? asReattachHistory(params) : params,
-                now()
-              )
+    handlers: (activeShield) => ({
+      clientInfo: acpClientInfo(spec),
+      clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
+      retryBusyPrompts: spec.agent === 'omp',
+      ...(spec.signIn ? { signIn: spec.signIn } : {}),
+      ...acpRunRequests(launch, () => session, prompts),
+      onExtensionNotification: (method, params) =>
+        whenLane(() => {
+          if (slot.reattaching) {
+            slot.history?.keep(method, params)
+          }
+          slot.lane?.apply(
+            slot.lane.translator.notification(
+              method,
+              slot.reattaching ? asReattachHistory(params) : params,
+              now()
             )
-          }),
-        onDiagnostic: (message) =>
-          deps.logger?.warn('ACP agent protocol diagnostic', {
-            scope: 'acp-diagnostic',
-            sessionId,
-            message
-          }),
-        onClose: (error) => {
-          session?.historyCatchUp?.abort()
-          input.onConnectionLost(session, error)
-        },
-        onExit: () => {
-          void shield.dispose()
-          sharedTools?.end()
-          session?.historyCatchUp?.abort()
-          input.onExit(session)
-        }
-      })
+          )
+        }),
+      onDiagnostic: (message) =>
+        deps.logger?.warn('ACP agent protocol diagnostic', {
+          scope: 'acp-diagnostic',
+          sessionId,
+          message
+        }),
+      onClose: (error) => {
+        session?.historyCatchUp?.abort()
+        input.onConnectionLost(session, error)
+      },
+      onExit: () => {
+        void activeShield.dispose()
+        sharedTools?.end()
+        session?.historyCatchUp?.abort()
+        input.onExit(session)
+      }
+    })
   })
   // Until the process exits, only its session's tools can name the chat.
   sharedTools = SharedToolProcessSession.forLaunch(spec, launch.env, launch.version)

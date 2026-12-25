@@ -1,12 +1,14 @@
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
 import { parseDshModelId } from '../../shared/agent-session/options/dsh-model-id'
-import { isSafeDshApiKeyEnv } from '../cc-switch/cc-switch-dsh-api-key-env'
+import {
+  isSafeDshApiKeyEnv,
+  TAVRO_DSH_CC_SWITCH_API_KEY_ENV
+} from '../cc-switch/cc-switch-dsh-api-key-env'
 import type { CcSwitchProtocol } from '../cc-switch/cc-switch-settings'
 import type { ResolvedCcSwitchProvider } from '../cc-switch/cc-switch-provider-types'
 import { resolveBoundCcSwitchCliRouteOffMain } from '../cc-switch/cc-switch-route-worker-client'
 
-/** Tavro-owned env var that never collides with `~/.dsh/.credentials.yaml` `refs`. */
-export const TAVRO_DSH_CC_SWITCH_API_KEY_ENV = 'TAVRO_DSH_CC_SWITCH_API_KEY'
+export { TAVRO_DSH_CC_SWITCH_API_KEY_ENV }
 
 export type DshCcSwitchProviderPatch = readonly [
   {

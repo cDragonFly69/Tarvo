@@ -64,6 +64,23 @@ describe('dsh-model-id', () => {
     ).toBe('Next messages use deepseek-flash · High · kernex')
 
     expect(
+      agentSessionModelSelectionText({
+        model: 'nb-ds/deepseek-flash',
+        effort: 'high',
+        source: 'api',
+        sourceName: 'NBapi'
+      })
+    ).toBe('Next messages use deepseek-flash · High · NBapi')
+
+    expect(
+      agentSessionModelSelectionText({
+        model: 'openai/gpt-5',
+        source: 'api',
+        sourceName: 'OpenRouter'
+      })
+    ).toBe('Next messages use openai/gpt-5 · OpenRouter')
+
+    expect(
       nativeChatModelPillLabel(
         {
           id: 'model',

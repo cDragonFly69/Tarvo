@@ -4,7 +4,10 @@ import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import type { AcpStructuredSessionAdapterDeps } from './acp-structured-session-adapter-deps'
 import type { ProviderTimelineSink } from '../../native-chat/agent-session-timeline/provider-timeline-plan'
 import type { StructuredAgentSessionAcquireInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
-import { isSafeDshApiKeyEnv } from '../../cc-switch/cc-switch-dsh-api-key-env'
+import {
+  isSafeDshApiKeyEnv,
+  TAVRO_DSH_CC_SWITCH_API_KEY_ENV
+} from '../../cc-switch/cc-switch-dsh-api-key-env'
 import { agentSessionAccountHomePath } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
@@ -12,13 +15,107 @@ import {
   type PreparedShieldLaunch
 } from '../../security/shield/shield-session-launch'
 import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
+import { acpProcessEnvironment } from '../launch/acp-structured-launch-resolution'
+import { acpLaunchConnect } from '../launch/acp-structured-launch-preparation'
+import type { AcpStructuredConnection } from '../process/acp-structured-connection'
+
+export function allowedAcpShieldExtraEnvKeys(
+  agent: string,
+  keys: readonly string[] | undefined
+): string[] | undefined {
+  const filtered = keys?.filter(
+    (key) => (agent === 'dsh' && key === TAVRO_DSH_CC_SWITCH_API_KEY_ENV) || isSafeDshApiKeyEnv(key)
+  )
+  return filtered && filtered.length > 0 ? filtered : undefined
+}
+
+export function onceRelease(
+  release: (() => Promise<void>) | undefined
+): (() => Promise<void>) | undefined {
+  if (!release) {
+    return undefined
+  }
+  let dispatched = false
+  return async () => {
+    if (dispatched) {
+      return
+    }
+    dispatched = true
+    await release()
+  }
+}
+
+export async function runWithPreConnectRelease<T>(
+  release: (() => Promise<void>) | undefined,
+  run: (releaseOnce: (() => Promise<void>) | undefined, markConnected: () => void) => Promise<T>
+): Promise<T> {
+  const releaseOnce = onceRelease(release)
+  let connectInvoked = false
+  try {
+    return await run(releaseOnce, () => {
+      connectInvoked = true
+    })
+  } catch (error) {
+    if (!connectInvoked) {
+      void releaseOnce?.().catch(() => undefined)
+    }
+    throw error
+  }
+}
+
+export async function connectShieldedAcpLaunch(input: {
+  deps: AcpStructuredSessionAdapterDeps
+  launch: AcpStructuredLaunch
+  closedBeforeSpawn: () => void
+  logger: StructuredAgentSessionLogger
+  agentName: string
+  sessionId: string
+  handlers: (
+    shield: PreparedShieldLaunch
+  ) => Parameters<AcpStructuredSessionAdapterDeps['connect']>[1]
+}): Promise<{
+  shield: PreparedShieldLaunch
+  runtimeCwd: string
+  connection: AcpStructuredConnection
+}> {
+  return runWithPreConnectRelease(input.launch.release, async (releaseOnce, markConnected) => {
+    const connect = await acpLaunchConnect(
+      input.deps,
+      { release: releaseOnce },
+      input.closedBeforeSpawn
+    )
+    const processEnv = acpProcessEnvironment(input.launch)
+    const { shield, runtimeCwd } = await prepareAcpShieldLaunch(input.launch, processEnv)
+    const connection = await spawnShieldedAcpConnection({
+      shield,
+      launch: input.launch,
+      processEnv,
+      logger: input.logger,
+      agentName: input.agentName,
+      sessionId: input.sessionId,
+      runtimeCwd,
+      connect: () => {
+        markConnected()
+        return connect(
+          buildShieldedAcpSpawnSpec(input.launch, processEnv, shield),
+          input.handlers(shield)
+        )
+      }
+    })
+    return { shield, runtimeCwd, connection }
+  })
+}
 
 export async function prepareAcpShieldLaunch(
   launch: AcpStructuredLaunch,
-  processEnv: { env?: Record<string, string> }
+  processEnv: { env?: Record<string, string> },
+  prepareLaunch: typeof prepareShieldLaunch = prepareShieldLaunch
 ): Promise<{ shield: PreparedShieldLaunch; runtimeCwd: string }> {
-  const extraAllowedEnvKeys = launch.shieldExtraEnvKeys?.filter(isSafeDshApiKeyEnv)
-  const shield = await prepareShieldLaunch({
+  const extraAllowedEnvKeys = allowedAcpShieldExtraEnvKeys(
+    launch.spec.agent,
+    launch.shieldExtraEnvKeys
+  )
+  const shield = await prepareLaunch({
     agent: launch.spec.agent,
     accountKey:
       agentSessionAccountHomePath(launch.launchedAccountHome ?? null) ??
