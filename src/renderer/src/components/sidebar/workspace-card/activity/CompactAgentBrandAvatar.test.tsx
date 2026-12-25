@@ -16,6 +16,7 @@ describe('CompactAgentBrandAvatar', () => {
   it.each([
     ['codex', 'Codex', 'svg'],
     ['claude', 'Claude', 'svg'],
+    ['grok', 'Grok', 'svg'],
     ['antigravity', 'Antigravity', 'img']
   ] as const)(
     'renders %s as a transparent 18px slot with a 14px brand icon',

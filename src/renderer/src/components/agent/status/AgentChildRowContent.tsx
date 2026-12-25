@@ -3,6 +3,7 @@ import type { AgentChildRowModel } from '../../../../../shared/agent-status/pres
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { cn } from '@/lib/class-names'
 import type { StateIndicatorTooltipSide } from '@/components/agent/status/StateIndicatorTooltip'
+import { SidebarSoftFadeText } from '@/components/sidebar/SidebarSoftFadeText'
 import { agentChildRowText } from './agent-child-row-text'
 
 type AgentChildRowContentProps = {
@@ -22,6 +23,8 @@ type AgentChildRowContentProps = {
   icon?: React.ReactNode
   /** A kind label after the name, such as "Subagent" where rows of several kinds mix. */
   badge?: React.ReactNode
+  /** Use soft right-edge fade instead of ellipsis when overflowing in narrow sidebars. */
+  softFade?: boolean
 }
 
 /** Keep sidebar-child and chat-strip state/name/detail rendering consistent. */
@@ -36,9 +39,23 @@ export const AgentChildRowContent = React.memo(function AgentChildRowContent({
   tooltipSide,
   lineTitle = false,
   icon,
-  badge
+  badge,
+  softFade = false
 }: AgentChildRowContentProps): React.JSX.Element {
   const { lead, trail } = agentChildRowText(row, now)
+  const fullText = `${lead}${trail ? `${separator}${trail}` : ''}`
+  const textContent = (
+    <>
+      <span className={leadClassName}>{lead}</span>
+      {badge}
+      {trail ? (
+        <span className={trailClassName}>
+          {separator}
+          {trail}
+        </span>
+      ) : null}
+    </>
+  )
   return (
     <>
       <AgentStateDot
@@ -48,19 +65,22 @@ export const AgentChildRowContent = React.memo(function AgentChildRowContent({
         tooltipSide={tooltipSide}
       />
       {icon}
-      <span
-        className={cn('min-w-0 flex-1 truncate', lineClassName)}
-        title={lineTitle ? `${lead}${trail ? `${separator}${trail}` : ''}` : undefined}
-      >
-        <span className={leadClassName}>{lead}</span>
-        {badge}
-        {trail ? (
-          <span className={trailClassName}>
-            {separator}
-            {trail}
-          </span>
-        ) : null}
-      </span>
+      {softFade ? (
+        <SidebarSoftFadeText
+          contentKey={fullText}
+          className={cn('min-w-0 flex-1', lineClassName)}
+          title={lineTitle ? fullText : undefined}
+        >
+          {textContent}
+        </SidebarSoftFadeText>
+      ) : (
+        <span
+          className={cn('min-w-0 flex-1 truncate', lineClassName)}
+          title={lineTitle ? fullText : undefined}
+        >
+          {textContent}
+        </span>
+      )}
     </>
   )
 })

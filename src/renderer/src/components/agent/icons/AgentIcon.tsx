@@ -4,6 +4,7 @@ import {
   ClaudeIcon,
   DroidIcon,
   GeminiIcon,
+  GrokIcon,
   OpenAIIcon
 } from '@/components/status-bar/accounts/provider-icons'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
@@ -39,6 +40,9 @@ export function AgentIcon({
   }
   if (agent === 'antigravity') {
     return <GeminiIcon size={size} className={className} />
+  }
+  if (agent === 'grok') {
+    return <GrokIcon size={size} className={className} />
   }
   if (agent === 'droid') {
     return <DroidIcon size={size} className={className} />

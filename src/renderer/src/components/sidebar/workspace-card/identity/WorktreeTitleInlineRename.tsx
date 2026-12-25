@@ -336,11 +336,14 @@ export function WorktreeTitleInlineRename({
       ref={handleRootRef}
       className={cn(
         'block min-w-0 leading-tight focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring',
-        wrapTitle ? 'break-words whitespace-normal' : 'truncate',
+        wrapTitle
+          ? 'break-words whitespace-normal'
+          : cn('overflow-hidden whitespace-nowrap', titleTruncated && 'sidebar-title-fade'),
         titleEmphasisClassName,
         className
       )}
       data-worktree-title-inline-rename=""
+      data-sidebar-title-fade={!wrapTitle && titleTruncated ? 'true' : undefined}
       onDoubleClick={startRename}
       tabIndex={disabled ? undefined : 0}
     >

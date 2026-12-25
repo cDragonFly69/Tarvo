@@ -3424,6 +3424,12 @@ html.native-shell .app-layout {
   animation: sidebar-status-settle 340ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
 }
 
+/* Soft right-edge fade for overflowing sidebar titles; alpha mask matches any row background. */
+.sidebar-title-fade {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar-status-settle {
     animation: none;
