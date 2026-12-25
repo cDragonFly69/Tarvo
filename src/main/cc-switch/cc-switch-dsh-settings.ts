@@ -43,16 +43,29 @@ export function publicName(value: string | undefined, key?: string): string {
 }
 
 function protocolOf(api: unknown): CcSwitchProtocol | undefined {
+  if (api === undefined || api === null) {
+    return 'chat-completions'
+  }
+  if (typeof api !== 'string') {
+    return undefined
+  }
+  const normalized = api.trim().toLowerCase()
   if (
-    api === undefined ||
-    api === 'openai-completions' ||
-    api === 'chat-completions' ||
-    api === 'openai'
+    normalized === '' ||
+    normalized === 'openai-completions' ||
+    normalized === 'chat-completions' ||
+    normalized === 'openai'
   ) {
     return 'chat-completions'
   }
-  if (api === 'anthropic' || api === 'responses' || api === 'gemini') {
-    return api
+  if (normalized === 'anthropic' || normalized === 'anthropic-messages') {
+    return 'anthropic'
+  }
+  if (normalized === 'responses' || normalized === 'openai-responses') {
+    return 'responses'
+  }
+  if (normalized === 'gemini' || normalized === 'google-gemini') {
+    return 'gemini'
   }
   return undefined
 }
@@ -184,7 +197,7 @@ export function parseDshSettings(
       baseURL,
       protocol,
       key,
-      bearer: true,
+      bearer: protocol !== 'anthropic',
       ...(customHeaders ? { customHeaders } : {}),
       apiKeyEnv,
       builtinEndpoint

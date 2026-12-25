@@ -91,4 +91,17 @@ describe('provider-source-account-presentation', () => {
       action: 'reauth'
     })
   })
+
+  it('localizes known English unavailableReason strings into plain Chinese copy', () => {
+    expect(describeProviderSourceFailure(null, 'This provider uses an unsupported API.')).toEqual({
+      reason: '当前提供商配置的接口协议暂不支持',
+      action: 'reauth'
+    })
+    expect(
+      describeProviderSourceFailure(null, 'This provider does not have a usable API key.')
+    ).toEqual({
+      reason: '缺少可用的 API 密钥，请检查配置',
+      action: 'reauth'
+    })
+  })
 })

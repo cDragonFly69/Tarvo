@@ -42,6 +42,7 @@ import {
   mergeBrandScopedModelChoices
 } from './dsh-cc-switch-model-choices'
 import { chooseListedModel, chooseModelRouteSource } from './model-route-source-choice'
+import { localizeUnavailableReason } from './provider-source-failure-reason'
 
 export function NativeChatModelRoutePicker(
   props: NativeChatModelRoutePickerProps
@@ -194,6 +195,8 @@ export function NativeChatModelRoutePicker(
   const selected = providerId === undefined || provider !== undefined
   const requiresNewChat = !currentClient
   const unavailableReason = provider?.unavailableReason
+    ? localizeUnavailableReason(provider.unavailableReason, t)
+    : undefined
   const sameCurrentProvider = Boolean(provider && provider.id === props.currentProvider)
   const canSelect = requiresNewChat
     ? Boolean(props.onStartChat)
