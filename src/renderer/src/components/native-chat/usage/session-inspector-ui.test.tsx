@@ -12,7 +12,10 @@ import { ContextBreakdownCard } from './ContextBreakdownCard'
 import { NativeChatContextUsageRing } from './NativeChatContextUsageRing'
 import { RequestInspectorDock, RequestInspectorPanel } from './RequestInspectorPanel'
 import { setRequestInspectorDockOpen } from './session-inspector-store'
-import { resolveComposerConversation } from './use-composer-inspector-query'
+import {
+  resolveComposerConversation,
+  resolveComposerInspectorQuery
+} from './use-composer-inspector-query'
 
 const SAMPLE_REPORT: SessionInspectorReport = {
   providerLabel: 'Antigravity',
@@ -400,6 +403,41 @@ describe('resolveComposerConversation and locale formatting', () => {
     expect(resolveComposerConversation(conversations, 'tab-1:leaf-b', 'tab-1')?.agent).toBe('codex')
     expect(resolveComposerConversation(conversations, undefined, 'tab-1')?.agent).toBe('claude')
     expect(resolveComposerConversation(conversations, undefined, 'tab-2')).toBeUndefined()
+  })
+
+  it('prefers structured Native Chat session metadata and live usage over legacy conversation fallback', () => {
+    const query = resolveComposerInspectorQuery({
+      conversation: {
+        agent: 'claude',
+        providerSession: { id: 'legacy-id', transcriptPath: '/legacy.jsonl' }
+      },
+      structured: {
+        agent: 'antigravity',
+        sessionId: 'tavro-session-1',
+        providerSessionId: 'ag-brain-uuid-1234',
+        modelLabel: 'Gemini Neon',
+        liveUsedTokens: 90_000,
+        liveCacheReadTokens: 90_000,
+        liveCacheHitPercent: 100,
+        liveOutputTokens: 512,
+        liveDurationMs: 2_400
+      },
+      workspacePath: '/Users/example/project',
+      contextWindowTokens: 200_000
+    })
+    expect(query).toEqual({
+      provider: 'antigravity',
+      sessionId: 'ag-brain-uuid-1234',
+      workspacePath: '/Users/example/project',
+      transcriptPath: '/legacy.jsonl',
+      modelLabel: 'Gemini Neon',
+      contextWindowTokens: 200_000,
+      liveUsedTokens: 90_000,
+      liveCacheReadTokens: 90_000,
+      liveCacheHitPercent: 100,
+      liveOutputTokens: 512,
+      liveDurationMs: 2_400
+    })
   })
 
   it('formats tokens, durations, and reply summaries according to locale', () => {

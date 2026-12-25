@@ -10,6 +10,7 @@
     "openPanel": "Open the branch panel",
     "loading": "Reading Git status…",
     "loadFailed": "Could not read Git status",
+    "notGitRepository": "This folder is not a Git repository, so branch and commit actions are unavailable.",
     "today": "Today",
     "yesterday": "Yesterday",
     "daysAgo": "{{count}} days ago",

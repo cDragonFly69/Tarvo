@@ -134,7 +134,10 @@ impl Accumulator {
             }
             return;
         };
-        if self.absorb_declared(map) || self.absorb_codex_record(map) {
+        if self.absorb_declared(map)
+            || self.absorb_codex_record(map)
+            || self.absorb_antigravity_record(map)
+        {
             return;
         }
         self.collect_categories(map);
@@ -149,6 +152,216 @@ impl Accumulator {
             }
             self.absorb(child, depth + 1);
         }
+    }
+
+    fn absorb_antigravity_record(&mut self, map: &Map<String, Value>) -> bool {
+        let kind = text_of(map.get("type")).unwrap_or_default();
+        let source = text_of(map.get("source")).unwrap_or_default();
+        let is_ag_step = matches!(
+            kind.as_str(),
+            "USER_INPUT" | "SYSTEM_MESSAGE" | "PLANNER_RESPONSE" | "GENERIC"
+        ) || matches!(
+            source.as_str(),
+            "USER_EXPLICIT" | "SYSTEM_SDK" | "MODEL"
+        );
+        if !is_ag_step {
+            return false;
+        }
+        if self.provider.is_none() {
+            self.provider = Some("antigravity".to_string());
+        }
+        let timestamp_ms = timestamp_of(map).unwrap_or(0);
+        if matches!(kind.as_str(), "USER_INPUT" | "REQUEST")
+            || (matches!(source.as_str(), "USER_EXPLICIT" | "USER") && kind != "PLANNER_RESPONSE")
+        {
+            if let Some(text) = text_of(map.get("content")).or_else(|| text_of(map.get("text"))) {
+                let clean = antigravity_user_preview(&text);
+                if !clean.is_empty() {
+                    self.note_preview(preview(&clean));
+                }
+                self.add_message_text(&text);
+            }
+            return true;
+        }
+        if kind == "SYSTEM_MESSAGE" || source == "SYSTEM_SDK" {
+            if !self.explicit
+                && let Some(text) = text_of(map.get("content")).or_else(|| text_of(map.get("text")))
+            {
+                self.ensure_segments();
+                add_tokens(&mut self.segments[4], &text);
+            }
+            return true;
+        }
+        if kind == "GENERIC" {
+            if let Some(last) = self.requests.last_mut()
+                && last.duration_ms == 0
+                && timestamp_ms > last.timestamp_ms
+                && last.timestamp_ms > 0
+            {
+                let delta = u64::try_from(timestamp_ms - last.timestamp_ms).unwrap_or(0);
+                if delta <= 120_000 {
+                    last.duration_ms = delta;
+                }
+            }
+            if !self.explicit
+                && let Some(text) = text_of(map.get("content")).or_else(|| text_of(map.get("text")))
+            {
+                self.add_message_text(&text);
+            }
+            return true;
+        }
+        if kind == "PLANNER_RESPONSE" {
+            if self.turn == 0 {
+                self.turn = 1;
+            }
+            if self.model.is_none() {
+                self.model = text_of(map.get("model"));
+            }
+            let tools = self.collect_antigravity_tool_calls(map.get("tool_calls"));
+            let reply_text = text_of(map.get("content"))
+                .or_else(|| text_of(map.get("response")))
+                .or_else(|| text_of(map.get("text")));
+            let thinking_text = text_of(map.get("thinking"));
+            if !self.explicit {
+                self.ensure_segments();
+                if let Some(ref reply) = reply_text {
+                    add_tokens(&mut self.segments[0], reply);
+                }
+                if let Some(ref thinking) = thinking_text {
+                    add_tokens(&mut self.segments[0], thinking);
+                }
+            }
+            let Some(raw) = raw_usage_from_object(map) else {
+                return true;
+            };
+            // Antigravity reports uncached input_tokens separately from cache_read_tokens.
+            let prompt = raw
+                .input
+                .saturating_add(raw.cache_read)
+                .saturating_add(raw.cache_write);
+            if prompt == 0 && raw.output == 0 && raw.reasoning == 0 {
+                return true;
+            }
+            let final_tools = if tools.is_empty() && reply_text.is_some() {
+                vec![DraftTool {
+                    name: "回复".to_string(),
+                    kind: "reply".to_string(),
+                }]
+            } else {
+                tools
+            };
+            self.next_id += 1;
+            let id = number_of(map.get("step_index"))
+                .map(|step| format!("step-{step}"))
+                .or_else(|| text_of(map.get("id")))
+                .unwrap_or_else(|| format!("req-{}", self.next_id));
+            let duration_ms = number_of(map.get("durationMs"))
+                .or_else(|| number_of(map.get("duration_ms")))
+                .unwrap_or(0);
+            self.requests.push(DraftRequest {
+                turn: self.turn,
+                preview: String::new(),
+                id,
+                timestamp_ms,
+                input_tokens: prompt,
+                output_tokens: raw.output,
+                reasoning_tokens: raw.reasoning,
+                cache_read_tokens: raw.cache_read,
+                cache_write_tokens: raw.cache_write,
+                duration_ms,
+                tools: final_tools,
+            });
+            return true;
+        }
+        false
+    }
+
+    fn collect_antigravity_tool_calls(&mut self, value: Option<&Value>) -> Vec<DraftTool> {
+        let Some(items) = value.and_then(Value::as_array) else {
+            return Vec::new();
+        };
+        let mut tools = Vec::new();
+        for item in items {
+            let Some(obj) = item.as_object() else {
+                continue;
+            };
+            let Some(name) = text_of(obj.get("name")) else {
+                continue;
+            };
+            let args_tokens = obj
+                .get("args")
+                .map(|args| (json_chars(args) / 4).max(1))
+                .unwrap_or(1);
+            let mut display_name = name.clone();
+            if !self.explicit {
+                self.ensure_segments();
+                if name == "call_mcp_tool" {
+                    let server = obj
+                        .get("args")
+                        .and_then(Value::as_object)
+                        .and_then(|args| text_of(args.get("ServerName")))
+                        .map(|s| s.trim_matches('"').to_string());
+                    let tool_name = obj
+                        .get("args")
+                        .and_then(Value::as_object)
+                        .and_then(|args| text_of(args.get("ToolName")))
+                        .map(|s| s.trim_matches('"').to_string());
+                    let label = match (server, tool_name) {
+                        (Some(s), Some(t)) => format!("{s}/{t}"),
+                        (Some(s), None) => s,
+                        (None, Some(t)) => t,
+                        (None, None) => name.clone(),
+                    };
+                    display_name.clone_from(&label);
+                    add_item(&mut self.segments[3], label, args_tokens);
+                    self.segments[3].tokens = self.segments[3].tokens.saturating_add(args_tokens);
+                } else if let Some(rest) = name.strip_prefix("mcp_") {
+                    let label = rest.replace('_', "/");
+                    add_item(&mut self.segments[3], label, args_tokens);
+                    self.segments[3].tokens = self.segments[3].tokens.saturating_add(args_tokens);
+                } else if matches!(
+                    name.as_str(),
+                    "invoke_subagent" | "define_subagent" | "send_message" | "swarm"
+                ) {
+                    add_item(&mut self.segments[6], name.clone(), args_tokens);
+                    self.segments[6].tokens = self.segments[6].tokens.saturating_add(args_tokens);
+                } else {
+                    let path_arg = obj
+                        .get("args")
+                        .and_then(Value::as_object)
+                        .and_then(|args| text_of(args.get("Path")).or_else(|| text_of(args.get("path"))))
+                        .map(|s| s.trim_matches('"').to_string());
+                    if let Some(ref p) = path_arg
+                        && p.ends_with("SKILL.md")
+                    {
+                        let skill_name = p
+                            .rsplit('/')
+                            .nth(1)
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or("skill")
+                            .to_string();
+                        add_item(&mut self.segments[5], skill_name, args_tokens);
+                        self.segments[5].tokens =
+                            self.segments[5].tokens.saturating_add(args_tokens);
+                    } else if let Some(ref p) = path_arg
+                        && let Some(mem) = memory_name(p)
+                    {
+                        add_item(&mut self.segments[1], mem, args_tokens);
+                        self.segments[1].tokens =
+                            self.segments[1].tokens.saturating_add(args_tokens);
+                    } else {
+                        add_item(&mut self.segments[2], name.clone(), args_tokens);
+                        self.segments[2].tokens =
+                            self.segments[2].tokens.saturating_add(args_tokens);
+                    }
+                }
+            }
+            tools.push(DraftTool {
+                kind: tool_kind(&display_name),
+                name: display_name,
+            });
+        }
+        tools
     }
 
     fn absorb_codex_record(&mut self, map: &Map<String, Value>) -> bool {
@@ -759,10 +972,33 @@ fn timestamp_of(map: &Map<String, Value>) -> Option<i64> {
     number_i64(map.get("timestampMs"))
         .or_else(|| number_i64(map.get("timestamp_ms")))
         .or_else(|| parse_time(map.get("timestamp")))
+        .or_else(|| parse_time(map.get("created_at")))
+        .or_else(|| parse_time(map.get("createdAt")))
         .or_else(|| {
             map.get("message")
                 .and_then(|message| parse_time(message.get("timestamp")))
         })
+}
+
+fn antigravity_user_preview(text: &str) -> String {
+    let inner = if let Some(start) = text.find("<USER_REQUEST>") {
+        let rest = &text[start + "<USER_REQUEST>".len()..];
+        if let Some(end) = rest.find("</USER_REQUEST>") {
+            &rest[..end]
+        } else {
+            rest
+        }
+    } else {
+        text
+    };
+    let trimmed = inner.trim();
+    if let Some(idx) = trimmed.find("=== TASK ===") {
+        let task_body = trimmed[idx + "=== TASK ===".len()..].trim();
+        if !task_body.is_empty() {
+            return task_body.to_string();
+        }
+    }
+    trimmed.to_string()
 }
 
 fn parse_time(value: Option<&Value>) -> Option<i64> {

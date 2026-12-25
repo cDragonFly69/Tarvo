@@ -70,7 +70,8 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     write,
     admit,
     capturePresentation,
-    providerVisible
+    providerVisible,
+    providerSession
   } = useStructuredAgentSessionTransport({
     sessionId,
     target,
@@ -318,6 +319,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     unavailable,
     threadGoal,
     contextUsage: usage,
+    providerSession,
     /** Whether this session takes images, by its options report; undefined until it answers. */
     ...sessionSupport
   }

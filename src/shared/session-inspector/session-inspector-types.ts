@@ -6,6 +6,11 @@ export type SessionInspectorQuery = {
   modelLabel?: string
   contextWindowTokens?: number
   timeZoneOffsetMinutes?: number
+  liveUsedTokens?: number
+  liveCacheReadTokens?: number
+  liveCacheHitPercent?: number
+  liveOutputTokens?: number
+  liveDurationMs?: number
 }
 
 export type ContextSegmentItem = {

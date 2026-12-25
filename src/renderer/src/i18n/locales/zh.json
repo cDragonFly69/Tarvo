@@ -10,6 +10,7 @@
     "openPanel": "打开分支面板",
     "loading": "正在读取 Git 状态…",
     "loadFailed": "无法读取 Git 状态",
+    "notGitRepository": "当前目录不是 Git 仓库，无需分支与提交操作。",
     "today": "今天",
     "yesterday": "昨天",
     "daysAgo": "{{count}} 天前",

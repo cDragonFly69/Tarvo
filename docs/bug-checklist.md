@@ -1895,3 +1895,31 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 防护浮层在管家对话且全局为完全隔离时说明：管家留在本机调度，项目工作区已完全隔离。
 - **回归测试**：`shield-bot-host.test.ts`、`shield-vm-claude-args.test.ts`、`TavroShieldGuide.host-bot.test.tsx`
 - **重构注意事项**：不要为了让管家跑起来而放宽未授权本机路径的拦截。管家豁免只看 bots 根目录之下的工作区，派到普通项目里的会话仍要进容器。镜像内容变化必须同时递增 `imageRecipe`。
+
+### BUG-095：真实 Native Chat 打开「上下文」透视浮层全为 0
+
+- **状态**：已修复
+- **分类**：上下文透视 / Rust 用量解析 / Antigravity 会话日志
+- **现象**：在真实 Antigravity / Bot / Claude / Codex 结构化会话中，底栏已正常显示 `上下文 45% · 缓存 100%`，但点开「上下文」透视浮层后 7 项构成、本会话累计与上次请求全部显示 0。
+- **根因**：
+  1. `use-composer-inspector-query.ts` 仅从 `state.agentConversationsByPaneKey` 读取 `providerSession.id`、`transcriptPath` 与 `agent`，而结构化 Native Chat 会话的实时标识、模型、上下文占用与缓存指标来自 `structuredTransport` / `contextUsage` / `turnTelemetry`，导致发往 Rust 的 `sessionId` 和 `transcriptPath` 均为空。
+  2. Rust `session_inspector.rs` 与 `session_inspector_walk.rs` 尚未按 `sessionId` 自动定位 Antigravity 的 `~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`（以及 `~/.gemini/antigravity/brain/...` 与 `antigravity-agy-chat` 路径），且未适配 Antigravity `USER_INPUT` / `SYSTEM_MESSAGE` / `PLANNER_RESPONSE` / `GENERIC` 字段（如 `created_at`、独立 `cache_read_tokens` 与 `{ name, args }` 形式的 `tool_calls`）；尚无落盘日志时也缺少实时 `contextUsage`/`turnTelemetry` 平滑兜底。
+- **修复方案**：
+  - 前端在 `use-structured-agent-session.ts`、`use-native-chat-structured-composer-transport.ts`、`NativeChatComposerWorkspace.tsx`、`use-composer-inspector-query.ts` 与 `use-session-inspector.ts` 打通结构化会话的 `agent`、`providerSessionId`、`transcriptPath`、`modelLabel` 及实时 `liveUsedTokens`/`liveCacheReadTokens`/`liveCacheHitPercent`/`liveOutputTokens` 透传，并保留 `agentConversationsByPaneKey` 回退。
+  - Rust `session_inspector.rs` 与 `session_inspector_walk.rs` 在严格路径白名单内新增 Antigravity brain transcript 定位与真实 schema 解析，结合工作区 `MEMORY.md`/`AGENTS.md`/`CLAUDE.md`/`SOUL.md` 协调 7 项上下文，并在无落盘 transcript 时使用实时指标平滑展示。
+- **回归测试**：`native/tavro-rust/crates/tavro-usage/tests/session_inspector.rs`、`src/renderer/src/components/native-chat/usage/session-inspector-ui.test.tsx`。
+- **重构注意事项**：结构化 Native Chat 与旧 PTY 会话的会话元数据来源不同，任何统计/透视入口必须优先消费结构化会话字段再回退 `agentConversationsByPaneKey`；新增自动寻址路径必须经过 `allowed_transcript_roots` 规范化白名单校验。
+
+### BUG-096：非 Git 文件夹工作区（如 Bot Home `rust`）点击「分支」报 `Access denied`
+
+- **状态**：已修复
+- **分类**：工作区类型判定 / Git 流水线 IPC 兜底
+- **现象**：在 Bot Home 或普通文件夹工作区底栏仍出现「分支 rust」按钮，点击后浮层弹出红色英文堆栈 `Error invoking remote method 'git:getPipelineSnapshot': Error: Access denied: unknown repository or worktree path`。
+- **根因**：
+  1. `NativeChatComposerWorkspace.tsx` 仅凭 `Boolean(path)` 就渲染 `GitPipelineTrigger`，未排除 `kind === 'folder'` 与无 Git 仓库的工作区。
+  2. 主进程 `filesystem-git-pipeline-handlers.ts` 在 `resolveRegisteredWorktreePath` 拒绝非 Git 目录时直接向上抛错，前端原样展示 Electron IPC 错误堆栈。
+- **修复方案**：
+  - `NativeChatComposerWorkspace.tsx` 仅在 `path && (kind === 'main' || kind === 'worktree')` 时渲染 `GitPipelineTrigger`。
+  - `filesystem-git-pipeline-handlers.ts` 对未注册或非 Git 目录返回带 `unavailableReason: 'not-git'` 的干净空快照（不访问文件系统、不抛原始异常）；`GitPipelineTrigger.tsx` 与 `GitPipelinePopover.tsx` 隐藏非 Git 触发器或展示友好中文提示，拦截裸露的 `Error invoking remote method` / `Access denied`。
+- **回归测试**：`src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx`、`src/main/ipc/filesystem/source-control/filesystem-git-pipeline-handlers.test.ts`。
+- **重构注意事项**：切勿假设每个工作区都是 Git worktree；所有 Git 快捷控件必须先判断工作区类型，主进程对预期内的非 Git 目录应返回结构化状态而非未捕获 IPC 异常。

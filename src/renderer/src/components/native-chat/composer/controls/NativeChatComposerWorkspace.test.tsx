@@ -158,6 +158,7 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
     expect(identity.textContent?.trim()).toBe('notes')
     expect(identity.hasAttribute('title')).toBe(false)
     expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
+    expect(document.querySelector('[data-git-pipeline-trigger]')).toBeNull()
     expect(screen.queryByRole('button', { name: /Copy |Switch branch/ })).toBe(identity)
     expect(screen.queryByText('/Users/dragonfly/notes')).toBeNull()
     fireEvent.pointerMove(identity, { pointerType: 'mouse' })

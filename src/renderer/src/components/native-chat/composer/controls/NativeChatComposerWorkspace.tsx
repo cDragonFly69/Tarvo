@@ -80,11 +80,24 @@ function NativeChatComposerWorkspaceMetrics({
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
   const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
+  const telemetry = structuredTransport?.turnTelemetry
   const inspectorQuery = useComposerInspectorQuery(
     paneKey,
     terminalTabId,
     path,
-    contextUsage?.windowTokens
+    contextUsage?.windowTokens,
+    {
+      agent: structuredTransport?.agent,
+      sessionId: structuredTransport?.sessionId,
+      providerSessionId: structuredTransport?.providerSessionId,
+      transcriptPath: structuredTransport?.transcriptPath,
+      modelLabel: structuredTransport?.modelLabel,
+      liveUsedTokens: contextUsage?.usedTokens,
+      liveCacheReadTokens: telemetry?.cacheReadTokens,
+      liveCacheHitPercent: telemetry?.cacheHitPercent,
+      liveOutputTokens: telemetry?.outputTokens,
+      liveDurationMs: telemetry?.durationMs
+    }
   )
 
   const publishedMachine = usePublishedMachineName(machine ?? '')
@@ -137,13 +150,13 @@ function NativeChatComposerWorkspaceMetrics({
       : identity?.kind === 'detached'
         ? (head ?? identity.shortHead)
         : undefined)
-  const telemetry = structuredTransport?.turnTelemetry
   const journalItems = structuredTransport?.journalItems
   const customPricing = useCustomModelPricing()
   const sessionUsage = useMemo(
     () => (journalItems ? summarizeSessionUsage(journalItems, customPricing) : null),
     [journalItems, customPricing]
   )
+  const isGitWorkspace = Boolean(path) && (kind === 'main' || kind === 'worktree')
   const showCache = Boolean(
     telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
   )
@@ -158,7 +171,9 @@ function NativeChatComposerWorkspaceMetrics({
     >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
         <WorkerDockFooterSlot />
-        {path ? <GitPipelineTrigger worktreePath={path} branchName={branchName} /> : null}
+        {isGitWorkspace && path ? (
+          <GitPipelineTrigger worktreePath={path} branchName={branchName} />
+        ) : null}
         {workspaceLabel && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -242,11 +257,24 @@ export function NativeChatComposerContextUsageFooter({
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
   const { path } = useAppStore(useShallow(selector))
+  const telemetry = structuredTransport?.turnTelemetry
   const inspectorQuery = useComposerInspectorQuery(
     paneKey,
     terminalTabId,
     path,
-    contextUsage?.windowTokens
+    contextUsage?.windowTokens,
+    {
+      agent: structuredTransport?.agent,
+      sessionId: structuredTransport?.sessionId,
+      providerSessionId: structuredTransport?.providerSessionId,
+      transcriptPath: structuredTransport?.transcriptPath,
+      modelLabel: structuredTransport?.modelLabel,
+      liveUsedTokens: contextUsage?.usedTokens,
+      liveCacheReadTokens: telemetry?.cacheReadTokens,
+      liveCacheHitPercent: telemetry?.cacheHitPercent,
+      liveOutputTokens: telemetry?.outputTokens,
+      liveDurationMs: telemetry?.durationMs
+    }
   )
   if (!contextUsage) {
     return null

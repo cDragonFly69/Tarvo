@@ -152,7 +152,14 @@ export function GitPipelinePopover({
         </button>
       </header>
       {error ? <p className="mt-3 text-xs text-destructive">{error}</p> : null}
-      {snapshot ? (
+      {snapshot?.unavailableReason ? (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t(
+            'gitPipeline.notGitRepository',
+            'This folder is not a Git repository, so branch and commit actions are unavailable.'
+          )}
+        </p>
+      ) : snapshot ? (
         <>
           <div className="mt-3">
             <GitPipelineNodes nodes={nodes} />

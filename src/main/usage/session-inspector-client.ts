@@ -60,20 +60,22 @@ function remember(key: string, report: SessionInspectorReport): void {
 
 async function cacheKey(query: SessionInspectorQuery): Promise<string> {
   const path = query.transcriptPath?.trim()
+  const liveKey = [
+    query.modelLabel,
+    query.contextWindowTokens,
+    query.liveUsedTokens,
+    query.liveCacheReadTokens,
+    query.liveCacheHitPercent,
+    query.liveOutputTokens
+  ]
   if (!path) {
-    return JSON.stringify([query.provider, query.sessionId, query.workspacePath, query.modelLabel])
+    return JSON.stringify([query.provider, query.sessionId, query.workspacePath, ...liveKey])
   }
   try {
     const file = await stat(path)
-    return JSON.stringify([
-      path,
-      file.mtimeMs,
-      file.size,
-      query.modelLabel,
-      query.contextWindowTokens
-    ])
+    return JSON.stringify([path, file.mtimeMs, file.size, ...liveKey])
   } catch {
-    return JSON.stringify([path, 'missing'])
+    return JSON.stringify([path, 'missing', ...liveKey])
   }
 }
 

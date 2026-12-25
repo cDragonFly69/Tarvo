@@ -85,6 +85,32 @@ async function lookupPullRequest(
   return pr ? pullRequestCard(pr) : null
 }
 
+function emptyUnavailableSnapshot(reason: 'not-git' | 'unregistered'): GitPipelineSnapshot {
+  return {
+    branch: '',
+    baseBranch: null,
+    upstream: null,
+    remoteName: null,
+    lastFetchedAtMs: null,
+    uncommittedFiles: 0,
+    insertions: 0,
+    deletions: 0,
+    unpushedCommits: 0,
+    behindCommits: 0,
+    changes: [],
+    remainingCount: 0,
+    commits: [],
+    localOnlyCount: 0,
+    pullRequest: null,
+    unavailableReason: reason
+  }
+}
+
+function isNonGitPipelineError(cause: unknown): boolean {
+  const message = cause instanceof Error ? cause.message : String(cause ?? '')
+  return /not a git repository|could not find repository|not inside a git/i.test(message)
+}
+
 export function registerFilesystemGitPipelineHandlers(context: FilesystemHandlerContext): void {
   const { store } = context
   ipcMain.handle(
@@ -94,18 +120,30 @@ export function registerFilesystemGitPipelineHandlers(context: FilesystemHandler
       args: { worktreePath?: string; changeLimit?: number; commitLimit?: number }
     ): Promise<GitPipelineSnapshot> => {
       if (!args || typeof args.worktreePath !== 'string' || args.worktreePath.length === 0) {
-        throw new Error('Choose a project folder before reading Git status.')
+        return emptyUnavailableSnapshot('not-git')
       }
-      const worktreePath =
-        e2eTempWorktree(args.worktreePath) ??
-        (await resolveRegisteredWorktreePath(args.worktreePath, store))
-      const snapshot = await readGitPipelineSnapshot(
-        worktreePath,
-        pipelineLimit(args.changeLimit, DEFAULT_CHANGE_LIMIT),
-        pipelineLimit(args.commitLimit, DEFAULT_COMMIT_LIMIT)
-      )
-      const pullRequest = await lookupPullRequest(worktreePath, snapshot.branch)
-      return { ...snapshot, pullRequest }
+      let worktreePath: string
+      try {
+        worktreePath =
+          e2eTempWorktree(args.worktreePath) ??
+          (await resolveRegisteredWorktreePath(args.worktreePath, store))
+      } catch {
+        return emptyUnavailableSnapshot('not-git')
+      }
+      try {
+        const snapshot = await readGitPipelineSnapshot(
+          worktreePath,
+          pipelineLimit(args.changeLimit, DEFAULT_CHANGE_LIMIT),
+          pipelineLimit(args.commitLimit, DEFAULT_COMMIT_LIMIT)
+        )
+        const pullRequest = await lookupPullRequest(worktreePath, snapshot.branch)
+        return { ...snapshot, pullRequest }
+      } catch (cause) {
+        if (isNonGitPipelineError(cause)) {
+          return emptyUnavailableSnapshot('not-git')
+        }
+        throw cause
+      }
     }
   )
 }
