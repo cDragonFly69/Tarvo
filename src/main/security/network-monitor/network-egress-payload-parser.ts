@@ -115,7 +115,7 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
   const location = asRecord(payload.location)
   const company = asRecord(payload.company)
   const asnObj = asRecord(payload.asn)
-  const countryCode = asCountryCode(location?.country_code)
+  const countryCode = asCountryCode(location?.country_code) ?? asCountryCode(location?.country)
   if (!ip || !countryCode) {
     return null
   }
@@ -197,8 +197,20 @@ export function parseExitPayload(payload: Record<string, unknown>): EgressSignal
   const hostname = asNonEmptyString(payload.reverse) ?? asNonEmptyString(payload.hostname) ?? null
   const timezone = asNonEmptyString(payload.timezone)
   const abuseList = collectAbuseList(payload)
+  const hosting =
+    typeof payload.hosting === 'boolean'
+      ? payload.hosting
+      : typeof payload.is_datacenter === 'boolean'
+        ? payload.is_datacenter
+        : undefined
+  const proxy =
+    typeof payload.proxy === 'boolean'
+      ? payload.proxy
+      : typeof payload.is_proxy === 'boolean' || typeof payload.is_vpn === 'boolean'
+        ? Boolean(payload.is_proxy || payload.is_vpn)
+        : undefined
   const networkType: NetworkEgressNetworkType | undefined =
-    typeof payload.hosting === 'boolean' ? (payload.hosting ? 'hosting' : 'isp') : undefined
+    typeof hosting === 'boolean' ? (hosting ? 'hosting' : 'isp') : undefined
   const countryName =
     asNonEmptyString(payload.country_name) ??
     (asNonEmptyString(payload.country) && !/^[A-Za-z]{2}$/.test(String(payload.country).trim())
@@ -219,7 +231,7 @@ export function parseExitPayload(payload: Record<string, unknown>): EgressSignal
     hostname,
     ...(timezone ? { timezone } : {}),
     abuseList,
-    ...(typeof payload.hosting === 'boolean' ? { hosting: payload.hosting } : {}),
-    ...(typeof payload.proxy === 'boolean' ? { proxy: payload.proxy } : {})
+    ...(typeof hosting === 'boolean' ? { hosting } : {}),
+    ...(typeof proxy === 'boolean' ? { proxy } : {})
   }
 }

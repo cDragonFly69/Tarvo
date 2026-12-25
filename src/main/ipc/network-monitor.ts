@@ -16,12 +16,17 @@ const liveContents = new Set<WebContents>()
 const watchedContents = new WeakSet<WebContents>()
 
 function broadcast<T>(channel: string, payload: T): void {
+  let removed = false
   for (const contents of liveContents) {
     if (contents.isDestroyed()) {
       liveContents.delete(contents)
+      removed = true
       continue
     }
     contents.send(channel, payload)
+  }
+  if (removed && liveContents.size === 0) {
+    getOrCreateNetworkMonitorService().setActive(false)
   }
 }
 
@@ -81,6 +86,12 @@ export function registerNetworkMonitorHandlers(): void {
     const sender = event.sender
     liveContents.delete(sender)
     if (active) {
+      if (sender.isDestroyed()) {
+        if (liveContents.size === 0) {
+          getOrCreateNetworkMonitorService().setActive(false)
+        }
+        return
+      }
       liveContents.add(sender)
       if (!watchedContents.has(sender)) {
         watchedContents.add(sender)

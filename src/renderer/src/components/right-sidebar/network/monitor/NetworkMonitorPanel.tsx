@@ -79,7 +79,7 @@ export function NetworkMonitorPanel({
     let disposed = false
     let unsubscribe: (() => void) | undefined
     const subscribe = (): void => {
-      if (disposed) {
+      if (disposed || unsubscribe) {
         return
       }
       unsubscribe = monitor.onNetworkMonitorUpdate((next) => applySnapshot(next))
@@ -90,7 +90,9 @@ export function NetworkMonitorPanel({
       unsubscribe = undefined
       monitor.setNetworkMonitorActive(false)
     }
-    subscribe()
+    if (document.visibilityState !== 'hidden' && document.hasFocus()) {
+      subscribe()
+    }
     setRefreshing(true)
     void monitor
       .getNetworkMonitorSnapshot()
