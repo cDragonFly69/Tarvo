@@ -25,6 +25,36 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
+    date: '2026-12-25',
+    version: '1.4.232',
+    title: '近期更新',
+    summary:
+      '修复右侧「网络」面板展开「高级网络路由」时与顶部状态卡片重叠的问题，并精调左侧边栏长会话标题在悬浮与非悬浮状态下的柔和渐变淡出效果。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复右侧「网络」面板展开「高级网络路由」重叠',
+            text: '修复右侧「网络」面板展开「高级网络路由」时内容与顶部出口状态卡片重叠的问题，现在所有列表在同一滚动区域内清晰排布、零压字。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '精调左侧边栏长会话标题的悬浮与非悬浮渐隐效果',
+            text: '精调左侧边栏长会话标题的柔和渐变淡出效果，区分鼠标悬浮与非悬浮状态——非悬浮时浅显自然淡出，悬浮出现快捷按钮时标题宽度实时收窄并在按钮左侧平滑衔接。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
     date: '2026-12-25',
     version: '1.4.231',
@@ -248,34 +278,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.223-network-connection-detail',
-    date: '2026-12-24',
-    version: '1.4.223',
-    title: '近期更新',
-    summary: '本次更新让右侧网络面板可以点开最新连接看完整详情，地区也改成一眼能懂的中文名称。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '点击最新连接即可展开完整详情',
-            text: '在右侧「网络」面板里，点一下「最新连接」中的任意一行，就能在原地看到完整域名、归属、是走代理还是直连、出口地区、请求次数、流量和最近连接时间。再点一次收起，点另一行会切到那一条。'
-          },
-          {
-            lead: '完整域名可以一键复制',
-            text: '展开后域名不再被截断，旁边有「复制域名」按钮。复制成功后，按钮会短暂显示「已复制」。'
-          },
-          {
-            lead: '地区显示改成直观的中文名称',
-            text: '连接行末尾不再显示两位字母代码，而改成「西班牙」这类中文地区名。认不出来的地区会显示「未知地区」。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.231'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.232'

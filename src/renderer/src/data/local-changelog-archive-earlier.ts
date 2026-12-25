@@ -3,6 +3,25 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-foolproof-autoconfig',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的新功能。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '防泄漏盾牌一键自动配置与直白引导',
+            text: '开启「标准防护」时若尚未添加线路，会自动识别本机运行中的代理端口并完成配置与出口检测；遇到未就绪或保护熔断时，界面会直接说明具体原因并提供「一键自动识别本机代理」「一键启动本机虚拟环境」「先用标准防护」等傻瓜式快捷按钮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-auto-setup',
     date: '2026-12-23',
     version: '1.4.217',
