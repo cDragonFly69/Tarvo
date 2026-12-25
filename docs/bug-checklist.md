@@ -1923,3 +1923,24 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `filesystem-git-pipeline-handlers.ts` 对未注册或非 Git 目录返回带 `unavailableReason: 'not-git'` 的干净空快照（不访问文件系统、不抛原始异常）；`GitPipelineTrigger.tsx` 与 `GitPipelinePopover.tsx` 隐藏非 Git 触发器或展示友好中文提示，拦截裸露的 `Error invoking remote method` / `Access denied`。
 - **回归测试**：`src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx`、`src/main/ipc/filesystem/source-control/filesystem-git-pipeline-handlers.test.ts`。
 - **重构注意事项**：切勿假设每个工作区都是 Git worktree；所有 Git 快捷控件必须先判断工作区类型，主进程对预期内的非 Git 目录应返回结构化状态而非未捕获 IPC 异常。
+
+### BUG-098：一次性结构化子智能体（Native Chat）完工 `worker-release` 后左侧边栏与 `worktree ps` 不自动关闭
+
+- **状态**：已修复
+- **分类**：多智能体编排 / 结构化会话释放 / 侧边栏与 `worktree ps` 状态同步
+- **现象**：协调者通过 `tavro orchestration worker-start`（未传 `--keep-open`）派发 `mode=structured`（Native Chat）一次性子智能体并在独立子工作区完工上报 `worker_done` 后，`tavro orchestration worker-list` 已显示 `liveness=exited`、`terminalState=released`（手动 `worker-release` 或 `autoReleaseAt` 到期释放），但 `tavro worktree ps` 与左侧边栏工作区卡片下该子智能体会话行（`tavro_session_id:...`）仍以 `agent ... idle` 状态一直滞留，直到重启应用或手动逐个关闭。
+- **根因**：
+  1. `settleProvenExitedWorkerTerminal`（`worker-release-proven-exit.ts`）在结构化子智能体进程已退出时直接将 `worker_terminal_resources.release_state` 置为 `released`，但未回收该会话的 `AgentSessionTabTable` 可见态、`agentHookServer` 状态行、`mobileSessionTabsByWorktree` 快照及渲染进程标签页。
+  2. `captureStructuredSessionSurface`（`structured-agent-session-close.ts`）在 `captureStructuredAgentSessionPresentation` 抛错（如新建子工作区 host 作用域不可用）时整体返回 `null`，且 `structuredSessionSurfaceIsCurrent` 在缺少 `presentation` 时直接返回 `false`，导致 `retireCapturedStructuredSessionSurface` 静默跳过 `setSessionTabVisibility(sessionId, false)` 与 `forgetStatus(sessionId)`。
+  3. 与 PTY 终端关闭（`notifyRendererOfHeadlessTerminalClose`）及移动端关闭（`closeRenderedStructuredSessionTab`）不同，`retireCapturedStructuredSessionSurface` 未在桌面窗口附着时通过 `notifier.closeSessionTab` 直接通知渲染进程关闭标签页，且 `shouldPreserveHeadlessMobileSessionTab`（`mobile-session-publication-preservation.ts`）对 `agent-session` 无条件返回 `true`，在 `syncWindowGraph` 竞态下会复活已隐藏的标签页。
+  4. 渲染进程 `closeMobileSessionTabInStore` 仅按 `tab.id === tabId` 匹配，当本地 tab ID 与 `agent-session:<sessionId>` 不一致时无法命中关闭；且 `closeUnifiedTab` 关闭 `agent-session` 标签页时未同步调用 `removeAgentStatus`，导致侧边栏仍短暂或持续残留 `agent ... idle` 状态行。
+- **修复方案**：
+  - `structured-agent-session-close.ts` / `structured-agent-session-surface-retirement.ts`：拆分 `tableId` 与 `presentation` 捕获，确保 presentation 捕获失败不阻断 `setSessionTabVisibility(false)` 与 `forgetStatus`；在 `retireCapturedStructuredSessionSurface` 补充当前 snapshot 兜底回收，并新增 `notifyRenderer` 选项在释放完成后通过 `notifyRendererOfStructuredSessionTabClose`（复用 `closeRenderedStructuredSessionTab`）通知桌面窗口关闭标签页，同时完整保留磁盘对话记录与历史。
+  - `restored-chat-tab-changes.ts`：在 runtime 新增 `notifyRendererOfStructuredSessionTabClose`，以 advisory 方式调用 `closeRenderedStructuredSessionTab` 并吞掉 `SESSION_TAB_NOT_FOUND_ERROR`。
+  - `worker-release-proven-exit.ts`：当 `settleDeadWorkerTerminalRelease` 成功结算已退出结构化 worker 时（仍严格受 `decideWorkerTerminalRelease` 保护，绝不触碰 `user_kept`/`--keep-open` 或非 owned 复用会话），同步回收其 `/clear` 谱系会话可见态、状态行、快照与渲染进程标签页，并释放 worker 邮箱绑定。
+  - `mobile-session-publication-preservation.ts`：`shouldPreserveHeadlessMobileSessionTab` 过滤已通过 `structuredSessionTabRetired` 隐藏的结构化会话，防止 `syncWindowGraph` 复活已释放标签页。
+  - `mobile-session-tab-close.ts` 与 `tabs-close-actions.ts`：在保留 `isBotChatTab` 保护的前提下，支持按 `structuredAgentSessionIdFromTabId(tabId)` 回退匹配 `agent-session` 标签页，并在关闭非保留结构化会话标签页时同步调用 `removeAgentStatus(structuredAgentSessionPaneKey(tab.id, tab.entityId))` 清理侧边栏状态行。
+- **回归测试**：`src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-sidebar-close.test.ts`（覆盖正常释放、presentation 捕获异常兜底、`settleProvenExitedWorkerTerminal` 回收、`--keep-open` 保留保护及历史记录不删）。
+- **重构注意事项**：
+  - 结构化子智能体的释放链路（含 `completeWorkerTerminalRelease`、`autoReleaseAt` 与 `settleProvenExitedWorkerTerminal`）必须同步收敛四处状态：`AgentSessionTabTable`（持久化可见态）、`agentHookServer`（`worktree ps` 状态行）、`mobileSessionTabsByWorktree`（主进程快照）与桌面窗口 `unifiedTabsByWorktree`（侧边栏），且严禁删除磁盘 transcript/对话记录。
+  - 任何 headless/window graph 合并逻辑在保留 `agent-session` 标签页前，必须检查 `structuredSessionTabRetired`，禁止复活已释放会话。

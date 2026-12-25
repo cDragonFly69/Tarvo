@@ -1,5 +1,8 @@
 import { editorTabRetirement } from '../editor/tabs/editor-tab-retirement'
-import { structuredAgentSessionAddressTabId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import {
+  structuredAgentSessionAddressTabId,
+  structuredAgentSessionPaneKey
+} from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   landsOnEmptiedWorktree,
   emptiedWorktreeLandingPatch,
@@ -217,6 +220,11 @@ export function createTabsCloseActions(
             }
           })
         )
+      const dropStructuredStatus = (): void => {
+        if (tab.contentType === 'agent-session' && !retainedChatView) {
+          get().removeAgentStatus(structuredAgentSessionPaneKey(tab.id, tab.entityId))
+        }
+      }
       // Switch point: main closes an editor, browser, chat or simulator tab first; its frame drops it.
       if (
         TAVRO_LAYOUT_OWNER_IS_MAIN &&
@@ -224,6 +232,7 @@ export function createTabsCloseActions(
           nextActiveTabId,
           closeHere: () => {
             closeHere()
+            dropStructuredStatus()
             retireEditor()
           },
           // An editor close lands through closeFile, which owns its content.
@@ -233,7 +242,8 @@ export function createTabsCloseActions(
           // A chat tab owns its markers; nothing else retires them.
           ...(tab.contentType === 'agent-session'
             ? {
-                closed: () =>
+                closed: () => {
+                  dropStructuredStatus()
                   settleAttentionRemovedBy(
                     set,
                     get,
@@ -247,6 +257,7 @@ export function createTabsCloseActions(
                       ),
                     { tabsBefore: state }
                   )
+                }
               }
             : {}),
           ...(isEditorTabContentType(tab.contentType) ? { closed: retireEditor } : {})
@@ -258,6 +269,7 @@ export function createTabsCloseActions(
         return { closedTabId: tabId, wasLastTab, worktreeId }
       }
       closeHere()
+      dropStructuredStatus()
       retireEditor()
       if (opts?.recordInteraction !== false) {
         get().recordFeatureInteraction?.('terminal-tabs')
