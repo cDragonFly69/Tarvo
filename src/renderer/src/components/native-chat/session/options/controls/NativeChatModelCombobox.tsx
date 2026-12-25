@@ -21,6 +21,10 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { isCcSwitchModelId } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import {
+  formatHumanReadableModelId,
+  sameDshModelId
+} from '../../../../../../../shared/agent-session/options/dsh-model-id'
 
 type NativeChatModelComboboxProps = {
   choices: readonly SessionOptionSelectChoice[]
@@ -128,7 +132,11 @@ export function NativeChatModelCombobox({
       }
     }
   }
-  const catalogRows = [...catalog.values()].filter((choice) => !brandScopedIds.has(choice.value))
+  const catalogRows = [...catalog.values()].filter(
+    (choice) =>
+      !brandScopedIds.has(choice.value) &&
+      !brandScopedChoices.some((scoped) => sameDshModelId(scoped.value, choice.value))
+  )
   const sourceIds = new Set(sourceChoices.map((choice) => choice.value))
   const brandOf = (value: string) => {
     const locked = lockedBrand.get(value)
@@ -180,8 +188,9 @@ export function NativeChatModelCombobox({
     ? cliUpdate.models.filter((model) => matchesListedBrand(model.id) && !catalog.has(model.id))
     : []
   const renderChoice = (choice: SessionOptionSelectChoice, fromSource = false) => {
-    const label = nativeChatSessionChoiceLabel(choice, say)
-    const current = choice.value === currentValue
+    const label = formatHumanReadableModelId(nativeChatSessionChoiceLabel(choice, say))
+    const displayModelId = formatHumanReadableModelId(choice.value)
+    const current = sameDshModelId(choice.value, currentValue)
     const description = nativeChatModelDescription(choice.value, choice.description, t)
     return (
       <ModelPickerItem
@@ -189,6 +198,7 @@ export function NativeChatModelCombobox({
         value={fromSource ? `ccs:${choice.value}` : choice.value}
         keywords={[
           choice.value,
+          displayModelId,
           label,
           description ?? '',
           modelBrandName(brandOf(choice.value), t)
@@ -213,7 +223,7 @@ export function NativeChatModelCombobox({
         }
         label={label}
         description={description}
-        modelId={choice.value}
+        modelId={displayModelId}
       />
     )
   }

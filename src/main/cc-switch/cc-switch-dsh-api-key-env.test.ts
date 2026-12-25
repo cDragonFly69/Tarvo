@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import { parseDshSettings } from './cc-switch-dsh-settings'
 import { isSafeDshApiKeyEnv } from './cc-switch-dsh-api-key-env'
-import { dshCcSwitchLaunchEnv } from '../dsh/dsh-cc-switch-launch-env'
+import {
+  dshCcSwitchLaunchEnv,
+  TAVRO_DSH_CC_SWITCH_API_KEY_ENV
+} from '../dsh/dsh-cc-switch-launch-env'
 
 const identity = 'a'.repeat(64)
 
@@ -86,4 +89,53 @@ test('resolves a DeepSeek launch key off the main thread and refuses a reserved 
       apiKeyEnv: 'PATH'
     }))
   ).rejects.toThrow('usable key variable')
+})
+
+test('builds an ephemeral llm-pi-ai patch with Tavro-owned apiKeyEnv for anthropic-messages kernex', async () => {
+  const binding = {
+    route: { app: 'dsh' as const, providerId: 'kernex-id', model: 'kernex/deepseek-flash' },
+    endpointIdentity: identity
+  }
+  const launched = await dshCcSwitchLaunchEnv(binding, async () => ({
+    authentication: 'api',
+    app: 'dsh',
+    providerId: 'kernex-id',
+    name: 'kernex',
+    baseURL: 'http://192.168.0.103:9001',
+    model: 'kernex/deepseek-flash',
+    protocol: 'anthropic',
+    key: 'fixture-kernex-secret',
+    bearer: false,
+    identity,
+    endpointIdentity: identity,
+    reasoningLevels: [],
+    apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+    dshSourceId: 'kernex',
+    dshBuiltinEndpoint: false,
+    dshProviderPatchModels: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
+  }))
+  expect(launched.env).toEqual({
+    CC_SWITCH_DSH_KERNEX: 'fixture-kernex-secret',
+    [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'fixture-kernex-secret'
+  })
+  expect(launched.extraShieldEnvKeys).toEqual([
+    'CC_SWITCH_DSH_KERNEX',
+    TAVRO_DSH_CC_SWITCH_API_KEY_ENV
+  ])
+  expect(launched.providerPatch).toEqual([
+    {
+      id: 'llm-pi-ai',
+      config: {
+        providers: {
+          kernex: {
+            api: 'anthropic-messages',
+            displayName: 'kernex',
+            baseURL: 'http://192.168.0.103:9001',
+            apiKeyEnv: TAVRO_DSH_CC_SWITCH_API_KEY_ENV,
+            models: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
+          }
+        }
+      }
+    }
+  ])
 })

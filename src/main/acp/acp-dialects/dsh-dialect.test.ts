@@ -40,4 +40,12 @@ describe('DSH_ACP_DIALECT', () => {
       exitCode: 0
     })
   })
+
+  it('translates CC Switch slash model IDs to DSH ACP JSON tuples when listed', () => {
+    const listed = ['["deepseek-official","deepseek-flash"]', '["kernex","deepseek-flash"]']
+    expect(DSH_ACP_DIALECT.unlistedChatModel?.('kernex/deepseek-flash', listed)).toEqual({
+      model: '["kernex","deepseek-flash"]'
+    })
+    expect(DSH_ACP_DIALECT.unlistedChatModel?.('missing/deepseek-flash', listed)).toBeNull()
+  })
 })

@@ -1,7 +1,9 @@
-import { writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { AcpInstructionsDelivery } from '../acp/launch/acp-instructions'
+import type { DshCcSwitchProviderPatch } from './dsh-cc-switch-launch-env'
 
 const INSTRUCTIONS_PLUGIN = `export const inject = ['systemPrompt']
 export function apply(ctx, config) {
@@ -59,4 +61,26 @@ export async function dshListingSessionArgs(folder: string): Promise<string[]> {
     { mode: 0o600 }
   )
   return ['--patch', patchPath]
+}
+
+/** Write an ephemeral `--patch` overlay for the bound CC Switch provider; never touches `~/.dsh`. */
+export async function writeDshCcSwitchProviderPatch(
+  patch: DshCcSwitchProviderPatch | undefined,
+  instructionsRelease?: () => Promise<void>
+): Promise<{ args: string[]; release?: () => Promise<void> }> {
+  if (!patch) {
+    return { args: [], ...(instructionsRelease ? { release: instructionsRelease } : {}) }
+  }
+  const directory = await mkdtemp(join(tmpdir(), 'tavro-dsh-cc-switch-'))
+  const patchPath = join(directory, 'cc-switch-provider.patch.yml')
+  await writeFile(patchPath, JSON.stringify(patch), { mode: 0o600 })
+  const removePatch = () => rm(directory, { recursive: true, force: true }).catch(() => undefined)
+  return {
+    args: ['--patch', patchPath],
+    release: instructionsRelease
+      ? async () => {
+          await Promise.allSettled([instructionsRelease(), removePatch()])
+        }
+      : removePatch
+  }
 }

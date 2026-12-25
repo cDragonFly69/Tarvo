@@ -15,6 +15,7 @@ import type { SavedProviderTurnReads } from '../../native-chat/agent-session-jou
 import type { AcpLaunchVisualsDeps } from './acp-structured-launch-skill-roots'
 import type { AcpInstructionsLaunch } from './acp-instructions'
 import type { buildCcSwitchAntigravityLaunch } from '../../cc-switch/cc-switch-antigravity-launch'
+import type { DshCcSwitchProviderPatch } from '../../dsh/dsh-cc-switch-launch-env'
 
 export type AcpStructuredLaunch = StructuredAgentCommand & {
   spec: AcpLaunchSpec
@@ -94,4 +95,8 @@ export type AcpLaunchInvocation = StructuredAgentCommand & {
   antigravityChatAuth?: AntigravityChatAuthConfig
   /** Safe DeepSeek key variable resolved for this launch, when one was injected. */
   dshApiKeyEnv?: string
+  /** All safe DeepSeek key variables resolved for this launch (including Tavro override env). */
+  dshShieldEnvKeys?: readonly string[]
+  /** Ephemeral `llm-pi-ai` patch overlay for a bound DeepSeek CC Switch provider. */
+  dshProviderPatch?: DshCcSwitchProviderPatch
 }

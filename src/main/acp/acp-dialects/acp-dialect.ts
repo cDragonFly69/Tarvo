@@ -168,8 +168,8 @@ export type AcpModelCommandReply =
 export type AcpListedChatModel = {
   model: string
   effort?: string
-  fastMode: 'true' | 'false'
-  thinking: 'true' | 'false'
+  fastMode?: 'true' | 'false'
+  thinking?: 'true' | 'false'
 }
 
 /** Hooks interpret extensions; lifecycle and row identity stay shared. */

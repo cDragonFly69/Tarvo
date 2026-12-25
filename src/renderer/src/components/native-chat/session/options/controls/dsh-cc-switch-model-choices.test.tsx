@@ -16,6 +16,7 @@ import {
 import { providerSourceClientGroups } from './NativeChatModelSources'
 import { launchBrowsedModel } from './model-source-selection'
 import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
+import { dshModelPick } from './dsh-cc-switch-model-choices'
 
 const providerId = `ccs-${'ab'.repeat(32)}`
 const nbapi: CcSwitchProvider = {
@@ -181,6 +182,77 @@ describe('DeepSeek Harness CC Switch models', () => {
     expect(optionFor(container, 'deepseek-flash')?.textContent).toContain('NBapi')
     expect(optionFor(container, 'Custom R1')).toBeUndefined()
     expect(optionFor(container, 'GPT-5.5')).toBeUndefined()
+  })
+
+  it('resolves DSH tuple picks to the matching CC Switch provider instead of stale agentrouter', () => {
+    const kernex: CcSwitchProvider = {
+      id: `ccs-${'22'.repeat(32)}`,
+      name: 'kernex',
+      current: false,
+      authentication: 'api',
+      models: [{ id: 'kernex/deepseek-flash', label: 'deepseek-flash', reasoningLevels: [] }]
+    }
+    const agentrouter: CcSwitchProvider = {
+      id: `ccs-${'33'.repeat(32)}`,
+      name: 'agentrouter',
+      current: true,
+      authentication: 'api',
+      models: [
+        { id: 'agentrouter/deepseek-v4.1-flash', label: 'deepseek-v4.1-flash', reasoningLevels: [] }
+      ]
+    }
+    expect(
+      dshModelPick('["kernex","deepseek-flash"]', [agentrouter, kernex], agentrouter, 'dsh', false)
+    ).toEqual({
+      provider: kernex,
+      model: 'kernex/deepseek-flash',
+      startChat: false
+    })
+    expect(
+      dshModelPick(
+        '["deepseek-official","deepseek-flash"]',
+        [agentrouter, kernex],
+        agentrouter,
+        'dsh',
+        false
+      )
+    ).toEqual({
+      provider: undefined,
+      model: '["deepseek-official","deepseek-flash"]',
+      startChat: false
+    })
+  })
+
+  it('deduplicates DSH native tuple choices against CC Switch choices and hides raw JSON', () => {
+    const kernex: CcSwitchProvider = {
+      id: `ccs-${'22'.repeat(32)}`,
+      name: 'kernex',
+      current: true,
+      authentication: 'api',
+      models: [{ id: 'kernex/deepseek-flash', label: 'deepseek-flash', reasoningLevels: [] }]
+    }
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="dsh"
+          choices={[{ value: '["kernex","deepseek-flash"]', label: '["kernex","deepseek-flash"]' }]}
+          currentValue='["kernex","deepseek-flash"]'
+          currentProvider={kernex.id}
+          providers={[kernex]}
+          dshProviders={[kernex]}
+          canUseNative
+          canChangeRoute
+          readOnlyReason={null}
+          busy={false}
+          onSelect={async () => {}}
+        />
+      </TooltipProvider>
+    )
+    const options = [...container.querySelectorAll<HTMLElement>('[role="option"]')]
+    expect(options.length).toBe(1)
+    expect(options[0]?.textContent).toContain('deepseek-flash')
+    expect(options[0]?.textContent).not.toContain('["kernex"')
   })
 
   it('opens a dsh provider from a Codex session instead of the current Codex route', () => {

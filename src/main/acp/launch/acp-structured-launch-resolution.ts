@@ -1,9 +1,4 @@
-import {
-  antigravityChatAuthEnvironment,
-  launchAntigravityChatAuth
-} from '../../antigravity/antigravity-chat-auth-environment'
 import { antigravityAgyTavroAccountHome } from '../../antigravity/antigravity-agy-tavro-home'
-import { buildCcSwitchAntigravityLaunch } from '../../cc-switch/cc-switch-antigravity-launch'
 import {
   agentSessionAccountHomesEqual,
   type AgentSessionAccountHome
@@ -14,13 +9,8 @@ import { withSessionMcpToolsEnv } from '../../mcp-servers/session-mcp-tools'
 import { deliverHostMcpServersBesideConfig } from '../../mcp-servers/session-host-mcp-delivery'
 import { acpBotMcpServers } from '../../bots/bot-tools-acp'
 import { resolveAcpMcpServerCommands } from './acp-mcp-server'
-import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
-import {
-  assertStructuredAgentResolutionCurrent,
-  resolveAgainAfterRefreshOnMissingProgram
-} from '../../native-chat/agent-launch/structured-agent-command-resolution'
+import { resolveAgainAfterRefreshOnMissingProgram } from '../../native-chat/agent-launch/structured-agent-command-resolution'
 // Launch from durable record values for the working directory, pinned account and resume session.
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { agentSessionProviderHandleKey } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { AgentCliInstallationError } from '../../native-chat/agent-launch/agent-cli-installation-error'
@@ -31,7 +21,6 @@ import {
   withNativeChatVisualsEnv
 } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { AcpLaunchSpec } from './acp-launch-contract'
-import { acpLaunchSpecForAccount, resolveAcpLaunchCommand } from './acp-launch-command'
 import { homeBeforeFirstTurn } from './acp-launch-home-before-first-turn'
 import { nothingExchangedOn } from '../../native-chat/agent-session-journal/journal-provider-turn-saved'
 import { childEnvironmentView, loadAcpSkillRoots } from './acp-structured-launch-skill-roots'
@@ -39,9 +28,8 @@ import { linkedSkillsSection } from '../../native-chat/native-chat-skill-roots'
 import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release'
 import { acpInstructionsWithVisuals, visualsByInstructions } from './acp-visuals-instructions'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
-import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
-import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
-import { dshCcSwitchLaunchEnv } from '../../dsh/dsh-cc-switch-launch-env'
+import { writeDshCcSwitchProviderPatch } from '../../dsh/dsh-acp-patches'
+import { readAcpLaunchInvocation } from './acp-launch-invocation'
 import type {
   AcpLaunchInvocation,
   AcpLaunchInvocationDeps,
@@ -73,64 +61,6 @@ export function resolveAcpLaunchInvocation(
   )
 }
 
-async function readAcpLaunchInvocation(
-  agentSpec: AcpLaunchSpec,
-  accountHome: AgentSessionAccountHome,
-  deps: AcpLaunchInvocationDeps
-): Promise<AcpLaunchInvocation> {
-  const spec = acpLaunchSpecForAccount(agentSpec, accountHome)
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  const base = await deps.resolveEnvironment()
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  const env: Record<string, string> = spec.account.environment(
-    accountHome,
-    overlayEnvironmentVariables(base, deps.resolveLaunchEnv?.(spec.agent), process.platform)
-  )
-  const commandSettings = deps.resolveCommandSettings?.()
-  const ccSwitchAntigravity = spec.agent === 'antigravity' ? deps.ccSwitchRoute : undefined
-  // Tavro's account-type setting reaches only agy run on a home Tavro owns.
-  const antigravityChatAuth: AntigravityChatAuthConfig | undefined = ccSwitchAntigravity
-    ? { method: 'gemini-api-key' }
-    : launchAntigravityChatAuth(spec, commandSettings?.antigravityChatAuth)
-  const envToDelete =
-    spec.scrubEnvironment?.(env, deps.inheritedEnv ?? process.env, antigravityChatAuth) ?? []
-  if (ccSwitchAntigravity) {
-    const ccSwitchLaunch = await (
-      deps.buildCcSwitchAntigravityLaunch ?? buildCcSwitchAntigravityLaunch
-    )(ccSwitchAntigravity)
-    assertStructuredAgentResolutionCurrent(deps.operation)
-    Object.assign(env, ccSwitchLaunch.env)
-  } else if (antigravityChatAuth) {
-    Object.assign(env, await antigravityChatAuthEnvironment(antigravityChatAuth, env))
-  }
-  let dshApiKeyEnv: string | undefined
-  if (spec.agent === 'dsh' && deps.ccSwitchRoute?.route.app === 'dsh') {
-    const dshLaunch = await dshCcSwitchLaunchEnv(deps.ccSwitchRoute)
-    Object.assign(env, dshLaunch.env)
-    dshApiKeyEnv = dshLaunch.apiKeyEnv
-  }
-  Object.assign(env, spec.env)
-  Object.assign(env, await withAgentSystemProxyEnvironment(spec.agent, env, deps))
-  const managedEnv = managedExecutorEnvironment(env)
-  for (const key of Object.keys(env)) {
-    if (!(key in managedEnv)) {
-      delete env[key]
-    }
-  }
-  Object.assign(env, managedEnv)
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  const invocation = await resolveAcpLaunchCommand(spec, env, { ...deps, commandSettings })
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  return {
-    ...invocation,
-    env: { ...env, ...invocation.env },
-    envToDelete,
-    spec,
-    ...(antigravityChatAuth ? { antigravityChatAuth } : {}),
-    ...(dshApiKeyEnv ? { dshApiKeyEnv } : {})
-  }
-}
-
 export function acpStructuredLaunchPart(
   agentSpec: AcpLaunchSpec,
   deps: AcpStructuredLaunchPartDeps
@@ -155,7 +85,9 @@ export function acpStructuredLaunchPart(
       spec,
       antigravityChatAuth,
       version,
-      dshApiKeyEnv
+      dshApiKeyEnv,
+      dshShieldEnvKeys,
+      dshProviderPatch
     } = await resolveAcpLaunchInvocation(agentSpec, accountHome, {
       resolveEnvironment: basis.baseEnvironment,
       resolveLaunchEnv: () => basis.launchEnv(),
@@ -254,11 +186,18 @@ export function acpStructuredLaunchPart(
     // A load restores the conversation's own model, and a stale role there would stop the agent
     // before it opens; resumed chats apply their model through the session instead.
     const model = spec.launchesWithModel && !head ? record.options?.model : undefined
+    const dshPatch = await writeDshCcSwitchProviderPatch(dshProviderPatch, instructions?.release)
     const args = [
       ...spec.args({ fullAccess, pluginDirs: skill?.pluginDirs ?? [], model }),
       ...(skill?.args ?? []),
-      ...(instructions?.args ?? [])
+      ...(instructions?.args ?? []),
+      ...dshPatch.args
     ]
+    const shieldExtraEnvKeys = dshShieldEnvKeys?.length
+      ? dshShieldEnvKeys
+      : dshApiKeyEnv
+        ? [dshApiKeyEnv]
+        : undefined
     return {
       launch: {
         spec,
@@ -278,12 +217,12 @@ export function acpStructuredLaunchPart(
         ...(instructions?.aroundSessionOpen
           ? { aroundSessionOpen: instructions.aroundSessionOpen }
           : {}),
-        ...(instructions?.release ? { release: instructions.release } : {}),
+        ...(dshPatch.release ? { release: dshPatch.release } : {}),
         ...(mcpServers.length > 0 ? { mcpServers } : {}),
         ...(model ? { launchModel: model } : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),
-        ...(dshApiKeyEnv ? { shieldExtraEnvKeys: [dshApiKeyEnv] } : {}),
+        ...(shieldExtraEnvKeys ? { shieldExtraEnvKeys } : {}),
         resume: head
           ? {
               sessionId: head.handle.nativeId,
