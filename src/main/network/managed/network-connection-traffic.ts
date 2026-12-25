@@ -15,7 +15,7 @@ export type ManagedConnectionTraffic = {
   firstObservation: boolean
   /** Owning process when the socket metadata named one. */
   processName?: string
-  /** Milliseconds from open to the first observation. Present only on that first event. */
+  /** End-to-end milliseconds from open to first upstream response byte/headers. Present once per connection. */
   latencyMs?: number
 }
 
@@ -27,6 +27,7 @@ export class ManagedConnectionTrafficRecorder {
   private observer?: ManagedConnectionTrafficObserver
   private readonly reportedBytes = new Map<string, { sent: number; received: number }>()
   private readonly seenConnections = new Set<string>()
+  private readonly latencyReported = new Set<string>()
   private readonly channels = new WeakMap<Duplex, CaptureChannel>()
 
   setObserver(observer: ManagedConnectionTrafficObserver | undefined): void {
@@ -51,17 +52,26 @@ export class ManagedConnectionTrafficRecorder {
     const sentDelta = currentSent - previous.sent
     const receivedDelta = currentReceived - previous.received
     const firstObservation = !this.seenConnections.has(entry.id)
-    if (!firstObservation && sentDelta <= 0 && receivedDelta <= 0) {
+    const hasFirstResponse = typeof connection.firstResponseAt === 'number'
+    const shouldReportLatency = hasFirstResponse && !this.latencyReported.has(entry.id)
+    if (!firstObservation && !shouldReportLatency && sentDelta <= 0 && receivedDelta <= 0) {
       return
     }
     this.reportedBytes.set(entry.id, { sent: currentSent, received: currentReceived })
     this.seenConnections.add(entry.id)
+    let latencyMs: number | undefined
+    if (shouldReportLatency) {
+      this.latencyReported.add(entry.id)
+      const elapsed = connection.firstResponseAt! - entry.startedAt
+      if (Number.isFinite(elapsed) && elapsed >= 0) {
+        latencyMs = Math.round(elapsed)
+      }
+    }
     const channel =
       this.channels.get(connection.client) ??
       CAPTURE_CHANNELS.find((item) => item.processName === entry.processName) ??
       CAPTURE_CHANNELS.find((item) => item.source === entry.source) ??
       CAPTURE_CHANNELS[0]!
-    const elapsed = Date.now() - entry.startedAt
     observer({
       channel,
       connectionId: entry.id,
@@ -73,13 +83,12 @@ export class ManagedConnectionTrafficRecorder {
       final,
       firstObservation,
       ...(entry.processName ? { processName: entry.processName } : {}),
-      ...(firstObservation && Number.isFinite(elapsed) && elapsed >= 0
-        ? { latencyMs: Math.round(elapsed) }
-        : {})
+      ...(typeof latencyMs === 'number' ? { latencyMs } : {})
     })
     if (final) {
       this.reportedBytes.delete(entry.id)
       this.seenConnections.delete(entry.id)
+      this.latencyReported.delete(entry.id)
     }
   }
 }

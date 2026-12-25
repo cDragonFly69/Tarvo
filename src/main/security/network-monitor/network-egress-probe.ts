@@ -4,7 +4,7 @@ import type { EgressSignals } from './network-egress-grade'
 
 const EXIT_PROBE_TIMEOUT_MS = 3500
 const EXIT_PROBE_URLS = [
-  'http://ip-api.com/json/?fields=status,country,countryCode,query,isp,org,hosting,proxy',
+  'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,query,isp,org,as,hosting,proxy',
   'https://ipinfo.io/json',
   'https://ipapi.co/json/'
 ] as const
@@ -54,13 +54,35 @@ function parseExitPayload(payload: Record<string, unknown>): EgressSignals | nul
   if (!rawIp || !countryCode) {
     return null
   }
-  const org = typeof payload.org === 'string' ? payload.org : undefined
+  const rawOrg = typeof payload.org === 'string' ? payload.org.trim() : undefined
+  const rawAs =
+    typeof payload.as === 'string'
+      ? payload.as.trim()
+      : typeof payload.asn === 'string'
+        ? payload.asn.trim()
+        : undefined
+  const asnMatch = /^(AS\d+)\b(?:\s+(.+))?$/i.exec(rawAs ?? rawOrg ?? '')
+  const asn = asnMatch ? asnMatch[1]!.toUpperCase() : undefined
+  // Strip leading "AS12345 " from ipinfo-style org strings when present.
+  const org = rawOrg ? rawOrg.replace(/^AS\d+\s+/i, '').trim() || rawOrg : undefined
+  const city = typeof payload.city === 'string' ? payload.city.trim() || undefined : undefined
+  const regionRaw =
+    typeof payload.regionName === 'string'
+      ? payload.regionName
+      : typeof payload.region === 'string'
+        ? payload.region
+        : undefined
+  const region = regionRaw?.trim() || undefined
+  const isp = typeof payload.isp === 'string' ? payload.isp.trim() || undefined : undefined
   return {
     ip: rawIp,
     countryCode,
     ...(typeof payload.country_name === 'string' ? { countryName: payload.country_name } : {}),
+    ...(city ? { city } : {}),
+    ...(region ? { region } : {}),
     ...(org ? { org } : {}),
-    ...(typeof payload.isp === 'string' ? { isp: payload.isp } : {}),
+    ...(isp ? { isp } : {}),
+    ...(asn ? { asn } : {}),
     ...(typeof payload.hosting === 'boolean' ? { hosting: payload.hosting } : {}),
     ...(typeof payload.proxy === 'boolean' ? { proxy: payload.proxy } : {})
   }

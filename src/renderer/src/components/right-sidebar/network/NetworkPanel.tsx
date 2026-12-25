@@ -51,13 +51,8 @@ export function NetworkPanelContent({
   return (
     <section
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-      aria-labelledby="network-panel-title"
+      aria-label={t('components.rightSidebar.network.tabTitle', '网络')}
     >
-      <header className="flex h-9 shrink-0 items-center border-b border-border px-3">
-        <h2 id="network-panel-title" className="text-xs font-medium">
-          {t('components.rightSidebar.network.tabTitle', '网络')}
-        </h2>
-      </header>
       <NetworkMonitorPanel api={monitorApi} visible footer={advancedRouting} />
     </section>
   )

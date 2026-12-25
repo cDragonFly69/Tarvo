@@ -9,7 +9,8 @@ import type {
 } from '../../../../../../shared/security/shield-types'
 
 const IDLE_VM_MEMORY_RECLAIM: ShieldVmMemoryReclaim = { state: 'idle' }
-import { presentNetworkAgents } from './network-monitor-presentation'
+import { useTranslate } from '@/i18n/use-translate'
+import { groupConnectionsByRootDomain, presentNetworkAgents } from './network-monitor-presentation'
 import {
   isSharedIsolationEnabled,
   notifyShieldSnapshotSync,
@@ -46,6 +47,7 @@ export function NetworkMonitorPanel({
   visible: boolean
   footer?: ReactNode
 }): React.JSX.Element {
+  const t = useTranslate()
   const [snapshot, setSnapshot] = useState<NetworkMonitorSnapshot>(EMPTY_SNAPSHOT)
   const [refreshing, setRefreshing] = useState(false)
   const [isolationEnabled, setIsolationEnabled] = useState(false)
@@ -247,10 +249,14 @@ export function NetworkMonitorPanel({
       .catch(() => setVmMemoryReclaim(IDLE_VM_MEMORY_RECLAIM))
   }, [])
 
-  // Derived here, not inside a store selector: filtering allocates a new array.
+  // Derived here, not inside a store selector: filtering/grouping allocates a new array.
   const panelAgents = useMemo(
     () => presentNetworkAgents(snapshot.agents, snapshot.recentConnections),
     [snapshot.agents, snapshot.recentConnections]
+  )
+  const groupedConnections = useMemo(
+    () => groupConnectionsByRootDomain(snapshot.recentConnections),
+    [snapshot.recentConnections]
   )
 
   return (
@@ -293,8 +299,22 @@ export function NetworkMonitorPanel({
         className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
         data-network-monitor-scroll=""
       >
+        <div
+          className="flex items-center gap-2 px-3 pt-1 pb-1 text-[10px] font-medium text-muted-foreground/75"
+          data-network-list-header=""
+        >
+          <span className="min-w-0 flex-1">
+            {t('components.rightSidebar.network.colService', 'Service')}
+          </span>
+          <span className="w-[68px] shrink-0 text-center">
+            {t('components.rightSidebar.network.colLive', 'Live')}
+          </span>
+          <span className="w-14 shrink-0 text-right">
+            {t('components.rightSidebar.network.colResponse', 'Response')}
+          </span>
+        </div>
         <NetworkAgentHealthList agents={panelAgents} />
-        <NetworkRecentConnectionList connections={snapshot.recentConnections} />
+        <NetworkRecentConnectionList connections={groupedConnections} />
         {footer}
       </div>
     </div>

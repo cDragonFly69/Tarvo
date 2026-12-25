@@ -179,6 +179,37 @@ export function formatTrafficSubtitle(bytes: number): string {
   return `流量 ${formatTrafficBytes(bytes)}`
 }
 
+export function formatDownloadRate(bytesPerSec: number | undefined): string {
+  if (typeof bytesPerSec !== 'number' || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
+    return '0 KB/s'
+  }
+  if (bytesPerSec >= 1024 * 1024) {
+    return `${(bytesPerSec / (1024 * 1024)).toFixed(1)} MB/s`
+  }
+  if (bytesPerSec >= 1024) {
+    const kb = bytesPerSec / 1024
+    const text = kb >= 10 ? String(Math.round(kb)) : kb.toFixed(1).replace(/\.0$/, '')
+    return `${text} KB/s`
+  }
+  return '1 KB/s'
+}
+
+export function maskIpAddress(ip: string): string {
+  const trimmed = ip.trim()
+  if (!trimmed) {
+    return ''
+  }
+  const v4 = trimmed.split('.')
+  if (v4.length === 4) {
+    return `${v4[0]}.${v4[1]}.•••.•••`
+  }
+  if (trimmed.includes(':')) {
+    const parts = trimmed.split(':')
+    return `${parts.slice(0, 2).join(':')}:••••:••••`
+  }
+  return '•••.•••.•••.•••'
+}
+
 export function formatConnectionMoment(
   lastSeenAt: number | undefined,
   now: number = Date.now()

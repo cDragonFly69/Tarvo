@@ -1,3 +1,4 @@
+import { Globe, Shield } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type {
   NetworkEgressStatus,
@@ -6,7 +7,14 @@ import type {
 import type { ShieldVmMemoryReclaim } from '../../../../../../shared/security/shield-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { egressStatusOf, stableDuration, type StableDuration } from './network-monitor-presentation'
+import { formatDownloadRate, maskIpAddress } from './network-monitor-format'
+import {
+  egressStatusOf,
+  stableDuration,
+  summaryResponseLatencyMs,
+  type StableDuration
+} from './network-monitor-presentation'
+import { NetworkEgressSeenCard } from './NetworkEgressSeenCard'
 
 const SIGNAL_HEIGHTS = [4, 7, 10, 14] as const
 
@@ -31,10 +39,50 @@ function memoryNeedsNotice(reclaim: ShieldVmMemoryReclaim | undefined): boolean 
   return reclaim.state !== 'idle' || Boolean(reclaim.reason)
 }
 
+function ProxyClientGlyph({
+  clientName,
+  status
+}: {
+  clientName: string
+  status: NetworkEgressStatus
+}): React.JSX.Element {
+  const lower = clientName.trim().toLowerCase()
+  if (lower.includes('flclash')) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path
+          d="M12.4 2.5C8.5 5.4 6 9.3 6 13.4c0 3.7 2.7 6.6 6.2 6.6 3.5 0 6.1-2.7 6.1-6.3 0-2.6-1.3-5.1-3.3-7.1-.2 1.7-1.1 3-2.3 3.7.4-2.8-.1-5.6-.3-7.8Z"
+          fill="#2563eb"
+        />
+        <path
+          d="M12.2 10.6c-1.5 1.3-2.4 2.8-2.4 4.5 0 1.6 1.1 2.9 2.5 2.9 1.5 0 2.6-1.2 2.6-2.8 0-1.6-1-3.2-2.7-4.6Z"
+          fill="#60a5fa"
+        />
+      </svg>
+    )
+  }
+  if (lower.includes('clash') || lower.includes('mihomo')) {
+    return <Shield size={17} className="text-sky-600 dark:text-sky-400" aria-hidden />
+  }
+  const isProxy =
+    status !== 'direct' && status !== 'offline' && lower !== '系统直连' && lower.length > 0
+  return (
+    <Globe
+      size={17}
+      className={isProxy ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}
+      aria-hidden
+    />
+  )
+}
+
 function SignalBars({ status }: { status: NetworkEgressStatus }): React.JSX.Element {
   const color = STATUS_BAR[status]
   return (
-    <span className="flex h-4 w-4 shrink-0 items-end justify-between" aria-hidden>
+    <span
+      className="flex h-4 w-4 shrink-0 items-end justify-between"
+      data-network-signal-bars=""
+      aria-hidden
+    >
       {SIGNAL_HEIGHTS.map((height) => (
         <span key={height} className={cn('w-[3px] rounded-[1px]', color)} style={{ height }} />
       ))}
@@ -113,9 +161,11 @@ export function NetworkEgressCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [ipMasked, setIpMasked] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const { egress } = snapshot
   const status = egressStatusOf(egress)
+
   const title =
     status === 'region-changed'
       ? t('components.rightSidebar.network.statusRegionChanged', 'Region changed')
@@ -124,13 +174,13 @@ export function NetworkEgressCard({
         : status === 'direct'
           ? t('components.rightSidebar.network.statusDirect', 'Direct')
           : t('components.rightSidebar.network.statusOffline', 'Not connected')
-  const seen = egress
-    ? t('components.rightSidebar.network.gradeLine', '{{country}}, grade {{grade}}', {
-        country: egress.countryName,
-        grade: egress.grade
-      })
-    : t('components.rightSidebar.network.pendingCheck', 'Waiting for a check')
+
+  const displayedIp = egress?.ip ? (ipMasked ? maskIpAddress(egress.ip) : egress.ip) : ''
+  const responseMs = summaryResponseLatencyMs(snapshot)
+  const downloadRate = formatDownloadRate(snapshot.downloadBytesPerSec)
+  const effectiveNow = Math.max(now, snapshot.updatedAt || 0, egress?.ipStableSince || 0)
   const showMemory = settingsOpen || memoryNeedsNotice(memoryReclaimState)
+
   const isolationLabel = t(
     'components.rightSidebar.network.isolationFull',
     'Full isolation (separate virtual environment)'
@@ -153,8 +203,8 @@ export function NetworkEgressCard({
   }, [])
 
   return (
-    <header className="flex shrink-0 flex-col gap-3 px-3 pt-3 pb-2" data-network-egress-card="">
-      <div className="flex items-start justify-between gap-2">
+    <header className="flex shrink-0 flex-col gap-2.5 px-3 pt-2.5 pb-2" data-network-egress-card="">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onRefresh}
@@ -162,47 +212,89 @@ export function NetworkEgressCard({
           aria-busy={refreshing}
           data-network-egress-status={status}
           title={t('components.rightSidebar.network.refreshEgress', 'Refresh exit check')}
-          className="flex min-w-0 items-start gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+          className="flex min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
         >
-          <SignalBars status={status} />
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 dark:bg-muted/40"
+            data-network-proxy-icon=""
+            title={snapshot.proxyClientName}
+          >
+            <ProxyClientGlyph clientName={snapshot.proxyClientName} status={status} />
+          </span>
           <span className="min-w-0">
-            <span className={cn('block text-sm font-semibold leading-5', STATUS_TITLE[status])}>
+            <span className={cn('block text-[13px] font-semibold leading-4', STATUS_TITLE[status])}>
               {title}
             </span>
             <span
-              className="block truncate font-mono text-[11px] leading-4 text-muted-foreground"
+              className="mt-0.5 block truncate font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"
               data-network-egress-line=""
             >
-              {egress?.ip ?? ''}
+              {displayedIp || snapshot.proxyClientName}
             </span>
           </span>
         </button>
-        <button
-          type="button"
-          aria-expanded={settingsOpen}
-          data-network-settings-toggle=""
-          onClick={() => setSettingsOpen((open) => !open)}
-          className="shrink-0 rounded-md border border-border px-2 py-0.5 text-[11px] text-foreground/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {t('components.rightSidebar.network.settings', 'Settings')}
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <div className="text-[11px] leading-4 text-muted-foreground">
-            {t('components.rightSidebar.network.seenBySites', 'Sites see')}
-          </div>
-          <div className="truncate text-xs font-semibold leading-5 text-foreground">{seen}</div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={settingsOpen}
+            data-network-settings-toggle=""
+            onClick={() => setSettingsOpen((open) => !open)}
+            className="shrink-0 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t('components.rightSidebar.network.settings', 'Settings')}
+          </button>
+          <SignalBars status={status} />
         </div>
-        <div className="min-w-0">
-          <div className="text-[11px] leading-4 text-muted-foreground">
+      </div>
+
+      <div
+        className="grid grid-cols-3 divide-x divide-border/70 border-y border-border/70 py-1.5"
+        data-network-metrics-strip=""
+      >
+        <div className="min-w-0 pr-2">
+          <div className="truncate text-[10px] leading-4 text-muted-foreground">
+            {t('components.rightSidebar.network.metricResponse', 'Response')}
+          </div>
+          <div
+            className="truncate font-mono text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            data-network-metric-response=""
+          >
+            {typeof responseMs === 'number' ? `${responseMs} ms` : '--'}
+          </div>
+        </div>
+        <div className="min-w-0 px-2">
+          <div className="truncate text-[10px] leading-4 text-muted-foreground">
+            {t('components.rightSidebar.network.metricDownload', 'Download')}
+          </div>
+          <div
+            className="truncate font-mono text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            data-network-metric-download=""
+          >
+            {downloadRate}
+          </div>
+        </div>
+        <div className="min-w-0 pl-2">
+          <div className="truncate text-[10px] leading-4 text-muted-foreground">
             {t('components.rightSidebar.network.ipUnchanged', 'IP unchanged')}
           </div>
-          <div className="truncate text-xs font-semibold leading-5 text-foreground tabular-nums">
-            <DurationText duration={stableDuration(egress?.ipStableSince, now)} t={t} />
+          <div
+            className="truncate text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            data-network-metric-stable=""
+          >
+            <DurationText duration={stableDuration(egress?.ipStableSince, effectiveNow)} t={t} />
           </div>
         </div>
       </div>
+
+      <NetworkEgressSeenCard
+        snapshot={snapshot}
+        refreshing={refreshing}
+        ipMasked={ipMasked}
+        onToggleMask={() => setIpMasked((masked) => !masked)}
+        onRefresh={onRefresh}
+      />
+
       {settingsOpen && (
         <div
           className="flex flex-col gap-2 border-t border-border pt-2"

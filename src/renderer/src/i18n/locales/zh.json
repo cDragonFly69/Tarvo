@@ -21334,7 +21334,21 @@
         "isolationFull": "完全隔离（独立虚拟环境）",
         "isolationSaving": "正在保存…",
         "isolationOnHint": "已开启，当前及后续对话均在独立隔离环境中运行",
-        "isolationOffHint": "开启后对话会走单独的隔离环境"
+        "isolationOffHint": "开启后对话会走单独的隔离环境",
+        "metricResponse": "响应",
+        "metricDownload": "下载",
+        "copyIp": "复制 IP",
+        "ipCopied": "已复制 IP",
+        "hideIp": "隐藏 IP",
+        "showIp": "显示 IP",
+        "networkDetails": "网络详情",
+        "detailProxyClient": "代理工具",
+        "detailGrade": "线路评分",
+        "detailRegion": "出口地区",
+        "detailOrg": "服务商",
+        "colService": "服务",
+        "colLive": "实时",
+        "colResponse": "响应"
       }
     },
     "native-chat": {

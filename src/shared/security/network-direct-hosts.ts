@@ -1,5 +1,6 @@
 const NATURALLY_DIRECT_SUFFIXES = [
   'npmmirror.com',
+  'cnpmjs.org',
   'npm.taobao.org',
   'mirrors.aliyun.com',
   'mirrors.cloud.tencent.com',

@@ -44,11 +44,17 @@ export function setNetworkMonitorListeners(listeners: {
   liveListener = listeners.onLive
 }
 
-export function getOrCreateNetworkMonitorService(): NetworkMonitorService {
+export function getOrCreateNetworkMonitorService(options?: {
+  stabilityStoragePath?: string
+}): NetworkMonitorService {
   if (monitor) {
     return monitor
   }
-  const service = new NetworkMonitorService()
+  const service = new NetworkMonitorService(
+    options?.stabilityStoragePath
+      ? { stabilityStoragePath: options.stabilityStoragePath }
+      : undefined
+  )
   monitor = service
   service.subscribe((snapshot) => snapshotListener(snapshot))
   service.subscribeLive((event) => liveListener({ event }))
@@ -75,13 +81,19 @@ export function recordManagedNetworkMonitorTraffic(traffic: ManagedConnectionTra
     service.recordTraffic({
       ...base,
       bytes,
+      bytesReceived: traffic.bytesReceived,
       ...(sourceLabel ? { sourceLabel } : {}),
       ...(typeof traffic.latencyMs === 'number' ? { latencyMs: traffic.latencyMs } : {})
     })
     return
   }
-  if (bytes > 0) {
-    service.recordLiveTrafficBytes({ ...base, bytes })
+  if (bytes > 0 || typeof traffic.latencyMs === 'number') {
+    service.recordLiveTrafficBytes({
+      ...base,
+      bytes,
+      bytesReceived: traffic.bytesReceived,
+      ...(typeof traffic.latencyMs === 'number' ? { latencyMs: traffic.latencyMs } : {})
+    })
   }
 }
 

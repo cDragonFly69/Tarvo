@@ -23,6 +23,18 @@ export type NetworkEgress = {
   countryCode: string
   ipTypeLabel: string
   grade: NetworkEgressGrade
+  /** City name reported by exit geolocation, e.g. "Los Angeles". */
+  city?: string
+  /** Region/state name reported by exit geolocation, e.g. "California". */
+  region?: string
+  /** Organization / ASN owner reported by exit geolocation. */
+  org?: string
+  /** ISP name reported by exit geolocation. */
+  isp?: string
+  /** Autonomous System number/label, e.g. "AS29119". */
+  asn?: string
+  /** Round-trip latency in ms measured by the exit probe. */
+  probeLatencyMs?: number
   /** How the current exit compares with the last stable region. */
   status?: NetworkEgressStatus
   /** Epoch ms when the current exit IP was first observed. */
@@ -61,6 +73,8 @@ export type NetworkRecentConnection = {
   activityBuckets?: readonly number[]
   /** Domestic mirrors and other hosts that are expected to skip the proxy. */
   isNaturallyDirect?: boolean
+  /** Original subdomains merged into this root domain row, when grouped. */
+  subdomains?: string[]
 }
 
 export type NetworkMonitorSnapshot = {
@@ -69,6 +83,10 @@ export type NetworkMonitorSnapshot = {
   totals: { blocked: number; direct: number }
   agents: NetworkAgentMetrics[]
   recentConnections: NetworkRecentConnection[]
+  /** Real-time aggregate download throughput in bytes/sec over the recent sliding window. */
+  downloadBytesPerSec?: number
+  /** Latest real end-to-end exit probe latency in ms. */
+  probeLatencyMs?: number | null
   updatedAt: number
 }
 
@@ -77,12 +95,14 @@ export type NetworkTrafficEvent = {
   domain: string
   routeType: NetworkConnectionStatus
   bytes?: number
+  /** Received (download) bytes for throughput accounting; falls back to `bytes` when omitted. */
+  bytesReceived?: number
   countryCode?: string
   at?: number
   incrementConnection?: boolean
   /** Observed process or tool name, such as `gh` or `npm`. */
   sourceLabel?: string
-  /** Measured connect or response latency for this observation. */
+  /** Measured end-to-end response latency for this observation. */
   latencyMs?: number | null
 }
 
