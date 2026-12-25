@@ -1,11 +1,17 @@
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { findBundleIcnsPath } from '../mac-app-icon-extract'
 import {
   extractAppNameFromBundlePath,
   extractMacAppBundlePath,
+  MAX_PNG_DATA_URL_LENGTH,
   NetworkProxyAppDetector,
   parseLoopbackProxyPort,
   parseLsofListenEntries,
   parsePsParentEntry,
+  SAFE_PNG_DATA_URL_PREFIX,
   sanitizeProxyAppIconDataUrl
 } from '../network-proxy-app-detector'
 
@@ -28,9 +34,15 @@ describe('network-proxy-app-detector helpers', () => {
     expect(parseLoopbackProxyPort(null)).toBeNull()
   })
 
-  it('sanitizes icon data URLs strictly to data:image/png;base64,', () => {
+  it('sanitizes icon data URLs strictly to bounded base64 data:image/png;base64,', () => {
     expect(sanitizeProxyAppIconDataUrl(VALID_PNG_DATA_URL)).toBe(VALID_PNG_DATA_URL)
     expect(sanitizeProxyAppIconDataUrl('data:image/png;base64,')).toBeUndefined()
+    expect(sanitizeProxyAppIconDataUrl('data:image/png;base64,not valid!base64')).toBeUndefined()
+    expect(
+      sanitizeProxyAppIconDataUrl(
+        `${SAFE_PNG_DATA_URL_PREFIX}${'A'.repeat(MAX_PNG_DATA_URL_LENGTH)}`
+      )
+    ).toBeUndefined()
     expect(sanitizeProxyAppIconDataUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBeUndefined()
     expect(sanitizeProxyAppIconDataUrl('javascript:alert(1)')).toBeUndefined()
     expect(sanitizeProxyAppIconDataUrl('https://example.com/icon.png')).toBeUndefined()
@@ -160,7 +172,7 @@ describe('NetworkProxyAppDetector', () => {
     expect(await linuxDetector.detect('http://127.0.0.1:7890')).toEqual({})
   })
 
-  it('skips self-app bundles (Tavro/Electron) when resolving proxy app', async () => {
+  it('skips self-app bundles and helper processes (Tavro/Electron) without leaking fallback hints', async () => {
     const detector = new NetworkProxyAppDetector({
       platform: 'darwin',
       runLsof: async () => 'p9001\ncElectron\nn127.0.0.1:65224\n',
@@ -169,7 +181,16 @@ describe('NetworkProxyAppDetector', () => {
     })
 
     const result = await detector.detect('http://127.0.0.1:65224')
-    expect(result.proxyAppIconDataUrl).toBeUndefined()
+    expect(result).toEqual({})
+
+    const helperDetector = new NetworkProxyAppDetector({
+      platform: 'darwin',
+      runLsof: async () => 'p9002\ncElectron Helper\nn127.0.0.1:65225\n',
+      runPs: async () => '1 /tmp/bin/Tavro Helper\n',
+      getFileIconDataUrl: async () => VALID_PNG_DATA_URL
+    })
+
+    expect(await helperDetector.detect('http://127.0.0.1:65225')).toEqual({})
   })
 
   it('caches results within TTL and re-probes on forceRefresh or proxy URL change', async () => {
@@ -198,5 +219,30 @@ describe('NetworkProxyAppDetector', () => {
     clock += 31_000
     await detector.detect('http://127.0.0.1:7897')
     expect(runLsof).toHaveBeenCalledTimes(4)
+  })
+})
+
+describe('findBundleIcnsPath containment', () => {
+  it('blocks ../ path traversal from Info.plist CFBundleIconFile', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'tavro-icns-test-'))
+    try {
+      const appBundle = path.join(root, 'FakeProxy.app')
+      const contentsDir = path.join(appBundle, 'Contents')
+      const resourcesDir = path.join(contentsDir, 'Resources')
+      await mkdir(resourcesDir, { recursive: true })
+      await writeFile(path.join(root, 'outside.icns'), 'fake-icns-outside')
+      await writeFile(
+        path.join(contentsDir, 'Info.plist'),
+        '<plist><dict><key>CFBundleIconFile</key><string>../../../outside.icns</string></dict></plist>'
+      )
+
+      expect(await findBundleIcnsPath(appBundle)).toBeNull()
+
+      const safeIcns = path.join(resourcesDir, 'AppIcon.icns')
+      await writeFile(safeIcns, 'fake-icns-inside')
+      expect(await findBundleIcnsPath(appBundle)).toBe(safeIcns)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 })

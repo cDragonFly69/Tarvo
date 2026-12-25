@@ -93,5 +93,43 @@ describe('NetworkEgressCard proxy app icon', () => {
     expect(container.querySelector('[data-network-proxy-icon]')?.getAttribute('title')).toBe(
       'Current proxy app: FlClash'
     )
+
+    rerender(
+      <NetworkEgressCard
+        snapshot={makeSnapshot({
+          proxyClientName: '系统代理',
+          proxyAppName: undefined,
+          proxyAppIconDataUrl: `data:image/png;base64,${'A'.repeat(200_000)}`
+        })}
+        refreshing={false}
+        isolationEnabled={false}
+        onRefresh={vi.fn()}
+        onToggleIsolation={vi.fn()}
+      />
+    )
+
+    expect(container.querySelector('[data-network-proxy-app-img]')).toBeNull()
+    expect(container.querySelector('[data-network-proxy-icon]')?.getAttribute('title')).toBe(
+      'Current proxy app'
+    )
+
+    rerender(
+      <NetworkEgressCard
+        snapshot={makeSnapshot({
+          proxyClientName: '本机代理',
+          proxyAppName: undefined,
+          proxyAppIconDataUrl: 'data:image/png;base64,invalid base64!'
+        })}
+        refreshing={false}
+        isolationEnabled={false}
+        onRefresh={vi.fn()}
+        onToggleIsolation={vi.fn()}
+      />
+    )
+
+    expect(container.querySelector('[data-network-proxy-app-img]')).toBeNull()
+    expect(container.querySelector('[data-network-proxy-icon]')?.getAttribute('title')).toBe(
+      'Current proxy app'
+    )
   })
 })

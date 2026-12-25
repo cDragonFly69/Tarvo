@@ -34,19 +34,21 @@ const STATUS_TITLE: Record<NetworkEgressStatus, string> = {
 }
 
 function memoryNeedsNotice(reclaim: ShieldVmMemoryReclaim | undefined): boolean {
-  if (!reclaim) {
-    return false
-  }
-  return reclaim.state !== 'idle' || Boolean(reclaim.reason)
+  return Boolean(reclaim && (reclaim.state !== 'idle' || reclaim.reason))
 }
 
 const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
+const MAX_PNG_DATA_URL_LENGTH = 200_000
+const STRICT_BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
+const GENERIC_PROXY_CLIENT_NAMES = new Set(['系统直连', '系统代理', '本机代理'])
 
 function isSafeProxyAppIconDataUrl(value: string | undefined): value is string {
   return (
     typeof value === 'string' &&
     value.startsWith(SAFE_PNG_DATA_URL_PREFIX) &&
-    value.length > SAFE_PNG_DATA_URL_PREFIX.length
+    value.length > SAFE_PNG_DATA_URL_PREFIX.length &&
+    value.length <= MAX_PNG_DATA_URL_LENGTH &&
+    STRICT_BASE64_PATTERN.test(value.slice(SAFE_PNG_DATA_URL_PREFIX.length))
   )
 }
 
@@ -204,10 +206,11 @@ export function NetworkEgressCard({
   const effectiveNow = Math.max(now, snapshot.updatedAt || 0, egress?.ipStableSince || 0)
   const showMemory = settingsOpen || memoryNeedsNotice(memoryReclaimState)
   const hasRealProxyAppIcon = isSafeProxyAppIconDataUrl(snapshot.proxyAppIconDataUrl)
+  const fallbackProxyClientName = snapshot.proxyClientName?.trim() ?? ''
   const proxyAppDisplayName =
     snapshot.proxyAppName?.trim() ||
-    (snapshot.proxyClientName && snapshot.proxyClientName !== '系统直连'
-      ? snapshot.proxyClientName.trim()
+    (fallbackProxyClientName && !GENERIC_PROXY_CLIENT_NAMES.has(fallbackProxyClientName)
+      ? fallbackProxyClientName
       : '')
   const proxyIconTitle = proxyAppDisplayName
     ? t('components.rightSidebar.network.proxyAppTitle', 'Current proxy app: {{name}}', {

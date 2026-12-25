@@ -7,14 +7,21 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
+const MAX_PNG_DATA_URL_LENGTH = 200_000
+const STRICT_BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
 const SIPS_TIMEOUT_MS = 1_500
 
 function sanitizePngDataUrl(value: unknown): string | undefined {
   const trimmed = typeof value === 'string' ? value.trim() : ''
-  return trimmed.startsWith(SAFE_PNG_DATA_URL_PREFIX) &&
-    trimmed.length > SAFE_PNG_DATA_URL_PREFIX.length
-    ? trimmed
-    : undefined
+  if (
+    !trimmed.startsWith(SAFE_PNG_DATA_URL_PREFIX) ||
+    trimmed.length <= SAFE_PNG_DATA_URL_PREFIX.length ||
+    trimmed.length > MAX_PNG_DATA_URL_LENGTH
+  ) {
+    return undefined
+  }
+  const payload = trimmed.slice(SAFE_PNG_DATA_URL_PREFIX.length)
+  return STRICT_BASE64_PATTERN.test(payload) ? trimmed : undefined
 }
 
 async function exists(filePath: string): Promise<boolean> {
@@ -47,8 +54,10 @@ async function readPlistIconFileName(appBundlePath: string): Promise<string | un
   return undefined
 }
 
-async function findBundleIcnsPath(appBundlePath: string): Promise<string | null> {
+export async function findBundleIcnsPath(appBundlePath: string): Promise<string | null> {
   const resourcesDir = path.posix.join(appBundlePath, 'Contents', 'Resources')
+  const resolvedResourcesDir = path.posix.resolve(resourcesDir)
+  const resolvedPrefix = `${resolvedResourcesDir}/`
   const iconName = await readPlistIconFileName(appBundlePath)
   const candidates: string[] = []
   if (iconName) {
@@ -58,15 +67,22 @@ async function findBundleIcnsPath(appBundlePath: string): Promise<string | null>
   candidates.push('AppIcon.icns', 'icon.icns', `${appBase}.icns`)
 
   for (const name of candidates) {
-    const full = path.posix.join(resourcesDir, name)
+    const full = path.posix.resolve(resolvedResourcesDir, name)
+    if (!full.startsWith(resolvedPrefix)) {
+      continue
+    }
     if (await exists(full)) {
       return full
     }
   }
 
-  const files = await readdir(resourcesDir).catch(() => [])
+  const files = await readdir(resolvedResourcesDir).catch(() => [])
   const firstIcns = files.find((file) => file.toLowerCase().endsWith('.icns'))
-  return firstIcns ? path.posix.join(resourcesDir, firstIcns) : null
+  if (!firstIcns) {
+    return null
+  }
+  const fallbackFull = path.posix.resolve(resolvedResourcesDir, firstIcns)
+  return fallbackFull.startsWith(resolvedPrefix) ? fallbackFull : null
 }
 
 async function convertIcnsToPngDataUrl(icnsPath: string): Promise<string | undefined> {

@@ -8,6 +8,8 @@ import { extractMacAppIconDataUrl } from './mac-app-icon-extract'
 const execFileAsync = promisify(execFile)
 
 export const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
+export const MAX_PNG_DATA_URL_LENGTH = 200_000
+const STRICT_BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
 const DEFAULT_CACHE_TTL_MS = 30_000
 const DEFAULT_COMMAND_TIMEOUT_MS = 1_500
 const MAX_PARENT_CHAIN_DEPTH = 6
@@ -63,10 +65,15 @@ export type ProxyAppDetectorDeps = {
 
 export function sanitizeProxyAppIconDataUrl(value: unknown): string | undefined {
   const trimmed = typeof value === 'string' ? value.trim() : ''
-  return trimmed.startsWith(SAFE_PNG_DATA_URL_PREFIX) &&
-    trimmed.length > SAFE_PNG_DATA_URL_PREFIX.length
-    ? trimmed
-    : undefined
+  if (
+    !trimmed.startsWith(SAFE_PNG_DATA_URL_PREFIX) ||
+    trimmed.length <= SAFE_PNG_DATA_URL_PREFIX.length ||
+    trimmed.length > MAX_PNG_DATA_URL_LENGTH
+  ) {
+    return undefined
+  }
+  const payload = trimmed.slice(SAFE_PNG_DATA_URL_PREFIX.length)
+  return STRICT_BASE64_PATTERN.test(payload) ? trimmed : undefined
 }
 
 export function parseLoopbackProxyPort(proxyUrl: string | null | undefined): number | null {
@@ -99,11 +106,15 @@ export function extractMacAppBundlePath(executablePath: string): string | null {
   return trimmed.startsWith('/') ? (/^(\/.+?\.app)(?:\/|$)/i.exec(trimmed)?.[1] ?? null) : null
 }
 
-const SELF_APP_BUNDLE_NAMES = new Set(['tavro', 'electron'])
+const SELF_APP_NAME_PATTERN = /^(?:tavro|electron)(?:[\s._-]*helper(?:\s*\([^)]*\))?)?$/i
+
+function isSelfProxyAppName(name: string | undefined): boolean {
+  const trimmed = name?.trim()
+  return Boolean(trimmed && SELF_APP_NAME_PATTERN.test(trimmed))
+}
 
 function isSelfProxyAppBundle(bundlePath: string): boolean {
-  const name = extractAppNameFromBundlePath(bundlePath)?.toLowerCase()
-  return Boolean(name && SELF_APP_BUNDLE_NAMES.has(name))
+  return isSelfProxyAppName(extractAppNameFromBundlePath(bundlePath))
 }
 
 export function extractAppNameFromBundlePath(bundlePath: string): string | undefined {
@@ -217,13 +228,21 @@ export class NetworkProxyAppDetector {
 
     const fallbackHints: string[] = []
     for (const entry of entries) {
+      const entryHints: string[] = []
       if (entry.command) {
-        fallbackHints.push(entry.command)
+        entryHints.push(entry.command)
       }
-      const bundlePath = await this.findBundlePathInProcessChain(entry.pid, fallbackHints)
-      if (bundlePath && !isSelfProxyAppBundle(bundlePath)) {
+      const bundlePath = await this.findBundlePathInProcessChain(entry.pid, entryHints)
+      if (bundlePath) {
+        if (isSelfProxyAppBundle(bundlePath)) {
+          continue
+        }
         return this.buildDetectedInfo(bundlePath, entry.command)
       }
+      if (entryHints.some((hint) => isSelfProxyAppName(hint))) {
+        continue
+      }
+      fallbackHints.push(...entryHints)
     }
 
     const fallbackBundle = await this.findFallbackAppBundle(fallbackHints)
