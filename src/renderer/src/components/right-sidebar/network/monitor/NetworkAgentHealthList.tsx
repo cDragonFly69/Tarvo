@@ -45,7 +45,13 @@ export function NetworkAgentHealthList({
               <span className="truncate text-xs font-semibold leading-4 text-foreground">
                 {label}
               </span>
-              <span className="truncate text-[11px] leading-4 text-muted-foreground tabular-nums">
+              <span
+                className={
+                  routeMode === 'self-ip'
+                    ? 'truncate text-[11px] leading-4 text-amber-600 tabular-nums dark:text-amber-400'
+                    : 'truncate text-[11px] leading-4 text-muted-foreground tabular-nums'
+                }
+              >
                 {subtitle}
               </span>
             </span>

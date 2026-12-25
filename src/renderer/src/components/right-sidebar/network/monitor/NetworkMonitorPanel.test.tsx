@@ -163,7 +163,10 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.getByText('美国, grade B')).toBeTruthy()
     expect(screen.getByText('34.5 MB')).toBeTruthy()
     expect(screen.getAllByText('Not online yet').length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText('Your own IP')).toBeTruthy()
+    const ownIp = screen.getByText('Your own IP')
+    expect(ownIp.className).toContain('text-amber-600')
+    expect(ownIp.className).toContain('dark:text-amber-400')
+    expect(document.querySelector('[data-network-agent="tavro"] span.bg-neutral-900')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
     expect(document.querySelector('[data-network-settings-panel]')).toBeNull()
     expect(screen.getByTitle('api.anthropic.com · 经代理转发（安全）')).toBeTruthy()
@@ -225,7 +228,9 @@ describe('NetworkMonitorPanel', () => {
       render(<NetworkMonitorPanel api={api} visible />)
       await screen.findByText('91.245.92.38')
       fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-      const toggle = screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' })
+      const toggle = screen.getByRole('switch', {
+        name: 'Full isolation (separate virtual environment)'
+      })
       expect((toggle as HTMLInputElement).checked).toBe(false)
       fireEvent.click(toggle)
       await vi.waitFor(() =>
@@ -236,15 +241,24 @@ describe('NetworkMonitorPanel', () => {
       )
       await vi.waitFor(() =>
         expect(
-          screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }).hasAttribute('disabled')
+          screen
+            .getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+            .hasAttribute('disabled')
         ).toBe(false)
       )
       expect(
-        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-          .checked
+        (
+          screen.getByRole('switch', {
+            name: 'Full isolation (separate virtual environment)'
+          }) as HTMLInputElement
+        ).checked
       ).toBe(true)
-      expect(screen.getByText('已开启，当前及后续对话均在独立隔离环境中运行')).toBeTruthy()
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      expect(
+        screen.getByText('On. This chat and later ones run in a separate isolated environment.')
+      ).toBeTruthy()
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await vi.waitFor(() =>
         expect(updateShieldSettings).toHaveBeenLastCalledWith({
           enabled: false,
@@ -253,8 +267,11 @@ describe('NetworkMonitorPanel', () => {
       )
       await vi.waitFor(() =>
         expect(
-          (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-            .checked
+          (
+            screen.getByRole('switch', {
+              name: 'Full isolation (separate virtual environment)'
+            }) as HTMLInputElement
+          ).checked
         ).toBe(false)
       )
       expect(saved).toEqual({ enabled: false, isolationTier: 'off' })
@@ -288,11 +305,16 @@ describe('NetworkMonitorPanel', () => {
       render(<NetworkMonitorPanel api={api} visible />)
       await screen.findByText('91.245.92.38')
       fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await screen.findByRole('alert')
       expect(
-        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-          .checked
+        (
+          screen.getByRole('switch', {
+            name: 'Full isolation (separate virtual environment)'
+          }) as HTMLInputElement
+        ).checked
       ).toBe(false)
     } finally {
       delete (window as { api?: unknown }).api
@@ -328,7 +350,9 @@ describe('NetworkMonitorPanel', () => {
       await screen.findByText('91.245.92.38')
       fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
       const toggle = (): HTMLInputElement =>
-        screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement
+        screen.getByRole('switch', {
+          name: 'Full isolation (separate virtual environment)'
+        }) as HTMLInputElement
       fireEvent.click(toggle())
       await vi.waitFor(() =>
         expect(updateShieldSettings).toHaveBeenCalledWith({
@@ -624,7 +648,9 @@ describe('NetworkMonitorPanel', () => {
       render(<NetworkMonitorPanel api={api} visible />)
       await screen.findByText('91.245.92.38')
       fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await screen.findByTestId('network-vm-progress')
       expect(screen.getByTestId('network-vm-setup-btn').hasAttribute('disabled')).toBe(true)
       expect(setupShieldVmIsolation).toHaveBeenCalledTimes(1)

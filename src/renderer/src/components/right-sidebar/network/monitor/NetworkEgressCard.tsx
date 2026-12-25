@@ -131,6 +131,21 @@ export function NetworkEgressCard({
       })
     : t('components.rightSidebar.network.pendingCheck', 'Waiting for a check')
   const showMemory = settingsOpen || memoryNeedsNotice(memoryReclaimState)
+  const isolationLabel = t(
+    'components.rightSidebar.network.isolationFull',
+    'Full isolation (separate virtual environment)'
+  )
+  const isolationHint = isolationBusy
+    ? t('components.rightSidebar.network.isolationSaving', 'Saving…')
+    : isolationEnabled
+      ? t(
+          'components.rightSidebar.network.isolationOnHint',
+          'On. This chat and later ones run in a separate isolated environment.'
+        )
+      : t(
+          'components.rightSidebar.network.isolationOffHint',
+          'When on, chats run in a separate isolated environment.'
+        )
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000)
@@ -201,19 +216,15 @@ export function NetworkEgressCard({
             data-network-isolation-row=""
           >
             <span className="flex min-w-0 flex-col">
-              <span>完全隔离（独立虚拟环境）</span>
+              <span>{isolationLabel}</span>
               <span className="text-[11px] text-muted-foreground" data-network-isolation-hint="">
-                {isolationBusy
-                  ? '正在保存…'
-                  : isolationEnabled
-                    ? '已开启，当前及后续对话均在独立隔离环境中运行'
-                    : '开启后对话会走单独的隔离环境'}
+                {isolationHint}
               </span>
             </span>
             <input
               type="checkbox"
               role="switch"
-              aria-label="完全隔离（独立虚拟环境）"
+              aria-label={isolationLabel}
               className="size-4 shrink-0 accent-primary"
               disabled={isolationBusy}
               checked={isolationEnabled}

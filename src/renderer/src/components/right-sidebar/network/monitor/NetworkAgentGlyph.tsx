@@ -24,8 +24,15 @@ export function NetworkAgentGlyph({
   size?: number
 }): React.JSX.Element {
   if (agent === 'tavro') {
+    // White mark needs a dark plate. Badges stay inside the 10px slot; the health row uses size-5.
+    const plateClass =
+      size >= 16
+        ? 'inline-flex size-5 items-center justify-center rounded-[5px] bg-neutral-900 p-0.5 dark:bg-neutral-800'
+        : 'inline-flex size-2.5 items-center justify-center rounded-[3px] bg-neutral-900 p-px dark:bg-neutral-800'
     return (
-      <img src={logo} width={size} height={size} alt="" aria-hidden className="object-contain" />
+      <span className={plateClass}>
+        <img src={logo} alt="" aria-hidden className="size-full object-contain" />
+      </span>
     )
   }
   if (agent === 'deepseek') {

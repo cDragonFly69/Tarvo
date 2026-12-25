@@ -22368,7 +22368,11 @@
         "stableDays": "{{days}} d {{hours}} h",
         "refreshEgress": "Refresh exit check",
         "activity": "{{name}} activity",
-        "noConnections": "No connections yet"
+        "noConnections": "No connections yet",
+        "isolationFull": "Full isolation (separate virtual environment)",
+        "isolationSaving": "Saving…",
+        "isolationOnHint": "On. This chat and later ones run in a separate isolated environment.",
+        "isolationOffHint": "When on, chats run in a separate isolated environment."
       }
     },
     "onboarding": {

@@ -170,9 +170,13 @@ describe('NetworkMonitorPanel isolation setup hardening', () => {
     render(<NetworkMonitorPanel api={monitorApi()} visible />)
     await screen.findByText('91.245.92.38')
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-    fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+    )
     await waitFor(() => expect(probeShieldVmRuntime).toHaveBeenCalled())
-    const toggle = screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' })
+    const toggle = screen.getByRole('switch', {
+      name: 'Full isolation (separate virtual environment)'
+    })
     await waitFor(() => expect(toggle.hasAttribute('disabled')).toBe(false))
     fireEvent.click(toggle)
     releaseProbe(runtime(false))
