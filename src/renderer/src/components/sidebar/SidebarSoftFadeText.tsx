@@ -40,17 +40,34 @@ export function SidebarSoftFadeText({
         return
       }
 
+      let active = true
       measureOverflow(node)
-      const updateOverflow = () => measureOverflow(node)
+      const updateOverflow = () => {
+        if (active) {
+          measureOverflow(node)
+        }
+      }
+
+      const fontSet = typeof document !== 'undefined' ? document.fonts : undefined
+      if (fontSet && fontSet.status !== 'loaded') {
+        void fontSet.ready.then(updateOverflow)
+      }
+
       if (typeof ResizeObserver === 'undefined') {
         window.addEventListener('resize', updateOverflow)
-        removeResizeListenerRef.current = () => window.removeEventListener('resize', updateOverflow)
+        removeResizeListenerRef.current = () => {
+          active = false
+          window.removeEventListener('resize', updateOverflow)
+        }
         return
       }
 
       const observer = new ResizeObserver(updateOverflow)
       observer.observe(node)
       resizeObserverRef.current = observer
+      removeResizeListenerRef.current = () => {
+        active = false
+      }
     },
     [measureOverflow]
   )
@@ -64,7 +81,7 @@ export function SidebarSoftFadeText({
       ref={handleRef}
       data-sidebar-title-fade={overflowing ? 'true' : undefined}
       className={cn(
-        'overflow-hidden whitespace-nowrap',
+        'block min-w-0 overflow-hidden whitespace-nowrap',
         overflowing && 'sidebar-title-fade',
         className
       )}
