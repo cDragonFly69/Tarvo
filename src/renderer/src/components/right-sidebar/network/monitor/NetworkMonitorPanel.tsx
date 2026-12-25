@@ -248,7 +248,10 @@ export function NetworkMonitorPanel({
   }, [])
 
   // Derived here, not inside a store selector: filtering allocates a new array.
-  const panelAgents = useMemo(() => presentNetworkAgents(snapshot.agents), [snapshot.agents])
+  const panelAgents = useMemo(
+    () => presentNetworkAgents(snapshot.agents, snapshot.recentConnections),
+    [snapshot.agents, snapshot.recentConnections]
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-network-monitor-panel="">

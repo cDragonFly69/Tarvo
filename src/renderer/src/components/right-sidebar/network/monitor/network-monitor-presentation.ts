@@ -7,7 +7,12 @@ import type {
 } from '../../../../../../shared/security/network-monitor-types'
 import { isNaturallyDirectHost } from '../../../../../../shared/security/network-direct-hosts'
 import { IDLE_ACTIVITY_BUCKETS } from '../../../../../../shared/security/network-activity-buckets'
-import { NETWORK_AGENT_LABELS, NETWORK_PANEL_AGENTS } from './network-monitor-format'
+import {
+  agentShowsNetworkActivity,
+  NETWORK_AGENT_LABELS,
+  NETWORK_PANEL_AGENTS,
+  observedConnectionsByAgent
+} from './network-monitor-format'
 
 const FRIENDLY_HOSTS: Record<string, string> = {
   'github.com': 'GitHub',
@@ -87,12 +92,37 @@ function idleAgent(agent: NetworkMonitorAgentId): NetworkAgentMetrics {
   }
 }
 
-/** Fixed roster from the reference panel. Missing rows stay visible and idle. */
+/** Only panel agents that have produced real network connections, traffic, active buckets, or latency. */
 export function presentNetworkAgents(
-  agents: readonly NetworkAgentMetrics[]
+  agents: readonly NetworkAgentMetrics[],
+  connections: readonly NetworkRecentConnection[] = []
 ): NetworkAgentMetrics[] {
   const byId = new Map(agents.map((entry) => [entry.agent, entry]))
-  return NETWORK_PANEL_AGENTS.map((agent) => byId.get(agent) ?? idleAgent(agent))
+  const observed = observedConnectionsByAgent(connections)
+  const connected = new Set(connections.map((connection) => connection.agent))
+  const visible: NetworkAgentMetrics[] = []
+  for (const agent of NETWORK_PANEL_AGENTS) {
+    const entry = byId.get(agent)
+    const obs = observed.get(agent)
+    if (entry) {
+      if (agentShowsNetworkActivity(entry, obs) || connected.has(agent)) {
+        visible.push(entry)
+      }
+      continue
+    }
+    if (connected.has(agent)) {
+      const sample = connections.find((connection) => connection.agent === agent)
+      visible.push({
+        ...idleAgent(agent),
+        bytesTotal: obs?.bytes ?? 0,
+        latencyMs: sample?.latencyMs ?? null,
+        activityBuckets: sample?.activityBuckets ?? IDLE_ACTIVITY_BUCKETS,
+        routeMode:
+          agent === 'tavro' ? 'self-ip' : sample?.routeType === 'proxied' ? 'proxied' : 'direct'
+      })
+    }
+  }
+  return visible
 }
 
 export function agentRouteMode(entry: NetworkAgentMetrics): NetworkRouteMode {
@@ -102,10 +132,13 @@ export function agentRouteMode(entry: NetworkAgentMetrics): NetworkRouteMode {
   if (entry.agent === 'tavro') {
     return 'self-ip'
   }
-  return entry.bytesTotal > 0 ? 'direct' : 'idle'
+  if (entry.bytesTotal > 0 || entry.directCount > 0) {
+    return 'direct'
+  }
+  return 'idle'
 }
 
-export function agentSubtitleKind(entry: NetworkAgentMetrics): 'own-ip' | 'offline' | 'bytes' {
+export function agentSubtitleKind(entry: NetworkAgentMetrics): 'own-ip' | 'bytes' | 'none' {
   const route = agentRouteMode(entry)
   if (route === 'self-ip') {
     return 'own-ip'
@@ -113,7 +146,7 @@ export function agentSubtitleKind(entry: NetworkAgentMetrics): 'own-ip' | 'offli
   if (entry.bytesTotal > 0) {
     return 'bytes'
   }
-  return 'offline'
+  return 'none'
 }
 
 export function connectionNaturallyDirect(connection: NetworkRecentConnection): boolean {

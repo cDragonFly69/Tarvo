@@ -17,8 +17,11 @@ export function NetworkAgentHealthList({
   agents
 }: {
   agents: readonly NetworkAgentMetrics[]
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
+  if (agents.length === 0) {
+    return null
+  }
   return (
     <ul className="flex flex-col" data-network-agent-list="">
       {agents.map((entry) => {
@@ -29,7 +32,7 @@ export function NetworkAgentHealthList({
             ? t('components.rightSidebar.network.yourOwnIp', 'Your own IP')
             : subtitleKind === 'bytes'
               ? formatTrafficBytes(entry.bytesTotal)
-              : t('components.rightSidebar.network.notOnline', 'Not online yet')
+              : null
         const label = NETWORK_AGENT_LABELS[entry.agent]
         return (
           <li
@@ -45,15 +48,17 @@ export function NetworkAgentHealthList({
               <span className="truncate text-xs font-semibold leading-4 text-foreground">
                 {label}
               </span>
-              <span
-                className={
-                  routeMode === 'self-ip'
-                    ? 'truncate text-[11px] leading-4 text-amber-600 tabular-nums dark:text-amber-400'
-                    : 'truncate text-[11px] leading-4 text-muted-foreground tabular-nums'
-                }
-              >
-                {subtitle}
-              </span>
+              {subtitle && (
+                <span
+                  className={
+                    routeMode === 'self-ip'
+                      ? 'truncate text-[11px] leading-4 text-amber-600 tabular-nums dark:text-amber-400'
+                      : 'truncate text-[11px] leading-4 text-muted-foreground tabular-nums'
+                  }
+                >
+                  {subtitle}
+                </span>
+              )}
             </span>
             <NetworkActivitySparkline
               buckets={activityOf(entry.activityBuckets)}

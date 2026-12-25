@@ -74,12 +74,17 @@ const idleAgent = (
 })
 
 describe('agentShowsNetworkActivity', () => {
-  it('keeps an agent when any traffic, request, block, or direct count is present', () => {
+  it('keeps an agent when any traffic, request, block, direct count, active bucket, or latency is present', () => {
     const idle = idleAgent('grok')
     expect(agentShowsNetworkActivity(idle)).toBe(false)
+    expect(agentShowsNetworkActivity({ ...idle, activityBuckets: [0, 0, 0, 0] })).toBe(false)
+    expect(agentShowsNetworkActivity({ ...idle, latencyMs: null })).toBe(false)
+    expect(agentShowsNetworkActivity({ ...idle, latencyMs: 0 })).toBe(false)
     expect(agentShowsNetworkActivity({ ...idle, bytesTotal: 1 })).toBe(true)
     expect(agentShowsNetworkActivity({ ...idle, blockedCount: 1 })).toBe(true)
     expect(agentShowsNetworkActivity({ ...idle, directCount: 1 })).toBe(true)
+    expect(agentShowsNetworkActivity({ ...idle, activityBuckets: [0, 0.5, 0] })).toBe(true)
+    expect(agentShowsNetworkActivity({ ...idle, latencyMs: 18 })).toBe(true)
     expect(agentShowsNetworkActivity(idle, { requests: 2, bytes: 0 })).toBe(true)
     expect(agentShowsNetworkActivity(idle, { requests: 0, bytes: 32 })).toBe(true)
   })
@@ -125,8 +130,8 @@ describe('selectVisibleNetworkAgents', () => {
 })
 
 describe('formatTrafficBytes', () => {
-  it('formats byte sizes and empty state', () => {
-    expect(formatTrafficBytes(0)).toBe('还没有联网')
+  it('formats byte sizes without idle placeholder text', () => {
+    expect(formatTrafficBytes(0)).toBe('0 B')
     expect(formatTrafficBytes(185 * 1024)).toBe('185 KB')
     expect(formatTrafficBytes(34.5 * 1024 * 1024)).toBe('34.5 MB')
   })
@@ -149,11 +154,15 @@ describe('regionNameFromCode', () => {
 })
 
 describe('NetworkMonitorPanel', () => {
-  it('renders egress card, health bars and recent connections', async () => {
+  it('renders egress card, active agent rows and recent connections without idle placeholders', async () => {
+    const snapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [{ ...idleAgent('tavro'), latencyMs: 24, routeMode: 'self-ip' }, ...SNAPSHOT.agents]
+    }
     const unsubscribe = vi.fn()
     const api: NetworkMonitorApi = {
-      getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
-      refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
+      refreshNetworkEgress: vi.fn(async () => snapshot),
       setNetworkMonitorActive: vi.fn(),
       onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
     }
@@ -162,12 +171,20 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy()
     expect(screen.getByText('美国, grade B')).toBeTruthy()
     expect(screen.getByText('34.5 MB')).toBeTruthy()
-    expect(screen.getAllByText('Not online yet').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText('24 ms')).toBeTruthy()
+    expect(screen.queryByText('Not online yet')).toBeNull()
+    expect(screen.queryByText('Not connected yet')).toBeNull()
+    expect(screen.queryByText('还没有联网')).toBeNull()
     const ownIp = screen.getByText('Your own IP')
     expect(ownIp.className).toContain('text-amber-600')
     expect(ownIp.className).toContain('dark:text-amber-400')
     expect(document.querySelector('[data-network-agent="tavro"] span.bg-neutral-900')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="codex"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="antigravity"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="grok"]')).toBeNull()
+    expect(document.querySelector('[data-network-agent="deepseek"]')).toBeNull()
+    expect(document.querySelector('[data-network-agent="zcode"]')).toBeNull()
     expect(document.querySelector('[data-network-settings-panel]')).toBeNull()
     expect(screen.getByTitle('api.anthropic.com · 经代理转发（安全）')).toBeTruthy()
     expect(api.refreshNetworkEgress).toHaveBeenCalled()
@@ -551,12 +568,14 @@ describe('NetworkMonitorPanel', () => {
     void firstEvent
   })
 
-  it('keeps every agent row visible, including ones that have not been online', async () => {
+  it('hides idle agents and only shows agents with real traffic, connections, or active buckets', async () => {
     const snapshot: NetworkMonitorSnapshot = {
       ...SNAPSHOT,
       agents: [
         { ...idleAgent('claude'), bytesTotal: 34.5 * 1024 * 1024, healthSegments: 9 },
         idleAgent('grok'),
+        { ...idleAgent('deepseek'), activityBuckets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.4, 0.8] },
+        idleAgent('zcode'),
         idleAgent('cursor')
       ],
       recentConnections: []
@@ -572,15 +591,23 @@ describe('NetworkMonitorPanel', () => {
     const shown = Array.from(container.querySelectorAll('[data-network-agent]')).map((row) =>
       row.getAttribute('data-network-agent')
     )
-    expect(shown).toEqual(['tavro', 'claude', 'codex', 'grok', 'antigravity', 'deepseek', 'zcode'])
+    expect(shown).toEqual(['claude', 'deepseek'])
     expect(screen.queryByText('Cursor')).toBeNull()
+    expect(screen.queryByText('Grok')).toBeNull()
+    expect(screen.queryByText('ZCode')).toBeNull()
     expect(screen.getByText('DeepSeek Harness')).toBeTruthy()
-    expect(screen.getByText('ZCode')).toBeTruthy()
+    expect(screen.queryByText('还没有联网')).toBeNull()
+    expect(screen.queryByText('Not online yet')).toBeNull()
+    expect(screen.queryByText('Not connected yet')).toBeNull()
   })
 
-  it('shows byte traffic on a row after a snapshot update', async () => {
+  it('collapses the agent list while idle and reveals a row only after real traffic arrives', async () => {
     let listener: ((snap: NetworkMonitorSnapshot) => void) | undefined
-    const idleSnapshot: NetworkMonitorSnapshot = { ...SNAPSHOT, agents: [], recentConnections: [] }
+    const idleSnapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [idleAgent('tavro'), idleAgent('claude'), idleAgent('zcode')],
+      recentConnections: []
+    }
     const api: NetworkMonitorApi = {
       getNetworkMonitorSnapshot: vi.fn(async () => idleSnapshot),
       refreshNetworkEgress: vi.fn(async () => idleSnapshot),
@@ -591,16 +618,26 @@ describe('NetworkMonitorPanel', () => {
       })
     }
     render(<NetworkMonitorPanel api={api} visible />)
-    expect((await screen.findAllByText('Not online yet')).length).toBeGreaterThan(0)
+    await screen.findByText('91.245.92.38')
+    expect(document.querySelector('[data-network-agent-list]')).toBeNull()
+    expect(document.querySelectorAll('[data-network-agent]').length).toBe(0)
+    expect(screen.queryByText('还没有联网')).toBeNull()
+    expect(screen.queryByText('Not online yet')).toBeNull()
+    expect(screen.queryByText('Not connected yet')).toBeNull()
     act(() => {
       listener?.({
         ...idleSnapshot,
-        agents: [{ ...idleAgent('claude'), bytesTotal: 4096, routeMode: 'proxied' }]
+        agents: [
+          idleAgent('tavro'),
+          { ...idleAgent('claude'), bytesTotal: 4096, routeMode: 'proxied' },
+          idleAgent('zcode')
+        ]
       })
     })
     expect(await screen.findByText('4 KB')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
-    expect(document.querySelector('[data-network-agent="zcode"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="tavro"]')).toBeNull()
+    expect(document.querySelector('[data-network-agent="zcode"]')).toBeNull()
   })
 
   it('starts one-click setup from the network panel and keeps retry until isolation is ready', async () => {
