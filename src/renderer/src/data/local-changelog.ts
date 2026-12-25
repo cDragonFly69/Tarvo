@@ -25,6 +25,40 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.235-network-panel-muyu-refresh',
+    date: '2026-12-25',
+    version: '1.4.235',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板全面焕新升级：精简顶部结构，提供代理状态与 4 格信号柱、「响应 / 下载 / IP 保持不变」实时指标条及「网站看到的」完整出口卡片，列表补齐示波器折线波形并按主域名智能归并。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '右侧「网络」面板全新出口状态与实时指标区',
+            text: '去掉多余二级标题，顶部直接展示当前代理状态与 4 格信号柱，紧接「响应 / 下载 / IP 保持不变」三列实时指标条与「网站看到的」完整出口卡片——支持机房/住宅类型标签、大号出口 IP 一键复制与眼睛按钮隐私脱敏、国家城市与可展开的网络详情及运营商信息。'
+          },
+          {
+            lead: '连接列表补齐列头、示波器波形与主域名智能归并',
+            text: '列表新增「服务 / 实时 / 响应」清晰列头与示波器风格实时折线波形，自动把同一主域名下的多个子域名智能合并展示，并仅呈现真正产生过流量的服务与域名，视图更干净直观。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '响应延迟与 IP 稳定时长更真实、重启不丢失',
+            text: '响应时间改为测量真实端到端首包延迟，不再偏小失真；出口 IP 保持不变的累计时长现可跨重启持久保存，展开的域名详情行在实时刷新时也不会意外折叠。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
     date: '2026-12-25',
     version: '1.4.234',
@@ -234,39 +268,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.226-shield-close-sync-grok-and-host-switch',
-    date: '2026-12-24',
-    version: '1.4.226',
-    title: '近期更新',
-    summary:
-      '本次更新集中修好了网络与隔离的 5 项使用问题：防护弹窗可以直接关闭、与右侧网络面板实时同步、Grok 输入框补齐防护按钮、开启隔离后 Grok 和 Antigravity 都能正常启动对话，切回本机后已有对话也会自动切回并弹出提示。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '防护弹窗可直接关闭，与右侧网络面板实时同步',
-            text: '「网络与隔离」弹窗新增直观的「关闭防护」选项和快捷按钮，在右侧网络面板取消「完全隔离」后，底部输入框状态会立刻同步更新，不再残留绿色「已防护」。'
-          },
-          {
-            lead: 'Grok 聊天输入框补齐防护按钮',
-            text: 'Grok 聊天页面输入框左下角现在和其他智能体一样显示「网络与隔离」入口，随时可查看或切换防护状态。'
-          },
-          {
-            lead: '修复隔离模式下 Grok 启动失败与 Antigravity 路径报错',
-            text: '开启防护或完全隔离后，Grok 不再启动秒退，Antigravity 也能正确访问项目目录，不再报找不到目录。'
-          },
-          {
-            lead: '切回本机或关闭隔离后自动生效并提醒',
-            text: '从「完全隔离」切回「透明观测」或关闭防护时，已有对话会自动切回本机运行并弹出提示，无需重启应用或重开对话。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.234'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.235'
