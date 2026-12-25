@@ -67,13 +67,15 @@ describe('network monitor egress probe through local proxy', () => {
     })
     const snap = await service.refresh()
     expect(requestedProxy).toBe(`127.0.0.1:${port}`)
-    expect(snap.egress).toEqual({
+    expect(snap.egress).toMatchObject({
       ip: '91.245.92.38',
       countryCode: 'US',
       countryName: '美国',
       ipTypeLabel: '原生住宅',
-      grade: 'A'
+      grade: 'A',
+      status: 'normal'
     })
+    expect(snap.egress?.ipStableSince).toEqual(expect.any(Number))
   })
 
   it('parses ip-api fields into full egress with datacenter classification', async () => {
@@ -93,13 +95,15 @@ describe('network monitor egress probe through local proxy', () => {
       ]
     })
     const snap = await service.refresh()
-    expect(snap.egress).toEqual({
+    expect(snap.egress).toMatchObject({
       ip: '203.0.113.9',
       countryCode: 'JP',
       countryName: '日本',
       ipTypeLabel: '机房',
-      grade: 'C'
+      grade: 'C',
+      status: 'normal'
     })
+    expect(snap.egress?.ipStableSince).toEqual(expect.any(Number))
   })
 
   it('degrades to null egress when no candidate is reachable', async () => {

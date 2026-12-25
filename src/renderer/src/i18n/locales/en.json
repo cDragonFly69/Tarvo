@@ -22347,7 +22347,32 @@
   "components": {
     "rightSidebar": {
       "network": {
-        "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts."
+        "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts.",
+        "settings": "Settings",
+        "seenBySites": "Sites see",
+        "ipUnchanged": "IP unchanged",
+        "pendingCheck": "Waiting for a check",
+        "yourOwnIp": "Your own IP",
+        "notOnline": "Not online yet",
+        "naturallyDirect": "Already direct",
+        "openedBy": "Opened by {{source}}",
+        "gradeLine": "{{country}}, grade {{grade}}",
+        "statusRegionChanged": "Region changed",
+        "statusNormal": "Normal",
+        "statusDirect": "Direct",
+        "statusOffline": "Not connected",
+        "stableJustNow": "Just now",
+        "stableMinutes": "{{count}} min",
+        "stableHours": "{{hours}} h {{minutes}} m",
+        "stableHoursOnly": "{{hours}} h",
+        "stableDays": "{{days}} d {{hours}} h",
+        "refreshEgress": "Refresh exit check",
+        "activity": "{{name}} activity",
+        "noConnections": "No connections yet",
+        "isolationFull": "Full isolation (separate virtual environment)",
+        "isolationSaving": "Saving…",
+        "isolationOnHint": "On. This chat and later ones run in a separate isolated environment.",
+        "isolationOffHint": "When on, chats run in a separate isolated environment."
       }
     },
     "onboarding": {

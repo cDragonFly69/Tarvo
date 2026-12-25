@@ -6,14 +6,26 @@ import type {
 } from '../../../../../../shared/security/network-monitor-types'
 
 export const NETWORK_AGENT_LABELS: Record<NetworkMonitorAgentId, string> = {
+  tavro: 'Tavro',
   claude: 'Claude',
   codex: 'Codex',
-  antigravity: 'Antigravity',
   grok: 'Grok',
+  antigravity: 'Antigravity',
+  deepseek: 'DeepSeek Harness',
+  zcode: 'ZCode',
   cursor: 'Cursor',
-  deepseek: 'DeepSeek',
   other: '其他服务'
 }
+
+export const NETWORK_PANEL_AGENTS: readonly NetworkMonitorAgentId[] = [
+  'tavro',
+  'claude',
+  'codex',
+  'grok',
+  'antigravity',
+  'deepseek',
+  'zcode'
+]
 
 const NO_OBSERVED_CONNECTIONS = { requests: 0, bytes: 0 }
 
@@ -144,7 +156,8 @@ export function formatTrafficBytes(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   }
   if (bytes >= 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`
+    const text = (bytes / 1024).toFixed(1)
+    return `${text.endsWith('.0') ? text.slice(0, -2) : text} KB`
   }
   return `${Math.round(bytes)} B`
 }

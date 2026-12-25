@@ -9,8 +9,7 @@ import type {
 } from '../../../../../../shared/security/shield-types'
 
 const IDLE_VM_MEMORY_RECLAIM: ShieldVmMemoryReclaim = { state: 'idle' }
-import { useTranslate } from '@/i18n/use-translate'
-import { selectVisibleNetworkAgents } from './network-monitor-format'
+import { presentNetworkAgents } from './network-monitor-presentation'
 import {
   isSharedIsolationEnabled,
   notifyShieldSnapshotSync,
@@ -45,7 +44,6 @@ export function NetworkMonitorPanel({
   api?: NetworkMonitorApi
   visible: boolean
 }): React.JSX.Element {
-  const t = useTranslate()
   const [snapshot, setSnapshot] = useState<NetworkMonitorSnapshot>(EMPTY_SNAPSHOT)
   const [refreshing, setRefreshing] = useState(false)
   const [isolationEnabled, setIsolationEnabled] = useState(false)
@@ -248,10 +246,7 @@ export function NetworkMonitorPanel({
   }, [])
 
   // Derived here, not inside a store selector: filtering allocates a new array.
-  const activeAgents = useMemo(
-    () => selectVisibleNetworkAgents(snapshot.agents, snapshot.recentConnections),
-    [snapshot.agents, snapshot.recentConnections]
-  )
+  const panelAgents = useMemo(() => presentNetworkAgents(snapshot.agents), [snapshot.agents])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-network-monitor-panel="">
@@ -285,28 +280,12 @@ export function NetworkMonitorPanel({
             onReclaimNow={handleReclaimNow}
           />
         }
+        memoryReclaimState={vmMemoryReclaim}
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek">
-        <div className="border-b border-border pb-1">
-          {activeAgents.length > 0 ? (
-            <NetworkAgentHealthList agents={activeAgents} />
-          ) : (
-            <p
-              className="px-3 py-3 text-xs leading-5 text-muted-foreground"
-              data-network-agent-empty=""
-            >
-              {t(
-                'components.rightSidebar.network.noAgentActivity',
-                'No agent has used the network yet. They show up here after a conversation starts.'
-              )}
-            </p>
-          )}
-        </div>
-        <h3 className="px-3 pt-2.5 pb-1 text-2xs font-medium text-muted-foreground">
-          {t('components.rightSidebar.network.recentConnections', '最新连接')}
-        </h3>
+        <NetworkAgentHealthList agents={panelAgents} />
         <NetworkRecentConnectionList connections={snapshot.recentConnections} />
       </div>
     </div>

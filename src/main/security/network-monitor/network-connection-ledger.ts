@@ -23,6 +23,7 @@ export type RecentConnectionInput = {
   count: number
   lastSeenAt: number
   bytesTotal: number
+  sourceLabel?: string
 }
 
 /** Bounded bookkeeping of recent connections with per-row count and byte totals. */
@@ -40,7 +41,8 @@ export class RecentConnectionLedger {
       countryCode: input.countryCode,
       count: input.count,
       lastSeenAt: input.lastSeenAt,
-      bytesTotal: (existing?.bytesTotal ?? 0) + input.bytesTotal
+      bytesTotal: (existing?.bytesTotal ?? 0) + input.bytesTotal,
+      ...(input.sourceLabel ? { sourceLabel: input.sourceLabel } : {})
     }
     for (const candidate of [ownKey, ...lookupKeys]) {
       this.connections.delete(candidate)

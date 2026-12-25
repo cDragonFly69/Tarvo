@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   NetworkMonitorApi,
@@ -127,7 +127,7 @@ describe('selectVisibleNetworkAgents', () => {
 describe('formatTrafficBytes', () => {
   it('formats byte sizes and empty state', () => {
     expect(formatTrafficBytes(0)).toBe('还没有联网')
-    expect(formatTrafficBytes(185 * 1024)).toBe('185.0 KB')
+    expect(formatTrafficBytes(185 * 1024)).toBe('185 KB')
     expect(formatTrafficBytes(34.5 * 1024 * 1024)).toBe('34.5 MB')
   })
 })
@@ -158,13 +158,17 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
     }
     render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-    expect(screen.getByText('FlClash')).toBeTruthy()
-    expect(screen.getByText('流量 34.5 MB')).toBeTruthy()
-    expect(screen.getAllByText('还没有联网').length).toBeGreaterThanOrEqual(1)
-    const meter = screen.getByRole('meter', { name: 'Claude 网络健康' })
-    expect(meter.getAttribute('aria-valuenow')).toBe('9')
-    expect(screen.getAllByText('×41').length).toBeGreaterThanOrEqual(1)
+    await screen.findByText('91.245.92.38')
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy()
+    expect(screen.getByText('美国, grade B')).toBeTruthy()
+    expect(screen.getByText('34.5 MB')).toBeTruthy()
+    expect(screen.getAllByText('Not online yet').length).toBeGreaterThanOrEqual(1)
+    const ownIp = screen.getByText('Your own IP')
+    expect(ownIp.className).toContain('text-amber-600')
+    expect(ownIp.className).toContain('dark:text-amber-400')
+    expect(document.querySelector('[data-network-agent="tavro"] span.bg-neutral-900')).toBeTruthy()
+    expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
+    expect(document.querySelector('[data-network-settings-panel]')).toBeNull()
     expect(screen.getByTitle('api.anthropic.com · 经代理转发（安全）')).toBeTruthy()
     expect(api.refreshNetworkEgress).toHaveBeenCalled()
   })
@@ -182,7 +186,7 @@ describe('NetworkMonitorPanel', () => {
       })
     }
     const view = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    await screen.findByText('91.245.92.38')
     act(() => {
       listener?.({
         ...SNAPSHOT,
@@ -222,9 +226,11 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-      fireEvent.click(screen.getByText('高级隔离设置'))
-      const toggle = screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' })
+      await screen.findByText('91.245.92.38')
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+      const toggle = screen.getByRole('switch', {
+        name: 'Full isolation (separate virtual environment)'
+      })
       expect((toggle as HTMLInputElement).checked).toBe(false)
       fireEvent.click(toggle)
       await vi.waitFor(() =>
@@ -235,15 +241,24 @@ describe('NetworkMonitorPanel', () => {
       )
       await vi.waitFor(() =>
         expect(
-          screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }).hasAttribute('disabled')
+          screen
+            .getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+            .hasAttribute('disabled')
         ).toBe(false)
       )
       expect(
-        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-          .checked
+        (
+          screen.getByRole('switch', {
+            name: 'Full isolation (separate virtual environment)'
+          }) as HTMLInputElement
+        ).checked
       ).toBe(true)
-      expect(screen.getByText('已开启，当前及后续对话均在独立隔离环境中运行')).toBeTruthy()
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      expect(
+        screen.getByText('On. This chat and later ones run in a separate isolated environment.')
+      ).toBeTruthy()
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await vi.waitFor(() =>
         expect(updateShieldSettings).toHaveBeenLastCalledWith({
           enabled: false,
@@ -252,8 +267,11 @@ describe('NetworkMonitorPanel', () => {
       )
       await vi.waitFor(() =>
         expect(
-          (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-            .checked
+          (
+            screen.getByRole('switch', {
+              name: 'Full isolation (separate virtual environment)'
+            }) as HTMLInputElement
+          ).checked
         ).toBe(false)
       )
       expect(saved).toEqual({ enabled: false, isolationTier: 'off' })
@@ -285,13 +303,18 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-      fireEvent.click(screen.getByText('高级隔离设置'))
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      await screen.findByText('91.245.92.38')
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await screen.findByRole('alert')
       expect(
-        (screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement)
-          .checked
+        (
+          screen.getByRole('switch', {
+            name: 'Full isolation (separate virtual environment)'
+          }) as HTMLInputElement
+        ).checked
       ).toBe(false)
     } finally {
       delete (window as { api?: unknown }).api
@@ -324,10 +347,12 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-      fireEvent.click(screen.getByText('高级隔离设置'))
+      await screen.findByText('91.245.92.38')
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
       const toggle = (): HTMLInputElement =>
-        screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }) as HTMLInputElement
+        screen.getByRole('switch', {
+          name: 'Full isolation (separate virtual environment)'
+        }) as HTMLInputElement
       fireEvent.click(toggle())
       await vi.waitFor(() =>
         expect(updateShieldSettings).toHaveBeenCalledWith({
@@ -354,7 +379,7 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
     }
     const { container } = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    await screen.findByText('91.245.92.38')
     const rowA = screen.getByTitle('api.anthropic.com · 经代理转发（安全）')
     const rowB = screen.getByTitle('oauth2.googleapis.com · 经代理转发（安全）')
     expect(rowA.getAttribute('aria-expanded')).toBe('false')
@@ -377,7 +402,7 @@ describe('NetworkMonitorPanel', () => {
     expect(detailA.textContent).toContain('美国 (US)')
     expect(detailA.textContent).toContain('请求次数')
     expect(detailA.textContent).toContain('×41')
-    expect(detailA.textContent).toContain('185.0 KB')
+    expect(detailA.textContent).toContain('185 KB')
     expect(detailA.textContent).toContain('最近连接')
     expect(
       within(detailA.parentElement as HTMLElement).getByRole('button', { name: '复制域名' })
@@ -428,21 +453,15 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-      expect(screen.getAllByText('美国').length).toBe(1)
+      await screen.findByText('91.245.92.38')
       expect(screen.queryByText('US')).toBeNull()
-      expect(screen.queryByText('ES')).toBeNull()
-      const regionBadge = screen.getByTitle('出口地区：美国 (US)')
-      expect(regionBadge.textContent).toBe('美国')
-      const unknownBadge = screen.getByTitle('出口地区：未知地区')
-      expect(unknownBadge.textContent).toBe('未知地区')
       const row = screen.getByTitle(`${longDomain} · 经代理转发（安全）`)
       fireEvent.click(row)
       const detail = row
         .closest('li')!
         .querySelector('[data-network-connection-detail]') as HTMLElement
       expect(detail.textContent).toContain(longDomain)
-      expect(detail.textContent).toContain('2.0 KB')
+      expect(detail.textContent).toContain('2 KB')
       expect(detail.textContent).toContain('美国 (US)')
       const copyButton = within(detail.parentElement as HTMLElement).getByRole('button', {
         name: '复制域名'
@@ -469,7 +488,7 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: vi.fn(() => unsubscribe)
     }
     const view = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    await screen.findByText('91.245.92.38')
     const firstList = view.container.querySelector('[data-network-recent-list]') as HTMLElement
     view.rerender(<NetworkMonitorPanel api={api} visible />)
     expect(view.container.querySelector('[data-network-recent-list]')).toBe(firstList)
@@ -489,7 +508,7 @@ describe('NetworkMonitorPanel', () => {
       })
     }
     render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    await screen.findByText('91.245.92.38')
     const row = screen.getByTitle('api.anthropic.com · 经代理转发（安全）')
     fireEvent.click(row)
     expect(row.getAttribute('aria-expanded')).toBe('true')
@@ -523,7 +542,7 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: onUpdate
     }
     const view = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
+    await screen.findByText('91.245.92.38')
     const firstEvent: NetworkTrafficEvent = { agent: 'claude', domain: 'x', routeType: 'direct' }
     const resnapshot = { ...SNAPSHOT, recentConnections: [], updatedAt: 3 }
     act(() => listeners.forEach((cb) => cb(resnapshot)))
@@ -532,29 +551,15 @@ describe('NetworkMonitorPanel', () => {
     void firstEvent
   })
 
-  it('renders only agents that already used the network and hides the idle ones', async () => {
+  it('keeps every agent row visible, including ones that have not been online', async () => {
     const snapshot: NetworkMonitorSnapshot = {
       ...SNAPSHOT,
       agents: [
         { ...idleAgent('claude'), bytesTotal: 34.5 * 1024 * 1024, healthSegments: 9 },
-        { ...idleAgent('codex'), blockedCount: 1, directCount: 2 },
-        idleAgent('antigravity'),
         idleAgent('grok'),
-        idleAgent('cursor'),
-        idleAgent('deepseek'),
-        idleAgent('other')
+        idleAgent('cursor')
       ],
-      recentConnections: [
-        {
-          domain: 'api.deepseek.com',
-          agent: 'deepseek',
-          routeType: 'proxied',
-          countryCode: 'SG',
-          count: 3,
-          lastSeenAt: 1,
-          bytesTotal: 0
-        }
-      ]
+      recentConnections: []
     }
     const api: NetworkMonitorApi = {
       getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
@@ -563,84 +568,19 @@ describe('NetworkMonitorPanel', () => {
       onNetworkMonitorUpdate: vi.fn(() => vi.fn())
     }
     const { container } = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText('流量 34.5 MB')
+    await screen.findByText('34.5 MB')
     const shown = Array.from(container.querySelectorAll('[data-network-agent]')).map((row) =>
       row.getAttribute('data-network-agent')
     )
-    expect(shown).toEqual(['claude', 'codex', 'deepseek'])
-    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
-    expect(screen.queryByText('Grok')).toBeNull()
+    expect(shown).toEqual(['tavro', 'claude', 'codex', 'grok', 'antigravity', 'deepseek', 'zcode'])
     expect(screen.queryByText('Cursor')).toBeNull()
-    expect(screen.queryByText('Antigravity')).toBeNull()
+    expect(screen.getByText('DeepSeek Harness')).toBeTruthy()
+    expect(screen.getByText('ZCode')).toBeTruthy()
   })
 
-  it('shows the empty hint when nobody has used the network', async () => {
-    const snapshot: NetworkMonitorSnapshot = {
-      ...SNAPSHOT,
-      agents: [
-        idleAgent('claude'),
-        idleAgent('codex'),
-        idleAgent('grok'),
-        idleAgent('cursor'),
-        idleAgent('deepseek')
-      ],
-      recentConnections: [],
-      totals: { blocked: 0, direct: 0 }
-    }
-    const api: NetworkMonitorApi = {
-      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
-      refreshNetworkEgress: vi.fn(async () => snapshot),
-      setNetworkMonitorActive: vi.fn(),
-      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
-    }
-    const { container } = render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText(
-      'No agent has used the network yet. They show up here after a conversation starts.'
-    )
-    expect(container.querySelectorAll('[data-network-agent]')).toHaveLength(0)
-    expect(container.querySelector('[data-network-agent-empty]')).toBeTruthy()
-    expect(screen.queryByText('Claude')).toBeNull()
-  })
-
-  it('shows a provider whose connection row has not filled in bytes or request counts', async () => {
-    const snapshot: NetworkMonitorSnapshot = {
-      ...SNAPSHOT,
-      agents: [idleAgent('claude'), idleAgent('grok'), idleAgent('codex')],
-      recentConnections: [
-        {
-          domain: 'api.x.ai',
-          agent: 'grok',
-          routeType: 'proxied',
-          countryCode: 'US',
-          count: 0,
-          lastSeenAt: 1,
-          bytesTotal: 0
-        }
-      ],
-      totals: { blocked: 0, direct: 0 }
-    }
-    const api: NetworkMonitorApi = {
-      getNetworkMonitorSnapshot: vi.fn(async () => snapshot),
-      refreshNetworkEgress: vi.fn(async () => snapshot),
-      setNetworkMonitorActive: vi.fn(),
-      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
-    }
-    const { container } = render(<NetworkMonitorPanel api={api} visible />)
-    await waitFor(() => {
-      expect(container.querySelector('[data-network-agent="grok"]')).toBeTruthy()
-    })
-    expect(container.querySelector('[data-network-agent="claude"]')).toBeNull()
-    expect(container.querySelector('[data-network-agent-empty]')).toBeNull()
-  })
-
-  it('shows an agent row after new traffic arrives', async () => {
+  it('shows byte traffic on a row after a snapshot update', async () => {
     let listener: ((snap: NetworkMonitorSnapshot) => void) | undefined
-    const idleSnapshot: NetworkMonitorSnapshot = {
-      ...SNAPSHOT,
-      agents: [idleAgent('claude'), idleAgent('codex'), idleAgent('grok')],
-      recentConnections: [],
-      totals: { blocked: 0, direct: 0 }
-    }
+    const idleSnapshot: NetworkMonitorSnapshot = { ...SNAPSHOT, agents: [], recentConnections: [] }
     const api: NetworkMonitorApi = {
       getNetworkMonitorSnapshot: vi.fn(async () => idleSnapshot),
       refreshNetworkEgress: vi.fn(async () => idleSnapshot),
@@ -651,24 +591,16 @@ describe('NetworkMonitorPanel', () => {
       })
     }
     render(<NetworkMonitorPanel api={api} visible />)
-    await screen.findByText(
-      'No agent has used the network yet. They show up here after a conversation starts.'
-    )
+    expect((await screen.findAllByText('Not online yet')).length).toBeGreaterThan(0)
     act(() => {
       listener?.({
         ...idleSnapshot,
-        agents: [
-          { ...idleAgent('claude'), bytesTotal: 4096, healthSegments: 4 },
-          idleAgent('codex'),
-          idleAgent('grok')
-        ]
+        agents: [{ ...idleAgent('claude'), bytesTotal: 4096, routeMode: 'proxied' }]
       })
     })
-    expect(await screen.findByText('流量 4.0 KB')).toBeTruthy()
+    expect(await screen.findByText('4 KB')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
-    expect(document.querySelector('[data-network-agent="codex"]')).toBeNull()
-    expect(document.querySelector('[data-network-agent="grok"]')).toBeNull()
-    expect(document.querySelector('[data-network-agent-empty]')).toBeNull()
+    expect(document.querySelector('[data-network-agent="zcode"]')).toBeTruthy()
   })
 
   it('starts one-click setup from the network panel and keeps retry until isolation is ready', async () => {
@@ -714,9 +646,11 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      await screen.findByText('91.245.92.38 · 美国 · 未知类型 · 评分 B')
-      fireEvent.click(screen.getByText('高级隔离设置'))
-      fireEvent.click(screen.getByRole('switch', { name: '完全隔离（独立虚拟环境）' }))
+      await screen.findByText('91.245.92.38')
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+      fireEvent.click(
+        screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })
+      )
       await screen.findByTestId('network-vm-progress')
       expect(screen.getByTestId('network-vm-setup-btn').hasAttribute('disabled')).toBe(true)
       expect(setupShieldVmIsolation).toHaveBeenCalledTimes(1)

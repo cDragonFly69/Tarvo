@@ -13,6 +13,10 @@ export type ManagedConnectionTraffic = {
   final: boolean
   /** True exactly once per connection, when it is first observed by the destination. */
   firstObservation: boolean
+  /** Owning process when the socket metadata named one. */
+  processName?: string
+  /** Milliseconds from open to the first observation. Present only on that first event. */
+  latencyMs?: number
 }
 
 /** Telemetry sink for real proxy traffic; never receives URLs, headers or payloads. */
@@ -57,6 +61,7 @@ export class ManagedConnectionTrafficRecorder {
       CAPTURE_CHANNELS.find((item) => item.processName === entry.processName) ??
       CAPTURE_CHANNELS.find((item) => item.source === entry.source) ??
       CAPTURE_CHANNELS[0]!
+    const elapsed = Date.now() - entry.startedAt
     observer({
       channel,
       connectionId: entry.id,
@@ -66,7 +71,11 @@ export class ManagedConnectionTrafficRecorder {
       bytesSent: Math.max(0, sentDelta),
       bytesReceived: Math.max(0, receivedDelta),
       final,
-      firstObservation
+      firstObservation,
+      ...(entry.processName ? { processName: entry.processName } : {}),
+      ...(firstObservation && Number.isFinite(elapsed) && elapsed >= 0
+        ? { latencyMs: Math.round(elapsed) }
+        : {})
     })
     if (final) {
       this.reportedBytes.delete(entry.id)

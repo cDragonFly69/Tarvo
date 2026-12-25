@@ -21253,7 +21253,32 @@
   "components": {
     "rightSidebar": {
       "network": {
-        "noAgentActivity": "当前还没有智能体产生联网活动，开始对话后会自动显示"
+        "noAgentActivity": "当前还没有智能体产生联网活动，开始对话后会自动显示",
+        "settings": "设置",
+        "seenBySites": "网站看到的",
+        "ipUnchanged": "IP 保持不变",
+        "pendingCheck": "待检测",
+        "yourOwnIp": "你自己的 IP",
+        "notOnline": "还没有联网",
+        "naturallyDirect": "本来就直连",
+        "openedBy": "{{source}} 打开",
+        "gradeLine": "{{country}}，评分 {{grade}}",
+        "statusRegionChanged": "地区跳变",
+        "statusNormal": "正常",
+        "statusDirect": "直连",
+        "statusOffline": "未连接",
+        "stableJustNow": "刚刚",
+        "stableMinutes": "{{count}} 分钟",
+        "stableHours": "{{hours}} 小时 {{minutes}} 分",
+        "stableHoursOnly": "{{hours}} 小时",
+        "stableDays": "{{days}} 天 {{hours}} 小时",
+        "refreshEgress": "刷新出口检测",
+        "activity": "{{name}} 的网络活动",
+        "noConnections": "还没有连接记录",
+        "isolationFull": "完全隔离（独立虚拟环境）",
+        "isolationSaving": "正在保存…",
+        "isolationOnHint": "已开启，当前及后续对话均在独立隔离环境中运行",
+        "isolationOffHint": "开启后对话会走单独的隔离环境"
       }
     },
     "native-chat": {

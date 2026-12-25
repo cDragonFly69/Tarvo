@@ -141,17 +141,19 @@ describe('agent traffic telemetry', () => {
       countryCode: 'US',
       at: 2
     })
-    expect(fresh.snapshot(3).recentConnections).toEqual([
-      {
-        domain: 'api.anthropic.com',
-        agent: 'claude',
-        routeType: 'direct',
-        countryCode: 'US',
-        count: 2,
-        lastSeenAt: 2,
-        bytesTotal: 0
-      }
-    ])
+    expect(fresh.snapshot(3).recentConnections[0]).toMatchObject({
+      domain: 'api.anthropic.com',
+      agent: 'claude',
+      routeType: 'direct',
+      countryCode: 'US',
+      count: 2,
+      lastSeenAt: 2,
+      bytesTotal: 0,
+      latencyMs: null,
+      isNaturallyDirect: false,
+      sourceLabel: 'Claude'
+    })
+    expect(fresh.snapshot(3).recentConnections[0].activityBuckets).toHaveLength(12)
   })
 
   it('filters bare address probe noise out of recent connections', () => {
@@ -444,6 +446,90 @@ describe('recent connection country inheritance', () => {
     const snap = t.snapshot(4)
     expect(snap.recentConnections).toHaveLength(1)
     expect(snap.recentConnections[0]).toMatchObject({ countryCode: 'US', count: 3 })
+  })
+})
+
+describe('exit stability, latency and activity', () => {
+  const profile = (countryCode: string, ip = '91.245.92.38') => ({
+    ip,
+    countryName: countryCode,
+    countryCode,
+    ipTypeLabel: '原生住宅' as const,
+    grade: 'B' as const
+  })
+
+  it('keeps ipStableSince while the exit IP holds and marks a region jump', () => {
+    const t = new NetworkTelemetry()
+    t.setEgress(profile('US'), { now: 1_000, direct: false })
+    expect(t.snapshot(1_500).egress).toMatchObject({
+      status: 'normal',
+      ipStableSince: 1_000,
+      countryCode: 'US'
+    })
+    t.setEgress(profile('US'), { now: 4_000, direct: false })
+    expect(t.snapshot(4_000).egress?.ipStableSince).toBe(1_000)
+    t.setEgress(profile('DE', '203.0.113.8'), { now: 9_000, direct: false })
+    expect(t.snapshot(9_500).egress).toMatchObject({
+      status: 'region-changed',
+      ipStableSince: 9_000,
+      countryCode: 'DE'
+    })
+    t.setEgress(profile('DE', '203.0.113.8'), { now: 20_000, direct: false })
+    expect(t.snapshot(20_000).egress).toMatchObject({
+      status: 'region-changed',
+      ipStableSince: 9_000
+    })
+  })
+
+  it('marks a host-network exit as direct and stores the probe latency on Tavro', () => {
+    const t = new NetworkTelemetry()
+    t.setEgress(profile('CN', '1.2.3.4'), { now: 50, direct: true, probeLatencyMs: 20.4 })
+    const snap = t.snapshot(80)
+    expect(snap.egress?.status).toBe('direct')
+    expect(snap.agents.find((agent) => agent.agent === 'tavro')).toMatchObject({
+      routeMode: 'self-ip',
+      latencyMs: 20
+    })
+  })
+
+  it('records real latency, twelve activity buckets and naturally direct mirrors', () => {
+    const t = new NetworkTelemetry()
+    t.record({
+      agent: 'antigravity',
+      domain: 'googleapis.com',
+      routeType: 'proxied',
+      bytes: 2048,
+      latencyMs: 550,
+      sourceLabel: 'Antigravity',
+      at: 10_000
+    })
+    t.record({
+      agent: 'npm',
+      domain: 'cdn.npmmirror.com',
+      routeType: 'direct',
+      bytes: 100,
+      latencyMs: 30,
+      sourceLabel: 'npm',
+      at: 10_100
+    })
+    const snap = t.snapshot(12_000)
+    const antigravity = snap.agents.find((agent) => agent.agent === 'antigravity')!
+    expect(antigravity.latencyMs).toBe(550)
+    expect(antigravity.routeMode).toBe('proxied')
+    expect(antigravity.activityBuckets).toHaveLength(12)
+    expect(antigravity.activityBuckets?.some((value) => value > 0)).toBe(true)
+    const mirror = snap.recentConnections.find((row) => row.domain === 'cdn.npmmirror.com')
+    expect(mirror).toMatchObject({
+      isNaturallyDirect: true,
+      sourceLabel: 'npm',
+      latencyMs: 30,
+      agent: 'other'
+    })
+    expect(mirror?.activityBuckets).toHaveLength(12)
+    const idle = snap.agents.find((agent) => agent.agent === 'zcode')!
+    expect(idle.routeMode).toBe('idle')
+    expect(idle.latencyMs).toBeNull()
+    expect(idle.bytesTotal).toBe(0)
   })
 })
 

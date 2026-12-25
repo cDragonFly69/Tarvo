@@ -1,13 +1,19 @@
 export type NetworkMonitorAgentId =
+  | 'tavro'
   | 'claude'
   | 'codex'
-  | 'antigravity'
   | 'grok'
-  | 'cursor'
+  | 'antigravity'
   | 'deepseek'
+  | 'zcode'
+  | 'cursor'
   | 'other'
 
 export type NetworkEgressGrade = 'A' | 'B' | 'C' | 'D'
+
+export type NetworkEgressStatus = 'normal' | 'region-changed' | 'direct' | 'offline'
+
+export type NetworkRouteMode = 'self-ip' | 'proxied' | 'direct' | 'idle'
 
 export type NetworkExitKind = 'native-residential' | 'dual-isp' | 'datacenter' | 'unknown'
 
@@ -17,6 +23,10 @@ export type NetworkEgress = {
   countryCode: string
   ipTypeLabel: string
   grade: NetworkEgressGrade
+  /** How the current exit compares with the last stable region. */
+  status?: NetworkEgressStatus
+  /** Epoch ms when the current exit IP was first observed. */
+  ipStableSince?: number
 }
 
 export type NetworkAgentMetrics = {
@@ -25,6 +35,11 @@ export type NetworkAgentMetrics = {
   blockedCount: number
   directCount: number
   healthSegments: number
+  /** Latest measured connect or probe latency. Null when this row has not been online. */
+  latencyMs?: number | null
+  /** Twelve sliding buckets, each 0..1, oldest first. */
+  activityBuckets?: readonly number[]
+  routeMode?: NetworkRouteMode
 }
 
 export type NetworkConnectionStatus = 'proxied' | 'direct' | 'blocked'
@@ -38,6 +53,14 @@ export type NetworkRecentConnection = {
   lastSeenAt: number
   /** Cumulative bytes actually observed for this connection; 0 when none were recorded yet. */
   bytesTotal?: number
+  /** Process or agent that opened the connection, when one was observed. */
+  sourceLabel?: string
+  /** Latest measured latency for this domain. Null when none was observed. */
+  latencyMs?: number | null
+  /** Twelve sliding buckets, each 0..1, oldest first. */
+  activityBuckets?: readonly number[]
+  /** Domestic mirrors and other hosts that are expected to skip the proxy. */
+  isNaturallyDirect?: boolean
 }
 
 export type NetworkMonitorSnapshot = {
@@ -57,6 +80,10 @@ export type NetworkTrafficEvent = {
   countryCode?: string
   at?: number
   incrementConnection?: boolean
+  /** Observed process or tool name, such as `gh` or `npm`. */
+  sourceLabel?: string
+  /** Measured connect or response latency for this observation. */
+  latencyMs?: number | null
 }
 
 export type NetworkMonitorLiveEvent = {

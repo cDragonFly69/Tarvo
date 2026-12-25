@@ -12,6 +12,8 @@ export type EgressSignals = {
   isp?: string
   hosting?: boolean
   proxy?: boolean
+  /** Round-trip of the exit probe that produced these signals. */
+  latencyMs?: number
 }
 
 const REGION_NAMES: Record<string, string> = {
