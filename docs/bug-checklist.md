@@ -237,6 +237,26 @@
   - `EffortSlider` 的预览态 `active` 必须同时驱动滑块位置、视觉 tier 与展示文案（`text`、`aria-valuetext`），不得混用已提交 `value` 与预览索引 `active`。
   - 拖拽预览仅更新本地 `preview` 状态，持久化回调 `onValueChange` 必须在松手 `commit` 时触发，避免拖拽中高频写入。
 
+### BUG-103：DeepSeek Harness（`dsh`）切换 `kernex` 等 CC Switch 提供商后 0s 调用失败、提供商残留旧值（`agentrouter`）且模型名裸露原始 JSON 元组 `["kernex","deepseek-flash"]`
+
+- **状态**：已修复
+- **分类**：DeepSeek Harness ACP / CC Switch 路由与模型展示
+- **现象**：在 `dsh` 会话中切换到 `kernex` / `deepseek-flash` 后发消息 0s 立即失败；底部模型按钮显示 `["kernex","deepseek-flas... High`，聊天区切换分隔线显示 `后续消息使用 ["kernex","deepseek-flash"] · High · agentrouter`（既裸露原始 JSON 数组，又错配为旧提供商 `agentrouter`）。
+- **根因**：
+  1. **模型 ID 格式不匹配导致 0s 拒绝与提供商错配**：`cc-switch-dsh-settings.ts` 生成 `kernex/deepseek-flash`（斜杠格式），而 `dsh --profile acp` 的 `configOptions[id=model]` 要求 JSON 二元组字符串 `["kernex","deepseek-flash"]`。发送斜杠格式会被 `dsh` 以 `-32602 Invalid params: unknown model option` 立即拒绝；反之选中原生元组 `["kernex","deepseek-flash"]` 时，`dshModelPick` 用严格相等 `entry.id === model` 匹配不到 `kernex/deepseek-flash`，回退到旧的 `currentProvider`（`agentrouter`），导致路由与密钥仍指向 `agentrouter`。
+  2. **`dsh` 优先读取 `~/.dsh/.credentials.yaml` 覆盖 `process.env`**：`dshCcSwitchLaunchEnv` 仅注入同名 `apiKeyEnv`（如 `CC_SWITCH_DSH_KERNEX`），但 `dsh` 在 `~/.dsh/.credentials.yaml` 存在同名 `refs` 时忽略 `process.env`，同时旧 `cordis.patch.yml` 中的 `baseURL`（如 `anthropic-messages` 末尾带 `/v1`）会触发 `POST /v1/v1/messages` 404。
+  3. **展示层未解析 JSON 元组**：`useNativeChatModelEffort`、`nativeChatModelPillLabel`、`agentSessionModelSelectionText` 与 `NativeChatModelCombobox` 直接把 `route.model` / `choice.value` 原样展示，未解析 `["provider","model"]`。
+- **修复方案**：
+  - 新增共享纯工具 `src/shared/agent-session/options/dsh-model-id.ts`（`parseDshTupleModelId`、`toDshTupleModelId`、`sameDshModelId`、`formatHumanReadableModelId`）。
+  - 在 `DSH_ACP_DIALECT.unlistedChatModel` 将 `provider/model` 自动映射为 `dsh` 列表中的 `["provider","model"]`；在 `dsh-cc-switch-launch-env.ts` + `dsh-acp-patches.ts` + `acp-structured-launch-resolution.ts` 为 `dsh` CC Switch 路由生成临时 `--patch`（注入规范化 `baseURL`、`api`、`models` 与 Tavro 独占环境变量 `TAVRO_DSH_CC_SWITCH_API_KEY`，不触碰 `~/.dsh`）。
+  - 在 `dshModelPick`、`chooseListedModel`、`NativeChatModelCombobox` 用 `sameDshModelId` 匹配真实归属提供商并去重，原生元组（如 `deepseek-official`）不再回退到旧 CC Switch 提供商。
+  - 在 `useNativeChatModelEffort`、`nativeChatModelPillLabel`、`agentSessionModelSelectionText` 与 `NativeChatModelCombobox` 统一格式化展示名称，彻底消除原始 JSON 元组裸露。
+- **回归测试**：`src/shared/agent-session/options/dsh-model-id.test.ts`、`src/main/acp/acp-dialects/dsh-dialect.test.ts`、`src/main/cc-switch/cc-switch-dsh-api-key-env.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/dsh-cc-switch-model-choices.test.tsx`
+- **重构注意事项**：
+  - `dsh` 的 ACP `configOptions` 必须保持 `["provider","model"]` 协议值，CC Switch 路由层保留 `provider/model`，两者边界必须通过 `dsh-model-id.ts` 转换和比对，不得用原始字符串全等。
+  - Cordis `llm-pi-ai` patch 对 `config.providers.<id>` 是浅覆盖，生成临时 `--patch` 时必须携带完整 `models` 数组，不得省略。
+  - 严禁修改用户 `~/.dsh/.credentials.yaml` 或 `~/.dsh/profiles/*/cordis.patch.yml`，所有运行时覆盖必须走进程级临时 `--patch` 与 `TAVRO_DSH_CC_SWITCH_API_KEY`。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

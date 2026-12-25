@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { CcSwitchProvider, CcSwitchRoute } from '../../shared/cc-switch/cc-switch-types'
+import { sameDshModelId } from '../../shared/agent-session/options/dsh-model-id'
 import SyncDatabase from '../sqlite/sync-database'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider-types'
@@ -147,11 +148,12 @@ export function resolveDshCcSwitchProvider(
         'The selected model is absent from this provider’s configuration.'
       )
     }
-    const matched = parsed.models.find((model) => model.id === request.model)
+    const matched = parsed.models.find((model) => sameDshModelId(model.id, request.model))
     const material = parsed.configuration.builtinEndpoint
       ? `dsh-default:${row.id}`
       : parsed.configuration.baseURL.replace(/\/+$/, '')
-    const { key, bearer, protocol, baseURL, customHeaders, apiKeyEnv } = parsed.configuration
+    const { key, bearer, protocol, baseURL, customHeaders, apiKeyEnv, builtinEndpoint } =
+      parsed.configuration
     return {
       authentication: 'api',
       app: 'dsh',
@@ -164,6 +166,9 @@ export function resolveDshCcSwitchProvider(
       bearer,
       ...(customHeaders ? { customHeaders } : {}),
       apiKeyEnv,
+      dshSourceId: row.id,
+      dshBuiltinEndpoint: builtinEndpoint,
+      dshProviderPatchModels: parsed.patchModels,
       identity: hash(
         JSON.stringify(['dsh', request.providerId, row.settings_config, request.model])
       ),

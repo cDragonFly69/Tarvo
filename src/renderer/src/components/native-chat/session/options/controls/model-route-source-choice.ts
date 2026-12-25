@@ -1,4 +1,5 @@
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import { sameDshModelId } from '../../../../../../../shared/agent-session/options/dsh-model-id'
 import { dshModelPick, dshPickBlocked } from './dsh-cc-switch-model-choices'
 
 export function chooseModelRouteSource(input: {
@@ -62,7 +63,7 @@ export function chooseListedModel(input: {
   const current =
     input.currentClient &&
     input.providerId === input.currentProvider &&
-    input.model === input.currentValue
+    sameDshModelId(input.model, input.currentValue)
   const picked = dshModelPick(
     input.model,
     input.dshProviders,
@@ -83,8 +84,8 @@ export function chooseListedModel(input: {
   void Promise.resolve()
     .then(() =>
       picked.startChat
-        ? input.onStartChat!(input.model, picked.provider)
-        : input.onSelect(input.model, picked.provider)
+        ? input.onStartChat!(picked.model, picked.provider)
+        : input.onSelect(picked.model, picked.provider)
     )
     .catch((cause: unknown) => {
       input.setError(cause instanceof Error ? cause.message : String(cause))

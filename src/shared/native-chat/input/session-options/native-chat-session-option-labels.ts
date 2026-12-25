@@ -4,6 +4,10 @@ import {
   type SessionOptionDisabledReason,
   type SessionOptionSelectChoice
 } from '../native-chat-session-options'
+import {
+  formatHumanReadableModelId,
+  sameDshModelId
+} from '../../../agent-session/options/dsh-model-id'
 
 // English pieces for the session option pickers; desktop translates each one, mobile shows them as is.
 export const NATIVE_CHAT_SESSION_OPTION_COPY = {
@@ -84,9 +88,11 @@ export function selectedNativeChatChoice(
   }
   const current = descriptor.kind.currentValue
   return (
-    descriptor.kind.choices.find((choice) => choice.value === current) ?? {
+    descriptor.kind.choices.find(
+      (choice) => choice.value === current || sameDshModelId(choice.value, current)
+    ) ?? {
       value: current,
-      label: current
+      label: formatHumanReadableModelId(current)
     }
   )
 }
@@ -172,15 +178,19 @@ export function nativeChatModelPillLabel(
 ): string {
   const fallback =
     descriptor.fallbackModel && descriptor.kind.type === 'select'
-      ? descriptor.kind.choices.find((entry) => entry.value === descriptor.fallbackModel)
+      ? descriptor.kind.choices.find(
+          (entry) =>
+            entry.value === descriptor.fallbackModel ||
+            sameDshModelId(entry.value, descriptor.fallbackModel)
+        )
       : undefined
   if (fallback) {
-    return nativeChatSessionChoiceLabel(fallback, say)
+    return formatHumanReadableModelId(nativeChatSessionChoiceLabel(fallback, say))
   }
   // The tooltip names the category; default sources still identify a model, while unknown sources do not.
   const choice = descriptor.valueSource === 'unknown' ? null : selectedNativeChatChoice(descriptor)
   if (choice) {
-    return nativeChatSessionChoiceLabel(choice, say)
+    return formatHumanReadableModelId(nativeChatSessionChoiceLabel(choice, say))
   }
   return descriptor.kind.type === 'select'
     ? (descriptor.kind.placeholder ?? say('model'))

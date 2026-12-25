@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import {
+  sameDshModelId,
+  toDshTupleModelId
+} from '../../../shared/agent-session/options/dsh-model-id'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
-import type { AcpCompactionReply, AcpDialect } from './acp-dialect'
+import type { AcpCompactionReply, AcpDialect, AcpListedChatModel } from './acp-dialect'
 
 const optionalText = lazyZodSchema(() => z.string().optional())
 const dshCommandFieldsSchema = lazyZodSchema(() =>
@@ -58,10 +62,20 @@ function dshCompactionReply(text: string): AcpCompactionReply {
   return { outcome: 'unknown' }
 }
 
+function dshUnlistedChatModel(value: string, listed: readonly string[]): AcpListedChatModel | null {
+  const tuple = toDshTupleModelId(value)
+  if (tuple && listed.includes(tuple)) {
+    return { model: tuple }
+  }
+  const matched = listed.find((entry) => sameDshModelId(entry, value))
+  return matched ? { model: matched } : null
+}
+
 /** DeepSeek Harness (`dsh --profile acp`) dialect; strictly bound to the `dsh` runtime. */
 export const DSH_ACP_DIALECT: AcpDialect = {
   normalizeToolUpdate: normalizeDshToolUpdate,
   compactionReply: dshCompactionReply,
+  unlistedChatModel: dshUnlistedChatModel,
   // Keep shell invocations under the stable `execute` tool name rather than the full command line.
   toolName: (update) => (update.kind === 'execute' ? 'execute' : undefined)
 }

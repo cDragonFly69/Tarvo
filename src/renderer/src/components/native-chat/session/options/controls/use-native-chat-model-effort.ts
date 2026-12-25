@@ -19,6 +19,10 @@ import {
   matchEffortChoice,
   orderEffortLevels
 } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import {
+  formatHumanReadableModelId,
+  sameDshModelId
+} from '../../../../../../../shared/agent-session/options/dsh-model-id'
 import { nativeChatFastModeState } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
 import { nativeChatModelSettings } from './native-chat-model-settings'
@@ -82,11 +86,14 @@ export function useNativeChatModelEffort(args: {
     app,
     currentBrand === 'other' && app ? clientModelBrand(app) : currentBrand
   )
-  const ccModel = selectedCatalog.models.find((entry) => entry.id === currentModel)
-  const apiCatalogModel = catalog.models.find((entry) => entry.id === currentModel)
-  const configuredCatalogModel = provider?.models.find(
-    (entry) => entry.id === currentModel && entry.reasoningConfigured
-  )
+  const ccModel = selectedCatalog.models.find((entry) => sameDshModelId(entry.id, currentModel))
+  const apiCatalogModel = catalog.models.find((entry) => sameDshModelId(entry.id, currentModel))
+  const providerModel = provider?.models.find((entry) => sameDshModelId(entry.id, currentModel))
+  const listedChoice =
+    model.kind.type === 'select'
+      ? model.kind.choices.find((entry) => sameDshModelId(entry.value, currentModel))
+      : undefined
+  const configuredCatalogModel = providerModel?.reasoningConfigured ? providerModel : undefined
   const declaredApiModel =
     apiCatalogModel &&
     (apiCatalogModel.reasoningLevels.length > 0 || apiCatalogModel.reasoningUnavailable)
@@ -96,7 +103,7 @@ export function useNativeChatModelEffort(args: {
     ? (declaredApiModel ?? configuredCatalogModel ?? apiCatalogModel)
     : route
       ? isProviderAccountAuth(provider)
-        ? (provider?.models.find((entry) => entry.id === currentModel) ?? ccModel)
+        ? (providerModel ?? ccModel)
         : undefined
       : ccModel
   const settings = nativeChatModelSettings(
@@ -119,12 +126,19 @@ export function useNativeChatModelEffort(args: {
     t
   })
   const effectiveRoute = selection?.effectiveRoute
-  const label =
+  const rawLabel =
     (effectiveRoute?.source === 'native_api' && !route ? effectiveRoute.modelId : undefined) ??
+    providerModel?.label ??
+    listedChoice?.label ??
     ccModel?.label ??
+    apiCatalogModel?.label ??
     route?.model ??
     effectiveRoute?.modelId ??
     nativeChatModelPillLabel(model, say)
+  const label = formatHumanReadableModelId(rawLabel, {
+    stripProviderPrefix: app === 'dsh' || agent === 'dsh',
+    sourceName: selectedProviderLabel
+  })
   const detectedBrand = nativeChatModelBrand(currentModel, label)
   const resolvedBrand = detectedBrand !== 'other' ? detectedBrand : agentModelBrand(agent)
   const brand = modelBrandPublisher(resolvedBrand, t)

@@ -1,5 +1,9 @@
 import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import {
+  parseDshTupleModelId,
+  sameDshModelId
+} from '../../../../../../../shared/agent-session/options/dsh-model-id'
 
 export type DshBrandScopedChoice = SessionOptionSelectChoice & { brand: 'deepseek' }
 
@@ -52,8 +56,10 @@ export function mergeBrandScopedModelChoices<T extends SessionOptionSelectChoice
   if (primary.length === 0) {
     return extra
   }
-  const seen = new Set(primary.map((choice) => choice.value))
-  return [...primary, ...extra.filter((choice) => !seen.has(choice.value))]
+  return [
+    ...primary,
+    ...extra.filter((choice) => !primary.some((entry) => sameDshModelId(entry.value, choice.value)))
+  ]
 }
 
 export function dshModelPick(
@@ -62,14 +68,22 @@ export function dshModelPick(
   fallback: CcSwitchProvider | undefined,
   app: string | undefined,
   startChat: boolean
-): { provider: CcSwitchProvider | undefined; startChat: boolean } {
-  const owner = providers?.find(
-    (provider) => !provider.unavailableReason && provider.models.some((entry) => entry.id === model)
-  )
-  if (!owner) {
-    return { provider: fallback, startChat }
+): { provider: CcSwitchProvider | undefined; model: string; startChat: boolean } {
+  for (const candidate of providers ?? []) {
+    if (candidate.unavailableReason) {
+      continue
+    }
+    const matched = candidate.models.find((entry) => sameDshModelId(entry.id, model))
+    if (matched) {
+      return { provider: candidate, model: matched.id, startChat: startChat || app !== 'dsh' }
+    }
   }
-  return { provider: owner, startChat: startChat || app !== 'dsh' }
+  // A native DSH tuple (e.g. `["deepseek-official","deepseek-flash"]`) not owned by any CC Switch
+  // provider belongs to the native DSH client rather than the previously bound CC Switch provider.
+  if (app === 'dsh' && parseDshTupleModelId(model)) {
+    return { provider: undefined, model, startChat }
+  }
+  return { provider: fallback, model, startChat }
 }
 
 export function dshPickBlocked(

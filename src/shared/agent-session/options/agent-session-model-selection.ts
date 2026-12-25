@@ -1,4 +1,5 @@
 import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
+import { formatHumanReadableModelId } from './dsh-model-id'
 
 export const AGENT_SESSION_MODEL_SELECTION_PRESENTATION = 'model-selection-changed'
 
@@ -56,7 +57,9 @@ export function agentSessionModelSelectionText(
   selection: AgentSessionModelSelection,
   copy: ModelSelectionCopy = ENGLISH_COPY
 ): string {
-  const baseModel = selection.model || copy.defaultModel
+  const baseModel = selection.model
+    ? formatHumanReadableModelId(selection.model, { sourceName: selection.sourceName })
+    : copy.defaultModel
   const model = selection.effort
     ? `${baseModel} · ${formatEffortLabel(selection.effort)}`
     : baseModel

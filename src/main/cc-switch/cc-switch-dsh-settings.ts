@@ -2,6 +2,7 @@ import type { CcSwitchModel } from '../../shared/cc-switch/cc-switch-types'
 import { isCcSwitchEffort, isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
 import { endpoint, type CcSwitchProtocol } from './cc-switch-settings'
 import { isSafeDshApiKeyEnv } from './cc-switch-dsh-api-key-env'
+import type { DshProviderPatchModel } from './cc-switch-provider-types'
 
 const MAX_MODELS = 256
 export const DSH_SOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
@@ -18,7 +19,13 @@ export type DshConfiguration = {
 }
 
 export type ParsedDsh =
-  | { ok: true; name: string; models: CcSwitchModel[]; configuration: DshConfiguration }
+  | {
+      ok: true
+      name: string
+      models: CcSwitchModel[]
+      patchModels: DshProviderPatchModel[]
+      configuration: DshConfiguration
+    }
   | { ok: false; name: string; reason: string }
 
 function object(value: unknown): Record<string, unknown> {
@@ -82,17 +89,53 @@ function headersOf(value: unknown, key: string): Record<string, string> | undefi
   return Object.keys(headers).length > 0 ? headers : undefined
 }
 
+function positiveSafeInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined
+}
+
+function inputModalitiesOf(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined
+  }
+  const items = value
+    .filter(
+      (entry): entry is string => typeof entry === 'string' && /^[a-z0-9_-]{1,32}$/i.test(entry)
+    )
+    .slice(0, 16)
+  return items.length > 0 ? items : undefined
+}
+
+function patchReasoningEffortsOf(value: unknown): Record<string, string | null> | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+  const raw = object(value)
+  const out: Record<string, string | null> = {}
+  for (const [k, v] of Object.entries(raw)) {
+    if (!/^[a-z0-9_-]{1,32}$/i.test(k)) {
+      continue
+    }
+    if (v === null) {
+      out[k] = null
+    } else if (isCcSwitchEffort(v)) {
+      out[k] = v
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
 function modelsOf(
   sourceId: string,
   settings: Record<string, unknown>,
   key: string
-): CcSwitchModel[] {
+): { models: CcSwitchModel[]; patchModels: DshProviderPatchModel[] } {
   const models = object(settings.models)
   const entries = Object.entries(models)
   if (entries.length > MAX_MODELS) {
     throw new Error('This provider has an invalid model catalog.')
   }
   const output: CcSwitchModel[] = []
+  const patchModels: DshProviderPatchModel[] = []
   for (const [keyName, value] of entries) {
     const entry = object(value)
     const bare = text(entry.id) ?? text(keyName)
@@ -107,6 +150,18 @@ function modelsOf(
     if (!isCcSwitchModelId(id) || exposesKey(id, key) || exposesKey(label, key)) {
       continue
     }
+    const contextWindow = positiveSafeInteger(entry.contextWindow)
+    const maxTokens = positiveSafeInteger(entry.maxTokens)
+    const input = inputModalitiesOf(entry.input)
+    const reasoningEfforts = patchReasoningEffortsOf(entry.reasoningEfforts)
+    patchModels.push({
+      id: bare,
+      name: label,
+      ...(contextWindow !== undefined ? { contextWindow } : {}),
+      ...(maxTokens !== undefined ? { maxTokens } : {}),
+      ...(input ? { input } : {}),
+      ...(reasoningEfforts ? { reasoningEfforts } : {})
+    })
     const efforts = entry.reasoningEfforts
     if (efforts === undefined) {
       output.push({ id, label, reasoningLevels: [], configured: true })
@@ -131,7 +186,7 @@ function modelsOf(
       configured: true
     })
   }
-  return output
+  return { models: output, patchModels }
 }
 
 export function parseDshSettings(
@@ -179,8 +234,11 @@ export function parseDshSettings(
     }
   }
   let models: CcSwitchModel[]
+  let patchModels: DshProviderPatchModel[]
   try {
-    models = modelsOf(sourceId, settings, key)
+    const parsedModels = modelsOf(sourceId, settings, key)
+    models = parsedModels.models
+    patchModels = parsedModels.patchModels
   } catch (error) {
     return {
       ok: false,
@@ -193,6 +251,7 @@ export function parseDshSettings(
     ok: true,
     name,
     models,
+    patchModels,
     configuration: {
       baseURL,
       protocol,
