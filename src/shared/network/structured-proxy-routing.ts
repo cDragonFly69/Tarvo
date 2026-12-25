@@ -11,6 +11,7 @@ import {
   normalizeProxyUrl,
   type NetworkProxySettings
 } from './proxy-url-utils'
+import { sanitizeNoProxyRules } from './no-proxy-guard'
 
 function encodeProxyCredential(value: string): string {
   return encodeURIComponent(value).replace(
@@ -164,11 +165,12 @@ export function buildConfiguredProxyEnv(
     ALL_PROXY: defaultUrl,
     http_proxy: httpUrl,
     https_proxy: httpsUrl,
-    all_proxy: defaultUrl
+    all_proxy: defaultUrl,
+    NODE_USE_ENV_PROXY: '1'
   }
   const bypassRules = normalizeProxyBypassRules(settings?.httpProxyBypassRules)
-  // Explicit proxy settings must not inherit shell NO_PROXY; only the configured bypass field controls child-process exclusions.
-  const noProxy = bypassRules ? bypassRules.replaceAll(';', ',') : ''
+  // Explicit proxy settings must not inherit shell NO_PROXY or bypass protected AI provider domains.
+  const noProxy = sanitizeNoProxyRules(bypassRules, { separator: ',' })
   env.NO_PROXY = noProxy
   env.no_proxy = noProxy
   return env

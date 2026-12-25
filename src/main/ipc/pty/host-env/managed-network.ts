@@ -21,12 +21,11 @@ export async function applyPtyManagedNetworkEnv(
   const launchesClaude =
     opts.launchAgent === 'claude' || (!opts.launchAgent && isClaudeLaunchCommand(launchCommandHint))
   delete baseEnv[MANAGED_CLAUDE_PROXY_ENV]
-  const captureEndpoint = !opts.isWsl
-    ? captureProxyEndpointForAgent(opts.launchAgent, launchCommandHint)
-    : undefined
-  const endpoint =
-    !launchesClaude && opts.launchAgent && !opts.isWsl
-      ? protectedProxyEndpoint('executor')
+  const protectedEndpoint =
+    !launchesClaude && !opts.isWsl ? protectedProxyEndpoint('executor') : undefined
+  const captureEndpoint =
+    !protectedEndpoint && !opts.isWsl
+      ? captureProxyEndpointForAgent(opts.launchAgent, launchCommandHint)
       : undefined
   const networkEnv = launchesClaude
     ? await managedClaudeEnvironment(baseEnv, {
@@ -38,13 +37,11 @@ export async function applyPtyManagedNetworkEnv(
           /cmd(?:\.exe)?$/i.test(opts.shellPath ?? '') ? 'cmd' : undefined
         )
       })
-    : captureEndpoint || endpoint
-      ? managedProxyEnvironment(
-          baseEnv,
-          captureEndpoint ?? endpoint!,
-          captureEndpoint ? CAPTURE_PROXY_NO_PROXY : undefined
-        )
-      : baseEnv
+    : protectedEndpoint
+      ? managedProxyEnvironment(baseEnv, protectedEndpoint)
+      : captureEndpoint
+        ? managedProxyEnvironment(baseEnv, captureEndpoint, CAPTURE_PROXY_NO_PROXY)
+        : baseEnv
   if (networkEnv === baseEnv) {
     return
   }

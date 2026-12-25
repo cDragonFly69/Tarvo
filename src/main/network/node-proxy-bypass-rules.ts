@@ -2,6 +2,7 @@
 
 import { BlockList, isIP, type BlockList as BlockListType } from 'node:net'
 import type * as nodeHttp from 'node:http'
+import { isProtectedAiDomain } from '../../shared/network/no-proxy-guard'
 
 function firstProxyValue(...values: readonly (string | undefined)[]): string | undefined {
   return values.find((value) => value?.trim())?.trim()
@@ -60,7 +61,7 @@ function cidrRule(value: string): { blockList: BlockListType; host: string; fami
 }
 
 export function hostBypassesNoProxy(host: string, port: number, rawRules: string): boolean {
-  if (!rawRules.trim()) {
+  if (!rawRules.trim() || isProtectedAiDomain(host)) {
     return false
   }
   const name = stripBrackets(host)

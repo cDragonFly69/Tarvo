@@ -1938,3 +1938,22 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 统一 `provider-icons.tsx`、`provider-usage-panel.tsx`、`AgentIcon.tsx` 与 `ProviderQuotaRing.tsx`：所有图标补充 `block shrink-0`；`GrokIcon` 修正为光学居中留白的 `viewBox="-70 -88 1164 1164"` 避免斜线尖端贴环；`OpenCodeGoIcon` 统一为正方形 `width={size} height={size} viewBox="-30 0 300 300"`；`ProviderIcon` 支持透传 `className` 与 `deepseek`/`dsh` 图标；`ProviderQuotaRing` 内嵌图标改为偶数尺寸（`36px` 环内 `16px`/`18px`）。
 - **回归测试**：`src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx`、`src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.ring-geometry.test.tsx`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`，并通过 Electron 实机 Playwright `boundingBox()` 实测所有额度环 `|dx| <= 0.5px`、`|dy| <= 0.5px` 及特写截图验收。
 - **重构注意事项**：任何环形进度徽标的外圈 SVG 与内嵌图标必须同为偶数尺寸（或保持精确共心），外圈 `<svg>` 与内嵌图标均须显式 `block shrink-0`，内嵌容器须用 `absolute inset-0 flex items-center justify-center`，并核验新引入 SVG 的路径外接框重心是否落在 `viewBox` 正中。
+
+### BUG-099：默认模式与故障切换期间代理变量漏注、`NO_PROXY` 绕过及静默回退直连导致暴露真实 IP
+
+- **状态**：已修复
+- **分类**：网络代理防泄漏 / Fail-Closed / 子进程环境注入 / Rust 桥接
+- **现象**：在未开启全虚拟环境隔离或外部代理软件（FlClash / Clash 等）重启、切换节点期间，部分子智能体进程（ACP、MCP、终端非 Claude 进程、Node 24 原生 `fetch`）及出口探测请求会绕过代理或静默回退本机直连，导致 Claude 等账号触发双 IP / 真实 IP 风控。
+- **根因**：
+  1. `proxyEndpointEnvironment` 与 `buildConfiguredProxyEnv` 未注入 `NODE_USE_ENV_PROXY=1`，Node 24 原生 `fetch`/`undici` 忽略 `HTTP_PROXY`/`HTTPS_PROXY`。
+  2. `applyPtyManagedNetworkEnv` 将 `captureEndpoint` 排在 `protectedProxyEndpoint` 之前，且对普通终端未注入保护代理；`applyCaptureProxyToLaunch` 将 `NO_PROXY` 也当作已有代理而跳过注入；`acp-structured-launch-resolution.ts`、`acp-launch-command.ts`、`codex-app-server-session.ts`（`cliPath === null` 时）与 `shared-mcp-processes.ts` 未统一应用 `managedExecutorEnvironment`。
+  3. `managed-network-settings-save.ts` 在开启 `strictProxy` 时未立即生效与启动本地监听；`main-process-ready-foundation.ts` 启动时未先拉起托管监听再应用 Electron session / 主进程代理；`http-client.ts` 与 `network-egress-probe.ts` 在代理不可达时静默回退直连 `fetch`。
+  4. `NO_PROXY` 校验在 TS 侧与 Rust `ccswitch_bridge.rs` 均放行 `*`、顶级域通配符及 AI 厂商域名（`anthropic.com`、`claude.ai`、`openai.com`、`chatgpt.com`、`googleapis.com`、`x.ai`、`github.com`、`deepseek.com` 等）。
+  5. 右侧「网络」面板设置抽屉缺少大白话的「强制全部走固定代理」锁定开关与状态提示。
+- **修复方案**：
+  - 新增共享守卫 `src/shared/network/no-proxy-guard.ts` 并在 Rust `ccswitch_bridge.rs` 同步实现，禁止 `*`、泛顶级域及全部 AI 厂商域名进入 `NO_PROXY` / `reqwest::NoProxy`；同时在 `hostBypassesNoProxy` 与 `hostMatchesBypassRules` 增加纵深兜底。
+  - 在 `proxyEndpointEnvironment`、`buildConfiguredProxyEnv` 补齐 `NODE_USE_ENV_PROXY=1`；修复 `applyPtyManagedNetworkEnv`、`applyCaptureProxyToLaunch`、`codex-app-server-session.ts`、`acp-structured-launch-resolution.ts`、`acp-launch-command.ts` 与 `shared-mcp-processes.ts` 的全量代理注入。
+  - 拆分 `NetworkService.strictRoutingActive` 使「强制全部走固定代理」保存后立即生效、启动监听、切断旧非回环连接并同步 `session.defaultSession` 与主进程全局代理；`http-client.ts` 与 `network-egress-probe.ts` 在锁定态下严格 Fail-Closed，绝不回退直连。
+  - 在右侧「网络」面板设置抽屉新增纯大白话的「强制全部走固定代理」开关、固定代理地址输入框与「已锁定代理」状态徽章，同步补齐 `zh.json` 与 `en.json` 对称键。
+- **回归测试**：`src/shared/network/no-proxy-guard.test.ts`、`src/main/network/managed/proxy-anti-leak.test.ts`、`src/main/network/managed/capture-route.test.ts`、`src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.strict-proxy.test.tsx`、`native/tavro-rust/crates/tavro-models/src/ccswitch_bridge.rs`。
+- **重构注意事项**：任何新增子进程（Agent / MCP / CLI / 探测）必须经由托管代理环境注入且携带 `NODE_USE_ENV_PROXY=1`；`NO_PROXY` 边界不得放行 `*` 或任何 AI 厂商域名；开启强制固定代理时所有出网与探活路径禁止静默回退 `DIRECT`。

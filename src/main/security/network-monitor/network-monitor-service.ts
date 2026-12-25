@@ -5,8 +5,16 @@ import type {
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
 import { detectLocalProxyCandidates, type LocalProxyCandidate } from '../shield/shield-auto-detect'
+import {
+  getManagedNetworkIfConfigured,
+  isManagedNetworkProtectionActive
+} from '../../network/managed/network-desktop'
 import { buildNetworkEgress, type EgressSignals } from './network-egress-grade'
-import { defaultFetchExitSignals, defaultProbeExitLatencyMs } from './network-egress-probe'
+import {
+  defaultFetchExitSignals,
+  defaultProbeExitLatencyMs,
+  type EgressProbeOptions
+} from './network-egress-probe'
 import { NetworkTelemetry } from './network-telemetry'
 import { listProxyClientProcessNames, resolveProxyClientName } from './proxy-client-detect'
 
@@ -16,8 +24,14 @@ const DEFAULT_LATENCY_PROBE_INTERVAL_MS = 5000
 type MonitorDeps = {
   listProcessNames?: () => Promise<string[]>
   detectProxyCandidates?: () => Promise<LocalProxyCandidate[]>
-  fetchExitSignals?: (candidates: readonly LocalProxyCandidate[]) => Promise<EgressSignals | null>
-  probeExitLatencyMs?: (candidates: readonly LocalProxyCandidate[]) => Promise<number | null>
+  fetchExitSignals?: (
+    candidates: readonly LocalProxyCandidate[],
+    options?: EgressProbeOptions
+  ) => Promise<EgressSignals | null>
+  probeExitLatencyMs?: (
+    candidates: readonly LocalProxyCandidate[],
+    options?: EgressProbeOptions
+  ) => Promise<number | null>
   latencyProbeIntervalMs?: number
   now?: () => number
   stabilityStoragePath?: string
@@ -201,7 +215,11 @@ export class NetworkMonitorService {
         return
       }
       this.lastProxyCandidates = candidates
-      const latencyMs = await this.deps.probeExitLatencyMs(candidates).catch(() => null)
+      const strictProxy = isManagedNetworkProtectionActive()
+      const probeCandidates = this.withLockedProxyCandidate(candidates, strictProxy)
+      const latencyMs = await this.deps
+        .probeExitLatencyMs(probeCandidates, { strictProxy })
+        .catch(() => null)
       if (!this.active || latencyMs === null) {
         return
       }
@@ -249,11 +267,15 @@ export class NetworkMonitorService {
         this.deps.detectProxyCandidates().catch(() => [])
       ])
       this.lastProxyCandidates = candidates
-      this.telemetry.setProxyClientName(resolveProxyClientName(processNames, candidates))
-      const signals = await this.deps.fetchExitSignals(candidates).catch(() => null)
+      const strictProxy = isManagedNetworkProtectionActive()
+      const probeCandidates = this.withLockedProxyCandidate(candidates, strictProxy)
+      this.telemetry.setProxyClientName(resolveProxyClientName(processNames, probeCandidates))
+      const signals = await this.deps
+        .fetchExitSignals(probeCandidates, { strictProxy })
+        .catch(() => null)
       this.telemetry.setEgress(signals ? buildNetworkEgress(signals) : null, {
         now: this.deps.now(),
-        direct: candidates.length === 0,
+        direct: !strictProxy && probeCandidates.length === 0,
         probeLatencyMs: signals?.latencyMs
       })
     } finally {
@@ -262,5 +284,38 @@ export class NetworkMonitorService {
       }
     }
     return this.snapshot()
+  }
+
+  private withLockedProxyCandidate(
+    candidates: readonly LocalProxyCandidate[],
+    strictProxy: boolean
+  ): LocalProxyCandidate[] {
+    if (!strictProxy) {
+      return [...candidates]
+    }
+    const lockedUrl = getManagedNetworkIfConfigured()?.settingsSnapshot().settings.proxyUrl?.trim()
+    if (!lockedUrl) {
+      return [...candidates]
+    }
+    try {
+      const parsed = new URL(lockedUrl)
+      const protocol =
+        parsed.protocol === 'https:'
+          ? 'https'
+          : parsed.protocol === 'socks5:' || parsed.protocol === 'socks5h:'
+            ? 'socks5'
+            : 'http'
+      const port = Number(parsed.port || (protocol === 'https' ? 443 : 80))
+      const host = parsed.hostname.replace(/^\[|\]$/g, '')
+      const locked: LocalProxyCandidate = { host, port, protocol, source: 'env' }
+      return [
+        locked,
+        ...candidates.filter(
+          (item) => !(item.host === host && item.port === port && item.protocol === protocol)
+        )
+      ]
+    } catch {
+      return [...candidates]
+    }
   }
 }

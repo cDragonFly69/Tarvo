@@ -2,7 +2,10 @@ import { app, session } from 'electron'
 import { applyElectronProxySettings } from '../network/proxy-settings'
 import { installElectronProxyRequestGuard } from '../network/electron-proxy-request-guard'
 import { initializeReadyNetwork } from './main-process-ready-network'
-import { enableMainProcessNetworkCapture } from '../network/managed/network-desktop'
+import {
+  enableMainProcessNetworkCapture,
+  ensureManagedNetworkReadyForStartup
+} from '../network/managed/network-desktop'
 import { configureReadyAppIdentity } from './profile-startup/ready-app-identity'
 import { configureMacMenuDeadKeyGuard } from '../menu/macos-menu-dead-key'
 import { applyBackgroundActivationPolicy } from '../window/activation/foreground-activation-policy'
@@ -179,6 +182,9 @@ export async function initializeReadyFoundation(): Promise<void> {
     getAppEnvironment().getPath('userData'),
     store
   )
+  await ensureManagedNetworkReadyForStartup().catch((error) => {
+    console.warn('[managed-network] Startup listener init failed:', error)
+  })
   // Publish proxy readiness before guarding default-session requests; network awaits it, while window creation can proceed.
   state.initialProxyApplicationReady = applyElectronProxySettings(
     nativeSettings.getSettings()

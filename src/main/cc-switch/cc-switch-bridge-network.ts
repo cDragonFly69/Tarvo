@@ -2,6 +2,7 @@ import { runProcess } from '@tavro/process-host'
 import {
   getProxyBypassRulesFromEnvironment,
   getProxyUrlFromEnvironment,
+  isDisallowedNoProxyRule,
   normalizeProxyUrl,
   type NetworkProxySettings
 } from '../../shared/network/network-proxy'
@@ -68,6 +69,9 @@ export function normalizeBridgeProxyBypassForRust(
     .filter(Boolean)
   const normalized: string[] = []
   for (const rule of rules) {
+    if (isDisallowedNoProxyRule(rule)) {
+      continue
+    }
     if (!bypassRuleAllowed(rule)) {
       return null
     }

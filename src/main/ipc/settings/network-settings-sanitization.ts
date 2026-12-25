@@ -2,10 +2,10 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import { normalizeNodeDistMirrorUrl } from '../../../shared/node-runtime/node-dist-mirror'
 import {
   buildStructuredProxyServerUrl,
-  normalizeProxyBypassRules,
   normalizeProxyUrl,
   parseManualProxyInput,
   PROXY_URL_FAILURE_COPY,
+  sanitizeNoProxyRules,
   serializeStructuredProxyConfig,
   validateStructuredProxyConfigInput
 } from '../../../shared/network/network-proxy'
@@ -52,7 +52,9 @@ export function sanitizeNetworkSettings(
     }
   }
   if ('httpProxyBypassRules' in args) {
-    sanitized.httpProxyBypassRules = normalizeProxyBypassRules(args.httpProxyBypassRules)
+    sanitized.httpProxyBypassRules = sanitizeNoProxyRules(args.httpProxyBypassRules, {
+      separator: ';'
+    })
   }
   if ('nodeDistMirrorUrl' in args) {
     sanitized.nodeDistMirrorUrl = normalizeNodeDistMirrorUrl(args.nodeDistMirrorUrl).value

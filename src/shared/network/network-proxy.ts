@@ -1,4 +1,5 @@
 export * from './proxy-url-utils'
+export * from './no-proxy-guard'
 export * from './structured-proxy-types'
 export * from './structured-proxy-config'
 export * from './structured-proxy-storage'

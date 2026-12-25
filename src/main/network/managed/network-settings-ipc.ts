@@ -1,6 +1,7 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { isTrustedUIRenderer } from '../../ipc/ui'
-import { getManagedNetwork } from './network-desktop'
+import { ensureElectronProxyFromEnvironment } from '../proxy-settings'
+import { getManagedNetwork, syncMainProcessNetworkCapture } from './network-desktop'
 import { probeConfiguredProxy } from './proxy-probe-service'
 import { SystemNetworkMonitor } from './system-network'
 
@@ -17,9 +18,12 @@ export function registerManagedNetworkSettingsHandlers(): void {
     assertTrustedWindow(event)
     return getManagedNetwork().settingsSnapshot()
   })
-  ipcMain.handle('settings:managed-network:save', (event, settings: unknown) => {
+  ipcMain.handle('settings:managed-network:save', async (event, settings: unknown) => {
     assertTrustedWindow(event)
-    return getManagedNetwork().saveSettings(settings)
+    const status = await getManagedNetwork().saveSettings(settings)
+    syncMainProcessNetworkCapture()
+    void ensureElectronProxyFromEnvironment({ force: true }).catch(() => {})
+    return status
   })
   ipcMain.handle('settings:managed-network:health-check', (event) => {
     assertTrustedWindow(event)

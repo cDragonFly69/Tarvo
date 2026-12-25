@@ -26,6 +26,7 @@ import type {
   AcpLaunchSpec
 } from './acp-launch-contract'
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
+import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
 
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH. */
 export async function resolveAcpLaunchCommand(
@@ -156,9 +157,11 @@ export async function acpHostBackendInput(
   ]
   Object.assign(env, backend.spec.env)
   // Login and usage spawn with this complete environment, without another parent-env merge.
-  const launchEnvironment = await withAgentSystemProxyEnvironment(spec.agent, env, {
-    inheritedEnv: env
-  })
+  const launchEnvironment = managedExecutorEnvironment(
+    await withAgentSystemProxyEnvironment(spec.agent, env, {
+      inheritedEnv: env
+    })
+  )
   const homePath = env.HOME ?? env.USERPROFILE ?? homedir()
   const { command } = backend.spec
   const found = await findHostProgram(

@@ -15,6 +15,7 @@ import {
   type StableDuration
 } from './network-monitor-presentation'
 import { NetworkEgressSeenCard } from './NetworkEgressSeenCard'
+import { NetworkStrictProxyControl } from './NetworkStrictProxyControl'
 
 const SIGNAL_HEIGHTS = [4, 7, 10, 14] as const
 
@@ -145,8 +146,14 @@ export function NetworkEgressCard({
   isolationSetup,
   memoryReclaim,
   memoryReclaimState,
+  strictProxyEnabled,
+  strictProxyUrl,
+  strictProxyBusy,
+  strictProxyError,
   onRefresh,
-  onToggleIsolation
+  onToggleIsolation,
+  onToggleStrictProxy,
+  onSaveStrictProxyUrl
 }: {
   snapshot: NetworkMonitorSnapshot
   refreshing: boolean
@@ -156,8 +163,14 @@ export function NetworkEgressCard({
   isolationSetup?: ReactNode
   memoryReclaim?: ReactNode
   memoryReclaimState?: ShieldVmMemoryReclaim
+  strictProxyEnabled?: boolean
+  strictProxyUrl?: string
+  strictProxyBusy?: boolean
+  strictProxyError?: string | null
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
+  onToggleStrictProxy?: (enabled: boolean) => void
+  onSaveStrictProxyUrl?: (url: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -222,8 +235,20 @@ export function NetworkEgressCard({
             <ProxyClientGlyph clientName={snapshot.proxyClientName} status={status} />
           </span>
           <span className="min-w-0">
-            <span className={cn('block text-[13px] font-semibold leading-4', STATUS_TITLE[status])}>
-              {title}
+            <span className="flex items-center gap-1.5">
+              <span
+                className={cn('block text-[13px] font-semibold leading-4', STATUS_TITLE[status])}
+              >
+                {title}
+              </span>
+              {strictProxyEnabled && (
+                <span
+                  data-network-strict-proxy-badge=""
+                  className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium leading-none text-emerald-700 dark:text-emerald-300"
+                >
+                  {t('components.rightSidebar.network.strictProxyBadge', 'Proxy locked')}
+                </span>
+              )}
             </span>
             <span
               className="mt-0.5 block truncate font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"
@@ -296,9 +321,20 @@ export function NetworkEgressCard({
 
       {settingsOpen && (
         <div
-          className="flex flex-col gap-2 border-t border-border pt-2"
+          className="flex flex-col gap-2.5 border-t border-border pt-2"
           data-network-settings-panel=""
         >
+          {onToggleStrictProxy && (
+            <NetworkStrictProxyControl
+              enabled={Boolean(strictProxyEnabled)}
+              proxyUrl={strictProxyUrl ?? ''}
+              fallbackLabel={snapshot.proxyClientName}
+              busy={strictProxyBusy}
+              error={strictProxyError}
+              onToggle={onToggleStrictProxy}
+              onSaveUrl={onSaveStrictProxyUrl}
+            />
+          )}
           <label
             className={cn(
               'flex items-center justify-between gap-2 text-xs text-foreground',

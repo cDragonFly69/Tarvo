@@ -57,7 +57,10 @@ export class ManagedNetworkRouting {
     const settings = this.getSettings()
     if (!this.isReady() || this.isClosed()) {
       if (account || settings.strictProxy || this.isStrictSource(source)) {
-        throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', '受保护的代理通道尚未就绪。')
+        throw new TavroShieldBlockedError(
+          'SHIELD_PROXY_UNREACHABLE',
+          '强制代理通道尚未就绪，已拦截直连以保护真实 IP。'
+        )
       }
       throw new Error('This managed proxy route is disabled.')
     }
@@ -79,12 +82,14 @@ export class ManagedNetworkRouting {
       return undefined
     }
     const upstream = claude
-      ? claude.url || (claude.mode === 'auto' ? this.cachedAutoClaudeProxy : null)
+      ? claude.url ||
+        (claude.mode === 'auto' ? this.cachedAutoClaudeProxy : null) ||
+        (settings.strictProxy ? settings.proxyUrl : null)
       : settings.proxyUrl
     if (!upstream?.trim() || claude?.mode === 'direct') {
       throw new TavroShieldBlockedError(
         'SHIELD_NO_PROXY_CONFIGURED',
-        '受保护的通道没有可用上游代理。'
+        '已开启强制固定代理，但当前没有可用上游代理，已拦截直连以保护真实 IP。'
       )
     }
     return loopbackHost(host) ? undefined : upstream

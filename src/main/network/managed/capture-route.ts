@@ -2,6 +2,7 @@ import { BlockList, isIP } from 'node:net'
 import {
   getProxyBypassRulesFromEnvironment,
   getProxyUrlFromEnvironment,
+  isProtectedAiDomain,
   normalizeProxyBypassRules,
   normalizeProxyUrl,
   type NetworkProxySettings
@@ -102,7 +103,7 @@ function parseBypassRules(raw: string): ParsedBypassRules {
 }
 
 export function hostMatchesBypassRules(host: string, port: number, rawRules: string): boolean {
-  if (!rawRules.trim()) {
+  if (!rawRules.trim() || isProtectedAiDomain(host)) {
     return false
   }
   const { all, local, hosts, ranges } = parseBypassRules(rawRules)

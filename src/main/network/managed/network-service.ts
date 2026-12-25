@@ -55,6 +55,7 @@ export type NetworkServiceOptions = NetworkCaptureOptions & {
 export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
+  private readonly startupProtectionActive: boolean
   private activeSettings: ManagedNetworkSettings
   readonly capture: NetworkCaptureController
   private readonly routing: ManagedNetworkRouting
@@ -85,6 +86,7 @@ export class NetworkService {
     this.settings = new NetworkSettingsStore(settingsPath)
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
+    this.startupProtectionActive = this.activeSettings.strictProxy
     this.capture = new NetworkCaptureController(options)
     this.connectionTraffic.setObserver(options.onConnectionTraffic)
     this.routing = new ManagedNetworkRouting(
@@ -166,6 +168,11 @@ export class NetworkService {
   }
 
   get protectionActive(): boolean {
+    return this.startupProtectionActive
+  }
+
+  /** Live strict-proxy routing state: takes effect immediately on save without requiring restart. */
+  get strictRoutingActive(): boolean {
     return this.activeSettings.strictProxy
   }
 

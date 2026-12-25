@@ -18,6 +18,8 @@ import {
   subscribeShieldSnapshotSync
 } from '../../../native-chat/composer/shield/shield-snapshot-sync'
 import { readIsolationBridge, writeIsolationEnabled } from './NetworkIsolationBridge'
+import type { ManagedNetworkBridge } from './NetworkStrictProxyBridge'
+import { useNetworkStrictProxy } from './use-network-strict-proxy'
 import { ShieldVmMemoryReclaimControls } from '../../../native-chat/composer/shield/ShieldVmMemoryReclaimControls'
 import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
@@ -40,10 +42,12 @@ function resolveMonitorBridge(): NetworkMonitorApi | undefined {
 
 export function NetworkMonitorPanel({
   api,
+  managedNetworkApi,
   visible,
   footer
 }: {
   api?: NetworkMonitorApi
+  managedNetworkApi?: ManagedNetworkBridge
   visible: boolean
   footer?: ReactNode
 }): React.JSX.Element {
@@ -53,6 +57,7 @@ export function NetworkMonitorPanel({
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
+  const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
   const [autoStopVm, setAutoStopVm] = useState(true)
   const [vmMemoryReclaim, setVmMemoryReclaim] =
     useState<ShieldVmMemoryReclaim>(IDLE_VM_MEMORY_RECLAIM)
@@ -307,8 +312,14 @@ export function NetworkMonitorPanel({
           />
         }
         memoryReclaimState={vmMemoryReclaim}
+        strictProxyEnabled={strictProxy.enabled}
+        strictProxyUrl={strictProxy.proxyUrl}
+        strictProxyBusy={strictProxy.busy}
+        strictProxyError={strictProxy.error}
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
+        onToggleStrictProxy={strictProxy.toggle}
+        onSaveStrictProxyUrl={strictProxy.saveUrl}
       />
       <div
         className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
