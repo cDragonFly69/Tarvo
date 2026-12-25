@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { detectLocalProxyCandidates } from '../../shield/shield-auto-detect'
+import { countryCodeFromCarrierDomain } from '../network-egress-country'
 import { buildNetworkEgress } from '../network-egress-grade'
 import {
   defaultFetchExitSignals,
@@ -471,5 +472,31 @@ describe('network monitor egress probe through local proxy', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('does not merge supplemental registry signals when IPs differ and ignores ZZ carrier TLD', () => {
+    const primary = {
+      ip: '203.0.113.10',
+      countryCode: 'US',
+      isp: 'Primary ISP'
+    }
+    const mismatched = mergeSupplementalRegistrySignals(primary, {
+      ip: '198.51.100.20',
+      countryCode: 'DE',
+      hosting: true,
+      proxy: true
+    })
+    expect(mismatched).toBe(primary)
+    expect(mismatched.registeredCountryCode).toBeUndefined()
+
+    const matched = mergeSupplementalRegistrySignals(primary, {
+      ip: ' 203.0.113.10 ',
+      countryCode: 'DE',
+      hosting: false
+    })
+    expect(matched.registeredCountryCode).toBe('DE')
+    expect(matched.networkType).toBe('isp')
+
+    expect(countryCodeFromCarrierDomain('unknown.zz')).toBeUndefined()
   })
 })

@@ -87,7 +87,7 @@ export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun>
   if (!network || budgetExhausted()) {
     return runDirect()
   }
-  if (!network.protectionActive) {
+  if (!network.strictRoutingActive) {
     try {
       await runBudgeted(network.start(), 'Managed proxy startup')
     } catch (error) {
@@ -154,7 +154,7 @@ export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun>
     if (budgetExhausted()) {
       return budgetExpiredRun(budgetMs)
     }
-    if (updaterStarted || network.protectionActive) {
+    if (updaterStarted || network.strictRoutingActive) {
       // Strict protection stays fail-closed instead of falling back to a direct child.
       throw error
     }

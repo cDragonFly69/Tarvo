@@ -1,10 +1,15 @@
 import { expect, test, vi } from 'vitest'
 import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
 
-const state = vi.hoisted(() => ({ endpoints: new Map<string, string>() }))
+const state = vi.hoisted(() => ({
+  endpoints: new Map<string, string>(),
+  protectedExecutor: undefined as (() => string | undefined) | undefined
+}))
 
 vi.mock('./network-desktop', () => ({
-  captureProxyEndpoint: (channel: string) => state.endpoints.get(channel)
+  captureProxyEndpoint: (channel: string) => state.endpoints.get(channel),
+  protectedProxyEndpoint: () => state.protectedExecutor?.(),
+  getManagedNetworkIfConfigured: () => undefined
 }))
 
 import { structuredAgentLaunchEnv } from '../../runtime/agent-session/environment/structured-agent-launch-env'
@@ -114,4 +119,19 @@ test('capture env is untouched when capture channels are unavailable', () => {
   const launch = { command: 'codex', args: [], env: { PATH: '/usr/bin' } }
   expect(applyCaptureProxyToLaunch(launch, 'codex', {})).toBe(launch)
   expect(captureProxyEnvironmentForChannel({ PATH: '/usr/bin' }, 'codex')).toBeUndefined()
+})
+
+test('propagates strict fail-closed error from protectedProxyEndpoint without falling back', () => {
+  state.endpoints.set('codex', CODEX_CAPTURE_URL)
+  state.protectedExecutor = () => {
+    throw new Error('strict proxy endpoint unavailable')
+  }
+  try {
+    expect(() =>
+      applyCaptureProxyToLaunch({ command: 'codex', args: [], env: {} }, 'codex', {})
+    ).toThrow('strict proxy endpoint unavailable')
+  } finally {
+    state.protectedExecutor = undefined
+    state.endpoints.clear()
+  }
 })

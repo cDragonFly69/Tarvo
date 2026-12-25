@@ -10,6 +10,20 @@ const EDITOR_SESSION_CONTENT_TYPES = new Set([
   'git-graph'
 ])
 
+const MOBILE_AGENT_SESSION_TAB_PREFIX = 'agent-session:'
+
+function extractStructuredSessionId(tabId: string): string | null {
+  const fromStructured = structuredAgentSessionIdFromTabId(tabId)
+  if (fromStructured) {
+    return fromStructured
+  }
+  if (tabId.startsWith(MOBILE_AGENT_SESSION_TAB_PREFIX)) {
+    const id = tabId.slice(MOBILE_AGENT_SESSION_TAB_PREFIX.length)
+    return id.length > 0 ? id : null
+  }
+  return null
+}
+
 export function closeMobileSessionTabInStore(
   store: Pick<AppState, 'unifiedTabsByWorktree' | 'openFiles' | 'closeFile' | 'closeUnifiedTab'>,
   worktreeId: string,
@@ -25,12 +39,15 @@ export function closeMobileSessionTabInStore(
   if (exactTab) {
     return store.closeUnifiedTab(exactTab.id) !== null
   }
-  const structuredSessionId = structuredAgentSessionIdFromTabId(tabId)
+  const structuredSessionId = extractStructuredSessionId(tabId)
   if (structuredSessionId) {
     const structuredTab = workspaceTabs.find(
       (tab) => tab.contentType === 'agent-session' && tab.entityId === structuredSessionId
     )
     if (structuredTab) {
+      if (isBotChatTab(structuredTab)) {
+        return false
+      }
       return store.closeUnifiedTab(structuredTab.id) !== null
     }
   }

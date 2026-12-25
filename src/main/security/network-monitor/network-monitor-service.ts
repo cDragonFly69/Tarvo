@@ -308,12 +308,7 @@ export class NetworkMonitorService {
       const port = Number(parsed.port || (protocol === 'https' ? 443 : 80))
       const host = parsed.hostname.replace(/^\[|\]$/g, '')
       const locked: LocalProxyCandidate = { host, port, protocol, source: 'env' }
-      return [
-        locked,
-        ...candidates.filter(
-          (item) => !(item.host === host && item.port === port && item.protocol === protocol)
-        )
-      ]
+      return [locked]
     } catch {
       return [...candidates]
     }

@@ -76,7 +76,11 @@ export abstract class TavroRuntimeWithStoredMobileSnapshotHasStalePreservedTab e
   ): boolean {
     if (tab.type === 'agent-session') {
       const host = getStructuredAgentSessionHost()
-      return !(host && structuredSessionTabRetired(host, tab.sessionId))
+      return !(
+        host &&
+        structuredSessionTabRetired(host, tab.sessionId) &&
+        !host.deps?.store?.isSessionUnreadable?.(tab.sessionId)
+      )
     }
     if (tab.type === 'browser') {
       const liveClientPage =

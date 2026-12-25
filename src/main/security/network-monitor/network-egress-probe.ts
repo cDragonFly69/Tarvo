@@ -65,11 +65,17 @@ async function resolveReverseHostname(ip: string): Promise<string | null> {
   }
 }
 
+function ipsMismatch(a: string | undefined, b: string | undefined): boolean {
+  const left = a?.trim().toLowerCase()
+  const right = b?.trim().toLowerCase()
+  return Boolean(left && right && left !== right)
+}
+
 export function mergeSupplementalRegistrySignals(
   primary: EgressSignals,
   supplement: EgressSignals | null
 ): EgressSignals {
-  if (!supplement) {
+  if (!supplement || ipsMismatch(primary.ip, supplement.ip)) {
     return primary
   }
   const registeredCountryCode =
@@ -111,7 +117,11 @@ async function probeRegistrySupplement(
       return null
     }
     const payload = (await response.json()) as Record<string, unknown>
-    return parseExitPayload(payload)
+    const parsed = parseExitPayload(payload)
+    if (!parsed || ipsMismatch(ip, parsed.ip)) {
+      return null
+    }
+    return parsed
   } catch {
     return null
   }

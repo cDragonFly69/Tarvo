@@ -127,6 +127,9 @@ export function countryCodeFromCarrierDomain(domain: string | undefined): string
     return undefined
   }
   const code = tld === 'uk' ? 'GB' : tld.toUpperCase()
+  if (code === 'ZZ') {
+    return undefined
+  }
   if (REGION_NAMES[code]) {
     return code
   }

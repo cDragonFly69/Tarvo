@@ -11,6 +11,7 @@ type FakePolicy =
 
 type FakeNetwork = {
   protectionActive: boolean
+  strictRoutingActive: boolean
   captureRoutingSupported: () => Promise<boolean>
   captureUpstreamPolicies: () => Promise<{ http: FakePolicy; https: FakePolicy }>
   ownsEndpoint: (value: string) => boolean
@@ -54,6 +55,7 @@ function writeUpdater(body: string): string {
 function fakeNetwork(overrides: Partial<FakeNetwork> = {}): FakeNetwork {
   return {
     protectionActive: false,
+    strictRoutingActive: overrides.protectionActive ?? false,
     captureRoutingSupported: async () => true,
     captureUpstreamPolicies: async () => NO_POLICY,
     ownsEndpoint: () => false,
@@ -612,6 +614,32 @@ describe('runAgentCliUpdater', () => {
       expect(result.timedOut).toBe(true)
       expect(result.stoppedBecause).toContain('without finishing')
       expect(downloadCalls).toBe(1)
+      expect(existsSync(marker)).toBe(false)
+    },
+    15_000
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'stays fail-closed when strictRoutingActive is enabled without restart (protectionActive=false)',
+    async () => {
+      const program = writeUpdater('touch "$MARKER"')
+      const marker = join(dir, 'marker')
+      state.network = fakeNetwork({
+        protectionActive: false,
+        strictRoutingActive: true,
+        withExecutorDownload: async () => {
+          throw new Error('locked proxy offline')
+        }
+      })
+
+      await expect(
+        runAgentCliUpdater({
+          program,
+          args: ['update'],
+          cwd: dir,
+          env: { PATH: process.env.PATH ?? '', MARKER: marker }
+        })
+      ).rejects.toThrow('locked proxy offline')
       expect(existsSync(marker)).toBe(false)
     },
     15_000

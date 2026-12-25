@@ -5,6 +5,7 @@ import { notifyProxySessionReadinessChanged } from './proxy-session-readiness-li
 import { defaultProxySession, type ProxySession } from './electron-default-proxy-session'
 import { resolveProxyPolicyWithoutSession, type ProxyApplyResult } from './proxy-policy-resolution'
 import { isManagedNetworkProtectionActive } from './managed/network-desktop'
+import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import {
   applySessionProxyResult,
   proxyMemoKey,
@@ -140,19 +141,23 @@ export async function ensureElectronProxyFromEnvironment(
   } = {}
 ): Promise<ProxyApplyResult> {
   const managed = isManagedNetworkProtectionActive()
+  const configuredSettings = readNetworkProxySettings()
+  const settings = configuredSettings ?? {}
   const defaultSession = !options.proxySession || managed ? defaultProxySession() : null
   const proxySession = options.proxySession ?? defaultSession
   if (!proxySession) {
-    return resolveProxyPolicyWithoutSession({}, options.env ?? process.env)
+    return resolveProxyPolicyWithoutSession(settings, options.env ?? process.env)
   }
+  const effectiveOptions =
+    configuredSettings && proxySession === defaultSession
+      ? { ...options, managedSource: 'app' as const }
+      : options
   return enqueueSessionProxyApplication(proxySession, (state) => {
     if (proxySession === defaultSession && managed) {
-      return resolveAndApplySessionProxy(
-        proxySession,
-        state,
-        {},
-        { ...options, managedSource: 'app' }
-      )
+      return resolveAndApplySessionProxy(proxySession, state, settings, {
+        ...options,
+        managedSource: 'app'
+      })
     }
     if (!options.force && state.appliedResult !== null) {
       if (state.settledKey === proxyMemoKey(state.appliedResult)) {
@@ -160,7 +165,7 @@ export async function ensureElectronProxyFromEnvironment(
       }
       return applySessionProxyResult(proxySession, state, state.appliedResult, state.credentials)
     }
-    return resolveAndApplySessionProxy(proxySession, state, {}, options)
+    return resolveAndApplySessionProxy(proxySession, state, settings, effectiveOptions)
   })
 }
 

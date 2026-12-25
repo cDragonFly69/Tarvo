@@ -45,13 +45,10 @@ function usesTavroManagedEndpoint(env: Record<string, string> | undefined): bool
 }
 
 function safeProtectedExecutorEndpoint(): string | undefined {
-  try {
-    return typeof protectedProxyEndpoint === 'function'
-      ? protectedProxyEndpoint('executor')
-      : undefined
-  } catch {
+  if (typeof protectedProxyEndpoint !== 'function') {
     return undefined
   }
+  return protectedProxyEndpoint('executor')
 }
 
 /** Overlay protected or capture proxy variables after inherited env while keeping unrelated deletions. */
