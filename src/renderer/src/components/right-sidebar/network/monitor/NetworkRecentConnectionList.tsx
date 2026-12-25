@@ -1,92 +1,97 @@
-import { ChevronRight, Globe } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import { useState } from 'react'
 import type { NetworkRecentConnection } from '../../../../../../shared/security/network-monitor-types'
-import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { NetworkConnectionDetail } from './NetworkConnectionDetail'
+import { NETWORK_AGENT_LABELS, NETWORK_ROUTE_LABELS } from './network-monitor-format'
+import { NetworkActivitySparkline } from './NetworkActivitySparkline'
+import { GitHubMark, NetworkAgentGlyph } from './NetworkAgentGlyph'
 import {
-  connectionRowKey,
-  formatRegionWithCode,
-  NETWORK_AGENT_LABELS,
-  NETWORK_ROUTE_LABELS,
-  regionNameFromCode
-} from './network-monitor-format'
-
-const ROUTE_BAR: Record<NetworkRecentConnection['routeType'], string> = {
-  proxied: 'bg-status-success',
-  direct: 'bg-status-warning',
-  blocked: 'bg-destructive'
-}
+  activityOf,
+  connectionBadgeAgent,
+  connectionNaturallyDirect,
+  connectionOpenedBy,
+  friendlyServiceName,
+  isGitHubService
+} from './network-monitor-presentation'
 
 export function NetworkRecentConnectionList({
   connections
 }: {
   connections: readonly NetworkRecentConnection[]
 }): React.JSX.Element {
+  const t = useTranslate()
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
 
   if (connections.length === 0) {
     return (
-      <p className="px-4 py-3 text-xs text-muted-foreground" data-network-recent-empty="">
-        还没有连接记录
+      <p className="px-3 py-3 text-[11px] text-muted-foreground" data-network-recent-empty="">
+        {t('components.rightSidebar.network.noConnections', 'No connections yet')}
       </p>
     )
   }
 
   return (
-    <ul className="flex flex-col gap-0.5 px-2 pb-3" data-network-recent-list="">
+    <ul className="flex flex-col border-t border-border pt-1 pb-3" data-network-recent-list="">
       {connections.map((item) => {
-        const key = connectionRowKey(item)
+        const key = `${item.domain}|${item.agent}|${item.routeType}|${item.countryCode}`
         const expanded = expandedKey === key
-        const regionName = regionNameFromCode(item.countryCode)
-        const regionTitle = `出口地区：${formatRegionWithCode(item.countryCode)}`
+        const badge = connectionBadgeAgent(item)
+        const direct = connectionNaturallyDirect(item)
+        const openedBy = connectionOpenedBy(item)
+        const subtitle = direct
+          ? t('components.rightSidebar.network.naturallyDirect', 'Already direct')
+          : t('components.rightSidebar.network.openedBy', 'Opened by {{source}}', {
+              source: openedBy
+            })
+        const title = `${item.domain} · ${NETWORK_ROUTE_LABELS[item.routeType]}`
+        const routeMode =
+          item.routeType === 'proxied' ? 'proxied' : item.routeType === 'direct' ? 'direct' : 'idle'
         return (
           <li
             key={key}
             data-network-connection=""
             data-route={item.routeType}
             data-expanded={expanded ? 'true' : 'false'}
-            className="rounded-md transition-colors duration-150 data-[expanded=true]:bg-accent/50"
           >
             <button
               type="button"
               aria-expanded={expanded}
-              aria-label={`${item.domain}，${NETWORK_AGENT_LABELS[item.agent]}，${NETWORK_ROUTE_LABELS[item.routeType]}，${regionName}，共 ${item.count} 次`}
-              title={`${item.domain} · ${NETWORK_ROUTE_LABELS[item.routeType]}`}
+              aria-label={`${friendlyServiceName(item.domain)}，${NETWORK_AGENT_LABELS[item.agent]}，${subtitle}`}
+              title={title}
               onClick={() => setExpandedKey((current) => (current === key ? null : key))}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ChevronRight
-                size={11}
-                aria-hidden
-                className={cn(
-                  'shrink-0 text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none',
-                  expanded && 'rotate-90'
-                )}
-              />
-              <span
-                aria-hidden
-                className={cn('h-4 w-[2px] shrink-0 rounded-full', ROUTE_BAR[item.routeType])}
-              />
-              <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                {item.agent === 'other' ? (
-                  <Globe size={13} aria-hidden />
+              <span className="relative flex size-5 shrink-0 items-center justify-center text-muted-foreground">
+                {isGitHubService(item.domain) ? (
+                  <GitHubMark size={16} />
                 ) : (
-                  <AgentIcon agent={item.agent as TerminalAgent} size={14} />
+                  <Globe size={16} aria-hidden />
+                )}
+                {badge && (
+                  <span className="absolute -right-1 -bottom-1 flex size-2.5 items-center justify-center rounded-full bg-background ring-1 ring-background">
+                    <NetworkAgentGlyph agent={badge} size={10} />
+                  </span>
                 )}
               </span>
-              <span className="min-w-0 flex-1 truncate font-mono text-2xs text-foreground">
-                {item.domain}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-xs font-semibold leading-4 text-foreground">
+                  {friendlyServiceName(item.domain)}
+                </span>
+                <span className="truncate text-[11px] leading-4 text-muted-foreground">
+                  {subtitle}
+                </span>
               </span>
-              <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-3xs font-medium text-muted-foreground tabular-nums">
-                ×{item.count}
-              </span>
-              <span
-                title={regionTitle}
-                className="max-w-16 shrink-0 truncate text-3xs font-medium text-muted-foreground"
-              >
-                {regionName}
+              <NetworkActivitySparkline
+                buckets={activityOf(item.activityBuckets)}
+                routeMode={routeMode}
+                label={t('components.rightSidebar.network.activity', '{{name}} activity', {
+                  name: friendlyServiceName(item.domain)
+                })}
+              />
+              <span className="w-14 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+                {typeof item.latencyMs === 'number' ? `${item.latencyMs} ms` : ''}
               </span>
             </button>
             <div

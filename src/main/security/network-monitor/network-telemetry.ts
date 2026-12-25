@@ -1,6 +1,5 @@
 import { isIP } from 'node:net'
 import type {
-  NetworkAgentMetrics,
   NetworkConnectionStatus,
   NetworkEgress,
   NetworkMonitorAgentId,
@@ -8,21 +7,25 @@ import type {
   NetworkRecentConnection,
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
+import {
+  activitySampleKey,
+  decorateAgent,
+  decorateConnection,
+  healthSegmentsFor,
+  recordActivitySample,
+  type ActivitySample
+} from './network-activity'
 import { gradeRank } from './network-egress-grade'
+import { EgressStabilityTracker, type EgressObserveOptions } from './network-egress-stability'
 import { RecentConnectionLedger, recentConnectionKey } from './network-connection-ledger'
+import {
+  defaultSourceLabel,
+  NETWORK_MONITOR_AGENT_ORDER,
+  normalizeMonitorAgent
+} from './network-monitor-agents'
 import { providerForHost } from './provider-domain'
 
-export const NETWORK_MONITOR_AGENT_ORDER: readonly NetworkMonitorAgentId[] = [
-  'claude',
-  'codex',
-  'antigravity',
-  'grok',
-  'cursor',
-  'deepseek',
-  'other'
-]
-
-const HEALTH_WINDOW_MS = 5 * 60 * 1000
+export { NETWORK_MONITOR_AGENT_ORDER, normalizeMonitorAgent }
 
 /** Internal connectivity / DNS probes (1.1.1.1, 8.8.8.8, 172.217.*) are noise in the list. */
 export function isBareAddressDomain(domain: string): boolean {
@@ -47,36 +50,26 @@ export function isBareAddressDomain(domain: string): boolean {
   return !(mapped && mapped[1] === '127.0.0.1')
 }
 
-export function normalizeMonitorAgent(agent: string | undefined): NetworkMonitorAgentId {
-  const value = agent?.trim().toLowerCase() ?? ''
-  if (value.includes('claude')) {
-    return 'claude'
-  }
-  if (value === 'dsb' || value.includes('deepseek') || value.includes('dsh')) {
-    return 'deepseek'
-  }
-  if (value.includes('codex') || value.includes('openai')) {
-    return 'codex'
-  }
-  if (value.includes('antigravity') || value.includes('gemini')) {
-    return 'antigravity'
-  }
-  if (value.includes('grok') || value.includes('xai')) {
-    return 'grok'
-  }
-  if (value.includes('cursor')) {
-    return 'cursor'
-  }
-  return 'other'
+type AgentState = {
+  agent: NetworkMonitorAgentId
+  bytesTotal: number
+  blockedCount: number
+  directCount: number
+  healthSegments: number
+  lastRoute: NetworkConnectionStatus | null
+  lastLatencyMs: number | null
+  recentEvents: { at: number; healthy: boolean; bytes: number }[]
 }
-
-type AgentState = NetworkAgentMetrics & { recentEvents: { at: number; healthy: boolean }[] }
 
 export class NetworkTelemetry {
   private proxyClientName = '系统直连'
   private egress: NetworkEgress | null = null
+  private probeLatencyMs: number | null = null
+  private readonly stability = new EgressStabilityTracker()
   private readonly agents = new Map<NetworkMonitorAgentId, AgentState>()
   private readonly ledger = new RecentConnectionLedger()
+  private readonly connectionSamples = new Map<string, ActivitySample[]>()
+  private readonly connectionLatency = new Map<string, number>()
   private totals = { blocked: 0, direct: 0 }
   private updatedAt = 0
 
@@ -84,9 +77,12 @@ export class NetworkTelemetry {
     this.proxyClientName = name
   }
 
-  setEgress(egress: NetworkEgress | null): void {
-    this.egress = egress
-    const code = (egress?.countryCode ?? '').trim().toUpperCase()
+  setEgress(egress: NetworkEgress | null, options?: EgressObserveOptions): void {
+    if (typeof options?.probeLatencyMs === 'number' && Number.isFinite(options.probeLatencyMs)) {
+      this.probeLatencyMs = Math.max(0, Math.round(options.probeLatencyMs))
+    }
+    this.egress = this.stability.observe(egress, options)
+    const code = (this.egress?.countryCode ?? '').trim().toUpperCase()
     if (!code) {
       return
     }
@@ -132,6 +128,8 @@ export class NetworkTelemetry {
         blockedCount: 0,
         directCount: 0,
         healthSegments: 0,
+        lastRoute: null,
+        lastLatencyMs: null,
         recentEvents: []
       }
       this.agents.set(agent, state)
@@ -154,7 +152,9 @@ export class NetworkTelemetry {
       event.bytes ?? 0,
       event.countryCode,
       at,
-      isNewConnection
+      isNewConnection,
+      event.latencyMs,
+      event.sourceLabel
     )
   }
 
@@ -174,9 +174,17 @@ export class NetworkTelemetry {
     }
     const state = this.ensureAgent(agent)
     state.bytesTotal += Math.max(0, bytes)
-    state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
-    state.healthSegments = this.computeSegments(state, at)
-    this.upsertConnection(agent, domain, routeType, countryCode, at, false, Math.max(0, bytes))
+    this.noteObservation(state, agent, domain, routeType, bytes, undefined, at)
+    this.upsertConnection(
+      agent,
+      domain,
+      routeType,
+      countryCode,
+      at,
+      false,
+      Math.max(0, bytes),
+      undefined
+    )
     this.updatedAt = at
     return agent
   }
@@ -188,7 +196,9 @@ export class NetworkTelemetry {
     bytes: number,
     countryCode: string | undefined,
     at: number,
-    incrementConnection: boolean
+    incrementConnection: boolean,
+    latencyMs: number | null | undefined,
+    sourceLabel: string | undefined
   ): void {
     const state = this.ensureAgent(agent)
     state.bytesTotal += Math.max(0, bytes)
@@ -201,8 +211,7 @@ export class NetworkTelemetry {
         this.totals.direct += 1
       }
     }
-    state.recentEvents.push({ at, healthy: routeType !== 'blocked' })
-    state.healthSegments = this.computeSegments(state, at)
+    this.noteObservation(state, agent, domain, routeType, bytes, latencyMs, at)
     this.upsertConnection(
       agent,
       domain,
@@ -210,9 +219,34 @@ export class NetworkTelemetry {
       countryCode,
       at,
       incrementConnection,
-      Math.max(0, bytes)
+      Math.max(0, bytes),
+      sourceLabel
     )
     this.updatedAt = at
+  }
+
+  private noteObservation(
+    state: AgentState,
+    agent: NetworkMonitorAgentId,
+    domain: string,
+    routeType: NetworkConnectionStatus,
+    bytes: number,
+    latencyMs: number | null | undefined,
+    at: number
+  ): void {
+    recordActivitySample({
+      state,
+      agent,
+      domain,
+      routeType,
+      bytes,
+      latencyMs,
+      at,
+      samples: this.connectionSamples,
+      latency: this.connectionLatency,
+      healthSegments: (when) =>
+        healthSegmentsFor(state, when, this.egress ? gradeRank(this.egress.grade) - 1 : 0)
+    })
   }
 
   private upsertConnection(
@@ -222,7 +256,8 @@ export class NetworkTelemetry {
     countryCode: string | undefined,
     at: number,
     increment: boolean,
-    bytes: number
+    bytes: number,
+    sourceLabel: string | undefined
   ): void {
     const explicit = (countryCode ?? '').trim().toUpperCase()
     const given = explicit && explicit !== '--' ? explicit : undefined
@@ -244,43 +279,35 @@ export class NetworkTelemetry {
         countryCode: this.resolveCountryCode(routeType, given, existing),
         count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
         lastSeenAt: at,
-        bytesTotal: bytes
+        bytesTotal: bytes,
+        sourceLabel: sourceLabel?.trim() || existing?.sourceLabel || defaultSourceLabel(agent)
       },
       lookup,
       keyOf(this.resolveCountryCode(routeType, given, existing) || undefined)
     )
   }
 
-  private computeSegments(state: AgentState, now: number): number {
-    const cutoff = now - HEALTH_WINDOW_MS
-    state.recentEvents = state.recentEvents.filter((event) => event.at >= cutoff)
-    if (state.recentEvents.length === 0 || state.bytesTotal === 0) {
-      return 0
-    }
-    const connected = state.recentEvents.filter((event) => event.healthy).length
-    if (connected === 0) {
-      return 0
-    }
-    const grade = this.egress ? gradeRank(this.egress.grade) - 1 : 0
-    const ratio = Math.max(0, Math.min(1, (connected / state.recentEvents.length) * (grade / 3)))
-    return Math.max(1, Math.min(10, Math.round(ratio * 10)))
-  }
-
   snapshot(now = Date.now()): NetworkMonitorSnapshot {
     const agents = NETWORK_MONITOR_AGENT_ORDER.map((agent) => {
       const state = this.agents.get(agent)
-      if (!state) {
-        return { agent, bytesTotal: 0, blockedCount: 0, directCount: 0, healthSegments: 0 }
+      if (state) {
+        state.healthSegments = healthSegmentsFor(
+          state,
+          now,
+          this.egress ? gradeRank(this.egress.grade) - 1 : 0
+        )
       }
-      return {
-        agent,
-        bytesTotal: state.bytesTotal,
-        blockedCount: state.blockedCount,
-        directCount: state.directCount,
-        healthSegments: this.computeSegments(state, now)
-      }
+      return decorateAgent(agent, state, now, this.probeLatencyMs)
     })
-    const recentConnections = this.ledger.snapshot()
+    const recentConnections = this.ledger.snapshot().map((row) => {
+      const key = activitySampleKey(row.agent, row.domain, row.routeType)
+      return decorateConnection(
+        row,
+        this.connectionSamples.get(key) ?? [],
+        this.connectionLatency.get(key) ?? null,
+        now
+      )
+    })
     return {
       proxyClientName: this.proxyClientName,
       egress: this.egress,

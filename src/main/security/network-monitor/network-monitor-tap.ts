@@ -10,7 +10,7 @@ let monitor: NetworkMonitorService | null = null
 function monitorAgentForChannel(channel: CaptureChannel): string {
   switch (channel.key) {
     case 'app':
-      return 'other'
+      return 'tavro'
     case 'browser':
       return 'other'
     case 'claude':
@@ -64,8 +64,20 @@ export function recordManagedNetworkMonitorTraffic(traffic: ManagedConnectionTra
     countryCode: undefined as string | undefined
   }
   const bytes = traffic.bytesSent + traffic.bytesReceived
+  const rawSource = traffic.processName?.trim() ?? ''
+  const sourceLabel =
+    /^(claude|codex|agy|antigravity|deepseek|grok|zhipu|zcode|openai|gemini|tavro)$/i.test(
+      rawSource
+    )
+      ? undefined
+      : rawSource
   if (traffic.firstObservation) {
-    service.recordTraffic({ ...base, bytes })
+    service.recordTraffic({
+      ...base,
+      bytes,
+      ...(sourceLabel ? { sourceLabel } : {}),
+      ...(typeof traffic.latencyMs === 'number' ? { latencyMs: traffic.latencyMs } : {})
+    })
     return
   }
   if (bytes > 0) {
