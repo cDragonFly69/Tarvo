@@ -85,3 +85,55 @@ export function resolveProxyClientName(
   }
   return candidates[0]?.source === 'scutil' ? '系统代理' : '本机代理'
 }
+
+export function buildLockedProxyCandidate(
+  lockedUrl: string | undefined
+): LocalProxyCandidate | null {
+  const trimmed = lockedUrl?.trim()
+  if (!trimmed) {
+    return null
+  }
+  try {
+    const parsed = new URL(trimmed)
+    const protocol =
+      parsed.protocol === 'https:'
+        ? 'https'
+        : parsed.protocol === 'socks5:' || parsed.protocol === 'socks5h:'
+          ? 'socks5'
+          : 'http'
+    const port = Number(parsed.port || (protocol === 'https' ? 443 : 80))
+    const host = parsed.hostname.replace(/^\[|\]$/g, '')
+    return { host, port, protocol, source: 'env' }
+  } catch {
+    return null
+  }
+}
+
+export function resolveProbeCandidates(
+  candidates: readonly LocalProxyCandidate[],
+  strictProxy: boolean,
+  lockedUrl: string | undefined
+): LocalProxyCandidate[] {
+  if (!strictProxy) {
+    return [...candidates]
+  }
+  const locked = buildLockedProxyCandidate(lockedUrl)
+  return locked ? [locked] : [...candidates]
+}
+
+export function primaryProxyUrlForCandidates(
+  candidates: readonly LocalProxyCandidate[]
+): string | null {
+  const sourceRank = (v: LocalProxyCandidate) =>
+    v.source === 'scutil' ? 0 : v.source === 'env' ? 1 : 2
+  const protoRank = (v: LocalProxyCandidate) =>
+    v.protocol === 'http' ? 0 : v.protocol === 'https' ? 1 : 2
+  const first = [...candidates].sort(
+    (a, b) => sourceRank(a) - sourceRank(b) || protoRank(a) - protoRank(b)
+  )[0]
+  if (!first) {
+    return null
+  }
+  const host = first.host.includes(':') ? `[${first.host}]` : first.host
+  return `${first.protocol}://${host}:${first.port}`
+}

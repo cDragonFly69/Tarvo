@@ -15,8 +15,14 @@ import {
   defaultProbeExitLatencyMs,
   type EgressProbeOptions
 } from './network-egress-probe'
+import { detectLocalProxyApp, type DetectedProxyAppInfo } from './network-proxy-app-detector'
 import { NetworkTelemetry } from './network-telemetry'
-import { listProxyClientProcessNames, resolveProxyClientName } from './proxy-client-detect'
+import {
+  listProxyClientProcessNames,
+  primaryProxyUrlForCandidates,
+  resolveProbeCandidates,
+  resolveProxyClientName
+} from './proxy-client-detect'
 
 const PUSH_INTERVAL_MS = 600
 const DEFAULT_LATENCY_PROBE_INTERVAL_MS = 5000
@@ -24,6 +30,10 @@ const DEFAULT_LATENCY_PROBE_INTERVAL_MS = 5000
 type MonitorDeps = {
   listProcessNames?: () => Promise<string[]>
   detectProxyCandidates?: () => Promise<LocalProxyCandidate[]>
+  detectProxyApp?: (
+    proxyUrl: string | null,
+    options?: { forceRefresh?: boolean }
+  ) => Promise<DetectedProxyAppInfo>
   fetchExitSignals?: (
     candidates: readonly LocalProxyCandidate[],
     options?: EgressProbeOptions
@@ -42,6 +52,7 @@ export const defaultFetchExitSignalsForTests = defaultFetchExitSignals
 const EMPTY_DEPS: Required<Omit<MonitorDeps, 'stabilityStoragePath'>> = {
   listProcessNames: () => listProxyClientProcessNames(),
   detectProxyCandidates: () => detectLocalProxyCandidates(),
+  detectProxyApp: (proxyUrl, options) => detectLocalProxyApp(proxyUrl, options),
   fetchExitSignals: defaultFetchExitSignals,
   probeExitLatencyMs: defaultProbeExitLatencyMs,
   latencyProbeIntervalMs: DEFAULT_LATENCY_PROBE_INTERVAL_MS,
@@ -216,11 +227,18 @@ export class NetworkMonitorService {
       }
       this.lastProxyCandidates = candidates
       const strictProxy = isManagedNetworkProtectionActive()
-      const probeCandidates = this.withLockedProxyCandidate(candidates, strictProxy)
-      const latencyMs = await this.deps
-        .probeExitLatencyMs(probeCandidates, { strictProxy })
-        .catch(() => null)
-      if (!this.active || latencyMs === null) {
+      const lockedUrl = getManagedNetworkIfConfigured()?.settingsSnapshot().settings.proxyUrl
+      const probeCandidates = resolveProbeCandidates(candidates, strictProxy, lockedUrl)
+      const effectiveProxyUrl = primaryProxyUrlForCandidates(probeCandidates)
+      const [latencyMs, proxyAppInfo] = await Promise.all([
+        this.deps.probeExitLatencyMs(probeCandidates, { strictProxy }).catch(() => null),
+        this.deps.detectProxyApp(effectiveProxyUrl).catch((): DetectedProxyAppInfo => ({}))
+      ])
+      if (!this.active) {
+        return
+      }
+      this.telemetry.setProxyApp(proxyAppInfo)
+      if (latencyMs === null) {
         return
       }
       this.telemetry.setProbeLatencyMs(latencyMs, this.deps.now())
@@ -268,11 +286,24 @@ export class NetworkMonitorService {
       ])
       this.lastProxyCandidates = candidates
       const strictProxy = isManagedNetworkProtectionActive()
-      const probeCandidates = this.withLockedProxyCandidate(candidates, strictProxy)
-      this.telemetry.setProxyClientName(resolveProxyClientName(processNames, probeCandidates))
-      const signals = await this.deps
-        .fetchExitSignals(probeCandidates, { strictProxy })
-        .catch(() => null)
+      const lockedUrl = getManagedNetworkIfConfigured()?.settingsSnapshot().settings.proxyUrl
+      const probeCandidates = resolveProbeCandidates(candidates, strictProxy, lockedUrl)
+      const effectiveProxyUrl = primaryProxyUrlForCandidates(probeCandidates)
+      const resolvedClientName = resolveProxyClientName(processNames, probeCandidates)
+      this.telemetry.setProxyClientName(resolvedClientName)
+      const [signals, proxyAppInfo] = await Promise.all([
+        this.deps.fetchExitSignals(probeCandidates, { strictProxy }).catch(() => null),
+        this.deps
+          .detectProxyApp(effectiveProxyUrl, { forceRefresh: true })
+          .catch((): DetectedProxyAppInfo => ({}))
+      ])
+      this.telemetry.setProxyApp(proxyAppInfo)
+      if (
+        proxyAppInfo.proxyAppName &&
+        (resolvedClientName === '系统代理' || resolvedClientName === '本机代理')
+      ) {
+        this.telemetry.setProxyClientName(proxyAppInfo.proxyAppName)
+      }
       this.telemetry.setEgress(signals ? buildNetworkEgress(signals) : null, {
         now: this.deps.now(),
         direct: !strictProxy && probeCandidates.length === 0,
@@ -284,33 +315,5 @@ export class NetworkMonitorService {
       }
     }
     return this.snapshot()
-  }
-
-  private withLockedProxyCandidate(
-    candidates: readonly LocalProxyCandidate[],
-    strictProxy: boolean
-  ): LocalProxyCandidate[] {
-    if (!strictProxy) {
-      return [...candidates]
-    }
-    const lockedUrl = getManagedNetworkIfConfigured()?.settingsSnapshot().settings.proxyUrl?.trim()
-    if (!lockedUrl) {
-      return [...candidates]
-    }
-    try {
-      const parsed = new URL(lockedUrl)
-      const protocol =
-        parsed.protocol === 'https:'
-          ? 'https'
-          : parsed.protocol === 'socks5:' || parsed.protocol === 'socks5h:'
-            ? 'socks5'
-            : 'http'
-      const port = Number(parsed.port || (protocol === 'https' ? 443 : 80))
-      const host = parsed.hostname.replace(/^\[|\]$/g, '')
-      const locked: LocalProxyCandidate = { host, port, protocol, source: 'env' }
-      return [locked]
-    } catch {
-      return [...candidates]
-    }
   }
 }

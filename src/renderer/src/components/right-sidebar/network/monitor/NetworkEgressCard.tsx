@@ -40,6 +40,16 @@ function memoryNeedsNotice(reclaim: ShieldVmMemoryReclaim | undefined): boolean 
   return reclaim.state !== 'idle' || Boolean(reclaim.reason)
 }
 
+const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
+
+function isSafeProxyAppIconDataUrl(value: string | undefined): value is string {
+  return (
+    typeof value === 'string' &&
+    value.startsWith(SAFE_PNG_DATA_URL_PREFIX) &&
+    value.length > SAFE_PNG_DATA_URL_PREFIX.length
+  )
+}
+
 function ProxyClientGlyph({
   clientName,
   status
@@ -193,6 +203,17 @@ export function NetworkEgressCard({
   const downloadRate = formatDownloadRate(snapshot.downloadBytesPerSec)
   const effectiveNow = Math.max(now, snapshot.updatedAt || 0, egress?.ipStableSince || 0)
   const showMemory = settingsOpen || memoryNeedsNotice(memoryReclaimState)
+  const hasRealProxyAppIcon = isSafeProxyAppIconDataUrl(snapshot.proxyAppIconDataUrl)
+  const proxyAppDisplayName =
+    snapshot.proxyAppName?.trim() ||
+    (snapshot.proxyClientName && snapshot.proxyClientName !== '系统直连'
+      ? snapshot.proxyClientName.trim()
+      : '')
+  const proxyIconTitle = proxyAppDisplayName
+    ? t('components.rightSidebar.network.proxyAppTitle', 'Current proxy app: {{name}}', {
+        name: proxyAppDisplayName
+      })
+    : t('components.rightSidebar.network.proxyAppDefaultTitle', 'Current proxy app')
 
   const isolationLabel = t(
     'components.rightSidebar.network.isolationFull',
@@ -228,11 +249,30 @@ export function NetworkEgressCard({
           className="flex min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
         >
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 dark:bg-muted/40"
+            className={cn(
+              'flex size-9 shrink-0 items-center justify-center rounded-lg border',
+              hasRealProxyAppIcon
+                ? 'border-border/50 bg-muted/35 p-0.5 dark:bg-muted/30'
+                : 'border-border/60 bg-muted/50 dark:bg-muted/40'
+            )}
             data-network-proxy-icon=""
-            title={snapshot.proxyClientName}
+            data-network-proxy-app-name={proxyAppDisplayName || undefined}
+            title={proxyIconTitle}
           >
-            <ProxyClientGlyph clientName={snapshot.proxyClientName} status={status} />
+            {hasRealProxyAppIcon ? (
+              <img
+                src={snapshot.proxyAppIconDataUrl}
+                alt={proxyIconTitle}
+                className="block size-8 shrink-0 rounded-md object-contain"
+                data-network-proxy-app-img=""
+                draggable={false}
+              />
+            ) : (
+              <ProxyClientGlyph
+                clientName={snapshot.proxyAppName || snapshot.proxyClientName}
+                status={status}
+              />
+            )}
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-1.5">

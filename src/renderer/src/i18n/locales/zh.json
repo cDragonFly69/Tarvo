@@ -21329,6 +21329,8 @@
         "stableHoursOnly": "{{hours}} 小时",
         "stableDays": "{{days}} 天 {{hours}} 小时",
         "refreshEgress": "刷新出口检测",
+        "proxyAppTitle": "当前代理软件：{{name}}",
+        "proxyAppDefaultTitle": "当前代理软件",
         "activity": "{{name}} 的网络活动",
         "noConnections": "还没有连接记录",
         "isolationFull": "完全隔离（独立虚拟环境）",

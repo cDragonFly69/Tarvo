@@ -110,6 +110,10 @@ export type NetworkRecentConnection = {
 
 export type NetworkMonitorSnapshot = {
   proxyClientName: string
+  /** Detected local proxy application name (e.g. "FlClash", "Clash Verge", "Surge"). */
+  proxyAppName?: string
+  /** Safe PNG data URL (`data:image/png;base64,...`) extracted from the detected proxy app bundle. */
+  proxyAppIconDataUrl?: string
   egress: NetworkEgress | null
   totals: { blocked: number; direct: number }
   agents: NetworkAgentMetrics[]
