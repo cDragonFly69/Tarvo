@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.233-network-hide-idle-agents',
+    date: '2026-12-25',
+    version: '1.4.233',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '右侧「网络」面板隐藏尚未联网的空行',
+            text: '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示，列表更清爽易读。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
     date: '2026-12-25',
     version: '1.4.232',
@@ -250,35 +270,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.224-grok-accounts-network-and-commands',
-    date: '2026-12-24',
-    version: '1.4.224',
-    title: '近期更新',
-    summary:
-      '本次更新支持 Grok 多账号一键登录和模型选择，右侧网络面板会自动藏起还没联网的智能体，Antigravity 聊天里的执行指令也默认收起，更省空间。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: 'Grok 可以一键登录多个账号并切换模型',
-            text: '设置里可以添加、重命名、切换和移除多个 Grok 账号，登录一次就能来回使用。聊天时也可以直接挑选要用的 Grok 模型。'
-          },
-          {
-            lead: '右侧网络面板自动隐藏还没联网的智能体',
-            text: '还没有产生流量、请求或连接的智能体不再占着列表，只有真正连过网的才会显示。如果一个都还没连上，会看到一句说明。'
-          },
-          {
-            lead: 'Antigravity 聊天里的执行指令默认收起',
-            text: 'Antigravity 对话中执行过的指令默认只显示摘要和状态，点开才看完整内容。手动展开或收起后会记住，后面的更新不会把它重新撑开。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.232'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.233'
