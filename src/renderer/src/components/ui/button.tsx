@@ -141,7 +141,7 @@ const buttonVariants = cva(
           'h-6 min-w-6 gap-1 px-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         'composer-badge':
           'h-7.5 min-w-0 gap-1 rounded-lg px-1.5 text-xs font-medium pointer-coarse:min-h-11',
-        'model-picker': 'h-9 min-w-0 max-w-full gap-0 px-1.5 text-xs pointer-coarse:min-h-11',
+        'model-picker': 'h-7.5 min-w-0 max-w-full gap-0 px-1.5 text-xs pointer-coarse:min-h-11',
         'model-brand':
           'icon-control size-11 [--icon-control-target:2.75rem] [--icon-control-glyph:1rem]',
         'responsive-sm':
