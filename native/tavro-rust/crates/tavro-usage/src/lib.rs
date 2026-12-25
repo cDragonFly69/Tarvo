@@ -37,6 +37,8 @@ mod quota_aggregation;
 mod quota_response;
 mod raw_record_input;
 mod session_effective_route;
+mod session_inspector;
+mod session_inspector_walk;
 mod stream_terminal;
 mod usage_timestamp;
 
@@ -48,12 +50,11 @@ pub use account_projection::{
     CcSwitchNativeAccountProjection, ClaudeAccountMetadata, ClaudeAccountMetadataInput,
     ClaudeLoginRef, CodexAccountMetadata, CodexAccountMetadataInput, CodexIdentityFields,
     CodexIdentityMatchResult, CodexSystemDefaultRef, ManagedSubscriptionAccountInput,
-    ProjectedProviderItem, ProviderGroupInput, ProviderGroupProjection,
-    SubscriptionProvidersInput, codex_plan_workspace_label, evaluate_codex_identity_match,
-    find_sensitive_metadata_key, is_same_claude_login, is_sensitive_metadata_key,
-    normalize_account_fingerprint, parse_claude_account_metadata, parse_codex_account_metadata,
-    project_antigravity_account_state, project_cc_switch_native_account, project_provider_groups,
-    project_subscription_providers,
+    ProjectedProviderItem, ProviderGroupInput, ProviderGroupProjection, SubscriptionProvidersInput,
+    codex_plan_workspace_label, evaluate_codex_identity_match, find_sensitive_metadata_key,
+    is_same_claude_login, is_sensitive_metadata_key, normalize_account_fingerprint,
+    parse_claude_account_metadata, parse_codex_account_metadata, project_antigravity_account_state,
+    project_cc_switch_native_account, project_provider_groups, project_subscription_providers,
 };
 pub use aggregation::{Aggregation, Projection, aggregate};
 pub use antigravity_dedupe::{PendingAntigravityDatabase, resolve_antigravity_candidates};
@@ -115,12 +116,12 @@ pub use quota_aggregation::{
     MiniMaxUsageMetadata, MiniMaxUsageSnapshot, ProviderRefreshInput, RateLimitResetCredits,
     classify_codex_rate_limit_windows, evaluate_inactive_accounts_refresh, failure_retry_due,
     is_retry_after_active, is_same_claude_usage_reset, is_same_claude_usage_window,
-    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits,
-    map_claude_oauth_usage, map_claude_usage_window, map_codex_backend_usage,
-    map_codex_credits, map_codex_individual_limit_window, map_codex_rate_limit_window,
-    map_codex_rpc_rate_limits, map_rpc_rate_limit_reset_credits, parse_claude_usage_reset_timestamp,
-    parse_minimax_models, parse_minimax_usage_item, parse_minimax_usage_payload,
-    plan_active_window_refresh, redact_minimax_secret, select_minimax_snapshot,
+    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits, map_claude_oauth_usage,
+    map_claude_usage_window, map_codex_backend_usage, map_codex_credits,
+    map_codex_individual_limit_window, map_codex_rate_limit_window, map_codex_rpc_rate_limits,
+    map_rpc_rate_limit_reset_credits, parse_claude_usage_reset_timestamp, parse_minimax_models,
+    parse_minimax_usage_item, parse_minimax_usage_payload, plan_active_window_refresh,
+    redact_minimax_secret, select_minimax_snapshot,
 };
 pub use quota_response::{
     CursorCurrentPeriodUsage, CursorUsageMapping, MuseRateLimits, MuseUsageReading,
@@ -134,6 +135,11 @@ pub use session_effective_route::{
     EffectiveAntigravityAccount, EffectiveNativeAccount, EffectiveProviderSummary,
     EffectiveRouteCandidate, EffectiveSessionOptions, SessionEffectiveRouteInput,
     SessionEffectiveRouteResolution, resolve_session_effective_route,
+};
+pub use session_inspector::{
+    ContextBreakdown, ContextSegment, ContextSegmentItem, RequestDetail, RequestTool,
+    SessionInspectorReport, SessionInspectorRequest, SessionRequestEntry, SessionTurn, TokenRollup,
+    inspect_session, provider_label,
 };
 pub use stream_terminal::{
     MAX_EVENT_BYTES, MAX_HTML_SNIFF_BYTES, MAX_OPEN_BLOCKS, MAX_STREAM_BYTES, MAX_STREAM_CHUNKS,

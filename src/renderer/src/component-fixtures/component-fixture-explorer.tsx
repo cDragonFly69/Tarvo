@@ -31,7 +31,9 @@ const pageTheme = parseTheme(params.get('theme'))
 
 markComponentFixtureState('loading')
 // Reuse browser-build window.api defaults without pairing a runtime.
-installWebPreloadApi()
+if (window.api === undefined) {
+  installWebPreloadApi()
+}
 // Fixtures preview the desktop renderer; keep web-only component branches off.
 Reflect.deleteProperty(window, '__TAVRO_WEB_CLIENT__')
 const defaultSettings = getDefaultSettings('/home/fixture')

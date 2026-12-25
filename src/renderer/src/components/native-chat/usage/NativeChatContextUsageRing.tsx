@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   contextUsageRingReadout,
-  formatContextTokenCount,
-  keyContextUsageRows,
   type NativeChatContextUsageSummary
 } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
+import type {
+  SessionInspectorQuery,
+  SessionInspectorReport
+} from '../../../../../shared/session-inspector/session-inspector-types'
+import { ContextBreakdownCard } from './ContextBreakdownCard'
+import { openRequestInspector } from './session-inspector-store'
+import { useSessionInspector } from './use-session-inspector'
 
 const RING_SIZE = 16
 const RING_STROKE = 2
@@ -66,43 +71,18 @@ function useContextCardOpen(): {
   return { open, setOpen, setOpenAfterHover }
 }
 
-/** Deferred rows sit outside the window, so they show tokens rather than a share of it. */
-function ContextUsageRowList({
-  rows,
-  className
-}: {
-  rows: ReturnType<typeof keyContextUsageRows>
-  className: string
-}): React.JSX.Element {
-  return (
-    <ul className={cn('space-y-1 text-xs', className)}>
-      {rows.map(({ key, row }) => (
-        <li key={key} className="flex items-baseline justify-between gap-3">
-          <span
-            className={cn(
-              'min-w-0 truncate',
-              row.deferred ? 'text-muted-foreground' : 'text-foreground'
-            )}
-          >
-            {row.name}
-          </span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">
-            {row.deferred ? formatContextTokenCount(row.tokens) : `${row.percentage}%`}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** Composer ring for context-window usage; hover, click, tap, or Enter shows the provider's breakdown. */
+/** Composer ring for context-window usage; hover, click, tap, or Enter shows the context breakdown. */
 export function NativeChatContextUsageRing({
   usage,
-  compact = false
+  compact = false,
+  report,
+  query
 }: {
   usage: NativeChatContextUsageSummary
   /** Fits the composer's micro-metrics row: a 13px ring with its percentage beside it. */
   compact?: boolean
+  report?: SessionInspectorReport
+  query?: SessionInspectorQuery
 }): React.JSX.Element {
   const t = useTranslate()
   const { filled, critical, used, window } = contextUsageRingReadout(usage)
@@ -110,17 +90,15 @@ export function NativeChatContextUsageRing({
   const ringStroke = compact ? METRIC_RING_STROKE : RING_STROKE
   const ringRadius = compact ? METRIC_RING_RADIUS : RING_RADIUS
   const ringCircumference = compact ? METRIC_RING_CIRCUMFERENCE : RING_CIRCUMFERENCE
-  const remaining = String(Math.max(0, 100 - usage.percentage))
   const percent = String(usage.percentage)
   const label = t(
     'components.native-chat.contextUsage.label',
     'Context {{used}} of {{window}} tokens, {{percent}}% used',
     { used, window, percent }
   )
+  const ownerId = useId()
   const { open, setOpen, setOpenAfterHover } = useContextCardOpen()
-  const rows = keyContextUsageRows(usage.rows)
-  const counted = rows.filter(({ row }) => !row.deferred)
-  const deferred = rows.filter(({ row }) => row.deferred)
+  const inspector = useSessionInspector(open, report, query, ownerId)
   return (
     <div
       className="flex shrink-0"
@@ -203,52 +181,20 @@ export function NativeChatContextUsageRing({
           align="center"
           sideOffset={8}
           tone="readout"
-          className={cn('w-max max-w-72', rows.length > 0 && 'w-72')}
+          className="w-auto p-0"
           onOpenAutoFocus={(event) => event.preventDefault()}
           // Closing on pointer leave or Escape would otherwise focus the ring and strand typing.
           onCloseAutoFocus={(event) => event.preventDefault()}
+          onEscapeKeyDown={() => setOpen(false)}
         >
-          <div className="px-3 py-2">
-            <div className="text-center text-xs leading-5 tabular-nums">
-              <p className="text-muted-foreground">
-                {t('components.native-chat.contextUsage.title', 'Context window:')}
-              </p>
-              <p>
-                {t(
-                  'components.native-chat.contextUsage.percentUsed',
-                  '{{percent}}% used ({{remaining}}% left)',
-                  { percent, remaining }
-                )}
-              </p>
-              <p>
-                {t(
-                  'components.native-chat.contextUsage.tokenSummary',
-                  '{{used}} tokens used, {{window}} total',
-                  { used, window }
-                )}
-              </p>
-            </div>
-            {counted.length > 0 ? <ContextUsageRowList rows={counted} className="mt-3" /> : null}
-            {deferred.length > 0 ? (
-              <div className="mt-3 border-t border-border pt-3">
-                <p className="text-2xs text-muted-foreground">
-                  {t(
-                    'components.native-chat.contextUsage.deferredNote',
-                    'Loaded on demand. Not counted in the used total.'
-                  )}
-                </p>
-                <ContextUsageRowList rows={deferred} className="mt-2" />
-              </div>
-            ) : null}
-            {usage.estimated ? (
-              <p className="mt-3 text-2xs text-muted-foreground">
-                {t(
-                  'components.native-chat.contextUsage.estimated',
-                  'Estimated from the last response.'
-                )}
-              </p>
-            ) : null}
-          </div>
+          <ContextBreakdownCard
+            report={inspector}
+            onClose={() => setOpen(false)}
+            onOpenRequests={() => {
+              setOpen(false)
+              openRequestInspector(ownerId, inspector)
+            }}
+          />
         </PopoverContent>
       </Popover>
     </div>

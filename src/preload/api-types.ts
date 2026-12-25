@@ -1,6 +1,7 @@
 import type { DatabaseApi } from '../shared/code-workbench/database'
 import type { ShieldApi } from '../shared/security/shield-types'
 import type { NetworkMonitorApi } from '../shared/security/network-monitor-types'
+import type { SessionInspectorApi } from '../shared/session-inspector/session-inspector-types'
 import type {
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -190,6 +191,7 @@ export type PreloadApi = {
   openCodeUsage: OpenCodeUsageApi
   museUsage: MuseUsageApi
   antigravityUsage: AntigravityUsageApi
+  sessionInspector: SessionInspectorApi
   aiVault: AiVaultApi
   nativeChat: NativeChatApi
   fs: FilesystemApi['fs']

@@ -1,8 +1,10 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { summarizeContextUsage } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { NativeChatContextUsageRing } from './NativeChatContextUsageRing'
+import { RequestInspectorDock } from './RequestInspectorPanel'
 import { getDefaultSettings } from '../../../../../shared/tavro-profiles/constants'
 import type { NativeChatContextUsageSummary } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
+import type { SessionInspectorQuery } from '../../../../../shared/session-inspector/session-inspector-types'
 
 function contextReadout(
   reading: Pick<NativeChatContextUsageSummary, 'usedTokens' | 'windowTokens' | 'percentage'>,
@@ -86,4 +88,38 @@ export const deferredTools = defineFixture({
   interact: (frame) => {
     frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
   }
+})
+
+function liveInspectorQuery(): SessionInspectorQuery {
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+  return {
+    provider: params?.get('provider') ?? 'antigravity',
+    workspacePath: params?.get('workspacePath') ?? undefined,
+    transcriptPath: params?.get('transcriptPath') ?? undefined,
+    modelLabel: params?.get('modelLabel') ?? 'Gemini Neon',
+    contextWindowTokens: 1_000_000
+  }
+}
+
+export const sessionInspectorLive = defineFixture({
+  width: 1280,
+  store: {
+    settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' }
+  },
+  render: () => (
+    <div className="flex h-[760px] w-full items-end justify-center bg-background p-8">
+      <NativeChatContextUsageRing
+        compact
+        usage={{
+          usedTokens: 95_000,
+          windowTokens: 1_000_000,
+          percentage: 10,
+          estimated: false,
+          rows: []
+        }}
+        query={liveInspectorQuery()}
+      />
+      <RequestInspectorDock />
+    </div>
+  )
 })

@@ -23,6 +23,7 @@ import {
 import { useCustomModelPricing } from '../../../stats/model-pricing/use-custom-model-pricing'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { useComposerInspectorQuery } from '../../usage/use-composer-inspector-query'
 import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
 import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
 import { GitPipelineTrigger } from '../git-pipeline/GitPipelineTrigger'
@@ -32,6 +33,7 @@ const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-n
 
 type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
+  paneKey?: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   contextUsage?: NativeChatContextUsageSummary | null
@@ -43,7 +45,13 @@ export function NativeChatComposerWorkspace(
   props: NativeChatComposerWorkspaceProps
 ): React.JSX.Element | null {
   return props.ring ? (
-    <NativeChatComposerContextUsageFooter contextUsage={props.contextUsage} />
+    <NativeChatComposerContextUsageFooter
+      contextUsage={props.contextUsage}
+      terminalTabId={props.terminalTabId}
+      paneKey={props.paneKey}
+      structuredTransport={props.structuredTransport}
+      pendingCreationId={props.pendingCreationId}
+    />
   ) : (
     <NativeChatComposerWorkspaceMetrics {...props} />
   )
@@ -51,6 +59,7 @@ export function NativeChatComposerWorkspace(
 
 function NativeChatComposerWorkspaceMetrics({
   terminalTabId,
+  paneKey,
   structuredTransport,
   pendingCreationId,
   contextUsage
@@ -71,6 +80,12 @@ function NativeChatComposerWorkspaceMetrics({
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
   const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
+  const inspectorQuery = useComposerInspectorQuery(
+    paneKey,
+    terminalTabId,
+    path,
+    contextUsage?.windowTokens
+  )
 
   const publishedMachine = usePublishedMachineName(machine ?? '')
   const hostName =
@@ -189,7 +204,9 @@ function NativeChatComposerWorkspaceMetrics({
             ·
           </span>
         ) : null}
-        {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} compact /> : null}
+        {contextUsage ? (
+          <NativeChatContextUsageRing usage={contextUsage} compact query={inspectorQuery} />
+        ) : null}
         <NativeChatSlackMirrorItem />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
       </div>
@@ -198,10 +215,39 @@ function NativeChatComposerWorkspaceMetrics({
 }
 
 export function NativeChatComposerContextUsageFooter({
-  contextUsage
+  contextUsage,
+  terminalTabId = '',
+  paneKey,
+  structuredTransport,
+  pendingCreationId
 }: {
   contextUsage?: NativeChatContextUsageSummary | null
+  terminalTabId?: string
+  paneKey?: string
+  structuredTransport?: NativeChatComposerWorkspaceTarget
+  pendingCreationId?: string
 }): React.JSX.Element | null {
+  const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
+  const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
+  const hasTransport = structuredTransport !== undefined
+  const selector = useMemo(
+    () =>
+      createNativeChatComposerWorkspaceSelector(
+        terminalTabId,
+        hasTransport
+          ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null }
+          : undefined,
+        creationId
+      ),
+    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
+  )
+  const { path } = useAppStore(useShallow(selector))
+  const inspectorQuery = useComposerInspectorQuery(
+    paneKey,
+    terminalTabId,
+    path,
+    contextUsage?.windowTokens
+  )
   if (!contextUsage) {
     return null
   }
@@ -210,7 +256,7 @@ export function NativeChatComposerContextUsageFooter({
       data-composer-context-footer=""
       className="mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 leading-none text-chat-foreground-faint"
     >
-      <NativeChatContextUsageRing usage={contextUsage} />
+      <NativeChatContextUsageRing usage={contextUsage} query={inspectorQuery} />
     </div>
   )
 }
