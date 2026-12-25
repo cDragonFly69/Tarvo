@@ -1,7 +1,10 @@
 import type { App } from 'electron'
 import * as nodeHttp from 'node:http'
 import { join } from 'node:path'
-import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
+import {
+  CAPTURE_PROXY_NO_PROXY,
+  MANAGED_PROXY_LOOPBACK
+} from '../../../shared/network/network-proxy'
 import type { CaptureChannelKey } from './capture-channels'
 import { NetworkService, type ManagedNetworkSource } from './network-service'
 import { proxyEndpointEnvironment } from './proxy-environment'
@@ -113,7 +116,22 @@ export function getManagedNetwork(): NetworkService {
 }
 
 export function isManagedNetworkProtectionActive(): boolean {
-  return desktopNetwork?.protectionActive === true
+  return desktopNetwork?.strictRoutingActive === true
+}
+
+/** Ensure loopback listeners are ready before Electron session proxy or main-process fetch initializes. */
+export async function ensureManagedNetworkReadyForStartup(): Promise<void> {
+  const network = desktopNetwork
+  if (!network) {
+    return
+  }
+  const needsImmediateStart =
+    network.strictRoutingActive ||
+    network.claudeProxyMode === 'proxy' ||
+    network.claudeProxyMode === 'auto'
+  if (needsImmediateStart) {
+    await network.start()
+  }
 }
 
 export function getManagedNetworkIfConfigured(): NetworkService | undefined {
@@ -158,12 +176,13 @@ type GlobalProxyEnvironment = {
 
 let restoreMainProcessProxy: (() => void) | undefined
 
-/** Route raw main-process fetch/http through the capture proxy; loopback bypasses stay intact. */
+/** Route raw main-process fetch/http through the protected or capture proxy; loopback bypasses stay intact. */
 export function enableMainProcessNetworkCapture(): void {
   if (restoreMainProcessProxy) {
     return
   }
-  const endpoint = captureProxyEndpoint('app')
+  const strict = desktopNetwork?.strictRoutingActive === true
+  const endpoint = strict ? desktopNetwork?.channelProxyUrl('app') : captureProxyEndpoint('app')
   if (!endpoint) {
     return
   }
@@ -174,7 +193,7 @@ export function enableMainProcessNetworkCapture(): void {
   try {
     const restored = setter.call(
       nodeHttp,
-      proxyEndpointEnvironment(endpoint, CAPTURE_PROXY_NO_PROXY)
+      proxyEndpointEnvironment(endpoint, strict ? MANAGED_PROXY_LOOPBACK : CAPTURE_PROXY_NO_PROXY)
     )
     if (typeof restored === 'function') {
       restoreMainProcessProxy = restored
@@ -182,6 +201,11 @@ export function enableMainProcessNetworkCapture(): void {
   } catch (error) {
     console.warn('[managed-network] Main-process fetch capture is unavailable:', error)
   }
+}
+
+export function syncMainProcessNetworkCapture(): void {
+  disableMainProcessNetworkCapture()
+  enableMainProcessNetworkCapture()
 }
 
 export function disableMainProcessNetworkCapture(): void {
@@ -192,7 +216,7 @@ export function disableMainProcessNetworkCapture(): void {
 export function protectedProxyEndpoint(
   source: Exclude<ManagedNetworkSource, 'claude'>
 ): string | undefined {
-  if (!desktopNetwork?.protectionActive) {
+  if (!desktopNetwork?.strictRoutingActive) {
     return undefined
   }
   const endpoint = desktopNetwork.channelProxyUrl(source)
@@ -204,7 +228,9 @@ export function protectedProxyEndpoint(
 
 export function managedClaudeProxy(): { endpoint: string; strict: boolean } | undefined {
   if (!desktopNetwork || desktopNetwork.claudeProxyMode === 'inherit') {
-    return undefined
+    if (!desktopNetwork?.strictRoutingActive) {
+      return undefined
+    }
   }
   const endpoint = desktopNetwork.channelProxyUrl('claude')
   if (!endpoint) {
@@ -213,7 +239,7 @@ export function managedClaudeProxy(): { endpoint: string; strict: boolean } | un
   return {
     endpoint,
     strict:
-      desktopNetwork.protectionActive ||
+      desktopNetwork.strictRoutingActive ||
       desktopNetwork.claudeProxyMode === 'auto' ||
       desktopNetwork.claudeProxyMode === 'proxy'
   }

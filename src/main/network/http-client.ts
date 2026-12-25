@@ -4,9 +4,12 @@ import {
   buildConfiguredProxyEnv,
   getProxyBypassRulesFromEnvironment,
   getProxyUrlFromEnvironment,
+  MANAGED_PROXY_LOOPBACK,
   type NetworkProxySettings
 } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
+import { isManagedNetworkProtectionActive, protectedProxyEndpoint } from './managed/network-desktop'
+import { proxyEndpointEnvironment } from './managed/proxy-environment'
 import {
   readMacosSystemProxyEnvironment,
   type MacosSystemProxyEnvironment
@@ -243,6 +246,23 @@ export async function fetchNodeHttpClientProxied(
   init?: RequestInit,
   options: NodeProxyFetchOptions = {}
 ): Promise<Response> {
+  let targetHost = ''
+  try {
+    targetHost = new URL(url).hostname
+  } catch {
+    targetHost = ''
+  }
+  if (isManagedNetworkProtectionActive() && (!targetHost || !isLoopbackHostname(targetHost))) {
+    const protectedEndpoint = protectedProxyEndpoint('app')
+    if (!protectedEndpoint) {
+      throw new Error('已开启强制固定代理，当前代理通道不可用，已拦截直连以保护真实 IP。')
+    }
+    return nodeProxyFetch(
+      url,
+      init,
+      proxyEndpointEnvironment(protectedEndpoint, MANAGED_PROXY_LOOPBACK)
+    )
+  }
   const proxyEnv = await resolveNodeProxyEnvironmentForUrl(url, options.env ?? process.env, options)
   if (!proxyEnv.HTTP_PROXY && !proxyEnv.HTTPS_PROXY) {
     return globalThis.fetch(url, init)

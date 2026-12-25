@@ -12,10 +12,13 @@ import {
 } from './capture-route'
 import { preferCaptureBridgeDecision } from '../../cc-switch/cc-switch-bridge-network'
 
-test('bypass rules match exact hosts, wildcards, CIDR ranges, local hosts and ports', () => {
-  expect(hostMatchesBypassRules('api.deepseek.com', 443, 'api.deepseek.com')).toBe(true)
-  expect(hostMatchesBypassRules('chat.deepseek.com', 443, '*.deepseek.com')).toBe(true)
-  expect(hostMatchesBypassRules('deepseek.com', 443, '*.deepseek.com')).toBe(false)
+test('bypass rules match exact hosts, wildcards, CIDR ranges, local hosts and ports while protecting AI domains', () => {
+  expect(hostMatchesBypassRules('api.example.com', 443, 'api.example.com')).toBe(true)
+  expect(hostMatchesBypassRules('chat.example.com', 443, '*.example.com')).toBe(true)
+  expect(hostMatchesBypassRules('example.com', 443, '*.example.com')).toBe(false)
+  expect(hostMatchesBypassRules('api.deepseek.com', 443, 'api.deepseek.com')).toBe(false)
+  expect(hostMatchesBypassRules('api.anthropic.com', 443, '*.anthropic.com')).toBe(false)
+  expect(hostMatchesBypassRules('api.openai.com', 443, '*')).toBe(false)
   expect(hostMatchesBypassRules('10.1.2.3', 443, '10.0.0.0/8')).toBe(true)
   expect(hostMatchesBypassRules('192.168.0.5', 443, '10.0.0.0/8')).toBe(false)
   expect(hostMatchesBypassRules('internal', 80, '<local>')).toBe(true)
@@ -95,7 +98,11 @@ test('capture routes bypassed hosts direct and honours system proxy before envir
       env: {},
       systemProxy: { kind: 'none' }
     })
-  ).toEqual({ route: 'direct' })
+  ).toEqual({
+    route: 'proxy',
+    proxyUrl: 'http://proxy.invalid:8080',
+    proxyEndpoint: 'http://proxy.invalid:8080'
+  })
 })
 
 test('unsupported upstream schemes do not break capture routing and loopback stays direct', () => {

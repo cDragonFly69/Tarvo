@@ -699,6 +699,117 @@ fn apply_tls_root_certificates(
     builder
 }
 
+const PROTECTED_AI_PROVIDER_DOMAINS: &[&str] = &[
+    "anthropic.com",
+    "claude.ai",
+    "claude.com",
+    "claudeusercontent.com",
+    "clau.de",
+    "openai.com",
+    "chatgpt.com",
+    "oaistatic.com",
+    "oaiusercontent.com",
+    "googleapis.com",
+    "aistudio.google.com",
+    "antigravity.google.com",
+    "x.ai",
+    "grok.com",
+    "github.com",
+    "githubcopilot.com",
+    "deepseek.com",
+    "cursor.sh",
+    "cursor.com",
+    "cursor.ai",
+];
+
+fn matches_domain_or_subdomain(host: &str, domain: &str) -> bool {
+    host == domain
+        || host
+            .strip_suffix(domain)
+            .is_some_and(|prefix| prefix.ends_with('.'))
+}
+
+fn is_disallowed_no_proxy_rule(raw_rule: &str) -> bool {
+    let trimmed = raw_rule.trim().to_ascii_lowercase();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let without_scheme = trimmed
+        .split_once("://")
+        .map(|(_, rest)| rest)
+        .unwrap_or(&trimmed);
+    let authority = without_scheme
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or(without_scheme);
+    let host = if let Some(rest) = authority.strip_prefix('[') {
+        rest.split(']').next().unwrap_or(authority)
+    } else if authority.matches(':').count() == 1 {
+        authority.split(':').next().unwrap_or(authority)
+    } else {
+        authority
+    }
+    .trim_end_matches('.');
+    if host.is_empty() || host == "*" || host == ".*" || host == "*.*" {
+        return true;
+    }
+    let stripped = host.trim_start_matches("*.").trim_start_matches('.');
+    if stripped.is_empty() {
+        return true;
+    }
+    if (host.starts_with("*.") || host.starts_with('.'))
+        && !stripped.contains('.')
+        && !matches!(stripped, "local" | "localhost" | "internal" | "lan")
+    {
+        return true;
+    }
+    if PROTECTED_AI_PROVIDER_DOMAINS.iter().any(|domain| {
+        matches_domain_or_subdomain(stripped, domain)
+            || matches_domain_or_subdomain(domain, stripped)
+    }) {
+        return true;
+    }
+    if host.contains('*') {
+        let needle_parts: Vec<&str> = host.split('*').filter(|part| !part.is_empty()).collect();
+        if needle_parts.is_empty() {
+            return true;
+        }
+        return PROTECTED_AI_PROVIDER_DOMAINS.iter().any(|domain| {
+            let api_domain = format!("api.{domain}");
+            [domain.to_string(), api_domain].iter().any(|candidate| {
+                let mut remainder = candidate.as_str();
+                for part in &needle_parts {
+                    if let Some(idx) = remainder.find(part) {
+                        remainder = &remainder[idx + part.len()..];
+                    } else {
+                        return false;
+                    }
+                }
+                true
+            })
+        });
+    }
+    false
+}
+
+fn sanitize_proxy_bypass_for_reqwest(raw: &str) -> Option<String> {
+    let mut kept: Vec<String> = Vec::new();
+    for entry in raw.split([',', ';', '\n']) {
+        let trimmed = entry.trim();
+        if trimmed.is_empty() || is_disallowed_no_proxy_rule(trimmed) {
+            continue;
+        }
+        if !kept.iter().any(|existing| existing == trimmed) {
+            kept.push(trimmed.to_string());
+        }
+    }
+    if kept.is_empty() {
+        None
+    } else {
+        Some(kept.join(","))
+    }
+}
+
 fn build_http_client_with_extra_ca_paths(
     proxy_url: Option<&str>,
     proxy_bypass: Option<&str>,
@@ -711,8 +822,9 @@ fn build_http_client_with_extra_ca_paths(
     if let Some(proxy_url) = proxy_url.map(str::trim).filter(|url| !url.is_empty()) {
         let mut proxy = reqwest::Proxy::all(proxy_url)
             .map_err(|_| "Invalid model bridge proxy configuration.".to_string())?;
-        if let Some(bypass) = proxy_bypass.map(str::trim).filter(|value| !value.is_empty())
-            && let Some(no_proxy) = reqwest::NoProxy::from_string(bypass)
+        if let Some(bypass) = proxy_bypass
+            .and_then(sanitize_proxy_bypass_for_reqwest)
+            && let Some(no_proxy) = reqwest::NoProxy::from_string(&bypass)
         {
             proxy = proxy.no_proxy(Some(no_proxy));
         }
@@ -2418,4 +2530,15 @@ srv.serve_forever()
         let _ = std::fs::remove_dir_all(&test_dir);
     }
 
+    #[test]
+    fn sanitize_proxy_bypass_strips_wildcards_and_ai_provider_domains() {
+        let sanitized = sanitize_proxy_bypass_for_reqwest(
+            "*, localhost, anthropic.com, *.anthropic.com, claude.ai, openai.com, chatgpt.com, *.googleapis.com, x.ai, github.com, deepseek.com, *.com, 127.0.0.1, .corp.internal",
+        );
+        assert_eq!(
+            sanitized.as_deref(),
+            Some("localhost,127.0.0.1,.corp.internal")
+        );
+        assert_eq!(sanitize_proxy_bypass_for_reqwest("*,anthropic.com"), None);
+    }
 }

@@ -14,6 +14,7 @@ import {
   structuredAgentBaseEnvironment
 } from '../../runtime/agent-session/environment/structured-agent-shell-environment'
 import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
+import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
 import { RelayRefusal } from '../../bots/tool-relay/bot-tool-relay-requests'
 import { answerUnavailable } from '../../bots/tool-relay/bot-tool-relay-sign-in-answer'
 import { sharedMcpProcessServers, type McpCommandServer } from '../mcp-shared-process-servers'
@@ -62,7 +63,9 @@ async function prepareLaunch(server: McpCommandServer): Promise<SharedMcpLaunch>
   // It serves every session, so it carries none's identity.
   dropInheritedTavroIdentityEnv(env)
   // Case-insensitive on Windows, so the server's `Path` replaces the shell's `PATH`.
-  const withServer = overlayEnvironmentVariables(env, server.env ?? {}, process.platform)
+  const withServer = managedExecutorEnvironment(
+    overlayEnvironmentVariables(env, server.env ?? {}, process.platform)
+  )
   const cwd = homedir()
   // A relative path (`./bin/server`) is from the home folder it runs in, as an agent's is from its workspace.
   const command =

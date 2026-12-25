@@ -94,18 +94,24 @@ async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSi
   }
 }
 
+export type EgressProbeOptions = {
+  /** When true, never fall back to a direct (non-proxied) probe if proxy candidates fail. */
+  strictProxy?: boolean
+}
+
 export async function defaultFetchExitSignals(
-  candidates: readonly LocalProxyCandidate[]
+  candidates: readonly LocalProxyCandidate[],
+  options: EgressProbeOptions = {}
 ): Promise<EgressSignals | null> {
   const ordered = [...candidates].sort((a, b) => {
     const rank = (value: LocalProxyCandidate) =>
       value.protocol === 'http' ? 0 : value.protocol === 'https' ? 1 : 2
     return rank(a) - rank(b)
   })
-  const proxies: (string | null)[] = [
-    ...ordered.map((candidate) => candidateProxyUrl(candidate)),
-    null
-  ]
+  const proxies: (string | null)[] = ordered.map((candidate) => candidateProxyUrl(candidate))
+  if (!options.strictProxy) {
+    proxies.push(null)
+  }
   const tried = new Set<string>()
   for (const proxyUrl of proxies) {
     if (proxyUrl && tried.has(proxyUrl)) {
@@ -145,17 +151,18 @@ async function probeLatencyOnce(url: string, proxyUrl: string | null): Promise<n
 }
 
 export async function defaultProbeExitLatencyMs(
-  candidates: readonly LocalProxyCandidate[]
+  candidates: readonly LocalProxyCandidate[],
+  options: EgressProbeOptions = {}
 ): Promise<number | null> {
   const ordered = [...candidates].sort((a, b) => {
     const rank = (value: LocalProxyCandidate) =>
       value.protocol === 'http' ? 0 : value.protocol === 'https' ? 1 : 2
     return rank(a) - rank(b)
   })
-  const proxies: (string | null)[] = [
-    ...ordered.map((candidate) => candidateProxyUrl(candidate)),
-    null
-  ]
+  const proxies: (string | null)[] = ordered.map((candidate) => candidateProxyUrl(candidate))
+  if (!options.strictProxy) {
+    proxies.push(null)
+  }
   const tried = new Set<string>()
   for (const proxyUrl of proxies) {
     if (proxyUrl && tried.has(proxyUrl)) {

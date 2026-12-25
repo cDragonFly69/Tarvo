@@ -6,9 +6,20 @@ import { stderrIndicatesMissingAppServer } from './codex-app-server-capability-s
 import {
   CodexAppServerRequestError,
   CodexAppServerUnsupportedError,
-  CodexAppServerTimeoutError
+  CodexAppServerTimeoutError,
+  isCodexAppServerUnsupportedError,
+  isCodexMethodNotFoundError,
+  type CodexAppServerInvocation,
+  type CodexAppServerRpc
 } from './codex-app-server-request-error'
-export { CodexAppServerUnsupportedError, CodexAppServerTimeoutError }
+export {
+  CodexAppServerUnsupportedError,
+  CodexAppServerTimeoutError,
+  isCodexAppServerUnsupportedError,
+  isCodexMethodNotFoundError,
+  type CodexAppServerInvocation,
+  type CodexAppServerRpc
+}
 import { withCliRuntimeOnPath } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import {
   killCodexAppServerProcessTree,
@@ -21,60 +32,14 @@ import { managedExecutorEnvironment } from '../../network/managed/managed-execut
 import { CODEX_OFFICIAL_CLIENT_INFO } from './codex-app-server-handshake'
 import { withShieldSession } from '../../security/shield/shield-session-launch'
 
-export type CodexAppServerInvocation = {
-  command: string
-  args: string[]
-  cwd?: string
-  /** Pairs the CLI with its Node runtime to avoid NODE_MODULE_VERSION mismatches; null only for guest launchers. */
-  cliPath: string | null
-  /** Overlay applied on top of the inherited environment (e.g. CODEX_HOME). */
-  env?: Record<string, string>
-  /** Keys stripped after the overlay, e.g. CODEX_HOME when targeting the real ~/.codex. */
-  envToDelete?: readonly string[]
-  timeoutMs: number | null
-  signal?: AbortSignal
-  experimentalApi?: boolean
-  /** Kill unsupervised plugin trees before stdin EOF; root exit leaves children behind and blocks tree killing. */
-  treeKillOnFinish?: boolean
-  allowHost?: boolean
-}
-
-export function isCodexAppServerUnsupportedError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'CodexAppServerUnsupportedError'
-}
-
 type JsonRpcResponse = {
   id?: number
   result?: unknown
   error?: { code?: number; message?: string }
 }
 
-export type CodexAppServerRpc = {
-  signal?: AbortSignal
-  /** Per-call deadline within the session deadline; absent/null uses only the session deadline. */
-  request: (
-    method: string,
-    params?: Record<string, unknown>,
-    options?: { timeoutMs?: number | null }
-  ) => Promise<unknown>
-  notify: (method: string, params?: Record<string, unknown>) => void
-}
-
-const JSON_RPC_METHOD_NOT_FOUND = -32601
 const STDERR_DETAIL_MAX_CHARS = 400
 const CODEX_APP_SERVER_KILL_SITE = 'codex-app-server-session'
-
-// Only method-not-found responses prove absence rather than a transient failure.
-export function isCodexMethodNotFoundError(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) {
-    return false
-  }
-  const { code, message } = error as { code?: unknown; message?: unknown }
-  return (
-    code === JSON_RPC_METHOD_NOT_FOUND ||
-    /method not found/i.test(typeof message === 'string' ? message : '')
-  )
-}
 
 /** Runs a bounded JSONL session; the POSIX supervisor also stops its group if Tavro dies. */
 export async function runCodexAppServerSession<T>(
@@ -85,9 +50,10 @@ export async function runCodexAppServerSession<T>(
   invocation.signal?.throwIfAborted()
   // Strip CODEX_HOME after the overlay so default-home grants target the real ~/.codex.
   const childEnv = resolveProviderChildEnv(invocation, processEnvWithoutAgentSession())
+  const managedEnv = managedExecutorEnvironment(childEnv)
   const pairedEnv = invocation.cliPath
-    ? withCliRuntimeOnPath(invocation.cliPath, managedExecutorEnvironment(childEnv))
-    : childEnv
+    ? withCliRuntimeOnPath(invocation.cliPath, managedEnv)
+    : managedEnv
   return withShieldSession(
     {
       agent: 'codex',

@@ -40,6 +40,7 @@ import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release
 import { acpInstructionsWithVisuals, visualsByInstructions } from './acp-visuals-instructions'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
+import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
 import { dshCcSwitchLaunchEnv } from '../../dsh/dsh-cc-switch-launch-env'
 import type {
   AcpLaunchInvocation,
@@ -110,6 +111,13 @@ async function readAcpLaunchInvocation(
   }
   Object.assign(env, spec.env)
   Object.assign(env, await withAgentSystemProxyEnvironment(spec.agent, env, deps))
+  const managedEnv = managedExecutorEnvironment(env)
+  for (const key of Object.keys(env)) {
+    if (!(key in managedEnv)) {
+      delete env[key]
+    }
+  }
+  Object.assign(env, managedEnv)
   assertStructuredAgentResolutionCurrent(deps.operation)
   const invocation = await resolveAcpLaunchCommand(spec, env, { ...deps, commandSettings })
   assertStructuredAgentResolutionCurrent(deps.operation)

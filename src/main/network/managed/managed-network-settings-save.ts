@@ -22,10 +22,7 @@ export async function saveManagedNetworkSettings(input: {
 }): Promise<ManagedNetworkStatus> {
   const raw = managedNetworkStateSchema.parse(input.raw)
   const candidate = validateNetworkSettings(raw.settings)
-  if (
-    candidate.strictProxy === input.protectionActive &&
-    candidate.claudeProxy.mode !== 'inherit'
-  ) {
+  if (candidate.strictProxy || candidate.claudeProxy.mode !== 'inherit') {
     await input.start()
   }
   if (
@@ -36,19 +33,19 @@ export async function saveManagedNetworkSettings(input: {
     throw new Error('The upstream proxy cannot be a Tavro monitoring port.')
   }
   const { settings } = await input.store.save({ revision: raw.revision, settings: candidate })
-  // Chromium's resolver switches are immutable once the process is ready.
-  if (settings.strictProxy !== input.protectionActive) {
-    return input.snapshot()
-  }
+  // Apply runtime routing immediately so fail-closed protection starts without waiting for restart;
+  // protectionActive still tracks Chromium's startup-immutable DNS/QUIC switches.
   input.applyActiveSettings(settings)
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
     const blocked = hostMatches(host, settings.blockedHosts)
+    const strictChanged = input.previous.strictProxy !== settings.strictProxy
     const routeChanged =
-      source === 'claude'
+      strictChanged ||
+      (source === 'claude'
         ? input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
           input.previous.claudeProxy.url !== settings.claudeProxy.url
-        : input.previous.proxyUrl !== settings.proxyUrl
+        : input.previous.proxyUrl !== settings.proxyUrl)
     if (!blocked && (!routeChanged || loopbackHost(host))) {
       continue
     }

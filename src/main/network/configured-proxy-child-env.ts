@@ -2,7 +2,8 @@ import {
   buildConfiguredProxyEnv,
   CAPTURE_PROXY_NO_PROXY,
   getProxyBypassRulesFromEnvironment,
-  PROXY_ENV_KEYS
+  PROXY_ENV_KEYS,
+  sanitizeNoProxyRules
 } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import { captureProxyEndpoint, protectedProxyEndpoint } from './managed/network-desktop'
@@ -72,6 +73,6 @@ export function withConfiguredProxyEnv(
     ...getProxyBypassRulesFromEnvironment(baseEnv).split(';'),
     ...proxyEnv.NO_PROXY.split(',')
   ].filter(Boolean)
-  const noProxy = [...new Set(bypassRules)].join(',')
+  const noProxy = sanitizeNoProxyRules(bypassRules.join(','), { separator: ',' })
   return { ...baseEnv, ...proxyEnv, NO_PROXY: noProxy, no_proxy: noProxy }
 }
