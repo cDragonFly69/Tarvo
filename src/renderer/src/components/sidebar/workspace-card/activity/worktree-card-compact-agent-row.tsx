@@ -265,7 +265,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       dotState === 'blocked')
   const line = (
     <SidebarSoftFadeText
-      contentKey={rowTitle}
+      contentKey={`${rowTitle}:${showTrailingStatus ? '1' : '0'}`}
       className={cn('min-w-0 flex-1', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
       title={hoverTooltip}
       data-compact-agent-title=""
@@ -400,6 +400,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       onPointerDown={(e) => e.stopPropagation()}
       onDragStart={(e) => e.stopPropagation()}
       data-workspace-agent-row={agent.paneKey}
+      data-sidebar-fade-group=""
       data-focused-agent-pane={highlighted ? 'true' : undefined}
       data-current={view?.current ? 'true' : undefined}
       aria-current={view?.current ? 'true' : undefined}

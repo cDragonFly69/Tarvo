@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useRef } from 'react'
 import { cn } from '@/lib/class-names'
 
 export function isSidebarTitleOverflowing(
@@ -21,7 +21,7 @@ export function SidebarSoftFadeText({
   const nodeRef = useRef<HTMLSpanElement | null>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const removeResizeListenerRef = useRef<(() => void) | null>(null)
-  const [overflowing, setOverflowing] = useState(false)
+  const [overflowing, setOverflowing] = React.useState(false)
 
   const measureOverflow = useCallback((element: HTMLSpanElement | null) => {
     const nextOverflowing = element ? isSidebarTitleOverflowing(element) : false
@@ -37,7 +37,6 @@ export function SidebarSoftFadeText({
 
       nodeRef.current = node
       if (!node) {
-        measureOverflow(null)
         return
       }
 

@@ -98,8 +98,11 @@ export function WorktreeTitleInlineRename({
       // Track rendered-root attachment so rename completions cannot update an unmounted title.
       mountedRef.current = node !== null
       titleElementRef.current = node
+      if (!node) {
+        return
+      }
       // Wrapped titles cannot truncate; skip measurements and observers that would only churn unused state.
-      if (!node || editingRef.current || wrapTitle) {
+      if (editingRef.current || wrapTitle) {
         measureTitleTruncated(null)
         return
       }

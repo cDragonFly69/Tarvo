@@ -55,7 +55,10 @@ export function CompactAgentRowHoverSlot({
 }): React.JSX.Element {
   const [quickMenuOpen, setQuickMenuOpen] = useState(false)
   return (
-    <span className="inline-flex h-5 shrink-0 items-center justify-end">
+    <span
+      data-quick-actions-open={quickMenuOpen ? 'true' : undefined}
+      className="inline-flex h-5 shrink-0 items-center justify-end"
+    >
       <span
         className={cn(
           'inline-flex items-center',
