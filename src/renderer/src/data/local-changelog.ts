@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.241-deepseek-relay-call-and-label-fixes',
+    date: '2026-12-26',
+    version: '1.4.241',
+    title: '近期更新',
+    summary:
+      '修复切换 DeepSeek 第三方中转渠道后发送消息立即失败的问题，并让模型名称、切换提示以及开启安全防护时的连接体验都更加顺畅可靠。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换 DeepSeek 第三方中转渠道后发消息立即失败',
+            text: '在 CC Switch 里切换到自定义 DeepSeek 中转服务后，现在可以直接顺畅对话，不再刚发消息就立刻中断；开启安全防护模式时也会正确带上接口密钥，不再误报验证失败。'
+          },
+          {
+            lead: '修复模型名称与切换提示出现多余编码的问题',
+            text: '底部按钮、模型选择列表和对话中的模型切换提示，现在都会统一展示干净直观的模型名称，不再把带括号或带斜杠的原始标识直接露在界面上。'
+          },
+          {
+            lead: '启动中断时自动清理临时配置文件',
+            text: '切换服务商过程中若遇到启动失败或被安全防护拦截，临时生成的配置文件会立刻自动清除，不留多余残留。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.240-model-picker-single-line',
     date: '2026-12-26',
     version: '1.4.240',
@@ -238,37 +266,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
-    date: '2026-12-25',
-    version: '1.4.232',
-    title: '近期更新',
-    summary:
-      '修复右侧「网络」面板展开「高级网络路由」时与顶部状态卡片重叠的问题，并精调左侧边栏长会话标题在悬浮与非悬浮状态下的柔和渐变淡出效果。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复右侧「网络」面板展开「高级网络路由」重叠',
-            text: '修复右侧「网络」面板展开「高级网络路由」时内容与顶部出口状态卡片重叠的问题，现在所有列表在同一滚动区域内清晰排布、零压字。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '精调左侧边栏长会话标题的悬浮与非悬浮渐隐效果',
-            text: '精调左侧边栏长会话标题的柔和渐变淡出效果，区分鼠标悬浮与非悬浮状态——非悬浮时浅显自然淡出，悬浮出现快捷按钮时标题宽度实时收窄并在按钮左侧平滑衔接。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.240'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.241'
