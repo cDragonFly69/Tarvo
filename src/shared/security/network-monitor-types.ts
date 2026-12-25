@@ -17,6 +17,15 @@ export type NetworkRouteMode = 'self-ip' | 'proxied' | 'direct' | 'idle'
 
 export type NetworkExitKind = 'native-residential' | 'dual-isp' | 'datacenter' | 'unknown'
 
+export type NetworkEgressNetworkType =
+  | 'isp'
+  | 'hosting'
+  | 'business'
+  | 'education'
+  | 'government'
+  | 'banking'
+  | 'unknown'
+
 export type NetworkEgress = {
   ip: string
   countryName: string
@@ -29,10 +38,26 @@ export type NetworkEgress = {
   region?: string
   /** Organization / ASN owner reported by exit geolocation. */
   org?: string
+  /** Carrier / company name reported by exit intelligence, e.g. "AIRE NETWORKS...". */
+  carrierName?: string
+  /** Carrier website domain reported by exit intelligence, e.g. "airenetworks.es". */
+  carrierDomain?: string
+  /** Network classification reported by exit intelligence. */
+  networkType?: NetworkEgressNetworkType
   /** ISP name reported by exit geolocation. */
   isp?: string
-  /** Autonomous System number/label, e.g. "AS29119". */
+  /** Autonomous System number/label, e.g. "AS6282". */
   asn?: string
+  /** Organization name owning the Autonomous System, e.g. "Fiber Optical Network LLC". */
+  asnOrg?: string
+  /** BGP routed CIDR block, e.g. "80.174.60.0/22". */
+  routeCidr?: string
+  /** Reverse DNS hostname when available, or null when unknown. */
+  hostname?: string | null
+  /** IANA timezone identifier for the exit location, e.g. "America/Los_Angeles". */
+  timezone?: string
+  /** Matched abuse/risk categories (empty array when clean). */
+  abuseList?: string[]
   /** Round-trip latency in ms measured by the exit probe. */
   probeLatencyMs?: number
   /** How the current exit compares with the last stable region. */

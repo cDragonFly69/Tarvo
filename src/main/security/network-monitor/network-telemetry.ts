@@ -3,7 +3,6 @@ import type {
   NetworkEgress,
   NetworkMonitorAgentId,
   NetworkMonitorSnapshot,
-  NetworkRecentConnection,
   NetworkTrafficEvent
 } from '../../../shared/security/network-monitor-types'
 import {
@@ -75,32 +74,30 @@ export class NetworkTelemetry {
     }
   }
 
+  setProbeLatencyMs(latencyMs: number, now = Date.now()): void {
+    if (!Number.isFinite(latencyMs) || latencyMs < 0) {
+      return
+    }
+    const rounded = Math.round(latencyMs)
+    this.probeLatencyMs = rounded
+    this.egress = this.egress ? { ...this.egress, probeLatencyMs: rounded } : null
+    this.updatedAt = Math.max(this.updatedAt, now)
+  }
+
   private resolveAgent(agentInput: string | undefined, domain: string): NetworkMonitorAgentId {
     const tagged = normalizeMonitorAgent(agentInput)
     return tagged === 'other' ? (providerForHost(domain) ?? 'other') : tagged
   }
 
+  private cleanCountry(value?: string): string {
+    const normalized = (value ?? '').trim().toUpperCase()
+    return normalized && normalized !== '--' ? normalized : ''
+  }
+
   private inheritedCountryCode(routeType: NetworkConnectionStatus): string | undefined {
     return routeType === 'blocked'
       ? undefined
-      : (this.egress?.countryCode ?? '').trim().toUpperCase() || undefined
-  }
-
-  private resolveCountryCode(
-    routeType: NetworkConnectionStatus,
-    countryCode: string | undefined,
-    existing: NetworkRecentConnection | undefined
-  ): string {
-    const clean = (value?: string): string => {
-      const normalized = (value ?? '').trim().toUpperCase()
-      return normalized && normalized !== '--' ? normalized : ''
-    }
-    return (
-      clean(countryCode) ||
-      clean(existing?.countryCode) ||
-      this.inheritedCountryCode(routeType) ||
-      ''
-    )
+      : this.cleanCountry(this.egress?.countryCode) || undefined
   }
 
   private ensureAgent(agent: NetworkMonitorAgentId): AgentState {
@@ -250,19 +247,16 @@ export class NetworkTelemetry {
     bytes: number,
     sourceLabel: string | undefined
   ): void {
-    const explicit = (countryCode ?? '').trim().toUpperCase()
-    const given = explicit && explicit !== '--' ? explicit : undefined
+    const given = this.cleanCountry(countryCode) || undefined
     const inherited = this.inheritedCountryCode(routeType)
     const keyOf = (code: string | undefined): string =>
       recentConnectionKey(agent, domain, routeType, code)
     const ownKey = keyOf(given ?? inherited)
-    // An explicit country only merges rows with the same explicit country or an unset one.
-    const candidates = given
-      ? [keyOf(given), keyOf(undefined)]
-      : [keyOf(inherited), keyOf(undefined)]
-    const lookup = [ownKey, ...candidates.filter((key) => key !== ownKey)]
+    const fallbackKey = keyOf(undefined)
+    const lookup = ownKey === fallbackKey ? [ownKey] : [ownKey, fallbackKey]
     const existing = lookup.map((key) => this.ledger.get(key)).find(Boolean)
-    const resolvedCountry = this.resolveCountryCode(routeType, given, existing)
+    const resolvedCountry =
+      this.cleanCountry(given) || this.cleanCountry(existing?.countryCode) || inherited || ''
     this.ledger.upsert(
       {
         agent,

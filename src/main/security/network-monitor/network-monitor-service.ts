@@ -6,16 +6,19 @@ import type {
 } from '../../../shared/security/network-monitor-types'
 import { detectLocalProxyCandidates, type LocalProxyCandidate } from '../shield/shield-auto-detect'
 import { buildNetworkEgress, type EgressSignals } from './network-egress-grade'
-import { defaultFetchExitSignals } from './network-egress-probe'
+import { defaultFetchExitSignals, defaultProbeExitLatencyMs } from './network-egress-probe'
 import { NetworkTelemetry } from './network-telemetry'
 import { listProxyClientProcessNames, resolveProxyClientName } from './proxy-client-detect'
 
 const PUSH_INTERVAL_MS = 600
+const DEFAULT_LATENCY_PROBE_INTERVAL_MS = 5000
 
 type MonitorDeps = {
   listProcessNames?: () => Promise<string[]>
   detectProxyCandidates?: () => Promise<LocalProxyCandidate[]>
   fetchExitSignals?: (candidates: readonly LocalProxyCandidate[]) => Promise<EgressSignals | null>
+  probeExitLatencyMs?: (candidates: readonly LocalProxyCandidate[]) => Promise<number | null>
+  latencyProbeIntervalMs?: number
   now?: () => number
   stabilityStoragePath?: string
 }
@@ -26,6 +29,8 @@ const EMPTY_DEPS: Required<Omit<MonitorDeps, 'stabilityStoragePath'>> = {
   listProcessNames: () => listProxyClientProcessNames(),
   detectProxyCandidates: () => detectLocalProxyCandidates(),
   fetchExitSignals: defaultFetchExitSignals,
+  probeExitLatencyMs: defaultProbeExitLatencyMs,
+  latencyProbeIntervalMs: DEFAULT_LATENCY_PROBE_INTERVAL_MS,
   now: () => Date.now()
 }
 
@@ -33,7 +38,10 @@ export class NetworkMonitorService {
   private readonly telemetry: NetworkTelemetry
   private readonly deps: Required<Omit<MonitorDeps, 'stabilityStoragePath'>>
   private egressInFlight: Promise<NetworkMonitorSnapshot> | null = null
+  private lastProxyCandidates: LocalProxyCandidate[] | null = null
   private pushTimer: ReturnType<typeof setTimeout> | null = null
+  private latencyTimer: ReturnType<typeof setInterval> | null = null
+  private latencyProbeInFlight = false
   private lastPushAt = 0
   private active = false
   private dirty = false
@@ -150,10 +158,57 @@ export class NetworkMonitorService {
 
   setActive(active: boolean): void {
     this.active = active
-    if (!active && this.pushTimer) {
+    if (active) {
+      this.startLatencyPolling()
+      return
+    }
+    this.stopLatencyPolling()
+    if (this.pushTimer) {
       clearTimeout(this.pushTimer)
       this.pushTimer = null
       this.dirty = false
+    }
+  }
+
+  private startLatencyPolling(): void {
+    if (this.latencyTimer) {
+      return
+    }
+    const intervalMs = Math.max(20, this.deps.latencyProbeIntervalMs)
+    this.latencyTimer = setInterval(() => {
+      void this.runLatencyProbe()
+    }, intervalMs)
+    this.latencyTimer.unref?.()
+  }
+
+  private stopLatencyPolling(): void {
+    if (!this.latencyTimer) {
+      return
+    }
+    clearInterval(this.latencyTimer)
+    this.latencyTimer = null
+  }
+
+  private async runLatencyProbe(): Promise<void> {
+    if (!this.active || this.latencyProbeInFlight) {
+      return
+    }
+    this.latencyProbeInFlight = true
+    try {
+      const candidates =
+        this.lastProxyCandidates ?? (await this.deps.detectProxyCandidates().catch(() => []))
+      if (!this.active) {
+        return
+      }
+      this.lastProxyCandidates = candidates
+      const latencyMs = await this.deps.probeExitLatencyMs(candidates).catch(() => null)
+      if (!this.active || latencyMs === null) {
+        return
+      }
+      this.telemetry.setProbeLatencyMs(latencyMs, this.deps.now())
+      this.emit()
+    } finally {
+      this.latencyProbeInFlight = false
     }
   }
 
@@ -193,6 +248,7 @@ export class NetworkMonitorService {
         this.deps.listProcessNames().catch(() => []),
         this.deps.detectProxyCandidates().catch(() => [])
       ])
+      this.lastProxyCandidates = candidates
       this.telemetry.setProxyClientName(resolveProxyClientName(processNames, candidates))
       const signals = await this.deps.fetchExitSignals(candidates).catch(() => null)
       this.telemetry.setEgress(signals ? buildNetworkEgress(signals) : null, {

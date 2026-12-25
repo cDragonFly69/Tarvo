@@ -1,9 +1,16 @@
-import { Check, ChevronRight, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react'
+import { Check, ChevronRight, Copy, Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { NetworkMonitorSnapshot } from '../../../../../../shared/security/network-monitor-types'
+import type {
+  NetworkEgressNetworkType,
+  NetworkMonitorSnapshot
+} from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { formatRegionWithCode, maskIpAddress } from './network-monitor-format'
+import {
+  formatTimezoneLocalTime,
+  MASKED_IP_PLACEHOLDER,
+  maskIpAddress
+} from './network-monitor-format'
 import { formatEgressLocation } from './network-monitor-presentation'
 
 async function copyTextToClipboard(text: string): Promise<void> {
@@ -16,18 +23,53 @@ async function copyTextToClipboard(text: string): Promise<void> {
   await navigator.clipboard?.writeText(text)
 }
 
+function networkTypeLabel(
+  networkType: NetworkEgressNetworkType | undefined,
+  t: ReturnType<typeof useTranslate>
+): string {
+  switch (networkType) {
+    case 'isp':
+      return t('components.rightSidebar.network.networkTypeIsp', 'Broadband or mobile ISP')
+    case 'hosting':
+      return t('components.rightSidebar.network.networkTypeHosting', 'Data center')
+    case 'business':
+      return t('components.rightSidebar.network.networkTypeBusiness', 'Business network')
+    case 'education':
+      return t('components.rightSidebar.network.networkTypeEducation', 'Education network')
+    case 'government':
+      return t('components.rightSidebar.network.networkTypeGovernment', 'Government network')
+    case 'banking':
+      return t('components.rightSidebar.network.networkTypeBanking', 'Financial network')
+    default:
+      return t('components.rightSidebar.network.detailUnknown', 'Unknown')
+  }
+}
+
+function abuseItemLabel(code: string, t: ReturnType<typeof useTranslate>): string {
+  switch (code) {
+    case 'abuser':
+      return t('components.rightSidebar.network.abuseAbuser', 'Abuse history')
+    case 'tor':
+      return t('components.rightSidebar.network.abuseTor', 'Tor exit node')
+    case 'bogon':
+      return t('components.rightSidebar.network.abuseBogon', 'Reserved address')
+    case 'crawler':
+      return t('components.rightSidebar.network.abuseCrawler', 'Crawler node')
+    default:
+      return code
+  }
+}
+
 export function NetworkEgressSeenCard({
   snapshot,
-  refreshing,
+  now,
   ipMasked,
-  onToggleMask,
-  onRefresh
+  onToggleMask
 }: {
   snapshot: NetworkMonitorSnapshot
-  refreshing: boolean
+  now: number
   ipMasked: boolean
   onToggleMask: () => void
-  onRefresh: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -53,7 +95,18 @@ export function NetworkEgressSeenCard({
           grade: egress.grade
         })
       : t('components.rightSidebar.network.pendingCheck', 'Waiting for a check'))
-  const orgLabel = egress?.org || egress?.isp || ''
+  const carrierLabel = egress?.carrierName || egress?.org || egress?.isp || ''
+  const unknownLabel = t('components.rightSidebar.network.detailUnknown', 'Unknown')
+  const noneLabel = t('components.rightSidebar.network.detailNone', 'None')
+  const localTimeText = formatTimezoneLocalTime(egress?.timezone, now)
+  const abuseEntries = egress?.abuseList?.filter(Boolean) ?? []
+  const abuseText =
+    abuseEntries.length > 0
+      ? abuseEntries
+          .map((item) => abuseItemLabel(item, t))
+          .join(t('components.rightSidebar.network.abuseListSeparator', ', '))
+      : noneLabel
+  const routeCidrDisplay = ipMasked ? MASKED_IP_PLACEHOLDER : egress?.routeCidr || unknownLabel
 
   const handleCopyIp = (): void => {
     if (!egress?.ip) {
@@ -164,73 +217,140 @@ export function NetworkEgressSeenCard({
             className={cn('transition-transform duration-150', detailsOpen && 'rotate-90')}
           />
         </button>
-        {orgLabel && (
+        {!detailsOpen && carrierLabel && (
           <span
             className="min-w-0 truncate text-right text-[11px] text-muted-foreground/80"
             data-network-egress-org=""
-            title={orgLabel}
+            title={carrierLabel}
           >
-            {orgLabel}
+            {carrierLabel}
           </span>
         )}
       </div>
 
       {detailsOpen && (
         <div
-          className="mt-1.5 flex flex-col gap-1.5 border-t border-border/60 pt-2 text-[11px]"
+          className="mt-1.5 border-t border-border/60 pt-2 text-[11px] leading-4"
           data-network-details-panel=""
         >
-          <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1">
-            <dt className="text-muted-foreground">
-              {t('components.rightSidebar.network.detailProxyClient', 'Proxy client')}
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5">
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailCarrier', 'Carrier')}
             </dt>
-            <dd className="min-w-0 truncate text-foreground">{snapshot.proxyClientName}</dd>
-            {egress && (
-              <>
-                <dt className="text-muted-foreground">
-                  {t('components.rightSidebar.network.detailGrade', 'Grade')}
-                </dt>
-                <dd className="min-w-0 truncate font-medium text-foreground">
-                  {egress.grade} · {egress.ipTypeLabel}
-                </dd>
-                <dt className="text-muted-foreground">
-                  {t('components.rightSidebar.network.detailRegion', 'Region')}
-                </dt>
-                <dd className="min-w-0 truncate text-foreground">
-                  {formatRegionWithCode(egress.countryCode)}
-                  {egress.city ? ` · ${egress.city}` : ''}
-                </dd>
-                {egress.asn && (
-                  <>
-                    <dt className="text-muted-foreground">ASN</dt>
-                    <dd className="min-w-0 truncate font-mono text-foreground">{egress.asn}</dd>
-                  </>
-                )}
-                {(egress.org || egress.isp) && (
-                  <>
-                    <dt className="text-muted-foreground">
-                      {t('components.rightSidebar.network.detailOrg', 'Provider')}
-                    </dt>
-                    <dd className="min-w-0 break-words text-foreground">
-                      {egress.org || egress.isp}
-                    </dd>
-                  </>
-                )}
-              </>
-            )}
-          </dl>
-          <div className="flex justify-end pt-0.5">
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={refreshing}
-              data-network-details-refresh=""
-              className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] text-foreground/80 transition-colors hover:bg-accent disabled:opacity-60"
+            <dd
+              className={cn(
+                'min-w-0 break-words text-right',
+                carrierLabel ? 'text-foreground' : 'text-muted-foreground'
+              )}
+              data-network-detail-carrier=""
             >
-              <RefreshCw size={11} className={cn(refreshing && 'animate-spin')} aria-hidden />
-              {t('components.rightSidebar.network.refreshEgress', 'Refresh exit check')}
-            </button>
-          </div>
+              {carrierLabel || unknownLabel}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailCarrierDomain', 'Carrier website')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-all text-right',
+                egress?.carrierDomain ? 'text-foreground' : 'text-muted-foreground'
+              )}
+              data-network-detail-domain=""
+            >
+              {egress?.carrierDomain || unknownLabel}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailNetworkType', 'Network type')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-words text-right',
+                egress?.networkType && egress.networkType !== 'unknown'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground'
+              )}
+              data-network-detail-type=""
+            >
+              {networkTypeLabel(egress?.networkType, t)}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailAsn', 'Network number')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-words text-right',
+                egress?.asn ? 'text-foreground' : 'text-muted-foreground'
+              )}
+              data-network-detail-asn=""
+            >
+              <span className={cn('block', egress?.asn && 'font-mono tabular-nums')}>
+                {egress?.asn || unknownLabel}
+              </span>
+              {egress?.asn && egress?.asnOrg && (
+                <span className="block text-[10px] leading-3.5 text-muted-foreground">
+                  {egress.asnOrg}
+                </span>
+              )}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailRouteCidr', 'Address range')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-all text-right',
+                ipMasked || egress?.routeCidr
+                  ? 'font-mono text-foreground tabular-nums'
+                  : 'text-muted-foreground'
+              )}
+              data-network-detail-cidr=""
+            >
+              {routeCidrDisplay}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailHostname', 'Hostname')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-all text-right',
+                egress?.hostname ? 'font-mono text-foreground' : 'text-muted-foreground'
+              )}
+              data-network-detail-hostname=""
+            >
+              {egress?.hostname || unknownLabel}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailLocalTime', 'Local time')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-words text-right tabular-nums',
+                localTimeText ? 'text-foreground' : 'text-muted-foreground'
+              )}
+              data-network-detail-localtime=""
+            >
+              {localTimeText ?? unknownLabel}
+            </dd>
+
+            <dt className="shrink-0 text-muted-foreground">
+              {t('components.rightSidebar.network.detailAbuseList', 'Abuse list')}
+            </dt>
+            <dd
+              className={cn(
+                'min-w-0 break-words text-right',
+                abuseEntries.length > 0
+                  ? 'font-medium text-amber-600 dark:text-amber-400'
+                  : 'text-muted-foreground'
+              )}
+              data-network-detail-abuse=""
+            >
+              {abuseText}
+            </dd>
+          </dl>
         </div>
       )}
     </div>

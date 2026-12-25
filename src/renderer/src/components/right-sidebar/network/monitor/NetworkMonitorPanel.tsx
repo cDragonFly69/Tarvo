@@ -119,10 +119,23 @@ export function NetworkMonitorPanel({
         .then((next) => !disposed && applySnapshot(next))
         .catch(() => {})
     }
+    const onBlur = (): void => {
+      unsubscribeAll()
+    }
+    const onFocus = (): void => {
+      if (document.visibilityState === 'hidden') {
+        return
+      }
+      subscribe()
+    }
     document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('blur', onBlur)
+    window.addEventListener('focus', onFocus)
     return () => {
       disposed = true
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
       unsubscribeAll()
     }
   }, [visible, api, applySnapshot])
@@ -310,7 +323,7 @@ export function NetworkMonitorPanel({
             {t('components.rightSidebar.network.colLive', 'Live')}
           </span>
           <span className="w-14 shrink-0 text-right">
-            {t('components.rightSidebar.network.colResponse', 'Response')}
+            {t('components.rightSidebar.network.colResponse', 'Latency')}
           </span>
         </div>
         <NetworkAgentHealthList agents={panelAgents} />
