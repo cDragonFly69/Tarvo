@@ -1,4 +1,5 @@
 import type { GitBlameResult } from '../../../shared/git/blame/git-blame-types'
+import type { GitPipelineSnapshot } from '../../../shared/git/pipeline/git-pipeline-types'
 import type {
   GitBranchCompareResult,
   GitCommitCompareResult,
@@ -24,6 +25,11 @@ import type {
 } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
 
 export type GitInspectionApi = {
+  getPipelineSnapshot: (args: {
+    worktreePath: string
+    changeLimit?: number
+    commitLimit?: number
+  }) => Promise<GitPipelineSnapshot>
   status: (args: {
     worktreePath: string
     connectionId?: string

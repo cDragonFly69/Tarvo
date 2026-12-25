@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { shouldForcePushWithLeaseForUpstream } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type { DropdownActionKind } from '../../../../../../shared/source-control/dropdown/source-control-dropdown-item-types'
 import type { SourceControlCommitAction } from '../commit/use-commit-action'
@@ -11,6 +11,7 @@ import type { SourceControlRebaseContinue } from '../sync/use-rebase-continue'
 import type { SourceControlRemoteActionRunner } from '../sync/use-remote-action-runner'
 import type { SourceControlActionModel } from './use-action-model'
 import type { SourceControlHostedReviewCreation } from './use-hosted-review-creation'
+import { subscribeGitPipelineIntent } from '@/components/native-chat/composer/git-pipeline/git-pipeline-panel-intent'
 
 /** Share the in-flight guard across primary/dropdown/header actions and the commit shortcut. */
 export function useSourceControlActionDispatch({
@@ -156,6 +157,28 @@ export function useSourceControlActionDispatch({
       void runCreatePrIntent()
     }
   }, [createPrHeaderAction, handleCreatePullRequest, runCreatePrIntent])
+
+  useEffect(
+    () =>
+      subscribeGitPipelineIntent((intent) => {
+        const focusCommit = (): void => {
+          window.setTimeout(() => {
+            document.querySelector<HTMLTextAreaElement>('[data-git-commit-message]')?.focus()
+          }, 0)
+        }
+        if (intent === 'focus-commit') {
+          focusCommit()
+          return
+        }
+        if (intent === 'commit-push') {
+          focusCommit()
+          handleActionInvoke('commit_push')
+          return
+        }
+        handleActionInvoke('pull')
+      }),
+    [handleActionInvoke]
+  )
 
   return {
     handleActionInvoke,

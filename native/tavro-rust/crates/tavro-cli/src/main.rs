@@ -95,6 +95,15 @@ enum Command {
     WorkspaceFileWatch,
     /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
     WorkspaceGit,
+    /// Print one JSON Git pipeline snapshot for a worktree.
+    WorkspaceGitPipeline {
+        #[arg(long)]
+        worktree: PathBuf,
+        #[arg(long, default_value_t = 8)]
+        change_limit: usize,
+        #[arg(long, default_value_t = 12)]
+        commit_limit: usize,
+    },
     /// Serve workspace path authorization, containment, and symlink safety checks over NDJSON stdio.
     WorkspaceFileAuth,
     /// Serve bounded local file I/O, directory classification, and atomic writes over NDJSON stdio.
@@ -624,6 +633,19 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin()),
                 &mut stdout,
             )?);
+        }
+        Command::WorkspaceGitPipeline {
+            worktree,
+            change_limit,
+            commit_limit,
+        } => {
+            let (ok, json) =
+                tavro_workspace::render_git_pipeline_json(&worktree, change_limit, commit_limit);
+            writeln!(stdout, "{json}")?;
+            if !ok {
+                return Err("git pipeline snapshot failed".into());
+            }
+            return Ok(());
         }
         Command::WorkspaceFileAuth => {
             return Ok(tavro_workspace::path_safety::serve_workspace_file_auth(

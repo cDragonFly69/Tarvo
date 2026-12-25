@@ -1,4 +1,5 @@
 import { memo, Suspense, useCallback, useRef } from 'react'
+import { GitPipelinePreviewHost } from '@/components/native-chat/composer/git-pipeline/GitPipelinePreviewHost'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -377,6 +378,7 @@ export function AppWorkspaceShell(props: {
         <Suspense fallback={null}>
           {hasCodeSession ? <CodeModeHost layout={layout} /> : null}
         </Suspense>
+        <GitPipelinePreviewHost />
       </div>
     </RecoverableRenderErrorBoundary>
   )

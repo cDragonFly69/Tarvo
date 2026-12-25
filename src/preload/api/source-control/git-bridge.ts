@@ -5,6 +5,8 @@ import type {
 } from '../../../shared/git/commands/git-commit-action'
 import { ipcRenderer } from 'electron'
 import { gitChildMergeBridge } from './git-child-merge-bridge'
+import { gitPipelineBridge } from './git-pipeline-bridge'
+import { gitRemoteUrlBridge } from './git-remote-url-bridge'
 import type {
   GitForkSyncExpectedUpstream,
   GitForkSyncResult
@@ -29,6 +31,7 @@ import type {
 import type { PreloadApi } from '../../api-types'
 
 export const gitApi = {
+  ...gitPipelineBridge,
   status: (args: {
     worktreePath: string
     connectionId?: string
@@ -279,18 +282,7 @@ export const gitApi = {
     filePaths: string[]
     connectionId?: string
   }): Promise<void> => ipcRenderer.invoke('git:bulkDiscard', args),
-  remoteFileUrl: (args: {
-    worktreePath: string
-    relativePath: string
-    line: number
-    endLine?: number
-    connectionId?: string
-  }): Promise<string | null> => ipcRenderer.invoke('git:remoteFileUrl', args),
-  remoteCommitUrl: (args: {
-    worktreePath: string
-    sha: string
-    connectionId?: string
-  }): Promise<string | null> => ipcRenderer.invoke('git:remoteCommitUrl', args),
+  ...gitRemoteUrlBridge,
   blame: (args: {
     worktreePath: string
     filePath: string
