@@ -1923,3 +1923,18 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `filesystem-git-pipeline-handlers.ts` 对未注册或非 Git 目录返回带 `unavailableReason: 'not-git'` 的干净空快照（不访问文件系统、不抛原始异常）；`GitPipelineTrigger.tsx` 与 `GitPipelinePopover.tsx` 隐藏非 Git 触发器或展示友好中文提示，拦截裸露的 `Error invoking remote method` / `Access denied`。
 - **回归测试**：`src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.test.tsx`、`src/main/ipc/filesystem/source-control/filesystem-git-pipeline-handlers.test.ts`。
 - **重构注意事项**：切勿假设每个工作区都是 Git worktree；所有 Git 快捷控件必须先判断工作区类型，主进程对预期内的非 Git 目录应返回结构化状态而非未捕获 IPC 异常。
+
+### BUG-098：底部状态栏多账号额度环内嵌图标偏心与尺寸过小
+
+- **状态**：已修复
+- **分类**：底部状态栏 / 账号额度环 / SVG 几何对齐
+- **现象**：左下角账号栏与轨道中的多账号额度环形徽标（Antigravity、Codex、Grok、Claude、DeepSeek 等）出现两个视觉问题：一是内嵌 provider 图标与外圈进度环未严格居中对齐，相邻图标肉眼可见上下偏移；二是内嵌图标仅有 `11px`（外环 `22px`），在环内显得局促、辨识度低且留白比例失调。
+- **根因**：
+  1. `SidebarAccountSwitcher.tsx` 中的内嵌图标容器仅为普通行内 `<span className="text-worktree-sidebar-foreground">`，且 `provider-icons.tsx` 与 `AgentIcon.tsx` 中多个 `<svg>` / `<img>` 缺少 `block shrink-0`，触发 inline baseline 换行盒留白，导致图标垂直上偏且不同元素类型（`<svg>` 与 `<img>`）基线不一致。
+  2. `QuotaMicroRing` 采用 `22px` 环内嵌奇数 `11px` 图标，产生 `5.5px` 半像素偏移；`ProviderQuotaRing` 在 `36px` 环内也使用奇数 `15px` 图标。
+  3. `GrokIcon` 路径高度仅 `987.43 / 1024`，在 `viewBox="0 0 1024 1024"` 中自带 `-1.79%` 垂直偏心；`OpenCodeGoIcon` 使用非正方形尺寸 `height = round(size * 300 / 240)`，在环形容器内破坏对称留白；`ProviderIcon` 未转发 `className` 且未处理 `deepseek`/`dsh`。
+- **修复方案**：
+  - 将 `SidebarAccountSwitcher.tsx` 的额度环升级为偶数 `24px`（`size-6`，`viewBox="0 0 24 24"`，`cx=12, cy=12, r=10.75, strokeWidth=1.8`，外环 `<svg>` 使用 `absolute inset-0 block shrink-0 -rotate-90`），内嵌图标容器改为 `absolute inset-0 flex items-center justify-center`，图标放大至偶数 `14px`（与内壁保留约 `2.8px` 均匀留白且整数偏移 `5px`）。
+  - 统一 `provider-icons.tsx`、`provider-usage-panel.tsx`、`AgentIcon.tsx` 与 `ProviderQuotaRing.tsx`：所有图标补充 `block shrink-0`；`GrokIcon` 修正为光学居中留白的 `viewBox="-70 -88 1164 1164"` 避免斜线尖端贴环；`OpenCodeGoIcon` 统一为正方形 `width={size} height={size} viewBox="-30 0 300 300"`；`ProviderIcon` 支持透传 `className` 与 `deepseek`/`dsh` 图标；`ProviderQuotaRing` 内嵌图标改为偶数尺寸（`36px` 环内 `16px`/`18px`）。
+- **回归测试**：`src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx`、`src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.ring-geometry.test.tsx`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`，并通过 Electron 实机 Playwright `boundingBox()` 实测所有额度环 `|dx| <= 0.5px`、`|dy| <= 0.5px` 及特写截图验收。
+- **重构注意事项**：任何环形进度徽标的外圈 SVG 与内嵌图标必须同为偶数尺寸（或保持精确共心），外圈 `<svg>` 与内嵌图标均须显式 `block shrink-0`，内嵌容器须用 `absolute inset-0 flex items-center justify-center`，并核验新引入 SVG 的路径外接框重心是否落在 `viewBox` 正中。

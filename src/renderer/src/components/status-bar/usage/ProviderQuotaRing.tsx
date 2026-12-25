@@ -265,7 +265,12 @@ export function ProviderQuotaRing({
   const innerStroke = 8.4 * scale
   const outerRadius = scale > 1 ? 50 : 51
   const innerRadius = scale > 1 ? 35 : 37.5
-  const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.36 : 0.44))
+  const iconSize =
+    size >= 36
+      ? hasInner
+        ? 16
+        : 18
+      : Math.max(12, Math.round((size * (hasInner ? 0.42 : 0.5)) / 2) * 2)
 
   const outerRemainingTarget =
     hasReading && !isFailed && outerUsedPercent !== null
@@ -320,7 +325,7 @@ export function ProviderQuotaRing({
         shapeRendering="geometricPrecision"
         aria-hidden="true"
         className={cn(
-          'block overflow-visible transition-opacity duration-200',
+          'block shrink-0 overflow-visible transition-opacity duration-200',
           isFetching && 'animate-spin opacity-60 [animation-duration:1.4s]'
         )}
       >
@@ -369,7 +374,7 @@ export function ProviderQuotaRing({
             (!hasReading || allDepleted) && 'opacity-40 grayscale'
           )}
         >
-          <ProviderIcon provider={provider} size={iconSize} />
+          <ProviderIcon provider={provider} size={iconSize} className="block shrink-0" />
         </span>
       )}
     </span>

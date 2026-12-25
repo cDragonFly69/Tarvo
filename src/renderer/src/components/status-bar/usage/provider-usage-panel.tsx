@@ -66,39 +66,44 @@ export function formatResetCreditExpiry(
 
 export function ProviderIcon({
   provider,
-  size = 13
+  size = 13,
+  className
 }: {
   provider: string
   size?: number
+  className?: string
 }): React.JSX.Element {
   if (provider === 'codex') {
-    return <OpenAIIcon size={size} />
+    return <OpenAIIcon size={size} className={className} />
   }
   if (provider === 'opencode-go') {
-    return <OpenCodeGoIcon size={size} />
+    return <OpenCodeGoIcon size={size} className={className} />
   }
   if (provider === 'kimi') {
-    return <AgentIcon agent="kimi" size={size} />
+    return <AgentIcon agent="kimi" size={size} className={className} />
   }
   if (provider === 'minimax') {
-    return <MiniMaxIcon size={size} />
+    return <MiniMaxIcon size={size} className={className} />
   }
   if (provider === 'grok') {
-    return <AgentIcon agent="grok" size={size} />
+    return <AgentIcon agent="grok" size={size} className={className} />
   }
   if (provider === 'zcode') {
-    return <AgentIcon agent="zcode" size={size} />
+    return <AgentIcon agent="zcode" size={size} className={className} />
   }
   if (provider === 'muse') {
-    return <AgentIcon agent="muse" size={size} />
+    return <AgentIcon agent="muse" size={size} className={className} />
   }
   if (provider === 'cursor') {
-    return <AgentIcon agent="cursor" size={size} />
+    return <AgentIcon agent="cursor" size={size} className={className} />
   }
   if (provider === 'antigravity') {
-    return <AgentIcon agent="antigravity" size={size} />
+    return <AgentIcon agent="antigravity" size={size} className={className} />
   }
-  return <ClaudeIcon size={size} />
+  if (provider === 'deepseek' || provider === 'dsh') {
+    return <AgentIcon agent="dsh" size={size} className={className} />
+  }
+  return <ClaudeIcon size={size} className={className} />
 }
 
 function ErrorMessage({

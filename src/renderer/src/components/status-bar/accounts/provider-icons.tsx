@@ -13,13 +13,13 @@ export function GrokIcon({
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 1024 1024"
+      viewBox="-70 -88 1164 1164"
       fill="currentColor"
       width={size}
       height={size}
       aria-hidden="true"
       data-agent-icon="grok"
-      className={cn('text-current', className)}
+      className={cn('block shrink-0 text-current', className)}
     >
       <path d="M395.479 633.828 735.91 381.105c16.689-12.39 40.544-7.557 48.496 11.687 41.854 101.493 23.155 223.461-60.118 307.204-83.272 83.743-199.137 102.108-305.041 60.281l-115.691 53.866c165.934 114.059 367.431 85.852 493.345-40.861 99.875-100.439 130.807-237.345 101.884-360.806l.262.263c-41.942-181.369 10.311-253.865 117.353-402.107 2.53-3.515 5.07-7.03 7.6-10.632L883.144 141.651v-.439L395.392 633.916" />
       <path d="M325.226 695.251C206.128 580.84 226.662 403.776 328.285 301.668c75.146-75.571 198.264-106.414 305.741-61.072l115.428-53.602c-20.797-15.114-47.448-31.371-78.03-42.794-138.234-57.206-303.731-28.735-416.101 84.182C147.234 337.081 113.244 504.215 171.613 646.833c43.603 106.59-27.874 181.985-99.875 258.083C46.224 931.893 20.622 958.87 0 987.429l325.139-292.09" />
@@ -41,7 +41,8 @@ export function GeminiIcon({
       aria-hidden="true"
       width={size}
       height={size}
-      className={className}
+      className={cn('block shrink-0 object-contain', className)}
+      style={{ width: size, height: size }}
     />
   )
 }
@@ -55,7 +56,7 @@ export function OpenAIIcon({
 }): React.JSX.Element {
   return (
     <svg
-      className={className}
+      className={cn('block shrink-0', className)}
       fill="currentColor"
       fillRule="evenodd"
       height={size}
@@ -68,7 +69,13 @@ export function OpenAIIcon({
   )
 }
 
-export function MiniMaxIcon({ size = 14 }: { size?: number }): React.JSX.Element {
+export function MiniMaxIcon({
+  size = 14,
+  className
+}: {
+  size?: number
+  className?: string
+}): React.JSX.Element {
   // Keep the official MiniMax asset’s gradient intact across themes.
   return (
     <img
@@ -77,20 +84,27 @@ export function MiniMaxIcon({ size = 14 }: { size?: number }): React.JSX.Element
       aria-hidden="true"
       width={size}
       height={size}
-      className="block shrink-0"
+      className={cn('block shrink-0 object-contain', className)}
       style={{ width: size, height: size }}
     />
   )
 }
 
-export function OpenCodeGoIcon({ size = 14 }: { size?: number }): React.JSX.Element {
+export function OpenCodeGoIcon({
+  size = 14,
+  className
+}: {
+  size?: number
+  className?: string
+}): React.JSX.Element {
   return (
     <svg
       width={size}
-      height={Math.round((size * 300) / 240)}
-      viewBox="0 0 240 300"
+      height={size}
+      viewBox="-30 0 300 300"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      className={cn('block shrink-0', className)}
     >
       <g clipPath="url(#oc-clip)">
         <mask
@@ -127,7 +141,7 @@ export function ClaudeIcon({
 }): React.JSX.Element {
   return (
     <svg
-      className={className}
+      className={cn('block shrink-0', className)}
       height={size}
       width={size}
       viewBox="0 0 24 24"
@@ -152,7 +166,7 @@ export function DroidIcon({
   // Factory’s white glyph needs a black backdrop to remain visible on light surfaces.
   return (
     <svg
-      className={className}
+      className={cn('block shrink-0', className)}
       height={size}
       width={size}
       viewBox="0 0 20 20"

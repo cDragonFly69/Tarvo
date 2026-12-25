@@ -1,4 +1,5 @@
 import type React from 'react'
+import { cn } from '@/lib/class-names'
 import { getAgentCatalog, getAgentLabel } from '../../../lib/agent-catalog/agent-catalog'
 import {
   ClaudeIcon,
@@ -77,10 +78,10 @@ export function AgentIcon({
         src={iconSrc}
         width={size}
         height={size}
-        className={className}
+        className={cn('block shrink-0 object-contain', className)}
         alt=""
         aria-hidden
-        style={{ borderRadius: 2 }}
+        style={{ width: size, height: size, borderRadius: 2 }}
       />
     )
   }
@@ -91,10 +92,10 @@ export function AgentIcon({
         src={`https://www.google.com/s2/favicons?domain=${catalogEntry.faviconDomain}&sz=64`}
         width={size}
         height={size}
-        className={className}
+        className={cn('block shrink-0 object-contain', className)}
         alt=""
         aria-hidden
-        style={{ borderRadius: 2 }}
+        style={{ width: size, height: size, borderRadius: 2 }}
       />
     )
   }

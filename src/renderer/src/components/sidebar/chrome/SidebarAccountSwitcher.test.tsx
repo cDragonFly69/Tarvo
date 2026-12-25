@@ -325,9 +325,20 @@ describe('SidebarAccountSwitcher quota ring', () => {
     expect(trigger.title).toMatch(/76% · Resets.+\n.+43% · Resets/)
     expect(trigger.getAttribute('aria-label')).toBe('Codex · 43%')
     const ring = trigger.querySelector('[data-sidebar-quota-ring]')!
-    expect(ring.getAttribute('width')).toBe('22')
-    expect(ring.getAttribute('height')).toBe('22')
-    expect(ring.getAttribute('viewBox')).toBe('0 0 22 22')
+    expect(ring.getAttribute('width')).toBe('24')
+    expect(ring.getAttribute('height')).toBe('24')
+    expect(ring.getAttribute('viewBox')).toBe('0 0 24 24')
+    const iconWrapper = trigger.querySelector('[data-sidebar-quota-ring-icon]')!
+    expect(iconWrapper.className).toContain('absolute')
+    expect(iconWrapper.className).toContain('inset-0')
+    expect(iconWrapper.className).toContain('flex')
+    expect(iconWrapper.className).toContain('items-center')
+    expect(iconWrapper.className).toContain('justify-center')
+    const iconEl = iconWrapper.firstElementChild!
+    expect(iconEl.getAttribute('width')).toBe('14')
+    expect(iconEl.getAttribute('height')).toBe('14')
+    expect(iconEl.getAttribute('class')).toContain('block')
+    expect(iconEl.getAttribute('class')).toContain('shrink-0')
     expect(
       ring.querySelector('circle[stroke-linecap="round"]')?.getAttribute('stroke-dashoffset')
     ).toBe('57')
@@ -667,10 +678,11 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(trigger.parentElement?.textContent).not.toMatch(/\+\d/)
     expect(trigger.parentElement?.className).not.toMatch(/border|bg-/)
     for (const ring of rings) {
-      expect(ring.className).toContain('size-[22px]')
-      expect(ring.querySelector('[data-sidebar-quota-ring]')?.getAttribute('stroke-width')).toBe(
-        '1.75'
-      )
+      expect(ring.className).toContain('size-6')
+      const ringSvg = ring.querySelector('[data-sidebar-quota-ring]')
+      expect(ringSvg?.getAttribute('stroke-width')).toBe('1.8')
+      expect(ringSvg?.getAttribute('class')).toContain('inset-0')
+      expect(ringSvg?.getAttribute('class')).toContain('block')
     }
     const claudeRing = container.querySelector<HTMLButtonElement>(
       '[data-sidebar-account-switcher="claude"]'

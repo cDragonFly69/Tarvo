@@ -11,6 +11,13 @@ import { getProviderDisplayName } from '../../../../../shared/agent-usage/displa
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { SidebarAccountPopoverCard, splitAccountDisplay } from './SidebarAccountPopoverCard'
 import { SidebarAccountSummaryCard } from './SidebarAccountSummaryCard'
+import {
+  QuotaMicroRing,
+  SIDEBAR_QUOTA_CRITICAL_PERCENT,
+  SIDEBAR_QUOTA_RING_ICON_SIZE,
+  SIDEBAR_QUOTA_RING_SIZE,
+  sidebarQuotaRingColor
+} from './SidebarQuotaMicroRing'
 import { usePinQuotaSummary } from './sidebar-quota-pin-storage'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
 import {
@@ -24,18 +31,7 @@ export type SidebarQuotaPopoverMode = 'closed' | 'summary' | 'switcher'
 export const HOVER_OPEN_DELAY_MS = 180
 export const HOVER_CLOSE_DELAY_MS = 220
 
-const CRITICAL_PERCENT = 20
-const LOW_PERCENT = 50
-
-function ringColor(percent: number): string {
-  if (percent < CRITICAL_PERCENT) {
-    return '#EF4444'
-  }
-  if (percent <= LOW_PERCENT) {
-    return '#F59E0B'
-  }
-  return '#10B981'
-}
+export { SIDEBAR_QUOTA_RING_ICON_SIZE, SIDEBAR_QUOTA_RING_SIZE }
 
 const clockOptions: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
@@ -66,34 +62,6 @@ type Provider = ProviderRateLimits['provider']
 
 function providerFirst(providers: readonly ProviderRateLimits[], first: Provider) {
   return providers.toSorted((a, b) => Number(b.provider === first) - Number(a.provider === first))
-}
-
-function QuotaMicroRing({ percent }: { percent: number }): React.JSX.Element {
-  return (
-    <svg
-      data-sidebar-quota-ring=""
-      viewBox="0 0 22 22"
-      width="22"
-      height="22"
-      aria-hidden
-      className="absolute -rotate-90"
-      fill="none"
-      strokeWidth={1.75}
-    >
-      <circle cx="11" cy="11" r="9.8" className="stroke-slate-200 dark:stroke-white/[0.14]" />
-      <circle
-        cx="11"
-        cy="11"
-        r="9.8"
-        pathLength={100}
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeDasharray={100}
-        strokeDashoffset={100 - percent}
-        className="transition-[stroke-width,stroke-dashoffset] duration-200 ease-out group-hover/ring:[stroke-width:2.2px]"
-      />
-    </svg>
-  )
 }
 
 export function SidebarAccountSwitcher(
@@ -328,7 +296,7 @@ function SidebarAccountSwitcherInner({
         <PopoverAnchor asChild>
           <div
             ref={anchorRef}
-            className="sidebar-quota-rings flex max-w-[max(22px,calc(100%-9rem))] shrink-0 flex-wrap items-center justify-end gap-1.5"
+            className="sidebar-quota-rings flex max-w-[max(24px,calc(100%-9rem))] shrink-0 flex-wrap items-center justify-end gap-1.5"
           >
             {rings.map(({ provider, label, bars, percent }) => {
               const name = getProviderDisplayName(provider)
@@ -344,21 +312,30 @@ function SidebarAccountSwitcherInner({
                   key={provider}
                   type="button"
                   data-sidebar-account-switcher={provider}
-                  data-critical={(percent !== null && percent < CRITICAL_PERCENT) || undefined}
+                  data-critical={
+                    (percent !== null && percent < SIDEBAR_QUOTA_CRITICAL_PERCENT) || undefined
+                  }
                   title={title}
                   aria-label={percent === null ? title : `${name} · ${percent}%`}
                   aria-haspopup="dialog"
                   aria-expanded={isPopoverOpen && focus === provider}
-                  style={{ color: percent === null ? undefined : ringColor(percent) }}
+                  style={{ color: percent === null ? undefined : sidebarQuotaRingColor(percent) }}
                   onMouseEnter={() => handleRingEnter(provider)}
                   onMouseLeave={scheduleSummaryClose}
                   onClick={() => handleRingClick(provider)}
-                  className="group/ring relative grid size-[22px] shrink-0 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group/ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="relative grid size-full place-items-center transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/ring:-translate-y-px group-hover/ring:scale-[1.12] group-active/ring:scale-[0.94]!">
+                  <span className="relative block size-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/ring:-translate-y-px group-hover/ring:scale-[1.12] group-active/ring:scale-[0.94]!">
                     {percent !== null && <QuotaMicroRing percent={percent} />}
-                    <span className="text-worktree-sidebar-foreground">
-                      <ProviderIcon provider={provider} size={11} />
+                    <span
+                      data-sidebar-quota-ring-icon=""
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center text-worktree-sidebar-foreground"
+                    >
+                      <ProviderIcon
+                        provider={provider}
+                        size={SIDEBAR_QUOTA_RING_ICON_SIZE}
+                        className="block shrink-0"
+                      />
                     </span>
                   </span>
                 </button>
