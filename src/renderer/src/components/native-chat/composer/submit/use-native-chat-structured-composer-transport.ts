@@ -137,6 +137,19 @@ export function useNativeChatStructuredComposerTransport(args: {
   return useMemo((): NativeChatStructuredComposerTransport => {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp ? mcpTray : undefined
+    const modelOption = controller.optionSnapshot.find(
+      (option) =>
+        (option.category === 'model' || option.id === 'model') && option.kind.type === 'select'
+    )
+    let modelLabel: string | undefined
+    if (modelOption && modelOption.kind.type === 'select') {
+      const value =
+        modelOption.activeValue ?? modelOption.kind.currentValue ?? modelOption.kind.reportedValue
+      if (value) {
+        const matched = modelOption.kind.choices.find((choice) => choice.value === value)
+        modelLabel = matched?.label ?? value
+      }
+    }
     // A held host takes no turn; pausing or clearing a goal starts none.
     const changeThreadGoal = threadGoal?.hostChanges
       ? (change: AgentSessionThreadGoalChange) =>
@@ -235,7 +248,15 @@ export function useNativeChatStructuredComposerTransport(args: {
       onSubmitted,
       captureAdmittedReveal,
       runtime: props.target.kind === 'local' ? 'local' : 'remote',
+      agent: props.agent,
       sessionId: props.sessionId,
+      ...(controller.providerSession?.id
+        ? { providerSessionId: controller.providerSession.id }
+        : {}),
+      ...(controller.providerSession?.transcriptPath
+        ? { transcriptPath: controller.providerSession.transcriptPath }
+        : {}),
+      ...(modelLabel ? { modelLabel } : {}),
       runtimeEnvironmentId:
         props.target.kind === 'local' ? null : (props.target.environmentId ?? null),
       ...(!transportEnabled

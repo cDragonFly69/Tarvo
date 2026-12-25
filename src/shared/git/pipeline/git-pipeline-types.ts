@@ -50,4 +50,5 @@ export type GitPipelineRustSnapshot = {
 
 export type GitPipelineSnapshot = GitPipelineRustSnapshot & {
   pullRequest: GitPipelinePullRequest | null
+  unavailableReason?: 'not-git' | 'unregistered'
 }

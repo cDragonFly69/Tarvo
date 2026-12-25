@@ -17,6 +17,7 @@ fn request(path: Option<&str>) -> SessionInspectorRequest {
         model_label: Some("Gemini Neon".to_string()),
         context_window_tokens: Some(1_000_000),
         time_zone_offset_minutes: Some(0),
+        ..Default::default()
     }
 }
 
@@ -147,6 +148,7 @@ fn rejects_transcript_outside_allowed_roots() {
         model_label: None,
         context_window_tokens: None,
         time_zone_offset_minutes: Some(0),
+        ..Default::default()
     };
     let report = inspect_session(input);
     assert_eq!(report.notice.as_deref(), Some("forbidden"));
@@ -175,6 +177,7 @@ fn rejects_dotdot_traversal_and_symlink_escaping_workspace_root() {
         model_label: None,
         context_window_tokens: None,
         time_zone_offset_minutes: Some(0),
+        ..Default::default()
     });
     assert_eq!(traversal_report.notice.as_deref(), Some("forbidden"));
     assert_eq!(traversal_report.turns.len(), 0);
@@ -191,6 +194,7 @@ fn rejects_dotdot_traversal_and_symlink_escaping_workspace_root() {
             model_label: None,
             context_window_tokens: None,
             time_zone_offset_minutes: Some(0),
+            ..Default::default()
         });
         assert_eq!(symlink_report.notice.as_deref(), Some("forbidden"));
         assert_eq!(symlink_report.turns.len(), 0);
@@ -248,4 +252,82 @@ fn parses_codex_token_count_nested_usage_and_dedups_identical_snapshots() {
     assert_eq!(report.turns[0].requests[0].output_tokens, 350);
     assert_eq!(report.turns[0].requests[0].reasoning_tokens, 120);
     assert_eq!(report.turns[0].requests[0].cache_hit_percent, 80);
+}
+
+#[test]
+fn parses_antigravity_transcript_with_seven_segments_cache_hits_and_turns() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(
+        dir.path().join("AGENTS.md"),
+        "# Workspace Rules\nAlways keep checks green.\n".repeat(40),
+    )
+    .unwrap();
+    let transcript = dir.path().join("transcript.jsonl");
+    fs::write(
+        &transcript,
+        r#"{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":"2026-12-25T05:22:26Z","content":"<USER_REQUEST>\nInspect context breakdown\n</USER_REQUEST>"}
+{"step_index":1,"source":"SYSTEM_SDK","type":"SYSTEM_MESSAGE","status":"DONE","created_at":"2026-12-25T05:22:27Z","content":"System instructions and workspace snapshot context"}
+{"step_index":2,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":"2026-12-25T05:22:29Z","model":"gemini-4-neon-medium","input_tokens":50000,"cache_read_tokens":0,"output_tokens":420,"thinking":"Inspecting workspace files","tool_calls":[{"name":"read_file","args":{"Path":"/workspace/skills/demo-skill/SKILL.md"}},{"name":"call_mcp_tool","args":{"ServerName":"agy-fast","ToolName":"batch_search","Arguments":"{}"}},{"name":"invoke_subagent","args":{"Role":"Researcher","Prompt":"scan"}},{"name":"run_command","args":{"CommandLine":"git status"}}]}
+{"step_index":3,"source":"MODEL","type":"GENERIC","status":"DONE","created_at":"2026-12-25T05:22:34Z","content":"tool result payload"}
+{"step_index":4,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":"2026-12-25T05:22:36Z","model":"gemini-4-neon-medium","input_tokens":4000,"cache_read_tokens":56000,"output_tokens":300,"content":"All checks look healthy."}
+"#,
+    )
+    .unwrap();
+    let report = inspect_session(SessionInspectorRequest {
+        provider: "antigravity".to_string(),
+        session_id: None,
+        workspace_path: Some(dir.path().to_string_lossy().to_string()),
+        transcript_path: Some(transcript.to_string_lossy().to_string()),
+        model_label: None,
+        context_window_tokens: Some(1_048_576),
+        time_zone_offset_minutes: Some(0),
+        ..Default::default()
+    });
+    assert_eq!(report.notice, None);
+    assert_eq!(report.provider_label, "Antigravity");
+    assert_eq!(report.context_breakdown.model_label, "gemini-4-neon-medium");
+    assert_eq!(report.context_breakdown.used_tokens, 60_000);
+    assert_eq!(report.context_breakdown.segments.len(), 7);
+    for seg in &report.context_breakdown.segments {
+        assert!(
+            seg.tokens > 0,
+            "expected non-zero tokens for segment {}",
+            seg.key
+        );
+    }
+    assert_eq!(report.turns.len(), 1);
+    assert_eq!(report.turns[0].user_preview, "Inspect context breakdown");
+    assert_eq!(report.turns[0].request_count, 2);
+    assert_eq!(report.turns[0].requests[0].input_tokens, 50_000);
+    assert_eq!(report.turns[0].requests[0].duration_ms, 5_000);
+    assert_eq!(report.turns[0].requests[1].input_tokens, 60_000);
+    assert_eq!(report.turns[0].requests[1].cache_hit_percent, 93);
+    assert_eq!(report.last_request.cache_hit_percent, 93);
+    assert_eq!(report.session_totals.request_count, Some(2));
+}
+
+#[test]
+fn falls_back_to_live_usage_when_transcript_not_yet_on_disk() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("MEMORY.md"), "# Project Memory\nKeep it fast.\n").unwrap();
+    let report = inspect_session(SessionInspectorRequest {
+        provider: "antigravity".to_string(),
+        session_id: Some("unsaved-session-id".to_string()),
+        workspace_path: Some(dir.path().to_string_lossy().to_string()),
+        transcript_path: None,
+        model_label: Some("Gemini Neon".to_string()),
+        context_window_tokens: Some(200_000),
+        time_zone_offset_minutes: Some(0),
+        live_used_tokens: Some(90_000),
+        live_cache_read_tokens: Some(90_000),
+        live_cache_hit_percent: Some(100),
+        live_output_tokens: Some(450),
+        live_duration_ms: Some(3_200),
+    });
+    assert_eq!(report.notice, None);
+    assert_eq!(report.context_breakdown.used_tokens, 90_000);
+    assert_eq!(report.context_breakdown.used_percent, 45);
+    assert_eq!(report.last_request.cache_hit_percent, 100);
+    assert_eq!(report.session_totals.request_count, Some(1));
+    assert_eq!(report.session_totals.output_tokens, 450);
 }

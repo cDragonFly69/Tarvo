@@ -79,8 +79,16 @@ export type NativeChatStructuredComposerTransport = {
   /** At the press, the reveal to run once the host admits the message. */
   captureAdmittedReveal?: () => () => void
   runtime: 'local' | 'remote'
+  /** The agent backing this structured session (e.g. antigravity, claude, codex, grok, dsh). */
+  agent?: string
   /** The session behind this composer; a real user send relinquishes orchestration ownership. */
   sessionId: string
+  /** Provider-native conversation/session id (e.g. Antigravity brain UUID). */
+  providerSessionId?: string
+  /** Provider transcript file path when reported by the host. */
+  transcriptPath?: string
+  /** Active model display label for the session. */
+  modelLabel?: string
   attachmentStagingScope?: string
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null

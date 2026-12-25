@@ -15,7 +15,7 @@ const MAX_TRANSCRIPT_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_WALK_ENTRIES: u32 = 300;
 const MAX_WALK_DEPTH: u32 = 4;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionInspectorRequest {
     #[serde(default)]
@@ -32,6 +32,16 @@ pub struct SessionInspectorRequest {
     pub context_window_tokens: Option<u64>,
     #[serde(default)]
     pub time_zone_offset_minutes: Option<i32>,
+    #[serde(default)]
+    pub live_used_tokens: Option<u64>,
+    #[serde(default)]
+    pub live_cache_read_tokens: Option<u64>,
+    #[serde(default)]
+    pub live_cache_hit_percent: Option<u32>,
+    #[serde(default)]
+    pub live_output_tokens: Option<u64>,
+    #[serde(default)]
+    pub live_duration_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -145,8 +155,24 @@ fn build_report(
     notice: Option<&str>,
 ) -> SessionInspectorReport {
     let mut drafts = walked.segments.clone();
+    let walked_last_prompt = last_prompt(&walked.requests);
+    let live_used = request.live_used_tokens.unwrap_or(0);
+    let target_used = if walked_last_prompt > 0 {
+        walked_last_prompt
+    } else {
+        live_used
+    };
     if !walked.explicit_segments {
-        scale_segments(&mut drafts, last_prompt(&walked.requests));
+        if let Some(workspace) = nonempty(request.workspace_path.as_deref()) {
+            add_workspace_memory_files(&mut drafts, Path::new(workspace));
+        }
+        if target_used > 0 {
+            if segment_sum(&drafts) == 0 && !drafts.is_empty() {
+                drafts[0].tokens = target_used;
+            } else {
+                scale_segments(&mut drafts, target_used);
+            }
+        }
     }
     let model = request
         .model_label
@@ -167,15 +193,32 @@ fn build_report(
         .map(|(index, draft)| segment_row(index, draft, window))
         .collect();
     let turns = group_turns(&walked.requests, offset_minutes);
-    let session_totals = rollup_requests(&walked.requests, true);
-    let last_request = walked
-        .requests
-        .last()
-        .map(|request| rollup_one(request, false))
-        .unwrap_or_else(|| empty_rollup(false));
+    let (session_totals, last_request) = if !walked.requests.is_empty() {
+        (
+            rollup_requests(&walked.requests, true),
+            walked
+                .requests
+                .last()
+                .map(|entry| rollup_one(entry, false))
+                .unwrap_or_else(|| empty_rollup(false)),
+        )
+    } else if live_used > 0 {
+        (
+            live_rollup(request, live_used, true),
+            live_rollup(request, live_used, false),
+        )
+    } else {
+        (empty_rollup(true), empty_rollup(false))
+    };
+    let effective_notice = match notice {
+        Some("forbidden") => Some("forbidden".to_string()),
+        Some(_) if live_used > 0 => None,
+        Some(value) => Some(value.to_string()),
+        None => None,
+    };
     SessionInspectorReport {
         provider_label: provider_label(provider_name(request, walked)).to_string(),
-        notice: notice.map(str::to_string),
+        notice: effective_notice,
         context_breakdown: ContextBreakdown {
             model_label: model,
             context_window_tokens: window,
@@ -186,6 +229,59 @@ fn build_report(
         session_totals,
         last_request,
         turns,
+    }
+}
+
+fn live_rollup(request: &SessionInspectorRequest, live_used: u64, with_count: bool) -> TokenRollup {
+    let output = request.live_output_tokens.unwrap_or(0);
+    let cache_read = request.live_cache_read_tokens.unwrap_or(0);
+    let cache_hit = request
+        .live_cache_hit_percent
+        .unwrap_or_else(|| hit_percent(cache_read, live_used))
+        .min(100);
+    TokenRollup {
+        request_count: with_count.then_some(1),
+        input_tokens: live_used,
+        output_tokens: output,
+        reasoning_tokens: 0,
+        cache_read_tokens: cache_read,
+        cache_hit_percent: cache_hit,
+        total_tokens: live_used.saturating_add(output),
+    }
+}
+
+const MAX_WORKSPACE_MEMORY_BYTES: u64 = 256 * 1024;
+const WORKSPACE_MEMORY_FILES: [&str; 4] = ["MEMORY.md", "AGENTS.md", "CLAUDE.md", "SOUL.md"];
+
+fn add_workspace_memory_files(drafts: &mut [SegmentDraft], workspace: &Path) {
+    if drafts.len() != 7 || !workspace.is_absolute() {
+        return;
+    }
+    let Ok(canon_root) = workspace.canonicalize() else {
+        return;
+    };
+    for name in WORKSPACE_MEMORY_FILES {
+        if drafts[1].items.contains_key(name) {
+            continue;
+        }
+        let candidate = canon_root.join(name);
+        let Ok(canon) = candidate.canonicalize() else {
+            continue;
+        };
+        if !canon.starts_with(&canon_root) {
+            continue;
+        }
+        let Ok(meta) = fs::metadata(&canon) else {
+            continue;
+        };
+        if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_WORKSPACE_MEMORY_BYTES {
+            continue;
+        }
+        let tokens = meta.len().saturating_add(3) / 4;
+        if tokens > 0 {
+            drafts[1].items.insert(name.to_string(), tokens);
+            drafts[1].tokens = drafts[1].tokens.saturating_add(tokens);
+        }
     }
 }
 
@@ -483,24 +579,99 @@ pub fn provider_label(provider: &str) -> &'static str {
 }
 
 fn load_transcript(request: &SessionInspectorRequest) -> Result<Vec<u8>, &'static str> {
+    let allowed = allowed_transcript_roots(request);
     if let Some(path) = nonempty(request.transcript_path.as_deref()) {
-        let allowed = allowed_transcript_roots(request);
         return read_transcript(Path::new(path), &allowed);
+    }
+    if let Some(id) = safe_session_id(request.session_id.as_deref()) {
+        for candidate in provider_session_candidates(request, id) {
+            if candidate.is_file() {
+                return read_transcript(&candidate, &allowed);
+            }
+        }
     }
     if let Some(workspace) = nonempty(request.workspace_path.as_deref()) {
         let root = Path::new(workspace);
-        let allowed = vec![root.to_path_buf()];
+        let workspace_allowed = vec![root.to_path_buf()];
         let marker = root.join(".tavro").join("session-inspector.jsonl");
         if marker.is_file() {
-            return read_transcript(&marker, &allowed);
+            return read_transcript(&marker, &workspace_allowed);
         }
         if let Some(id) = safe_session_id(request.session_id.as_deref())
             && let Some(found) = find_session_file(root, id)
         {
-            return read_transcript(&found, &allowed);
+            return read_transcript(&found, &workspace_allowed);
         }
     }
     Ok(Vec::new())
+}
+
+fn provider_session_candidates(request: &SessionInspectorRequest, session_id: &str) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    let provider = request.provider.trim().to_ascii_lowercase();
+    let home = env::var_os("HOME")
+        .or_else(|| env::var_os("USERPROFILE"))
+        .map(PathBuf::from);
+    let mut tavro_dirs = Vec::new();
+    if let Some(dir) = env::var_os("TAVRO_USER_DATA_DIR") {
+        let path = PathBuf::from(dir);
+        if path.is_absolute() {
+            tavro_dirs.push(path);
+        }
+    }
+    if let Some(ref home_dir) = home {
+        for rel in [
+            "Library/Application Support/Tavro",
+            ".config/Tavro",
+            ".local/share/Tavro",
+        ] {
+            tavro_dirs.push(home_dir.join(rel));
+        }
+    }
+    for var in ["APPDATA", "LOCALAPPDATA"] {
+        if let Some(base) = env::var_os(var) {
+            tavro_dirs.push(PathBuf::from(base).join("Tavro"));
+        }
+    }
+
+    let check_antigravity =
+        provider.is_empty() || provider == "antigravity" || provider == "agy" || provider == "workspace";
+    if check_antigravity {
+        let mut brain_roots = Vec::new();
+        if let Some(ref home_dir) = home {
+            brain_roots.push(home_dir.join(".gemini/antigravity-cli/brain"));
+            brain_roots.push(home_dir.join(".gemini/antigravity/brain"));
+        }
+        for tavro_dir in &tavro_dirs {
+            brain_roots.push(tavro_dir.join("antigravity-agy-chat/brain"));
+            brain_roots.push(tavro_dir.join("antigravity-agy-chat/antigravity-cli/brain"));
+        }
+        for brain in brain_roots {
+            let logs = brain.join(session_id).join(".system_generated").join("logs");
+            candidates.push(logs.join("transcript.jsonl"));
+            candidates.push(logs.join("transcript_full.jsonl"));
+        }
+    }
+
+    if let Some(ref home_dir) = home {
+        let search_roots: &[&str] = match provider.as_str() {
+            "claude" => &[".claude/projects"],
+            "codex" => &[".codex/sessions"],
+            "grok" => &[".grok"],
+            "dsh" | "deepseek" => &[".dsh"],
+            _ => &[],
+        };
+        for rel in search_roots {
+            let root = home_dir.join(rel);
+            if root.is_dir()
+                && let Some(found) = find_session_file(&root, session_id)
+            {
+                candidates.push(found);
+            }
+        }
+    }
+
+    candidates
 }
 
 fn allowed_transcript_roots(request: &SessionInspectorRequest) -> Vec<PathBuf> {

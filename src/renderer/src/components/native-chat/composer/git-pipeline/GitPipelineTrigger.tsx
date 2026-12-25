@@ -10,13 +10,27 @@ async function loadSnapshot(worktreePath: string): Promise<GitPipelineSnapshot> 
   return window.api.git.getPipelineSnapshot({ worktreePath, changeLimit: 8, commitLimit: 12 })
 }
 
+function sanitizePipelineError(cause: unknown, t: ReturnType<typeof useTranslate>): string {
+  const raw = cause instanceof Error ? cause.message : ''
+  if (/access denied|unknown repository|not a git repository/i.test(raw)) {
+    return t(
+      'gitPipeline.notGitRepository',
+      'This folder is not a Git repository, so branch and commit actions are unavailable.'
+    )
+  }
+  if (!raw || /error invoking remote method/i.test(raw)) {
+    return t('gitPipeline.loadFailed', 'Could not read Git status')
+  }
+  return raw
+}
+
 export function GitPipelineTrigger({
   worktreePath,
   branchName
 }: {
   worktreePath: string
   branchName?: string
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -43,11 +57,7 @@ export function GitPipelineTrigger({
       if (request.current !== id) {
         return
       }
-      setError(
-        cause instanceof Error && cause.message
-          ? cause.message
-          : t('gitPipeline.loadFailed', 'Could not read Git status')
-      )
+      setError(sanitizePipelineError(cause, t))
     } finally {
       if (request.current === id) {
         setLoading(false)
@@ -66,6 +76,10 @@ export function GitPipelineTrigger({
     if (intent) {
       publishGitPipelineIntent(intent)
     }
+  }
+
+  if (snapshot?.unavailableReason && !open) {
+    return null
   }
 
   const branch = snapshot?.branch || branchName || t('gitPipeline.branchUnknown', 'Branch')
