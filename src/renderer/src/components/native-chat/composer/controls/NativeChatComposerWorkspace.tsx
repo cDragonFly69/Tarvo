@@ -25,6 +25,7 @@ import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telem
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
 import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
+import { GitPipelineTrigger } from '../git-pipeline/GitPipelineTrigger'
 
 // Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
 const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap'
@@ -142,6 +143,7 @@ function NativeChatComposerWorkspaceMetrics({
     >
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
         <WorkerDockFooterSlot />
+        {path ? <GitPipelineTrigger worktreePath={path} branchName={branchName} /> : null}
         {workspaceLabel && (
           <Tooltip>
             <TooltipTrigger asChild>

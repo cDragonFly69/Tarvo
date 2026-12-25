@@ -11,6 +11,7 @@ import { registerFilesystemDownloadHandlers } from './downloads/filesystem-downl
 import { registerFilesystemWriteHandlers } from './mutations/filesystem-write-handlers'
 import { registerFilesystemSearchHandlers } from './search/filesystem-search-handlers'
 import { registerFilesystemGitStatusHandlers } from './source-control/filesystem-git-status-handlers'
+import { registerFilesystemGitPipelineHandlers } from './source-control/filesystem-git-pipeline-handlers'
 import { registerFilesystemGitCommitHandlers } from './source-control/filesystem-git-commit-handlers'
 import { registerFilesystemGitCommitGenerationHandlers } from './source-control/filesystem-git-commit-generation-handlers'
 import { registerFilesystemGitModelDiscoveryHandlers } from './source-control/filesystem-git-model-discovery-handlers'
@@ -36,6 +37,7 @@ export function registerFilesystemHandlers(
   registerFilesystemWriteHandlers(context)
   registerFilesystemSearchHandlers(context)
   registerFilesystemGitStatusHandlers(context)
+  registerFilesystemGitPipelineHandlers(context)
   registerFilesystemGitCommitHandlers(context)
   registerFilesystemGitCommitGenerationHandlers(context)
   registerFilesystemGitModelDiscoveryHandlers(context)

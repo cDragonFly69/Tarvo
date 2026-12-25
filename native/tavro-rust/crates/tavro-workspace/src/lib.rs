@@ -3,6 +3,7 @@ pub mod file_io;
 pub mod file_watch;
 pub mod git_cquoted;
 pub mod git_index_lock;
+pub mod git_pipeline;
 pub mod git_runner;
 pub mod git_stamp;
 pub mod git_status;
@@ -37,6 +38,7 @@ pub use catalog_ops::{
     read_repo_worktree_admin_fingerprint, serve_workspace_catalog_ops,
 };
 pub use file_watch::{MAX_FILE_WATCH_SUBSCRIPTIONS, serve_workspace_file_watch};
+pub use git_pipeline::{collect_git_pipeline, render_git_pipeline_json};
 pub use git_runner::serve_workspace_git;
 pub use list_files_runner::{
     ListFilesFailureKind, ListFilesSource, WorkspaceListFilesRequest, WorkspaceListFilesResponse,

@@ -3,8 +3,14 @@ import { toRuntimeWorktreeSelector } from '../../../runtime/rpc/targets/runtime-
 import { resolveRuntimeWorktreeByPath } from '../workspaces/web-runtime-worktree-catalog'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 
-export function createGitHistoryApi(): Pick<PreloadApi['git'], 'history' | 'refs' | 'blame'> {
+export function createGitHistoryApi(): Pick<
+  PreloadApi['git'],
+  'history' | 'refs' | 'blame' | 'getPipelineSnapshot'
+> {
   return {
+    getPipelineSnapshot: async () => {
+      throw new Error('Git pipeline status is only available in the desktop app.')
+    },
     refs: async ({ worktreePath, query }) => {
       const worktree = await resolveRuntimeWorktreeByPath(worktreePath)
       return callRuntimeResult('git.refs', {

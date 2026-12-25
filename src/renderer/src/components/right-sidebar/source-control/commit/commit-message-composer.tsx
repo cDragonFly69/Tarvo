@@ -33,6 +33,7 @@ export function CommitMessageComposer({
   return (
     <div className="relative">
       <textarea
+        data-git-commit-message=""
         rows={rows}
         value={commitMessage}
         disabled={disabled}
