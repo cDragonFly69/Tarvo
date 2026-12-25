@@ -162,16 +162,14 @@ fn build_report(
     } else {
         live_used
     };
-    if !walked.explicit_segments {
+    if !walked.explicit_segments && target_used > 0 {
         if let Some(workspace) = nonempty(request.workspace_path.as_deref()) {
             add_workspace_memory_files(&mut drafts, Path::new(workspace));
         }
-        if target_used > 0 {
-            if segment_sum(&drafts) == 0 && !drafts.is_empty() {
-                drafts[0].tokens = target_used;
-            } else {
-                scale_segments(&mut drafts, target_used);
-            }
+        if segment_sum(&drafts) == 0 && !drafts.is_empty() {
+            drafts[0].tokens = target_used;
+        } else {
+            scale_segments(&mut drafts, target_used);
         }
     }
     let model = request
