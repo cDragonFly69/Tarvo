@@ -25,6 +25,38 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
+    date: '2026-12-25',
+    version: '1.4.231',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板焕新升级，新增「上下文组成透视」与「每次请求」追踪、底部「Git 5 节点流水线」浮层，并优化侧边栏长标题渐变淡出与 Grok 图标。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '右侧「网络」面板焕新升级',
+            text: '一屏展示实时出口状态、地区跳变提示与出口稳定时长，并带来全量智能体与域名的 12 格实时脉冲波形和延迟表现；「完全隔离」与内存释放选项整齐收纳入右上角「设置」抽屉。'
+          },
+          {
+            lead: '新增「上下文组成透视」与「每次请求」追踪',
+            text: '由全新原生引擎实时解析，点开上下文圆环即可看清各类内容占比，并在右侧「每次请求」面板直观查看本会话与上次请求的缓存命中率及每轮工具调用耗时。'
+          },
+          {
+            lead: '新增底部「Git 5 节点流水线」浮层',
+            text: '由全新原生引擎实时统计，在底部栏一屏掌握未提交改动、未推送分支、待拉取更新、PR 状态与本地提交记录。'
+          },
+          {
+            lead: '侧边栏长标题柔和渐变淡出与统一 Grok 图标',
+            text: '左侧边栏过长的会话标题改用柔和渐变淡出，告别生硬的省略号截断；同时在侧边栏与状态栏统一换上全新 Grok 图标。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.230-deepseek-relay-in-model-picker',
     date: '2026-12-24',
     version: '1.4.230',
@@ -243,34 +275,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.222-shield-popover-close',
-    date: '2026-12-24',
-    version: '1.4.222',
-    title: '近期更新',
-    summary: '本次更新让防护弹窗可以明确关掉，关掉后主界面马上能继续操作。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '防护弹窗右上角增加关闭按钮',
-            text: '点开输入框盾牌后，弹窗右上角有一枚清晰的「×」。点它、点弹窗外面、按 Esc，或再点一次盾牌，都能把弹窗收起。'
-          },
-          {
-            lead: '关掉弹窗后输入框立刻恢复可点',
-            text: '弹窗收起后不再挡住主界面，输入框和发送按钮马上可以继续使用。窗口比较窄时，弹窗也会收在屏幕里面，不再撑出去。'
-          },
-          {
-            lead: '防泄漏和清理弹窗同样可以关闭',
-            text: '防泄漏提示和清理确认弹窗的标题旁也补上了同样的关闭按钮，点一下就能收起。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.230'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.231'
