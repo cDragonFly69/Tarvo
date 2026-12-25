@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.240-model-picker-single-line',
+    date: '2026-12-26',
+    version: '1.4.240',
+    title: '近期更新',
+    summary:
+      '输入框底部的模型选择按钮恢复清爽单行样式，界面更紧凑省空间；鼠标移上去或点开列表依然能看到完整的服务商与账号信息。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '底部模型选择按钮恢复清爽单行显示',
+            text: '隐藏了按钮下方占位置的服务商与账号小字副行，让底部输入区更简洁利落；需要查看当前走的是哪家服务商或哪个账号时，把鼠标移到按钮上或点开选择器即可一眼看全。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.239-deepseek-provider-picker-fixes',
     date: '2026-12-25',
     version: '1.4.239',
@@ -248,39 +268,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
-    date: '2026-12-25',
-    version: '1.4.231',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板焕新升级，新增「上下文组成透视」与「每次请求」追踪、底部「Git 5 节点流水线」浮层，并优化侧边栏长标题渐变淡出与 Grok 图标。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: '右侧「网络」面板焕新升级',
-            text: '一屏展示实时出口状态、地区跳变提示与出口稳定时长，并带来全量智能体与域名的 12 格实时脉冲波形和延迟表现；「完全隔离」与内存释放选项整齐收纳入右上角「设置」抽屉。'
-          },
-          {
-            lead: '新增「上下文组成透视」与「每次请求」追踪',
-            text: '由全新原生引擎实时解析，点开上下文圆环即可看清各类内容占比，并在右侧「每次请求」面板直观查看本会话与上次请求的缓存命中率及每轮工具调用耗时。'
-          },
-          {
-            lead: '新增底部「Git 5 节点流水线」浮层',
-            text: '由全新原生引擎实时统计，在底部栏一屏掌握未提交改动、未推送分支、待拉取更新、PR 状态与本地提交记录。'
-          },
-          {
-            lead: '侧边栏长标题柔和渐变淡出与统一 Grok 图标',
-            text: '左侧边栏过长的会话标题改用柔和渐变淡出，告别生硬的省略号截断；同时在侧边栏与状态栏统一换上全新 Grok 图标。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.239'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.240'
