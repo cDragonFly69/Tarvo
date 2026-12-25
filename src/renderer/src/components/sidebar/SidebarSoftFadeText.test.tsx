@@ -58,6 +58,8 @@ describe('SidebarSoftFadeText', () => {
     expect(span).not.toBeNull()
     expect(span.getAttribute('title')).toBe(longTitle)
     expect(span.classList.contains('truncate')).toBe(false)
+    expect(span.classList.contains('block')).toBe(true)
+    expect(span.classList.contains('min-w-0')).toBe(true)
     expect(span.classList.contains('overflow-hidden')).toBe(true)
     expect(span.classList.contains('whitespace-nowrap')).toBe(true)
 
@@ -165,15 +167,56 @@ describe('SidebarSoftFadeText', () => {
     }
   })
 
+  it('re-measures overflow once document.fonts finishes loading', async () => {
+    stubResizeObserver()
+    let resolveFonts!: () => void
+    const ready = new Promise<void>((resolve) => {
+      resolveFonts = resolve
+    })
+    const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts')
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { status: 'loading', ready }
+    })
+
+    try {
+      const { container } = render(
+        <SidebarSoftFadeText contentKey="webfont-title">
+          修复 Codex 客户端限制导致侧边栏标题过长时柔和渐隐
+        </SidebarSoftFadeText>
+      )
+      const span = container.querySelector('span') as HTMLSpanElement
+      stubHorizontalMetrics(span, 160, 150)
+      expect(span.classList.contains('sidebar-title-fade')).toBe(false)
+
+      // Webfont finishes loading and renders slightly wider than container
+      stubHorizontalMetrics(span, 160, 198)
+      await act(async () => {
+        resolveFonts()
+        await ready
+      })
+      expect(span.classList.contains('sidebar-title-fade')).toBe(true)
+      expect(span.getAttribute('data-sidebar-title-fade')).toBe('true')
+    } finally {
+      if (originalFonts) {
+        Object.defineProperty(document, 'fonts', originalFonts)
+      } else {
+        delete (document as unknown as Record<string, unknown>).fonts
+      }
+    }
+  })
+
   it('defines distinct resting and hover multi-stop alpha fade masks in main.css', () => {
     const mainCssPath = path.resolve(__dirname, '../../assets/main.css')
     const css = fs.readFileSync(mainCssPath, 'utf8')
-    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 26px)')
-    expect(css).toContain('rgba(0, 0, 0, 0.68) calc(100% - 14px)')
-    expect(css).toContain('rgba(0, 0, 0, 0.22) calc(100% - 5px)')
-    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 32px)')
-    expect(css).toContain('rgba(0, 0, 0, 0.62) calc(100% - 18px)')
-    expect(css).toContain('rgba(0, 0, 0, 0.18) calc(100% - 6px)')
+    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 36px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.72) calc(100% - 26px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.35) calc(100% - 16px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.1) calc(100% - 7px)')
+    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 48px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.72) calc(100% - 35px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.36) calc(100% - 21px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.11) calc(100% - 9px)')
     expect(css).toContain('[data-sidebar-fade-group]')
     expect(css).toContain(":has([data-quick-actions-open='true'])")
   })

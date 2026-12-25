@@ -107,12 +107,23 @@ export function WorktreeTitleInlineRename({
         return
       }
 
+      let active = true
       measureTitleTruncated(node)
-      const updateTitleTruncated = () => measureTitleTruncated(node)
+      const updateTitleTruncated = () => {
+        if (active && mountedRef.current && !editingRef.current) {
+          measureTitleTruncated(node)
+        }
+      }
+      const fontSet = typeof document !== 'undefined' ? document.fonts : undefined
+      if (fontSet && fontSet.status !== 'loaded') {
+        void fontSet.ready.then(updateTitleTruncated)
+      }
       if (typeof ResizeObserver === 'undefined') {
         window.addEventListener('resize', updateTitleTruncated)
-        removeTitleResizeListenerRef.current = () =>
+        removeTitleResizeListenerRef.current = () => {
+          active = false
           window.removeEventListener('resize', updateTitleTruncated)
+        }
         return
       }
 
@@ -120,6 +131,9 @@ export function WorktreeTitleInlineRename({
       const observer = new ResizeObserver(updateTitleTruncated)
       observer.observe(node)
       titleResizeObserverRef.current = observer
+      removeTitleResizeListenerRef.current = () => {
+        active = false
+      }
     },
     [measureTitleTruncated, wrapTitle]
   )
