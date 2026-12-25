@@ -153,7 +153,7 @@ export function NetworkEgressCard({
   }, [])
 
   return (
-    <header className="flex flex-col gap-3 px-3 pt-3 pb-2" data-network-egress-card="">
+    <header className="flex shrink-0 flex-col gap-3 px-3 pt-3 pb-2" data-network-egress-card="">
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
   NetworkMonitorApi,
   NetworkMonitorSnapshot
@@ -39,10 +39,12 @@ function resolveMonitorBridge(): NetworkMonitorApi | undefined {
 
 export function NetworkMonitorPanel({
   api,
-  visible
+  visible,
+  footer
 }: {
   api?: NetworkMonitorApi
   visible: boolean
+  footer?: ReactNode
 }): React.JSX.Element {
   const [snapshot, setSnapshot] = useState<NetworkMonitorSnapshot>(EMPTY_SNAPSHOT)
   const [refreshing, setRefreshing] = useState(false)
@@ -249,7 +251,7 @@ export function NetworkMonitorPanel({
   const panelAgents = useMemo(() => presentNetworkAgents(snapshot.agents), [snapshot.agents])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-network-monitor-panel="">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-network-monitor-panel="">
       <NetworkEgressCard
         snapshot={snapshot}
         refreshing={refreshing}
@@ -284,9 +286,13 @@ export function NetworkMonitorPanel({
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
+        data-network-monitor-scroll=""
+      >
         <NetworkAgentHealthList agents={panelAgents} />
         <NetworkRecentConnectionList connections={snapshot.recentConnections} />
+        {footer}
       </div>
     </div>
   )

@@ -1,0 +1,189 @@
+// @vitest-environment happy-dom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { NetworkEntry, NetworkSnapshot } from '../../../../../shared/network/managed-network'
+import type {
+  NetworkMonitorApi,
+  NetworkMonitorSnapshot
+} from '../../../../../shared/security/network-monitor-types'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { NetworkPanelContent } from './NetworkPanel'
+
+const MONITOR_SNAPSHOT: NetworkMonitorSnapshot = {
+  proxyClientName: 'FlClash',
+  egress: {
+    ip: '80.174.61.71',
+    countryName: '西班牙',
+    countryCode: 'ES',
+    ipTypeLabel: '机房 IP',
+    grade: 'B',
+    ipStableSince: Date.now() - 60 * 60 * 1000
+  },
+  totals: { blocked: 0, direct: 1 },
+  agents: [
+    {
+      agent: 'claude',
+      bytesTotal: 12 * 1024 * 1024,
+      blockedCount: 0,
+      directCount: 0,
+      healthSegments: 8
+    }
+  ],
+  recentConnections: [
+    {
+      domain: 'api.anthropic.com',
+      agent: 'claude',
+      routeType: 'proxied',
+      countryCode: 'ES',
+      count: 14,
+      lastSeenAt: 2,
+      bytesTotal: 256 * 1024
+    }
+  ],
+  updatedAt: 2
+}
+
+function createMonitorApi(): NetworkMonitorApi {
+  return {
+    getNetworkMonitorSnapshot: vi.fn().mockResolvedValue(MONITOR_SNAPSHOT),
+    refreshNetworkEgress: vi.fn().mockResolvedValue(MONITOR_SNAPSHOT),
+    setNetworkMonitorActive: vi.fn(),
+    onNetworkMonitorUpdate: vi.fn(() => () => {})
+  }
+}
+
+function createManyManagedEntries(count: number): NetworkEntry[] {
+  const base = Date.parse('2026-12-25T03:00:00Z')
+  return Array.from({ length: count }, (_, index) => ({
+    id: `entry-${index}`,
+    host: `service-${index}.example.test`,
+    port: '443',
+    protocol: 'CONNECT',
+    source: 'claude',
+    state: 'completed',
+    route: 'proxy',
+    proxyEndpoint: 'http://127.0.0.1:7897',
+    routeEvidence: 'connection',
+    startedAt: base + index * 1_000,
+    endedAt: base + index * 1_000 + 400,
+    bytesSent: 1_024,
+    bytesReceived: 4_096
+  }))
+}
+
+class ImmediateIntersectionObserver {
+  private readonly callback: IntersectionObserverCallback
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback
+  }
+
+  observe(target: Element): void {
+    this.callback(
+      [{ isIntersecting: true, target } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver
+    )
+  }
+
+  disconnect(): void {}
+  unobserve(): void {}
+  takeRecords(): IntersectionObserverEntry[] {
+    return []
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', ImmediateIntersectionObserver)
+  Object.defineProperty(window, 'api', {
+    configurable: true,
+    value: {
+      platform: { get: () => ({ platform: 'darwin' }) },
+      settings: {}
+    }
+  })
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+describe('NetworkPanelContent layout isolation', () => {
+  it('keeps expanded advanced routing inside the single scroll flow with strict clipping and no overlap against the egress card', async () => {
+    const entries = createManyManagedEntries(25)
+    const getConnections = vi.fn(async (): Promise<NetworkSnapshot> => ({
+      scope: 'managed',
+      entries,
+      totalEntries: entries.length
+    }))
+    const monitorApi = createMonitorApi()
+
+    const { container } = render(
+      <TooltipProvider>
+        <NetworkPanelContent getConnections={getConnections} monitorApi={monitorApi} />
+      </TooltipProvider>
+    )
+
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    const section = container.querySelector('section')
+    const monitorRoot = container.querySelector<HTMLElement>('[data-network-monitor-panel]')
+    const egressCard = container.querySelector<HTMLElement>('[data-network-egress-card]')
+    const scrollContainer = container.querySelector<HTMLElement>('[data-network-monitor-scroll]')
+    const advancedRouting = container.querySelector<HTMLDetailsElement>(
+      '[data-network-advanced-routing]'
+    )
+    const agentList = container.querySelector<HTMLElement>('[data-network-agent-list]')
+    const recentList = container.querySelector<HTMLElement>('[data-network-recent-list]')
+
+    expect(section).not.toBeNull()
+    expect(monitorRoot).not.toBeNull()
+    expect(egressCard).not.toBeNull()
+    expect(scrollContainer).not.toBeNull()
+    expect(advancedRouting).not.toBeNull()
+    expect(agentList).not.toBeNull()
+    expect(recentList).not.toBeNull()
+
+    // Panel and monitor roots must clip overflow so inner content can never bleed across sections.
+    expect(section?.className).toContain('min-h-0')
+    expect(section?.className).toContain('overflow-hidden')
+    expect(monitorRoot?.className).toContain('min-h-0')
+    expect(monitorRoot?.className).toContain('overflow-hidden')
+    expect(egressCard?.className).toContain('shrink-0')
+    expect(scrollContainer?.className).toContain('min-h-0')
+    expect(scrollContainer?.className).toContain('overflow-y-auto')
+
+    // Advanced routing must live inside the monitor scroll container (not as a competing flex sibling).
+    expect(monitorRoot?.contains(egressCard!)).toBe(true)
+    expect(scrollContainer?.contains(egressCard!)).toBe(false)
+    expect(scrollContainer?.contains(agentList!)).toBe(true)
+    expect(scrollContainer?.contains(recentList!)).toBe(true)
+    expect(scrollContainer?.contains(advancedRouting!)).toBe(true)
+    expect(section?.children.length).toBe(2)
+
+    // Expand advanced routing and verify all rows mount inside the scroll flow after recent connections.
+    const summary = advancedRouting!.querySelector('summary')
+    expect(summary).not.toBeNull()
+    await act(async () => {
+      fireEvent.click(summary!)
+      advancedRouting!.open = true
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(advancedRouting!.open).toBe(true)
+    expect(screen.getByText('80.174.61.71')).toBeTruthy()
+    expect(screen.getByText('service-0.example.test')).toBeTruthy()
+    expect(screen.getByText('service-24.example.test')).toBeTruthy()
+
+    const scrollChildren = Array.from(scrollContainer!.children)
+    expect(scrollChildren.indexOf(agentList!)).toBeLessThan(scrollChildren.indexOf(recentList!))
+    expect(scrollChildren.indexOf(recentList!)).toBeLessThan(
+      scrollChildren.indexOf(advancedRouting!)
+    )
+  })
+})

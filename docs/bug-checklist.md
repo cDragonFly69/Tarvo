@@ -818,6 +818,23 @@
   - 主进程以后新增任何 Electron HTTP 请求必须使用 `fetchWithSessionProxyLogin` 或 `createProxyLoginRequest`，不得直接调用裸 `net.fetch`／`net.request`；静态回归测试会阻止遗漏。
   - 本地捕获凭据属于每个会话的代理登录凭据，必须继续通过 `getElectronProxyCredentialsForChallenge` 提供，禁止把 token 直接拼进 Electron `proxyRules`、日志或面板。
 
+### BUG-095：右侧「网络」面板展开「高级网络路由」时与顶部出口卡片严重重叠
+
+- **状态**：已修复
+- **分类**：网络面板 / 右侧边栏纵向布局与溢出裁剪
+- **现象**：在右侧「网络」面板中展开底部的「高级网络路由」折叠区后，顶部出口状态卡片（如 `正常 80.174.61.71 / 网站看到的 / IP 保持不变`）与下方展开的连接列表完全叠在一起、文字重叠不可读。
+- **根因**：
+  1. `NetworkPanel.tsx` 将 `<NetworkMonitorPanel visible />`（`flex-1 min-h-0`）与 `<details className="shrink-0">`（「高级网络路由」）作为纵向 flex 兄弟节点平铺；展开后 `ManagedNetworkConnections` 的长列表在 `sidebar` 模式下没有高度上限，直接把上方 `flex-1 min-h-0` 的 `NetworkMonitorPanel` 高度压到 `0px`。
+  2. `NetworkMonitorPanel.tsx` 根容器缺少 `overflow-hidden` 裁剪，且 `NetworkEgressCard.tsx` 缺少 `shrink-0`，导致顶部出口状态卡片从被压扁的容器中向下溢出并直接绘制在「高级网络路由」列表上方。
+- **修复方案**：
+  - 为 `NetworkMonitorPanel` 增加可选 `footer` 插槽，根容器严格加上 `min-h-0 flex-1 flex-col overflow-hidden`，将 `NetworkEgressCard` 标记为 `shrink-0`，并把智能体健康列表、近期连接列表与底部的「高级网络路由」折叠区统一放进同一个 `min-h-0 flex-1 overflow-y-auto` 纵向滚动流中。
+  - `NetworkPanel.tsx` 根 `<section>` 同步加上 `overflow-hidden`，移除原来与 `NetworkMonitorPanel` 争抢高度的 `shrink-0` 兄弟 `<details>` 节点，确保无论展开多少条连接记录，顶部出口卡片、智能体/域名列表与「高级网络路由」都绝不重叠。
+- **回归测试**：
+  - `src/renderer/src/components/right-sidebar/network/NetworkPanel.test.tsx`（校验根容器与监控容器严格 `min-h-0 overflow-hidden`、出口卡片 `shrink-0` 独立于滚动区、展开 25 条高级网络路由后仍在单一滚动流尾部顺序排布且不与出口卡片重叠）。
+  - 实机 Electron + Playwright 交互验证展开「高级网络路由」后 `boundingBox` 零相交、零 `pageerror`。
+- **重构注意事项**：
+  - 右侧「网络」面板中新增底部折叠区或长列表时，禁止再以无高度上限的 `shrink-0` 兄弟节点直接拼在 `flex-1 min-h-0` 监控面板下方；必须放入统一的滚动容器或对两个区域都施加显式高度约束与 `overflow-hidden` 裁剪。
+
 ---
 
 ## 十、账号额度保护与用量（Quota Protection & Usage）
