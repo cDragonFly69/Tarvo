@@ -3,7 +3,11 @@ import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { detectLocalProxyCandidates } from '../../shield/shield-auto-detect'
 import { buildNetworkEgress } from '../network-egress-grade'
-import { parseExitPayload } from '../network-egress-probe'
+import {
+  defaultFetchExitSignals,
+  mergeSupplementalRegistrySignals,
+  parseExitPayload
+} from '../network-egress-probe'
 import { NetworkMonitorService } from '../network-monitor-service'
 
 const servers: Server[] = []
@@ -169,6 +173,9 @@ describe('network monitor egress probe through local proxy', () => {
       hostname: null,
       timezone: 'America/Los_Angeles',
       abuseList: [],
+      registeredCountryCode: 'ES',
+      registeredCountryName: '西班牙',
+      isBroadcastIp: true,
       status: 'region-changed'
     })
   })
@@ -205,11 +212,131 @@ describe('network monitor egress probe through local proxy', () => {
     const egress = buildNetworkEgress(signals!)
     expect(egress).toMatchObject({
       ip: '198.51.100.42',
+      registeredCountryCode: 'US',
+      registeredCountryName: '美国',
+      isBroadcastIp: false,
       networkType: 'hosting',
       hostname: 'exit.example.net',
       abuseList: ['abuser', 'tor', 'crawler']
     })
     expect(egress?.status).toBeUndefined()
+  })
+
+  it('supplements flat api.ipapi.is payload with ip-api.com registry country to flag broadcast IPs', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.startsWith('https://api.ipapi.is/')) {
+        return new Response(
+          JSON.stringify({
+            ip: '80.174.61.71',
+            hostname: null,
+            is_bogon: false,
+            company: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+            asn: 'AS6282 Fiber Optical Network LLC',
+            city: 'Los Angeles',
+            region: 'California',
+            country: 'United States',
+            timezone: 'America/Los_Angeles'
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      }
+      if (url.startsWith('http://ip-api.com/json/80.174.61.71')) {
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            query: '80.174.61.71',
+            country: 'Spain',
+            countryCode: 'ES',
+            isp: 'Aire Networks del Mediterraneo S.L.',
+            org: 'Aire Networks',
+            hosting: true,
+            proxy: false
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      }
+      return new Response(null, { status: 404 })
+    })
+    try {
+      const signals = await defaultFetchExitSignals([])
+      expect(signals).not.toBeNull()
+      const egress = buildNetworkEgress(signals!)
+      expect(egress).toMatchObject({
+        ip: '80.174.61.71',
+        countryCode: 'US',
+        countryName: '美国',
+        city: 'Los Angeles',
+        region: 'California',
+        registeredCountryCode: 'ES',
+        registeredCountryName: '西班牙',
+        isBroadcastIp: true,
+        status: 'region-changed',
+        networkType: 'hosting'
+      })
+      expect(fetchSpy).toHaveBeenCalledTimes(2)
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('marks native IP as isBroadcastIp=false when supplemented registry matches actual country', () => {
+    const primary = parseExitPayload({
+      ip: '73.162.10.5',
+      company: 'Comcast Cable Communications',
+      asn: 'AS7922 Comcast Cable Communications',
+      city: 'San Jose',
+      region: 'California',
+      country: 'United States',
+      timezone: 'America/Los_Angeles'
+    })
+    const supplement = parseExitPayload({
+      status: 'success',
+      query: '73.162.10.5',
+      country: 'United States',
+      countryCode: 'US',
+      isp: 'Comcast Cable Communications',
+      org: 'Comcast Cable Communications',
+      hosting: false,
+      proxy: false
+    })
+    const merged = mergeSupplementalRegistrySignals(primary!, supplement)
+    const egress = buildNetworkEgress(merged)
+    expect(egress).toMatchObject({
+      ip: '73.162.10.5',
+      countryCode: 'US',
+      countryName: '美国',
+      registeredCountryCode: 'US',
+      registeredCountryName: '美国',
+      isBroadcastIp: false
+    })
+    expect(egress?.status).toBeUndefined()
+  })
+
+  it('uses carrierDomain ccTLD as secondary fallback for registered country while ignoring generic TLDs', () => {
+    const esFallback = buildNetworkEgress({
+      ip: '80.174.61.71',
+      countryCode: 'US',
+      city: 'Los Angeles',
+      region: 'California',
+      carrierDomain: 'airenetworks.es'
+    })
+    expect(esFallback).toMatchObject({
+      countryCode: 'US',
+      registeredCountryCode: 'ES',
+      registeredCountryName: '西班牙',
+      isBroadcastIp: true,
+      status: 'region-changed'
+    })
+
+    const genericTld = buildNetworkEgress({
+      ip: '198.51.100.10',
+      countryCode: 'US',
+      carrierDomain: 'example.io'
+    })
+    expect(genericTld?.registeredCountryCode).toBeUndefined()
+    expect(genericTld?.isBroadcastIp).toBeUndefined()
+    expect(genericTld?.status).toBeUndefined()
   })
 
   it('remains compatible with ip-api.com and ipinfo.io fallback payloads', () => {

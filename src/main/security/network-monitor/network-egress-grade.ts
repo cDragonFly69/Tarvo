@@ -4,6 +4,14 @@ import type {
   NetworkEgressNetworkType,
   NetworkExitKind
 } from '../../../shared/security/network-monitor-types'
+import {
+  countryCodeFromCarrierDomain,
+  countryNameByCode,
+  countryNameFromCode,
+  normalizeTwoLetterCountry
+} from './network-egress-country'
+
+export { countryCodeFromCarrierDomain, countryNameByCode, countryNameFromCode }
 
 export type EgressSignals = {
   ip?: string
@@ -22,94 +30,13 @@ export type EgressSignals = {
   hostname?: string | null
   timezone?: string
   abuseList?: string[]
+  registeredCountryCode?: string
   asnCountryCode?: string
   companyCountryCode?: string
   hosting?: boolean
   proxy?: boolean
   /** Round-trip of the exit probe that produced these signals. */
   latencyMs?: number
-}
-
-const REGION_NAMES: Record<string, string> = {
-  US: '美国',
-  JP: '日本',
-  SG: '新加坡',
-  HK: '中国香港',
-  TW: '中国台湾',
-  KR: '韩国',
-  GB: '英国',
-  UK: '英国',
-  DE: '德国',
-  FR: '法国',
-  NL: '荷兰',
-  CA: '加拿大',
-  AU: '澳大利亚',
-  RU: '俄罗斯',
-  TR: '土耳其',
-  IN: '印度',
-  MY: '马来西亚',
-  TH: '泰国',
-  VN: '越南',
-  PH: '菲律宾',
-  ID: '印度尼西亚',
-  BR: '巴西',
-  ES: '西班牙',
-  IT: '意大利',
-  CH: '瑞士',
-  SE: '瑞典',
-  NO: '挪威',
-  FI: '芬兰',
-  DK: '丹麦',
-  PL: '波兰',
-  CZ: '捷克',
-  AT: '奥地利',
-  BE: '比利时',
-  IE: '爱尔兰',
-  PT: '葡萄牙',
-  GR: '希腊',
-  HU: '匈牙利',
-  RO: '罗马尼亚',
-  UA: '乌克兰',
-  IL: '以色列',
-  AE: '阿联酋',
-  SA: '沙特阿拉伯',
-  EG: '埃及',
-  ZA: '南非',
-  MX: '墨西哥',
-  AR: '阿根廷',
-  CL: '智利',
-  CO: '哥伦比亚',
-  PE: '秘鲁',
-  NZ: '新西兰',
-  CN: '中国',
-  MO: '中国澳门',
-  ZZ: '未知地区'
-}
-
-const COUNTRY_NAME_BY_CODE = new Intl.DisplayNames(['zh-CN'], { type: 'region' })
-
-export function countryNameFromCode(code: string): string {
-  const upper = code.trim().toUpperCase()
-  if (!upper) {
-    return '未知地区'
-  }
-  const mapped = REGION_NAMES[upper]
-  if (mapped) {
-    return mapped
-  }
-  try {
-    const display = COUNTRY_NAME_BY_CODE.of(upper)
-    if (display && display !== upper) {
-      return display
-    }
-  } catch {
-    // Fall back to the raw code for non-region codes.
-  }
-  return upper
-}
-
-export function countryNameByCode(code: string): string {
-  return countryNameFromCode(code)
 }
 
 const CLOUD_ORG_PATTERN =
@@ -176,9 +103,27 @@ export function gradeExit(kind: NetworkExitKind, signals: EgressSignals): Networ
   }
 }
 
-function normalizeTwoLetterCountry(code: string | undefined): string | undefined {
-  const upper = code?.trim().toUpperCase()
-  return upper && /^[A-Z]{2}$/.test(upper) ? upper : undefined
+function resolveRegisteredCountryCode(
+  signals: EgressSignals,
+  countryCode: string,
+  carrierDomain: string | undefined
+): string | undefined {
+  const explicit = normalizeTwoLetterCountry(signals.registeredCountryCode)
+  if (explicit) {
+    return explicit
+  }
+  const companyCountry = normalizeTwoLetterCountry(signals.companyCountryCode)
+  const asnCountry = normalizeTwoLetterCountry(signals.asnCountryCode)
+  if (companyCountry && companyCountry !== countryCode) {
+    return companyCountry
+  }
+  if (asnCountry && asnCountry !== countryCode) {
+    return asnCountry
+  }
+  if (companyCountry || asnCountry) {
+    return companyCountry ?? asnCountry
+  }
+  return countryCodeFromCarrierDomain(carrierDomain)
 }
 
 export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null {
@@ -211,8 +156,15 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
     : undefined
   const asnCountry = normalizeTwoLetterCountry(signals.asnCountryCode)
   const companyCountry = normalizeTwoLetterCountry(signals.companyCountryCode)
+  const registeredCountryCode = resolveRegisteredCountryCode(signals, countryCode, carrierDomain)
+  const registeredCountryName = registeredCountryCode
+    ? countryNameFromCode(registeredCountryCode)
+    : undefined
+  const isBroadcastIp = registeredCountryCode ? registeredCountryCode !== countryCode : undefined
   const broadcastRegionChanged = Boolean(
-    (asnCountry && asnCountry !== countryCode) || (companyCountry && companyCountry !== countryCode)
+    isBroadcastIp ||
+    (asnCountry && asnCountry !== countryCode) ||
+    (companyCountry && companyCountry !== countryCode)
   )
   return {
     ip,
@@ -225,6 +177,9 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
     grade: gradeExit(kind, normalized),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(registeredCountryCode ? { registeredCountryCode } : {}),
+    ...(registeredCountryName ? { registeredCountryName } : {}),
+    ...(typeof isBroadcastIp === 'boolean' ? { isBroadcastIp } : {}),
     ...(org ? { org } : {}),
     ...(carrierName ? { carrierName } : {}),
     ...(carrierDomain ? { carrierDomain } : {}),
