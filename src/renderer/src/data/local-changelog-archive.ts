@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.227-isolation-one-click-setup',
+    date: '2026-12-24',
+    version: '1.4.227',
+    title: '近期更新',
+    summary:
+      '开启「完全隔离」时，如果隔离环境还需要配置或更新，现在可以直接看到按钮和实时进度，不用再停在一段文字提示上。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '「完全隔离」可以直接一键配置，并看到实时进度',
+            text: '防护浮层和右侧网络面板都会显示「一键配置隔离环境」按钮，以及当前做到哪一步。如果本机已经装好虚拟环境工具，点选「完全隔离」时会自动开始配置。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.226-shield-close-sync-grok-and-host-switch',
     date: '2026-12-24',
     version: '1.4.226',
@@ -238,35 +258,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '修复底部状态栏仍显示已解决的历史失败红点',
             text: '后台任务经重试或接棒最终成功，以及对应任务已完成后，底部状态栏不再继续挂着旧的「X 个失败」红点提醒，仅保留真正尚未处理的异常。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-usage-accounting-and-context-opt',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复与性能优化。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复用量统计与费用偏高或显示异常的问题',
-            text: '修正部分服务商缓存命中与常规输入分别计数的统计口径，消除分叉会话重复累计和思考用量重复计算。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '性能优化',
-        entries: [
-          {
-            lead: '减少长对话每轮重复发送的系统提示开销',
-            text: '会话规则未变化时不再每轮重复附带，降低长对话输入 Token 消耗。'
           }
         ]
       }

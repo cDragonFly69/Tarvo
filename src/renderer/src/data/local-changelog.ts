@@ -25,6 +25,30 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.236-network-details-and-live-latency',
+    date: '2026-12-25',
+    version: '1.4.236',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板升级接入更准确的出口情报源，补齐 8 项完整网络详情与三处同步脱敏，并将「响应」统一改为更直观的实时「延迟」监测。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '更准确的出口归属地识别与 8 项完整网络详情',
+            text: '升级出口情报源，可准确识别跨国广播地址的实际落地国家、城市与地区变化；展开「网络详情」即可查看运营商、运营商网站、网络类型、网络编号、地址段、主机名、出口当地时间与滥用名单 8 项完整信息。'
+          },
+          {
+            lead: '三处地址同步隐私脱敏与实时 5 秒动态测延迟',
+            text: '点击眼睛按钮开启隐私保护后，顶部地址、大号出口地址与详情里的地址段会三处同步隐藏；原「响应」统一更名为更直观的「延迟」，面板在前台可见时每 5 秒自动轻量更新真实延迟，切到后台自动暂停省电。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.235-network-panel-muyu-refresh',
     date: '2026-12-25',
     version: '1.4.235',
@@ -248,27 +272,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.227-isolation-one-click-setup',
-    date: '2026-12-24',
-    version: '1.4.227',
-    title: '近期更新',
-    summary:
-      '开启「完全隔离」时，如果隔离环境还需要配置或更新，现在可以直接看到按钮和实时进度，不用再停在一段文字提示上。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '「完全隔离」可以直接一键配置，并看到实时进度',
-            text: '防护浮层和右侧网络面板都会显示「一键配置隔离环境」按钮，以及当前做到哪一步。如果本机已经装好虚拟环境工具，点选「完全隔离」时会自动开始配置。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.235'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.236'
