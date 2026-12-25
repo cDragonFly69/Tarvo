@@ -670,7 +670,11 @@
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude",
     "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。",
-    "ccSwitchDeepSeekGroup": "CC Switch · DeepSeek"
+    "ccSwitchDeepSeekGroup": "CC Switch · DeepSeek",
+    "failureUnsupportedApi": "当前提供商配置的接口协议暂不支持",
+    "failureMissingApiKey": "缺少可用的 API 密钥，请检查配置",
+    "failureInvalidApiAddress": "接口地址无效，请填写 HTTPS 或局域网 HTTP 地址",
+    "failureInvalidConfig": "提供商配置无效或损坏，请检查配置"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",

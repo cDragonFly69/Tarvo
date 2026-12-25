@@ -70,13 +70,30 @@ const FAILURE_BY_KIND: Readonly<
 
 const AUTH_ERROR_RE = /401|403|auth|login|sign in|token|credential|expired|unauthorized/i
 
+export function localizeUnavailableReason(reason: string, t: Translate = translate): string {
+  const normalized = reason.trim()
+  if (/unsupported api/i.test(normalized)) {
+    return t('modelRoute.failureUnsupportedApi', '当前提供商配置的接口协议暂不支持')
+  }
+  if (/usable api key|key variable/i.test(normalized)) {
+    return t('modelRoute.failureMissingApiKey', '缺少可用的 API 密钥，请检查配置')
+  }
+  if (/https api address|local\/private http endpoint/i.test(normalized)) {
+    return t('modelRoute.failureInvalidApiAddress', '接口地址无效，请填写 HTTPS 或局域网 HTTP 地址')
+  }
+  if (/configuration is missing|invalid cc switch configuration|invalid model/i.test(normalized)) {
+    return t('modelRoute.failureInvalidConfig', '提供商配置无效或损坏，请检查配置')
+  }
+  return normalized
+}
+
 export function describeProviderSourceFailure(
   reading: ProviderRateLimits | null | undefined,
   unavailableReason: string | undefined,
   t: Translate = translate
 ): ProviderSourceFailureSummary | null {
   if (unavailableReason) {
-    return { reason: unavailableReason, action: 'reauth' }
+    return { reason: localizeUnavailableReason(unavailableReason, t), action: 'reauth' }
   }
   if (!reading || !isRateLimitRefreshFailedWithoutQuota(reading)) {
     return null

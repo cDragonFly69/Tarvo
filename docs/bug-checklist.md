@@ -1978,3 +1978,28 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 结构化子智能体的释放链路（含 `completeWorkerTerminalRelease`、`autoReleaseAt` 与 `settleProvenExitedWorkerTerminal`）必须同步收敛四处状态：`AgentSessionTabTable`（持久化可见态）、`agentHookServer`（`worktree ps` 状态行）、`mobileSessionTabsByWorktree`（主进程快照）与桌面窗口 `unifiedTabsByWorktree`（侧边栏），且严禁删除磁盘 transcript/对话记录。
   - 任何 headless/window graph 合并逻辑在保留 `agent-session` 标签页前，必须检查 `structuredSessionTabRetired`，禁止复活已释放会话。
+
+### BUG-101：「选择提供商」顶部筛选栏出现两个重复的 DeepSeek 蓝色鲸鱼图标
+
+- **状态**：已修复
+- **分类**：模型选择器 / 提供商分类筛选 / 品牌去重
+- **现象**：打开底部模型选择器的「选择提供商」浮层时，顶部横向圆圈筛选栏同时出现两个完全相同的蓝色鲸鱼（DeepSeek）图标——一个是 `dsh`（DeepSeek Harness），另一个是 `ccs-brand:deepseek`（CC Switch · DeepSeek），导致筛选入口视觉重复混乱。
+- **根因**：`buildProviderSourceCategories`（`provider-source-categories.ts`）在已经向 `categories` 推入 `dsh` 客户端分类且把 `ccsBrandCounts.get('deepseek')` 计入 `dsh` 总数（`filterClientGroupsForCategory(clients, 'dsh')` 也已合并返回 `DeepSeek Harness` 与 `CC Switch · DeepSeek` 条目）之后，遍历 `MODEL_BRAND_ORDER` 时未跳过 `brand === 'deepseek'`，导致再次推入 `ccs-brand:deepseek` 分类圆圈。
+- **修复方案**：在 `buildProviderSourceCategories` 中记录 `dshCategoryAdded`；当 `dsh` 分类已生成时，遍历 `MODEL_BRAND_ORDER` 跳过 `brand === 'deepseek'`，将 DeepSeek 家族收口为唯一的蓝色鲸鱼筛选圆圈，同时完整保留 `DeepSeek Harness` 与 `CC Switch · DeepSeek` 两个分组条目；当不存在 `dsh` 客户端组时仍保留 `ccs-brand:deepseek`。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/provider-source-categories.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/dsh-cc-switch-model-choices.test.tsx`。
+- **重构注意事项**：凡是已将某品牌 CC Switch API 提供商聚合到专属客户端分类（如 `antigravity` 聚合 `google`、`dsh` 聚合 `deepseek`）的逻辑，必须在生成 `ccs-brand:*` 分类时同步去重，避免顶部图标栏出现同品牌双圆圈。
+
+### BUG-102：DSH 提供商配置 `api: "anthropic-messages"`（如 `kernex`）被误判为 `This provider uses an unsupported API.` 无法选用
+
+- **状态**：已修复
+- **分类**：DeepSeek Harness / CC Switch 解析 / 协议兼容与报错本地化
+- **现象**：用户在 CC Switch（`app_type = 'dsh'`）中配置的 `kernex` 提供商（`api: "anthropic-messages"`、`baseURL: "http://192.168.0.103:9001"`、`models: { "deepseek-flash": ... }`）在「选择提供商」弹窗中被归入「需处理 / 异常账号」，直接报红英文 `This provider uses an unsupported API.` 且右侧仅显示「去认证」，无法选中对话。
+- **根因**：
+  1. `cc-switch-dsh-settings.ts` 的 `protocolOf` 仅识别 `anthropic`、`openai-completions`、`chat-completions`、`openai`、`responses`、`gemini`，漏掉了 DeepSeek Harness / CC Switch 实际写入的 `anthropic-messages`（以及 `openai-responses`、`google-gemini` 等协议别名），返回 `undefined` 触发 `This provider uses an unsupported API.`。
+  2. `parseDshSettings` 将 `bearer` 硬编码为 `true`，对使用 `options.apiKey` 的 Anthropic Messages 提供商未按协议区分 `x-api-key` 认证头。
+  3. `provider-source-failure-reason.ts` 与 `NativeChatModelRoutePicker.tsx` 直接透传底层英文 `unavailableReason`，未通过 i18n 映射为大白话中文文案。
+- **修复方案**：
+  - `cc-switch-dsh-settings.ts`：`protocolOf` 做空白裁剪与小写归一化，合法映射 `anthropic-messages` → `anthropic`、`openai-completions`/`chat-completions`/`openai` → `chat-completions`、`openai-responses`/`responses` → `responses`、`google-gemini`/`gemini` → `gemini`；同时按 `bearer: protocol !== 'anthropic'` 生成正确认证方式。
+  - `provider-source-failure-reason.ts`、`NativeChatModelRoutePicker.tsx`、`en.json`、`zh.json`：新增 `localizeUnavailableReason` 及对称的 `modelRoute.failureUnsupportedApi` 等文案键，将真正未知协议或异常配置转为大白话提示。
+- **回归测试**：`src/main/cc-switch/cc-switch-dsh-provider.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.test.ts`。
+- **重构注意事项**：DSH 与 CC Switch 协议解析必须覆盖官方配置常见协议全称与别名，且主进程返回给渲染进程展示的 `unavailableReason` 须经过 `localizeUnavailableReason` 统一本地化，避免直接暴露硬编码英文。

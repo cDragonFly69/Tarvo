@@ -156,12 +156,16 @@ export function buildProviderSourceCategories(
     categories.push({ id: 'accounts', kind: 'accounts', count: accountCount })
   }
 
+  let dshCategoryAdded = false
   for (const client of clients) {
     const extraGoogleCcs = client.app === 'antigravity' ? googleCcsCount : 0
     const extraDeepSeekCcs = client.app === 'dsh' ? (ccsBrandCounts.get('deepseek') ?? 0) : 0
     const count =
       (client.showNative ? 1 : 0) + client.providers.length + extraGoogleCcs + extraDeepSeekCcs
     if (count > 0) {
+      if (client.app === 'dsh') {
+        dshCategoryAdded = true
+      }
       categories.push({
         id: client.app,
         kind: 'client',
@@ -172,6 +176,9 @@ export function buildProviderSourceCategories(
   }
 
   for (const brand of MODEL_BRAND_ORDER) {
+    if (brand === 'deepseek' && dshCategoryAdded) {
+      continue
+    }
     const count = ccsBrandCounts.get(brand) ?? 0
     if (count > 0) {
       categories.push({

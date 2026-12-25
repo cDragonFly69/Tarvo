@@ -123,3 +123,78 @@ test('reads DeepSeek Harness providers without leaking keys into the renderer li
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('recognizes DeepSeek Harness anthropic-messages LAN providers and flags truly unknown APIs', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tavro-cc-switch-dsh-anthropic-'))
+  const path = join(root, 'cc-switch.db')
+  try {
+    const database = new SyncDatabase(path)
+    database.exec(`CREATE TABLE providers (
+      id TEXT, app_type TEXT, name TEXT, is_current INTEGER, sort_index INTEGER,
+      created_at INTEGER, settings_config TEXT, category TEXT, PRIMARY KEY(id, app_type)
+    )`)
+    const insert = database.prepare(
+      'INSERT INTO providers(id, app_type, name, is_current, sort_index, created_at, settings_config, category) VALUES(?,?,?,?,?,?,?,?)'
+    )
+    insert.run(
+      'kernex',
+      'dsh',
+      'kernex',
+      0,
+      1,
+      1,
+      JSON.stringify({
+        api: 'anthropic-messages',
+        displayName: 'kernex',
+        baseURL: 'http://192.168.0.103:9001',
+        apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+        name: 'kernex',
+        options: {
+          baseURL: 'http://192.168.0.103:9001',
+          apiKey: SECRET,
+          headers: {}
+        },
+        models: {
+          'deepseek-flash': { id: 'deepseek-flash', name: 'deepseek-flash', limit: {} }
+        }
+      }),
+      'custom'
+    )
+    insert.run(
+      'unknown-proto',
+      'dsh',
+      'BrokenProto',
+      0,
+      2,
+      2,
+      JSON.stringify({
+        api: 'custom-wire-v9',
+        baseURL: 'https://example.invalid/v1',
+        apiKeyEnv: 'CC_SWITCH_DSH_BROKEN',
+        options: { apiKey: SECRET },
+        models: { 'deepseek-flash': { id: 'deepseek-flash', name: 'deepseek-flash' } }
+      }),
+      'custom'
+    )
+    database.close()
+
+    const listed = listCcSwitchProviders('dsh', path)
+    const kernex = listed.find((provider) => provider.name === 'kernex')
+    const broken = listed.find((provider) => provider.name === 'BrokenProto')
+
+    expect(kernex?.unavailableReason).toBeUndefined()
+    expect(kernex?.models.map((model) => model.id)).toEqual(['kernex/deepseek-flash'])
+    expect(broken?.unavailableReason).toBe('This provider uses an unsupported API.')
+
+    const resolved = resolveCcSwitchProvider(
+      { app: 'dsh', providerId: kernex!.id, model: 'kernex/deepseek-flash' },
+      path
+    )
+    expect(resolved.protocol).toBe('anthropic')
+    expect(resolved.bearer).toBe(false)
+    expect(resolved.baseURL).toBe('http://192.168.0.103:9001')
+    expect(resolved.apiKeyEnv).toBe('CC_SWITCH_DSH_KERNEX')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
