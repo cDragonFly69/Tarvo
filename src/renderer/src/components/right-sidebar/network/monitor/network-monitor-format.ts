@@ -194,20 +194,35 @@ export function formatDownloadRate(bytesPerSec: number | undefined): string {
   return '1 KB/s'
 }
 
+export const MASKED_IP_PLACEHOLDER = '•••.•••.•••.•••'
+
 export function maskIpAddress(ip: string): string {
   const trimmed = ip.trim()
   if (!trimmed) {
     return ''
   }
-  const v4 = trimmed.split('.')
-  if (v4.length === 4) {
-    return `${v4[0]}.${v4[1]}.•••.•••`
+  return MASKED_IP_PLACEHOLDER
+}
+
+export function formatTimezoneLocalTime(
+  timezone: string | undefined,
+  now: number = Date.now()
+): string | null {
+  const tz = timezone?.trim()
+  if (!tz) {
+    return null
   }
-  if (trimmed.includes(':')) {
-    const parts = trimmed.split(':')
-    return `${parts.slice(0, 2).join(':')}:••••:••••`
+  try {
+    const formatted = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone: tz
+    }).format(new Date(now))
+    return `${formatted} · ${tz}`
+  } catch {
+    return null
   }
-  return '•••.•••.•••.•••'
 }
 
 export function formatConnectionMoment(

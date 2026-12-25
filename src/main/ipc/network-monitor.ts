@@ -86,6 +86,9 @@ export function registerNetworkMonitorHandlers(): void {
         watchedContents.add(sender)
         sender.once('destroyed', () => {
           liveContents.delete(sender)
+          if (liveContents.size === 0) {
+            getOrCreateNetworkMonitorService().setActive(false)
+          }
         })
       }
       ensureMonitor().setActive(true)

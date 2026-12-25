@@ -1,6 +1,7 @@
 import type {
   NetworkEgress,
   NetworkEgressGrade,
+  NetworkEgressNetworkType,
   NetworkExitKind
 } from '../../../shared/security/network-monitor-types'
 
@@ -11,8 +12,18 @@ export type EgressSignals = {
   city?: string
   region?: string
   org?: string
+  carrierName?: string
+  carrierDomain?: string
+  networkType?: NetworkEgressNetworkType
   isp?: string
   asn?: string
+  asnOrg?: string
+  routeCidr?: string
+  hostname?: string | null
+  timezone?: string
+  abuseList?: string[]
+  asnCountryCode?: string
+  companyCountryCode?: string
   hosting?: boolean
   proxy?: boolean
   /** Round-trip of the exit probe that produced these signals. */
@@ -107,15 +118,21 @@ const RESIDENTIAL_PATTERN =
   /comcast|verizon|at&t|spectrum|charter|bt group|deutsche telekom|ntt|kddi|softbank|virgin media|rogers|telstra/i
 
 export function classifyExitKind(signals: EgressSignals): NetworkExitKind {
-  const org = `${signals.org ?? ''} ${signals.isp ?? ''}`.trim()
+  const org = `${signals.carrierName ?? ''} ${signals.org ?? ''} ${signals.isp ?? ''}`.trim()
   if (RESIDENTIAL_PATTERN.test(org)) {
     return 'native-residential'
   }
   if (CLOUD_ORG_PATTERN.test(org)) {
     return 'datacenter'
   }
+  if (signals.networkType === 'hosting') {
+    return 'datacenter'
+  }
   if (typeof signals.hosting === 'boolean') {
     return signals.hosting ? 'datacenter' : 'native-residential'
+  }
+  if (signals.networkType === 'isp') {
+    return 'native-residential'
   }
   if (signals.proxy === true) {
     return 'datacenter'
@@ -159,10 +176,15 @@ export function gradeExit(kind: NetworkExitKind, signals: EgressSignals): Networ
   }
 }
 
+function normalizeTwoLetterCountry(code: string | undefined): string | undefined {
+  const upper = code?.trim().toUpperCase()
+  return upper && /^[A-Z]{2}$/.test(upper) ? upper : undefined
+}
+
 export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null {
   const ip = signals.ip?.trim()
-  const countryCode = signals.countryCode?.trim().toUpperCase()
-  if (!ip || !countryCode || !/^[A-Z]{2}$/.test(countryCode)) {
+  const countryCode = normalizeTwoLetterCountry(signals.countryCode)
+  if (!ip || !countryCode) {
     return null
   }
   const normalized: EgressSignals = { ...signals, ip, countryCode }
@@ -170,9 +192,28 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
   const providedName = signals.countryName?.trim()
   const city = signals.city?.trim()
   const region = signals.region?.trim()
-  const org = signals.org?.trim()
+  const carrierName = signals.carrierName?.trim()
+  const org = signals.org?.trim() || carrierName
+  const carrierDomain = signals.carrierDomain?.trim()
   const isp = signals.isp?.trim()
   const asn = signals.asn?.trim()
+  const asnOrg = signals.asnOrg?.trim()
+  const routeCidr = signals.routeCidr?.trim()
+  const timezone = signals.timezone?.trim()
+  const hostname =
+    signals.hostname === undefined
+      ? undefined
+      : typeof signals.hostname === 'string' && signals.hostname.trim()
+        ? signals.hostname.trim()
+        : null
+  const abuseList = Array.isArray(signals.abuseList)
+    ? signals.abuseList.map((item) => item.trim()).filter(Boolean)
+    : undefined
+  const asnCountry = normalizeTwoLetterCountry(signals.asnCountryCode)
+  const companyCountry = normalizeTwoLetterCountry(signals.companyCountryCode)
+  const broadcastRegionChanged = Boolean(
+    (asnCountry && asnCountry !== countryCode) || (companyCountry && companyCountry !== countryCode)
+  )
   return {
     ip,
     countryCode,
@@ -185,8 +226,17 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
     ...(org ? { org } : {}),
+    ...(carrierName ? { carrierName } : {}),
+    ...(carrierDomain ? { carrierDomain } : {}),
+    ...(signals.networkType ? { networkType: signals.networkType } : {}),
     ...(isp ? { isp } : {}),
     ...(asn ? { asn } : {}),
+    ...(asnOrg ? { asnOrg } : {}),
+    ...(routeCidr ? { routeCidr } : {}),
+    ...(hostname !== undefined ? { hostname } : {}),
+    ...(timezone ? { timezone } : {}),
+    ...(abuseList !== undefined ? { abuseList } : {}),
+    ...(broadcastRegionChanged ? { status: 'region-changed' as const } : {}),
     ...(typeof signals.latencyMs === 'number' && Number.isFinite(signals.latencyMs)
       ? { probeLatencyMs: Math.max(0, Math.round(signals.latencyMs)) }
       : {})

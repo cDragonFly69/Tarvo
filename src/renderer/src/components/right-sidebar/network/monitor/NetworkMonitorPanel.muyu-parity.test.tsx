@@ -31,8 +31,16 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
           countryCode: 'US',
           city: 'Los Angeles',
           region: 'California',
-          org: 'AIRE NETWORKS DEL MEDITERRANEAN',
-          asn: 'AS29119',
+          org: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+          carrierName: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+          carrierDomain: 'airenetworks.es',
+          networkType: 'isp',
+          asn: 'AS6282',
+          asnOrg: 'Fiber Optical Network LLC',
+          routeCidr: '80.174.60.0/22',
+          hostname: null,
+          timezone: 'America/Los_Angeles',
+          abuseList: [],
           ipTypeLabel: '机房',
           grade: 'C',
           status: 'region-changed',
@@ -126,6 +134,9 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
       expect(container.querySelector('[data-network-signal-bars]')).not.toBeNull()
       expect(screen.getByText('Region changed')).toBeTruthy()
 
+      expect(container.querySelector('[data-network-metrics-strip]')?.textContent).toContain(
+        'Latency'
+      )
       expect(container.querySelector('[data-network-metric-response]')?.textContent).toBe('550 ms')
       expect(container.querySelector('[data-network-metric-download]')?.textContent).toBe(
         '128 KB/s'
@@ -148,22 +159,56 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
 
       fireEvent.click(container.querySelector('[data-network-mask-ip]')!)
       expect(container.querySelector('[data-network-egress-ip]')?.textContent).toBe(
-        '80.174.•••.•••'
+        '•••.•••.•••.•••'
       )
       expect(container.querySelector('[data-network-egress-line]')?.textContent).toBe(
-        '80.174.•••.•••'
+        '•••.•••.•••.•••'
       )
 
       expect(container.querySelector('[data-network-details-panel]')).toBeNull()
       fireEvent.click(container.querySelector('[data-network-details-toggle]')!)
-      expect(container.querySelector('[data-network-details-panel]')?.textContent).toContain(
-        'AS29119'
+      // Expanded header hides duplicate right-side carrier label.
+      expect(container.querySelector('[data-network-egress-org]')).toBeNull()
+
+      const details = container.querySelector('[data-network-details-panel]')
+      expect(details).not.toBeNull()
+      expect(container.querySelector('[data-network-detail-carrier]')?.textContent).toBe(
+        'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL'
+      )
+      expect(container.querySelector('[data-network-detail-domain]')?.textContent).toBe(
+        'airenetworks.es'
+      )
+      expect(container.querySelector('[data-network-detail-type]')?.textContent).toBe(
+        'Broadband or mobile ISP'
+      )
+      expect(container.querySelector('[data-network-detail-asn]')?.textContent).toContain('AS6282')
+      expect(container.querySelector('[data-network-detail-asn]')?.textContent).toContain(
+        'Fiber Optical Network LLC'
+      )
+      // Third synchronized privacy mask on route CIDR.
+      expect(container.querySelector('[data-network-detail-cidr]')?.textContent).toBe(
+        '•••.•••.•••.•••'
+      )
+      expect(container.querySelector('[data-network-detail-hostname]')?.textContent).toBe('Unknown')
+      expect(container.querySelector('[data-network-detail-localtime]')?.textContent).toMatch(
+        /^\d{2}:\d{2} · America\/Los_Angeles$/
+      )
+      expect(container.querySelector('[data-network-detail-abuse]')?.textContent).toBe('None')
+
+      // Unmask restores real IP and CIDR in all three places.
+      fireEvent.click(container.querySelector('[data-network-mask-ip]')!)
+      expect(container.querySelector('[data-network-egress-line]')?.textContent).toBe(
+        '80.174.61.71'
+      )
+      expect(container.querySelector('[data-network-egress-ip]')?.textContent).toBe('80.174.61.71')
+      expect(container.querySelector('[data-network-detail-cidr]')?.textContent).toBe(
+        '80.174.60.0/22'
       )
 
       const listHeader = container.querySelector('[data-network-list-header]')
       expect(listHeader?.textContent).toContain('Service')
       expect(listHeader?.textContent).toContain('Live')
-      expect(listHeader?.textContent).toContain('Response')
+      expect(listHeader?.textContent).toContain('Latency')
       expect(
         container.querySelectorAll('svg[data-network-sparkline] polyline').length
       ).toBeGreaterThan(0)

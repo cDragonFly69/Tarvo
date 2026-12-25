@@ -254,7 +254,7 @@ export function NetworkEgressCard({
       >
         <div className="min-w-0 pr-2">
           <div className="truncate text-[10px] leading-4 text-muted-foreground">
-            {t('components.rightSidebar.network.metricResponse', 'Response')}
+            {t('components.rightSidebar.network.metricResponse', 'Latency')}
           </div>
           <div
             className="truncate font-mono text-[12px] font-semibold leading-4 text-foreground tabular-nums"
@@ -289,10 +289,9 @@ export function NetworkEgressCard({
 
       <NetworkEgressSeenCard
         snapshot={snapshot}
-        refreshing={refreshing}
+        now={effectiveNow}
         ipMasked={ipMasked}
         onToggleMask={() => setIpMasked((masked) => !masked)}
-        onRefresh={onRefresh}
       />
 
       {settingsOpen && (

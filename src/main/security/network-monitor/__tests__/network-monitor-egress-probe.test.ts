@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { detectLocalProxyCandidates } from '../../shield/shield-auto-detect'
+import { buildNetworkEgress } from '../network-egress-grade'
+import { parseExitPayload } from '../network-egress-probe'
 import { NetworkMonitorService } from '../network-monitor-service'
 
 const servers: Server[] = []
@@ -115,5 +117,232 @@ describe('network monitor egress probe through local proxy', () => {
     const snap = await service.refresh()
     expect(snap.egress).toBeNull()
     expect(snap.proxyClientName).toBe('系统直连')
+  })
+
+  it('parses ipapi.is payload with all 8 detail fields and marks broadcast country mismatch as region-changed', () => {
+    const signals = parseExitPayload({
+      ip: '80.174.61.71',
+      is_bogon: false,
+      is_crawler: false,
+      is_datacenter: false,
+      is_tor: false,
+      is_proxy: false,
+      is_vpn: false,
+      is_abuser: false,
+      company: {
+        name: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+        domain: 'airenetworks.es',
+        type: 'isp',
+        country: 'ES'
+      },
+      asn: {
+        asn: 6282,
+        route: '80.174.60.0/22',
+        descr: 'Fiber Optical Network LLC',
+        org: 'Fiber Optical Network LLC',
+        country: 'US',
+        type: 'isp'
+      },
+      location: {
+        country: 'United States',
+        country_code: 'US',
+        state: 'California',
+        city: 'Los Angeles',
+        timezone: 'America/Los_Angeles'
+      }
+    })
+    expect(signals).not.toBeNull()
+    const egress = buildNetworkEgress(signals!)
+    expect(egress).toMatchObject({
+      ip: '80.174.61.71',
+      countryCode: 'US',
+      countryName: '美国',
+      city: 'Los Angeles',
+      region: 'California',
+      carrierName: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+      org: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+      carrierDomain: 'airenetworks.es',
+      networkType: 'isp',
+      asn: 'AS6282',
+      asnOrg: 'Fiber Optical Network LLC',
+      routeCidr: '80.174.60.0/22',
+      hostname: null,
+      timezone: 'America/Los_Angeles',
+      abuseList: [],
+      status: 'region-changed'
+    })
+  })
+
+  it('collects ipapi.is abuse flags and keeps normal status when countries align', () => {
+    const signals = parseExitPayload({
+      ip: '198.51.100.42',
+      is_bogon: false,
+      is_crawler: true,
+      is_datacenter: true,
+      is_tor: true,
+      is_abuser: true,
+      reverse: 'exit.example.net',
+      company: {
+        name: 'Example Cloud',
+        domain: 'example.net',
+        type: 'hosting',
+        country: 'US'
+      },
+      asn: {
+        asn: 64512,
+        route: '198.51.100.0/24',
+        org: 'Example ASN Org',
+        country: 'US'
+      },
+      location: {
+        country: 'United States',
+        country_code: 'US',
+        state: 'Virginia',
+        city: 'Ashburn',
+        timezone: 'America/New_York'
+      }
+    })
+    const egress = buildNetworkEgress(signals!)
+    expect(egress).toMatchObject({
+      ip: '198.51.100.42',
+      networkType: 'hosting',
+      hostname: 'exit.example.net',
+      abuseList: ['abuser', 'tor', 'crawler']
+    })
+    expect(egress?.status).toBeUndefined()
+  })
+
+  it('remains compatible with ip-api.com and ipinfo.io fallback payloads', () => {
+    const ipApiSignals = parseExitPayload({
+      status: 'success',
+      query: '203.0.113.21',
+      countryCode: 'JP',
+      country: 'Japan',
+      regionName: 'Tokyo',
+      city: 'Tokyo',
+      isp: 'NTT Communications',
+      org: 'NTT Communications',
+      as: 'AS2914 NTT America, Inc.',
+      hosting: false,
+      proxy: false,
+      timezone: 'Asia/Tokyo',
+      reverse: 'edge.ntt.example.jp'
+    })
+    expect(buildNetworkEgress(ipApiSignals!)).toMatchObject({
+      ip: '203.0.113.21',
+      countryCode: 'JP',
+      carrierName: 'NTT Communications',
+      networkType: 'isp',
+      asn: 'AS2914',
+      asnOrg: 'NTT America, Inc.',
+      timezone: 'Asia/Tokyo',
+      hostname: 'edge.ntt.example.jp',
+      abuseList: []
+    })
+
+    const ipInfoSignals = parseExitPayload({
+      ip: '8.8.8.8',
+      hostname: 'dns.google',
+      city: 'Mountain View',
+      region: 'California',
+      country: 'US',
+      org: 'AS15169 Google LLC',
+      timezone: 'America/Los_Angeles'
+    })
+    expect(buildNetworkEgress(ipInfoSignals!)).toMatchObject({
+      ip: '8.8.8.8',
+      countryCode: 'US',
+      carrierName: 'Google LLC',
+      asn: 'AS15169',
+      asnOrg: 'Google LLC',
+      hostname: 'dns.google',
+      timezone: 'America/Los_Angeles',
+      abuseList: []
+    })
+
+    const flatIpApiIsSignals = parseExitPayload({
+      ip: '80.174.61.71',
+      hostname: null,
+      is_bogon: false,
+      company: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+      asn: 'AS6282 Fiber Optical Network LLC',
+      city: 'Los Angeles',
+      region: 'California',
+      country: 'United States',
+      timezone: 'America/Los_Angeles'
+    })
+    expect(buildNetworkEgress(flatIpApiIsSignals!)).toMatchObject({
+      ip: '80.174.61.71',
+      countryCode: 'US',
+      countryName: '美国',
+      city: 'Los Angeles',
+      region: 'California',
+      carrierName: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+      asn: 'AS6282',
+      asnOrg: 'Fiber Optical Network LLC',
+      hostname: null,
+      timezone: 'America/Los_Angeles',
+      abuseList: []
+    })
+  })
+
+  it('polls lightweight RTT latency only while active and updates snapshot without re-probing ipapi.is', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchExitSignals = vi.fn(async () => ({
+        ip: '80.174.61.71',
+        countryCode: 'US',
+        city: 'Los Angeles',
+        region: 'California',
+        latencyMs: 550
+      }))
+      const latencySamples = [412, 389, 445]
+      let sampleIndex = 0
+      const probeExitLatencyMs = vi.fn(async () => latencySamples[sampleIndex++] ?? 400)
+      const service = new NetworkMonitorService({
+        listProcessNames: async () => ['FlClash'],
+        detectProxyCandidates: async () => [
+          { host: '127.0.0.1', port: 7890, protocol: 'http', source: 'scutil' }
+        ],
+        fetchExitSignals,
+        probeExitLatencyMs,
+        latencyProbeIntervalMs: 5000
+      })
+
+      const pushed: number[] = []
+      service.subscribe((snap) => {
+        if (typeof snap.probeLatencyMs === 'number') {
+          pushed.push(snap.probeLatencyMs)
+        }
+      })
+
+      await service.refresh()
+      expect(fetchExitSignals).toHaveBeenCalledTimes(1)
+      expect(service.getSnapshot().probeLatencyMs).toBe(550)
+
+      // Inactive: advancing time must not trigger background RTT probes.
+      await vi.advanceTimersByTimeAsync(15000)
+      expect(probeExitLatencyMs).not.toHaveBeenCalled()
+
+      // Active: periodic RTT probes fire every 5s and push updated latency without re-calling fetchExitSignals.
+      service.setActive(true)
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(probeExitLatencyMs).toHaveBeenCalledTimes(1)
+      expect(service.getSnapshot().probeLatencyMs).toBe(412)
+      expect(service.getSnapshot().egress?.probeLatencyMs).toBe(412)
+
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(probeExitLatencyMs).toHaveBeenCalledTimes(2)
+      expect(service.getSnapshot().probeLatencyMs).toBe(389)
+      expect(pushed).toEqual([412, 389])
+      expect(fetchExitSignals).toHaveBeenCalledTimes(1)
+
+      // Deactivating immediately pauses the timer (zero background waste).
+      service.setActive(false)
+      await vi.advanceTimersByTimeAsync(20000)
+      expect(probeExitLatencyMs).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
