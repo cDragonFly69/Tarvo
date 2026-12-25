@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.238-network-proxy-app-icon',
+    date: '2026-12-25',
+    version: '1.4.238',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板顶部现在会自动认出你正在用的代理软件并显示它的真实应用图标，一眼就能看清当前走的是哪款代理工具。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '右侧「网络」面板自动显示当前代理软件真实图标',
+            text: '连接本机代理时，面板左上角会自动识别并换上当前代理软件（如 FlClash、Clash Verge、Surge、Shadowrocket 等）的真实图标，鼠标移上去即可看到对应的软件名称；未开启代理或切换直连时自动恢复默认图标。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.237-dual-geo-proxy-lock-and-polish',
     date: '2026-12-25',
     version: '1.4.237',
@@ -256,27 +276,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.229-isolation-memory-reclaim',
-    date: '2026-12-24',
-    version: '1.4.229',
-    title: '近期更新',
-    summary:
-      '关闭「完全隔离」后，会自动清掉这次留下的隔离容器。如果没有其他容器在运行，大约 2 分钟后会暂停虚拟环境并释放内存。防护浮层和右侧网络面板可以开关这项功能，也可以马上释放。还有其他容器在跑时会自动留着。退出应用时也会一起清理并释放。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: '关闭「完全隔离」后自动清理，并释放虚拟环境占用的内存',
-            text: '关闭完全隔离后，系统会清掉残留的隔离容器。确认这台电脑上没有其他容器在运行时，默认大约 2 分钟后暂停虚拟环境，把内存还回来。防护浮层和右侧网络面板都有开关，也可以点「立即释放内存」。只要还有别的容器在运行，就会自动保留，不会误关。退出应用时也会顺手清理并释放。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.237'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.238'

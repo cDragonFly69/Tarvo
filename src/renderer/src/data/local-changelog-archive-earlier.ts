@@ -3,6 +3,41 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.220-network-panel-polish',
+    date: '2026-12-23',
+    version: '1.4.220',
+    title: '近期更新',
+    summary: '本次更新改进了右侧「网络」面板的使用体验。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '「完全隔离」开关点击后立刻生效',
+            text: '在「高级隔离设置」里打开或关闭「完全隔离」时，开关会马上跟着变，并提示是否已开启、下次对话生效；如果保存失败会自动恢复原样并提示重试。'
+          },
+          {
+            lead: '顶部标签只展开当前选中的一项',
+            text: '右侧栏顶部只有当前激活的标签显示「图标 + 名字」（例如「🌐 网络」），其余标签保持干净的纯图标，不再被挤成省略号，看起来更清爽。'
+          },
+          {
+            lead: '更准确地识别各家智能体的流量',
+            text: 'Antigravity 等智能体的请求会被归到对应的服务名下，不再混进「其他服务」里。'
+          },
+          {
+            lead: '最新连接的出口地区自动显示',
+            text: '通过代理的连接会自动带上当前出口地区，最新连接列表里不再大片显示「--」。'
+          },
+          {
+            lead: '连接统计更稳定',
+            text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-footer-failed-dispatch-count',
     date: '2026-12-22',
     version: '1.4.217',
@@ -246,48 +281,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '修复标准防护偶尔误拦发送消息',
             text: '当电脑网络里还有其它设备的提示时，只要连接已经走受保护的代理，就不会再被误判并挡住发消息。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-full-isolation-network-fix',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复开启「完全隔离」后上网失败、无法和 AI 对话的问题',
-            text: '现在选择「完全隔离」启动会话时，沙箱内可以正常解析网址并连接 AI 服务；同时体检会真正检查隔离环境里能不能上网，不通时如实提醒，不再误显示正常。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-topbar-restart-pill-and-quota-switch',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '额度不足快捷切换面板升级',
-            text: '对话触发额度不足时，可一键打开新版双标签切换面板（切换账号 / 换其他模型），支持实时搜索、按剩余额度自动推荐排序、已用尽账号防误选、刷新额度、添加新账号、键盘上下回车操作以及「切换后自动重试上一条」闭环。'
-          },
-          {
-            lead: '新版本重启提醒改到顶栏右侧',
-            text: '去掉占满顶部的通栏横幅，改为嵌入顶栏最右侧的精致「重启生效」小胶囊，不挤压页面空间，点一下即可重启生效。'
           }
         ]
       }
