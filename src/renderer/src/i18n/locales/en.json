@@ -22423,6 +22423,8 @@
         "stableHoursOnly": "{{hours}} h",
         "stableDays": "{{days}} d {{hours}} h",
         "refreshEgress": "Refresh exit check",
+        "proxyAppTitle": "Current proxy app: {{name}}",
+        "proxyAppDefaultTitle": "Current proxy app",
         "activity": "{{name}} activity",
         "noConnections": "No connections yet",
         "isolationFull": "Full isolation (separate virtual environment)",

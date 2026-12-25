@@ -40,6 +40,8 @@ type AgentState = {
 
 export class NetworkTelemetry {
   private proxyClientName = '系统直连'
+  private proxyAppName: string | undefined
+  private proxyAppIconDataUrl: string | undefined
   private egress: NetworkEgress | null = null
   private probeLatencyMs: number | null = null
   private readonly stability: EgressStabilityTracker
@@ -57,6 +59,11 @@ export class NetworkTelemetry {
 
   setProxyClientName(name: string): void {
     this.proxyClientName = name
+  }
+
+  setProxyApp(info: { proxyAppName?: string; proxyAppIconDataUrl?: string }): void {
+    this.proxyAppName = info.proxyAppName?.trim() || undefined
+    this.proxyAppIconDataUrl = info.proxyAppIconDataUrl || undefined
   }
 
   setStabilityStoragePath(storagePath: string): void {
@@ -296,6 +303,8 @@ export class NetworkTelemetry {
     })
     return {
       proxyClientName: this.proxyClientName,
+      ...(this.proxyAppName ? { proxyAppName: this.proxyAppName } : {}),
+      ...(this.proxyAppIconDataUrl ? { proxyAppIconDataUrl: this.proxyAppIconDataUrl } : {}),
       egress: this.egress,
       totals: { ...this.totals },
       agents,
