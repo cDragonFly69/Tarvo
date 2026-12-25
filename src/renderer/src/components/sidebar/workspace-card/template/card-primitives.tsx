@@ -75,6 +75,7 @@ function boxAttrs(
       pick(OVERFLOW, props.overflow),
       props.hoverGroup === true && 'group/worktree-card'
     ),
+    ...(props.hoverGroup === true ? { 'data-sidebar-fade-group': '' } : {}),
     ...(marker ? { [marker]: '' } : {})
   }
 }

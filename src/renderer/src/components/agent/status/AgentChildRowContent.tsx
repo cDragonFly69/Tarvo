@@ -67,7 +67,7 @@ export const AgentChildRowContent = React.memo(function AgentChildRowContent({
       {icon}
       {softFade ? (
         <SidebarSoftFadeText
-          contentKey={fullText}
+          contentKey={`${fullText}:${badge ? '1' : '0'}`}
           className={cn('min-w-0 flex-1', lineClassName)}
           title={lineTitle ? fullText : undefined}
         >

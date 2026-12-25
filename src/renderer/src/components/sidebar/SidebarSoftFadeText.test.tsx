@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 
+import fs from 'node:fs'
+import path from 'node:path'
+import React from 'react'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -16,19 +19,31 @@ function stubHorizontalMetrics(element: HTMLElement, clientWidth: number, scroll
   Object.defineProperty(element, 'scrollWidth', { configurable: true, get: () => scrollWidth })
 }
 
+function stubResizeObserver() {
+  let observerCallback: ResizeObserverCallback | null = null
+  const disconnect = vi.fn()
+  class MockResizeObserver {
+    constructor(cb: ResizeObserverCallback) {
+      observerCallback = cb
+    }
+    observe = vi.fn()
+    unobserve = vi.fn()
+    disconnect = disconnect
+  }
+  vi.stubGlobal('ResizeObserver', MockResizeObserver)
+  return {
+    triggerResize: () => {
+      act(() => {
+        observerCallback?.([], {} as ResizeObserver)
+      })
+    },
+    disconnect
+  }
+}
+
 describe('SidebarSoftFadeText', () => {
   it('applies soft fade without ellipsis when title overflows and skips fade for short titles', () => {
-    let observerCallback: ResizeObserverCallback | null = null
-    const disconnect = vi.fn()
-    class MockResizeObserver {
-      constructor(cb: ResizeObserverCallback) {
-        observerCallback = cb
-      }
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = disconnect
-    }
-    vi.stubGlobal('ResizeObserver', MockResizeObserver)
+    const { triggerResize, disconnect } = stubResizeObserver()
 
     const longTitle = '这是一个非常长的左侧边栏会话标题用于在窄侧边栏中验证右侧柔和渐隐淡出效果'
     const shortTitle = 'Codex Chat'
@@ -48,9 +63,7 @@ describe('SidebarSoftFadeText', () => {
 
     // Overflowing title gets sidebar-title-fade
     stubHorizontalMetrics(span, 160, 320)
-    act(() => {
-      observerCallback?.([], {} as ResizeObserver)
-    })
+    triggerResize()
     expect(span.classList.contains('sidebar-title-fade')).toBe(true)
     expect(span.getAttribute('data-sidebar-title-fade')).toBe('true')
 
@@ -66,6 +79,103 @@ describe('SidebarSoftFadeText', () => {
 
     unmount()
     expect(disconnect).toHaveBeenCalled()
+  })
+
+  it('activates soft fade when row hover narrows a medium title and restores full text after unhover', () => {
+    const { triggerResize } = stubResizeObserver()
+    const mediumTitle = 'Refactor sidebar hover fade'
+
+    const { container } = render(
+      <div className="compact-agent-row" data-sidebar-fade-group="">
+        <SidebarSoftFadeText contentKey={`${mediumTitle}:0`} title={mediumTitle}>
+          {mediumTitle}
+        </SidebarSoftFadeText>
+      </div>
+    )
+
+    const span = container.querySelector('span') as HTMLSpanElement
+    // Resting state: fits beside timestamp without overflowing
+    stubHorizontalMetrics(span, 168, 152)
+    triggerResize()
+    expect(span.classList.contains('sidebar-title-fade')).toBe(false)
+    expect(span.getAttribute('data-sidebar-title-fade')).toBeNull()
+
+    // Hover state: revealed quick action buttons narrow the title container
+    stubHorizontalMetrics(span, 124, 152)
+    triggerResize()
+    expect(span.classList.contains('sidebar-title-fade')).toBe(true)
+    expect(span.getAttribute('data-sidebar-title-fade')).toBe('true')
+
+    // Unhover: width returns to resting size, removing the fade
+    stubHorizontalMetrics(span, 168, 152)
+    triggerResize()
+    expect(span.classList.contains('sidebar-title-fade')).toBe(false)
+    expect(span.getAttribute('data-sidebar-title-fade')).toBeNull()
+  })
+
+  it('re-measures overflow when contentKey toggles trailing status or badge visibility', () => {
+    stubResizeObserver()
+    const baseTitle = 'Build pipeline'
+
+    const { container, rerender } = render(
+      <SidebarSoftFadeText contentKey={`${baseTitle}:0`}>{baseTitle}</SidebarSoftFadeText>
+    )
+    const span = container.querySelector('span') as HTMLSpanElement
+    stubHorizontalMetrics(span, 140, 110)
+
+    // Trailing status appears without container resize
+    stubHorizontalMetrics(span, 140, 210)
+    rerender(
+      <SidebarSoftFadeText contentKey={`${baseTitle}:1`}>
+        {baseTitle} - Running tests
+      </SidebarSoftFadeText>
+    )
+    expect(span.classList.contains('sidebar-title-fade')).toBe(true)
+    expect(span.getAttribute('data-sidebar-title-fade')).toBe('true')
+  })
+
+  it('does not trigger extra setOverflowing state updates when unmounting an overflowing title', () => {
+    const { triggerResize, disconnect } = stubResizeObserver()
+    const realUseState = React.useState
+    const trackedSetters: ReturnType<typeof vi.fn>[] = []
+    vi.spyOn(React, 'useState').mockImplementation((initial?: unknown) => {
+      const [state, setState] = realUseState(initial)
+      const wrapped = vi.fn(setState)
+      trackedSetters.push(wrapped)
+      return [state, wrapped]
+    })
+
+    const { container, unmount } = render(
+      <SidebarSoftFadeText contentKey="overflow-unmount">
+        Very long sidebar title that overflows before unmount
+      </SidebarSoftFadeText>
+    )
+    const span = container.querySelector('span') as HTMLSpanElement
+    stubHorizontalMetrics(span, 120, 260)
+    triggerResize()
+    expect(span.classList.contains('sidebar-title-fade')).toBe(true)
+
+    for (const setter of trackedSetters) {
+      setter.mockClear()
+    }
+    unmount()
+    expect(disconnect).toHaveBeenCalled()
+    for (const setter of trackedSetters) {
+      expect(setter).not.toHaveBeenCalled()
+    }
+  })
+
+  it('defines distinct resting and hover multi-stop alpha fade masks in main.css', () => {
+    const mainCssPath = path.resolve(__dirname, '../../assets/main.css')
+    const css = fs.readFileSync(mainCssPath, 'utf8')
+    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 26px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.68) calc(100% - 14px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.22) calc(100% - 5px)')
+    expect(css).toContain('rgba(0, 0, 0, 1) calc(100% - 32px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.62) calc(100% - 18px)')
+    expect(css).toContain('rgba(0, 0, 0, 0.18) calc(100% - 6px)')
+    expect(css).toContain('[data-sidebar-fade-group]')
+    expect(css).toContain(":has([data-quick-actions-open='true'])")
   })
 })
 
