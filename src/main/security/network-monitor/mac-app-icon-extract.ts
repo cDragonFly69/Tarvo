@@ -107,20 +107,8 @@ async function convertIcnsToPngDataUrl(icnsPath: string): Promise<string | undef
 
 export async function extractMacAppIconDataUrl(appBundlePath: string): Promise<string | undefined> {
   const icnsPath = await findBundleIcnsPath(appBundlePath)
-  if (icnsPath) {
-    const fromIcns = await convertIcnsToPngDataUrl(icnsPath)
-    if (fromIcns) {
-      return fromIcns
-    }
-  }
-  try {
-    const { app } = await import('electron')
-    if (!app || typeof app.getFileIcon !== 'function') {
-      return undefined
-    }
-    const image = await app.getFileIcon(appBundlePath, { size: 'normal' })
-    return sanitizePngDataUrl(image?.toDataURL?.())
-  } catch {
+  if (!icnsPath) {
     return undefined
   }
+  return convertIcnsToPngDataUrl(icnsPath)
 }
