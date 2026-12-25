@@ -17,11 +17,12 @@ type MonitorDeps = {
   detectProxyCandidates?: () => Promise<LocalProxyCandidate[]>
   fetchExitSignals?: (candidates: readonly LocalProxyCandidate[]) => Promise<EgressSignals | null>
   now?: () => number
+  stabilityStoragePath?: string
 }
 
 export const defaultFetchExitSignalsForTests = defaultFetchExitSignals
 
-const EMPTY_DEPS: Required<MonitorDeps> = {
+const EMPTY_DEPS: Required<Omit<MonitorDeps, 'stabilityStoragePath'>> = {
   listProcessNames: () => listProxyClientProcessNames(),
   detectProxyCandidates: () => detectLocalProxyCandidates(),
   fetchExitSignals: defaultFetchExitSignals,
@@ -29,8 +30,8 @@ const EMPTY_DEPS: Required<MonitorDeps> = {
 }
 
 export class NetworkMonitorService {
-  private readonly telemetry = new NetworkTelemetry()
-  private readonly deps: Required<MonitorDeps>
+  private readonly telemetry: NetworkTelemetry
+  private readonly deps: Required<Omit<MonitorDeps, 'stabilityStoragePath'>>
   private egressInFlight: Promise<NetworkMonitorSnapshot> | null = null
   private pushTimer: ReturnType<typeof setTimeout> | null = null
   private lastPushAt = 0
@@ -41,7 +42,9 @@ export class NetworkMonitorService {
   private liveSequence = 0
 
   constructor(deps: MonitorDeps = {}) {
-    this.deps = { ...EMPTY_DEPS, ...deps }
+    const { stabilityStoragePath, ...rest } = deps
+    this.deps = { ...EMPTY_DEPS, ...rest }
+    this.telemetry = new NetworkTelemetry({ stabilityStoragePath })
   }
 
   subscribe(listener: (snapshot: NetworkMonitorSnapshot) => void): () => void {
@@ -107,7 +110,9 @@ export class NetworkMonitorService {
       event.routeType,
       bytes,
       event.countryCode,
-      at
+      at,
+      event.latencyMs,
+      event.bytesReceived
     )
     this.emitLive({
       id: String(++this.liveSequence),

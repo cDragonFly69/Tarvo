@@ -1,5 +1,17 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it } from 'vitest'
+import {
+  extractRootDomain,
+  groupConnectionsByRootDomain
+} from '../../../../shared/security/network-root-domain'
+import { ManagedConnectionTrafficRecorder } from '../../../network/managed/network-connection-traffic'
+import { CAPTURE_CHANNELS } from '../../../network/managed/capture-channels'
+import type { ManagedConnection } from '../../../network/managed/network-forwarding'
 import { buildNetworkEgress, classifyExitKind } from '../network-egress-grade'
+import { EgressStabilityTracker } from '../network-egress-stability'
 import { identifyProxyClient, resolveProxyClientName } from '../proxy-client-detect'
 import { NetworkTelemetry, isBareAddressDomain } from '../network-telemetry'
 import { NetworkMonitorService } from '../network-monitor-service'
@@ -21,7 +33,8 @@ describe('network egress grading', () => {
       countryCode: 'US',
       countryName: '美国',
       ipTypeLabel: '原生住宅',
-      grade: 'A'
+      grade: 'A',
+      org: 'Comcast Cable Communications'
     })
     const cloud = buildNetworkEgress({
       ip: '203.0.113.9',
@@ -548,5 +561,166 @@ describe('isBareAddressDomain', () => {
     expect(isBareAddressDomain('127.0.0.1:443')).toBe(false)
     expect(isBareAddressDomain('[::1]:443')).toBe(false)
     expect(isBareAddressDomain('::ffff:127.0.0.1')).toBe(false)
+  })
+})
+
+describe('end-to-end latency, download throughput, persistent stability, and root domain grouping', () => {
+  it('measures latency only when first upstream response arrives, not on client-only proxy open', () => {
+    const recorder = new ManagedConnectionTrafficRecorder()
+    const observed: { firstObservation: boolean; latencyMs?: number }[] = []
+    recorder.setObserver((traffic) => {
+      observed.push({ firstObservation: traffic.firstObservation, latencyMs: traffic.latencyMs })
+    })
+    const client = new PassThrough()
+    recorder.rememberChannel(client, CAPTURE_CHANNELS[0]!)
+    const startedAt = 10_000
+    const connection: ManagedConnection = {
+      client,
+      abort: new AbortController(),
+      entry: {
+        id: 'conn-1',
+        host: 'api.anthropic.com',
+        port: '443',
+        protocol: 'CONNECT',
+        source: 'claude',
+        state: 'open',
+        route: 'proxy',
+        startedAt,
+        bytesSent: 512,
+        bytesReceived: 0
+      }
+    }
+    // Client sends TLS ClientHello right after local proxy CONNECT 200 (0-1ms): no latency yet.
+    recorder.report(connection, false)
+    expect(observed).toEqual([{ firstObservation: true, latencyMs: undefined }])
+
+    // Remote server returns TLS ServerHello / first byte 480ms later: emits real end-to-end latency.
+    connection.firstResponseAt = startedAt + 480
+    connection.entry.bytesReceived = 1024
+    recorder.report(connection, false)
+    expect(observed[1]).toEqual({ firstObservation: false, latencyMs: 480 })
+
+    // Subsequent chunks do not re-emit latencyMs.
+    connection.entry.bytesReceived = 4096
+    recorder.report(connection, false)
+    expect(observed[2]).toEqual({ firstObservation: false, latencyMs: undefined })
+  })
+
+  it('computes real-time downloadBytesPerSec over the recent sliding window', () => {
+    const t = new NetworkTelemetry()
+    t.record({
+      agent: 'antigravity',
+      domain: 'daily-cloudcode-pa.googleapis.com',
+      routeType: 'proxied',
+      bytes: 204_800,
+      bytesReceived: 204_800,
+      at: 10_000
+    })
+    // 204,800 bytes in 2s window => 102,400 B/s
+    expect(t.snapshot(11_000).downloadBytesPerSec).toBe(102_400)
+    // After the 2s window elapses, rate returns to 0
+    expect(t.snapshot(13_500).downloadBytesPerSec).toBe(0)
+  })
+
+  it('persists ipStableSince across app restarts when exit IP stays unchanged', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'egress-stability-'))
+    try {
+      const storagePath = join(dir, 'network-egress-stability.json')
+      const profile = buildNetworkEgress({
+        ip: '80.174.61.71',
+        countryCode: 'US',
+        city: 'Los Angeles',
+        region: 'California',
+        org: 'AIRE NETWORKS',
+        hosting: true
+      })!
+      const firstRun = new EgressStabilityTracker(storagePath)
+      const first = firstRun.observe(profile, { now: 1_000_000, probeLatencyMs: 550 })
+      expect(first?.ipStableSince).toBe(1_000_000)
+      expect(first?.probeLatencyMs).toBe(550)
+
+      // Simulate restart 14 hours later with same IP
+      const restarted = new EgressStabilityTracker(storagePath)
+      const afterRestart = restarted.observe(profile, { now: 1_000_000 + 14 * 3_600_000 })
+      expect(afterRestart?.ipStableSince).toBe(1_000_000)
+      expect(afterRestart?.status).toBe('normal')
+
+      // Different IP in a different country resets ipStableSince and marks region-changed
+      const moved = restarted.observe(
+        { ...profile, ip: '203.0.113.10', countryCode: 'JP', countryName: '日本' },
+        { now: 1_000_000 + 15 * 3_600_000 }
+      )
+      expect(moved?.ipStableSince).toBe(1_000_000 + 15 * 3_600_000)
+      expect(moved?.status).toBe('region-changed')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('groups subdomains by eTLD+1 root domain and preserves subdomain details', () => {
+    expect(extractRootDomain('aicode.googleapis.com')).toBe('googleapis.com')
+    expect(extractRootDomain('lh3.googleusercontent.com')).toBe('googleusercontent.com')
+    expect(extractRootDomain('api.github.com')).toBe('github.com')
+    expect(extractRootDomain('registry.npmjs.org')).toBe('npmjs.org')
+    expect(extractRootDomain('registry.npmmirror.com')).toBe('npmmirror.com')
+    expect(extractRootDomain('r.cnpmjs.org')).toBe('cnpmjs.org')
+    expect(extractRootDomain('foo.bar.co.uk')).toBe('bar.co.uk')
+
+    const grouped = groupConnectionsByRootDomain([
+      {
+        domain: 'aicode.googleapis.com',
+        agent: 'antigravity',
+        routeType: 'proxied',
+        countryCode: 'US',
+        count: 2,
+        lastSeenAt: 100,
+        bytesTotal: 1000,
+        latencyMs: 410
+      },
+      {
+        domain: 'play.googleapis.com',
+        agent: 'antigravity',
+        routeType: 'proxied',
+        countryCode: 'US',
+        count: 3,
+        lastSeenAt: 200,
+        bytesTotal: 2000,
+        latencyMs: 430
+      },
+      {
+        domain: 'daily-cloudcode-pa.googleapis.com',
+        agent: 'antigravity',
+        routeType: 'proxied',
+        countryCode: 'US',
+        count: 4,
+        lastSeenAt: 300,
+        bytesTotal: 3000,
+        latencyMs: 440
+      },
+      {
+        domain: 'www.googleapis.com',
+        agent: 'antigravity',
+        routeType: 'proxied',
+        countryCode: 'US',
+        count: 1,
+        lastSeenAt: 400,
+        bytesTotal: 4000,
+        latencyMs: 450
+      }
+    ])
+    expect(grouped).toHaveLength(1)
+    expect(grouped[0]).toMatchObject({
+      domain: 'googleapis.com',
+      count: 10,
+      bytesTotal: 10_000,
+      latencyMs: 450,
+      lastSeenAt: 400,
+      subdomains: [
+        'aicode.googleapis.com',
+        'daily-cloudcode-pa.googleapis.com',
+        'play.googleapis.com',
+        'www.googleapis.com'
+      ]
+    })
   })
 })

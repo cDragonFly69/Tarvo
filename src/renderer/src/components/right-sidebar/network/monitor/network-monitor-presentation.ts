@@ -1,18 +1,26 @@
 import type {
   NetworkAgentMetrics,
+  NetworkEgress,
   NetworkEgressStatus,
   NetworkMonitorAgentId,
+  NetworkMonitorSnapshot,
   NetworkRecentConnection,
   NetworkRouteMode
 } from '../../../../../../shared/security/network-monitor-types'
 import { isNaturallyDirectHost } from '../../../../../../shared/security/network-direct-hosts'
 import { IDLE_ACTIVITY_BUCKETS } from '../../../../../../shared/security/network-activity-buckets'
 import {
+  extractRootDomain,
+  groupConnectionsByRootDomain
+} from '../../../../../../shared/security/network-root-domain'
+import {
   agentShowsNetworkActivity,
   NETWORK_AGENT_LABELS,
   NETWORK_PANEL_AGENTS,
   observedConnectionsByAgent
 } from './network-monitor-format'
+
+export { extractRootDomain, groupConnectionsByRootDomain }
 
 const FRIENDLY_HOSTS: Record<string, string> = {
   'github.com': 'GitHub',
@@ -72,7 +80,61 @@ export function egressStatusOf(
 
 export function friendlyServiceName(domain: string): string {
   const host = domain.trim().toLowerCase().replace(/\.$/, '')
-  return FRIENDLY_HOSTS[host] ?? domain
+  if (FRIENDLY_HOSTS[host]) {
+    return FRIENDLY_HOSTS[host]
+  }
+  const root = extractRootDomain(host)
+  if (FRIENDLY_HOSTS[root]) {
+    return FRIENDLY_HOSTS[root]
+  }
+  return root || domain
+}
+
+export function formatEgressLocation(egress: NetworkEgress | null): string | null {
+  if (!egress) {
+    return null
+  }
+  const city = egress.city?.trim()
+  const region = egress.region?.trim()
+  const locality =
+    city && region && city.toLowerCase() === region.toLowerCase()
+      ? city
+      : [city, region].filter(Boolean).join(', ')
+  if (!locality) {
+    return null
+  }
+  return `${egress.countryName} · ${locality}`
+}
+
+export function summaryResponseLatencyMs(snapshot: NetworkMonitorSnapshot): number | null {
+  if (typeof snapshot.probeLatencyMs === 'number' && Number.isFinite(snapshot.probeLatencyMs)) {
+    return Math.round(snapshot.probeLatencyMs)
+  }
+  if (
+    typeof snapshot.egress?.probeLatencyMs === 'number' &&
+    Number.isFinite(snapshot.egress.probeLatencyMs)
+  ) {
+    return Math.round(snapshot.egress.probeLatencyMs)
+  }
+  for (const agent of snapshot.agents) {
+    if (
+      typeof agent.latencyMs === 'number' &&
+      Number.isFinite(agent.latencyMs) &&
+      agent.latencyMs > 0
+    ) {
+      return Math.round(agent.latencyMs)
+    }
+  }
+  for (const conn of snapshot.recentConnections) {
+    if (
+      typeof conn.latencyMs === 'number' &&
+      Number.isFinite(conn.latencyMs) &&
+      conn.latencyMs > 0
+    ) {
+      return Math.round(conn.latencyMs)
+    }
+  }
+  return null
 }
 
 export function isGitHubService(domain: string): boolean {

@@ -8,8 +8,11 @@ export type EgressSignals = {
   ip?: string
   countryCode?: string
   countryName?: string
+  city?: string
+  region?: string
   org?: string
   isp?: string
+  asn?: string
   hosting?: boolean
   proxy?: boolean
   /** Round-trip of the exit probe that produced these signals. */
@@ -165,6 +168,11 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
   const normalized: EgressSignals = { ...signals, ip, countryCode }
   const kind = classifyExitKind(normalized)
   const providedName = signals.countryName?.trim()
+  const city = signals.city?.trim()
+  const region = signals.region?.trim()
+  const org = signals.org?.trim()
+  const isp = signals.isp?.trim()
+  const asn = signals.asn?.trim()
   return {
     ip,
     countryCode,
@@ -173,7 +181,15 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
         ? providedName
         : countryNameFromCode(countryCode),
     ipTypeLabel: exitKindLabel(kind),
-    grade: gradeExit(kind, normalized)
+    grade: gradeExit(kind, normalized),
+    ...(city ? { city } : {}),
+    ...(region ? { region } : {}),
+    ...(org ? { org } : {}),
+    ...(isp ? { isp } : {}),
+    ...(asn ? { asn } : {}),
+    ...(typeof signals.latencyMs === 'number' && Number.isFinite(signals.latencyMs)
+      ? { probeLatencyMs: Math.max(0, Math.round(signals.latencyMs)) }
+      : {})
   }
 }
 

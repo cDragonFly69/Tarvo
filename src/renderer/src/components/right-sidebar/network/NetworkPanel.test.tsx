@@ -163,7 +163,9 @@ describe('NetworkPanelContent layout isolation', () => {
     expect(scrollContainer?.contains(agentList!)).toBe(true)
     expect(scrollContainer?.contains(recentList!)).toBe(true)
     expect(scrollContainer?.contains(advancedRouting!)).toBe(true)
-    expect(section?.children.length).toBe(2)
+    // No redundant secondary header: section directly hosts NetworkMonitorPanel.
+    expect(section?.children.length).toBe(1)
+    expect(section?.querySelector('header h2')).toBeNull()
 
     // Expand advanced routing and verify all rows mount inside the scroll flow after recent connections.
     const summary = advancedRouting!.querySelector('summary')
@@ -176,7 +178,7 @@ describe('NetworkPanelContent layout isolation', () => {
     })
 
     expect(advancedRouting!.open).toBe(true)
-    expect(screen.getByText('80.174.61.71')).toBeTruthy()
+    expect(screen.getAllByText('80.174.61.71').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('service-0.example.test')).toBeTruthy()
     expect(screen.getByText('service-24.example.test')).toBeTruthy()
 

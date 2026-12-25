@@ -15,6 +15,8 @@ export type ManagedConnection = {
   client: Duplex
   upstream?: Duplex
   abort: AbortController
+  /** Epoch ms when the remote endpoint returned its first byte or HTTP response headers. */
+  firstResponseAt?: number
   countBytes?: () => void
   detach?: () => void
 }
@@ -45,6 +47,58 @@ const HOP_HEADERS = new Set([
   'upgrade'
 ])
 
+function abortSocketConnection(
+  owner: NetworkForwarding,
+  active: ManagedConnection | undefined,
+  client: Duplex,
+  error: unknown,
+  badGatewayResponse?: string
+): void {
+  if (active) {
+    owner.finish(active, error)
+    active.upstream?.destroy()
+  }
+  if (badGatewayResponse && !client.destroyed) {
+    client.end(badGatewayResponse)
+  } else if (!badGatewayResponse) {
+    client.destroy()
+  }
+}
+
+function wireBidirectionalStream(
+  owner: NetworkForwarding,
+  connection: ManagedConnection,
+  upstream: Duplex,
+  onEarlyClientError: (error: unknown) => void,
+  notifyDownload: boolean
+): void {
+  const { client, entry } = connection
+  const finish = (error?: unknown) => {
+    owner.finish(connection, error)
+    client.destroy()
+    upstream.destroy()
+  }
+  client.off('error', onEarlyClientError)
+  client.on('error', finish)
+  upstream.on('error', finish)
+  client.once('close', () => finish())
+  upstream.once('close', () => finish())
+  client.on('data', (chunk) => {
+    entry.bytesSent += chunk.length
+    owner.onTraffic?.(connection)
+  })
+  upstream.on('data', (chunk) => {
+    connection.firstResponseAt ??= Date.now()
+    entry.bytesReceived += chunk.length
+    if (notifyDownload) {
+      owner.onDownload?.()
+    }
+    owner.onTraffic?.(connection)
+  })
+  client.pipe(upstream)
+  upstream.pipe(client)
+}
+
 export async function tunnelManagedConnection(
   owner: NetworkForwarding,
   channel: CaptureChannel,
@@ -53,13 +107,7 @@ export async function tunnelManagedConnection(
   head: Buffer
 ) {
   let active: ManagedConnection | undefined
-  const onEarlyClientError = (error: unknown) => {
-    if (active) {
-      owner.finish(active, error)
-      active.upstream?.destroy()
-    }
-    client.destroy()
-  }
+  const onEarlyClientError = (error: unknown) => abortSocketConnection(owner, active, client, error)
   client.on('error', onEarlyClientError)
   try {
     const target = /^(\[[a-fA-F0-9:.]+\]|[^:\s\\/@?#]+):(\d+)$/.exec(request.url ?? '')
@@ -75,40 +123,20 @@ export async function tunnelManagedConnection(
     const connection = active,
       upstream = await owner.connect(connection),
       entry = connection.entry
-    const finish = (error?: unknown) => {
-      owner.finish(connection, error)
-      client.destroy()
-      upstream.destroy()
-    }
-    client.off('error', onEarlyClientError)
-    client.on('error', finish)
-    upstream.on('error', finish)
-    client.once('close', () => finish())
-    upstream.once('close', () => finish())
     client.write('HTTP/1.1 200 Connection Established\r\n\r\n')
     if (head.length) {
       entry.bytesSent += head.length
       upstream.write(head)
     }
-    client.on('data', (chunk) => {
-      entry.bytesSent += chunk.length
-      owner.onTraffic?.(connection)
-    })
-    upstream.on('data', (chunk) => {
-      entry.bytesReceived += chunk.length
-      owner.onDownload?.()
-      owner.onTraffic?.(connection)
-    })
-    client.pipe(upstream)
-    upstream.pipe(client)
+    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, true)
   } catch (error) {
-    if (active) {
-      owner.finish(active, error)
-      active.upstream?.destroy()
-    }
-    if (!client.destroyed) {
-      client.end('HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n')
-    }
+    abortSocketConnection(
+      owner,
+      active,
+      client,
+      error,
+      'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n'
+    )
   }
 }
 
@@ -189,6 +217,9 @@ export async function forwardManagedHttp(
     request.on('error', (error) => finish(error))
     response.on('error', (error) => finish(error))
     outgoing.once('response', (answer) => {
+      connection.firstResponseAt ??= Date.now()
+      connection.countBytes?.()
+      owner.onTraffic?.(connection)
       const reply = Object.fromEntries(
         Object.entries(answer.headers).filter(([name]) => !HOP_HEADERS.has(name))
       )
@@ -239,13 +270,7 @@ export async function upgradeManagedWebSocket(
   head: Buffer
 ) {
   let active: ManagedConnection | undefined
-  const onEarlyClientError = (error: unknown) => {
-    if (active) {
-      owner.finish(active, error)
-      active.upstream?.destroy()
-    }
-    client.destroy()
-  }
+  const onEarlyClientError = (error: unknown) => abortSocketConnection(owner, active, client, error)
   client.on('error', onEarlyClientError)
   try {
     const target = new URL(request.url ?? '')
@@ -261,16 +286,6 @@ export async function upgradeManagedWebSocket(
     const connection = active,
       upstream = await owner.connect(connection),
       entry = connection.entry
-    const finish = (error?: unknown) => {
-      owner.finish(connection, error)
-      client.destroy()
-      upstream.destroy()
-    }
-    client.off('error', onEarlyClientError)
-    client.on('error', finish)
-    upstream.on('error', finish)
-    client.once('close', () => finish())
-    upstream.once('close', () => finish())
     const headers = Object.entries(request.headers)
       .filter(([name]) => !['proxy-authorization', 'proxy-connection', 'host'].includes(name))
       .flatMap(([name, value]) =>
@@ -285,23 +300,8 @@ export async function upgradeManagedWebSocket(
     if (head.length) {
       upstream.write(head)
     }
-    client.on('data', (chunk) => {
-      entry.bytesSent += chunk.length
-      owner.onTraffic?.(connection)
-    })
-    upstream.on('data', (chunk) => {
-      entry.bytesReceived += chunk.length
-      owner.onTraffic?.(connection)
-    })
-    client.pipe(upstream)
-    upstream.pipe(client)
+    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, false)
   } catch (error) {
-    if (active) {
-      owner.finish(active, error)
-      active.upstream?.destroy()
-    }
-    if (!client.destroyed) {
-      client.end('HTTP/1.1 502 Bad Gateway\r\n\r\n')
-    }
+    abortSocketConnection(owner, active, client, error, 'HTTP/1.1 502 Bad Gateway\r\n\r\n')
   }
 }

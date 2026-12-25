@@ -46,8 +46,11 @@ export function NetworkConnectionDetail({
     []
   )
 
+  const primaryDomain =
+    connection.subdomains?.length === 1 ? connection.subdomains[0]! : connection.domain
+
   const handleCopy = (): void => {
-    void writeDomainToClipboard(connection.domain)
+    void writeDomainToClipboard(primaryDomain)
       .then(() => {
         setCopied(true)
         if (copiedTimer.current) {
@@ -75,7 +78,10 @@ export function NetworkConnectionDetail({
     {
       label: '最近连接',
       value: `${formatConnectionMoment(connection.lastSeenAt)} · ${formatConnectionClock(connection.lastSeenAt)}`
-    }
+    },
+    ...(connection.subdomains && connection.subdomains.length > 1
+      ? [{ label: '包含子域名', value: connection.subdomains.join('、') }]
+      : [])
   ]
 
   return (
@@ -85,7 +91,7 @@ export function NetworkConnectionDetail({
     >
       <div className="flex items-start gap-1.5">
         <span className="min-w-0 flex-1 break-all font-mono text-2xs leading-4 text-foreground select-text">
-          {connection.domain}
+          {primaryDomain}
         </span>
         <button
           type="button"

@@ -22428,7 +22428,21 @@
         "isolationFull": "Full isolation (separate virtual environment)",
         "isolationSaving": "Saving…",
         "isolationOnHint": "On. This chat and later ones run in a separate isolated environment.",
-        "isolationOffHint": "When on, chats run in a separate isolated environment."
+        "isolationOffHint": "When on, chats run in a separate isolated environment.",
+        "metricResponse": "Response",
+        "metricDownload": "Download",
+        "copyIp": "Copy IP",
+        "ipCopied": "IP copied",
+        "hideIp": "Hide IP",
+        "showIp": "Show IP",
+        "networkDetails": "Network details",
+        "detailProxyClient": "Proxy client",
+        "detailGrade": "Grade",
+        "detailRegion": "Region",
+        "detailOrg": "Provider",
+        "colService": "Service",
+        "colLive": "Live",
+        "colResponse": "Response"
       }
     },
     "onboarding": {

@@ -1,4 +1,5 @@
-import { ipcMain, type WebContents } from 'electron'
+import { app, ipcMain, type WebContents } from 'electron'
+import { join } from 'node:path'
 import type {
   NetworkMonitorLivePayload,
   NetworkMonitorSnapshot
@@ -24,13 +25,26 @@ function broadcast<T>(channel: string, payload: T): void {
   }
 }
 
+function resolveStabilityStoragePath(): string | undefined {
+  try {
+    if (typeof app?.getPath === 'function') {
+      return join(app.getPath('userData'), 'network-egress-stability.json')
+    }
+  } catch {
+    // Tests and non-Electron environments omit persistent userData storage.
+  }
+  return undefined
+}
+
 function ensureMonitor() {
   setNetworkMonitorListeners({
     onSnapshot: (snapshot) =>
       broadcast('networkMonitor:update', snapshot as NetworkMonitorSnapshot),
     onLive: (payload) => broadcast('networkMonitor:live', payload as NetworkMonitorLivePayload)
   })
-  return getOrCreateNetworkMonitorService()
+  return getOrCreateNetworkMonitorService({
+    stabilityStoragePath: resolveStabilityStoragePath()
+  })
 }
 
 export function getNetworkMonitorService() {

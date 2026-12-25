@@ -1,4 +1,3 @@
-import { isIP } from 'node:net'
 import type {
   NetworkConnectionStatus,
   NetworkEgress,
@@ -15,6 +14,8 @@ import {
   recordActivitySample,
   type ActivitySample
 } from './network-activity'
+import { isBareAddressDomain } from './network-bare-address'
+import { DownloadRateTracker, resolveDownloadBytes } from './network-download-rate'
 import { gradeRank } from './network-egress-grade'
 import { EgressStabilityTracker, type EgressObserveOptions } from './network-egress-stability'
 import { RecentConnectionLedger, recentConnectionKey } from './network-connection-ledger'
@@ -25,30 +26,7 @@ import {
 } from './network-monitor-agents'
 import { providerForHost } from './provider-domain'
 
-export { NETWORK_MONITOR_AGENT_ORDER, normalizeMonitorAgent }
-
-/** Internal connectivity / DNS probes (1.1.1.1, 8.8.8.8, 172.217.*) are noise in the list. */
-export function isBareAddressDomain(domain: string): boolean {
-  let host = domain.trim()
-  if (!host) {
-    return false
-  }
-  const bracketed = /^\[([^\]]+)\](?::\d+)?$/.exec(host)
-  if (bracketed) {
-    host = bracketed[1]
-  } else if (/^[^:]+:\d+$/.test(host)) {
-    host = host.slice(0, host.lastIndexOf(':'))
-  }
-  if (isIP(host) === 0) {
-    return false
-  }
-  // Loopback is the app's own local IPC/proxy traffic, not an external bare IP probe.
-  if (host === '127.0.0.1' || host === '::1' || host === '0:0:0:0:0:0:0:1') {
-    return false
-  }
-  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(host)
-  return !(mapped && mapped[1] === '127.0.0.1')
-}
+export { isBareAddressDomain, NETWORK_MONITOR_AGENT_ORDER, normalizeMonitorAgent }
 
 type AgentState = {
   agent: NetworkMonitorAgentId
@@ -65,13 +43,18 @@ export class NetworkTelemetry {
   private proxyClientName = '系统直连'
   private egress: NetworkEgress | null = null
   private probeLatencyMs: number | null = null
-  private readonly stability = new EgressStabilityTracker()
+  private readonly stability: EgressStabilityTracker
   private readonly agents = new Map<NetworkMonitorAgentId, AgentState>()
   private readonly ledger = new RecentConnectionLedger()
   private readonly connectionSamples = new Map<string, ActivitySample[]>()
   private readonly connectionLatency = new Map<string, number>()
+  private readonly downloadRate = new DownloadRateTracker()
   private totals = { blocked: 0, direct: 0 }
   private updatedAt = 0
+
+  constructor(options?: { stabilityStoragePath?: string }) {
+    this.stability = new EgressStabilityTracker(options?.stabilityStoragePath)
+  }
 
   setProxyClientName(name: string): void {
     this.proxyClientName = name
@@ -145,6 +128,10 @@ export class NetworkTelemetry {
     const at = event.at ?? Date.now()
     const agent = this.resolveAgent(event.agent, domain)
     const isNewConnection = event.incrementConnection !== false
+    this.downloadRate.record(
+      resolveDownloadBytes(event.routeType, event.bytes ?? 0, event.bytesReceived),
+      at
+    )
     this.recordConnection(
       agent,
       domain,
@@ -165,7 +152,9 @@ export class NetworkTelemetry {
     routeType: NetworkConnectionStatus,
     bytes: number,
     countryCode: string | undefined,
-    at: number
+    at: number,
+    latencyMs?: number | null,
+    bytesReceived?: number
   ): NetworkMonitorAgentId {
     const domain = domainInput.trim().toLowerCase()
     const agent = this.resolveAgent(agentInput, domain)
@@ -174,7 +163,8 @@ export class NetworkTelemetry {
     }
     const state = this.ensureAgent(agent)
     state.bytesTotal += Math.max(0, bytes)
-    this.noteObservation(state, agent, domain, routeType, bytes, undefined, at)
+    this.downloadRate.record(resolveDownloadBytes(routeType, bytes, bytesReceived), at)
+    this.noteObservation(state, agent, domain, routeType, bytes, latencyMs, at)
     this.upsertConnection(
       agent,
       domain,
@@ -314,6 +304,8 @@ export class NetworkTelemetry {
       totals: { ...this.totals },
       agents,
       recentConnections,
+      downloadBytesPerSec: this.downloadRate.bytesPerSec(now),
+      probeLatencyMs: this.probeLatencyMs,
       updatedAt: this.updatedAt
     }
   }
