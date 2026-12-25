@@ -12,6 +12,7 @@ mod memory_sources;
 mod multiplex;
 mod quota_and_catalog;
 mod rpc;
+mod session_inspector;
 
 #[derive(Parser)]
 #[command(
@@ -36,6 +37,9 @@ enum Command {
     QuotaAndCatalog,
     /// Parse a single Antigravity quota stdout payload.
     AntigravityQuota,
+    /// Read one session transcript and return the context breakdown plus per-request rows.
+    #[command(name = "usage-session-inspector")]
+    UsageSessionInspector,
     /// Select the active Pi transcript branch through a bounded private stream.
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
@@ -469,6 +473,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             let input: String = serde_json::from_reader(io::stdin().lock())?;
             serde_json::to_writer(&mut stdout, &tavro_usage::parse_antigravity_quota(&input))?;
         }
+        Command::UsageSessionInspector => {
+            return Ok(session_inspector::serve(io::stdin().lock(), &mut stdout)?);
+        }
         Command::AntigravityUsage => {
             return Ok(tavro_usage::serve_antigravity_usage(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
@@ -668,8 +675,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             )?);
         }
         Command::RuntimeWorkspaceSetupPolicy => {
-            tavro_runtime::serve_runtime_workspace_setup_policy()
-                .map_err(io::Error::other)?;
+            tavro_runtime::serve_runtime_workspace_setup_policy().map_err(io::Error::other)?;
             return Ok(());
         }
         Command::RuntimeAdmission => {

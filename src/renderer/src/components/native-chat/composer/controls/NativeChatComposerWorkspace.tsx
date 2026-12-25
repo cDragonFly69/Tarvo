@@ -23,6 +23,7 @@ import {
 import { useCustomModelPricing } from '../../../stats/model-pricing/use-custom-model-pricing'
 import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { useComposerInspectorQuery } from '../../usage/use-composer-inspector-query'
 import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
 import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
 
@@ -42,7 +43,10 @@ export function NativeChatComposerWorkspace(
   props: NativeChatComposerWorkspaceProps
 ): React.JSX.Element | null {
   return props.ring ? (
-    <NativeChatComposerContextUsageFooter contextUsage={props.contextUsage} />
+    <NativeChatComposerContextUsageFooter
+      contextUsage={props.contextUsage}
+      terminalTabId={props.terminalTabId}
+    />
   ) : (
     <NativeChatComposerWorkspaceMetrics {...props} />
   )
@@ -70,6 +74,7 @@ function NativeChatComposerWorkspaceMetrics({
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
   const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
+  const inspectorQuery = useComposerInspectorQuery(terminalTabId, path, contextUsage?.windowTokens)
 
   const publishedMachine = usePublishedMachineName(machine ?? '')
   const hostName =
@@ -187,7 +192,9 @@ function NativeChatComposerWorkspaceMetrics({
             ·
           </span>
         ) : null}
-        {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} compact /> : null}
+        {contextUsage ? (
+          <NativeChatContextUsageRing usage={contextUsage} compact query={inspectorQuery} />
+        ) : null}
         <NativeChatSlackMirrorItem />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
       </div>
@@ -196,10 +203,17 @@ function NativeChatComposerWorkspaceMetrics({
 }
 
 export function NativeChatComposerContextUsageFooter({
-  contextUsage
+  contextUsage,
+  terminalTabId = ''
 }: {
   contextUsage?: NativeChatContextUsageSummary | null
+  terminalTabId?: string
 }): React.JSX.Element | null {
+  const inspectorQuery = useComposerInspectorQuery(
+    terminalTabId,
+    undefined,
+    contextUsage?.windowTokens
+  )
   if (!contextUsage) {
     return null
   }
@@ -208,7 +222,7 @@ export function NativeChatComposerContextUsageFooter({
       data-composer-context-footer=""
       className="mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 leading-none text-chat-foreground-faint"
     >
-      <NativeChatContextUsageRing usage={contextUsage} />
+      <NativeChatContextUsageRing usage={contextUsage} query={inspectorQuery} />
     </div>
   )
 }
