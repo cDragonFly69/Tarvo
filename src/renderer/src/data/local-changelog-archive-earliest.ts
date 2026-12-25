@@ -1,6 +1,26 @@
 import type { LocalChangelogBatch } from './local-changelog'
+import { LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES } from './local-changelog-archive-legacy'
 
 export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
+  {
+    id: 'release-1.4.217-shield-isolation-plain-ui',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的新功能。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '「完全隔离」升级与盾牌界面大白话优化',
+            text: '安全防护弹窗全面改为通俗易懂的「关闭 / 标准防护 / 完全隔离」与一键说明，隐藏所有专业术语；「完全隔离」模式现支持透明加密流量接管、每账号独立固定设备标识以及隐藏本机用户名路径，进一步保护个人隐私。'
+          }
+        ]
+      }
+    ]
+  },
   {
     id: 'release-1.4.217-shield-vm-isolation-and-restart-banner-fix',
     date: '2026-12-22',
@@ -260,23 +280,5 @@ export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBa
       }
     ]
   },
-  {
-    id: 'release-1.4.217-sidebar-footer-micro-rings',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '左下角额度升级为极简无框品牌微环',
-            text: '去掉原有外围胶囊框和 +1 角标，每个已登录服务商独立展示为一枚精致圆形进度微环并内嵌品牌图标；悬停时浮现柔和同色光晕、轻微抬升并置顶速览该服务商额度，点击可直接展开并定位对应账号分组。'
-          }
-        ]
-      }
-    ]
-  }
+  ...LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES
 ]

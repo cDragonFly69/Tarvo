@@ -3,6 +3,40 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.228-isolation-steward-and-grok-models',
+    date: '2026-12-24',
+    version: '1.4.228',
+    title: '近期更新',
+    summary:
+      '开启「完全隔离」时，智能体管家留在本机继续调度工作区，项目工作区照常完全隔离；隔离环境里的 Claude 能找到项目，并带上常用开发工具。本机安装 Grok 后，模型菜单左侧会自动出现 Grok 和可用模型。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '完全隔离时，管家留在本机，项目照常隔离',
+            text: '开启「完全隔离」后，智能体管家继续在这台电脑上运行，方便调度工作区。项目里的对话仍进入完全隔离。防护说明会写清当前是哪一种。'
+          },
+          {
+            lead: '隔离环境里的 Claude 能找到项目，并带上常用工具',
+            text: 'Claude 会走隔离后的项目路径，不再把本机用户目录传进去。新的隔离环境带上 git、pnpm、代码搜索和 Python。已有旧环境会提示更新，点一次即可补齐。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '模型菜单自动识别并显示 Grok',
+            text: '本机安装 Grok 后，模型菜单左侧会自动出现 Grok，右侧同步列出可用模型，可以搜索并一键切换。Grok 的模型只出现在 Grok 和「全部」里。选中之后，思考等级会和这个模型实际支持的档位对齐。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.227-isolation-one-click-setup',
     date: '2026-12-24',
     version: '1.4.227',
@@ -239,25 +273,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '连接统计更稳定',
             text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-footer-failed-dispatch-count',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复底部状态栏仍显示已解决的历史失败红点',
-            text: '后台任务经重试或接棒最终成功，以及对应任务已完成后，底部状态栏不再继续挂着旧的「X 个失败」红点提醒，仅保留真正尚未处理的异常。'
           }
         ]
       }
