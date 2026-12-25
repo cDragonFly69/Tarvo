@@ -25,6 +25,40 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
+    date: '2026-12-25',
+    version: '1.4.234',
+    title: '近期更新',
+    summary:
+      '修复 Antigravity 等原生对话点开「上下文」详情全部显示 0 的问题，隐藏普通文件夹与智能体管家工作区里会报错的「分支」按钮，并精调左侧边栏长会话标题的柔和渐隐效果。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复对话底栏「上下文」详情全部显示 0 的问题',
+            text: '在 Antigravity 等原生对话中点击底栏「上下文」查看占用明细时，现在会准确展示当前会话记录的各项占比、累计用量与实时缓存命中率，不再全部显示为 0。'
+          },
+          {
+            lead: '普通文件夹与智能体管家工作区不再显示会报错的「分支」按钮',
+            text: '在非 Git 文件夹和智能体管家工作区里，底栏会自动隐藏不适用的「分支」按钮；即使误触也不会弹出英文报错，而是给出清晰友好的提示。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '精调左侧边栏长会话标题的柔和渐隐效果',
+            text: '进一步打磨左侧边栏长会话标题右侧的羽化过渡：平时保持通透自然的渐隐收尾，鼠标移上去露出快捷操作按钮时，羽化范围随之柔和加宽，观感与 Codex 保持一致。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.233-network-hide-idle-agents',
     date: '2026-12-25',
     version: '1.4.233',
@@ -232,45 +266,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.225-grok-chat-and-sidebar-fix',
-    date: '2026-12-24',
-    version: '1.4.225',
-    title: '近期更新',
-    summary:
-      '本次更新把 Grok 聊天换成更简洁的交互：思考时能看到动态进度和实时用时，工具过程也不再套外框。同时修好了顶栏右上角右侧边栏按钮点不动、输入框里的提供商显示，以及设置页里重复出现的提供商。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: 'Grok 聊天换成更简洁的交互',
-            text: '思考过程会以九宫格一样的动态进度显示，并实时计时。执行过的工具按没有外框的一行行展开，跟着看更直接。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '顶栏右上角的右侧边栏按钮可以点了',
-            text: '右上角用来打开或收起右侧边栏的按钮不再被挡住，点一下就会切换。'
-          },
-          {
-            lead: '输入框正确显示当前提供商，长模型名会省略',
-            text: '输入框里能看到正在使用的提供商。模型名字太长时会自动省略，不再把这一行撑乱。'
-          },
-          {
-            lead: '设置里不再重复列出 Grok 提供商',
-            text: '「AI 提供商账户」里同一个 Grok 不再出现两次，每个提供商只保留一行。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.233'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.234'
