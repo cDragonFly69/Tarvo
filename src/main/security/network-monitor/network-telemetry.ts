@@ -60,17 +60,19 @@ export class NetworkTelemetry {
     this.proxyClientName = name
   }
 
+  setStabilityStoragePath(storagePath: string): void {
+    this.egress = this.stability.attachStoragePath(storagePath, this.egress)
+  }
+
   setEgress(egress: NetworkEgress | null, options?: EgressObserveOptions): void {
     if (typeof options?.probeLatencyMs === 'number' && Number.isFinite(options.probeLatencyMs)) {
       this.probeLatencyMs = Math.max(0, Math.round(options.probeLatencyMs))
     }
     this.egress = this.stability.observe(egress, options)
     const code = (this.egress?.countryCode ?? '').trim().toUpperCase()
-    if (!code) {
-      return
+    if (code) {
+      this.ledger.backfillCountry(code)
     }
-    // Backfill rows recorded before the first exit probe resolved, so they stop showing `--`.
-    this.ledger.backfillCountry(code)
   }
 
   private resolveAgent(agentInput: string | undefined, domain: string): NetworkMonitorAgentId {
@@ -79,11 +81,9 @@ export class NetworkTelemetry {
   }
 
   private inheritedCountryCode(routeType: NetworkConnectionStatus): string | undefined {
-    if (routeType === 'blocked') {
-      return undefined
-    }
-    const egressCode = (this.egress?.countryCode ?? '').trim().toUpperCase()
-    return egressCode || undefined
+    return routeType === 'blocked'
+      ? undefined
+      : (this.egress?.countryCode ?? '').trim().toUpperCase() || undefined
   }
 
   private resolveCountryCode(
@@ -91,15 +91,16 @@ export class NetworkTelemetry {
     countryCode: string | undefined,
     existing: NetworkRecentConnection | undefined
   ): string {
-    const explicit = (countryCode ?? '').trim().toUpperCase()
-    if (explicit && explicit !== '--') {
-      return explicit
+    const clean = (value?: string): string => {
+      const normalized = (value ?? '').trim().toUpperCase()
+      return normalized && normalized !== '--' ? normalized : ''
     }
-    const inherited = existing?.countryCode?.trim().toUpperCase()
-    if (inherited && inherited !== '--') {
-      return inherited
-    }
-    return this.inheritedCountryCode(routeType) ?? ''
+    return (
+      clean(countryCode) ||
+      clean(existing?.countryCode) ||
+      this.inheritedCountryCode(routeType) ||
+      ''
+    )
   }
 
   private ensureAgent(agent: NetworkMonitorAgentId): AgentState {
@@ -261,19 +262,20 @@ export class NetworkTelemetry {
       : [keyOf(inherited), keyOf(undefined)]
     const lookup = [ownKey, ...candidates.filter((key) => key !== ownKey)]
     const existing = lookup.map((key) => this.ledger.get(key)).find(Boolean)
+    const resolvedCountry = this.resolveCountryCode(routeType, given, existing)
     this.ledger.upsert(
       {
         agent,
         domain,
         routeType,
-        countryCode: this.resolveCountryCode(routeType, given, existing),
+        countryCode: resolvedCountry,
         count: increment ? (existing?.count ?? 0) + 1 : (existing?.count ?? 0),
         lastSeenAt: at,
         bytesTotal: bytes,
         sourceLabel: sourceLabel?.trim() || existing?.sourceLabel || defaultSourceLabel(agent)
       },
       lookup,
-      keyOf(this.resolveCountryCode(routeType, given, existing) || undefined)
+      keyOf(resolvedCountry || undefined)
     )
   }
 

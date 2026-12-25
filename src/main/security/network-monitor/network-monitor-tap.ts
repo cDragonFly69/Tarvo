@@ -48,6 +48,9 @@ export function getOrCreateNetworkMonitorService(options?: {
   stabilityStoragePath?: string
 }): NetworkMonitorService {
   if (monitor) {
+    if (options?.stabilityStoragePath) {
+      monitor.setStabilityStoragePath(options.stabilityStoragePath)
+    }
     return monitor
   }
   const service = new NetworkMonitorService(

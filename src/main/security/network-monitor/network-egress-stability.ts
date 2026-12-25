@@ -55,18 +55,54 @@ export class EgressStabilityTracker {
   private ip = ''
   private since = 0
   private stableCountry = ''
-  private readonly storagePath?: string
+  private storagePath?: string
 
   constructor(storagePath?: string) {
-    this.storagePath = storagePath
     if (storagePath) {
-      const saved = loadPersistedStability(storagePath)
+      this.attachStoragePath(storagePath)
+    }
+  }
+
+  attachStoragePath(
+    storagePath: string,
+    currentEgress: NetworkEgress | null = null
+  ): NetworkEgress | null {
+    if (!storagePath || this.storagePath === storagePath) {
+      return currentEgress
+    }
+    this.storagePath = storagePath
+    const saved = loadPersistedStability(storagePath)
+    if (!this.ip) {
       if (saved) {
         this.ip = saved.ip
         this.since = saved.stableSince
         this.stableCountry = saved.countryCode
       }
+      return currentEgress
     }
+    if (saved && saved.ip === this.ip) {
+      this.since = this.since > 0 ? Math.min(this.since, saved.stableSince) : saved.stableSince
+      if (!this.stableCountry && saved.countryCode) {
+        this.stableCountry = saved.countryCode
+      }
+      return currentEgress
+        ? this.observe(currentEgress, {
+            direct: currentEgress.status === 'direct',
+            probeLatencyMs: currentEgress.probeLatencyMs
+          })
+        : null
+    }
+    if (saved?.countryCode && !this.stableCountry) {
+      this.stableCountry = saved.countryCode
+    }
+    if (this.since > 0) {
+      savePersistedStability(storagePath, {
+        ip: this.ip,
+        countryCode: this.stableCountry,
+        stableSince: this.since
+      })
+    }
+    return currentEgress
   }
 
   observe(profile: NetworkEgress | null, options: EgressObserveOptions = {}): NetworkEgress | null {

@@ -15,6 +15,10 @@ import { EgressStabilityTracker } from '../network-egress-stability'
 import { identifyProxyClient, resolveProxyClientName } from '../proxy-client-detect'
 import { NetworkTelemetry, isBareAddressDomain } from '../network-telemetry'
 import { NetworkMonitorService } from '../network-monitor-service'
+import {
+  getOrCreateNetworkMonitorService,
+  resetNetworkMonitorTapForTests
+} from '../network-monitor-tap'
 import { providerForHost, providerTrafficDomain } from '../provider-domain'
 
 afterEach(() => {
@@ -653,6 +657,61 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
       expect(moved?.ipStableSince).toBe(1_000_000 + 15 * 3_600_000)
       expect(moved?.status).toBe('region-changed')
     } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('attaches stabilityStoragePath to an already-created singleton and preserves ipStableSince across restarts', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'egress-singleton-stability-'))
+    try {
+      const storagePath = join(dir, 'network-egress-stability.json')
+      const profile = buildNetworkEgress({
+        ip: '80.174.61.71',
+        countryCode: 'US',
+        city: 'Los Angeles',
+        region: 'California',
+        org: 'AIRE NETWORKS',
+        hosting: true
+      })!
+
+      // Previous run persisted ipStableSince
+      const prevRun = new EgressStabilityTracker(storagePath)
+      expect(prevRun.observe(profile, { now: 1_000_000 })?.ipStableSince).toBe(1_000_000)
+
+      // Next run: traffic arrives before Network tab opens -> singleton created without storagePath
+      resetNetworkMonitorTapForTests()
+      const earlySingleton = getOrCreateNetworkMonitorService()
+      // Later: Network tab opens -> attaches storagePath to the same singleton
+      const attachedSingleton = getOrCreateNetworkMonitorService({
+        stabilityStoragePath: storagePath
+      })
+      expect(attachedSingleton).toBe(earlySingleton)
+
+      const tracker = (
+        attachedSingleton as unknown as {
+          telemetry: {
+            setEgress: NetworkTelemetry['setEgress']
+            snapshot: NetworkTelemetry['snapshot']
+          }
+        }
+      ).telemetry
+      tracker.setEgress(profile, { now: 1_000_000 + 8 * 3_600_000 })
+      expect(tracker.snapshot(1_000_000 + 8 * 3_600_000).egress?.ipStableSince).toBe(1_000_000)
+
+      // New IP is persisted via the late-attached storagePath
+      tracker.setEgress(
+        { ...profile, ip: '203.0.113.55', countryCode: 'US', countryName: '美国' },
+        { now: 1_000_000 + 9 * 3_600_000 }
+      )
+      const nextRestart = new EgressStabilityTracker(storagePath)
+      expect(
+        nextRestart.observe(
+          { ...profile, ip: '203.0.113.55', countryCode: 'US', countryName: '美国' },
+          { now: 1_000_000 + 10 * 3_600_000 }
+        )?.ipStableSince
+      ).toBe(1_000_000 + 9 * 3_600_000)
+    } finally {
+      resetNetworkMonitorTapForTests()
       rmSync(dir, { recursive: true, force: true })
     }
   })

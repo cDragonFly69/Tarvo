@@ -35,7 +35,7 @@ export function NetworkRecentConnectionList({
   return (
     <ul className="flex flex-col border-t border-border pt-1 pb-3" data-network-recent-list="">
       {connections.map((item) => {
-        const key = `${item.domain}|${item.agent}|${item.routeType}|${item.countryCode}`
+        const key = `${item.domain}|${item.routeType}`
         const expanded = expandedKey === key
         const badge = connectionBadgeAgent(item)
         const direct = connectionNaturallyDirect(item)

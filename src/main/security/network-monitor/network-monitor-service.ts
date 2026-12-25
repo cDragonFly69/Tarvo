@@ -157,6 +157,10 @@ export class NetworkMonitorService {
     }
   }
 
+  setStabilityStoragePath(storagePath: string): void {
+    this.telemetry.setStabilityStoragePath(storagePath)
+  }
+
   snapshot(): NetworkMonitorSnapshot {
     return this.telemetry.snapshot(this.deps.now())
   }
