@@ -1,24 +1,26 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Tab } from '../../../store/types'
+import type { AppState } from '../../../store/types'
+
+type UnifiedTab = AppState['unifiedTabsByWorktree'][string][number]
 
 const botTabIds = new Set<string>()
 
 vi.mock('@/components/bots/bot-workspace', () => ({
-  isBotChatTab: (tab: Pick<Tab, 'entityId'>) => botTabIds.has(tab.entityId)
+  isBotChatTab: (tab: Pick<UnifiedTab, 'entityId'>) => botTabIds.has(tab.entityId)
 }))
 
 import { closeMobileSessionTabInStore } from './mobile-session-tab-close'
 
-function makeAgentTab(id: string, entityId: string): Tab {
+function makeAgentTab(id: string, entityId: string): UnifiedTab {
   return {
     id,
     entityId,
     worktreeId: 'wt-1',
     contentType: 'agent-session',
-    title: 'Worker',
+    label: 'Worker',
     groupId: 'g-1',
     createdAt: 1
-  } as Tab
+  } as UnifiedTab
 }
 
 describe('closeMobileSessionTabInStore', () => {
@@ -36,7 +38,7 @@ describe('closeMobileSessionTabInStore', () => {
       closeFile: vi.fn(),
       closeUnifiedTab: vi.fn((id: string) => {
         closed.push(id)
-        return id
+        return { closedTabId: id, wasLastTab: false, worktreeId: 'wt-1' }
       })
     }
 
@@ -56,7 +58,11 @@ describe('closeMobileSessionTabInStore', () => {
       },
       openFiles: [],
       closeFile: vi.fn(),
-      closeUnifiedTab: vi.fn(() => 'local-bot-tab')
+      closeUnifiedTab: vi.fn(() => ({
+        closedTabId: 'local-bot-tab',
+        wasLastTab: false,
+        worktreeId: 'wt-1'
+      }))
     }
 
     expect(closeMobileSessionTabInStore(store, 'wt-1', 'agent-session:bot-home-session')).toBe(
