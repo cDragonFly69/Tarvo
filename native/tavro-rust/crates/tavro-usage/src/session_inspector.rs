@@ -7,7 +7,7 @@ use crate::session_inspector_walk::{
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
-    fs,
+    env, fs,
     path::{Path, PathBuf},
 };
 
@@ -478,27 +478,70 @@ pub fn provider_label(provider: &str) -> &'static str {
         "codex" => "Codex",
         "grok" => "Grok",
         "dsh" | "deepseek" => "DeepSeek",
-        _ => "当前智能体",
+        _ => "",
     }
 }
 
 fn load_transcript(request: &SessionInspectorRequest) -> Result<Vec<u8>, &'static str> {
     if let Some(path) = nonempty(request.transcript_path.as_deref()) {
-        return read_transcript(Path::new(path), None);
+        let allowed = allowed_transcript_roots(request);
+        return read_transcript(Path::new(path), &allowed);
     }
     if let Some(workspace) = nonempty(request.workspace_path.as_deref()) {
         let root = Path::new(workspace);
+        let allowed = vec![root.to_path_buf()];
         let marker = root.join(".tavro").join("session-inspector.jsonl");
         if marker.is_file() {
-            return read_transcript(&marker, Some(root));
+            return read_transcript(&marker, &allowed);
         }
         if let Some(id) = safe_session_id(request.session_id.as_deref())
             && let Some(found) = find_session_file(root, id)
         {
-            return read_transcript(&found, Some(root));
+            return read_transcript(&found, &allowed);
         }
     }
     Ok(Vec::new())
+}
+
+fn allowed_transcript_roots(request: &SessionInspectorRequest) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    if let Some(home) = env::var_os("HOME").or_else(|| env::var_os("USERPROFILE")) {
+        let home = PathBuf::from(home);
+        for rel in [
+            ".gemini",
+            ".claude",
+            ".codex",
+            ".grok",
+            ".dsh",
+            ".tavro",
+            ".config/Tavro",
+            ".local/share/Tavro",
+            "Library/Application Support/Tavro",
+            "Library/Logs/Tavro",
+        ] {
+            roots.push(home.join(rel));
+        }
+    }
+    for var in ["APPDATA", "LOCALAPPDATA"] {
+        if let Some(base) = env::var_os(var) {
+            roots.push(PathBuf::from(base).join("Tavro"));
+        }
+    }
+    for var in ["TAVRO_USER_DATA_DIR", "TAVRO_LOGS_DIR"] {
+        if let Some(dir) = env::var_os(var) {
+            let path = PathBuf::from(dir);
+            if path.is_absolute() {
+                roots.push(path);
+            }
+        }
+    }
+    if let Some(workspace) = nonempty(request.workspace_path.as_deref()) {
+        let path = PathBuf::from(workspace);
+        if path.is_absolute() {
+            roots.push(path);
+        }
+    }
+    roots
 }
 
 fn nonempty(value: Option<&str>) -> Option<&str> {
@@ -554,16 +597,18 @@ fn find_session_file(root: &Path, session_id: &str) -> Option<PathBuf> {
     exact.or(fuzzy)
 }
 
-fn read_transcript(path: &Path, must_stay_under: Option<&Path>) -> Result<Vec<u8>, &'static str> {
+fn read_transcript(path: &Path, allowed_roots: &[PathBuf]) -> Result<Vec<u8>, &'static str> {
     if !path.is_absolute() {
         return Err("not-a-file");
     }
     let canon = path.canonicalize().map_err(|_| "missing")?;
-    if let Some(root) = must_stay_under {
-        let root = root.canonicalize().map_err(|_| "missing")?;
-        if !canon.starts_with(&root) {
-            return Err("unreadable");
-        }
+    let permitted = allowed_roots.iter().any(|root| {
+        root.canonicalize()
+            .map(|canon_root| canon.starts_with(&canon_root))
+            .unwrap_or(false)
+    });
+    if !permitted {
+        return Err("forbidden");
     }
     let meta = fs::metadata(&canon).map_err(|_| "missing")?;
     if !meta.is_file() {

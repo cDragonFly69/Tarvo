@@ -22453,7 +22453,10 @@
           "cache": "缓存",
           "duration": "用时",
           "cacheRead": "缓存读取",
-          "cacheWrite": "缓存写入"
+          "cacheWrite": "缓存写入",
+          "reply": "回复",
+          "currentAgent": "当前智能体",
+          "currentModel": "当前模型"
         }
       },
       "dismissDeliveryNotice": "关闭",

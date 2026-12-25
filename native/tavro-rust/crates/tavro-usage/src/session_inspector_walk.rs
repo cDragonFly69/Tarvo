@@ -91,6 +91,8 @@ struct Accumulator {
     explicit: bool,
     segments: Vec<SegmentDraft>,
     requests: Vec<DraftRequest>,
+    dedup_index: BTreeMap<String, usize>,
+    last_codex_total: Option<(u64, u64, u64, u64)>,
     previews: BTreeMap<u32, String>,
     turn: u32,
     nodes: u32,
@@ -132,7 +134,7 @@ impl Accumulator {
             }
             return;
         };
-        if self.absorb_declared(map) {
+        if self.absorb_declared(map) || self.absorb_codex_record(map) {
             return;
         }
         self.collect_categories(map);
@@ -146,6 +148,97 @@ impl Accumulator {
                 continue;
             }
             self.absorb(child, depth + 1);
+        }
+    }
+
+    fn absorb_codex_record(&mut self, map: &Map<String, Value>) -> bool {
+        let kind = text_of(map.get("type")).unwrap_or_default();
+        let Some(payload) = map.get("payload").and_then(Value::as_object) else {
+            return false;
+        };
+        match kind.as_str() {
+            "turn_context" => {
+                if self.model.is_none() {
+                    self.model = text_of(payload.get("model"))
+                        .or_else(|| text_of(payload.get("model_name")));
+                }
+                true
+            }
+            "event_msg" => {
+                let event_type = text_of(payload.get("type")).unwrap_or_default();
+                if event_type == "user_message" {
+                    if let Some(text) = text_of(payload.get("message")) {
+                        self.note_preview(preview(&text));
+                        self.add_message_text(&text);
+                    }
+                    return true;
+                }
+                if event_type != "token_count" {
+                    return false;
+                }
+                let Some(info) = payload.get("info").and_then(Value::as_object) else {
+                    return true;
+                };
+                if self.window.is_none() {
+                    self.window = number_of(info.get("model_context_window"));
+                }
+                if self.model.is_none() {
+                    self.model = text_of(payload.get("model"))
+                        .or_else(|| text_of(info.get("model")))
+                        .or_else(|| text_of(info.get("model_name")));
+                }
+                let total_snap = info
+                    .get("total_token_usage")
+                    .and_then(Value::as_object)
+                    .and_then(raw_usage_from_object)
+                    .map(|u| (u.input, u.output, u.reasoning, u.cache_read));
+                if let Some(snap) = total_snap {
+                    if self.last_codex_total == Some(snap) {
+                        return true;
+                    }
+                    self.last_codex_total = Some(snap);
+                }
+                let usage = info
+                    .get("last_token_usage")
+                    .and_then(Value::as_object)
+                    .and_then(raw_usage_from_object)
+                    .or_else(|| {
+                        info.get("total_token_usage")
+                            .and_then(Value::as_object)
+                            .and_then(raw_usage_from_object)
+                    });
+                let Some(raw) = usage else {
+                    return true;
+                };
+                if raw.input == 0 && raw.output == 0 && raw.reasoning == 0 && raw.cache_read == 0 {
+                    return true;
+                }
+                if self.turn == 0 {
+                    self.turn = 1;
+                }
+                self.next_id += 1;
+                let id = text_of(map.get("id"))
+                    .or_else(|| text_of(payload.get("id")))
+                    .unwrap_or_else(|| format!("req-{}", self.next_id));
+                let timestamp_ms = timestamp_of(map).unwrap_or(0);
+                self.requests.push(DraftRequest {
+                    turn: self.turn,
+                    preview: String::new(),
+                    id,
+                    timestamp_ms,
+                    input_tokens: prompt_tokens(&raw),
+                    output_tokens: raw.output,
+                    reasoning_tokens: raw.reasoning,
+                    cache_read_tokens: raw.cache_read,
+                    cache_write_tokens: raw.cache_write,
+                    duration_ms: number_of(payload.get("durationMs"))
+                        .or_else(|| number_of(payload.get("duration_ms")))
+                        .unwrap_or(0),
+                    tools: Vec::new(),
+                });
+                true
+            }
+            _ => false,
         }
     }
 
@@ -277,13 +370,15 @@ impl Accumulator {
             });
         }
         let prompt = prompt_tokens(&raw);
-        self.next_id += 1;
-        let id = text_of(map.get("id")).unwrap_or_else(|| format!("req-{}", self.next_id));
+        let dedup_key = request_dedup_key(map);
         let preview = text_of(map.get("userPreview")).unwrap_or_default();
         if !preview.is_empty() {
             self.previews.entry(self.turn).or_insert(preview);
         }
         let timestamp_ms = timestamp_of(map).unwrap_or(0);
+        let duration_ms = number_of(map.get("durationMs"))
+            .or_else(|| number_of(map.get("duration_ms")))
+            .unwrap_or(0);
         let tools = tools_of(map);
         if !self.explicit {
             self.ensure_segments();
@@ -292,6 +387,32 @@ impl Accumulator {
                 add_tokens(&mut self.segments[0], &reply);
             }
         }
+        if let Some(ref key) = dedup_key
+            && let Some(&existing_index) = self.dedup_index.get(key)
+            && let Some(existing) = self.requests.get_mut(existing_index)
+        {
+            if timestamp_ms > 0 {
+                existing.timestamp_ms = timestamp_ms;
+            }
+            existing.input_tokens = prompt;
+            existing.output_tokens = raw.output;
+            existing.reasoning_tokens = raw.reasoning;
+            existing.cache_read_tokens = raw.cache_read;
+            existing.cache_write_tokens = raw.cache_write;
+            if duration_ms > 0 {
+                existing.duration_ms = duration_ms;
+            }
+            if !tools.is_empty() {
+                existing.tools = tools;
+            }
+            return true;
+        }
+        self.next_id += 1;
+        let id = dedup_key
+            .clone()
+            .or_else(|| text_of(map.get("id")))
+            .unwrap_or_else(|| format!("req-{}", self.next_id));
+        let index = self.requests.len();
         self.requests.push(DraftRequest {
             turn: self.turn,
             preview: String::new(),
@@ -302,11 +423,12 @@ impl Accumulator {
             reasoning_tokens: raw.reasoning,
             cache_read_tokens: raw.cache_read,
             cache_write_tokens: raw.cache_write,
-            duration_ms: number_of(map.get("durationMs"))
-                .or_else(|| number_of(map.get("duration_ms")))
-                .unwrap_or(0),
+            duration_ms,
             tools,
         });
+        if let Some(key) = dedup_key {
+            self.dedup_index.insert(key, index);
+        }
         true
     }
 
@@ -474,13 +596,17 @@ fn content_text(value: Option<&Value>) -> Option<String> {
     }
 }
 
-fn usage_of(map: &Map<String, Value>) -> Option<RawUsage> {
-    let nested = map.get("usage").and_then(Value::as_object).or_else(|| {
-        map.get("message")
-            .and_then(|message| message.get("usage"))
-            .and_then(Value::as_object)
-    });
-    let source = nested.unwrap_or(map);
+fn request_dedup_key(map: &Map<String, Value>) -> Option<String> {
+    text_of(map.get("requestId"))
+        .or_else(|| text_of(map.get("request_id")))
+        .or_else(|| {
+            map.get("message")
+                .and_then(|message| text_of(message.get("id")))
+        })
+        .or_else(|| text_of(map.get("id")))
+}
+
+fn raw_usage_from_object(source: &Map<String, Value>) -> Option<RawUsage> {
     let input = first_number(source, &["inputTokens", "input_tokens"]);
     let output = first_number(source, &["outputTokens", "output_tokens"]);
     let reasoning = first_number(
@@ -489,6 +615,7 @@ fn usage_of(map: &Map<String, Value>) -> Option<RawUsage> {
             "reasoningTokens",
             "reasoning_tokens",
             "reasoningOutputTokens",
+            "reasoning_output_tokens",
         ],
     );
     let cache_read = first_number(
@@ -516,6 +643,23 @@ fn usage_of(map: &Map<String, Value>) -> Option<RawUsage> {
     if !present {
         return None;
     }
+    Some(RawUsage {
+        input: input.unwrap_or(0),
+        output: output.unwrap_or(0),
+        reasoning: reasoning.unwrap_or(0),
+        cache_read: cache_read.unwrap_or(0),
+        cache_write: cache_write.unwrap_or(0),
+    })
+}
+
+fn usage_of(map: &Map<String, Value>) -> Option<RawUsage> {
+    let nested = map.get("usage").and_then(Value::as_object).or_else(|| {
+        map.get("message")
+            .and_then(|message| message.get("usage"))
+            .and_then(Value::as_object)
+    });
+    let source = nested.unwrap_or(map);
+    let raw = raw_usage_from_object(source)?;
     let kind = role_of(map);
     if kind == "user"
         || kind == "context-segment"
@@ -524,13 +668,7 @@ fn usage_of(map: &Map<String, Value>) -> Option<RawUsage> {
     {
         return None;
     }
-    Some(RawUsage {
-        input: input.unwrap_or(0),
-        output: output.unwrap_or(0),
-        reasoning: reasoning.unwrap_or(0),
-        cache_read: cache_read.unwrap_or(0),
-        cache_write: cache_write.unwrap_or(0),
-    })
+    Some(raw)
 }
 
 fn prompt_tokens(raw: &RawUsage) -> u64 {

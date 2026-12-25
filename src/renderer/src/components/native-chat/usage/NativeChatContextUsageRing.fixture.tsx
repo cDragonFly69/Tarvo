@@ -1,6 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { summarizeContextUsage } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { NativeChatContextUsageRing } from './NativeChatContextUsageRing'
+import { RequestInspectorDock } from './RequestInspectorPanel'
 import { getDefaultSettings } from '../../../../../shared/tavro-profiles/constants'
 import type { NativeChatContextUsageSummary } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { SessionInspectorQuery } from '../../../../../shared/session-inspector/session-inspector-types'
@@ -93,6 +94,7 @@ function liveInspectorQuery(): SessionInspectorQuery {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
   return {
     provider: params?.get('provider') ?? 'antigravity',
+    workspacePath: params?.get('workspacePath') ?? undefined,
     transcriptPath: params?.get('transcriptPath') ?? undefined,
     modelLabel: params?.get('modelLabel') ?? 'Gemini Neon',
     contextWindowTokens: 1_000_000
@@ -117,6 +119,7 @@ export const sessionInspectorLive = defineFixture({
         }}
         query={liveInspectorQuery()}
       />
+      <RequestInspectorDock />
     </div>
   )
 })

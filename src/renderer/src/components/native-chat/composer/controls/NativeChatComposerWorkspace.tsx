@@ -32,6 +32,7 @@ const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-n
 
 type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
+  paneKey?: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   contextUsage?: NativeChatContextUsageSummary | null
@@ -46,6 +47,9 @@ export function NativeChatComposerWorkspace(
     <NativeChatComposerContextUsageFooter
       contextUsage={props.contextUsage}
       terminalTabId={props.terminalTabId}
+      paneKey={props.paneKey}
+      structuredTransport={props.structuredTransport}
+      pendingCreationId={props.pendingCreationId}
     />
   ) : (
     <NativeChatComposerWorkspaceMetrics {...props} />
@@ -54,6 +58,7 @@ export function NativeChatComposerWorkspace(
 
 function NativeChatComposerWorkspaceMetrics({
   terminalTabId,
+  paneKey,
   structuredTransport,
   pendingCreationId,
   contextUsage
@@ -74,7 +79,12 @@ function NativeChatComposerWorkspaceMetrics({
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
   const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
-  const inspectorQuery = useComposerInspectorQuery(terminalTabId, path, contextUsage?.windowTokens)
+  const inspectorQuery = useComposerInspectorQuery(
+    paneKey,
+    terminalTabId,
+    path,
+    contextUsage?.windowTokens
+  )
 
   const publishedMachine = usePublishedMachineName(machine ?? '')
   const hostName =
@@ -204,14 +214,36 @@ function NativeChatComposerWorkspaceMetrics({
 
 export function NativeChatComposerContextUsageFooter({
   contextUsage,
-  terminalTabId = ''
+  terminalTabId = '',
+  paneKey,
+  structuredTransport,
+  pendingCreationId
 }: {
   contextUsage?: NativeChatContextUsageSummary | null
   terminalTabId?: string
+  paneKey?: string
+  structuredTransport?: NativeChatComposerWorkspaceTarget
+  pendingCreationId?: string
 }): React.JSX.Element | null {
+  const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
+  const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
+  const hasTransport = structuredTransport !== undefined
+  const selector = useMemo(
+    () =>
+      createNativeChatComposerWorkspaceSelector(
+        terminalTabId,
+        hasTransport
+          ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null }
+          : undefined,
+        creationId
+      ),
+    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
+  )
+  const { path } = useAppStore(useShallow(selector))
   const inspectorQuery = useComposerInspectorQuery(
+    paneKey,
     terminalTabId,
-    undefined,
+    path,
     contextUsage?.windowTokens
   )
   if (!contextUsage) {

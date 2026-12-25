@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   formatInspectorShare,
@@ -10,8 +10,8 @@ import type { SessionInspectorReport } from '../../../../../shared/session-inspe
 const SEGMENT_COLOR: Record<string, string> = {
   messages: '#5b8def',
   memory_files: '#e07a4c',
-  system_tools: '#e2b340',
-  mcp_tools: '#d6b23a',
+  system_tools: '#4caf7d',
+  mcp_tools: '#e2b340',
   system_prompt: '#8b93a7',
   skills: '#b7b0c9',
   subagents: '#c5cad6'
@@ -29,10 +29,17 @@ export function ContextBreakdownCard({
   onOpenRequests: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const segments = report.contextBreakdown.segments
   const used = segments.reduce((sum, segment) => sum + segment.tokens, 0)
+  const windowTokens = report.contextBreakdown.contextWindowTokens
+  const barDenominator = windowTokens > 0 ? Math.max(windowTokens, used) : used
+  const modelLabel =
+    report.contextBreakdown.modelLabel && report.contextBreakdown.modelLabel !== '当前模型'
+      ? report.contextBreakdown.modelLabel
+      : t('components.native-chat.contextUsage.inspector.currentModel', 'Current model')
   return (
     <div data-context-breakdown="" className="w-[340px] text-xs text-foreground">
       <div className="flex items-center justify-between gap-3 px-3 pt-2.5">
@@ -44,7 +51,7 @@ export function ContextBreakdownCard({
             <span aria-hidden="true" className="text-sky-500">
               ✦
             </span>
-            {report.contextBreakdown.modelLabel}
+            {modelLabel}
           </span>
           <button
             type="button"
@@ -56,26 +63,33 @@ export function ContextBreakdownCard({
           </button>
         </div>
       </div>
-      <div className="mx-3 mt-3 flex h-2 overflow-hidden rounded-full bg-muted">
-        {segments.map((segment) => (
-          <button
-            key={segment.key}
-            type="button"
-            aria-label={segment.label}
-            data-segment={segment.key}
-            className={cn(
-              'h-full min-w-0',
-              activeKey === segment.key && 'outline outline-1 outline-foreground'
-            )}
-            style={{
-              width: used > 0 ? `${Math.max(segment.tokens / used, 0) * 100}%` : '14.28%',
-              background: SEGMENT_COLOR[segment.key] ?? '#c5cad6'
-            }}
-            onMouseEnter={() => setActiveKey(segment.key)}
-            onMouseLeave={() => setActiveKey(null)}
-            onClick={() => setActiveKey(segment.key)}
-          />
-        ))}
+      <div
+        data-context-progress-track=""
+        className="mx-3 mt-3 flex h-2 overflow-hidden rounded-full bg-muted"
+      >
+        {segments.map((segment) => {
+          const widthPercent =
+            barDenominator > 0 && segment.tokens > 0 ? (segment.tokens / barDenominator) * 100 : 0
+          return (
+            <button
+              key={segment.key}
+              type="button"
+              aria-label={segment.label}
+              data-segment={segment.key}
+              className={cn(
+                'h-full min-w-0 shrink-0',
+                activeKey === segment.key && 'outline outline-1 outline-foreground'
+              )}
+              style={{
+                width: `${widthPercent}%`,
+                background: SEGMENT_COLOR[segment.key] ?? '#c5cad6'
+              }}
+              onMouseEnter={() => setActiveKey(segment.key)}
+              onMouseLeave={() => setActiveKey(null)}
+              onClick={() => setActiveKey(segment.key)}
+            />
+          )
+        })}
       </div>
       <ul className="mt-2 px-1.5 pb-1">
         {segments.map((segment) => {
@@ -116,7 +130,7 @@ export function ContextBreakdownCard({
                   {formatInspectorShare(segment.tokens, segment.percent)}
                 </span>
                 <span className="w-14 shrink-0 text-right tabular-nums">
-                  {formatInspectorTokens(segment.tokens)}
+                  {formatInspectorTokens(segment.tokens, locale)}
                 </span>
               </button>
               {open ? (
@@ -128,7 +142,9 @@ export function ContextBreakdownCard({
                       data-context-item={item.name}
                     >
                       <span className="min-w-0 truncate">{item.name}</span>
-                      <span className="tabular-nums">{formatInspectorTokens(item.tokens)}</span>
+                      <span className="tabular-nums">
+                        {formatInspectorTokens(item.tokens, locale)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -183,20 +199,21 @@ function Rollup({
   cache: number
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   return (
     <div className="grid grid-cols-[auto_1fr] gap-x-3 py-1">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right tabular-nums">
-        {formatInspectorTokens(total)}{' '}
+        {formatInspectorTokens(total, locale)}{' '}
         {t('components.native-chat.contextUsage.inspector.tokens', 'tokens')}
       </span>
       <span />
       <span className="text-right text-2xs text-muted-foreground tabular-nums">
         {t('components.native-chat.contextUsage.inspector.input', '输入')}{' '}
-        {formatInspectorTokens(input)}
+        {formatInspectorTokens(input, locale)}
         {' · '}
         {t('components.native-chat.contextUsage.inspector.output', '输出')}{' '}
-        {formatInspectorTokens(output)}
+        {formatInspectorTokens(output, locale)}
         {' · '}
         {t('components.native-chat.contextUsage.inspector.cacheHit', '缓存命中')} {cache}%
       </span>

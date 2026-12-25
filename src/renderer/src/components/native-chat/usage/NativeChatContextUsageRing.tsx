@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -11,8 +11,7 @@ import type {
   SessionInspectorReport
 } from '../../../../../shared/session-inspector/session-inspector-types'
 import { ContextBreakdownCard } from './ContextBreakdownCard'
-import { RequestInspectorDock } from './RequestInspectorPanel'
-import { setRequestInspectorDockOpen } from './session-inspector-store'
+import { openRequestInspector } from './session-inspector-store'
 import { useSessionInspector } from './use-session-inspector'
 
 const RING_SIZE = 16
@@ -97,8 +96,9 @@ export function NativeChatContextUsageRing({
     'Context {{used}} of {{window}} tokens, {{percent}}% used',
     { used, window, percent }
   )
+  const ownerId = useId()
   const { open, setOpen, setOpenAfterHover } = useContextCardOpen()
-  const inspector = useSessionInspector(open, report, query)
+  const inspector = useSessionInspector(open, report, query, ownerId)
   return (
     <div
       className="flex shrink-0"
@@ -192,12 +192,11 @@ export function NativeChatContextUsageRing({
             onClose={() => setOpen(false)}
             onOpenRequests={() => {
               setOpen(false)
-              setRequestInspectorDockOpen(true)
+              openRequestInspector(ownerId, inspector)
             }}
           />
         </PopoverContent>
       </Popover>
-      <RequestInspectorDock />
     </div>
   )
 }

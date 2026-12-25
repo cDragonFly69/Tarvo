@@ -1,4 +1,5 @@
 import { stat } from 'node:fs/promises'
+import { app } from 'electron'
 import { runProcess } from '@tavro/process-host'
 import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
 import {
@@ -28,6 +29,7 @@ export async function readSessionInspector(
       program: executable,
       args: ['usage-session-inspector'],
       input: JSON.stringify(query),
+      env: inspectorEnv(),
       timeoutMs: 8_000,
       maxOutputBytes: 4 * 1024 * 1024
     })
@@ -73,4 +75,21 @@ async function cacheKey(query: SessionInspectorQuery): Promise<string> {
   } catch {
     return JSON.stringify([path, 'missing'])
   }
+}
+
+function inspectorEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env }
+  try {
+    const userData = app?.getPath?.('userData')
+    if (userData) {
+      env.TAVRO_USER_DATA_DIR = userData
+    }
+    const logs = app?.getPath?.('logs')
+    if (logs) {
+      env.TAVRO_LOGS_DIR = logs
+    }
+  } catch {
+    // Non-Electron test runtimes do not expose app.getPath.
+  }
+  return env
 }

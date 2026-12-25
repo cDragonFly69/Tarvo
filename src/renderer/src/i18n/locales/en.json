@@ -23735,7 +23735,10 @@
           "cache": "Cache",
           "duration": "Time",
           "cacheRead": "Cache read",
-          "cacheWrite": "Cache write"
+          "cacheWrite": "Cache write",
+          "reply": "Reply",
+          "currentAgent": "Current agent",
+          "currentModel": "Current model"
         }
       },
       "contextMenu": {

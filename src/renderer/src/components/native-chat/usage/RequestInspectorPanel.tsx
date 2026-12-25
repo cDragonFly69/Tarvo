@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { MessageSquare, Search, Terminal, Wrench } from 'lucide-react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   cacheHitTone,
@@ -59,11 +59,16 @@ export function RequestInspectorPanel({
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const [openTurn, setOpenTurn] = useState<number | null>(null)
   const [openRequest, setOpenRequest] = useState<string | null>(null)
   const lastTurn = report.turns.at(-1)?.turnIndex ?? 0
   const expandedTurn = openTurn ?? lastTurn
   const totals = report.sessionTotals
+  const providerLabel =
+    report.providerLabel && report.providerLabel !== '当前智能体'
+      ? report.providerLabel
+      : t('components.native-chat.contextUsage.inspector.currentAgent', 'Current agent')
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -85,11 +90,6 @@ export function RequestInspectorPanel({
         role="dialog"
         aria-label={t('components.native-chat.contextUsage.inspector.requestsTitle', '请求')}
         className="relative flex h-full w-[420px] max-w-[92vw] flex-col border-l border-border bg-background text-xs shadow-xl"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            onClose()
-          }
-        }}
       >
         <header className="flex items-center justify-between border-b border-border px-3 py-2">
           <h2 className="text-sm font-medium">
@@ -112,7 +112,7 @@ export function RequestInspectorPanel({
               count:
                 totals.requestCount ??
                 report.turns.reduce((sum, turn) => sum + turn.requestCount, 0),
-              provider: report.providerLabel
+              provider: providerLabel
             }
           )}
         </p>
@@ -123,7 +123,7 @@ export function RequestInspectorPanel({
           />
           <Metric
             label={t('components.native-chat.contextUsage.inspector.input', '输入')}
-            value={formatInspectorTokens(totals.inputTokens)}
+            value={formatInspectorTokens(totals.inputTokens, locale)}
           />
           <Metric
             label={t('components.native-chat.contextUsage.inspector.cacheHit', '缓存命中')}
@@ -131,11 +131,11 @@ export function RequestInspectorPanel({
           />
           <Metric
             label={t('components.native-chat.contextUsage.inspector.output', '输出')}
-            value={formatInspectorTokens(totals.outputTokens)}
+            value={formatInspectorTokens(totals.outputTokens, locale)}
           />
           <Metric
             label={t('components.native-chat.contextUsage.inspector.reasoning', '推理')}
-            value={formatInspectorTokens(totals.reasoningTokens)}
+            value={formatInspectorTokens(totals.reasoningTokens, locale)}
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 scrollbar-sleek">
@@ -176,7 +176,7 @@ export function RequestInspectorPanel({
                       '{{count}} 次请求 · {{duration}}',
                       {
                         count: turn.requestCount,
-                        duration: formatInspectorDuration(turn.durationMs)
+                        duration: formatInspectorDuration(turn.durationMs, locale)
                       }
                     )}
                     {open ? ' ⌄' : ' ›'}
@@ -241,7 +241,9 @@ function RequestRow({
   onToggle: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const tone = cacheHitTone(request.cacheHitPercent)
+  const replyLabel = t('components.native-chat.contextUsage.inspector.reply', 'Reply')
   return (
     <div data-request-row={request.id} className="border-t border-border/70">
       <button
@@ -255,30 +257,30 @@ function RequestRow({
           <span className="tabular-nums">{request.timeLabel}</span>
           <ToolKindIcon kind={request.tools[0]?.kind ?? 'reply'} />
           <span className="truncate text-muted-foreground">
-            {summarizeRequestTools(request.tools)}
+            {summarizeRequestTools(request.tools, replyLabel)}
           </span>
         </span>
-        <span className="tabular-nums">{formatInspectorTokens(request.inputTokens)}</span>
-        <span className="tabular-nums">{formatInspectorTokens(request.outputTokens)}</span>
+        <span className="tabular-nums">{formatInspectorTokens(request.inputTokens, locale)}</span>
+        <span className="tabular-nums">{formatInspectorTokens(request.outputTokens, locale)}</span>
         <span data-cache-tone={tone} className={cn('font-medium tabular-nums', TONE_CLASS[tone])}>
           {request.cacheHitPercent}%
         </span>
-        <span className="tabular-nums">{formatInspectorDuration(request.durationMs)}</span>
+        <span className="tabular-nums">{formatInspectorDuration(request.durationMs, locale)}</span>
       </button>
       {open ? (
         <div
           className="mb-1 ml-4 space-y-0.5 text-2xs text-muted-foreground"
           data-request-detail={request.id}
         >
-          {request.detail.tools.map((tool) => (
-            <div key={`${request.id}-${tool.name}`}>{tool.name}</div>
+          {request.detail.tools.map((tool, index) => (
+            <div key={`${request.id}-${index}-${tool.name}`}>{tool.name}</div>
           ))}
           <div className="tabular-nums">
             {t('components.native-chat.contextUsage.inspector.cacheRead', '缓存读取')}{' '}
-            {formatInspectorTokens(request.detail.cacheReadTokens)}
+            {formatInspectorTokens(request.detail.cacheReadTokens, locale)}
             {' · '}
             {t('components.native-chat.contextUsage.inspector.cacheWrite', '缓存写入')}{' '}
-            {formatInspectorTokens(request.detail.cacheWriteTokens)}
+            {formatInspectorTokens(request.detail.cacheWriteTokens, locale)}
           </div>
         </div>
       ) : null}

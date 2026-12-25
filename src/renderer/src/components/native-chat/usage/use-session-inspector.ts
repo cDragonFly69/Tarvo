@@ -5,20 +5,27 @@ import {
   type SessionInspectorQuery,
   type SessionInspectorReport
 } from '../../../../../shared/session-inspector/session-inspector-types'
-import { publishSessionInspector } from './session-inspector-store'
+import { updatePublishedSessionInspector } from './session-inspector-store'
 
 export function useSessionInspector(
   open: boolean,
   report: SessionInspectorReport | undefined,
-  query: SessionInspectorQuery | undefined
+  query: SessionInspectorQuery | undefined,
+  ownerId: string
 ): SessionInspectorReport {
-  const [loaded, setLoaded] = useState<SessionInspectorReport | null>(null)
+  const [loaded, setLoaded] = useState<{ key: string; report: SessionInspectorReport } | null>(null)
   const transcriptPath = query?.transcriptPath ?? ''
   const workspacePath = query?.workspacePath ?? ''
   const provider = query?.provider ?? ''
   const sessionId = query?.sessionId ?? ''
   const modelLabel = query?.modelLabel ?? ''
   const contextWindowTokens = query?.contextWindowTokens ?? 0
+  const queryKey = `${provider}\0${sessionId}\0${workspacePath}\0${transcriptPath}\0${modelLabel}\0${contextWindowTokens}`
+
+  useEffect(() => {
+    setLoaded((current) => (current && current.key !== queryKey ? null : current))
+  }, [queryKey])
+
   useEffect(() => {
     if (report || !open) {
       return undefined
@@ -39,12 +46,15 @@ export function useSessionInspector(
     })
       .then((next) => {
         if (!cancel) {
-          setLoaded(isSessionInspectorReport(next) ? next : EMPTY_SESSION_INSPECTOR)
+          setLoaded({
+            key: queryKey,
+            report: isSessionInspectorReport(next) ? next : EMPTY_SESSION_INSPECTOR
+          })
         }
       })
       .catch(() => {
         if (!cancel) {
-          setLoaded(EMPTY_SESSION_INSPECTOR)
+          setLoaded({ key: queryKey, report: EMPTY_SESSION_INSPECTOR })
         }
       })
     return () => {
@@ -53,6 +63,7 @@ export function useSessionInspector(
   }, [
     open,
     report,
+    queryKey,
     transcriptPath,
     workspacePath,
     provider,
@@ -60,9 +71,10 @@ export function useSessionInspector(
     modelLabel,
     contextWindowTokens
   ])
-  const shown = report ?? loaded ?? EMPTY_SESSION_INSPECTOR
+  const matchedLoaded = loaded?.key === queryKey ? loaded.report : null
+  const shown = report ?? matchedLoaded ?? EMPTY_SESSION_INSPECTOR
   useEffect(() => {
-    publishSessionInspector(shown)
-  }, [shown])
+    updatePublishedSessionInspector(ownerId, shown)
+  }, [ownerId, shown])
   return shown
 }

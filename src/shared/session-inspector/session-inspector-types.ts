@@ -106,9 +106,9 @@ const EMPTY_SEGMENTS: ContextSegment[] = [
 ]
 
 export const EMPTY_SESSION_INSPECTOR: SessionInspectorReport = {
-  providerLabel: '当前智能体',
+  providerLabel: '',
   contextBreakdown: {
-    modelLabel: '当前模型',
+    modelLabel: '',
     contextWindowTokens: 0,
     usedTokens: 0,
     usedPercent: 0,
