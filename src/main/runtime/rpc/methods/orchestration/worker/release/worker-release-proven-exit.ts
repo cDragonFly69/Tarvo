@@ -9,7 +9,14 @@ import {
   deriveWorkerOutputReferenceFromSavedState,
   releaseCommitFieldsForCapturedArchive
 } from '../../../../../orchestration/workers/archives/worker-output-archive'
+import { getStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import {
+  captureStructuredSessionSurface,
+  retireCapturedStructuredSessionSurface
+} from '../../../../../agent-session/lifecycle/structured-agent-session-close'
+import { structuredWorkerSession } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { resolveStructuredWorkerForDispatch } from '../../structured-workers/orchestration-structured-worker-lifecycle'
+import { releaseStructuredWorkerSession } from '../../structured-workers/orchestration-structured-worker-session'
 import type { WorkerReleaseReceipt } from './worker-release-completion'
 import { receiptForUnchangedRelease } from './worker-terminal-resource-presentation'
 
@@ -47,6 +54,26 @@ export async function settleProvenExitedWorkerTerminal(args: {
   })
   if (settled.disposition !== 'released') {
     return null
+  }
+  if (structuredWorker) {
+    const host = getStructuredAgentSessionHost()
+    if (host) {
+      for (const sessionId of structuredWorkerSession(structuredWorker).lineage) {
+        try {
+          const surface = captureStructuredSessionSurface(host, sessionId, runtime)
+          await retireCapturedStructuredSessionSurface(host, sessionId, surface, runtime, false, {
+            notifyRenderer: true
+          })
+        } catch (error) {
+          console.warn('[orchestration] retiring exited structured worker surface failed', {
+            dispatchId,
+            sessionId,
+            error
+          })
+        }
+      }
+    }
+    releaseStructuredWorkerSession(structuredWorker.sessionId, runtime)
   }
   runtime.notifyMessageArrived(`dispatch:${dispatchId}`, 'status')
   return settled.resource

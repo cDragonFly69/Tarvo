@@ -8,6 +8,21 @@ import {
   observeStructuredSession,
   structuredSessionCloseSettled
 } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
+import {
+  captureStructuredSessionSurface,
+  retireCapturedStructuredSessionSurface,
+  structuredSessionSurfaceIsCurrent,
+  type StructuredSessionSurface,
+  type StructuredSessionSurfaceRuntime
+} from './structured-agent-session-surface-retirement'
+
+export {
+  captureStructuredSessionSurface,
+  retireCapturedStructuredSessionSurface,
+  structuredSessionSurfaceIsCurrent,
+  type StructuredSessionSurface,
+  type StructuredSessionSurfaceRuntime
+}
 
 export type StructuredAgentSessionCloseOutcome = {
   stopped: boolean
@@ -16,21 +31,6 @@ export type StructuredAgentSessionCloseOutcome = {
   /** The close cut a start whose acquire had not returned: true once that start has ended and its
    *  exit is proven, false when it ended without that proof. */
   whenStartEnds?: Promise<boolean>
-}
-
-export type StructuredSessionSurfaceRuntime = Pick<
-  TavroRuntimeService,
-  | 'currentLocalStructuredSessionPresentation'
-  | 'captureStructuredAgentSessionPresentation'
-  | 'retireStructuredAgentSessionTabFromSnapshot'
-  | 'removeCapturedStructuredSessionSavedTabs'
->
-
-export type StructuredSessionSurface = {
-  tableId: string | null
-  presentation?: ReturnType<
-    StructuredSessionSurfaceRuntime['captureStructuredAgentSessionPresentation']
-  >
 }
 
 export type StructuredAgentSessionCloseOptions = {
@@ -107,7 +107,9 @@ export async function closeStructuredAgentSessionChild(
         'The structured session is still attached after close.'
     }
   }
-  await retireCapturedStructuredSessionSurface(host, sessionId, surface, options.runtime)
+  await retireCapturedStructuredSessionSurface(host, sessionId, surface, options.runtime, false, {
+    notifyRenderer: true
+  })
   return {
     stopped: true,
     closeAttempted: true,
@@ -132,7 +134,9 @@ async function settleCancelledStart(
     if (!structuredSessionCloseSettled(sessionId)) {
       return false
     }
-    await retireCapturedStructuredSessionSurface(host, sessionId, surface, runtime)
+    await retireCapturedStructuredSessionSurface(host, sessionId, surface, runtime, false, {
+      notifyRenderer: true
+    })
     return true
   } catch (error) {
     host.deps.logger.warn('settling a cancelled start failed', {
@@ -142,127 +146,6 @@ async function settleCancelledStart(
     })
     return false
   }
-}
-
-/** Capture actual presentation independently: a failed SHOW can leave Retry with no table row. */
-export function captureStructuredSessionSurface(
-  host: StructuredAgentSessionHost,
-  sessionId: string,
-  runtime?: StructuredSessionSurfaceRuntime
-): StructuredSessionSurface | null {
-  try {
-    return {
-      tableId: host.getSessionTabId(sessionId),
-      ...(runtime
-        ? { presentation: runtime.captureStructuredAgentSessionPresentation(sessionId) }
-        : {})
-    }
-  } catch (error) {
-    host.deps.logger.warn('reading the closing chat surface failed', {
-      scope: 'tab-close-capture',
-      sessionId,
-      error
-    })
-    return null
-  }
-}
-
-export function structuredSessionSurfaceIsCurrent(
-  host: StructuredAgentSessionHost,
-  sessionId: string,
-  surface: StructuredSessionSurface | null,
-  runtime?: StructuredSessionSurfaceRuntime,
-  hidden = false
-): boolean {
-  if (!surface) {
-    return false
-  }
-  try {
-    if (host.getSessionTabId(sessionId) !== (hidden ? null : surface.tableId)) {
-      return false
-    }
-    if (!surface.presentation) {
-      return !runtime
-    }
-    if (!runtime) {
-      return false
-    }
-    const raw = runtime.currentLocalStructuredSessionPresentation(sessionId)
-    const captured = surface.presentation.raw
-    return (
-      raw === null ||
-      (captured !== null && raw.worktreeId === captured.worktreeId && raw.tabId === captured.tabId)
-    )
-  } catch {
-    return false
-  }
-}
-
-/** Bookkeeping cannot invalidate native proof or reach a surface created after admission.
- *  `background`: the chat keeps working with no tab, so it stays open. */
-export async function retireCapturedStructuredSessionSurface(
-  host: StructuredAgentSessionHost,
-  sessionId: string,
-  surface: StructuredSessionSurface | null,
-  runtime?: StructuredSessionSurfaceRuntime,
-  background = false
-): Promise<{ committed: boolean; error?: unknown }> {
-  const current = (hidden = false) =>
-    structuredSessionSurfaceIsCurrent(host, sessionId, surface, runtime, hidden)
-  if (!current()) {
-    return { committed: false }
-  }
-  let committed = false
-  let failure: unknown
-  const obsolete = new Error('Chat tab was replaced')
-  try {
-    await host.setSessionTabVisibility(sessionId, false, undefined, {
-      deferHiddenNotice: true,
-      ...(background ? { background } : {}),
-      check: () => {
-        if (!current()) {
-          throw obsolete
-        }
-      }
-    })
-    committed = true
-  } catch (error) {
-    if (error === obsolete || !current()) {
-      return { committed: false }
-    }
-    failure = error
-    host.deps.logger.warn('recording a closed chat tab failed', {
-      scope: 'tab-close-hide',
-      sessionId,
-      error
-    })
-  }
-  if (!current(committed)) {
-    return { committed: false }
-  }
-  const presentation = surface?.presentation
-  try {
-    if (presentation?.raw) {
-      runtime?.retireStructuredAgentSessionTabFromSnapshot(
-        sessionId,
-        presentation.raw.tabId,
-        presentation.raw.worktreeId
-      )
-    }
-    if (committed && current(true)) {
-      if (presentation) {
-        runtime?.removeCapturedStructuredSessionSavedTabs(sessionId, presentation.saved)
-      }
-      host.notifySessionTabHidden?.(sessionId)
-    }
-  } catch (error) {
-    host.deps.logger.warn('cleaning up a closed chat presentation failed', {
-      scope: 'tab-close-presentation-cleanup',
-      sessionId,
-      error
-    })
-  }
-  return { committed, ...(failure === undefined ? {} : { error: failure }) }
 }
 
 /** Phone closes and cancelled creates admit the captured surface before stopping its provider. */

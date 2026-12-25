@@ -6,6 +6,7 @@ import { retireStructuredAgentSessionTabFrom } from './structured-agent-session-
 import { chatTabChangesMatchingIndex } from './structured-agent-session-tab-index-seed'
 import { chatTabId, type ChatTabChange } from './agent-session-tab-layout'
 import { structuredSessionTabRetired } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-custody'
+import { closeRenderedStructuredSessionTab } from './structured-session-renderer-close'
 
 type ChatTabOpen = Extract<ChatTabChange, { open: unknown }>['open']
 
@@ -118,5 +119,21 @@ export abstract class TavroRuntimeWithStructuredSessionTabProjection extends Tav
     }
     const tabId = ids.get(sessionId)
     return tabId ? { worktreeId: record.location.workspaceId, tabId } : null
+  }
+
+  async notifyRendererOfStructuredSessionTabClose(
+    tabId: string,
+    worktreeId: string
+  ): Promise<void> {
+    // Renderer relay is advisory after durable hide and snapshot retirement, so it never fails release.
+    try {
+      await closeRenderedStructuredSessionTab(this.notifier, tabId, worktreeId)
+    } catch (error) {
+      console.warn('[runtime] failed to notify renderer after structured session tab close', {
+        tabId,
+        worktreeId,
+        error
+      })
+    }
   }
 }

@@ -1,5 +1,6 @@
 import type { AppState } from '../../../store/types'
 import { isBotChatTab } from '@/components/bots/bot-workspace'
+import { structuredAgentSessionIdFromTabId } from '../../../../../shared/agent-session/view/structured-agent-session-tab-id'
 
 const EDITOR_SESSION_CONTENT_TYPES = new Set([
   'editor',
@@ -23,6 +24,15 @@ export function closeMobileSessionTabInStore(
   const exactTab = workspaceTabs.find((tab) => tab.id === tabId)
   if (exactTab) {
     return store.closeUnifiedTab(exactTab.id) !== null
+  }
+  const structuredSessionId = structuredAgentSessionIdFromTabId(tabId)
+  if (structuredSessionId) {
+    const structuredTab = workspaceTabs.find(
+      (tab) => tab.contentType === 'agent-session' && tab.entityId === structuredSessionId
+    )
+    if (structuredTab) {
+      return store.closeUnifiedTab(structuredTab.id) !== null
+    }
   }
   const fileTabs = workspaceTabs.filter(
     (tab) => tab.entityId === tabId && EDITOR_SESSION_CONTENT_TYPES.has(tab.contentType)

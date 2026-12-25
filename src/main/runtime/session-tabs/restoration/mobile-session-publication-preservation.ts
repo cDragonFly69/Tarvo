@@ -10,6 +10,8 @@ import type {
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { getMobileSessionSnapshotTabIdentityKeys } from '../../session-lifecycle/projection/mobile-session-tab-merge'
 import { getRuntimeBrowserPageRegistry } from '../../browser/client-pages/runtime-browser-page-registry'
+import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { structuredSessionTabRetired } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-custody'
 import { isHeadlessBuiltPublication } from '../publication/mobile-session-snapshot-equality'
 import { sameRuntimeBrowserPlacement } from '../../../../shared/browser/client-hosting/runtime-browser-placement'
 import type {
@@ -73,7 +75,8 @@ export abstract class TavroRuntimeWithStoredMobileSnapshotHasStalePreservedTab e
     tab: RuntimeMobileSessionSnapshotTab
   ): boolean {
     if (tab.type === 'agent-session') {
-      return true
+      const host = getStructuredAgentSessionHost()
+      return !(host && structuredSessionTabRetired(host, tab.sessionId))
     }
     if (tab.type === 'browser') {
       const liveClientPage =
