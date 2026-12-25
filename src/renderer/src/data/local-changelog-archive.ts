@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.230-deepseek-relay-in-model-picker',
+    date: '2026-12-24',
+    version: '1.4.230',
+    title: '近期更新',
+    summary:
+      '在 CC Switch 里给 DeepSeek 配的中转商和模型（例如 NBapi）现在会自动出现在 Tavro 的模型选择器里，DeepSeek 栏和提供商列表都能直接点选切换。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
+            text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.229-isolation-memory-reclaim',
     date: '2026-12-24',
     version: '1.4.229',

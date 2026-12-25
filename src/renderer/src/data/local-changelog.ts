@@ -25,6 +25,30 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.239-deepseek-provider-picker-fixes',
+    date: '2026-12-25',
+    version: '1.4.239',
+    title: '近期更新',
+    summary:
+      '修复「选择提供商」弹窗顶部 DeepSeek 图标重复显示的问题，并解决部分 DeepSeek 中转渠道被误判为不可用而无法切换的情况。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复「选择提供商」顶部 DeepSeek 筛选图标重复',
+            text: '打开「选择提供商」弹窗时，顶部筛选栏现在只会显示一个 DeepSeek 图标，不再出现两个一模一样的图标并排占位置。'
+          },
+          {
+            lead: '修复部分 DeepSeek 第三方中转渠道被误判为不可用',
+            text: '在 CC Switch 里配好的 DeepSeek 第三方中转渠道（包括采用兼容接口的服务）现在能被正常识别并直接点选切换，不再误报不可用而挡住使用。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.238-network-proxy-app-icon',
     date: '2026-12-25',
     version: '1.4.238',
@@ -256,27 +280,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.230-deepseek-relay-in-model-picker',
-    date: '2026-12-24',
-    version: '1.4.230',
-    title: '近期更新',
-    summary:
-      '在 CC Switch 里给 DeepSeek 配的中转商和模型（例如 NBapi）现在会自动出现在 Tavro 的模型选择器里，DeepSeek 栏和提供商列表都能直接点选切换。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
-            text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.238'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.239'
