@@ -41,6 +41,7 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useCompactAgentDraftState } from './use-compact-agent-draft-state'
+import { SidebarSoftFadeText } from '@/components/sidebar/SidebarSoftFadeText'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -263,9 +264,11 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       dotState === 'waiting' ||
       dotState === 'blocked')
   const line = (
-    <span
-      className={cn('min-w-0 flex-1 truncate', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
+    <SidebarSoftFadeText
+      contentKey={rowTitle}
+      className={cn('min-w-0 flex-1', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
       title={hoverTooltip}
+      data-compact-agent-title=""
       onDoubleClick={
         sessionMeta?.onStartRename
           ? (event) => {
@@ -282,7 +285,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           - {shownNode(trailingText)}
         </span>
       )}
-    </span>
+    </SidebarSoftFadeText>
   )
 
   const trailingSlot = hasChildDisclosure ? (
@@ -313,6 +316,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
             tooltipSide="right"
             lineTitle={!sendTargetDisabledReason}
             lineClassName={modelChip ? AGENT_ROW_TITLE_BESIDE_MODEL_CHIP : undefined}
+            softFade
           />
           {modelChip}
           {trailingSlot}
