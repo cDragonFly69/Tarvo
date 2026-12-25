@@ -31,7 +31,15 @@ const NO_OBSERVED_CONNECTIONS = { requests: 0, bytes: 0 }
 
 export type ObservedAgentConnections = { requests: number; bytes: number }
 
-/** True when this agent has already moved traffic, requests, blocks, or direct connections. */
+function hasActiveActivityBuckets(buckets: readonly number[] | undefined): boolean {
+  return Array.isArray(buckets) && buckets.some((value) => Number.isFinite(value) && value > 0)
+}
+
+function hasMeasuredLatency(latencyMs: number | null | undefined): boolean {
+  return typeof latencyMs === 'number' && Number.isFinite(latencyMs) && latencyMs > 0
+}
+
+/** True when this agent has already moved traffic, requests, blocks, direct connections, active buckets, or latency. */
 export function agentShowsNetworkActivity(
   entry: NetworkAgentMetrics,
   observed: ObservedAgentConnections = NO_OBSERVED_CONNECTIONS
@@ -41,7 +49,9 @@ export function agentShowsNetworkActivity(
     observed.bytes > 0 ||
     observed.requests > 0 ||
     entry.blockedCount > 0 ||
-    entry.directCount > 0
+    entry.directCount > 0 ||
+    hasActiveActivityBuckets(entry.activityBuckets) ||
+    hasMeasuredLatency(entry.latencyMs)
   )
 }
 
@@ -147,7 +157,7 @@ export function formatRegionWithCode(code: string | undefined): string {
 
 export function formatTrafficBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) {
-    return '还没有联网'
+    return '0 B'
   }
   if (bytes >= 1024 * 1024 * 1024) {
     return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`
@@ -164,7 +174,7 @@ export function formatTrafficBytes(bytes: number): string {
 
 export function formatTrafficSubtitle(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) {
-    return '还没有联网'
+    return ''
   }
   return `流量 ${formatTrafficBytes(bytes)}`
 }

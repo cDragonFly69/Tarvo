@@ -185,5 +185,14 @@ describe('NetworkPanelContent layout isolation', () => {
     expect(scrollChildren.indexOf(recentList!)).toBeLessThan(
       scrollChildren.indexOf(advancedRouting!)
     )
+
+    // Only agents with real traffic/connections render; never show idle placeholder text.
+    const renderedAgents = Array.from(container.querySelectorAll('[data-network-agent]')).map(
+      (row) => row.getAttribute('data-network-agent')
+    )
+    expect(renderedAgents).toEqual(['claude'])
+    expect(screen.queryByText('还没有联网')).toBeNull()
+    expect(screen.queryByText('Not online yet')).toBeNull()
+    expect(screen.queryByText('Not connected yet')).toBeNull()
   })
 })
