@@ -36,6 +36,12 @@ export type NetworkEgress = {
   city?: string
   /** Region/state name reported by exit geolocation, e.g. "California". */
   region?: string
+  /** Two-letter ISO country code where the IP block/carrier is registered (WHOIS/ASN), e.g. "ES". */
+  registeredCountryCode?: string
+  /** Localized country name for the registered region, e.g. "西班牙". */
+  registeredCountryName?: string
+  /** True when physical exit countryCode and registeredCountryCode are valid 2-letter codes and differ. */
+  isBroadcastIp?: boolean
   /** Organization / ASN owner reported by exit geolocation. */
   org?: string
   /** Carrier / company name reported by exit intelligence, e.g. "AIRE NETWORKS...". */

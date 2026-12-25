@@ -31,6 +31,9 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
           countryCode: 'US',
           city: 'Los Angeles',
           region: 'California',
+          registeredCountryCode: 'ES',
+          registeredCountryName: '西班牙',
+          isBroadcastIp: true,
           org: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
           carrierName: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
           carrierDomain: 'airenetworks.es',
@@ -147,6 +150,14 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
       expect(container.querySelector('[data-network-egress-location]')?.textContent).toBe(
         '美国 · Los Angeles, California'
       )
+      expect(container.querySelector('[data-network-egress-registered]')?.textContent).toBe(
+        'Registered: 西班牙 · Broadcast'
+      )
+      expect(
+        container
+          .querySelector('[data-network-egress-registered]')
+          ?.getAttribute('data-network-broadcast')
+      ).toBe('true')
       expect(container.querySelector('[data-network-egress-org]')?.textContent).toContain(
         'AIRE NETWORKS'
       )
@@ -172,6 +183,15 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
 
       const details = container.querySelector('[data-network-details-panel]')
       expect(details).not.toBeNull()
+      expect(container.querySelector('[data-network-detail-location]')?.textContent).toBe(
+        '美国 · Los Angeles, California'
+      )
+      expect(container.querySelector('[data-network-detail-registered]')?.textContent).toContain(
+        '西班牙'
+      )
+      expect(container.querySelector('[data-network-detail-broadcast-tag]')?.textContent).toBe(
+        'Broadcast'
+      )
       expect(container.querySelector('[data-network-detail-carrier]')?.textContent).toBe(
         'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL'
       )
@@ -223,5 +243,60 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
     } finally {
       delete (window as { api?: unknown }).api
     }
+  })
+
+  it('renders native registered label without broadcast tag when actual and registered countries match', async () => {
+    const now = Date.now()
+    const nativeSnapshot: NetworkMonitorSnapshot = {
+      proxyClientName: 'FlClash',
+      probeLatencyMs: 120,
+      downloadBytesPerSec: 0,
+      egress: {
+        ip: '73.162.10.5',
+        countryName: '美国',
+        countryCode: 'US',
+        city: 'San Jose',
+        region: 'California',
+        registeredCountryCode: 'US',
+        registeredCountryName: '美国',
+        isBroadcastIp: false,
+        carrierName: 'Comcast Cable Communications',
+        ipTypeLabel: '原生住宅',
+        grade: 'A',
+        status: 'normal',
+        ipStableSince: now - 60_000
+      },
+      totals: { blocked: 0, direct: 0 },
+      agents: [],
+      recentConnections: [],
+      updatedAt: now
+    }
+    const api: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => nativeSnapshot),
+      refreshNetworkEgress: vi.fn(async () => nativeSnapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => () => {})
+    }
+    const { container } = render(<NetworkMonitorPanel api={api} visible />)
+    await screen.findAllByText('73.162.10.5')
+
+    expect(container.querySelector('[data-network-egress-location]')?.textContent).toBe(
+      '美国 · San Jose, California'
+    )
+    expect(container.querySelector('[data-network-egress-registered]')?.textContent).toBe(
+      'Registered: 美国 · Native'
+    )
+    expect(
+      container
+        .querySelector('[data-network-egress-registered]')
+        ?.getAttribute('data-network-broadcast')
+    ).toBe('false')
+
+    fireEvent.click(container.querySelector('[data-network-details-toggle]')!)
+    expect(container.querySelector('[data-network-detail-location]')?.textContent).toBe(
+      '美国 · San Jose, California'
+    )
+    expect(container.querySelector('[data-network-detail-registered]')?.textContent).toBe('美国')
+    expect(container.querySelector('[data-network-detail-broadcast-tag]')).toBeNull()
   })
 })

@@ -132,6 +132,11 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
   const hostname = asNonEmptyString(payload.reverse) ?? null
   const asnCountryCode = asCountryCode(asnObj?.country)
   const companyCountryCode = asCountryCode(company?.country)
+  const registeredCountryCode =
+    (companyCountryCode && companyCountryCode !== countryCode ? companyCountryCode : undefined) ??
+    (asnCountryCode && asnCountryCode !== countryCode ? asnCountryCode : undefined) ??
+    companyCountryCode ??
+    asnCountryCode
   const abuseList = collectAbuseList(payload)
   const hosting =
     typeof payload.is_datacenter === 'boolean'
@@ -161,6 +166,7 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
     hostname,
     ...(timezone ? { timezone } : {}),
     abuseList,
+    ...(registeredCountryCode ? { registeredCountryCode } : {}),
     ...(asnCountryCode ? { asnCountryCode } : {}),
     ...(companyCountryCode ? { companyCountryCode } : {}),
     ...(typeof hosting === 'boolean' ? { hosting } : {}),

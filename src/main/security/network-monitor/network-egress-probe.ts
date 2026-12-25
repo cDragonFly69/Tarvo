@@ -7,10 +7,12 @@ import { parseExitPayload } from './network-egress-payload-parser'
 export { parseExitPayload }
 
 const EXIT_PROBE_TIMEOUT_MS = 3500
+const REGISTRY_SUPPLEMENT_TIMEOUT_MS = 2500
 const LATENCY_PROBE_TIMEOUT_MS = 3000
 const REVERSE_DNS_TIMEOUT_MS = 400
+const IPAPI_IS_URL = 'https://api.ipapi.is/'
 const EXIT_PROBE_URLS = [
-  'https://api.ipapi.is/',
+  IPAPI_IS_URL,
   'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,query,isp,org,as,hosting,proxy,timezone,reverse',
   'https://ipinfo.io/json',
   'https://ipapi.co/json/'
@@ -63,6 +65,58 @@ async function resolveReverseHostname(ip: string): Promise<string | null> {
   }
 }
 
+export function mergeSupplementalRegistrySignals(
+  primary: EgressSignals,
+  supplement: EgressSignals | null
+): EgressSignals {
+  if (!supplement) {
+    return primary
+  }
+  const registeredCountryCode =
+    primary.registeredCountryCode ??
+    primary.companyCountryCode ??
+    primary.asnCountryCode ??
+    supplement.countryCode
+  const hosting = primary.hosting ?? supplement.hosting
+  const proxy = primary.proxy ?? supplement.proxy
+  const networkType =
+    primary.networkType ??
+    (typeof supplement.hosting === 'boolean' ? (supplement.hosting ? 'hosting' : 'isp') : undefined)
+  return {
+    ...primary,
+    ...(registeredCountryCode ? { registeredCountryCode } : {}),
+    ...(!primary.isp && supplement.isp ? { isp: supplement.isp } : {}),
+    ...(!primary.org && supplement.org ? { org: supplement.org } : {}),
+    ...(networkType ? { networkType } : {}),
+    ...(typeof hosting === 'boolean' ? { hosting } : {}),
+    ...(typeof proxy === 'boolean' ? { proxy } : {})
+  }
+}
+
+async function probeRegistrySupplement(
+  ip: string | undefined,
+  proxyUrl: string | null
+): Promise<EgressSignals | null> {
+  const pathSuffix = ip ? `${encodeURIComponent(ip)}` : ''
+  const url = `http://ip-api.com/json/${pathSuffix}?fields=status,query,country,countryCode,isp,org,hosting,proxy`
+  try {
+    const init = {
+      signal: AbortSignal.timeout(REGISTRY_SUPPLEMENT_TIMEOUT_MS),
+      headers: { accept: 'application/json' }
+    }
+    const response = proxyUrl
+      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl))
+      : await fetch(url, init)
+    if (!response.ok) {
+      return null
+    }
+    const payload = (await response.json()) as Record<string, unknown>
+    return parseExitPayload(payload)
+  } catch {
+    return null
+  }
+}
+
 async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSignals | null> {
   const startedAt = Date.now()
   try {
@@ -77,15 +131,25 @@ async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSi
       return null
     }
     const payload = (await response.json()) as Record<string, unknown>
-    const signals = parseExitPayload(payload)
-    if (!signals) {
+    const parsed = parseExitPayload(payload)
+    if (!parsed) {
       return null
     }
     const latencyMs = Date.now() - startedAt
-    const hostname =
-      signals.hostname || !signals.ip ? signals.hostname : await resolveReverseHostname(signals.ip)
+    const needsRegistrySupplement =
+      url === IPAPI_IS_URL &&
+      !parsed.registeredCountryCode &&
+      !parsed.asnCountryCode &&
+      !parsed.companyCountryCode
+    const [hostname, supplement] = await Promise.all([
+      parsed.hostname || !parsed.ip
+        ? Promise.resolve(parsed.hostname)
+        : resolveReverseHostname(parsed.ip),
+      needsRegistrySupplement ? probeRegistrySupplement(parsed.ip, proxyUrl) : Promise.resolve(null)
+    ])
+    const merged = mergeSupplementalRegistrySignals(parsed, supplement)
     return {
-      ...signals,
+      ...merged,
       ...(hostname !== undefined ? { hostname } : {}),
       ...(Number.isFinite(latencyMs) && latencyMs >= 0 ? { latencyMs: Math.round(latencyMs) } : {})
     }
