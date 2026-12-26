@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.244-faster-first-reply',
+    date: '2026-12-26',
+    version: '1.4.244',
+    title: '近期更新',
+    summary:
+      '大幅加快发消息后看到 AI 第一行字回复的速度，减少发消息前的多余等待与重复检测，整体对话响应更跟手。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '发消息后更快看到第一行回复',
+            text: 'AI 一开始吐字就会立刻显示在对话里，不再先等一小会儿才一起出现，聊起来更即时顺滑。'
+          },
+          {
+            lead: '减少提问前的多余等待与重复读取',
+            text: '新开对话或连续发问时，省去不必要的重复设置确认和本地配置反复读取，发出消息后响应更快。'
+          },
+          {
+            lead: '代理通道回复更即时、网络检测更省时',
+            text: '开启网络保护与代理通道时，AI 回复会边收边显示，同时减少重复的网络环境检查；修改代理或防护设置后也会立刻重新核验。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.243-deepseek-provider-send-fix',
     date: '2026-12-26',
     version: '1.4.243',
