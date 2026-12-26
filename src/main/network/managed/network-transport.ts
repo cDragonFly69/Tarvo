@@ -1,5 +1,5 @@
-import { connect, isIP, type Socket } from 'node:net'
-import { request as httpRequest } from 'node:http'
+import { connect, isIP, Socket } from 'node:net'
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import type { Duplex } from 'node:stream'
 import { openSocks5Tunnel, parseSocks5ProxyUrl } from '../node-socks5-proxy'
@@ -7,8 +7,41 @@ import { loopbackHost, normalizeHost } from './network-policy'
 
 const CONNECT_TIMEOUT_MS = 10_000
 const KEEP_ALIVE_DELAY_MS = 30_000
+export const MANAGED_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'proxy-connection',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade'
+])
+
 export function targetAuthority(host: string, port: number) {
   return `${host.includes(':') ? `[${host}]` : host}:${port}`
+}
+
+export function enableLowLatencySocket(stream: Duplex): void {
+  if (stream instanceof Socket) {
+    stream.setNoDelay(true)
+  }
+}
+
+export function withUnbufferedSseHeaders(
+  sourceHeaders: IncomingHttpHeaders,
+  reply: Record<string, string | string[] | undefined>
+): Record<string, string | string[] | undefined> {
+  const contentType = sourceHeaders['content-type']
+  if (
+    typeof contentType === 'string' &&
+    contentType.toLowerCase().includes('text/event-stream') &&
+    reply['x-accel-buffering'] === undefined
+  ) {
+    reply['x-accel-buffering'] = 'no'
+  }
+  return reply
 }
 
 /** HTTP CONNECT transports TLS bytes without decrypting them. No upstream failure retries direct. */
@@ -25,6 +58,7 @@ export function connectNetworkTarget(
         port,
         signal
       })
+      socket.setNoDelay(true)
       socket.setKeepAlive(true, KEEP_ALIVE_DELAY_MS)
       const timer = setTimeout(
         () => socket.destroy(Object.assign(new Error('connect timeout'), { code: 'ETIMEDOUT' })),
@@ -93,6 +127,7 @@ export function connectNetworkTarget(
       if (head.length) {
         socket.unshift(head)
       }
+      socket.setNoDelay(true)
       socket.setKeepAlive(true, KEEP_ALIVE_DELAY_MS)
       resolve(socket)
     })

@@ -61,7 +61,7 @@ export class AcpStructuredOptions {
   readonly appliedInput = new Map<string, string>()
   readonly applied = new Map<string, string>()
   // A control without refreshed options leaves the prior current values unproven.
-  private readonly unobservedCurrent = new Set<'model' | 'effort'>()
+  readonly unobservedCurrent = new Set<'model' | 'effort'>()
   writeRevision = 0
   /** Tavro's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
@@ -72,7 +72,7 @@ export class AcpStructuredOptions {
   private selectorProof: Readonly<Record<string, string | undefined>> | null = null
 
   // Native controls a withdrawn send stopped waiting for; their call deadline bounds each one.
-  private readonly unsettled = new Set<Promise<unknown>>()
+  readonly unsettled = new Set<Promise<unknown>>()
 
   /** Later controls and prompts wait for it, and its key is re-sent once it settles. */
   holdUntilSettled(native: Promise<unknown>, key: string): void {

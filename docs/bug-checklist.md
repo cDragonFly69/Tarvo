@@ -2060,3 +2060,32 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `provider-source-failure-reason.ts`、`NativeChatModelRoutePicker.tsx`、`en.json`、`zh.json`：新增 `localizeUnavailableReason` 及对称的 `modelRoute.failureUnsupportedApi` 等文案键，将真正未知协议或异常配置转为大白话提示。
 - **回归测试**：`src/main/cc-switch/cc-switch-dsh-provider.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.test.ts`。
 - **重构注意事项**：DSH 与 CC Switch 协议解析必须覆盖官方配置常见协议全称与别名，且主进程返回给渲染进程展示的 `unavailableReason` 须经过 `localizeUnavailableReason` 统一本地化，避免直接暴露硬编码英文。
+
+### BUG-103：发送消息至首字回复（TTFT）全链路存在多余缓冲、冗余选项 RPC 与重复 SQLite/DNS 探测
+
+- **状态**：已修复
+- **分类**：性能剖析 / 流式首字推送 / ACP 选项去重 / CC Switch 缓存 / 代理桥 SSE 零缓冲
+- **现象**：用户反馈发送消息后智能体首字上屏明显慢于官方客户端，即使模型已经开始返回首字，前台仍需等待明显延迟才开始渲染。
+- **端到端分段实测根因与 Before vs After 毫秒对比**：
+  1. **主进程与渲染进程双层流式合并器均对首字强制等待完整合并窗口**：`createAgentSessionDeltaCoalescer` 固定等待 `AGENT_SESSION_DELTA_COALESCE_MS = 60ms`（实测 `62.62ms`），`createStructuredAgentSessionEventCoalescer` 固定再等待 `STRUCTURED_AGENT_SESSION_CLIENT_COALESCE_MS = 48ms`（实测 `50.29ms`），每轮首字无条件白等 `112.90ms`；优化为首字 `0ms` 立即直出、后续高频增量继续按窗口合并后，双层合计降至 **`0.21ms`（-99.8%）**。
+  2. **ACP 新会话首轮发送冗余串行 `set_config_option` RPC**：`applyAcpMessageOptions` 在 `session/new` 返回的 `configOptions` 已命中请求的 `model` / `effort` / `fastMode` / `thinking` 时，仍因 `resolvesConfig` 与 `appliedInput` 为空而串行发送 `3` 次无意义选项写入 RPC（按每次 40ms 计耗时 `126.79ms`，真实远端代理下可达 `200ms–1500ms+`）；新增 `matchesActiveNativeOption`（在无在途写入且当前值已观测时直接比对当前生效值）后，匹配默认值时降至 **`0` 次 RPC（`0.19ms`）**。
+  3. **CC Switch SQLite worker 无内存缓存且 30s 即回收线程**：重复 `bind` / `bound` / `providers` / `selection` 每次都跨 `worker_threads` 查库，且空闲 30s 后触发冷启动重建（实测冷启动 `34.03ms`，重复查询 `0.50ms / 0.38ms`）；新增基于 `db` / `-wal` / `-shm` `mtimeMs + size` 校验的 `CcSwitchRouteStampCache` 并将空闲保活延长至 `120s`，重复查询降至 **`0.15ms / 0.07ms`（零 worker 唤醒）** 且外部改库即时失效。
+  4. **本地托管代理桥缺少 TCP `setNoDelay(true)` 与 SSE `flushHeaders()`**：`forwardManagedHttp` 转发 `text/event-stream` 时未调用 `response.flushHeaders()` 且未设置 `x-accel-buffering: no`，导致响应头被 Node 缓冲至首个正文分片才一起吐出（实测响应头延迟 `11.43ms` ≈ 首片 `11.55ms`）；补齐 `enableLowLatencySocket`（`setNoDelay(true)`）、`withUnbufferedSseHeaders` 与 `response.flushHeaders()` 后，响应头立即透传（实测 **`4.80ms`，-58.0%**，在正文分片到达前即完成响应头下发）。
+  5. **Shield `checkSystemDns()` 每次均同步派生 `/usr/sbin/scutil --dns`**：未做短时缓存（实测首次 `14.32ms`、二次 `5.42ms`）；新增 `15s` TTL 内存缓存与并发去重后，重复检查降至 **`0.00ms`**，且完整保留安全防泄漏拦截语义。
+- **修复方案**：
+  - `src/main/native-chat/agent-session-wire/publication/subscribers/agent-session-delta-coalescer.ts`：新增首字零延迟直出（`flushFirstDelta`，默认开启，保留背压重试），后续增量仍按 `60ms` 合并。
+  - `src/shared/agent-session/view/live-read/structured-agent-session-coalescer.ts`：追踪已下发条目的最高 revision（`seenItemRevisions`），可见窗口遇到新 `assistant` / `reasoning` 条目首字时 `0ms` 立即渲染，同时过滤晚到的旧 revision 快照，隐藏窗口继续按原策略合并暂存。
+  - `src/main/acp/options/acp-structured-options.ts`、`src/main/acp/turns/acp-message-execution-options.ts`：在无在途控制写入且当前值已观测时跳过与 `session/new` / `session/load` 当前值完全一致的冗余 `set_config_option` / `set_model` RPC。
+  - `src/main/cc-switch/cc-switch-route-stamp-cache.ts`、`src/main/cc-switch/cc-switch-route-worker-client.ts`：引入 SQLite + WAL + SHM 文件时间戳/大小校验内存缓存，延长 worker 空闲保活至 `120s`。
+  - `src/main/network/managed/network-transport.ts`、`src/main/network/managed/network-forwarding.ts`、`src/main/network/managed/claude-leak-health.ts`：全链路 socket 启用 `setNoDelay(true)`，HTTP/SSE 转发立即 `flushHeaders()` 并补充 `x-accel-buffering: no`，`checkSystemDns()` 增加 `15s` 缓存与并发去重。
+- **回归测试**：
+  - `src/main/native-chat/agent-session-wire/publication/subscribers/agent-session-delta-coalescer.test.ts`
+  - `src/shared/agent-session/view/live-read/structured-agent-session-coalescer-held-text.test.ts`
+  - `src/main/acp/turns/acp-message-execution-options.test.ts`
+  - `src/main/cc-switch/cc-switch-route-worker-client.test.ts`
+  - `src/main/network/managed/network-forwarding-sse.test.ts`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 主进程与渲染进程的所有流式 coalescer 必须坚持「**首字 0ms 直出、后续分片按帧/窗口合并**」，并在合并器中防止旧 revision 快照覆盖已渲染的新 revision。
+  - 任何本地代理/隧道转发 SSE 或流式响应时，必须同时启用 TCP `setNoDelay(true)`、`x-accel-buffering: no` 与 `response.flushHeaders()`，禁止默认缓冲响应头或正文。
+  - 缓存 CC Switch SQLite 查询时必须联合校验主库、`-wal` 与 `-shm` 三个文件的 `mtimeMs + size`，确保外部 CC Switch 应用写入后即时失效。
