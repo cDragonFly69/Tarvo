@@ -46,4 +46,61 @@ describe('readAgentCliVersion stat-validated cache', () => {
     const third = await readAgentCliVersion({ program: binPath, cwd: dir, env: process.env })
     expect(third).toEqual({ version: '1.7.0-beta.1' })
   })
+
+  it('invalidates cached version when a CLI script in prefixArgs changes even if the interpreter binary is unchanged', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tavro-cli-script-version-'))
+    createdDirs.push(dir)
+    const scriptPath = join(dir, 'cli-entry.cjs')
+    const counterPath = join(dir, 'count.txt')
+
+    const writeScript = (version: string) => {
+      writeFileSync(
+        scriptPath,
+        `const fs = require('node:fs'); fs.appendFileSync(${JSON.stringify(counterPath)}, 'x\\n'); console.log(${JSON.stringify(version)});\n`,
+        'utf8'
+      )
+    }
+
+    writeScript('2.1.0')
+    const first = await readAgentCliVersion({
+      program: process.execPath,
+      prefixArgs: [scriptPath],
+      cwd: dir,
+      env: process.env
+    })
+    expect(first).toEqual({ version: '2.1.0' })
+
+    const second = await readAgentCliVersion({
+      program: process.execPath,
+      prefixArgs: [scriptPath],
+      cwd: dir,
+      env: process.env
+    })
+    expect(second).toEqual({ version: '2.1.0' })
+
+    const countBeforeUpgrade = (await import('node:fs'))
+      .readFileSync(counterPath, 'utf8')
+      .trim()
+      .split('\n')
+    expect(countBeforeUpgrade).toHaveLength(1)
+
+    // Upgrade script on disk while interpreter (process.execPath) remains identical.
+    writeScript('2.2.0-rc.1')
+    const future = new Date(Date.now() + 5_000)
+    utimesSync(scriptPath, future, future)
+
+    const third = await readAgentCliVersion({
+      program: process.execPath,
+      prefixArgs: [scriptPath],
+      cwd: dir,
+      env: process.env
+    })
+    expect(third).toEqual({ version: '2.2.0-rc.1' })
+
+    const countAfterUpgrade = (await import('node:fs'))
+      .readFileSync(counterPath, 'utf8')
+      .trim()
+      .split('\n')
+    expect(countAfterUpgrade).toHaveLength(2)
+  })
 })

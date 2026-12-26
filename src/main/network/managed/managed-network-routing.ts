@@ -20,7 +20,8 @@ export class ManagedNetworkRouting {
     private readonly getSettings: () => ManagedNetworkSettings,
     private readonly isReady: () => boolean,
     private readonly isClosed: () => boolean,
-    private readonly endpoints: () => Iterable<string>
+    private readonly endpoints: () => Iterable<string>,
+    private readonly onRouteChanged?: () => void
   ) {}
 
   async connectionRoute(
@@ -113,7 +114,11 @@ export class ManagedNetworkRouting {
       cachedUrl: this.cachedAutoClaudeProxy,
       ownsEndpoint: (url) => ownsManagedEndpoint(this.endpoints(), url)
     })
+    const previous = this.cachedAutoClaudeProxy
     this.cachedAutoClaudeProxy = resolved.nextCached
+    if (previous !== this.cachedAutoClaudeProxy) {
+      this.onRouteChanged?.()
+    }
     return resolved
   }
 

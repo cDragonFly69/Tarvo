@@ -21,7 +21,8 @@ import { NetworkSettingsStore } from './network-settings-store'
 import {
   beginServiceConnection,
   connectServiceConnection,
-  finishServiceConnection
+  finishServiceConnection,
+  resolveServiceConnectionRoute
 } from './network-service-connections'
 import {
   ManagedConnectionTrafficRecorder,
@@ -72,6 +73,7 @@ export class NetworkService {
   private readonly forwarding: NetworkForwarding = {
     begin: (channel, host, port, protocol, client) =>
       this.begin(channel, host, port, protocol, client),
+    resolveRoute: (connection) => this.resolveRoute(connection),
     connect: (connection) => this.connect(connection),
     finish: (connection, error) => this.finish(connection, error),
     onTraffic: (connection) => this.connectionTraffic.report(connection, false),
@@ -90,13 +92,20 @@ export class NetworkService {
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
     this.startupProtectionActive = this.activeSettings.strictProxy
-    this.capture = new NetworkCaptureController(options)
+    this.capture = new NetworkCaptureController({
+      ...options,
+      onProxyConfigChanged: () => {
+        this.httpKeepAlivePool.clear()
+        options.onProxyConfigChanged?.()
+      }
+    })
     this.connectionTraffic.setObserver(options.onConnectionTraffic)
     this.routing = new ManagedNetworkRouting(
       () => this.activeSettings,
       () => this.ready,
       () => this.closed,
-      () => this.directory.endpoints.values()
+      () => this.directory.endpoints.values(),
+      () => this.httpKeepAlivePool.clear()
     )
   }
 
@@ -249,8 +258,10 @@ export class NetworkService {
       request,
       async (upstream, start) => {
         await this.start()
+        const resolveRoute = (connection: ManagedConnection) =>
+          this.resolveRoute(connection, upstream)
         const connect = (connection: ManagedConnection) => this.connect(connection, upstream)
-        return withAccountListener(this.listenerOptions, connect, start)
+        return withAccountListener(this.listenerOptions, connect, start, resolveRoute)
       },
       run
     )
@@ -287,6 +298,10 @@ export class NetworkService {
     client: Duplex
   ): ManagedConnection {
     return beginServiceConnection(this.connectionsDeps(), channel, host, port, protocol, client)
+  }
+
+  private resolveRoute(active: ManagedConnection, pinnedProxy?: string) {
+    return resolveServiceConnectionRoute(this.connectionsDeps(), active, pinnedProxy)
   }
 
   private connect(active: ManagedConnection, pinnedProxy?: string): Promise<Duplex> {

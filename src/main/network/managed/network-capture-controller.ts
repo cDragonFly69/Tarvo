@@ -20,6 +20,7 @@ export type NetworkCaptureOptions = {
   env?: Record<string, string | undefined>
   systemProxy?: () => Promise<MacosSystemProxyEnvironment>
   attributeOwners?: boolean
+  onProxyConfigChanged?: () => void
 }
 
 export type ResolvedHttpRoute = {
@@ -35,24 +36,41 @@ export class NetworkCaptureController {
   private readonly env: Record<string, string | undefined>
   private readonly systemProxy: () => Promise<MacosSystemProxyEnvironment>
   private readonly attributeOwners: boolean
+  private readonly onProxyConfigChanged?: () => void
   private readonly pendingOwners = new Map<CaptureChannelKey, Map<number, Set<NetworkEntry>>>()
   private readonly proxyPorts = new Map<CaptureChannelKey, number>()
   private readonly ownerLookup = new ProcessOwnerLookup()
   private ownerTimer: ReturnType<typeof setTimeout> | undefined
   private systemProxyCache?: { at: number; result: MacosSystemProxyEnvironment }
+  private lastProxySettingsFingerprint?: string
+  private lastSystemProxyFingerprint?: string
 
   constructor(options: NetworkCaptureOptions = {}) {
     this.proxySettings = options.proxySettings ?? readNetworkProxySettings
     this.env = options.env ?? process.env
     this.systemProxy = options.systemProxy ?? readMacosSystemProxyEnvironment
     this.attributeOwners = options.attributeOwners ?? true
+    this.onProxyConfigChanged = options.onProxyConfigChanged
+  }
+
+  private readProxySettings(): NetworkProxySettings | null {
+    const settings = this.proxySettings()
+    const fingerprint = JSON.stringify(settings)
+    if (
+      this.lastProxySettingsFingerprint !== undefined &&
+      this.lastProxySettingsFingerprint !== fingerprint
+    ) {
+      this.onProxyConfigChanged?.()
+    }
+    this.lastProxySettingsFingerprint = fingerprint
+    return settings
   }
 
   /** Synchronous guard for child environments before any connection is made. */
   policySupportedSync(): boolean {
     return (
       selectCaptureUpstreamPolicy({
-        proxySettings: this.proxySettings(),
+        proxySettings: this.readProxySettings(),
         env: this.env
       }).kind !== 'unsupported'
     )
@@ -63,7 +81,7 @@ export class NetworkCaptureController {
     https: CaptureUpstreamPolicy
   }> {
     const systemProxy = await this.readSystemProxy()
-    const base = { proxySettings: this.proxySettings(), env: this.env, systemProxy }
+    const base = { proxySettings: this.readProxySettings(), env: this.env, systemProxy }
     return {
       http: selectCaptureUpstreamPolicy({ ...base, targetProtocol: 'http' }),
       https: selectCaptureUpstreamPolicy({ ...base, targetProtocol: 'https' })
@@ -71,7 +89,7 @@ export class NetworkCaptureController {
   }
 
   async routingSupported(): Promise<boolean> {
-    const settings = this.proxySettings()
+    const settings = this.readProxySettings()
     if (settings?.httpProxyUrl?.trim()) {
       return (
         selectCaptureUpstreamPolicy({
@@ -99,7 +117,7 @@ export class NetworkCaptureController {
       host,
       port,
       targetProtocol,
-      proxySettings: this.proxySettings(),
+      proxySettings: this.readProxySettings(),
       env: this.env,
       systemProxy: await this.readSystemProxy()
     })
@@ -175,6 +193,14 @@ export class NetworkCaptureController {
       result = { kind: 'unavailable', reason: 'read-failed' }
     }
     this.systemProxyCache = { at: now, result }
+    const fingerprint = JSON.stringify(result)
+    if (
+      this.lastSystemProxyFingerprint !== undefined &&
+      this.lastSystemProxyFingerprint !== fingerprint
+    ) {
+      this.onProxyConfigChanged?.()
+    }
+    this.lastSystemProxyFingerprint = fingerprint
     return result
   }
 

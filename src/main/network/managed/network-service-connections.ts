@@ -1,6 +1,6 @@
 import type { Duplex } from 'node:stream'
 import type { CaptureChannel } from './capture-channels'
-import type { ManagedConnection } from './network-forwarding'
+import type { ManagedConnection, ResolvedManagedConnectionRoute } from './network-forwarding'
 import type { TrackedNetworkEntry } from './network-monitor'
 import { ownsManagedEndpoint } from './network-listeners'
 import {
@@ -80,11 +80,11 @@ export function beginServiceConnection(
   return active
 }
 
-export async function connectServiceConnection(
+export async function resolveServiceConnectionRoute(
   deps: NetworkServiceConnectionsDeps,
   active: ManagedConnection,
   pinnedProxy?: string
-): Promise<Duplex> {
+): Promise<ResolvedManagedConnectionRoute> {
   const { entry } = active
   const { proxy, proxyEndpoint } = await deps.routeFor(entry, pinnedProxy)
   const cancelled = () => deps.isClosed() || active.abort.signal.aborted || active.client.destroyed
@@ -94,15 +94,42 @@ export async function connectServiceConnection(
   if (proxy && ownsManagedEndpoint(deps.directory.endpoints.values(), proxy)) {
     throw new Error('Proxy loop refused.')
   }
-  entry.route = proxy ? 'proxy' : 'direct'
+  const route: 'direct' | 'proxy' = proxy ? 'proxy' : 'direct'
+  entry.route = route
   entry.routeEvidence = 'connection'
   if (proxyEndpoint) {
     entry.proxyEndpoint = proxyEndpoint
+  } else {
+    delete entry.proxyEndpoint
+  }
+  const resolved: ResolvedManagedConnectionRoute = {
+    route,
+    proxy,
+    proxyEndpoint,
+    pinnedProxy
+  }
+  active.resolvedRoute = resolved
+  return resolved
+}
+
+export async function connectServiceConnection(
+  deps: NetworkServiceConnectionsDeps,
+  active: ManagedConnection,
+  pinnedProxy?: string
+): Promise<Duplex> {
+  const { entry } = active
+  const resolved =
+    active.resolvedRoute && active.resolvedRoute.pinnedProxy === pinnedProxy
+      ? active.resolvedRoute
+      : await resolveServiceConnectionRoute(deps, active, pinnedProxy)
+  const cancelled = () => deps.isClosed() || active.abort.signal.aborted || active.client.destroyed
+  if (cancelled()) {
+    throw new Error('Connection cancelled.')
   }
   const upstream = await connectNetworkTarget(
     entry.host,
     Number(entry.port),
-    proxy,
+    resolved.proxy,
     active.abort.signal
   )
   deps.socketTracker(upstream)

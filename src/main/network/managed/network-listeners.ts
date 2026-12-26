@@ -110,12 +110,21 @@ export async function withExecutorDownload<T>(
 export function withAccountListener<T>(
   input: ListenerOptions,
   connect: NetworkForwarding['connect'],
-  run: (endpoint: string) => Promise<T>
+  run: (endpoint: string) => Promise<T>,
+  resolveRoute?: NetworkForwarding['resolveRoute']
 ) {
   const auth = new CaptureProxyAuthRegistry()
   auth.reset(['executor'])
   return withEphemeralExecutor(
-    { ...input, forwarding: { ...input.forwarding, connect } },
+    {
+      ...input,
+      forwarding: {
+        ...input.forwarding,
+        resolveRoute,
+        connect,
+        httpKeepAlivePool: undefined
+      }
+    },
     (endpoint) => {
       const url = auth.proxyUrl('executor', endpoint)
       if (!url) {
@@ -139,6 +148,10 @@ async function withEphemeralExecutor<T>(
     const endpoint = await openManagedProxyListener(
       {
         ...input,
+        forwarding: {
+          ...input.forwarding,
+          httpKeepAlivePool: undefined
+        },
         trackSocket: (socket) => {
           input.trackSocket(socket)
           clients.add(socket)

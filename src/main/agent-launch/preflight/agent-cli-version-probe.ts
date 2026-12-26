@@ -1,5 +1,5 @@
-import { stat } from 'node:fs/promises'
-import { isAbsolute } from 'node:path'
+import { realpath, stat } from 'node:fs/promises'
+import { isAbsolute, resolve } from 'node:path'
 import {
   assertStructuredAgentResolutionCurrent,
   type StructuredAgentResolutionOperation
@@ -13,8 +13,7 @@ import { agentCliMinimumVersion } from './agent-cli-minimum-version'
 import type { ProcessSpec } from '@tavro/process-host/process-spec'
 
 type CachedCliVersionEntry = {
-  mtimeMs: number
-  size: number
+  stamp: string
   version: string
 }
 
@@ -29,21 +28,46 @@ function cliVersionCacheKey(program: string, prefixArgs: readonly string[]): str
   return prefixArgs.length === 0 ? program : `${program}\0${prefixArgs.join('\0')}`
 }
 
-async function statExecutableStamp(
-  program: string
-): Promise<{ mtimeMs: number; size: number } | null> {
-  if (!isAbsolute(program)) {
-    return null
-  }
+async function statFileIdentity(filePath: string): Promise<string | null> {
   try {
-    const info = await stat(program)
+    const info = await stat(filePath)
     if (!info.isFile()) {
       return null
     }
-    return { mtimeMs: info.mtimeMs, size: info.size }
+    const resolvedPath = await realpath(filePath).catch(() => filePath)
+    return `${resolvedPath}:${info.ino}:${info.mtimeMs}:${info.size}`
   } catch {
     return null
   }
+}
+
+async function statExecutableStamp(
+  program: string,
+  prefixArgs: readonly string[],
+  cwd?: string
+): Promise<string | null> {
+  if (!isAbsolute(program)) {
+    return null
+  }
+  const programIdentity = await statFileIdentity(program)
+  if (!programIdentity) {
+    return null
+  }
+  const parts = [programIdentity]
+  for (const arg of prefixArgs) {
+    if (!arg || arg.startsWith('-')) {
+      continue
+    }
+    const candidate = isAbsolute(arg) ? arg : cwd ? resolve(cwd, arg) : null
+    if (!candidate) {
+      continue
+    }
+    const argIdentity = await statFileIdentity(candidate)
+    if (argIdentity) {
+      parts.push(argIdentity)
+    }
+  }
+  return parts.join('\0')
 }
 
 function warnRefused(program: string, why: string, output = ''): void {
@@ -97,10 +121,10 @@ export async function readAgentCliVersion(
   assertStructuredAgentResolutionCurrent(operation)
   const useCache = parseVersion === parseCliVersion
   const cacheKey = useCache ? cliVersionCacheKey(launch.program, prefixArgs) : null
-  const stamp = useCache ? await statExecutableStamp(launch.program) : null
+  const stamp = useCache ? await statExecutableStamp(launch.program, prefixArgs, launch.cwd) : null
   if (cacheKey && stamp) {
     const cached = cliVersionCache.get(cacheKey)
-    if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) {
+    if (cached && cached.stamp === stamp) {
       return { version: cached.version }
     }
   }
@@ -152,7 +176,7 @@ export async function readAgentCliVersion(
         cliVersionCache.delete(oldestKey)
       }
     }
-    cliVersionCache.set(cacheKey, { mtimeMs: stamp.mtimeMs, size: stamp.size, version })
+    cliVersionCache.set(cacheKey, { stamp, version })
   }
   return { version }
 }

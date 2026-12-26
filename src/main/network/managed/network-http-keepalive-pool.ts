@@ -16,6 +16,25 @@ type PooledAgentEntry = {
   pendingDials: (() => Promise<Socket>)[]
 }
 
+export function resolveManagedHttpPoolTarget(input: {
+  channelKey: string
+  ephemeral?: boolean
+  route: string | null | undefined
+  proxyScope?: string
+  host: string
+  port: string | number
+  allowConnectionReuse: boolean
+}): { allowKeepAlive: boolean; poolKey: string } {
+  const allowKeepAlive =
+    input.allowConnectionReuse &&
+    !input.ephemeral &&
+    (input.route === 'direct' || input.route === 'proxy')
+  const poolKey = allowKeepAlive
+    ? `${input.channelKey}\0${input.route}\0${input.proxyScope ?? ''}\0${input.host}:${input.port}`
+    : ''
+  return { allowKeepAlive, poolKey }
+}
+
 export async function openManagedHttpRequest(input: {
   pool?: ManagedHttpKeepAlivePool
   allowKeepAlive: boolean
@@ -84,7 +103,26 @@ export async function openSingleUseManagedRequest(input: {
 }
 
 export class ManagedHttpKeepAlivePool {
+  private readonly maxPoolKeys: number
   private readonly entries = new Map<string, PooledAgentEntry>()
+
+  constructor(options?: { maxPoolKeys?: number }) {
+    this.maxPoolKeys = Math.max(1, options?.maxPoolKeys ?? MAX_POOL_KEYS)
+  }
+
+  private selectEvictionKey(): string | undefined {
+    let fallbackIdle: string | undefined
+    for (const [key, entry] of this.entries) {
+      const hasActiveSockets = Object.keys(entry.agent.sockets).length > 0
+      if (!hasActiveSockets && entry.pendingDials.length === 0) {
+        return key
+      }
+      if (!hasActiveSockets && fallbackIdle === undefined) {
+        fallbackIdle = key
+      }
+    }
+    return fallbackIdle ?? this.entries.keys().next().value
+  }
 
   acquireAgent(poolKey: string, dial: () => Promise<Socket>): HttpAgent {
     let entry = this.entries.get(poolKey)
@@ -93,12 +131,15 @@ export class ManagedHttpKeepAlivePool {
       this.entries.delete(poolKey)
       this.entries.set(poolKey, entry)
     } else {
-      if (this.entries.size >= MAX_POOL_KEYS) {
-        const oldestKey = this.entries.keys().next().value
-        if (oldestKey !== undefined) {
-          const evicted = this.entries.get(oldestKey)
-          this.entries.delete(oldestKey)
-          evicted?.agent.destroy()
+      if (this.entries.size >= this.maxPoolKeys) {
+        const evictKey = this.selectEvictionKey()
+        if (evictKey !== undefined) {
+          const evicted = this.entries.get(evictKey)
+          this.entries.delete(evictKey)
+          if (evicted) {
+            evicted.pendingDials.length = 0
+            evicted.agent.destroy()
+          }
         }
       }
       const pendingDials: (() => Promise<Socket>)[] = []

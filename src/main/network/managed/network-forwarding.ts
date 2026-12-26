@@ -10,14 +10,23 @@ import {
 } from './network-transport'
 import {
   openManagedHttpRequest,
+  resolveManagedHttpPoolTarget,
   type ManagedHttpKeepAlivePool
 } from './network-http-keepalive-pool'
+
+export type ResolvedManagedConnectionRoute = {
+  route: 'direct' | 'proxy'
+  proxy?: string
+  proxyEndpoint?: string
+  pinnedProxy?: string
+}
 
 export type ManagedConnection = {
   entry: TrackedNetworkEntry
   client: Duplex
   upstream?: Duplex
   abort: AbortController
+  resolvedRoute?: ResolvedManagedConnectionRoute
   /** Epoch ms when the remote endpoint returned its first byte or HTTP response headers. */
   firstResponseAt?: number
   countBytes?: () => void
@@ -33,6 +42,7 @@ export type NetworkForwarding = {
     protocol: string,
     client: Duplex
   ) => ManagedConnection
+  resolveRoute?: (connection: ManagedConnection) => Promise<ResolvedManagedConnectionRoute>
   connect: (connection: ManagedConnection) => Promise<Duplex>
   finish: (connection: ManagedConnection, error?: unknown) => void
   onTraffic?: (connection: ManagedConnection) => void
@@ -142,6 +152,8 @@ export async function forwardManagedHttp(
   response: ServerResponse
 ) {
   let active: ManagedConnection | undefined
+  const failResponse = () =>
+    response.headersSent ? response.destroy() : void response.writeHead(502).end()
   try {
     const target = new URL(request.url ?? '')
     if (target.protocol !== 'http:' || target.username || target.password) {
@@ -172,11 +184,22 @@ export async function forwardManagedHttp(
     headers.host = targetAuthority(entry.host, Number(entry.port))
     request.socket.setNoDelay(true)
 
+    const resolvedRoute = owner.resolveRoute ? await owner.resolveRoute(connection) : undefined
+    const { allowKeepAlive, poolKey } = resolveManagedHttpPoolTarget({
+      channelKey: channel.key,
+      ephemeral: channel.ephemeral,
+      route: resolvedRoute?.route ?? entry.route,
+      proxyScope: resolvedRoute?.proxy ?? entry.proxyEndpoint,
+      host: entry.host,
+      port: entry.port,
+      allowConnectionReuse: !connectionTokens.includes('close')
+    })
+
     let responseEnded = false
     const { outgoing, finish } = await openManagedHttpRequest({
-      pool: owner.httpKeepAlivePool,
-      allowKeepAlive: !connectionTokens.includes('close'),
-      poolKey: `${channel.key}\0${entry.route}\0${entry.host}:${entry.port}`,
+      pool: allowKeepAlive ? owner.httpKeepAlivePool : undefined,
+      allowKeepAlive,
+      poolKey,
       method: request.method,
       host: entry.host,
       port: Number(entry.port),
@@ -192,8 +215,7 @@ export async function forwardManagedHttp(
         }
       },
       onFinish: (error) => owner.finish(connection, error),
-      onWireError: () =>
-        response.headersSent ? response.destroy() : void response.writeHead(502).end(),
+      onWireError: failResponse,
       isResponseEnded: () => responseEnded
     })
     request.on('error', (error) => finish(error))
@@ -228,11 +250,7 @@ export async function forwardManagedHttp(
     })
     outgoing.on('error', (error) => {
       finish(error)
-      if (!response.headersSent) {
-        response.writeHead(502).end()
-      } else {
-        response.destroy()
-      }
+      failResponse()
     })
     response.once('finish', () => finish())
     response.once('close', () => finish())
@@ -243,11 +261,7 @@ export async function forwardManagedHttp(
       owner.finish(active, error)
       active.upstream?.destroy()
     }
-    if (!response.headersSent) {
-      response.writeHead(502).end()
-    } else {
-      response.destroy()
-    }
+    failResponse()
   }
 }
 
