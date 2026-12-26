@@ -118,7 +118,7 @@ export async function runShieldHealthProbe(
   const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
   const [dns, ipv6, vmRuntime] = await Promise.all([
-    checkSystemDns(),
+    checkSystemDns({ forceRefresh }),
     Promise.resolve(checkGlobalIpv6()),
     probeShieldVmRuntime()
   ])

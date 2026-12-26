@@ -3,6 +3,7 @@ import {
   type ManagedNetworkSettings,
   type ManagedNetworkStatus
 } from '../../../shared/network/managed-network'
+import { invalidateSystemDnsCache } from './claude-leak-health'
 import type { ManagedConnection } from './network-forwarding'
 import { ownsManagedEndpoint } from './network-listeners'
 import { hostMatches, loopbackHost, validateNetworkSettings } from './network-policy'
@@ -36,6 +37,7 @@ export async function saveManagedNetworkSettings(input: {
   // Apply runtime routing immediately so fail-closed protection starts without waiting for restart;
   // protectionActive still tracks Chromium's startup-immutable DNS/QUIC switches.
   input.applyActiveSettings(settings)
+  invalidateSystemDnsCache()
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
     const blocked = hostMatches(host, settings.blockedHosts)

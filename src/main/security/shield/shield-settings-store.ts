@@ -14,6 +14,7 @@ import {
   type ShieldSettings,
   type ShieldSnapshot
 } from '../../../shared/security/shield-types'
+import { invalidateSystemDnsCache } from '../../network/managed/claude-leak-health'
 import { resolveShieldAccountProfileDir } from './shield-account-isolation'
 import { runShieldHealthProbe, testShieldProxyNode } from './shield-health-probe'
 import {
@@ -154,6 +155,7 @@ export class ShieldSettingsStore {
     }
     const validated = migrateLegacyIsolationDefault(shieldSettingsSchema.parse(merged))
     await this.persist(validated)
+    invalidateSystemDnsCache()
     return this.getSnapshot()
   }
 
@@ -170,6 +172,7 @@ export class ShieldSettingsStore {
       ? current.nodes.map((n) => (n.id === nextNode.id ? nextNode : n))
       : [...current.nodes, nextNode]
     await this.persist({ ...current, nodes })
+    invalidateSystemDnsCache()
     return this.getSnapshot()
   }
 
@@ -178,6 +181,7 @@ export class ShieldSettingsStore {
     const nodes = current.nodes.filter((n) => n.id !== nodeId)
     const bindings = current.bindings.filter((b) => b.nodeId !== nodeId)
     await this.persist({ ...current, nodes, bindings })
+    invalidateSystemDnsCache()
     return this.getSnapshot()
   }
 

@@ -30,8 +30,10 @@ async function readCcSwitchDbStamp(dbPath?: string): Promise<string | null> {
 /** In-memory cache invalidated whenever the SQLite DB, WAL, or SHM mtime/size changes. */
 export class CcSwitchRouteStampCache {
   private readonly entries = new Map<string, { stamp: string; value: unknown }>()
+  private epoch = 0
 
   clear(): void {
+    this.epoch += 1
     this.entries.clear()
   }
 
@@ -40,15 +42,16 @@ export class CcSwitchRouteStampCache {
     dbPath: string | undefined,
     loader: () => Promise<T>
   ): Promise<T> {
+    const epochAtStart = this.epoch
     const stamp = await readCcSwitchDbStamp(dbPath)
-    if (stamp !== null) {
+    if (stamp !== null && this.epoch === epochAtStart) {
       const hit = this.entries.get(cacheKey)
       if (hit && hit.stamp === stamp) {
         return structuredClone(hit.value) as T
       }
     }
     const result = await loader()
-    if (stamp !== null) {
+    if (stamp !== null && this.epoch === epochAtStart) {
       if (this.entries.size >= MAX_CACHE_ENTRIES && !this.entries.has(cacheKey)) {
         const oldest = this.entries.keys().next().value
         if (oldest !== undefined) {

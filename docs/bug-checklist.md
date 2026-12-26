@@ -2061,7 +2061,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **回归测试**：`src/main/cc-switch/cc-switch-dsh-provider.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.test.ts`。
 - **重构注意事项**：DSH 与 CC Switch 协议解析必须覆盖官方配置常见协议全称与别名，且主进程返回给渲染进程展示的 `unavailableReason` 须经过 `localizeUnavailableReason` 统一本地化，避免直接暴露硬编码英文。
 
-### BUG-103：发送消息至首字回复（TTFT）全链路存在多余缓冲、冗余选项 RPC 与重复 SQLite/DNS 探测
+### BUG-106：发送消息至首字回复（TTFT）全链路存在多余缓冲、冗余选项 RPC 与重复 SQLite/DNS 探测
 
 - **状态**：已修复
 - **分类**：性能剖析 / 流式首字推送 / ACP 选项去重 / CC Switch 缓存 / 代理桥 SSE 零缓冲

@@ -228,3 +228,109 @@ it('flushes the first token of a new assistant message immediately while coalesc
   coalescer.dispose()
   vi.useRealTimers()
 })
+
+it('clears seen item revisions on snapshot/reset and removedItemIds so reused lower revisions are not dropped', () => {
+  vi.useFakeTimers()
+  const events: AgentSessionSubscribeEvent[] = []
+  const coalescer = createStructuredAgentSessionEventCoalescer((event) => events.push(event), {
+    ms: 48
+  })
+  const reply = (sequence: number, itemId: string, revision: number, text: string) => ({
+    ...batch(sequence),
+    batch: {
+      ...batch(sequence).batch,
+      items: [
+        {
+          itemId,
+          revision,
+          sequence,
+          observedAt: sequence,
+          body: {
+            kind: 'message' as const,
+            role: 'assistant' as const,
+            blocks: [{ type: 'text' as const, text }]
+          }
+        }
+      ]
+    }
+  })
+
+  // Record item-1 at revision 5.
+  coalescer.push(reply(1, 'item-1', 5, 'before reset'))
+  expect(events).toHaveLength(1)
+
+  const emptyPage = (epoch: string) => ({
+    sessionId: 'session-1',
+    epoch,
+    direction: 'tail' as const,
+    items: [],
+    removedItemIds: [],
+    submissions: [],
+    window: {
+      oldest: null,
+      newest: null,
+      nextCursor: { epoch, sequence: 0 }
+    },
+    hasOlder: false,
+    hasNewer: false
+  })
+
+  // Reset event clears seenItemRevisions.
+  coalescer.push({
+    type: 'reset',
+    sessionId: 'session-1',
+    reset: 'epoch_changed',
+    fence: 2,
+    page: emptyPage('epoch-2')
+  })
+  expect(events).toHaveLength(2)
+
+  // Reused item-1 with lower revision 1 after reset must not be dropped.
+  coalescer.push(reply(2, 'item-1', 1, 'after reset'))
+  expect(events).toHaveLength(3)
+  expect(events[2]).toMatchObject({
+    batch: {
+      items: [{ itemId: 'item-1', revision: 1, body: { blocks: [{ text: 'after reset' }] } }]
+    }
+  })
+
+  // Record item-2 at revision 4, then remove it via removedItemIds.
+  coalescer.push(reply(3, 'item-2', 4, 'before remove'))
+  expect(events).toHaveLength(4)
+  coalescer.push({
+    ...batch(4),
+    batch: {
+      ...batch(4).batch,
+      removedItemIds: ['item-2']
+    }
+  })
+  expect(events).toHaveLength(5)
+
+  // Re-emitted item-2 with lower revision 1 after removal must not be dropped.
+  coalescer.push(reply(5, 'item-2', 1, 'after remove'))
+  expect(events).toHaveLength(6)
+  expect(events[5]).toMatchObject({
+    batch: {
+      items: [{ itemId: 'item-2', revision: 1, body: { blocks: [{ text: 'after remove' }] } }]
+    }
+  })
+
+  // Snapshot event also clears seenItemRevisions.
+  coalescer.push({
+    type: 'snapshot',
+    sessionId: 'session-1',
+    fence: 3,
+    page: emptyPage('epoch-3')
+  })
+  expect(events).toHaveLength(7)
+  coalescer.push(reply(6, 'item-2', 0, 'after snapshot'))
+  expect(events).toHaveLength(8)
+  expect(events[7]).toMatchObject({
+    batch: {
+      items: [{ itemId: 'item-2', revision: 0, body: { blocks: [{ text: 'after snapshot' }] } }]
+    }
+  })
+
+  coalescer.dispose()
+  vi.useRealTimers()
+})

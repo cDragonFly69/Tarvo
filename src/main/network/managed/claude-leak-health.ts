@@ -67,13 +67,17 @@ async function checkTunStatus(): Promise<ClaudeLeakHealthCheckItem> {
 const SYSTEM_DNS_CACHE_MS = 15_000
 let systemDnsCache: { at: number; value: ClaudeLeakHealthCheckItem } | null = null
 let systemDnsInFlight: Promise<ClaudeLeakHealthCheckItem> | null = null
+let systemDnsEpoch = 0
 
 export function invalidateSystemDnsCache(): void {
+  systemDnsEpoch += 1
   systemDnsCache = null
   systemDnsInFlight = null
 }
 
-export async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
+export async function checkSystemDns(options?: {
+  forceRefresh?: boolean
+}): Promise<ClaudeLeakHealthCheckItem> {
   if (process.platform !== 'darwin') {
     return {
       id: 'dns',
@@ -82,13 +86,15 @@ export async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
       detail: 'Tavro 托管 Claude 流量不经本机 DNS；非 macOS 系统 DNS 需手动核对。'
     }
   }
+  const forceRefresh = options?.forceRefresh === true
   const now = Date.now()
-  if (systemDnsCache && now - systemDnsCache.at < SYSTEM_DNS_CACHE_MS) {
+  if (!forceRefresh && systemDnsCache && now - systemDnsCache.at < SYSTEM_DNS_CACHE_MS) {
     return { ...systemDnsCache.value }
   }
-  if (systemDnsInFlight) {
+  if (!forceRefresh && systemDnsInFlight) {
     return { ...(await systemDnsInFlight) }
   }
+  const epochAtStart = systemDnsEpoch
   const pending = (async (): Promise<ClaudeLeakHealthCheckItem> => {
     try {
       const stdout = await readNetworkConfiguration('/usr/sbin/scutil', ['--dns'])
@@ -97,37 +103,42 @@ export async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
         .map((match) => match[1]!)
         .slice(0, 6)
       const hasFakeIpDns = servers.some((s) => s.startsWith('198.18.') || s === '127.0.0.1')
-      if (hasFakeIpDns) {
-        return {
-          id: 'dns',
-          status: 'ok',
-          summary: '系统 DNS 已进入代理接管',
-          detail: `当前解析器：${servers.join(', ')}`
-        }
+      const result: ClaudeLeakHealthCheckItem = hasFakeIpDns
+        ? {
+            id: 'dns',
+            status: 'ok',
+            summary: '系统 DNS 已进入代理接管',
+            detail: `当前解析器：${servers.join(', ')}`
+          }
+        : (() => {
+            const localOrIsp = servers.filter(
+              (s) =>
+                !s.startsWith('198.18.') &&
+                (privateLanHost(s.split('%')[0]!) || isIP(s.split('%')[0]!) > 0)
+            )
+            return {
+              id: 'dns',
+              status: 'warn',
+              summary: '系统 DNS 仍指向路由器或运营商',
+              detail:
+                localOrIsp.length > 0
+                  ? `当前解析器：${localOrIsp.join(', ')}。Tavro 托管的 Claude 流量走远端解析，但外部进程查询系统 DNS 仍可能泄漏，建议开启代理客户端 TUN 与 DNS 劫持。`
+                  : '未检测到本地接管 DNS。'
+            }
+          })()
+      if (systemDnsEpoch === epochAtStart) {
+        systemDnsCache = { at: Date.now(), value: result }
       }
-      const localOrIsp = servers.filter(
-        (s) =>
-          !s.startsWith('198.18.') &&
-          (privateLanHost(s.split('%')[0]!) || isIP(s.split('%')[0]!) > 0)
-      )
-      return {
-        id: 'dns',
-        status: 'warn',
-        summary: '系统 DNS 仍指向路由器或运营商',
-        detail:
-          localOrIsp.length > 0
-            ? `当前解析器：${localOrIsp.join(', ')}。Tavro 托管的 Claude 流量走远端解析，但外部进程查询系统 DNS 仍可能泄漏，建议开启代理客户端 TUN 与 DNS 劫持。`
-            : '未检测到本地接管 DNS。'
-      }
+      return result
     } catch {
       return { id: 'dns', status: 'warn', summary: '无法读取系统 DNS 配置' }
     }
   })()
-  systemDnsInFlight = pending
+  if (!forceRefresh) {
+    systemDnsInFlight = pending
+  }
   try {
-    const result = await pending
-    systemDnsCache = { at: Date.now(), value: result }
-    return { ...result }
+    return { ...(await pending) }
   } finally {
     if (systemDnsInFlight === pending) {
       systemDnsInFlight = null

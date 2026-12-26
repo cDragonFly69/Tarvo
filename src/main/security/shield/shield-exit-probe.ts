@@ -159,7 +159,10 @@ export async function probeShieldExit(
   options: ProbeOptions = {}
 ) {
   try {
-    const [exit, dns] = await Promise.all([readExit(proxy, options), checkSystemDns()])
+    const [exit, dns] = await Promise.all([
+      readExit(proxy, options),
+      checkSystemDns({ forceRefresh: options.forceRefresh })
+    ])
     return { ...checkExitDrift(previous, exit), dns, ipv6: checkGlobalIpv6() }
   } catch {
     throw new TavroShieldBlockedError(

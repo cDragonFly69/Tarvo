@@ -5,6 +5,7 @@ import { notifyProxySessionReadinessChanged } from './proxy-session-readiness-li
 import { defaultProxySession, type ProxySession } from './electron-default-proxy-session'
 import { resolveProxyPolicyWithoutSession, type ProxyApplyResult } from './proxy-policy-resolution'
 import { isManagedNetworkProtectionActive } from './managed/network-desktop'
+import { invalidateSystemDnsCache } from './managed/claude-leak-health'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import {
   applySessionProxyResult,
@@ -177,6 +178,7 @@ export function applyElectronProxySettings(
     probeUrl?: string
   } = {}
 ): Promise<ProxyApplyResult> {
+  invalidateSystemDnsCache()
   const proxySession = options.proxySession ?? defaultProxySession()
   if (!proxySession) {
     return Promise.resolve(resolveProxyPolicyWithoutSession(settings, options.env ?? process.env))

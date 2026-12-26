@@ -159,8 +159,15 @@ export function createStructuredAgentSessionEventCoalescer(
   let awaitingTail: ReturnType<typeof setTimeout> | null = null
   const seenItemRevisions = new Map<string, number>()
   const recordEmittedItems = (event: AgentSessionSubscribeEvent): void => {
+    if (event.type === 'snapshot' || event.type === 'reset') {
+      seenItemRevisions.clear()
+      return
+    }
     if (event.type !== 'batch') {
       return
+    }
+    for (const removedItemId of event.batch.removedItemIds) {
+      seenItemRevisions.delete(removedItemId)
     }
     for (const item of event.batch.items) {
       const existing = seenItemRevisions.get(item.itemId)
