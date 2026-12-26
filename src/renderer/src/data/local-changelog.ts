@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.243-deepseek-provider-send-fix',
+    date: '2026-12-26',
+    version: '1.4.243',
+    title: '近期更新',
+    summary:
+      '修复切换 DeepSeek 第三方服务商后发送消息立即报错、无法对话的问题，现在选好服务商和模型就能直接正常聊天。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
+            text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.242-model-and-provider-picker-fixes',
     date: '2026-12-26',
     version: '1.4.242',
@@ -240,41 +260,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
-    date: '2026-12-25',
-    version: '1.4.234',
-    title: '近期更新',
-    summary:
-      '修复 Antigravity 等原生对话点开「上下文」详情全部显示 0 的问题，隐藏普通文件夹与智能体管家工作区里会报错的「分支」按钮，并精调左侧边栏长会话标题的柔和渐隐效果。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复对话底栏「上下文」详情全部显示 0 的问题',
-            text: '在 Antigravity 等原生对话中点击底栏「上下文」查看占用明细时，现在会准确展示当前会话记录的各项占比、累计用量与实时缓存命中率，不再全部显示为 0。'
-          },
-          {
-            lead: '普通文件夹与智能体管家工作区不再显示会报错的「分支」按钮',
-            text: '在非 Git 文件夹和智能体管家工作区里，底栏会自动隐藏不适用的「分支」按钮；即使误触也不会弹出英文报错，而是给出清晰友好的提示。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '精调左侧边栏长会话标题的柔和渐隐效果',
-            text: '进一步打磨左侧边栏长会话标题右侧的羽化过渡：平时保持通透自然的渐隐收尾，鼠标移上去露出快捷操作按钮时，羽化范围随之柔和加宽，观感与 Codex 保持一致。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.242'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.243'

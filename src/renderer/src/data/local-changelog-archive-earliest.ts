@@ -3,6 +3,29 @@ import { LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-bottom-left-restart-and-shield-probe',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复防泄漏盾牌误判本机代理离线',
+            text: '多源出口检测容错升级，正常运行的本机代理端口现可稳定识别在线并亮绿进入「防护中」，尚未检测时不再误亮红灯；未安装虚拟环境软件时直接提供一键下载引导。'
+          },
+          {
+            lead: '新版本重启提醒移至左下角',
+            text: '从顶栏移回左侧边栏左下角悬浮轻卡（紧贴头像与额度微环上方），不打扰主聊天与顶栏空间。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-foolproof-autoconfig',
     date: '2026-12-22',
     version: '1.4.217',
@@ -237,43 +260,6 @@ export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBa
           {
             lead: '应用更新后顶部一键重启提示',
             text: '当本地应用文件完成覆盖更新时，顶部会自动显示温和提示并支持「立即重启」，避免旧窗口继续读取旧文件出现报错。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-wave22',
-    date: '2026-12-21',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '更清爽的正文排版与文件链接',
-            text: '聊天里的文件引用改成无框彩色小图标和深青色可点击文件名，和普通代码片段一眼就能区分；正文行距、顶部滚动渐隐、悬浮磨砂“滚动到底部”按钮和大圆角输入框也更舒服，侧边栏换成柔和的冷灰紫色。'
-          },
-          {
-            lead: '左下角额度三层交互',
-            text: '鼠标轻停在左下角的小额度标记上，就能查看当前账号的 5 小时和每周额度及重置时间；可以一键固定速览，也可以顺手展开完整的切换账号面板。'
-          },
-          {
-            lead: '本地防泄漏保护',
-            text: '增加系统级文件和网络隔离保护，可绑定多个节点账号、拦截异常网络出口，并在断网时自动停止受保护的操作，减少本地敏感凭据外泄的风险。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '合并重复的思考过程',
-            text: '展开工作步骤时，连续结束的思考过程会合并成一行，并显示段数和第一句摘要；点击后仍可按顺序展开查看，不再刷屏。'
           }
         ]
       }

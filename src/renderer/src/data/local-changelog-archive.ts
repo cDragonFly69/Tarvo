@@ -3,6 +3,40 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
+    date: '2026-12-25',
+    version: '1.4.234',
+    title: '近期更新',
+    summary:
+      '修复 Antigravity 等原生对话点开「上下文」详情全部显示 0 的问题，隐藏普通文件夹与智能体管家工作区里会报错的「分支」按钮，并精调左侧边栏长会话标题的柔和渐隐效果。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复对话底栏「上下文」详情全部显示 0 的问题',
+            text: '在 Antigravity 等原生对话中点击底栏「上下文」查看占用明细时，现在会准确展示当前会话记录的各项占比、累计用量与实时缓存命中率，不再全部显示为 0。'
+          },
+          {
+            lead: '普通文件夹与智能体管家工作区不再显示会报错的「分支」按钮',
+            text: '在非 Git 文件夹和智能体管家工作区里，底栏会自动隐藏不适用的「分支」按钮；即使误触也不会弹出英文报错，而是给出清晰友好的提示。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '精调左侧边栏长会话标题的柔和渐隐效果',
+            text: '进一步打磨左侧边栏长会话标题右侧的羽化过渡：平时保持通透自然的渐隐收尾，鼠标移上去露出快捷操作按钮时，羽化范围随之柔和加宽，观感与 Codex 保持一致。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.233-network-hide-idle-agents',
     date: '2026-12-25',
     version: '1.4.233',
@@ -243,34 +277,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '设置里不再重复列出 Grok 提供商',
             text: '「AI 提供商账户」里同一个 Grok 不再出现两次，每个提供商只保留一行。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.224-grok-accounts-network-and-commands',
-    date: '2026-12-24',
-    version: '1.4.224',
-    title: '近期更新',
-    summary:
-      '本次更新支持 Grok 多账号一键登录和模型选择，右侧网络面板会自动藏起还没联网的智能体，Antigravity 聊天里的执行指令也默认收起，更省空间。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: 'Grok 可以一键登录多个账号并切换模型',
-            text: '设置里可以添加、重命名、切换和移除多个 Grok 账号，登录一次就能来回使用。聊天时也可以直接挑选要用的 Grok 模型。'
-          },
-          {
-            lead: '右侧网络面板自动隐藏还没联网的智能体',
-            text: '还没有产生流量、请求或连接的智能体不再占着列表，只有真正连过网的才会显示。如果一个都还没连上，会看到一句说明。'
-          },
-          {
-            lead: 'Antigravity 聊天里的执行指令默认收起',
-            text: 'Antigravity 对话中执行过的指令默认只显示摘要和状态，点开才看完整内容。手动展开或收起后会记住，后面的更新不会把它重新撑开。'
           }
         ]
       }

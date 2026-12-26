@@ -3,6 +3,34 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.224-grok-accounts-network-and-commands',
+    date: '2026-12-24',
+    version: '1.4.224',
+    title: '近期更新',
+    summary:
+      '本次更新支持 Grok 多账号一键登录和模型选择，右侧网络面板会自动藏起还没联网的智能体，Antigravity 聊天里的执行指令也默认收起，更省空间。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: 'Grok 可以一键登录多个账号并切换模型',
+            text: '设置里可以添加、重命名、切换和移除多个 Grok 账号，登录一次就能来回使用。聊天时也可以直接挑选要用的 Grok 模型。'
+          },
+          {
+            lead: '右侧网络面板自动隐藏还没联网的智能体',
+            text: '还没有产生流量、请求或连接的智能体不再占着列表，只有真正连过网的才会显示。如果一个都还没连上，会看到一句说明。'
+          },
+          {
+            lead: 'Antigravity 聊天里的执行指令默认收起',
+            text: 'Antigravity 对话中执行过的指令默认只显示摘要和状态，点开才看完整内容。手动展开或收起后会记住，后面的更新不会把它重新撑开。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.223-network-connection-detail',
     date: '2026-12-24',
     version: '1.4.223',
@@ -253,29 +281,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '修复局域网模型服务连接报 502 错误',
             text: '局域网内自建模型服务现可自动绕开系统代理直接连接，并支持加载本机自定义信任证书，解决部分局域网提供商无法对话的问题。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-bottom-left-restart-and-shield-probe',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复防泄漏盾牌误判本机代理离线',
-            text: '多源出口检测容错升级，正常运行的本机代理端口现可稳定识别在线并亮绿进入「防护中」，尚未检测时不再误亮红灯；未安装虚拟环境软件时直接提供一键下载引导。'
-          },
-          {
-            lead: '新版本重启提醒移至左下角',
-            text: '从顶栏移回左侧边栏左下角悬浮轻卡（紧贴头像与额度微环上方），不打扰主聊天与顶栏空间。'
           }
         ]
       }
