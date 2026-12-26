@@ -3,6 +3,44 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.225-grok-chat-and-sidebar-fix',
+    date: '2026-12-24',
+    version: '1.4.225',
+    title: '近期更新',
+    summary:
+      '本次更新把 Grok 聊天换成更简洁的交互：思考时能看到动态进度和实时用时，工具过程也不再套外框。同时修好了顶栏右上角右侧边栏按钮点不动、输入框里的提供商显示，以及设置页里重复出现的提供商。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: 'Grok 聊天换成更简洁的交互',
+            text: '思考过程会以九宫格一样的动态进度显示，并实时计时。执行过的工具按没有外框的一行行展开，跟着看更直接。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '顶栏右上角的右侧边栏按钮可以点了',
+            text: '右上角用来打开或收起右侧边栏的按钮不再被挡住，点一下就会切换。'
+          },
+          {
+            lead: '输入框正确显示当前提供商，长模型名会省略',
+            text: '输入框里能看到正在使用的提供商。模型名字太长时会自动省略，不再把这一行撑乱。'
+          },
+          {
+            lead: '设置里不再重复列出 Grok 提供商',
+            text: '「AI 提供商账户」里同一个 Grok 不再出现两次，每个提供商只保留一行。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.224-grok-accounts-network-and-commands',
     date: '2026-12-24',
     version: '1.4.224',
@@ -239,48 +277,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '聊天翻译新增「本机免费」与「使用 API」双模式',
             text: '现在可以在电脑本地一键安装阿里通义开源翻译模型并自动启用，免填密钥、离线也能用，同时默认支持 10 分钟空闲自动休眠释放内存；原有的自定义 API 密钥方案完整保留，两种模式独立保存、随时一键切换。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-model-selector-and-effort-slider',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复模型列表中部分模型无法点选的问题',
-            text: '当前服务商下的可选模型不再在运行或排队时被误锁置灰，可正常选择和切换，同时仍安全拦截运行中跨服务商切换。'
-          },
-          {
-            lead: '修复思考等级滑动条拖动时不实时显示档位的问题',
-            text: '左右拖动滑块时上方档位文字会即时跟随变化，松手后平滑生效。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-rust-gateway-lan-tls',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复局域网模型服务连接报 502 错误',
-            text: '局域网内自建模型服务现可自动绕开系统代理直接连接，并支持加载本机自定义信任证书，解决部分局域网提供商无法对话的问题。'
           }
         ]
       }

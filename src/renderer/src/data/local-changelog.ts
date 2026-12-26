@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.245-faster-reply-and-live-thinking',
+    date: '2026-12-27',
+    version: '1.4.245',
+    title: '近期更新',
+    summary:
+      '进一步缩短发消息后看到 AI 开始回应的等待时间：打字时提前做好对话准备、思考过程实时展示最新进展，并让连续对话复用连接的同时严格隔离不同账号与代理线路。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '打字时提前准备对话，发消息响应更快',
+            text: '在输入框开始打字时，后台会自动做好对话准备并记住本地工具版本，发出消息后能更快看到 AI 回应；本地工具升级后也会自动重新识别，不会沿用旧结果。'
+          },
+          {
+            lead: '思考过程实时预览，不再对着空白干等',
+            text: 'AI 正在思考整理思路时，页面上会实时滚动显示最新的思考进展，不用等整段回复出来才看到动静。'
+          },
+          {
+            lead: '连续请求复用连接，多账号与切换代理更安全',
+            text: '开启托管网络通道时，连续对话可复用已建好的连接以减少重复等待；不同账号和不同代理线路之间完全隔离，更换代理设置后会立刻清理旧连接并准确更新右侧网络记录。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.244-faster-first-reply',
     date: '2026-12-26',
     version: '1.4.244',
@@ -254,41 +282,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.235-network-panel-muyu-refresh',
-    date: '2026-12-25',
-    version: '1.4.235',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板全面焕新升级：精简顶部结构，提供代理状态与 4 格信号柱、「响应 / 下载 / IP 保持不变」实时指标条及「网站看到的」完整出口卡片，列表补齐示波器折线波形并按主域名智能归并。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与升级',
-        entries: [
-          {
-            lead: '右侧「网络」面板全新出口状态与实时指标区',
-            text: '去掉多余二级标题，顶部直接展示当前代理状态与 4 格信号柱，紧接「响应 / 下载 / IP 保持不变」三列实时指标条与「网站看到的」完整出口卡片——支持机房/住宅类型标签、大号出口 IP 一键复制与眼睛按钮隐私脱敏、国家城市与可展开的网络详情及运营商信息。'
-          },
-          {
-            lead: '连接列表补齐列头、示波器波形与主域名智能归并',
-            text: '列表新增「服务 / 实时 / 响应」清晰列头与示波器风格实时折线波形，自动把同一主域名下的多个子域名智能合并展示，并仅呈现真正产生过流量的服务与域名，视图更干净直观。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '响应延迟与 IP 稳定时长更真实、重启不丢失',
-            text: '响应时间改为测量真实端到端首包延迟，不再偏小失真；出口 IP 保持不变的累计时长现可跨重启持久保存，展开的域名详情行在实时刷新时也不会意外折叠。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.243'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.245'

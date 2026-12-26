@@ -3,6 +3,40 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.235-network-panel-muyu-refresh',
+    date: '2026-12-25',
+    version: '1.4.235',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板全面焕新升级：精简顶部结构，提供代理状态与 4 格信号柱、「响应 / 下载 / IP 保持不变」实时指标条及「网站看到的」完整出口卡片，列表补齐示波器折线波形并按主域名智能归并。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '右侧「网络」面板全新出口状态与实时指标区',
+            text: '去掉多余二级标题，顶部直接展示当前代理状态与 4 格信号柱，紧接「响应 / 下载 / IP 保持不变」三列实时指标条与「网站看到的」完整出口卡片——支持机房/住宅类型标签、大号出口 IP 一键复制与眼睛按钮隐私脱敏、国家城市与可展开的网络详情及运营商信息。'
+          },
+          {
+            lead: '连接列表补齐列头、示波器波形与主域名智能归并',
+            text: '列表新增「服务 / 实时 / 响应」清晰列头与示波器风格实时折线波形，自动把同一主域名下的多个子域名智能合并展示，并仅呈现真正产生过流量的服务与域名，视图更干净直观。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '响应延迟与 IP 稳定时长更真实、重启不丢失',
+            text: '响应时间改为测量真实端到端首包延迟，不再偏小失真；出口 IP 保持不变的累计时长现可跨重启持久保存，展开的域名详情行在实时刷新时也不会意外折叠。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
     date: '2026-12-25',
     version: '1.4.234',
@@ -239,44 +273,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '切回本机或关闭隔离后自动生效并提醒',
             text: '从「完全隔离」切回「透明观测」或关闭防护时，已有对话会自动切回本机运行并弹出提示，无需重启应用或重开对话。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.225-grok-chat-and-sidebar-fix',
-    date: '2026-12-24',
-    version: '1.4.225',
-    title: '近期更新',
-    summary:
-      '本次更新把 Grok 聊天换成更简洁的交互：思考时能看到动态进度和实时用时，工具过程也不再套外框。同时修好了顶栏右上角右侧边栏按钮点不动、输入框里的提供商显示，以及设置页里重复出现的提供商。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: 'Grok 聊天换成更简洁的交互',
-            text: '思考过程会以九宫格一样的动态进度显示，并实时计时。执行过的工具按没有外框的一行行展开，跟着看更直接。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '顶栏右上角的右侧边栏按钮可以点了',
-            text: '右上角用来打开或收起右侧边栏的按钮不再被挡住，点一下就会切换。'
-          },
-          {
-            lead: '输入框正确显示当前提供商，长模型名会省略',
-            text: '输入框里能看到正在使用的提供商。模型名字太长时会自动省略，不再把这一行撑乱。'
-          },
-          {
-            lead: '设置里不再重复列出 Grok 提供商',
-            text: '「AI 提供商账户」里同一个 Grok 不再出现两次，每个提供商只保留一行。'
           }
         ]
       }
