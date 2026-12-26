@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.233-network-hide-idle-agents',
+    date: '2026-12-25',
+    version: '1.4.233',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '右侧「网络」面板隐藏尚未联网的空行',
+            text: '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示，列表更清爽易读。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
     date: '2026-12-25',
     version: '1.4.232',
@@ -251,33 +271,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: 'Antigravity 聊天里的执行指令默认收起',
             text: 'Antigravity 对话中执行过的指令默认只显示摘要和状态，点开才看完整内容。手动展开或收起后会记住，后面的更新不会把它重新撑开。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.223-network-connection-detail',
-    date: '2026-12-24',
-    version: '1.4.223',
-    title: '近期更新',
-    summary: '本次更新让右侧网络面板可以点开最新连接看完整详情，地区也改成一眼能懂的中文名称。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '点击最新连接即可展开完整详情',
-            text: '在右侧「网络」面板里，点一下「最新连接」中的任意一行，就能在原地看到完整域名、归属、是走代理还是直连、出口地区、请求次数、流量和最近连接时间。再点一次收起，点另一行会切到那一条。'
-          },
-          {
-            lead: '完整域名可以一键复制',
-            text: '展开后域名不再被截断，旁边有「复制域名」按钮。复制成功后，按钮会短暂显示「已复制」。'
-          },
-          {
-            lead: '地区显示改成直观的中文名称',
-            text: '连接行末尾不再显示两位字母代码，而改成「西班牙」这类中文地区名。认不出来的地区会显示「未知地区」。'
           }
         ]
       }

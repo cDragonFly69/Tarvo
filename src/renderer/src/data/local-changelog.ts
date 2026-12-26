@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.242-model-and-provider-picker-fixes',
+    date: '2026-12-26',
+    version: '1.4.242',
+    title: '近期更新',
+    summary:
+      '修复切换模型和选择服务商时容易弹回原选项、已有对话里切换不生效以及列表顶部第一项被遮挡裁切的问题，让选模型与切渠道一次点准、立刻生效。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换服务商后自动弹回原选项的问题',
+            text: '在模型菜单里把 DeepSeek 切换到不同的第三方服务商或切回「客户端当前配置」时，现在会稳稳停留在你选中的渠道上，不会再切完又自己跳回去。'
+          },
+          {
+            lead: '修复已有对话中切换服务商不生效的问题',
+            text: '在已经聊起来的对话里更换 DeepSeek 服务商或切回默认配置后，下一条消息就会立刻按新选的服务商发送，不再继续沿用旧渠道。'
+          },
+          {
+            lead: '修复模型与服务商列表顶部第一项被裁切的问题',
+            text: '展开「选择提供商」和模型列表时，最顶部的第一项现在完整清晰可见，不再被上方边缘挡住一半；左侧品牌栏也会随当前选中的模型同步高亮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.241-deepseek-relay-call-and-label-fixes',
     date: '2026-12-26',
     version: '1.4.241',
@@ -246,27 +274,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.233-network-hide-idle-agents',
-    date: '2026-12-25',
-    version: '1.4.233',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '右侧「网络」面板隐藏尚未联网的空行',
-            text: '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示，列表更清爽易读。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.241'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.242'
