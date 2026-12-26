@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import {
+  continueModelSourceSelection,
   launchBrowsedModel,
   switchCompatibleModelSource,
   useModelSourceSelection
@@ -215,6 +216,44 @@ describe('model-source-selection account auth handling', () => {
     })
     expect(switched).toBeUndefined()
     expect(select).not.toHaveBeenCalled()
+  })
+
+  it('drops custom or active CC Switch dsh models when returning to client configuration', async () => {
+    const select = vi.fn(async () => {})
+    const setBrowse = vi.fn()
+    const control = {
+      app: 'dsh' as const,
+      currentClientApp: 'dsh' as const,
+      providers: [nbapiProvider()],
+      selection: {
+        canChange: true,
+        route: { app: 'dsh' as const, providerId: 'nb', model: 'manual-custom/deepseek-x' }
+      },
+      select
+    } as unknown as NativeChatCcSwitchControl
+    const { result } = renderHook(() =>
+      useModelSourceSelection(true, control, 'manual-custom/deepseek-x', setBrowse)
+    )
+    await act(async () => {
+      expect(
+        await result.current.selectCompatible({ app: 'dsh', brand: 'deepseek' }, vi.fn(), [])
+      ).toBe(true)
+    })
+    expect(select).toHaveBeenLastCalledWith(null, undefined)
+
+    select.mockClear()
+    const continued = await continueModelSourceSelection({
+      target: { app: 'dsh', brand: 'deepseek' },
+      currentClient: 'dsh',
+      canChange: true,
+      currentModel: 'manual-custom/deepseek-x',
+      select,
+      setBrowse,
+      selectAntigravityAccount: vi.fn(async () => {}),
+      route: { model: 'manual-custom/deepseek-x' }
+    })
+    expect(continued).toBe(true)
+    expect(select).toHaveBeenCalledWith(null, undefined)
   })
 
   it('keeps Antigravity account providers on the native account route despite stale API metadata', async () => {

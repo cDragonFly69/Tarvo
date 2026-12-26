@@ -82,10 +82,11 @@ export function useModelSourceSelection(
         }
         const started = revision.current
         const ownsCurrentModel = Boolean(
-          currentModel &&
-          control.providers.some((entry) =>
-            entry.models.some((model) => sameDshModelId(model.id, currentModel))
-          )
+          control.selection?.route ||
+          (currentModel &&
+            control.providers.some((entry) =>
+              entry.models.some((model) => sameDshModelId(model.id, currentModel))
+            ))
         )
         const nativeModel = ownsCurrentModel ? undefined : currentModel
         return control.select(null, nativeModel).then(() => {
@@ -203,7 +204,7 @@ export async function continueModelSourceSelection(input: {
   if (target.app === 'dsh' || target.app === 'grok') {
     if (currentClient === target.app) {
       if (!target.providerId && target.app === 'dsh' && input.canChange) {
-        await input.select(null, input.currentModel)
+        await input.select(null, input.route ? undefined : input.currentModel)
       }
       input.setBrowse(null)
       return true
