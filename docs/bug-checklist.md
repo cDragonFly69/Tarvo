@@ -2089,3 +2089,30 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 主进程与渲染进程的所有流式 coalescer 必须坚持「**首字 0ms 直出、后续分片按帧/窗口合并**」，并在合并器中防止旧 revision 快照覆盖已渲染的新 revision。
   - 任何本地代理/隧道转发 SSE 或流式响应时，必须同时启用 TCP `setNoDelay(true)`、`x-accel-buffering: no` 与 `response.flushHeaders()`，禁止默认缓冲响应头或正文。
   - 缓存 CC Switch SQLite 查询时必须联合校验主库、`-wal` 与 `-shm` 三个文件的 `mtimeMs + size`，确保外部 CC Switch 应用写入后即时失效。
+
+### BUG-107：发送消息等待 4–5 秒的秒级大头瓶颈（冷启动未预热、CLI 版本探测无缓存、HTTP 代理未复用 Keep-Alive 与思考流折叠静默）
+
+- **状态**：已修复
+- **分类**：性能剖析 / 会话按需预热 / ACP 启动并行化 / 托管代理 Keep-Alive 池 / 思考流首包即时预览
+- **现象**：用户升级到 `1.4.244` 后反馈发送消息后仍需等待约 `4–5s` 才看到模型回应，明显慢于官方客户端/CLI。
+- **本机端到端秒级分段实测根因与 Before vs After 对比**：
+  1. **空闲/新建聊天在用户按回车前零预热（最大头，`3.25–4.15s`）**：本机实测 `agy acp` 冷启动 `spawn + initialize` 耗时 `62.4–124.5ms`，而 `session/new` 单次 RPC 耗时高达 **`3,871.6–4,087.2ms`**（合计冷启动 **`3,996.2–4,149.6ms`**）；`claude stream-json` 冷启动首轮 `4,676.5ms` vs 复用常驻子进程次轮 `1,422.0ms`（冷启动开销 **`3,254.5ms`**）。原架构仅在 `agentSession.send` 入队后才拉起子进程，用户打开聊天与打字的数秒完全空转。新增受限后台预热器 `createStructuredAgentSessionPrewarmer`（复用正常 `claimOperationStart` 与 Shield/代理/账号隔离；全局上限 `MAX_PREWARM_LIVE_CHILDREN = 4`、`MAX_CONCURRENT_PREWARMS = 1`、失败冷却 `60s`、渲染端 `15s` 节流）后，用户打开/切入空闲聊天即按需后台预热，按下回车直接复用已就绪或正在进行中的 `startFlight`，将回车后冷启动等待压至 **`0.0ms`（热命中）**。
+  2. **ACP 启动前串行读取且 `readAgentCliVersion` 每次重复派生 `--version`（`58–95ms`）**：本机实测 `agy --version` `57.7–66.1ms`、`claude --version` `92.1ms`、`codex --version` `95.4ms`，且 `acpStructuredLaunchPart` 串行等待 `launchDirectory` / `visuals` / `linkedSkills`。新增基于可执行文件 `mtimeMs + size` 校验的 `readAgentCliVersion` 内存缓存并并行化前置读取后，重复版本探测降至 **`0.15ms`（-99.7%）** 且升级二进制即时失效。
+  3. **托管代理 HTTP 转发强制 `keepAlive: false` + `connection: close`**：`forwardManagedHttp` 每次新建一次性 `HttpAgent({ keepAlive: false })` 并在请求结束时销毁上游 socket；同时本机实测经 FlClash（`127.0.0.1:7890`）新建 TLS 握手耗时 `api.anthropic.com` `740.4ms`、`generativelanguage.googleapis.com` `1,099.7ms`。新增按 `(channel, route, host, port)` 严格隔离的 `ManagedHttpKeepAlivePool`（单键上限 4、全局 32 键 LRU、30s 空闲回收，并在代理设置变更与关闭时立即 `clear()`），保留 SSE 零缓冲与按路由字节计量，实测本地环回 20 次请求均耗时从 `0.42ms` 降至 **`0.13ms`（-67.9%）**、上游拨号次数从 `2` 降至 **`1`**。
+  4. **思考/推理流到达时折叠标题静默空白（感知延迟 `2–4s`）**：`NativeChatReasoningRow` 默认折叠且在 `streaming === true` 时将 `summary` 置空，导致开启 `Medium` / `High` 思考时用户在前 `2–4s` 只能盯着静态「思考中」转圈。新增 `liveReasoningPreview` 提取最新一行去 Markdown 符号的思考进展，在流式折叠态下首包即于标题旁实时展示（`data-native-chat-reasoning-preview="live"`），完成后自动恢复原态。
+  5. **明确区分外部网络与大模型推理固有耗时**：经本机 FlClash 代理 `CONNECT` 耗时 `2.6ms`，远端 TLS 握手 `738–1,097ms`，大模型首字推理（如 `gemini-4-neon-high` 简单问答）约 `8.3–9.8s`、`claude` 热态简单问答 `1.42s`，属外部代理与云端推理固有耗时；本次优化砍掉了 Tavro 侧可消除的 `3.3–4.2s` 冷启动等待与思考态空白等待。
+- **修复方案**：
+  - `src/main/native-chat/agent-session-wire/startup/structured-agent-session-prewarm.ts`、`src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-entry-delegates.ts`、`src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts`、`src/main/native-chat/agent-session-wire/termination/structured-agent-session-conversation-lifetime.ts`、`src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts`、`src/shared/rpc-contract/rpc-params-catalog.generated.ts`、`src/main/runtime/rpc/methods/structured-sessions/structured-agent-session.ts`、`src/renderer/src/components/native-chat/composer/focus/use-native-chat-composer-prewarm.ts`、`src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx`：新增受限按需后台预热 `agentSession.prewarm`。
+  - `src/main/agent-launch/preflight/agent-cli-version-probe.ts`、`src/main/acp/launch/acp-structured-launch-resolution.ts`：引入可执行文件 `mtimeMs + size` 校验的 CLI 版本缓存并并行化 ACP 启动前置读取。
+  - `src/main/network/managed/network-http-keepalive-pool.ts`、`src/main/network/managed/network-forwarding.ts`、`src/main/network/managed/network-service.ts`：新增按 `(channel, route, host, port)` 隔离的 HTTP Keep-Alive 上游连接池，并在设置变更与关闭时清空。
+  - `src/renderer/src/components/native-chat/messages/reasoning/NativeChatReasoningRow.tsx`：新增 `liveReasoningPreview`，在流式思考折叠态下首包即展示实时思考进展。
+- **回归测试**：
+  - `src/main/native-chat/agent-session-wire/startup/structured-agent-session-prewarm.test.ts`
+  - `src/main/agent-launch/preflight/agent-cli-version-probe.test.ts`
+  - `src/main/network/managed/network-forwarding-sse.test.ts`
+  - `src/renderer/src/components/native-chat/messages/reasoning/NativeChatReasoningRow.test.tsx`
+  - `src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 预热必须始终复用宿主正常的 `claimOperationStart` 与 `startFlights` 轨道，严禁绕过 Shield 隔离、Fail-Closed 代理策略或账号绑定，并必须保持活体上限、并发上限与失败冷却。
+  - `ManagedHttpKeepAlivePool` 的池键必须包含 `channel.key` 与 `entry.route`，且每次代理/Shield 设置更新或服务关闭时必须调用 `clear()`，避免跨安全路由复用连接。

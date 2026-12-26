@@ -101,9 +101,11 @@ export function acpStructuredLaunchPart(
       dataDirectory: deps.dataDirectory
     })
     noteManagedServerUse(spec.agent, spec.managedRuntime, version)
-    const cwd = await basis.launchDirectory()
-    const visuals = spec.skillRoots || visualsByInstructions(spec) ? await basis.visuals() : null
-    const linked = await basis.linkedSkills()
+    const [cwd, visuals, linked] = await Promise.all([
+      basis.launchDirectory(),
+      spec.skillRoots || visualsByInstructions(spec) ? basis.visuals() : Promise.resolve(null),
+      basis.linkedSkills()
+    ])
     // Only a folder with skills: these agents read it once, so a later link reaches them as a list.
     const linkedRoot = linked.projects.length > 0 ? linked.root : null
     const roots = [...(visuals ? [visuals.skill] : []), ...(linkedRoot ? [linkedRoot] : [])]

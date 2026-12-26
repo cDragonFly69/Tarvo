@@ -1,3 +1,5 @@
+import { stat } from 'node:fs/promises'
+import { isAbsolute } from 'node:path'
 import {
   assertStructuredAgentResolutionCurrent,
   type StructuredAgentResolutionOperation
@@ -9,6 +11,40 @@ import {
 import { runProcess } from '@tavro/process-host'
 import { agentCliMinimumVersion } from './agent-cli-minimum-version'
 import type { ProcessSpec } from '@tavro/process-host/process-spec'
+
+type CachedCliVersionEntry = {
+  mtimeMs: number
+  size: number
+  version: string
+}
+
+const MAX_CLI_VERSION_CACHE_ENTRIES = 64
+const cliVersionCache = new Map<string, CachedCliVersionEntry>()
+
+export function clearAgentCliVersionCacheForTests(): void {
+  cliVersionCache.clear()
+}
+
+function cliVersionCacheKey(program: string, prefixArgs: readonly string[]): string {
+  return prefixArgs.length === 0 ? program : `${program}\0${prefixArgs.join('\0')}`
+}
+
+async function statExecutableStamp(
+  program: string
+): Promise<{ mtimeMs: number; size: number } | null> {
+  if (!isAbsolute(program)) {
+    return null
+  }
+  try {
+    const info = await stat(program)
+    if (!info.isFile()) {
+      return null
+    }
+    return { mtimeMs: info.mtimeMs, size: info.size }
+  } catch {
+    return null
+  }
+}
 
 function warnRefused(program: string, why: string, output = ''): void {
   const said = output.trim().replace(/\s+/g, ' ').slice(0, 200)
@@ -59,6 +95,15 @@ export async function readAgentCliVersion(
 ): Promise<{ version: string | null; started?: false }> {
   const { prefixArgs = [], operation, timeoutMs = 5_000, ...launch } = input
   assertStructuredAgentResolutionCurrent(operation)
+  const useCache = parseVersion === parseCliVersion
+  const cacheKey = useCache ? cliVersionCacheKey(launch.program, prefixArgs) : null
+  const stamp = useCache ? await statExecutableStamp(launch.program) : null
+  if (cacheKey && stamp) {
+    const cached = cliVersionCache.get(cacheKey)
+    if (cached && cached.mtimeMs === stamp.mtimeMs && cached.size === stamp.size) {
+      return { version: cached.version }
+    }
+  }
   let result
   try {
     result = await runProcess({
@@ -99,6 +144,15 @@ export async function readAgentCliVersion(
   if (version === null) {
     warnRefused(input.program, 'printed no version', output)
     return { version: null }
+  }
+  if (cacheKey && stamp) {
+    if (cliVersionCache.size >= MAX_CLI_VERSION_CACHE_ENTRIES) {
+      const oldestKey = cliVersionCache.keys().next().value
+      if (oldestKey !== undefined) {
+        cliVersionCache.delete(oldestKey)
+      }
+    }
+    cliVersionCache.set(cacheKey, { mtimeMs: stamp.mtimeMs, size: stamp.size, version })
   }
   return { version }
 }

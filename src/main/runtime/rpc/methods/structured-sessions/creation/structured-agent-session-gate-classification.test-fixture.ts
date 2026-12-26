@@ -96,6 +96,7 @@ export const WORK_METHODS = [
     params: { envelope: envelope(), change: { kind: 'clear' } }
   },
   { method: 'agentSession.handoffStatus', params: { sessionId: SESSION } },
+  { method: 'agentSession.prewarm', params: { sessionId: SESSION } },
   { method: 'agentSession.options', params: { sessionId: SESSION } },
   { method: 'agentSession.modelCatalog', params: { agent: 'codex', sessionId: SESSION } },
   { method: 'agentSession.history', params: { sessionId: SESSION, direction: 'tail' } },

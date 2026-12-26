@@ -205,6 +205,7 @@ export function createStructuredAgentSessionConversationLifetime(
 
   const stopStartingChild = createStructuredAgentSessionStopStartingChild(host)
   return {
+    isDisposed: () => disposed,
     closeForWorkspaceSleep,
     idleSweep,
     stopAgent,

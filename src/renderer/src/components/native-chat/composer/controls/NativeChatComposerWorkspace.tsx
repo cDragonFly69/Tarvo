@@ -27,6 +27,7 @@ import { useComposerInspectorQuery } from '../../usage/use-composer-inspector-qu
 import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
 import { WorkerDockFooterSlot } from '../../tools/tasks/dock/worker-dock-footer-slot'
 import { GitPipelineTrigger } from '../git-pipeline/GitPipelineTrigger'
+import { useNativeChatComposerPrewarm } from '../focus/use-native-chat-composer-prewarm'
 
 // Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
 const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap'
@@ -44,6 +45,7 @@ type NativeChatComposerWorkspaceProps = {
 export function NativeChatComposerWorkspace(
   props: NativeChatComposerWorkspaceProps
 ): React.JSX.Element | null {
+  useNativeChatComposerPrewarm(props.structuredTransport, !props.ring)
   return props.ring ? (
     <NativeChatComposerContextUsageFooter
       contextUsage={props.contextUsage}

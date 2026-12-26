@@ -51,6 +51,7 @@ import {
   CreateParams,
   CreateSupportParams,
   HistoryParams,
+  PrewarmParams,
   RewindParams,
   SendParams,
   SleepWorkspaceParams,
@@ -111,6 +112,13 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     permission: 'workspace',
     params: SendParams,
     handler: sendStructuredAgentSessionForClient
+  }),
+  defineMethod({
+    name: 'agentSession.prewarm',
+    permission: 'workspace',
+    params: PrewarmParams,
+    handler: async (params, ctx) =>
+      (await requireInstalledHost(ctx, params.sessionId)).prewarm(params.sessionId)
   }),
   STRUCTURED_AGENT_SESSION_CANCEL_METHOD,
   ...STRUCTURED_AGENT_SESSION_QUEUED_METHODS,
