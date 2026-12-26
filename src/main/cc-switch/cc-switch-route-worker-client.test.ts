@@ -160,6 +160,26 @@ test('binds CC Switch routes on a real reader worker without exposing credential
     })
     expect(await client.provider(dshRoute, dbPath)).toEqual(dshResolved)
     expect(await readFile(dbPath)).toEqual(original)
+
+    // Repeat reads hit the in-memory stamp cache without sending another worker request.
+    const responsesBeforeCached = responses.length
+    expect(await client.bind(route, dbPath)).toEqual(binding)
+    expect(await client.bound(binding, dbPath)).toEqual(resolved)
+    expect(responses).toHaveLength(responsesBeforeCached)
+
+    // Mutating the SQLite database invalidates the cache stamp and fetches fresh rows.
+    const updatedDb = new SyncDatabase(dbPath)
+    try {
+      updatedDb
+        .prepare('UPDATE providers SET name = ? WHERE id = ? AND app_type = ?')
+        .run('Updated fixture provider', 'fixture', 'codex')
+    } finally {
+      updatedDb.close()
+    }
+    const refreshedSelection = await client.selection(route, dbPath)
+    expect(refreshedSelection.name).toBe('Updated fixture provider')
+    expect(responses.length).toBeGreaterThan(responsesBeforeCached)
+
     await client.dispose()
     expect(workers.every((worker) => worker.threadId === -1)).toBe(true)
   } finally {

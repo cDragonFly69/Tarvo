@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CcSwitchRouteStampCache, resolvedCcSwitchDbPath } from './cc-switch-route-stamp-cache'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type {
   CcSwitchApp,
@@ -30,7 +31,7 @@ import {
 import type { ResolvedCcSwitchCliProvider, ResolvedCcSwitchProvider } from './cc-switch-provider'
 
 const READ_TIMEOUT_MS = 10_000
-const IDLE_TEARDOWN_MS = 30_000
+const IDLE_TEARDOWN_MS = 120_000
 const MAX_QUEUED_READS = 8
 const MAX_CONSECUTIVE_DEATHS = 2
 const catalogSourceSchema = lazyZodSchema(() =>
@@ -62,6 +63,7 @@ export class CcSwitchRouteWorkerClient {
     CcSwitchReaderRequest,
     ForeignSqliteReaderResponse
   >
+  private readonly cache = new CcSwitchRouteStampCache()
 
   constructor(workerFactory: WorkerThreadFactory = createWorker) {
     this.queue = new WorkerThreadRequestQueue({
@@ -83,27 +85,43 @@ export class CcSwitchRouteWorkerClient {
     })
   }
 
+  invalidateCache(): void {
+    this.cache.clear()
+  }
+
+  private cachedRead<T>(
+    cacheKey: string,
+    dbPath: string | undefined,
+    loader: () => Promise<T>
+  ): Promise<T> {
+    return this.cache.read(cacheKey, dbPath, loader)
+  }
+
   async bind(route: CcSwitchRoute, dbPath?: string): Promise<CcSwitchRouteBinding> {
-    const response = await this.queue.dispatch(
-      (id) => ({ id, kind: 'ccSwitchRouteBinding', route: { ...route }, dbPath }),
-      READ_TIMEOUT_MS
-    )
-    if (!response.ok) {
-      throw new Error(response.error)
-    }
-    const binding = response.value
-    if (
-      !isCcSwitchRouteBinding(binding, route.app) ||
-      binding.route.providerId !== route.providerId ||
-      binding.route.model !== route.model ||
-      binding.route.effort !== route.effort
-    ) {
-      throw new Error('CC Switch route reader returned an invalid binding.')
-    }
-    return binding
+    const key = JSON.stringify(['bind', resolvedCcSwitchDbPath(dbPath), route])
+    return this.cachedRead(key, dbPath, async () => {
+      const response = await this.queue.dispatch(
+        (id) => ({ id, kind: 'ccSwitchRouteBinding', route: { ...route }, dbPath }),
+        READ_TIMEOUT_MS
+      )
+      if (!response.ok) {
+        throw new Error(response.error)
+      }
+      const binding = response.value
+      if (
+        !isCcSwitchRouteBinding(binding, route.app) ||
+        binding.route.providerId !== route.providerId ||
+        binding.route.model !== route.model ||
+        binding.route.effort !== route.effort
+      ) {
+        throw new Error('CC Switch route reader returned an invalid binding.')
+      }
+      return binding
+    })
   }
 
   async dispose(): Promise<void> {
+    this.cache.clear()
     this.queue.dispose()
     await this.queue.retired()
   }
@@ -121,88 +139,112 @@ export class CcSwitchRouteWorkerClient {
     scope: 'shared' | 'client' = 'shared',
     dbPath?: string
   ): Promise<CcSwitchProvider[]> {
-    return ccSwitchProvidersSchema.parse(
-      await this.read((id) => ({ id, kind: 'ccSwitchProviders', app, scope, dbPath }))
+    const key = JSON.stringify(['providers', resolvedCcSwitchDbPath(dbPath), app, scope])
+    return this.cachedRead(key, dbPath, async () =>
+      ccSwitchProvidersSchema.parse(
+        await this.read((id) => ({ id, kind: 'ccSwitchProviders', app, scope, dbPath }))
+      )
     )
   }
 
   async provider(route: CcSwitchRoute, dbPath?: string): Promise<ResolvedCcSwitchProvider> {
-    const value = ccSwitchResolvedProviderSchema.parse(
-      await this.read((id) => ({ id, kind: 'ccSwitchProvider', route, dbPath }))
-    )
-    if (
-      value.authentication !== 'api' ||
-      value.app !== route.app ||
-      value.providerId !== route.providerId ||
-      value.model !== route.model
-    ) {
-      throw new Error('CC Switch reader returned a different provider.')
-    }
-    return value
+    const key = JSON.stringify(['provider', resolvedCcSwitchDbPath(dbPath), route])
+    return this.cachedRead(key, dbPath, async () => {
+      const value = ccSwitchResolvedProviderSchema.parse(
+        await this.read((id) => ({ id, kind: 'ccSwitchProvider', route, dbPath }))
+      )
+      if (
+        value.authentication !== 'api' ||
+        value.app !== route.app ||
+        value.providerId !== route.providerId ||
+        value.model !== route.model
+      ) {
+        throw new Error('CC Switch reader returned a different provider.')
+      }
+      return value
+    })
   }
 
   async selection(
     route: CcSwitchRoute,
     dbPath?: string
   ): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
-    const value = ccSwitchSelectionSchema.parse(
-      await this.read((id) => ({ id, kind: 'ccSwitchSelection', route, dbPath }))
-    )
-    if (
-      value.binding.route.app !== route.app ||
-      value.binding.route.providerId !== route.providerId ||
-      value.binding.route.model !== route.model ||
-      value.binding.route.effort !== route.effort
-    ) {
-      throw new Error('CC Switch reader returned a different route.')
-    }
-    return value
+    const key = JSON.stringify(['selection', resolvedCcSwitchDbPath(dbPath), route])
+    return this.cachedRead(key, dbPath, async () => {
+      const value = ccSwitchSelectionSchema.parse(
+        await this.read((id) => ({ id, kind: 'ccSwitchSelection', route, dbPath }))
+      )
+      if (
+        value.binding.route.app !== route.app ||
+        value.binding.route.providerId !== route.providerId ||
+        value.binding.route.model !== route.model ||
+        value.binding.route.effort !== route.effort
+      ) {
+        throw new Error('CC Switch reader returned a different route.')
+      }
+      return value
+    })
   }
 
   async bound(
     binding: CcSwitchRouteBinding,
     dbPath?: string
   ): Promise<ResolvedCcSwitchCliProvider> {
-    const value = ccSwitchResolvedProviderSchema.parse(
-      await this.read((id) => ({ id, kind: 'ccSwitchBoundRoute', binding, dbPath }))
-    )
-    if (
-      value.app !== binding.route.app ||
-      value.providerId !== binding.route.providerId ||
-      value.model !== binding.route.model ||
-      value.endpointIdentity !== binding.endpointIdentity ||
-      (value.authentication === 'official') !== (binding.source === 'official')
-    ) {
-      throw new Error('CC Switch reader returned a different bound route.')
-    }
-    return value
+    const key = JSON.stringify(['bound', resolvedCcSwitchDbPath(dbPath), binding])
+    return this.cachedRead(key, dbPath, async () => {
+      const value = ccSwitchResolvedProviderSchema.parse(
+        await this.read((id) => ({ id, kind: 'ccSwitchBoundRoute', binding, dbPath }))
+      )
+      if (
+        value.app !== binding.route.app ||
+        value.providerId !== binding.route.providerId ||
+        value.model !== binding.route.model ||
+        value.endpointIdentity !== binding.endpointIdentity ||
+        (value.authentication === 'official') !== (binding.source === 'official')
+      ) {
+        throw new Error('CC Switch reader returned a different bound route.')
+      }
+      return value
+    })
   }
 
   async modelCatalogSource(
     source: Pick<CcSwitchModelCatalogRequest, 'app' | 'providerId'>,
     dbPath?: string
   ): Promise<CcSwitchModelCatalogSource> {
-    const response = await this.queue.dispatch(
-      (id) => ({
-        id,
-        kind: 'ccSwitchModelCatalogSource',
-        source: { app: source.app, providerId: source.providerId },
-        dbPath
-      }),
-      READ_TIMEOUT_MS
-    )
-    if (!response.ok) {
-      throw new Error(response.error)
-    }
-    const result = catalogSourceSchema.safeParse(response.value)
-    if (!result.success || result.data.app !== source.app) {
-      throw new Error('CC Switch reader returned an invalid model catalog source.')
-    }
-    return result.data
+    const key = JSON.stringify([
+      'modelCatalogSource',
+      resolvedCcSwitchDbPath(dbPath),
+      source.app,
+      source.providerId
+    ])
+    return this.cachedRead(key, dbPath, async () => {
+      const response = await this.queue.dispatch(
+        (id) => ({
+          id,
+          kind: 'ccSwitchModelCatalogSource',
+          source: { app: source.app, providerId: source.providerId },
+          dbPath
+        }),
+        READ_TIMEOUT_MS
+      )
+      if (!response.ok) {
+        throw new Error(response.error)
+      }
+      const result = catalogSourceSchema.safeParse(response.value)
+      if (!result.success || result.data.app !== source.app) {
+        throw new Error('CC Switch reader returned an invalid model catalog source.')
+      }
+      return result.data
+    })
   }
 }
 
 let sharedClient: CcSwitchRouteWorkerClient | undefined
+
+export function invalidateCcSwitchRouteCache(): void {
+  sharedClient?.invalidateCache()
+}
 
 export function listCcSwitchProvidersOffMain(
   app: CcSwitchApp,

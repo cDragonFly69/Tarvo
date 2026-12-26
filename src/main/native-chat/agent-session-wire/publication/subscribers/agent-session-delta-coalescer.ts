@@ -25,6 +25,8 @@ export type AgentSessionDeltaCoalescerDeps = {
   emit: (key: string, text: string, snapshot: AgentSessionDeltaSnapshot) => unknown
   /** False skips an accepted snapshot; emit reports actual sink refusal. */
   shouldEmit?: (key: string, textLength: number) => boolean
+  /** Flush a stream's first non-empty delta immediately instead of waiting for windowMs. */
+  flushFirstDelta?: boolean
   windowMs?: number
   maxRetainedBytes?: number
   maxTotalRetainedBytes?: number
@@ -64,6 +66,7 @@ export function createAgentSessionDeltaCoalescer(
   deps: AgentSessionDeltaCoalescerDeps
 ): AgentSessionDeltaCoalescer {
   const windowMs = deps.windowMs ?? AGENT_SESSION_DELTA_COALESCE_MS
+  const flushFirstDelta = deps.flushFirstDelta ?? true
   const schedule = deps.schedule ?? defaultSchedule
   const maxRetainedBytes = deps.maxRetainedBytes ?? AGENT_SESSION_STREAMED_TEXT_MAX_BYTES
   const maxTotalRetainedBytes =
@@ -78,6 +81,8 @@ export function createAgentSessionDeltaCoalescer(
       observedBytes: number
       truncated: boolean
       dirty: boolean
+      /** True after the stream's first snapshot has been emitted; subsequent deltas coalesce. */
+      emittedOnce: boolean
       /** Appends since the text was last copied flat. */
       links: number
       /** How many leading chunks are copies of their own, not raw deltas that may pin a larger string. */
@@ -110,6 +115,7 @@ export function createAgentSessionDeltaCoalescer(
       return false
     }
     stream.dirty = false
+    stream.emittedOnce = true
     return true
   }
 
@@ -200,7 +206,8 @@ export function createAgentSessionDeltaCoalescer(
           textLength: 0,
           observedBytes: 0,
           truncated: false,
-          dirty: false
+          dirty: false,
+          emittedOnce: false
         }
         if (!deps.isProtected?.(key)) {
           evictable.add(key)
@@ -231,6 +238,12 @@ export function createAgentSessionDeltaCoalescer(
         stream.dirty = true
       }
       streams.set(key, stream)
+      if (flushFirstDelta && !stream.emittedOnce && stream.dirty) {
+        if (!flushKey(key)) {
+          scheduleFlush()
+        }
+        return true
+      }
       // Share one timer across streams to bound wakeups per window.
       scheduleFlush()
       return true

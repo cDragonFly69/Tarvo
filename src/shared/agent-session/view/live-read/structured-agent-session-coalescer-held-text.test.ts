@@ -184,3 +184,47 @@ it('keeps a saved revision when a live snapshot read before the save arrives aft
   })
   vi.useRealTimers()
 })
+
+it('flushes the first token of a new assistant message immediately while coalescing subsequent chunks', () => {
+  vi.useFakeTimers()
+  const events: AgentSessionSubscribeEvent[] = []
+  const coalescer = createStructuredAgentSessionEventCoalescer((event) => events.push(event), {
+    ms: 48
+  })
+  const reply = (sequence: number, revision: number, text: string) => ({
+    ...batch(sequence),
+    batch: {
+      ...batch(sequence).batch,
+      items: [
+        {
+          itemId: 'reply-first-token',
+          revision,
+          sequence: 1,
+          observedAt: 1,
+          body: {
+            kind: 'message' as const,
+            role: 'assistant' as const,
+            blocks: [{ type: 'text' as const, text }]
+          }
+        }
+      ]
+    }
+  })
+  // First token renders synchronously with 0ms delay.
+  coalescer.push(reply(1, 1, 'Hi'))
+  expect(events).toHaveLength(1)
+  expect(events[0]).toMatchObject({
+    batch: { items: [{ body: { blocks: [{ text: 'Hi' }] } }] }
+  })
+  // Subsequent deltas for the same item coalesce on the 48ms window.
+  coalescer.push(reply(2, 2, 'Hi there'))
+  coalescer.push(reply(3, 3, 'Hi there!'))
+  expect(events).toHaveLength(1)
+  vi.advanceTimersByTime(48)
+  expect(events).toHaveLength(2)
+  expect(events[1]).toMatchObject({
+    batch: { items: [{ body: { blocks: [{ text: 'Hi there!' }] } }] }
+  })
+  coalescer.dispose()
+  vi.useRealTimers()
+})

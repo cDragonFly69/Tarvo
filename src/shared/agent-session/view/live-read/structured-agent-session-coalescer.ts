@@ -6,6 +6,7 @@ import {
 } from '../structured-agent-session-live-turn'
 
 export const STRUCTURED_AGENT_SESSION_CLIENT_COALESCE_MS = 48
+const MAX_SEEN_ITEM_IDS = 512
 
 function bypassCoalescing(event: AgentSessionSubscribeEvent): boolean {
   return (
@@ -156,6 +157,62 @@ export function createStructuredAgentSessionEventCoalescer(
   let pending: HeldBatches | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let awaitingTail: ReturnType<typeof setTimeout> | null = null
+  const seenItemRevisions = new Map<string, number>()
+  const recordEmittedItems = (event: AgentSessionSubscribeEvent): void => {
+    if (event.type !== 'batch') {
+      return
+    }
+    for (const item of event.batch.items) {
+      const existing = seenItemRevisions.get(item.itemId)
+      if (existing === undefined && seenItemRevisions.size >= MAX_SEEN_ITEM_IDS) {
+        const oldest = seenItemRevisions.keys().next().value
+        if (oldest !== undefined) {
+          seenItemRevisions.delete(oldest)
+        }
+      }
+      if (existing === undefined || existing < item.revision) {
+        seenItemRevisions.set(item.itemId, item.revision)
+      }
+    }
+  }
+  const hasUnseenStreamingItem = (event: Batch): boolean =>
+    event.batch.items.some(
+      (item) =>
+        item.body.kind === 'message' &&
+        (item.body.role === 'assistant' || item.body.role === 'reasoning') &&
+        !seenItemRevisions.has(item.itemId)
+    )
+  const dropStaleStreamedItems = (event: Batch): Batch | null => {
+    if (event.batch.items.length === 0) {
+      return event
+    }
+    const fresh = event.batch.items.filter(
+      (item) => (seenItemRevisions.get(item.itemId) ?? -Infinity) <= item.revision
+    )
+    if (fresh.length === event.batch.items.length) {
+      return event
+    }
+    const hasOtherChanges =
+      fresh.length > 0 ||
+      event.batch.submissions.length > 0 ||
+      event.batch.removedItemIds.length > 0 ||
+      event.commandsChanged === true ||
+      event.commands !== undefined ||
+      event.backgroundTasks !== undefined ||
+      event.activity !== undefined ||
+      event.promptSuggestion !== undefined ||
+      event.latestTurn !== undefined ||
+      event.actionablePromptIds !== undefined ||
+      event.working !== undefined ||
+      event.hasNewer === true
+    if (!hasOtherChanges) {
+      return null
+    }
+    return {
+      ...event,
+      batch: { ...event.batch, items: fresh }
+    }
+  }
   const flush = (): void => {
     if (timer) {
       clearTimeout(timer)
@@ -168,6 +225,7 @@ export function createStructuredAgentSessionEventCoalescer(
     if (pending) {
       const event = heldEvent(pending)
       pending = null
+      recordEmittedItems(event)
       emit(event)
     }
   }
@@ -192,20 +250,30 @@ export function createStructuredAgentSessionEventCoalescer(
           visibility?.heldDrawn?.()
         }
         flush()
+        recordEmittedItems(event)
         emit(event)
         return
       }
       if (event.type !== 'batch') {
         return
       }
+      const next = dropStaleStreamedItems(event)
+      if (!next) {
+        return
+      }
       if (pending) {
-        addToHeld(pending, event)
+        addToHeld(pending, next)
       } else {
-        pending = holdBatch(event)
+        pending = holdBatch(next)
       }
       // The host's newest text for a viewer that just showed: drawn at once, with what was held.
       if (awaitingTail) {
         drawHeld()
+        return
+      }
+      // Render the first token of a new assistant/reasoning item immediately without coalescing delay.
+      if (!visibility?.hidden() && hasUnseenStreamingItem(next)) {
+        flush()
         return
       }
       timer ??= setTimeout(() => (visibility?.hidden() ? (timer = null) : flush()), delayMs)
@@ -222,6 +290,7 @@ export function createStructuredAgentSessionEventCoalescer(
       timer = null
       awaitingTail = null
       pending = null
+      seenItemRevisions.clear()
     }
   }
 }

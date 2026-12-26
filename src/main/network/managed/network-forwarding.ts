@@ -8,7 +8,12 @@ import { Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
 import type { CaptureChannel } from './capture-channels'
 import type { TrackedNetworkEntry } from './network-monitor'
-import { targetAuthority } from './network-transport'
+import {
+  enableLowLatencySocket,
+  MANAGED_HOP_HEADERS,
+  targetAuthority,
+  withUnbufferedSseHeaders
+} from './network-transport'
 
 export type ManagedConnection = {
   entry: TrackedNetworkEntry
@@ -34,18 +39,6 @@ export type NetworkForwarding = {
   finish: (connection: ManagedConnection, error?: unknown) => void
   onTraffic?: (connection: ManagedConnection) => void
 }
-
-const HOP_HEADERS = new Set([
-  'connection',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'proxy-connection',
-  'te',
-  'trailer',
-  'transfer-encoding',
-  'upgrade'
-])
 
 function abortSocketConnection(
   owner: NetworkForwarding,
@@ -73,6 +66,8 @@ function wireBidirectionalStream(
   notifyDownload: boolean
 ): void {
   const { client, entry } = connection
+  enableLowLatencySocket(client)
+  enableLowLatencySocket(upstream)
   const finish = (error?: unknown) => {
     owner.finish(connection, error)
     client.destroy()
@@ -168,7 +163,7 @@ export async function forwardManagedHttp(
       upstream = await owner.connect(connection),
       entry = connection.entry
     const remove = new Set([
-      ...HOP_HEADERS,
+      ...MANAGED_HOP_HEADERS,
       ...(request.headers.connection ?? '')
         .toLowerCase()
         .split(',')
@@ -185,6 +180,8 @@ export async function forwardManagedHttp(
     const wire = upstream,
       sentAtStart = wire.bytesWritten,
       receivedAtStart = wire.bytesRead
+    wire.setNoDelay(true)
+    request.socket.setNoDelay(true)
     connection.countBytes = () => {
       entry.bytesSent = wire.bytesWritten - sentAtStart
       entry.bytesReceived = wire.bytesRead - receivedAtStart
@@ -220,10 +217,14 @@ export async function forwardManagedHttp(
       connection.firstResponseAt ??= Date.now()
       connection.countBytes?.()
       owner.onTraffic?.(connection)
-      const reply = Object.fromEntries(
-        Object.entries(answer.headers).filter(([name]) => !HOP_HEADERS.has(name))
+      const reply = withUnbufferedSseHeaders(
+        answer.headers,
+        Object.fromEntries(
+          Object.entries(answer.headers).filter(([name]) => !MANAGED_HOP_HEADERS.has(name))
+        )
       )
       response.writeHead(answer.statusCode ?? 502, reply)
+      response.flushHeaders()
       if (owner.onDownload) {
         answer.on('data', owner.onDownload)
       }

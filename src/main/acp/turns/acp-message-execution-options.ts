@@ -53,6 +53,7 @@ export async function applyAcpMessageOptions(
       (key === 'interactionMode'
         ? !session.options.needsInteractionMode(value)
         : session.options.appliedInput.get(key) === value ||
+          matchesActiveNativeOption(session, key, value) ||
           (key === 'fastMode' || key === 'thinking'
             ? !session.options.write(key, value)
             : session.options.matchesNativeRestoredOption(key, value) ||
@@ -105,6 +106,31 @@ export async function applyAcpMessageOptions(
     }
   }
   return true
+}
+
+/** True when the agent already reported this exact option value as active (including new-session defaults). */
+function matchesActiveNativeOption(
+  session: AcpStructuredSession,
+  key: 'model' | 'effort' | 'fastMode' | 'thinking',
+  value: string
+): boolean {
+  if (
+    !value ||
+    session.options.writing > 0 ||
+    session.options.unsettled.size > 0 ||
+    ((key === 'model' || key === 'effort') && session.options.unobservedCurrent.has(key))
+  ) {
+    return false
+  }
+  const write = session.options.write(key, value)
+  if (!write) {
+    return false
+  }
+  if (write.method === 'model') {
+    return session.options.read().current.model === write.modelId
+  }
+  const option = session.options.configOptions.find((entry) => entry.id === write.configId)
+  return option?.type === 'select' && option.currentValue === write.value
 }
 
 /** An unlisted CLI model id becomes the listed model it names; explicit effort and Fast still
