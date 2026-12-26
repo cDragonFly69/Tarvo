@@ -28,6 +28,7 @@ import {
   type ManagedConnectionTrafficObserver
 } from './network-connection-traffic'
 import type { ManagedConnection, NetworkForwarding } from './network-forwarding'
+import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import {
   withAccountListener,
   withExecutorDownload,
@@ -67,12 +68,14 @@ export class NetworkService {
   private ready = false
   private startup?: Promise<void>
   private readonly connectionTraffic = new ManagedConnectionTrafficRecorder()
+  private readonly httpKeepAlivePool = new ManagedHttpKeepAlivePool()
   private readonly forwarding: NetworkForwarding = {
     begin: (channel, host, port, protocol, client) =>
       this.begin(channel, host, port, protocol, client),
     connect: (connection) => this.connect(connection),
     finish: (connection, error) => this.finish(connection, error),
-    onTraffic: (connection) => this.connectionTraffic.report(connection, false)
+    onTraffic: (connection) => this.connectionTraffic.report(connection, false),
+    httpKeepAlivePool: this.httpKeepAlivePool
   }
   private readonly listenerOptions: ListenerOptions = {
     forwarding: this.forwarding,
@@ -207,6 +210,7 @@ export class NetworkService {
       finish: (connection, error) => this.finish(connection, error),
       applyActiveSettings: (settings) => {
         this.activeSettings = settings
+        this.httpKeepAlivePool.clear()
       },
       snapshot: () => this.settingsSnapshot()
     })
@@ -221,6 +225,7 @@ export class NetworkService {
 
   private async closeListeners(): Promise<void> {
     this.ready = false
+    this.httpKeepAlivePool.clear()
     await closeNetworkServiceListeners({
       directory: this.directory,
       listenerOptions: this.listenerOptions,

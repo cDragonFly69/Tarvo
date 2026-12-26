@@ -221,9 +221,13 @@ export class StructuredAgentSessionHost {
   serialize = this.tasks.serialize.bind(this.tasks)
   withForkSourceAdmission = this.serialize
 
-  private readonly entry = structuredAgentSessionEntryDelegates(() => this.attachContext())
+  private readonly entry = structuredAgentSessionEntryDelegates(
+    () => this.attachContext(),
+    () => this.lifetime.isDisposed()
+  )
   attach = this.entry.attach
   create = this.entry.create
+  prewarm = this.entry.prewarm
 
   /** Test-only barrier for streamed event writes. */
   flushStreamedEvents = (id: string) => this.runtimeState.flushEventSink(id)

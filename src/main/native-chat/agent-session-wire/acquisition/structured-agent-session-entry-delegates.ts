@@ -6,10 +6,19 @@ import {
   createStructuredAgentSession,
   type StructuredAgentSessionCreateOptions
 } from './structured-agent-session-create'
+import { createStructuredAgentSessionPrewarmer } from '../startup/structured-agent-session-prewarm'
 
 export function structuredAgentSessionEntryDelegates(
-  context: () => StructuredAgentSessionAttachContext
+  context: () => StructuredAgentSessionAttachContext,
+  isDisposed: () => boolean = () => false
 ) {
+  const prewarmer = createStructuredAgentSessionPrewarmer({
+    attachContext: context,
+    serialize: (id, task) => context().serialize(id, task),
+    trackStart: (start) => context().tasks.trackAttach(start),
+    isDisposed,
+    now: () => context().now()
+  })
   return {
     attach: (
       caller: StructuredAgentSessionCaller,
@@ -20,6 +29,7 @@ export function structuredAgentSessionEntryDelegates(
       caller: StructuredAgentSessionCaller,
       params: AgentSessionAttachParams,
       options?: StructuredAgentSessionCreateOptions
-    ) => createStructuredAgentSession(context(), caller, params, options)
+    ) => createStructuredAgentSession(context(), caller, params, options),
+    prewarm: prewarmer.prewarm
   }
 }

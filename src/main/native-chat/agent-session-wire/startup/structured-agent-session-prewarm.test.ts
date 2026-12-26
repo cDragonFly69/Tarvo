@@ -1,0 +1,125 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createStructuredAgentSessionPrewarmer } from './structured-agent-session-prewarm'
+import type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
+
+vi.mock('./structured-agent-session-agent-start', () => ({
+  claimOperationStart: vi.fn()
+}))
+
+import { claimOperationStart } from './structured-agent-session-agent-start'
+
+function makeContext(options?: {
+  records?: Record<string, { sleptAt?: number }>
+  sessions?: Record<string, { child?: { close?: boolean } | null }>
+  flights?: Record<string, unknown>
+}): StructuredAgentSessionAttachContext {
+  const records = options?.records ?? { 'sess-1': {} }
+  const sessions = new Map(Object.entries(options?.sessions ?? {}))
+  const flights = new Map(Object.entries(options?.flights ?? {}))
+  return {
+    sessions,
+    runtimeState: {
+      startFlights: {
+        get: (id: string) => flights.get(id)
+      }
+    },
+    deps: {
+      store: {
+        getRecord: (id: string) => records[id] ?? null
+      }
+    }
+  } as unknown as StructuredAgentSessionAttachContext
+}
+
+describe('createStructuredAgentSessionPrewarmer', () => {
+  it('starts an eligible idle session and skips duplicate in-flight calls', async () => {
+    let resolveStart!: (value: { ok: true }) => void
+    vi.mocked(claimOperationStart).mockImplementationOnce(
+      async () =>
+        ({
+          outcome: new Promise<{ ok: true }>((resolve) => {
+            resolveStart = resolve
+          })
+        }) as never
+    )
+
+    const prewarmer = createStructuredAgentSessionPrewarmer({
+      attachContext: () => makeContext(),
+      serialize: async (_id, task) => task(),
+      trackStart: (promise) => promise,
+      isDisposed: () => false,
+      now: () => 1_000
+    })
+
+    const first = await prewarmer.prewarm('sess-1')
+    expect(first).toEqual({ status: 'started' })
+    expect(prewarmer.inFlightCount()).toBe(1)
+
+    const duplicate = await prewarmer.prewarm('sess-1')
+    expect(duplicate).toEqual({ status: 'in-flight' })
+
+    resolveStart({ ok: true })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(prewarmer.inFlightCount()).toBe(0)
+  })
+
+  it('returns already-warm when a live child exists and respects capacity cap', async () => {
+    const prewarmer = createStructuredAgentSessionPrewarmer({
+      attachContext: () =>
+        makeContext({
+          records: { 'sess-1': {}, 'sess-2': {} },
+          sessions: {
+            'sess-1': { child: { close: false } },
+            'sess-3': { child: { close: false } }
+          }
+        }),
+      serialize: async (_id, task) => task(),
+      trackStart: (promise) => promise,
+      isDisposed: () => false,
+      now: () => 1_000,
+      maxLiveChildren: 2
+    })
+
+    expect(await prewarmer.prewarm('sess-1')).toEqual({ status: 'already-warm' })
+    expect(await prewarmer.prewarm('sess-2')).toEqual({ status: 'skipped', reason: 'capacity' })
+  })
+
+  it('skips asleep, deleted, and disposed sessions and cools down after failure', async () => {
+    let nowMs = 10_000
+    vi.mocked(claimOperationStart).mockResolvedValueOnce({
+      outcome: Promise.resolve({ ok: false })
+    } as never)
+
+    const prewarmer = createStructuredAgentSessionPrewarmer({
+      attachContext: () =>
+        makeContext({
+          records: {
+            'sess-1': {},
+            'sess-asleep': { sleptAt: 123 }
+          }
+        }),
+      serialize: async (_id, task) => task(),
+      trackStart: (promise) => promise,
+      isDisposed: () => false,
+      now: () => nowMs,
+      failureCooldownMs: 60_000
+    })
+
+    expect(await prewarmer.prewarm('sess-asleep')).toEqual({
+      status: 'skipped',
+      reason: 'ineligible'
+    })
+    expect(await prewarmer.prewarm('sess-deleted')).toEqual({
+      status: 'skipped',
+      reason: 'ineligible'
+    })
+
+    expect(await prewarmer.prewarm('sess-1')).toEqual({ status: 'started' })
+    await Promise.resolve()
+    await Promise.resolve()
+
+    nowMs += 5_000
+    expect(await prewarmer.prewarm('sess-1')).toEqual({ status: 'skipped', reason: 'cooldown' })
+  })
+})

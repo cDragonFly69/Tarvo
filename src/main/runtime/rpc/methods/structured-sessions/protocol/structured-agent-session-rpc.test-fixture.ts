@@ -99,6 +99,7 @@ export function hostStub(): StructuredAgentSessionHost {
     changeThreadGoal: vi.fn(async () => ({ ok: true, replayed: false })),
     supportsCreate: vi.fn(() => true),
     handoffStatus: vi.fn(async () => ({ owner: 'native' })),
+    prewarm: vi.fn(async () => ({ status: 'started' as const })),
     readOptions: vi.fn(async () => ({
       models: [{ id: 'gpt-live', label: 'GPT Live', isDefault: true, efforts: [] }],
       current: { model: 'gpt-live' }
@@ -166,9 +167,9 @@ export function dispatcher(
     currentLocalStructuredSessionPresentation: vi.fn(() => null),
     captureStructuredAgentSessionPresentation: vi.fn(() => ({ raw: null, saved: [] })),
     removeCapturedStructuredSessionSavedTabs: vi.fn(),
-    publishStructuredAgentSessionTab: vi.fn<TavroRuntimeService['publishStructuredAgentSessionTab']>(
-      async (input) => input.capture?.({ tableId: null, presentation: { raw: null, saved: [] } })
-    )
+    publishStructuredAgentSessionTab: vi.fn<
+      TavroRuntimeService['publishStructuredAgentSessionTab']
+    >(async (input) => input.capture?.({ tableId: null, presentation: { raw: null, saved: [] } }))
   })
   const runtime = {
     structuredAgentModelCatalog: async () => getStructuredAgentSessionHost()?.deps.modelCatalog,

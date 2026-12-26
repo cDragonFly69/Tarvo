@@ -27,6 +27,25 @@ function firstSentence(markdown: string): string {
   return agentMessagePreviewLine(markdown).line.split(/(?<=[。！？]|[.!?](?=\s))/u, 1)[0] ?? ''
 }
 
+const MAX_LIVE_PREVIEW_CHARS = 120
+
+/** Latest non-empty thought line for immediate streaming feedback while collapsed. */
+export function liveReasoningPreview(markdown: string): string {
+  const lines = markdown.split(/\r?\n/u)
+  for (let index = lines.length - 1; index >= 0; index--) {
+    const cleaned = lines[index]!.replace(/^\s*(?:#{1,6}\s+|[-*+]\s+|\d+\.\s+|>\s+)/u, '')
+      .replace(/[*_`~]+/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim()
+    if (cleaned.length > 0) {
+      return cleaned.length > MAX_LIVE_PREVIEW_CHARS
+        ? `${cleaned.slice(0, MAX_LIVE_PREVIEW_CHARS - 1)}…`
+        : cleaned
+    }
+  }
+  return ''
+}
+
 type ThoughtSegment = { message: NativeChatMessage; markdown: string }
 
 function historyPreview(history: readonly ThoughtSegment[]): string {
@@ -68,6 +87,8 @@ export function NativeChatReasoningRow({
   const label = t('components.native-chat.reasoning', 'Reasoning')
   const fact = nativeChatReasoningHeadline(message, { live: turnIsWorking })
   const streaming = turnIsWorking && message.state !== 'completed'
+  const livePreview =
+    !history && streaming && !disclosure.open ? liveReasoningPreview(markdown) : ''
   const summary = history ? historyPreview(history) : streaming ? '' : firstSentence(markdown)
   const headline = history
     ? t('components.native-chat.historyThinking', 'Thinking')
@@ -127,14 +148,27 @@ export function NativeChatReasoningRow({
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="group flex min-h-6 items-center gap-1 text-chat-summary text-chat-foreground-faint hover:text-chat-foreground"
+            className="group flex min-h-6 w-full min-w-0 items-center gap-1.5 text-chat-summary text-chat-foreground-faint hover:text-chat-foreground"
           >
-            <DeepSeekReasoningStatus
-              startedAt={message.timestamp}
-              completedAt={message.completedAt}
-              live={streaming}
+            <span className="shrink-0">
+              <DeepSeekReasoningStatus
+                startedAt={message.timestamp}
+                completedAt={message.completedAt}
+                live={streaming}
+              />
+            </span>
+            {livePreview ? (
+              <span
+                data-native-chat-reasoning-preview="live"
+                className="min-w-0 flex-1 truncate text-left text-xs text-chat-foreground-faint/80"
+              >
+                {livePreview}
+              </span>
+            ) : null}
+            <ChevronDown
+              aria-hidden
+              className="size-3.5 shrink-0 group-data-[state=open]:rotate-180"
             />
-            <ChevronDown aria-hidden className="size-3.5 group-data-[state=open]:rotate-180" />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent animation="height">
@@ -183,7 +217,19 @@ export function NativeChatReasoningRow({
           >
             {history || headline === label ? null : <span className="sr-only">{label}: </span>}
             {streaming && thinkingStyle !== 'gemini' ? (
-              <NativeChatThinkingMotion label={headline} />
+              <>
+                <span className="shrink-0">
+                  <NativeChatThinkingMotion label={headline} />
+                </span>
+                {livePreview ? (
+                  <span
+                    data-native-chat-reasoning-preview="live"
+                    className="min-w-0 flex-1 truncate text-xs text-chat-foreground-faint/80"
+                  >
+                    {livePreview}
+                  </span>
+                ) : null}
+              </>
             ) : (
               <>
                 {history || thinkingStyle === 'gemini' ? (
@@ -201,9 +247,23 @@ export function NativeChatReasoningRow({
                     />
                   </span>
                 ) : null}
-                <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
+                <span
+                  className={
+                    livePreview
+                      ? 'shrink-0 text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground'
+                      : 'min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground'
+                  }
+                >
                   {headline}
                 </span>
+                {livePreview ? (
+                  <span
+                    data-native-chat-reasoning-preview="live"
+                    className="min-w-0 flex-1 truncate text-xs text-chat-foreground-faint/80"
+                  >
+                    {livePreview}
+                  </span>
+                ) : null}
                 {history && history.length > 1 ? (
                   <span className="shrink-0 rounded-full bg-muted px-1.5 text-xs tabular-nums text-chat-foreground-faint">
                     {t('components.native-chat.thoughtCount', '{{count}} thoughts', {

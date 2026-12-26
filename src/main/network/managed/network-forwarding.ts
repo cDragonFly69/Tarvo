@@ -1,10 +1,4 @@
-import {
-  Agent as HttpAgent,
-  request as httpRequest,
-  type IncomingMessage,
-  type ServerResponse
-} from 'node:http'
-import { Socket } from 'node:net'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { CaptureChannel } from './capture-channels'
 import type { TrackedNetworkEntry } from './network-monitor'
@@ -14,6 +8,10 @@ import {
   targetAuthority,
   withUnbufferedSseHeaders
 } from './network-transport'
+import {
+  openManagedHttpRequest,
+  type ManagedHttpKeepAlivePool
+} from './network-http-keepalive-pool'
 
 export type ManagedConnection = {
   entry: TrackedNetworkEntry
@@ -38,6 +36,8 @@ export type NetworkForwarding = {
   connect: (connection: ManagedConnection) => Promise<Duplex>
   finish: (connection: ManagedConnection, error?: unknown) => void
   onTraffic?: (connection: ManagedConnection) => void
+  /** Optional route-scoped Keep-Alive pool for plain HTTP forwarding; cleared on route changes. */
+  httpKeepAlivePool?: ManagedHttpKeepAlivePool
 }
 
 function abortSocketConnection(
@@ -160,56 +160,41 @@ export async function forwardManagedHttp(
       return
     }
     const connection = active,
-      upstream = await owner.connect(connection),
       entry = connection.entry
-    const remove = new Set([
-      ...MANAGED_HOP_HEADERS,
-      ...(request.headers.connection ?? '')
-        .toLowerCase()
-        .split(',')
-        .map((name) => name.trim())
-    ])
+    const connectionTokens = (request.headers.connection ?? '')
+      .toLowerCase()
+      .split(',')
+      .map((name) => name.trim())
+    const remove = new Set([...MANAGED_HOP_HEADERS, ...connectionTokens])
     const headers = Object.fromEntries(
       Object.entries(request.headers).filter(([name]) => !remove.has(name))
     )
     headers.host = targetAuthority(entry.host, Number(entry.port))
-    headers.connection = 'close'
-    if (!(upstream instanceof Socket)) {
-      throw new Error('Managed HTTP forwarding requires a network socket.')
-    }
-    const wire = upstream,
-      sentAtStart = wire.bytesWritten,
-      receivedAtStart = wire.bytesRead
-    wire.setNoDelay(true)
     request.socket.setNoDelay(true)
-    connection.countBytes = () => {
-      entry.bytesSent = wire.bytesWritten - sentAtStart
-      entry.bytesReceived = wire.bytesRead - receivedAtStart
-    }
-    // An explicit Agent owns this already-routed socket. agent:false would create a new direct socket.
-    const agent = new HttpAgent({ keepAlive: false })
-    agent.createConnection = () => wire
-    const outgoing = httpRequest({
+
+    let responseEnded = false
+    const { outgoing, finish } = await openManagedHttpRequest({
+      pool: owner.httpKeepAlivePool,
+      allowKeepAlive: !connectionTokens.includes('close'),
+      poolKey: `${channel.key}\0${entry.route}\0${entry.host}:${entry.port}`,
       method: request.method,
-      hostname: entry.host,
+      host: entry.host,
       port: Number(entry.port),
       path: target.pathname + target.search,
       headers,
-      agent
-    })
-    const finish = (error?: unknown) => {
-      owner.finish(connection, error)
-      outgoing.destroy()
-      agent.destroy()
-      upstream.destroy()
-    }
-    wire.on('error', (error) => {
-      finish(error)
-      if (!response.headersSent) {
-        response.writeHead(502).end()
-      } else {
-        response.destroy()
-      }
+      dial: () => owner.connect(connection),
+      onSocket: (wire) => {
+        const sentAtStart = wire.bytesWritten
+        const receivedAtStart = wire.bytesRead
+        connection.countBytes = () => {
+          entry.bytesSent = Math.max(0, wire.bytesWritten - sentAtStart)
+          entry.bytesReceived = Math.max(0, wire.bytesRead - receivedAtStart)
+        }
+      },
+      onFinish: (error) => owner.finish(connection, error),
+      onWireError: () =>
+        response.headersSent ? response.destroy() : void response.writeHead(502).end(),
+      isResponseEnded: () => responseEnded
     })
     request.on('error', (error) => finish(error))
     response.on('error', (error) => finish(error))
@@ -231,6 +216,9 @@ export async function forwardManagedHttp(
       answer.on('data', () => {
         connection.countBytes?.()
         owner.onTraffic?.(connection)
+      })
+      answer.once('end', () => {
+        responseEnded = true
       })
       answer.on('error', (error) => {
         finish(error)
