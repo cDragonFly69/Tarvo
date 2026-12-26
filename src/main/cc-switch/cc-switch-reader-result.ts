@@ -1,9 +1,34 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
+  isCcSwitchEffort,
+  isCcSwitchModelId,
   isCcSwitchRouteBinding,
   type CcSwitchRouteBinding
 } from '../../shared/cc-switch/cc-switch-types'
+import { DSH_SOURCE_ID } from './cc-switch-dsh-settings'
+
+const dshProviderPatchModelSchema = () =>
+  z.strictObject({
+    id: z
+      .string()
+      .min(1)
+      .max(512)
+      .refine((value) => isCcSwitchModelId(value) && !value.includes('/')),
+    name: z.string().min(1).max(256),
+    contextWindow: z.number().int().positive().refine(Number.isSafeInteger).optional(),
+    maxTokens: z.number().int().positive().refine(Number.isSafeInteger).optional(),
+    input: z
+      .array(z.string().regex(/^[a-z0-9_-]{1,32}$/i))
+      .max(16)
+      .optional(),
+    reasoningEfforts: z
+      .record(
+        z.string().regex(/^[a-z0-9_-]{1,32}$/i),
+        z.union([z.string().refine(isCcSwitchEffort), z.null()])
+      )
+      .optional()
+  })
 
 export const ccSwitchProvidersSchema = lazyZodSchema(() =>
   z
@@ -62,7 +87,10 @@ export const ccSwitchResolvedProviderSchema = lazyZodSchema(() => {
       apiKeyEnv: z
         .string()
         .regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
-        .optional()
+        .optional(),
+      dshSourceId: z.string().regex(DSH_SOURCE_ID).optional(),
+      dshBuiltinEndpoint: z.boolean().optional(),
+      dshProviderPatchModels: z.array(dshProviderPatchModelSchema()).max(256).optional()
     })
   ])
 })
