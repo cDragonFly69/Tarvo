@@ -132,12 +132,16 @@ export function NativeChatModelRoutePicker(
           ]
         }
       : provider
+  const dshChoices = dshCcSwitchModelChoices(
+    dshProvidersForModelList(props.dshProviders, app, providerId)
+  )
   const providerHasOwnModels = app !== 'dsh' && providerSuppliesOwnModels(modelProvider)
+  const hideDshNative = app === 'dsh' && Boolean(provider) && dshChoices.length > 0
   const resolvedChoices = resolveModelChoices({
     usesAntigravityCatalog,
     antigravityChoices,
     usesNativeCatalog,
-    nativeChoices: codexAccount ? accountChoices : props.choices,
+    nativeChoices: hideDshNative ? [] : codexAccount ? accountChoices : props.choices,
     provider: modelProvider,
     officialChoices: remoteCatalog.models.map((entry) => ({ value: entry.id, label: entry.label }))
   })
@@ -149,9 +153,6 @@ export function NativeChatModelRoutePicker(
     grokChoices: grokCatalog.choices
   })
   const choices = grokRows.choices
-  const dshChoices = dshCcSwitchModelChoices(
-    dshProvidersForModelList(props.dshProviders, app, providerId)
-  )
   const reasoningModels = new Set<string>([
     ...(accountChoices.length
       ? accountChoices.flatMap((choice) => (choice.listedEfforts?.length ? [choice.value] : []))
@@ -171,9 +172,9 @@ export function NativeChatModelRoutePicker(
   ])
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
-    : usesNativeCatalog || providerHasOwnModels
-      ? false
-      : Boolean(remoteCatalog.loading && remoteCatalog.models.length === 0)
+    : !usesNativeCatalog &&
+      !providerHasOwnModels &&
+      Boolean(remoteCatalog.loading && remoteCatalog.models.length === 0)
   const catalogError = usesAntigravityCatalog
     ? (props.antigravityModels?.error ?? null)
     : usesNativeCatalog || providerHasOwnModels
@@ -200,14 +201,12 @@ export function NativeChatModelRoutePicker(
   const sameCurrentProvider = Boolean(provider && provider.id === props.currentProvider)
   const canSelect = requiresNewChat
     ? Boolean(props.onStartChat)
-    : isAntigravitySubscription && app !== 'antigravity'
-      ? props.canChangeRoute || (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
-      : usesAntigravityCatalog
-        ? props.canUseNative
-        : provider
-          ? props.canChangeRoute ||
-            (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
-          : props.canUseNative
+    : usesAntigravityCatalog && !(isAntigravitySubscription && app !== 'antigravity')
+      ? props.canUseNative
+      : provider
+        ? props.canChangeRoute ||
+          (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
+        : props.canUseNative
   const busy = saving || props.busy
   const reason = requiresNewChat
     ? t('modelRoute.newChatUnavailable', 'A new chat cannot be started from this model menu.')

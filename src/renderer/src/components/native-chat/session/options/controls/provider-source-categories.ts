@@ -191,21 +191,37 @@ export function buildProviderSourceCategories(
   }
 
   if (ccsOtherCount > 0) {
-    categories.push({
-      id: 'ccs-other',
-      kind: 'ccs-other',
-      count: ccsOtherCount
-    })
+    categories.push({ id: 'ccs-other', kind: 'ccs-other', count: ccsOtherCount })
   }
 
   categories.push({ id: 'all', kind: 'all', count: totalCount })
   return categories
 }
 
+const BRAND_CLIENT_CATEGORY: Partial<Record<NativeChatModelBrand, ProviderSourceCategoryId>> = {
+  openai: 'codex',
+  anthropic: 'claude',
+  google: 'antigravity',
+  deepseek: 'dsh',
+  xai: 'grok'
+}
+
 export function defaultProviderSourceCategory(
-  categories: readonly ProviderSourceCategoryItem[]
+  categories: readonly ProviderSourceCategoryItem[],
+  preferred?: { brand?: NativeChatModelBrand; app?: ModelRouteClientApp }
 ): ProviderSourceCategoryId {
-  return categories.some((category) => category.id === 'accounts') ? 'accounts' : 'all'
+  const brand = preferred?.brand
+  const candidates: ProviderSourceCategoryId[] = [
+    ...(brand && brand !== 'other'
+      ? ([BRAND_CLIENT_CATEGORY[brand], `ccs-brand:${brand}`] as (
+          | ProviderSourceCategoryId
+          | undefined
+        )[])
+      : []),
+    preferred?.app,
+    'accounts'
+  ].filter((id): id is ProviderSourceCategoryId => Boolean(id))
+  return candidates.find((id) => categories.some((category) => category.id === id)) ?? 'all'
 }
 
 export function filterClientGroupsForCategory(

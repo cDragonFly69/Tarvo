@@ -16,6 +16,7 @@ import {
 } from '@/components/status-bar/usage/quota-visual-spec'
 import { NativeChatProviderQuotaFooter } from './NativeChatProviderQuotaFooter'
 import { NativeChatModelIcon } from './NativeChatModelIcon'
+import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
 import { NativeChatModelSources, type NativeChatSourceBrowse } from './NativeChatModelSources'
 import {
   buildProviderFieldQuotaSummary,
@@ -207,6 +208,7 @@ export function NativeChatProviderField(props: {
         <PopoverContent
           data-source-picker
           tone="source-picker"
+          wheelScroll
           align="start"
           side="top"
           sideOffset={12}
@@ -337,7 +339,10 @@ export function NativeChatOptionProviderControl(props: {
         selectedBrowse={props.sourceBrowse}
         brand={
           props.sourceBrowse?.brand ??
-          (props.selectedClient === 'antigravity' ? 'google' : undefined)
+          (() => {
+            const modelBrand = nativeChatModelBrand(props.currentModel)
+            return modelBrand !== 'other' ? modelBrand : clientModelBrand(effectiveApp)
+          })()
         }
         reason={props.reason}
         onBrowse={props.onBrowse}

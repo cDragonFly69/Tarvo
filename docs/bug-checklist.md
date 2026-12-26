@@ -257,6 +257,26 @@
   - Cordis `llm-pi-ai` patch 对 `config.providers.<id>` 是浅覆盖，生成临时 `--patch` 时必须携带完整 `models` 数组，不得省略。
   - 严禁修改用户 `~/.dsh/.credentials.yaml` 或 `~/.dsh/profiles/*/cordis.patch.yml`，所有运行时覆盖必须走进程级临时 `--patch` 与 `TAVRO_DSH_CC_SWITCH_API_KEY`。
 
+### BUG-104：DeepSeek Harness（`dsh`）在「选择提供商」切换 `kernex`/`NBapi`/`agentrouter` 时静默失败回弹至「客户端当前配置」、列表首项顶部裁切且品牌筛选不同步
+
+- **状态**：已修复
+- **分类**：模型选择器 / 提供商切换与回弹 / 浮层布局与品牌联动
+- **现象**：在 `dsh` 会话中打开底部模型选择器与「选择提供商」浮层时：① 点击 `kernex` 等 CC Switch 提供商后，绿色对勾与底部提供商字段未持久更新（关闭重开或发消息即回弹为「客户端当前配置」，导致继续请求官方 `deepseek` 报 `Insufficient Balance`）；② 切回「客户端当前配置」时残留旧提供商模型名；③ 选中 `kernex` 时左侧模型列表仍混入原生 `deepseek-official` 选项；④ 「选择提供商」浮层首项「客户端当前配置」顶部被筛选栏边界裁切，且顶部筛选圆圈未随当前品牌/客户端联动高亮。
+- **根因**：
+  1. `switchCompatibleModelSource`（`model-source-selection.ts`）使用严格字符串相等 `entry.id === currentModel` 校验当前模型是否属于目标提供商。由于 `dsh` 原生模型格式为 `["deepseek-official","deepseek-flash"]`、各 CC Switch 提供商模型带自有前缀（如 `kernex/deepseek-flash`、`nb-ds/deepseek-flash`），跨提供商切换永远无法命中，函数直接返回 `false` 而未调用 `control.select`，仅留下临时 `browse` 态，关闭重开即回弹。
+  2. `useModelSourceSelection` 在 `dsh` 切回「客户端当前配置」时仍将旧 CC Switch 模型名作为 `nativeModel` 传给 `control.select(null, currentModel)`，污染原生配置。
+  3. `NativeChatModelRoutePicker.tsx` 在 `app === 'dsh'` 且已选中具体 CC Switch 提供商时，未屏蔽 `props.choices` 中的原生 `deepseek-official` 选项；主进程 `ccSwitchRunOptionsMatch`（`cc-switch-session-policy.ts`）对 `dsh` 模型使用严格 `===` 比对而非 `sameDshModelId`，当 ACP 回传元组格式时会误拒发送。
+  4. `NativeChatModelSources.tsx` 滚动外层容器缺少 `flex-col`、滚动容器缺少 `min-h-0` / `pt-2.5` / `scroll-pt-2`、名称使用 `leading-tight` 导致首项顶部裁切；`defaultProviderSourceCategory` 忽略当前 `brand`/`currentApp`，始终默认高亮 `accounts`。
+- **修复方案**：
+  - `model-source-selection.ts`：`switchCompatibleModelSource` 对 `app === 'dsh'` 按 `sameDshModelId` → 同裸模型名 → `configured ?? models[0]` 自动对齐目标提供商可用模型并立即调用 `control.select` 持久化；切回「客户端当前配置」时若原模型属于 CC Switch 提供商则清空 `nativeModel`，避免残留旧提供商模型名。
+  - `NativeChatModelRoutePicker.tsx`：选中具体 `dsh` CC Switch 提供商且其自有模型列表非空时，不再混入原生 `props.choices`。
+  - `cc-switch-session-policy.ts`：`ccSwitchRunOptionsMatch` 对 `dsh` 使用 `sameDshModelId` 比对模型，确保切换提供商后 ACP 进程重启并加载新 `--patch` 与 `TAVRO_DSH_CC_SWITCH_API_KEY` 时选项校验一致。
+  - `provider-source-categories.ts`、`NativeChatModelSources.tsx`、`NativeChatProviderField.tsx`、`NativeChatModelSourceList.tsx`：`defaultProviderSourceCategory` 支持按当前品牌/客户端默认高亮对应筛选圆圈并随品牌切换重置；修复列表滚动容器 `flex-col` + `min-h-0` + `pt-2.5` + `scroll-pt-2` + `wheelScroll` 与 `leading-snug`，消除首项顶部裁切。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/model-source-selection-auth.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/dsh-cc-switch-model-choices.test.tsx`、`src/renderer/src/components/native-chat/session/options/controls/provider-source-categories.test.ts`、`src/main/cc-switch/cc-switch-dsh-session-switch.test.ts`。
+- **重构注意事项**：
+  - `dsh` 跨提供商切换（含「客户端当前配置」↔ `kernex` ↔ `NBapi`）必须通过 `control.select` 真实落盘并触发主进程停止旧闲置子进程，不得仅停留在前端 `browse` 预览态。
+  - `NativeChatModelSources` 的筛选列表滚动容器必须保持 `flex-col` + `min-h-0` + 顶部安全留白，避免首个条目被上方筛选栏遮挡裁切。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

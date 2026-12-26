@@ -195,4 +195,35 @@ describe('provider-source-categories', () => {
       ['codex', false, ['ccs-deepseek-api']]
     ])
   })
+
+  it('defaults the provider source category to the active brand or client app when available', () => {
+    const clients: ProviderSourceClientGroup[] = [
+      {
+        app: 'dsh',
+        showNative: true,
+        providers: [makeProvider({ id: 'dsh-kernex', name: 'kernex' })]
+      },
+      {
+        app: 'codex',
+        showNative: true,
+        providers: [makeProvider({ id: 'zhipu-1', name: '智谱 GLM' })]
+      },
+      { app: 'claude', showNative: true, providers: [] },
+      { app: 'antigravity', showNative: true, providers: [] }
+    ]
+    const categories = buildProviderSourceCategories(clients)
+    expect(defaultProviderSourceCategory(categories, { brand: 'deepseek', app: 'dsh' })).toBe('dsh')
+    expect(defaultProviderSourceCategory(categories, { brand: 'openai', app: 'dsh' })).toBe('codex')
+    expect(defaultProviderSourceCategory(categories, { brand: 'anthropic', app: 'dsh' })).toBe(
+      'claude'
+    )
+    expect(defaultProviderSourceCategory(categories, { brand: 'google', app: 'dsh' })).toBe(
+      'antigravity'
+    )
+    expect(defaultProviderSourceCategory(categories, { brand: 'zhipu', app: 'dsh' })).toBe(
+      'ccs-brand:zhipu'
+    )
+    expect(defaultProviderSourceCategory(categories, { app: 'dsh' })).toBe('dsh')
+    expect(defaultProviderSourceCategory(categories)).toBe('accounts')
+  })
 })

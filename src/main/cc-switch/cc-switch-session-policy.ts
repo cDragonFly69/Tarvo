@@ -8,6 +8,7 @@ import {
   type CcSwitchSelection
 } from '../../shared/cc-switch/cc-switch-types'
 import { isNativeLocalLocation } from '../../shared/execution-host/execution-host'
+import { sameDshModelId } from '../../shared/agent-session/options/dsh-model-id'
 
 import { AGENT_LAUNCH_CHANGE_BUSY } from '../native-chat/agent-session-wire/options/structured-agent-session-launch-change'
 
@@ -128,8 +129,10 @@ export function ccSwitchRunOptionsMatch(
   route: CcSwitchRoute,
   options: Readonly<{ model?: string; effort?: string }> | undefined
 ): boolean {
-  return (
-    (options?.model === undefined || options.model === route.model) &&
-    (options?.effort === undefined || options.effort === route.effort)
-  )
+  const modelMatches =
+    options?.model === undefined ||
+    (route.app === 'dsh'
+      ? sameDshModelId(options.model, route.model)
+      : options.model === route.model)
+  return modelMatches && (options?.effort === undefined || options.effort === route.effort)
 }
