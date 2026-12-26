@@ -7,6 +7,10 @@ import type {
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
+import {
+  parseDshModelId,
+  sameDshModelId
+} from '../../../../../../../shared/agent-session/options/dsh-model-id'
 import { isOfficialOrSubscriptionProvider } from './provider-source-categories'
 import { isProviderApiAuth } from './provider-auth-mode'
 import { providerModelCatalog } from '@/hooks/provider-model-catalog-store'
@@ -77,7 +81,14 @@ export function useModelSourceSelection(
           return
         }
         const started = revision.current
-        return control.select(null, currentModel).then(() => {
+        const ownsCurrentModel = Boolean(
+          currentModel &&
+          control.providers.some((entry) =>
+            entry.models.some((model) => sameDshModelId(model.id, currentModel))
+          )
+        )
+        const nativeModel = ownsCurrentModel ? undefined : currentModel
+        return control.select(null, nativeModel).then(() => {
           if (revision.current !== started) {
             return false
           }
@@ -229,6 +240,22 @@ export async function switchCompatibleModelSource(
       : undefined
   const models = provider.models.length ? provider.models : (catalog?.snapshot().models ?? [])
   const configured = models.find((entry) => entry.configured)
+  if (app === 'dsh') {
+    const bareCurrent = currentModel ? (parseDshModelId(currentModel)?.model ?? currentModel) : null
+    const matched =
+      (currentModel ? models.find((entry) => sameDshModelId(entry.id, currentModel)) : undefined) ??
+      (bareCurrent
+        ? models.find((entry) => (parseDshModelId(entry.id)?.model ?? entry.id) === bareCurrent)
+        : undefined) ??
+      configured ??
+      models[0]
+    if (!matched) {
+      return false
+    }
+    const target = models === provider.models ? provider : { ...provider, models }
+    await control.select(routeFor(matched.id, target, app, control.selection.route?.effort))
+    return true
+  }
   if (!currentModel) {
     const initial = configured ?? models[0]
     if (!initial) {

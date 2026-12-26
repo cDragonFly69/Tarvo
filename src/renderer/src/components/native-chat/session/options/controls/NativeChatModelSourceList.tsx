@@ -222,7 +222,7 @@ export function NativeChatModelSourceList(props: {
           <span data-provider-source-headline="" className="flex min-w-0 items-center gap-1.5">
             <span
               data-provider-source-name=""
-              className="min-w-0 flex-1 truncate text-sm leading-tight font-normal text-foreground"
+              className="min-w-0 flex-1 truncate text-sm leading-snug font-normal text-foreground"
               title={displayName}
             >
               {displayName}

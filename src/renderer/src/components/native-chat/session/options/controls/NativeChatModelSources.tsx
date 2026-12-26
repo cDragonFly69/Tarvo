@@ -141,6 +141,11 @@ export function NativeChatModelSources(props: {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<ProviderSourceCategoryId | null>(null)
+  const [prevBrand, setPrevBrand] = useState(props.brand)
+  if (props.brand !== prevBrand) {
+    setPrevBrand(props.brand)
+    setSelectedCategory(null)
+  }
   const [poolOverride, setPoolOverride] = useState<{
     model: string | undefined
     pool: AntigravityQuotaFamily
@@ -185,7 +190,10 @@ export function NativeChatModelSources(props: {
   const activeCategory: ProviderSourceCategoryId =
     selectedCategory && categories.some((category) => category.id === selectedCategory)
       ? selectedCategory
-      : defaultProviderSourceCategory(categories)
+      : defaultProviderSourceCategory(categories, {
+          brand: props.brand,
+          app: props.currentApp
+        })
   const visibleClients = filterClientGroupsForCategory(clients, activeCategory)
   const sourceError = [
     ...new Set([props.control.error, props.alternate.error].filter(Boolean))
@@ -330,12 +338,13 @@ export function NativeChatModelSources(props: {
         busy={saving || props.control.busy}
         onSelect={setSelectedCategory}
       />
-      <div className="flex max-h-[min(24rem,55vh)] min-h-0 flex-1 overflow-hidden">
+      <div className="flex max-h-[min(24rem,55vh)] min-h-0 flex-1 flex-col overflow-hidden">
         <div
           key={`${props.currentApp}:${activeCategory}`}
+          data-source-list-scroll=""
           role="group"
           aria-label={t('modelRoute.sources', 'API providers and subscriptions')}
-          className="min-w-0 flex-1 space-y-2 overflow-y-auto p-2 scrollbar-sleek"
+          className="min-h-0 min-w-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-2 pt-2.5 pb-2 scroll-pt-2 scrollbar-sleek"
         >
           <div
             role="group"

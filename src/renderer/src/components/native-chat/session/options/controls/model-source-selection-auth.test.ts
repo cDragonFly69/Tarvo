@@ -27,8 +27,44 @@ function nbapiProvider(): CcSwitchProvider {
   }
 }
 
+function kernexProvider(): CcSwitchProvider {
+  return {
+    id: `ccs-${'22'.repeat(32)}`,
+    name: 'kernex',
+    current: false,
+    authentication: 'api',
+    models: [
+      {
+        id: 'kernex/deepseek-flash',
+        label: 'deepseek-flash',
+        reasoningLevels: ['off', 'low', 'high', 'max'],
+        reasoningConfigured: true,
+        configured: true
+      }
+    ]
+  }
+}
+
+function agentRouterProvider(): CcSwitchProvider {
+  return {
+    id: `ccs-${'33'.repeat(32)}`,
+    name: 'agentrouter',
+    current: false,
+    authentication: 'api',
+    models: [
+      {
+        id: 'agentrouter/deepseek-v3',
+        label: 'deepseek-v3',
+        reasoningLevels: ['low', 'high'],
+        reasoningConfigured: true,
+        configured: true
+      }
+    ]
+  }
+}
+
 describe('model-source-selection account auth handling', () => {
-  it('clears the CC Switch route when a dsh chat returns to client configuration', async () => {
+  it('clears the CC Switch route and stale provider model when a dsh chat returns to client configuration', async () => {
     const select = vi.fn(async () => {})
     const setBrowse = vi.fn()
     const control = {
@@ -53,8 +89,113 @@ describe('model-source-selection account auth handling', () => {
       )
     })
     expect(switched).toBe(true)
-    expect(select).toHaveBeenCalledWith(null, 'nb-ds/deepseek-flash')
+    expect(select).toHaveBeenCalledWith(null, undefined)
     expect(setBrowse).toHaveBeenCalledWith(null)
+  })
+
+  it('switches a dsh chat across client config, kernex, NBapi, and agentrouter without snapping back', async () => {
+    const kernex = kernexProvider()
+    const nbapi = nbapiProvider()
+    const router = agentRouterProvider()
+    let currentRoute: { app: 'dsh'; providerId: string; model: string; effort?: string } | null =
+      null
+    const select = vi.fn(async (route: typeof currentRoute) => {
+      currentRoute = route
+    })
+    const setBrowse = vi.fn()
+    const routeFor = (model: string, provider: CcSwitchProvider, app: 'dsh', effort?: string) => ({
+      app,
+      providerId: provider.id,
+      model,
+      ...(effort ? { effort } : {})
+    })
+    const makeControl = () =>
+      ({
+        app: 'dsh' as const,
+        currentClientApp: 'dsh' as const,
+        providers: [kernex, nbapi, router],
+        selection: { canChange: true, route: currentRoute },
+        select
+      }) as unknown as NativeChatCcSwitchControl
+
+    // 1. Client configuration (["deepseek-official","deepseek-flash"]) -> kernex
+    const step1 = renderHook(() =>
+      useModelSourceSelection(
+        true,
+        makeControl(),
+        '["deepseek-official","deepseek-flash"]',
+        setBrowse
+      )
+    )
+    await act(async () => {
+      expect(
+        await step1.result.current.selectCompatible(
+          { app: 'dsh', providerId: kernex.id, brand: 'deepseek' },
+          routeFor as never,
+          []
+        )
+      ).toBe(true)
+    })
+    expect(currentRoute).toEqual({
+      app: 'dsh',
+      providerId: kernex.id,
+      model: 'kernex/deepseek-flash'
+    })
+    expect(setBrowse).toHaveBeenLastCalledWith(null)
+
+    // 2. kernex -> NBapi (matches bare model deepseek-flash)
+    const step2 = renderHook(() =>
+      useModelSourceSelection(true, makeControl(), 'kernex/deepseek-flash', setBrowse)
+    )
+    await act(async () => {
+      expect(
+        await step2.result.current.selectCompatible(
+          { app: 'dsh', providerId: nbapi.id, brand: 'deepseek' },
+          routeFor as never,
+          []
+        )
+      ).toBe(true)
+    })
+    expect(currentRoute).toEqual({
+      app: 'dsh',
+      providerId: nbapi.id,
+      model: 'nb-ds/deepseek-flash'
+    })
+
+    // 3. NBapi -> agentrouter (different model catalog -> falls back to configured/first model)
+    const step3 = renderHook(() =>
+      useModelSourceSelection(true, makeControl(), 'nb-ds/deepseek-flash', setBrowse)
+    )
+    await act(async () => {
+      expect(
+        await step3.result.current.selectCompatible(
+          { app: 'dsh', providerId: router.id, brand: 'deepseek' },
+          routeFor as never,
+          []
+        )
+      ).toBe(true)
+    })
+    expect(currentRoute).toEqual({
+      app: 'dsh',
+      providerId: router.id,
+      model: 'agentrouter/deepseek-v3'
+    })
+
+    // 4. agentrouter -> Client configuration (clears route & stale model)
+    const step4 = renderHook(() =>
+      useModelSourceSelection(true, makeControl(), 'agentrouter/deepseek-v3', setBrowse)
+    )
+    await act(async () => {
+      expect(
+        await step4.result.current.selectCompatible(
+          { app: 'dsh', brand: 'deepseek' },
+          routeFor as never,
+          []
+        )
+      ).toBe(true)
+    })
+    expect(currentRoute).toBeNull()
+    expect(select).toHaveBeenLastCalledWith(null, undefined)
   })
 
   it('leaves a locked dsh route in place when the chat cannot change source', async () => {

@@ -13,7 +13,7 @@ import {
   buildProviderSourceCategories,
   filterClientGroupsForCategory
 } from './provider-source-categories'
-import { providerSourceClientGroups } from './NativeChatModelSources'
+import { NativeChatModelSources, providerSourceClientGroups } from './NativeChatModelSources'
 import { launchBrowsedModel } from './model-source-selection'
 import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
 import { dshModelPick } from './dsh-cc-switch-model-choices'
@@ -355,5 +355,95 @@ describe('DeepSeek Harness CC Switch models', () => {
         model: 'nb-ds/deepseek-flash'
       })
     ).rejects.toThrow('does not match')
+  })
+
+  it('lists only the selected dsh CC Switch provider models without mixing native deepseek-official choices', () => {
+    const kernex: CcSwitchProvider = {
+      id: `ccs-${'22'.repeat(32)}`,
+      name: 'kernex',
+      current: true,
+      authentication: 'api',
+      models: [
+        {
+          id: 'kernex/deepseek-flash',
+          label: 'deepseek-flash',
+          reasoningLevels: ['low', 'high'],
+          reasoningConfigured: true,
+          configured: true
+        }
+      ]
+    }
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelRoutePicker
+          surface="models"
+          app="dsh"
+          choices={[
+            { value: '["deepseek-official","deepseek-chat"]', label: 'DeepSeek Chat' },
+            { value: '["deepseek-official","deepseek-reasoner"]', label: 'DeepSeek Reasoner' }
+          ]}
+          currentValue="kernex/deepseek-flash"
+          currentProvider={kernex.id}
+          providers={[kernex, nbapi]}
+          dshProviders={[kernex, nbapi]}
+          canUseNative
+          canChangeRoute
+          readOnlyReason={null}
+          busy={false}
+          onSelect={async () => {}}
+        />
+      </TooltipProvider>
+    )
+    expect(optionFor(container, 'deepseek-flash')?.textContent).toContain('kernex')
+    expect(optionFor(container, 'DeepSeek Chat')).toBeUndefined()
+    expect(optionFor(container, 'DeepSeek Reasoner')).toBeUndefined()
+  })
+
+  it('keeps the provider source list scroll container properly padded and unclipped from the top', () => {
+    const kernex: CcSwitchProvider = {
+      id: `ccs-${'22'.repeat(32)}`,
+      name: 'kernex',
+      current: false,
+      authentication: 'api',
+      models: [{ id: 'kernex/deepseek-flash', label: 'deepseek-flash', reasoningLevels: [] }]
+    }
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatModelSources
+          control={
+            {
+              app: 'dsh',
+              currentClientApp: 'dsh',
+              available: true,
+              providers: [kernex],
+              selection: { route: null, canChange: true, canChangeOptions: true },
+              error: null,
+              busy: false,
+              refresh: () => {},
+              select: async () => {},
+              startChat: async () => {}
+            } as never
+          }
+          alternate={{ providers: [], error: null }}
+          currentApp="dsh"
+          brand="deepseek"
+          dshProviders={[kernex]}
+          onBrowse={async () => {}}
+          onRefresh={() => {}}
+        />
+      </TooltipProvider>
+    )
+    const scroller = container.querySelector<HTMLElement>('[data-source-list-scroll]')
+    expect(scroller).not.toBeNull()
+    expect(scroller!.className).toContain('min-h-0')
+    expect(scroller!.className).toContain('pt-2.5')
+    expect(scroller!.className).toContain('scroll-pt-2')
+    expect(scroller!.parentElement?.className).toContain('flex-col')
+    const activeNav = container.querySelector<HTMLElement>(
+      '[data-source-category="dsh"][aria-pressed="true"]'
+    )
+    expect(activeNav).not.toBeNull()
+    const firstRowName = container.querySelector<HTMLElement>('[data-provider-source-name]')
+    expect(firstRowName?.className).toContain('leading-snug')
   })
 })
