@@ -277,6 +277,23 @@
   - `dsh` 跨提供商切换（含「客户端当前配置」↔ `kernex` ↔ `NBapi`）必须通过 `control.select` 真实落盘并触发主进程停止旧闲置子进程，不得仅停留在前端 `browse` 预览态。
   - `NativeChatModelSources` 的筛选列表滚动容器必须保持 `flex-col` + `min-h-0` + 顶部安全留白，避免首个条目被上方筛选栏遮挡裁切。
 
+### BUG-105：DeepSeek Harness（`dsh`）启动报 `Unrecognized keys: "dshSourceId", "dshBuiltinEndpoint", "dshProviderPatchModels"` 导致消息发不出去
+
+- **状态**：已修复
+- **分类**：DeepSeek Harness ACP / CC Switch Worker Zod Strict Schema 校验
+- **现象**：在 `1.4.242` 中选中 `kernex / deepseek-flash` 发送消息时，界面立即弹出红色错误 `Tavro couldn't prepare DeepSeek Harness to start on the computer running this chat.`，详细错误为 Zod `unrecognized_keys`：`Unrecognized keys: "dshSourceId", "dshBuiltinEndpoint", "dshProviderPatchModels"`，消息无法发出。
+- **根因**：
+  1. `BUG-103` 为 `ResolvedCcSwitchProvider`（`src/main/cc-switch/cc-switch-provider-types.ts`）和 `resolveDshCcSwitchProvider`（`src/main/cc-switch/cc-switch-dsh-provider.ts`）新增了 `dshSourceId`、`dshBuiltinEndpoint`、`dshProviderPatchModels` 三个字段，供 `dshCcSwitchLaunchEnv` 生成进程级临时 `--patch`。
+  2. 但主进程接收 SQLite reader worker 返回值的 Zod 严格校验 `ccSwitchResolvedProviderSchema`（`src/main/cc-switch/cc-switch-reader-result.ts`）仍使用 `z.strictObject({...})` 且未声明这三个字段，导致 `CcSwitchRouteWorkerClient.bound()` / `.provider()` 在解析 `dsh` 提供商时直接抛出 `unrecognized_keys`。
+  3. 既有单测直接向 `dshCcSwitchLaunchEnv` 注入 mock `resolve` 回调，绕过了 `ccSwitchResolvedProviderSchema.parse(...)` 和真实 worker 往返校验，未能拦截 schema 漂移。
+- **修复方案**：
+  - 在 `src/main/cc-switch/cc-switch-reader-result.ts` 的 `ccSwitchResolvedProviderSchema`（`authentication: 'api'` 分支）中补齐 `dshSourceId`（复用 `DSH_SOURCE_ID` 正则）、`dshBuiltinEndpoint`（`z.boolean().optional()`）与 `dshProviderPatchModels`（严格子 schema `dshProviderPatchModelSchema`，校验 `id`、`name`、`contextWindow`、`maxTokens`、`input`、`reasoningEfforts` 且保持 `.strictObject()` 边界安全）。
+  - 核查主进程 → worker → `dshCcSwitchLaunchEnv` → `readAcpLaunchInvocation` → `acpStructuredLaunchPart` → `writeDshCcSwitchProviderPatch` 全链路，确认三个字段不再被 `.strict()` 拦截或静默 strip。
+- **回归测试**：`src/main/cc-switch/cc-switch-dsh-api-key-env.test.ts`（覆盖 `ccSwitchResolvedProviderSchema.parse` 正向与非法字段拒绝 + `prepareAcpStructuredLaunch` + 临时 `--patch` 生成）、`src/main/cc-switch/cc-switch-route-worker-client.test.ts`（真实 SQLite + 真实 worker 线程往返解析 `kernex` `dsh` 提供商）。
+- **重构注意事项**：
+  - 以后向 `ResolvedCcSwitchProvider`、`CcSwitchProvider` 或任何 ACP / CC Switch launch payload 新增字段时，必须同步更新 `src/main/cc-switch/cc-switch-reader-result.ts` 等所有 `z.strictObject(...)` / `.strict()` schema。
+  - 启动链路的单测不得仅靠 mock `resolve` 绕过 worker 边界；至少要有一条覆盖真实 `ccSwitchResolvedProviderSchema.parse` 与 `CcSwitchRouteWorkerClient` 往返的回归测试。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

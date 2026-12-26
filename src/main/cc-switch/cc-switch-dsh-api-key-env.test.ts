@@ -1,10 +1,14 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, vi } from 'vitest'
 import { parseDshSettings } from './cc-switch-dsh-settings'
 import { isSafeDshApiKeyEnv } from './cc-switch-dsh-api-key-env'
+import { ccSwitchResolvedProviderSchema } from './cc-switch-reader-result'
 import {
   dshCcSwitchLaunchEnv,
   TAVRO_DSH_CC_SWITCH_API_KEY_ENV
 } from '../dsh/dsh-cc-switch-launch-env'
+import { writeDshCcSwitchProviderPatch } from '../dsh/dsh-acp-patches'
+import { prepareAcpStructuredLaunch } from '../acp/launch/acp-structured-launch-preparation'
 import { prepareAcpShieldLaunch } from '../acp/session/acp-structured-acquire-shield'
 import type { AcpStructuredLaunch } from '../acp/launch/acp-structured-launch-resolution'
 import type { PreparedShieldLaunch } from '../security/shield/shield-session-launch'
@@ -192,4 +196,127 @@ test('prepareAcpShieldLaunch allows TAVRO_DSH_CC_SWITCH_API_KEY for dsh while re
       extraAllowedEnvKeys: expect.anything()
     })
   )
+})
+
+test('ccSwitchResolvedProviderSchema accepts dsh launch metadata and prepares ephemeral --patch without unrecognized_keys', async () => {
+  const providerId = `ccs-${'9'.repeat(64)}`
+  const rawResolved = {
+    authentication: 'api' as const,
+    app: 'dsh' as const,
+    providerId,
+    name: 'kernex',
+    baseURL: 'http://192.168.0.103:9001',
+    model: 'kernex/deepseek-flash',
+    protocol: 'anthropic' as const,
+    key: 'fixture-kernex-secret',
+    bearer: false,
+    identity,
+    endpointIdentity: identity,
+    reasoningLevels: ['low', 'high'],
+    apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+    dshSourceId: 'kernex',
+    dshBuiltinEndpoint: false,
+    dshProviderPatchModels: [
+      {
+        id: 'deepseek-flash',
+        name: 'deepseek-flash',
+        contextWindow: 128000,
+        maxTokens: 8192,
+        input: ['text'],
+        reasoningEfforts: { low: 'low', high: 'high', none: null }
+      }
+    ]
+  }
+  const parsed = ccSwitchResolvedProviderSchema.parse(rawResolved)
+  expect(parsed).toEqual(rawResolved)
+  expect(parsed.authentication).toBe('api')
+  if (parsed.authentication !== 'api') {
+    return
+  }
+
+  // Reject malformed dshSourceId / dshProviderPatchModels while preserving strict key validation.
+  expect(() =>
+    ccSwitchResolvedProviderSchema.parse({ ...rawResolved, dshSourceId: '../bad' })
+  ).toThrow()
+  expect(() =>
+    ccSwitchResolvedProviderSchema.parse({
+      ...rawResolved,
+      dshProviderPatchModels: [{ id: 'kernex/deepseek-flash', name: 'deepseek-flash' }]
+    })
+  ).toThrow()
+  expect(() =>
+    ccSwitchResolvedProviderSchema.parse({ ...rawResolved, unexpectedField: true })
+  ).toThrow(/unrecognized/i)
+
+  const binding = {
+    route: { app: 'dsh' as const, providerId, model: 'kernex/deepseek-flash' },
+    endpointIdentity: identity
+  }
+  const launched = await dshCcSwitchLaunchEnv(binding, async () => parsed)
+  const dshPatch = await writeDshCcSwitchProviderPatch(launched.providerPatch)
+  try {
+    const prepared = await prepareAcpStructuredLaunch(
+      {
+        resolveLaunch: async () =>
+          ({
+            spec: { agent: 'dsh', command: 'dsh', account: {} },
+            command: '/usr/local/bin/dsh',
+            prefixArgs: [],
+            args: ['--profile', 'acp', ...dshPatch.args],
+            env: launched.env,
+            fullAccess: false,
+            release: dshPatch.release,
+            resume: null
+          }) as unknown as AcpStructuredLaunch
+      },
+      {
+        identity: {
+          sessionId: 'dsh-test-session',
+          workspaceId: 'wt-1',
+          hostId: 'local',
+          agent: 'dsh',
+          providerHandle: null
+        },
+        spawnToken: 'spawn-1'
+      },
+      () => undefined
+    )
+    expect(prepared.args).toEqual(['--profile', 'acp', '--patch', dshPatch.args[1]])
+    const patchContent = JSON.parse(await readFile(dshPatch.args[1]!, 'utf8')) as [
+      {
+        id: string
+        config: {
+          providers: Record<
+            string,
+            {
+              api: string
+              displayName: string
+              baseURL: string
+              apiKeyEnv: string
+              models: { id: string; name: string; contextWindow?: number }[]
+            }
+          >
+        }
+      }
+    ]
+    expect(patchContent[0]?.id).toBe('llm-pi-ai')
+    expect(patchContent[0]?.config.providers.kernex).toMatchObject({
+      api: 'anthropic-messages',
+      displayName: 'kernex',
+      baseURL: 'http://192.168.0.103:9001',
+      apiKeyEnv: TAVRO_DSH_CC_SWITCH_API_KEY_ENV,
+      models: [
+        {
+          id: 'deepseek-flash',
+          name: 'deepseek-flash',
+          contextWindow: 128000,
+          maxTokens: 8192,
+          input: ['text'],
+          reasoningEfforts: { low: 'low', high: 'high', none: null }
+        }
+      ]
+    })
+  } finally {
+    await dshPatch.release?.()
+  }
 })

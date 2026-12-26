@@ -47,6 +47,30 @@ test('binds CC Switch routes on a real reader worker without exposing credential
         }),
         null
       )
+      database.prepare('INSERT INTO providers VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+        'kernex',
+        'dsh',
+        'kernex',
+        0,
+        2,
+        2,
+        JSON.stringify({
+          api: 'anthropic-messages',
+          displayName: 'kernex',
+          baseURL: 'http://192.168.0.103:9001',
+          apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+          options: { apiKey: 'fixture-dsh-kernex-secret' },
+          models: {
+            'deepseek-flash': {
+              id: 'deepseek-flash',
+              name: 'deepseek-flash',
+              contextWindow: 128000,
+              reasoningEfforts: { low: 'low', high: 'high' }
+            }
+          }
+        }),
+        null
+      )
     } finally {
       database.close()
     }
@@ -106,6 +130,35 @@ test('binds CC Switch routes on a real reader worker without exposing credential
     await expect(client.modelCatalogSource(route, join(directory, 'missing.db'))).rejects.toThrow(
       'CC Switch configuration was not found'
     )
+    const [dshProvider] = await client.providers('dsh', 'client', dbPath)
+    expect(dshProvider).toBeDefined()
+    const dshRoute: CcSwitchRoute = {
+      app: 'dsh',
+      providerId: dshProvider!.id,
+      model: 'kernex/deepseek-flash',
+      effort: 'high'
+    }
+    const dshBinding = await client.bind(dshRoute, dbPath)
+    const dshResolved = await client.bound(dshBinding, dbPath)
+    expect(dshResolved).toMatchObject({
+      authentication: 'api',
+      app: 'dsh',
+      name: 'kernex',
+      baseURL: 'http://192.168.0.103:9001',
+      protocol: 'anthropic',
+      apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+      dshSourceId: 'kernex',
+      dshBuiltinEndpoint: false,
+      dshProviderPatchModels: [
+        {
+          id: 'deepseek-flash',
+          name: 'deepseek-flash',
+          contextWindow: 128000,
+          reasoningEfforts: { low: 'low', high: 'high' }
+        }
+      ]
+    })
+    expect(await client.provider(dshRoute, dbPath)).toEqual(dshResolved)
     expect(await readFile(dbPath)).toEqual(original)
     await client.dispose()
     expect(workers.every((worker) => worker.threadId === -1)).toBe(true)
