@@ -316,10 +316,14 @@ export function NetworkMonitorPanel({
         strictProxyUrl={strictProxy.proxyUrl}
         strictProxyBusy={strictProxy.busy}
         strictProxyError={strictProxy.error}
+        claudeGuardEnabled={strictProxy.claudeGuardEnabled}
+        claudeGuardBusy={strictProxy.claudeGuardBusy}
+        claudeGuardError={strictProxy.claudeGuardError}
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
         onToggleStrictProxy={strictProxy.toggle}
         onSaveStrictProxyUrl={strictProxy.saveUrl}
+        onToggleClaudeGuard={strictProxy.toggleClaudeGuard}
       />
       <div
         className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"

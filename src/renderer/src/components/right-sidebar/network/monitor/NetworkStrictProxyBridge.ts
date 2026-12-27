@@ -14,6 +14,10 @@ export type StrictProxyWriteResult =
   | { ok: true; status: ManagedNetworkStatus }
   | { ok: false; reason: 'no-proxy' | 'invalid-url' | 'save-failed'; status?: ManagedNetworkStatus }
 
+export type ClaudeGuardWriteResult =
+  | { ok: true; status: ManagedNetworkStatus }
+  | { ok: false; status?: ManagedNetworkStatus }
+
 const IPV4_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$/
 const BARE_HOST_PORT = /^(?:\[[^\]]+\]|[^/\s:@]+):\d{1,5}$/
 
@@ -146,6 +150,31 @@ export async function writeStrictProxyEnabled(
     return { ok: true, status: saved }
   } catch {
     return { ok: false, reason: 'save-failed', status: current }
+  }
+}
+
+export async function writeClaudeGuardEnabled(
+  api: ManagedNetworkBridge,
+  enabled: boolean
+): Promise<ClaudeGuardWriteResult> {
+  let current: ManagedNetworkStatus
+  try {
+    current = await api.get()
+  } catch {
+    return { ok: false }
+  }
+  try {
+    const saved = await api.save({
+      revision: current.revision,
+      settings: {
+        ...current.settings,
+        claudeProcessGuard: enabled,
+        claudeTelemetryBlock: enabled
+      }
+    })
+    return { ok: true, status: saved }
+  } catch {
+    return { ok: false, status: current }
   }
 }
 

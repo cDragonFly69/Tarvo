@@ -4,6 +4,7 @@ import {
   type ManagedNetworkStatus
 } from '../../../shared/network/managed-network'
 import { invalidateSystemDnsCache } from './claude-leak-health'
+import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
 import type { ManagedConnection } from './network-forwarding'
 import { ownsManagedEndpoint } from './network-listeners'
 import { hostMatches, loopbackHost, validateNetworkSettings } from './network-policy'
@@ -38,9 +39,12 @@ export async function saveManagedNetworkSettings(input: {
   // protectionActive still tracks Chromium's startup-immutable DNS/QUIC switches.
   input.applyActiveSettings(settings)
   invalidateSystemDnsCache()
+  const effectiveBlockedHosts = settings.claudeTelemetryBlock
+    ? [...settings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
+    : settings.blockedHosts
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
-    const blocked = hostMatches(host, settings.blockedHosts)
+    const blocked = hostMatches(host, effectiveBlockedHosts)
     const strictChanged = input.previous.strictProxy !== settings.strictProxy
     const routeChanged =
       strictChanged ||

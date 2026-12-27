@@ -8,10 +8,22 @@ import {
   type AgentStartupShell
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { captureProxyEnvironmentForChannel } from './capture-proxy-environment'
-import { ensureCaptureProxyEndpoint } from './network-desktop'
+import { ensureCaptureProxyEndpoint, managedClaudeProxy } from './network-desktop'
 import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
-import { managedClaudeProxy } from './network-desktop'
 import { isNetworkProxyEnvKey, managedProxyEnvironment } from './proxy-environment'
+import {
+  applyClaudeProcessGuardEnvironment,
+  CLAUDE_PROCESS_GUARD_TELEMETRY_ENV,
+  type ClaudeProcessGuardEgress,
+  type ClaudeProcessGuardOptions
+} from './claude-process-guard'
+
+export {
+  applyClaudeProcessGuardEnvironment,
+  CLAUDE_PROCESS_GUARD_TELEMETRY_ENV,
+  type ClaudeProcessGuardEgress,
+  type ClaudeProcessGuardOptions
+}
 
 const MAX_SETTINGS_BYTES = 1024 * 1024
 const MAX_MANAGED_SETTINGS_FILES = 100
@@ -43,10 +55,13 @@ export async function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
     }
     const capture = captureProxyEnvironmentForChannel(parent, 'claude')
     if (capture) {
-      return capture
+      return applyClaudeProcessGuardEnvironment(capture)
     }
     const endpoint = await ensureCaptureProxyEndpoint('claude')
-    return endpoint ? managedProxyEnvironment(parent, endpoint, CAPTURE_PROXY_NO_PROXY) : parent
+    const base = endpoint
+      ? managedProxyEnvironment(parent, endpoint, CAPTURE_PROXY_NO_PROXY)
+      : parent
+    return applyClaudeProcessGuardEnvironment(base)
   }
   if (launch.remote) {
     throw new Error(
@@ -56,7 +71,7 @@ export async function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
   if (proxy.strict) {
     await assertClaudeSettingsUseProtectedProxy(parent, launch)
   }
-  return managedProxyEnvironment(parent, proxy.endpoint)
+  return applyClaudeProcessGuardEnvironment(managedProxyEnvironment(parent, proxy.endpoint))
 }
 
 export async function assertClaudeSettingsUseProtectedProxy(

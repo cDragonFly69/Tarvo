@@ -31,7 +31,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
   private readonly claudeSessionReports = new ClaudeLiveUsageSessionReports()
 
   protected isClaudeOAuthUsageEnabled(): boolean {
-    return this.claudeOAuthUsageEnabledResolver?.() ?? true
+    return this.claudeOAuthUsageEnabledResolver?.() ?? false
   }
 
   protected claudeUsageFetchSignal(signal: AbortSignal): AbortSignal {

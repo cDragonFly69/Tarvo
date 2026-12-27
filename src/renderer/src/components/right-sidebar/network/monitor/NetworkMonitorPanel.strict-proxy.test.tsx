@@ -72,7 +72,9 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
         strictProxy: false,
         proxyUrl: '',
         blockedHosts: [],
-        claudeProxy: { mode: 'auto', url: '' }
+        claudeProxy: { mode: 'auto', url: '' },
+        claudeProcessGuard: true,
+        claudeTelemetryBlock: true
       }
     })
 
@@ -88,7 +90,9 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
 
     // Ensure no internal engineering jargon leaks into user-facing copy.
     const drawerText = document.body.textContent ?? ''
-    expect(drawerText).not.toMatch(/Kill-Switch|Seatbelt|Fail-Closed|出口漂移硬拦截/i)
+    expect(drawerText).not.toMatch(
+      /Kill-Switch|Seatbelt|Fail-Closed|Statsig|OAuth polling|出口漂移硬拦截/i
+    )
 
     fireEvent.click(toggle)
     await waitFor(() => expect(toggle.checked).toBe(true))
@@ -113,5 +117,46 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
     fireEvent.click(reopenedToggle)
     await waitFor(() => expect(reopenedToggle.checked).toBe(false))
     expect(bridge.savedStates[1]?.settings.strictProxy).toBe(false)
+  })
+
+  it('defaults Claude lightweight guard ON, toggles OFF and persists state with plain-language copy', async () => {
+    const bridge = createFakeManagedNetworkBridge({
+      revision: 0,
+      protectionActive: false,
+      settings: {
+        strictProxy: false,
+        proxyUrl: '',
+        blockedHosts: [],
+        claudeProxy: { mode: 'auto', url: '' },
+        claudeProcessGuard: true,
+        claudeTelemetryBlock: true
+      }
+    })
+
+    const { unmount } = render(
+      <NetworkMonitorPanel api={monitorApi} managedNetworkApi={bridge} visible />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    const guardSwitch = (await screen.findByRole('switch', {
+      name: 'Claude account lightweight guard'
+    })) as HTMLInputElement
+    expect(guardSwitch.checked).toBe(true)
+
+    fireEvent.click(guardSwitch)
+    await waitFor(() => expect(guardSwitch.checked).toBe(false))
+    expect(bridge.savedStates).toHaveLength(1)
+    expect(bridge.savedStates[0]?.settings).toMatchObject({
+      claudeProcessGuard: false,
+      claudeTelemetryBlock: false
+    })
+
+    unmount()
+    render(<NetworkMonitorPanel api={monitorApi} managedNetworkApi={bridge} visible />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    const reopenedGuard = (await screen.findByRole('switch', {
+      name: 'Claude account lightweight guard'
+    })) as HTMLInputElement
+    await waitFor(() => expect(reopenedGuard.checked).toBe(false))
   })
 })
