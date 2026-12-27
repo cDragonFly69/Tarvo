@@ -28,6 +28,8 @@ export async function provisionClaudeAccountProfile(args: {
   /** Runs after settings are copied so hook entries survive; null disables installation. */
   installHooks: ((target: { configDir: string }) => AgentHookInstallStatus) | null
   platform?: NodeJS.Platform
+  /** Default true: initialize minimal clean `.claude.json` without copying host identity/telemetry. */
+  cleanProfile?: boolean
 }): Promise<ClaudeProfileSetupReport> {
   const platform = args.platform ?? process.platform
   const report = createClaudeProfileReport()
@@ -52,7 +54,13 @@ export async function provisionClaudeAccountProfile(args: {
   const shared = { profileHome: home, userHome: args.userHome, userConfigDir: args.userConfigDir }
   for (const step of [
     () => shareClaudeProfileHistory({ ...shared, platform }),
-    () => provisionClaudeProfile({ ...shared, platform, firstSetup })
+    () =>
+      provisionClaudeProfile({
+        ...shared,
+        platform,
+        firstSetup,
+        cleanProfile: args.cleanProfile
+      })
   ]) {
     try {
       const part = await step()

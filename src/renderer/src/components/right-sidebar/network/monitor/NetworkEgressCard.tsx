@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type {
   NetworkEgressStatus,
   NetworkMonitorSnapshot
@@ -16,7 +16,7 @@ import {
 import { NetworkClaudeGuardControl } from './NetworkClaudeGuardControl'
 import { NetworkEgressSeenCard } from './NetworkEgressSeenCard'
 import { ProxyClientGlyph, SignalBars } from './NetworkEgressStatusGlyphs'
-import { NetworkStrictProxyControl } from './NetworkStrictProxyControl'
+import { NetworkEgressSettingsDrawer } from './NetworkEgressSettingsDrawer'
 
 const STATUS_TITLE: Record<NetworkEgressStatus, string> = {
   'region-changed': 'text-amber-600 dark:text-amber-400',
@@ -107,6 +107,7 @@ export function NetworkEgressCard({
   claudeGuardBusy,
   claudeGuardError,
   proxyNodePinBar,
+  residueCleaner,
   onRefresh,
   onToggleIsolation,
   onToggleStrictProxy,
@@ -129,6 +130,7 @@ export function NetworkEgressCard({
   claudeGuardBusy?: boolean
   claudeGuardError?: string | null
   proxyNodePinBar?: ReactNode
+  residueCleaner?: ReactNode
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
   onToggleStrictProxy?: (enabled: boolean) => void
@@ -139,6 +141,8 @@ export function NetworkEgressCard({
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [ipMasked, setIpMasked] = useState(false)
   const [now, setNow] = useState(() => Date.now())
+  const settingsToggleRef = useRef<HTMLButtonElement | null>(null)
+  const handleCloseSettings = useCallback(() => setSettingsOpen(false), [])
   const { egress } = snapshot
   const status = egressStatusOf(egress)
 
@@ -255,6 +259,7 @@ export function NetworkEgressCard({
 
         <div className="flex shrink-0 items-center gap-2">
           <button
+            ref={settingsToggleRef}
             type="button"
             aria-expanded={settingsOpen}
             data-network-settings-toggle=""
@@ -315,12 +320,13 @@ export function NetworkEgressCard({
 
       {proxyNodePinBar}
 
-      {settingsOpen && (
-        <div
-          className="flex flex-col gap-2.5 border-t border-border pt-2"
-          data-network-settings-panel=""
-        >
-          {onToggleClaudeGuard && (
+      <NetworkEgressSettingsDrawer
+        open={settingsOpen}
+        toggleRef={settingsToggleRef}
+        onClose={handleCloseSettings}
+        fallbackLabel={snapshot.proxyClientName}
+        claudeGuardControl={
+          onToggleClaudeGuard ? (
             <NetworkClaudeGuardControl
               enabled={claudeGuardEnabled}
               blockedCount={snapshot.totals.blocked}
@@ -328,48 +334,22 @@ export function NetworkEgressCard({
               error={claudeGuardError}
               onToggle={onToggleClaudeGuard}
             />
-          )}
-          {onToggleStrictProxy && (
-            <NetworkStrictProxyControl
-              enabled={Boolean(strictProxyEnabled)}
-              proxyUrl={strictProxyUrl ?? ''}
-              fallbackLabel={snapshot.proxyClientName}
-              busy={strictProxyBusy}
-              error={strictProxyError}
-              onToggle={onToggleStrictProxy}
-              onSaveUrl={onSaveStrictProxyUrl}
-            />
-          )}
-          <label
-            className={cn(
-              'flex items-center justify-between gap-2 text-xs text-foreground',
-              isolationBusy ? 'cursor-progress opacity-80' : 'cursor-pointer'
-            )}
-            data-network-isolation-row=""
-          >
-            <span className="flex min-w-0 flex-col">
-              <span>{isolationLabel}</span>
-              <span className="text-[11px] text-muted-foreground" data-network-isolation-hint="">
-                {isolationHint}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label={isolationLabel}
-              className="size-4 shrink-0 accent-primary"
-              disabled={isolationBusy}
-              checked={isolationEnabled}
-              onChange={(event) => onToggleIsolation(event.currentTarget.checked)}
-            />
-          </label>
-          {isolationError && (
-            <span role="alert" className="text-[11px] text-destructive">
-              {isolationError}
-            </span>
-          )}
-        </div>
-      )}
+          ) : null
+        }
+        strictProxyEnabled={strictProxyEnabled}
+        strictProxyUrl={strictProxyUrl}
+        strictProxyBusy={strictProxyBusy}
+        strictProxyError={strictProxyError}
+        onToggleStrictProxy={onToggleStrictProxy}
+        onSaveStrictProxyUrl={onSaveStrictProxyUrl}
+        isolationLabel={isolationLabel}
+        isolationHint={isolationHint}
+        isolationEnabled={isolationEnabled}
+        isolationBusy={isolationBusy}
+        isolationError={isolationError}
+        onToggleIsolation={onToggleIsolation}
+        residueCleaner={residueCleaner}
+      />
       {isolationSetup}
       {showMemory ? memoryReclaim : null}
     </header>

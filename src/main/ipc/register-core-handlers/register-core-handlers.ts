@@ -192,7 +192,10 @@ export async function registerCoreHandlers(
     registerDiagnosticsHandlers()
     registerIndependentHandlers()
     registerShieldHandlers(store.getProfileStorageDirectory())
-    registerMonitorHandlers()
+    registerMonitorHandlers({
+      getSettings: () => store.getSettings(),
+      getAgentStatusSnapshot: () => runtime.getAgentStatusSnapshotFn?.() ?? []
+    })
     registerSettingsHandlers(store, agentAwakeService)
     registerSkillsHandlers(store, runtime)
     registerSkillDeleteIpcHandlers(store, runtime)
