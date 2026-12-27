@@ -3283,6 +3283,11 @@
         "changedFiles_one": "{{count}} changed file",
         "changedFiles_other": "{{count}} changed files"
       },
+      "usage": {
+        "failed": "Codex usage couldn’t be loaded. Try again.",
+        "loading": "Loading Codex usage…",
+        "title": "Codex usage"
+      },
       "workerDock": {
         "clearAllLabel_one": "Clear failed worker",
         "clearAllLabel_other": "Clear all {{count}} failed workers",

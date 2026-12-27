@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
+import { useSessionPayAsYouGoRoute } from './use-session-pay-as-you-go-route'
 
 import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { useAppStore } from '@/store/index'
@@ -94,6 +95,11 @@ export function useNativeChatInterruptedContinuation(input: {
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
   const agentRateLimits = useAppStore((s) => readAgentRateLimits(s.rateLimits, agent))
+  const skipQuotaReserve = useSessionPayAsYouGoRoute({
+    agent,
+    sessionId,
+    isLocal: target.kind === 'local'
+  })
   const capability = useStructuredAgentSessionHostCapabilityState(
     target,
     AGENT_SESSION_CONTINUE_INTERRUPTED_RUNTIME_CAPABILITY
@@ -277,7 +283,7 @@ export function useNativeChatInterruptedContinuation(input: {
     (readAgentJournalTurn(latestTurn.turnItem.body)?.state === 'interrupted' ||
       latestTurn.verdict === 'interruption' ||
       latestTurn.verdict === 'cancellation')
-  const reserveWindow = findQuotaReserveWindow(agentRateLimits)
+  const reserveWindow = skipQuotaReserve ? null : findQuotaReserveWindow(agentRateLimits)
   const pausedByQuotaReserve =
     !input.isWorking &&
     !quotaReserveTerminated &&

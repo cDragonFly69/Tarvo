@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyRateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { getAlternateAccountQuotaSummary } from './alternate-account-quota'
-import { resolveProviderSourceRateLimits } from '@/components/native-chat/session/options/controls/provider-source-account-quota'
+import {
+  isRateLimitRefreshFailedWithoutQuota,
+  resolveProviderSourceRateLimits
+} from '@/components/native-chat/session/options/controls/provider-source-account-quota'
 import { buildProviderFieldQuotaSummary } from '@/components/native-chat/session/options/controls/provider-field-quota-summary'
+import { withNativeChatResumeCommand } from '@/components/native-chat/composer/pickers/use-native-chat-resume-command'
 
 describe('All-agents quota UI helpers', () => {
   it('recommends alternate Antigravity accounts when active Antigravity quota is depleted', () => {
@@ -89,5 +93,52 @@ describe('All-agents quota UI helpers', () => {
     expect(summary?.tone).toBe('neutral')
     expect(summary?.headerBadge).toBeTruthy()
     expect(summary?.rightLabel).toBeTruthy()
+  })
+
+  it('keeps cached Grok monthly or extraUsage readings visible during transient refresh errors', () => {
+    const grokWithMonthly: ProviderRateLimits = {
+      provider: 'grok',
+      session: null,
+      weekly: null,
+      monthly: {
+        usedPercent: 40,
+        windowMinutes: 43_200,
+        resetsAt: Date.now() + 86_400_000,
+        resetDescription: null
+      },
+      updatedAt: Date.now(),
+      error: 'temporary network error',
+      status: 'error'
+    }
+    const grokWithExtra: ProviderRateLimits = {
+      provider: 'grok',
+      session: null,
+      weekly: null,
+      extraUsage: {
+        unit: 'currency',
+        currency: 'USD',
+        balance: 12.5
+      },
+      updatedAt: Date.now(),
+      error: 'temporary network error',
+      status: 'error'
+    }
+    const grokEmptyError: ProviderRateLimits = {
+      provider: 'grok',
+      session: null,
+      weekly: null,
+      updatedAt: Date.now(),
+      error: 'temporary network error',
+      status: 'error'
+    }
+    expect(isRateLimitRefreshFailedWithoutQuota(grokWithMonthly)).toBe(false)
+    expect(isRateLimitRefreshFailedWithoutQuota(grokWithExtra)).toBe(false)
+    expect(isRateLimitRefreshFailedWithoutQuota(grokEmptyError)).toBe(true)
+  })
+
+  it('uses all-agent English fallback description for /usage slash command', () => {
+    const commands = withNativeChatResumeCommand([], true)
+    const usage = commands.find((cmd) => cmd.name === 'usage')
+    expect(usage?.description).toBe('Show usage and quota for this chat’s agent account')
   })
 })

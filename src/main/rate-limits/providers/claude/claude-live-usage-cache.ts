@@ -58,7 +58,12 @@ function isValidWindow(value: unknown, now: number): value is RateLimitWindow {
 function readStore(path: string): CacheStore {
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<CacheStore>
-    if (parsed?.version === 1 && parsed.entries && typeof parsed.entries === 'object') {
+    if (
+      parsed?.version === 1 &&
+      parsed.entries &&
+      typeof parsed.entries === 'object' &&
+      !Array.isArray(parsed.entries)
+    ) {
       return { version: 1, entries: { ...parsed.entries } }
     }
   } catch {

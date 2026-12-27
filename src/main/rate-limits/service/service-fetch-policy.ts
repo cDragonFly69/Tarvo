@@ -172,6 +172,10 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       })
       return
     }
+    // Hydrate disk cache before merging an early partial stream-json frame so the other cached window is preserved.
+    if (!this.lastClaudeAuthSnapshot && !this.liveClaudeUsage && defaultConfigDir) {
+      this.liveClaudeUsage = readCachedClaudeLiveUsage(defaultConfigDir)
+    }
     // Different accounts/runtimes report their own quota; never merge them into this bar.
     if (eventConfigDir !== snapshot.configDir) {
       console.debug('[rate-limits] dropped live Claude usage: configDir mismatch', {
@@ -242,11 +246,12 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     }
     // Kept snapshots can outlive a reset; never relabel a past-reset window as live.
     const inherited = previous ? withoutResetWindows(previous, now) : null
+    const priorLive = this.liveClaudeUsage ? withoutResetWindows(this.liveClaudeUsage, now) : null
     // Statusline posts carry no plan; keep the one read for this same login, with its account.
     const sameLogin = inherited?.usageMetadata?.authProvenance === snapshot.provenance
     // Partial statusline payloads leave unreported windows unchanged.
-    const session = freshSession ?? inherited?.session ?? null
-    const weekly = freshWeekly ?? inherited?.weekly ?? null
+    const session = freshSession ?? inherited?.session ?? priorLive?.session ?? null
+    const weekly = freshWeekly ?? inherited?.weekly ?? priorLive?.weekly ?? null
     // Stale posts that repeat the surviving window must not refresh live-feed age.
     const droppedStale = (incomingSession && !freshSession) || (incomingWeekly && !freshWeekly)
     if (
@@ -256,7 +261,6 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     ) {
       return
     }
-    const priorLive = this.liveClaudeUsage ? withoutResetWindows(this.liveClaudeUsage, now) : null
     this.liveClaudeUsage = {
       provider: 'claude',
       session: freshSession ?? priorLive?.session ?? null,

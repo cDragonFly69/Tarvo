@@ -186,7 +186,13 @@ export function isRateLimitRefreshFailedWithoutQuota(
   if (reading.status !== 'error') {
     return false
   }
-  return !reading.session && !reading.weekly && !(reading.buckets && reading.buckets.length > 0)
+  return (
+    !reading.session &&
+    !reading.weekly &&
+    !reading.monthly &&
+    !reading.extraUsage &&
+    !(reading.buckets && reading.buckets.length > 0)
+  )
 }
 
 export function resolveProviderSourceRateLimits(args: {

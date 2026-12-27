@@ -39,7 +39,7 @@ export function withNativeChatResumeCommand(
       ? {
           usage: t(
             'components.native-chat.usage.description',
-            'Show usage for this chat’s Codex account'
+            'Show usage and quota for this chat’s agent account'
           )
         }
       : {}),

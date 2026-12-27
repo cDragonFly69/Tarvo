@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -10,10 +10,15 @@ import {
 import {
   agentToRateLimitProvider,
   findQuotaReserveWindow,
+  isSessionPayAsYouGoSelection,
   readAgentRateLimits
 } from '../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import { createEmptyRateLimitState } from '../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import type { ProviderRateLimits } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  isSessionApiKeyPayAsYouGoRoute,
+  payAsYouGoAccountUsage
+} from '../runtime/rpc/methods/structured-sessions/catalog/structured-agent-session-account-usage'
 import {
   antigravityFailureReading,
   parseAntigravityResetCountdownMs,
@@ -25,6 +30,7 @@ import {
 } from './providers/claude/claude-live-usage-cache'
 
 const grokFetchMock = vi.fn()
+let mockedUserDataDir: string | null = null
 
 vi.mock('../network/http-client', () => ({
   getMainHttpClient: () => ({
@@ -32,10 +38,15 @@ vi.mock('../network/http-client', () => ({
   })
 }))
 
+vi.mock('../persistence/loading-store/user-data-path', () => ({
+  getCanonicalUserDataPath: () => mockedUserDataDir ?? tmpdir()
+}))
+
 const tempDirs: string[] = []
 
 afterEach(() => {
   grokFetchMock.mockReset()
+  mockedUserDataDir = null
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()!
     rmSync(dir, { recursive: true, force: true })
@@ -216,5 +227,192 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
     expect(limited.status).toBe('error')
     expect(limited.usageMetadata?.failureKind).toBe('rate-limited')
     expect(limited.usageMetadata?.retryAtMs).toBeGreaterThan(Date.now())
+  })
+
+  it('treats CC Switch API Key and explicit API Key routes as pay-as-you-go instead of official subscription quota', () => {
+    const claudeRelayRecord = {
+      provider: 'claude',
+      ccSwitch: {
+        route: {
+          app: 'claude' as const,
+          providerId: 'relay-openrouter',
+          model: 'claude-sonnet-4-6'
+        },
+        endpointIdentity: 'a'.repeat(64)
+      }
+    }
+    expect(isSessionApiKeyPayAsYouGoRoute(claudeRelayRecord)).toBe(true)
+    const payg = payAsYouGoAccountUsage(claudeRelayRecord, 'Claude')
+    expect(payg.status).toBe('ok')
+    if (payg.status === 'ok') {
+      expect(payg.payAsYouGo).toEqual({
+        providerLabel: 'Claude',
+        routeLabel: 'relay-openrouter'
+      })
+      expect(payg.account).toEqual({ kind: 'shared', email: 'relay-openrouter' })
+    }
+
+    const claudeOfficialRecord = {
+      provider: 'claude',
+      ccSwitch: {
+        route: { app: 'claude' as const, providerId: 'account:system', model: 'claude-sonnet-4-6' },
+        endpointIdentity: 'b'.repeat(64),
+        source: 'official' as const
+      }
+    }
+    expect(isSessionApiKeyPayAsYouGoRoute(claudeOfficialRecord)).toBe(false)
+
+    expect(
+      isSessionApiKeyPayAsYouGoRoute(
+        { provider: 'opencode' },
+        { agentDefaultEnv: { opencode: { OPENCODE_API_KEY: 'sk-test' } } }
+      )
+    ).toBe(true)
+    expect(
+      isSessionApiKeyPayAsYouGoRoute(
+        { provider: 'minimax' },
+        { agentDefaultEnv: { minimax: { MINIMAX_API_KEY: 'sk-mm' } } }
+      )
+    ).toBe(true)
+    expect(
+      isSessionApiKeyPayAsYouGoRoute(
+        { provider: 'grok' },
+        { agentDefaultEnv: { grok: { XAI_API_KEY: 'xai-test' } } }
+      )
+    ).toBe(true)
+    expect(isSessionApiKeyPayAsYouGoRoute({ provider: 'grok' }, { agentDefaultEnv: {} })).toBe(
+      false
+    )
+
+    expect(
+      isSessionPayAsYouGoSelection({
+        agent: 'claude',
+        selection: {
+          route: { app: 'claude', providerId: 'relay-openrouter', model: 'claude-sonnet-4-6' },
+          canChange: true
+        }
+      })
+    ).toBe(true)
+    expect(
+      isSessionPayAsYouGoSelection({
+        agent: 'claude',
+        selection: {
+          route: null,
+          canChange: true,
+          nativeAccount: { kind: 'api-key', source: 'running' }
+        }
+      })
+    ).toBe(true)
+    expect(
+      isSessionPayAsYouGoSelection({
+        agent: 'claude',
+        selection: {
+          route: { app: 'claude', providerId: 'account:system', model: 'claude-sonnet-4-6' },
+          canChange: true
+        }
+      })
+    ).toBe(false)
+    expect(
+      isSessionPayAsYouGoSelection({
+        agent: 'grok',
+        selection: null,
+        agentDefaultEnv: { XAI_API_KEY: 'xai-key' }
+      })
+    ).toBe(true)
+  })
+
+  it('rejects malformed array entries in Claude live usage cache store and recovers on write', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tavro-claude-malformed-'))
+    tempDirs.push(dir)
+    const cacheFile = join(dir, 'claude-live-usage-cache.json')
+    writeFileSync(cacheFile, JSON.stringify({ version: 1, entries: [] }), 'utf8')
+
+    const now = 1_760_000_000_000
+    expect(readCachedClaudeLiveUsage('/Users/demo/.claude', now, cacheFile)).toBeNull()
+
+    writeCachedClaudeLiveUsage(
+      '/Users/demo/.claude',
+      {
+        provider: 'claude',
+        session: {
+          usedPercent: 15,
+          windowMinutes: 300,
+          resetsAt: now + 3_600_000,
+          resetDescription: null
+        },
+        weekly: null,
+        updatedAt: now,
+        error: null,
+        status: 'ok'
+      },
+      cacheFile
+    )
+    expect(
+      readCachedClaudeLiveUsage('/Users/demo/.claude', now, cacheFile)?.session?.usedPercent
+    ).toBe(15)
+  })
+
+  it('hydrates disk-cached Claude live usage before merging an early partial stream-json frame', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tavro-claude-hydrate-'))
+    tempDirs.push(dir)
+    mockedUserDataDir = dir
+    const previousConfigDir = process.env.CLAUDE_CONFIG_DIR
+    process.env.CLAUDE_CONFIG_DIR = join(dir, 'claude-config')
+
+    try {
+      const { readUserClaudeConfigDir } =
+        await import('../claude-accounts/profiles/claude-profile-paths')
+      const { normalizeClaudeConfigDir } = await import('./service/service-types')
+      const { RateLimitService } = await import('./service/rate-limit-service')
+
+      const defaultConfigDir = normalizeClaudeConfigDir(readUserClaudeConfigDir(process.env))!
+      const now = Date.now()
+      const weeklyReset = now + 5 * 24 * 60 * 60 * 1000
+      const sessionReset = now + 2 * 60 * 60 * 1000
+
+      writeCachedClaudeLiveUsage(defaultConfigDir, {
+        provider: 'claude',
+        session: {
+          usedPercent: 20,
+          windowMinutes: 300,
+          resetsAt: sessionReset,
+          resetDescription: null
+        },
+        weekly: {
+          usedPercent: 35,
+          windowMinutes: 10_080,
+          resetsAt: weeklyReset,
+          resetDescription: null
+        },
+        updatedAt: now - 60_000,
+        error: null,
+        status: 'ok',
+        usageMetadata: { source: 'live-session', authProvenance: 'system' }
+      })
+
+      const service = new RateLimitService()
+      await service.ingestLiveClaudeRateLimits({
+        configDir: defaultConfigDir,
+        fiveHour: {
+          used_percentage: 48,
+          resets_at: Math.floor(sessionReset / 1000)
+        },
+        sevenDay: null
+      })
+
+      const state = (await service.getState()).claude
+      expect(state?.session?.usedPercent).toBe(48)
+      expect(state?.weekly?.usedPercent).toBe(35)
+
+      const diskAfter = readCachedClaudeLiveUsage(defaultConfigDir, Date.now())
+      expect(diskAfter?.session?.usedPercent).toBe(48)
+      expect(diskAfter?.weekly?.usedPercent).toBe(35)
+    } finally {
+      if (previousConfigDir === undefined) {
+        delete process.env.CLAUDE_CONFIG_DIR
+      } else {
+        process.env.CLAUDE_CONFIG_DIR = previousConfigDir
+      }
+    }
   })
 })

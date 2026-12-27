@@ -12,8 +12,11 @@ import type {
 } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import {
   agentToRateLimitProvider,
+  hasExplicitAgentApiKeyEnv,
+  isCcSwitchApiKeyRoute,
   readAgentRateLimits
 } from '../../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
+import { readNativeCliRoute } from '../../../../../cc-switch/native-cli-route'
 import { getProviderDisplayName } from '../../../../../../shared/agent-usage/display/usage-provider-windows'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
 import { buildCodexResetCreditExpectedScope } from '../../../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
@@ -129,11 +132,30 @@ function resolveNonCodexUsageAccount(
   return { kind: 'system' }
 }
 
-function payAsYouGoAccountUsage(
-  record: AgentSessionRecord,
-  providerLabel: string
+export function isSessionApiKeyPayAsYouGoRoute(
+  record: Pick<AgentSessionRecord, 'provider' | 'ccSwitch'>,
+  settings?: Partial<Pick<GlobalSettings, 'agentDefaultEnv'>>,
+  nativeApiRoute?: boolean
+): boolean {
+  if (record.provider === 'dsh') {
+    return true
+  }
+  if (record.ccSwitch) {
+    return isCcSwitchApiKeyRoute(record.ccSwitch)
+  }
+  if (nativeApiRoute) {
+    return true
+  }
+  return hasExplicitAgentApiKeyEnv(record.provider, settings?.agentDefaultEnv?.[record.provider])
+}
+
+export function payAsYouGoAccountUsage(
+  record: Pick<AgentSessionRecord, 'provider' | 'ccSwitch'>,
+  providerLabel: string,
+  routeLabelOverride?: string
 ): AgentSessionAccountUsage {
-  const routeLabel = record.ccSwitch?.route?.providerId?.trim() || undefined
+  const routeLabel =
+    record.ccSwitch?.route?.providerId?.trim() || routeLabelOverride?.trim() || undefined
   const fallbackProvider = agentToRateLimitProvider(record.provider) ?? 'codex'
   return {
     status: 'ok',
@@ -174,6 +196,19 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
       const record = accountHome ? { ...saved, accountHome } : saved
       const adapterRead = host.deps.agents.registration(record.provider)?.adapter.readAccountUsage
       if (!adapterRead) {
+        const nativeApiRoute =
+          record.provider === 'claude' && !record.ccSwitch
+            ? await readNativeCliRoute(record, [], settings.agentDefaultEnv?.claude).catch(
+                () => undefined
+              )
+            : undefined
+        if (isSessionApiKeyPayAsYouGoRoute(record, settings, Boolean(nativeApiRoute))) {
+          return payAsYouGoAccountUsage(
+            record,
+            getProviderDisplayName(record.provider),
+            nativeApiRoute?.providerLabel
+          )
+        }
         const rateLimitService = ctx.runtime.getUsageRateLimits()
         const rateLimitProvider = agentToRateLimitProvider(record.provider)
         if (!rateLimitProvider) {
