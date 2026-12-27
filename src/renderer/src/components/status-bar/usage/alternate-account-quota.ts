@@ -27,6 +27,9 @@ function getInactiveAccountsForProvider(
   if (provider === 'claude') {
     return rateLimits.inactiveClaudeAccounts
   }
+  if (provider === 'antigravity') {
+    return rateLimits.inactiveAntigravityAccounts ?? []
+  }
   return []
 }
 

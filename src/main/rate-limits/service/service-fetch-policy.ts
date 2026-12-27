@@ -26,6 +26,10 @@ import {
 } from '../providers/claude/claude-live-usage-session-reports'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  readCachedClaudeLiveUsage,
+  writeCachedClaudeLiveUsage
+} from '../providers/claude/claude-live-usage-cache'
 
 export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchTargets {
   private readonly claudeSessionReports = new ClaudeLiveUsageSessionReports()
@@ -146,14 +150,22 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       snapshot.configDir !== this.lastClaudeAuthSnapshot?.configDir ||
       snapshot.provenance !== this.lastClaudeAuthSnapshot?.provenance
     ) {
-      this.liveClaudeUsage = null
+      this.liveClaudeUsage = readCachedClaudeLiveUsage(snapshot.configDir)
     }
     this.lastClaudeAuthSnapshot = snapshot
   }
 
   async ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): Promise<void> {
-    // Wait for a selected-account snapshot rather than guessing live-post attribution.
-    const snapshot = this.lastClaudeAuthSnapshot
+    // Fall back to the default user configDir if a live stream-json frame arrives before the first poll.
+    const defaultConfigDir = normalizeClaudeConfigDir(
+      getClaudeProfileRouter()?.userConfigDir() ?? readUserClaudeConfigDir(process.env)
+    )
+    const eventConfigDir = normalizeClaudeConfigDir(event.configDir)
+    const snapshot =
+      this.lastClaudeAuthSnapshot ??
+      (eventConfigDir && eventConfigDir === defaultConfigDir
+        ? { configDir: defaultConfigDir, home: undefined, provenance: 'system' }
+        : null)
     if (!snapshot) {
       console.debug('[rate-limits] dropped live Claude usage: no auth snapshot yet', {
         eventConfigDir: event.configDir
@@ -161,7 +173,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       return
     }
     // Different accounts/runtimes report their own quota; never merge them into this bar.
-    if (normalizeClaudeConfigDir(event.configDir) !== snapshot.configDir) {
+    if (eventConfigDir !== snapshot.configDir) {
       console.debug('[rate-limits] dropped live Claude usage: configDir mismatch', {
         eventConfigDir: event.configDir,
         snapshotConfigDir: snapshot.configDir
@@ -258,6 +270,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
         authProvenance: snapshot.provenance
       }
     }
+    writeCachedClaudeLiveUsage(configDir, this.liveClaudeUsage)
     this.rememberUsageReadingAccount(
       'claude',
       this.claudeFetchTarget,

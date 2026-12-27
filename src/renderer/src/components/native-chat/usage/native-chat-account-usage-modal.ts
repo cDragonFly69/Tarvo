@@ -5,24 +5,31 @@ export type NativeChatAccountUsageModalRequest = {
   /** The chat `/usage` was typed in; the modal reads the account that chat runs on. */
   sessionId: string
   target: RuntimeClientTarget
+  agent?: string
 }
 
 export function openNativeChatAccountUsageModal(request: NativeChatAccountUsageModalRequest): void {
   useAppStore.getState().openModal('chat-account-usage', {
     sessionId: request.sessionId,
-    target: request.target
+    target: request.target,
+    ...(request.agent ? { agent: request.agent } : {})
   })
 }
 
 export function readNativeChatAccountUsageModalRequest(
   data: Record<string, unknown>
 ): NativeChatAccountUsageModalRequest | null {
-  const { sessionId, target } = data
+  const { sessionId, target, agent } = data
   if (typeof sessionId !== 'string' || typeof target !== 'object' || target === null) {
     return null
   }
+  const normalizedAgent = typeof agent === 'string' && agent.trim() ? agent.trim() : undefined
   if ('kind' in target && target.kind === 'local') {
-    return { sessionId, target: { kind: 'local' } }
+    return {
+      sessionId,
+      target: { kind: 'local' },
+      ...(normalizedAgent ? { agent: normalizedAgent } : {})
+    }
   }
   if (
     'kind' in target &&
@@ -30,7 +37,11 @@ export function readNativeChatAccountUsageModalRequest(
     'environmentId' in target &&
     typeof target.environmentId === 'string'
   ) {
-    return { sessionId, target: { kind: 'environment', environmentId: target.environmentId } }
+    return {
+      sessionId,
+      target: { kind: 'environment', environmentId: target.environmentId },
+      ...(normalizedAgent ? { agent: normalizedAgent } : {})
+    }
   }
   return null
 }

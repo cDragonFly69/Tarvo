@@ -42,10 +42,11 @@ import type {
 } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
 import { readAgentJournalTurn } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { latestNativeChatTurnSinceRequest } from '../../../../../shared/native-chat/transcript/continuation/native-chat-tavro-stop-cut'
+import { buildQuotaReserveComposerNotice } from './quota-reserve-composer-notice'
 import {
-  buildQuotaReserveComposerNotice,
-  isWindowAtQuotaReserve
-} from './quota-reserve-composer-notice'
+  findQuotaReserveWindow,
+  readAgentRateLimits
+} from '../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import {
   markQuotaReserveSessionTerminated,
   useQuotaReserveSessionTerminated,
@@ -92,7 +93,7 @@ export function useNativeChatInterruptedContinuation(input: {
   const { target, sessionId, agent } = pane
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
-  const codexRateLimits = useAppStore((s) => (agent === 'codex' ? s.rateLimits.codex : null))
+  const agentRateLimits = useAppStore((s) => readAgentRateLimits(s.rateLimits, agent))
   const capability = useStructuredAgentSessionHostCapabilityState(
     target,
     AGENT_SESSION_CONTINUE_INTERRUPTED_RUNTIME_CAPABILITY
@@ -276,26 +277,17 @@ export function useNativeChatInterruptedContinuation(input: {
     (readAgentJournalTurn(latestTurn.turnItem.body)?.state === 'interrupted' ||
       latestTurn.verdict === 'interruption' ||
       latestTurn.verdict === 'cancellation')
-  const codexAtReserve =
-    agent === 'codex' &&
-    (isWindowAtQuotaReserve(codexRateLimits?.session) ||
-      isWindowAtQuotaReserve(codexRateLimits?.weekly))
+  const reserveWindow = findQuotaReserveWindow(agentRateLimits)
   const pausedByQuotaReserve =
     !input.isWorking &&
     !quotaReserveTerminated &&
-    (usageLimitCut?.reserve === true || (latestTurnInterrupted && codexAtReserve))
+    (usageLimitCut?.reserve === true || (latestTurnInterrupted && reserveWindow !== null))
   const terminatePausedQuotaReserveTask = useCallback((): void => {
     if (quotaReserveTurnKey) {
       markQuotaReserveSessionTerminated(sessionId, quotaReserveTurnKey)
     }
   }, [sessionId, quotaReserveTurnKey])
-  const reserveResetsAt =
-    usageLimitCut?.resetsAt ??
-    (isWindowAtQuotaReserve(codexRateLimits?.session)
-      ? (codexRateLimits?.session?.resetsAt ?? undefined)
-      : isWindowAtQuotaReserve(codexRateLimits?.weekly)
-        ? (codexRateLimits?.weekly?.resetsAt ?? undefined)
-        : undefined)
+  const reserveResetsAt = usageLimitCut?.resetsAt ?? reserveWindow?.resetsAt ?? undefined
   const intlLocale = useIntlLocale()
   const countdownNow = useResetCountdownClock(pausedByQuotaReserve ? [reserveResetsAt] : [])
   const quotaReserveNotice = useMemo<NativeChatComposerNotice | null>(

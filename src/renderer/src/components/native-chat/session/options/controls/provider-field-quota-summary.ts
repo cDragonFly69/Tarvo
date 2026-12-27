@@ -155,16 +155,17 @@ export function buildProviderFieldQuotaSummary(args: {
   const { provider, nativeAccount, reading, currentModel, now = Date.now(), t = translate } = args
 
   const isApiRoute =
-    provider !== undefined ? isProviderApiAuth(provider) : nativeAccount?.kind === 'api-key'
+    args.app === 'dsh' ||
+    (provider !== undefined ? isProviderApiAuth(provider) : nativeAccount?.kind === 'api-key')
   if (isApiRoute) {
     return {
       tone: 'neutral',
-      headerBadge: t('modelRoute.quotaApiBadge', 'API key'),
+      headerBadge: t('modelRoute.quotaApiBadge', 'Pay-as-you-go'),
       progressPercent: null,
-      leftLabel: t('modelRoute.apiKeyAccount', 'API key configuration'),
-      rightLabel: t('modelRoute.quotaNoWindowCap', 'No window cap'),
+      leftLabel: provider?.name?.trim() || t('modelRoute.quotaPayAsYouGoLeft', 'Pay-as-you-go'),
+      rightLabel: t('modelRoute.quotaNoWindowCap', 'Ready to use'),
       tooltipLines: [
-        t('modelRoute.quotaApiTooltip', 'Direct API key route — no subscription window cap.')
+        t('modelRoute.quotaApiTooltip', 'Pay-as-you-go billing with no 5-hour or weekly quota cap.')
       ]
     }
   }
@@ -247,22 +248,14 @@ export function buildProviderFieldQuotaSummary(args: {
     }
   }
 
-  const windows: WindowCandidate[] = []
-  if (reading.session) {
-    windows.push({
-      durationLabel: compactDurationLabel(reading.session.windowMinutes),
-      remainingPercent: remainingOf(reading.session),
-      window: reading.session
-    })
-  }
-  if (reading.weekly) {
-    windows.push({
-      durationLabel: compactDurationLabel(reading.weekly.windowMinutes),
-      remainingPercent: remainingOf(reading.weekly),
-      window: reading.weekly
-    })
-  }
-  if (windows.length === 0 && reading.buckets && reading.buckets.length > 0) {
+  const windows: WindowCandidate[] = [reading.session, reading.weekly, reading.monthly]
+    .filter((w): w is RateLimitWindow => w != null)
+    .map((w) => ({
+      durationLabel: compactDurationLabel(w.windowMinutes),
+      remainingPercent: remainingOf(w),
+      window: w
+    }))
+  if (windows.length === 0 && reading.buckets?.length) {
     for (const bucket of reading.buckets) {
       windows.push({
         durationLabel: compactDurationLabel(bucket.windowMinutes),
@@ -273,6 +266,21 @@ export function buildProviderFieldQuotaSummary(args: {
   }
   const primary = windows[0]
   if (!primary) {
+    if (reading.extraUsage?.unit === 'currency' && reading.extraUsage.balance !== null) {
+      const depleted = reading.extraUsage.balance <= 0
+      const label = depleted
+        ? t('modelRoute.quotaBalanceExhausted', 'Balance empty')
+        : t('modelRoute.quotaBalanceLeft', 'Balance {{amount}}', {
+            amount: `$${reading.extraUsage.balance.toFixed(2)}`
+          })
+      return {
+        tone: depleted ? 'depleted' : 'healthy',
+        headerBadge: label,
+        progressPercent: depleted ? 0 : 100,
+        leftLabel: label,
+        tooltipLines: [label]
+      }
+    }
     return null
   }
   const secondary = windows[1]
