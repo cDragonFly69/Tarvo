@@ -11,6 +11,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import { spawnProcess } from '@tavro/process-host'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
+import { resolveCuaDriverCommandSync } from '../cua-driver-command-resolution'
 import { answerWithNoTools } from './mcp-no-tools-server'
 
 type Connect = () => Promise<McpServerConnection>
@@ -54,11 +55,17 @@ async function serveNoTools(version: string): Promise<void> {
 async function runCommand(
   connection: Extract<McpServerConnection, { command: string }>
 ): Promise<number> {
+  const mergedEnv: NodeJS.ProcessEnv = { ...process.env, ...connection.env }
+  const existingNoProxy = [mergedEnv.NO_PROXY, mergedEnv.no_proxy]
+    .flatMap((value) => (value ?? '').split(','))
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  const noProxy = [...new Set([...existingNoProxy, '127.0.0.1', 'localhost', '::1'])].join(',')
   const child = spawnProcess({
-    program: connection.command,
+    program: resolveCuaDriverCommandSync(connection.command),
     args: connection.args,
     cwd: process.cwd(),
-    env: { ...process.env, ...connection.env },
+    env: { ...mergedEnv, NO_PROXY: noProxy, no_proxy: noProxy },
     stdio: 'inherit'
   })
   const forward = (signal: NodeJS.Signals) => () => child.kill(signal)

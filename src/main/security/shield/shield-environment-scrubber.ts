@@ -20,6 +20,11 @@ const SAFE_SYSTEM_ENV_KEYS = new Set([
   'XDG_CONFIG_HOME',
   'XDG_DATA_HOME',
   'XDG_CACHE_HOME',
+  'XDG_RUNTIME_DIR',
+  // Desktop display session variables required by local GUI/computer-use MCP servers
+  'DISPLAY',
+  'WAYLAND_DISPLAY',
+  'XAUTHORITY',
   // Tavro child-session sealing & entrypoint markers
   'TAVRO_SESSION_ID',
   'TAVRO_SPAWN_TOKEN',
@@ -28,7 +33,7 @@ const SAFE_SYSTEM_ENV_KEYS = new Set([
 
 export const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]> = {
   claude: ['CLAUDE_CONFIG_DIR', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL'],
-  codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'],
+  codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'SKY_CUA_SERVICE_PATH'],
   antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],
   dsh: ['DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DSH_HOME', TAVRO_DSH_CC_SWITCH_API_KEY_ENV],
   grok: ['GROK_HOME', 'XAI_API_KEY', 'GROK_API_KEY', 'XAI_BASE_URL', 'GROK_BASE_URL'],

@@ -1,6 +1,7 @@
 // A Codex bot's own tools reach its threads as thread config, so they need no folder trust, and a
 // thread started anywhere else never sees them.
 import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
+import { resolveCuaDriverCommandSync } from '../mcp-servers/cua-driver-command-resolution'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -39,7 +40,7 @@ export function codexBotToolsThreadConfig(
         return entries
       }
       const entries: [string, unknown][] = [
-        [`${key}.command`, server.command],
+        [`${key}.command`, resolveCuaDriverCommandSync(server.command)],
         [`${key}.args`, server.args]
       ]
       return server.env ? [...entries, [`${key}.env`, server.env]] : entries
