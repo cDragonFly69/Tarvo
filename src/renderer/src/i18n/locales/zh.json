@@ -21439,7 +21439,7 @@
         "completed": "已完成",
         "completedFor": "已完成，用时 {{duration}}",
         "elapsed": "{{title}}，用时 {{duration}}",
-        "thinking": "深度求索中"
+        "thinking": "正在深入思考"
       },
       "grok": {
         "result": "思考结果",
@@ -22112,33 +22112,34 @@
         "expandPassed": "展开 {{count}} 个已通过的步骤"
       },
       "status": {
-        "responding": "正在回复",
-        "working": "处理中…",
+        "responding": "正在回复…",
+        "working": "思考中…",
         "stopping": "正在停止…",
         "queueAfterStop": "将消息加入队列，在停止后运行",
         "sendAfterStop": "发送消息，在停止后运行",
         "thinking": "思考中…",
-        "timelineWorking": "处理中",
+        "timelineWorking": "思考中",
         "worked": "已完成",
         "reasoning": "思考中…",
         "reasoned": "思考过程",
         "reasonedFor": "已思考 {{duration}}",
-        "workingFor": "已处理 {{value0}}",
+        "workingFor": "已思考 {{value0}}",
         "workedFor": "用时 {{value0}}",
         "workedForSummary": "已用时 {{value0}}",
         "interruptedAfter": "{{value0}} 后中断",
         "failedAfter": "{{value0}} 后失败",
         "toggleDetails": "展开或收起本轮详情",
-        "antigravityThinking": "正在思考",
-        "antigravityRunningTool": "正在执行工具",
-        "antigravityWaiting": "等待模型响应",
+        "antigravityThinking": "思考中…",
+        "antigravityDeepThinking": "正在深入思考…",
+        "antigravityRunningTool": "正在执行操作…",
+        "antigravityWaiting": "思考中…",
         "activity": {
-          "draftingResponse": "正在回复",
+          "draftingResponse": "正在回复…",
           "updatingPlan": "正在更新计划",
-          "thinkingRequest": "正在分析请求",
+          "thinkingRequest": "正在构思…",
           "runningCommand": "正在运行命令",
           "editingFiles": "正在编辑文件",
-          "usingExternalTool": "正在调用外部工具",
+          "usingExternalTool": "正在执行操作…",
           "reviewingToolResults": "正在查看工具输出",
           "coordinatingAgent": "正在与其他智能体协作",
           "searchingWeb": "正在搜索网页",
@@ -22147,7 +22148,7 @@
           "reviewingChanges": "正在检查变更",
           "compactingConversation": "正在压缩对话上下文",
           "processingGuidance": "正在读取工作区约定",
-          "waiting": "正在等待",
+          "waiting": "思考中…",
           "waitingFor": "正在等待 {{value0}}"
         }
       },
@@ -22175,8 +22176,8 @@
       "state": {
         "loading": {
           "label": "正在加载聊天",
-          "title": "正在加载对话…",
-          "subtitle": "正在读取代理记录"
+          "title": "正在准备环境…",
+          "subtitle": "正在读取对话记录"
         },
         "error": {
           "title": "无法加载对话",

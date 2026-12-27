@@ -92,6 +92,10 @@ export type NativeChatStructuredComposerTransport = {
   attachmentStagingScope?: string
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null
+  /** Whether the hosting pane is currently visible; hidden panes defer background prewarm. */
+  isVisible?: boolean
+  /** Current send options snapshot for signature-matched prewarm before the user presses Enter. */
+  readPrewarmOptions?: () => Readonly<Record<string, string>> | undefined
   /** The host has not confirmed this chat: session uploads wait for publication. */
   sessionPending?: boolean
   sessionPendingNotice?: string

@@ -2139,3 +2139,27 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 严禁重新将主进程后台 `/api/oauth/usage` 轮询默认打开或硬编码过时 `claude-code/*` User-Agent；额度刷新应优先被动消费官方 `claude` CLI `stream-json` `rate_limit_event` 与 `statusLine`。
   - 轻量进程守护必须跳过第三方 `ANTHROPIC_BASE_URL` 与 Bedrock/Vertex/Foundry，且绝不可破坏代理或 CC Switch 环境变量；`ManagedNetworkSettings` 新增开关必须带 `.default(true)` 以兼容旧配置文件。
+
+### BUG-109：已开标签页/聚焦/Bot 群聊预热盲区、预热选项签名不一致与「等待模型响应」生硬提示文案
+
+- **状态**：已修复
+- **分类**：性能剖析 / 会话预热命中率 / 启动选项签名一致 / 多智能体状态文案打磨
+- **现象**：
+  1. 升级到 `1.4.245` 后，用户在已有历史标签页切换回来、输入聚焦或使用 Bot 群聊发送消息时，体感仍需等待数秒冷启动；若用户在发送前调整过模型/思考等级，已预热的子进程会因选项签名不一致被销毁重建或额外补发配置 RPC。
+  2. Antigravity 及其他智能体在收到消息后的等待/思考状态行出现生硬的「等待模型响应」「处理中…」等机翻腔/工程腔文案。
+- **根因**：
+  1. `useNativeChatComposerPrewarm` 仅挂在 `NativeChatComposerWorkspace` 且 `useEffect` 仅监听 `[enabled, runtimeEnvironmentId, sessionId, sessionPending]`：Tavro 标签页切走时组件常驻不卸载，空闲回收后切回并点击输入框不会再次触发预热；且收到 `skipped: 'busy'` 后客户端仍锁死 15s 节流。
+  2. `agentSession.prewarm` 未携带当前发送选项（`model` / `effort` / `fastMode` / `interactionMode`），导致 `claimOperationStart` 仅以旧 `record.options` 启动子进程，发送时触发 `requiresModelTransitionRestart` 销毁重建或额外 `setOption` 串行 RPC；同时 `MAX_CONCURRENT_PREWARMS = 1` 与 `MAX_PREWARM_LIVE_CHILDREN = 4` 在多标签切换下易触发 `busy` / `capacity` 跳过。
+  3. `BotGroupChat` 传入的是合成房间 ID `bot-group:<roomId>`，导致 `store.getRecord` 恒未命中，未能预热真实目标 Bot 会话 `chosenId`。
+  4. `zh.json` / `en.json` 与 `NativeChatTurnActivityLine.tsx` 中 `antigravityWaiting` 使用「等待模型响应」/`Waiting for response`、`status.working` 使用「处理中…」/`Working…`，与自然优雅的思考/回复状态脱节。
+- **修复方案**：
+  - `src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts`、`src/main/runtime/rpc/methods/structured-sessions/structured-agent-session.ts`、`src/main/native-chat/agent-session-wire/startup/structured-agent-session-prewarm.ts`、`structured-agent-session-agent-start.ts`、`structured-agent-session-start-eligibility.ts`：为 `PrewarmParams` 增加可选 `options` 并贯通至 `startupOptions`，使预热子进程启动签名与下次 `send` 100% 一致；将受限上限调整为 `MAX_CONCURRENT_PREWARMS = 2`、`MAX_PREWARM_LIVE_CHILDREN = 6`。
+  - `src/renderer/src/components/native-chat/composer/focus/use-native-chat-composer-prewarm.ts`、`NativeChatComposerPane.tsx`、`NativeChatComposerWorkspace.tsx`、`use-structured-agent-session.ts`、`use-native-chat-structured-composer-transport.ts`、`BotGroupChat.tsx`：在可见切换、输入框 `focusin` 与键入时触发预热并携带 `readPrewarmOptions()`；`skipped: 'busy'` 立即释放客户端节流以便下次聚焦重试；跳过合成 `bot-group:` ID 并在 `BotGroupChat` 中直接预热真实 `chosenId`。
+  - `src/renderer/src/components/native-chat/messages/reasoning/NativeChatTurnActivityLine.tsx`、`DeepSeekActivity.tsx`、`src/renderer/src/i18n/locales/zh.json`、`src/renderer/src/i18n/locales/en.json`：全面打磨等待/思考/回复/工具执行状态文案（如「思考中…」「正在深入思考…」「正在回复…」「正在执行操作…」「正在准备环境…」及对称英文），彻底清除「等待模型响应」。
+- **回归测试**：
+  - `src/main/native-chat/agent-session-wire/startup/structured-agent-session-prewarm.test.ts`
+  - `src/renderer/src/components/native-chat/composer/focus/use-native-chat-composer-prewarm.test.tsx`
+  - `src/renderer/src/components/native-chat/antigravity/antigravity-phase1.test.tsx`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 任何预热入口都必须透传与 `useStructuredAgentSessionSendOptions` 同源的选项快照，并仅对可见且非合成 `bot-group:` 会话触发，避免隐藏页签空转与预热命中失效。

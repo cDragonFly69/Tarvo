@@ -1,7 +1,8 @@
-// Gently prewarm an idle structured chat's agent process when its composer becomes active.
-// Strictly throttled per session so tab switching never spams IPC; older hosts ignore it safely.
+// Gently prewarm an idle structured chat's agent process when its composer becomes active,
+// focused, or typed into. Strictly throttled per session so tab switching never spams IPC;
+// forwards current send options so the prewarmed child matches the next send's launch signature.
 
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 
@@ -13,22 +14,57 @@ export function resetComposerPrewarmThrottleForTests(): void {
   lastPrewarmRequestedAt.clear()
 }
 
+type PrewarmOutcome = {
+  status?: string
+  reason?: string
+}
+
+function readCleanOptions(
+  readPrewarmOptions?: () => Readonly<Record<string, string>> | undefined
+): Record<string, string> | undefined {
+  const raw = readPrewarmOptions?.()
+  if (!raw) {
+    return undefined
+  }
+  const clean: Record<string, string> = {}
+  let count = 0
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'string' && value.length > 0) {
+      clean[key] = value
+      count += 1
+    }
+  }
+  return count > 0 ? clean : undefined
+}
+
 export function useNativeChatComposerPrewarm(
   structuredTransport:
     | {
         sessionId?: string
         runtimeEnvironmentId?: string | null
         sessionPending?: boolean
+        isVisible?: boolean
+        readPrewarmOptions?: () => Readonly<Record<string, string>> | undefined
       }
     | undefined,
-  enabled = true
+  enabled = true,
+  composerRootRef?: RefObject<HTMLElement | null>
 ): void {
   const sessionId = structuredTransport?.sessionId
   const runtimeEnvironmentId = structuredTransport?.runtimeEnvironmentId ?? null
   const sessionPending = structuredTransport?.sessionPending === true
+  const isVisible = structuredTransport?.isVisible !== false
+  const readOptionsRef = useRef(structuredTransport?.readPrewarmOptions)
+  readOptionsRef.current = structuredTransport?.readPrewarmOptions
 
-  useEffect(() => {
-    if (!enabled || !sessionId || sessionPending) {
+  const triggerPrewarm = useCallback(() => {
+    if (
+      !enabled ||
+      !isVisible ||
+      !sessionId ||
+      sessionPending ||
+      sessionId.startsWith('bot-group:')
+    ) {
       return
     }
     const now = Date.now()
@@ -40,8 +76,61 @@ export function useNativeChatComposerPrewarm(
     const target: RuntimeClientTarget = runtimeEnvironmentId
       ? { kind: 'environment', environmentId: runtimeEnvironmentId }
       : { kind: 'local' }
-    void callStructuredAgentSession(target, 'agentSession.prewarm', { sessionId }).catch(
-      () => undefined
-    )
-  }, [enabled, runtimeEnvironmentId, sessionId, sessionPending])
+    const options = readCleanOptions(readOptionsRef.current)
+    void callStructuredAgentSession<PrewarmOutcome>(target, 'agentSession.prewarm', {
+      sessionId,
+      ...(options ? { options } : {})
+    })
+      .then((outcome) => {
+        if (
+          outcome?.status === 'skipped' &&
+          outcome.reason === 'busy' &&
+          lastPrewarmRequestedAt.get(sessionId) === now
+        ) {
+          lastPrewarmRequestedAt.delete(sessionId)
+        }
+      })
+      .catch(() => undefined)
+  }, [enabled, isVisible, runtimeEnvironmentId, sessionId, sessionPending])
+
+  useEffect(() => {
+    triggerPrewarm()
+  }, [triggerPrewarm])
+
+  useEffect(() => {
+    if (!enabled || !isVisible || !sessionId || sessionPending) {
+      return
+    }
+    const targetNode: EventTarget = composerRootRef?.current ?? document
+    const onFocusIn = (event: Event) => {
+      if (
+        !composerRootRef?.current &&
+        event.target instanceof Element &&
+        !event.target.closest('[data-native-chat-composer-scope]')
+      ) {
+        return
+      }
+      triggerPrewarm()
+    }
+    const onKeyDown = (event: Event) => {
+      const keyboard = event as KeyboardEvent
+      if (keyboard.metaKey || keyboard.ctrlKey || keyboard.altKey) {
+        return
+      }
+      if (
+        !composerRootRef?.current &&
+        event.target instanceof Element &&
+        !event.target.closest('[data-native-chat-composer-scope]')
+      ) {
+        return
+      }
+      triggerPrewarm()
+    }
+    targetNode.addEventListener('focusin', onFocusIn)
+    targetNode.addEventListener('keydown', onKeyDown)
+    return () => {
+      targetNode.removeEventListener('focusin', onFocusIn)
+      targetNode.removeEventListener('keydown', onKeyDown)
+    }
+  }, [composerRootRef, enabled, isVisible, sessionId, sessionPending, triggerPrewarm])
 }

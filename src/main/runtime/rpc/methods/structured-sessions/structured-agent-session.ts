@@ -118,7 +118,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     permission: 'workspace',
     params: PrewarmParams,
     handler: async (params, ctx) =>
-      (await requireInstalledHost(ctx, params.sessionId)).prewarm(params.sessionId)
+      (await requireInstalledHost(ctx, params.sessionId)).prewarm(params.sessionId, params.options)
   }),
   STRUCTURED_AGENT_SESSION_CANCEL_METHOD,
   ...STRUCTURED_AGENT_SESSION_QUEUED_METHODS,

@@ -325,7 +325,7 @@ describe('Antigravity live activity preview and phase', () => {
     const view = render(<AntigravityLine line={thinkingLine} startedAt={startedAt} />)
     const activity = (): HTMLElement =>
       view.container.querySelector('[data-native-chat-turn-activity]')!
-    expect(activity().textContent).toContain('正在思考')
+    expect(activity().textContent).toContain('正在深入思考…')
     expect(activity().textContent).toContain('· 7s')
     expect(activity().textContent).not.toContain('处理中')
     const preview = (): Element | null =>
@@ -342,7 +342,8 @@ describe('Antigravity live activity preview and phase', () => {
 
     view.rerender(<AntigravityLine line={waitingLine} startedAt={startedAt} />)
     expect(preview()?.getAttribute('data-state')).toBe('closed')
-    expect(activity().textContent).toContain('等待模型响应')
+    expect(activity().textContent).toContain('思考中…')
+    expect(activity().textContent).not.toContain('等待模型响应')
     act(() => {
       vi.advanceTimersByTime(400)
     })
@@ -357,7 +358,8 @@ describe('Antigravity live activity preview and phase', () => {
     const view = render(<AntigravityLine line={waitingLine} startedAt={startedAt} />)
     const text = (): string =>
       view.container.querySelector('[data-native-chat-turn-activity]')?.textContent ?? ''
-    expect(text()).toContain('等待模型响应')
+    expect(text()).toContain('思考中…')
+    expect(text()).not.toContain('等待模型响应')
     expect(text()).toContain('· 5s')
     expect(text()).not.toContain('处理中')
     expect(view.container.querySelector('[data-native-chat-activity-preview]')).toBeNull()
@@ -403,7 +405,7 @@ describe('Antigravity live activity preview and phase', () => {
     const view = render(<AntigravityLine line={line!} startedAt={startedAt} />)
     const activity = (): HTMLElement =>
       view.container.querySelector('[data-native-chat-turn-activity]')!
-    expect(activity().textContent).toContain('正在执行工具')
+    expect(activity().textContent).toContain('正在执行操作…')
     expect(activity().textContent).toContain('· 6s')
     expect(activity().textContent).not.toContain('处理中')
     const preview = view.container.querySelector('[data-native-chat-activity-preview]')
@@ -430,7 +432,8 @@ describe('Antigravity live activity preview and phase', () => {
     })
     expect(settled?.activeTool).toBeNull()
     view.rerender(<AntigravityLine line={settled!} startedAt={startedAt} />)
-    expect(activity().textContent).toContain('等待模型响应')
+    expect(activity().textContent).toContain('思考中…')
+    expect(activity().textContent).not.toContain('等待模型响应')
     expect(
       view.container
         .querySelector('[data-native-chat-activity-preview]')
@@ -455,7 +458,8 @@ describe('Antigravity live activity preview and phase', () => {
     expect(text()).toContain('企鹅')
     expect(text()).not.toContain('已处理')
     expect(text()).not.toContain('处理中')
-    expect(text()).toContain('等待模型响应')
+    expect(text()).toContain('思考中…')
+    expect(text()).not.toContain('等待模型响应')
     expect(text()).toContain('· 18s')
     act(() => {
       vi.advanceTimersByTime(2_000)
@@ -571,7 +575,8 @@ describe('Antigravity live activity preview and phase', () => {
     expect(text()).toContain('企鹅')
     expect(text()).not.toContain('已处理')
     expect(text()).not.toContain('处理中')
-    expect(text()).toContain('等待模型响应')
+    expect(text()).toContain('思考中…')
+    expect(text()).not.toContain('等待模型响应')
     expect(text()).toContain('· 18s')
     const bar = view.container.querySelector('[data-native-chat-turn-status]')
     expect(bar?.textContent).toContain('企鹅')

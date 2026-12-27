@@ -19,6 +19,7 @@ import {
   type BotGroupTurn as Turn
 } from '../../../../shared/bots/bot-group'
 import { NativeChatComposer } from '../native-chat/composer/NativeChatComposer'
+import { useNativeChatComposerPrewarm } from '../native-chat/composer/focus/use-native-chat-composer-prewarm'
 import { NativeChatPaneFileDropSurface } from '../native-chat/attachments/intake/NativeChatPaneFileDropSurface'
 import { useBotGroupComposerRoom } from './use-bot-group-composer-room'
 import { useBotGroupComposerTransport } from './use-bot-group-composer-transport'
@@ -137,6 +138,10 @@ export function BotGroupChat({
     (group) => apply({ kind: 'group', group: botGroupRoom(group, threadId) })
   )
   const chosenId = group?.members.find((member) => member.botId === recipientId)?.sessionId
+  useNativeChatComposerPrewarm(
+    chosenId ? { sessionId: chosenId, runtimeEnvironmentId: null, isVisible } : undefined,
+    Boolean(chosenId && isVisible)
+  )
   const chosen = chosenId ? sessions.get(chosenId) : undefined
   const composerRef = useRef<NativeChatComposerHandle>(null)
   const working =

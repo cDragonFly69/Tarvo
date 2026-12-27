@@ -47,7 +47,14 @@ export type NativeChatComposerWorkspaceTarget = Pick<
   Partial<
     Pick<
       NativeChatStructuredComposerTransport,
-      'agent' | 'sessionId' | 'providerSessionId' | 'transcriptPath' | 'modelLabel'
+      | 'agent'
+      | 'sessionId'
+      | 'providerSessionId'
+      | 'transcriptPath'
+      | 'modelLabel'
+      | 'isVisible'
+      | 'sessionPending'
+      | 'readPrewarmOptions'
     >
   >
 

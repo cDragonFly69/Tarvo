@@ -49,7 +49,7 @@ function statusLabel(key: 'stopping' | 'working', t: Translate = translate): str
     case 'stopping':
       return t('components.native-chat.status.stopping', 'Stopping…')
     case 'working':
-      return t('components.native-chat.status.working', 'Working…')
+      return t('components.native-chat.status.working', 'Thinking…')
   }
 }
 
@@ -58,20 +58,17 @@ const WAITING_FOR_PREFIX = 'Waiting for '
 function providerActivityLabel(text: string, t: Translate = translate): string {
   switch (text) {
     case 'Drafting a response':
-      return t('components.native-chat.status.activity.draftingResponse', 'Drafting a response')
+      return t('components.native-chat.status.activity.draftingResponse', 'Responding…')
     case 'Updating the plan':
       return t('components.native-chat.status.activity.updatingPlan', 'Updating the plan')
     case 'Thinking through the request':
-      return t(
-        'components.native-chat.status.activity.thinkingRequest',
-        'Thinking through the request'
-      )
+      return t('components.native-chat.status.activity.thinkingRequest', 'Thinking…')
     case 'Running a command':
       return t('components.native-chat.status.activity.runningCommand', 'Running a command')
     case 'Editing files':
       return t('components.native-chat.status.activity.editingFiles', 'Editing files')
     case 'Using an external tool':
-      return t('components.native-chat.status.activity.usingExternalTool', 'Using an external tool')
+      return t('components.native-chat.status.activity.usingExternalTool', 'Running tool…')
     case 'Reviewing tool results':
       return t(
         'components.native-chat.status.activity.reviewingToolResults',
@@ -101,7 +98,7 @@ function providerActivityLabel(text: string, t: Translate = translate): string {
         'Processing workspace guidance'
       )
     case 'Waiting':
-      return t('components.native-chat.status.activity.waiting', 'Waiting')
+      return t('components.native-chat.status.activity.waiting', 'Thinking…')
     default:
       if (text.startsWith(WAITING_FOR_PREFIX)) {
         return t('components.native-chat.status.activity.waitingFor', 'Waiting for {{value0}}', {
@@ -121,15 +118,18 @@ function antigravityActiveLabel(
   if (resolved.source === 'status' && resolved.key === 'stopping') {
     return statusLabel('stopping', t)
   }
-  if (hasReasoning || (resolved.source === 'status' && resolved.key === 'thinking')) {
-    return t('components.native-chat.status.antigravityThinking', 'Thinking')
+  if (hasReasoning) {
+    return t('components.native-chat.status.antigravityDeepThinking', 'Thinking deeply…')
+  }
+  if (resolved.source === 'status' && resolved.key === 'thinking') {
+    return t('components.native-chat.status.antigravityThinking', 'Thinking…')
   }
   if (resolved.source === 'activity') {
     return providerActivityLabel(resolved.text, t)
   }
   return hasActiveTool
-    ? t('components.native-chat.status.antigravityRunningTool', 'Running tool')
-    : t('components.native-chat.status.antigravityWaiting', 'Waiting for response')
+    ? t('components.native-chat.status.antigravityRunningTool', 'Running tool…')
+    : t('components.native-chat.status.antigravityWaiting', 'Thinking…')
 }
 
 /** Live tail: the merged thinking summary, or the classic Antigravity starry line. */

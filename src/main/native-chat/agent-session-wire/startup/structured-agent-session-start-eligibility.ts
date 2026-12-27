@@ -18,7 +18,8 @@ import {
 export async function structuredAgentSessionStartParams(
   context: StructuredAgentSessionAttachContext,
   sessionId: string,
-  startedFor: string | undefined
+  startedFor: string | undefined,
+  overrideStartupOptions?: Readonly<Record<string, string>>
 ): Promise<
   | Extract<StructuredAgentSessionResumeOutcome, { ok: false }>
   | {
@@ -76,7 +77,7 @@ export async function structuredAgentSessionStartParams(
   }
   const startupOptions = startedFor
     ? (await context.sessions.get(sessionId)?.journal.reads.submission(startedFor))?.options
-    : undefined
+    : overrideStartupOptions
   return { ok: true, params, ...(startupOptions ? { startupOptions } : {}) }
 }
 

@@ -282,6 +282,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     /** The journal's rows for sent messages, which carry a rejected message's whole fact. */
     submissions: transportState.submissions,
     send,
+    sendOptions,
     isWorking,
     queueSendsNext: transportState.queueSendsNext,
     workingStartedAt: transportState.turnTiming.workingStartedAt,

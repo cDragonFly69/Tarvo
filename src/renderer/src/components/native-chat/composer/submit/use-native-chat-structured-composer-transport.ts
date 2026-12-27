@@ -259,6 +259,11 @@ export function useNativeChatStructuredComposerTransport(args: {
       ...(modelLabel ? { modelLabel } : {}),
       runtimeEnvironmentId:
         props.target.kind === 'local' ? null : (props.target.environmentId ?? null),
+      isVisible: props.isVisible,
+      readPrewarmOptions: () => {
+        const control = controller.sendOptions()
+        return control.selection ?? control.options
+      },
       ...(!transportEnabled
         ? {
             sessionPending: true,
@@ -279,6 +284,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     captureAdmittedReveal,
     optionPickerRequest,
     props.agent,
+    props.isVisible,
     props.sessionId,
     props.target,
     sendBlockedReason,

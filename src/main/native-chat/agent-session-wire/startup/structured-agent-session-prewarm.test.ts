@@ -122,4 +122,30 @@ describe('createStructuredAgentSessionPrewarmer', () => {
     nowMs += 5_000
     expect(await prewarmer.prewarm('sess-1')).toEqual({ status: 'skipped', reason: 'cooldown' })
   })
+
+  it('forwards startup options so prewarm matches the next send signature', async () => {
+    vi.mocked(claimOperationStart).mockResolvedValueOnce({
+      outcome: Promise.resolve({ ok: true })
+    } as never)
+
+    const prewarmer = createStructuredAgentSessionPrewarmer({
+      attachContext: () => makeContext(),
+      serialize: async (_id, task) => task(),
+      trackStart: (promise) => promise,
+      isDisposed: () => false,
+      now: () => 1_000
+    })
+
+    const outcome = await prewarmer.prewarm('sess-1', {
+      model: 'claude-sonnet-4-6',
+      effort: 'high'
+    })
+    expect(outcome).toEqual({ status: 'started' })
+    expect(claimOperationStart).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'sess-1',
+      'trusted-local:prewarm',
+      { model: 'claude-sonnet-4-6', effort: 'high' }
+    )
+  })
 })
