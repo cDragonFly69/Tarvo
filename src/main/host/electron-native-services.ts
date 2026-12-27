@@ -10,6 +10,7 @@ import { setSpeechServiceFactories } from '../speech/speech-runtime-service'
 import { setWorktreeWatcherRemoval } from '../workspaces/removal/worktree-watcher-removal'
 import { desktopWorktreeWatcherRemoval } from '../ipc/filesystem/watchers/filesystem-watcher'
 import { setDefaultProxySessionResolver } from '../network/electron-default-proxy-session'
+import { setManagedNetworkPowerMonitor } from '../network/managed/network-desktop'
 import {
   installElectronHeavyWorkerHost,
   installElectronJournalReaderHost
@@ -24,6 +25,7 @@ export function installElectronNativeServices(): void {
   installElectronBrowserCommands()
   // Electron consults default-session proxy config; Node hosts use environment only.
   setDefaultProxySessionResolver(() => session.defaultSession)
+  setManagedNetworkPowerMonitor(powerMonitor)
   // Desktop integrations use Chromium networking; Node differs in proxy environment and user agent.
   setMainHttpClient(electronHttpClient)
   // Only Electron supplies streaming speech services; other hosts reject speech calls.

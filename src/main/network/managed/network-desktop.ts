@@ -20,7 +20,10 @@ import {
   getOrCreateNetworkMonitorService,
   installManagedNetworkMonitorTap
 } from '../../security/network-monitor/network-monitor-tap'
-import { installNetworkLifecycleGuard } from './network-lifecycle-guard'
+import {
+  installNetworkLifecycleGuard,
+  type NetworkLifecyclePowerMonitor
+} from './network-lifecycle-guard'
 
 type ObservedSession = ProxySession
 const requestObservers = new WeakMap<ObservedSession, NetworkRequestObserver>()
@@ -67,6 +70,17 @@ export function closeSessionNetworkObservation(session: ObservedSession): void {
 
 let desktopNetwork: NetworkService | undefined
 let captureStartup: Promise<void> | null = null
+let registeredPowerMonitor: NetworkLifecyclePowerMonitor | undefined
+let pendingAttachLifecycleGuard: (() => void) | undefined
+
+export function setManagedNetworkPowerMonitor(
+  powerMonitor: NetworkLifecyclePowerMonitor | undefined
+): void {
+  registeredPowerMonitor = powerMonitor
+  if (powerMonitor && pendingAttachLifecycleGuard) {
+    pendingAttachLifecycleGuard()
+  }
+}
 
 /** Start the loopback capture listeners once; failures degrade to direct connections, never block sends. */
 async function ensureCaptureProxyStarted(): Promise<NetworkService | undefined> {
@@ -109,21 +123,19 @@ export function configureManagedNetworkDesktop(app: App, profileRoot: string): v
   let lifecycleGuardDisposed = false
   let disposeLifecycleGuard: (() => void) | undefined
   const attachLifecycleGuard = (): void => {
-    if (lifecycleGuardDisposed || disposeLifecycleGuard) {
+    if (lifecycleGuardDisposed || disposeLifecycleGuard || desktopNetwork !== network) {
       return
     }
-    void import('electron')
-      .then(({ powerMonitor }) => {
-        if (lifecycleGuardDisposed || !powerMonitor || desktopNetwork !== network) {
-          return
-        }
-        disposeLifecycleGuard = installNetworkLifecycleGuard({
-          network,
-          powerMonitor,
-          reverifyEgress: () => getOrCreateNetworkMonitorService().refreshEgress()
-        })
-      })
-      .catch(() => {})
+    if (!registeredPowerMonitor) {
+      pendingAttachLifecycleGuard = attachLifecycleGuard
+      return
+    }
+    pendingAttachLifecycleGuard = undefined
+    disposeLifecycleGuard = installNetworkLifecycleGuard({
+      network,
+      powerMonitor: registeredPowerMonitor,
+      reverifyEgress: () => getOrCreateNetworkMonitorService().refreshEgress()
+    })
   }
   if (typeof app.isReady === 'function' && app.isReady()) {
     attachLifecycleGuard()
@@ -132,6 +144,7 @@ export function configureManagedNetworkDesktop(app: App, profileRoot: string): v
   }
   app.once('will-quit', () => {
     lifecycleGuardDisposed = true
+    pendingAttachLifecycleGuard = undefined
     disposeLifecycleGuard?.()
     disposeLifecycleGuard = undefined
     disableMainProcessNetworkCapture()

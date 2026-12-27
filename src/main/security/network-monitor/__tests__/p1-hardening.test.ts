@@ -68,8 +68,11 @@ import {
   registerNetworkMonitorHandlers,
   resetNetworkMonitorForTests
 } from '../../../ipc/network-monitor'
-import { configureManagedNetworkDesktop } from '../../../network/managed/network-desktop'
-import { app } from 'electron'
+import {
+  configureManagedNetworkDesktop,
+  setManagedNetworkPowerMonitor
+} from '../../../network/managed/network-desktop'
+import { app, powerMonitor } from 'electron'
 import type { App } from 'electron'
 
 afterEach(() => {
@@ -186,6 +189,7 @@ describe('P1 hardening (4 P2 fixes)', () => {
       return app
     }) as typeof app.once)
 
+    setManagedNetworkPowerMonitor(powerMonitor)
     configureManagedNetworkDesktop(app as unknown as App, '/tmp')
     // App quits before whenReady resolves
     lifecycleHolder.willQuit?.()
