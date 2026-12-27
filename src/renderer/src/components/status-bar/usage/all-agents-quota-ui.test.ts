@@ -115,9 +115,15 @@ describe('All-agents quota UI helpers', () => {
       session: null,
       weekly: null,
       extraUsage: {
+        enabled: true,
+        disabledReason: null,
+        resetsAt: null,
         unit: 'currency',
-        currency: 'USD',
-        balance: 12.5
+        currencyCode: 'USD',
+        balance: 12.5,
+        spent: null,
+        spendLimit: null,
+        spentPercent: null
       },
       updatedAt: Date.now(),
       error: 'temporary network error',

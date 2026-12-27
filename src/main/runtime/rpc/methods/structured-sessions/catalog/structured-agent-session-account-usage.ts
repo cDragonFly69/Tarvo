@@ -134,7 +134,11 @@ function resolveNonCodexUsageAccount(
 
 export function isSessionApiKeyPayAsYouGoRoute(
   record: Pick<AgentSessionRecord, 'provider' | 'ccSwitch'>,
-  settings?: Partial<Pick<GlobalSettings, 'agentDefaultEnv'>>,
+  settings?: {
+    agentDefaultEnv?: Readonly<
+      Record<string, Readonly<Record<string, string | undefined>> | undefined>
+    >
+  },
   nativeApiRoute?: boolean
 ): boolean {
   if (record.provider === 'dsh') {
