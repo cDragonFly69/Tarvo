@@ -162,6 +162,7 @@ export function NetworkEgressCard({
   strictProxyUrl,
   strictProxyBusy,
   strictProxyError,
+  proxyNodePinBar,
   onRefresh,
   onToggleIsolation,
   onToggleStrictProxy,
@@ -179,6 +180,7 @@ export function NetworkEgressCard({
   strictProxyUrl?: string
   strictProxyBusy?: boolean
   strictProxyError?: string | null
+  proxyNodePinBar?: ReactNode
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
   onToggleStrictProxy?: (enabled: boolean) => void
@@ -361,6 +363,8 @@ export function NetworkEgressCard({
         ipMasked={ipMasked}
         onToggleMask={() => setIpMasked((masked) => !masked)}
       />
+
+      {proxyNodePinBar}
 
       {settingsOpen && (
         <div

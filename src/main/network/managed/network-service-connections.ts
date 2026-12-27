@@ -6,6 +6,7 @@ import { ownsManagedEndpoint } from './network-listeners'
 import {
   hostMatches,
   localListenerHost,
+  loopbackHost,
   normalizeHost,
   safeNetworkError,
   validateNetworkTarget
@@ -35,6 +36,7 @@ export type NetworkServiceConnectionsDeps = {
   reportTrafficEnd: (connection: ManagedConnection, error?: unknown) => void
   blockedHosts: () => readonly string[]
   isClosed: () => boolean
+  waitUntilResumed?: (signal: AbortSignal) => Promise<void>
   routeFor: (
     entry: TrackedNetworkEntry,
     pinnedProxy?: string
@@ -125,6 +127,12 @@ export async function connectServiceConnection(
   const cancelled = () => deps.isClosed() || active.abort.signal.aborted || active.client.destroyed
   if (cancelled()) {
     throw new Error('Connection cancelled.')
+  }
+  if (!loopbackHost(entry.host) && deps.waitUntilResumed) {
+    await deps.waitUntilResumed(active.abort.signal)
+    if (cancelled()) {
+      throw new Error('Connection cancelled.')
+    }
   }
   const upstream = await connectNetworkTarget(
     entry.host,

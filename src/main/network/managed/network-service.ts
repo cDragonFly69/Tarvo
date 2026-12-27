@@ -42,6 +42,7 @@ import {
   openNetworkServiceListeners,
   saveManagedNetworkServiceSettings
 } from './network-service-lifecycle'
+import { NetworkLifecycleGate, type DisconnectExternalOptions } from './network-lifecycle-guard'
 
 export type { ManagedNetworkSource, ResolvedHttpRoute }
 
@@ -70,12 +71,14 @@ export class NetworkService {
   private startup?: Promise<void>
   private readonly connectionTraffic = new ManagedConnectionTrafficRecorder()
   private readonly httpKeepAlivePool = new ManagedHttpKeepAlivePool()
+  private readonly lifecycleGate: NetworkLifecycleGate
   private readonly forwarding: NetworkForwarding = {
     begin: (channel, host, port, protocol, client) =>
-      this.begin(channel, host, port, protocol, client),
-    resolveRoute: (connection) => this.resolveRoute(connection),
-    connect: (connection) => this.connect(connection),
-    finish: (connection, error) => this.finish(connection, error),
+      beginServiceConnection(this.connectionsDeps(), channel, host, port, protocol, client),
+    resolveRoute: (connection) => resolveServiceConnectionRoute(this.connectionsDeps(), connection),
+    connect: (connection) => connectServiceConnection(this.connectionsDeps(), connection),
+    finish: (connection, error) =>
+      finishServiceConnection(this.connectionsDeps(), connection, error),
     onTraffic: (connection) => this.connectionTraffic.report(connection, false),
     httpKeepAlivePool: this.httpKeepAlivePool
   }
@@ -92,10 +95,16 @@ export class NetworkService {
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
     this.startupProtectionActive = this.activeSettings.strictProxy
+    this.lifecycleGate = new NetworkLifecycleGate({
+      active: this.active,
+      httpKeepAlivePool: this.httpKeepAlivePool,
+      finish: (connection, error) => this.finish(connection, error)
+    })
     this.capture = new NetworkCaptureController({
       ...options,
       onProxyConfigChanged: () => {
         this.httpKeepAlivePool.clear()
+        this.disconnectClaudeConnections('PROXY_ROUTE_CHANGED')
         options.onProxyConfigChanged?.()
       }
     })
@@ -105,7 +114,10 @@ export class NetworkService {
       () => this.ready,
       () => this.closed,
       () => this.directory.endpoints.values(),
-      () => this.httpKeepAlivePool.clear()
+      () => {
+        this.httpKeepAlivePool.clear()
+        this.disconnectClaudeConnections('PROXY_ROUTE_CHANGED')
+      }
     )
   }
 
@@ -196,6 +208,26 @@ export class NetworkService {
   get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
     return this.activeSettings.claudeProxy.mode
   }
+
+  get isSuspended(): boolean {
+    return this.lifecycleGate.isSuspended
+  }
+
+  disconnectExternalConnections(reasonCode: string, options?: DisconnectExternalOptions): number {
+    return this.lifecycleGate.disconnectExternal(reasonCode, options)
+  }
+
+  disconnectClaudeConnections(reasonCode = 'CLAUDE_ACCOUNT_SWITCHED'): number {
+    return this.lifecycleGate.disconnectClaude(reasonCode)
+  }
+
+  handleSystemSuspend(): number {
+    return this.lifecycleGate.handleSuspend()
+  }
+
+  handleSystemResume(reverifyEgress?: () => Promise<unknown>): Promise<void> {
+    return this.lifecycleGate.handleResume(reverifyEgress)
+  }
   snapshot() {
     for (const connection of this.active.values()) {
       connection.countBytes?.()
@@ -259,8 +291,9 @@ export class NetworkService {
       async (upstream, start) => {
         await this.start()
         const resolveRoute = (connection: ManagedConnection) =>
-          this.resolveRoute(connection, upstream)
-        const connect = (connection: ManagedConnection) => this.connect(connection, upstream)
+          resolveServiceConnectionRoute(this.connectionsDeps(), connection, upstream)
+        const connect = (connection: ManagedConnection) =>
+          connectServiceConnection(this.connectionsDeps(), connection, upstream)
         return withAccountListener(this.listenerOptions, connect, start, resolveRoute)
       },
       run
@@ -285,27 +318,10 @@ export class NetworkService {
       },
       blockedHosts: () => this.activeSettings.blockedHosts,
       isClosed: () => this.closed,
+      waitUntilResumed: (signal: AbortSignal) => this.lifecycleGate.waitUntilResumed(signal),
       routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
         this.routing.connectionRoute(entry, this.capture, pinnedProxy)
     }
-  }
-
-  private begin(
-    channel: CaptureChannel,
-    host: string,
-    port: number,
-    protocol: string,
-    client: Duplex
-  ): ManagedConnection {
-    return beginServiceConnection(this.connectionsDeps(), channel, host, port, protocol, client)
-  }
-
-  private resolveRoute(active: ManagedConnection, pinnedProxy?: string) {
-    return resolveServiceConnectionRoute(this.connectionsDeps(), active, pinnedProxy)
-  }
-
-  private connect(active: ManagedConnection, pinnedProxy?: string): Promise<Duplex> {
-    return connectServiceConnection(this.connectionsDeps(), active, pinnedProxy)
   }
 
   private finish(active: ManagedConnection, error?: unknown): void {

@@ -153,10 +153,47 @@ export type NetworkMonitorLiveEvent = {
 
 export type NetworkMonitorLivePayload = { event: NetworkMonitorLiveEvent }
 
+export type ProxyControllerGroupKind =
+  | 'selector'
+  | 'url-test'
+  | 'fallback'
+  | 'load-balance'
+  | 'other'
+
+export type ProxyControllerState = {
+  available: boolean
+  controllerType?: 'clash' | 'mihomo' | 'sing-box' | 'unknown'
+  groupName?: string
+  groupKind?: ProxyControllerGroupKind
+  /** True when the active route goes through a URLTest / Fallback / LoadBalance group. */
+  isAutoSwitch: boolean
+  autoGroupName?: string
+  /** Currently active concrete exit node name. */
+  currentNode?: string
+  /** Raw selection on the controllable group (may be an auto-switch group name). */
+  selectedOption?: string
+  /** Concrete candidate nodes that can be pinned on the controllable group. */
+  candidateNodes: string[]
+  /** True when pinned in this session and eligible for one-click restore. */
+  isPinned: boolean
+  previousSelection?: string
+}
+
+export type PinProxyNodeRequest = {
+  /** Specific node name to pin; defaults to current active node when omitted. */
+  node?: string
+  /** Restore the original selection recorded before pinning. */
+  restore?: boolean
+  /** Optional explicit group name; defaults to detected primary group. */
+  groupName?: string
+}
+
 export type NetworkMonitorApi = {
   getNetworkMonitorSnapshot: () => Promise<NetworkMonitorSnapshot>
   refreshNetworkEgress: () => Promise<NetworkMonitorSnapshot>
   setNetworkMonitorActive: (active: boolean) => void
   onNetworkMonitorUpdate: (cb: (snapshot: NetworkMonitorSnapshot) => void) => () => void
   onNetworkMonitorLiveEvent?: (cb: (event: NetworkMonitorLiveEvent) => void) => () => void
+  getProxyControllerState?: () => Promise<ProxyControllerState>
+  pinProxyNode?: (request?: PinProxyNodeRequest) => Promise<ProxyControllerState>
 }

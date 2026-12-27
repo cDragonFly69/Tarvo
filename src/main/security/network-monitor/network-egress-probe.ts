@@ -10,6 +10,7 @@ const EXIT_PROBE_TIMEOUT_MS = 3500
 const REGISTRY_SUPPLEMENT_TIMEOUT_MS = 2500
 const LATENCY_PROBE_TIMEOUT_MS = 3000
 const REVERSE_DNS_TIMEOUT_MS = 400
+export const DEFAULT_EGRESS_PROBE_FAMILY = 4 as const
 const IPAPI_IS_URL = 'https://api.ipapi.is/'
 const EXIT_PROBE_URLS = [
   IPAPI_IS_URL,
@@ -101,7 +102,8 @@ export function mergeSupplementalRegistrySignals(
 
 async function probeRegistrySupplement(
   ip: string | undefined,
-  proxyUrl: string | null
+  proxyUrl: string | null,
+  family: 4 | 6
 ): Promise<EgressSignals | null> {
   const pathSuffix = ip ? `${encodeURIComponent(ip)}` : ''
   const url = `http://ip-api.com/json/${pathSuffix}?fields=status,query,country,countryCode,isp,org,hosting,proxy`
@@ -111,7 +113,7 @@ async function probeRegistrySupplement(
       headers: { accept: 'application/json' }
     }
     const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl))
+      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
       : await fetch(url, init)
     if (!response.ok) {
       return null
@@ -127,7 +129,11 @@ async function probeRegistrySupplement(
   }
 }
 
-async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSignals | null> {
+async function probeOnce(
+  url: string,
+  proxyUrl: string | null,
+  family: 4 | 6
+): Promise<EgressSignals | null> {
   const startedAt = Date.now()
   try {
     const init = {
@@ -135,7 +141,7 @@ async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSi
       headers: { accept: 'application/json' }
     }
     const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl))
+      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
       : await fetch(url, init)
     if (!response.ok) {
       return null
@@ -155,7 +161,9 @@ async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSi
       parsed.hostname || !parsed.ip
         ? Promise.resolve(parsed.hostname)
         : resolveReverseHostname(parsed.ip),
-      needsRegistrySupplement ? probeRegistrySupplement(parsed.ip, proxyUrl) : Promise.resolve(null)
+      needsRegistrySupplement
+        ? probeRegistrySupplement(parsed.ip, proxyUrl, family)
+        : Promise.resolve(null)
     ])
     const merged = mergeSupplementalRegistrySignals(parsed, supplement)
     return {
@@ -171,12 +179,15 @@ async function probeOnce(url: string, proxyUrl: string | null): Promise<EgressSi
 export type EgressProbeOptions = {
   /** When true, never fall back to a direct (non-proxied) probe if proxy candidates fail. */
   strictProxy?: boolean
+  /** IP family used for outbound probe requests; defaults to IPv4-only (4) to avoid dual-stack jitter. */
+  family?: 4 | 6
 }
 
 export async function defaultFetchExitSignals(
   candidates: readonly LocalProxyCandidate[],
   options: EgressProbeOptions = {}
 ): Promise<EgressSignals | null> {
+  const family = options.family ?? DEFAULT_EGRESS_PROBE_FAMILY
   const ordered = [...candidates].sort((a, b) => {
     const rank = (value: LocalProxyCandidate) =>
       value.protocol === 'http' ? 0 : value.protocol === 'https' ? 1 : 2
@@ -195,7 +206,7 @@ export async function defaultFetchExitSignals(
       tried.add(proxyUrl)
     }
     for (const url of EXIT_PROBE_URLS) {
-      const signals = await probeOnce(url, proxyUrl)
+      const signals = await probeOnce(url, proxyUrl, family)
       if (signals) {
         return signals
       }
@@ -204,7 +215,11 @@ export async function defaultFetchExitSignals(
   return null
 }
 
-async function probeLatencyOnce(url: string, proxyUrl: string | null): Promise<number | null> {
+async function probeLatencyOnce(
+  url: string,
+  proxyUrl: string | null,
+  family: 4 | 6
+): Promise<number | null> {
   const startedAt = Date.now()
   try {
     const init = {
@@ -212,7 +227,7 @@ async function probeLatencyOnce(url: string, proxyUrl: string | null): Promise<n
       signal: AbortSignal.timeout(LATENCY_PROBE_TIMEOUT_MS)
     }
     const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl))
+      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
       : await fetch(url, init)
     if (response.status !== 204 && !response.ok) {
       return null
@@ -228,6 +243,7 @@ export async function defaultProbeExitLatencyMs(
   candidates: readonly LocalProxyCandidate[],
   options: EgressProbeOptions = {}
 ): Promise<number | null> {
+  const family = options.family ?? DEFAULT_EGRESS_PROBE_FAMILY
   const ordered = [...candidates].sort((a, b) => {
     const rank = (value: LocalProxyCandidate) =>
       value.protocol === 'http' ? 0 : value.protocol === 'https' ? 1 : 2
@@ -246,7 +262,7 @@ export async function defaultProbeExitLatencyMs(
       tried.add(proxyUrl)
     }
     for (const url of LATENCY_PROBE_URLS) {
-      const latencyMs = await probeLatencyOnce(url, proxyUrl)
+      const latencyMs = await probeLatencyOnce(url, proxyUrl, family)
       if (latencyMs !== null) {
         return latencyMs
       }

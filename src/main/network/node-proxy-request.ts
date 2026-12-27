@@ -57,7 +57,8 @@ export function sendRequest(
   payload: string | Buffer | null,
   signal: AbortSignal | null | undefined,
   agent: nodeHttp.Agent,
-  destroySocket?: () => void
+  destroySocket?: () => void,
+  family?: 4 | 6
 ): Promise<Response> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -93,9 +94,16 @@ export function sendRequest(
       destroySocket?.()
       reject(error)
     }
+    const hostLiteral = url.hostname.replace(/^\[|\]$/g, '')
+    const effectiveFamily = family && isIP(hostLiteral) !== 6 ? family : undefined
     const request = (https ? nodeHttps.request : nodeHttp.request)(
       url,
-      { method, headers: requestHeaders, agent },
+      {
+        method,
+        headers: requestHeaders,
+        agent,
+        ...(effectiveFamily ? { family: effectiveFamily } : {})
+      },
       (response) => {
         if (settled) {
           response.destroy()

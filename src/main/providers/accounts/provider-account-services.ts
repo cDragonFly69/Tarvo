@@ -23,6 +23,7 @@ import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../shared/agent-accounts/ho
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { releaseIdleChatsOnOtherAccount } from '../../native-chat/agent-session-wire/host/structured-agent-session-account-switch'
+import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { configureAntigravityUsage } from './provider-antigravity-usage'
 
 export type ProviderAccountServices = {
@@ -56,6 +57,7 @@ export function createProviderAccountServices(
   const grokAccounts = new GrokAccountService({ store, rateLimits })
   // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
   claudeAccounts.onSelectionApplied((committed) => {
+    getManagedNetworkIfConfigured()?.disconnectClaudeConnections('CLAUDE_ACCOUNT_SWITCHED')
     void releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'claude', committed)
   })
   grokAccounts.onSelectionApplied((committed) => {

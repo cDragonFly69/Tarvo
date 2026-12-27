@@ -7,6 +7,13 @@ import { loopbackHost, normalizeHost } from './network-policy'
 
 const CONNECT_TIMEOUT_MS = 10_000
 const KEEP_ALIVE_DELAY_MS = 30_000
+export const DEFAULT_OUTBOUND_IP_FAMILY = 4 as const
+
+export function resolveOutboundIpFamily(host: string): 4 | undefined {
+  const normalized = normalizeHost(host)
+  // Keep explicit IPv6 literals working while forcing domain names and localhost onto IPv4.
+  return isIP(normalized) === 6 ? undefined : DEFAULT_OUTBOUND_IP_FAMILY
+}
 export const MANAGED_HOP_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -53,10 +60,13 @@ export function connectNetworkTarget(
 ): Promise<Duplex> {
   if (!proxy) {
     return new Promise((resolve, reject) => {
+      const dialHost = loopbackHost(host) && !isIP(host) ? '127.0.0.1' : host
+      const family = resolveOutboundIpFamily(dialHost)
       const socket: Socket = connect({
-        host: loopbackHost(host) && !isIP(host) ? '127.0.0.1' : host,
+        host: dialHost,
         port,
-        signal
+        signal,
+        ...(family ? { family } : {})
       })
       socket.setNoDelay(true)
       socket.setKeepAlive(true, KEEP_ALIVE_DELAY_MS)
@@ -95,14 +105,18 @@ export function connectNetworkTarget(
       ).toString('base64')
       headers['proxy-authorization'] = `Basic ${credentials}`
     }
+    const proxyHost = normalizeHost(endpoint.hostname)
+    const dialProxyHost = loopbackHost(proxyHost) && !isIP(proxyHost) ? '127.0.0.1' : proxyHost
+    const family = resolveOutboundIpFamily(dialProxyHost)
     const request = (endpoint.protocol === 'https:' ? httpsRequest : httpRequest)({
-      hostname: normalizeHost(endpoint.hostname),
+      hostname: dialProxyHost,
       port: Number(endpoint.port || (endpoint.protocol === 'https:' ? 443 : 80)),
       method: 'CONNECT',
       path: targetAuthority(host, port),
       headers,
       agent: false,
       signal,
+      ...(family ? { family } : {}),
       ...(endpoint.protocol === 'https:' ? { rejectUnauthorized: true } : {})
     })
     const timer = setTimeout(
