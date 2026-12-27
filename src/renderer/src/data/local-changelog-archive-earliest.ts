@@ -3,6 +3,29 @@ import { LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-local-translation-download-and-needs-you-bar',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复本机翻译一键安装提示网络连接失败的问题',
+            text: '更新全档位翻译模型下载地址并自动跟随系统网络代理，高精度版及其他档位均可顺畅下载安装。'
+          },
+          {
+            lead: '修复输入框上方「需你确认」横条过宽且遮挡小宠物的问题',
+            text: '提醒横条现与下方居中输入框对齐，并自动为小宠物留出顶部空间，不再遮挡穿帮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-dual-mode-local-translation',
     date: '2026-12-22',
     version: '1.4.217',

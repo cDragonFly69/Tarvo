@@ -25,6 +25,44 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.247-token-savings-faster-prewarm-and-computer-use',
+    date: '2026-12-27',
+    version: '1.4.247',
+    title: '近期更新',
+    summary:
+      '大幅节省连续对话时的额度消耗，让切回旧标签页与群聊发消息响应更快、等待提示更自然，同时修复桌面操控插件找不到程序或无法正常启用的问题。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '大幅节省 Codex 与 Antigravity 连续聊天的额度消耗',
+            text: '聊多轮时不再把同一份项目背景每句话重复发给模型，没有新内容就不额外附加，并避免单人对话反复回传自己的旧记录，明显减少长对话的额度浪费。'
+          },
+          {
+            lead: '修复桌面操控插件（Cua Driver / Computer Use）找不到程序或无法启用',
+            text: '安装 CuaDriver 应用后无需手动配置系统路径即可直接识别并启用，同时优先尊重你自己配置好的自定义启动脚本，并在开启代理或安全隔离时保持本机控制连接畅通。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '切回旧标签页、点击输入框与机器人群聊发消息更跟手',
+            text: '切换回已打开的对话标签页、点击输入框或打字时，后台会按你当前选好的模型和思考档位提前做好准备，减少切回来发消息时的等待卡顿。'
+          },
+          {
+            lead: '等待与思考提示文案更自然顺眼',
+            text: '全面打磨各智能体等待、思考、回复与执行步骤的提示语，去掉生硬的「等待模型响应」等字样，中英文界面显示更加一致顺畅。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.246-claude-account-safety-and-stability',
     date: '2026-12-27',
     version: '1.4.246',
@@ -248,45 +286,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.237-dual-geo-proxy-lock-and-polish',
-    date: '2026-12-25',
-    version: '1.4.237',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板新增实际位置与地址注册地双对照显示及「强制全部走固定代理」锁定开关，同时修复底部账号额度环图标居中对齐与一次性后台助手完工后侧边栏残留的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与升级',
-        entries: [
-          {
-            lead: '出口卡片同时展示实际位置与地址注册地',
-            text: '右侧「网络」面板现会一并标出当前出口地址的实际所在国家/城市与原始注册国家，一眼就能分辨原生一致还是跨国广播地址，避免因为地址归属不一致触发账号风控。'
-          },
-          {
-            lead: '新增「强制全部走固定代理」锁定开关与全方位防漏连保护',
-            text: '在右侧「网络」面板设置中开启「强制全部走固定代理」后，立即生效并锁定所有助手对话、插件工具、终端命令与更新请求的联网路径；即便代理软件重启或切换节点，也绝不会偷偷改走本机直连而暴露真实地址。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复底部状态栏账号额度环图标偏心与偏小',
-            text: '放大并重新校准了底部状态栏各家账号额度环的尺寸与内嵌图标居中位置，各家图标现在大小协调、与外圈严丝合缝，不再出现上下错位。'
-          },
-          {
-            lead: '修复一次性后台助手完工后左侧边栏不自动关闭',
-            text: '没有指定常驻的一次性后台助手在完成任务并释放后，左侧边栏中对应的会话行现在会自动收起关闭，不再一直挂着闲置记录，历史对话内容依然完整保留。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.246'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.247'

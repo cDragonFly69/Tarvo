@@ -3,6 +3,44 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.237-dual-geo-proxy-lock-and-polish',
+    date: '2026-12-25',
+    version: '1.4.237',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板新增实际位置与地址注册地双对照显示及「强制全部走固定代理」锁定开关，同时修复底部账号额度环图标居中对齐与一次性后台助手完工后侧边栏残留的问题。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '出口卡片同时展示实际位置与地址注册地',
+            text: '右侧「网络」面板现会一并标出当前出口地址的实际所在国家/城市与原始注册国家，一眼就能分辨原生一致还是跨国广播地址，避免因为地址归属不一致触发账号风控。'
+          },
+          {
+            lead: '新增「强制全部走固定代理」锁定开关与全方位防漏连保护',
+            text: '在右侧「网络」面板设置中开启「强制全部走固定代理」后，立即生效并锁定所有助手对话、插件工具、终端命令与更新请求的联网路径；即便代理软件重启或切换节点，也绝不会偷偷改走本机直连而暴露真实地址。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复底部状态栏账号额度环图标偏心与偏小',
+            text: '放大并重新校准了底部状态栏各家账号额度环的尺寸与内嵌图标居中位置，各家图标现在大小协调、与外圈严丝合缝，不再出现上下错位。'
+          },
+          {
+            lead: '修复一次性后台助手完工后左侧边栏不自动关闭',
+            text: '没有指定常驻的一次性后台助手在完成任务并释放后，左侧边栏中对应的会话行现在会自动收起关闭，不再一直挂着闲置记录，历史对话内容依然完整保留。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.236-network-details-and-live-latency',
     date: '2026-12-25',
     version: '1.4.236',
@@ -245,26 +283,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '模型菜单自动识别并显示 Grok',
             text: '本机安装 Grok 后，模型菜单左侧会自动出现 Grok，右侧同步列出可用模型，可以搜索并一键切换。Grok 的模型只出现在 Grok 和「全部」里。选中之后，思考等级会和这个模型实际支持的档位对齐。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.227-isolation-one-click-setup',
-    date: '2026-12-24',
-    version: '1.4.227',
-    title: '近期更新',
-    summary:
-      '开启「完全隔离」时，如果隔离环境还需要配置或更新，现在可以直接看到按钮和实时进度，不用再停在一段文字提示上。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '「完全隔离」可以直接一键配置，并看到实时进度',
-            text: '防护浮层和右侧网络面板都会显示「一键配置隔离环境」按钮，以及当前做到哪一步。如果本机已经装好虚拟环境工具，点选「完全隔离」时会自动开始配置。'
           }
         ]
       }
