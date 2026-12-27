@@ -50,6 +50,7 @@ export type ClaudeProfileRouterSettings = Pick<
   | 'claudeManagedAccounts'
   | 'activeClaudeManagedAccountId'
   | 'activeClaudeManagedAccountIdsByRuntime'
+  | 'claudeCleanProfileIsolation'
   | 'agentStatusHooksEnabled'
   | 'disabledTuiAgents'
 >
@@ -240,7 +241,8 @@ export class ClaudeProfileRouter {
 
   private async runSetup(profile: ClaudeProfileDescriptor): Promise<ClaudeProfileSetupReport> {
     await this.envReady
-    const hooks = isAgentStatusHooksEnabledForAgent(this.args.getSettings(), 'claude')
+    const settings = this.args.getSettings()
+    const hooks = isAgentStatusHooksEnabledForAgent(settings, 'claude')
     const claudeVersion = hooks ? await probeRecentClaudeCliVersion(resolveClaudeCommand()) : null
     const report = await (this.args.runSetup ?? runClaudeProfileSetupInWorker)({
       dataRoot: this.args.dataRoot,
@@ -248,7 +250,8 @@ export class ClaudeProfileRouter {
       userHome: this.userHome,
       userConfigDir: this.userConfigDir(),
       hooks,
-      claudeVersion: claudeVersion ?? undefined
+      claudeVersion: claudeVersion ?? undefined,
+      cleanProfile: settings.claudeCleanProfileIsolation !== false
     })
     if (report.outcome === 'prepared') {
       await getClaudeAgentViewService(this.args.dataRoot).prepareProfile(profile.home)

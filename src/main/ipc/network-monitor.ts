@@ -11,6 +11,7 @@ import {
   resetNetworkMonitorTapForTests,
   setNetworkMonitorListeners
 } from '../security/network-monitor/network-monitor-tap'
+import { notifyClaudeGuardActivity } from './claude-guard'
 
 const liveContents = new Set<WebContents>()
 const watchedContents = new WeakSet<WebContents>()
@@ -60,6 +61,9 @@ export function getNetworkMonitorService() {
 export function recordNetworkMonitorTraffic(
   event: Parameters<ReturnType<typeof ensureMonitor>['recordTraffic']>[0]
 ): void {
+  if (event.agent.toLowerCase() === 'claude') {
+    notifyClaudeGuardActivity()
+  }
   if (event.incrementConnection) {
     ensureMonitor().recordTraffic(event)
     return

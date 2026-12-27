@@ -1,0 +1,167 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type {
+  ClaudeGuardApi,
+  ClaudeGuardWatchdogSnapshot,
+  ClaudeResidueCleanResult,
+  ClaudeResidueInspectionResult
+} from '../../../../../../shared/security/claude-guard-types'
+import type {
+  NetworkMonitorApi,
+  NetworkMonitorSnapshot
+} from '../../../../../../shared/security/network-monitor-types'
+import { NetworkMonitorPanel } from './NetworkMonitorPanel'
+
+const SNAPSHOT: NetworkMonitorSnapshot = {
+  proxyClientName: 'FlClash',
+  egress: {
+    ip: '91.245.92.38',
+    countryName: '美国',
+    countryCode: 'US',
+    ipTypeLabel: '原生住宅',
+    grade: 'A'
+  },
+  totals: { blocked: 0, direct: 0 },
+  agents: [],
+  recentConnections: [],
+  updatedAt: 2
+}
+
+const monitorApi: NetworkMonitorApi = {
+  getNetworkMonitorSnapshot: vi.fn(async () => SNAPSHOT),
+  refreshNetworkEgress: vi.fn(async () => SNAPSHOT),
+  setNetworkMonitorActive: vi.fn(),
+  onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+}
+
+function createFakeClaudeGuardApi(options?: {
+  initialAlerts?: ClaudeGuardWatchdogSnapshot['alerts']
+  initialResidue?: ClaudeResidueInspectionResult
+}): ClaudeGuardApi {
+  let residue: ClaudeResidueInspectionResult = options?.initialResidue ?? {
+    itemCount: 3,
+    totalSizeBytes: 4096,
+    items: [
+      {
+        id: 'dir:telemetry',
+        kind: 'directory',
+        category: 'usage-cache-dir',
+        description: '历史使用记录缓存目录',
+        sizeBytes: 2048
+      },
+      {
+        id: 'field:oauthAccount',
+        kind: 'config-field',
+        category: 'account-link-field',
+        description: '旧账号登录关联记录',
+        sizeBytes: 1024
+      },
+      {
+        id: 'field:userID',
+        kind: 'config-field',
+        category: 'device-id-field',
+        description: '旧设备用户编号',
+        sizeBytes: 1024
+      }
+    ],
+    scannedAt: 100
+  }
+
+  const watchdogSnapshot: ClaudeGuardWatchdogSnapshot = {
+    running: true,
+    activeClaudeSessionCount: 2,
+    alerts: options?.initialAlerts ?? [
+      { kind: 'direct-bypass', detectedAt: 100, count: 1 },
+      { kind: 'same-ip-multi-account', detectedAt: 100, count: 2 }
+    ],
+    checkedAt: 100
+  }
+
+  return {
+    inspectResidue: vi.fn(async () => residue),
+    cleanResidue: vi.fn(async (): Promise<ClaudeResidueCleanResult> => {
+      const cleaned = residue.items
+      residue = { itemCount: 0, totalSizeBytes: 0, items: [], scannedAt: 200 }
+      return {
+        cleanedCount: cleaned.length,
+        cleanedItems: cleaned,
+        backupPath: '/Users/demo/.claude/tavro-backup-20261227-021530-000',
+        cleanedAt: 200
+      }
+    }),
+    getWatchdogSnapshot: vi.fn(async () => watchdogSnapshot),
+    setWatchdogWindowVisible: vi.fn(),
+    onWatchdogUpdate: vi.fn(() => vi.fn())
+  }
+}
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('NetworkMonitorPanel Claude guard UI', () => {
+  it('shows amber guard banner and dismisses via close button and Esc without jargon', async () => {
+    const guardApi = createFakeClaudeGuardApi()
+    const { unmount } = render(
+      <NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />
+    )
+
+    const banner = await screen.findByRole('status')
+    expect(banner.textContent).not.toMatch(/Statsig|OAuthAccount|Watchdog|Socket/i)
+    expect(document.querySelector('[data-claude-guard-alert="direct-bypass"]')).toBeTruthy()
+    expect(document.querySelector('[data-claude-guard-alert="same-ip-multi-account"]')).toBeTruthy()
+
+    const closeBtn = document.querySelector('[data-claude-guard-banner-close]') as HTMLButtonElement
+    expect(closeBtn).toBeTruthy()
+    fireEvent.click(closeBtn)
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeNull()
+    })
+    unmount()
+
+    // Esc also dismisses the banner
+    const guardApi2 = createFakeClaudeGuardApi()
+    render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi2} visible />)
+    await screen.findByRole('status')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeNull()
+    })
+  })
+
+  it('inspects and cleans local Claude residue inside the Settings drawer', async () => {
+    const guardApi = createFakeClaudeGuardApi({ initialAlerts: [] })
+    render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+
+    const cleanBtn = (await waitFor(() => {
+      const btn = document.querySelector('[data-claude-residue-clean-btn]')
+      if (!btn) {
+        throw new Error('clean button not rendered yet')
+      }
+      return btn
+    })) as HTMLButtonElement
+
+    expect(document.body.textContent ?? '').not.toMatch(/Statsig|OAuthAccount|Watchdog|Socket/i)
+
+    fireEvent.click(cleanBtn)
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-residue-feedback]')).toBeTruthy()
+    })
+    expect(document.querySelector('[data-claude-residue-clean-btn]')).toBeNull()
+    expect(guardApi.cleanResidue).toHaveBeenCalledTimes(1)
+
+    // Dismiss feedback via top-right close button
+    fireEvent.click(
+      document.querySelector('[data-claude-residue-feedback-close]') as HTMLButtonElement
+    )
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-residue-feedback]')).toBeNull()
+    })
+  })
+})

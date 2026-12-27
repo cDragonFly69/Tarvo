@@ -1,3 +1,18 @@
+/** Cross-account identity and telemetry keys that must never be copied from host ~/.claude.json. */
+export const CLAUDE_FORBIDDEN_IDENTITY_KEYS = [
+  'oauthAccount',
+  'userID',
+  'anonymousId',
+  'cachedStatsigGates'
+] as const
+
+const FORBIDDEN_IDENTITY_KEY_SET: ReadonlySet<string> = new Set(CLAUDE_FORBIDDEN_IDENTITY_KEYS)
+
+/** Minimal state initialized for a brand-new clean managed Claude profile. */
+export const CLEAN_CLAUDE_PROFILE_MINIMAL_STATE: Readonly<Record<string, unknown>> = {
+  hasCompletedOnboarding: true
+}
+
 // Unknown state belongs to the profile; only deliberate user configuration is shared.
 const SHARED_CONFIG_KEYS = [
   'apiKeyHelper',
@@ -72,8 +87,26 @@ function selectConfigFields(
   keys: readonly string[]
 ): Record<string, unknown> {
   return Object.fromEntries(
-    keys.filter((key) => Object.hasOwn(source, key)).map((key) => [key, source[key]])
+    keys
+      .filter((key) => !FORBIDDEN_IDENTITY_KEY_SET.has(key) && Object.hasOwn(source, key))
+      .map((key) => [key, source[key]])
   )
+}
+
+/**
+ * Clean profile state: preserve any existing account login or user preferences in `current`,
+ * only ensuring `hasCompletedOnboarding: true` is present without importing host identity fields.
+ */
+export function buildCleanClaudeProfileState(
+  current: Record<string, unknown>
+): Record<string, unknown> {
+  if (Object.hasOwn(current, 'hasCompletedOnboarding')) {
+    return { ...current }
+  }
+  return {
+    ...CLEAN_CLAUDE_PROFILE_MINIMAL_STATE,
+    ...current
+  }
 }
 
 export function selectSharedClaudeProfileState(

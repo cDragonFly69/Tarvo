@@ -19,8 +19,16 @@ import {
   type ClaudeProfileSurfaceOutcome
 } from '../claude-profile-report'
 import { syncClaudeProfileSettings } from './claude-profile-settings'
-import { mergeClaudeProfileState, selectSharedClaudeProfileState } from './claude-profile-state'
+import {
+  buildCleanClaudeProfileState,
+  CLEAN_CLAUDE_PROFILE_MINIMAL_STATE,
+  mergeClaudeProfileState,
+  selectSharedClaudeProfileState
+} from './claude-profile-state'
 import { copyClaudeProfileFile, linkClaudeProfileDirectory } from './claude-profile-sharing'
+
+/** Host telemetry directories that must never be copied or linked into managed profiles. */
+export const CLAUDE_FORBIDDEN_HOST_DIRS = ['telemetry', 'statsig'] as const
 
 const CLAUDE_PROFILE_MEMORY_IMPORT = '@~/.claude/CLAUDE.md\n'
 
@@ -152,6 +160,39 @@ async function copyState(source: string, target: string): Promise<ClaudeProfileS
   return outcome === 'updated' ? 'merged' : 'unchanged'
 }
 
+async function ensureCleanState(target: string): Promise<ClaudeProfileSurfaceOutcome> {
+  if (lstatIfPresent(target)?.isSymbolicLink()) {
+    return 'user-owned'
+  }
+  if (!lstatIfPresent(target)) {
+    const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
+    try {
+      writeFileSync(staged, `${JSON.stringify(CLEAN_CLAUDE_PROFILE_MINIMAL_STATE, null, 2)}\n`, {
+        flag: 'wx',
+        mode: 0o600
+      })
+      if (publishFileWithoutOverwrite(staged, target)) {
+        return 'synced'
+      }
+    } finally {
+      rmSync(staged, { force: true })
+    }
+  }
+  const outcome = await updateClaudeGlobalConfig(target, (current) => {
+    const config = buildCleanClaudeProfileState(current)
+    return JSON.stringify(config) === JSON.stringify(current)
+      ? { kind: 'unchanged' }
+      : { kind: 'changed', config }
+  })
+  if (outcome === 'locked' || outcome === 'unreadable' || outcome === 'missing-config') {
+    throw new ClaudeProfileSurfaceError(
+      outcome === 'locked' ? 'locked' : 'unreadable',
+      `Profile Claude state is ${outcome}`
+    )
+  }
+  return outcome === 'updated' ? 'merged' : 'unchanged'
+}
+
 /** Call after ownership checks on the execution host; preserve account-bound state and credentials. */
 export async function provisionClaudeProfile(args: {
   profileHome: string
@@ -161,6 +202,8 @@ export async function provisionClaudeProfile(args: {
   platform?: NodeJS.Platform
   /** Before the setup marker, a folder in the profile is one Claude made, not one the user owns. */
   firstSetup?: boolean
+  /** Default true: initialize minimal clean `.claude.json` without copying host identity/telemetry. */
+  cleanProfile?: boolean
 }): Promise<ClaudeProfileReport> {
   const platform = args.platform ?? process.platform
   const defaultHome = resolveClaudeDefaultHome(args.userHome, args.userConfigDir)
@@ -211,8 +254,11 @@ export async function provisionClaudeProfile(args: {
       style: platform === 'win32' ? 'win32' : 'posix',
       exists: existsSync
     })
+  const cleanProfile = args.cleanProfile !== false
   await runClaudeProfileSurface(report, '.claude.json', () =>
-    copyState(statePath(args.userConfigDir), statePath(args.profileHome))
+    cleanProfile
+      ? ensureCleanState(statePath(args.profileHome))
+      : copyState(statePath(args.userConfigDir), statePath(args.profileHome))
   )
   return report
 }
