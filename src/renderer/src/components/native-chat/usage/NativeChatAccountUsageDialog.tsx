@@ -4,6 +4,8 @@ import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import { agentToRateLimitProvider } from '../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import { NativeChatAccountUsageCard } from './NativeChatAccountUsageCard'
 import {
   readNativeChatAccountUsageModalRequest,
@@ -31,7 +33,18 @@ function UsageDialog({
   const [returnFocusTo] = useState(() =>
     document.activeElement instanceof HTMLElement ? document.activeElement : null
   )
-  const title = t('components.native-chat.usage.title', 'Codex usage')
+  const effectiveProvider =
+    usage.result?.provider ??
+    (usage.result?.status === 'ok' ? usage.result.rateLimits.provider : undefined) ??
+    request.agent ??
+    'codex'
+  const agentLabel =
+    effectiveProvider === 'dsh'
+      ? 'DeepSeek Harness'
+      : getProviderDisplayName(agentToRateLimitProvider(effectiveProvider) ?? effectiveProvider)
+  const title = t('components.native-chat.usage.agentTitle', '{{agent}} usage & quota', {
+    agent: agentLabel
+  })
   // Sized to the card, capped at /resume's height. The top is pinned where /resume's top sits,
   // so title and Close stay put while the card grows from its loading layout to the loaded one.
   return (
@@ -65,6 +78,7 @@ function UsageDialog({
         <div className="scrollbar-sleek min-h-0 overflow-y-auto">
           <NativeChatAccountUsageCard
             result={usage.result}
+            agent={effectiveProvider}
             notice={usage.notice}
             target={request.target}
             onRetry={usage.refresh}

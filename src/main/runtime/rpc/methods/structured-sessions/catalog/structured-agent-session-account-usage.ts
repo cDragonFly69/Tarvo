@@ -1,11 +1,20 @@
 import {
   supportsSessionAccountUsage,
-  type AgentSessionAccountUsage
+  type AgentSessionAccountUsage,
+  type AgentSessionUsageAccount
 } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-usage'
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { requireLegacyAgentSessionAccountHome } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { RateLimitState } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type {
+  ProviderRateLimits,
+  RateLimitState
+} from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  agentToRateLimitProvider,
+  readAgentRateLimits
+} from '../../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
+import { getProviderDisplayName } from '../../../../../../shared/agent-usage/display/usage-provider-windows'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
 import { buildCodexResetCreditExpectedScope } from '../../../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import { getManagedAccountDisplayName } from '../../../../../../shared/agent-accounts/managed-account-display-names'
@@ -80,6 +89,71 @@ export function sessionAccountUsageOffer(
   }
 }
 
+function resolveNonCodexUsageAccount(
+  record: AgentSessionRecord,
+  settings: Partial<
+    Pick<
+      GlobalSettings,
+      'activeClaudeManagedAccountId' | 'claudeManagedAccounts' | 'managedAccountDisplayNames'
+    >
+  >,
+  reading: ProviderRateLimits | null
+): AgentSessionUsageAccount {
+  if (record.provider === 'claude') {
+    const activeId = settings.activeClaudeManagedAccountId
+    const managed = activeId
+      ? (settings.claudeManagedAccounts ?? []).find((account) => account.id === activeId)
+      : undefined
+    if (managed) {
+      const displayName = getManagedAccountDisplayName(
+        settings.managedAccountDisplayNames,
+        'claude',
+        managed.id
+      )
+      return {
+        kind: 'managed',
+        email: managed.email,
+        ...(displayName ? { displayName } : {})
+      }
+    }
+    return { kind: 'system' }
+  }
+  const provenance = reading?.usageMetadata?.authProvenance?.trim()
+  if (provenance && !provenance.startsWith('antigravity:') && provenance !== 'system') {
+    return { kind: 'shared', email: provenance }
+  }
+  const routeLabel = record.ccSwitch?.route?.providerId?.trim()
+  if (routeLabel) {
+    return { kind: 'shared', email: routeLabel }
+  }
+  return { kind: 'system' }
+}
+
+function payAsYouGoAccountUsage(
+  record: AgentSessionRecord,
+  providerLabel: string
+): AgentSessionAccountUsage {
+  const routeLabel = record.ccSwitch?.route?.providerId?.trim() || undefined
+  const fallbackProvider = agentToRateLimitProvider(record.provider) ?? 'codex'
+  return {
+    status: 'ok',
+    provider: record.provider,
+    account: routeLabel ? { kind: 'shared', email: routeLabel } : { kind: 'system' },
+    payAsYouGo: {
+      providerLabel,
+      ...(routeLabel ? { routeLabel } : {})
+    },
+    rateLimits: {
+      provider: fallbackProvider,
+      session: null,
+      weekly: null,
+      updatedAt: Date.now(),
+      error: null,
+      status: 'ok'
+    }
+  }
+}
+
 export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
   defineMethod({
     name: 'agentSession.accountUsage',
@@ -91,35 +165,78 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
       if (!saved || !supportsSessionAccountUsage(saved)) {
         return { status: 'failed' }
       }
+      const settings = ctx.runtime.requireStore().getSettings()
+      if (saved.provider === 'dsh') {
+        return payAsYouGoAccountUsage(saved, 'DeepSeek Harness')
+      }
       // The account the chat's next turn runs on, which a switch moves it to.
       const accountHome = await host.deps.launchAccountHome?.(saved).catch(() => null)
       const record = accountHome ? { ...saved, accountHome } : saved
+      const adapterRead = host.deps.agents.registration(record.provider)?.adapter.readAccountUsage
+      if (!adapterRead) {
+        const rateLimitService = ctx.runtime.getUsageRateLimits()
+        const rateLimitProvider = agentToRateLimitProvider(record.provider)
+        if (!rateLimitProvider) {
+          return payAsYouGoAccountUsage(record, getProviderDisplayName(record.provider))
+        }
+        const state = await rateLimitService?.getState()
+        const reading = readAgentRateLimits(state, record.provider)
+        if (reading && reading.status !== 'unavailable') {
+          return {
+            status: 'ok',
+            provider: record.provider,
+            account: resolveNonCodexUsageAccount(record, settings, reading),
+            rateLimits: reading
+          }
+        }
+        // Preserve Claude P0 anti-ban: do not fire an OAuth poll when disabled; show friendly state or cached data.
+        if (record.provider === 'claude') {
+          return {
+            status: 'ok',
+            provider: 'claude',
+            account: resolveNonCodexUsageAccount(record, settings, reading),
+            rateLimits: reading ?? {
+              provider: 'claude',
+              session: null,
+              weekly: null,
+              updatedAt: Date.now(),
+              error: null,
+              status: 'idle'
+            }
+          }
+        }
+        if (reading) {
+          return {
+            status: 'ok',
+            provider: record.provider,
+            account: resolveNonCodexUsageAccount(record, settings, reading),
+            rateLimits: reading
+          }
+        }
+        return payAsYouGoAccountUsage(record, getProviderDisplayName(rateLimitProvider))
+      }
       const abort = new AbortController()
       let timer: ReturnType<typeof setTimeout> | undefined
       try {
         // Capture the adapter read now; usage never enters the conversation's mutation queue.
-        const read = host.deps.agents
-          .registration(record.provider)
-          ?.adapter.readAccountUsage?.(record, abort.signal)
-        if (!read) {
-          return { status: 'failed' }
-        }
+        const read = adapterRead(record, abort.signal)
         const result = await Promise.race([
           read,
           new Promise<never>((_, reject) => {
             timer = setTimeout(() => {
               abort.abort()
-              reject(new Error('Codex usage timed out'))
+              reject(new Error('Account usage timed out'))
             }, 40_000)
           })
         ])
         const offer = sessionAccountUsageOffer(
           record,
-          ctx.runtime.requireStore().getSettings(),
+          settings,
           await ctx.runtime.getUsageRateLimits()?.getState()
         )
         return {
           status: 'ok',
+          provider: record.provider,
           ...offer,
           account: offer.account ?? {
             kind: 'shared',
@@ -129,12 +246,12 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
         }
       } catch (error) {
         if (isCodexMethodNotFoundError(error) || isCodexAppServerUnsupportedError(error)) {
-          return { status: 'unsupported', reason: 'codexVersion' }
+          return { status: 'unsupported', provider: record.provider, reason: 'codexVersion' }
         }
         if (error instanceof CodexUsageApiKeyAuthError) {
-          return { status: 'unsupported', reason: 'apiKeyAuth' }
+          return { status: 'unsupported', provider: record.provider, reason: 'apiKeyAuth' }
         }
-        return { status: 'failed' }
+        return { status: 'failed', provider: record.provider }
       } finally {
         clearTimeout(timer)
       }

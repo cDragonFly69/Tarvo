@@ -11,6 +11,7 @@ type UsageFailure = {
   status: 'error' | 'unavailable'
   code?: string
   errorType?: string
+  resetsInMs?: number
 }
 
 const failureCopy = {
@@ -38,7 +39,12 @@ export class AntigravityUsageCredentialStoreLockedError extends Error {
   }
 }
 
-function failure(kind: keyof typeof failureCopy, code?: string, errorType?: string): UsageFailure {
+function failure(
+  kind: keyof typeof failureCopy,
+  code?: string,
+  errorType?: string,
+  resetsInMs?: number
+): UsageFailure {
   return {
     kind,
     message: failureCopy[kind],
@@ -46,8 +52,43 @@ function failure(kind: keyof typeof failureCopy, code?: string, errorType?: stri
       ? 'unavailable'
       : 'error',
     code,
-    errorType
+    errorType,
+    ...(resetsInMs !== undefined ? { resetsInMs } : {})
   }
+}
+
+/** Parse durations like "Resets in 2h 15m", "resets in 45m", or "Resets in 1d 3h 20m". */
+export function parseAntigravityResetCountdownMs(text: string): number | null {
+  const match =
+    /\bresets?\s+in\s+((?:\d+\s*(?:d|day|days|h|hr|hrs|hour|hours|m|min|mins|minute|minutes|s|sec|secs|second|seconds)\s*,?\s*)+)/i.exec(
+      text
+    )
+  if (!match) {
+    return null
+  }
+  const segment = match[1]
+  let totalMs = 0
+  let matched = false
+  const unitPattern =
+    /(\d+)\s*(d|day|days|h|hr|hrs|hour|hours|m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/gi
+  for (const part of segment.matchAll(unitPattern)) {
+    const value = Number.parseInt(part[1], 10)
+    if (!Number.isFinite(value) || value < 0) {
+      continue
+    }
+    matched = true
+    const unit = part[2].toLowerCase()
+    if (unit.startsWith('d')) {
+      totalMs += value * 24 * 60 * 60 * 1000
+    } else if (unit.startsWith('h')) {
+      totalMs += value * 60 * 60 * 1000
+    } else if (unit.startsWith('m')) {
+      totalMs += value * 60 * 1000
+    } else if (unit.startsWith('s')) {
+      totalMs += value * 1000
+    }
+  }
+  return matched && totalMs > 0 ? totalMs : null
 }
 
 const codeKinds: Readonly<Record<string, keyof typeof failureCopy>> = {
@@ -81,13 +122,22 @@ function knownCode(value: unknown): string | undefined {
 }
 
 function classifyMessage(message: string, code?: string): UsageFailure {
+  const resetsInMs = parseAntigravityResetCountdownMs(message) ?? undefined
   if (
     /not eligible for Antigravity|verify your account.*(?:continue|Antigravity)/is.test(message)
   ) {
     return failure('no-subscription', 'ACCOUNT_NOT_ELIGIBLE')
   }
   if (code) {
-    return failure(codeKinds[code], code)
+    return failure(codeKinds[code], code, undefined, resetsInMs)
+  }
+  if (
+    /\b(?:quota\s+exhausted|rate\s*limit(?:ed)?|too\s+many\s+requests|resource_exhausted)\b/i.test(
+      message
+    ) &&
+    resetsInMs !== undefined
+  ) {
+    return failure('rate-limited', 'RESOURCE_EXHAUSTED', undefined, resetsInMs)
   }
   if (
     /\b(?:invalid_grant|token (?:has )?expired|expired (?:access |refresh )?token)\b/i.test(message)
@@ -173,6 +223,27 @@ export function antigravityFailureReading(
     code: problem.code,
     errorType: problem.errorType
   })
+  if (problem.kind === 'rate-limited' && problem.resetsInMs !== undefined) {
+    const resetsAt = updatedAt + problem.resetsInMs
+    return {
+      provider: 'antigravity',
+      session: {
+        usedPercent: 100,
+        windowMinutes: 300,
+        resetsAt,
+        resetDescription: null
+      },
+      weekly: null,
+      updatedAt,
+      status: 'ok',
+      error: null,
+      usageMetadata: {
+        source: 'cli',
+        attemptedSources: ['cli'],
+        retryAtMs: resetsAt
+      }
+    }
+  }
   return {
     provider: 'antigravity',
     session: null,

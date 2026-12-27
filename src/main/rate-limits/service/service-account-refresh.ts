@@ -51,7 +51,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
   }
 
   /** One provider's applied reading, without the snapshot work `getState` does. */
-  usageReading(provider: 'claude' | 'codex'): ProviderRateLimits | null {
+  usageReading(provider: 'claude' | 'codex' | 'antigravity' | 'grok'): ProviderRateLimits | null {
     return this.state[provider]
   }
 
@@ -59,7 +59,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
    *  source the service held then; it counts only for that account. */
   private readonly automaticReadingAt: Partial<
     Record<
-      'claude' | 'codex',
+      'claude' | 'codex' | 'antigravity' | 'grok',
       { at: number; source: { home: string; provenance: string } | undefined }
     >
   > = {}
@@ -69,7 +69,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
    *  or an admitted automatic read of that account is that recent, however many callers ask.
    *  Returns whether it started a read. */
   requestUsageReading(
-    provider: 'claude' | 'codex',
+    provider: 'claude' | 'codex' | 'antigravity' | 'grok',
     options: { notWithinMs?: number } = {}
   ): boolean {
     if (provider === 'claude' && !this.isClaudeOAuthUsageEnabled()) {
@@ -86,8 +86,12 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     if (options.notWithinMs !== undefined) {
       const checkedAt = limits?.status === 'ok' ? this.providerCheckedAt(provider, limits) : null
       const admitted = this.automaticReadingAt[provider]
+      const currentSource =
+        provider === 'claude' || provider === 'codex'
+          ? this.usageReadingAccounts[provider]
+          : undefined
       // After a switch, another account's read says nothing about this one.
-      const sameAccount = admitted?.source === this.usageReadingAccounts[provider]
+      const sameAccount = admitted?.source === currentSource
       const last = Math.max(
         (sameAccount && admitted?.at) || Number.NEGATIVE_INFINITY,
         checkedAt ?? Number.NEGATIVE_INFINITY
@@ -96,10 +100,24 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
         return false
       }
     }
-    this.automaticReadingAt[provider] = { at: now, source: this.usageReadingAccounts[provider] }
+    this.automaticReadingAt[provider] = {
+      at: now,
+      source:
+        provider === 'claude' || provider === 'codex'
+          ? this.usageReadingAccounts[provider]
+          : undefined
+    }
     // Starts the failure clock as the poller's own retries do.
     this.lastActiveFailureRetryAtByProvider[provider] = now
-    void (provider === 'claude' ? this.fetchClaudeOnly() : this.fetchCodexOnly()).catch(() => {})
+    const trigger =
+      provider === 'claude'
+        ? this.fetchClaudeOnly()
+        : provider === 'codex'
+          ? this.fetchCodexOnly()
+          : provider === 'grok'
+            ? this.fetchGrokOnly()
+            : this.fetchAntigravityOnly()
+    void trigger.catch(() => {})
     return true
   }
 

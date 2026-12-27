@@ -265,7 +265,7 @@ export function NativeChatUsageLimitActionsProvider({
       preparing: handOffPreparing,
       ...(pane.isVisible &&
       switchModel &&
-      (active || (pane.agent === 'codex' && pane.target.kind === 'local' && window.api?.ccSwitch))
+      (active || (pane.target.kind === 'local' && window.api?.ccSwitch))
         ? { switchModel }
         : {}),
       ...(canHandOff || (loading && isTuiAgent(pane.agent))

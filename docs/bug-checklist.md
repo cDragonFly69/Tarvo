@@ -2207,3 +2207,30 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
 - **重构注意事项**：
   - 任何预热入口都必须透传与 `useStructuredAgentSessionSendOptions` 同源的选项快照，并仅对可见且非合成 `bot-group:` 会话触发，避免隐藏页签空转与预热命中失效。
+
+---
+
+## 十二、限额与额度监控（Rate Limits & Quota）
+
+### BUG-112：限额弹窗（`/usage`）、额度保护提醒、自动恢复与模型选择器限额条存在多处仅限 Codex 的硬编码限制
+
+- **状态**：已修复
+- **分类**：限额监控 / 全智能体支持 / P0 防封红线 / 模型选择器与侧栏额度展示
+- **现象**：用户反馈限额功能只有 Codex 可以用，切换到 Claude、Antigravity、Grok、DeepSeek Harness（`dsh`）等其他智能体时，`/usage` 不可用、底部 `≤ 1%` 额度保护提醒不触发、Antigravity 缺备用账号快切、Grok 月度/余额耗尽（402）展示缺失、Claude 重启后被动额度缓存丢失、DeepSeek Harness 等按量路由冷冰冰显示「无窗口限额」。
+- **根因**：
+  1. `supportsSessionAccountUsage`（`src/shared/agent-session/lifecycle/accounts/agent-session-account-usage.ts`）硬编码 `record?.provider === 'codex'`，`structured-agent-session-account-usage.ts` 仅依赖 Codex 的 `adapter.readAccountUsage`，且 `NativeChatAccountUsageDialog.tsx` / `NativeChatAccountUsageCard.tsx` 硬编码 `'Codex usage'` 与 `<ProviderIcon provider="codex" />`。
+  2. `NativeChatInterruptedContinue.tsx` 仅读取 `agent === 'codex' ? s.rateLimits.codex : null`，未覆盖 Claude、Antigravity（`buckets`）、Grok（`monthly`）等智能体。
+  3. `usage-limit-account-usage.ts` 与 `service-account-refresh.ts` 的 `usageReading`/`requestUsageReading` 仅放行 `'claude' | 'codex'`，`alternate-account-quota.ts` 仅检查 `codex` 与 `claude`，漏掉 `antigravity`；`NativeChatUsageLimitActions.tsx` 的快捷切换模型/提供商按钮也存在 `pane.agent === 'codex'` 限制。
+  4. `service-fetch-policy.ts` 的 `liveClaudeUsage` 仅存内存，重启后丢失，且启动初期 `lastClaudeAuthSnapshot` 未就绪时会直接丢弃早期 `stream-json` `rate_limit_event`；`antigravity-usage-failure.ts` 未解析错误响应中的 `Resets in ...` 倒计时；`grok-fetcher.ts` 未针对 HTTP `402` 余额耗尽与 `429` 重置时间及 `prepaidBalance` 做结构化映射；`provider-field-quota-summary.ts` 漏掉 `reading.monthly` 与 `extraUsage` 余额展示。
+- **修复方案**：
+  - 新增 `src/shared/agent-usage/rate-limits/agent-rate-limit-lookup.ts` 统一所有智能体的限额映射与全窗口（`session`/`weekly`/`monthly`/`buckets`）保护线判定，并接入 `NativeChatInterruptedContinue.tsx`、`structured-agent-session-account-usage.ts`、`NativeChatAccountUsageDialog.tsx` 与 `NativeChatAccountUsageCard.tsx`。
+  - 放开 `supportsSessionAccountUsage` 至所有本地智能体；在 `structured-agent-session-account-usage.ts` 为非 Codex 智能体接入 `RateLimitService` 实时状态，并为 `dsh`/按量路由返回友好按量计费卡片。
+  - 新增 `src/main/rate-limits/providers/claude/claude-live-usage-cache.ts`，在严格保持 `claudeOAuthUsageEnabled: false` 与零伪造 `User-Agent: claude-code/2.1.0` 轮询（P0 防封红线）前提下，将 `stream-json`/`statusLine` 被动捕获的 Claude 限额持久化到磁盘并在重启后自动恢复未过期窗口。
+  - 在 `antigravity-usage-failure.ts` 解析 `Resets in ...` 倒计时生成 100% 已用窗口与重置时间；在 `alternate-account-quota.ts` 补齐 Antigravity 备用账号快切；在 `grok-fetcher.ts` 补齐 HTTP 402 余额耗尽、HTTP 429 `Retry-After`/`x-ratelimit-reset` 与 `extraUsage` 余额；在 `provider-field-quota-summary.ts` 与 `provider-source-account-quota.ts` 补齐 Grok 月度/余额及 DeepSeek Harness 友好按量文案，并同步 `zh.json`/`en.json`。
+- **回归测试**：
+  - `src/main/rate-limits/all-agents-quota-limits.test.ts`
+  - `src/main/rate-limits/providers/claude/claude-anti-ban-p0.test.ts`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 严禁在 `/usage`、额度保护提醒、备用账号切换或模型选择器限额条中写死 `provider === 'codex'` 或 `agent === 'codex'`；统一走 `agent-rate-limit-lookup.ts` 与 `RateLimitState`。
+  - Claude 严禁重新开启默认 60s OAuth 轮询或发送伪造 `User-Agent: claude-code/2.1.0`；持久化仅保存被动流式/状态栏上报的未过期窗口。

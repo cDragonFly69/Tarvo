@@ -4,6 +4,15 @@ import type {
   RateLimitWindow,
   UsageRateLimitMetadata
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  buildGrokBalanceExhaustedResult,
+  mapGrokExtraUsage,
+  mapGrokMonthlyUsage,
+  parseGrokResetDescription,
+  parseGrokRetryAfterMs,
+  parseMoneyVal,
+  type GrokMoneyVal
+} from './grok-billing-extra'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import {
@@ -22,11 +31,8 @@ const BILLING_CREDITS_URL = `${GROK_CLI_PROXY_BASE}/billing?format=credits`
 const BILLING_DEFAULT_URL = `${GROK_CLI_PROXY_BASE}/billing`
 const API_TIMEOUT_MS = 10_000
 const WEEKLY_WINDOW_MINUTES = 10_080
-const MONTHLY_WINDOW_MINUTES = 43_200
 
 const GROK_CLI_AUTH_HEADER = 'xai-grok-cli'
-
-type GrokMoneyVal = { val?: string | number }
 
 type GrokUsagePeriod = { type?: string; start?: string; end?: string }
 
@@ -62,20 +68,6 @@ function result(
     status,
     ...(usageMetadata ? { usageMetadata } : {})
   }
-}
-
-function parseResetDescription(isoString: string | undefined): string | null {
-  if (!isoString) {
-    return null
-  }
-  const date = new Date(isoString)
-  if (Number.isNaN(date.getTime())) {
-    return null
-  }
-  const isToday = date.toDateString() === new Date().toDateString()
-  return isToday
-    ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
 function timestampsMatch(left: string | undefined, right: string | undefined): boolean {
@@ -129,7 +121,7 @@ function resolveWeeklyPercent(config: GrokBillingConfig): number | null {
     return null
   }
   // A computable monthly budget must not be relabelled as weekly zero usage.
-  if (omittedPercentIsUnreported(config) || mapMonthlyUsage(config) !== null) {
+  if (omittedPercentIsUnreported(config) || mapGrokMonthlyUsage(config) !== null) {
     return null
   }
   return hasConfirmedWeeklyPeriod(config) ? 0 : null
@@ -146,31 +138,7 @@ function mapWeeklyCredits(config: GrokBillingConfig): RateLimitWindow | null {
     usedPercent: Math.min(100, Math.max(0, usedPercent)),
     windowMinutes: WEEKLY_WINDOW_MINUTES,
     resetsAt: resetsAt !== null && Number.isFinite(resetsAt) ? resetsAt : null,
-    resetDescription: parseResetDescription(periodEnd)
-  }
-}
-
-function parseMoneyVal(value: GrokMoneyVal | undefined): number | null {
-  const raw = value?.val
-  const num = typeof raw === 'string' ? Number.parseFloat(raw) : raw
-  return typeof num === 'number' && Number.isFinite(num) ? num : null
-}
-
-function mapMonthlyUsage(config: GrokBillingConfig): RateLimitWindow | null {
-  const limit = parseMoneyVal(config.monthlyLimit)
-  const used = parseMoneyVal(config.used)
-  // Invalid or zero denominators cannot establish quota percentages.
-  if (limit === null || used === null || limit <= 0) {
-    return null
-  }
-  const usedPercent = Math.min(100, Math.max(0, (used / limit) * 100))
-  const periodEnd = config.currentPeriod?.end ?? config.billingPeriodEnd
-  const resetsAt = periodEnd ? Date.parse(periodEnd) : null
-  return {
-    usedPercent,
-    windowMinutes: MONTHLY_WINDOW_MINUTES,
-    resetsAt: resetsAt !== null && Number.isFinite(resetsAt) ? resetsAt : null,
-    resetDescription: parseResetDescription(periodEnd)
+    resetDescription: parseGrokResetDescription(periodEnd)
   }
 }
 
@@ -215,11 +183,13 @@ function billingUsageResult(
   const tier = config.subscriptionTier?.trim()
   const authLabel = session.email?.trim() || session.userId || 'Grok account'
   const provenance = tier ? `${authLabel} (${tier})` : authLabel
+  const extraUsage = mapGrokExtraUsage(config)
   return {
     provider: 'grok',
     session: null,
     weekly: windows.weekly ?? null,
     ...(windows.monthly ? { monthly: windows.monthly } : {}),
+    ...(extraUsage ? { extraUsage } : {}),
     updatedAt: Date.now(),
     error: null,
     status: 'ok',
@@ -249,6 +219,23 @@ async function fetchBillingData(
       result: result('error', `Grok usage request unauthorized (HTTP ${res.status})`)
     }
   }
+  if (res.status === 402) {
+    return {
+      kind: 'result',
+      result: buildGrokBalanceExhaustedResult(session, WEEKLY_WINDOW_MINUTES)
+    }
+  }
+  if (res.status === 429) {
+    const retryAtMs = parseGrokRetryAfterMs(res.headers)
+    return {
+      kind: 'result',
+      result: result('error', 'Grok rate limit reached. Try again after reset.', {
+        source: 'oauth',
+        failureKind: 'rate-limited',
+        ...(retryAtMs ? { retryAtMs } : {})
+      })
+    }
+  }
   if (!res.ok) {
     return {
       kind: 'result',
@@ -276,7 +263,7 @@ async function fetchMonthlyUsageFallback(
     return outcome
   }
   const config = outcome.data.config ?? outcome.data
-  return { kind: 'window', window: mapMonthlyUsage(config), config }
+  return { kind: 'window', window: mapGrokMonthlyUsage(config), config }
 }
 
 // Grok CLI owns login/refresh; Tavro only reads its session file.
@@ -315,7 +302,7 @@ export async function fetchGrokRateLimits(
       return billingUsageResult({ weekly }, config, session)
     }
     // Credits responses may already carry monthly budgets; preserve their window and avoid a redundant request.
-    const creditsMonthly = mapMonthlyUsage(config)
+    const creditsMonthly = mapGrokMonthlyUsage(config)
     if (creditsMonthly) {
       return billingUsageResult({ monthly: creditsMonthly }, config, session)
     }

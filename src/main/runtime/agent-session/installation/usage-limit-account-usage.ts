@@ -115,9 +115,29 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
     accountWitness: (provider) =>
       `${idOf(deps.settings())}:${deps.shellEnvironmentRevision()}:${idOf(readingSource(provider))}`,
     accountUsage: async (provider, accountHome) => {
-      const path = agentSessionAccountHomePath(accountHome)
       const service = deps.rateLimits()
-      if ((provider !== 'claude' && provider !== 'codex') || !path || !service) {
+      if (!service) {
+        return undefined
+      }
+      if (provider === 'antigravity' || provider === 'grok') {
+        const currentReading = service.usageReading(provider)
+        const provenance = currentReading?.usageMetadata?.authProvenance ?? provider
+        const scope = JSON.stringify([provider, 'subscription'])
+        return {
+          scope,
+          account: {
+            key: JSON.stringify([provider, provenance]),
+            read: () => service.usageReading(provider),
+            refresh: (notWithinMs) =>
+              service.requestUsageReading(
+                provider,
+                notWithinMs === undefined ? {} : { notWithinMs }
+              )
+          }
+        }
+      }
+      const path = agentSessionAccountHomePath(accountHome)
+      if ((provider !== 'claude' && provider !== 'codex') || !path) {
         return undefined
       }
       const settings = deps.settings()

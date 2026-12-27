@@ -12,10 +12,10 @@ const zhT = ((key: string, fallback?: string, options?: Record<string, unknown>)
     'modelRoute.quotaRemainingShort': '剩 {{percent}}%',
     'modelRoute.quotaLowShort': '仅剩 {{percent}}%',
     'modelRoute.quotaResetsIn': '{{duration}}重置',
-    'modelRoute.quotaApiBadge': 'API 直连',
+    'modelRoute.quotaApiBadge': '按量计费',
     'modelRoute.apiKeyAccount': 'API 密钥配置',
-    'modelRoute.quotaNoWindowCap': '无窗口限额',
-    'modelRoute.quotaApiTooltip': '使用 API 密钥直连，不受订阅窗口额度限制。',
+    'modelRoute.quotaNoWindowCap': '随时可用',
+    'modelRoute.quotaApiTooltip': '按实际用量计费，没有 5 小时或每周固定额度限制，可放心使用。',
     'modelRoute.signedOutAccount': '尚未登录',
     'modelRoute.providerRefreshFailed': '刷新失败'
   }
@@ -264,11 +264,11 @@ describe('provider-field-quota-summary', () => {
     })
     expect(summary).toEqual({
       tone: 'neutral',
-      headerBadge: 'API 直连',
+      headerBadge: '按量计费',
       progressPercent: null,
-      leftLabel: 'API 密钥配置',
-      rightLabel: '无窗口限额',
-      tooltipLines: ['使用 API 密钥直连，不受订阅窗口额度限制。']
+      leftLabel: 'gemini-4-neon',
+      rightLabel: '随时可用',
+      tooltipLines: ['按实际用量计费，没有 5 小时或每周固定额度限制，可放心使用。']
     })
   })
 })

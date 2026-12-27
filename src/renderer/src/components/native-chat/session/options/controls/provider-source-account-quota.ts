@@ -115,6 +115,12 @@ export function formatProviderRateLimitsQuotaLines(
       remainingPercent: remainingPercentOf(reading.weekly)
     })
   }
+  if (reading.monthly) {
+    items.push({
+      label: windowDurationLabel(reading.monthly.windowMinutes, t),
+      remainingPercent: remainingPercentOf(reading.monthly)
+    })
+  }
   if (items.length === 0 && reading.buckets && reading.buckets.length > 0) {
     for (const bucket of reading.buckets) {
       items.push({
@@ -204,7 +210,7 @@ export function resolveProviderSourceRateLimits(args: {
     return null
   }
   if (app === 'grok') {
-    return provider ? null : (rateLimits.grok ?? null)
+    return rateLimits.grok ?? null
   }
   if (app === 'antigravity') {
     if (!provider) {

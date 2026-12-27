@@ -14,19 +14,27 @@ export type AgentSessionUsageAccount =
 export type AgentSessionAccountUsage =
   | {
       status: 'ok'
+      provider?: string
       account: AgentSessionUsageAccount
       rateLimits: ProviderRateLimits
+      payAsYouGo?: {
+        providerLabel: string
+        routeLabel?: string
+      }
       reset?: {
         available: number
         expiresAt?: number | null
         expectedScope: CodexResetCreditExpectedScope
       }
     }
-  | { status: 'unsupported'; reason: 'codexVersion' | 'apiKeyAuth' }
-  | { status: 'failed' }
+  | { status: 'unsupported'; provider?: string; reason: 'codexVersion' | 'apiKeyAuth' }
+  | { status: 'failed'; provider?: string }
 
 export function supportsSessionAccountUsage(
   record: Pick<AgentSessionRecord, 'provider' | 'location'> | undefined | null
 ): boolean {
-  return record?.provider === 'codex' && isNativeLocalLocation(record.location)
+  if (!record?.provider) {
+    return false
+  }
+  return isNativeLocalLocation(record.location)
 }

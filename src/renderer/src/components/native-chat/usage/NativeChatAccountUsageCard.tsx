@@ -12,7 +12,11 @@ import type { AgentSessionAccountUsage } from '../../../../../shared/agent-sessi
 import type { CodexRateLimitResetOutcome } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
-import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import {
+  getProviderDisplayName,
+  hasUsageData
+} from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import { agentToRateLimitProvider } from '../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import { ProviderIdentityCard } from '../../status-bar/accounts/ProviderIdentityCard'
 import {
   CodexResetConfirmation,
@@ -46,22 +50,35 @@ function resetOutcomeNotice(outcome: CodexRateLimitResetOutcome): string {
 
 export function NativeChatAccountUsageCard({
   result,
+  agent = 'codex',
   notice,
   target,
   onRetry
 }: {
   result: AgentSessionAccountUsage | null
+  agent?: string
   notice: string | null
   target: RuntimeClientTarget
   onRetry: (notice?: string | null) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const display = normalizeUsagePercentageDisplay(useAppStore((s) => s.usagePercentageDisplay))
+  const resolvedProvider =
+    result?.provider ?? (result?.status === 'ok' ? result.rateLimits.provider : undefined) ?? agent
+  const iconProvider = agentToRateLimitProvider(resolvedProvider) ?? 'codex'
+  const agentLabel =
+    resolvedProvider === 'dsh'
+      ? 'DeepSeek Harness'
+      : getProviderDisplayName(agentToRateLimitProvider(resolvedProvider) ?? resolvedProvider)
   const message =
     result === null
       ? null
       : result.status === 'failed'
-        ? t('components.native-chat.usage.failed', 'Codex usage couldn’t be loaded. Try again.')
+        ? t(
+            'components.native-chat.usage.agentFailed',
+            'Couldn’t load {{agent}} quota. Try again.',
+            { agent: agentLabel }
+          )
         : result.status === 'unsupported'
           ? result.reason === 'codexVersion'
             ? t(
@@ -83,7 +100,30 @@ export function NativeChatAccountUsageCard({
       {result === null ? (
         <>
           {accountHeading}
-          <LoadingUsageCard />
+          <LoadingUsageCard iconProvider={iconProvider} agentLabel={agentLabel} />
+        </>
+      ) : result.status === 'ok' && result.payAsYouGo ? (
+        <>
+          {accountHeading}
+          <Card size="sm">
+            <div className="space-y-1.5 px-3 py-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-foreground">
+                  {result.payAsYouGo.routeLabel || result.payAsYouGo.providerLabel}
+                </span>
+                <span className="rounded-full border border-border/80 bg-muted/50 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+                  {t('components.native-chat.usage.payAsYouGoTitle', 'Pay-as-you-go · Ready')}
+                </span>
+              </div>
+              <p className="leading-relaxed text-muted-foreground">
+                {t(
+                  'components.native-chat.usage.payAsYouGoCopy',
+                  '{{provider}} is billed by usage with no 5-hour or weekly cap, so you can keep chatting freely.',
+                  { provider: result.payAsYouGo.providerLabel }
+                )}
+              </p>
+            </div>
+          </Card>
         </>
       ) : result.status === 'ok' ? (
         <>
@@ -92,7 +132,18 @@ export function NativeChatAccountUsageCard({
             p={result.rateLimits}
             accountLabel={agentSessionUsageAccountLabel(result.account, t)}
             usagePercentageDisplay={display}
-            footer={<ChatUsageReset result={result} target={target} onRefresh={onRetry} />}
+            footer={
+              result.rateLimits.provider === 'claude' && !hasUsageData(result.rateLimits) ? (
+                <div className="text-2xs leading-relaxed text-muted-foreground">
+                  {t(
+                    'components.native-chat.usage.claudePassiveHint',
+                    'To keep your account safe, Claude updates quota automatically while you chat instead of polling in the background.'
+                  )}
+                </div>
+              ) : (
+                <ChatUsageReset result={result} target={target} onRefresh={onRetry} />
+              )
+            }
           />
         </>
       ) : (
@@ -112,19 +163,27 @@ export function NativeChatAccountUsageCard({
 }
 
 /** The loaded card's layout with one usage window, so loading shows roughly the loaded size. */
-function LoadingUsageCard(): React.JSX.Element {
+function LoadingUsageCard({
+  iconProvider,
+  agentLabel
+}: {
+  iconProvider: Parameters<typeof ProviderIcon>[0]['provider']
+  agentLabel: string
+}): React.JSX.Element {
   const t = useTranslate()
   const line = 'block rounded bg-foreground/10'
   return (
     <div className="w-full space-y-2 text-xs" aria-busy="true">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-sm font-medium">
-          <ProviderIcon provider="codex" />
-          {getProviderDisplayName('codex')}
+          <ProviderIcon provider={iconProvider} />
+          {agentLabel}
         </div>
         <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
           <Loader2 className="size-3 animate-spin" />
-          {t('components.native-chat.usage.loading', 'Loading Codex usage…')}
+          {t('components.native-chat.usage.agentLoading', 'Checking {{agent}} quota…', {
+            agent: agentLabel
+          })}
         </span>
       </div>
       <Card size="sm">
