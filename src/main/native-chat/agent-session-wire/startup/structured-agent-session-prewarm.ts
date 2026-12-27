@@ -5,8 +5,8 @@
 import type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
 import { claimOperationStart } from './structured-agent-session-agent-start'
 
-export const MAX_PREWARM_LIVE_CHILDREN = 4
-export const MAX_CONCURRENT_PREWARMS = 1
+export const MAX_PREWARM_LIVE_CHILDREN = 6
+export const MAX_CONCURRENT_PREWARMS = 2
 export const PREWARM_FAILURE_COOLDOWN_MS = 60_000
 
 export type StructuredAgentSessionPrewarmOutcome =
@@ -30,7 +30,10 @@ export type StructuredAgentSessionPrewarmerDeps = {
 }
 
 export type StructuredAgentSessionPrewarmer = {
-  prewarm: (sessionId: string) => Promise<StructuredAgentSessionPrewarmOutcome>
+  prewarm: (
+    sessionId: string,
+    options?: Readonly<Record<string, string>>
+  ) => Promise<StructuredAgentSessionPrewarmOutcome>
   inFlightCount: () => number
 }
 
@@ -73,7 +76,10 @@ export function createStructuredAgentSessionPrewarmer(
 
   return {
     inFlightCount: () => inFlight.size,
-    prewarm: async (sessionId: string): Promise<StructuredAgentSessionPrewarmOutcome> => {
+    prewarm: async (
+      sessionId: string,
+      options?: Readonly<Record<string, string>>
+    ): Promise<StructuredAgentSessionPrewarmOutcome> => {
       if (deps.isDisposed()) {
         return { status: 'skipped', reason: 'disposed' }
       }
@@ -126,7 +132,13 @@ export function createStructuredAgentSessionPrewarmer(
           if (!latestRecord || latestRecord.sleptAt != null) {
             return { status: 'skipped', reason: 'ineligible' } as const
           }
-          const claim = await claimOperationStart(context, sessionId, 'trusted-local:prewarm')
+          const startupOptions = options && Object.keys(options).length > 0 ? options : undefined
+          const claim = await claimOperationStart(
+            context,
+            sessionId,
+            'trusted-local:prewarm',
+            startupOptions
+          )
           startedOutcome = claim.outcome
           return { status: 'started' } as const
         })

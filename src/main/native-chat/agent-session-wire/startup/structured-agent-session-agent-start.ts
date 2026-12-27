@@ -71,7 +71,8 @@ export async function claimStructuredAgentSessionAgent(
   context: StructuredAgentSessionAttachContext,
   sessionId: string,
   startedFor?: string,
-  telemetryCallerKey?: string
+  telemetryCallerKey?: string,
+  startupOptions?: Readonly<Record<string, string>>
 ): Promise<StructuredAgentSessionStartClaim> {
   try {
     context.deps.store.requireWritableRecord(sessionId)
@@ -99,7 +100,15 @@ export async function claimStructuredAgentSessionAgent(
       sessionId,
       startedFor,
       (lock, attemptId) =>
-        runStart(context, sessionId, startedFor, lock, attemptId, telemetryCallerKey)
+        runStart(
+          context,
+          sessionId,
+          startedFor,
+          lock,
+          attemptId,
+          telemetryCallerKey,
+          startupOptions
+        )
     )
   }
 }
@@ -127,13 +136,15 @@ export function startStructuredAgentSessionAgentForOperation(
 export async function claimOperationStart(
   context: StructuredAgentSessionAttachContext,
   sessionId: string,
-  telemetryCallerKey?: string
+  telemetryCallerKey?: string,
+  startupOptions?: Readonly<Record<string, string>>
 ): Promise<StructuredAgentSessionStartClaim> {
   const claim = await claimStructuredAgentSessionAgent(
     context,
     sessionId,
     undefined,
-    telemetryCallerKey
+    telemetryCallerKey,
+    startupOptions
   )
   return {
     outcome: claim.outcome.catch((error: unknown) => {
@@ -153,7 +164,8 @@ async function runStart(
   startedFor: string | undefined,
   lock: StructuredAgentSessionAttachLock,
   attemptId: string,
-  telemetryCallerKey?: string
+  telemetryCallerKey?: string,
+  overrideStartupOptions?: Readonly<Record<string, string>>
 ): Promise<StructuredAgentSessionResumeOutcome> {
   // Never start beside a closing child; unverifiable exit refuses the restart.
   const closed = await joinClosingStructuredAgentSessionChild(context, sessionId, lock)
@@ -170,7 +182,7 @@ async function runStart(
   const eligible = await lock.commit(async () => {
     // Re-derive release from this host’s exit proof when wind-down could not persist it.
     await releaseLeaseOfEndedStructuredAgentSessionChild(context, sessionId)
-    return structuredAgentSessionStartParams(context, sessionId, startedFor)
+    return structuredAgentSessionStartParams(context, sessionId, startedFor, overrideStartupOptions)
   })
   if (!eligible.ok) {
     return eligible

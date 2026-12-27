@@ -30,7 +30,7 @@ export function DeepSeekActivity({
       ? t('components.native-chat.deepSeek.completedFor', 'Completed in {{duration}}', { duration })
       : t('components.native-chat.deepSeek.completed', 'Completed')
   }
-  const title = activity ?? t('components.native-chat.deepSeek.thinking', 'Deep thinking')
+  const title = activity ?? t('components.native-chat.deepSeek.thinking', 'Thinking deeply')
   const label = duration
     ? t('components.native-chat.deepSeek.elapsed', '{{title}}, {{duration}} elapsed', {
         title,

@@ -22666,7 +22666,7 @@
         "completed": "Completed",
         "completedFor": "Completed in {{duration}}",
         "elapsed": "{{title}}, {{duration}} elapsed",
-        "thinking": "Deep thinking"
+        "thinking": "Thinking deeply"
       },
       "grok": {
         "result": "Thinking result",
@@ -23431,13 +23431,13 @@
         "byteCount_other": "{{count}} bytes"
       },
       "status": {
-        "responding": "Agent is responding",
-        "working": "Working…",
+        "responding": "Responding…",
+        "working": "Thinking…",
         "stopping": "Stopping…",
         "queueAfterStop": "Queue a message to run after the stop",
         "sendAfterStop": "Send a message to run after the stop",
         "thinking": "Thinking",
-        "timelineWorking": "Working",
+        "timelineWorking": "Thinking",
         "worked": "Worked",
         "reasoning": "Reasoning",
         "reasoned": "Reasoned",
@@ -23448,16 +23448,17 @@
         "interruptedAfter": "Interrupted after {{value0}}",
         "failedAfter": "Failed after {{value0}}",
         "toggleDetails": "Toggle turn details",
-        "antigravityThinking": "Thinking",
-        "antigravityRunningTool": "Running tool",
-        "antigravityWaiting": "Waiting for response",
+        "antigravityThinking": "Thinking…",
+        "antigravityDeepThinking": "Thinking deeply…",
+        "antigravityRunningTool": "Running tool…",
+        "antigravityWaiting": "Thinking…",
         "activity": {
-          "draftingResponse": "Drafting a response",
+          "draftingResponse": "Responding…",
           "updatingPlan": "Updating the plan",
-          "thinkingRequest": "Thinking through the request",
+          "thinkingRequest": "Thinking…",
           "runningCommand": "Running a command",
           "editingFiles": "Editing files",
-          "usingExternalTool": "Using an external tool",
+          "usingExternalTool": "Running tool…",
           "reviewingToolResults": "Reviewing tool results",
           "coordinatingAgent": "Coordinating with another agent",
           "searchingWeb": "Searching the web",
@@ -23466,7 +23467,7 @@
           "reviewingChanges": "Reviewing changes",
           "compactingConversation": "Compacting the conversation",
           "processingGuidance": "Processing workspace guidance",
-          "waiting": "Waiting",
+          "waiting": "Thinking…",
           "waitingFor": "Waiting for {{value0}}"
         }
       },
