@@ -2259,3 +2259,29 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
 - **重构注意事项**：
   - 顶部标签栏不得按 `labeledTab` 或面板宽度拆出两套未选中图标尺寸/透明度或叠加 `bg-activity-bar-indicator` 底线；新增顶部标签一律复用 `ActivityBarButton` 统一胶囊与 `size-4` 图标规范。
+
+---
+
+## 四十二、ACP 会话 MCP 绝对路径解析与失效服务器兜底（ACP MCP Command Resolution）
+
+### BUG-114：ACP（DeepSeek Harness 等）报 `Invalid params: mcpServers[2].command must be an absolute path` 导致会话启动失败、无法发送消息
+
+- **状态**：已修复
+- **分类**：ACP 会话启动 / MCP 服务器命令解析
+- **现象**：
+  - 在 `1.4.249` 中使用 DeepSeek Harness（`dsh --profile acp`）等 ACP 代理发送消息时，会话直接启动失败并报错：`DeepSeek Harness couldn't start. Send your message to try again.` / `Invalid params: mcpServers[2].command must be an absolute path`，一条消息都发不出去。
+- **根因**：
+  1. ACP 协议的 `session/new` / `session/load` 严格要求每个 stdio MCP 服务器的 `command` 为绝对路径。
+  2. `src/main/acp/launch/acp-mcp-server.ts` 的 `resolveAcpMcpServerCommands` 存在三处缺陷：未展开 `~/` 前缀（被误当成相对路径拼到 `cwd` 下）；搜索 `PATH` 时未合并进程 `PATH` 与 `/opt/homebrew/bin`、`/usr/local/bin`、`~/.local/bin`、`/usr/bin`、`/bin` 等常见目录；当任意裸命令（如本机未安装的命令或空命令）无法解析为绝对路径时直接原样透传给 ACP，导致单个失效 MCP 拖垮整个 ACP 会话。
+- **修复方案**：
+  - 在 `src/main/acp/launch/acp-mcp-server.ts` 统一增强 `resolveAcpMcpServerCommands`：
+    - 支持 `~/` 与 `~\` 展开为 `os.homedir()`；
+    - 合并服务器自定义 `PATH`、会话 `env.PATH`、进程 `process.env.PATH` 以及平台常见系统目录（`/opt/homebrew/bin`、`/usr/local/bin`、`~/.local/bin`、`/usr/bin`、`/bin` 等），复用 `resolveCliCommandAsync` 解析全部裸命令为真实绝对路径；
+    - 保留 `cua-driver` 的 `PATH` 优先 + macOS `CuaDriver.app` 兜底；
+    - 对解析后仍非绝对路径或为空的 stdio MCP 服务器，打印 `[acp-mcp]` 警告日志并安全过滤跳过，绝不向 ACP 传入非法相对路径。
+- **回归测试**：
+  - `src/main/acp/launch/acp-mcp-server.test.ts`
+  - `src/main/mcp-servers/cua-driver-command-resolution.test.ts`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 所有传给 ACP `session/new` / `session/load` / `session/resume` 的 `mcpServers` 必须经过 `resolveAcpMcpServerCommands`，且该函数必须保持不变量：返回的任意 stdio 服务器其 `command` 均为绝对路径，不可解析的条目一律记录警告并跳过。

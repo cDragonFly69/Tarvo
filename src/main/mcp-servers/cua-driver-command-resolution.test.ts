@@ -130,21 +130,25 @@ describe('cua-driver & computer-use plugin fixes', () => {
     expect(await readlink(linked)).toBe(join(systemHome, 'computer-use'))
   })
 
-  it('keeps ACP server resolution working when PATH lookup returns a bare command', async () => {
+  it('keeps ACP server resolution safe when PATH lookup returns a bare command', async () => {
+    const warnings: string[] = []
     const resolved = await resolveAcpMcpServerCommands(
       [{ name: 'cua-driver', command: 'cua-driver', args: ['mcp'], env: [] }],
       {
         cwd: '/tmp',
         env: { PATH: '/nonexistent' },
-        resolveCommand: async (cmd) => cmd
+        resolveCommand: async (cmd) => cmd,
+        onWarn: (msg) => warnings.push(msg)
       }
     )
-    const server = resolved[0]
-    expect(server && 'command' in server).toBe(true)
-    if (process.platform === 'darwin') {
-      // On hosts with CuaDriver.app installed, resolves to absolute binary; otherwise stays bare.
-      const installed = await resolveInstalledCuaDriverBinary('cua-driver')
-      expect(server && 'command' in server ? server.command : null).toBe(installed ?? 'cua-driver')
+    const installed =
+      process.platform === 'darwin' ? await resolveInstalledCuaDriverBinary('cua-driver') : null
+    if (installed) {
+      expect(resolved).toEqual([{ name: 'cua-driver', command: installed, args: ['mcp'], env: [] }])
+    } else {
+      // Never leak an unresolvable bare command into ACP session/new.
+      expect(resolved).toEqual([])
+      expect(warnings.some((msg) => msg.includes('cua-driver'))).toBe(true)
     }
   })
 
