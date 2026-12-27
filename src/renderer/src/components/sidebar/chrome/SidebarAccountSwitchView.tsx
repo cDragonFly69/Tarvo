@@ -24,7 +24,7 @@ import { SIDEBAR_ADD_ACCOUNT_PROVIDERS } from './sidebar-account-presence'
 type Provider = ProviderRateLimits['provider']
 type SwitchProps = {
   providers: readonly ProviderRateLimits[]
-  activeProvider: ProviderRateLimits['provider']
+  activeProvider: Provider | undefined
   accountsByProvider: Partial<Record<Provider, readonly ProviderQuotaAccountEntry[]>>
   now: number
   isRefreshing: boolean

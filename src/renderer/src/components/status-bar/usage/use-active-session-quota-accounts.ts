@@ -48,6 +48,8 @@ export type ActiveSessionQuotaAccounts = Partial<
   Record<'antigravity' | 'codex' | 'claude', SessionQuotaAccountMatch>
 >
 
+const NO_ACCOUNTS: ActiveSessionQuotaAccounts = {}
+
 function withPendingQuotaMatch(
   sessionId: string,
   selection: CcSwitchSelection
@@ -74,14 +76,29 @@ export function useActiveSessionQuotaAccounts(): {
   )
   const activeAgent = useAppStore((state) => selectActiveAgentSessionTarget(state)?.agent ?? null)
 
-  const [accounts, setAccounts] = useState<ActiveSessionQuotaAccounts>({})
+  const [snapshot, setSnapshot] = useState<{
+    sessionId: string
+    agent: string | null
+    accounts: ActiveSessionQuotaAccounts
+  } | null>(null)
+  const accounts =
+    snapshot?.sessionId === activeSessionId && snapshot.agent === activeAgent
+      ? snapshot.accounts
+      : NO_ACCOUNTS
   const revision = useRef(0)
 
   useEffect(() => {
     const api = window.api?.ccSwitch
     if (!activeSessionId || typeof api?.selection !== 'function') {
-      setAccounts({})
+      setSnapshot(null)
       return
+    }
+    const update = (selection: CcSwitchSelection): void => {
+      setSnapshot({
+        sessionId: activeSessionId,
+        agent: activeAgent,
+        accounts: withPendingQuotaMatch(activeSessionId, selection)
+      })
     }
     let disposed = false
     const sync = (): void => {
@@ -94,12 +111,12 @@ export function useActiveSessionQuotaAccounts(): {
         .selection(activeSessionId)
         .then((selection) => {
           if (!disposed && request === revision.current) {
-            setAccounts(withPendingQuotaMatch(activeSessionId, selection))
+            update(selection)
           }
         })
         .catch(() => {
           if (!disposed && request === revision.current) {
-            setAccounts({})
+            setSnapshot(null)
           }
         })
     }
@@ -107,7 +124,7 @@ export function useActiveSessionQuotaAccounts(): {
     const unsubscribeSelection = subscribeCcSwitchSelection((sessionId, selection) => {
       if (sessionId === activeSessionId) {
         revision.current++
-        setAccounts(withPendingQuotaMatch(activeSessionId, selection))
+        update(selection)
       }
     })
     const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
@@ -124,7 +141,7 @@ export function useActiveSessionQuotaAccounts(): {
       unsubscribeAccountSync()
       window.removeEventListener('focus', sync)
     }
-  }, [activeSessionId])
+  }, [activeSessionId, activeAgent])
 
   return { activeSessionId, activeAgent, accounts }
 }
