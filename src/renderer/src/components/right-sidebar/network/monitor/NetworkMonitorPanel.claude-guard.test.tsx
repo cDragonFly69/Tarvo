@@ -164,4 +164,33 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
       expect(document.querySelector('[data-claude-residue-feedback]')).toBeNull()
     })
   })
+
+  it('displays 0 B instead of 1 B for empty residue directories', async () => {
+    const guardApi = createFakeClaudeGuardApi({ initialAlerts: [] })
+    vi.mocked(guardApi.inspectResidue).mockResolvedValue({
+      itemCount: 1,
+      totalSizeBytes: 0,
+      items: [
+        {
+          id: 'empty-dir',
+          kind: 'directory',
+          category: 'usage-cache-dir',
+          label: 'Historical usage cache folder',
+          path: '/Users/demo/.claude/stats-cache',
+          sizeBytes: 0
+        }
+      ],
+      scannedAt: 100
+    })
+
+    render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-residue-clean-btn]')).toBeTruthy()
+    })
+    const cardText = document.querySelector('[data-claude-residue-card]')?.textContent ?? ''
+    expect(cardText).toContain('0 B')
+    expect(cardText).not.toContain('1 B')
+  })
 })

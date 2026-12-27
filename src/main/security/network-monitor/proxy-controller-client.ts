@@ -224,6 +224,12 @@ export class ProxyControllerClient {
   }
 
   async pinNode(request: PinProxyNodeRequest = {}): Promise<ProxyControllerState> {
+    return (await this.pinNodeDetailed(request)).state
+  }
+
+  async pinNodeDetailed(
+    request: PinProxyNodeRequest = {}
+  ): Promise<{ state: ProxyControllerState; changed: boolean }> {
     const candidates = await this.collectCandidateEndpoints()
     let activeEndpoint: ControllerEndpoint | null = null
     let proxies: Record<string, RawProxyEntry> | null = null
@@ -238,12 +244,12 @@ export class ProxyControllerClient {
     }
     if (!activeEndpoint || !proxies) {
       this.lastEndpoint = null
-      return { ...UNAVAILABLE_STATE }
+      return { state: { ...UNAVAILABLE_STATE }, changed: false }
     }
 
     const currentState = this.buildState(activeEndpoint, proxies, request.groupName)
     if (!currentState.available || !currentState.groupName) {
-      return currentState
+      return { state: currentState, changed: false }
     }
     const groupName = currentState.groupName
     const pinKey = `${activeEndpoint.origin}\0${groupName}`
@@ -251,7 +257,7 @@ export class ProxyControllerClient {
     if (request.restore) {
       const original = this.pinnedOriginals.get(pinKey)
       if (!original) {
-        return currentState
+        return { state: currentState, changed: false }
       }
       const res = await controllerRequest(
         activeEndpoint,
@@ -265,7 +271,10 @@ export class ProxyControllerClient {
       }
       this.pinnedOriginals.delete(pinKey)
       const updated = await this.fetchProxies(activeEndpoint)
-      return updated ? this.buildState(activeEndpoint, updated, groupName) : currentState
+      return {
+        state: updated ? this.buildState(activeEndpoint, updated, groupName) : currentState,
+        changed: true
+      }
     }
 
     const targetNode = (request.node?.trim() || currentState.currentNode || '').trim()
@@ -280,6 +289,7 @@ export class ProxyControllerClient {
     const existingOriginal = this.pinnedOriginals.get(pinKey)
     const previousSelection =
       existingOriginal?.previousSelection ?? currentState.selectedOption ?? targetNode
+    const changed = currentState.selectedOption !== targetNode
     const res = await controllerRequest(
       activeEndpoint,
       'PUT',
@@ -294,7 +304,10 @@ export class ProxyControllerClient {
       this.pinnedOriginals.set(pinKey, { previousSelection, pinnedNode: targetNode })
     }
     const updated = await this.fetchProxies(activeEndpoint)
-    return updated ? this.buildState(activeEndpoint, updated, groupName) : currentState
+    return {
+      state: updated ? this.buildState(activeEndpoint, updated, groupName) : currentState,
+      changed
+    }
   }
 
   resetForTests(): void {

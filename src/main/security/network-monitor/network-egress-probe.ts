@@ -112,9 +112,9 @@ async function probeRegistrySupplement(
       signal: AbortSignal.timeout(REGISTRY_SUPPLEMENT_TIMEOUT_MS),
       headers: { accept: 'application/json' }
     }
-    const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
-      : await fetch(url, init)
+    const response = await nodeProxyFetch(url, init, proxyUrl ? proxyEnvFor(proxyUrl) : {}, {
+      family
+    })
     if (!response.ok) {
       return null
     }
@@ -140,9 +140,9 @@ async function probeOnce(
       signal: AbortSignal.timeout(EXIT_PROBE_TIMEOUT_MS),
       headers: { accept: 'application/json' }
     }
-    const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
-      : await fetch(url, init)
+    const response = await nodeProxyFetch(url, init, proxyUrl ? proxyEnvFor(proxyUrl) : {}, {
+      family
+    })
     if (!response.ok) {
       return null
     }
@@ -226,9 +226,9 @@ async function probeLatencyOnce(
       method: 'HEAD',
       signal: AbortSignal.timeout(LATENCY_PROBE_TIMEOUT_MS)
     }
-    const response = proxyUrl
-      ? await nodeProxyFetch(url, init, proxyEnvFor(proxyUrl), { family })
-      : await fetch(url, init)
+    const response = await nodeProxyFetch(url, init, proxyUrl ? proxyEnvFor(proxyUrl) : {}, {
+      family
+    })
     if (response.status !== 204 && !response.ok) {
       return null
     }

@@ -80,15 +80,17 @@ function normalizeControllerBindAddress(rawAddress: string): string | null {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
 }
 
-function unquoteYamlValue(raw: string): string {
-  const withoutComment = raw.replace(/\s+#.*$/, '').trim()
-  if (
-    (withoutComment.startsWith('"') && withoutComment.endsWith('"')) ||
-    (withoutComment.startsWith("'") && withoutComment.endsWith("'"))
-  ) {
-    return withoutComment.slice(1, -1).trim()
+export function unquoteYamlValue(raw: string): string {
+  const trimmed = raw.trim()
+  if (trimmed.startsWith('"')) {
+    const match = /^"((?:[^"\\]|\\.)*)"(?:\s*(?:#.*)?)?$/.exec(trimmed)
+    return match ? match[1].trim() : trimmed
   }
-  return withoutComment
+  if (trimmed.startsWith("'")) {
+    const match = /^'((?:[^']|'')*)'(?:\s*(?:#.*)?)?$/.exec(trimmed)
+    return match ? match[1].replace(/''/g, "'").trim() : trimmed
+  }
+  return trimmed.replace(/\s+#.*$/, '').trim()
 }
 
 export function parseLocalControllerConfig(

@@ -106,14 +106,15 @@ export function configureManagedNetworkDesktop(app: App, profileRoot: string): v
       'MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE [::1], EXCLUDE localhost, EXCLUDE *.localhost'
     )
   }
+  let lifecycleGuardDisposed = false
   let disposeLifecycleGuard: (() => void) | undefined
   const attachLifecycleGuard = (): void => {
-    if (disposeLifecycleGuard) {
+    if (lifecycleGuardDisposed || disposeLifecycleGuard) {
       return
     }
     void import('electron')
       .then(({ powerMonitor }) => {
-        if (!powerMonitor || desktopNetwork !== network) {
+        if (lifecycleGuardDisposed || !powerMonitor || desktopNetwork !== network) {
           return
         }
         disposeLifecycleGuard = installNetworkLifecycleGuard({
@@ -130,6 +131,7 @@ export function configureManagedNetworkDesktop(app: App, profileRoot: string): v
     void app.whenReady().then(attachLifecycleGuard)
   }
   app.once('will-quit', () => {
+    lifecycleGuardDisposed = true
     disposeLifecycleGuard?.()
     disposeLifecycleGuard = undefined
     disableMainProcessNetworkCapture()

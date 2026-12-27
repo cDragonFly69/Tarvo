@@ -83,6 +83,40 @@ export function installManagedNetworkMonitorTap(service: {
   installTap(service)
 }
 
+export function parsePinProxyNodeRequest(raw: unknown): PinProxyNodeRequest | undefined {
+  if (raw === undefined) {
+    return undefined
+  }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new TypeError('Invalid pinProxyNode request: expected an object.')
+  }
+  const proto = Object.getPrototypeOf(raw)
+  if (proto !== Object.prototype && proto !== null) {
+    throw new TypeError('Invalid pinProxyNode request: expected a plain object.')
+  }
+  const record = raw as Record<string, unknown>
+  const validated: PinProxyNodeRequest = {}
+  if (record.node !== undefined) {
+    if (typeof record.node !== 'string') {
+      throw new TypeError('Invalid pinProxyNode request: node must be a string.')
+    }
+    validated.node = record.node
+  }
+  if (record.groupName !== undefined) {
+    if (typeof record.groupName !== 'string') {
+      throw new TypeError('Invalid pinProxyNode request: groupName must be a string.')
+    }
+    validated.groupName = record.groupName
+  }
+  if (record.restore !== undefined) {
+    if (typeof record.restore !== 'boolean') {
+      throw new TypeError('Invalid pinProxyNode request: restore must be a boolean.')
+    }
+    validated.restore = record.restore
+  }
+  return validated
+}
+
 let registered = false
 
 export function registerNetworkMonitorHandlers(): void {
@@ -95,12 +129,15 @@ export function registerNetworkMonitorHandlers(): void {
   ipcMain.handle('networkMonitor:getProxyControllerState', () =>
     getProxyControllerClient().getState()
   )
-  ipcMain.handle('networkMonitor:pinProxyNode', async (_event, request?: PinProxyNodeRequest) => {
-    const next = await getProxyControllerClient().pinNode(request)
-    getManagedNetworkIfConfigured()?.disconnectClaudeConnections('PROXY_NODE_PINNED')
-    void ensureMonitor()
-      .refreshEgress()
-      .catch(() => {})
+  ipcMain.handle('networkMonitor:pinProxyNode', async (_event, rawRequest?: unknown) => {
+    const request = parsePinProxyNodeRequest(rawRequest)
+    const { state: next, changed } = await getProxyControllerClient().pinNodeDetailed(request)
+    if (changed) {
+      getManagedNetworkIfConfigured()?.disconnectClaudeConnections('PROXY_NODE_PINNED')
+      void ensureMonitor()
+        .refreshEgress()
+        .catch(() => {})
+    }
     return next
   })
   ipcMain.on('networkMonitor:setActive', (event, active: boolean) => {

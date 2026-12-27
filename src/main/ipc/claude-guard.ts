@@ -1,5 +1,6 @@
 import { app, ipcMain, type WebContents } from 'electron'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
 import { resolveClaudePaneFolder } from '../../shared/agent-accounts/claude/claude-pane-account-folder'
 import type { ClaudeManagedAccount } from '../../shared/agent-accounts/managed-account-types'
 import type { ClaudeGuardWatchdogSnapshot } from '../../shared/security/claude-guard-types'
@@ -11,23 +12,34 @@ import {
   ClaudeRuntimeWatchdog,
   type ActiveClaudeSessionInfo
 } from '../security/claude-guard/claude-runtime-watchdog'
+import { setManagedClaudeTrafficListener } from '../security/network-monitor/network-monitor-tap'
 import { getNetworkMonitorService } from './network-monitor'
+
+export type ClaudeGuardManagedAccount = ClaudeManagedAccount & {
+  runsOnSystemDefault?: boolean
+}
 
 export type ClaudeGuardHandlerDeps = {
   getSettings: () => {
-    claudeManagedAccounts?: ClaudeManagedAccount[]
+    claudeManagedAccounts?: ClaudeGuardManagedAccount[]
     activeClaudeManagedAccountId?: string | null
   }
   getAgentStatusSnapshot?: () => AgentStatusIpcPayload[]
+  subscribeAgentStatusRowChanges?: (listener: (paneKey: string) => void) => () => void
   getDefaultExitIp?: () => string | null
 }
 
-const ACTIVE_CLAUDE_STATES = new Set(['working', 'running', 'waiting', 'permission', 'idle'])
+const ACTIVE_CLAUDE_STATES: ReadonlySet<AgentStatusState> = new Set([
+  'working',
+  'blocked',
+  'waiting'
+])
 
 const liveContents = new Set<WebContents>()
 const watchedContents = new WeakSet<WebContents>()
 let watchdogInstance: ClaudeRuntimeWatchdog | null = null
 let activeDeps: ClaudeGuardHandlerDeps | null = null
+let unsubscribeStatusChanges: (() => void) | null = null
 let registered = false
 
 function broadcastWatchdog(snapshot: ClaudeGuardWatchdogSnapshot): void {
@@ -45,7 +57,7 @@ function broadcastWatchdog(snapshot: ClaudeGuardWatchdogSnapshot): void {
   }
 }
 
-function collectActiveClaudeSessions(
+export function collectActiveClaudeSessions(
   deps: ClaudeGuardHandlerDeps | null
 ): ActiveClaudeSessionInfo[] {
   if (!deps?.getAgentStatusSnapshot) {
@@ -71,10 +83,20 @@ function collectActiveClaudeSessions(
       undefined,
       process.platform
     )
-    const accountId =
-      folder?.kind === 'account'
-        ? folder.accountId
-        : (settings.activeClaudeManagedAccountId ?? 'system-default')
+    let accountId: string
+    if (folder?.kind === 'account') {
+      accountId = folder.accountId
+    } else if (folder?.kind === 'system-default') {
+      const activeAccount = managedAccounts.find(
+        (candidate) => candidate.id === settings.activeClaudeManagedAccountId
+      )
+      const systemDefaultMapped = activeAccount?.runsOnSystemDefault
+        ? activeAccount
+        : managedAccounts.find((candidate) => candidate.runsOnSystemDefault)
+      accountId = systemDefaultMapped ? systemDefaultMapped.id : 'system-default'
+    } else {
+      accountId = settings.activeClaudeManagedAccountId ?? 'system-default'
+    }
     const matchedAccount = managedAccounts.find((candidate) => candidate.id === accountId)
     const authKind: ActiveClaudeSessionInfo['authKind'] =
       matchedAccount?.authMethod === 'subscription-oauth'
@@ -110,7 +132,11 @@ export function notifyClaudeGuardActivity(): void {
 export function registerClaudeGuardHandlers(deps?: ClaudeGuardHandlerDeps): void {
   if (deps) {
     activeDeps = deps
+    unsubscribeStatusChanges?.()
+    unsubscribeStatusChanges =
+      deps.subscribeAgentStatusRowChanges?.(() => notifyClaudeGuardActivity()) ?? null
   }
+  setManagedClaudeTrafficListener(() => notifyClaudeGuardActivity())
   if (registered) {
     return
   }
@@ -157,6 +183,9 @@ export function registerClaudeGuardHandlers(deps?: ClaudeGuardHandlerDeps): void
 
   if (typeof app?.once === 'function') {
     app.once('before-quit', () => {
+      unsubscribeStatusChanges?.()
+      unsubscribeStatusChanges = null
+      setManagedClaudeTrafficListener(null)
       watchdogInstance?.dispose()
     })
   }
@@ -164,7 +193,11 @@ export function registerClaudeGuardHandlers(deps?: ClaudeGuardHandlerDeps): void
 
 export function resetClaudeGuardForTests(): void {
   liveContents.clear()
+  unsubscribeStatusChanges?.()
+  unsubscribeStatusChanges = null
+  setManagedClaudeTrafficListener(null)
   watchdogInstance?.dispose()
   watchdogInstance = null
   activeDeps = null
+  registered = false
 }

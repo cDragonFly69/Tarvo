@@ -35,6 +35,7 @@ function monitorAgentForChannel(channel: CaptureChannel): string {
 
 let snapshotListener: (snapshot: unknown) => void = () => {}
 let liveListener: (payload: unknown) => void = () => {}
+let claudeTrafficListener: (() => void) | null = null
 
 export function setNetworkMonitorListeners(listeners: {
   onSnapshot: (snapshot: unknown) => void
@@ -42,6 +43,10 @@ export function setNetworkMonitorListeners(listeners: {
 }): void {
   snapshotListener = listeners.onSnapshot
   liveListener = listeners.onLive
+}
+
+export function setManagedClaudeTrafficListener(listener: (() => void) | null): void {
+  claudeTrafficListener = listener
 }
 
 export function getOrCreateNetworkMonitorService(options?: {
@@ -71,6 +76,14 @@ export function recordManagedNetworkMonitorTraffic(traffic: ManagedConnectionTra
     domain: traffic.host,
     routeType: traffic.route,
     countryCode: undefined as string | undefined
+  }
+  if (
+    traffic.channel.key === 'claude' ||
+    traffic.channel.key === 'agent-claude' ||
+    traffic.channel.key.startsWith('claude-') ||
+    base.agent.toLowerCase() === 'claude'
+  ) {
+    claudeTrafficListener?.()
   }
   const bytes = traffic.bytesSent + traffic.bytesReceived
   const rawSource = traffic.processName?.trim() ?? ''
@@ -119,4 +132,5 @@ export function resetNetworkMonitorTapForTests(): void {
   monitor?.setActive(false)
   monitor = null
   managedObserverInstalled = false
+  claudeTrafficListener = null
 }
