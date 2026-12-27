@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { detectLocalProxyCandidates } from '../../shield/shield-auto-detect'
+import * as nodeProxyFetchModule from '../../../network/node-proxy-fetch'
 import { countryCodeFromCarrierDomain } from '../network-egress-country'
 import { buildNetworkEgress } from '../network-egress-grade'
 import {
@@ -224,41 +225,43 @@ describe('network monitor egress probe through local proxy', () => {
   })
 
   it('supplements flat api.ipapi.is payload with ip-api.com registry country to flag broadcast IPs', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input)
-      if (url.startsWith('https://api.ipapi.is/')) {
-        return new Response(
-          JSON.stringify({
-            ip: '80.174.61.71',
-            hostname: null,
-            is_bogon: false,
-            company: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
-            asn: 'AS6282 Fiber Optical Network LLC',
-            city: 'Los Angeles',
-            region: 'California',
-            country: 'United States',
-            timezone: 'America/Los_Angeles'
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } }
-        )
-      }
-      if (url.startsWith('http://ip-api.com/json/80.174.61.71')) {
-        return new Response(
-          JSON.stringify({
-            status: 'success',
-            query: '80.174.61.71',
-            country: 'Spain',
-            countryCode: 'ES',
-            isp: 'Aire Networks del Mediterraneo S.L.',
-            org: 'Aire Networks',
-            hosting: true,
-            proxy: false
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } }
-        )
-      }
-      return new Response(null, { status: 404 })
-    })
+    const fetchSpy = vi
+      .spyOn(nodeProxyFetchModule, 'nodeProxyFetch')
+      .mockImplementation(async (input) => {
+        const url = String(input)
+        if (url.startsWith('https://api.ipapi.is/')) {
+          return new Response(
+            JSON.stringify({
+              ip: '80.174.61.71',
+              hostname: null,
+              is_bogon: false,
+              company: 'AIRE NETWORKS DEL MEDITERRANEO SL UNIPERSONAL',
+              asn: 'AS6282 Fiber Optical Network LLC',
+              city: 'Los Angeles',
+              region: 'California',
+              country: 'United States',
+              timezone: 'America/Los_Angeles'
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          )
+        }
+        if (url.startsWith('http://ip-api.com/json/80.174.61.71')) {
+          return new Response(
+            JSON.stringify({
+              status: 'success',
+              query: '80.174.61.71',
+              country: 'Spain',
+              countryCode: 'ES',
+              isp: 'Aire Networks del Mediterraneo S.L.',
+              org: 'Aire Networks',
+              hosting: true,
+              proxy: false
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          )
+        }
+        return new Response(null, { status: 404 })
+      })
     try {
       const signals = await defaultFetchExitSignals([])
       expect(signals).not.toBeNull()
