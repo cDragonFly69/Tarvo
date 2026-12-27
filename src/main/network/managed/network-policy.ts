@@ -150,7 +150,9 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
         value.claudeProxy.url.trim() || value.claudeProxy.mode === 'proxy'
           ? normalizeProxy(value.claudeProxy.url, value.strictProxy)
           : ''
-    }
+    },
+    claudeProcessGuard: value.claudeProcessGuard,
+    claudeTelemetryBlock: value.claudeTelemetryBlock
   }
 }
 

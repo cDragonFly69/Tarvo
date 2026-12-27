@@ -58,6 +58,7 @@ it('reads a WSL distro usage without switching the desktop fetch target or publi
   const claudeTargets: unknown[] = []
   const codexTargets: unknown[] = []
   const service = new RateLimitService()
+  service.setClaudeOAuthUsageEnabledResolver(() => true)
   service.setClaudeAuthPreparationResolver(async (target) => {
     claudeTargets.push(target)
     return preparation
@@ -88,6 +89,7 @@ it('labels a reading taken across a switch with the account actually read, or dr
   claudeFetch.mockResolvedValue(ok('claude', 42))
   codexFetch.mockResolvedValue(ok('codex', 24))
   const service = new RateLimitService()
+  service.setClaudeOAuthUsageEnabledResolver(() => true)
   // The resolvers re-read settings after the switch, so they read account B.
   service.setClaudeAuthPreparationResolver(async () => ({
     ...preparation,
@@ -109,6 +111,7 @@ it('fails a WSL read closed off Windows but leaves a Windows distro-less target 
   claudeFetch.mockResolvedValue(ok('claude', 42))
   const claudeTargets: unknown[] = []
   const service = new RateLimitService()
+  service.setClaudeOAuthUsageEnabledResolver(() => true)
   service.setClaudeAuthPreparationResolver(async (target) => {
     claudeTargets.push(target)
     return preparation

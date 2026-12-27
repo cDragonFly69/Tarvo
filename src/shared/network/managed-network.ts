@@ -13,7 +13,9 @@ export const managedNetworkSettingsSchema = lazyZodSchema(() =>
     claudeProxy: z.strictObject({
       mode: z.enum(['auto', 'inherit', 'proxy', 'direct']),
       url: z.string().max(2048)
-    })
+    }),
+    claudeProcessGuard: z.boolean().default(true),
+    claudeTelemetryBlock: z.boolean().default(true)
   })
 )
 export type ManagedNetworkSettings = z.infer<typeof managedNetworkSettingsSchema>
@@ -22,7 +24,9 @@ export const DEFAULT_MANAGED_NETWORK_SETTINGS: ManagedNetworkSettings = {
   strictProxy: false,
   proxyUrl: '',
   blockedHosts: [],
-  claudeProxy: { mode: 'auto', url: '' }
+  claudeProxy: { mode: 'auto', url: '' },
+  claudeProcessGuard: true,
+  claudeTelemetryBlock: true
 }
 
 export const managedNetworkStateSchema = lazyZodSchema(() =>

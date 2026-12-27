@@ -226,6 +226,10 @@ export function protectedProxyEndpoint(
   return endpoint
 }
 
+export function isClaudeProcessGuardEnabled(): boolean {
+  return desktopNetwork ? desktopNetwork.claudeProcessGuard : true
+}
+
 export function managedClaudeProxy(): { endpoint: string; strict: boolean } | undefined {
   if (!desktopNetwork || desktopNetwork.claudeProxyMode === 'inherit') {
     if (!desktopNetwork?.strictRoutingActive) {

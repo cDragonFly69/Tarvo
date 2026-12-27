@@ -46,6 +46,13 @@ afterEach(() => {
   credentials.expiresAt = Date.parse('2026-11-28T11:00:00Z')
 })
 
+it('skips inactive Claude OAuth polling by default when OAuth usage is not explicitly enabled', async () => {
+  const service = new RateLimitService()
+  service.setInactiveClaudeAccountsResolver(() => [{ id: 'idle' }])
+  await service.fetchInactiveClaudeAccountsOnOpen()
+  expect(fetchClaudeOAuthUsage).not.toHaveBeenCalled()
+})
+
 it('does not re-send an inactive account token the usage server rejected', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(start)
@@ -53,6 +60,7 @@ it('does not re-send an inactive account token the usage server rejected', async
     new OAuthUsageError('OAuth API returned 401', 401, true)
   )
   const service = new RateLimitService()
+  service.setClaudeOAuthUsageEnabledResolver(() => true)
   service.setInactiveClaudeAccountsResolver(() => [{ id: 'idle' }])
 
   for (let pass = 0; pass < 3; pass++) {
@@ -96,6 +104,7 @@ it.each([
   credentials.expiresAt = expiresAt
   vi.mocked(fetchClaudeOAuthUsage).mockRejectedValue(error)
   const service = new RateLimitService()
+  service.setClaudeOAuthUsageEnabledResolver(() => true)
   service.setInactiveClaudeAccountsResolver(() => [{ id: 'idle' }])
 
   for (let pass = 0; pass < 2; pass++) {

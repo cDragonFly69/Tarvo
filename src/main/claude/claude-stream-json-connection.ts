@@ -22,6 +22,7 @@ import { withObservedProviderExit } from '../native-chat/agent-session-wire/star
 import type { ProviderProcessCloseOptions } from '../provider-process/provider-process-close'
 import { withLostProviderOutcome } from '../provider-process/provider-process-exit-status'
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
+import { publishClaudeStreamJsonRateLimitEvent } from '../rate-limits/providers/claude/claude-stream-json-rate-limit'
 
 /** Bound output draining after proven exit so inherited pipes cannot hold close open. */
 export const CLAUDE_READER_DRAIN_AFTER_EXIT_MS = 2_000
@@ -204,6 +205,12 @@ export async function openClaudeStreamJsonConnection(
           await waitUntilReadable()
           if (!isRecord(next.value)) {
             throw new Error('claude stream-json yielded a non-object message')
+          }
+          if (next.value.type === 'rate_limit_event') {
+            publishClaudeStreamJsonRateLimitEvent(
+              next.value,
+              resolved.env.CLAUDE_CONFIG_DIR ?? null
+            )
           }
           handlers.onMessage?.(next.value)
         }

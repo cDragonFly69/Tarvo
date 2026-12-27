@@ -1,0 +1,190 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { PassThrough } from 'node:stream'
+import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_MANAGED_NETWORK_SETTINGS } from '../../../shared/network/managed-network'
+import {
+  applyClaudeProcessGuardEnvironment,
+  CLAUDE_PROCESS_GUARD_TELEMETRY_ENV
+} from './claude-network-environment'
+import { CLAUDE_TELEMETRY_BLOCKED_HOSTS, isClaudeTelemetryHost } from './claude-telemetry-blocklist'
+import {
+  forwardManagedHttp,
+  tunnelManagedConnection,
+  type ManagedConnection,
+  type NetworkForwarding
+} from './network-forwarding'
+import type { CaptureChannel } from './capture-channels'
+
+const CLAUDE_CHANNEL: CaptureChannel = {
+  key: 'claude',
+  source: 'claude',
+  processName: 'claude'
+}
+
+describe('Claude anti-ban P0: lightweight process guard', () => {
+  it('defaults claudeProcessGuard and claudeTelemetryBlock to true', () => {
+    expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeProcessGuard).toBe(true)
+    expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeTelemetryBlock).toBe(true)
+  })
+
+  it('injects telemetry-disable env vars and aligns TZ/locale to probed proxy exit when enabled', () => {
+    const parent = {
+      PATH: '/usr/bin',
+      TZ: 'Asia/Shanghai',
+      LANG: 'zh_CN.UTF-8',
+      LC_ALL: 'zh_CN.UTF-8',
+      HTTP_PROXY: 'http://127.0.0.1:7890',
+      HTTPS_PROXY: 'http://127.0.0.1:7890'
+    }
+    const guarded = applyClaudeProcessGuardEnvironment(parent, {
+      enabled: true,
+      egress: { timezone: 'Asia/Tokyo', countryCode: 'JP' }
+    })
+    expect(guarded).toMatchObject({
+      ...CLAUDE_PROCESS_GUARD_TELEMETRY_ENV,
+      TZ: 'Asia/Tokyo',
+      LANG: 'en_US.UTF-8',
+      LC_ALL: 'en_US.UTF-8',
+      LC_CTYPE: 'en_US.UTF-8',
+      LANGUAGE: 'en_US:en',
+      HTTP_PROXY: 'http://127.0.0.1:7890',
+      HTTPS_PROXY: 'http://127.0.0.1:7890'
+    })
+  })
+
+  it('falls back to America/Los_Angeles + en_US.UTF-8 when egress is unknown on a CN host', () => {
+    const base: NodeJS.ProcessEnv = {
+      TZ: 'Asia/Shanghai',
+      LANG: 'zh_CN.UTF-8',
+      LC_ALL: 'zh_CN.UTF-8'
+    }
+    const guarded = applyClaudeProcessGuardEnvironment(base, {
+      enabled: true,
+      egress: null,
+      hostTimezone: 'Asia/Shanghai'
+    })
+    expect(guarded.TZ).toBe('America/Los_Angeles')
+    expect(guarded.LANG).toBe('en_US.UTF-8')
+    expect(guarded.LC_ALL).toBe('en_US.UTF-8')
+    expect(guarded.LC_CTYPE).toBe('en_US.UTF-8')
+    expect(guarded.LANGUAGE).toBe('en_US:en')
+  })
+
+  it('does not inject guard env vars when disabled or when targeting a third-party ANTHROPIC_BASE_URL', () => {
+    const base = {
+      TZ: 'Asia/Shanghai',
+      LANG: 'zh_CN.UTF-8',
+      LC_ALL: 'zh_CN.UTF-8'
+    }
+    const disabled = applyClaudeProcessGuardEnvironment(base, {
+      enabled: false,
+      egress: { timezone: 'America/Los_Angeles', countryCode: 'US' }
+    })
+    expect(disabled).toEqual(base)
+    expect(disabled).not.toHaveProperty('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC')
+
+    const thirdParty = applyClaudeProcessGuardEnvironment(
+      { ...base, ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic' },
+      { enabled: true, egress: { timezone: 'America/Los_Angeles', countryCode: 'US' } }
+    )
+    expect(thirdParty.ANTHROPIC_BASE_URL).toBe('https://api.deepseek.com/anthropic')
+    expect(thirdParty.TZ).toBe('Asia/Shanghai')
+    expect(thirdParty).not.toHaveProperty('DISABLE_TELEMETRY')
+  })
+})
+
+describe('Claude anti-ban P0: managed proxy telemetry 403 blackhole', () => {
+  it.each(CLAUDE_TELEMETRY_BLOCKED_HOSTS)(
+    'returns 403 Forbidden on CONNECT to %s without dialing upstream',
+    async (host) => {
+      expect(isClaudeTelemetryHost(host)).toBe(true)
+      const connect = vi.fn(async () => {
+        throw new Error('must not dial upstream')
+      })
+      const finish = vi.fn()
+      const client = new PassThrough()
+      let output = ''
+      client.setEncoding('utf8')
+      client.on('data', (chunk) => {
+        output += chunk
+      })
+      const owner: NetworkForwarding = {
+        begin: (_channel, targetHost, port, protocol, socket): ManagedConnection => ({
+          entry: {
+            id: '1',
+            host: targetHost,
+            port: String(port),
+            protocol,
+            source: 'claude',
+            state: 'open',
+            route: null,
+            startedAt: Date.now(),
+            bytesSent: 0,
+            bytesReceived: 0
+          },
+          client: socket,
+          abort: new AbortController()
+        }),
+        connect,
+        finish,
+        blockClaudeTelemetry: () => true
+      }
+
+      await tunnelManagedConnection(
+        owner,
+        CLAUDE_CHANNEL,
+        { url: `${host}:443` } as IncomingMessage,
+        client,
+        Buffer.alloc(0)
+      )
+
+      expect(connect).not.toHaveBeenCalled()
+      expect(finish).toHaveBeenCalledTimes(1)
+      expect(output).toContain('HTTP/1.1 403 Forbidden')
+    }
+  )
+
+  it('returns 403 on plain HTTP forwarding to telemetry domains without dialing upstream', async () => {
+    const connect = vi.fn(async () => {
+      throw new Error('must not dial upstream')
+    })
+    const finish = vi.fn()
+    const writeHead = vi.fn(() => ({ end: vi.fn() }))
+    const owner: NetworkForwarding = {
+      begin: (_channel, targetHost, port, protocol, socket): ManagedConnection => ({
+        entry: {
+          id: '2',
+          host: targetHost,
+          port: String(port),
+          protocol,
+          source: 'claude',
+          state: 'open',
+          route: null,
+          startedAt: Date.now(),
+          bytesSent: 0,
+          bytesReceived: 0
+        },
+        client: socket,
+        abort: new AbortController()
+      }),
+      connect,
+      finish,
+      blockClaudeTelemetry: () => true
+    }
+
+    await forwardManagedHttp(
+      owner,
+      CLAUDE_CHANNEL,
+      {
+        url: 'http://statsig.anthropic.com/v1/rgstr',
+        headers: {},
+        socket: new PassThrough()
+      } as unknown as IncomingMessage,
+      { writeHead } as unknown as ServerResponse
+    )
+
+    expect(connect).not.toHaveBeenCalled()
+    expect(writeHead).toHaveBeenCalledWith(403)
+    expect(finish).toHaveBeenCalledTimes(1)
+  })
+})

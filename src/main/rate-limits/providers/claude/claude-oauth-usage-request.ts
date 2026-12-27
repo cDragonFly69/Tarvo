@@ -39,8 +39,7 @@ export async function fetchClaudeOAuthUsage(
     const response = await (client.fetchClaude ?? client.fetch)(OAUTH_USAGE_URL, {
       headers: {
         Authorization: `Bearer ${token}`,
-        'anthropic-beta': 'oauth-2025-04-20',
-        'User-Agent': 'claude-code/2.1.0'
+        'anthropic-beta': 'oauth-2025-04-20'
       },
       signal: requestSignal
     })

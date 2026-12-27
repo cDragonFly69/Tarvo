@@ -2116,3 +2116,26 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 预热必须始终复用宿主正常的 `claimOperationStart` 与 `startFlights` 轨道，严禁绕过 Shield 隔离、Fail-Closed 代理策略或账号绑定，并必须保持活体上限、并发上限与失败冷却。
   - `ManagedHttpKeepAlivePool` 的池键必须包含 `channel.key` 与 `entry.route`，且每次代理/Shield 设置更新或服务关闭时必须调用 `clear()`，避免跨安全路由复用连接。
+
+### BUG-108：Claude 稳号防封 P0 基线缺失（主进程伪造 OAuth 轮询、透传宿主中国区时区/语言、托管代理未拦截遥测域名）
+
+- **状态**：已修复
+- **分类**：Claude 稳号防风控 / 额度被动采集 / 轻量进程守护 / 托管代理遥测拦截
+- **现象**：与 Muyu v2.2.2 对比实测发现，Tavro 在未开启重型容器/VM 隔离时更容易触发 Claude 429 与风控封号。
+- **根因**：
+  1. `DEFAULT_GLOBAL_SETTINGS.claudeOAuthUsageEnabled` 与 `RateLimitServiceFetchPolicy.isClaudeOAuthUsageEnabled()` 默认值为 `true`，导致主进程每 60s 用 Electron/Node TLS 栈直连 `https://api.anthropic.com/api/oauth/usage`（含非活跃账号扫刷），且 `claude-oauth-usage-request.ts` 硬编码了过时的 `'User-Agent': 'claude-code/2.1.0'`。
+  2. 未开启重型 Shield/VM 时，`managedClaudeEnvironment` 完全透传宿主中国区 `TZ`/`LANG`/`LC_ALL` 且未注入禁用遥测环境变量。
+  3. 托管本地代理层 `network-forwarding.ts` 未拦截 `statsig.anthropic.com`、`event-logging.anthropic.com`、`o1158394.ingest.sentry.io`、`o1158394.ingest.us.sentry.io` 遥测上报域名。
+- **修复方案**：
+  - 将 `claudeOAuthUsageEnabled` 默认值与 `isClaudeOAuthUsageEnabled()` 回退均改为 `false`，移除硬编码 `'User-Agent': 'claude-code/2.1.0'`，并新增 `claude-stream-json-rate-limit.ts` 在 `openClaudeStreamJsonConnection` 收到官方 `claude` CLI `stream-json` `rate_limit_event` 时被动更新本地限额缓存（零额外伪造 HTTP 请求）。
+  - 在 `ManagedNetworkSettings` 新增默认开启的 `claudeProcessGuard` 与 `claudeTelemetryBlock`；`applyClaudeProcessGuardEnvironment` 为官方 Claude 会话自动注入 4 项禁遥测变量（`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`、`DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING`、`DO_NOT_TRACK`）并按实测出口时区/语言对齐 `TZ`/`LANG`/`LC_ALL`/`LC_CTYPE`/`LANGUAGE`（中国区未探测完成安全回退 `America/Los_Angeles` + `en_US.UTF-8`），同时严禁改动第三方 `ANTHROPIC_BASE_URL` / CC Switch / 代理变量。
+  - 在 `network-forwarding.ts` 与 `NetworkService` 新增 4 个遥测域名黑洞，在 `CONNECT` 与 HTTP 转发入口直接返回 `403 Forbidden`（不拨号上游）并计入网络监控拦截统计。
+  - 在右侧「网络」→「设置」抽屉新增小白大白话开关「Claude 账号防关联轻守护」并补齐对称 `zh.json` / `en.json` 文案。
+- **回归测试**：
+  - `src/main/rate-limits/providers/claude/claude-anti-ban-p0.test.ts`
+  - `src/main/network/managed/claude-anti-ban-p0.test.ts`
+  - `src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.strict-proxy.test.tsx`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 严禁重新将主进程后台 `/api/oauth/usage` 轮询默认打开或硬编码过时 `claude-code/*` User-Agent；额度刷新应优先被动消费官方 `claude` CLI `stream-json` `rate_limit_event` 与 `statusLine`。
+  - 轻量进程守护必须跳过第三方 `ANTHROPIC_BASE_URL` 与 Bedrock/Vertex/Foundry，且绝不可破坏代理或 CC Switch 环境变量；`ManagedNetworkSettings` 新增开关必须带 `.default(true)` 以兼容旧配置文件。

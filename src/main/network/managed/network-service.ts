@@ -28,6 +28,7 @@ import {
   ManagedConnectionTrafficRecorder,
   type ManagedConnectionTrafficObserver
 } from './network-connection-traffic'
+import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
 import type { ManagedConnection, NetworkForwarding } from './network-forwarding'
 import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import {
@@ -77,6 +78,7 @@ export class NetworkService {
     connect: (connection) => this.connect(connection),
     finish: (connection, error) => this.finish(connection, error),
     onTraffic: (connection) => this.connectionTraffic.report(connection, false),
+    blockClaudeTelemetry: () => this.activeSettings.claudeTelemetryBlock,
     httpKeepAlivePool: this.httpKeepAlivePool
   }
   private readonly listenerOptions: ListenerOptions = {
@@ -196,6 +198,14 @@ export class NetworkService {
   get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
     return this.activeSettings.claudeProxy.mode
   }
+
+  get claudeProcessGuard(): boolean {
+    return this.activeSettings.claudeProcessGuard
+  }
+
+  get claudeTelemetryBlock(): boolean {
+    return this.activeSettings.claudeTelemetryBlock
+  }
   snapshot() {
     for (const connection of this.active.values()) {
       connection.countBytes?.()
@@ -283,7 +293,10 @@ export class NetworkService {
         this.connectionTraffic.report(connection, true)
         void error
       },
-      blockedHosts: () => this.activeSettings.blockedHosts,
+      blockedHosts: () =>
+        this.activeSettings.claudeTelemetryBlock
+          ? [...this.activeSettings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
+          : this.activeSettings.blockedHosts,
       isClosed: () => this.closed,
       routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
         this.routing.connectionRoute(entry, this.capture, pinnedProxy)

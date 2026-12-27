@@ -9,6 +9,7 @@ import { ClaudeAccountService } from '../../claude-accounts/service'
 import { GrokAccountService } from '../../grok-accounts/service'
 import { getInitialCodexRateLimitTarget } from '../../rate-limits/providers/codex/codex-rate-limit-target'
 import { getInitialClaudeRateLimitTarget } from '../../rate-limits/providers/claude/claude-rate-limit-target'
+import { setClaudeStreamJsonRateLimitListener } from '../../rate-limits/providers/claude/claude-stream-json-rate-limit'
 import { resolveKimiHome } from '../../kimi/kimi-runtime-home'
 import { resolveLocalAccountUsageTarget } from '../../../shared/agent-accounts/local-account-runtime'
 import { resolveCodexRateLimitHomeUnlessStopped } from '../../rate-limits/providers/codex/codex-rate-limit-wsl-home-gate'
@@ -131,9 +132,12 @@ export function createProviderAccountServices(
   rateLimits.setClaudeAuthPreparationResolver((target) =>
     claudeRuntimeAuth.prepareForRateLimitFetch(target)
   )
-  // Live statusLine usage avoids OAuth endpoint polling and its 429s.
+  // Live statusLine & stream-json usage avoids OAuth endpoint polling and its 429s.
   options.setClaudeStatusLineListener((event) => {
     rateLimits.ingestLiveClaudeRateLimits(event)
+  })
+  setClaudeStreamJsonRateLimitListener((event) => {
+    void rateLimits.ingestLiveClaudeRateLimits(event)
   })
   rateLimits.setOpenCodeGoConfigResolver(() => {
     const settings = store.getSettings()
