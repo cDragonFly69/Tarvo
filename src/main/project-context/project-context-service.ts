@@ -12,7 +12,7 @@ import type {
   ProjectContextCandidate,
   ProjectContextSourceRevision
 } from './project-context-store'
-import { projectContextPacket } from './project-context-packet'
+import { ProjectContextSessionDelivery } from './project-context-session-delivery'
 import { withProjectMemory } from './project-context-turn'
 import { withTimeoutResult } from '../../shared/concurrency/promise-timeout-fallback'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
@@ -28,6 +28,7 @@ type CaptureQueue = {
 export class ProjectContextService {
   private readonly queues = new Map<string, CaptureQueue>()
   private readonly sessionScopes = new Map<string, string>()
+  private readonly delivery = new ProjectContextSessionDelivery()
 
   constructor(
     readonly deps: {
@@ -232,7 +233,7 @@ export class ProjectContextService {
   async plan(
     sessionId: string,
     clientMessageId: string | undefined,
-    message?: AgentJournalMessageItem
+    _message?: AgentJournalMessageItem
   ) {
     if (!clientMessageId) {
       return null
@@ -252,36 +253,40 @@ export class ProjectContextService {
       return null
     }
     const key = projectContextScopeKey(target.scope)
-    const query =
-      message?.translationOriginal ??
-      message?.blocks
-        .filter((block) => block.type === 'text')
-        .map((block) => block.text)
-        .join('\n')
-    const text = await this.deps.store.prepare(target.scope, (current) => {
+    const assertNoPendingRevisions = (enabled: boolean): void => {
       // Never inject a stale revision while a removal or edit is waiting to be saved.
       if (
-        current.enabled &&
+        enabled &&
         [...this.queues].some(
           ([id, queue]) => queue.jobs.length && this.sessionScopes.get(id) === key
         )
       ) {
         throw new Error('Project context has pending revisions.')
       }
-      return projectContextPacket(
-        current,
-        {
-          sessionId,
-          sessionName: target.origin.sessionName,
-          agent: target.origin.agent,
-          clientMessageId,
-          preparedAt: this.deps.now?.() ?? Date.now()
-        },
-        query
-      )
-    })
+    }
+    const current = await this.deps.store.snapshot(target.scope)
+    assertNoPendingRevisions(current.enabled)
+    const recipient = {
+      sessionId,
+      sessionName: target.origin.sessionName,
+      agent: target.origin.agent,
+      clientMessageId,
+      preparedAt: this.deps.now?.() ?? Date.now()
+    }
+    const decision = this.delivery.plan(current, recipient, (build) =>
+      this.deps.store.prepare(target.scope, (latest) => {
+        assertNoPendingRevisions(latest.enabled)
+        return build(latest)
+      })
+    )
+    if (decision.kind === 'skip') {
+      return null
+    }
+    if (decision.kind === 'notice') {
+      return { text: decision.text, given: decision.given }
+    }
     // A transport write is not a receipt. Only the journal's acceptance above proves reception.
-    return { text, given: () => {} }
+    return decision.prepare()
   }
 
   withTurnContext(previous: StructuredAgentSessionTurnContext | undefined) {

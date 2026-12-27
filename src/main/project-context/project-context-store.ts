@@ -301,7 +301,6 @@ export class ProjectContextStore {
       return {
         file: {
           ...file,
-          revision: file.revision + 1,
           entries,
           packets: file.packets.filter((p) => p !== packet)
         },

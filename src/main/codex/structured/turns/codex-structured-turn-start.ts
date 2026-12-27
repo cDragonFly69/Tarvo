@@ -97,16 +97,21 @@ export async function startCodexTurn(
       )
     }
     const { interactionMode, ...nativeOptions } = requested
-    const turnDeveloperContext = input.readDeveloperInstructions?.() ?? input.developerInstructions
+    const turnDeveloperContext =
+      (input.readDeveloperInstructions?.() ?? input.developerInstructions)?.trim() || undefined
+    const baseDeveloperInstructions = host.baseDeveloperInstructions?.trim() || undefined
     const combinedDeveloperInstructions = turnDeveloperContext
-      ? [host.baseDeveloperInstructions, turnDeveloperContext]
-          .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+      ? [baseDeveloperInstructions, turnDeveloperContext]
+          .filter((part): part is string => typeof part === 'string' && part.length > 0)
           .join('\n\n')
       : null
     const developerInstructionsToSend =
       combinedDeveloperInstructions &&
-      host.lastSentDeveloperInstructions?.threadId === host.threadId &&
-      host.lastSentDeveloperInstructions.text === combinedDeveloperInstructions
+      ((host.lastSentDeveloperInstructions?.threadId === host.threadId &&
+        host.lastSentDeveloperInstructions.text === combinedDeveloperInstructions) ||
+        (host.lastSentDeveloperInstructions === undefined &&
+          baseDeveloperInstructions !== undefined &&
+          combinedDeveloperInstructions === baseDeveloperInstructions))
         ? null
         : combinedDeveloperInstructions
     const collaborationMode = {

@@ -20,7 +20,9 @@ export function acpSessionStartMeta(
     const added = layer?.antigravity
     meta = { ...meta, ...layer }
     if (record(base) && record(added)) {
-      const append = [appendedPrompt(base), appendedPrompt(added)].filter(Boolean).join('\n\n')
+      const append = [
+        ...new Set([appendedPrompt(base), appendedPrompt(added)].filter(Boolean))
+      ].join('\n\n')
       meta.antigravity = { ...base, ...added, ...(append ? { systemPrompt: { append } } : {}) }
     }
   }

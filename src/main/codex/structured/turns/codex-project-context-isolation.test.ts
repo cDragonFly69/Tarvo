@@ -15,6 +15,7 @@ import { StructuredAgentSessionAdapterRouter } from '../../../native-chat/agent-
 import { prepareSourceControlReadOnlyPlan } from '../../../text-generation/policies/source-control-read-only-policy'
 import { structuredAgentSessionRideAlong } from '../../../native-chat/agent-session-wire/structured-agent-session-ride-along'
 import { withProjectMemory } from '../../../project-context/project-context-turn'
+import { acpSessionStartMeta } from '../../../acp/launch/acp-session-meta'
 import type { ProjectContextService } from '../../../project-context/project-context-service'
 import type {
   AgentJournalMessageItem,
@@ -368,6 +369,45 @@ describe('Codex project context developer-channel injection', () => {
     expect(calls[2][1].collaborationMode).toMatchObject({
       settings: {
         developer_instructions: 'Base workspace instructions\n\nTavro project context — revision 2'
+      }
+    })
+  })
+
+  it('never resends baseDeveloperInstructions on whitespace-only turn context and deduplicates ACP systemPrompt.append', async () => {
+    const request = vi.fn(async () => ({ turn: { id: 'turn-stable' } }))
+    const host = {
+      baseDeveloperInstructions: 'Base workspace instructions',
+      connection: { request },
+      threadId: 'thread-stable',
+      options: new Map(),
+      reportedOptions: { model: 'gpt-5.4' },
+      dispatchEchoes: createCodexDispatchEchoes(),
+      turnOpenWaits: createCodexTurnOpenWaits()
+    }
+    await startCodexTurn(host, {
+      clientMessageId: 'msg-ws',
+      body: userMessage,
+      developerInstructions: '   \n\t  '
+    })
+    const [, params] = request.mock.calls[0] as unknown as [string, Record<string, unknown>]
+    expect(params.collaborationMode).toMatchObject({
+      settings: { developer_instructions: null }
+    })
+
+    const meta = acpSessionStartMeta(
+      {
+        sessionMeta: { antigravity: { systemPrompt: { append: '## Inline visuals\nUse HTML.' } } }
+      },
+      { antigravity: { systemPrompt: { append: '## Inline visuals\nUse HTML.' } } },
+      { antigravity: { systemPrompt: { append: '## Extra rule' } } }
+    )
+    expect(meta).toEqual({
+      _meta: {
+        antigravity: {
+          systemPrompt: {
+            append: '## Inline visuals\nUse HTML.\n\n## Extra rule'
+          }
+        }
       }
     })
   })

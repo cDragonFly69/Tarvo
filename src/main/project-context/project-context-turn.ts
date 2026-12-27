@@ -7,6 +7,7 @@ export function withProjectMemory(
   service: ProjectContextService,
   previous: StructuredAgentSessionTurnContext | undefined
 ): StructuredAgentSessionTurnContext {
+  const unavailableNoted = new Set<string>()
   const combine = async (
     prior: Promise<Awaited<ReturnType<StructuredAgentSessionTurnContext['plan']>>>,
     sessionId: string,
@@ -15,14 +16,25 @@ export function withProjectMemory(
   ) => {
     const [existing, shared] = await Promise.all([
       prior,
-      service.plan(sessionId, clientMessageId, message).catch((error: unknown) => {
-        service.deps.warn('Project memory skipped for this turn.', error)
-        return {
-          text: 'Project memory unavailable. Disregard earlier shared project-context packets for this turn.',
-          note: agentSessionHostStatusBody('project-memory-skipped'),
-          given: () => {}
-        }
-      })
+      service
+        .plan(sessionId, clientMessageId, message)
+        .then((result) => {
+          unavailableNoted.delete(sessionId)
+          return result
+        })
+        .catch((error: unknown) => {
+          service.deps.warn('Project memory skipped for this turn.', error)
+          if (unavailableNoted.has(sessionId)) {
+            return null
+          }
+          return {
+            text: 'Project memory unavailable. Disregard earlier shared project-context packets for this turn.',
+            note: agentSessionHostStatusBody('project-memory-skipped'),
+            given: () => {
+              unavailableNoted.add(sessionId)
+            }
+          }
+        })
     ])
     if (!shared) {
       return existing
@@ -32,7 +44,10 @@ export function withProjectMemory(
       ...(!existing?.note && 'note' in shared ? { note: shared.note } : {}),
       text: existing?.text ?? '',
       developerContext: [existing?.developerContext, shared.text].filter(Boolean).join('\n\n'),
-      given: existing?.given ?? shared.given
+      given: (receipt) => {
+        existing?.given(receipt)
+        shared.given()
+      }
     }
   }
   return {
