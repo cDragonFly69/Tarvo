@@ -2234,3 +2234,28 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 严禁在 `/usage`、额度保护提醒、备用账号切换或模型选择器限额条中写死 `provider === 'codex'` 或 `agent === 'codex'`；统一走 `agent-rate-limit-lookup.ts` 与 `RateLimitState`。
   - Claude 严禁重新开启默认 60s OAuth 轮询或发送伪造 `User-Agent: claude-code/2.1.0`；持久化仅保存被动流式/状态栏上报的未过期窗口。
+
+---
+
+## 四十一、右侧边栏顶部标签栏视觉统一（Right Sidebar Top Activity Bar）
+
+### BUG-113：右侧边栏顶部标签栏选中「主页」时其余标签展开文字、「网络」选中态多出黑色底线且图标尺寸色阶不统一
+
+- **状态**：已修复
+- **分类**：右侧边栏 UI / 标签栏选中态与图标一致性
+- **现象**：
+  1. Bot 页面选中「主页」时，旁边的「连接器」「聊天」「文件」全部展开文字，唯独「网络」保持纯图标；切换到其余 4 个标签时又收敛为仅当前项展开文字。
+  2. 选中「网络」（及普通工作区任意顶部标签）时，浅灰圆角胶囊底部多出一条突兀的黑色短下划线（`bg-activity-bar-indicator`）。
+  3. 「网络」地球图标未选中时渲染为 `20px` + `opacity-60` + `size-10`，明显大于且浅于前 4 个标签的线性图标。
+- **根因**：
+  1. `RightSidebar.tsx` 在选中 `bot-activity`（主页）时将面板宽度扩至 `defaultBotWidth`（368–420px），触发 `getTopActivityBarLayout` 返回空 `compactIds`；而 `ActivityBarButton` 中 `showLabel = isTop && (isPill ? active || !compact : active)` 让带 `labeledTab: true` 的 4 个标签在宽栏下同时展开文字，未标记 `labeledTab` 的 `network` 则不展开。
+  2. `ActivityBarButton` 对 `active && isTop && !isPill` 额外渲染 `bg-activity-bar-indicator` 底部短横线，且 `isPill` 与 `!isPill` 分支对未选中按钮使用了不同的尺寸（`w-7` vs `size-10`）、图标大小（`18` vs `20`）与透明度（100% vs `opacity-60`）。
+- **修复方案**：
+  - 统一 `ActivityBarButton` 顶部栏（`layout === 'top'`）为单一视觉规范：`showLabel = isTop && active`（永远仅当前选中项展示浅灰圆角胶囊 `bg-foreground/10` + 图标 + 文字），未选中项一律为统一 `h-9 w-8 rounded-md` 纯图标 + Tooltip；彻底移除顶部栏的 `bg-activity-bar-indicator` 黑色底线（仅保留侧栏模式 `layout === 'side'` 的右侧竖线）。
+  - 统一顶部栏所有标签与溢出按钮图标为 `size={16}` + `size-4 shrink-0` 及 `text-muted-foreground hover:bg-foreground/5 hover:text-foreground`；`RightSidebarTopActivityBar` 统一使用 `gap-0.5`；`right-sidebar-default-activity-items.ts` 为 `network` 补齐 `labeledTab: isBot`；`getTopActivityBarLayout` 将未选中的 `labeledTab` 项恒定计入 `compactIds`。
+- **回归测试**：
+  - `src/renderer/src/components/right-sidebar/activity-bar/activity-bar-label.test.tsx`
+  - `src/renderer/src/components/right-sidebar/activity-bar/activity-bar-overflow.test.ts`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 顶部标签栏不得按 `labeledTab` 或面板宽度拆出两套未选中图标尺寸/透明度或叠加 `bg-activity-bar-indicator` 底线；新增顶部标签一律复用 `ActivityBarButton` 统一胶囊与 `size-4` 图标规范。
