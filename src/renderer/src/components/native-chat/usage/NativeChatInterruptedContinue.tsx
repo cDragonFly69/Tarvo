@@ -98,7 +98,7 @@ export function useNativeChatInterruptedContinuation(input: {
   const skipQuotaReserve = useSessionPayAsYouGoRoute({
     agent,
     sessionId,
-    isLocal: target.kind === 'local'
+    isLocal: target.kind === 'local' && !transport.sessionPending
   })
   const capability = useStructuredAgentSessionHostCapabilityState(
     target,

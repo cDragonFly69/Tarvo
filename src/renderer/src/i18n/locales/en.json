@@ -1095,7 +1095,12 @@
       "joinWorkspaceDesc": "Share current code and branch",
       "childWorktree": "Try another approach in child branch",
       "childWorktreeDesc": "Isolated worktree, review and merge when ready",
-      "newMainSessionHeader": "New session in main directory",
+      "chooseTool": "Start with a specific tool",
+      "newSessionHint": "New chat (right-click to choose a tool or create an isolated worktree)",
+      "folderSessionHint": "New chat (right-click to choose a tool)",
+      "newProjectChat": "New chat in {{project}}",
+      "chatTool": "Chat tool",
+      "switchFailed": "Could not switch tools. Check that the tool and account are available.",
       "newIsolatedWorktree": "New isolated worktree..."
     },
     "nav": {
@@ -9450,10 +9455,8 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Create new worktree for {{value0}}",
                 "3a70acd808": "Reconnect SSH target before creating workspaces for {{value0}}",
-                "6d022563a8": "Reconnect SSH target before creating workspaces",
-                "62e71f2d5d": "Create workspace for {{value0}}"
+                "6d022563a8": "Reconnect SSH target before creating workspaces"
               }
             }
           }
@@ -28548,7 +28551,7 @@
       "worktreePalette": "Search everything",
       "worktreeNavigateUp": "Previous worktree",
       "worktreeNavigateDown": "Next worktree",
-      "workspaceCreate": "Create worktree",
+      "workspaceCreate": "New chat",
       "workspaceRename": "Rename worktree",
       "voiceDictation": "Dictation",
       "sidebarExplorerToggle": "Show Explorer",

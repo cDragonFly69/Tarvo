@@ -161,7 +161,7 @@ export async function registerCoreHandlers(
       store.getSettings()
     )
     registerNativeChatTranslationHandlers(store.getProfileStorageDirectory())
-    registerCcSwitchHandlers(store, codexAccounts, claudeAccounts)
+    registerCcSwitchHandlers(store, codexAccounts, claudeAccounts, runtime)
     await registerCodeServerHandlers(store, runtime)
     registerAgentHookHandlers(runtime, { getPtyIdForPaneKey })
     registerCodexConfigSyncHandlers(codexAccounts.runtimeHomeService)

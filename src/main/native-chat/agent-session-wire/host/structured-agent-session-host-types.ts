@@ -154,6 +154,8 @@ export type StructuredAgentSessionEndedChild = StructuredAgentSessionProviderChi
 
 /** Conversation state outlives its provider children. */
 export type StructuredAgentSessionHostSession = {
+  /** Only a prewarm of an unbound draft may have minted a disposable handle. */
+  prewarmedDraft?: boolean
   workChanged?: () => void
   activityRead?: Promise<void>
   switchCommand?: {

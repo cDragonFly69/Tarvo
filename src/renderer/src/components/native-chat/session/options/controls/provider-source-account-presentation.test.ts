@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createInstance } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import type { ProviderRateLimits } from '../../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
@@ -92,13 +95,21 @@ describe('provider-source-account-presentation', () => {
     })
   })
 
-  it('localizes known English unavailableReason strings into plain Chinese copy', () => {
-    expect(describeProviderSourceFailure(null, 'This provider uses an unsupported API.')).toEqual({
+  it('localizes known English unavailableReason strings into plain Chinese copy', async () => {
+    const translation = JSON.parse(
+      readFileSync(join(process.cwd(), 'src/renderer/src/i18n/locales/zh.json'), 'utf8')
+    )
+    const local = createInstance()
+    await local.init({ lng: 'zh', resources: { zh: { translation } } })
+    const zh = (key: string) => local.t(key)
+    expect(
+      describeProviderSourceFailure(null, 'This provider uses an unsupported API.', zh)
+    ).toEqual({
       reason: '当前提供商配置的接口协议暂不支持',
       action: 'reauth'
     })
     expect(
-      describeProviderSourceFailure(null, 'This provider does not have a usable API key.')
+      describeProviderSourceFailure(null, 'This provider does not have a usable API key.', zh)
     ).toEqual({
       reason: '缺少可用的 API 密钥，请检查配置',
       action: 'reauth'

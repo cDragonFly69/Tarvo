@@ -11,6 +11,23 @@ import { adoptAgentSessionLaunchVerdict } from '@/lib/agent-session/launch/routi
 import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-session/structured-agent-session-provisional-tab'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { openDraftAgentSession, resolveDraftRepoWorktrees } from './draft-agent-session-flow'
+import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import {
+  recentChatSelection,
+  rememberChatSelection,
+  chatLaunchSelection
+} from '@/lib/agent-session/launch/recent-chat-selection'
+import {
+  agentChoiceMayOpenAsChat,
+  agentsOfferedForLaunch
+} from '@/lib/agent-session/launch/inventory/host-chat-program'
+import { routeHostStatuses } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
+import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
+import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
+import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
+import { selectRepoByIdForActiveWorkspace } from '@/store/repos/active-workspace-repository'
+import { selectRepoSshGateInput } from '@/lib/workspace/catalog/repo-ssh-connection'
+import { getSelectedRepoSshGate } from './new-workspace-ssh-gate'
 
 const CORE_QUICK_SESSION_AGENTS: readonly TuiAgent[] = [
   'antigravity',
@@ -83,35 +100,69 @@ export function resolveProjectMainWorktree(
   )
 }
 
-/**
- * Launch a single native chat session directly in the project's main directory
- * for the chosen agent without creating a new Git branch or worktree.
- */
+export function projectSessionChoices(repo: Repo) {
+  const state = useAppStore.getState()
+  const executionHostId = getRepoExecutionHostId(repo)
+  const workspace = {
+    kind: isGitRepoKind(repo) ? ('git-worktree' as const) : ('folder' as const),
+    executionHostId,
+    repoId: repo.id
+  }
+  const detected = state.detectedAgentIds?.filter(isTuiAgent) ?? null
+  const recent = recentChatSelection(executionHostId)
+  const offered = agentsOfferedForLaunch(state, workspace, detected, recent?.agent)
+  const agents = resolveProjectQuickSessionAgents(
+    offered.length ? offered : detected,
+    state.settings?.disabledTuiAgents,
+    state.settings?.defaultTuiAgent
+  )
+  const registered = chatProviderAgents(executionHostId, routeHostStatuses({}))
+  const native = agents.filter(
+    (agent) =>
+      (registered.includes(agent) || CORE_QUICK_SESSION_AGENTS.includes(agent)) &&
+      agentChoiceMayOpenAsChat(state, agent, workspace, detected, 'chat')
+  )
+  const preferred = recent && native.includes(recent.agent) ? recent.agent : native[0]
+  return { agents, native, preferred }
+}
+
+export function launchActiveProjectChat(): boolean {
+  const state = useAppStore.getState()
+  const active = selectKnownWorktreeById(state, state.activeWorktreeId)
+  const repo =
+    selectRepoByIdForActiveWorkspace(state, active?.repoId ?? state.activeRepoId) ??
+    (!active && !state.activeRepoId ? state.repos[0] : undefined)
+  if (
+    !repo ||
+    getSelectedRepoSshGate(selectRepoSshGateInput(state, routeHostStatuses({}), repo))
+      .selectedRepoRequiresConnection
+  ) {
+    return false
+  }
+  launchProjectDirectAgentSession({ repo, target: active ?? undefined })
+  return true
+}
+
 export function launchProjectDirectAgentSession(input: {
   repo: Repo
-  agent: TuiAgent
+  agent?: TuiAgent
+  target?: Worktree
   pinHost?: boolean
 }): void {
   const executionHostId = getRepoExecutionHostId(input.repo)
-  const target = resolveProjectMainWorktree(input.repo, executionHostId)
-  if (!target) {
+  const target = input.target ?? resolveProjectMainWorktree(input.repo, executionHostId)
+  const { native, preferred } = projectSessionChoices(input.repo)
+  const agent = input.agent ?? preferred
+  if (!target || !agent) {
     openDraftAgentSession({
       repo: input.repo,
       trigger: 'sidebar-project-header',
       initialCodeMode: 'join-workspace',
-      initialAgent: input.agent,
+      initialAgent: agent,
       pinHost: input.pinHost
     })
     return
   }
-
-  const plan = adoptAgentSessionLaunchVerdict({
-    route: 'structured-native-chat',
-    requestedSurface: 'chat',
-    requestId: createBrowserUuid(),
-    agent: input.agent,
-    executionHostId
-  })
 
   void activateAndRevealWorktree(target.id, {
     navigationIntent: 'user-open',
@@ -119,9 +170,34 @@ export function launchProjectDirectAgentSession(input: {
     executionHostId
   })
 
+  if (!native.includes(agent)) {
+    launchAgentInNewTabWithOutcome({
+      requestId: createBrowserUuid(),
+      agent,
+      worktreeId: target.id,
+      requestedSurface: 'terminal',
+      selectedExecutionHostId: executionHostId,
+      workspaceExecutionHostId: executionHostId
+    })
+    return
+  }
+  const plan = adoptAgentSessionLaunchVerdict({
+    route: 'structured-native-chat',
+    requestedSurface: 'chat',
+    requestId: createBrowserUuid(),
+    agent,
+    executionHostId,
+    ...chatLaunchSelection(agent, executionHostId)
+  })
   beginStructuredAgentSessionProvisionalLaunch({
     plan,
-    hooks: {},
+    hooks: {
+      onStructuredReady: () => {
+        if (recentChatSelection(executionHostId)?.agent !== agent) {
+          rememberChatSelection({ agent }, executionHostId)
+        }
+      }
+    },
     target: { worktreeId: target.id, executionHostId },
     focusIntent: captureNativeChatComposerFocusIntent(),
     activate: true

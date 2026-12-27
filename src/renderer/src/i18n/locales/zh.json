@@ -8441,10 +8441,8 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "为 {{value0}} 创建新工作树",
                 "3a70acd808": "在为 {{value0}} 创建工作区之前重新连接 SSH 目标",
-                "6d022563a8": "创建工作区之前重新连接 SSH 目标",
-                "62e71f2d5d": "为 {{value0}} 创建工作区"
+                "6d022563a8": "创建工作区之前重新连接 SSH 目标"
               }
             }
           }
@@ -25663,7 +25661,12 @@
       "joinWorkspaceDesc": "共用当前代码和分支",
       "childWorktree": "新建子工作区试另一方案",
       "childWorktreeDesc": "独立分支，完成后待审查合并",
-      "newMainSessionHeader": "在主目录新建会话",
+      "chooseTool": "以指定工具新建会话",
+      "newSessionHint": "新建会话（右键可选择工具或新建隔离工作树）",
+      "folderSessionHint": "新建会话（右键可选择工具）",
+      "newProjectChat": "在 {{project}} 新建会话",
+      "chatTool": "会话工具",
+      "switchFailed": "切换失败，请检查工具和账号是否可用。",
       "newIsolatedWorktree": "新建隔离工作树..."
     },
     "worktreeCardsUpdateNotice": {
@@ -27907,7 +27910,7 @@
       "worktreePalette": "全局搜索",
       "worktreeNavigateUp": "上一个工作树",
       "worktreeNavigateDown": "下一个工作树",
-      "workspaceCreate": "创建工作树",
+      "workspaceCreate": "新建会话",
       "workspaceRename": "重命名工作树",
       "voiceDictation": "听写",
       "sidebarExplorerToggle": "显示资源管理器",

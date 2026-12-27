@@ -1,4 +1,5 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { join } from 'node:path'
 import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import { projectSubscriptionProvidersViaRust } from '../rate-limits/rust-account-projection-client'
@@ -30,6 +31,8 @@ import { changeCcSwitchSessionRoute } from './cc-switch-session-selection'
 import { createCcSwitchModelCatalog } from './cc-switch-model-catalog'
 import { createCcSwitchOfficialPublicCatalog } from './cc-switch-official-catalog-cache'
 import { createOfficialCatalogFileStore } from './cc-switch-official-catalog-file'
+import type { TavroRuntimeService } from '../runtime/tavro-runtime'
+import { switchDraftChat, isDraftChatChoice } from './switch-draft-chat'
 
 function assertMainFrame(event: IpcMainInvokeEvent): void {
   if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
@@ -51,9 +54,10 @@ function localStore(sessionId: unknown) {
 }
 
 export function registerCcSwitchHandlers(
-  settings: Pick<CcSwitchAccountReaders, 'getSettings'>,
+  settings: { getSettings: () => GlobalSettings },
   accountService: { listAccounts: CcSwitchAccountReaders['readCodexAccounts'] },
-  claudeAccounts: { listAccounts: () => ClaudeRateLimitAccountsState }
+  claudeAccounts: { listAccounts: () => ClaudeRateLimitAccountsState },
+  runtime: TavroRuntimeService
 ): void {
   const modelCatalog = createCcSwitchModelCatalog(
     join(app.getPath('userData'), 'provider-model-catalogs')
@@ -177,6 +181,13 @@ export function registerCcSwitchHandlers(
       refresh: 'refresh' in input && input.refresh === true,
       cachedOnly: 'cachedOnly' in input && input.cachedOnly === true
     })
+  })
+  ipcMain.handle('ccSwitch:switchDraft', async (event, raw: unknown) => {
+    assertMainFrame(event)
+    if (!isDraftChatChoice(raw) || settings.getSettings().disabledTuiAgents?.includes(raw.agent)) {
+      throw new Error('Invalid chat tool selection.')
+    }
+    return switchDraftChat(localStore(raw.sessionId).host, runtime, raw)
   })
   ipcMain.handle('ccSwitch:selection', async (event, sessionId: unknown) => {
     assertMainFrame(event)

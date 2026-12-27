@@ -1,4 +1,5 @@
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { replaceDraftLaunch, type DraftLaunchChange } from './agent-session-record-founding'
 import type { CcSwitchRouteBinding } from '../../../../shared/cc-switch/cc-switch-types'
 import { applySessionCcSwitchRoute } from '../../../cc-switch/cc-switch-session-policy'
 import type { AgentSessionOptionsReplacement } from '../../../../shared/agent-session/options/protocol/agent-session-options-replacement'
@@ -47,6 +48,7 @@ import {
 type WithoutRecord<F extends (...args: never[]) => unknown> = Omit<Parameters<F>[0], 'record'>
 
 export type AgentSessionRecordCommand =
+  | DraftLaunchChange
   | { kind: 'name'; name: string | null; now: number }
   | { kind: 'user-name'; name: string; write: AgentSessionUserNameWrite; now: number }
   | {
@@ -119,6 +121,9 @@ export function applyAgentSessionRecordCommand(
 } {
   let next: AgentSessionRecord
   switch (command.kind) {
+    case 'switch-draft':
+      next = replaceDraftLaunch(record, command)
+      break
     case 'name':
       next = setAgentSessionRecordConversationName(record, command.name, command.now)
       break
