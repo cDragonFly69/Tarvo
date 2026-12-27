@@ -133,7 +133,8 @@ export function getDefaultRightSidebarActivityItems({
       icon: Globe,
       title: t('components.rightSidebar.network.tabTitle', '网络'),
       shortcut: '',
-      onBotPage: true
+      onBotPage: true,
+      labeledTab: isBot
     }
   ]
 }

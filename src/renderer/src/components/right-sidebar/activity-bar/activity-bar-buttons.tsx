@@ -138,8 +138,8 @@ export function TopActivityOverflowMenu({
               data-activity-overflow-trigger=""
               data-holds-active-tab={holdsActiveTab ? '' : undefined}
               className={cn(
-                'icon-control relative flex size-10 shrink-0 items-center justify-center transition-colors hover:bg-accent hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                holdsActiveTab ? 'text-foreground' : 'text-muted-foreground/60',
+                'icon-control relative flex h-9 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                holdsActiveTab ? 'text-foreground' : 'text-muted-foreground',
                 RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
               )}
               aria-label={
@@ -150,11 +150,11 @@ export function TopActivityOverflowMenu({
                     : moreTabsLabel
               }
             >
-              <MoreHorizontal size={20} />
+              <MoreHorizontal size={16} className="size-4 shrink-0" />
               {hiddenItemStatus && (
                 <div
                   className={cn(
-                    'absolute top-[8px] right-[4px] size-[7px] rounded-full ring-1 ring-sidebar',
+                    'absolute top-1 right-1 size-[7px] rounded-full ring-1 ring-sidebar',
                     STATUS_DOT_COLOR[hiddenItemStatus]
                   )}
                 />
@@ -251,7 +251,6 @@ export function ActivityBarButton({
   onClick,
   layout,
   statusIndicator,
-  compact = false,
   buttonProps
 }: {
   item: ActivityBarItem
@@ -259,7 +258,7 @@ export function ActivityBarButton({
   onClick: (fromKeyboard: boolean) => void
   layout: 'top' | 'side'
   statusIndicator?: CheckStatus | null
-  /** A labeled tab that isn't open shows its icon alone, for a bar too narrow for every title. */
+  /** Kept for caller compatibility; inactive top-bar tabs always render icon-only. */
   compact?: boolean
   buttonProps?: React.ComponentPropsWithRef<'button'>
 }): React.JSX.Element {
@@ -273,9 +272,8 @@ export function ActivityBarButton({
   const Icon = item.icon
   const isTop = layout === 'top'
   const effectiveStatus = item.statusIndicator ?? statusIndicator
-  const isPill = isTop && item.labeledTab === true
-  // Only the open tab names itself; the rest stay quiet as icons (with a tooltip) on every page.
-  const showLabel = isTop && (isPill ? active || !compact : active)
+  // Only the open top-bar tab names itself in a pill; every inactive tab stays a uniform icon with a tooltip.
+  const showLabel = isTop && active
 
   const button = (
     <button
@@ -288,28 +286,19 @@ export function ActivityBarButton({
       className={cn(
         'icon-control relative flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME,
-        isPill
+        isTop
           ? cn(
               'h-9 rounded-md text-xs font-medium',
-              showLabel ? 'min-w-0 shrink gap-1.5 px-2' : 'w-7 shrink-0',
-              active
-                ? 'bg-foreground/10 text-foreground'
-                : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
+              showLabel
+                ? 'min-w-0 shrink gap-1.5 bg-foreground/10 px-2 text-foreground'
+                : 'w-8 shrink-0 text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
             )
-          : showLabel
-            ? cn(
-                'h-9 min-w-0 shrink gap-1.5 rounded-md px-2 text-xs font-medium',
-                active
-                  ? 'bg-foreground/10 text-foreground'
-                  : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
-              )
-            : cn(
-                'shrink-0 hover:bg-accent [&>svg]:transition-opacity',
-                'size-10',
-                active
-                  ? 'text-foreground'
-                  : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
-              )
+          : cn(
+              'size-10 shrink-0 hover:bg-accent [&>svg]:transition-opacity',
+              active
+                ? 'text-foreground'
+                : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
+            )
       )}
       // Enter and Space fire click with detail 0.
       onClick={(event) => onClick(event.detail === 0)}
@@ -322,23 +311,19 @@ export function ActivityBarButton({
     >
       {showLabel ? (
         <>
-          <Icon size={14} className="shrink-0" />
+          <Icon size={16} className="size-4 shrink-0" />
           <span className="min-w-0 truncate">{item.title}</span>
           {item.count ? <ActivityCount count={item.count} /> : null}
         </>
       ) : (
-        <Icon size={isPill ? 18 : 20} />
+        <Icon size={isTop ? 16 : 20} className={isTop ? 'size-4 shrink-0' : undefined} />
       )}
 
       {effectiveStatus && effectiveStatus !== 'neutral' && (
         <div
           className={cn(
             'absolute rounded-full size-[7px] ring-1 ring-sidebar',
-            isPill
-              ? 'top-0.5 right-0.5'
-              : isTop
-                ? 'top-[8px] right-[5px]'
-                : 'top-[7px] right-[7px]',
+            isTop ? 'top-1 right-1' : 'top-[7px] right-[7px]',
             STATUS_DOT_COLOR[effectiveStatus]
           )}
         />
@@ -350,16 +335,13 @@ export function ActivityBarButton({
           className={cn(
             'absolute flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-border bg-background px-0.5 text-3xs leading-none text-foreground tabular-nums',
             // Inside the pill's height and 2px gap, so the badge never depends on the strip's clip.
-            isPill ? '-right-0.5 top-0' : 'right-0.5 top-1.5'
+            isTop ? '-right-0.5 top-0.5' : 'right-0.5 top-1.5'
           )}
         >
           {item.count}
         </span>
       ) : null}
 
-      {active && isTop && !isPill && (
-        <div className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t" />
-      )}
       {active && !isTop && (
         <div className="absolute right-0 top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator rounded-l" />
       )}
