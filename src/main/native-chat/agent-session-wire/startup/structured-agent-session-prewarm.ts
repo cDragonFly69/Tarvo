@@ -138,7 +138,7 @@ export function createStructuredAgentSessionPrewarmer(
             const captured = captureStructuredExecutionOptions(
               {
                 agents: context.deps.agents,
-                agent: latestRecord.agent,
+                agent: latestRecord.provider,
                 ...(latestRecord.options ? { persistedOptions: latestRecord.options } : {}),
                 ...(latestRecord.ccSwitch ? { ccSwitchRoute: latestRecord.ccSwitch.route } : {})
               },

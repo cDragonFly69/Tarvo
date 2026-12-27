@@ -12,7 +12,7 @@ function makeContext(options?: {
   records?: Record<
     string,
     {
-      agent?: string
+      provider?: string
       sleptAt?: number
       options?: Record<string, string>
       ccSwitch?: { route: { provider: string; model: string; effort?: string } }
@@ -27,7 +27,7 @@ function makeContext(options?: {
     } | null
   }
 }): StructuredAgentSessionAttachContext {
-  const records = options?.records ?? { 'sess-1': { agent: 'claude' } }
+  const records = options?.records ?? { 'sess-1': { provider: 'claude' } }
   const sessions = new Map(Object.entries(options?.sessions ?? {}))
   const flights = new Map(Object.entries(options?.flights ?? {}))
   return {
@@ -182,11 +182,11 @@ describe('createStructuredAgentSessionPrewarmer', () => {
           agents: agents as never,
           records: {
             'sess-persisted': {
-              agent: 'claude',
+              provider: 'claude',
               options: { personality: 'concise', interactionMode: 'plan', fastMode: 'true' }
             },
             'sess-routed': {
-              agent: 'claude',
+              provider: 'claude',
               options: { personality: 'concise' },
               ccSwitch: {
                 route: {
