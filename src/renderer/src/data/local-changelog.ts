@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.246-claude-account-safety-and-stability',
+    date: '2026-12-27',
+    version: '1.4.246',
+    title: '近期更新',
+    summary:
+      '全面升级 Claude 账号稳号保护与长对话稳定体验：默认开启轻守护减少多余上报，支持一键锁定固定代理节点与电脑休眠后自动重检，并为多账号提供独立干净环境、本机残留一键备份清理和实时风险提醒。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '默认开启账号轻守护，减少多余上报与频繁查额度',
+            text: '不再每隔一分钟在后台主动查一次额度，改为在正常聊天时顺带更新；开启托管代理时默认自动拦截多余的数据上报，并同步出口时区与语言，不用开重隔离也能稳用账号。'
+          },
+          {
+            lead: '支持一键锁定代理节点，电脑休眠唤醒与切号更稳',
+            text: '右侧「网络」面板可自动识别本机代理软件，一键把自动切换的线路固定在当前节点，减少聊到一半掉线；电脑合盖休眠、唤醒恢复或切换 Claude 账号时，会自动清理旧连接并重新核验出口线路。'
+          },
+          {
+            lead: '多账号独立干净环境、一键清理本机残留与实时风险提醒',
+            text: '每个 Claude 账号默认使用彼此隔离的干净配置目录，不会把本机旧账号痕迹混在一起；「网络」面板设置里新增本机残留体检，清理前先自动备份，同时在对话期间持续留意直连漏网和同线路多号并发并及时给出提醒。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.245-faster-reply-and-live-thinking',
     date: '2026-12-27',
     version: '1.4.245',
@@ -258,31 +286,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.236-network-details-and-live-latency',
-    date: '2026-12-25',
-    version: '1.4.236',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板升级接入更准确的出口情报源，补齐 8 项完整网络详情与三处同步脱敏，并将「响应」统一改为更直观的实时「延迟」监测。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与升级',
-        entries: [
-          {
-            lead: '更准确的出口归属地识别与 8 项完整网络详情',
-            text: '升级出口情报源，可准确识别跨国广播地址的实际落地国家、城市与地区变化；展开「网络详情」即可查看运营商、运营商网站、网络类型、网络编号、地址段、主机名、出口当地时间与滥用名单 8 项完整信息。'
-          },
-          {
-            lead: '三处地址同步隐私脱敏与实时 5 秒动态测延迟',
-            text: '点击眼睛按钮开启隐私保护后，顶部地址、大号出口地址与详情里的地址段会三处同步隐藏；原「响应」统一更名为更直观的「延迟」，面板在前台可见时每 5 秒自动轻量更新真实延迟，切到后台自动暂停省电。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.245'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.246'
