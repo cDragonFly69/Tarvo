@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.249-right-sidebar-tabs-uniform',
+    date: '2026-12-27',
+    version: '1.4.249',
+    title: '近期更新',
+    summary:
+      '统一右侧边栏顶部「主页 / 连接器 / 聊天 / 文件 / 网络」五个标签的外观与图标大小，去掉多余的黑色底线，切换起来更整齐顺眼。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '界面优化',
+        entries: [
+          {
+            lead: '右侧栏顶部五个标签样式完全统一',
+            text: '无论是普通项目还是机器人界面，点选右侧边栏顶部的「主页」「连接器」「聊天」「文件」「网络」时，当前标签都会统一显示柔和的浅色圆角底块与文字，未选中的标签保持干净的纯图标，去掉了「网络」下方多余的黑色横线，五个图标的大小和深浅也调成一致，视觉更清爽整齐。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.248-all-agents-quota-limits',
     date: '2026-12-27',
     version: '1.4.248',
@@ -266,31 +286,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.239-deepseek-provider-picker-fixes',
-    date: '2026-12-25',
-    version: '1.4.239',
-    title: '近期更新',
-    summary:
-      '修复「选择提供商」弹窗顶部 DeepSeek 图标重复显示的问题，并解决部分 DeepSeek 中转渠道被误判为不可用而无法切换的情况。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复「选择提供商」顶部 DeepSeek 筛选图标重复',
-            text: '打开「选择提供商」弹窗时，顶部筛选栏现在只会显示一个 DeepSeek 图标，不再出现两个一模一样的图标并排占位置。'
-          },
-          {
-            lead: '修复部分 DeepSeek 第三方中转渠道被误判为不可用',
-            text: '在 CC Switch 里配好的 DeepSeek 第三方中转渠道（包括采用兼容接口的服务）现在能被正常识别并直接点选切换，不再误报不可用而挡住使用。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.248'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.249'
