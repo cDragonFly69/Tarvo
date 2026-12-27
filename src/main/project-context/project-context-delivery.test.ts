@@ -286,6 +286,119 @@ async function appendRequirement(
   })
 }
 
+it('preserves prompt-cache stability across consecutive turns: skips empty/self-echo/unchanged packets and deduplicates notices', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'context-cache-stability-'))
+  roots.push(root)
+  const scope = {
+    projectId: 'project-cache',
+    repoId: 'repo-cache',
+    name: 'Project Cache',
+    hostId: 'local',
+    wslDistro: null
+  }
+  const store = new ProjectContextStore(join(root, 'shared'))
+  let failResolve = false
+  const service = new ProjectContextService({
+    store,
+    resolveSession: async (sessionId) => {
+      if (failResolve) {
+        throw new Error('temporary outage')
+      }
+      return {
+        scope,
+        origin: {
+          sessionId,
+          sessionName: sessionId,
+          agent: sessionId === 'solo-antigravity' ? 'antigravity' : 'codex',
+          workspaceId: 'workspace-cache',
+          worktreePath: '/project-cache',
+          branch: 'main',
+          head: 'abc123'
+        }
+      }
+    },
+    warn: () => {}
+  })
+
+  const turn = service.withTurnContext(undefined)
+  const soloJournal = await observedJournal(root, 'solo-antigravity', service)
+
+  // 1. Brand-new solo session with 0 entries injects nothing (0 chars, 0 tokens).
+  const turn1 = await turn.plan(
+    'solo-antigravity',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '帮我重构登录流程' }] },
+    null,
+    { clientMessageId: 'solo-1' }
+  )
+  expect(turn1).toBeNull()
+
+  // 2. Even after the solo session captures its own requirement, it must not echo it back to itself.
+  await appendRequirement(soloJournal, 'solo-req-1', '登录流程必须支持单点登录')
+  await service.flush(scope)
+  expect((await service.snapshot(scope)).entries).toHaveLength(1)
+  const turn2 = await turn.plan(
+    'solo-antigravity',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '继续写测试' }] },
+    null,
+    { clientMessageId: 'solo-2' }
+  )
+  expect(turn2).toBeNull()
+
+  // 3. A DIFFERENT session in the same project receives the compact packet ONCE on Turn 1.
+  const otherTurn1 = await turn.plan(
+    'codex-worker',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '排查登录问题' }] },
+    null,
+    { clientMessageId: 'other-1' }
+  )
+  expect(otherTurn1?.developerContext).toContain('登录流程必须支持单点登录')
+  expect(otherTurn1?.developerContext?.length ?? 0).toBeLessThanOrEqual(4_000)
+  // No volatile revision field inside the injected JSON.
+  expect(otherTurn1?.developerContext).not.toContain('"revision":')
+  otherTurn1?.given({ instructionsRecorded: false })
+
+  // Recording receipt must NOT bump snapshot.revision or trigger re-injection on Turn 2/3.
+  const revBeforeReceipt = (await service.snapshot(scope)).revision
+  await store.received(scope, 'codex-worker', 'other-1', 500)
+  expect((await service.snapshot(scope)).revision).toBe(revBeforeReceipt)
+
+  // 4. Consecutive turns with completely different user queries return null (100% cache hit).
+  const otherTurn2 = await turn.plan(
+    'codex-worker',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '完全不同的第二个问题' }] },
+    null,
+    { clientMessageId: 'other-2' }
+  )
+  expect(otherTurn2).toBeNull()
+
+  const otherTurn3 = await turn.plan(
+    'codex-worker',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '运行单元测试' }] },
+    null,
+    { clientMessageId: 'other-3' }
+  )
+  expect(otherTurn3).toBeNull()
+
+  // 5. Degraded project memory emits the unavailable notice once, not on every turn.
+  failResolve = true
+  const degraded1 = await turn.plan(
+    'codex-worker',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '继续' }] },
+    null,
+    { clientMessageId: 'other-4' }
+  )
+  expect(degraded1?.developerContext).toContain('Project memory unavailable')
+  degraded1?.given({ instructionsRecorded: false })
+
+  const degraded2 = await turn.plan(
+    'codex-worker',
+    { kind: 'message', role: 'user', blocks: [{ type: 'text', text: '再继续' }] },
+    null,
+    { clientMessageId: 'other-5' }
+  )
+  expect(degraded2).toBeNull()
+})
+
 it('allows only transport-proven human reviewers to change shared project facts', () => {
   for (const caller of [
     undefined,

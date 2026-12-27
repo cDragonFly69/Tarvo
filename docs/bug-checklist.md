@@ -41,6 +41,27 @@
   - 凡是**非用户主动发起的 Codex 后台/辅助调用**（巡检、整理、标题生成、摘要、工具探活等），必须启用 `ephemeral: true` / `--ephemeral` 或使用 `createIsolatedCodexHome`，严禁写入用户的 `~/.codex/sessions/`。
   - 向 Codex 正常用户会话注入 `Tavro project context` 等宿主参考数据时，**严禁拼入 `turn/start.input` 的可见 `user` 文本块**，必须通过 `developerInstructions` / `collaborationMode.settings.developer_instructions` 通道传递，并保留 `baseDeveloperInstructions` 不被覆盖。
 
+### BUG-109：Tavro 跑 Codex / Antigravity 每轮重复注入并篡改项目上下文包，导致 Prompt Cache 失效与输入 Token 暴涨
+
+- **状态**：已修复
+- **分类**：消息投递 / 项目上下文 / Prompt Caching 稳定性
+- **现象**：用户实测在 Tavro 内运行 Codex 或 Antigravity 时 Token 消耗远高于原生客户端。
+- **根因**：
+  1. `ProjectContextStore` 默认对所有项目启用 `enabled: true`，且 `projectContextPacket()` 即使在 `entries: []` 或 `enabled: false` 时仍每轮生成 ~1,200 字符的说明与空 JSON，并通过 `ProjectContextService.plan()` 无去重地注入每一轮请求。
+  2. `ProjectContextStore.received()` 在每轮回执写入时递增 `file.revision`，且 `projectContextPacket()` 将 `snapshot.revision` 写入 JSON 并按当前用户消息 `query` 动态检索重排条目，导致相邻轮次文本必然不同；对 Codex 而言，`startCodexTurn` 的 `lastSentDeveloperInstructions` 去重每轮失效并反复覆盖 `collaborationMode.settings.developer_instructions`，破坏 OpenAI Prompt Cache 前缀命中（全价重算 5x–10x）；对 Antigravity / Claude 等不支持开发者指令通道的适配器而言，`structuredAgentSessionRideAlong` 将 1.2 KB–12 KB 的 JSON 拼进每一条用户消息，造成多轮对话 O(N²) 历史膨胀。
+  3. `projectContextPacket()` 未过滤本会话自身的未人工确认条目，单会话工作流中每轮产生的 diff/测试/消息会在下一轮回声注入自身，形成每轮自触发缓存失效。
+  4. `withProjectMemory` 在错误降级时每轮重复拼接 `Project memory unavailable...`，且 `given: existing?.given ?? shared.given` 在 `existing` 存在时丢弃 `shared.given` 回调；`acpSessionStartMeta` 合并多层 `antigravity.systemPrompt.append` 时未去重。
+- **修复方案**：
+  - `src/main/project-context/project-context-store.ts`：`received()` 记录投递回执时不再递增 `file.revision`。
+  - `src/main/project-context/project-context-packet.ts`：精简前缀与单条 JSON 字段并将默认注入上限从 12,000 字符压至 4,000 字符，移除易变 `revision` 字段，过滤当前会话自身的未确认条目以消除单会话回声循环，并输出确定性内容指纹 `fingerprint`。
+  - `src/main/project-context/project-context-session-delivery.ts` 与 `project-context-service.ts`：改为基于会话已投递指纹与确定性无 `query` 快照的按变化投递——空集合/未变化轮次直接返回 `null`（0 字符注入、0 磁盘写），禁用/清空状态仅单次短通知。
+  - `src/main/project-context/project-context-turn.ts`：同一会话连续降级时仅首轮提示不可用，并同时组合调用 `existing.given` 与 `shared.given`。
+  - `src/main/codex/structured/turns/codex-structured-turn-start.ts` 与 `src/main/acp/launch/acp-session-meta.ts`：忽略空白 `developerInstructions` 且不重复发送已由 `thread/start` 下发的 `baseDeveloperInstructions`；对 `antigravity.systemPrompt.append` 做去重合并。
+- **回归测试**：`src/main/project-context/project-context-delivery.test.ts`、`src/main/project-context/project-context.test.ts`、`src/main/codex/structured/turns/codex-project-context-isolation.test.ts`
+- **重构注意事项**：
+  - 任何注入到 Codex `developer_instructions` 或 ACP `systemPrompt.append` / `user` 消息的宿主上下文，**严禁包含每轮自增的回执版本号、秒级时间戳或随每轮用户输入变化的重排列表**，否则会直接击穿模型 Prompt Cache。
+  - 单会话已有历史绝不能通过共享项目上下文回声注入回同一会话；无有效条目或内容未变化时必须返回 `null`（0 字节开销）。
+
 ---
 
 ## 二、模型选择器与账号同步（Model Picker & Account Sync）
