@@ -16,7 +16,11 @@ import {
 import { sessionProxyUsesCapture } from '../capture-session-coverage'
 import { findSessionProxyApplicationState } from '../proxy-session-application-state'
 import type { ProxySession } from '../electron-default-proxy-session'
-import { installManagedNetworkMonitorTap } from '../../security/network-monitor/network-monitor-tap'
+import {
+  getOrCreateNetworkMonitorService,
+  installManagedNetworkMonitorTap
+} from '../../security/network-monitor/network-monitor-tap'
+import { installNetworkLifecycleGuard } from './network-lifecycle-guard'
 
 type ObservedSession = ProxySession
 const requestObservers = new WeakMap<ObservedSession, NetworkRequestObserver>()
@@ -102,7 +106,32 @@ export function configureManagedNetworkDesktop(app: App, profileRoot: string): v
       'MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE [::1], EXCLUDE localhost, EXCLUDE *.localhost'
     )
   }
+  let disposeLifecycleGuard: (() => void) | undefined
+  const attachLifecycleGuard = (): void => {
+    if (disposeLifecycleGuard) {
+      return
+    }
+    void import('electron')
+      .then(({ powerMonitor }) => {
+        if (!powerMonitor || desktopNetwork !== network) {
+          return
+        }
+        disposeLifecycleGuard = installNetworkLifecycleGuard({
+          network,
+          powerMonitor,
+          reverifyEgress: () => getOrCreateNetworkMonitorService().refreshEgress()
+        })
+      })
+      .catch(() => {})
+  }
+  if (typeof app.isReady === 'function' && app.isReady()) {
+    attachLifecycleGuard()
+  } else if (typeof app.whenReady === 'function') {
+    void app.whenReady().then(attachLifecycleGuard)
+  }
   app.once('will-quit', () => {
+    disposeLifecycleGuard?.()
+    disposeLifecycleGuard = undefined
     disableMainProcessNetworkCapture()
     void network.close().catch(() => console.error('[managed-network] Proxy shutdown failed'))
   })

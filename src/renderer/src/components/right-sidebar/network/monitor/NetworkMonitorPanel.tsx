@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
   NetworkMonitorApi,
-  NetworkMonitorSnapshot
+  NetworkMonitorSnapshot,
+  PinProxyNodeRequest,
+  ProxyControllerState
 } from '../../../../../../shared/security/network-monitor-types'
 import type {
   ShieldSnapshot,
@@ -24,6 +26,7 @@ import { ShieldVmMemoryReclaimControls } from '../../../native-chat/composer/shi
 import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkEgressCard } from './NetworkEgressCard'
+import { NetworkProxyNodePinBar } from './NetworkProxyNodePinBar'
 import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
 import { useNetworkVmSetup, vmRuntimeFromShieldSync } from './use-network-vm-setup'
 
@@ -57,6 +60,9 @@ export function NetworkMonitorPanel({
   const [isolationEnabled, setIsolationEnabled] = useState(false)
   const [isolationBusy, setIsolationBusy] = useState(false)
   const [isolationError, setIsolationError] = useState<string | null>(null)
+  const [proxyController, setProxyController] = useState<ProxyControllerState | null>(null)
+  const [proxyNodeBusy, setProxyNodeBusy] = useState(false)
+  const [proxyNodeError, setProxyNodeError] = useState<string | null>(null)
   const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
   const [autoStopVm, setAutoStopVm] = useState(true)
   const [vmMemoryReclaim, setVmMemoryReclaim] =
@@ -72,6 +78,23 @@ export function NetworkMonitorPanel({
       setSnapshot(next)
     }
   }, [])
+
+  const refreshProxyController = useCallback(
+    (monitor: NetworkMonitorApi | undefined, isDisposed?: () => boolean) => {
+      if (!monitor?.getProxyControllerState) {
+        return
+      }
+      void monitor
+        .getProxyControllerState()
+        .then((next) => {
+          if (!isDisposed?.()) {
+            setProxyController(next)
+          }
+        })
+        .catch(() => {})
+    },
+    []
+  )
 
   useEffect(() => {
     if (!visible) {
@@ -99,6 +122,7 @@ export function NetworkMonitorPanel({
       subscribe()
     }
     setRefreshing(true)
+    refreshProxyController(monitor, () => disposed)
     void monitor
       .getNetworkMonitorSnapshot()
       .then((next) => !disposed && applySnapshot(next))
@@ -121,6 +145,7 @@ export function NetworkMonitorPanel({
         return
       }
       subscribe()
+      refreshProxyController(monitor, () => disposed)
       void monitor
         .refreshNetworkEgress()
         .then((next) => !disposed && applySnapshot(next))
@@ -145,7 +170,7 @@ export function NetworkMonitorPanel({
       window.removeEventListener('focus', onFocus)
       unsubscribeAll()
     }
-  }, [visible, api, applySnapshot])
+  }, [visible, api, applySnapshot, refreshProxyController])
 
   useEffect(() => {
     if (!visible) {
@@ -196,12 +221,40 @@ export function NetworkMonitorPanel({
       return
     }
     setRefreshing(true)
+    refreshProxyController(monitor)
     void monitor
       .refreshNetworkEgress()
       .then((next) => applySnapshot(next))
       .catch(() => {})
       .finally(() => setRefreshing(false))
-  }, [api, applySnapshot])
+  }, [api, applySnapshot, refreshProxyController])
+
+  const runProxyNodeAction = useCallback(
+    (request: PinProxyNodeRequest) => {
+      const monitor = api ?? monitorRef.current
+      if (!monitor?.pinProxyNode) {
+        return
+      }
+      setProxyNodeBusy(true)
+      setProxyNodeError(null)
+      void monitor
+        .pinProxyNode(request)
+        .then((next) => {
+          setProxyController(next)
+          return monitor.refreshNetworkEgress().then((snap) => applySnapshot(snap))
+        })
+        .catch(() => {
+          setProxyNodeError(
+            t(
+              'components.rightSidebar.network.nodePinError',
+              'Could not update the proxy node. Make sure your proxy app is running and try again.'
+            )
+          )
+        })
+        .finally(() => setProxyNodeBusy(false))
+    },
+    [api, applySnapshot, t]
+  )
 
   const handleToggleIsolation = useCallback(
     (enabled: boolean) => {
@@ -319,6 +372,16 @@ export function NetworkMonitorPanel({
         claudeGuardEnabled={strictProxy.claudeGuardEnabled}
         claudeGuardBusy={strictProxy.claudeGuardBusy}
         claudeGuardError={strictProxy.claudeGuardError}
+        proxyNodePinBar={
+          <NetworkProxyNodePinBar
+            state={proxyController}
+            busy={proxyNodeBusy}
+            error={proxyNodeError}
+            onPinCurrent={() => runProxyNodeAction({})}
+            onSelectNode={(node) => runProxyNodeAction({ node })}
+            onRestoreOriginal={() => runProxyNodeAction({ restore: true })}
+          />
+        }
         onRefresh={handleRefresh}
         onToggleIsolation={handleToggleIsolation}
         onToggleStrictProxy={strictProxy.toggle}

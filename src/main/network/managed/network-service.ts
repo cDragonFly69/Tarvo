@@ -19,8 +19,8 @@ import {
 import { NetworkMonitor, type TrackedNetworkEntry } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
 import {
-  beginServiceConnection,
   connectServiceConnection,
+  createServiceForwarding,
   finishServiceConnection,
   resolveServiceConnectionRoute
 } from './network-service-connections'
@@ -29,7 +29,7 @@ import {
   type ManagedConnectionTrafficObserver
 } from './network-connection-traffic'
 import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
-import type { ManagedConnection, NetworkForwarding } from './network-forwarding'
+import type { ManagedConnection } from './network-forwarding'
 import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import {
   withAccountListener,
@@ -43,6 +43,7 @@ import {
   openNetworkServiceListeners,
   saveManagedNetworkServiceSettings
 } from './network-service-lifecycle'
+import { NetworkLifecycleGate, type DisconnectExternalOptions } from './network-lifecycle-guard'
 
 export type { ManagedNetworkSource, ResolvedHttpRoute }
 
@@ -71,16 +72,13 @@ export class NetworkService {
   private startup?: Promise<void>
   private readonly connectionTraffic = new ManagedConnectionTrafficRecorder()
   private readonly httpKeepAlivePool = new ManagedHttpKeepAlivePool()
-  private readonly forwarding: NetworkForwarding = {
-    begin: (channel, host, port, protocol, client) =>
-      this.begin(channel, host, port, protocol, client),
-    resolveRoute: (connection) => this.resolveRoute(connection),
-    connect: (connection) => this.connect(connection),
-    finish: (connection, error) => this.finish(connection, error),
+  private readonly lifecycleGate: NetworkLifecycleGate
+  private readonly forwarding = createServiceForwarding({
+    deps: () => this.connectionsDeps(),
     onTraffic: (connection) => this.connectionTraffic.report(connection, false),
     blockClaudeTelemetry: () => this.activeSettings.claudeTelemetryBlock,
     httpKeepAlivePool: this.httpKeepAlivePool
-  }
+  })
   private readonly listenerOptions: ListenerOptions = {
     forwarding: this.forwarding,
     trackSocket: (socket) => this.track(socket),
@@ -94,10 +92,19 @@ export class NetworkService {
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
     this.startupProtectionActive = this.activeSettings.strictProxy
+    this.lifecycleGate = new NetworkLifecycleGate({
+      active: this.active,
+      httpKeepAlivePool: this.httpKeepAlivePool,
+      finish: (c, err) => finishServiceConnection(this.connectionsDeps(), c, err)
+    })
+    const resetClaudeProxyRoute = () => {
+      this.httpKeepAlivePool.clear()
+      this.disconnectClaudeConnections('PROXY_ROUTE_CHANGED')
+    }
     this.capture = new NetworkCaptureController({
       ...options,
       onProxyConfigChanged: () => {
-        this.httpKeepAlivePool.clear()
+        resetClaudeProxyRoute()
         options.onProxyConfigChanged?.()
       }
     })
@@ -107,7 +114,7 @@ export class NetworkService {
       () => this.ready,
       () => this.closed,
       () => this.directory.endpoints.values(),
-      () => this.httpKeepAlivePool.clear()
+      resetClaudeProxyRoute
     )
   }
 
@@ -206,6 +213,26 @@ export class NetworkService {
   get claudeTelemetryBlock(): boolean {
     return this.activeSettings.claudeTelemetryBlock
   }
+
+  get isSuspended(): boolean {
+    return this.lifecycleGate.isSuspended
+  }
+
+  disconnectExternalConnections(reasonCode: string, options?: DisconnectExternalOptions): number {
+    return this.lifecycleGate.disconnectExternal(reasonCode, options)
+  }
+
+  disconnectClaudeConnections(reasonCode = 'CLAUDE_ACCOUNT_SWITCHED'): number {
+    return this.lifecycleGate.disconnectClaude(reasonCode)
+  }
+
+  handleSystemSuspend(): number {
+    return this.lifecycleGate.handleSuspend()
+  }
+
+  handleSystemResume(reverifyEgress?: () => Promise<unknown>): Promise<void> {
+    return this.lifecycleGate.handleResume(reverifyEgress)
+  }
   snapshot() {
     for (const connection of this.active.values()) {
       connection.countBytes?.()
@@ -226,7 +253,7 @@ export class NetworkService {
       endpoints: this.directory.endpoints.values(),
       start: () => this.start(),
       activeConnections: () => this.active.values(),
-      finish: (connection, error) => this.finish(connection, error),
+      finish: (c, err) => finishServiceConnection(this.connectionsDeps(), c, err),
       applyActiveSettings: (settings) => {
         this.activeSettings = settings
         this.httpKeepAlivePool.clear()
@@ -268,10 +295,12 @@ export class NetworkService {
       request,
       async (upstream, start) => {
         await this.start()
-        const resolveRoute = (connection: ManagedConnection) =>
-          this.resolveRoute(connection, upstream)
-        const connect = (connection: ManagedConnection) => this.connect(connection, upstream)
-        return withAccountListener(this.listenerOptions, connect, start, resolveRoute)
+        return withAccountListener(
+          this.listenerOptions,
+          (c) => connectServiceConnection(this.connectionsDeps(), c, upstream),
+          start,
+          (c) => resolveServiceConnectionRoute(this.connectionsDeps(), c, upstream)
+        )
       },
       run
     )
@@ -289,39 +318,16 @@ export class NetworkService {
       active: this.active,
       rememberChannel: (client: Duplex, channel: CaptureChannel) =>
         this.connectionTraffic.rememberChannel(client, channel),
-      reportTrafficEnd: (connection: ManagedConnection, error?: unknown) => {
-        this.connectionTraffic.report(connection, true)
-        void error
-      },
+      reportTrafficEnd: (connection: ManagedConnection) =>
+        this.connectionTraffic.report(connection, true),
       blockedHosts: () =>
         this.activeSettings.claudeTelemetryBlock
           ? [...this.activeSettings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
           : this.activeSettings.blockedHosts,
       isClosed: () => this.closed,
+      waitUntilResumed: (signal: AbortSignal) => this.lifecycleGate.waitUntilResumed(signal),
       routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
         this.routing.connectionRoute(entry, this.capture, pinnedProxy)
     }
-  }
-
-  private begin(
-    channel: CaptureChannel,
-    host: string,
-    port: number,
-    protocol: string,
-    client: Duplex
-  ): ManagedConnection {
-    return beginServiceConnection(this.connectionsDeps(), channel, host, port, protocol, client)
-  }
-
-  private resolveRoute(active: ManagedConnection, pinnedProxy?: string) {
-    return resolveServiceConnectionRoute(this.connectionsDeps(), active, pinnedProxy)
-  }
-
-  private connect(active: ManagedConnection, pinnedProxy?: string): Promise<Duplex> {
-    return connectServiceConnection(this.connectionsDeps(), active, pinnedProxy)
-  }
-
-  private finish(active: ManagedConnection, error?: unknown): void {
-    finishServiceConnection(this.connectionsDeps(), active, error)
   }
 }

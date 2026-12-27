@@ -1,11 +1,17 @@
 import type { Duplex } from 'node:stream'
 import type { CaptureChannel } from './capture-channels'
-import type { ManagedConnection, ResolvedManagedConnectionRoute } from './network-forwarding'
+import type {
+  ManagedConnection,
+  NetworkForwarding,
+  ResolvedManagedConnectionRoute
+} from './network-forwarding'
+import type { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import type { TrackedNetworkEntry } from './network-monitor'
 import { ownsManagedEndpoint } from './network-listeners'
 import {
   hostMatches,
   localListenerHost,
+  loopbackHost,
   normalizeHost,
   safeNetworkError,
   validateNetworkTarget
@@ -35,6 +41,7 @@ export type NetworkServiceConnectionsDeps = {
   reportTrafficEnd: (connection: ManagedConnection, error?: unknown) => void
   blockedHosts: () => readonly string[]
   isClosed: () => boolean
+  waitUntilResumed?: (signal: AbortSignal) => Promise<void>
   routeFor: (
     entry: TrackedNetworkEntry,
     pinnedProxy?: string
@@ -126,6 +133,12 @@ export async function connectServiceConnection(
   if (cancelled()) {
     throw new Error('Connection cancelled.')
   }
+  if (!loopbackHost(entry.host) && deps.waitUntilResumed) {
+    await deps.waitUntilResumed(active.abort.signal)
+    if (cancelled()) {
+      throw new Error('Connection cancelled.')
+    }
+  }
   const upstream = await connectNetworkTarget(
     entry.host,
     Number(entry.port),
@@ -151,4 +164,22 @@ export function finishServiceConnection(
   deps.monitor.finish(active.entry, error ? safeNetworkError(error) : undefined)
   active.detach?.()
   deps.active.delete(active.entry.id)
+}
+
+export function createServiceForwarding(options: {
+  deps: () => NetworkServiceConnectionsDeps
+  onTraffic: (connection: ManagedConnection) => void
+  blockClaudeTelemetry: () => boolean
+  httpKeepAlivePool: ManagedHttpKeepAlivePool
+}): NetworkForwarding {
+  return {
+    begin: (channel, host, port, protocol, client) =>
+      beginServiceConnection(options.deps(), channel, host, port, protocol, client),
+    resolveRoute: (connection) => resolveServiceConnectionRoute(options.deps(), connection),
+    connect: (connection) => connectServiceConnection(options.deps(), connection),
+    finish: (connection, error) => finishServiceConnection(options.deps(), connection, error),
+    onTraffic: options.onTraffic,
+    blockClaudeTelemetry: options.blockClaudeTelemetry,
+    httpKeepAlivePool: options.httpKeepAlivePool
+  }
 }

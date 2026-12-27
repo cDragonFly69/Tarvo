@@ -2,8 +2,10 @@ import { app, ipcMain, type WebContents } from 'electron'
 import { join } from 'node:path'
 import type {
   NetworkMonitorLivePayload,
-  NetworkMonitorSnapshot
+  NetworkMonitorSnapshot,
+  PinProxyNodeRequest
 } from '../../shared/security/network-monitor-types'
+import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
 import type { ManagedConnectionTrafficObserver } from '../network/managed/network-service'
 import {
   getOrCreateNetworkMonitorService,
@@ -11,6 +13,10 @@ import {
   resetNetworkMonitorTapForTests,
   setNetworkMonitorListeners
 } from '../security/network-monitor/network-monitor-tap'
+import {
+  getProxyControllerClient,
+  resetProxyControllerClientForTests
+} from '../security/network-monitor/proxy-controller-client'
 
 const liveContents = new Set<WebContents>()
 const watchedContents = new WeakSet<WebContents>()
@@ -82,6 +88,17 @@ export function registerNetworkMonitorHandlers(): void {
   registered = true
   ipcMain.handle('networkMonitor:getSnapshot', () => ensureMonitor().getSnapshot())
   ipcMain.handle('networkMonitor:refreshEgress', () => ensureMonitor().refreshEgress())
+  ipcMain.handle('networkMonitor:getProxyControllerState', () =>
+    getProxyControllerClient().getState()
+  )
+  ipcMain.handle('networkMonitor:pinProxyNode', async (_event, request?: PinProxyNodeRequest) => {
+    const next = await getProxyControllerClient().pinNode(request)
+    getManagedNetworkIfConfigured()?.disconnectClaudeConnections('PROXY_NODE_PINNED')
+    void ensureMonitor()
+      .refreshEgress()
+      .catch(() => {})
+    return next
+  })
   ipcMain.on('networkMonitor:setActive', (event, active: boolean) => {
     const sender = event.sender
     liveContents.delete(sender)
@@ -117,6 +134,7 @@ export function registerNetworkMonitorHandlers(): void {
 export function resetNetworkMonitorForTests(): void {
   liveContents.clear()
   resetNetworkMonitorTapForTests()
+  resetProxyControllerClientForTests()
 }
 
 export type { NetworkMonitorSnapshot }

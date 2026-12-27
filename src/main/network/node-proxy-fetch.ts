@@ -18,13 +18,18 @@ export function stripRedirectHeaders(headers: Headers, previousUrl: URL, nextUrl
   }
 }
 
+export type NodeProxyFetchOptions = {
+  family?: 4 | 6
+}
+
 async function requestOnce(
   url: URL,
   method: string,
   headers: Headers,
   payload: string | Buffer | null,
   signal: AbortSignal | null | undefined,
-  proxyEnv: nodeHttp.ProxyEnv
+  proxyEnv: nodeHttp.ProxyEnv,
+  family?: 4 | 6
 ): Promise<Response> {
   if (signal?.aborted) {
     throw abortReason(signal)
@@ -39,7 +44,7 @@ async function requestOnce(
       const agent = https
         ? new nodeHttps.Agent({ keepAlive: false })
         : new nodeHttp.Agent({ keepAlive: false })
-      return sendRequest(url, method, headers, payload, signal, agent)
+      return sendRequest(url, method, headers, payload, signal, agent, undefined, family)
     }
     const rawSocket = await openSocks5Tunnel(socksProxy, targetHost, port, signal ?? undefined)
     try {
@@ -50,14 +55,23 @@ async function requestOnce(
         ? new nodeHttps.Agent({ keepAlive: false })
         : new nodeHttp.Agent({ keepAlive: false })
       agent.createConnection = () => socket
-      return await sendRequest(url, method, headers, payload, signal, agent, () => {
-        if (!socket.destroyed) {
-          socket.destroy()
-        }
-        if (!rawSocket.destroyed) {
-          rawSocket.destroy()
-        }
-      })
+      return await sendRequest(
+        url,
+        method,
+        headers,
+        payload,
+        signal,
+        agent,
+        () => {
+          if (!socket.destroyed) {
+            socket.destroy()
+          }
+          if (!rawSocket.destroyed) {
+            rawSocket.destroy()
+          }
+        },
+        family
+      )
     } catch (error) {
       rawSocket.destroy()
       throw error
@@ -66,14 +80,15 @@ async function requestOnce(
   const agent = https
     ? new nodeHttps.Agent({ proxyEnv, keepAlive: false })
     : new nodeHttp.Agent({ proxyEnv, keepAlive: false })
-  return sendRequest(url, method, headers, payload, signal, agent)
+  return sendRequest(url, method, headers, payload, signal, agent, undefined, family)
 }
 
 /** Fetch through the given proxy env using per-request Node agents (HTTP/HTTPS proxy or SOCKS5). */
 export async function nodeProxyFetch(
   url: string,
   init: RequestInit | undefined,
-  proxyEnv: nodeHttp.ProxyEnv
+  proxyEnv: nodeHttp.ProxyEnv,
+  options?: NodeProxyFetchOptions
 ): Promise<Response> {
   const signal = init?.signal ?? undefined
   if (signal?.aborted) {
@@ -87,7 +102,15 @@ export async function nodeProxyFetch(
     if (currentUrl.protocol !== 'http:' && currentUrl.protocol !== 'https:') {
       throw new TypeError(`Unsupported URL protocol: ${currentUrl.protocol}`)
     }
-    const response = await requestOnce(currentUrl, method, headers, payload, signal, proxyEnv)
+    const response = await requestOnce(
+      currentUrl,
+      method,
+      headers,
+      payload,
+      signal,
+      proxyEnv,
+      options?.family
+    )
     if (!REDIRECT_STATUSES.has(response.status)) {
       return response
     }

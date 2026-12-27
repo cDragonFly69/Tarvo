@@ -197,6 +197,24 @@ export class ManagedHttpKeepAlivePool {
     this.entries.clear()
   }
 
+  clearMatchingHosts(predicate: (host: string) => boolean): number {
+    let removed = 0
+    for (const [key, entry] of this.entries) {
+      const target = key.slice(key.lastIndexOf('\0') + 1)
+      const host = target.startsWith('[')
+        ? target.slice(1, target.indexOf(']'))
+        : target.slice(0, target.lastIndexOf(':'))
+      if (!predicate(host)) {
+        continue
+      }
+      entry.pendingDials.length = 0
+      entry.agent.destroy()
+      this.entries.delete(key)
+      removed += 1
+    }
+    return removed
+  }
+
   get size(): number {
     return this.entries.size
   }

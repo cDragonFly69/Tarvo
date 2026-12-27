@@ -106,6 +106,7 @@ export function NetworkEgressCard({
   claudeGuardEnabled = true,
   claudeGuardBusy,
   claudeGuardError,
+  proxyNodePinBar,
   onRefresh,
   onToggleIsolation,
   onToggleStrictProxy,
@@ -127,6 +128,7 @@ export function NetworkEgressCard({
   claudeGuardEnabled?: boolean
   claudeGuardBusy?: boolean
   claudeGuardError?: string | null
+  proxyNodePinBar?: ReactNode
   onRefresh: () => void
   onToggleIsolation: (enabled: boolean) => void
   onToggleStrictProxy?: (enabled: boolean) => void
@@ -310,6 +312,8 @@ export function NetworkEgressCard({
         ipMasked={ipMasked}
         onToggleMask={() => setIpMasked((masked) => !masked)}
       />
+
+      {proxyNodePinBar}
 
       {settingsOpen && (
         <div
