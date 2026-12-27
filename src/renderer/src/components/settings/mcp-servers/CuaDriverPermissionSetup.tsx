@@ -9,7 +9,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { McpServerView } from '@/runtime/mcp-servers/mcp-servers-client'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
-const CUA_DRIVER_COMMAND_DETAIL_PATTERN = /(?:^|[/\\])cua-driver(?:\s|$)/i
+const CUA_DRIVER_COMMAND_DETAIL_PATTERN = /(?:^|[/\\])cua-driver(?:["']?(?:\s|$))/i
 
 export function isMacCuaDriver(server: McpServerView, platform: NodeJS.Platform): boolean {
   if (platform !== 'darwin' || server.transport !== 'command') {

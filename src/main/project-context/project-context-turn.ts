@@ -3,11 +3,23 @@ import type { AgentJournalMessageItem } from '../../shared/agent-session/journal
 import type { ProjectContextService } from './project-context-service'
 import { agentSessionHostStatusBody } from '../../shared/agent-session/view/agent-session-host-status-rows'
 
+const MAX_UNAVAILABLE_NOTED_SESSIONS = 2_000
+
 export function withProjectMemory(
   service: ProjectContextService,
   previous: StructuredAgentSessionTurnContext | undefined
 ): StructuredAgentSessionTurnContext {
   const unavailableNoted = new Set<string>()
+  const noteUnavailable = (sessionId: string): void => {
+    unavailableNoted.delete(sessionId)
+    unavailableNoted.add(sessionId)
+    if (unavailableNoted.size > MAX_UNAVAILABLE_NOTED_SESSIONS) {
+      const oldest = unavailableNoted.values().next().value
+      if (oldest !== undefined) {
+        unavailableNoted.delete(oldest)
+      }
+    }
+  }
   const combine = async (
     prior: Promise<Awaited<ReturnType<StructuredAgentSessionTurnContext['plan']>>>,
     sessionId: string,
@@ -31,7 +43,7 @@ export function withProjectMemory(
             text: 'Project memory unavailable. Disregard earlier shared project-context packets for this turn.',
             note: agentSessionHostStatusBody('project-memory-skipped'),
             given: () => {
-              unavailableNoted.add(sessionId)
+              noteUnavailable(sessionId)
             }
           }
         })

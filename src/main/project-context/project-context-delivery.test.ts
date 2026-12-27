@@ -412,3 +412,34 @@ it('allows only transport-proven human reviewers to change shared project facts'
     assertProjectContextReviewer({ kind: 'paired-device', deviceId: 'phone' })
   ).not.toThrow()
 })
+
+it('caps unavailableNoted sessions at 2,000 and evicts oldest entries', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'context-unavail-cap-'))
+  roots.push(root)
+  const store = new ProjectContextStore(join(root, 'shared'))
+  const service = new ProjectContextService({
+    store,
+    resolveSession: async () => {
+      throw new Error('storage down')
+    },
+    warn: () => {}
+  })
+  const turn = service.withTurnContext(undefined)
+  const msg: AgentJournalMessageItem = {
+    kind: 'message',
+    role: 'user',
+    blocks: [{ type: 'text', text: 'ping' }]
+  }
+
+  // Record 2,001 distinct degraded sessions: session-0 must be evicted.
+  for (let i = 0; i <= 2_000; i += 1) {
+    const plan = await turn.plan(`sess-${i}`, msg, null, { clientMessageId: `m-${i}` })
+    expect(plan?.developerContext).toContain('Project memory unavailable')
+    plan?.given({ instructionsRecorded: false })
+  }
+
+  // Recent session is still suppressed, while evicted oldest session-0 notifies again.
+  expect(await turn.plan('sess-2000', msg, null, { clientMessageId: 'm-again-last' })).toBeNull()
+  const renotified = await turn.plan('sess-0', msg, null, { clientMessageId: 'm-again-0' })
+  expect(renotified?.developerContext).toContain('Project memory unavailable')
+})

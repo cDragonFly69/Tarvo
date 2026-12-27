@@ -23442,7 +23442,7 @@
         "reasoning": "Reasoning",
         "reasoned": "Reasoned",
         "reasonedFor": "Reasoned for {{duration}}",
-        "workingFor": "Working for {{value0}}",
+        "workingFor": "Thinking for {{value0}}",
         "workedFor": "Worked for {{value0}}",
         "workedForSummary": "Worked for {{value0}}",
         "interruptedAfter": "Interrupted after {{value0}}",
@@ -23565,7 +23565,7 @@
       "state": {
         "loading": {
           "label": "Loading chat",
-          "title": "Loading conversation…",
+          "title": "Preparing environment…",
           "subtitle": "Reading the agent transcript."
         },
         "error": {

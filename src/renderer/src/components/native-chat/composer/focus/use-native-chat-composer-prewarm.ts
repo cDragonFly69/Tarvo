@@ -19,6 +19,14 @@ type PrewarmOutcome = {
   reason?: string
 }
 
+function isStrictOptionsRejection(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === -32602) {
+    return true
+  }
+  const message = error instanceof Error ? error.message : String(error)
+  return /unrecognized|invalid params|unknown key|options|strict|-32602/i.test(message)
+}
+
 function readCleanOptions(
   readPrewarmOptions?: () => Readonly<Record<string, string>> | undefined
 ): Record<string, string> | undefined {
@@ -77,10 +85,22 @@ export function useNativeChatComposerPrewarm(
       ? { kind: 'environment', environmentId: runtimeEnvironmentId }
       : { kind: 'local' }
     const options = readCleanOptions(readOptionsRef.current)
-    void callStructuredAgentSession<PrewarmOutcome>(target, 'agentSession.prewarm', {
-      sessionId,
-      ...(options ? { options } : {})
-    })
+    const requestPrewarm = async (): Promise<PrewarmOutcome | undefined> => {
+      try {
+        return await callStructuredAgentSession<PrewarmOutcome>(target, 'agentSession.prewarm', {
+          sessionId,
+          ...(options ? { options } : {})
+        })
+      } catch (error) {
+        if (!options || !isStrictOptionsRejection(error)) {
+          return undefined
+        }
+        return await callStructuredAgentSession<PrewarmOutcome>(target, 'agentSession.prewarm', {
+          sessionId
+        }).catch(() => undefined)
+      }
+    }
+    void requestPrewarm()
       .then((outcome) => {
         if (
           outcome?.status === 'skipped' &&

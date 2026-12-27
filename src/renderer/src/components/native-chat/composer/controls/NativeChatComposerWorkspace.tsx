@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type RefObject } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -37,6 +37,7 @@ type NativeChatComposerWorkspaceProps = {
   paneKey?: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
+  composerRootRef?: RefObject<HTMLElement | null>
   contextUsage?: NativeChatContextUsageSummary | null
   /** Render only the context ring in the footer (edit and launch prompt modes). */
   ring?: boolean
@@ -45,7 +46,11 @@ type NativeChatComposerWorkspaceProps = {
 export function NativeChatComposerWorkspace(
   props: NativeChatComposerWorkspaceProps
 ): React.JSX.Element | null {
-  useNativeChatComposerPrewarm(props.structuredTransport, !props.ring)
+  useNativeChatComposerPrewarm(
+    props.structuredTransport,
+    !props.ring && props.structuredTransport?.prewarmEnabled !== false,
+    props.composerRootRef
+  )
   return props.ring ? (
     <NativeChatComposerContextUsageFooter
       contextUsage={props.contextUsage}

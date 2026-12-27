@@ -53,6 +53,7 @@ export type NativeChatComposerWorkspaceTarget = Pick<
       | 'transcriptPath'
       | 'modelLabel'
       | 'isVisible'
+      | 'prewarmEnabled'
       | 'sessionPending'
       | 'readPrewarmOptions'
     >

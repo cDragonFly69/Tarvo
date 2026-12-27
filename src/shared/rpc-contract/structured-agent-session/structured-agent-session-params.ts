@@ -349,7 +349,7 @@ export const HandoffStatusParams = z.object({ sessionId: SessionId }).strict()
 export const PrewarmParams = z
   .object({
     sessionId: SessionId,
-    options: z.record(z.string(), z.string()).optional()
+    options: AgentSessionOptions.optional()
   })
   .strict()
 

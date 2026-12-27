@@ -9,11 +9,25 @@ vi.mock('./structured-agent-session-agent-start', () => ({
 import { claimOperationStart } from './structured-agent-session-agent-start'
 
 function makeContext(options?: {
-  records?: Record<string, { sleptAt?: number }>
+  records?: Record<
+    string,
+    {
+      agent?: string
+      sleptAt?: number
+      options?: Record<string, string>
+      ccSwitch?: { route: { provider: string; model: string; effort?: string } }
+    }
+  >
   sessions?: Record<string, { child?: { close?: boolean } | null }>
   flights?: Record<string, unknown>
+  agents?: {
+    definition: (agent: string) => {
+      restingOptions: { acceptsKey: (key: string) => boolean }
+      optionIntent?: { refuse?: () => null }
+    } | null
+  }
 }): StructuredAgentSessionAttachContext {
-  const records = options?.records ?? { 'sess-1': {} }
+  const records = options?.records ?? { 'sess-1': { agent: 'claude' } }
   const sessions = new Map(Object.entries(options?.sessions ?? {}))
   const flights = new Map(Object.entries(options?.flights ?? {}))
   return {
@@ -24,6 +38,7 @@ function makeContext(options?: {
       }
     },
     deps: {
+      agents: options?.agents,
       store: {
         getRecord: (id: string) => records[id] ?? null
       }
@@ -146,6 +161,82 @@ describe('createStructuredAgentSessionPrewarmer', () => {
       'sess-1',
       'trusted-local:prewarm',
       { model: 'claude-sonnet-4-6', effort: 'high' }
+    )
+  })
+
+  it('merges persisted record options and respects ccSwitchRoute pinning and refusal', async () => {
+    vi.mocked(claimOperationStart).mockResolvedValue({
+      outcome: Promise.resolve({ ok: true })
+    } as never)
+
+    const agents = {
+      definition: () => ({
+        restingOptions: { acceptsKey: () => true },
+        optionOverrides: () => null
+      })
+    }
+
+    const prewarmer = createStructuredAgentSessionPrewarmer({
+      attachContext: () =>
+        makeContext({
+          agents: agents as never,
+          records: {
+            'sess-persisted': {
+              agent: 'claude',
+              options: { personality: 'concise', interactionMode: 'plan', fastMode: 'true' }
+            },
+            'sess-routed': {
+              agent: 'claude',
+              options: { personality: 'concise' },
+              ccSwitch: {
+                route: {
+                  provider: 'deepseek',
+                  model: 'deepseek-reasoner',
+                  effort: 'high'
+                }
+              }
+            }
+          }
+        }),
+      serialize: async (_id, task) => task(),
+      trackStart: (promise) => promise,
+      isDisposed: () => false,
+      now: () => 1_000
+    })
+
+    expect(await prewarmer.prewarm('sess-persisted', { model: 'claude-sonnet-4-6' })).toEqual({
+      status: 'started'
+    })
+    expect(claimOperationStart).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'sess-persisted',
+      'trusted-local:prewarm',
+      {
+        personality: 'concise',
+        interactionMode: 'plan',
+        fastMode: 'true',
+        model: 'claude-sonnet-4-6'
+      }
+    )
+
+    // Conflicting model against ccSwitchRoute must be refused (skipped ineligible)
+    expect(await prewarmer.prewarm('sess-routed', { model: 'claude-opus-4-6' })).toEqual({
+      status: 'skipped',
+      reason: 'ineligible'
+    })
+
+    // Matching ccSwitchRoute preserves pinned model + effort + persisted personality
+    expect(await prewarmer.prewarm('sess-routed')).toEqual({ status: 'started' })
+    expect(claimOperationStart).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'sess-routed',
+      'trusted-local:prewarm',
+      {
+        personality: 'concise',
+        model: 'deepseek-reasoner',
+        effort: 'high',
+        fastMode: 'false'
+      }
     )
   })
 })

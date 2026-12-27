@@ -7,6 +7,7 @@ import { syncSystemCodexResourcesIntoManagedHome } from '../codex/configuration/
 import { scrubShieldEnvironment } from '../security/shield/shield-environment-scrubber'
 import {
   isBareCuaDriverCommand,
+  resolveCuaDriverCommandSync,
   resolveInstalledCuaDriverBinary,
   resolveInstalledCuaDriverBinarySync
 } from './cua-driver-command-resolution'
@@ -145,5 +146,36 @@ describe('cua-driver & computer-use plugin fixes', () => {
       const installed = await resolveInstalledCuaDriverBinary('cua-driver')
       expect(server && 'command' in server ? server.command : null).toBe(installed ?? 'cua-driver')
     }
+  })
+
+  it('prefers a custom cua-driver wrapper on PATH before falling back to CuaDriver.app', async () => {
+    const root = await makeTempDir('tavro-cua-path-')
+    const pathBinDir = join(root, 'bin')
+    const customWrapper = join(pathBinDir, 'cua-driver')
+    const appBin = join(root, 'CuaDriver.app', 'Contents', 'MacOS', 'cua-driver')
+    await mkdir(pathBinDir, { recursive: true })
+    await mkdir(join(root, 'CuaDriver.app', 'Contents', 'MacOS'), { recursive: true })
+    await writeFile(customWrapper, '#!/bin/sh\nexit 0\n', 'utf8')
+    await writeFile(appBin, '#!/bin/sh\nexit 0\n', 'utf8')
+    await chmod(customWrapper, 0o755)
+    await chmod(appBin, 0o755)
+
+    // Custom wrapper on PATH wins: keep bare command so PATH resolves it.
+    expect(
+      resolveCuaDriverCommandSync('cua-driver', {
+        platform: 'darwin',
+        env: { PATH: pathBinDir },
+        appBundlePaths: [appBin]
+      })
+    ).toBe('cua-driver')
+
+    // Missing from PATH: fall back to CuaDriver.app binary.
+    expect(
+      resolveCuaDriverCommandSync('cua-driver', {
+        platform: 'darwin',
+        env: { PATH: join(root, 'empty-bin') },
+        appBundlePaths: [appBin]
+      })
+    ).toBe(appBin)
   })
 })

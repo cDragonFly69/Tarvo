@@ -64,6 +64,7 @@ export function useBotGroupComposerTransport({
   threadId,
   group,
   chosen,
+  isVisible,
   onSent,
   onError
 }: {
@@ -71,6 +72,7 @@ export function useBotGroupComposerTransport({
   threadId: string | undefined
   group: BotGroup | undefined
   chosen: BotGroupSession | undefined
+  isVisible: boolean
   onSent: (message: BotGroupMessage) => void
   onError: (error: string | null) => void
 }): NativeChatStructuredComposerTransport {
@@ -98,6 +100,9 @@ export function useBotGroupComposerTransport({
     runtime: runtimeEnvironmentId ? 'remote' : 'local',
     sessionId: uploadSessionId ?? `bot-group:${roomId}`,
     runtimeEnvironmentId,
+    isVisible,
+    // BotGroupChat prewarms the active recipient session directly; suppress duplicate workspace prewarm of members[0].
+    prewarmEnabled: false,
     ...(runtimeEnvironmentId !== null && !hostTakesAttachments
       ? { sessionPending: true, sessionPendingNotice: hostTooOldNotice }
       : {}),

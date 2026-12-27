@@ -62,7 +62,7 @@ async function runCommand(
     .filter(Boolean)
   const noProxy = [...new Set([...existingNoProxy, '127.0.0.1', 'localhost', '::1'])].join(',')
   const child = spawnProcess({
-    program: resolveCuaDriverCommandSync(connection.command),
+    program: resolveCuaDriverCommandSync(connection.command, { env: mergedEnv }),
     args: connection.args,
     cwd: process.cwd(),
     env: { ...mergedEnv, NO_PROXY: noProxy, no_proxy: noProxy },

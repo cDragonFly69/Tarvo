@@ -3,6 +3,7 @@
 // so pressing Enter joins the already-running or already-ready child instead of paying 3-4s cold start.
 
 import type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
+import { captureStructuredExecutionOptions } from '../options/structured-agent-session-execution-options'
 import { claimOperationStart } from './structured-agent-session-agent-start'
 
 export const MAX_PREWARM_LIVE_CHILDREN = 6
@@ -132,7 +133,25 @@ export function createStructuredAgentSessionPrewarmer(
           if (!latestRecord || latestRecord.sleptAt != null) {
             return { status: 'skipped', reason: 'ineligible' } as const
           }
-          const startupOptions = options && Object.keys(options).length > 0 ? options : undefined
+          let startupOptions: Readonly<Record<string, string>> | undefined
+          if (context.deps.agents) {
+            const captured = captureStructuredExecutionOptions(
+              {
+                agents: context.deps.agents,
+                agent: latestRecord.agent,
+                ...(latestRecord.options ? { persistedOptions: latestRecord.options } : {}),
+                ...(latestRecord.ccSwitch ? { ccSwitchRoute: latestRecord.ccSwitch.route } : {})
+              },
+              options
+            )
+            if ('refusal' in captured) {
+              return { status: 'skipped', reason: 'ineligible' } as const
+            }
+            startupOptions = Object.keys(captured.options).length > 0 ? captured.options : undefined
+          } else {
+            const merged = { ...latestRecord.options, ...options }
+            startupOptions = Object.keys(merged).length > 0 ? merged : undefined
+          }
           const claim = await claimOperationStart(
             context,
             sessionId,

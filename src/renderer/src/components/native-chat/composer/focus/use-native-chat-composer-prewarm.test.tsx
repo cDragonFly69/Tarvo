@@ -109,4 +109,53 @@ describe('useNativeChatComposerPrewarm', () => {
     view.rerender(<Harness sessionId="sess-hidden" isVisible />)
     expect(callStructuredAgentSessionMock).toHaveBeenCalledTimes(1)
   })
+
+  it('retries once without options when an older strict host rejects the options field', async () => {
+    callStructuredAgentSessionMock
+      .mockRejectedValueOnce(new Error('Invalid params: Unrecognized key(s) in object: "options"'))
+      .mockResolvedValueOnce({ status: 'started' })
+
+    render(
+      <Harness
+        sessionId="sess-legacy-host"
+        readPrewarmOptions={() => ({ model: 'claude-sonnet-4-6' })}
+      />
+    )
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(callStructuredAgentSessionMock).toHaveBeenCalledTimes(2)
+    expect(callStructuredAgentSessionMock).toHaveBeenNthCalledWith(
+      1,
+      { kind: 'local' },
+      'agentSession.prewarm',
+      { sessionId: 'sess-legacy-host', options: { model: 'claude-sonnet-4-6' } }
+    )
+    expect(callStructuredAgentSessionMock).toHaveBeenNthCalledWith(
+      2,
+      { kind: 'local' },
+      'agentSession.prewarm',
+      { sessionId: 'sess-legacy-host' }
+    )
+  })
+
+  it('isolates focus and keydown triggers to its own composerRootRef in split panes', () => {
+    const view = render(
+      <div>
+        <Harness sessionId="sess-pane-a" />
+        <div data-native-chat-composer-scope="other-pane">
+          <textarea aria-label="other-composer" />
+        </div>
+      </div>
+    )
+    expect(callStructuredAgentSessionMock).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(16_000)
+    const otherTextarea = view.getByLabelText('other-composer')
+    fireEvent.focusIn(otherTextarea)
+    fireEvent.keyDown(otherTextarea, { key: 'x' })
+    expect(callStructuredAgentSessionMock).toHaveBeenCalledTimes(1)
+  })
 })

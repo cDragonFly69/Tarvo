@@ -113,7 +113,10 @@ export function claudeServerConfig(
   if ('url' in server) {
     return { type: 'http', url: server.url, ...(server.headers ? { headers: server.headers } : {}) }
   }
-  const resolvedCommand = resolveCuaDriverCommandSync(server.command, { platform })
+  const resolvedCommand = resolveCuaDriverCommandSync(server.command, {
+    platform,
+    env: server.env ? { ...process.env, ...server.env } : process.env
+  })
   return {
     type: 'stdio',
     ...cmdShimmedCommand({ command: resolvedCommand, args: server.args }, platform),

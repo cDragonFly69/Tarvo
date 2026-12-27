@@ -11,6 +11,7 @@ export type CuaDriverResolutionOptions = {
   platform?: NodeJS.Platform
   homeDir?: string
   appBundlePaths?: readonly string[]
+  env?: NodeJS.ProcessEnv
 }
 
 export function isBareCuaDriverCommand(command: string): boolean {
@@ -88,10 +89,39 @@ export async function resolveInstalledCuaDriverBinary(
   return null
 }
 
-/** Returns the installed macOS CuaDriver.app executable when `command` is bare `cua-driver`. */
+function isBareCommandOnPathSync(
+  command: string,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform
+): boolean {
+  const pathValue = env.PATH ?? env.Path ?? ''
+  if (!pathValue) {
+    return false
+  }
+  const sep = platform === 'win32' ? ';' : ':'
+  for (const rawDir of pathValue.split(sep)) {
+    const dir = rawDir.trim()
+    if (!dir) {
+      continue
+    }
+    if (isExecutableFileSync(join(dir, command))) {
+      return true
+    }
+  }
+  return false
+}
+
+/** Returns the installed macOS CuaDriver.app executable when bare `cua-driver` is not on PATH. */
 export function resolveCuaDriverCommandSync(
   command: string,
   options: CuaDriverResolutionOptions = {}
 ): string {
+  const platform = options.platform ?? process.platform
+  if (platform !== 'darwin' || !isBareCuaDriverCommand(command)) {
+    return command
+  }
+  if (isBareCommandOnPathSync(BARE_CUA_DRIVER, options.env, platform)) {
+    return command
+  }
   return resolveInstalledCuaDriverBinarySync(command, options) ?? command
 }

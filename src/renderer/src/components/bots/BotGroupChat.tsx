@@ -1,4 +1,5 @@
 import { botTarget, callBotRpc } from '@/lib/bot-hosts'
+import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { botGroupReplyDraft } from '../../../../shared/bots/bot-group-mentions'
 import { BotGroupTranscriptOwner, useBotGroupFileContexts } from './BotGroupTranscriptOwner'
 import { translate } from '@/i18n/i18n'
@@ -138,10 +139,6 @@ export function BotGroupChat({
     (group) => apply({ kind: 'group', group: botGroupRoom(group, threadId) })
   )
   const chosenId = group?.members.find((member) => member.botId === recipientId)?.sessionId
-  useNativeChatComposerPrewarm(
-    chosenId ? { sessionId: chosenId, runtimeEnvironmentId: null, isVisible } : undefined,
-    Boolean(chosenId && isVisible)
-  )
   const chosen = chosenId ? sessions.get(chosenId) : undefined
   const composerRef = useRef<NativeChatComposerHandle>(null)
   const working =
@@ -260,9 +257,18 @@ export function BotGroupChat({
     threadId,
     group,
     chosen,
+    isVisible,
     onSent,
     onError: setError
   })
+  const groupRuntimeEnvironmentId = group ? runtimeTargetEnvironmentId(botTarget(group)) : null
+  useNativeChatComposerPrewarm(
+    chosenId
+      ? { sessionId: chosenId, runtimeEnvironmentId: groupRuntimeEnvironmentId, isVisible }
+      : undefined,
+    Boolean(chosenId && isVisible),
+    surface.rootRef
+  )
   return (
     <NativeChatPaneFileDropSurface className="relative flex h-full min-h-0 min-w-0 w-full">
       <NativeChatSurface surface={surface} working={working} data-bot-group={group?.id}>

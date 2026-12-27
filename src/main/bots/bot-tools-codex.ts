@@ -40,7 +40,12 @@ export function codexBotToolsThreadConfig(
         return entries
       }
       const entries: [string, unknown][] = [
-        [`${key}.command`, resolveCuaDriverCommandSync(server.command)],
+        [
+          `${key}.command`,
+          resolveCuaDriverCommandSync(server.command, {
+            env: server.env ? { ...process.env, ...server.env } : process.env
+          })
+        ],
         [`${key}.args`, server.args]
       ]
       return server.env ? [...entries, [`${key}.env`, server.env]] : entries

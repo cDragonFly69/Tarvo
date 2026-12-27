@@ -94,6 +94,8 @@ export type NativeChatStructuredComposerTransport = {
   runtimeEnvironmentId: string | null
   /** Whether the hosting pane is currently visible; hidden panes defer background prewarm. */
   isVisible?: boolean
+  /** Set false when an outer container owns prewarm (e.g. BotGroupChat) to prevent double prewarm. */
+  prewarmEnabled?: boolean
   /** Current send options snapshot for signature-matched prewarm before the user presses Enter. */
   readPrewarmOptions?: () => Readonly<Record<string, string>> | undefined
   /** The host has not confirmed this chat: session uploads wait for publication. */
