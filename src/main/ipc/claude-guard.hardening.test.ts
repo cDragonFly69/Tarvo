@@ -66,10 +66,9 @@ describe('claude-guard hardening (P1 + P2)', () => {
       makeRow({ paneKey: 'p-working', state: 'working' }),
       makeRow({ paneKey: 'p-blocked', state: 'blocked' }),
       makeRow({ paneKey: 'p-waiting', state: 'waiting' }),
-      makeRow({ paneKey: 'p-idle', state: 'idle' }),
+      makeRow({ paneKey: 'p-idle', state: 'idle' as unknown as AgentStatusIpcPayload['state'] }),
       makeRow({ paneKey: 'p-done', state: 'done' }),
-      makeRow({ paneKey: 'p-error', state: 'error' }),
-      makeRow({ paneKey: 'p-sleep', state: 'working', paneSleep: true }),
+      makeRow({ paneKey: 'p-sleep', state: 'working', paneSleep: { ptyId: 'pty-1' } }),
       makeRow({ paneKey: 'p-codex', agentType: 'codex', state: 'working' })
     ]
 
@@ -123,15 +122,15 @@ describe('claude-guard hardening (P1 + P2)', () => {
 
   it('wakes ClaudeRuntimeWatchdog on agent status mutation and managed Claude traffic when panel opened first', async () => {
     let rows: AgentStatusIpcPayload[] = []
-    let statusListener: ((paneKey: string) => void) | null = null
+    const listenerHolder: { current: ((paneKey: string) => void) | null } = { current: null }
 
     registerClaudeGuardHandlers({
       getSettings: () => ({ claudeManagedAccounts: [], activeClaudeManagedAccountId: null }),
       getAgentStatusSnapshot: () => rows,
       subscribeAgentStatusRowChanges: (listener) => {
-        statusListener = listener
+        listenerHolder.current = listener
         return () => {
-          statusListener = null
+          listenerHolder.current = null
         }
       },
       getDefaultExitIp: () => '1.2.3.4'
@@ -158,7 +157,7 @@ describe('claude-guard hardening (P1 + P2)', () => {
 
     // 2. Claude becomes blocked (waiting for permission) -> status mutation wakes watchdog immediately
     rows = [makeRow({ paneKey: 'p-1', state: 'blocked' })]
-    statusListener?.('p-1')
+    listenerHolder.current?.('p-1')
     const afterWake = (await getSnapshot?.()) as {
       running: boolean
       activeClaudeSessionCount: number
@@ -167,8 +166,8 @@ describe('claude-guard hardening (P1 + P2)', () => {
     expect(afterWake.activeClaudeSessionCount).toBe(1)
 
     // 3. Claude enters sleep -> status mutation stops watchdog
-    rows = [makeRow({ paneKey: 'p-1', state: 'blocked', paneSleep: true })]
-    statusListener?.('p-1')
+    rows = [makeRow({ paneKey: 'p-1', state: 'blocked', paneSleep: { ptyId: 'pty-1' } })]
+    listenerHolder.current?.('p-1')
     const afterSleep = (await getSnapshot?.()) as {
       running: boolean
       activeClaudeSessionCount: number
@@ -179,12 +178,15 @@ describe('claude-guard hardening (P1 + P2)', () => {
     // 4. Managed Claude traffic wakes watchdog even without another status mutation
     rows = [makeRow({ paneKey: 'p-1', state: 'working' })]
     recordManagedNetworkMonitorTraffic({
+      connectionId: 'conn-1',
       channel: { key: 'claude', source: 'claude', processName: 'claude' },
       host: 'api.anthropic.com',
-      route: 'proxy',
+      port: 443,
+      route: 'proxied',
       bytesSent: 100,
       bytesReceived: 200,
-      firstObservation: true
+      firstObservation: true,
+      final: false
     })
     const afterTraffic = (await getSnapshot?.()) as {
       running: boolean

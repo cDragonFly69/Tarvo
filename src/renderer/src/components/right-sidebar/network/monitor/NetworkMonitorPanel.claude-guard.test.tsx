@@ -175,8 +175,7 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
           id: 'empty-dir',
           kind: 'directory',
           category: 'usage-cache-dir',
-          label: 'Historical usage cache folder',
-          path: '/Users/demo/.claude/stats-cache',
+          description: 'Historical usage cache folder',
           sizeBytes: 0
         }
       ],

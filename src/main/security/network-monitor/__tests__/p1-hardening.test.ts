@@ -5,7 +5,7 @@ const nodeProxyFetchMock = vi.fn()
 const disconnectClaudeConnectionsMock = vi.fn(() => 1)
 const pinNodeDetailedMock = vi.fn()
 const ipcHandleHandlers = new Map<string, (...args: unknown[]) => unknown>()
-const installNetworkLifecycleGuardMock = vi.fn(() => vi.fn())
+const installNetworkLifecycleGuardMock = vi.fn((..._args: unknown[]) => vi.fn())
 
 vi.mock('electron', () => ({
   app: {
@@ -170,27 +170,26 @@ describe('P1 hardening (4 P2 fixes)', () => {
   })
 
   it('aborts powerMonitor lifecycle guard attachment if will-quit fires before app.whenReady resolves', async () => {
-    let resolveReady: (() => void) | null = null
-    let willQuitHandler: (() => void) | null = null
+    const lifecycleHolder: { resolveReady?: () => void; willQuit?: () => void } = {}
 
     vi.mocked(app.isReady).mockReturnValue(false)
     vi.mocked(app.whenReady).mockImplementation(
       () =>
         new Promise<void>((resolve) => {
-          resolveReady = resolve
+          lifecycleHolder.resolveReady = resolve
         })
     )
     vi.mocked(app.once).mockImplementation(((event: string, listener: () => void) => {
       if (event === 'will-quit') {
-        willQuitHandler = listener
+        lifecycleHolder.willQuit = listener
       }
       return app
     }) as typeof app.once)
 
     configureManagedNetworkDesktop(app as unknown as App, '/tmp')
     // App quits before whenReady resolves
-    willQuitHandler?.()
-    resolveReady?.()
+    lifecycleHolder.willQuit?.()
+    lifecycleHolder.resolveReady?.()
     await new Promise((resolve) => setTimeout(resolve, 20))
 
     expect(installNetworkLifecycleGuardMock).not.toHaveBeenCalled()
