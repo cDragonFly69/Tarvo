@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.238-network-proxy-app-icon',
+    date: '2026-12-25',
+    version: '1.4.238',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板顶部现在会自动认出你正在用的代理软件并显示它的真实应用图标，一眼就能看清当前走的是哪款代理工具。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增与升级',
+        entries: [
+          {
+            lead: '右侧「网络」面板自动显示当前代理软件真实图标',
+            text: '连接本机代理时，面板左上角会自动识别并换上当前代理软件（如 FlClash、Clash Verge、Surge、Shadowrocket 等）的真实图标，鼠标移上去即可看到对应的软件名称；未开启代理或切换直连时自动恢复默认图标。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.237-dual-geo-proxy-lock-and-polish',
     date: '2026-12-25',
     version: '1.4.237',
@@ -249,40 +269,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '关闭「完全隔离」后自动清理，并释放虚拟环境占用的内存',
             text: '关闭完全隔离后，系统会清掉残留的隔离容器。确认这台电脑上没有其他容器在运行时，默认大约 2 分钟后暂停虚拟环境，把内存还回来。防护浮层和右侧网络面板都有开关，也可以点「立即释放内存」。只要还有别的容器在运行，就会自动保留，不会误关。退出应用时也会顺手清理并释放。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.228-isolation-steward-and-grok-models',
-    date: '2026-12-24',
-    version: '1.4.228',
-    title: '近期更新',
-    summary:
-      '开启「完全隔离」时，智能体管家留在本机继续调度工作区，项目工作区照常完全隔离；隔离环境里的 Claude 能找到项目，并带上常用开发工具。本机安装 Grok 后，模型菜单左侧会自动出现 Grok 和可用模型。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: '完全隔离时，管家留在本机，项目照常隔离',
-            text: '开启「完全隔离」后，智能体管家继续在这台电脑上运行，方便调度工作区。项目里的对话仍进入完全隔离。防护说明会写清当前是哪一种。'
-          },
-          {
-            lead: '隔离环境里的 Claude 能找到项目，并带上常用工具',
-            text: 'Claude 会走隔离后的项目路径，不再把本机用户目录传进去。新的隔离环境带上 git、pnpm、代码搜索和 Python。已有旧环境会提示更新，点一次即可补齐。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '模型菜单自动识别并显示 Grok',
-            text: '本机安装 Grok 后，模型菜单左侧会自动出现 Grok，右侧同步列出可用模型，可以搜索并一键切换。Grok 的模型只出现在 Grok 和「全部」里。选中之后，思考等级会和这个模型实际支持的档位对齐。'
           }
         ]
       }
