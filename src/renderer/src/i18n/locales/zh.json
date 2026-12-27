@@ -2311,6 +2311,8 @@
         "title": "Cua Driver 系统权限",
         "description": "在运行 Cua Driver 的 Mac 上，进入“隐私与安全性”，分别在“辅助功能”和“屏幕录制”中开启 CuaDriver。每个系统开关都需要你确认。",
         "identity": "即使 Tavro 已获授权，独立安装的 CuaDriver 仍需单独确认权限。如果列表中没有 CuaDriver，点击加号添加已安装的应用。",
+        "autoDetectHint": "已安装 CuaDriver.app 时 Tavro 会自动识别启动路径，无需手动配置 PATH；如果点击或截图失败，请点下方按钮一键打开系统设置授权。",
+        "rowHint": "桌面点击与截屏需要开启 macOS 辅助功能和屏幕录制权限。",
         "accessibility": "打开辅助功能设置",
         "screen": "打开屏幕录制设置",
         "remote": "请在运行此服务器的 Mac 上完成设置，当前客户端无法代为打开那台电脑的系统设置。",

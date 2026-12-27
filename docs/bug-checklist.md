@@ -2160,3 +2160,26 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 严禁重新将主进程后台 `/api/oauth/usage` 轮询默认打开或硬编码过时 `claude-code/*` User-Agent；额度刷新应优先被动消费官方 `claude` CLI `stream-json` `rate_limit_event` 与 `statusLine`。
   - 轻量进程守护必须跳过第三方 `ANTHROPIC_BASE_URL` 与 Bedrock/Vertex/Foundry，且绝不可破坏代理或 CC Switch 环境变量；`ManagedNetworkSettings` 新增开关必须带 `.default(true)` 以兼容旧配置文件。
+
+### BUG-109：Tavro 内 `computer-use` / `cua-driver` 插件无法正常启动与透传（裸命令 `ENOENT`、Codex 隔离目录漏链 `computer-use`、非中继 MCP 缺回环 `NO_PROXY` 与 Shield 清洗剥离桌面环境变量）
+
+- **状态**：已修复
+- **分类**：MCP 插件启动 / Computer Use / Codex 隔离主目录 / 代理回环与 Shield 边界
+- **现象**：在 Tavro 中从 MCP 目录添加或通过各 Agent（Claude、Codex、Antigravity/ACP、共享 MCP 进程、`tavro mcp connect`）使用 `cua-driver` / Codex `computer-use` 插件时，常出现 `spawn cua-driver ENOENT`（或提示找不到命令）、Codex 隔离 `CODEX_HOME` 下缺少 `computer-use` 资源目录、以及开启代理/Shield 时本地回环或桌面显示环境变量缺失。
+- **根因**：
+  1. macOS 上官方 `CuaDriver.app` 将可执行文件安装在 `/Applications/CuaDriver.app/Contents/MacOS/cua-driver`（或 `~/Applications/...`），不会默认写入 `$PATH`；而 Tavro MCP 目录预填裸命令 `cua-driver`，且 `mcp-host-list-add.ts`、`acp-mcp-server.ts`、`shared-mcp-processes.ts`、`bot-tools-claude.ts`、`bot-tools-codex.ts`、`mcp-connect-bridge.ts` 均未在 `$PATH` 未命中时回退探测 `CuaDriver.app` 包内二进制。
+  2. `codex-managed-home-resources.ts` 的 `CODEX_SYSTEM_RESOURCE_ENTRIES` 遗漏 `'computer-use'`，导致 Tavro 隔离/托管 `CODEX_HOME` 缺少 `~/.codex/computer-use` 符号链接（影响 Codex 内置 `computer-use@openai-bundled` 与 `unified-computer-use@openai-bundled` 插件）；同时 `codex-account-history-links.ts` 的 `PRIVATE_DIRECTORIES` 需同步排除 `'computer-use'`。
+  3. `withSessionMcpToolsEnv` 仅在 `tools.relayed === true` 时补写 `NO_PROXY=127.0.0.1,localhost,::1`，非中继本地 stdio MCP（如 `cua-driver`）及 `mcp-connect-bridge.ts` 子进程在宿主机配置代理时可能把本地回环/CDP 请求送入代理；`shield-environment-scrubber.ts` 亦未放行 `DISPLAY`/`WAYLAND_DISPLAY`/`XAUTHORITY`/`XDG_RUNTIME_DIR` 与 Codex 的 `SKY_CUA_SERVICE_PATH`。
+  4. `CuaDriverPermissionSetup.tsx` 的 `isMacCuaDriver` 仅按字面名称 `cua-driver` 匹配，自定义名称或重命名后的 `cua-driver` 无法展示 macOS 辅助功能/屏幕录制一键引导。
+- **修复方案**：
+  - 新增 `src/main/mcp-servers/cua-driver-command-resolution.ts`，统一探测 `/Applications/CuaDriver.app/Contents/MacOS/cua-driver` 与 `~/Applications/CuaDriver.app/Contents/MacOS/cua-driver`，并接入 `mcp-host-list-add.ts`、`acp-mcp-server.ts`、`shared-mcp-processes.ts`、`bot-tools-claude.ts`、`bot-tools-codex.ts` 与 `mcp-connect-bridge.ts`。
+  - 在 `codex-managed-home-resources.ts` 与 `codex-account-history-links.ts` 补充 `'computer-use'` 链接与私有目录保护。
+  - 在 `session-mcp-tools.ts` 与 `mcp-connect-bridge.ts` 为所有挂载 MCP 服务的会话/桥接进程补齐回环 `NO_PROXY`/`no_proxy`（仅放行 `127.0.0.1,localhost,::1`，不放宽外网代理保护）；在 `shield-environment-scrubber.ts` 放行桌面显示变量与 Codex `SKY_CUA_SERVICE_PATH`。
+  - 增强 `CuaDriverPermissionSetup.tsx` 的 `isMacCuaDriver` 匹配逻辑并补充大白话提示及对称 `zh.json`/`en.json` 文案。
+- **回归测试**：
+  - `src/main/mcp-servers/cua-driver-command-resolution.test.ts`
+  - `src/renderer/src/app-shell/workbench-render-smoke.test.tsx`（4/4 通过）
+- **重构注意事项**：
+  - 凡是 macOS `.app` 包内置 CLI（未写入 `$PATH`）作为 MCP server 时，必须通过统一二进制解析器在添加与启动双侧兜底，避免仅靠 `$PATH` 触发 `ENOENT`。
+  - 新增 Codex 系统级资源目录（如 `computer-use`、`plugins`）时，必须同步维护 `CODEX_SYSTEM_RESOURCE_ENTRIES` 与 `codex-account-history-links.ts` 的 `PRIVATE_DIRECTORIES`，防止共享历史逻辑误搬迁系统符号链接。
+  - 回环免代理仅允许 `127.0.0.1,localhost,::1`，严禁向 `NO_PROXY` 追加通配符或 AI 厂商外网域名。

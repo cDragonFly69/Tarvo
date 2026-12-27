@@ -10,6 +10,7 @@ const CODEX_SYSTEM_RESOURCE_ENTRIES = [
   'hooks',
   'plugins',
   'plugin-state',
+  'computer-use',
   'profile-v2',
   'themes',
   'prompts',

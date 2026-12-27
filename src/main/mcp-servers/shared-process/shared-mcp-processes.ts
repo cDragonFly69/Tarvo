@@ -18,6 +18,7 @@ import { managedExecutorEnvironment } from '../../network/managed/managed-execut
 import { RelayRefusal } from '../../bots/tool-relay/bot-tool-relay-requests'
 import { answerUnavailable } from '../../bots/tool-relay/bot-tool-relay-sign-in-answer'
 import { sharedMcpProcessServers, type McpCommandServer } from '../mcp-shared-process-servers'
+import { resolveInstalledCuaDriverBinary } from '../cua-driver-command-resolution'
 import { isMcpServersFeatureEnabled } from '../mcp-servers-feature'
 import { answerNoSession, answerParseError, answerSessionGone } from './shared-mcp-http-answers'
 import { SharedMcpProcess, SharedMcpStartFailed, type SharedMcpLaunch } from './shared-mcp-process'
@@ -72,7 +73,9 @@ async function prepareLaunch(server: McpCommandServer): Promise<SharedMcpLaunch>
     isAbsolute(server.command) || !/[\\/]/.test(server.command)
       ? server.command
       : resolvePath(cwd, server.command)
-  const program = await resolveCommandOnLocalPath(command, { env: withServer, cwd })
+  const program =
+    (await resolveCommandOnLocalPath(command, { env: withServer, cwd })) ??
+    (await resolveInstalledCuaDriverBinary(command))
   if (!program) {
     throw new Error(`${server.command} wasn’t found on this computer`)
   }

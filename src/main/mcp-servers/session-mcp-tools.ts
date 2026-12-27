@@ -153,10 +153,10 @@ export function withSessionMcpToolsEnv(
   env: Record<string, string>,
   tools: SessionMcpTools
 ): Record<string, string> {
-  if (!tools.relayed) {
+  if (!tools.relayed && tools.servers.length === 0) {
     return Object.keys(tools.env).length > 0 ? { ...env, ...tools.env } : env
   }
-  // Both CLIs send loopback calls into HTTP(S)_PROXY unless NO_PROXY names loopback.
+  // CLIs and local MCP servers (e.g. cua-driver) send loopback calls into HTTP(S)_PROXY unless NO_PROXY names loopback.
   const existing = [env.NO_PROXY, env.no_proxy]
     .flatMap((value) => (value ?? '').split(','))
     .map((entry) => entry.trim())

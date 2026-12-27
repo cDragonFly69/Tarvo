@@ -4,6 +4,7 @@
 // folder of its own, made a git repo so Claude keys it to itself, mirroring the bot's servers; Claude
 // keeps a token by server name and URL, so the chats' launch config finds it.
 import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
+import { resolveCuaDriverCommandSync } from '../mcp-servers/cua-driver-command-resolution'
 import type { McpHttpServerConfig, McpStdioServerConfig } from '@anthropic-ai/claude-agent-sdk'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -112,9 +113,10 @@ export function claudeServerConfig(
   if ('url' in server) {
     return { type: 'http', url: server.url, ...(server.headers ? { headers: server.headers } : {}) }
   }
+  const resolvedCommand = resolveCuaDriverCommandSync(server.command, { platform })
   return {
     type: 'stdio',
-    ...cmdShimmedCommand(server, platform),
+    ...cmdShimmedCommand({ command: resolvedCommand, args: server.args }, platform),
     ...(server.env ? { env: server.env } : {})
   }
 }

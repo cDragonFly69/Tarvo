@@ -9,8 +9,18 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { McpServerView } from '@/runtime/mcp-servers/mcp-servers-client'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
+const CUA_DRIVER_COMMAND_DETAIL_PATTERN = /(?:^|[/\\])cua-driver(?:\s|$)/i
+
 export function isMacCuaDriver(server: McpServerView, platform: NodeJS.Platform): boolean {
-  return platform === 'darwin' && server.name === 'cua-driver' && server.transport === 'command'
+  if (platform !== 'darwin' || server.transport !== 'command') {
+    return false
+  }
+  const normalizedName = server.name.trim().toLowerCase()
+  return (
+    normalizedName === 'cua-driver' ||
+    normalizedName.startsWith('cua-driver-') ||
+    CUA_DRIVER_COMMAND_DETAIL_PATTERN.test(server.detail)
+  )
 }
 
 export function CuaDriverPermissionGuide({
@@ -53,6 +63,12 @@ export function CuaDriverPermissionGuide({
         {t(
           'settings.mcpServers.cuaPermissions.identity',
           'Permissions granted to Tavro do not confirm access for the separately installed CuaDriver app. If CuaDriver is missing from a list, add the installed app with the + button.'
+        )}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {t(
+          'settings.mcpServers.cuaPermissions.autoDetectHint',
+          'When CuaDriver.app is installed in Applications, Tavro finds it automatically without PATH setup. If clicks or screenshots fail, use the buttons below to grant macOS access.'
         )}
       </p>
       {local ? (
@@ -102,9 +118,17 @@ export function CuaDriverPermissionSetup({ target }: { target: RuntimeClientTarg
     <>
       <SettingsGroup>
         <div data-settings-row="" className="flex min-h-12 items-center gap-3 py-2">
-          <span className="min-w-0 flex-1 text-sm">
-            {t('settings.mcpServers.cuaPermissions.title', 'Cua Driver system permissions')}
-          </span>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="text-sm">
+              {t('settings.mcpServers.cuaPermissions.title', 'Cua Driver system permissions')}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'settings.mcpServers.cuaPermissions.rowHint',
+                'Desktop clicks and screenshots require macOS Accessibility and Screen Recording permissions.'
+              )}
+            </p>
+          </div>
           <Button variant="secondary" size="pill" onClick={() => setOpen(true)}>
             {t('settings.mcpServers.cuaPermissions.setup', 'Set up permissions')}
           </Button>

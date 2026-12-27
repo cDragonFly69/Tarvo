@@ -3,6 +3,11 @@ import { randomUUID } from 'node:crypto'
 import { freeBotToolName, type BotToolServer } from '../../shared/bot-tools'
 import type { McpServer, McpServerWorkspaces } from '../../shared/mcp-servers/mcp-servers'
 import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
+import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import {
+  isBareCuaDriverCommand,
+  resolveInstalledCuaDriverBinary
+} from './cua-driver-command-resolution'
 import { changeHostEntries, nameTaken, storedViews, type HostEntry } from './mcp-host-list'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 
@@ -30,7 +35,15 @@ export async function addMcpServers(
   let refused: { error: unknown } | undefined
   for (const server of given) {
     try {
-      sorted.push(await classifyAddedBotTool(server, signal))
+      let normalized = server
+      if (!('url' in server) && isBareCuaDriverCommand(server.command)) {
+        const onPath = await resolveCommandOnLocalPath(server.command)
+        const installed = onPath ? null : await resolveInstalledCuaDriverBinary(server.command)
+        if (installed) {
+          normalized = { ...server, command: installed }
+        }
+      }
+      sorted.push(await classifyAddedBotTool(normalized, signal))
     } catch (error) {
       refused = { error }
       break

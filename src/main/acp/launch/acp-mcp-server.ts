@@ -1,6 +1,7 @@
 import { delimiter, isAbsolute, resolve } from 'node:path'
 import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { ResolveCommandOptions } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { resolveInstalledCuaDriverBinary } from '../../mcp-servers/cua-driver-command-resolution'
 import type { McpServer } from '../generated/acp-protocol.generated'
 
 /** An MCP server as a bot or an agent's config file names it. */
@@ -81,7 +82,11 @@ export async function resolveAcpMcpServerCommands(
       const resolved = await lookup(trimmed, {
         pathEnv: serverPathEnv(server, options.env)
       }).catch(() => server.command)
-      return isAbsolute(resolved) ? { ...server, command: resolved } : server
+      if (isAbsolute(resolved)) {
+        return { ...server, command: resolved }
+      }
+      const installedCua = await resolveInstalledCuaDriverBinary(trimmed)
+      return installedCua ? { ...server, command: installedCua } : server
     })
   )
 }

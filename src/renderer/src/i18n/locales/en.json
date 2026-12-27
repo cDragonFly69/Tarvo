@@ -3150,6 +3150,8 @@
         "title": "Cua Driver system permissions",
         "description": "In Privacy & Security on the Mac running Cua Driver, enable CuaDriver under Accessibility and Screen Recording. macOS requires you to confirm each switch.",
         "identity": "Permissions granted to Tavro do not confirm access for the separately installed CuaDriver app. If CuaDriver is missing from a list, add the installed app with the + button.",
+        "autoDetectHint": "When CuaDriver.app is installed in Applications, Tavro finds it automatically without PATH setup. If clicks or screenshots fail, use the buttons below to grant macOS access.",
+        "rowHint": "Desktop clicks and screenshots require macOS Accessibility and Screen Recording permissions.",
         "accessibility": "Open Accessibility",
         "screen": "Open Screen Recording",
         "remote": "Complete these steps on the Mac running this server. System Settings cannot be opened from this client.",
