@@ -151,14 +151,18 @@ const UPDATE_CENTER_HOST = {
   runs: {}
 }
 
+function stubPreflight(): void {
+  if (window.api && !window.api.preflight) {
+    Reflect.set(window.api, 'preflight', {})
+  }
+}
+
 function stubUpdateCenterApi(): void {
-  const api = window.api as { preflight?: unknown; updater?: Record<string, unknown> } | undefined
+  const api = window.api as { updater?: Record<string, unknown> } | undefined
   if (!api) {
     return
   }
-  if (!api.preflight) {
-    api.preflight = {}
-  }
+  stubPreflight()
   api.updater = {
     ...api.updater,
     getVersion: async () => '1.5.0',
@@ -180,9 +184,9 @@ async function waitForMs(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function openUpdateCenterFromAccountMenu(frame: HTMLElement): Promise<void> {
+async function openUpdateCenterFromSettingsMenu(frame: HTMLElement): Promise<void> {
   await waitForMs(250)
-  openAccountMenu(frame)
+  openGear(frame)
   await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
   document.querySelector<HTMLButtonElement>('[data-account-menu-item="updates"]')?.click()
   await waitForMs(450)
@@ -197,7 +201,7 @@ async function openUpdateCenterFromIcon(frame: HTMLElement): Promise<void> {
 function toolbarStore(
   rateLimits: ProviderRateLimits,
   auth: TavroProfileAuthStatus,
-  uiLanguage: 'en' | 'zh' | undefined = undefined
+  uiLanguage?: 'en' | 'zh'
 ) {
   return {
     settings: {
@@ -231,25 +235,25 @@ function toolbarStore(
   }
 }
 
-function openAccountMenu(frame: HTMLElement): void {
+function openGear(frame: HTMLElement): void {
+  frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
+}
+
+function openAvatar(frame: HTMLElement): void {
   frame.querySelector<HTMLButtonElement>('[data-sidebar-tavro-account-button]')?.click()
 }
 
 function footerFixture(
   rateLimits: ProviderRateLimits,
   auth: TavroProfileAuthStatus,
-  openMenu = false,
-  uiLanguage: 'en' | 'zh' | undefined = undefined
+  openMenu?: (frame: HTMLElement) => void,
+  uiLanguage?: 'en' | 'zh'
 ) {
   return defineFixture({
     width: 420,
     store: toolbarStore(rateLimits, auth, uiLanguage) as never,
-    setup: () => {
-      if (window.api && !window.api.preflight) {
-        ;(window.api as { preflight?: unknown }).preflight = {}
-      }
-    },
-    interact: openMenu ? openAccountMenu : undefined,
+    setup: stubPreflight,
+    interact: openMenu,
     render: () => <SidebarFooter width={304} height={openMenu ? 540 : undefined} />
   })
 }
@@ -275,7 +279,7 @@ export const footerDefault = defineFixture({
 })
 
 export const footerNormalSignedIn = footerFixture(reading(24, 57), signedInAuth)
-export const accountCardWithAccount = footerFixture(reading(24, 57), signedInAuth, false, 'zh')
+export const accountCardWithAccount = footerFixture(reading(24, 57), signedInAuth, undefined, 'zh')
 
 const zeroAccountSettings = {
   ...toolbarStore(reading(24, 57), signedInAuth, 'zh').settings,
@@ -299,11 +303,7 @@ export const accountCardZeroAccounts = defineFixture({
       }
     })
   } as never,
-  setup: () => {
-    if (window.api && !window.api.preflight) {
-      Reflect.set(window.api, 'preflight', {})
-    }
-  },
+  setup: stubPreflight,
   render: () => <SidebarFooter width={256} />
 })
 
@@ -374,11 +374,7 @@ export const accountCardFilteredPopover = defineFixture({
     fetchInactiveCodexAccountUsage: async () => {},
     fetchInactiveClaudeAccountUsage: async () => {}
   } as never,
-  setup: () => {
-    if (window.api && !window.api.preflight) {
-      Reflect.set(window.api, 'preflight', {})
-    }
-  },
+  setup: stubPreflight,
   interact: async (frame) => {
     await waitForMs(250)
     frame.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')?.click()
@@ -386,9 +382,10 @@ export const accountCardFilteredPopover = defineFixture({
   },
   render: () => <SidebarFooter width={256} height={360} />
 })
-export const footerNormalSignedInMenu = footerFixture(reading(24, 57), signedInAuth, true)
+export const footerSettingsMenu = footerFixture(reading(24, 57), signedInAuth, openGear)
+export const footerNormalSignedInMenu = footerFixture(reading(24, 57), signedInAuth, openAvatar)
 export const footerLowSignedOut = footerFixture(reading(97, 95), signedOutAuth)
-export const footerLowSignedOutMenu = footerFixture(reading(97, 95), signedOutAuth, true)
+export const footerLowSignedOutMenu = footerFixture(reading(97, 95), signedOutAuth, openAvatar)
 export const footerExhaustedSignedIn = footerFixture(reading(100, 100), signedInAuth)
 export const footerExhaustedSignedOut = footerFixture(reading(100, 100), signedOutAuth)
 
@@ -398,29 +395,36 @@ export const footerUpdateSignedIn = defineFixture({
     ...toolbarStore(reading(24, 57), signedInAuth),
     updateStatus: { state: 'available', version: '2.1.0', changelog: null }
   } as never,
-  setup: () => {
-    if (window.api && !window.api.preflight) {
-      ;(window.api as { preflight?: unknown }).preflight = {}
-    }
-  },
+  setup: stubPreflight,
   render: () => <SidebarFooter width={256} />
 })
 
-export const footerEnglishSignedInMenu = footerFixture(reading(24, 57), signedInAuth, true, 'en')
-export const footerEnglishLowSignedOut = footerFixture(reading(97, 95), signedOutAuth, false, 'en')
+export const footerEnglishSignedInMenu = footerFixture(
+  reading(24, 57),
+  signedInAuth,
+  openAvatar,
+  'en'
+)
+export const footerEnglishLowSignedOut = footerFixture(
+  reading(97, 95),
+  signedOutAuth,
+  undefined,
+  'en'
+)
 
-export const footerUpdateCenterPopover = defineFixture({
+const updateCenterFixture = {
   width: 520,
   store: updateCenterStore(reading(24, 57), signedInAuth) as never,
   setup: stubUpdateCenterApi,
-  interact: openUpdateCenterFromAccountMenu,
   render: () => <SidebarFooter width={256} height={640} />
+}
+
+export const footerUpdateCenterPopover = defineFixture({
+  ...updateCenterFixture,
+  interact: openUpdateCenterFromSettingsMenu
 })
 
 export const footerUpdateCenterIconPopover = defineFixture({
-  width: 520,
-  store: updateCenterStore(reading(24, 57), signedInAuth) as never,
-  setup: stubUpdateCenterApi,
-  interact: openUpdateCenterFromIcon,
-  render: () => <SidebarFooter width={256} height={640} />
+  ...updateCenterFixture,
+  interact: openUpdateCenterFromIcon
 })

@@ -2315,3 +2315,20 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **修复方案**：Bot 主页、主聊天、群聊和无活动智能体时保留全部已配置入口。普通原生聊天按当前标签页、终端按当前分屏识别智能体，仅过滤左下角的环。弹窗保留全量账号，优先展示当前智能体。按量计费的 DeepSeek Harness 使用中性环，不估算剩余额度。
 - **重构注意事项**：Zustand 和 `useSyncExternalStore` 的 selector 只能返回原始值或稳定引用。禁止在返回值中新建 `[]`、`{}` 或派生数组，过滤和排序放入 `useMemo`。账号快照须同时匹配会话 ID 和智能体，切换标签或原地换模型都要复核。保持 24px 环与 14px 图标同心。
 - **回归测试**：`sidebar-account-system-default.test.tsx` 用真实 store 切换前台状态并检查无关写入的渲染次数。几何测试、四视图冒烟及 Electron 截图见[验证报告](reports/2026-12-27-sidebar-rings-context.md)。
+
+---
+
+## 四十五、侧栏左下角设置齿轮与账号弹窗分离
+
+### BUG-117：左下角独立设置齿轮被合并进头像弹窗，导致账号卡片混入偏好设置等系统菜单
+
+2026-12-28 修复。此前左下角最右侧的独立「设置（⚙️）」齿轮按钮被移除，偏好设置、添加账号、Tavro 宠物开关、环境检测、检查更新与关于 Tavro 全部塞进点击头像/用户名打开的账号弹窗，既破坏原位设置入口，也让账号卡片混入系统工具项。
+
+- **修复方案**：
+  - 在 `src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx` 恢复左下角最右侧独立「设置（⚙️）」齿轮按钮（`data-sidebar-settings-button=""`），保留 `SidebarUpdateIconButton` 与 `⌘,` 快捷键，点击齿轮打开独立设置菜单及更新中心。
+  - 在 `src/renderer/src/components/sidebar/chrome/SidebarAccountMenuContent.tsx` 拆分为纯粹的 `SidebarAccountMenuContent`（仅含当前头像/用户名/邮箱、`管理账号`、分隔线与 `退出登录`，未登录态仅保留登录入口）和 `SidebarSettingsMenuContent`（完整保留 `添加账号`、`偏好设置 (⌘,)`、分隔线、`隐藏/显示 Tavro 宠物`、`环境检测`、`检查更新`、`关于 Tavro`）。
+- **重构注意事项**：
+  - 账号弹窗（`data-sidebar-account-menu=""`）严禁再混入偏好设置、环境检测、更新或关于等系统菜单项；设置齿轮（`data-sidebar-settings-button=""`）与 `SidebarUpdateIconButton` 保持在左下角最右侧原位。
+  - 保持 Zustand / `useSyncExternalStore` selector 仅返回原始值或稳定引用，禁止返回每次新建的 `[]` / `{}` / 派生数组。
+- **回归测试**：
+  - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountPopoverCard.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`SidebarToolbar.layout.test.tsx`、`AppBundleUpdatedBanner.test.tsx`、`workbench-render-smoke.test.tsx`（4/4 通过）及 Electron 实机点击交互截图验证。

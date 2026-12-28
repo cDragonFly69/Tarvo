@@ -58,7 +58,7 @@ try {
 
       if (kind === 'zero') {
         const metrics = await page.evaluate(() => {
-          const settings = document.querySelector('[data-sidebar-tavro-account-button]')
+          const settings = document.querySelector('[data-sidebar-settings-button]')
           return {
             switcherCount: document.querySelectorAll('[data-sidebar-account-switcher]').length,
             settingsVisible: Boolean(settings && settings.getBoundingClientRect().height > 0)
@@ -72,7 +72,7 @@ try {
           animations: 'disabled'
         })
 
-        await page.locator('[data-sidebar-tavro-account-button]').click()
+        await page.locator('[data-sidebar-settings-button]').click()
         await page.locator('[data-sidebar-settings-menu]').waitFor({ timeout: 5000 })
         const addRow = page.locator('[data-account-menu-item="add-account"]')
         await addRow.waitFor({ timeout: 5000 })
