@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type JSX } from 'react'
 import { ExternalLink, Sparkles, Wrench, X } from 'lucide-react'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -229,14 +230,13 @@ export function StartupChangelogCard(): JSX.Element | null {
     >
       <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground shadow-xs"
-          >
-            <svg width="17" height="17" viewBox="0 0 64 64" fill="none">
-              <path fill="currentColor" d="M12 14h40l-4 12H38v26H26V26H12V14Z" />
-            </svg>
-          </span>
+          <img
+            src={tavroBrandIcon}
+            alt=""
+            aria-hidden="true"
+            data-startup-changelog-logo=""
+            className="size-8 shrink-0 rounded-lg object-contain shadow-xs"
+          />
           <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
             {t('updates.startupChangelog.title', '更新日志')}
           </h2>
