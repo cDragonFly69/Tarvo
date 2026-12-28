@@ -1,4 +1,4 @@
-import productMark from '../../../../shared/product/product-mark.json'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 import type {
   ClaudeUsageDailyPoint,
   ClaudeUsageSummary
@@ -138,16 +138,14 @@ export function getLegendItems(provider: 'claude' | 'codex', t: Translate = tran
 
 export function TavroLogo(): React.JSX.Element {
   return (
-    <svg
+    <img
+      src={tavroBrandIcon}
       width={26}
       height={26}
-      style={{ opacity: 0.9, verticalAlign: 'middle' }}
-      fill="#fff"
-      viewBox={productMark.viewBox}
+      style={{ borderRadius: 6, objectFit: 'contain', verticalAlign: 'middle' }}
+      alt=""
       aria-hidden
-    >
-      <path d={productMark.path} />
-    </svg>
+    />
   )
 }
 

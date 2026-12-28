@@ -2,6 +2,7 @@ import { TAVRO_APP_UPDATES_ENABLED } from '../../../../../shared/product/tavro-p
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 import { Download, Loader2, Power, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
@@ -58,9 +59,17 @@ function DravionAboutSection(): React.JSX.Element {
   }, [])
   return (
     <SettingsGroup title={t('settings.general.about.title', 'About')}>
-      <p className="py-2 text-sm">
-        {t('dravion.product.version', 'Tavro {{version}}', { version: version ?? '…' })}
-      </p>
+      <div className="flex items-center gap-3 py-2">
+        <img
+          src={tavroBrandIcon}
+          alt=""
+          aria-hidden="true"
+          className="size-9 shrink-0 rounded-lg object-contain"
+        />
+        <p className="text-sm">
+          {t('dravion.product.version', 'Tavro {{version}}', { version: version ?? '…' })}
+        </p>
+      </div>
     </SettingsGroup>
   )
 }

@@ -1,4 +1,4 @@
-import productMark from '../../../../../shared/product/product-mark.json'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 import { cn } from '../../../lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -198,11 +198,7 @@ function HomeSectionRow({
 }
 
 function TavroLogo(): React.JSX.Element {
-  return (
-    <svg className="mp-tavro-logo" fill="currentColor" viewBox={productMark.viewBox} aria-hidden>
-      <path d={productMark.path} />
-    </svg>
-  )
+  return <img src={tavroBrandIcon} alt="" aria-hidden className="mp-tavro-logo" />
 }
 
 function SettingsIcon(): React.JSX.Element {

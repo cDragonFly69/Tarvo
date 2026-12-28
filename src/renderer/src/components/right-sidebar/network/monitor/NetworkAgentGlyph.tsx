@@ -3,7 +3,7 @@ import type { NetworkMonitorAgentId } from '../../../../../../shared/security/ne
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import deepseekUrl from '@/assets/connector-brands/deepseek-color.svg?url'
-import logo from '../../../../../../../resources/logo.svg'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 
 export function GitHubMark({ size = 16 }: { size?: number }): React.JSX.Element {
   return (
@@ -24,15 +24,19 @@ export function NetworkAgentGlyph({
   size?: number
 }): React.JSX.Element {
   if (agent === 'tavro') {
-    // White mark needs a dark plate. Badges stay inside the 10px slot; the health row uses size-5.
-    const plateClass =
+    const iconClass =
       size >= 16
-        ? 'inline-flex size-5 items-center justify-center rounded-[5px] bg-neutral-900 p-0.5 dark:bg-neutral-800'
-        : 'inline-flex size-2.5 items-center justify-center rounded-[3px] bg-neutral-900 p-px dark:bg-neutral-800'
+        ? 'size-5 shrink-0 rounded-[5px] object-contain'
+        : 'size-2.5 shrink-0 rounded-[3px] object-contain'
     return (
-      <span className={plateClass}>
-        <img src={logo} alt="" aria-hidden className="size-full object-contain" />
-      </span>
+      <img
+        src={tavroBrandIcon}
+        width={size}
+        height={size}
+        alt=""
+        aria-hidden
+        className={iconClass}
+      />
     )
   }
   if (agent === 'deepseek') {
