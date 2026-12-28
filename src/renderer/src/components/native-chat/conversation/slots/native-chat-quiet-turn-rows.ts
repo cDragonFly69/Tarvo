@@ -89,7 +89,8 @@ export function nativeChatBotIntroTurn(
 export function nativeChatSilentCompactTurns(
   input: NativeChatTranscriptSlotsInput,
   messages: readonly NativeChatMessage[],
-  turnTasks: ReadonlyMap<string, { tasks: readonly unknown[] }>
+  turnTasks: ReadonlyMap<string, { tasks: readonly unknown[] }>,
+  foldableTurnKeys: ReadonlySet<string>
 ): ReadonlySet<string> {
   return nativeChatSilentCompactTurnKeys({
     messages,
@@ -99,6 +100,7 @@ export function nativeChatSilentCompactTurns(
     isWorking: input.isWorking || input.lifecycleWorking,
     completedByTurn: input.turnStatuses.completedByTurn,
     keepsTurn: (key) =>
+      foldableTurnKeys.has(key) ||
       input.turnDiffs.has(key) ||
       Boolean(turnTasks.get(key)?.tasks.length || input.openedPullRequests?.get(key)?.length)
   })

@@ -165,7 +165,9 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     [expanded, turn.operationId]
   )
   const compactOpener =
-    !subagentOpen && ownerMessage && isNativeChatCompactCommandMessage(ownerMessage)
+    !subagentOpen &&
+    ownerMessage?.command?.name === 'compact' &&
+    isNativeChatCompactCommandMessage(ownerMessage)
       ? ownerMessage
       : undefined
   const { slots, silentCompactTurns } = useMemo(() => {

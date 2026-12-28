@@ -327,6 +327,7 @@ export function BotGroupChat({
                           message={ownerRows.get(message.id)!}
                           expandSignal={false}
                           structuredAttachments
+                          showCompactCommand
                           runtimeContext={roomContext?.runtimeContext ?? null}
                           onScrollMessageToTop={follow.scrollMessageToTop}
                         />

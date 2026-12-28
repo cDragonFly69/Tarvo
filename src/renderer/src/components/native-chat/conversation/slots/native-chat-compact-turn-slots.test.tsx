@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-import { cleanup, render, renderHook } from '@testing-library/react'
+import { cleanup, fireEvent, render, renderHook } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatTurnActivityLine } from '../../messages/reasoning/NativeChatTurnActivityLine'
+import { MessageRow } from '../../messages/rows/NativeChatMessageRow'
 import {
   NativeChatTranscriptRow,
   type NativeChatTranscriptRowContext
@@ -62,7 +64,7 @@ describe('compact turn transcript slots and rendering', () => {
     for (const compactUser of [
       userRow('compact-live', '/compact', { command: { name: 'compact' } }),
       userRow('compact-replay', '  /compact  '),
-      userRow('compact-with-args', '/compact 保留接口定义')
+      userRow('compact-with-args', '/compact 保留接口定义', { command: { name: 'compact' } })
     ]) {
       const messages = [
         userRow('u1', 'Hello'),
@@ -276,5 +278,110 @@ describe('compact turn transcript slots and rendering', () => {
     expect(text).toContain('Preserved all API schemas.')
     expect(text).toContain('Context compacted')
     expect(text).not.toContain('/compact')
+  })
+
+  it('keeps the expandable turn bar when a collapsed compact turn contains ordinary system prose', () => {
+    const compactUser = userRow('compact-sys', '/compact', { command: { name: 'compact' } })
+    const systemNotice: NativeChatMessage = {
+      id: 'sys-notice',
+      role: 'system',
+      blocks: [{ type: 'text', text: 'Important provider notice' }],
+      timestamp: 1500,
+      source: 'transcript'
+    }
+    const messages = [compactUser, systemNotice, compactionDivider('c-sys')]
+
+    function Harness() {
+      const [expanded, setExpanded] = useState(false)
+      const expandedTurnKeys = expanded ? new Set(['compact-sys']) : new Set<string>()
+      const { slots } = buildNativeChatTranscript({
+        messages,
+        turnKeys: ['compact-sys', 'compact-sys', 'compact-sys'],
+        liveTurnKey: undefined,
+        receipts: new Map(),
+        turnStatuses: {
+          active: null,
+          completedByTurn: {
+            'compact-sys': {
+              thinking: false,
+              startedAt: 1000,
+              workedSeconds: 14,
+              verdict: 'success'
+            }
+          }
+        },
+        turnDiffs: new Map(),
+        expandedTurnKeys,
+        isWorking: false,
+        lifecycleWorking: false
+      })
+      return (
+        <TooltipProvider>
+          <NativeChatAgentContext value="antigravity">
+            <div>
+              {slots.map((slot) => (
+                <NativeChatTranscriptRow
+                  key={nativeChatSlotKey(slot)}
+                  slot={slot}
+                  context={rowContext({
+                    expandedTurnIds: expandedTurnKeys,
+                    onToggleExpandedTurn: () => setExpanded((prev) => !prev)
+                  })}
+                />
+              ))}
+            </div>
+          </NativeChatAgentContext>
+        </TooltipProvider>
+      )
+    }
+
+    const { container } = render(<Harness />)
+    expect(container.textContent).toContain('Context compacted')
+    expect(container.textContent).not.toContain('Important provider notice')
+    const toggle = container.querySelector('button[data-native-chat-turn-status="settled"]')
+    expect(toggle).not.toBeNull()
+    fireEvent.click(toggle!)
+    expect(container.textContent).toContain('Important provider notice')
+  })
+
+  it('does not hide natural-language /compact questions or group-room owner posts', () => {
+    const question = userRow('u-question', '/compact 是什么意思？请解释这个命令')
+    const { result } = renderHook(() =>
+      useNativeChatTranscriptSlots({
+        line: { tailRow: 'activity', thinking: true },
+        messages: [question],
+        turnKeys: ['u-question'],
+        liveTurnKey: 'u-question',
+        receipts: new Map(),
+        turnStatuses: {
+          active: { thinking: true, startedAt: 1000, workedSeconds: null },
+          completedByTurn: {}
+        },
+        turnDiffs: new Map(),
+        expandedTurnKeys: new Set(),
+        isWorking: true,
+        lifecycleWorking: false
+      })
+    )
+    expect(result.current.slots).toHaveLength(1)
+    expect(result.current.liveLine?.activityText).toBeNull()
+
+    const { container } = render(
+      <TooltipProvider>
+        <NativeChatAgentContext value="claude">
+          <div>
+            <MessageRow message={question} expandSignal={false} onScrollMessageToTop={() => {}} />
+            <MessageRow
+              message={userRow('group-bare', '/compact')}
+              expandSignal={false}
+              showCompactCommand
+              onScrollMessageToTop={() => {}}
+            />
+          </div>
+        </NativeChatAgentContext>
+      </TooltipProvider>
+    )
+    expect(container.textContent).toContain('/compact 是什么意思？请解释这个命令')
+    expect(container.textContent).toContain('/compact')
   })
 })

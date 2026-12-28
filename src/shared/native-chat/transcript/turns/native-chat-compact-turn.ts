@@ -1,12 +1,13 @@
 import { isNativeChatCompactionBoundary } from '../../native-chat-context-usage'
 import { isNativeChatTavroCard } from '../../native-chat-tavro-card'
 import type { NativeChatMessage } from '../../native-chat-types'
+import { isNativeChatAutoContinueMessage } from '../continuation/native-chat-auto-continue-message'
 import { nativeChatRowRendersContent } from '../row-content/native-chat-row-content'
 import type { NativeChatTurnStatus } from './native-chat-turn-status'
 
-const COMPACT_SLASH_COMMAND = /^\/compact(?:\s|$)/i
+const BARE_COMPACT_SLASH_COMMAND = /^\/compact$/i
 
-/** User-sent `/compact` command rows (both structured and transcript-replayed) stay hidden. */
+/** User-sent `/compact` command rows (structured or bare transcript-replayed) stay hidden. */
 export function isNativeChatCompactCommandMessage(message: NativeChatMessage): boolean {
   if (
     message.role !== 'user' ||
@@ -31,7 +32,17 @@ export function isNativeChatCompactCommandMessage(message: NativeChatMessage): b
     }
     texts.push(block.text)
   }
-  return COMPACT_SLASH_COMMAND.test(texts.join('\n').trim())
+  return BARE_COMPACT_SLASH_COMMAND.test(texts.join('\n').trim())
+}
+
+function hasNonCompactionSystemContent(message: NativeChatMessage): boolean {
+  if (message.role !== 'system') {
+    return false
+  }
+  const nonCompactionBlocks = message.blocks.filter(
+    (block) => !(block.type === 'text' && block.presentation === 'compaction')
+  )
+  return nativeChatRowRendersContent(nonCompactionBlocks)
 }
 
 /** Keep the opener for turn ownership and retries, even when only its divider draws. */
@@ -77,6 +88,11 @@ export function nativeChatSilentCompactTurnKeys(input: {
         (block) => block.type === 'text' && (block.tone === 'error' || block.failure !== undefined)
       ) ||
       ((message.role === 'assistant' || message.role === 'tool' || message.role === 'reasoning') &&
+        nativeChatRowRendersContent(message.blocks)) ||
+      hasNonCompactionSystemContent(message) ||
+      (message.role === 'user' &&
+        !isNativeChatCompactCommandMessage(message) &&
+        !isNativeChatAutoContinueMessage(message) &&
         nativeChatRowRendersContent(message.blocks))
     ) {
       silent.delete(key)

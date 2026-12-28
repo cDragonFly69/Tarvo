@@ -50,11 +50,15 @@ function assistantMessage(
 }
 
 describe('isNativeChatCompactCommandMessage', () => {
-  it('matches structured and plain-text /compact commands with optional whitespace or instructions', () => {
+  it('matches structured /compact commands and bare plain-text /compact commands', () => {
     expect(isNativeChatCompactCommandMessage(userMessage('u1', '/compact'))).toBe(true)
     expect(isNativeChatCompactCommandMessage(userMessage('u2', '  /compact \n'))).toBe(true)
     expect(isNativeChatCompactCommandMessage(userMessage('u3', '/COMPACT'))).toBe(true)
-    expect(isNativeChatCompactCommandMessage(userMessage('u4', '/compact 保留接口定义'))).toBe(true)
+    expect(
+      isNativeChatCompactCommandMessage(
+        userMessage('u4', '/compact 保留接口定义', { command: { name: 'compact' } })
+      )
+    ).toBe(true)
     expect(
       isNativeChatCompactCommandMessage(
         userMessage('u5', '/compact', { command: { name: 'compact' } })
@@ -62,7 +66,13 @@ describe('isNativeChatCompactCommandMessage', () => {
     ).toBe(true)
   })
 
-  it('does not match ordinary messages, other slash commands, or unsent deliveries', () => {
+  it('does not match natural-language /compact questions, ordinary messages, other slash commands, or unsent deliveries', () => {
+    expect(
+      isNativeChatCompactCommandMessage(userMessage('u0', '/compact 是什么意思？请解释这个命令'))
+    ).toBe(false)
+    expect(
+      isNativeChatCompactCommandMessage(userMessage('u0b', '/compact what does this do?'))
+    ).toBe(false)
     expect(isNativeChatCompactCommandMessage(userMessage('u1', '请帮我执行 /compact'))).toBe(false)
     expect(isNativeChatCompactCommandMessage(userMessage('u2', '/clear'))).toBe(false)
     expect(isNativeChatCompactCommandMessage(userMessage('u3', '/help'))).toBe(false)
@@ -162,6 +172,23 @@ describe('nativeChatSilentCompactTurnKeys', () => {
     const messages = [
       userMessage('compact-u1', '/compact', { command: { name: 'compact' } }),
       assistantMessage('compact-a1', 'Summary of preserved API contracts.'),
+      systemMessage('compact-s1', 'Context compacted', { presentation: 'compaction' })
+    ]
+    expect(
+      nativeChatSilentCompactTurnKeys({
+        messages,
+        turnKeys: ['compact-u1', 'compact-u1', 'compact-u1'],
+        completedByTurn: {
+          'compact-u1': { thinking: false, startedAt: 1000, workedSeconds: 12, verdict: 'success' }
+        }
+      }).has('compact-u1')
+    ).toBe(false)
+  })
+
+  it('does not silence a compact turn that contains visible ordinary system prose alongside the compaction divider', () => {
+    const messages = [
+      userMessage('compact-u1', '/compact', { command: { name: 'compact' } }),
+      systemMessage('compact-notice', 'Important provider notice'),
       systemMessage('compact-s1', 'Context compacted', { presentation: 'compaction' })
     ]
     expect(

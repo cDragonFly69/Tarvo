@@ -131,7 +131,7 @@ export function buildNativeChatTranscript(
   const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
   const introTurn = nativeChatBotIntroTurn(input, messages)
   const turnTasks = nativeChatTurnTaskLists(messages, turnKeys)
-  const silentCompactTurns = nativeChatSilentCompactTurns(input, messages, turnTasks)
+  const silentCompact = nativeChatSilentCompactTurns(input, messages, turnTasks, foldableTurnKeys)
   // File and plan summaries share the turn's opening anchor, including promptless turns.
   const lastRowByTurn = new Map<string, number>()
   turnKeys.forEach((turnKey, index) => {
@@ -170,7 +170,7 @@ export function buildNativeChatTranscript(
       turnKey === undefined ||
       bar?.index !== index ||
       quiet.turns.has(turnKey) ||
-      silentCompactTurns.has(turnKey)
+      silentCompact.has(turnKey)
         ? undefined
         : turnKey === liveTurnKey
           ? (turnStatuses.active ?? undefined)
@@ -309,7 +309,7 @@ export function buildNativeChatTranscript(
   markNativeChatActivityJoins(drawn, typography)
   return {
     slots: drawn,
-    silentCompactTurns,
+    silentCompactTurns: silentCompact,
     quietTurnKeys: leaving.turns.size ? new Set([...quiet.turns, ...leaving.turns]) : quiet.turns,
     forkPoint: forkOffer
       ? nativeChatSideChatForkPoint(newestOffered, isWorking || lifecycleWorking)
