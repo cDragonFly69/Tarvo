@@ -182,7 +182,7 @@ async function waitForMs(ms: number): Promise<void> {
 
 async function openUpdateCenterFromAccountMenu(frame: HTMLElement): Promise<void> {
   await waitForMs(250)
-  frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
+  openAccountMenu(frame)
   await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
   document.querySelector<HTMLButtonElement>('[data-account-menu-item="updates"]')?.click()
   await waitForMs(450)
@@ -232,7 +232,7 @@ function toolbarStore(
 }
 
 function openAccountMenu(frame: HTMLElement): void {
-  frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
+  frame.querySelector<HTMLButtonElement>('[data-sidebar-tavro-account-button]')?.click()
 }
 
 function footerFixture(
@@ -250,7 +250,7 @@ function footerFixture(
       }
     },
     interact: openMenu ? openAccountMenu : undefined,
-    render: () => <SidebarFooter width={304} />
+    render: () => <SidebarFooter width={304} height={openMenu ? 540 : undefined} />
   })
 }
 

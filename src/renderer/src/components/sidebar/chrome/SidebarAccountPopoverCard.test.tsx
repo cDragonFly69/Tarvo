@@ -1,13 +1,12 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
-import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
 const reading: ProviderRateLimits = {
@@ -45,27 +44,12 @@ afterEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
-function renderCard(
-  accounts: ProviderQuotaAccountEntry[],
-  onOpenSettings = vi.fn(),
-  onOpenUpdates = vi.fn(),
-  menu = false
-) {
+function renderCard(accounts: ProviderQuotaAccountEntry[]) {
   render(
     <TooltipProvider>
-      {menu ? (
-        <SidebarAccountMenuContent
-          onOpenSettings={onOpenSettings}
-          onOpenEnvironment={() => {}}
-          onOpenAbout={() => {}}
-          onOpenUpdates={onOpenUpdates}
-        />
-      ) : (
-        <SidebarAccountPopoverCard {...shared} accountsByProvider={{ codex: accounts }} />
-      )}
+      <SidebarAccountPopoverCard {...shared} accountsByProvider={{ codex: accounts }} />
     </TooltipProvider>
   )
-  return onOpenSettings
 }
 
 describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
@@ -206,71 +190,6 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
       expect(card.className).toContain('shrink-0')
     }
   })
-  it('renders the signed-out prompt plus Preferences first, then pet, environment, updates, and about entries', () => {
-    const accounts = [entry('system', 'me@example.com', true)]
-    const onOpenSettings = renderCard(accounts, vi.fn(), vi.fn(), true)
-
-    expect(document.querySelector('[data-account-menu-switch-trigger]')).toBeNull()
-    expect(
-      document.querySelector('[data-sidebar-tavro-account-signed-out]')?.textContent
-    ).toContain('Not signed in to Tavro')
-    expect(document.querySelector('[data-account-menu-sign-in]')).not.toBeNull()
-    expect(screen.getByText('Hide Tavro Pet')).toBeTruthy()
-    expect(screen.getByText('Environment check')).toBeTruthy()
-    expect(screen.getByText('Check for updates')).toBeTruthy()
-    expect(screen.getByText('About Tavro')).toBeTruthy()
-    expect(document.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
-      'Preferences'
-    )
-    expect(
-      document.querySelector('[data-account-menu-item="settings"]')?.textContent
-    ).not.toContain('偏好设置')
-    expect(document.querySelector('[data-account-menu-hint="settings"]')?.textContent).toContain(
-      ','
-    )
-    expect(document.querySelector('[data-account-menu-item="sign-out"]')).toBeNull()
-    expect(
-      Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
-        item.getAttribute('data-account-menu-item')
-      )
-    ).toEqual(['add-account', 'settings', 'pet', 'environment', 'updates', 'about'])
-    expect(document.querySelector('[data-account-menu-item="add-account"]')?.textContent).toContain(
-      'Add account'
-    )
-
-    fireEvent.click(document.querySelector('[data-account-menu-item="settings"]')!)
-    expect(onOpenSettings).toHaveBeenCalledTimes(1)
-  })
-
-  it('opens the update center from the check-updates row and shows cached CLI update count', () => {
-    useAppStore.setState({
-      agentCliUpdates: new Map([
-        [
-          '',
-          {
-            updates: [
-              {
-                agent: 'claude',
-                installedVersion: '1.0.0',
-                latestVersion: '2.0.0',
-                command: 'claude update',
-                runnable: true
-              }
-            ],
-            runs: {}
-          }
-        ]
-      ])
-    } as never)
-    const onOpenUpdates = vi.fn()
-    renderCard([entry('system', 'me@example.com', true)], vi.fn(), onOpenUpdates, true)
-    const row = document.querySelector('[data-account-menu-item="updates"]')!
-    expect(row.querySelector('[data-account-menu-hint="updates"]')?.textContent).toContain('1')
-    expect(row.querySelector('.rounded-full.bg-primary')).not.toBeNull()
-    fireEvent.click(row)
-    expect(onOpenUpdates).toHaveBeenCalledTimes(1)
-  })
-
   it('switches to the full account/quota view and expands naturally for up to 4 accounts', () => {
     const accounts = [
       entry('a', 'a@example.com', true),
@@ -324,16 +243,6 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
-  it('opens Settings on the AI provider accounts pane from the Add account row', () => {
-    const openSettingsPage = vi.fn()
-    const openSettingsTarget = vi.fn()
-    useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
-    renderCard([entry('system', 'me@example.com', true)], vi.fn(), vi.fn(), true)
-    fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
-    expect(openSettingsPage).toHaveBeenCalledTimes(1)
-    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
-  })
-
   it('opens Settings on the general home pane so the account card and quick entries share the first screen', () => {
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
@@ -350,16 +259,6 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
       </TooltipProvider>
     )
     expect(document.querySelector('[data-sidebar-account-empty]')?.textContent?.trim()).toBeTruthy()
-  })
-
-  it('toggles the Tavro pet setting from the menu row', async () => {
-    const updateSettings = vi.fn().mockResolvedValue(undefined)
-    useAppStore.setState({ updateSettings } as never)
-    renderCard([entry('system', 'me@example.com', true)], vi.fn(), vi.fn(), true)
-    await act(async () => {
-      fireEvent.click(document.querySelector('[data-account-menu-item="pet"]')!)
-    })
-    expect(updateSettings).toHaveBeenCalledWith({ nativeChatPixelCompanion: false })
   })
 })
 

@@ -1134,7 +1134,6 @@
       "preferences": "Preferences",
       "signInToTavro": "Sign in to Tavro",
       "notSignedInTitle": "Not signed in to Tavro",
-      "notSignedInDescription": "Sign in to use Artifacts, Tavro Relay, and other cloud features.",
       "goToSignIn": "Sign in",
       "manageAccount": "Manage account"
     },

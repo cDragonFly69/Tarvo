@@ -175,9 +175,9 @@ const store = {
 async function settleBoard(frame: HTMLElement): Promise<void> {
   const started = Date.now()
   while (Date.now() - started < 2500) {
-    const settings = frame.querySelector('[data-sidebar-settings-button]')
+    const account = frame.querySelector('[data-sidebar-tavro-account-button]')
     const ports = frame.querySelector('[aria-label^="端口"]')
-    if (settings?.textContent?.includes('设置') && ports) {
+    if (account && ports) {
       return
     }
     await new Promise((resolve) => setTimeout(resolve, 50))

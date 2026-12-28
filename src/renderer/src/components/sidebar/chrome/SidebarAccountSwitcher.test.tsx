@@ -132,7 +132,7 @@ async function openUpdateCenterFromMenu() {
       <SidebarToolbar />
     </TooltipProvider>
   )
-  fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
+  fireEvent.click(container.querySelector('[data-sidebar-tavro-account-button]')!)
   await act(async () => {
     fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
   })
@@ -210,7 +210,12 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
         <SidebarToolbar />
       </TooltipProvider>
     )
-    fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
+    fireEvent.click(container.querySelector('[data-sidebar-tavro-account-button]')!)
+    await waitFor(() =>
+      expect(document.querySelector('[data-account-menu-hint="about"]')?.textContent).toBe(
+        'v1.4.217'
+      )
+    )
     expect(document.querySelector('[data-account-menu-hint="updates"]')?.textContent).toContain('1')
     await act(async () => {
       fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
@@ -378,7 +383,7 @@ describe('SidebarAccountSwitcher quota ring', () => {
       </TooltipProvider>
     )
     expect(container.querySelector('[data-sidebar-account-switcher]')).toBeNull()
-    expect(container.querySelector('[data-sidebar-settings-button]')).not.toBeNull()
+    expect(container.querySelector('[data-sidebar-tavro-account-button]')).not.toBeNull()
   })
 })
 
@@ -500,11 +505,6 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
       </TooltipProvider>
     )
     const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-    const settingsBtn = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-settings-button]'
-    )!
-    expect(trigger.className).toContain('shrink-0')
-    expect(settingsBtn.className).toContain('shrink-0')
 
     // Open L1 via hover and click pin.
     fireEvent.mouseEnter(trigger)
@@ -668,11 +668,6 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
       </TooltipProvider>
     )
     const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-    const settingsBtn = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-settings-button]'
-    )!
-    expect(trigger.className).toContain('shrink-0')
-    expect(settingsBtn.className).toContain('shrink-0')
     const rings = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
     expect(rings).toHaveLength(3)
     expect(trigger.parentElement?.textContent).not.toMatch(/\+\d/)

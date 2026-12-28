@@ -123,7 +123,7 @@ function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'c
       }
       if (surface) {
         const selector = {
-          settings: '[data-sidebar-settings-button]',
+          settings: '[data-sidebar-tavro-account-button]',
           account: '[data-sidebar-account-switcher]',
           update: '[data-sidebar-update-icon]',
           context: '[data-native-chat-context-usage]'
