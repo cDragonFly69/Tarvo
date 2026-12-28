@@ -245,6 +245,7 @@ function compactionReply(text: string): AcpCompactionReply {
 
 export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
   compactionReply,
+  silentCompaction: true,
   promptUsage: antigravityTurnUsage,
   // With forms, ask_question carries a write-in field per question; permissions cannot carry text.
   clientCapabilities: { elicitation: { form: {} } },

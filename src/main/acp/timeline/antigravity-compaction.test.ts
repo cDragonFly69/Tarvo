@@ -46,6 +46,7 @@ function compact(updates: SessionUpdate[], stopReason = 'end_turn', cancelled = 
   )
   events.push(...lane.promptResult('compact-1', { stopReason }, 6, cancelled))
   return {
+    frames: events.filter((event) => event.type === 'provider.frame'),
     endings: events.filter((event) => event.type === 'turn.end'),
     usage: events
       .filter((event) => event.type === 'context.usage')
@@ -55,6 +56,40 @@ function compact(updates: SessionUpdate[], stopReason = 'end_turn', cancelled = 
 }
 
 describe('Antigravity compaction evidence', () => {
+  it('accepts a silent end_turn with fresh usage or summary, without leaking the summary', () => {
+    for (const update of [
+      { sessionUpdate: 'usage_update', size: 200000, used: 190000 },
+      {
+        sessionUpdate: 'compaction_summary_chunk',
+        compactionId: 'current',
+        content: { type: 'text', text: 'private summary' }
+      }
+    ] satisfies SessionUpdate[]) {
+      const result = compact([update])
+      expect(result.frames).toEqual([])
+      expect(result.endings).toEqual([expect.objectContaining({ outcome: 'success' })])
+      expect(result.rows).toEqual([
+        { kind: 'status', presentation: 'compaction', text: 'Context compacted' }
+      ])
+    }
+  })
+
+  it('does not let usage mask failures, unfinished reports, or Stop', () => {
+    const usage: SessionUpdate = { sessionUpdate: 'usage_update', size: 200000, used: 190000 }
+    const failed = compact([usage, report('current', 'failed')])
+    expect(failed.endings[0]?.outcome).toBe('failure')
+    expect(failed.rows[0]).toMatchObject({ tone: 'error', failure: { kind: 'compactionFailed' } })
+    for (const update of [
+      report('current', 'in_progress'),
+      report('stale', 'completed'),
+      text('Compaction failed: unavailable')
+    ]) {
+      expect(compact([usage, update]).endings[0]?.outcome).toBe('failure')
+    }
+    expect(compact([usage], 'error').endings[0]?.outcome).toBe('failure')
+    expect(compact([usage], 'end_turn', true).endings[0]?.outcome).toBe('cancellation')
+  })
+
   it.each([
     '',
     'Done.',
