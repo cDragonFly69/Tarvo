@@ -16,6 +16,7 @@ import {
   resetShieldSettingsStoreForTests,
   ShieldSettingsStore
 } from '../shield-settings-store'
+import { shieldContext } from '../shield-context'
 import { prepareShieldLaunch } from '../shield-session-launch'
 import { TavroShieldBlockedError } from '../shield-types'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from '../shield-account-isolation'
@@ -304,5 +305,52 @@ describe('shield-settings-store', () => {
     const disabledLaunch = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
     expect(disabledLaunch.enabled).toBe(false)
     await disabledLaunch.dispose()
+  })
+
+  it('reuses cached health timezone in prepareShieldLaunch without triggering network exit probes', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shield-tz-cache-'))
+    tempDirs.push(dir)
+    const store = configureShieldSettingsStore(dir)
+    const probeSpy = vi.spyOn(exitProbe, 'probeShieldExit').mockResolvedValue({
+      ok: true,
+      current: {
+        ip: '203.0.113.20',
+        country: 'JP',
+        asn: 'AS2516',
+        org: 'KDDI',
+        timezone: 'Asia/Tokyo'
+      },
+      dns: { id: 'dns', status: 'ok', summary: 'ok' },
+      ipv6: { id: 'ipv6', status: 'ok', summary: 'ok' }
+    })
+    vi.spyOn(tcpProbe, 'probeTcpProxyEndpoint').mockResolvedValue({ reachable: true, latencyMs: 5 })
+    vi.spyOn(health, 'checkSystemDns').mockResolvedValue({ id: 'dns', status: 'ok', summary: 'ok' })
+    vi.spyOn(health, 'checkGlobalIpv6').mockReturnValue({ id: 'ipv6', status: 'ok', summary: 'ok' })
+
+    await store.upsertNode({
+      id: 'jp-node',
+      name: 'JP Node',
+      protocol: 'socks5',
+      host: '127.0.0.1',
+      port: 1080
+    })
+    await store.updateSettings({
+      enabled: true,
+      isolationTier: 'seatbelt-standard',
+      killSwitchEnabled: false,
+      blockOnExitDrift: false
+    })
+    await store.probeHealth({ agent: 'claude', accountKey: 'acct-jp' })
+    expect(probeSpy).toHaveBeenCalledTimes(1)
+    expect(store.getCachedTimezone('claude', 'acct-jp')).toBe('Asia/Tokyo')
+
+    const launched = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-jp' })
+    try {
+      expect(probeSpy).toHaveBeenCalledTimes(1)
+      const launchTz = launched.run(() => shieldContext.getStore()?.timezone)
+      expect(launchTz).toBe('Asia/Tokyo')
+    } finally {
+      await launched.dispose()
+    }
   })
 })

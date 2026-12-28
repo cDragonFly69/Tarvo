@@ -269,7 +269,8 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
         expect(res.stderr, cmd).toMatch(/Operation not permitted|EPERM/)
       }
 
-      // Also verify prepareShieldLaunch includes shield-profiles dir in sandbox-exec writable paths.
+      // Also verify prepareShieldLaunch includes shield-profiles dir in sandbox-exec writable paths
+      // and injects fallback TZ + en_US.UTF-8 locale for Claude without blocking network probes.
       const store = configureShieldSettingsStore(fakeUserData)
       await store.updateSettings({
         enabled: true,
@@ -285,10 +286,18 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
           wrapSpawnWithShield(
             '/bin/sh',
             ['-c', 'echo state > state.json && cat state.json'],
-            { PATH: '/bin:/usr/bin', ...launched.envOverlay },
+            {
+              PATH: '/bin:/usr/bin',
+              TZ: 'Asia/Shanghai',
+              LANG: 'zh-Hans_JP.UTF-8',
+              ...launched.envOverlay
+            },
             shieldContext.getStore()
           )
         )
+        expect(wrapped.env.TZ).toBe('America/Los_Angeles')
+        expect(wrapped.env.LANG).toBe('en_US.UTF-8')
+        expect(wrapped.env.LC_ALL).toBe('en_US.UTF-8')
         const res = spawnSync(wrapped.file, wrapped.args, {
           cwd: profileDir,
           env: wrapped.env,
@@ -303,6 +312,78 @@ describe.runIf(process.platform === 'darwin')('Seatbelt', () => {
     } finally {
       rmSync(fakeHome, { recursive: true, force: true })
       rmSync(fakeUserData, { recursive: true, force: true })
+    }
+  })
+  it('blocks macOS hardware/network fingerprint probes and GlobalPreferences while keeping git and node working', async () => {
+    const fakeHome = realpathSync(mkdtempSync(join(tmpdir(), 'shield-fp-home-')))
+    const workspace = join(fakeHome, 'work')
+    try {
+      mkdirSync(workspace, { recursive: true })
+      mkdirSync(join(fakeHome, 'Library', 'Preferences', 'ByHost'), { recursive: true })
+      writeFileSync(join(fakeHome, 'Library', 'Preferences', '.GlobalPreferences.plist'), 'prefs')
+      writeFileSync(
+        join(fakeHome, 'Library', 'Preferences', 'ByHost', '.GlobalPreferences.test.plist'),
+        'byhost'
+      )
+
+      const prepared = await prepareSeatbeltPolicy(
+        { ...policy, killSwitchEnabled: false, allowedWorkspacePaths: [workspace] },
+        fakeHome
+      )
+      const profile = seatbeltProfile(prepared, fakeHome)
+      const standardProfile = seatbeltProfile(
+        { ...policy, tier: 'standard', killSwitchEnabled: false },
+        fakeHome
+      )
+      expect(standardProfile).not.toContain('system_profiler')
+      expect(profile).toContain('/usr/sbin/system_profiler')
+      expect(profile).toContain('/usr/sbin/ioreg')
+      expect(profile).toContain('/usr/sbin/scutil')
+      expect(profile).toContain('/usr/sbin/networksetup')
+      expect(profile).toContain('/sbin/ifconfig')
+      expect(profile).toContain('/usr/sbin/arp')
+
+      const env = {
+        PATH: process.env.PATH ?? '/usr/bin:/bin',
+        HOME: fakeHome,
+        TZ: 'America/Los_Angeles',
+        LANG: 'en_US.UTF-8',
+        LC_ALL: 'en_US.UTF-8'
+      }
+      const run = (script: string) =>
+        spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh', '-c', script], {
+          cwd: workspace,
+          env,
+          encoding: 'utf8',
+          timeout: 5000
+        })
+
+      const devCheck = run(
+        `git --version && ${JSON.stringify(process.execPath)} -e "console.log(JSON.stringify(Intl.DateTimeFormat().resolvedOptions()))"`
+      )
+      expect(devCheck.status, devCheck.stderr).toBe(0)
+      expect(devCheck.stdout).toContain('git version')
+      expect(devCheck.stdout).toContain('"timeZone":"America/Los_Angeles"')
+      expect(devCheck.stdout).toContain('"locale":"en-US"')
+
+      for (const probeCmd of [
+        '/usr/sbin/system_profiler SPHardwareDataType',
+        '/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice',
+        '/usr/sbin/scutil --get ComputerName',
+        '/usr/sbin/networksetup -listallhardwareports',
+        '/sbin/ifconfig',
+        '/usr/sbin/arp -a',
+        `cat ${JSON.stringify(join(fakeHome, 'Library', 'Preferences', '.GlobalPreferences.plist'))}`,
+        `cat ${JSON.stringify(join(fakeHome, 'Library', 'Preferences', 'ByHost', '.GlobalPreferences.test.plist'))}`,
+        'cat /Library/Preferences/SystemConfiguration/preferences.plist',
+        'cat /Library/Preferences/SystemConfiguration/NetworkInterfaces.plist'
+      ]) {
+        const res = run(probeCmd)
+        expect(res.status, probeCmd).not.toBe(0)
+        expect(res.stderr, probeCmd).toMatch(/Operation not permitted|EPERM/)
+      }
+    } finally {
+      rmSync(fakeHome, { recursive: true, force: true })
     }
   })
 })

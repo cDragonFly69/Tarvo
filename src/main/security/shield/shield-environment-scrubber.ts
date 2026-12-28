@@ -1,4 +1,12 @@
 import { TAVRO_DSH_CC_SWITCH_API_KEY_ENV } from '../../cc-switch/cc-switch-dsh-api-key-env'
+import {
+  DEFAULT_CLAUDE_GUARD_LANGUAGE,
+  DEFAULT_CLAUDE_GUARD_LOCALE,
+  DEFAULT_CLAUDE_GUARD_TIMEZONE,
+  isChinaRegionTimezone,
+  readCachedNetworkMonitorEgress,
+  resolveTimezoneFromEgress
+} from '../../network/managed/claude-process-guard'
 import type { ShieldLaunch, ShieldProvider } from './shield-types'
 
 const SAFE_SYSTEM_ENV_KEYS = new Set([
@@ -21,6 +29,16 @@ const SAFE_SYSTEM_ENV_KEYS = new Set([
   'XDG_DATA_HOME',
   'XDG_CACHE_HOME',
   'XDG_RUNTIME_DIR',
+  // Developer toolchain roots required by git/node/pnpm/python/rust CLIs
+  'CARGO_HOME',
+  'RUSTUP_HOME',
+  'PNPM_HOME',
+  'VIRTUAL_ENV',
+  'PYENV_ROOT',
+  'NVM_DIR',
+  'FNM_DIR',
+  'VOLTA_HOME',
+  'UV_CACHE_DIR',
   // Desktop display session variables required by local GUI/computer-use MCP servers
   'DISPLAY',
   'WAYLAND_DISPLAY',
@@ -31,8 +49,34 @@ const SAFE_SYSTEM_ENV_KEYS = new Set([
   'TAVRO_CLAUDE_CHAT_ENTRYPOINT'
 ])
 
+const PRIVACY_LEAKING_LOCALE_ENV_KEYS = [
+  '__CF_USER_TEXT_ENCODING',
+  'CF_USER_TEXT_ENCODING',
+  'Apple_PubSub_Socket_Render',
+  'LC_TIME',
+  'LC_NUMERIC',
+  'LC_MONETARY',
+  'LC_MESSAGES',
+  'LC_COLLATE',
+  'LC_PAPER',
+  'LC_NAME',
+  'LC_ADDRESS',
+  'LC_TELEPHONE',
+  'LC_MEASUREMENT',
+  'LC_IDENTIFICATION'
+] as const
+
 export const PROVIDER_ALLOWED_ENV_KEYS: Record<ShieldProvider, readonly string[]> = {
-  claude: ['CLAUDE_CONFIG_DIR', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL'],
+  claude: [
+    'CLAUDE_CONFIG_DIR',
+    'ANTHROPIC_API_KEY',
+    'ANTHROPIC_AUTH_TOKEN',
+    'ANTHROPIC_BASE_URL',
+    'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',
+    'DISABLE_TELEMETRY',
+    'DISABLE_ERROR_REPORTING',
+    'DO_NOT_TRACK'
+  ],
   codex: ['CODEX_HOME', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'SKY_CUA_SERVICE_PATH'],
   antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTIGRAVITY_HOME'],
   dsh: ['DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DSH_HOME', TAVRO_DSH_CC_SWITCH_API_KEY_ENV],
@@ -48,6 +92,21 @@ export function normalizeShieldTimezone(timezone?: string): string | undefined {
     return undefined
   }
   return trimmed
+}
+
+export function resolveCachedShieldTimezone(params: {
+  agent: string
+  trustedTimezone?: string
+  nodeTimezone?: string
+  healthTimezone?: string
+}): string | undefined {
+  return (
+    normalizeShieldTimezone(params.trustedTimezone) ??
+    normalizeShieldTimezone(params.nodeTimezone) ??
+    normalizeShieldTimezone(params.healthTimezone) ??
+    normalizeShieldTimezone(resolveTimezoneFromEgress(readCachedNetworkMonitorEgress())) ??
+    (params.agent === 'claude' ? DEFAULT_CLAUDE_GUARD_TIMEZONE : undefined)
+  )
 }
 
 export function scrubShieldEnvironment(
@@ -71,14 +130,25 @@ export function scrubShieldEnvironment(
     }
   }
 
-  if (scrub) {
-    clean.LANG = 'en_US.UTF-8'
-    clean.LC_ALL = 'en_US.UTF-8'
+  if (scrub || launch.provider === 'claude') {
+    for (const key of PRIVACY_LEAKING_LOCALE_ENV_KEYS) {
+      delete clean[key]
+    }
+    clean.LANG = DEFAULT_CLAUDE_GUARD_LOCALE
+    clean.LC_ALL = DEFAULT_CLAUDE_GUARD_LOCALE
+    clean.LC_CTYPE = DEFAULT_CLAUDE_GUARD_LOCALE
+    clean.LANGUAGE = DEFAULT_CLAUDE_GUARD_LANGUAGE
   }
 
-  const tz = normalizeShieldTimezone(launch.timezone)
-  if (tz) {
-    clean.TZ = tz
+  const explicitTz = normalizeShieldTimezone(launch.timezone)
+  if (explicitTz) {
+    clean.TZ = explicitTz
+  } else if (launch.provider === 'claude') {
+    const inheritedTz = normalizeShieldTimezone(env.TZ)
+    clean.TZ =
+      inheritedTz && !isChinaRegionTimezone(inheritedTz)
+        ? inheritedTz
+        : DEFAULT_CLAUDE_GUARD_TIMEZONE
   }
 
   if (launch.endpoint) {

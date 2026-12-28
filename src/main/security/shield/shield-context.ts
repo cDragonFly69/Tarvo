@@ -50,6 +50,7 @@ function decodeLaunch(value: string): ShieldLaunch {
             tmpPaths: z.array(z.string()),
             sensitivePathGroups: z.array(z.array(z.string())),
             personalPrivacyPathGroups: z.array(z.array(z.string())),
+            systemFingerprintPathGroups: z.array(z.array(z.string())).optional(),
             allowedUnixSocketPaths: z.array(z.string())
           })
           .optional()

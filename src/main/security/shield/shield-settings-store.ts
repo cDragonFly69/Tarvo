@@ -116,6 +116,24 @@ export class ShieldSettingsStore {
     return `${agent ?? ''}:${accountKey ?? ''}`
   }
 
+  getCachedTimezone(agent?: string, accountKey?: string): string | undefined {
+    const exact = this.healthCache.get(this.healthKey(agent, accountKey))?.timezone
+    if (exact) {
+      return exact
+    }
+    const global = this.healthCache.get(this.healthKey())?.timezone
+    if (global) {
+      return global
+    }
+    let latest: ShieldHealthSnapshot | undefined
+    for (const snap of this.healthCache.values()) {
+      if (snap.timezone && (!latest || snap.probedAt > latest.probedAt)) {
+        latest = snap
+      }
+    }
+    return latest?.timezone
+  }
+
   recordBlockedReason(reason: string): void {
     const redacted = redactShieldText(reason)
     this.blockedEvents.push({ at: Date.now(), reason: redacted })

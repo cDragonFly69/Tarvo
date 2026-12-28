@@ -2366,3 +2366,24 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 主进程 `switchDraftChat` 在确认 `admittedSendCount === 0` 且无历史消息后，先调用 `host.cancelDraftPrewarm(sessionId)` 停止旧预热进程并释放 lease，再原子更新 `record.provider`、`accountHome`、`ccSwitch`、`options` 并刷新标签。
 - **回归测试**：`src/main/cc-switch/switch-draft-chat.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/cross-client-api-source.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`。
 - **重构注意事项**：禁止在 Zustand / `useSyncExternalStore` selector 中返回每次新建的 `[]` / `{}` 或派生数组引用；`resolveBrandBrowseTarget` 在 `localChat` 下不得被共享 API 目录拦截；`switchDraftChat` 必须先校验无真实发送记录并取消预热，才允许原地切换底层 CLI。
+
+---
+
+### BUG-121：Claude 封闭隔离环境下 Shield 清洗剥离防遥测/时区变量且 macOS 沙箱未拦截本机系统指纹探测
+
+2026-12-28 修复。Claude 运行在受保护/代理隔离环境时，存在三处隐私与指纹防探测缺口：一是 `shield-environment-scrubber.ts` 的白名单未保留防遥测环境变量（`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`、`DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING`、`DO_NOT_TRACK`）和 `TZ`，也未锁定 `LC_CTYPE` / 清理 `__CF_USER_TEXT_ENCODING`、`LC_TIME` 等本机区域泄露变量，导致启用隔离后反而剥离防遥测与出口时区、回退暴露本机 `Asia/Shanghai` 与 `zh-Hans_JP`；二是 `shield-session-launch.ts` 仅读取 `binding.trustedTimezone` 与 `node.timezone`，未复用 `ShieldSettingsStore.healthCache` 或 `NetworkMonitorService` 已有缓存的出口时区，无显式绑定时无法自动对齐 `TZ`；三是 macOS Seatbelt 沙箱规则未限制 `system_profiler`、`ioreg`、`scutil`、`networksetup`、`ifconfig`、`arp` 等硬件/网络指纹探测命令及 `.GlobalPreferences.plist`、`/Library/Preferences/SystemConfiguration/*.plist` 等系统偏好读取。
+
+- **根因**：
+  1. `PROVIDER_ALLOWED_ENV_KEYS.claude` 缺少 Claude 防遥测环境变量；`scrubShieldEnvironment` 在 `launch.timezone` 为空时不保留非中国区出口 `TZ` 也无 Claude 兜底，且未清理 macOS 编码/细粒度 `LC_*` 泄露变量。
+  2. `prepareShieldLaunch` 未从内存缓存（`ShieldSettingsStore.healthCache` 与 `NetworkMonitorService.snapshot().egress`）读取已探测的代理出口时区。
+  3. `shield-seatbelt-profile.ts` 仅限制了写权限与个人敏感目录，未对非开发必需的系统指纹探测工具与系统偏好文件加 `process-exec` / `file-read*` 限制。
+- **修复方案**：
+  - 在 `src/main/network/managed/claude-process-guard.ts` 导出无阻塞缓存出口时区解析函数（`readCachedNetworkMonitorEgress`、`resolveTimezoneFromEgress`、`isChinaRegionTimezone`），并在守护环境注入时剥离 `__CF_USER_TEXT_ENCODING` 与 `LC_TIME` 等细粒度区域变量。
+  - 在 `src/main/security/shield/shield-environment-scrubber.ts` 白名单补齐 Claude 防遥测变量及 `CARGO_HOME`/`RUSTUP_HOME`/`PNPM_HOME`/`VIRTUAL_ENV` 等工具链路径变量，锁定 `LANG=en_US.UTF-8`、`LC_ALL=en_US.UTF-8`、`LC_CTYPE=en_US.UTF-8`、`LANGUAGE=en_US:en`，并为 Claude 自动保留出口 `TZ` 或优雅兜底为 `America/Los_Angeles`（绝不在启动热路径发起阻塞网络请求）。
+  - 在 `src/main/security/shield/shield-settings-store.ts` 增加纯内存只读 `getCachedTimezone`，并在 `src/main/security/shield/shield-session-launch.ts` 按 `binding.trustedTimezone → node.timezone → healthCache → networkMonitor.egress → America/Los_Angeles` 顺序同步对齐启动 `TZ`。
+  - 在 `src/main/security/shield/shield-policy.ts`、`shield-seatbelt-profile.ts`、`shield-types.ts`、`shield-context.ts` 收紧 macOS 沙箱规则：对非标准隔离档禁用 `system_profiler`/`ioreg`/`scutil`/`networksetup`/`ifconfig`/`arp` 执行，禁止读取 `.GlobalPreferences.plist`、`Library/Preferences/ByHost` 与 `/Library/Preferences/SystemConfiguration/{preferences,NetworkInterfaces,com.apple.airport.preferences}.plist`，同时保持 `git`/`node`/`pnpm`/`python`/`cargo`/`rustc`/Claude CLI 及本地代理连接正常工作。
+- **回归测试**：`src/main/security/shield/__tests__/shield-environment-scrubber.test.ts`、`src/main/network/managed/claude-anti-ban-p0.test.ts`、`src/main/security/shield/__tests__/shield.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx` 及真实 macOS `sandbox-exec` 实机验证。
+- **重构注意事项**：
+  - 严禁在 `prepareShieldLaunch` 等启动热路径发起同步或阻塞网络探测；出口时区只允许复用已有内存缓存或优雅兜底。
+  - 任何 Shield 环境清洗改动不得剥离 `CLAUDE_CONFIG_DIR`、代理变量、`PATH`、开发工具链路径或 Claude 防遥测变量，且必须维持 P0 防封红线（`claudeOAuthUsageEnabled=false`、零伪造 `User-Agent`）。
+  - 后续调整 Seatbelt 规则后必须在真实 macOS 上验证 `git`、`node`、`pnpm`、`python3`、`cargo`、`rustc` 与 `claude --version` 均可正常执行。

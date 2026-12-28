@@ -6,6 +6,9 @@ import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import {
   PERSONAL_PRIVACY_HOME_PATHS,
   SENSITIVE_HOME_PATHS,
+  SYSTEM_FINGERPRINT_HOME_PATHS,
+  SYSTEM_FINGERPRINT_PROBE_BINARIES,
+  SYSTEM_FINGERPRINT_SYSTEM_PATHS,
   shieldEnvironment
 } from './shield-policy'
 import {
@@ -73,6 +76,7 @@ export async function resolveSeatbeltPaths(
     tmpPaths,
     sensitivePathGroups,
     personalPrivacyPathGroups,
+    systemFingerprintPathGroups,
     allowedUnixSocketPaths
   ] = await Promise.all([
     Promise.all(policy.allowedWorkspacePaths.map((p) => canonicalAsync(p))),
@@ -82,6 +86,9 @@ export async function resolveSeatbeltPaths(
       : Promise.resolve([]),
     policy.tier !== 'standard' && policy.blockPersonalPrivacyPaths !== false
       ? resolveHomeGroups(home, canonicalHome, PERSONAL_PRIVACY_HOME_PATHS)
+      : Promise.resolve([]),
+    policy.tier !== 'standard'
+      ? resolveHomeGroups(home, canonicalHome, SYSTEM_FINGERPRINT_HOME_PATHS)
       : Promise.resolve([]),
     Promise.all(
       (policy.allowedUnixSocketPaths ?? []).map(async (p) => {
@@ -97,6 +104,7 @@ export async function resolveSeatbeltPaths(
     tmpPaths,
     sensitivePathGroups,
     personalPrivacyPathGroups,
+    systemFingerprintPathGroups,
     allowedUnixSocketPaths
   }
 }
@@ -148,6 +156,20 @@ export function seatbeltProfile(
       : lexicalHomeGroups(home, SENSITIVE_HOME_PATHS)
     for (const group of sensitiveGroups) {
       rules.push(`(deny file-read* file-write* ${group.map(subtree).join(' ')})`)
+    }
+
+    // Block non-dev macOS hardware/network fingerprint probes and host locale/network preference files.
+    rules.push(
+      `(deny process-exec ${SYSTEM_FINGERPRINT_PROBE_BINARIES.map((p) => `(literal ${JSON.stringify(p)})`).join(' ')})`
+    )
+    rules.push(
+      `(deny file-read* ${SYSTEM_FINGERPRINT_SYSTEM_PATHS.map((p) => `(literal ${JSON.stringify(p)})`).join(' ')})`
+    )
+    const fingerprintGroups = resolved?.systemFingerprintPathGroups
+      ? resolved.systemFingerprintPathGroups
+      : lexicalHomeGroups(home, SYSTEM_FINGERPRINT_HOME_PATHS)
+    for (const group of fingerprintGroups) {
+      rules.push(`(deny file-read* ${group.map(subtree).join(' ')})`)
     }
   }
   if (policy.killSwitchEnabled) {

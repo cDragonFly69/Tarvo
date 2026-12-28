@@ -1,9 +1,9 @@
 import { getOrCreateNetworkMonitorService } from '../../security/network-monitor/network-monitor-tap'
 import { isClaudeProcessGuardEnabled } from './network-desktop'
 
-const DEFAULT_CLAUDE_GUARD_TIMEZONE = 'America/Los_Angeles'
-const DEFAULT_CLAUDE_GUARD_LOCALE = 'en_US.UTF-8'
-const DEFAULT_CLAUDE_GUARD_LANGUAGE = 'en_US:en'
+export const DEFAULT_CLAUDE_GUARD_TIMEZONE = 'America/Los_Angeles'
+export const DEFAULT_CLAUDE_GUARD_LOCALE = 'en_US.UTF-8'
+export const DEFAULT_CLAUDE_GUARD_LANGUAGE = 'en_US:en'
 const VALID_IANA_TIMEZONE_RE = /^[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)*$/
 const CHINA_REGION_TIMEZONES = new Set([
   'Asia/Shanghai',
@@ -16,6 +16,22 @@ const CHINA_REGION_TIMEZONES = new Set([
   'Asia/Macau',
   'Asia/Taipei'
 ])
+const CLAUDE_GUARD_STRIPPED_PRIVACY_ENV_KEYS = [
+  '__CF_USER_TEXT_ENCODING',
+  'CF_USER_TEXT_ENCODING',
+  'Apple_PubSub_Socket_Render',
+  'LC_TIME',
+  'LC_NUMERIC',
+  'LC_MONETARY',
+  'LC_MESSAGES',
+  'LC_COLLATE',
+  'LC_PAPER',
+  'LC_NAME',
+  'LC_ADDRESS',
+  'LC_TELEPHONE',
+  'LC_MEASUREMENT',
+  'LC_IDENTIFICATION'
+] as const
 const COUNTRY_DEFAULT_TIMEZONE: Record<string, string> = {
   US: 'America/Los_Angeles',
   CA: 'America/Toronto',
@@ -105,7 +121,12 @@ function resolveHostTimezone(env: NodeJS.ProcessEnv, override?: string): string 
   }
 }
 
-function readMonitorEgressSafely(): ClaudeProcessGuardEgress | null {
+export function isChinaRegionTimezone(timezone: string | undefined): boolean {
+  const trimmed = timezone?.trim()
+  return Boolean(trimmed && CHINA_REGION_TIMEZONES.has(trimmed))
+}
+
+export function readCachedNetworkMonitorEgress(): ClaudeProcessGuardEgress | null {
   try {
     const egress = getOrCreateNetworkMonitorService().snapshot().egress
     return egress ? { timezone: egress.timezone, countryCode: egress.countryCode } : null
@@ -114,11 +135,9 @@ function readMonitorEgressSafely(): ClaudeProcessGuardEgress | null {
   }
 }
 
-function resolveGuardedTimezone(
-  env: NodeJS.ProcessEnv,
-  egress: ClaudeProcessGuardEgress | null,
-  hostTimezoneOverride?: string
-): string {
+export function resolveTimezoneFromEgress(
+  egress: ClaudeProcessGuardEgress | null | undefined
+): string | undefined {
   const egressTz = egress?.timezone?.trim()
   if (egressTz && VALID_IANA_TIMEZONE_RE.test(egressTz) && !CHINA_REGION_TIMEZONES.has(egressTz)) {
     return egressTz
@@ -126,6 +145,18 @@ function resolveGuardedTimezone(
   const countryCode = egress?.countryCode?.trim().toUpperCase()
   if (countryCode && COUNTRY_DEFAULT_TIMEZONE[countryCode]) {
     return COUNTRY_DEFAULT_TIMEZONE[countryCode]
+  }
+  return undefined
+}
+
+function resolveGuardedTimezone(
+  env: NodeJS.ProcessEnv,
+  egress: ClaudeProcessGuardEgress | null,
+  hostTimezoneOverride?: string
+): string {
+  const fromEgress = resolveTimezoneFromEgress(egress)
+  if (fromEgress) {
+    return fromEgress
   }
   const hostTz = resolveHostTimezone(env, hostTimezoneOverride)
   if (
@@ -152,10 +183,14 @@ export function applyClaudeProcessGuardEnvironment<T extends NodeJS.ProcessEnv>(
   if (!enabled || !isOfficialClaudeLaunchEnv(env)) {
     return env
   }
-  const egress = options.egress !== undefined ? options.egress : readMonitorEgressSafely()
+  const egress = options.egress !== undefined ? options.egress : readCachedNetworkMonitorEgress()
   const timezone = resolveGuardedTimezone(env, egress, options.hostTimezone)
+  const next: Record<string, string | undefined> = { ...env }
+  for (const key of CLAUDE_GUARD_STRIPPED_PRIVACY_ENV_KEYS) {
+    delete next[key]
+  }
   return {
-    ...env,
+    ...(next as T),
     ...CLAUDE_PROCESS_GUARD_TELEMETRY_ENV,
     TZ: timezone,
     LANG: DEFAULT_CLAUDE_GUARD_LOCALE,

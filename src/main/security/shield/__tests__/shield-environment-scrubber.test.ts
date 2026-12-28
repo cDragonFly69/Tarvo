@@ -104,4 +104,82 @@ describe('shield-environment-scrubber', () => {
     expect(env.TZ).toBe('Europe/London')
     expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:9999')
   })
+
+  it('preserves Claude anti-telemetry vars, toolchains, and config dir while locking locale and stripping local leaks', () => {
+    const clean = scrubShieldEnvironment(
+      {
+        PATH: '/opt/homebrew/bin:/usr/bin:/bin',
+        HOME: '/Users/alice',
+        CLAUDE_CONFIG_DIR: '/tmp/claude-acct-1',
+        CARGO_HOME: '/Users/alice/.cargo',
+        RUSTUP_HOME: '/Users/alice/.rustup',
+        PNPM_HOME: '/Users/alice/Library/pnpm',
+        VIRTUAL_ENV: '/tmp/venv',
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+        DISABLE_TELEMETRY: '1',
+        DISABLE_ERROR_REPORTING: '1',
+        DO_NOT_TRACK: '1',
+        LANG: 'zh-Hans_JP.UTF-8',
+        LC_ALL: 'zh_CN.UTF-8',
+        LC_CTYPE: 'zh-Hans_JP.UTF-8',
+        LC_TIME: 'zh_CN.UTF-8',
+        LC_MESSAGES: 'zh_CN.UTF-8',
+        __CF_USER_TEXT_ENCODING: '0x1F5:0x19:0x34',
+        TZ: 'Asia/Shanghai'
+      },
+      {
+        provider: 'claude',
+        endpoint: 'http://127.0.0.1:43123'
+      }
+    )
+
+    expect(clean.CLAUDE_CONFIG_DIR).toBe('/tmp/claude-acct-1')
+    expect(clean.CARGO_HOME).toBe('/Users/alice/.cargo')
+    expect(clean.RUSTUP_HOME).toBe('/Users/alice/.rustup')
+    expect(clean.PNPM_HOME).toBe('/Users/alice/Library/pnpm')
+    expect(clean.VIRTUAL_ENV).toBe('/tmp/venv')
+    expect(clean.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC).toBe('1')
+    expect(clean.DISABLE_TELEMETRY).toBe('1')
+    expect(clean.DISABLE_ERROR_REPORTING).toBe('1')
+    expect(clean.DO_NOT_TRACK).toBe('1')
+    expect(clean.LANG).toBe('en_US.UTF-8')
+    expect(clean.LC_ALL).toBe('en_US.UTF-8')
+    expect(clean.LC_CTYPE).toBe('en_US.UTF-8')
+    expect(clean.LANGUAGE).toBe('en_US:en')
+    expect(clean.LC_TIME).toBeUndefined()
+    expect(clean.LC_MESSAGES).toBeUndefined()
+    expect(clean.__CF_USER_TEXT_ENCODING).toBeUndefined()
+    expect(clean.TZ).toBe('America/Los_Angeles')
+    expect(clean.HTTPS_PROXY).toBe('http://127.0.0.1:43123')
+  })
+
+  it('aligns Claude TZ with explicit exit, non-CN inherited TZ, or fallback even when scrubEnvironment is false', () => {
+    const inheritedExit = scrubShieldEnvironment(
+      {
+        PATH: '/usr/bin',
+        TZ: 'Asia/Tokyo',
+        LANG: 'zh-Hans_JP.UTF-8',
+        LC_TIME: 'zh_CN.UTF-8',
+        __CF_USER_TEXT_ENCODING: '0x1F5:0x19:0x34',
+        CUSTOM_FLAG: 'keep'
+      },
+      { provider: 'claude', scrubEnvironment: false }
+    )
+    expect(inheritedExit.TZ).toBe('Asia/Tokyo')
+    expect(inheritedExit.LANG).toBe('en_US.UTF-8')
+    expect(inheritedExit.LC_ALL).toBe('en_US.UTF-8')
+    expect(inheritedExit.LC_CTYPE).toBe('en_US.UTF-8')
+    expect(inheritedExit.LC_TIME).toBeUndefined()
+    expect(inheritedExit.__CF_USER_TEXT_ENCODING).toBeUndefined()
+    expect(inheritedExit.CUSTOM_FLAG).toBe('keep')
+
+    const explicitExit = scrubShieldEnvironment(
+      { PATH: '/usr/bin', TZ: 'Asia/Tokyo' },
+      { provider: 'claude', timezone: 'Europe/Berlin' }
+    )
+    expect(explicitExit.TZ).toBe('Europe/Berlin')
+
+    const unsetFallback = scrubShieldEnvironment({ PATH: '/usr/bin' }, { provider: 'claude' })
+    expect(unsetFallback.TZ).toBe('America/Los_Angeles')
+  })
 })

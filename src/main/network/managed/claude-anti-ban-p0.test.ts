@@ -70,6 +70,33 @@ describe('Claude anti-ban P0: lightweight process guard', () => {
     expect(guarded.LANGUAGE).toBe('en_US:en')
   })
 
+  it('strips macOS/POSIX locale leak env vars and masks zh-Hans_JP without breaking CLAUDE_CONFIG_DIR or proxies', () => {
+    const base: NodeJS.ProcessEnv = {
+      PATH: '/usr/bin',
+      CLAUDE_CONFIG_DIR: '/tmp/claude-isolated',
+      HTTPS_PROXY: 'http://127.0.0.1:7890',
+      LANG: 'zh-Hans_JP.UTF-8',
+      LC_ALL: 'zh-Hans_JP.UTF-8',
+      LC_TIME: 'zh_CN.UTF-8',
+      LC_MESSAGES: 'zh_CN.UTF-8',
+      __CF_USER_TEXT_ENCODING: '0x1F5:0x19:0x34'
+    }
+    const guarded = applyClaudeProcessGuardEnvironment(base, {
+      enabled: true,
+      egress: null,
+      hostTimezone: 'Asia/Tokyo'
+    })
+    expect(guarded.CLAUDE_CONFIG_DIR).toBe('/tmp/claude-isolated')
+    expect(guarded.HTTPS_PROXY).toBe('http://127.0.0.1:7890')
+    expect(guarded.TZ).toBe('America/Los_Angeles')
+    expect(guarded.LANG).toBe('en_US.UTF-8')
+    expect(guarded.LC_ALL).toBe('en_US.UTF-8')
+    expect(guarded.LC_CTYPE).toBe('en_US.UTF-8')
+    expect(guarded.LC_TIME).toBeUndefined()
+    expect(guarded.LC_MESSAGES).toBeUndefined()
+    expect(guarded.__CF_USER_TEXT_ENCODING).toBeUndefined()
+  })
+
   it('does not inject guard env vars when disabled or when targeting a third-party ANTHROPIC_BASE_URL', () => {
     const base = {
       TZ: 'Asia/Shanghai',
