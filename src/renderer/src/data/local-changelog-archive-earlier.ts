@@ -3,6 +3,38 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
+    date: '2026-12-25',
+    version: '1.4.231',
+    title: '近期更新',
+    summary:
+      '右侧「网络」面板焕新升级，新增「上下文组成透视」与「每次请求」追踪、底部「Git 5 节点流水线」浮层，并优化侧边栏长标题渐变淡出与 Grok 图标。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '右侧「网络」面板焕新升级',
+            text: '一屏展示实时出口状态、地区跳变提示与出口稳定时长，并带来全量智能体与域名的 12 格实时脉冲波形和延迟表现；「完全隔离」与内存释放选项整齐收纳入右上角「设置」抽屉。'
+          },
+          {
+            lead: '新增「上下文组成透视」与「每次请求」追踪',
+            text: '由全新原生引擎实时解析，点开上下文圆环即可看清各类内容占比，并在右侧「每次请求」面板直观查看本会话与上次请求的缓存命中率及每轮工具调用耗时。'
+          },
+          {
+            lead: '新增底部「Git 5 节点流水线」浮层',
+            text: '由全新原生引擎实时统计，在底部栏一屏掌握未提交改动、未推送分支、待拉取更新、PR 状态与本地提交记录。'
+          },
+          {
+            lead: '侧边栏长标题柔和渐变淡出与统一 Grok 图标',
+            text: '左侧边栏过长的会话标题改用柔和渐变淡出，告别生硬的省略号截断；同时在侧边栏与状态栏统一换上全新 Grok 图标。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.230-deepseek-relay-in-model-picker',
     date: '2026-12-24',
     version: '1.4.230',
@@ -243,41 +275,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '防泄漏和清理弹窗同样可以关闭',
             text: '防泄漏提示和清理确认弹窗的标题旁也补上了同样的关闭按钮，点一下就能收起。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.221-shield-auth-sync-and-guide',
-    date: '2026-12-23',
-    version: '1.4.221',
-    title: '近期更新',
-    summary: '本次更新优化了「完全隔离」与网络引导体验。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '开启「完全隔离」后不再提示未登录',
-            text: '打开完全隔离时，会自动把当前已登录的账号同步进隔离环境，发消息时不用再重新登录，也不会再弹出「尚未登录」的提示。'
-          },
-          {
-            lead: '点击输入框盾牌即可快捷切换防护模式',
-            text: '恢复盾牌图标的快捷引导弹窗，可以一键在「透明观测」和「完全隔离」之间切换，也能直接打开右侧的网络面板查看实时连接。'
-          },
-          {
-            lead: '盾牌颜色与网络状况保持一致',
-            text: '盾牌图标只在网络真正异常时才亮起警示色，正常连接时不再误显示警告。'
-          },
-          {
-            lead: '「最新连接」列表更干净',
-            text: '列表会自动过滤掉程序内部探测用的小连接，只显示真正有意义的网络访问。'
-          },
-          {
-            lead: '「完全隔离」开关说明与实际生效时机一致',
-            text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
           }
         ]
       }

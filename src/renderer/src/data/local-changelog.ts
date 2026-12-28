@@ -25,6 +25,30 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.251-gear-button-and-draft-switch',
+    date: '2026-12-28',
+    version: '1.4.251',
+    title: '近期更新',
+    summary:
+      '左下角恢复独立的设置齿轮按钮，账号卡片更清爽；新建空白对话后切换模型或服务商，对应助手也会自动同步切过去。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '体验优化与修复',
+        entries: [
+          {
+            lead: '恢复左下角独立的设置齿轮按钮',
+            text: '左下角最右侧重新放回独立的设置齿轮按钮，点开即可访问偏好设置、添加账号与检查更新；头像弹窗现在只保留账号信息、管理账号与退出登录，界面更干净顺手。'
+          },
+          {
+            lead: '修复新建空白对话切换模型或服务商不同步的问题',
+            text: '新建空白对话还没发消息前，在输入框下方切换不同品牌的模型或服务商时，现在会自动同步切换到对应的助手，标签页、左侧栏图标、模型选择器与左下角额度环都会实时跟着更新；已经聊起来的对话则继续留在当前助手里原地换模型。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.250-quick-chat-and-files',
     date: '2026-12-28',
     version: '1.4.250',
@@ -266,35 +290,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.241-deepseek-relay-call-and-label-fixes',
-    date: '2026-12-26',
-    version: '1.4.241',
-    title: '近期更新',
-    summary:
-      '修复切换 DeepSeek 第三方中转渠道后发送消息立即失败的问题，并让模型名称、切换提示以及开启安全防护时的连接体验都更加顺畅可靠。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复切换 DeepSeek 第三方中转渠道后发消息立即失败',
-            text: '在 CC Switch 里切换到自定义 DeepSeek 中转服务后，现在可以直接顺畅对话，不再刚发消息就立刻中断；开启安全防护模式时也会正确带上接口密钥，不再误报验证失败。'
-          },
-          {
-            lead: '修复模型名称与切换提示出现多余编码的问题',
-            text: '底部按钮、模型选择列表和对话中的模型切换提示，现在都会统一展示干净直观的模型名称，不再把带括号或带斜杠的原始标识直接露在界面上。'
-          },
-          {
-            lead: '启动中断时自动清理临时配置文件',
-            text: '切换服务商过程中若遇到启动失败或被安全防护拦截，临时生成的配置文件会立刻自动清除，不留多余残留。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.250'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.251'
