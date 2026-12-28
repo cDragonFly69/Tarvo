@@ -11,6 +11,7 @@ import type {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { isNativeChatTavroCard } from '../../../../../../shared/native-chat/native-chat-tavro-card'
 import { isNativeChatAutoContinueMessage } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
+import { isNativeChatCompactCommandMessage } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import { nativeChatBotMessageCardOf } from '../../../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { nativeChatMessageBotCard } from '../../native-chat-bot-cards'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
@@ -162,6 +163,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   // Return after all hooks to preserve hook order when content disappears.
   if (
     isNativeChatAutoContinueMessage(message) ||
+    isNativeChatCompactCommandMessage(message) ||
     (run === undefined && !rowHasContent(content) && !isNativeChatTavroCard(message))
   ) {
     return null

@@ -1,3 +1,4 @@
+import { nativeChatSilentCompactTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatQuietTurns as quietTurns } from '../../../../../../shared/native-chat/transcript/turns/native-chat-quiet-turns'
 import { foldBotItemNotes } from '../../../../../../shared/bots/bot-item-note-runs'
@@ -83,6 +84,24 @@ export function nativeChatBotIntroTurn(
       turnKeys[index] === key && message.blocks.some((block) => block.type === 'tool-call')
   )
   return ranTools || (verdict !== undefined && verdict !== 'success') ? undefined : key
+}
+
+export function nativeChatSilentCompactTurns(
+  input: NativeChatTranscriptSlotsInput,
+  messages: readonly NativeChatMessage[],
+  turnTasks: ReadonlyMap<string, { tasks: readonly unknown[] }>
+): ReadonlySet<string> {
+  return nativeChatSilentCompactTurnKeys({
+    messages,
+    turnKeys: input.turnKeys,
+    liveTurnKey: input.liveTurnKey,
+    receipts: input.receipts,
+    isWorking: input.isWorking || input.lifecycleWorking,
+    completedByTurn: input.turnStatuses.completedByTurn,
+    keepsTurn: (key) =>
+      input.turnDiffs.has(key) ||
+      Boolean(turnTasks.get(key)?.tasks.length || input.openedPullRequests?.get(key)?.length)
+  })
 }
 
 /** A settling quiet turn's row that fades out whole: one of its hidden rows, or the row holding only

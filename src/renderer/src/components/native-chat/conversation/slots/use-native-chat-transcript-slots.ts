@@ -10,6 +10,8 @@ import {
   type NativeChatLiveLine
 } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
+import { PROVIDER_COMPACTING_ACTIVITY } from '../../../../../../shared/agent-session/conversation-context/agent-session-compaction'
+import { isNativeChatCompactCommandMessage } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
 import type { NativeChatSideChatForkPoint } from '../../messages/actions/native-chat-side-chat-fork-point'
 import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
@@ -82,13 +84,27 @@ export function useNativeChatTranscriptSlots({
       ),
     [structureRows, turnKeys, liveTurnKey, working, unresolvedRowIds]
   )
+  const isLiveCompactTurn = useMemo(
+    () =>
+      working &&
+      liveTurnKey !== undefined &&
+      structureRows.some(
+        (message, index) =>
+          turnKeys[index] === liveTurnKey &&
+          !unresolvedRowIds?.has(message.id) &&
+          isNativeChatCompactCommandMessage(message)
+      ),
+    [working, liveTurnKey, structureRows, turnKeys, unresolvedRowIds]
+  )
+  const effectiveActivityText =
+    activityText?.trim() || (isLiveCompactTurn ? PROVIDER_COMPACTING_ACTIVITY : null)
   const liveLine = useMemo(
     () =>
       nativeChatLiveLine({
         draws,
         thinking,
         stopping,
-        activityText,
+        activityText: effectiveActivityText,
         messages: liveTurnHasRows ? messages : NO_ROWS,
         inLiveWorkingTurn: (index) =>
           isNativeChatRowInLiveWorkingTurn(
@@ -99,7 +115,7 @@ export function useNativeChatTranscriptSlots({
           )
       }),
     [
-      activityText,
+      effectiveActivityText,
       draws,
       liveTurnHasRows,
       liveTurnKey,

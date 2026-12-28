@@ -5,6 +5,7 @@ import { nativeChatAutomationTurnKeys } from '../../../../../../shared/native-ch
 import { nativeChatActingTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
 import { isNativeChatTavroCard } from '../../../../../../shared/native-chat/native-chat-tavro-card'
 import { isNativeChatAutoContinueMessage } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
+import { isNativeChatCompactCommandMessage } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { nativeChatTurnBarRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import {
@@ -40,7 +41,11 @@ import {
   type NativeChatSideChatForkPoint
 } from '../../messages/actions/native-chat-side-chat-fork-point'
 import { markNativeChatResponseActionsHang } from './native-chat-response-actions-hang'
-import { nativeChatBotIntroTurn, nativeChatShownRows } from './native-chat-quiet-turn-rows'
+import {
+  nativeChatBotIntroTurn,
+  nativeChatShownRows,
+  nativeChatSilentCompactTurns
+} from './native-chat-quiet-turn-rows'
 import type { Translate } from '../../../../i18n/use-translate'
 
 import type { NativeChatMessageSlot, NativeChatTranscriptSlot } from './native-chat-transcript-slot'
@@ -68,6 +73,7 @@ export function buildNativeChatTranscript(
   forkPoint: NativeChatSideChatForkPoint | null
   /** Settled quiet turns, drawn or still fading out. */
   quietTurnKeys: ReadonlySet<string>
+  silentCompactTurns: ReadonlySet<string>
 } {
   const {
     imageSources = nativeChatMarkdownImageSources,
@@ -125,6 +131,7 @@ export function buildNativeChatTranscript(
   const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
   const introTurn = nativeChatBotIntroTurn(input, messages)
   const turnTasks = nativeChatTurnTaskLists(messages, turnKeys)
+  const silentCompactTurns = nativeChatSilentCompactTurns(input, messages, turnTasks)
   // File and plan summaries share the turn's opening anchor, including promptless turns.
   const lastRowByTurn = new Map<string, number>()
   turnKeys.forEach((turnKey, index) => {
@@ -160,7 +167,10 @@ export function buildNativeChatTranscript(
     const bar = turnKey === undefined || turnKey === introTurn ? undefined : bars.get(turnKey)
     // A turn's bar draws at its first row, so a message folded into it (a steer) carries none.
     const status =
-      turnKey === undefined || bar?.index !== index || quiet.turns.has(turnKey)
+      turnKey === undefined ||
+      bar?.index !== index ||
+      quiet.turns.has(turnKey) ||
+      silentCompactTurns.has(turnKey)
         ? undefined
         : turnKey === liveTurnKey
           ? (turnStatuses.active ?? undefined)
@@ -179,11 +189,13 @@ export function buildNativeChatTranscript(
       isWorking || lifecycleWorking,
       unresolvedRowIds?.has(message.id)
     )
+    const compactCommand = isNativeChatCompactCommandMessage(message)
     const drawsRow =
       receipt !== undefined ||
       (!folded &&
         message.mergedInto === undefined &&
         !isNativeChatAutoContinueMessage(message) &&
+        !compactCommand &&
         (isNativeChatTavroCard(message) || nativeChatRowRendersContent(message.blocks)) &&
         message.id !== liveReasoningId)
     if (drawsRow || status || turnDiff || tasks || openedPullRequests) {
@@ -217,7 +229,7 @@ export function buildNativeChatTranscript(
             turnDiff,
             turnTasks: tasks,
             openedPullRequests,
-            folded
+            folded: folded || compactCommand
           },
           typography
         )
@@ -297,6 +309,7 @@ export function buildNativeChatTranscript(
   markNativeChatActivityJoins(drawn, typography)
   return {
     slots: drawn,
+    silentCompactTurns,
     quietTurnKeys: leaving.turns.size ? new Set([...quiet.turns, ...leaving.turns]) : quiet.turns,
     forkPoint: forkOffer
       ? nativeChatSideChatForkPoint(newestOffered, isWorking || lifecycleWorking)

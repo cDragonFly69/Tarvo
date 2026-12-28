@@ -1,8 +1,9 @@
+import { PROVIDER_COMPACTING_ACTIVITY } from '../../../../shared/agent-session/conversation-context/agent-session-compaction'
 import { normalizeOptionalField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { formatNativeChatDuration } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 
 export const MAX_PROVIDER_ACTIVITY_LENGTH = 160
-export const PROVIDER_COMPACTING_ACTIVITY = 'Compacting the conversation'
+export { PROVIDER_COMPACTING_ACTIVITY }
 
 type ActivityText = string | null | undefined
 

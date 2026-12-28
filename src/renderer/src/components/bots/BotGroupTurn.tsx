@@ -1,3 +1,6 @@
+import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import { isNativeChatCompactCommandMessage } from '../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
+import { PROVIDER_COMPACTING_ACTIVITY } from '../../../../shared/agent-session/conversation-context/agent-session-compaction'
 import { ThinkingVisibleContext } from '../native-chat/messages/reasoning/NativeChatThinkingMotion'
 import { NativeChatAgentContext } from '../native-chat/native-chat-agent-context'
 import { NativeChatTurnActivityLine } from '../native-chat/messages/reasoning/NativeChatTurnActivityLine'
@@ -12,7 +15,7 @@ import { NativeChatWorkingStatus } from '../native-chat/conversation/turns/Nativ
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
 import { NativeChatTranscriptRowStack } from '../native-chat/viewport/virtualization/NativeChatTranscriptItems'
 import { desktopStructuredTranscript } from '../native-chat/conversation/projection/structured-agent-session-message-projection'
-import { buildNativeChatTranscriptSlots } from '../native-chat/conversation/slots/native-chat-transcript-slots'
+import { buildNativeChatTranscript } from '../native-chat/conversation/slots/native-chat-transcript-slots'
 import { useNativeChatSubagentScope } from '../native-chat/subagents/use-native-chat-subagent-scope'
 import {
   closeNativeChatSubagentOnEscape,
@@ -44,6 +47,7 @@ const noItems: never[] = []
 export const BotGroupTurn = memo(function BotGroupTurn({
   hostId,
   turn,
+  ownerMessage,
   session,
   onStop,
   onReply,
@@ -57,6 +61,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   /** The group's host, which runs its members. */
   hostId: ExecutionHostId
   turn: Turn
+  ownerMessage?: NativeChatMessage
   files: ReturnType<typeof useBotGroupFileContexts> extends Map<string, infer Context>
     ? Context | null
     : never
@@ -159,36 +164,40 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     () => (expanded ? new Set([turn.operationId]) : new Set<string>()),
     [expanded, turn.operationId]
   )
-  const slots = useMemo(
-    () =>
-      buildNativeChatTranscriptSlots({
-        messages: scopeMessages,
-        // A subagent's own rows sit in no turn of the room's.
-        turnKeys: scopeMessages.map(() => (subagentOpen ? undefined : turn.operationId)),
-        liveTurnKey: working && !subagentOpen ? turn.operationId : undefined,
-        receipts: projection.receipts,
-        turnStatuses: {
-          active: working && !subagentOpen ? status : null,
-          completedByTurn: working || subagentOpen ? {} : { [turn.operationId]: status }
-        },
-        expandedTurnKeys: expandedKeys,
-        turnDiffs: new Map(),
-        isWorking: scope.working,
-        lifecycleWorking: scope.working,
-        subagentHeads
-      }),
-    [
-      scopeMessages,
-      subagentOpen,
-      turn.operationId,
-      working,
-      projection.receipts,
-      status,
-      expandedKeys,
-      scope.working,
+  const compactOpener =
+    !subagentOpen && ownerMessage && isNativeChatCompactCommandMessage(ownerMessage)
+      ? ownerMessage
+      : undefined
+  const { slots, silentCompactTurns } = useMemo(() => {
+    const transcript = compactOpener ? [compactOpener, ...scopeMessages] : scopeMessages
+    return buildNativeChatTranscript({
+      messages: transcript,
+      // A subagent's own rows sit in no turn of the room's.
+      turnKeys: transcript.map(() => (subagentOpen ? undefined : turn.operationId)),
+      liveTurnKey: working && !subagentOpen ? turn.operationId : undefined,
+      receipts: projection.receipts,
+      turnStatuses: {
+        active: working && !subagentOpen ? status : null,
+        completedByTurn: working || subagentOpen ? {} : { [turn.operationId]: status }
+      },
+      expandedTurnKeys: expandedKeys,
+      turnDiffs: new Map(),
+      isWorking: scope.working,
+      lifecycleWorking: scope.working,
       subagentHeads
-    ]
-  )
+    })
+  }, [
+    compactOpener,
+    scopeMessages,
+    subagentOpen,
+    turn.operationId,
+    working,
+    projection.receipts,
+    status,
+    expandedKeys,
+    scope.working,
+    subagentHeads
+  ])
   // The turn's own header line draws its status; its rows must not draw it again.
   const rows = useMemo(
     () => slots.map((slot) => (slot.kind === 'message' ? { ...slot, status: undefined } : slot)),
@@ -223,6 +232,13 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     actionablePromptIds: session?.hostWork?.actionablePromptIds
   }
   const waiting = !lifecycle && !rejection
+  const silentCompact = silentCompactTurns.has(turn.operationId)
+  const activityText =
+    !subagentOpen &&
+    (session?.turnActivity?.text === PROVIDER_COMPACTING_ACTIVITY ||
+      (compactOpener && silentCompact))
+      ? PROVIDER_COMPACTING_ACTIVITY
+      : null
   const membershipEnded = turn.revoked && lifecycle?.state !== 'completed'
   const pendingLabel = membershipEnded
     ? t('bots.groups.memberRemoved', 'Member removed')
@@ -252,40 +268,42 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           className="space-y-4"
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
-          <NativeChatWorkingStatus
-            bot={{ name: turn.botName, src, outfit, fallback: botFallback(bot), showName: true }}
-            {...status}
-            pendingLabel={pendingLabel}
-            workedSeconds={membershipEnded || waiting || rejection ? 0 : status.workedSeconds}
-            expanded={expanded}
-            onToggleExpanded={lifecycle ? () => setExpanded(!expanded) : undefined}
-            actions={
-              <>
-                {!turn.revoked && !rejection && (working || waiting) ? (
+          {(!silentCompact || working || pendingLabel) && (
+            <NativeChatWorkingStatus
+              bot={{ name: turn.botName, src, outfit, fallback: botFallback(bot), showName: true }}
+              {...status}
+              pendingLabel={pendingLabel}
+              workedSeconds={membershipEnded || waiting || rejection ? 0 : status.workedSeconds}
+              expanded={expanded}
+              onToggleExpanded={lifecycle ? () => setExpanded(!expanded) : undefined}
+              actions={
+                <>
+                  {!turn.revoked && !rejection && (working || waiting) ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
+                        value0: turn.botName
+                      })}
+                      onClick={() => onStop(turn.botId)}
+                    >
+                      <Square className="size-3" />
+                    </Button>
+                  ) : null}
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
+                    aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
                       value0: turn.botName
                     })}
-                    onClick={() => onStop(turn.botId)}
+                    onClick={() => onReply(turn.botId)}
                   >
-                    <Square className="size-3" />
+                    <Reply className="size-3.5" />
                   </Button>
-                ) : null}
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
-                    value0: turn.botName
-                  })}
-                  onClick={() => onReply(turn.botId)}
-                >
-                  <Reply className="size-3.5" />
-                </Button>
-              </>
-            }
-          />
+                </>
+              }
+            />
+          )}
           {rejection ? (
             <p role="alert" className="text-sm text-chat-warning">
               {rejection}
@@ -300,7 +318,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
               </NativeChatBotAnswerContext>
               {scope.working && scopeMessages.at(-1)?.role !== 'reasoning' ? (
                 <NativeChatTurnActivityLine
-                  line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
+                  line={{ thinking: true, stopping: false, activityText, reasoning: null }}
                 />
               ) : null}
             </NativeChatAgentContext>

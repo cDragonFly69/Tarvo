@@ -17,6 +17,7 @@ import { dispatchWasWithdrawn } from '../../requests/structured-agent-session-di
 import { projectStructuredAgentSessionMessages } from '../structured-agent-session-message-projection'
 import { projectNativeChatTranscriptMessages } from '../../../native-chat/transcript/native-chat-transcript-projection'
 import { nativeChatTurnMembership } from '../../../native-chat/transcript/turns/native-chat-turn-membership'
+import { isNativeChatCompactCommandMessage } from '../../../native-chat/transcript/turns/native-chat-compact-turn'
 
 /** Cap previews on the host because the rail hides prose beyond two lines. */
 export const AGENT_SESSION_OUTLINE_PREVIEW_MAX_CHARS = 200
@@ -189,6 +190,7 @@ export function projectAgentSessionConversationOutline(
       message.role !== 'user' ||
       message.tavroNotice !== undefined ||
       message.from !== undefined ||
+      isNativeChatCompactCommandMessage(message) ||
       !nativeChatRowRendersContent(message.blocks)
     ) {
       continue

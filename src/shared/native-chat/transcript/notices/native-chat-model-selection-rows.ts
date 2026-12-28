@@ -5,6 +5,7 @@ import {
 } from '../../../agent-session/options/agent-session-model-selection'
 import type { NativeChatBlock, NativeChatMessage, NativeChatRole } from '../../native-chat-types'
 import { isNativeChatAutoContinueMessage } from '../continuation/native-chat-auto-continue-message'
+import { isNativeChatCompactCommandMessage } from '../turns/native-chat-compact-turn'
 import { nativeChatNoticeBlock } from './native-chat-notice'
 
 type ModelSelectionRowCandidate = {
@@ -82,7 +83,10 @@ export function hiddenNativeChatModelSelectionRows(
       return
     }
     const visibleDelivery =
-      message.queued !== true && message.unsent !== true && !quiet?.rows.has(index)
+      message.queued !== true &&
+      message.unsent !== true &&
+      !quiet?.rows.has(index) &&
+      !isNativeChatCompactCommandMessage(message)
     const isSentUserMessage =
       visibleDelivery &&
       message.role === 'user' &&
