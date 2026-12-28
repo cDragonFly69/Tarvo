@@ -136,6 +136,7 @@ function NativeChatSessionOptionPickersInner({
             const result = await surface.setOption(model.id, value)
             await syncNativeChatBotLaunch({
               sessionId: localSessionId,
+              executionHostId: surface.executionHostId,
               agent,
               route: ccSwitch.selection?.route,
               model,
@@ -165,6 +166,7 @@ function NativeChatSessionOptionPickersInner({
               if (isNativeChatEffortDescriptor(descriptor)) {
                 await syncNativeChatBotLaunch({
                   sessionId: localSessionId,
+                  executionHostId: surface.executionHostId,
                   agent,
                   route: ccSwitch.selection?.route,
                   model,

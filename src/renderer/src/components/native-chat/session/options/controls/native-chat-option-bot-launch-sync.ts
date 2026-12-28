@@ -8,6 +8,7 @@ import {
   type CcSwitchRoute
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../../shared/execution-host/execution-host'
 import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
 import { rememberChatSelection } from '@/lib/agent-session/launch/recent-chat-selection'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -37,6 +38,7 @@ export type NativeChatBotLaunchSyncInput = {
 /** Native Home Chat picks bypass ccSwitch.select; they still belong to the bot's default launch. */
 export function nativeChatBotLaunchSync(args: {
   sessionId?: string
+  executionHostId?: string
   agent?: string
   route: CcSwitchRoute | null | undefined
   model: SessionOptionDescriptor
@@ -79,20 +81,24 @@ export function nativeChatBotLaunchSync(args: {
 export async function syncNativeChatBotLaunch(
   args: Parameters<typeof nativeChatBotLaunchSync>[0]
 ): Promise<void> {
-  const input = nativeChatBotLaunchSync(args)
-  if (args.sessionId && args.agent && isTuiAgent(args.agent) && !args.route) {
+  const host = args.executionHostId ?? (args.sessionId ? LOCAL_EXECUTION_HOST_ID : undefined)
+  if (host && args.agent && isTuiAgent(args.agent) && !args.route) {
     const model =
       args.change.kind === 'model' ? args.change.value : descriptorSelectValue(args.model)
     const effort =
       args.change.kind === 'effort'
         ? args.change.value
         : descriptorSelectValue(args.options.find(isNativeChatEffortDescriptor))
-    rememberChatSelection({
-      agent: args.agent,
-      model,
-      effort: typeof effort === 'string' ? effort : undefined
-    })
+    rememberChatSelection(
+      {
+        agent: args.agent,
+        model,
+        effort: typeof effort === 'string' ? effort : undefined
+      },
+      host
+    )
   }
+  const input = host === LOCAL_EXECUTION_HOST_ID ? nativeChatBotLaunchSync(args) : undefined
   if (input) {
     await syncHomeBotLaunchFromSession(input)
   }

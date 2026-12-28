@@ -5,6 +5,7 @@ import {
   isAgentSessionId
 } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { structuredAgentSessionCreateParams } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import {
   type DraftChatChoice,
   isCcSwitchEffort,
@@ -43,7 +44,7 @@ export function isDraftChatChoice(value: unknown): value is DraftChatChoice {
   )
 }
 
-/** Only a confirmed history takes the new-tab path. A failed or racing switch never opens another tab. */
+/** Bot-owned chats and confirmed history take the new-tab path. */
 export async function switchDraftChat(
   host: StructuredAgentSessionHost,
   runtime: TavroRuntimeService,
@@ -52,6 +53,9 @@ export async function switchDraftChat(
   const { sessionId, agent, model, effort, route } = choice
   const { store } = host.deps
   const before = store.requireWritableRecord(sessionId)
+  if (host.deps.isBotHome?.(before.location.workspaceId) || isBotGroupMemberSession(sessionId)) {
+    return false
+  }
   if (!isNativeLocalLocation(before.location)) {
     throw new Error('This chat belongs to another host.')
   }

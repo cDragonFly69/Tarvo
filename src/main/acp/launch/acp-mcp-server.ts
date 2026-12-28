@@ -1,5 +1,5 @@
 import { homedir } from 'node:os'
-import { join, posix, win32 } from 'node:path'
+import { posix, win32 } from 'node:path'
 import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { ResolveCommandOptions } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { resolveInstalledCuaDriverBinary } from '../../mcp-servers/cua-driver-command-resolution'
@@ -56,7 +56,7 @@ function commonPosixPathDirectories(platform: NodeJS.Platform, home: string): st
   directories.push(
     '/usr/local/bin',
     '/usr/local/sbin',
-    join(home, '.local', 'bin'),
+    posix.join(home, '.local', 'bin'),
     '/usr/bin',
     '/bin',
     '/usr/sbin',
@@ -102,14 +102,14 @@ function expandTildeCommand(
   command: string,
   home: string,
   pathImpl: typeof posix | typeof win32
-): string {
-  if (command === '~') {
-    return home
+): string | null {
+  if (!command.startsWith('~')) {
+    return command
   }
-  if (command.startsWith('~/') || command.startsWith('~\\')) {
+  if (/^~[/\\][^/\\]/.test(command)) {
     return pathImpl.resolve(home, command.slice(2))
   }
-  return command
+  return null
 }
 
 /**
@@ -149,6 +149,10 @@ export async function resolveAcpMcpServerCommands(
         return null
       }
       const expanded = expandTildeCommand(trimmed, home, pathImpl)
+      if (expanded === null) {
+        warn(`[acp-mcp] Skipping stdio MCP server "${server.name}": unsupported home path`)
+        return null
+      }
       if (pathImpl.isAbsolute(expanded)) {
         return expanded === server.command ? server : { ...server, command: expanded }
       }

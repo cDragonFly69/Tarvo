@@ -1,5 +1,6 @@
 import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
+import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { StructuredAgentSessionOptionsArgs } from './structured-agent-session-options-contract'
 import { toast } from 'sonner'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
@@ -174,6 +175,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   const openCliUpdateFailure = cliUpdate?.openFailure
   const optionSurface = useMemo<SessionOptionsSurface>(
     () => ({
+      executionHostId: executionHostIdForStructuredTarget(target),
       getSnapshot: () => optionSnapshot,
       demandModelCatalog,
       ...(cliUpdateAgent && cliUpdateModels && startCliUpdate && openCliUpdateFailure
@@ -194,6 +196,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
       subscribe: () => () => {}
     }),
     [
+      target,
       setOption,
       optionSnapshot,
       demandModelCatalog,

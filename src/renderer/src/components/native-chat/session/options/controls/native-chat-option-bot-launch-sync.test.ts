@@ -1,5 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  recentChatSelection,
+  rememberChatSelection
+} from '@/lib/agent-session/launch/recent-chat-selection'
 import type { Bot } from '../../../../../../../shared/bot-types'
 import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
@@ -57,12 +61,29 @@ const effort: SessionOptionDescriptor = {
 }
 
 afterEach(() => {
+  window.localStorage.clear()
   mocks.readHostBots.mockReset()
   mocks.updateBot.mockReset()
   mocks.toastError.mockReset()
 })
 
 describe('native Home Chat picks sync back to the bot launch', () => {
+  it('keeps remote model changes separate from the local default', async () => {
+    const base = { agent: 'codex', route: null, model, options: [model, effort] }
+    rememberChatSelection({ agent: 'codex', model: 'gpt-6.1-sol' })
+    await syncNativeChatBotLaunch({
+      ...base,
+      executionHostId: 'runtime:remote',
+      change: { kind: 'model', value: 'gpt-6.2-astra' }
+    })
+    expect(recentChatSelection()?.model).toBe('gpt-6.1-sol')
+    expect(recentChatSelection('runtime:remote')).toEqual({
+      agent: 'codex',
+      model: 'gpt-6.2-astra',
+      effort: 'high'
+    })
+  })
+
   it('maps native model and effort changes while ignoring routed or non-CC-Switch sessions', () => {
     const base = {
       sessionId: 'bot-session',

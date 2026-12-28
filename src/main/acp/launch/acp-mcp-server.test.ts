@@ -17,6 +17,24 @@ afterEach(async () => {
 })
 
 describe('resolveAcpMcpServerCommands', () => {
+  it('skips home directories and unsupported user paths before cwd or PATH resolution', async () => {
+    const warnings: string[] = []
+    const commands = ['~', '~/', '~other/bin/server', '~other\\bin\\server']
+    const resolved = await resolveAcpMcpServerCommands(
+      commands.map((command) => ({ name: command, command, args: [], env: [] })),
+      {
+        env: {},
+        cwd: '/repo',
+        homeDir: '/home/me',
+        platform: 'linux',
+        resolveCommand: async () => '/bin/unexpected',
+        onWarn: (message) => warnings.push(message)
+      }
+    )
+    expect(resolved).toEqual([])
+    expect(warnings).toHaveLength(4)
+  })
+
   it('preserves absolute paths, expands ~/ paths, resolves bare and relative commands, and leaves HTTP servers intact', async () => {
     const resolved = await resolveAcpMcpServerCommands(
       [

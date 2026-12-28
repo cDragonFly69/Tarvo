@@ -149,6 +149,7 @@ export type SessionOptionsCliUpdate = {
 }
 
 export type SessionOptionsSurface = {
+  executionHostId?: string
   demandModelCatalog?: (options?: { relist?: boolean }) => void
   /** Absent for Tavro's own CLI copy and a Command override, and while no listed model needs an update. */
   cliUpdate?: SessionOptionsCliUpdate
