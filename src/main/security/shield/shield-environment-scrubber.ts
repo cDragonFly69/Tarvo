@@ -4,6 +4,7 @@ import {
   DEFAULT_CLAUDE_GUARD_LOCALE,
   DEFAULT_CLAUDE_GUARD_TIMEZONE,
   isChinaRegionTimezone,
+  isOfficialClaudeLaunchEnv,
   readCachedNetworkMonitorEgress,
   resolveTimezoneFromEgress
 } from '../../network/managed/claude-process-guard'
@@ -100,11 +101,21 @@ export function resolveCachedShieldTimezone(params: {
   nodeTimezone?: string
   healthTimezone?: string
 }): string | undefined {
+  const accept = (timezone?: string): string | undefined => {
+    const normalized = normalizeShieldTimezone(timezone)
+    if (!normalized) {
+      return undefined
+    }
+    if (params.agent === 'claude' && isChinaRegionTimezone(normalized)) {
+      return undefined
+    }
+    return normalized
+  }
   return (
-    normalizeShieldTimezone(params.trustedTimezone) ??
-    normalizeShieldTimezone(params.nodeTimezone) ??
-    normalizeShieldTimezone(params.healthTimezone) ??
-    normalizeShieldTimezone(resolveTimezoneFromEgress(readCachedNetworkMonitorEgress())) ??
+    accept(params.trustedTimezone) ??
+    accept(params.nodeTimezone) ??
+    accept(params.healthTimezone) ??
+    accept(resolveTimezoneFromEgress(readCachedNetworkMonitorEgress())) ??
     (params.agent === 'claude' ? DEFAULT_CLAUDE_GUARD_TIMEZONE : undefined)
   )
 }
@@ -130,7 +141,10 @@ export function scrubShieldEnvironment(
     }
   }
 
-  if (scrub || launch.provider === 'claude') {
+  const applyClaudePrivacyGuard =
+    launch.provider === 'claude' && (scrub || isOfficialClaudeLaunchEnv(env))
+
+  if (scrub || applyClaudePrivacyGuard) {
     for (const key of PRIVACY_LEAKING_LOCALE_ENV_KEYS) {
       delete clean[key]
     }
@@ -142,8 +156,10 @@ export function scrubShieldEnvironment(
 
   const explicitTz = normalizeShieldTimezone(launch.timezone)
   if (explicitTz) {
-    clean.TZ = explicitTz
-  } else if (launch.provider === 'claude') {
+    if (scrub || launch.provider !== 'claude' || applyClaudePrivacyGuard) {
+      clean.TZ = explicitTz
+    }
+  } else if (applyClaudePrivacyGuard) {
     const inheritedTz = normalizeShieldTimezone(env.TZ)
     clean.TZ =
       inheritedTz && !isChinaRegionTimezone(inheritedTz)

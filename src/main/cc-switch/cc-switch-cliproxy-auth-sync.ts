@@ -143,11 +143,15 @@ export function buildCliProxyGatewayConfigYaml(options: {
 }
 
 export function withLoopbackNoProxy(env: Record<string, string>): Record<string, string> {
-  const existing = env.NO_PROXY ?? env.no_proxy ?? ''
-  const parts = existing
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter(Boolean)
+  const parts: string[] = []
+  for (const raw of [env.NO_PROXY, env.no_proxy]) {
+    for (const entry of (raw ?? '').split(/[;,\n]/)) {
+      const trimmed = entry.trim()
+      if (trimmed && !parts.includes(trimmed)) {
+        parts.push(trimmed)
+      }
+    }
+  }
   for (const host of ['127.0.0.1', 'localhost']) {
     if (!parts.includes(host)) {
       parts.push(host)

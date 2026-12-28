@@ -404,3 +404,71 @@ test('ccSwitchResolvedProviderSchema accepts dsh launch metadata and prepares ep
     await dshPatch.release?.()
   }
 })
+
+test('strips forbidden customHeaders in parseDshSettings and skips bridge for official api.anthropic.com', async () => {
+  const parsed = parseDshSettings(
+    'anthropic-official',
+    'Anthropic Official',
+    JSON.stringify({
+      api: 'anthropic-messages',
+      displayName: 'Anthropic Official',
+      baseURL: 'https://api.anthropic.com/v1',
+      apiKeyEnv: 'CC_SWITCH_DSH_ANTHROPIC_OFFICIAL',
+      options: {
+        apiKey: 'fixture-official-anthropic-key',
+        headers: {
+          Authorization: 'Bearer bad',
+          'x-api-key': 'bad',
+          'X-Goog-Api-Key': 'bad',
+          'Content-Type': 'text/plain',
+          Accept: 'text/plain',
+          'X-Trace': 'keep-me'
+        }
+      },
+      models: {
+        'claude-sonnet-4': { id: 'claude-sonnet-4', name: 'Claude Sonnet 4' }
+      }
+    })
+  )
+  expect(parsed.ok).toBe(true)
+  if (parsed.ok) {
+    expect(parsed.configuration.customHeaders).toEqual({ 'X-Trace': 'keep-me' })
+    const bridgeEndpoint = vi.fn(async () => ({
+      baseURL: 'http://127.0.0.1:43123/bridge/should-not-run',
+      key: 'unused'
+    }))
+    const launched = await dshCcSwitchLaunchEnv(
+      {
+        route: {
+          app: 'dsh',
+          providerId: 'official-id',
+          model: 'anthropic-official/claude-sonnet-4'
+        },
+        endpointIdentity: identity
+      },
+      async () => ({
+        authentication: 'api',
+        app: 'dsh',
+        providerId: 'official-id',
+        name: parsed.name,
+        baseURL: parsed.configuration.baseURL,
+        model: 'anthropic-official/claude-sonnet-4',
+        protocol: parsed.configuration.protocol,
+        key: parsed.configuration.key,
+        bearer: parsed.configuration.bearer,
+        customHeaders: parsed.configuration.customHeaders,
+        identity,
+        endpointIdentity: identity,
+        reasoningLevels: [],
+        apiKeyEnv: parsed.configuration.apiKeyEnv,
+        dshSourceId: 'anthropic-official',
+        dshBuiltinEndpoint: parsed.configuration.builtinEndpoint,
+        dshProviderPatchModels: parsed.patchModels
+      }),
+      bridgeEndpoint
+    )
+    expect(bridgeEndpoint).not.toHaveBeenCalled()
+    expect(launched.usesLoopbackBridge).toBeUndefined()
+    expect(launched.env[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBe('fixture-official-anthropic-key')
+  }
+})

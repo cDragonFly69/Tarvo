@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, assert, describe, expect, it, vi } from 'vitest'
 
 const controllerSpies = vi.hoisted(() => ({
@@ -152,5 +153,14 @@ describe('StatusBarSurface bottom placement', () => {
     expect(bar?.getAttribute('data-status-bar-placement')).toBe('bottom')
     expect(bar?.hasAttribute('data-status-bar-floating')).toBe(true)
     expect(screen.getByRole('button', { name: 'Awake status' }).closest('.ml-auto')).not.toBeNull()
+  })
+
+  it('marks the clock wrapper as no-drag when placed in the top bar', () => {
+    const html = renderToStaticMarkup(
+      <StatusBarSurface floatingTerminalOpen={false} placement="top" />
+    )
+    expect(html).toMatch(
+      /style="[^"]*-webkit-app-region:no-drag[^"]*"[^>]*><button[^>]*data-status-bar-clock=/
+    )
   })
 })

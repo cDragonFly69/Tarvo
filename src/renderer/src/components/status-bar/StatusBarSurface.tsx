@@ -150,7 +150,12 @@ function StatusBarSurfaceContent({
           {!docked && hostControls}
         </div>
       </div>
-      <ClockStatusSegment className={docked ? 'ml-auto' : undefined} />
+      <div
+        className={cn('shrink-0', docked ? 'ml-auto' : undefined)}
+        style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
+      >
+        <ClockStatusSegment />
+      </div>
 
       <StatusBarVisibilityMenu controller={controller} />
     </div>

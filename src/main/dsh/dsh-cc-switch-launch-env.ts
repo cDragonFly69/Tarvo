@@ -7,6 +7,7 @@ import {
 import type { CcSwitchProtocol } from '../cc-switch/cc-switch-settings'
 import type { ResolvedCcSwitchProvider } from '../cc-switch/cc-switch-provider-types'
 import { ccSwitchProtocolEndpoint } from '../cc-switch/cc-switch-protocol-bridge'
+import { isOfficialAnthropicApiHost } from '../cc-switch/cc-switch-protocol-headers'
 import { resolveBoundCcSwitchCliRouteOffMain } from '../cc-switch/cc-switch-route-worker-client'
 
 export { TAVRO_DSH_CC_SWITCH_API_KEY_ENV }
@@ -102,7 +103,10 @@ export async function dshCcSwitchLaunchEnv(
     return { env: { [resolved.apiKeyEnv]: resolved.key }, apiKeyEnv: resolved.apiKeyEnv }
   }
   // Route non-builtin Anthropic providers through Tavro's local bridge so upstream gateways receive a compatible User-Agent and custom headers.
-  const useBridge = resolved.protocol === 'anthropic' && !resolved.dshBuiltinEndpoint
+  const useBridge =
+    resolved.protocol === 'anthropic' &&
+    !resolved.dshBuiltinEndpoint &&
+    !isOfficialAnthropicApiHost(resolved.baseURL)
   const bridged = useBridge ? await bridgeEndpoint(resolved) : undefined
   const providerPatch = bridged
     ? buildDshProviderPatch(resolved, binding.route.model, bridged.baseURL)

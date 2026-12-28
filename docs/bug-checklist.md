@@ -2379,7 +2379,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ---
 
-### BUG-121：Claude 封闭隔离环境下 Shield 清洗剥离防遥测/时区变量且 macOS 沙箱未拦截本机系统指纹探测
+### BUG-122：Claude 封闭隔离环境下 Shield 清洗剥离防遥测/时区变量且 macOS 沙箱未拦截本机系统指纹探测
 
 2026-12-28 修复。Claude 运行在受保护/代理隔离环境时，存在三处隐私与指纹防探测缺口：一是 `shield-environment-scrubber.ts` 的白名单未保留防遥测环境变量（`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`、`DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING`、`DO_NOT_TRACK`）和 `TZ`，也未锁定 `LC_CTYPE` / 清理 `__CF_USER_TEXT_ENCODING`、`LC_TIME` 等本机区域泄露变量，导致启用隔离后反而剥离防遥测与出口时区、回退暴露本机 `Asia/Shanghai` 与 `zh-Hans_JP`；二是 `shield-session-launch.ts` 仅读取 `binding.trustedTimezone` 与 `node.timezone`，未复用 `ShieldSettingsStore.healthCache` 或 `NetworkMonitorService` 已有缓存的出口时区，无显式绑定时无法自动对齐 `TZ`；三是 macOS Seatbelt 沙箱规则未限制 `system_profiler`、`ioreg`、`scutil`、`networksetup`、`ifconfig`、`arp` 等硬件/网络指纹探测命令及 `.GlobalPreferences.plist`、`/Library/Preferences/SystemConfiguration/*.plist` 等系统偏好读取。
 

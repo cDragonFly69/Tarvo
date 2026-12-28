@@ -498,3 +498,56 @@ it('rewrites DSH deepseek-harness User-Agent for Anthropic gateways like agentro
   expect(receivedHeaders['x-api-key']).toBe('real-agentrouter-key')
   expect(receivedHeaders['user-agent']).toBe(DSH_ANTHROPIC_COMPAT_USER_AGENT)
 })
+
+it('strips forbidden auth/media customHeaders, preserves custom anthropic-version, and skips DSH UA rewrite for official api.anthropic.com', () => {
+  const provider = {
+    authentication: 'api',
+    app: 'dsh',
+    providerId: 'ccs-custom',
+    name: 'custom-gateway',
+    baseURL: 'https://gateway.example.com',
+    model: 'custom/deepseek-v4',
+    protocol: 'anthropic',
+    key: 'real-gateway-key',
+    bearer: false,
+    customHeaders: {
+      Authorization: 'Bearer forged',
+      'X-API-Key': 'forged-key',
+      'X-Goog-Api-Key': 'forged-google',
+      'Content-Type': 'text/plain',
+      Accept: 'text/html',
+      'Anthropic-Version': '2024-06-01',
+      'X-Custom-Tenant': 'team-a'
+    },
+    identity: '5'.repeat(64),
+    endpointIdentity: '6'.repeat(64),
+    reasoningLevels: []
+  } satisfies ResolvedCcSwitchProvider
+
+  const headers = buildBridgeUpstreamHeaders(provider, 'anthropic', true, {
+    'user-agent': 'deepseek-harness/0.4.0'
+  })
+  expect(headers['x-api-key']).toBe('real-gateway-key')
+  expect(headers.Authorization).toBeUndefined()
+  expect(headers['X-API-Key']).toBeUndefined()
+  expect(headers['X-Goog-Api-Key']).toBeUndefined()
+  expect(headers['Content-Type']).toBeUndefined()
+  expect(headers.Accept).toBeUndefined()
+  expect(headers['Anthropic-Version']).toBe('2024-06-01')
+  expect(headers['anthropic-version']).toBeUndefined()
+  expect(headers['X-Custom-Tenant']).toBe('team-a')
+  expect(headers['user-agent']).toBe(DSH_ANTHROPIC_COMPAT_USER_AGENT)
+
+  const officialHeaders = buildBridgeUpstreamHeaders(
+    {
+      ...provider,
+      baseURL: 'https://api.anthropic.com',
+      customHeaders: undefined
+    },
+    'anthropic',
+    true,
+    { 'user-agent': 'deepseek-harness/0.4.0' }
+  )
+  expect(officialHeaders['user-agent']).toBe('deepseek-harness/0.4.0')
+  expect(officialHeaders['anthropic-version']).toBe('2023-06-01')
+})

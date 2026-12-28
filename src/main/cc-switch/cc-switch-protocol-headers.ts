@@ -35,6 +35,14 @@ const HOP_BY_HOP_HEADERS = new Set([
   'upgrade'
 ])
 
+const FORBIDDEN_CUSTOM_HEADERS = new Set([
+  'authorization',
+  'x-api-key',
+  'x-goog-api-key',
+  'content-type',
+  'accept'
+])
+
 function isResponsesPassthroughHeader(name: string): boolean {
   return RESPONSES_PASSTHROUGH_PREFIXES.some((prefix) => name.startsWith(prefix))
 }
@@ -42,6 +50,18 @@ function isResponsesPassthroughHeader(name: string): boolean {
 function isForbiddenUpstreamHeader(name: string): boolean {
   const lower = name.toLowerCase()
   return lower === 'host' || lower === 'content-length' || HOP_BY_HOP_HEADERS.has(lower)
+}
+
+function isForbiddenCustomHeader(name: string): boolean {
+  return isForbiddenUpstreamHeader(name) || FORBIDDEN_CUSTOM_HEADERS.has(name.toLowerCase())
+}
+
+export function isOfficialAnthropicApiHost(baseURL: string): boolean {
+  try {
+    return new URL(baseURL).hostname.toLowerCase() === 'api.anthropic.com'
+  } catch {
+    return false
+  }
 }
 
 export function nativeBridgeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
@@ -84,12 +104,13 @@ export function buildBridgeUpstreamHeaders(
   requestHeaders: IncomingHttpHeaders
 ): Record<string, string> {
   const customHeaders = Object.fromEntries(
-    Object.entries(provider.customHeaders ?? {}).filter(
-      ([name]) => !isForbiddenUpstreamHeader(name)
-    )
+    Object.entries(provider.customHeaders ?? {}).filter(([name]) => !isForbiddenCustomHeader(name))
   )
   const customHeaderNames = new Set(Object.keys(customHeaders).map((name) => name.toLowerCase()))
-  const dshAnthropicCompat = provider.app === 'dsh' && routeProtocol === 'anthropic'
+  const dshAnthropicCompat =
+    provider.app === 'dsh' &&
+    routeProtocol === 'anthropic' &&
+    !isOfficialAnthropicApiHost(provider.baseURL)
   const headers: Record<string, string> =
     provider.protocol === 'anthropic'
       ? {
@@ -97,7 +118,9 @@ export function buildBridgeUpstreamHeaders(
           ...(provider.bearer
             ? { Authorization: `Bearer ${provider.key}` }
             : { 'x-api-key': provider.key }),
-          'anthropic-version': '2023-06-01'
+          ...(!customHeaderNames.has('anthropic-version')
+            ? { 'anthropic-version': '2023-06-01' }
+            : {})
         }
       : provider.protocol === 'gemini'
         ? {

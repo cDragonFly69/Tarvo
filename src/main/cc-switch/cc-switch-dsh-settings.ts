@@ -77,14 +77,29 @@ function protocolOf(api: unknown): CcSwitchProtocol | undefined {
   return undefined
 }
 
+const FORBIDDEN_CUSTOM_HEADERS = new Set([
+  'authorization',
+  'x-api-key',
+  'x-goog-api-key',
+  'content-type',
+  'accept'
+])
+
 function headersOf(value: unknown, key: string): Record<string, string> | undefined {
   const raw = object(value)
   const headers: Record<string, string> = {}
   for (const [name, entry] of Object.entries(raw)) {
-    if (typeof entry !== 'string' || !entry.trim() || exposesKey(entry, key)) {
+    const trimmedName = name.trim()
+    if (
+      !trimmedName ||
+      FORBIDDEN_CUSTOM_HEADERS.has(trimmedName.toLowerCase()) ||
+      typeof entry !== 'string' ||
+      !entry.trim() ||
+      exposesKey(entry, key)
+    ) {
       continue
     }
-    headers[name.trim()] = entry.trim()
+    headers[trimmedName] = entry.trim()
   }
   return Object.keys(headers).length > 0 ? headers : undefined
 }

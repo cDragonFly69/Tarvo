@@ -86,7 +86,7 @@ function isCloudProviderFlagEnabled(value: string | undefined): boolean {
   return normalized === '1' || normalized === 'true'
 }
 
-function isOfficialClaudeLaunchEnv(env: NodeJS.ProcessEnv): boolean {
+export function isOfficialClaudeLaunchEnv(env: NodeJS.ProcessEnv): boolean {
   if (!isOfficialAnthropicBaseUrl(env.ANTHROPIC_BASE_URL)) {
     return false
   }

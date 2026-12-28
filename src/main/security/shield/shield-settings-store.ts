@@ -116,18 +116,27 @@ export class ShieldSettingsStore {
     return `${agent ?? ''}:${accountKey ?? ''}`
   }
 
+  private freshTz(snap: ShieldHealthSnapshot | undefined, now: number): string | undefined {
+    return snap && now - snap.probedAt < snap.staleAfterMs ? snap.timezone : undefined
+  }
+
   getCachedTimezone(agent?: string, accountKey?: string): string | undefined {
-    const exact = this.healthCache.get(this.healthKey(agent, accountKey))?.timezone
-    if (exact) {
-      return exact
+    const now = Date.now()
+    const direct =
+      this.freshTz(this.healthCache.get(this.healthKey(agent, accountKey)), now) ??
+      this.freshTz(this.healthCache.get(this.healthKey()), now)
+    if (direct) {
+      return direct
     }
-    const global = this.healthCache.get(this.healthKey())?.timezone
-    if (global) {
-      return global
-    }
+    const targetAgent = agent ?? ''
     let latest: ShieldHealthSnapshot | undefined
-    for (const snap of this.healthCache.values()) {
-      if (snap.timezone && (!latest || snap.probedAt > latest.probedAt)) {
+    for (const [key, snap] of this.healthCache.entries()) {
+      const keyAgent = key.slice(0, Math.max(0, key.indexOf(':')))
+      if (
+        (keyAgent === targetAgent || keyAgent === '') &&
+        this.freshTz(snap, now) &&
+        (!latest || snap.probedAt > latest.probedAt)
+      ) {
         latest = snap
       }
     }
@@ -147,8 +156,10 @@ export class ShieldSettingsStore {
 
   async getSnapshot(params?: { agent?: string; accountKey?: string }): Promise<ShieldSnapshot> {
     const settings = await this.load()
-    const key = this.healthKey(params?.agent, params?.accountKey)
-    const cached = this.healthCache.get(key) ?? this.healthCache.get(this.healthKey()) ?? null
+    const cached =
+      this.healthCache.get(this.healthKey(params?.agent, params?.accountKey)) ??
+      this.healthCache.get(this.healthKey()) ??
+      null
     const profileRoot =
       params?.agent && params?.accountKey
         ? resolveShieldAccountProfileDir(this.userDataDir, params.agent, params.accountKey)
@@ -156,10 +167,10 @@ export class ShieldSettingsStore {
     return {
       settings: redactShieldSettings(settings),
       health: cached ? { ...cached } : null,
-      ...(settings.isolationTier === 'vm-isolation'
-        ? { vmIsolationNotice: SHIELD_VM_ISOLATION_NOTICE }
-        : {}),
-      ...(profileRoot ? { profileRoot } : {})
+      ...(settings.isolationTier === 'vm-isolation' && {
+        vmIsolationNotice: SHIELD_VM_ISOLATION_NOTICE
+      }),
+      ...(profileRoot && { profileRoot })
     }
   }
 
@@ -211,13 +222,10 @@ export class ShieldSettingsStore {
   async bindAccount(bindingInput: ShieldAccountBinding): Promise<ShieldSnapshot> {
     const current = await this.load()
     const binding = shieldAccountBindingSchema.parse(bindingInput)
-    const exists = current.bindings.some(
-      (b) => b.agent === binding.agent && b.accountKey === binding.accountKey
-    )
-    const bindings = exists
-      ? current.bindings.map((b) =>
-          b.agent === binding.agent && b.accountKey === binding.accountKey ? binding : b
-        )
+    const match = (b: ShieldAccountBinding) =>
+      b.agent === binding.agent && b.accountKey === binding.accountKey
+    const bindings = current.bindings.some(match)
+      ? current.bindings.map((b) => (match(b) ? binding : b))
       : [...current.bindings, binding]
     await this.persist({ ...current, bindings })
     return this.getSnapshot({ agent: binding.agent, accountKey: binding.accountKey })
@@ -225,16 +233,11 @@ export class ShieldSettingsStore {
 
   async clearTrustedExit(target: ShieldAccountTarget): Promise<ShieldSnapshot> {
     const current = await this.load()
-    const bindings = current.bindings.map((b) => {
-      if (b.agent !== target.agent || b.accountKey !== target.accountKey) {
-        return b
-      }
-      return {
-        agent: b.agent,
-        accountKey: b.accountKey,
-        nodeId: b.nodeId
-      }
-    })
+    const bindings = current.bindings.map((b) =>
+      b.agent === target.agent && b.accountKey === target.accountKey
+        ? { agent: b.agent, accountKey: b.accountKey, nodeId: b.nodeId }
+        : b
+    )
     await this.persist({ ...current, bindings })
     this.healthCache.delete(this.healthKey(target.agent, target.accountKey))
     return this.getSnapshot(target)
@@ -246,18 +249,17 @@ export class ShieldSettingsStore {
   ): Promise<void> {
     const current = await this.load()
     const now = Date.now()
-    const bindings = current.bindings.map((b) => {
-      if (b.agent !== target.agent || b.accountKey !== target.accountKey) {
-        return b
-      }
-      return {
-        ...b,
-        trustedExitIp: exit.ip,
-        trustedCountry: exit.country,
-        ...(exit.timezone ? { trustedTimezone: exit.timezone } : {}),
-        trustedAt: now
-      }
-    })
+    const bindings = current.bindings.map((b) =>
+      b.agent === target.agent && b.accountKey === target.accountKey
+        ? {
+            ...b,
+            trustedExitIp: exit.ip,
+            trustedCountry: exit.country,
+            ...(exit.timezone ? { trustedTimezone: exit.timezone } : {}),
+            trustedAt: now
+          }
+        : b
+    )
     await this.persist({ ...current, bindings })
   }
 

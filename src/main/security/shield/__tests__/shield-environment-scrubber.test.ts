@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { TAVRO_DSH_CC_SWITCH_API_KEY_ENV } from '../../../dsh/dsh-cc-switch-launch-env'
-import { scrubShieldEnvironment, normalizeShieldTimezone } from '../shield-environment-scrubber'
+import {
+  scrubShieldEnvironment,
+  normalizeShieldTimezone,
+  resolveCachedShieldTimezone
+} from '../shield-environment-scrubber'
 
 describe('shield-environment-scrubber', () => {
   it('retains whitelisted keys, strips sensitive personal env vars, and sets clean locale', () => {
@@ -181,5 +185,59 @@ describe('shield-environment-scrubber', () => {
 
     const unsetFallback = scrubShieldEnvironment({ PATH: '/usr/bin' }, { provider: 'claude' })
     expect(unsetFallback.TZ).toBe('America/Los_Angeles')
+  })
+
+  it('skips China-region cached timezones for Claude in resolveCachedShieldTimezone', () => {
+    expect(
+      resolveCachedShieldTimezone({
+        agent: 'claude',
+        trustedTimezone: 'Asia/Shanghai',
+        nodeTimezone: 'Asia/Hong_Kong',
+        healthTimezone: 'Asia/Taipei'
+      })
+    ).toBe('America/Los_Angeles')
+
+    expect(
+      resolveCachedShieldTimezone({
+        agent: 'claude',
+        trustedTimezone: 'Asia/Shanghai',
+        healthTimezone: 'Asia/Tokyo'
+      })
+    ).toBe('Asia/Tokyo')
+
+    expect(
+      resolveCachedShieldTimezone({
+        agent: 'codex',
+        healthTimezone: 'Asia/Shanghai'
+      })
+    ).toBe('Asia/Shanghai')
+  })
+
+  it('gates Claude locale/TZ override on official launch env when scrubEnvironment is false', () => {
+    const thirdParty = scrubShieldEnvironment(
+      {
+        PATH: '/usr/bin',
+        ANTHROPIC_BASE_URL: 'https://relay.example.com/v1',
+        TZ: 'Asia/Shanghai',
+        LANG: 'zh_CN.UTF-8',
+        LC_TIME: 'zh_CN.UTF-8'
+      },
+      { provider: 'claude', scrubEnvironment: false, timezone: 'America/New_York' }
+    )
+    expect(thirdParty.TZ).toBe('Asia/Shanghai')
+    expect(thirdParty.LANG).toBe('zh_CN.UTF-8')
+    expect(thirdParty.LC_TIME).toBe('zh_CN.UTF-8')
+
+    const bedrock = scrubShieldEnvironment(
+      {
+        PATH: '/usr/bin',
+        CLAUDE_CODE_USE_BEDROCK: '1',
+        TZ: 'Asia/Shanghai',
+        LANG: 'zh_CN.UTF-8'
+      },
+      { provider: 'claude', scrubEnvironment: false }
+    )
+    expect(bedrock.TZ).toBe('Asia/Shanghai')
+    expect(bedrock.LANG).toBe('zh_CN.UTF-8')
   })
 })

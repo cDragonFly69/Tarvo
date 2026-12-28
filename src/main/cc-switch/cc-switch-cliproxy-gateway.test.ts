@@ -70,5 +70,12 @@ describe('cc-switch-cliproxy-auth-sync', () => {
     const env = withLoopbackNoProxy({ NO_PROXY: 'internal.corp' })
     expect(env.NO_PROXY).toBe('internal.corp,127.0.0.1,localhost')
     expect(env.no_proxy).toBe('internal.corp,127.0.0.1,localhost')
+
+    const merged = withLoopbackNoProxy({
+      NO_PROXY: 'a.local; b.local\nc.local',
+      no_proxy: 'b.local,d.local;127.0.0.1'
+    })
+    expect(merged.NO_PROXY).toBe('a.local,b.local,c.local,d.local,127.0.0.1,localhost')
+    expect(merged.no_proxy).toBe('a.local,b.local,c.local,d.local,127.0.0.1,localhost')
   })
 })

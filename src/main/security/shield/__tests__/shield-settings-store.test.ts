@@ -353,4 +353,43 @@ describe('shield-settings-store', () => {
       await launched.dispose()
     }
   })
+
+  it('isolates getCachedTimezone by agent and ignores expired health snapshots', async () => {
+    const { store } = makeStore()
+    await store.upsertNode({
+      id: 'node-sg',
+      name: 'SG Node',
+      protocol: 'http',
+      host: '127.0.0.1',
+      port: 8888
+    })
+    vi.spyOn(health, 'checkSystemDns').mockResolvedValue({ id: 'dns', status: 'ok', summary: 'ok' })
+    vi.spyOn(health, 'checkGlobalIpv6').mockReturnValue({ id: 'ipv6', status: 'ok', summary: 'ok' })
+    vi.spyOn(tcpProbe, 'probeTcpProxyEndpoint').mockResolvedValue({ reachable: true, latencyMs: 5 })
+    vi.spyOn(exitProbe, 'probeShieldExit').mockResolvedValue({
+      ok: true,
+      current: {
+        ip: '198.51.100.2',
+        country: 'SG',
+        asn: 'AS1',
+        org: 'SG',
+        timezone: 'Asia/Singapore'
+      },
+      dns: { id: 'dns', status: 'ok', summary: 'ok' },
+      ipv6: { id: 'ipv6', status: 'ok', summary: 'ok' }
+    })
+
+    const baseNow = 1_750_000_000_000
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseNow)
+    await store.probeHealth({ agent: 'codex', accountKey: 'acct-codex' })
+
+    // Same-agent fallback works, but another agent must not inherit codex's cached timezone.
+    expect(store.getCachedTimezone('codex', 'acct-other')).toBe('Asia/Singapore')
+    expect(store.getCachedTimezone('claude', 'acct-claude')).toBeUndefined()
+
+    // Expired snapshots are ignored.
+    nowSpy.mockReturnValue(baseNow + SHIELD_HEALTH_STALE_AFTER_MS + 1)
+    expect(store.getCachedTimezone('codex', 'acct-codex')).toBeUndefined()
+    expect(store.getCachedTimezone('codex', 'acct-other')).toBeUndefined()
+  })
 })
