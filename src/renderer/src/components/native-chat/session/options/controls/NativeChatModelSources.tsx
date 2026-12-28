@@ -11,7 +11,7 @@ import type {
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { NativeChatModelSourceList } from './NativeChatModelSourceList'
 import { NativeChatModelSourceNav } from './NativeChatModelSourceNav'
-import type { NativeChatModelBrand } from './native-chat-model-brand'
+import { clientModelBrand, type NativeChatModelBrand } from './native-chat-model-brand'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
   buildProviderSourceCategories,
@@ -271,6 +271,10 @@ export function NativeChatModelSources(props: {
             setSaving(true)
             setError(null)
             const providerBrand = provider ? detectCcsProviderBrand(provider) : undefined
+            const fallbackBrand =
+              app !== props.currentApp || !provider || isProviderAccountAuth(provider)
+                ? clientModelBrand(app)
+                : props.brand
             void props
               .onBrowse({
                 app,
@@ -280,7 +284,7 @@ export function NativeChatModelSources(props: {
                     ? 'google'
                     : providerBrand && providerBrand !== 'other'
                       ? providerBrand
-                      : props.brand
+                      : fallbackBrand
               })
               .catch((cause: unknown) =>
                 setError(cause instanceof Error ? cause.message : String(cause))

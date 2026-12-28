@@ -269,7 +269,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     startChat: async (
       client: ModelRouteClientApp,
       route: CcSwitchRoute | null,
-      model: string,
+      model?: string,
       antigravityAccountId?: string,
       effort?: string
     ): Promise<void> => {

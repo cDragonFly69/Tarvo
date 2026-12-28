@@ -124,7 +124,7 @@ function installCcSwitchApi(): void {
         officialModels: vi.fn(async () => ({
           models: [],
           error: null,
-          nextCheckAt: Date.now() + 60_000
+          nextCheckAt: Number.MAX_SAFE_INTEGER
         })),
         models: vi.fn(async () => [])
       }
@@ -138,6 +138,7 @@ function createControl(input: {
   providers: CcSwitchProvider[]
   routeProviderId: string
   currentModel: string
+  localChatId?: string
 }) {
   const selection: CcSwitchSelection = {
     route: {
@@ -153,6 +154,7 @@ function createControl(input: {
   const control = {
     app: input.app,
     currentClientApp: input.currentClientApp,
+    ...(input.localChatId ? { localChatId: input.localChatId } : {}),
     available: true,
     busy: false,
     error: null,
@@ -346,5 +348,75 @@ describe('cross-client API shared providers', () => {
     })
     expect(startChat).not.toHaveBeenCalled()
     expect(result.current.browse).toBeNull()
+  })
+
+  it('switches a local draft chat to the target CLI when picking a cross-CLI provider and model', async () => {
+    const { control, startChat } = createControl({
+      app: 'codex',
+      currentClientApp: 'codex',
+      providers: [codexBase, kernex],
+      routeProviderId: codexBase.id,
+      currentModel: KERNEX_MODEL,
+      localChatId: 'session-draft-1'
+    })
+    const routeFor = makeRouteBuilder()
+    const { result } = renderHook(() =>
+      useNativeChatModelBrowser(control as never, true, KERNEX_MODEL)
+    )
+    await waitFor(() =>
+      expect(
+        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeOfficial.id)
+      ).toBe(true)
+    )
+
+    let switched = true
+    await act(async () => {
+      switched = await result.current.selectSource(
+        { app: 'claude', providerId: claudeOfficial.id, brand: 'anthropic' },
+        routeFor
+      )
+    })
+    expect(switched).toBe(false)
+    expect(result.current.selectedClient).toBe('claude')
+
+    await act(async () => {
+      await result.current.startSelectedChat(CLAUDE_MODEL, claudeOfficial, routeFor)
+    })
+    expect(startChat).toHaveBeenCalledWith(
+      'claude',
+      { app: 'claude', providerId: claudeOfficial.id, model: CLAUDE_MODEL },
+      CLAUDE_MODEL,
+      undefined,
+      undefined
+    )
+  })
+
+  it('routes local draft brand browsing to each brand native CLI instead of staying on a shared API catalog', async () => {
+    const { control } = createControl({
+      app: 'codex',
+      currentClientApp: 'codex',
+      providers: [codexBase, kernex, geminiApi],
+      routeProviderId: codexBase.id,
+      currentModel: KERNEX_MODEL,
+      localChatId: 'session-draft-2'
+    })
+    const { result } = renderHook(() =>
+      useNativeChatModelBrowser(control as never, true, KERNEX_MODEL)
+    )
+    await waitFor(() =>
+      expect(
+        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeOfficial.id)
+      ).toBe(true)
+    )
+
+    act(() => {
+      result.current.browseBrand('google')
+    })
+    expect(result.current.selectedClient).toBe('antigravity')
+
+    act(() => {
+      result.current.browseBrand('anthropic')
+    })
+    expect(result.current.selectedClient).toBe('claude')
   })
 })

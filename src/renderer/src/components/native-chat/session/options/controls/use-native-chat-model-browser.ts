@@ -144,6 +144,7 @@ export function useNativeChatModelBrowser(
       control.app === 'claude' || control.app === 'codex' ? control.app : 'codex'
     setBrowse(
       resolveBrandBrowseTarget({
+        localChat: Boolean(control.localChatId),
         brand,
         currentClient,
         currentBrand,
@@ -162,6 +163,7 @@ export function useNativeChatModelBrowser(
     )
   }
   const sourceCatalogs = {
+    dshProviders,
     currentClient,
     controlApp: control.app,
     controlProviders: control.providers,

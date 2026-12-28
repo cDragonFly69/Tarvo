@@ -165,8 +165,8 @@ export function NativeChatSessionOptionPopover(
       options,
       catalogModels: browser.catalog.models,
       nextEffort,
-      currentEffort: effortValue,
-      defaultEffort: ccSwitch.selection?.defaultEffort
+      currentEffort: app === currentClientApp ? effortValue : undefined,
+      defaultEffort: app === currentClientApp ? ccSwitch.selection?.defaultEffort : undefined
     })
   const onOpenChange = (next: boolean): void => {
     if (next) {
@@ -228,9 +228,11 @@ export function NativeChatSessionOptionPopover(
         }}
         onBrowse={async (target) => {
           setRequestedOptionId(null)
-          const switching = browser.selectSource(target, routeFor)
+          const switched = await browser.selectSource(target, routeFor)
           setSourcesOpen(false)
-          await switching
+          if (switched && target.app !== currentClientApp && ccSwitch.localChatId) {
+            close()
+          }
         }}
       />
     ) : undefined
