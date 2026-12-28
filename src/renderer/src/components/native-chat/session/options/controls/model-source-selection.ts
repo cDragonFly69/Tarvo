@@ -126,7 +126,8 @@ export function useModelSourceSelection(
       const sourceSwitch = resolveModelSourceSwitch({
         target,
         catalogs,
-        canChange: control.selection?.canChange
+        canChange: control.selection?.canChange,
+        canSwitchDraft: Boolean(control.canSwitchDraft)
       })
       if (!sourceSwitch) {
         return
@@ -135,6 +136,9 @@ export function useModelSourceSelection(
       provider = sourceSwitch.provider
       fallbackBrowse = sourceSwitch.fallbackBrowse
     } else {
+      if (control.canSwitchDraft && target.app !== client) {
+        return
+      }
       const gateway =
         target.app === 'antigravity' &&
         client !== 'antigravity' &&

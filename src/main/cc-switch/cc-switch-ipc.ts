@@ -32,7 +32,7 @@ import { createCcSwitchModelCatalog } from './cc-switch-model-catalog'
 import { createCcSwitchOfficialPublicCatalog } from './cc-switch-official-catalog-cache'
 import { createOfficialCatalogFileStore } from './cc-switch-official-catalog-file'
 import type { TavroRuntimeService } from '../runtime/tavro-runtime'
-import { switchDraftChat, isDraftChatChoice } from './switch-draft-chat'
+import { canSwitchDraftRecord, switchDraftChat, isDraftChatChoice } from './switch-draft-chat'
 
 function assertMainFrame(event: IpcMainInvokeEvent): void {
   if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
@@ -212,10 +212,11 @@ export function registerCcSwitchHandlers(
     const session = await host.conversation(record.sessionId)
     return host.serialize(record.sessionId, async () => {
       const current = store.requireWritableRecord(record.sessionId)
-      const selection = sessionCcSwitchSelection(
-        current,
-        !(await host.launchChanges().canChange(record.sessionId))
-      )
+      const canChange = await host.launchChanges().canChange(record.sessionId)
+      const selection = {
+        ...sessionCcSwitchSelection(current, !canChange),
+        canSwitchDraft: canSwitchDraftRecord(host, current, session)
+      }
       if (current.provider !== 'codex') {
         return attachSessionEffectiveRoute(current, selection, routeDeps)
       }
@@ -234,19 +235,14 @@ export function registerCcSwitchHandlers(
         liveHome ?? (await host.deps.launchAccountHome?.(current)) ?? current.accountHome
       )
       const defaultEffort = readCodexConfiguredEffort(home)
-      const enriched = home
-        ? {
-            ...selection,
-            ...(defaultEffort ? { defaultEffort } : {}),
-            nativeAccount: await readCcSwitchNativeAccount(
-              home,
-              liveHome ? 'running' : 'next-turn',
-              accounts
-            )
-          }
-        : defaultEffort
-          ? { ...selection, defaultEffort }
-          : selection
+      const nativeAccount = home
+        ? await readCcSwitchNativeAccount(home, liveHome ? 'running' : 'next-turn', accounts)
+        : undefined
+      const enriched = {
+        ...selection,
+        ...(defaultEffort ? { defaultEffort } : {}),
+        ...(nativeAccount ? { nativeAccount } : {})
+      }
       return attachSessionEffectiveRoute(current, enriched, routeDeps)
     })
   })

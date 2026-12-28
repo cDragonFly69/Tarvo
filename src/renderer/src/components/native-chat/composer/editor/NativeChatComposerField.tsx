@@ -85,6 +85,7 @@ export function NativeChatComposerField({
   workspaceFooter,
   translationControl,
   localSessionId,
+  isBlankDraft,
   sideChat
 }: NativeChatComposerFieldProps): React.JSX.Element {
   const t = useTranslate()
@@ -355,6 +356,7 @@ export function NativeChatComposerField({
                   onSend={send}
                   translationControl={translationControl}
                   localSessionId={localSessionId}
+                  isBlankDraft={isBlankDraft}
                   steerPreview={steerPreview}
                   onSteerPreview={runSteerPreview}
                   onStop={onStop ? stop : undefined}

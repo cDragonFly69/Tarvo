@@ -94,6 +94,7 @@ export type NativeChatComposerFieldProps = {
   workspaceFooter?: React.ReactNode
   translationControl?: React.ReactNode
   localSessionId?: string
+  isBlankDraft?: boolean
   /** Send opens `/btw` and `/side` drafts as side chats here. */
   sideChat?: boolean
 }

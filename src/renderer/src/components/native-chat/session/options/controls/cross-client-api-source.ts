@@ -94,9 +94,13 @@ export function resolveModelSourceSwitch(input: {
   target: ModelSourceBrowseTarget
   catalogs: ModelSourceCatalogs
   canChange: boolean | undefined
+  canSwitchDraft?: boolean
 }): CompatibleModelSourceSwitch | undefined {
-  const { target, catalogs, canChange } = input
+  const { target, catalogs, canChange, canSwitchDraft } = input
   const { currentClient, controlProviders, nativeAntigravityProviders } = catalogs
+  if (canSwitchDraft && target.app !== currentClient) {
+    return undefined
+  }
   const gateway =
     target.app === 'antigravity' &&
     (currentClient === 'claude' || currentClient === 'codex') &&

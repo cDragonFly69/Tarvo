@@ -383,11 +383,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             numberImages={Boolean(structuredTransport)}
             attachmentEnvironmentId={structuredTransport?.runtimeEnvironmentId ?? undefined}
             {...sendButton}
-            isWorking={isWorking}
+            {...{ isWorking, isStopping, afterStop, attachDisabled }}
             awaitingQuestion={inputOwnedByCard}
-            isStopping={isStopping}
-            afterStop={afterStop}
-            attachDisabled={attachDisabled}
             {...nativeChatDictationFieldProps(dictation)}
             imeEnterGesture={imeEnterGesture}
             {...draftEvents}
@@ -403,6 +400,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onSend={send}
             translationControl={translation.translationControl}
             localSessionId={translation.localSessionId}
+            isBlankDraft={
+              structuredTransport?.runtime === 'local' &&
+              recallSource?.messages.length === 0 &&
+              !isWorking
+            }
             steerPreview={steerChord.preview}
             onSteerPreview={steerChord.runPreview}
             onStop={interrupt}
@@ -410,10 +412,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             sessionOptionsSurface={sessionOptions.surface}
             sessionOptionsSnapshot={sessionOptions.snapshot}
             sessionOptionsPickerRequest={structuredTransport?.optionPickerRequest ?? null}
-            agent={agent}
-            launchPrompt={launchPrompt}
-            subsessionSteer={subsessionSteer}
-            workspaceFooter={workspaceFooter}
+            {...{ agent, launchPrompt, subsessionSteer, workspaceFooter }}
             {...fieldOverrides}
           />
         </NativeChatComposerRoomProvider>

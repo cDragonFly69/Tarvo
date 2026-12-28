@@ -24,6 +24,7 @@ export type NativeChatSessionOptionPickersProps = {
   snapshot: SessionOptionDescriptor[]
   isWorking: boolean
   localSessionId?: string
+  isBlankDraft?: boolean
   agent?: string
   hideWhenEmpty?: boolean
   pickerRequest?: NativeChatOptionPickerRequest | null
@@ -87,6 +88,7 @@ function NativeChatSessionOptionPickersInner({
   snapshot,
   isWorking,
   localSessionId,
+  isBlankDraft,
   agent,
   hideWhenEmpty,
   pickerRequest,
@@ -94,7 +96,7 @@ function NativeChatSessionOptionPickersInner({
 }: NativeChatSessionOptionPickersProps): React.JSX.Element | null {
   const t = useTranslate()
   useUiLanguageRevision()
-  const ccSwitch = useNativeChatCcSwitch(localSessionId, agent)
+  const ccSwitch = useNativeChatCcSwitch(localSessionId, agent, isBlankDraft)
   const [pending, setPending] = useState<ReadonlyMap<string, PendingPick>>(() => new Map())
   // Consume requests even without a usable picker so composer remounts cannot reopen them.
   useEffect(() => pickerRequest?.consume(), [pickerRequest])

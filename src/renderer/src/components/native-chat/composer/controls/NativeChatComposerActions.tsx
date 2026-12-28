@@ -68,6 +68,7 @@ export type NativeChatComposerActionsProps = {
   agent?: string
   translationControl?: React.ReactNode
   localSessionId?: string
+  isBlankDraft?: boolean
   /** A launch prompt: Attach and dictation are its only controls; launching is the panel's. */
   launchPrompt?: boolean
 }
@@ -93,6 +94,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   onSend,
   translationControl,
   localSessionId,
+  isBlankDraft,
   steerPreview = null,
   onSteerPreview,
   onStop,
@@ -229,6 +231,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const modelPicker = (
     <NativeChatSessionOptionPickers
       localSessionId={localSessionId}
+      isBlankDraft={isBlankDraft}
       agent={agent}
       hideWhenEmpty={launchPrompt}
       surface={sessionOptionsSurface}

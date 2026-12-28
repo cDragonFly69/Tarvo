@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
 import {
   agentSessionExecutionLocationsEqual,
-  isAgentSessionId
+  isAgentSessionId,
+  type AgentSessionRecord
 } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { structuredAgentSessionCreateParams } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
@@ -44,6 +45,33 @@ export function isDraftChatChoice(value: unknown): value is DraftChatChoice {
   )
 }
 
+export function canSwitchDraftRecord(
+  host: StructuredAgentSessionHost,
+  record: AgentSessionRecord,
+  session: {
+    params: { provider: string; adopt?: unknown; fork?: unknown }
+    prewarmedDraft?: boolean
+  }
+): boolean {
+  const { store } = host.deps
+  if (
+    host.deps.isBotHome?.(record.location.workspaceId) ||
+    isBotGroupMemberSession(record.sessionId)
+  ) {
+    return false
+  }
+  if (!isNativeLocalLocation(record.location)) {
+    return false
+  }
+  return (
+    session.params.provider === record.provider &&
+    hasDraftIdentity(record, session.prewarmedDraft === true) &&
+    !session.params.adopt &&
+    !session.params.fork &&
+    store.admittedSendCount(record.sessionId) === 0
+  )
+}
+
 /** Bot-owned chats and confirmed history take the new-tab path. */
 export async function switchDraftChat(
   host: StructuredAgentSessionHost,
@@ -65,12 +93,7 @@ export async function switchDraftChat(
     if (record.provider !== before.provider || session.params.provider !== record.provider) {
       throw new Error('The chat tool changed during the switch.')
     }
-    return (
-      hasDraftIdentity(record, session.prewarmedDraft === true) &&
-      !session.params.adopt &&
-      !session.params.fork &&
-      store.admittedSendCount(sessionId) === 0
-    )
+    return canSwitchDraftRecord(host, record, session)
   }
   if (!isDraft()) {
     return false

@@ -16,7 +16,7 @@ import {
 import { grokCliInstalledNow } from './grok-switcher-catalog'
 
 export function resolveBrandBrowseTarget(input: {
-  localChat?: boolean
+  canSwitchDraft?: boolean
   brand: NativeChatModelBrand
   currentClient?: ModelRouteClientApp
   currentBrand: NativeChatModelBrand
@@ -48,8 +48,8 @@ export function resolveBrandBrowseTarget(input: {
     antigravityModels
   } = input
   const dshProviders = input.dshProviders ?? []
-  // A shared API catalog can advertise several brands without owning their CLIs.
-  if (input.localChat) {
+  // Blank drafts route brand icons to each brand's native CLI instead of staying on a shared API catalog.
+  if (input.canSwitchDraft) {
     if (brand === 'xai' && grokCliInstalledNow()) {
       return { app: 'grok', brand }
     }

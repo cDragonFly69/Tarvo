@@ -71,6 +71,8 @@ export type CcSwitchSelection = {
   canChange: boolean
   /** Model and reasoning level on the bound source can update while work is active. */
   canChangeOptions?: boolean
+  /** True when this local chat is still an unsent blank draft that can switch CLIs in place. */
+  canSwitchDraft?: boolean
   reason?: string
   reasonCode?: 'busy'
   /** Identity for the same account home used by this chat's model catalog; no credentials. */

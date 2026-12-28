@@ -144,7 +144,7 @@ export function useNativeChatModelBrowser(
       control.app === 'claude' || control.app === 'codex' ? control.app : 'codex'
     setBrowse(
       resolveBrandBrowseTarget({
-        localChat: Boolean(control.localChatId),
+        canSwitchDraft: Boolean(control.canSwitchDraft),
         brand,
         currentClient,
         currentBrand,

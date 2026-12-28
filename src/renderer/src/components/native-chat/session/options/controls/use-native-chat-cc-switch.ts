@@ -20,12 +20,17 @@ import {
   type CcSwitchSelection
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
-import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
-import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
-import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
-import { rememberChatSelection } from '@/lib/agent-session/launch/recent-chat-selection'
+import {
+  ccSwitchErrorMessage,
+  recordSelectedNativeChatModel,
+  startNativeChatModelRoute
+} from './native-chat-cc-switch-start-chat'
 
-export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
+export function useNativeChatCcSwitch(
+  sessionId: string | undefined,
+  agent: string | undefined,
+  isBlankDraft?: boolean
+) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
   const currentClientApp: ModelRouteClientApp | undefined =
     app ?? (sessionId && (agent === 'dsh' || agent === 'grok') ? agent : undefined)
@@ -127,7 +132,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
               setSelectionError(null)
               return
             }
-            setSelectionError(message(cause))
+            setSelectionError(ccSwitchErrorMessage(cause))
           }
         })
     }
@@ -223,25 +228,10 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         publishCcSwitchSelection(sessionId, next)
         setSelectionError(null)
         publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
-        const model = next.route?.model ?? nativeModel
-        if (app && model) {
-          rememberChatSelection({
-            agent: app,
-            model,
-            route: next.route ?? undefined,
-            effort: next.route?.effort ?? nativeEffort
-          })
-          await syncHomeBotLaunchFromSession({
-            sessionId,
-            app,
-            model,
-            providerId: next.route?.providerId,
-            effort: next.route?.effort ?? botNativeEffort(nativeEffort)
-          })
-        }
+        await recordSelectedNativeChatModel({ sessionId, app, next, nativeModel, nativeEffort })
       })
       .catch((cause: unknown) => {
-        const error = message(cause)
+        const error = ccSwitchErrorMessage(cause)
         if (current.current === sessionId) {
           setSelection(previousSelection)
           setSelectionError(error)
@@ -255,8 +245,37 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       })
   }
 
+  const localChatId = window.api?.ccSwitch?.switchDraft ? sessionId : undefined
+  const canSwitchDraft = Boolean(
+    localChatId &&
+    isBlankDraft !== false &&
+    (app ? selection?.canSwitchDraft === true : isBlankDraft === true)
+  )
+  const startChat = async (
+    client: ModelRouteClientApp,
+    route: CcSwitchRoute | null,
+    model?: string,
+    antigravityAccountId?: string,
+    effort?: string
+  ): Promise<void> => {
+    if (!sessionId || current.current !== sessionId) {
+      throw new Error('当前会话暂时不能创建新的模型会话。')
+    }
+    const hasApi = Boolean(api || window.api?.ccSwitch)
+    await startNativeChatModelRoute({
+      sessionId,
+      hasApi,
+      client,
+      route,
+      model,
+      antigravityAccountId,
+      effort
+    })
+  }
+
   return {
-    localChatId: window.api?.ccSwitch?.switchDraft ? sessionId : undefined,
+    localChatId,
+    canSwitchDraft,
     app,
     currentClientApp,
     available: Boolean(currentClientApp && window.api?.ccSwitch),
@@ -266,40 +285,15 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     busy,
     refresh,
     select,
-    startChat: async (
-      client: ModelRouteClientApp,
-      route: CcSwitchRoute | null,
-      model?: string,
-      antigravityAccountId?: string,
-      effort?: string
-    ): Promise<void> => {
-      if (!sessionId || current.current !== sessionId) {
-        throw new Error('当前会话暂时不能创建新的模型会话。')
-      }
-      await startNativeChatModelRoute({
-        sessionId,
-        hasApi: Boolean(api || window.api?.ccSwitch),
-        client,
-        route,
-        model,
-        antigravityAccountId,
-        effort
-      })
-    }
+    startChat
   }
-}
-
-function message(error: unknown): string {
-  return (error instanceof Error ? error.message : String(error)).replace(
-    /^Error invoking remote method '[^']+': Error: /,
-    ''
-  )
 }
 
 export type NativeChatCcSwitchControl = Omit<
   ReturnType<typeof useNativeChatCcSwitch>,
-  'currentClientApp' | 'localChatId'
+  'currentClientApp' | 'localChatId' | 'canSwitchDraft'
 > & {
   localChatId?: string
+  canSwitchDraft?: boolean
   currentClientApp?: ModelRouteClientApp
 }

@@ -228,11 +228,8 @@ export function NativeChatSessionOptionPopover(
         }}
         onBrowse={async (target) => {
           setRequestedOptionId(null)
-          const switched = await browser.selectSource(target, routeFor)
+          await browser.selectSource(target, routeFor)
           setSourcesOpen(false)
-          if (switched && target.app !== currentClientApp && ccSwitch.localChatId) {
-            close()
-          }
         }}
       />
     ) : undefined
