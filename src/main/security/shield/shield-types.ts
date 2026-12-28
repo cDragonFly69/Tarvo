@@ -7,6 +7,7 @@ export type ResolvedSeatbeltPaths = {
   tmpPaths: string[]
   sensitivePathGroups: string[][]
   personalPrivacyPathGroups: string[][]
+  systemFingerprintPathGroups?: string[][]
   allowedUnixSocketPaths: string[]
 }
 

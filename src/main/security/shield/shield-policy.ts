@@ -59,6 +59,28 @@ export const SENSITIVE_HOME_PATHS = [
   ].map((name) => `Library/Application Support/${name}`)
 ]
 
+export const SYSTEM_FINGERPRINT_PROBE_BINARIES = [
+  '/usr/sbin/system_profiler',
+  '/usr/sbin/ioreg',
+  '/usr/sbin/scutil',
+  '/usr/sbin/networksetup',
+  '/sbin/ifconfig',
+  '/usr/sbin/arp'
+] as const
+
+export const SYSTEM_FINGERPRINT_SYSTEM_PATHS = [
+  '/Library/Preferences/.GlobalPreferences.plist',
+  '/Library/Preferences/SystemConfiguration/preferences.plist',
+  '/Library/Preferences/SystemConfiguration/NetworkInterfaces.plist',
+  '/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist'
+] as const
+
+export const SYSTEM_FINGERPRINT_HOME_PATHS = [
+  'Library/Preferences/.GlobalPreferences.plist',
+  'Library/Preferences/.GlobalPreferences_m.plist',
+  'Library/Preferences/ByHost'
+] as const
+
 export function shieldEnvironment(env: NodeJS.ProcessEnv, launch: ShieldLaunch) {
   return scrubShieldEnvironment(env, {
     endpoint: launch.endpoint,

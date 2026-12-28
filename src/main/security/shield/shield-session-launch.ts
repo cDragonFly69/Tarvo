@@ -5,6 +5,7 @@ import type { StructuredProxyNode } from '../../../shared/network/structured-pro
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from './shield-account-isolation'
 import { shieldContext } from './shield-context'
+import { resolveCachedShieldTimezone } from './shield-environment-scrubber'
 import { getShieldSettingsStore } from './shield-settings-store'
 import { syncShieldVmCredentials } from './vm/shield-vm-credential-sync'
 import { mapHostPathToShieldContainer } from './vm/shield-vm-orchestrator'
@@ -192,6 +193,13 @@ export async function prepareShieldLaunch(
     allowedLoopbackPorts: []
   }
 
+  const launchTimezone = resolveCachedShieldTimezone({
+    agent: input.agent,
+    trustedTimezone: binding?.trustedTimezone,
+    nodeTimezone: node?.timezone,
+    healthTimezone: store.getCachedTimezone(input.agent, accountKey)
+  })
+
   if (!network) {
     if (vm) {
       throw new TavroShieldBlockedError(
@@ -209,7 +217,7 @@ export async function prepareShieldLaunch(
     const launch: ShieldLaunch = {
       policy: preparedPolicy,
       provider: toShieldProvider(input.agent),
-      timezone: binding?.trustedTimezone ?? node?.timezone,
+      timezone: launchTimezone,
       extraAllowedEnvKeys: input.extraAllowedEnvKeys,
       ...(credentialHome ? { credentialHome } : {})
     }
@@ -241,7 +249,7 @@ export async function prepareShieldLaunch(
         policy,
         provider: toShieldProvider(input.agent),
         route: vm || policy.killSwitchEnabled || policy.driftGuardEnabled ? route : undefined,
-        timezone: binding?.trustedTimezone ?? node?.timezone,
+        timezone: launchTimezone,
         extraAllowedEnvKeys: input.extraAllowedEnvKeys,
         ...(credentialHome ? { credentialHome } : {}),
         forceRefresh: input.forceRefresh
