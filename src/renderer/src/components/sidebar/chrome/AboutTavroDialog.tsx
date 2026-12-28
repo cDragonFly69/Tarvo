@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
 import {
   Dialog,
   DialogContent,
@@ -41,13 +42,24 @@ export function AboutTavroDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[380px]">
         <DialogHeader>
-          <DialogTitle>{t('sidebar.accountMenu.aboutTitle', 'About Tavro')}</DialogTitle>
-          <DialogDescription>
-            {t(
-              'sidebar.accountMenu.aboutDescription',
-              'Multi-agent workbench: local and remote workspaces, agent sessions, and account quotas.'
-            )}
-          </DialogDescription>
+          <div className="flex items-start gap-3.5">
+            <img
+              src={tavroBrandIcon}
+              alt=""
+              aria-hidden="true"
+              data-about-tavro-logo=""
+              className="size-12 shrink-0 rounded-xl object-contain shadow-xs"
+            />
+            <div className="min-w-0 space-y-1 text-left">
+              <DialogTitle>{t('sidebar.accountMenu.aboutTitle', 'About Tavro')}</DialogTitle>
+              <DialogDescription>
+                {t(
+                  'sidebar.accountMenu.aboutDescription',
+                  'Multi-agent workbench: local and remote workspaces, agent sessions, and account quotas.'
+                )}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
         <div
           data-about-tavro-version=""
