@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
+import { useStructuredAgentSessionLaunchLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
 import { subscribeCcSwitchSelection } from '@/hooks/use-cc-switch-providers'
 import { resolveSessionProviderDisplay } from '@/components/native-chat/session/options/controls/provider-auth-mode'
 import type { CcSwitchSelection } from '../../../../../shared/cc-switch/cc-switch-types'
@@ -74,12 +75,18 @@ export function useActiveSessionQuotaAccounts(): {
   )
   const activeAgent = useAppStore((state) => selectActiveAgentSessionTarget(state)?.agent ?? null)
 
+  const worktreeId = useAppStore((state) => state.activeWorktreeId)
+  const lifecycle = useStructuredAgentSessionLaunchLifecycle(
+    worktreeId ?? '',
+    activeSessionId ?? ''
+  )
+  const ready = lifecycle === null || lifecycle === 'published'
   const [accounts, setAccounts] = useState<ActiveSessionQuotaAccounts>({})
   const revision = useRef(0)
 
   useEffect(() => {
     const api = window.api?.ccSwitch
-    if (!activeSessionId || typeof api?.selection !== 'function') {
+    if (!ready || !activeSessionId || typeof api?.selection !== 'function') {
       setAccounts({})
       return
     }
@@ -124,7 +131,7 @@ export function useActiveSessionQuotaAccounts(): {
       unsubscribeAccountSync()
       window.removeEventListener('focus', sync)
     }
-  }, [activeSessionId])
+  }, [activeSessionId, activeAgent, ready])
 
   return { activeSessionId, activeAgent, accounts }
 }

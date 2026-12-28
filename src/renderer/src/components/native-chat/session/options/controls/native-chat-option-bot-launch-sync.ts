@@ -9,6 +9,8 @@ import {
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
 import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
+import { rememberChatSelection } from '@/lib/agent-session/launch/recent-chat-selection'
+import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 
 export function isNativeChatEffortDescriptor(descriptor: SessionOptionDescriptor): boolean {
   return descriptor.id === 'effort' || descriptor.category === 'thought_level'
@@ -78,6 +80,19 @@ export async function syncNativeChatBotLaunch(
   args: Parameters<typeof nativeChatBotLaunchSync>[0]
 ): Promise<void> {
   const input = nativeChatBotLaunchSync(args)
+  if (args.sessionId && args.agent && isTuiAgent(args.agent) && !args.route) {
+    const model =
+      args.change.kind === 'model' ? args.change.value : descriptorSelectValue(args.model)
+    const effort =
+      args.change.kind === 'effort'
+        ? args.change.value
+        : descriptorSelectValue(args.options.find(isNativeChatEffortDescriptor))
+    rememberChatSelection({
+      agent: args.agent,
+      model,
+      effort: typeof effort === 'string' ? effort : undefined
+    })
+  }
   if (input) {
     await syncHomeBotLaunchFromSession(input)
   }

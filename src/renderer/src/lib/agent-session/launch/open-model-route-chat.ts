@@ -1,8 +1,7 @@
 import {
-  isCcSwitchApp,
+  isCcSwitchEffort,
   isCcSwitchModelId,
   isCcSwitchRoute,
-  type CcSwitchApp,
   type CcSwitchRoute
 } from '../../../../../shared/cc-switch/cc-switch-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
@@ -16,6 +15,9 @@ import {
 } from '../tab-identity/structured-chat-tab-index'
 import { launchAgentInNewTabWithOutcome } from './new-tab/launch-agent-in-new-tab'
 import { settleAgentTabLaunch } from './new-tab/launch-agent-in-new-tab-host-agents'
+import { rememberChatSelection } from './recent-chat-selection'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { captureNativeChatComposerFocusIntent } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
 
 function modelRouteChatSource(sourceSessionId: string) {
   const state = useAppStore.getState()
@@ -41,19 +43,16 @@ function modelRouteChatSource(sourceSessionId: string) {
   return { worktreeId: tab.worktreeId, groupId: tab.groupId, tabId: tab.id }
 }
 
-/** A separate empty conversation owns the chosen route; the source keeps its history and draft. */
+/** The host alone decides whether the source can be retargeted without losing history. */
 export async function openModelRouteChat(
   sourceSessionId: string,
-  app: CcSwitchApp | 'dsh' | 'grok',
+  app: TuiAgent,
   route: CcSwitchRoute | null,
-  model: string,
+  model?: string,
   effort?: string
 ): Promise<void> {
-  const isDirectOnlyClient = app === 'grok'
   if (
-    (!isDirectOnlyClient && !isCcSwitchApp(app)) ||
-    !isCcSwitchModelId(model) ||
-    (isDirectOnlyClient && route !== null) ||
+    (model !== undefined && !isCcSwitchModelId(model)) ||
     (route !== null && (!isCcSwitchRoute(route) || route.app !== app || route.model !== model))
   ) {
     throw new Error('The selected model route does not match the new chat.')
@@ -71,7 +70,24 @@ export async function openModelRouteChat(
       current.groupId === source.groupId
     )
   }
-  const launchEffort = route ? route.effort : effort
+  const launchEffort = route ? route.effort : isCcSwitchEffort(effort) ? effort : undefined
+  const selection = { agent: app, model, effort: launchEffort, route: route ?? undefined }
+  const api = window.api.ccSwitch
+  if (!api) {
+    throw new Error('This chat cannot change its model source.')
+  }
+  const focus = captureNativeChatComposerFocusIntent()
+  const switched = await api
+    .switchDraft({ ...selection, sessionId: sourceSessionId, route })
+    .catch((error: unknown) => {
+      focus.cancel()
+      throw error
+    })
+  if (switched) {
+    rememberChatSelection(selection)
+    focus.request(source.tabId)
+    return
+  }
   const result = launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     requestedSurface: 'chat',
@@ -80,10 +96,13 @@ export async function openModelRouteChat(
     worktreeId: source.worktreeId,
     groupId: source.groupId,
     agent: app,
-    sessionOptions: {
-      model,
-      ...(launchEffort ? { effort: launchEffort } : {})
-    },
+    focusIntent: focus,
+    sessionOptions: model
+      ? {
+          model,
+          ...(launchEffort ? { effort: launchEffort } : {})
+        }
+      : undefined,
     ...(route ? { ccSwitchRoute: { ...route } } : {}),
     beforeSurfaceOpen: sourceUnchanged,
     beforeCreate: sourceUnchanged,
@@ -96,4 +115,5 @@ export async function openModelRouteChat(
     }
     throw new Error('The new model chat could not be confirmed. Check its tab before trying again.')
   }
+  rememberChatSelection(selection)
 }

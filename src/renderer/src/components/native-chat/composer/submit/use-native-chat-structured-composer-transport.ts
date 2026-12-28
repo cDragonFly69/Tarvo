@@ -1,3 +1,5 @@
+import { useSubmittedChatSelection } from '@/lib/agent-session/launch/recent-chat-selection'
+import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { openNativeChatAccountUsageModal } from '@/components/native-chat/usage/native-chat-account-usage-modal'
 import { useNativeChatMcpTray } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
@@ -110,6 +112,11 @@ export function useNativeChatStructuredComposerTransport(args: {
   const { props, controller, forks, sendThroughLaunch, starting, worktreeId, optionPickerRequest } =
     args
   const { setOptionPickerRequest, onError } = args
+  const rememberSubmitted = useSubmittedChatSelection(
+    props.sessionId,
+    props.agent,
+    executionHostIdForStructuredTarget(props.target)
+  )
   const { revealLatest: onSubmitted, captureRevealLatest: captureAdmittedReveal } = args.reveal
   const { transportEnabled } = args
   const sendBlockedReason = args.sendBlockedReason ?? null
@@ -188,7 +195,7 @@ export function useNativeChatStructuredComposerTransport(args: {
           onError(nativeChatSessionAttachmentNotReadyNotice(props.agent, true))
           return false
         }
-        return sendThroughLaunch(text, requiresSession, () =>
+        const result = sendThroughLaunch(text, requiresSession, () =>
           controller.send(
             text,
             attachments.map(({ path, connectionId }) => ({
@@ -199,6 +206,11 @@ export function useNativeChatStructuredComposerTransport(args: {
             ...request
           )
         )
+        if (result) {
+          const control = controller.sendOptions()
+          rememberSubmitted(control.selection ?? control.options)
+        }
+        return result
       },
       dispatchCommand: (text: string, onSent?: () => void) =>
         dispatchStructuredAgentSessionComposerCommand(
@@ -289,6 +301,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     props.sessionId,
     props.target,
     sendBlockedReason,
+    rememberSubmitted,
     sendThroughLaunch,
     setOptionPickerRequest,
     showsPromptSuggestions,

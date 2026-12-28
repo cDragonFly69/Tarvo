@@ -23,6 +23,7 @@ import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import { syncHomeBotLaunchFromSession } from '@/components/bots/bot-home-model-sync'
 import { startNativeChatModelRoute } from './native-chat-cc-switch-start-chat'
 import { botNativeEffort } from '../../../../../../../shared/bots/bot-launch'
+import { rememberChatSelection } from '@/lib/agent-session/launch/recent-chat-selection'
 
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
@@ -224,6 +225,12 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
         const model = next.route?.model ?? nativeModel
         if (app && model) {
+          rememberChatSelection({
+            agent: app,
+            model,
+            route: next.route ?? undefined,
+            effort: next.route?.effort ?? nativeEffort
+          })
           await syncHomeBotLaunchFromSession({
             sessionId,
             app,
@@ -249,16 +256,10 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
   }
 
   return {
+    localChatId: window.api?.ccSwitch?.switchDraft ? sessionId : undefined,
     app,
     currentClientApp,
-    available: Boolean(
-      api ||
-      (sessionId &&
-        (currentClientApp === 'antigravity' ||
-          currentClientApp === 'dsh' ||
-          currentClientApp === 'grok') &&
-        window.api?.ccSwitch)
-    ),
+    available: Boolean(currentClientApp && window.api?.ccSwitch),
     providers: api ? catalog.providers : [],
     selection,
     error: selectionError ?? catalog.error,
@@ -297,7 +298,8 @@ function message(error: unknown): string {
 
 export type NativeChatCcSwitchControl = Omit<
   ReturnType<typeof useNativeChatCcSwitch>,
-  'currentClientApp'
+  'currentClientApp' | 'localChatId'
 > & {
+  localChatId?: string
   currentClientApp?: ModelRouteClientApp
 }

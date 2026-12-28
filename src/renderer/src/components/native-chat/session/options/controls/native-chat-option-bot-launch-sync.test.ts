@@ -119,6 +119,13 @@ describe('native Home Chat picks sync back to the bot launch', () => {
       nativeChatBotLaunchSync({
         ...base,
         agent: 'dsh',
+        change: { kind: 'model', value: 'deepseek-v4-pro' }
+      })
+    ).toEqual({ sessionId: 'bot-session', app: 'dsh', model: 'deepseek-v4-pro', effort: 'high' })
+    expect(
+      nativeChatBotLaunchSync({
+        ...base,
+        agent: 'opencode',
         change: { kind: 'model', value: 'gpt-6.2-astra' }
       })
     ).toBeUndefined()

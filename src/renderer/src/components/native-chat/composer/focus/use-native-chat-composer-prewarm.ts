@@ -2,13 +2,13 @@
 // focused, or typed into. Strictly throttled per session so tab switching never spams IPC;
 // forwards current send options so the prewarmed child matches the next send's launch signature.
 
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 
 const PREWARM_CLIENT_THROTTLE_MS = 15_000
 
-const lastPrewarmRequestedAt = new Map<string, number>()
+const lastPrewarmRequestedAt = new Map<string, { agent?: string; at: number }>()
 
 export function resetComposerPrewarmThrottleForTests(): void {
   lastPrewarmRequestedAt.clear()
@@ -49,6 +49,7 @@ export function useNativeChatComposerPrewarm(
   structuredTransport:
     | {
         sessionId?: string
+        agent?: string
         runtimeEnvironmentId?: string | null
         sessionPending?: boolean
         isVisible?: boolean
@@ -63,7 +64,10 @@ export function useNativeChatComposerPrewarm(
   const sessionPending = structuredTransport?.sessionPending === true
   const isVisible = structuredTransport?.isVisible !== false
   const readOptionsRef = useRef(structuredTransport?.readPrewarmOptions)
-  readOptionsRef.current = structuredTransport?.readPrewarmOptions
+  const agent = structuredTransport?.agent
+  useLayoutEffect(() => {
+    readOptionsRef.current = structuredTransport?.readPrewarmOptions
+  }, [structuredTransport?.readPrewarmOptions])
 
   const triggerPrewarm = useCallback(() => {
     if (
@@ -77,10 +81,11 @@ export function useNativeChatComposerPrewarm(
     }
     const now = Date.now()
     const previous = lastPrewarmRequestedAt.get(sessionId)
-    if (previous !== undefined && now - previous < PREWARM_CLIENT_THROTTLE_MS) {
+    if (previous && previous.agent === agent && now - previous.at < PREWARM_CLIENT_THROTTLE_MS) {
       return
     }
-    lastPrewarmRequestedAt.set(sessionId, now)
+    const request = { agent, at: now }
+    lastPrewarmRequestedAt.set(sessionId, request)
     const target: RuntimeClientTarget = runtimeEnvironmentId
       ? { kind: 'environment', environmentId: runtimeEnvironmentId }
       : { kind: 'local' }
@@ -105,13 +110,13 @@ export function useNativeChatComposerPrewarm(
         if (
           outcome?.status === 'skipped' &&
           outcome.reason === 'busy' &&
-          lastPrewarmRequestedAt.get(sessionId) === now
+          lastPrewarmRequestedAt.get(sessionId) === request
         ) {
           lastPrewarmRequestedAt.delete(sessionId)
         }
       })
       .catch(() => undefined)
-  }, [enabled, isVisible, runtimeEnvironmentId, sessionId, sessionPending])
+  }, [agent, enabled, isVisible, runtimeEnvironmentId, sessionId, sessionPending])
 
   useEffect(() => {
     triggerPrewarm()

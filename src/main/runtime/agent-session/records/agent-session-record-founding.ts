@@ -6,6 +6,59 @@ import {
 } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { normalizeAgentSessionConversationName } from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
 
+export function hasDraftIdentity(record: AgentSessionRecord, prewarmedDraft: boolean): boolean {
+  return (
+    !record.lastTurn &&
+    !record.forkedFrom &&
+    !record.providerContextBoundary &&
+    !record.rewind &&
+    !record.conversationCommand &&
+    (record.providerHandleChain.length === 0 || prewarmedDraft)
+  )
+}
+
+export type DraftLaunchChange = {
+  kind: 'switch-draft'
+  launch: Pick<
+    AgentSessionRecordIdentity,
+    'provider' | 'accountHome' | 'options' | 'modelPicked' | 'ccSwitch' | 'launchArgs'
+  >
+  prewarmedDraft: boolean
+  now: number
+}
+
+export function replaceDraftLaunch(
+  record: AgentSessionRecord,
+  command: DraftLaunchChange
+): AgentSessionRecord {
+  if (!hasDraftIdentity(record, command.prewarmedDraft)) {
+    throw new Error('This chat already has history.')
+  }
+  if (
+    record.lease.claimStatus !== 'released' ||
+    record.lease.ownerProcess ||
+    record.lease.unreconciled
+  ) {
+    throw new Error('The previous chat tool is still running.')
+  }
+  return {
+    ...agentSessionRecordIdentityFields(
+      {
+        ...command.launch,
+        sessionId: record.sessionId,
+        location: record.location,
+        conversationName: record.conversationName,
+        launchDirectory: record.launchDirectory
+      },
+      command.now
+    ),
+    createdAt: record.createdAt,
+    conversationNameSource: record.conversationNameSource,
+    providerHandleChain: [],
+    lease: { ...record.lease, provenHandleLinkId: null }
+  }
+}
+
 export type AgentSessionRecordIdentity = Pick<
   AgentSessionRecord,
   | 'sessionId'

@@ -229,7 +229,31 @@ import { useCodeMode } from '@/components/code-mode/code-project-session'
 
 function stubApi(): unknown {
   const make = (path: string): unknown => {
+    if (path === 'api.runtime.call') {
+      return async ({ method }: { method: string }) => {
+        switch (method) {
+          case 'bots.chatTree':
+            return { ok: true, result: { chats: [], workspaceChats: {} } }
+          case 'bots.activity':
+            return {
+              ok: true,
+              result: {
+                activity: { workers: [], inProgress: [], completed: [], automations: [], waits: [] }
+              }
+            }
+          case 'bots.items.owner.list':
+            return { ok: true, result: { items: [], counts: {}, seenEventId: '' } }
+          case 'pairedServerAsks.list':
+            return { ok: true, result: { cards: [] } }
+          default:
+            throw new Error(`Unexpected smoke test RPC ${method}`)
+        }
+      }
+    }
     const resolved = (): unknown => {
+      if (path === 'api.ccSwitch.officialModels') {
+        return Promise.resolve({ models: [], error: null, nextCheckAt: 0 })
+      }
       const name = path.split('.').pop() ?? ''
       return name.startsWith('on') || name.startsWith('subscribe')
         ? () => {}
@@ -395,7 +419,7 @@ describe('workbench real-render smoke', () => {
       } finally {
         captured.stop()
       }
-    }, 20_000)
+    })
   }
 })
 
@@ -454,5 +478,5 @@ describe('TCode mode real-render smoke', () => {
     } finally {
       captured.stop()
     }
-  }, 20_000)
+  })
 })

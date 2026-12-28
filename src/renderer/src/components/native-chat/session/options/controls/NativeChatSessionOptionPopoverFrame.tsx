@@ -7,6 +7,7 @@ import {
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import { nativeChatSessionOptionActionLabel } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatModelIcon } from './NativeChatModelIcon'
 import { agentModelBrand } from './native-chat-model-brand'
 import { NativeChatSessionOptionActionContent } from './NativeChatSessionOptionActionContent'
@@ -36,6 +37,7 @@ export function NativeChatSessionOptionPopoverFrame(props: {
   clearRequestedOption: () => void
   modelList: boolean
   modelPicker: ReactNode
+  toolPicker?: ReactNode
   reasoningCard: ReactNode
   pendingModel: boolean
   onAction: () => void
@@ -51,7 +53,9 @@ export function NativeChatSessionOptionPopoverFrame(props: {
             size={18}
           />
         }
-        label={props.modelLabel}
+        label={
+          !props.currentModel && props.agent ? structuredAgentLabel(props.agent) : props.modelLabel
+        }
         model={props.trigger}
         tooltipLabel={props.modelName}
         accessibleName={props.modelName}
@@ -93,6 +97,7 @@ export function NativeChatSessionOptionPopoverFrame(props: {
         }}
         onCloseAutoFocus={props.onCloseAutoFocus}
       >
+        {props.toolPicker}
         {props.modelList ? (
           props.modelPicker
         ) : (

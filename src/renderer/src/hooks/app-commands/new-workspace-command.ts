@@ -2,6 +2,7 @@ import { buildLinearWorkspaceSource } from '../../../../shared/new-workspace/wor
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import { getLinearIssueWorkspaceName } from '../../../../shared/workspace/naming/workspace-name'
 import type { AppState } from '../../store/types'
+import { launchActiveProjectChat } from '@/lib/workspace/creation/project-direct-session-launch'
 
 type NewWorkspaceShortcutModalData = {
   telemetrySource: 'shortcut'
@@ -32,5 +33,9 @@ export function openNewWorkspaceFromShortcut(
   if (state.activeModal === 'new-workspace-composer') {
     return
   }
-  state.openModal('new-workspace-composer', buildNewWorkspaceShortcutModalData(state))
+  const data = buildNewWorkspaceShortcutModalData(state)
+  if (!data.linkedWorkItem && launchActiveProjectChat()) {
+    return
+  }
+  state.openModal('new-workspace-composer', data)
 }

@@ -7,7 +7,7 @@ import { StructuredConversationCommandController as CommandController } from '..
 import { createStartupRecovery } from '../recovery/structured-agent-session-restart-reconcile'
 import { StructuredAgentSessionTaskQueue } from './structured-agent-session-task-queue'
 import { StructuredAgentSessionHostRuntimeState } from './structured-agent-session-host-runtime-state'
-import { structuredAgentSessionEntryDelegates } from '../acquisition/structured-agent-session-entry-delegates'
+import { structuredAgentSessionEntryDelegates as createEntry } from '../acquisition/structured-agent-session-entry-delegates'
 import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/structured-agent-session-agent-start'
 import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
@@ -221,13 +221,11 @@ export class StructuredAgentSessionHost {
   serialize = this.tasks.serialize.bind(this.tasks)
   withForkSourceAdmission = this.serialize
 
-  private readonly entry = structuredAgentSessionEntryDelegates(
-    () => this.attachContext(),
-    () => this.lifetime.isDisposed()
-  )
+  private readonly entry = createEntry(this.attachContext, () => this.lifetime)
   attach = this.entry.attach
   create = this.entry.create
   prewarm = this.entry.prewarm
+  cancelDraftPrewarm = this.entry.cancelDraftPrewarm
 
   /** Test-only barrier for streamed event writes. */
   flushStreamedEvents = (id: string) => this.runtimeState.flushEventSink(id)

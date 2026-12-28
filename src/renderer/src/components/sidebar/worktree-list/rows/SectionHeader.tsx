@@ -386,6 +386,7 @@ export function renderWorktreeSectionHeaderRow(
 
             {row.repo && ctx.groupBy === 'repo' ? (
               <RepoHeaderProjectActionsMenu
+                pinHost={isSingleHostProjectHeader(row)}
                 repo={row.repo}
                 hostRepos={row.hostRepos}
                 label={label}

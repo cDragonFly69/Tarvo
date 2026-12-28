@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 export type CcSwitchApp = 'claude' | 'codex' | 'antigravity' | 'dsh'
 import { antigravityGatewayAccountId, subscriptionAccountId } from './cc-switch-subscriptions'
 
@@ -88,7 +89,16 @@ export type CcSwitchNativeAccount = {
   source: 'running' | 'next-turn'
 }
 
+export type DraftChatChoice = {
+  sessionId: string
+  agent: TuiAgent
+  route: CcSwitchRoute | null
+  model?: string
+  effort?: string
+}
+
 export type CcSwitchApi = {
+  switchDraft(input: DraftChatChoice): Promise<boolean>
   list(app: CcSwitchApp): Promise<CcSwitchProvider[]>
   models(input: CcSwitchModelCatalogRequest): Promise<CcSwitchModel[]>
   officialModels(input: CcSwitchOfficialModelCatalogRequest): Promise<CcSwitchOfficialCatalog>

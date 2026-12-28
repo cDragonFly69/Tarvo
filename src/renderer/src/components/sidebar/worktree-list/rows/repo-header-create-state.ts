@@ -21,25 +21,8 @@ export function getRepoHeaderCreateState(
   },
   t: Translate = translate
 ): RepoHeaderCreateState {
-  if (!isGitRepoKind(input.repo)) {
-    return {
-      disabled: false,
-      tooltip: t(
-        'auto.components.sidebar.repo.header.create.state.62e71f2d5d',
-        'Create workspace for {{value0}}',
-        { value0: input.label }
-      ),
-      ariaLabel: t(
-        'auto.components.sidebar.repo.header.create.state.62e71f2d5d',
-        'Create workspace for {{value0}}',
-        { value0: input.label }
-      ),
-      requiresSshReconnect: false
-    }
-  }
-
   const sshGate = getSelectedRepoSshGate(input.sshGate)
-  if (sshGate.selectedRepoRequiresConnection) {
+  if (isGitRepoKind(input.repo) && sshGate.selectedRepoRequiresConnection) {
     return {
       disabled: true,
       tooltip: t(
@@ -57,16 +40,15 @@ export function getRepoHeaderCreateState(
 
   return {
     disabled: false,
-    tooltip: t(
-      'auto.components.sidebar.repo.header.create.state.992cfbc44b',
-      'Create new worktree for {{value0}}',
-      { value0: input.label }
-    ),
-    ariaLabel: t(
-      'auto.components.sidebar.repo.header.create.state.992cfbc44b',
-      'Create new worktree for {{value0}}',
-      { value0: input.label }
-    ),
+    tooltip: isGitRepoKind(input.repo)
+      ? t(
+          'sidebar.quickActions.newSessionHint',
+          'New chat (right-click to choose a tool or create an isolated worktree)'
+        )
+      : t('sidebar.quickActions.folderSessionHint', 'New chat (right-click to choose a tool)'),
+    ariaLabel: t('sidebar.quickActions.newProjectChat', 'New chat in {{project}}', {
+      project: input.label
+    }),
     requiresSshReconnect: false
   }
 }

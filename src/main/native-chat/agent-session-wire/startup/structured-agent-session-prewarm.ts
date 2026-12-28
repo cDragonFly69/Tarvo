@@ -31,6 +31,7 @@ export type StructuredAgentSessionPrewarmerDeps = {
 }
 
 export type StructuredAgentSessionPrewarmer = {
+  cancelDraft: (sessionId: string) => Promise<void>
   prewarm: (
     sessionId: string,
     options?: Readonly<Record<string, string>>
@@ -77,6 +78,15 @@ export function createStructuredAgentSessionPrewarmer(
 
   return {
     inFlightCount: () => inFlight.size,
+    cancelDraft: async (id) => {
+      failedAt.delete(id)
+      const { startFlights } = deps.attachContext().runtimeState
+      const flight = startFlights.get(id)
+      if (flight && inFlight.has(id)) {
+        flight.abort()
+        await flight.outcome
+      }
+    },
     prewarm: async (
       sessionId: string,
       options?: Readonly<Record<string, string>>
@@ -130,7 +140,11 @@ export function createStructuredAgentSessionPrewarmer(
             return { status: 'skipped', reason: 'capacity' } as const
           }
           const latestRecord = context.deps.store.getRecord(sessionId)
-          if (!latestRecord || latestRecord.sleptAt != null) {
+          if (
+            !latestRecord ||
+            latestRecord.sleptAt != null ||
+            latestRecord.provider !== record.provider
+          ) {
             return { status: 'skipped', reason: 'ineligible' } as const
           }
           let startupOptions: Readonly<Record<string, string>> | undefined
@@ -158,6 +172,9 @@ export function createStructuredAgentSessionPrewarmer(
             'trusted-local:prewarm',
             startupOptions
           )
+          if (current && latestRecord.providerHandleChain?.length === 0) {
+            current.prewarmedDraft = true
+          }
           startedOutcome = claim.outcome
           return { status: 'started' } as const
         })

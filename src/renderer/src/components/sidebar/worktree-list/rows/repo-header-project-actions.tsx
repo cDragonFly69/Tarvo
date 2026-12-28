@@ -15,16 +15,22 @@ import {
   SquarePen,
   Trash2
 } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { useAgentsOfferedForLaunch } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
-import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+  ContextMenuItem,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent
+} from '@/components/ui/context-menu'
 import {
   launchProjectDirectAgentSession,
-  resolveProjectQuickSessionAgents
+  projectSessionChoices
 } from '@/lib/workspace/creation/project-direct-session-launch'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -32,7 +38,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -98,10 +103,63 @@ export type RepoHeaderProjectActions = {
   onCreateForRepo: (repo: Repo, options: { pinHost: boolean }) => void
 }
 
+type ProjectCreateProps = {
+  repo: Repo
+  label: string
+  pinHost?: boolean
+  onCreateForRepo: RepoHeaderProjectActions['onCreateForRepo']
+}
+
+export function ProjectAdvancedSessionItems({
+  repo,
+  pinHost = false,
+  onCreateForRepo,
+  context = false
+}: Omit<ProjectCreateProps, 'label'> & { context?: boolean }) {
+  const t = useTranslate()
+  const Item = context ? ContextMenuItem : DropdownMenuItem
+  const Sub = context ? ContextMenuSub : DropdownMenuSub
+  const Trigger = context ? ContextMenuSubTrigger : DropdownMenuSubTrigger
+  const Content = context ? ContextMenuSubContent : DropdownMenuSubContent
+  const { agents } = projectSessionChoices(repo)
+  return (
+    <>
+      <Sub>
+        <Trigger data-repo-create-tools="">
+          <SquarePen />
+          {t('sidebar.quickActions.chooseTool', 'Start with a specific tool')}
+        </Trigger>
+        <Content className="w-52">
+          {agents.map((agent) => (
+            <Item
+              key={agent}
+              data-repo-create-agent={agent}
+              onSelect={() => launchProjectDirectAgentSession({ repo, agent, pinHost })}
+            >
+              <AgentTypeIcon agentType={agent} size={14} />
+              {formatAgentTypeLabel(agent)}
+            </Item>
+          ))}
+        </Content>
+      </Sub>
+      {isGitRepoKind(repo) ? (
+        <Item
+          data-repo-create-mode="new-independent-task"
+          onSelect={() => onCreateForRepo(repo, { pinHost })}
+        >
+          <GitBranchPlus />
+          {t('sidebar.quickActions.newIsolatedWorktree', 'New isolated worktree...')}
+        </Item>
+      ) : null}
+    </>
+  )
+}
+
 // Memoized: the sidebar re-renders every header row when the active workspace changes.
 export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjectActionsMenu({
   repo,
   hostRepos,
+  pinHost,
   label,
   projectGroups,
   actions
@@ -109,6 +167,7 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   repo: Repo
   /** A header spanning hosts: every copy it shows, which Hide hides together. */
   hostRepos?: ReadonlyMap<string, Repo>
+  pinHost: boolean
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
@@ -116,6 +175,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   const t = useTranslate()
   // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
+  const sshGate = useRepoSshGate(repo)
+  const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
   return (
     <DropdownMenu modal={false}>
       <Tooltip>
@@ -156,6 +217,16 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
         onClick={stopRepoHeaderMenuEvent}
         onKeyDown={stopRepoHeaderMenuEvent}
       >
+        {!createState.disabled && (
+          <>
+            <ProjectAdvancedSessionItems
+              repo={repo}
+              pinHost={pinHost}
+              onCreateForRepo={actions.onCreateForRepo}
+            />
+            <DropdownMenuSeparator />
+          </>
+        )}
         <ProjectContextMenuItem repo={repo} hostRepos={hostRepos} />
         <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
           <SlidersHorizontal className="size-3.5" />
@@ -228,50 +299,22 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
   label,
   pinHost = false,
   onCreateForRepo
-}: {
-  repo: Repo
-  label: string
-  pinHost?: boolean
-  onCreateForRepo: RepoHeaderProjectActions['onCreateForRepo']
-}): React.JSX.Element {
+}: ProjectCreateProps): React.JSX.Element {
   const t = useTranslate()
-  // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
-  const detectedAgentIds = useAppStore((s) => s.detectedAgentIds)
-  const disabledTuiAgents = useAppStore((s) => s.settings?.disabledTuiAgents)
-  const defaultTuiAgent = useAppStore((s) => s.settings?.defaultTuiAgent)
-  const isGitRepo = isGitRepoKind(repo)
-  const launchWorkspace = React.useMemo<ProspectiveWorkspace>(
-    () => ({
-      kind: isGitRepo ? 'git-worktree' : 'folder',
-      repoId: repo.id,
-      executionHostId: getRepoExecutionHostId(repo)
-    }),
-    [isGitRepo, repo]
-  )
-  const detectedAgentSet = React.useMemo(
-    () => (detectedAgentIds ? new Set(detectedAgentIds.filter(isTuiAgent)) : null),
-    [detectedAgentIds]
-  )
-  const offeredAgentIds = useAgentsOfferedForLaunch(launchWorkspace, detectedAgentSet)
-  const quickAgents = React.useMemo(
-    () =>
-      resolveProjectQuickSessionAgents(
-        offeredAgentIds ? [...offeredAgentIds] : detectedAgentIds,
-        disabledTuiAgents,
-        defaultTuiAgent
-      ),
-    [offeredAgentIds, detectedAgentIds, disabledTuiAgents, defaultTuiAgent]
-  )
+  useChatProgramFacts({
+    kind: isGitRepoKind(repo) ? 'git-worktree' : 'folder',
+    repoId: repo.id,
+    executionHostId: getRepoExecutionHostId(repo)
+  })
   const sshGate = useRepoSshGate(repo)
   const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
-  const fallbackLabel = t('sidebar.nav.newSession', 'New session')
-  if (!createState?.disabled) {
+  if (!createState.disabled) {
     return (
-      <DropdownMenu modal={false}>
+      <ContextMenu modal={false}>
         <Tooltip>
           <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
+            <ContextMenuTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
@@ -279,58 +322,37 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
                 className={REPO_HEADER_ACTION_BUTTON_CLASS}
                 data-repo-header-action=""
                 data-repo-header-create-menu=""
-                aria-label={createState?.ariaLabel ?? fallbackLabel}
+                aria-label={createState.ariaLabel}
                 onKeyDown={stopRepoHeaderKeyboardToggle}
                 onPointerDown={handleRepoHeaderActionPointerDown}
-                onClick={(event) => event.stopPropagation()}
+                onContextMenu={stopRepoHeaderMenuEvent}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  launchProjectDirectAgentSession({ repo, pinHost })
+                }}
               >
                 <SquarePen className="size-3.5" />
               </Button>
-            </DropdownMenuTrigger>
+            </ContextMenuTrigger>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
-            {createState?.tooltip ?? fallbackLabel}
+            {createState.tooltip}
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent
-          align="end"
-          side="bottom"
-          className="w-52"
+        <ContextMenuContent
           onPointerDown={stopRepoHeaderMenuEvent}
           onMouseDown={stopRepoHeaderMenuEvent}
           onClick={stopRepoHeaderMenuEvent}
+          onKeyDown={stopRepoHeaderMenuEvent}
         >
-          <DropdownMenuLabel className="px-2 py-1 text-2xs font-medium text-muted-foreground">
-            {t('sidebar.quickActions.newMainSessionHeader', 'New session in main directory')}
-          </DropdownMenuLabel>
-          {quickAgents.map((agent) => (
-            <DropdownMenuItem
-              key={agent}
-              data-repo-create-agent={agent}
-              onSelect={() => launchProjectDirectAgentSession({ repo, agent, pinHost })}
-            >
-              <AgentTypeIcon agentType={agent} size={14} />
-              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-                {formatAgentTypeLabel(agent)}
-              </span>
-            </DropdownMenuItem>
-          ))}
-          {isGitRepo ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                data-repo-create-mode="new-independent-task"
-                onSelect={() => onCreateForRepo(repo, { pinHost })}
-              >
-                <GitBranchPlus className="size-3.5 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                  {t('sidebar.quickActions.newIsolatedWorktree', 'New isolated worktree...')}
-                </span>
-              </DropdownMenuItem>
-            </>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <ProjectAdvancedSessionItems
+            context
+            repo={repo}
+            pinHost={pinHost}
+            onCreateForRepo={onCreateForRepo}
+          />
+        </ContextMenuContent>
+      </ContextMenu>
     )
   }
   return (
@@ -358,7 +380,7 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
         </span>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
-        {createState.tooltip ?? fallbackLabel}
+        {createState.tooltip}
       </TooltipContent>
     </Tooltip>
   )

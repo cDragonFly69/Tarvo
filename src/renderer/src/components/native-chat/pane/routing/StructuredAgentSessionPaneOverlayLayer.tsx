@@ -66,6 +66,7 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
             <ActivityPortalContainer visible={isActive}>
               <Activity mode={effectsConnected ? 'visible' : 'hidden'}>
                 <NativeChatView
+                  key={tab.agentSessionAgent}
                   mode="structured"
                   tabId={tab.id}
                   groupId={groupId}

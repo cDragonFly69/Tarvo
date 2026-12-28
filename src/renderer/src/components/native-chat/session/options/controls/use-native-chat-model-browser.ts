@@ -203,7 +203,7 @@ export function useNativeChatModelBrowser(
     if (!selectedClient) {
       return
     }
-    if (selectedClient !== currentClient && value === currentModel) {
+    if (!control.localChatId && selectedClient !== currentClient && value === currentModel) {
       throw new Error(
         t(
           'modelRoute.sameModelDifferentClient',

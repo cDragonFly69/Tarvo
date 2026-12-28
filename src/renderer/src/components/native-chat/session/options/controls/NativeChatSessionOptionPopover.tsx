@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { NativeChatToolPicker } from './NativeChatToolPicker'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatModelBrowser } from './use-native-chat-model-browser'
 import { useNativeChatModelSourceControls } from './use-native-chat-model-source-controls'
@@ -83,14 +84,16 @@ export function NativeChatSessionOptionPopover(
     setView(null)
   }
   const sourceControls = useNativeChatModelSourceControls(ccSwitch, selectedClient, close)
-  const canOpenModel = sourceControls.canOpenModel(
-    ccSwitch.selection,
-    model,
-    shownOptions.length,
-    canBrowseSources,
-    pendingIds,
-    props.isWorking
-  )
+  const canOpenModel =
+    Boolean(ccSwitch.localChatId) ||
+    sourceControls.canOpenModel(
+      ccSwitch.selection,
+      model,
+      shownOptions.length,
+      canBrowseSources,
+      pendingIds,
+      props.isWorking
+    )
   const { refresh } = ccSwitch
   useEffect(() => {
     refresh()
@@ -356,6 +359,15 @@ export function NativeChatSessionOptionPopover(
       requestedOptionId={requestedOptionId}
       clearRequestedOption={() => setRequestedOptionId(null)}
       modelList={modelList}
+      toolPicker={
+        ccSwitch.localChatId && props.agent ? (
+          <NativeChatToolPicker
+            sessionId={ccSwitch.localChatId}
+            agent={props.agent}
+            onDone={close}
+          />
+        ) : null
+      }
       modelPicker={modelPicker}
       reasoningCard={reasoningCard}
       pendingModel={pendingIds.has(model.id)}

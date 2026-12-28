@@ -7,6 +7,7 @@ import {
 import type { TavroRuntimeWithScheduleMobileSessionTabsChanged as ScheduleMobileSessionTabsChangedMethods } from '../publication/session-tabs-change-publication'
 import { TavroRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { defaultAgentChatLabel } from '../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { restoredChatTabChanges } from './restored-chat-tab-changes'
 import { TAVRO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
@@ -106,6 +107,30 @@ export abstract class TavroRuntimeWithRestoreStructuredAgentSessionTabsOnce exte
     // This restore published quietly; subscribers still hold the frames that said "cannot tell".
     if (wasUnverifiable && !this.structuredAgentSessionInventoryUnverifiable) {
       this.notifyMobileSessionTabSnapshots()
+    }
+  }
+
+  refreshDraftChatTab(workspaceId: string, sessionId: string, agent: TuiAgent): void {
+    const snapshot = this.mobileSessionTabsByWorktree.get(workspaceId)
+    if (!snapshot) {
+      return
+    }
+    const tabs = snapshot.tabs.map((tab) => {
+      if (tab.type !== 'agent-session' || tab.sessionId !== sessionId || tab.agent === agent) {
+        return tab
+      }
+      const title =
+        tab.title === defaultAgentChatLabel(tab.agent) ? defaultAgentChatLabel(agent) : tab.title
+      return { ...tab, agent, title }
+    })
+    if (tabs.some((tab, i) => tab !== snapshot.tabs[i])) {
+      this.emitMobileSessionTabsSnapshot(
+        this.storeMobileSessionSnapshot(workspaceId, {
+          ...snapshot,
+          tabs,
+          snapshotVersion: snapshot.snapshotVersion + 1
+        })
+      )
     }
   }
 
