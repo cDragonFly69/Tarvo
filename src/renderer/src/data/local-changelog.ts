@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.258-right-panel-drag-ux',
+    date: '2026-12-29',
+    version: '1.4.258',
+    title: '近期更新',
+    summary:
+      '全面升级右侧面板拖拽体验，将最小宽度限制、拖过一半自动收起、未松手往回拉立刻恢复展开以及从右边缘直接拖出展开融为一条连续手势，并支持双击分隔线一键恢复默认宽度。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化与升级',
+        entries: [
+          {
+            lead: '右侧面板拖拽体验升级',
+            text: '将最小宽度限制、拖过一半自动收起、未松手往回拉立刻恢复展开，以及收起后直接从右边缘往左拖出展开，统一到同一条连续拖拽手势中，告别松手突然弹回的割裂感；收起时保留上次展开宽度，双击分隔线即可一键恢复默认宽度。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.257-quota-ring-dynamic-window-and-claude-proxy-guard',
     date: '2026-12-29',
     version: '1.4.257',
@@ -250,31 +270,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.248-all-agents-quota-limits',
-    date: '2026-12-27',
-    version: '1.4.248',
-    title: '近期更新',
-    summary:
-      '全部智能体统一支持查看账号额度与限额状态，额度快用完时自动提醒并支持切换备用账号，走自定义密钥或中转渠道时不再被官方订阅限额误拦。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与修复',
-        entries: [
-          {
-            lead: '全部智能体统一支持查看额度与重置时间',
-            text: '输入 /usage 或在状态栏与模型菜单中，现在除 Codex 外，也支持查看 Claude、Antigravity、Grok、DeepSeek、OpenCode、MiniMax、ZCode、Cursor、Kimi 的剩余额度、重置倒计时与按量计费状态，并在额度耗尽时推荐有余量的备用账号。'
-          },
-          {
-            lead: '走自定义密钥或中转渠道时不再被官方限额误拦',
-            text: '使用自定义密钥或中转按量计费聊天时，不会再因为官方订阅额度用完而误锁续聊，查看用量时也会直接显示为按量计费；同时修复短暂刷新失败或重启后部分额度与余额显示丢失的问题。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.257'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.258'
