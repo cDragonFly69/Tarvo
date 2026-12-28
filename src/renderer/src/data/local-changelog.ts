@@ -25,6 +25,36 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.255-chat-button-clock-dsh-claude-privacy',
+    date: '2026-12-28',
+    version: '1.4.255',
+    title: '近期更新',
+    summary:
+      '精简聊天区回到底部按钮、新增右侧状态栏实时时钟与时区切换，修复 DeepSeek Harness 第三方服务商 401 报错并加强 Claude 隐私与环境隔离防护。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化与新增',
+        entries: [
+          { text: '聊天区「回到底部」悬浮按钮精简为小巧圆形箭头图标，不遮挡对话视线。' },
+          { text: '右侧状态栏底栏新增实时时钟与时区切换，支持对比本机时间与快捷切换时区。' }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复与防护加强',
+        entries: [
+          {
+            text: '修复 DeepSeek Harness 使用第三方服务商（如 agentrouter）发消息报错 401 的问题。'
+          },
+          {
+            text: '加强 Claude 隐私与环境隔离防护，自动对齐代理出口时区与语言，防止本机系统信息泄露。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.254-compact-and-changelog-brand',
     date: '2026-12-28',
     version: '1.4.254',
@@ -263,35 +293,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.245-faster-reply-and-live-thinking',
-    date: '2026-12-27',
-    version: '1.4.245',
-    title: '近期更新',
-    summary:
-      '进一步缩短发消息后看到 AI 开始回应的等待时间：打字时提前做好对话准备、思考过程实时展示最新进展，并让连续对话复用连接的同时严格隔离不同账号与代理线路。',
-    groups: [
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '打字时提前准备对话，发消息响应更快',
-            text: '在输入框开始打字时，后台会自动做好对话准备并记住本地工具版本，发出消息后能更快看到 AI 回应；本地工具升级后也会自动重新识别，不会沿用旧结果。'
-          },
-          {
-            lead: '思考过程实时预览，不再对着空白干等',
-            text: 'AI 正在思考整理思路时，页面上会实时滚动显示最新的思考进展，不用等整段回复出来才看到动静。'
-          },
-          {
-            lead: '连续请求复用连接，多账号与切换代理更安全',
-            text: '开启托管网络通道时，连续对话可复用已建好的连接以减少重复等待；不同账号和不同代理线路之间完全隔离，更换代理设置后会立刻清理旧连接并准确更新右侧网络记录。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.254'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.255'
