@@ -1,13 +1,14 @@
 import { Atom, Sparkles } from 'lucide-react'
 import { createContext, useContext, type CSSProperties } from 'react'
-import { Orb } from '@yogesharc/thinking-orbs'
-import { useWindowEngaged } from '@/lib/window-activity/window-engagement'
-import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { useWindowVisible } from '@/lib/window-activity/window-engagement'
 import './thinking-orbit.css'
 
+import { AgentCompactingGlyph } from './AgentCompactingGlyph'
 import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
+import { ThinkingOrb } from './ThinkingOrb'
 import type { NativeChatActivityPhase } from './native-chat-activity-phase'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
+import type { ThinkingOrbVariant } from './thinking-orbs-engine'
 
 export const ThinkingVisibleContext = createContext(true)
 
@@ -15,17 +16,22 @@ export function NativeChatThinkingGlyph({
   style,
   live,
   phase = 'reasoning',
+  variant,
   sparkleClassName
 }: {
   style: NativeChatThinkingStyle
   live?: boolean
   phase?: NativeChatActivityPhase
+  variant?: ThinkingOrbVariant
   sparkleClassName: string
 }): React.JSX.Element {
   if (style === 'gemini') {
+    if (live && phase === 'compacting') {
+      return <AgentCompactingGlyph agentStyle="gemini" className={sparkleClassName} />
+    }
     return <NativeChatSparkleGlyph className={sparkleClassName} />
   }
-  return <ThinkingIcon agentStyle={style} phase={phase} live={live === true} />
+  return <ThinkingIcon agentStyle={style} phase={phase} variant={variant} live={live === true} />
 }
 
 // History can contain hundreds of rows. Keep it free of animation clocks and orb observers.
@@ -177,24 +183,7 @@ function ClaudeOrbit({
   }
 
   if (phase === 'compacting') {
-    return (
-      <svg {...commonProps}>
-        <g
-          transform="translate(25 25)"
-          style={orbitTiming({ seconds: 3.2, start: 0, direction: 1 })}
-        >
-          <g data-orbit-motion="arm">
-            {COMPACT_ANGLES.map((angle) => (
-              <g key={angle} transform={`rotate(${angle})`}>
-                <g data-orbit-motion="compress">
-                  <circle cx="0" cy="0" r="3.6" />
-                </g>
-              </g>
-            ))}
-          </g>
-        </g>
-      </svg>
-    )
+    return <AgentCompactingGlyph agentStyle="claude" visible={visible} />
   }
 
   if (phase === 'waiting') {
@@ -239,25 +228,27 @@ function ClaudeOrbit({
 
 function CodexOrb({
   visible,
-  phase
+  phase,
+  variant
 }: {
   visible: boolean
   phase: NativeChatActivityPhase
+  variant?: ThinkingOrbVariant
 }): React.JSX.Element {
-  const engaged = useWindowEngaged()
-  const reduced = usePrefersReducedMotion()
+  const windowVisible = useWindowVisible()
   return (
     <span
       className="inline-flex size-5 shrink-0 items-center justify-center text-chat-foreground"
       data-thinking-orb=""
       data-thinking-orb-phase={phase}
+      data-thinking-orb-variant={variant ?? 'default'}
     >
-      <Orb
-        key={reduced ? 'still' : 'motion'}
+      <ThinkingOrb
         state={phase}
+        variant={variant}
         size={20}
-        dotSize={1.25}
-        paused={!visible || !engaged || reduced}
+        dotSize={1}
+        paused={!visible || !windowVisible}
         className="size-5 shrink-0 text-chat-foreground"
       />
     </span>
@@ -267,11 +258,13 @@ function CodexOrb({
 export function ThinkingIcon({
   agentStyle,
   live = true,
-  phase = 'reasoning'
+  phase = 'reasoning',
+  variant
 }: {
   agentStyle?: NativeChatThinkingStyle
   live?: boolean
   phase?: NativeChatActivityPhase
+  variant?: ThinkingOrbVariant
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
   if (agentStyle === 'claude') {
@@ -283,10 +276,13 @@ export function ThinkingIcon({
   }
   if (agentStyle === 'gpt') {
     return live ? (
-      <CodexOrb visible={visible} phase={phase} />
+      <CodexOrb visible={visible} phase={phase} variant={variant} />
     ) : (
       <StillThinkingIcon style={agentStyle} />
     )
+  }
+  if (live && phase === 'compacting') {
+    return <AgentCompactingGlyph agentStyle={agentStyle ?? 'default'} visible={visible} />
   }
   if (agentStyle === 'deepseek') {
     return <Atom aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />

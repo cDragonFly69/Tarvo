@@ -22149,9 +22149,13 @@
           "inspectingImage": "正在查看图片",
           "generatingImage": "正在生成图片",
           "reviewingChanges": "正在检查变更",
-          "compactingConversation": "正在压缩对话上下文",
+          "compactingConversation": "正在压缩上下文…",
+          "retrying": "正在重试…",
           "processingGuidance": "正在读取工作区约定",
-          "waiting": "思考中…",
+          "connecting": "正在连接…",
+          "starting": "正在启动…",
+          "idle": "空闲",
+          "waiting": "正在等待…",
           "waitingFor": "正在等待 {{value0}}"
         }
       },

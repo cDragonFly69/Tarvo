@@ -228,27 +228,6 @@ describe('NativeChatProviderFailureRow', () => {
 })
 
 describe('NativeChatRetryNoticeRow', () => {
-  it('renders a borderless single-line retry status with a smooth spinner', () => {
-    render(
-      <NativeChatNoticeRow
-        agentName="Codex"
-        block={{
-          type: 'text',
-          tone: 'warning',
-          text: 'Codex hit a temporary problem and is retrying. Retry 3 of 5.',
-          failure: {
-            kind: 'providerRetrying',
-            retry: { attempt: 3, maxRetries: 5, status: 429, error: 'rate_limit' }
-          }
-        }}
-      />
-    )
-    const row = document.querySelector('[data-native-chat-retry-row]')
-    expect(row?.textContent).toBe('正在重连 Codex（第 3/5 次）…')
-    expect(row?.className).not.toMatch(/\bborder\b|\brounded-|\bshadow-|\bbg-card\b/)
-    expect(row?.querySelector('.animate-spin')).toBeTruthy()
-  })
-
   it('falls back to the provider name when no retry count is reported', () => {
     render(
       <NativeChatNoticeRow

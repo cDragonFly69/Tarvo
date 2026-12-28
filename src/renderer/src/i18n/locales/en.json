@@ -23470,9 +23470,13 @@
           "inspectingImage": "Inspecting an image",
           "generatingImage": "Generating an image",
           "reviewingChanges": "Reviewing changes",
-          "compactingConversation": "Compacting the conversation",
+          "compactingConversation": "Compacting context…",
+          "retrying": "Retrying…",
           "processingGuidance": "Processing workspace guidance",
-          "waiting": "Thinking…",
+          "connecting": "Connecting…",
+          "starting": "Starting…",
+          "idle": "Idle",
+          "waiting": "Waiting…",
           "waitingFor": "Waiting for {{value0}}"
         }
       },

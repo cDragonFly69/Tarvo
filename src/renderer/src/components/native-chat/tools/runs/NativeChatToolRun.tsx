@@ -2,7 +2,7 @@ import { ThinkingIcon } from '../../messages/reasoning/NativeChatThinkingGlyph'
 import { GrokBuildProgress } from '../../grok/GrokBuildProgress'
 import { formatGrokBuildDuration } from '../../grok/grok-build-duration'
 import { DeepSeekActivity, DeepSeekAnalysis } from '../../messages/reasoning/DeepSeekActivity'
-import { resolveNativeChatToolRunPhase } from '../../messages/reasoning/native-chat-activity-phase'
+import { resolveNativeChatToolRunLook } from '../../messages/reasoning/native-chat-activity-phase'
 import { WorkLogButton, WorkLogList, ActivityShimmerOverlay } from './WorkLog'
 import { NativeChatClassicToolRunHeader } from './NativeChatClassicToolRunHeader'
 import { useIsAntigravityNativeChat, useNativeChatAgent } from '../../native-chat-agent-context'
@@ -242,11 +242,11 @@ export function NativeChatToolRun({
   }`
 
   const usesPhasedActivityIcon = hasPhasedThinkingIcon(thinkingStyle)
-  const toolRunPhase = useMemo(
+  const toolRunLook = useMemo(
     () =>
       live && usesPhasedActivityIcon
-        ? resolveNativeChatToolRunPhase(headerBlocks, { activeTurnIsWorking })
-        : 'reasoning',
+        ? resolveNativeChatToolRunLook(headerBlocks, { activeTurnIsWorking })
+        : { phase: 'reasoning' as const },
     [activeTurnIsWorking, headerBlocks, live, usesPhasedActivityIcon]
   )
 
@@ -329,7 +329,7 @@ export function NativeChatToolRun({
               icon={
                 grok || deepSeek ? undefined : live ? (
                   usesPhasedActivityIcon ? (
-                    <ThinkingIcon agentStyle={thinkingStyle} phase={toolRunPhase} live />
+                    <ThinkingIcon agentStyle={thinkingStyle} {...toolRunLook} live />
                   ) : thoughtCount ? (
                     <ThinkingIcon agentStyle={thinkingStyle} />
                   ) : (
