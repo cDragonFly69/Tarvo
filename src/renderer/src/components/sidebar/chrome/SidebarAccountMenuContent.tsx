@@ -61,50 +61,17 @@ function MenuRow({
 
 export function SidebarAccountMenuContent({
   account,
-  updateState,
-  onOpenSettings,
-  onOpenEnvironment,
-  onOpenAbout,
-  onOpenUpdates,
   onOpenTavroAccount,
-  onAddAccount,
   onSignOut
 }: {
   account: TavroAccountIdentity | null
-  updateState: Pick<
-    ReturnType<typeof useAgentCliUpdateCenterState>,
-    'appVersion' | 'updateStatus' | 'totalUpdateCount'
-  >
-  onOpenSettings: () => void
-  onOpenEnvironment: () => void
-  onOpenAbout: () => void
-  onOpenUpdates: () => void
   onOpenTavroAccount: () => void
-  onAddAccount: () => void
   onSignOut: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const settingsShortcut = useOptionalShortcutLabel('app.settings')
-  const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
-  const updateSettings = useAppStore((state) => state.updateSettings)
-  const updateStatus = updateState.updateStatus
-  const appUpdateVersion =
-    updateStatus.state === 'available' || updateStatus.state === 'downloaded'
-      ? updateStatus.version
-      : null
-  const updateHint = appUpdateVersion
-    ? `v${appUpdateVersion}`
-    : updateState.totalUpdateCount > 0
-      ? String(updateState.totalUpdateCount)
-      : null
-
-  const togglePet = (): void => {
-    void updateSettings({ nativeChatPixelCompanion: !showPet })
-  }
-
   return (
     <div
-      data-sidebar-settings-menu=""
+      data-sidebar-account-menu=""
       className="scrollbar-sleek min-h-0 overflow-y-auto overscroll-contain"
     >
       {account ? (
@@ -147,7 +114,7 @@ export function SidebarAccountMenuContent({
       ) : (
         <div
           data-sidebar-tavro-account-signed-out=""
-          className="flex items-center justify-between gap-2 px-2.5 pb-1 text-sm"
+          className="flex items-center justify-between gap-2 px-2.5 text-sm"
         >
           <span className="text-muted-foreground">
             {t('sidebar.accountMenu.notSignedInTitle', 'Not signed in to Tavro')}
@@ -163,7 +130,63 @@ export function SidebarAccountMenuContent({
           </button>
         </div>
       )}
-      <div className="border-t border-border py-1">
+      {account ? (
+        <div className="border-t border-border pt-1">
+          <MenuRow
+            item="sign-out"
+            icon={<LogOut className="size-4" aria-hidden />}
+            label={t('auto.components.settings.tavroAccount.signOut', 'Sign out')}
+            onClick={onSignOut}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function SidebarSettingsMenuContent({
+  updateState,
+  onOpenSettings,
+  onOpenEnvironment,
+  onOpenAbout,
+  onOpenUpdates,
+  onAddAccount
+}: {
+  updateState: Pick<
+    ReturnType<typeof useAgentCliUpdateCenterState>,
+    'appVersion' | 'updateStatus' | 'totalUpdateCount'
+  >
+  onOpenSettings: () => void
+  onOpenEnvironment: () => void
+  onOpenAbout: () => void
+  onOpenUpdates: () => void
+  onAddAccount: () => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const settingsShortcut = useOptionalShortcutLabel('app.settings')
+  const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
+  const updateSettings = useAppStore((state) => state.updateSettings)
+  const updateStatus = updateState.updateStatus
+  const appUpdateVersion =
+    updateStatus.state === 'available' || updateStatus.state === 'downloaded'
+      ? updateStatus.version
+      : null
+  const updateHint = appUpdateVersion
+    ? `v${appUpdateVersion}`
+    : updateState.totalUpdateCount > 0
+      ? String(updateState.totalUpdateCount)
+      : null
+
+  const togglePet = (): void => {
+    void updateSettings({ nativeChatPixelCompanion: !showPet })
+  }
+
+  return (
+    <div
+      data-sidebar-settings-menu=""
+      className="scrollbar-sleek min-h-0 overflow-y-auto overscroll-contain"
+    >
+      <div className="pb-1">
         <MenuRow
           item="add-account"
           icon={<Plus className="size-4" aria-hidden />}
@@ -222,16 +245,6 @@ export function SidebarAccountMenuContent({
           onClick={onOpenAbout}
         />
       </div>
-      {account ? (
-        <div className="mt-1 border-t border-border pt-1">
-          <MenuRow
-            item="sign-out"
-            icon={<LogOut className="size-4" aria-hidden />}
-            label={t('auto.components.settings.tavroAccount.signOut', 'Sign out')}
-            onClick={onSignOut}
-          />
-        </div>
-      ) : null}
       <span className="sr-only" aria-live="polite" data-account-update-status="">
         {updateStatus.state}
       </span>

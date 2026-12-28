@@ -121,7 +121,7 @@ describe('AppBundleUpdatedBanner', () => {
     expect(screen.getByText('RightSidebarToggle')).toBeTruthy()
   })
 
-  it('mounts inside SidebarToolbar above the avatar and quota ring without displacing them', async () => {
+  it('mounts inside SidebarToolbar above the identity, quota ring, and settings row without displacing them', async () => {
     installMockAppApi(false)
     const { container } = render(
       <TooltipProvider>
@@ -138,6 +138,7 @@ describe('AppBundleUpdatedBanner', () => {
     const row = container.querySelector('[data-sidebar-settings-row]')
     const identity = container.querySelector('[data-sidebar-tavro-account-button]')
     const switcher = screen.getByTestId('account-switcher')
+    const settings = container.querySelector('[data-sidebar-settings-button]')
 
     expect(layer).not.toBeNull()
     expect(layer?.className).toContain('bottom-full')
@@ -145,7 +146,8 @@ describe('AppBundleUpdatedBanner', () => {
     expect(row).not.toBeNull()
     expect(identity).not.toBeNull()
     expect(switcher).toBeTruthy()
+    expect(settings).not.toBeNull()
     expect(switcher.previousElementSibling).toBe(identity)
-    expect(switcher.nextElementSibling).toBeNull()
+    expect(switcher.nextElementSibling).toBe(settings)
   })
 })

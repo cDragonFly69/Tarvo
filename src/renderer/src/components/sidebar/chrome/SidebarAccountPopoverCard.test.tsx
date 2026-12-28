@@ -7,7 +7,6 @@ import { useAppStore } from '@/store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
-import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
 const reading: ProviderRateLimits = {
   provider: 'codex',
@@ -241,15 +240,8 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
 
     expect(document.querySelector('[data-account-switch-back]')).toBeNull()
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
-  })
-
-  it('opens Settings on the general home pane so the account card and quick entries share the first screen', () => {
-    const openSettingsPage = vi.fn()
-    const openSettingsTarget = vi.fn()
-    useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
-    openSettingsFromAccountMenu()
-    expect(openSettingsPage).toHaveBeenCalledTimes(1)
-    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'general', repoId: null })
+    expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-item="settings"]')).toBeNull()
   })
 
   it('exposes the empty account view in the current locale', () => {

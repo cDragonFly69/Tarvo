@@ -11,7 +11,7 @@ const cases = [
     fixture: 'sidebar/chrome/SidebarToolbar:footerUpdateCenterPopover',
     name: 'sidebar-menu-update-popover',
     kind: 'popover',
-    trigger: '[data-sidebar-tavro-account-button]',
+    trigger: '[data-sidebar-settings-button]',
     viewport: { width: 1280, height: 900 }
   },
   {

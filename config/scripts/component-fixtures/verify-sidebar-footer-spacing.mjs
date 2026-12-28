@@ -11,6 +11,8 @@ const fixtures = [
   'footerLowSignedOut',
   'footerExhaustedSignedIn',
   'footerUpdateSignedIn',
+  'quotaRings',
+  'footerSettingsMenu',
   'footerNormalSignedInMenu',
   'footerLowSignedOutMenu',
   'footerEnglishSignedInMenu',
@@ -41,9 +43,9 @@ try {
         const toolbar = frame.querySelector('[data-sidebar-toolbar]')
         const rings = frame.querySelectorAll('[data-sidebar-account-switcher]')
         const settingsRow = frame.querySelector('[data-sidebar-settings-row]')
-        const settingsButton = frame.querySelector('[data-sidebar-tavro-account-button]')
-        const settingsAvatar = settingsButton?.querySelector('.rounded-full')
-        const settingsLabel = frame.querySelector('[data-sidebar-tavro-account-label]')
+        const accountButton = frame.querySelector('[data-sidebar-tavro-account-button]')
+        const accountAvatar = accountButton?.querySelector('.rounded-full')
+        const accountLabel = frame.querySelector('[data-sidebar-tavro-account-label]')
         const update = frame.querySelector('[data-sidebar-update-icon]')
         const box = (element) => {
           if (!element) {
@@ -61,14 +63,14 @@ try {
         }
         const textClipped = (element) =>
           element ? element.scrollWidth > element.clientWidth + 1 : false
-        const settingsStyle = settingsButton ? getComputedStyle(settingsButton) : null
-        const settingsLabelStyle = settingsLabel ? getComputedStyle(settingsLabel) : null
+        const accountStyle = accountButton ? getComputedStyle(accountButton) : null
+        const accountLabelStyle = accountLabel ? getComputedStyle(accountLabel) : null
         const settingsRowBox = box(settingsRow)
-        const settingsButtonBox = box(settingsButton)
-        const settingsAvatarBox = box(settingsAvatar)
+        const accountButtonBox = box(accountButton)
+        const accountAvatarBox = box(accountAvatar)
         const updateBox = box(update)
         const popover = document.querySelector(
-          '[data-sidebar-settings-menu], [data-sidebar-account-switch-view]'
+          '[data-sidebar-settings-menu], [data-sidebar-account-menu]'
         )
         const popoverBox = box(popover)
         const shellBox = box(shell)
@@ -76,7 +78,8 @@ try {
         return {
           error: document.documentElement.dataset.fixtureError ?? null,
           rings: Array.from(rings, box),
-          gear: Boolean(frame.querySelector('[data-sidebar-settings-button]')),
+          gear: box(frame.querySelector('[data-sidebar-settings-button]')),
+          settingsMenu: Boolean(popover?.hasAttribute('data-sidebar-settings-menu')),
           hasUpdate: Boolean(update),
           openMenu: Boolean(popover),
           shell: shellBox,
@@ -88,21 +91,21 @@ try {
           },
           settings: {
             rowBox: settingsRowBox,
-            buttonBox: settingsButtonBox,
+            buttonBox: accountButtonBox,
             rowGap: getComputedStyle(settingsRow ?? toolbar).columnGap,
-            paddingLeft: round(Number.parseFloat(settingsStyle?.paddingLeft ?? '0')),
-            paddingTop: round(Number.parseFloat(settingsStyle?.paddingTop ?? '0')),
-            paddingBottom: round(Number.parseFloat(settingsStyle?.paddingBottom ?? '0')),
-            avatar: settingsAvatarBox,
-            labelFontSize: settingsLabelStyle?.fontSize ?? null,
-            labelClipped: textClipped(settingsLabel),
+            paddingLeft: round(Number.parseFloat(accountStyle?.paddingLeft ?? '0')),
+            paddingTop: round(Number.parseFloat(accountStyle?.paddingTop ?? '0')),
+            paddingBottom: round(Number.parseFloat(accountStyle?.paddingBottom ?? '0')),
+            avatar: accountAvatarBox,
+            labelFontSize: accountLabelStyle?.fontSize ?? null,
+            labelClipped: textClipped(accountLabel),
             update: updateBox,
             updateCentered:
-              updateBox && settingsButtonBox
+              updateBox && accountButtonBox
                 ? Math.abs(
                     updateBox.y +
                       updateBox.height / 2 -
-                      (settingsButtonBox.y + settingsButtonBox.height / 2)
+                      (accountButtonBox.y + accountButtonBox.height / 2)
                   ) <= 1.5
                 : null,
             horizontalOverflow: Array.from(settingsRow.children).some((child) => {
@@ -131,13 +134,16 @@ try {
         `${theme}/${fixture}: toolbar overflow`
       )
       assert.equal(metrics.shellHorizontalOverflow, false, `${theme}/${fixture}: shell overflow`)
-      assert.equal(metrics.gear, false)
+      assert.equal(metrics.gear.width, 36)
+      assert.equal(metrics.gear.height, 36)
+      assert.equal(metrics.gear.right, metrics.settings.rowBox.right)
+      assert.equal(metrics.settingsMenu, fixture === 'footerSettingsMenu')
       assert.equal(metrics.openMenu, fixture.endsWith('Menu'))
       for (const ring of metrics.rings) {
         assert.equal(ring.width, 24)
         assert.equal(ring.height, 24)
-        assert.ok(ring.x >= metrics.settings.buttonBox.right + 5)
-        assert.ok(ring.right <= (metrics.settings.update?.x ?? metrics.settings.rowBox.right))
+        assert.ok(ring.x >= metrics.settings.buttonBox.right + 4)
+        assert.ok(ring.right <= (metrics.settings.update?.x ?? metrics.gear.x))
       }
       assert.equal(
         metrics.settings.horizontalOverflow,

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { UserRound } from 'lucide-react'
+import { Settings, UserRound } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
@@ -16,13 +16,13 @@ import {
   openSettingsFromAccountMenu,
   openTavroAccountSettings
 } from './sidebar-account-navigation'
-import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
+import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
-  const [popoverView, setPopoverView] = useState<'menu' | 'updates' | null>(null)
+  const [popoverView, setPopoverView] = useState<'account' | 'settings' | 'updates' | null>(null)
   const updateCenterState = useAgentCliUpdateCenterState(popoverView === 'updates', {
     forceCheckOnOpen: true
   })
@@ -66,10 +66,10 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
-      <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
+      <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1">
         <Popover
-          open={popoverView !== null}
-          onOpenChange={(open) => setPopoverView(open ? 'menu' : null)}
+          open={popoverView === 'account'}
+          onOpenChange={(open) => setPopoverView(open ? 'account' : null)}
         >
           <PopoverTrigger asChild>
             <button
@@ -79,7 +79,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
               aria-label={triggerLabel}
               title={triggerLabel}
-              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-10 min-w-22 flex-1 items-center gap-1.5 rounded-xl px-1 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {account ? (
                 <TavroProfileAvatar
@@ -98,7 +98,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               )}
               <span
                 data-sidebar-tavro-account-label=""
-                className="min-w-0 flex-1 truncate text-[13px] font-medium leading-tight"
+                className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[13px] font-medium leading-tight"
               >
                 {triggerLabel}
               </span>
@@ -107,6 +107,44 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
           <PopoverContent
             side="top"
             align="start"
+            sideOffset={8}
+            collisionPadding={8}
+            tone="menu"
+            className="flex max-h-(--radix-popover-content-available-height) w-64 max-w-[calc(100vw-1rem)] flex-col"
+          >
+            <SidebarAccountMenuContent
+              account={account}
+              onOpenTavroAccount={() => {
+                closeMenu()
+                openTavroAccountSettings()
+              }}
+              onSignOut={() => {
+                closeMenu()
+                setSignOutOpen(true)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
+        <SidebarUpdateIconButton />
+        <Popover
+          open={popoverView === 'settings' || popoverView === 'updates'}
+          onOpenChange={(open) => setPopoverView(open ? 'settings' : null)}
+        >
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              data-sidebar-settings-button=""
+              title={t('sidebar.accountMenu.preferences', 'Preferences')}
+              aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
+              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Settings aria-hidden className="size-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="end"
             sideOffset={8}
             collisionPadding={8}
             tone={popoverView === 'updates' ? 'source-picker' : 'menu'}
@@ -131,17 +169,8 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 }}
               />
             ) : (
-              <SidebarAccountMenuContent
-                account={account}
+              <SidebarSettingsMenuContent
                 updateState={updateCenterState}
-                onOpenTavroAccount={() => {
-                  closeMenu()
-                  openTavroAccountSettings()
-                }}
-                onSignOut={() => {
-                  closeMenu()
-                  setSignOutOpen(true)
-                }}
                 onOpenSettings={() => {
                   closeMenu()
                   openSettingsFromAccountMenu()
@@ -157,8 +186,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             )}
           </PopoverContent>
         </Popover>
-        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-        <SidebarUpdateIconButton />
       </div>
       {surface === 'environment' ? (
         <EnvironmentCheckDialog onClose={() => setSurface(null)} />
