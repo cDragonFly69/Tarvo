@@ -1,0 +1,93 @@
+92d564480 26b733c1a chore(release): publish 1.4.250 local changelog for chat, sidebar and files
+26b733c1a 5e3f37c1d fix(chat): reject invalid MCP home paths, preserve Bot drafts and scope model picks to their host
+5e3f37c1d c81a2b091 a5e4f5f00 Merge branch 'cDragonFly69/feat-kettu-files-tree-ui' into cDragonFly69/rust-all-fixes-and-perf-integration
+c81a2b091 5c788d618 d97936391 Merge branch 'cDragonFly69/feat-avatar-menu-merge' into cDragonFly69/rust-all-fixes-and-perf-integration
+5c788d618 be821e855 51d2e9698 Merge branch 'cDragonFly69/feat-sidebar-quota-rings-ctx' into cDragonFly69/rust-all-fixes-and-perf-integration
+be821e855 c062b1831 4f9319d84 Merge branch 'cDragonFly69/feat-direct-new-chat-inline-cli' into cDragonFly69/rust-all-fixes-and-perf-integration
+c062b1831 047ee6d7a e4b64972a Merge branch 'cDragonFly69/fix-acp-mcp-abs-cmd' into cDragonFly69/rust-all-fixes-and-perf-integration
+
+src/main/acp/launch/acp-mcp-server.test.ts
+src/main/cc-switch/switch-draft-chat.test.ts
+src/main/mcp-servers/cua-driver-command-resolution.test.ts
+src/main/runtime/agent-session/records/switch-draft-record.test.ts
+src/renderer/src/app-shell/AppBundleUpdatedBanner.test.tsx
+src/renderer/src/components/maintenance/update-card/StartupChangelogCard.test.tsx
+src/renderer/src/components/maintenance/update-card/startup-changelog-model.test.ts
+src/renderer/src/components/native-chat/session/options/controls/native-chat-option-bot-launch-sync.test.ts
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.test.ts
+src/renderer/src/components/right-sidebar/file-explorer/panel/FileExplorer.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.test.tsx
+src/renderer/src/components/sidebar/chrome/SidebarToolbar.layout.test.tsx
+src/renderer/src/components/sidebar/chrome/sidebar-account-system-default.test.tsx
+src/renderer/src/components/sidebar/worktree-list/rows/project-direct-chat.test.tsx
+src/main/native-chat/agent-session-wire/startup/structured-agent-session-prewarm.test.ts
+src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.native-sync.test.tsx
+src/renderer/src/components/native-chat/composer/focus/use-native-chat-composer-prewarm.test.tsx
+ Test Files  19 passed (19)
+      Tests  126 passed (126)
+   Duration  10.68s (transform 46%, import 40%, tests 10%, environment 3%, setup 1%)
+
+pre
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 50ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 5ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost and sidebar quota controls without ErrorBoundary or React #185 30ms
+      Tests  4 passed (4)
+   Duration  3.09s (transform 62%, import 33%, tests 3%, environment 2%)
+post
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts Bot Home Chat without ErrorBoundary or React #185 51ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts folder workspace chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > workbench real-render smoke > mounts normal project chat without ErrorBoundary or React #185 6ms
+ ✓ |bun| src/renderer/src/app-shell/workbench-render-smoke.test.tsx > TCode mode real-render smoke > mounts CodeModeHost and sidebar quota controls without ErrorBoundary or React #185 31ms
+      Tests  4 passed (4)
+   Duration  4.70s (transform 68%, import 28%, tests 2%, environment 2%)
+
+{ "diagnostics": [],
+              "number_of_files": 84,
+              "number_of_rules": 172,
+              "threads_count": 14,
+              "start_time": 0.023807833
+            }
+            Checking formatting...
+
+All matched files use the correct format.
+Finished in 15ms on 97 files using 14 threads.
+
+✓ format (0.1s)
+✓ oxlint (0.8s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (1.6s)
+✗ daemon-blocking-call-ratchet (0.9s)
+✗ direct-link-open-ratchet (0.5s)
+✓ changed-code quality (8.0s)
+✗ main-sync-fs-ratchet (6.6s)
+✓ max-lines-ratchet (1.6s)
+✗ main-sync-spawn-ratchet (3.9s)
+✗ recurring-timer-ratchet (1.2s)
+✗ main-blocking-helper-ratchet (22.9s)
+✗ zod-prefer-lazy-ratchet (1.4s)
+✗ localization coverage (3.1s)
+✗ mobile localization (3.2s)
+✗ localization catalogs (7.3s)
+✗ test file runners (4.2s)
+✗ react-compiler-compat-ratchet (27.9s)
+✗ import boundaries (7.4s)
+✗ localization extraction (20.2s)
+✓ unit tests (81.1s)
+
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`
+[build:mac] local update version 1.4.250-local.1798420289647.92d564480219
+[mac-sign] batched signing completed in 10754ms
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[verify-packaged-daemon-entry] OK — packaged daemon-entry loads under plain Node
+[verify-packaged-mobile-web-bundle] OK — buildId adce989d448ac84bd19e3cfc1aab3231ca1bdbac5a1512baeb89d804cc32babb, 220 asset(s), 16590213 bytes
+[verify-packaged-tavrod-template] OK — verified 3 Node targets
+dist/mac-arm64/Tavro.app: valid on disk
+dist/mac-arm64/Tavro.app: satisfies its Designated Requirement
+/Applications/.Tavro-stage-wave70-f9qvxf9l/Tavro.app 1.4.250-local.1798420289647.92d564480219 1f6cfa308b9a6e76214546d5e67cd1ef2d81cd22022442d54452f23d9c56e519 codesign=OK arch=arm64
+/Applications/Tavro.app 1.4.250-local.1798420289647.92d564480219 1f6cfa308b9a6e76214546d5e67cd1ef2d81cd22022442d54452f23d9c56e519 codesign=OK arch=arm64
+/Applications/.Tavro.app.old 1.4.249-local.1798379367500.047ee6d7accf b30a21aac3bbc8afeb2c33ae68f53760939a7cd86ea04c58187277de76a42ddd
+/Applications/.Tavro.app.before-wave70-1.4.248 1.4.248-local.1798378282960.9f58a5b88ecd 1c485b3231a33790e2c7eae3618ecfa064edac7971447ddd9da2cda990645b38
+/Applications/Tavro.app: valid on disk
+/Applications/Tavro.app: satisfies its Designated Requirement

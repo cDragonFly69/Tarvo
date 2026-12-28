@@ -1,5 +1,32 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="wave70"></a>
+
+## 2026-12-28 1.4.250 聊天、侧栏和文件面板合入与安装
+
+对应 [R97](../requirements.md) 和 [BUG-114 至 BUG-116](../bug-checklist.md)。从 `047ee6d7a` 依次合入 `e4b64972a`、`4f9319d84`、`51d2e9698`、`d97936391`、`a5e4f5f00`。加固提交 `26b733c1a`，构建提交 `92d564480`。两种语言的变更值逐项核对一致，运行时英文目录同步后仍为 3223 项。
+
+Node 24.24.0、pnpm 12.18.0，设置 `TAVRO_BACKGROUND_LAUNCH=1`。以下命令在仓库根目录执行，测试清单及结果见[验证摘录](../reports/assets/2026-12-28-wave70-chat-sidebar-files/verification.txt)。增量门禁有 14 项失败，未绕过或调整检查规则，详见[本轮报告](../reports/2026-12-28-wave70-chat-sidebar-files.md)。
+
+```sh
+export TAVRO_BACKGROUND_LAUNCH=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+timeout 900 pnpm run sync:localization-runtime-catalog
+files=$(git diff --diff-filter=ACMR --name-only 047ee6d7a 92d564480 | grep -E '\.(tsx?|m?js|cjs|css|json)$')
+printf '%s\n' "$files" | xargs timeout 900 pnpm exec oxlint --deny-warnings --format=json
+printf '%s\n' "$files" | xargs timeout 900 pnpm exec oxfmt --check
+printf '%s\n' "$files" | grep -E '\.test\.tsx?$' | grep -v workbench-render-smoke | xargs timeout 60 pnpm test structured-agent-session-prewarm.test.ts use-native-chat-composer-prewarm.test.tsx NativeChatSessionOptionPickers.native-sync.test.tsx --maxWorkers=2
+timeout 900 pnpm tc:node
+timeout 900 pnpm tc:web
+timeout 900 pnpm check:changed --base=047ee6d7a --maxWorkers=2
+timeout 60 pnpm test workbench-render-smoke.test.tsx --maxWorkers=2 --reporter=verbose
+timeout 900 pnpm run build:mac --arm64
+codesign --verify --deep --strict dist/mac-arm64/Tavro.app
+timeout 60 pnpm test workbench-render-smoke.test.tsx --maxWorkers=2 --reporter=verbose
+codesign --verify --deep --strict /Applications/Tavro.app
+```
+
+84 个文件静态检查无诊断，97 个文件格式通过。Node 与 Web 类型检查通过，定向 126 项通过，构建前后各 4 项通过。安装版本 `1.4.250-local.1798420289647.92d564480219`，arm64，深度签名通过。安装包内 `app.asar` SHA-256 为 `1f6cfa308b9a6e76214546d5e67cd1ef2d81cd22022442d54452f23d9c56e519`。
+
 ## 2026-12-28 项目新建会话与空白草稿切换工具
 
 对应 [R97](../requirements.md)。项目铅笔和新建快捷键直接打开原生会话，右键与更多菜单保留指定工具和隔离工作树。空白草稿切换工具时沿用原标签和会话，已有对话继续使用历史保护路径。见[交互截图与验证记录](../reports/2026-12-28-direct-new-chat.md)。
