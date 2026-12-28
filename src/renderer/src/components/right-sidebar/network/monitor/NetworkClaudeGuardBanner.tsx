@@ -43,16 +43,18 @@ export function NetworkClaudeGuardBanner({
       <div className="min-w-0 flex-1 space-y-1">
         {alerts.map((alert) => {
           const text =
-            alert.kind === 'direct-bypass'
-              ? t(
-                  'components.rightSidebar.network.claudeGuardDirectBypass',
-                  'A Claude process is connecting directly without the proxy. Check your proxy switch.'
-                )
-              : t(
-                  'components.rightSidebar.network.claudeGuardSameIpMultiAccount',
-                  '{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.',
-                  { count: alert.count }
-                )
+            alert.kind === 'proxy-stalled'
+              ? '代理已断开或无流量，已自动拦住 Claude 请求以保护您的网络与隐私；恢复代理后即可继续。'
+              : alert.kind === 'direct-bypass'
+                ? t(
+                    'components.rightSidebar.network.claudeGuardDirectBypass',
+                    'A Claude process is connecting directly without the proxy. Check your proxy switch.'
+                  )
+                : t(
+                    'components.rightSidebar.network.claudeGuardSameIpMultiAccount',
+                    '{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.',
+                    { count: alert.count }
+                  )
           return (
             <p key={alert.kind} data-claude-guard-alert={alert.kind} className="break-words">
               {text}

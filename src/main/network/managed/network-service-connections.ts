@@ -17,6 +17,8 @@ import {
   validateNetworkTarget
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
+import { TavroShieldBlockedError } from '../../security/shield/shield-types'
+import type { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
 
 export type NetworkServiceConnectionsDeps = {
   directory: { endpoints: Map<unknown, string> }
@@ -42,6 +44,9 @@ export type NetworkServiceConnectionsDeps = {
   blockedHosts: () => readonly string[]
   isClosed: () => boolean
   waitUntilResumed?: (signal: AbortSignal) => Promise<void>
+  isProtectedClaude?: (host: string) => boolean
+  claudeProxyStallGuard?: ClaudeProxyStallGuard
+  onActiveConnectionsChanged?: () => void
   routeFor: (
     entry: TrackedNetworkEntry,
     pinnedProxy?: string
@@ -73,6 +78,7 @@ export function beginServiceConnection(
   const active: ManagedConnection = { entry, client, abort: new AbortController() }
   deps.rememberChannel(client, channel)
   deps.active.set(entry.id, active)
+  deps.onActiveConnectionsChanged?.()
   const abandon = () => {
     active.abort.abort()
     finishServiceConnection(deps, active)
@@ -93,13 +99,44 @@ export async function resolveServiceConnectionRoute(
   pinnedProxy?: string
 ): Promise<ResolvedManagedConnectionRoute> {
   const { entry } = active
-  const { proxy, proxyEndpoint } = await deps.routeFor(entry, pinnedProxy)
+  const protectedClaude =
+    entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
+  if (protectedClaude && deps.claudeProxyStallGuard) {
+    try {
+      deps.claudeProxyStallGuard.assertAllowed()
+    } catch (error) {
+      entry.route = 'blocked'
+      throw error
+    }
+  }
+  let proxy: string | undefined
+  let proxyEndpoint: string | undefined
+  try {
+    const routed = await deps.routeFor(entry, pinnedProxy)
+    proxy = routed.proxy
+    proxyEndpoint = routed.proxyEndpoint
+  } catch (error) {
+    if (protectedClaude && deps.claudeProxyStallGuard) {
+      entry.route = 'blocked'
+      deps.claudeProxyStallGuard.reportConnectionError(error, null)
+    }
+    throw error
+  }
   const cancelled = () => deps.isClosed() || active.abort.signal.aborted || active.client.destroyed
   if (cancelled()) {
     throw new Error('Connection cancelled.')
   }
   if (proxy && ownsManagedEndpoint(deps.directory.endpoints.values(), proxy)) {
     throw new Error('Proxy loop refused.')
+  }
+  if (protectedClaude && !proxy) {
+    entry.route = 'blocked'
+    const error = new TavroShieldBlockedError(
+      'SHIELD_NO_PROXY_CONFIGURED',
+      '代理已断开或未配置，已自动拦住 Claude 请求以保护您的网络与隐私。'
+    )
+    deps.claudeProxyStallGuard?.reportConnectionError(error, null)
+    throw error
   }
   const route: 'direct' | 'proxy' = proxy ? 'proxy' : 'direct'
   entry.route = route
@@ -139,12 +176,35 @@ export async function connectServiceConnection(
       throw new Error('Connection cancelled.')
     }
   }
-  const upstream = await connectNetworkTarget(
-    entry.host,
-    Number(entry.port),
-    resolved.proxy,
-    active.abort.signal
-  )
+  const protectedClaude =
+    entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
+  if (protectedClaude && deps.claudeProxyStallGuard) {
+    try {
+      deps.claudeProxyStallGuard.assertAllowed()
+    } catch (error) {
+      entry.route = 'blocked'
+      throw error
+    }
+  }
+  let upstream: Duplex
+  try {
+    upstream = await connectNetworkTarget(
+      entry.host,
+      Number(entry.port),
+      resolved.proxy,
+      active.abort.signal,
+      protectedClaude && deps.claudeProxyStallGuard
+        ? { timeoutMs: deps.claudeProxyStallGuard.connectHandshakeTimeoutMs }
+        : undefined
+    )
+  } catch (error) {
+    if (protectedClaude && deps.claudeProxyStallGuard) {
+      if (deps.claudeProxyStallGuard.reportConnectionError(error, resolved.proxy ?? null)) {
+        entry.route = 'blocked'
+      }
+    }
+    throw error
+  }
   deps.socketTracker(upstream)
   active.upstream = upstream
   if (cancelled()) {
@@ -164,12 +224,16 @@ export function finishServiceConnection(
   deps.monitor.finish(active.entry, error ? safeNetworkError(error) : undefined)
   active.detach?.()
   deps.active.delete(active.entry.id)
+  deps.onActiveConnectionsChanged?.()
 }
 
 export function createServiceForwarding(options: {
   deps: () => NetworkServiceConnectionsDeps
   onTraffic: (connection: ManagedConnection) => void
   blockClaudeTelemetry: () => boolean
+  firstByteStallTimeoutMs?: (connection: ManagedConnection) => number | undefined
+  verifyProxyResponsiveOnHttpStall?: (connection: ManagedConnection) => Promise<boolean>
+  onFirstByteStall?: (connection: ManagedConnection) => void
   httpKeepAlivePool: ManagedHttpKeepAlivePool
 }): NetworkForwarding {
   return {
@@ -180,6 +244,9 @@ export function createServiceForwarding(options: {
     finish: (connection, error) => finishServiceConnection(options.deps(), connection, error),
     onTraffic: options.onTraffic,
     blockClaudeTelemetry: options.blockClaudeTelemetry,
+    firstByteStallTimeoutMs: options.firstByteStallTimeoutMs,
+    verifyProxyResponsiveOnHttpStall: options.verifyProxyResponsiveOnHttpStall,
+    onFirstByteStall: options.onFirstByteStall,
     httpKeepAlivePool: options.httpKeepAlivePool
   }
 }

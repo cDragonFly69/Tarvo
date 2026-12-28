@@ -1,5 +1,6 @@
 import type {
   ClaudeLeakHealthReport,
+  ClaudeProxyGuardState,
   ManagedNetworkSettings,
   NetworkSource
 } from '../../../shared/network/managed-network'
@@ -116,17 +117,19 @@ export class ManagedNetworkRouting {
     })
     const previous = this.cachedAutoClaudeProxy
     this.cachedAutoClaudeProxy = resolved.nextCached
-    if (previous !== this.cachedAutoClaudeProxy) {
+    const current = this.getSettings().claudeProxy
+    if (previous !== this.cachedAutoClaudeProxy && current.mode === 'auto' && !current.url) {
       this.onRouteChanged?.()
     }
     return resolved
   }
 
-  healthCheck(): Promise<ClaudeLeakHealthReport> {
+  healthCheck(proxyGuard?: ClaudeProxyGuardState): Promise<ClaudeLeakHealthReport> {
     const settings = this.getSettings()
     return checkNetworkServiceClaudeHealth({
       settings,
       protectionActive: settings.strictProxy,
+      proxyGuard,
       refreshAuto: () => this.refreshAutoClaudeProxy()
     })
   }

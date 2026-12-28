@@ -8,7 +8,11 @@ import type {
   WarpThemeImportSource
 } from '../../../shared/terminal-themes/terminal-custom-themes'
 import type { PreloadApi } from '../../api-types'
-import type { ManagedNetworkState, NetworkScope } from '../../../shared/network/managed-network'
+import type {
+  ClaudeProxyGuardState,
+  ManagedNetworkState,
+  NetworkScope
+} from '../../../shared/network/managed-network'
 
 export const settingsApi = {
   managedNetwork: {
@@ -16,6 +20,17 @@ export const settingsApi = {
     save: (state: ManagedNetworkState) =>
       ipcRenderer.invoke('settings:managed-network:save', state),
     healthCheck: () => ipcRenderer.invoke('settings:managed-network:health-check'),
+    getClaudeProxyGuardState: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-proxy-guard'),
+    recheckClaudeProxyGuard: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-recheck'),
+    onClaudeProxyGuardChange: (callback: (state: ClaudeProxyGuardState) => void): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: ClaudeProxyGuardState): void =>
+        callback(state)
+      ipcRenderer.on('settings:managed-network:claude-proxy-guard-changed', listener)
+      return () =>
+        ipcRenderer.removeListener('settings:managed-network:claude-proxy-guard-changed', listener)
+    },
     probeProxy: (input?: { candidateUrl?: string }) =>
       ipcRenderer.invoke('settings:managed-network:probe-proxy', input),
     connections: (scope: NetworkScope) =>

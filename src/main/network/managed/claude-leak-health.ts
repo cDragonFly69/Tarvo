@@ -4,6 +4,7 @@ import { networkInterfaces } from 'node:os'
 import type {
   ClaudeLeakHealthCheckItem,
   ClaudeLeakHealthReport,
+  ClaudeProxyGuardState,
   ManagedNetworkSettings
 } from '../../../shared/network/managed-network'
 import { loopbackHost, privateLanHost } from './network-policy'
@@ -185,6 +186,7 @@ export function checkGlobalIpv6(): ClaudeLeakHealthCheckItem {
 export async function checkNetworkServiceClaudeHealth(input: {
   settings: ManagedNetworkSettings
   protectionActive: boolean
+  proxyGuard?: ClaudeProxyGuardState
   refreshAuto: () => Promise<{
     url: string | null
     source: 'manual' | 'system' | 'cached' | 'none'
@@ -199,6 +201,7 @@ export async function checkNetworkServiceClaudeHealth(input: {
           source: (mode === 'proxy' && url ? 'manual' : 'none') as 'manual' | 'none'
         }
   const proxyReachable = resolved.url ? await checkTcpReachable(resolved.url) : false
+  const guardBlocked = input.proxyGuard?.blocked === true
   const proxyItem: ClaudeLeakHealthCheckItem =
     mode === 'inherit' || mode === 'direct'
       ? {
@@ -208,30 +211,39 @@ export async function checkNetworkServiceClaudeHealth(input: {
           detail:
             '开启「仅 Claude 自动保护」后，Claude 会话将强制走远端解析代理并在断线时阻断直连。'
         }
-      : !resolved.url
+      : guardBlocked
         ? {
             id: 'proxy',
             status: 'error',
-            summary: '未检测到可用上游代理（已阻断直连）',
-            detail: '请启动 FlClash／Clash 等代理客户端并开启系统代理，或在设置中手动指定代理地址。'
+            summary: '代理已断开或无流量，已自动拦住 Claude 请求',
+            detail:
+              '为保护您的网络与隐私，当前已暂停放行 Claude 请求；恢复代理软件正常运行后即可继续。'
           }
-        : proxyReachable
+        : !resolved.url
           ? {
               id: 'proxy',
-              status: 'ok',
-              summary: `上游代理连通正常（${resolved.url}）`,
-              detail:
-                resolved.source === 'manual'
-                  ? '来源：手动配置。所有 Claude 外部域名均经 HTTP CONNECT 远端解析，局域网 Kernex 自动直连。'
-                  : '来源：自动检测系统代理。断线时将阻断发送，不静默回退直连。'
-            }
-          : {
-              id: 'proxy',
               status: 'error',
-              summary: `上游代理不可达（${resolved.url}）`,
+              summary: '未检测到可用上游代理（已阻断直连）',
               detail:
-                '代理已离线或端口未监听，Tavro 已按断线阻断策略拒绝 Claude 直连。请检查代理客户端。'
+                '请启动 FlClash／Clash 等代理客户端并开启系统代理，或在设置中手动指定代理地址。'
             }
+          : proxyReachable
+            ? {
+                id: 'proxy',
+                status: 'ok',
+                summary: `上游代理连通正常（${resolved.url}）`,
+                detail:
+                  resolved.source === 'manual'
+                    ? '来源：手动配置。所有 Claude 外部域名均经远端解析，局域网服务自动直连。'
+                    : '来源：自动检测系统代理。代理断开或无流量时会自动拦住请求，不会偷偷直连。'
+              }
+            : {
+                id: 'proxy',
+                status: 'error',
+                summary: `上游代理不可达（${resolved.url}）`,
+                detail:
+                  '代理已离线或端口未监听，已自动拦住 Claude 请求以保护您的网络与隐私。请检查代理客户端。'
+              }
 
   return {
     checkedAt: Date.now(),
@@ -240,6 +252,7 @@ export async function checkNetworkServiceClaudeHealth(input: {
     protectionActive: input.protectionActive,
     resolvedProxy: resolved.url,
     proxySource: resolved.source,
+    ...(input.proxyGuard ? { proxyGuard: input.proxyGuard } : {}),
     items: [
       proxyItem,
       ...(await Promise.all([checkTunStatus(), checkSystemDns()])),

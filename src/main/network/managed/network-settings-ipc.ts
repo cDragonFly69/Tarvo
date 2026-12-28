@@ -1,7 +1,11 @@
-import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { isTrustedUIRenderer } from '../../ipc/ui'
 import { ensureElectronProxyFromEnvironment } from '../proxy-settings'
-import { getManagedNetwork, syncMainProcessNetworkCapture } from './network-desktop'
+import {
+  getManagedNetwork,
+  getManagedNetworkIfConfigured,
+  syncMainProcessNetworkCapture
+} from './network-desktop'
 import { probeConfiguredProxy } from './proxy-probe-service'
 import { SystemNetworkMonitor } from './system-network'
 
@@ -13,7 +17,17 @@ function assertTrustedWindow(event: IpcMainInvokeEvent): void {
 
 export function registerManagedNetworkSettingsHandlers(): void {
   const system = new SystemNetworkMonitor()
-  app.once('will-quit', () => system.close())
+  const unsubscribeGuard = getManagedNetworkIfConfigured()?.subscribeClaudeProxyGuard((state) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send('settings:managed-network:claude-proxy-guard-changed', state)
+      }
+    }
+  })
+  app.once('will-quit', () => {
+    unsubscribeGuard?.()
+    system.close()
+  })
   ipcMain.handle('settings:managed-network:get', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().settingsSnapshot()
@@ -28,6 +42,14 @@ export function registerManagedNetworkSettingsHandlers(): void {
   ipcMain.handle('settings:managed-network:health-check', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().healthCheck()
+  })
+  ipcMain.handle('settings:managed-network:claude-proxy-guard', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().claudeProxyGuardState()
+  })
+  ipcMain.handle('settings:managed-network:claude-proxy-guard-recheck', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().recheckClaudeProxyGuard()
   })
   ipcMain.handle('settings:managed-network:probe-proxy', (event, input?: unknown) => {
     assertTrustedWindow(event)

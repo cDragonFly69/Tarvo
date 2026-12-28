@@ -1,0 +1,536 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import {
+  connect as netConnect,
+  createServer as createTcpServer,
+  type AddressInfo,
+  type Socket
+} from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { NetworkService } from './network-service'
+import { probeProxyProtocolResponsive } from './claude-proxy-stall-guard'
+
+type MockProxyMode = 'normal' | 'blackhole-connect' | 'blackhole-tunnel'
+
+class ControllableMockProxy {
+  mode: MockProxyMode = 'normal'
+  connectRequests: string[] = []
+  private tcpServer: ReturnType<typeof createTcpServer> | null = null
+  private sockets = new Set<Socket>()
+  private port = 0
+  private targetPort: number
+
+  constructor(targetPort: number) {
+    this.targetPort = targetPort
+  }
+
+  get url(): string {
+    return `http://127.0.0.1:${this.port}`
+  }
+
+  async start(preferredPort = 0): Promise<string> {
+    if (this.tcpServer) {
+      return this.url
+    }
+    this.tcpServer = createTcpServer((clientSocket) => {
+      this.sockets.add(clientSocket)
+      clientSocket.once('close', () => this.sockets.delete(clientSocket))
+      if (this.mode === 'blackhole-connect') {
+        clientSocket.resume()
+        return
+      }
+      let buf = Buffer.alloc(0)
+      const onHeader = (chunk: Buffer): void => {
+        buf = Buffer.concat([buf, chunk])
+        const headerEnd = buf.indexOf('\r\n\r\n')
+        if (headerEnd === -1) {
+          return
+        }
+        clientSocket.off('data', onHeader)
+        const headerText = buf.subarray(0, headerEnd).toString('utf8')
+        const extra = buf.subarray(headerEnd + 4)
+        const firstLine = headerText.split('\r\n')[0] ?? ''
+        const [method, target] = firstLine.split(' ')
+        if (method === 'OPTIONS') {
+          clientSocket.end('HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+          return
+        }
+        if (method === 'CONNECT' && target) {
+          this.connectRequests.push(target)
+          if (this.mode === 'blackhole-connect') {
+            return
+          }
+          if (this.mode === 'blackhole-tunnel') {
+            clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+            clientSocket.resume()
+            return
+          }
+          const upstream = netConnect(this.targetPort, '127.0.0.1')
+          this.sockets.add(upstream)
+          upstream.once('close', () => this.sockets.delete(upstream))
+          upstream.once('connect', () => {
+            clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+            if (extra.length > 0) {
+              upstream.write(extra)
+            }
+            clientSocket.pipe(upstream)
+            upstream.pipe(clientSocket)
+          })
+          upstream.on('error', () => clientSocket.destroy())
+          clientSocket.on('error', () => upstream.destroy())
+          return
+        }
+        clientSocket.end('HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok')
+      }
+      clientSocket.on('data', onHeader)
+    })
+
+    await new Promise<void>((resolve, reject) => {
+      this.tcpServer!.once('error', reject)
+      this.tcpServer!.listen(preferredPort, '127.0.0.1', () => {
+        this.port = (this.tcpServer!.address() as AddressInfo).port
+        resolve()
+      })
+    })
+    return this.url
+  }
+
+  async stop(): Promise<void> {
+    for (const socket of this.sockets) {
+      socket.destroy()
+    }
+    this.sockets.clear()
+    if (!this.tcpServer) {
+      return
+    }
+    const closing = this.tcpServer
+    this.tcpServer = null
+    await new Promise<void>((resolve) => closing.close(() => resolve()))
+  }
+}
+
+async function openConnectThroughLocalProxy(
+  proxyEndpoint: string,
+  targetAuthority: string
+): Promise<{ statusCode: number; socket: Socket }> {
+  const url = new URL(proxyEndpoint)
+  const lines = [`CONNECT ${targetAuthority} HTTP/1.1`, `Host: ${targetAuthority}`]
+  if (url.username || url.password) {
+    const auth = Buffer.from(
+      `${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`
+    ).toString('base64')
+    lines.push(`Proxy-Authorization: Basic ${auth}`)
+  }
+  lines.push('', '')
+  return new Promise((resolve, reject) => {
+    const socket = netConnect(Number(url.port), url.hostname)
+    let buf = Buffer.alloc(0)
+    let settled = false
+    const onData = (chunk: Buffer): void => {
+      buf = Buffer.concat([buf, chunk])
+      const headerEnd = buf.indexOf('\r\n\r\n')
+      if (headerEnd === -1) {
+        return
+      }
+      settled = true
+      socket.off('data', onData)
+      socket.off('error', onError)
+      const statusLine = buf.subarray(0, headerEnd).toString('utf8').split('\r\n')[0] ?? ''
+      const statusCode = Number(statusLine.split(' ')[1] ?? 0)
+      const extra = buf.subarray(headerEnd + 4)
+      if (extra.length > 0) {
+        socket.unshift(extra)
+      }
+      resolve({ statusCode, socket })
+    }
+    const onError = (err: Error): void => {
+      if (!settled) {
+        settled = true
+        reject(err)
+      }
+    }
+    socket.on('data', onData)
+    socket.once('error', onError)
+    socket.once('connect', () => socket.write(lines.join('\r\n')))
+  })
+}
+
+function withTimeout<T>(promise: Promise<T>, label: string, ms = 2_000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`Timed out waiting for: ${label} (${ms}ms)`)), ms)
+    )
+  ])
+}
+
+async function waitForCondition(
+  predicate: () => boolean,
+  timeoutMs = 2_000,
+  stepMs = 20
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (predicate()) {
+      return
+    }
+    await new Promise((r) => setTimeout(r, stepMs))
+  }
+  throw new Error(`Condition not met within ${timeoutMs}ms`)
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
+  it('verifies local proxy protocol liveness distinguishes responsive, blackholed, and stopped proxies', async () => {
+    const echoServer = createTcpServer((s) => s.pipe(s))
+    await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
+    const echoPort = (echoServer.address() as AddressInfo).port
+    const mockProxy = new ControllableMockProxy(echoPort)
+    try {
+      const url = await mockProxy.start()
+      const ok = await probeProxyProtocolResponsive(url, 300)
+      expect(ok.responsive).toBe(true)
+
+      mockProxy.mode = 'blackhole-connect'
+      const hung = await probeProxyProtocolResponsive(url, 120)
+      expect(hung.responsive).toBe(false)
+      expect(hung.error).toBe('ETIMEDOUT')
+
+      await mockProxy.stop()
+      const refused = await probeProxyProtocolResponsive(url, 300)
+      expect(refused.responsive).toBe(false)
+    } finally {
+      await mockProxy.stop()
+      await new Promise<void>((r) => echoServer.close(() => r()))
+    }
+  })
+
+  it('runs full lifecycle: normal pass-through -> tunnel blackhole stall block -> port closed block -> zero DNS leak -> auto-recovery', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-stall-'))
+    const settingsPath = join(dir, 'managed-network-settings.json')
+    const echoSockets = new Set<Socket>()
+    const echoServer = createTcpServer((socket) => {
+      echoSockets.add(socket)
+      socket.once('close', () => echoSockets.delete(socket))
+      socket.on('data', (chunk) => {
+        socket.write(Buffer.concat([Buffer.from('echo:'), chunk]))
+      })
+    })
+    await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
+    const echoPort = (echoServer.address() as AddressInfo).port
+
+    const mockProxy = new ControllableMockProxy(echoPort)
+    const proxyUrl = await mockProxy.start()
+    const proxyPort = Number(new URL(proxyUrl).port)
+
+    const network = new NetworkService(settingsPath, {
+      claudeProxyStallGuard: {
+        connectHandshakeTimeoutMs: 250,
+        firstByteStallTimeoutMs: 200,
+        activeProbeIntervalMs: 120,
+        recoveryProbeIntervalMs: 80,
+        probeTimeoutMs: 120,
+        stallCooldownMs: 300
+      }
+    })
+
+    try {
+      await network.start()
+      await network.saveSettings({
+        revision: 0,
+        settings: {
+          strictProxy: false,
+          proxyUrl: '',
+          blockedHosts: [],
+          claudeProxy: { mode: 'proxy', url: proxyUrl },
+          claudeProcessGuard: true,
+          claudeTelemetryBlock: true
+        }
+      })
+
+      const claudeEndpoint = network.channelProxyUrl('claude')
+      expect(claudeEndpoint).toBeTruthy()
+
+      // 1. Normal pass-through: CONNECT with unresolvable hostname (proves remote DNS via proxy).
+      const conn1 = await withTimeout(
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        'conn1 connect'
+      )
+      expect(conn1.statusCode).toBe(200)
+      const reply1 = await withTimeout(
+        new Promise<string>((resolve, reject) => {
+          conn1.socket.once('data', (buf) => resolve(buf.toString('utf8')))
+          conn1.socket.once('error', reject)
+          conn1.socket.write('hello-claude')
+        }),
+        'reply1'
+      )
+      expect(reply1).toBe('echo:hello-claude')
+      expect(mockProxy.connectRequests).toContain('api.anthropic.invalid:443')
+      expect(network.claudeProxyGuardState().blocked).toBe(false)
+
+      // Post-first-byte slow pause (300ms > 200ms firstByteStallTimeoutMs) must NOT falsely kill live tunnel!
+      await new Promise((r) => setTimeout(r, 300))
+      expect(conn1.socket.destroyed).toBe(false)
+      expect(network.claudeProxyGuardState().blocked).toBe(false)
+
+      // 2. Simulate upstream proxy blackhole (port open, accepts CONNECT, returns 0 bytes).
+      mockProxy.mode = 'blackhole-tunnel'
+      conn1.socket.resume()
+      const conn1Closed = new Promise<void>((resolve) =>
+        conn1.socket.once('close', () => resolve())
+      )
+      const conn2 = await withTimeout(
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        'conn2 connect'
+      )
+      expect(conn2.statusCode).toBe(200)
+      conn2.socket.resume()
+      const conn2Closed = new Promise<void>((resolve) =>
+        conn2.socket.once('close', () => resolve())
+      )
+      conn2.socket.write('client-hello-into-blackhole')
+
+      await waitForCondition(() => network.claudeProxyGuardState().blocked)
+      expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
+      // Both the stalled tunnel AND existing active Claude tunnel must be cut immediately.
+      await withTimeout(Promise.all([conn1Closed, conn2Closed]), 'conn1+conn2 closed')
+
+      // 3. While blocked, new Claude requests are rejected immediately locally (503) without dialing proxy!
+      const requestsBeforeBlock = mockProxy.connectRequests.length
+      const blockedAttempt = await withTimeout(
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        'blockedAttempt'
+      )
+      expect(blockedAttempt.statusCode).toBe(503)
+      blockedAttempt.socket.destroy()
+      expect(mockProxy.connectRequests.length).toBe(requestsBeforeBlock)
+
+      // 4. Stop proxy completely (port closed) -> stays blocked and never recovers while down.
+      await withTimeout(mockProxy.stop(), 'mockProxy.stop')
+      await new Promise((r) => setTimeout(r, 250))
+      expect(network.claudeProxyGuardState().blocked).toBe(true)
+
+      const blockedWhileDown = await withTimeout(
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        'blockedWhileDown'
+      )
+      expect(blockedWhileDown.statusCode).toBe(503)
+      blockedWhileDown.socket.destroy()
+
+      // 5. Anti-DNS-leak & zero-direct-fallback assertion:
+      // Every entry recorded for api.anthropic.invalid must be either 'proxy' or 'blocked', NEVER 'direct'.
+      const claudeEntries = network
+        .snapshot()
+        .entries.filter((e) => e.host === 'api.anthropic.invalid')
+      expect(claudeEntries.length).toBeGreaterThan(0)
+      expect(claudeEntries.every((e) => e.route === 'proxy' || e.route === 'blocked')).toBe(true)
+
+      // 6. Restart proxy in normal mode on same port -> guard auto-recovers and traffic resumes!
+      mockProxy.mode = 'normal'
+      await withTimeout(mockProxy.start(proxyPort), 'mockProxy.restart')
+      await waitForCondition(() => !network.claudeProxyGuardState().blocked, 2_000)
+      expect(network.claudeProxyGuardState().recoveredAt).not.toBeNull()
+
+      const conn3 = await withTimeout(
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        'conn3 connect'
+      )
+      expect(conn3.statusCode).toBe(200)
+      const reply3 = await withTimeout(
+        new Promise<string>((resolve, reject) => {
+          conn3.socket.once('data', (buf) => resolve(buf.toString('utf8')))
+          conn3.socket.once('error', reject)
+          conn3.socket.write('after-recovery')
+        }),
+        'reply3'
+      )
+      expect(reply3).toBe('echo:after-recovery')
+      conn3.socket.destroy()
+    } finally {
+      await network.close()
+      await mockProxy.stop()
+      for (const s of echoSockets) {
+        s.destroy()
+      }
+      await new Promise<void>((r) => echoServer.close(() => r()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  }, 8_000)
+
+  it('immediately trips and cuts active tunnel when proxy port closes while Claude is active', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-port-close-'))
+    const settingsPath = join(dir, 'managed-network-settings.json')
+    const echoServer = createTcpServer((s) => s.pipe(s))
+    await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
+    const echoPort = (echoServer.address() as AddressInfo).port
+    const mockProxy = new ControllableMockProxy(echoPort)
+    const proxyUrl = await mockProxy.start()
+
+    const network = new NetworkService(settingsPath, {
+      claudeProxyStallGuard: {
+        connectHandshakeTimeoutMs: 250,
+        firstByteStallTimeoutMs: 500,
+        activeProbeIntervalMs: 80,
+        recoveryProbeIntervalMs: 100,
+        probeTimeoutMs: 100
+      }
+    })
+
+    try {
+      await network.start()
+      await network.saveSettings({
+        revision: 0,
+        settings: {
+          strictProxy: false,
+          proxyUrl: '',
+          blockedHosts: [],
+          claudeProxy: { mode: 'proxy', url: proxyUrl },
+          claudeProcessGuard: true,
+          claudeTelemetryBlock: true
+        }
+      })
+
+      const claudeEndpoint = network.channelProxyUrl('claude')!
+      const conn = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.invalid:443')
+      expect(conn.statusCode).toBe(200)
+      const closed = new Promise<void>((resolve) => conn.socket.once('close', () => resolve()))
+
+      // Abruptly stop proxy port while tunnel is open -> active probe detects & cuts tunnel!
+      await mockProxy.stop()
+      await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+      expect(network.claudeProxyGuardState().reason).toBe('proxy-unreachable')
+      await closed
+    } finally {
+      await network.close()
+      await mockProxy.stop()
+      await new Promise<void>((r) => echoServer.close(() => r()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('does not falsely trip on slow plain-HTTP thinking response when local proxy is responsive, and returns 503 when local proxy is truly stalled', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-slow-http-'))
+    const settingsPath = join(dir, 'managed-network-settings.json')
+    const httpSockets = new Set<Socket>()
+    let delayMs = 300
+    const slowHttpOrigin = createTcpServer((socket) => {
+      httpSockets.add(socket)
+      socket.once('close', () => httpSockets.delete(socket))
+      socket.once('data', () => {
+        const timer = setTimeout(() => {
+          if (!socket.destroyed) {
+            socket.end(
+              'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 22\r\nConnection: close\r\n\r\nslow-thinking-complete'
+            )
+          }
+        }, delayMs)
+        timer.unref?.()
+      })
+    })
+    await new Promise<void>((r) => slowHttpOrigin.listen(0, '127.0.0.1', r))
+    const originPort = (slowHttpOrigin.address() as AddressInfo).port
+
+    const mockProxy = new ControllableMockProxy(originPort)
+    const proxyUrl = await mockProxy.start()
+
+    const sendPlainHttpThroughLocalProxy = async (
+      proxyEndpoint: string,
+      targetUrl: string
+    ): Promise<{ statusCode: number; body: string }> => {
+      const url = new URL(proxyEndpoint)
+      const lines = [
+        `GET ${targetUrl} HTTP/1.1`,
+        `Host: ${new URL(targetUrl).host}`,
+        'Connection: close'
+      ]
+      if (url.username || url.password) {
+        const auth = Buffer.from(
+          `${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`
+        ).toString('base64')
+        lines.push(`Proxy-Authorization: Basic ${auth}`)
+      }
+      lines.push('', '')
+      return new Promise((resolve, reject) => {
+        const socket = netConnect(Number(url.port), url.hostname)
+        let raw = Buffer.alloc(0)
+        socket.on('data', (chunk) => {
+          raw = Buffer.concat([raw, chunk])
+        })
+        socket.once('error', reject)
+        socket.once('end', () => {
+          const text = raw.toString('utf8')
+          const [head = '', body = ''] = text.split('\r\n\r\n')
+          const statusCode = Number((head.split('\r\n')[0] ?? '').split(' ')[1] ?? 0)
+          resolve({ statusCode, body })
+        })
+        socket.once('connect', () => socket.write(lines.join('\r\n')))
+      })
+    }
+
+    const network = new NetworkService(settingsPath, {
+      claudeProxyStallGuard: {
+        connectHandshakeTimeoutMs: 250,
+        firstByteStallTimeoutMs: 120,
+        activeProbeIntervalMs: 500,
+        recoveryProbeIntervalMs: 150,
+        probeTimeoutMs: 120,
+        stallCooldownMs: 300
+      }
+    })
+
+    try {
+      await network.start()
+      await network.saveSettings({
+        revision: 0,
+        settings: {
+          strictProxy: false,
+          proxyUrl: '',
+          blockedHosts: [],
+          claudeProxy: { mode: 'proxy', url: proxyUrl },
+          claudeProcessGuard: true,
+          claudeTelemetryBlock: true
+        }
+      })
+
+      const claudeEndpoint = network.channelProxyUrl('claude')!
+
+      // 1. Slow upstream HTTP response (300ms > 120ms firstByteStallTimeoutMs) with healthy local proxy:
+      // Must NOT falsely trip stall guard and must return the complete 200 response!
+      const slowResult = await withTimeout(
+        sendPlainHttpThroughLocalProxy(claudeEndpoint, 'http://api.anthropic.invalid/v1/messages'),
+        'slow plain HTTP response',
+        3_000
+      )
+      expect(slowResult.statusCode).toBe(200)
+      expect(slowResult.body).toBe('slow-thinking-complete')
+      expect(network.claudeProxyGuardState().blocked).toBe(false)
+
+      // 2. Now simulate local proxy freezing while plain HTTP request is in flight:
+      // Probe confirms local proxy is unresponsive -> writes 503 cleanly and trips proxy-stalled.
+      delayMs = 2_000
+      const pendingRequest = sendPlainHttpThroughLocalProxy(
+        claudeEndpoint,
+        'http://api.anthropic.invalid/v1/messages'
+      )
+      await new Promise((r) => setTimeout(r, 40))
+      mockProxy.mode = 'blackhole-connect'
+      const stalledResult = await withTimeout(pendingRequest, 'stalled plain HTTP 503', 3_000)
+      expect(stalledResult.statusCode).toBe(503)
+      await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+      expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
+    } finally {
+      await network.close()
+      await mockProxy.stop()
+      for (const s of httpSockets) {
+        s.destroy()
+      }
+      await new Promise<void>((r) => slowHttpOrigin.close(() => r()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+})

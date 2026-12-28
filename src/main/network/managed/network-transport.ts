@@ -56,8 +56,10 @@ export function connectNetworkTarget(
   host: string,
   port: number,
   proxy: string | undefined,
-  signal: AbortSignal
+  signal: AbortSignal,
+  options?: { timeoutMs?: number }
 ): Promise<Duplex> {
+  const connectTimeoutMs = Math.max(200, options?.timeoutMs ?? CONNECT_TIMEOUT_MS)
   if (!proxy) {
     return new Promise((resolve, reject) => {
       const dialHost = loopbackHost(host) && !isIP(host) ? '127.0.0.1' : host
@@ -72,7 +74,7 @@ export function connectNetworkTarget(
       socket.setKeepAlive(true, KEEP_ALIVE_DELAY_MS)
       const timer = setTimeout(
         () => socket.destroy(Object.assign(new Error('connect timeout'), { code: 'ETIMEDOUT' })),
-        CONNECT_TIMEOUT_MS
+        connectTimeoutMs
       )
       socket.once('error', (error) => {
         clearTimeout(timer)
@@ -91,7 +93,7 @@ export function connectNetworkTarget(
       socks,
       host,
       port,
-      AbortSignal.any([signal, AbortSignal.timeout(CONNECT_TIMEOUT_MS)])
+      AbortSignal.any([signal, AbortSignal.timeout(connectTimeoutMs)])
     )
   }
   if (!['http:', 'https:'].includes(endpoint.protocol)) {
@@ -121,7 +123,7 @@ export function connectNetworkTarget(
     })
     const timer = setTimeout(
       () => request.destroy(Object.assign(new Error('proxy timeout'), { code: 'ETIMEDOUT' })),
-      CONNECT_TIMEOUT_MS
+      connectTimeoutMs
     )
     request.once('error', (error) => {
       clearTimeout(timer)

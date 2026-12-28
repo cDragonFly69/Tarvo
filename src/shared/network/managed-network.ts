@@ -72,6 +72,21 @@ export type NetworkSnapshot = {
   totalEntries: number
 }
 
+export type ClaudeProxyBlockReason =
+  | 'proxy-unreachable'
+  | 'proxy-stalled'
+  | 'proxy-missing'
+  | 'egress-anomaly'
+
+export type ClaudeProxyGuardState = {
+  blocked: boolean
+  reason: ClaudeProxyBlockReason | null
+  proxyEndpoint: string | null
+  blockedAt: number | null
+  recoveredAt: number | null
+  blockedRequestCount: number
+}
+
 export type ClaudeLeakHealthCheckItem = {
   id: 'proxy' | 'tun' | 'dns' | 'ipv6'
   status: 'ok' | 'warn' | 'error'
@@ -87,5 +102,6 @@ export type ClaudeLeakHealthReport = {
   protectionActive: boolean
   resolvedProxy: string | null
   proxySource: 'manual' | 'system' | 'cached' | 'none'
+  proxyGuard?: ClaudeProxyGuardState
   items: ClaudeLeakHealthCheckItem[]
 }
