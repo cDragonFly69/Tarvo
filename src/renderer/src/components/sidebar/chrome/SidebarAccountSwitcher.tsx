@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { Popover, PopoverContent, PopoverAnchor } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { getUsageProviderAccountsSectionId } from '@/components/status-bar/usage/usage-provider-settings-target'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -13,6 +14,7 @@ import { SidebarAccountPopoverCard, splitAccountDisplay } from './SidebarAccount
 import { SidebarAccountSummaryCard } from './SidebarAccountSummaryCard'
 import {
   QuotaMicroRing,
+  quotaRingResetTitle,
   SIDEBAR_QUOTA_CRITICAL_PERCENT,
   SIDEBAR_QUOTA_RING_ICON_SIZE,
   SIDEBAR_QUOTA_RING_SIZE,
@@ -20,11 +22,7 @@ import {
 } from './SidebarQuotaMicroRing'
 import { usePinQuotaSummary } from './sidebar-quota-pin-storage'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
-import {
-  selectSidebarQuotaBars,
-  type SidebarQuotaBar,
-  type SidebarQuotaBarWindow
-} from './sidebar-account-weekly-quota'
+import { selectSidebarQuotaBars, type SidebarQuotaBarWindow } from './sidebar-account-weekly-quota'
 
 export type SidebarQuotaPopoverMode = 'closed' | 'summary' | 'switcher'
 
@@ -32,31 +30,6 @@ export const HOVER_OPEN_DELAY_MS = 180
 export const HOVER_CLOSE_DELAY_MS = 220
 
 export { SIDEBAR_QUOTA_RING_ICON_SIZE, SIDEBAR_QUOTA_RING_SIZE }
-
-const clockOptions: Intl.DateTimeFormatOptions = {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23'
-}
-const datedOptions: Intl.DateTimeFormatOptions = { ...clockOptions, month: 'short', day: 'numeric' }
-
-function resetTitle(
-  bar: SidebarQuotaBar,
-  now: number,
-  locale: string,
-  t: Translate
-): string | null {
-  const at = bar.resetsAt
-  if (at == null || at <= now) {
-    return null
-  }
-  const today =
-    bar.window === 'short' && new Date(at).toDateString() === new Date(now).toDateString()
-  const time = uiDateTimeFormat(today ? clockOptions : datedOptions, locale).format(at)
-  return today
-    ? t('sidebar.quotaCard.today', 'Resets at {{time}}', { time })
-    : t('sidebar.quotaCard.dated', 'Resets {{time}}', { time })
-}
 
 type Provider = ProviderRateLimits['provider']
 
@@ -114,6 +87,8 @@ function SidebarAccountSwitcherInner({
     controller,
     hasAccounts,
     providers,
+    sessionProvider,
+    unmeteredAgent,
     activeProvider,
     accountsByProvider,
     currentAccount,
@@ -145,31 +120,49 @@ function SidebarAccountSwitcherInner({
     () => providerFirst(providers, activeProvider),
     [providers, activeProvider]
   )
-  const rings = useMemo(
-    () =>
-      activeFirst.map((item) => {
-        const provider = item.provider
-        const list = accountsByProvider[provider]
-        const account =
-          provider === activeProvider
-            ? currentAccount
-            : (list?.find((entry) => entry.isActive) ?? list?.[0])
-        const bars = selectSidebarQuotaBars(account?.rateLimits ?? item)
-        const percent = bars.length ? Math.min(...bars.map((bar) => bar.remainingPercent)) : null
-        return { provider, bars, percent, label: account?.label }
-      }),
-    [activeFirst, activeProvider, accountsByProvider, currentAccount]
+  const agentLabel = unmeteredAgent ? getAgentLabel(unmeteredAgent) : null
+  const billingLabel =
+    unmeteredAgent === 'dsh' ? t('modelRoute.quotaApiBadge', 'Pay-as-you-go') : null
+  const rings = useMemo(() => {
+    if (unmeteredAgent) {
+      return [{ provider: undefined, bars: [], percent: null, label: billingLabel }]
+    }
+    const visible = sessionProvider
+      ? activeFirst.filter((item) => item.provider === sessionProvider)
+      : activeFirst
+    return visible.map((item) => {
+      const provider = item.provider
+      const list = accountsByProvider[provider]
+      const account =
+        provider === activeProvider
+          ? currentAccount
+          : (list?.find((entry) => entry.isActive) ?? list?.[0])
+      const bars = selectSidebarQuotaBars(account?.rateLimits ?? item)
+      const percent = bars.length ? Math.min(...bars.map((bar) => bar.remainingPercent)) : null
+      return { provider, bars, percent, label: account?.label }
+    })
+  }, [
+    activeFirst,
+    activeProvider,
+    accountsByProvider,
+    currentAccount,
+    sessionProvider,
+    unmeteredAgent,
+    billingLabel
+  ])
+  const focus = unmeteredAgent ? undefined : (sessionProvider ?? focusedProvider ?? activeProvider)
+  const orderedProviders = useMemo(
+    () => (focus ? providerFirst(providers, focus) : providers),
+    [providers, focus]
   )
-  const focus = focusedProvider ?? activeProvider
-  const orderedProviders = useMemo(() => providerFirst(providers, focus), [providers, focus])
 
-  if (!hasAccounts) {
+  if (!hasAccounts && !unmeteredAgent) {
     return null
   }
 
-  const totalAccounts = Math.max(
-    1,
-    providers.reduce((sum, item) => sum + (accountsByProvider[item.provider]?.length ?? 0), 0)
+  const totalAccounts = providers.reduce(
+    (sum, item) => sum + (accountsByProvider[item.provider]?.length ?? 0),
+    0
   )
   const barLabels: Record<SidebarQuotaBarWindow, string> = {
     short: t('sidebar.quotaCard.short', '5h limit'),
@@ -188,7 +181,7 @@ function SidebarAccountSwitcherInner({
     handleOpenChange(true)
   }
 
-  const handleRingEnter = (provider: Provider): void => {
+  const handleRingEnter = (provider: Provider | undefined): void => {
     clearHoverTimers()
     if (pinQuotaSummary || popoverMode === 'switcher') {
       return
@@ -220,7 +213,7 @@ function SidebarAccountSwitcherInner({
     }, HOVER_CLOSE_DELAY_MS)
   }
 
-  const handleRingClick = (provider: Provider): void => {
+  const handleRingClick = (provider: Provider | undefined): void => {
     if (popoverMode === 'switcher' && focus === provider) {
       closePopover()
     } else {
@@ -261,22 +254,23 @@ function SidebarAccountSwitcherInner({
     isPinned: pinQuotaSummary,
     onTogglePin: handleTogglePin
   }
-  const pinnedCard = pinQuotaSummary ? (
-    <div
-      data-sidebar-pinned-quota-card=""
-      className="mb-1.5 animate-in fade-in-0 slide-in-from-bottom-1 duration-200 ease-out"
-    >
-      <SidebarAccountSummaryCard
-        variant="pinned"
-        {...summaryProps}
-        providers={activeFirst}
-        onOpenSwitcher={() => {
-          setFocusedProvider(activeProvider)
-          openSwitcher()
-        }}
-      />
-    </div>
-  ) : null
+  const pinnedCard =
+    pinQuotaSummary && hasAccounts ? (
+      <div
+        data-sidebar-pinned-quota-card=""
+        className="mb-1.5 animate-in fade-in-0 slide-in-from-bottom-1 duration-200 ease-out"
+      >
+        <SidebarAccountSummaryCard
+          variant="pinned"
+          {...summaryProps}
+          providers={activeFirst}
+          onOpenSwitcher={() => {
+            setFocusedProvider(activeProvider)
+            openSwitcher()
+          }}
+        />
+      </div>
+    ) : null
 
   const renderedPinnedCard =
     pinnedCard === null
@@ -299,19 +293,19 @@ function SidebarAccountSwitcherInner({
             className="sidebar-quota-rings flex max-w-[max(24px,calc(100%-9rem))] shrink-0 flex-wrap items-center justify-end gap-1.5"
           >
             {rings.map(({ provider, label, bars, percent }) => {
-              const name = getProviderDisplayName(provider)
+              const name = provider ? getProviderDisplayName(provider) : agentLabel
               const title = [
                 label && label !== name ? `${name} · ${label}` : name,
                 ...bars.map((bar) => {
-                  const reset = resetTitle(bar, now, locale, t)
+                  const reset = quotaRingResetTitle(bar, now, locale, t)
                   return `${barLabels[bar.window]}: ${bar.remainingPercent}%${reset ? ` · ${reset}` : ''}`
                 })
               ].join('\n')
               return (
                 <button
-                  key={provider}
+                  key={provider ?? unmeteredAgent}
                   type="button"
-                  data-sidebar-account-switcher={provider}
+                  data-sidebar-account-switcher={provider ?? unmeteredAgent}
                   data-critical={
                     (percent !== null && percent < SIDEBAR_QUOTA_CRITICAL_PERCENT) || undefined
                   }
@@ -326,16 +320,26 @@ function SidebarAccountSwitcherInner({
                   className="group/ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="relative block size-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/ring:-translate-y-px group-hover/ring:scale-[1.12] group-active/ring:scale-[0.94]!">
-                    {percent !== null && <QuotaMicroRing percent={percent} />}
+                    {(percent !== null || sessionProvider || unmeteredAgent) && (
+                      <QuotaMicroRing percent={percent} />
+                    )}
                     <span
                       data-sidebar-quota-ring-icon=""
                       className="pointer-events-none absolute inset-0 flex items-center justify-center text-worktree-sidebar-foreground"
                     >
-                      <ProviderIcon
-                        provider={provider}
-                        size={SIDEBAR_QUOTA_RING_ICON_SIZE}
-                        className="block shrink-0"
-                      />
+                      {provider ? (
+                        <ProviderIcon
+                          provider={provider}
+                          size={SIDEBAR_QUOTA_RING_ICON_SIZE}
+                          className="block shrink-0"
+                        />
+                      ) : (
+                        <AgentIcon
+                          agent={unmeteredAgent}
+                          size={SIDEBAR_QUOTA_RING_ICON_SIZE}
+                          className="block shrink-0"
+                        />
+                      )}
                     </span>
                   </span>
                 </button>
@@ -370,6 +374,17 @@ function SidebarAccountSwitcherInner({
             popoverMode === 'summary' ? 'w-[272px]' : 'w-[360px]'
           )}
         >
+          {unmeteredAgent && (
+            <div
+              data-focused=""
+              data-account-provider={unmeteredAgent}
+              className="m-2 flex items-center gap-2 rounded-lg bg-primary/5 p-2 text-xs font-medium"
+            >
+              <AgentIcon agent={unmeteredAgent} size={16} />
+              {agentLabel}
+              {billingLabel && <span className="text-muted-foreground">{billingLabel}</span>}
+            </div>
+          )}
           {popoverMode === 'summary' ? (
             <SidebarAccountSummaryCard
               variant="popover"

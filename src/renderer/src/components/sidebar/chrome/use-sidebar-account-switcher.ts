@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { useSidebarQuotaAgent } from './use-sidebar-quota-agent'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { agentToRateLimitProvider } from '../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import { useNow } from '@/lib/window-activity/use-now'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import {
@@ -32,20 +35,6 @@ import { selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
 import { switchGrokAccount } from './grok-account-switch'
 
 const EMPTY_PROVIDERS: readonly ProviderRateLimits[] = []
-
-const AGENT_TO_QUOTA_PROVIDER: Record<string, ProviderRateLimits['provider']> = {
-  codex: 'codex',
-  claude: 'claude',
-  antigravity: 'antigravity',
-  opencode: 'opencode-go',
-  'opencode-go': 'opencode-go',
-  kimi: 'kimi',
-  minimax: 'minimax',
-  grok: 'grok',
-  cursor: 'cursor',
-  zcode: 'zcode',
-  muse: 'muse'
-}
 
 function resolveTightestProvider(
   providers: readonly ProviderRateLimits[],
@@ -89,14 +78,16 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
     activeAgent,
     accounts: sessionActiveAccounts
   } = useActiveSessionQuotaAccounts()
+  const agent = useSidebarQuotaAgent(activeSessionId, activeAgent)
 
   const allProviders = controller?.accountProviders ?? EMPTY_PROVIDERS
   const hasAntigravitySnapshot = allProviders.some((item) => item.provider === 'antigravity')
-  const providers = filterProvidersWithAddedAccounts(allProviders, {
-    settings,
-    rateLimits: controller?.ownerUsage.rateLimits,
-    antigravityAccounts
-  })
+  const rateLimits = controller?.ownerUsage.rateLimits
+  const providers = useMemo(
+    () =>
+      filterProvidersWithAddedAccounts(allProviders, { settings, rateLimits, antigravityAccounts }),
+    [allProviders, settings, rateLimits, antigravityAccounts]
+  )
   const hasAntigravity = providers.some((item) => item.provider === 'antigravity')
   const hasCodex = providers.some((item) => item.provider === 'codex')
   const hasClaude = providers.some((item) => item.provider === 'claude')
@@ -254,13 +245,14 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
       (provider === 'codex' || provider === 'claude' || provider === 'antigravity') &&
       sessionActiveAccounts[provider]
   )?.provider
-  const mappedAgentProvider = activeAgent ? AGENT_TO_QUOTA_PROVIDER[activeAgent] : undefined
-  const agentSessionProvider = mappedAgentProvider
-    ? providers.find(({ provider }) => provider === mappedAgentProvider)?.provider
-    : undefined
-  const sessionProvider = routedSessionProvider ?? agentSessionProvider
+  const mappedAgentProvider = agentToRateLimitProvider(agent)
+  const sessionProvider = providers.find(
+    ({ provider }) => provider === mappedAgentProvider
+  )?.provider
+  const unmeteredAgent = !sessionProvider && isTuiAgent(agent) ? agent : null
   const activeProvider: ProviderRateLimits['provider'] =
     sessionProvider ??
+    routedSessionProvider ??
     resolveTightestProvider(providers, accountsByProvider) ??
     providers[0]?.provider ??
     'codex'
@@ -288,6 +280,8 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
     controller,
     providers,
     hasAccounts,
+    sessionProvider,
+    unmeteredAgent,
     activeProvider,
     accountsByProvider,
     currentAccount,

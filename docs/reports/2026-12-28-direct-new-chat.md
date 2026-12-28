@@ -49,4 +49,4 @@ VITE_EXPOSE_STORE=true timeout 900 pnpm build:electron-vite
 
 ## 参考
 
-需求对应 [R97](../requirements.md)，已记入[桌面里程碑](../milestones/OT-desktop.md)和[防回归清单 BUG-114](../bug-checklist.md)。实现入口为[项目启动](../../src/renderer/src/lib/workspace/creation/project-direct-session-launch.ts)、[底部选择器](../../src/renderer/src/components/native-chat/session/options/controls/NativeChatToolPicker.tsx)和[主进程切换](../../src/main/cc-switch/switch-draft-chat.ts)。
+需求对应 [R97](../requirements.md)，已记入[桌面里程碑](../milestones/OT-desktop.md)和[防回归清单 BUG-115](../bug-checklist.md)。实现入口为[项目启动](../../src/renderer/src/lib/workspace/creation/project-direct-session-launch.ts)、[底部选择器](../../src/renderer/src/components/native-chat/session/options/controls/NativeChatToolPicker.tsx)和[主进程切换](../../src/main/cc-switch/switch-draft-chat.ts)。

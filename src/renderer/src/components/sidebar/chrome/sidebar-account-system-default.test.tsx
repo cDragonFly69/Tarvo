@@ -1,9 +1,15 @@
 // @vitest-environment happy-dom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Profiler } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
+import { makeTabGroup, makeUnifiedTab } from '@/store/slices/tabs/tab-group.test-fixture'
+import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TabContentType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { workspaceKeyOfRow } from '../../../../../shared/workspace/identity/workspace-scope'
 import { createEmptyRateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -16,6 +22,16 @@ vi.mock('@/components/status-bar/composition/use-status-bar-controller', () => (
   useStatusBarController: () => h.controller
 }))
 
+vi.mock('@/lib/bot-catalog', () => {
+  const bots = [{ hostId: 'local', folderWorkspaceId: 'bot', chatSessionId: 'draft' }]
+  return { useBots: () => bots, useBotsEnabled: () => true }
+})
+
+vi.mock('@/lib/bot-group-list', () => {
+  const groups = [{ folderWorkspaceId: 'team' }]
+  return { useBotGroups: () => groups }
+})
+
 vi.mock('@/lib/window-activity/use-now', () => ({
   useNow: () => 1_700_000_000_000
 }))
@@ -26,7 +42,7 @@ vi.mock('@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client
 
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 
-function reading(provider: 'codex' | 'claude'): ProviderRateLimits {
+function reading(provider: ProviderRateLimits['provider']): ProviderRateLimits {
   return {
     provider,
     status: 'ok',
@@ -119,6 +135,125 @@ afterEach(() => {
 })
 
 describe('sidebar account card with signed-in system default accounts', () => {
+  it('tracks the foreground chat, draft agent and terminal without filtering Bot or home accounts', async () => {
+    const codex = reading('codex')
+    const claude = reading('claude')
+    const grok = reading('grok')
+    const antigravity = reading('antigravity')
+    const opencodeGo = reading('opencode-go')
+    h.antigravityAccounts = { accounts: [{ id: 'agy', email: 'agy@example.com' }] }
+    setController(
+      [codex, claude, grok, antigravity, opencodeGo],
+      createEmptyRateLimitState({
+        codex,
+        claude,
+        grok,
+        antigravity,
+        opencodeGo,
+        grokAuthConfigured: true,
+        opencodeGoApiKeyConfigured: true
+      })
+    )
+    const onRender = vi.fn()
+    const { container } = render(
+      <Profiler id="quota" onRender={onRender}>
+        <TooltipProvider>
+          <SidebarAccountSwitcher />
+        </TooltipProvider>
+      </Profiler>
+    )
+    const rings = () =>
+      Array.from(container.querySelectorAll('[data-sidebar-account-switcher]'), (button) =>
+        button.getAttribute('data-sidebar-account-switcher')
+      ).sort()
+    const all = ['antigravity', 'claude', 'codex', 'grok', 'opencode-go']
+    await waitFor(() => expect(rings()).toEqual(all))
+
+    async function activate(
+      workspace: string,
+      agent: TuiAgent,
+      contentType: TabContentType = 'agent-session'
+    ) {
+      const tab = makeUnifiedTab({
+        id: 'tab',
+        entityId: 'draft',
+        groupId: 'group',
+        worktreeId: workspace,
+        contentType,
+        agentSessionAgent: contentType === 'agent-session' ? agent : undefined,
+        executionHostId: 'local'
+      })
+      await act(async () => {
+        useAppStore.setState({
+          activeWorkspaceKey: workspaceKeyOfRow(workspace),
+          activeWorktreeId: workspace,
+          activeGroupIdByWorktree: { [workspace]: tab.groupId },
+          groupsByWorktree: {
+            [workspace]: [
+              makeTabGroup({
+                id: tab.groupId,
+                worktreeId: workspace,
+                activeTabId: tab.id,
+                tabOrder: [tab.id]
+              })
+            ]
+          },
+          unifiedTabsByWorktree: { [workspace]: [tab] },
+          tabsByWorktree: {
+            [workspace]:
+              contentType === 'terminal'
+                ? [makeTab({ id: tab.entityId, worktreeId: workspace, launchAgent: agent })]
+                : []
+          }
+        })
+      })
+    }
+    await activate('folder:bot', 'codex')
+    expect(rings()).toEqual(all)
+    await activate('folder:team', 'claude', 'room')
+    expect(rings()).toEqual(all)
+    await activate('folder:team', 'codex')
+    expect(rings()).toEqual(all)
+    for (const agent of ['codex', 'antigravity', 'grok', 'claude'] as const) {
+      await activate('project', agent)
+      expect(rings()).toEqual([agent])
+      expect(container.querySelectorAll('[data-sidebar-quota-ring]')).toHaveLength(1)
+    }
+    await act(async () => {
+      fireEvent.click(container.querySelector('[data-sidebar-account-switcher]')!)
+    })
+    const groups = document.querySelectorAll('[data-account-provider]')
+    expect(groups).toHaveLength(all.length)
+    expect(groups[0].getAttribute('data-account-provider')).toBe('claude')
+    expect(groups[0].hasAttribute('data-focused')).toBe(true)
+    await activate('project', 'opencode', 'terminal')
+    expect(rings()).toEqual(['opencode-go'])
+    expect(
+      document
+        .querySelector('[data-account-provider][data-focused]')
+        ?.getAttribute('data-account-provider')
+    ).toBe('opencode-go')
+    await activate('folder:ordinary', 'dsh')
+    expect(rings()).toEqual(['dsh'])
+    expect(container.querySelectorAll('[data-sidebar-quota-ring] circle')).toHaveLength(1)
+    expect(
+      document
+        .querySelector('[data-account-provider][data-focused]')
+        ?.getAttribute('data-account-provider')
+    ).toBe('dsh')
+    await activate('project', 'codex', 'editor')
+    expect(rings()).toEqual(all)
+    await act(async () => {
+      useAppStore.setState({ activeWorktreeId: null, activeWorkspaceKey: null })
+    })
+    expect(rings()).toEqual(all)
+    onRender.mockClear()
+    act(() => {
+      useAppStore.setState({ activeFileId: 'unrelated' })
+    })
+    expect(onRender).not.toHaveBeenCalled()
+  })
+
   it('shows the Codex group and account card when no managed accounts exist but system default Codex is signed in', async () => {
     const codex = reading('codex')
     setController([codex], createEmptyRateLimitState({ codex }))
@@ -285,6 +420,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
       expect(trigger.getAttribute('aria-label')).toContain('70%')
+      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(1)
       expect(trigger.title).toContain('Claude · claude@example.com')
     })
 
@@ -298,6 +434,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
       expect(trigger.getAttribute('aria-label')).toContain('90%')
+      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(1)
       expect(trigger.title).toContain('Antigravity · agy@example.com')
     })
 
