@@ -86,6 +86,8 @@ export function createClaudeStallForwardingHooks(input: {
       isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
         ? input.getGuard().firstByteStallTimeoutMs
         : undefined,
+    verifyProxyResponsiveOnHttpStall: (connection: ManagedConnection) =>
+      input.getGuard().probeCurrentProxyResponsive(connection.resolvedRoute?.proxy ?? null),
     onFirstByteStall: (connection: ManagedConnection) => {
       if (
         isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)

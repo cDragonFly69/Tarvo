@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, RefreshCw, Settings2, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import type {
   ClaudeLeakHealthReport,
+  ClaudeProxyGuardState,
   ManagedNetworkStatus
 } from '../../../../../../shared/network/managed-network'
 import { Button } from '@/components/ui/button'
@@ -41,6 +42,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<ManagedNetworkStatus | null>(null)
   const [health, setHealth] = useState<ClaudeLeakHealthReport | null>(null)
+  const [liveGuardState, setLiveGuardState] = useState<ClaudeProxyGuardState | null>(null)
   const [checking, setChecking] = useState(false)
   const [saving, setSaving] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -68,6 +70,27 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    if (!api?.onClaudeProxyGuardChange && !api?.getClaudeProxyGuardState) {
+      return
+    }
+    let disposed = false
+    const apply = (next: ClaudeProxyGuardState | undefined): void => {
+      if (!disposed && next) {
+        setLiveGuardState(next)
+      }
+    }
+    const unsubscribe = api.onClaudeProxyGuardChange?.(apply)
+    void api
+      .getClaudeProxyGuardState?.()
+      .then(apply)
+      .catch(() => {})
+    return () => {
+      disposed = true
+      unsubscribe?.()
+    }
+  }, [api])
 
   // 一次性迁移：停在 inherit/direct 的配置会让 Claude 直连，需要代理的来源全断。
   // 这里自动扶回 auto，并把结果落到磁盘，避免下次重启又掉回死状态。
@@ -182,7 +205,8 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
   }
 
   const isDirectMode = status?.settings.claudeProxy.mode === 'direct'
-  const proxyStalled = health?.proxyGuard?.blocked === true
+  const proxyStalled = (liveGuardState ?? health?.proxyGuard)?.blocked === true
+  const showProxyAlert = (proxyError || proxyStalled) && !isDirectMode
   const label = isDirectMode
     ? '直连模式'
     : proxyStalled
@@ -199,7 +223,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         <Button
           type="button"
           size="xs"
-          variant={proxyError && !isDirectMode ? 'ghost-destructive' : 'ghost-muted'}
+          variant={showProxyAlert ? 'ghost-destructive' : 'ghost-muted'}
           aria-label={t(
             'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.adeb7ce41c',
             'Claude leak protection'
@@ -207,7 +231,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
           className="h-6 gap-1 rounded-md px-1.5 text-2xs font-medium text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground dark:hover:bg-accent/50"
         >
           <span className="inline-flex items-center gap-1">
-            {proxyError && !isDirectMode ? (
+            {showProxyAlert ? (
               <ShieldAlert className="size-3.5" aria-hidden />
             ) : (
               <ShieldCheck className="size-3.5" aria-hidden />

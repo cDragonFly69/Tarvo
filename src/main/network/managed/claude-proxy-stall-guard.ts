@@ -162,6 +162,18 @@ export class ClaudeProxyStallGuard {
     this.trip('proxy-stalled', proxyEndpoint)
   }
 
+  /** Verifies whether the local proxy is still responsive before treating a slow HTTP response as a stall. */
+  async probeCurrentProxyResponsive(proxyEndpoint?: string | null): Promise<boolean> {
+    const endpoint = proxyEndpoint ?? (await this.options.resolveProxyEndpoint().catch(() => null))
+    if (!endpoint) {
+      return false
+    }
+    const result = await this.probeProxy(endpoint, this.probeTimeoutMs).catch(
+      (): ProxyLivenessResult => ({ responsive: false, error: 'PROBE_FAILED' })
+    )
+    return result.responsive
+  }
+
   setActiveClaudeConnections(count: number): void {
     const previous = this.activeClaudeConnections
     this.activeClaudeConnections = Math.max(0, count)

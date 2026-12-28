@@ -215,3 +215,24 @@ export function createFirstByteStallTimer(
   }
   return { arm, clear }
 }
+
+/** First-byte watchdog for plain HTTP forwarding that probes local proxy health before tripping. */
+export function createVerifiedHttpFirstByteTimer(input: {
+  getTimeoutMs: () => number | undefined
+  hasFirstResponse: () => boolean
+  isEnded: () => boolean
+  verifyProxyResponsive?: () => Promise<boolean>
+  onConfirmedStall: (error: Error & { code: string }) => void
+}): { arm: () => void; clear: () => void } {
+  return createFirstByteStallTimer(input.getTimeoutMs, input.hasFirstResponse, (stallError) => {
+    void (async () => {
+      const responsive = input.verifyProxyResponsive
+        ? await input.verifyProxyResponsive().catch(() => false)
+        : false
+      if (responsive || input.hasFirstResponse() || input.isEnded()) {
+        return
+      }
+      input.onConfirmedStall(stallError)
+    })()
+  })
+}

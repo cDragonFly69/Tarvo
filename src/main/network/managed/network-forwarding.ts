@@ -14,8 +14,12 @@ import {
   type ManagedHttpKeepAlivePool
 } from './network-http-keepalive-pool'
 import { shouldBlockManagedConnection } from './claude-telemetry-blocklist'
-import { createFirstByteStallTimer } from './claude-proxy-liveness-probe'
+import {
+  createFirstByteStallTimer,
+  createVerifiedHttpFirstByteTimer
+} from './claude-proxy-liveness-probe'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
+import { abortSocketConnection } from './network-websocket-forwarding'
 
 export type ResolvedManagedConnectionRoute = {
   route: 'direct' | 'proxy'
@@ -53,28 +57,12 @@ export type NetworkForwarding = {
   blockClaudeTelemetry?: () => boolean
   /** Optional first-byte stall timeout (ms) after client writes on a fresh tunnel before any upstream byte arrives. */
   firstByteStallTimeoutMs?: (connection: ManagedConnection) => number | undefined
+  /** Optional local proxy liveness check before treating a slow plain-HTTP response as a proxy stall. */
+  verifyProxyResponsiveOnHttpStall?: (connection: ManagedConnection) => Promise<boolean>
   /** Invoked when a protected connection stalls without returning a first byte from the upstream proxy. */
   onFirstByteStall?: (connection: ManagedConnection) => void
   /** Optional route-scoped Keep-Alive pool for plain HTTP forwarding; cleared on route changes. */
   httpKeepAlivePool?: ManagedHttpKeepAlivePool
-}
-
-export function abortSocketConnection(
-  owner: NetworkForwarding,
-  active: ManagedConnection | undefined,
-  client: Duplex,
-  error: unknown,
-  badGatewayResponse?: string
-): void {
-  if (active) {
-    owner.finish(active, error)
-    active.upstream?.destroy()
-  }
-  if (badGatewayResponse && !client.destroyed) {
-    client.end(badGatewayResponse)
-  } else if (!badGatewayResponse) {
-    client.destroy()
-  }
 }
 
 export function wireBidirectionalStream(
@@ -92,8 +80,8 @@ export function wireBidirectionalStream(
     () => owner.firstByteStallTimeoutMs?.(connection),
     () => connection.firstResponseAt !== undefined,
     (stallError) => {
-      owner.onFirstByteStall?.(connection)
       finish(stallError)
+      owner.onFirstByteStall?.(connection)
     }
   )
   const finish = (error?: unknown) => {
@@ -159,11 +147,15 @@ export async function tunnelManagedConnection(
     }
     wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, true, head.length > 0)
   } catch (error) {
-    const statusLine =
+    abortSocketConnection(
+      owner,
+      active,
+      client,
+      error,
       error instanceof TavroShieldBlockedError
         ? 'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
         : 'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n'
-    abortSocketConnection(owner, active, client, error, statusLine)
+    )
   }
 }
 
@@ -193,8 +185,8 @@ export async function forwardManagedHttp(
       owner.finish(active)
       return
     }
-    const connection = active,
-      entry = connection.entry
+    const { entry } = active
+    const connection = active
     const connectionTokens = (request.headers.connection ?? '')
       .toLowerCase()
       .split(',')
@@ -205,7 +197,6 @@ export async function forwardManagedHttp(
     )
     headers.host = targetAuthority(entry.host, Number(entry.port))
     request.socket.setNoDelay(true)
-
     const resolvedRoute = owner.resolveRoute ? await owner.resolveRoute(connection) : undefined
     const { allowKeepAlive, poolKey } = resolveManagedHttpPoolTarget({
       channelKey: channel.key,
@@ -243,15 +234,19 @@ export async function forwardManagedHttp(
       onWireError: () => failResponse(),
       isResponseEnded: () => responseEnded
     })
-    const httpFirstByte = createFirstByteStallTimer(
-      () => owner.firstByteStallTimeoutMs?.(connection),
-      () => connection.firstResponseAt !== undefined,
-      (stallError) => {
-        owner.onFirstByteStall?.(connection)
-        finish(stallError)
+    const httpFirstByte = createVerifiedHttpFirstByteTimer({
+      getTimeoutMs: () => owner.firstByteStallTimeoutMs?.(connection),
+      hasFirstResponse: () => connection.firstResponseAt !== undefined,
+      isEnded: () => responseEnded,
+      verifyProxyResponsive: owner.verifyProxyResponsiveOnHttpStall
+        ? () => owner.verifyProxyResponsiveOnHttpStall!(connection)
+        : undefined,
+      onConfirmedStall: (stallError) => {
         failResponse(503)
+        finish(stallError)
+        owner.onFirstByteStall?.(connection)
       }
-    )
+    })
     const finish = (error?: unknown) => {
       httpFirstByte.clear()
       rawFinish(error)

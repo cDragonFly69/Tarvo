@@ -3,12 +3,30 @@ import type { Duplex } from 'node:stream'
 import type { CaptureChannel } from './capture-channels'
 import { shouldBlockManagedConnection } from './claude-telemetry-blocklist'
 import { targetAuthority } from './network-transport'
+import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
-  abortSocketConnection,
   wireBidirectionalStream,
   type ManagedConnection,
   type NetworkForwarding
 } from './network-forwarding'
+
+export function abortSocketConnection(
+  owner: NetworkForwarding,
+  active: ManagedConnection | undefined,
+  client: Duplex,
+  error: unknown,
+  badGatewayResponse?: string
+): void {
+  if (active) {
+    owner.finish(active, error)
+    active.upstream?.destroy()
+  }
+  if (badGatewayResponse && !client.destroyed) {
+    client.end(badGatewayResponse)
+  } else if (!badGatewayResponse) {
+    client.destroy()
+  }
+}
 
 export async function upgradeManagedWebSocket(
   owner: NetworkForwarding,
@@ -48,8 +66,12 @@ export async function upgradeManagedWebSocket(
     if (head.length) {
       upstream.write(head)
     }
-    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, false)
+    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, false, true)
   } catch (error) {
-    abortSocketConnection(owner, active, client, error, 'HTTP/1.1 502 Bad Gateway\r\n\r\n')
+    const statusLine =
+      error instanceof TavroShieldBlockedError
+        ? 'HTTP/1.1 503 Service Unavailable\r\n\r\n'
+        : 'HTTP/1.1 502 Bad Gateway\r\n\r\n'
+    abortSocketConnection(owner, active, client, error, statusLine)
   }
 }

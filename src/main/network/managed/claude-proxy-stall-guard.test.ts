@@ -412,4 +412,125 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       await rm(dir, { recursive: true, force: true })
     }
   })
+
+  it('does not falsely trip on slow plain-HTTP thinking response when local proxy is responsive, and returns 503 when local proxy is truly stalled', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-slow-http-'))
+    const settingsPath = join(dir, 'managed-network-settings.json')
+    const httpSockets = new Set<Socket>()
+    let delayMs = 300
+    const slowHttpOrigin = createTcpServer((socket) => {
+      httpSockets.add(socket)
+      socket.once('close', () => httpSockets.delete(socket))
+      socket.once('data', () => {
+        const timer = setTimeout(() => {
+          if (!socket.destroyed) {
+            socket.end(
+              'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 22\r\nConnection: close\r\n\r\nslow-thinking-complete'
+            )
+          }
+        }, delayMs)
+        timer.unref?.()
+      })
+    })
+    await new Promise<void>((r) => slowHttpOrigin.listen(0, '127.0.0.1', r))
+    const originPort = (slowHttpOrigin.address() as AddressInfo).port
+
+    const mockProxy = new ControllableMockProxy(originPort)
+    const proxyUrl = await mockProxy.start()
+
+    const sendPlainHttpThroughLocalProxy = async (
+      proxyEndpoint: string,
+      targetUrl: string
+    ): Promise<{ statusCode: number; body: string }> => {
+      const url = new URL(proxyEndpoint)
+      const lines = [
+        `GET ${targetUrl} HTTP/1.1`,
+        `Host: ${new URL(targetUrl).host}`,
+        'Connection: close'
+      ]
+      if (url.username || url.password) {
+        const auth = Buffer.from(
+          `${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`
+        ).toString('base64')
+        lines.push(`Proxy-Authorization: Basic ${auth}`)
+      }
+      lines.push('', '')
+      return new Promise((resolve, reject) => {
+        const socket = netConnect(Number(url.port), url.hostname)
+        let raw = Buffer.alloc(0)
+        socket.on('data', (chunk) => {
+          raw = Buffer.concat([raw, chunk])
+        })
+        socket.once('error', reject)
+        socket.once('end', () => {
+          const text = raw.toString('utf8')
+          const [head = '', body = ''] = text.split('\r\n\r\n')
+          const statusCode = Number((head.split('\r\n')[0] ?? '').split(' ')[1] ?? 0)
+          resolve({ statusCode, body })
+        })
+        socket.once('connect', () => socket.write(lines.join('\r\n')))
+      })
+    }
+
+    const network = new NetworkService(settingsPath, {
+      claudeProxyStallGuard: {
+        connectHandshakeTimeoutMs: 250,
+        firstByteStallTimeoutMs: 120,
+        activeProbeIntervalMs: 500,
+        recoveryProbeIntervalMs: 150,
+        probeTimeoutMs: 120,
+        stallCooldownMs: 300
+      }
+    })
+
+    try {
+      await network.start()
+      await network.saveSettings({
+        revision: 0,
+        settings: {
+          strictProxy: false,
+          proxyUrl: '',
+          blockedHosts: [],
+          claudeProxy: { mode: 'proxy', url: proxyUrl },
+          claudeProcessGuard: true,
+          claudeTelemetryBlock: true
+        }
+      })
+
+      const claudeEndpoint = network.channelProxyUrl('claude')!
+
+      // 1. Slow upstream HTTP response (300ms > 120ms firstByteStallTimeoutMs) with healthy local proxy:
+      // Must NOT falsely trip stall guard and must return the complete 200 response!
+      const slowResult = await withTimeout(
+        sendPlainHttpThroughLocalProxy(claudeEndpoint, 'http://api.anthropic.invalid/v1/messages'),
+        'slow plain HTTP response',
+        3_000
+      )
+      expect(slowResult.statusCode).toBe(200)
+      expect(slowResult.body).toBe('slow-thinking-complete')
+      expect(network.claudeProxyGuardState().blocked).toBe(false)
+
+      // 2. Now simulate local proxy freezing while plain HTTP request is in flight:
+      // Probe confirms local proxy is unresponsive -> writes 503 cleanly and trips proxy-stalled.
+      delayMs = 2_000
+      const pendingRequest = sendPlainHttpThroughLocalProxy(
+        claudeEndpoint,
+        'http://api.anthropic.invalid/v1/messages'
+      )
+      await new Promise((r) => setTimeout(r, 40))
+      mockProxy.mode = 'blackhole-connect'
+      const stalledResult = await withTimeout(pendingRequest, 'stalled plain HTTP 503', 3_000)
+      expect(stalledResult.statusCode).toBe(503)
+      await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+      expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
+    } finally {
+      await network.close()
+      await mockProxy.stop()
+      for (const s of httpSockets) {
+        s.destroy()
+      }
+      await new Promise<void>((r) => slowHttpOrigin.close(() => r()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
 })

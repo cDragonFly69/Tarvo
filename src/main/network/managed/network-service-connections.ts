@@ -232,6 +232,7 @@ export function createServiceForwarding(options: {
   onTraffic: (connection: ManagedConnection) => void
   blockClaudeTelemetry: () => boolean
   firstByteStallTimeoutMs?: (connection: ManagedConnection) => number | undefined
+  verifyProxyResponsiveOnHttpStall?: (connection: ManagedConnection) => Promise<boolean>
   onFirstByteStall?: (connection: ManagedConnection) => void
   httpKeepAlivePool: ManagedHttpKeepAlivePool
 }): NetworkForwarding {
@@ -244,6 +245,7 @@ export function createServiceForwarding(options: {
     onTraffic: options.onTraffic,
     blockClaudeTelemetry: options.blockClaudeTelemetry,
     firstByteStallTimeoutMs: options.firstByteStallTimeoutMs,
+    verifyProxyResponsiveOnHttpStall: options.verifyProxyResponsiveOnHttpStall,
     onFirstByteStall: options.onFirstByteStall,
     httpKeepAlivePool: options.httpKeepAlivePool
   }
