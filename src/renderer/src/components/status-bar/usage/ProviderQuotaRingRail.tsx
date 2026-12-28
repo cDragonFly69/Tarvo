@@ -21,10 +21,12 @@ import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from './use-active-session-quota-accounts'
+import { useActiveQuotaProviders } from './active-quota-providers'
 
 export function ProviderQuotaRingRailView({
   providers,
   accountsByProvider,
+  activeProviders,
   orientation = 'vertical',
   isRefreshing = false,
   isSwitchingAccount = false,
@@ -35,6 +37,7 @@ export function ProviderQuotaRingRailView({
 }: {
   providers: readonly ProviderRateLimits[]
   accountsByProvider?: Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>>
+  activeProviders?: ReadonlySet<ProviderRateLimits['provider']>
   orientation?: 'vertical' | 'horizontal'
   isRefreshing?: boolean
   isSwitchingAccount?: boolean
@@ -69,6 +72,7 @@ export function ProviderQuotaRingRailView({
             side={side}
             ringSize={ringSize}
             triggerSizeClass={triggerSizeClass}
+            isActive={activeProviders?.has(provider.provider) ?? false}
             isRefreshing={isRefreshing}
             isSwitchingAccount={isSwitchingAccount}
             onRefresh={onRefresh}
@@ -97,6 +101,7 @@ export function ProviderQuotaRingRail({
     null
   )
   const { activeSessionId, accounts: sessionActiveAccounts } = useActiveSessionQuotaAccounts()
+  const activeProviders = useActiveQuotaProviders()
   const [switchingProvider, setSwitchingProvider] = useState<ProviderRateLimits['provider'] | null>(
     null
   )
@@ -231,6 +236,7 @@ export function ProviderQuotaRingRail({
     <ProviderQuotaRingRailView
       providers={controller.rosterProviders}
       accountsByProvider={accountsByProvider}
+      activeProviders={activeProviders}
       orientation={orientation}
       isRefreshing={controller.isRefreshing}
       isSwitchingAccount={switchingProvider !== null}

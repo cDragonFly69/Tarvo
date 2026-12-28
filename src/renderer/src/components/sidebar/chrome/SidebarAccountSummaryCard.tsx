@@ -13,9 +13,11 @@ import { cn } from '@/lib/class-names'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { splitAccountDisplay } from './SidebarAccountPopoverParts'
+import { SidebarQuotaRingWindowBadge } from './SidebarQuotaMicroRing'
 import {
   classifyRemainingQuota,
   selectSidebarQuotaBars,
+  selectSidebarQuotaRingBar,
   type SidebarQuotaBarWindow,
   type WeeklyQuotaStatus
 } from './sidebar-account-weekly-quota'
@@ -133,6 +135,8 @@ type ProviderSummarySection = {
   accountName: string
   plan: string | null
   avatarUrl: string | null | undefined
+  isActive: boolean
+  ringWindow: SidebarQuotaBarWindow | null
   bars: readonly SummaryBarItem[]
 }
 
@@ -140,6 +144,7 @@ type SidebarAccountSummaryCardProps = {
   variant: 'popover' | 'pinned'
   focusedProvider?: ProviderRateLimits['provider']
   activeProvider: ProviderRateLimits['provider']
+  activeProviders?: ReadonlySet<ProviderRateLimits['provider']>
   currentAccount: ProviderQuotaAccountEntry
   providers: readonly ProviderRateLimits[]
   accountsByProvider?: Partial<
@@ -157,6 +162,7 @@ export function SidebarAccountSummaryCard({
   variant,
   focusedProvider,
   activeProvider,
+  activeProviders,
   currentAccount,
   providers,
   accountsByProvider,
@@ -193,6 +199,11 @@ export function SidebarAccountSummaryCard({
       const { email } = splitAccountDisplay(fullAccountLabel)
       const accountName = email ?? (fullAccountLabel === providerName ? '' : fullAccountLabel)
       const plan = formatPlanLabel(account.planType || account.rateLimits.planType, provider)
+      const isActive = activeProviders?.has(provider) ?? false
+      const ringBar = selectSidebarQuotaRingBar(
+        selectSidebarQuotaBars(account.rateLimits),
+        isActive
+      )
       return {
         provider,
         providerName,
@@ -200,10 +211,12 @@ export function SidebarAccountSummaryCard({
         plan: plan || null,
         avatarUrl:
           provider === activeProvider ? (avatarUrl ?? account.avatarUrl) : account.avatarUrl,
+        isActive,
+        ringWindow: ringBar?.window ?? null,
         bars: buildSummaryBars(account.rateLimits, t)
       }
     })
-  }, [providers, activeProvider, currentAccount, accountsByProvider, avatarUrl, t])
+  }, [providers, activeProvider, activeProviders, currentAccount, accountsByProvider, avatarUrl, t])
 
   const isMulti = providerSummaries.length > 1
 
@@ -246,6 +259,13 @@ export function SidebarAccountSummaryCard({
                 <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">
                   · {section.plan}
                 </span>
+              )}
+              {section.ringWindow && (
+                <SidebarQuotaRingWindowBadge
+                  ringWindow={section.ringWindow}
+                  isActive={section.isActive}
+                  t={t}
+                />
               )}
               {index === 0 && (
                 <div className="ml-auto flex shrink-0 items-center gap-0.5">

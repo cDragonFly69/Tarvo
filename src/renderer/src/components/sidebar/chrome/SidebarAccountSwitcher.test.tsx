@@ -356,18 +356,25 @@ describe('SidebarAccountSwitcher quota ring', () => {
   })
 
   it.each([
-    [49, 1, '#10B981'],
-    [50, 1, '#F59E0B'],
-    [80, 1, '#F59E0B'],
-    [10, 65, '#F59E0B'],
-    [81, null, '#EF4444'],
-    [null, 86, '#EF4444'],
-    [100, 0, '#EF4444']
-  ] as const)('colors the tighter window for usage %s / %s', (session, weekly, color) => {
-    mockState.current = rosterStateWith(codexReading(session, weekly))
-    const { trigger } = renderSwitcher()
-    expect(trigger.style.color).toBe(color)
-  })
+    [49, 1, false, '#10B981'],
+    [50, 1, true, '#F59E0B'],
+    [80, 1, true, '#F59E0B'],
+    [10, 65, false, '#F59E0B'],
+    [81, null, false, '#EF4444'],
+    [null, 86, true, '#EF4444'],
+    [100, 0, true, '#EF4444'],
+    [100, 0, false, '#10B981']
+  ] as const)(
+    'colors the active-state window (5h active / 7d idle) for usage %s / %s (active=%s)',
+    (session, weekly, active, color) => {
+      mockState.current = {
+        ...rosterStateWith(codexReading(session, weekly)),
+        activeProviders: active ? new Set(['codex']) : new Set()
+      }
+      const { trigger } = renderSwitcher()
+      expect(trigger.style.color).toBe(color)
+    }
+  )
 
   it('keeps the provider accessible without inventing a quota reading', () => {
     mockState.current = rosterStateWith(codexReading(null, null, { status: 'idle' }))

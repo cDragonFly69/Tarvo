@@ -829,7 +829,14 @@
       "today": "Resets at {{time}}",
       "dated": "Resets {{time}}",
       "pin": "Pin to bottom-left",
-      "unpin": "Unpin"
+      "unpin": "Unpin",
+      "ringShowingActive": "Showing: {{window}} (in use)",
+      "ringShowingIdle": "Showing: {{window}} (idle)",
+      "ringBadgeActiveShort": "In use · 5h",
+      "ringBadgeActive": "In use",
+      "ringBadgeIdleWeekly": "Idle · Weekly",
+      "ringBadgeIdleMonthly": "Idle · Monthly",
+      "ringBadgeIdleShort": "Idle · 5h"
     },
     "botsSplit": {
       "resize": "Resize bots and projects"

@@ -248,6 +248,27 @@ export function selectSidebarQuotaBars(limits: ProviderRateLimits): readonly Sid
 }
 
 /**
+ * Pick the quota window displayed on the provider's ring:
+ * - Active (in use): prefer 5h (short), falling back to weekly/monthly when 5h is unavailable.
+ * - Idle (not in use): prefer 7d (weekly), falling back to monthly/short when weekly is unavailable.
+ */
+export function selectSidebarQuotaRingBar(
+  bars: readonly SidebarQuotaBar[],
+  isActive: boolean
+): SidebarQuotaBar | null {
+  if (bars.length === 0) {
+    return null
+  }
+  const shortBar = bars.find((bar) => bar.window === 'short') ?? null
+  const weeklyBar = bars.find((bar) => bar.window === 'weekly') ?? null
+  const monthlyBar = bars.find((bar) => bar.window === 'monthly') ?? null
+  if (isActive) {
+    return shortBar ?? weeklyBar ?? monthlyBar ?? bars[0] ?? null
+  }
+  return weeklyBar ?? monthlyBar ?? shortBar ?? bars[0] ?? null
+}
+
+/**
  * Available accounts first: active pinned on top, known weekly remaining descending, accounts
  * without weekly data after them; weekly-exhausted accounts sink below, preserving input order.
  */
