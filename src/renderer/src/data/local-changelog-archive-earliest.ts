@@ -3,6 +3,58 @@ import { LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.227-isolation-one-click-setup',
+    date: '2026-12-24',
+    version: '1.4.227',
+    title: '近期更新',
+    summary:
+      '开启「完全隔离」时，如果隔离环境还需要配置或更新，现在可以直接看到按钮和实时进度，不用再停在一段文字提示上。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '「完全隔离」可以直接一键配置，并看到实时进度',
+            text: '防护浮层和右侧网络面板都会显示「一键配置隔离环境」按钮，以及当前做到哪一步。如果本机已经装好虚拟环境工具，点选「完全隔离」时会自动开始配置。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.226-shield-close-sync-grok-and-host-switch',
+    date: '2026-12-24',
+    version: '1.4.226',
+    title: '近期更新',
+    summary:
+      '本次更新集中修好了网络与隔离的 5 项使用问题：防护弹窗可以直接关闭、与右侧网络面板实时同步、Grok 输入框补齐防护按钮、开启隔离后 Grok 和 Antigravity 都能正常启动对话，切回本机后已有对话也会自动切回并弹出提示。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '防护弹窗可直接关闭，与右侧网络面板实时同步',
+            text: '「网络与隔离」弹窗新增直观的「关闭防护」选项和快捷按钮，在右侧网络面板取消「完全隔离」后，底部输入框状态会立刻同步更新，不再残留绿色「已防护」。'
+          },
+          {
+            lead: 'Grok 聊天输入框补齐防护按钮',
+            text: 'Grok 聊天页面输入框左下角现在和其他智能体一样显示「网络与隔离」入口，随时可查看或切换防护状态。'
+          },
+          {
+            lead: '修复隔离模式下 Grok 启动失败与 Antigravity 路径报错',
+            text: '开启防护或完全隔离后，Grok 不再启动秒退，Antigravity 也能正确访问项目目录，不再报找不到目录。'
+          },
+          {
+            lead: '切回本机或关闭隔离后自动生效并提醒',
+            text: '从「完全隔离」切回「透明观测」或关闭防护时，已有对话会自动切回本机运行并弹出提示，无需重启应用或重开对话。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.225-grok-chat-and-sidebar-fix',
     date: '2026-12-24',
     version: '1.4.225',
@@ -235,48 +287,6 @@ export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBa
           {
             lead: '减少长对话每轮重复发送的系统提示开销',
             text: '会话规则未变化时不再每轮重复附带，降低长对话输入 Token 消耗。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-local-translation-download-and-needs-you-bar',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复本机翻译一键安装提示网络连接失败的问题',
-            text: '更新全档位翻译模型下载地址并自动跟随系统网络代理，高精度版及其他档位均可顺畅下载安装。'
-          },
-          {
-            lead: '修复输入框上方「需你确认」横条过宽且遮挡小宠物的问题',
-            text: '提醒横条现与下方居中输入框对齐，并自动为小宠物留出顶部空间，不再遮挡穿帮。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-dual-mode-local-translation',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的功能升级。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '聊天翻译新增「本机免费」与「使用 API」双模式',
-            text: '现在可以在电脑本地一键安装阿里通义开源翻译模型并自动启用，免填密钥、离线也能用，同时默认支持 10 分钟空闲自动休眠释放内存；原有的自定义 API 密钥方案完整保留，两种模式独立保存、随时一键切换。'
           }
         ]
       }

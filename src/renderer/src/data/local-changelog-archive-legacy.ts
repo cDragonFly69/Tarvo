@@ -3,6 +3,48 @@ import { LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-local-translation-download-and-needs-you-bar',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复本机翻译一键安装提示网络连接失败的问题',
+            text: '更新全档位翻译模型下载地址并自动跟随系统网络代理，高精度版及其他档位均可顺畅下载安装。'
+          },
+          {
+            lead: '修复输入框上方「需你确认」横条过宽且遮挡小宠物的问题',
+            text: '提醒横条现与下方居中输入框对齐，并自动为小宠物留出顶部空间，不再遮挡穿帮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.217-dual-mode-local-translation',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的功能升级。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '聊天翻译新增「本机免费」与「使用 API」双模式',
+            text: '现在可以在电脑本地一键安装阿里通义开源翻译模型并自动启用，免填密钥、离线也能用，同时默认支持 10 分钟空闲自动休眠释放内存；原有的自定义 API 密钥方案完整保留，两种模式独立保存、随时一键切换。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-model-selector-and-effort-slider',
     date: '2026-12-22',
     version: '1.4.217',
@@ -217,72 +259,6 @@ export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatc
           {
             lead: '「完全隔离」升级与盾牌界面大白话优化',
             text: '安全防护弹窗全面改为通俗易懂的「关闭 / 标准防护 / 完全隔离」与一键说明，隐藏所有专业术语；「完全隔离」模式现支持透明加密流量接管、每账号独立固定设备标识以及隐藏本机用户名路径，进一步保护个人隐私。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-vm-isolation-and-restart-banner-fix',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '防泄漏「极限隔离」档位',
-            text: '新增轻量虚拟环境隔离模式，仅向隔离环境开放当前项目目录，宿主机个人文件与环境信息完全不可见，并复用多节点代理与断网熔断保护。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复重启后仍误报「应用文件已更新」提示',
-            text: '解决了重新打开应用后顶部重启横幅误弹的问题，现在仅在实际发生应用文件更新时才提示。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-skills-usage-quota',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '全新防泄漏盾牌面板与隐私保护',
-            text: '输入框底部防泄漏盾牌全面覆盖全部主流模型引擎，支持实时查看出口地区与防泄漏体检、多代理节点管理与账号独立绑定、屏蔽个人桌面/历史等隐私目录并自动对齐出口时区，支持一键复制脱敏诊断报告。'
-          },
-          {
-            lead: 'Skill 使用统计与吃灰排查',
-            text: '用量统计弹窗新增「Skill 统计」页签，可按时间、引擎与触发方式查看调用趋势和排行，列出长期未使用的 Skill 并支持一键定位目录或导出数据。'
-          },
-          {
-            lead: '单会话用量与费用明细',
-            text: '点击聊天底栏用量指标可查看当前会话按模型拆分的 Token、缓存命中率、输出速率与估算费用，支持自定义模型单价。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复左侧额度只显示单一账号问题',
-            text: '左下角额度微胶囊现自动跟随当前会话供应商，悬停或固定速览卡时同时展示全部已登录供应商的活跃账号额度与重置时间。'
           }
         ]
       }

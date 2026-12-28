@@ -25,6 +25,30 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.257-quota-ring-dynamic-window-and-claude-proxy-guard',
+    date: '2026-12-29',
+    version: '1.4.257',
+    title: '近期更新',
+    summary:
+      '额度环现可根据智能体使用状态自动切换 5 小时与每周额度显示，并为 Claude 新增代理断流即时拦截保护，防止异常断连时的网络与 DNS 泄露。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化与防护升级',
+        entries: [
+          {
+            lead: '额度环随使用状态自动切换',
+            text: '正在使用某个智能体时，额度环会自动显示 5 小时额度，空闲时自动切回每周额度，并在悬停卡片里清晰标注当前状态，单周期账号也能平滑显示。'
+          },
+          {
+            lead: 'Claude 代理断流即时拦截保护',
+            text: '使用 Claude 时，如果代理软件突然没有流量、卡死或断开，Tavro 会第一时间在本地拦截请求并断开异常连接，避免本机网络和 DNS 泄露，同时弹出清晰的友好提醒（支持点右上角关闭、点外部或按 Esc 关闭），代理恢复后即可继续使用。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.256-compact-silent-and-thinking-orbs',
     date: '2026-12-28',
     version: '1.4.256',
@@ -250,45 +274,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.247-token-savings-faster-prewarm-and-computer-use',
-    date: '2026-12-27',
-    version: '1.4.247',
-    title: '近期更新',
-    summary:
-      '大幅节省连续对话时的额度消耗，让切回旧标签页与群聊发消息响应更快、等待提示更自然，同时修复桌面操控插件找不到程序或无法正常启用的问题。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '大幅节省 Codex 与 Antigravity 连续聊天的额度消耗',
-            text: '聊多轮时不再把同一份项目背景每句话重复发给模型，没有新内容就不额外附加，并避免单人对话反复回传自己的旧记录，明显减少长对话的额度浪费。'
-          },
-          {
-            lead: '修复桌面操控插件（Cua Driver / Computer Use）找不到程序或无法启用',
-            text: '安装 CuaDriver 应用后无需手动配置系统路径即可直接识别并启用，同时优先尊重你自己配置好的自定义启动脚本，并在开启代理或安全隔离时保持本机控制连接畅通。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '切回旧标签页、点击输入框与机器人群聊发消息更跟手',
-            text: '切换回已打开的对话标签页、点击输入框或打字时，后台会按你当前选好的模型和思考档位提前做好准备，减少切回来发消息时的等待卡顿。'
-          },
-          {
-            lead: '等待与思考提示文案更自然顺眼',
-            text: '全面打磨各智能体等待、思考、回复与执行步骤的提示语，去掉生硬的「等待模型响应」等字样，中英文界面显示更加一致顺畅。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.256'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.257'
