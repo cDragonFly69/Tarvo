@@ -33519,6 +33519,28 @@
     }
   },
   "statusBar": {
+    "clock": {
+      "ariaLabel": "Current time {{time}}, {{zone}} ({{offset}})",
+      "tooltipComputerTime": "Computer: {{time}} ({{offset}})",
+      "tooltipHint": "Click to switch time zone",
+      "popoverTitle": "Time & Time Zone",
+      "close": "Close",
+      "computerTimeLabel": "Computer",
+      "switchZoneHeading": "Display Time Zone",
+      "sameAsComputer": "Same as computer",
+      "aheadOfComputer": "{{hours}}h ahead of computer",
+      "behindComputer": "{{hours}}h behind computer",
+      "zones": {
+        "asiaShanghai": "Beijing / Shanghai",
+        "system": "Follow computer time",
+        "asiaTokyo": "Tokyo",
+        "asiaSingapore": "Singapore",
+        "americaLosAngeles": "Los Angeles",
+        "americaNewYork": "New York",
+        "europeLondon": "London",
+        "utc": "UTC"
+      }
+    },
     "quotaPopover": {
       "overview": "Overview",
       "modelPools": "Quota pools",

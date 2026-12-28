@@ -53,6 +53,13 @@ vi.mock('./updates/RemoteServerUpdateStatusSegment', () => ({
 vi.mock('./updates/SkillUpdateStatusSegment', () => ({ SkillUpdateStatusSegment: () => null }))
 vi.mock('./NativeChatResumeStatusSegment', () => ({ NativeChatResumeStatusSegment: () => null }))
 vi.mock('./GitBlameStatusSegment', () => ({ GitBlameStatusSegment: () => null }))
+vi.mock('./clock/ClockStatusSegment', () => ({
+  ClockStatusSegment: ({ className }: { className?: string }) => (
+    <button type="button" data-status-bar-clock="" className={className} aria-label="Current time">
+      12:00:00
+    </button>
+  )
+}))
 
 import { useFloatingTerminalTriggerKeepClearRects } from '@/components/floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 import { StatusBarSurface } from './StatusBarSurface'
