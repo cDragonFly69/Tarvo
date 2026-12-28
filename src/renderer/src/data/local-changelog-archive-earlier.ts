@@ -3,6 +3,36 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
+    date: '2026-12-25',
+    version: '1.4.232',
+    title: '近期更新',
+    summary:
+      '修复右侧「网络」面板展开「高级网络路由」时与顶部状态卡片重叠的问题，并精调左侧边栏长会话标题在悬浮与非悬浮状态下的柔和渐变淡出效果。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复右侧「网络」面板展开「高级网络路由」重叠',
+            text: '修复右侧「网络」面板展开「高级网络路由」时内容与顶部出口状态卡片重叠的问题，现在所有列表在同一滚动区域内清晰排布、零压字。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '精调左侧边栏长会话标题的悬浮与非悬浮渐隐效果',
+            text: '精调左侧边栏长会话标题的柔和渐变淡出效果，区分鼠标悬浮与非悬浮状态——非悬浮时浅显自然淡出，悬浮出现快捷按钮时标题宽度实时收窄并在按钮左侧平滑衔接。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
     date: '2026-12-25',
     version: '1.4.231',
@@ -248,33 +278,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '地区显示改成直观的中文名称',
             text: '连接行末尾不再显示两位字母代码，而改成「西班牙」这类中文地区名。认不出来的地区会显示「未知地区」。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.222-shield-popover-close',
-    date: '2026-12-24',
-    version: '1.4.222',
-    title: '近期更新',
-    summary: '本次更新让防护弹窗可以明确关掉，关掉后主界面马上能继续操作。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '防护弹窗右上角增加关闭按钮',
-            text: '点开输入框盾牌后，弹窗右上角有一枚清晰的「×」。点它、点弹窗外面、按 Esc，或再点一次盾牌，都能把弹窗收起。'
-          },
-          {
-            lead: '关掉弹窗后输入框立刻恢复可点',
-            text: '弹窗收起后不再挡住主界面，输入框和发送按钮马上可以继续使用。窗口比较窄时，弹窗也会收在屏幕里面，不再撑出去。'
-          },
-          {
-            lead: '防泄漏和清理弹窗同样可以关闭',
-            text: '防泄漏提示和清理确认弹窗的标题旁也补上了同样的关闭按钮，点一下就能收起。'
           }
         ]
       }
