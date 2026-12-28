@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.253-bot-usage',
+    date: '2026-12-28',
+    version: '1.4.253',
+    title: '近期更新',
+    summary: '智能助手（Bot）聊天和处理后台消息时更省额度，整理记忆也更稳定。',
+    groups: [
+      {
+        kind: 'features',
+        title: '使用体验',
+        entries: [
+          {
+            lead: '智能助手大幅减少额度消耗',
+            text: '重启后接着聊，助手会沿用之前的说明，省去重复发送的大段文字。没开启的工具也不再附上详细用法。'
+          },
+          {
+            lead: '长对话和后台提醒更省心',
+            text: '对话很长时，助手会趁空闲整理出重点。短时间内收到的后台通知会合在一起处理，减少反复唤醒。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [{ text: '修复助手在后台整理记忆时反复超时、无法完成的问题。' }]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.252-tavro-brand-icon-refresh',
     date: '2026-12-28',
     version: '1.4.252',
@@ -262,27 +290,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.243-deepseek-provider-send-fix',
-    date: '2026-12-26',
-    version: '1.4.243',
-    title: '近期更新',
-    summary:
-      '修复切换 DeepSeek 第三方服务商后发送消息立即报错、无法对话的问题，现在选好服务商和模型就能直接正常聊天。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
-            text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.252'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.253'

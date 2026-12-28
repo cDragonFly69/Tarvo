@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.243-deepseek-provider-send-fix',
+    date: '2026-12-26',
+    version: '1.4.243',
+    title: '近期更新',
+    summary:
+      '修复切换 DeepSeek 第三方服务商后发送消息立即报错、无法对话的问题，现在选好服务商和模型就能直接正常聊天。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
+            text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.242-model-and-provider-picker-fixes',
     date: '2026-12-26',
     version: '1.4.242',
