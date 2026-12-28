@@ -8,7 +8,7 @@ export async function startNativeChatModelRoute(input: {
   hasApi: boolean
   client: ModelRouteClientApp
   route: CcSwitchRoute | null
-  model: string
+  model?: string
   antigravityAccountId?: string
   effort?: string
 }): Promise<void> {

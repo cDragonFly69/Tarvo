@@ -16,6 +16,7 @@ import {
 import { grokCliInstalledNow } from './grok-switcher-catalog'
 
 export function resolveBrandBrowseTarget(input: {
+  localChat?: boolean
   brand: NativeChatModelBrand
   currentClient?: ModelRouteClientApp
   currentBrand: NativeChatModelBrand
@@ -47,6 +48,42 @@ export function resolveBrandBrowseTarget(input: {
     antigravityModels
   } = input
   const dshProviders = input.dshProviders ?? []
+  // A shared API catalog can advertise several brands without owning their CLIs.
+  if (input.localChat) {
+    if (brand === 'xai' && grokCliInstalledNow()) {
+      return { app: 'grok', brand }
+    }
+    if (brand === 'google') {
+      const providerId =
+        currentClient === 'antigravity' ? routeProviderId : antigravityActiveProviderId
+      return {
+        app: 'antigravity',
+        brand,
+        providerId:
+          providerId ?? mergedAntigravityProviders.find((entry) => !entry.unavailableReason)?.id
+      }
+    }
+    if (brand === 'openai' || brand === 'anthropic') {
+      const app = brand === 'openai' ? 'codex' : 'claude'
+      const pool = app === primaryApp ? activeProviders : alternateProviders
+      const matches = pool.filter(
+        (entry) => !entry.unavailableReason && providerMatchesBrand(entry, brand)
+      )
+      const preferred =
+        matches.find(
+          (entry) =>
+            entry.id ===
+            (browse?.app === app
+              ? browse.providerId
+              : currentClient === app
+                ? routeProviderId
+                : undefined)
+        ) ??
+        matches.find((entry) => entry.current) ??
+        matches[0]
+      return { app, brand, providerId: preferred?.id }
+    }
+  }
   const configuredGrokProvider = [
     ...activeProviders,
     ...alternateProviders,

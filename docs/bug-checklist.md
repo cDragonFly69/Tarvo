@@ -2332,3 +2332,21 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 保持 Zustand / `useSyncExternalStore` selector 仅返回原始值或稳定引用，禁止返回每次新建的 `[]` / `{}` / 派生数组。
 - **回归测试**：
   - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountPopoverCard.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`SidebarToolbar.layout.test.tsx`、`AppBundleUpdatedBanner.test.tsx`、`workbench-render-smoke.test.tsx`（4/4 通过）及 Electron 实机点击交互截图验证。
+
+---
+
+### BUG-118：新建空白会话切换跨 CLI 品牌或提供商后，底层未同步切换目标 CLI
+
+2026-12-28 修复。新建空白会话沿用上一个智能体后，在底部模型选择器切换品牌或通过「选择提供商」弹窗切换到跨 CLI 提供商时，界面或底层 `record.provider` 未同步切换到目标 CLI。
+
+- **根因**：
+  1. `resolveBrandBrowseTarget` 在 `localChat` 场景下未优先路由到目标原生 CLI：当当前客户端的共享 API 供应商目录同时包含其他品牌模型时，点击顶层品牌图标会停留在原 CLI。
+  2. `useNativeChatModelBrowser` 未将 `dshProviders` 传入 `sourceCatalogs`，且 `cross-client-api-source.ts` 中 `providersForApp` 对 `dsh` 直接返回空数组，导致跨 CLI 选择 DeepSeek Harness 时无法解析其供应商目录。
+  3. `NativeChatSessionOptionPopover` 在构造 `routeFor` 时未按 `app === currentClientApp` 隔离 `currentEffort` / `defaultEffort`，且跨 CLI 切换后未关闭弹窗；`startNativeChatModelRoute` 与 `useNativeChatCcSwitch.startChat` 的 `model` 参数必传，阻碍了无显式模型时的跨 CLI 切换。
+  4. `NativeChatModelSources` 在选择跨 CLI 官方/订阅账号（`detectCcsProviderBrand` 返回 `other`）时直接回退到旧会话的 `props.brand`，导致切到 Codex 等目标 CLI 后模型列表仍拉取旧品牌的官方目录。
+- **修复方案**：
+  - 在 `resolveBrandBrowseTarget` 增加 `localChat` 分支，将 `google`、`xai`、`openai`、`anthropic` 品牌分别路由到 `antigravity`、`grok`、`codex`、`claude` 原生 CLI；在 `useNativeChatModelBrowser` 与 `providersForApp` 补齐 `dshProviders` 支持。
+  - 在 `NativeChatSessionOptionPopover` 按 `app === currentClientApp` 隔离 effort，跨 CLI 切换成功后自动关闭弹窗，并将 `startNativeChatModelRoute` / `startChat` 的 `model` 放宽为可选；在 `NativeChatModelSources` 对跨 CLI 或账号类提供商回退为 `clientModelBrand(app)`。
+  - 主进程 `switchDraftChat` 在确认 `admittedSendCount === 0` 且无历史消息后，先调用 `host.cancelDraftPrewarm(sessionId)` 停止旧预热进程并释放 lease，再原子更新 `record.provider`、`accountHome`、`ccSwitch`、`options` 并刷新标签。
+- **回归测试**：`src/main/cc-switch/switch-draft-chat.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/cross-client-api-source.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`。
+- **重构注意事项**：禁止在 Zustand / `useSyncExternalStore` selector 中返回每次新建的 `[]` / `{}` 或派生数组引用；`resolveBrandBrowseTarget` 在 `localChat` 下不得被共享 API 目录拦截；`switchDraftChat` 必须先校验无真实发送记录并取消预热，才允许原地切换底层 CLI。

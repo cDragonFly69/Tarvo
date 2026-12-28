@@ -23,6 +23,7 @@ export type CompatibleModelSourceSwitch = CrossClientApiSource & {
 }
 
 export type ModelSourceCatalogs = {
+  dshProviders?: readonly CcSwitchProvider[]
   currentClient: ModelRouteClientApp | undefined
   controlApp: ModelRouteClientApp | undefined
   controlProviders: readonly CcSwitchProvider[]
@@ -67,14 +68,17 @@ export function resolveCrossClientApiSource(input: {
   return { app: currentClient, provider: shared }
 }
 
-function providersForApp(
+export function providersForApp(
   catalogs: ModelSourceCatalogs,
   app: ModelRouteClientApp
 ): readonly CcSwitchProvider[] {
   if (app === 'antigravity') {
     return catalogs.antigravityProviders
   }
-  if (app === 'dsh' || app === 'grok') {
+  if (app === 'dsh') {
+    return catalogs.dshProviders ?? []
+  }
+  if (app === 'grok') {
     return []
   }
   if (app === catalogs.currentClient || app === catalogs.controlApp) {
