@@ -4,7 +4,6 @@ import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
-import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
@@ -23,18 +22,19 @@ import {
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
-  RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
   RIGHT_SIDEBAR_MIN_WIDTH,
-  clampRightSidebarPanelWidth,
-  computeMaxRightSidebarPanelWidth,
-  getDefaultNetworkPanelWidth,
   RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH
 } from './layout/right-sidebar-width'
+import { useRightSidebarPanelSizing } from './layout/use-right-sidebar-panel-sizing'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { RightSidebarPanelContent } from './right-sidebar-panel-content'
 import { useMeasuredWidth } from './layout/right-sidebar-measured-width'
 import { RightSidebarGutterResizeProvider } from './layout/right-sidebar-gutter-resize'
+import {
+  RightSidebarCollapsedEdgeHandle,
+  RightSidebarOpenResizeHandle
+} from './layout/RightSidebarResizeHandles'
 import {
   isPairedWebClientWindow,
   shouldRenderDesktopWindowChrome
@@ -54,9 +54,7 @@ import {
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
 import { useRightSidebarVaultFocus } from './activity-bar/use-right-sidebar-vault-focus'
-import { useWindowWidth } from './layout/use-window-width'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
-import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
 function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.Element {
@@ -70,13 +68,6 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   })
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
-  const userRightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
-  // `tavro plugin shot --width` sizes the panel for one capture without touching the saved width.
-  const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
-  const [botPanelWidth, setBotPanelWidth] = useState<number | null>(null)
-  const [networkPanelWidth, setNetworkPanelWidth] = useState<number | null>(null)
-  const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
-  const setRightSidebarOpen = useAppStore((s) => s.setRightSidebarOpen)
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
   // Creation keeps the prior worktree active until handoff, so its panels would show that worktree.
   const creatingWorktree = useAppStore(selectWorktreeCreationSurfaceShown)
@@ -134,37 +125,18 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   })
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
-  const windowWidth = useWindowWidth()
-  const botPanel = isBotPage && effectiveTab === 'bot-activity'
-  const defaultBotWidth = Math.min(
-    420,
-    Math.max(368, windowWidth === null ? 420 : Math.round(windowWidth * 0.29))
-  )
-  const panel = botPanel
-    ? { width: botPanelWidth ?? defaultBotWidth, setWidth: setBotPanelWidth }
-    : effectiveTab === 'network'
-      ? {
-          width:
-            networkPanelWidth ?? getDefaultNetworkPanelWidth(windowWidth, activityBarSideWidth),
-          setWidth: setNetworkPanelWidth
-        }
-      : { width: userRightSidebarWidth, setWidth: setRightSidebarWidth }
-  const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
-  const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
-    captureWidth ?? panel.width,
-    windowWidth,
+  const {
+    containerRef,
+    isResizing,
+    isSnapTransitioning,
+    renderedRightSidebarWidth,
+    onResizeStart,
+    handleResetWidth
+  } = useRightSidebarPanelSizing({
+    rightSidebarOpen,
+    effectiveTab,
+    isBotPage,
     activityBarSideWidth
-  )
-  const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
-    isOpen: rightSidebarOpen,
-    width: renderedRightSidebarWidth,
-    minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
-    maxWidth,
-    deltaSign: -1,
-    renderedExtraWidth: activityBarSideWidth,
-    setWidth: panel.setWidth,
-    collapseThreshold: RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
-    onCollapse: () => setRightSidebarOpen(false)
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
@@ -295,18 +267,37 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
         }
       }}
     >
+      {!rightSidebarOpen && (
+        <RightSidebarCollapsedEdgeHandle
+          isResizing={isResizing}
+          label={t(
+            'auto.components.right.sidebar.index.expandFromEdge',
+            'Drag to expand right sidebar'
+          )}
+          onResizeStart={onResizeStart}
+        />
+      )}
       <div
         ref={containerRef}
         data-sidebar-animated=""
         className={cn(
           'relative flex-shrink-0 flex flex-row',
-          !isResizing &&
+          (!isResizing || isSnapTransitioning) &&
             'transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
           // Allow the open resize handle to overflow; at width zero, clip mounted content and icons.
           rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
         )}
         style={{ contain: 'layout style' }}
       >
+        {rightSidebarOpen && (
+          <RightSidebarOpenResizeHandle
+            handleRef={resizeHandleRef}
+            isResizing={isResizing}
+            label={t('auto.components.right.sidebar.index.resize', 'Resize right sidebar')}
+            onResizeStart={onResizeStart}
+            onResetWidth={handleResetWidth}
+          />
+        )}
         <div
           className="flex flex-col flex-1 bg-sidebar overflow-hidden right-sidebar-column"
           style={{
@@ -343,15 +334,6 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
 
           {panelContent}
           {rightSidebarOpen ? footer : null}
-
-          <div
-            ref={resizeHandleRef}
-            className={cn(
-              'absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
-              isResizing && 'bg-ring/30'
-            )}
-            onMouseDown={onResizeStart}
-          />
         </div>
 
         {activityBarPosition === 'side' && (

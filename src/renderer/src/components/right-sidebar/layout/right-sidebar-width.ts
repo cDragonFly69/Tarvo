@@ -1,6 +1,11 @@
 export const RIGHT_SIDEBAR_MIN_WIDTH = 300
-/** Dragging the panel narrower than this auto-closes it instead of squishing icons and content. */
-export const RIGHT_SIDEBAR_COLLAPSE_THRESHOLD = 230
+export const RIGHT_SIDEBAR_DEFAULT_WIDTH = 300
+/** Dragging the panel narrower than half its minimum width auto-collapses it in the same gesture. */
+export const RIGHT_SIDEBAR_COLLAPSE_THRESHOLD = RIGHT_SIDEBAR_MIN_WIDTH * 0.5
+/** Hysteresis deadband prevents flicker when hovering near the halfway collapse/expand boundary. */
+export const RIGHT_SIDEBAR_EXPAND_HYSTERESIS_PX = 12
+export const RIGHT_SIDEBAR_EXPAND_THRESHOLD =
+  RIGHT_SIDEBAR_COLLAPSE_THRESHOLD + RIGHT_SIDEBAR_EXPAND_HYSTERESIS_PX
 export const RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA = 360
 export const RIGHT_SIDEBAR_ABSOLUTE_FALLBACK_MAX_WIDTH = 2000
 /** The activity bar beside the panel when it sits on the side. */
