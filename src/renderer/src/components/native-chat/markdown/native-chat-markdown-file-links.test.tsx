@@ -41,7 +41,9 @@ it('keeps the glass jump control above the worker dock and fades only as the vie
     </TooltipProvider>
   )
   const jump = getByRole('button')
-  expect(jump.textContent).toContain('滚动到底部')
+  expect(jump.getAttribute('aria-label')).toBe('滚动到底部')
+  expect(jump.textContent).toBe('')
+  expect(jump.className).toContain('rounded-full')
   expect(jump.className).toContain('backdrop-blur-md')
   expect(jump.className).toContain('--native-chat-worker-jump-lift')
   const css = readFileSync(
