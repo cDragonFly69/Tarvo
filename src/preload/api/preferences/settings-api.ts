@@ -7,6 +7,7 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import type { ProxyProbeResult } from '../../../shared/network/network-proxy'
 import type {
   ClaudeLeakHealthReport,
+  ClaudeProxyGuardState,
   ManagedNetworkState,
   ManagedNetworkStatus,
   NetworkScope,
@@ -22,6 +23,9 @@ export type SettingsApi = {
     get: () => Promise<ManagedNetworkStatus>
     save: (state: ManagedNetworkState) => Promise<ManagedNetworkStatus>
     healthCheck: () => Promise<ClaudeLeakHealthReport>
+    getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
+    recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+    onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
     probeProxy: (input?: { candidateUrl?: string }) => Promise<ProxyProbeResult>
     connections: (scope: NetworkScope) => Promise<NetworkSnapshot>
   }

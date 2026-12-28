@@ -14,6 +14,8 @@ import {
   type ManagedHttpKeepAlivePool
 } from './network-http-keepalive-pool'
 import { shouldBlockManagedConnection } from './claude-telemetry-blocklist'
+import { createFirstByteStallTimer } from './claude-proxy-liveness-probe'
+import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 
 export type ResolvedManagedConnectionRoute = {
   route: 'direct' | 'proxy'
@@ -49,11 +51,15 @@ export type NetworkForwarding = {
   onTraffic?: (connection: ManagedConnection) => void
   /** When true (default), Claude telemetry and Sentry domains are blackholed with 403 before dialing upstream. */
   blockClaudeTelemetry?: () => boolean
+  /** Optional first-byte stall timeout (ms) after client writes on a fresh tunnel before any upstream byte arrives. */
+  firstByteStallTimeoutMs?: (connection: ManagedConnection) => number | undefined
+  /** Invoked when a protected connection stalls without returning a first byte from the upstream proxy. */
+  onFirstByteStall?: (connection: ManagedConnection) => void
   /** Optional route-scoped Keep-Alive pool for plain HTTP forwarding; cleared on route changes. */
   httpKeepAlivePool?: ManagedHttpKeepAlivePool
 }
 
-function abortSocketConnection(
+export function abortSocketConnection(
   owner: NetworkForwarding,
   active: ManagedConnection | undefined,
   client: Duplex,
@@ -71,17 +77,27 @@ function abortSocketConnection(
   }
 }
 
-function wireBidirectionalStream(
+export function wireBidirectionalStream(
   owner: NetworkForwarding,
   connection: ManagedConnection,
   upstream: Duplex,
   onEarlyClientError: (error: unknown) => void,
-  notifyDownload: boolean
+  notifyDownload: boolean,
+  clientAlreadyWrote = false
 ): void {
   const { client, entry } = connection
   enableLowLatencySocket(client)
   enableLowLatencySocket(upstream)
+  const firstByte = createFirstByteStallTimer(
+    () => owner.firstByteStallTimeoutMs?.(connection),
+    () => connection.firstResponseAt !== undefined,
+    (stallError) => {
+      owner.onFirstByteStall?.(connection)
+      finish(stallError)
+    }
+  )
   const finish = (error?: unknown) => {
+    firstByte.clear()
     owner.finish(connection, error)
     client.destroy()
     upstream.destroy()
@@ -93,9 +109,11 @@ function wireBidirectionalStream(
   upstream.once('close', () => finish())
   client.on('data', (chunk) => {
     entry.bytesSent += chunk.length
+    firstByte.arm()
     owner.onTraffic?.(connection)
   })
   upstream.on('data', (chunk) => {
+    firstByte.clear()
     connection.firstResponseAt ??= Date.now()
     entry.bytesReceived += chunk.length
     if (notifyDownload) {
@@ -103,6 +121,9 @@ function wireBidirectionalStream(
     }
     owner.onTraffic?.(connection)
   })
+  if (clientAlreadyWrote) {
+    firstByte.arm()
+  }
   client.pipe(upstream)
   upstream.pipe(client)
 }
@@ -136,15 +157,13 @@ export async function tunnelManagedConnection(
       entry.bytesSent += head.length
       upstream.write(head)
     }
-    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, true)
+    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, true, head.length > 0)
   } catch (error) {
-    abortSocketConnection(
-      owner,
-      active,
-      client,
-      error,
-      'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n'
-    )
+    const statusLine =
+      error instanceof TavroShieldBlockedError
+        ? 'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
+        : 'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n'
+    abortSocketConnection(owner, active, client, error, statusLine)
   }
 }
 
@@ -155,8 +174,8 @@ export async function forwardManagedHttp(
   response: ServerResponse
 ) {
   let active: ManagedConnection | undefined
-  const failResponse = () =>
-    response.headersSent ? response.destroy() : void response.writeHead(502).end()
+  const failResponse = (statusCode = 502) =>
+    response.headersSent ? response.destroy() : void response.writeHead(statusCode).end()
   try {
     const target = new URL(request.url ?? '')
     if (target.protocol !== 'http:' || target.username || target.password) {
@@ -199,7 +218,7 @@ export async function forwardManagedHttp(
     })
 
     let responseEnded = false
-    const { outgoing, finish } = await openManagedHttpRequest({
+    const { outgoing, finish: rawFinish } = await openManagedHttpRequest({
       pool: allowKeepAlive ? owner.httpKeepAlivePool : undefined,
       allowKeepAlive,
       poolKey,
@@ -217,13 +236,31 @@ export async function forwardManagedHttp(
           entry.bytesReceived = Math.max(0, wire.bytesRead - receivedAtStart)
         }
       },
-      onFinish: (error) => owner.finish(connection, error),
-      onWireError: failResponse,
+      onFinish: (error) => {
+        httpFirstByte.clear()
+        owner.finish(connection, error)
+      },
+      onWireError: () => failResponse(),
       isResponseEnded: () => responseEnded
     })
+    const httpFirstByte = createFirstByteStallTimer(
+      () => owner.firstByteStallTimeoutMs?.(connection),
+      () => connection.firstResponseAt !== undefined,
+      (stallError) => {
+        owner.onFirstByteStall?.(connection)
+        finish(stallError)
+        failResponse(503)
+      }
+    )
+    const finish = (error?: unknown) => {
+      httpFirstByte.clear()
+      rawFinish(error)
+    }
+    httpFirstByte.arm()
     request.on('error', (error) => finish(error))
     response.on('error', (error) => finish(error))
     outgoing.once('response', (answer) => {
+      httpFirstByte.clear()
       connection.firstResponseAt ??= Date.now()
       connection.countBytes?.()
       owner.onTraffic?.(connection)
@@ -264,50 +301,8 @@ export async function forwardManagedHttp(
       owner.finish(active, error)
       active.upstream?.destroy()
     }
-    failResponse()
+    failResponse(error instanceof TavroShieldBlockedError ? 503 : 502)
   }
 }
 
-export async function upgradeManagedWebSocket(
-  owner: NetworkForwarding,
-  channel: CaptureChannel,
-  request: IncomingMessage,
-  client: Duplex,
-  head: Buffer
-) {
-  let active: ManagedConnection | undefined
-  const onEarlyClientError = (error: unknown) => abortSocketConnection(owner, active, client, error)
-  client.on('error', onEarlyClientError)
-  try {
-    const target = new URL(request.url ?? '')
-    if (!['http:', 'ws:'].includes(target.protocol) || target.username || target.password) {
-      throw new Error('Invalid WebSocket target.')
-    }
-    active = owner.begin(channel, target.hostname, Number(target.port || 80), 'WebSocket', client)
-    if (shouldBlockManagedConnection(active.entry, owner.blockClaudeTelemetry)) {
-      client.end('HTTP/1.1 403 Forbidden\r\n\r\n')
-      owner.finish(active)
-      return
-    }
-    const connection = active,
-      upstream = await owner.connect(connection),
-      entry = connection.entry
-    const headers = Object.entries(request.headers)
-      .filter(([name]) => !['proxy-authorization', 'proxy-connection', 'host'].includes(name))
-      .flatMap(([name, value]) =>
-        (Array.isArray(value) ? value : [value]).map((item) => `${name}: ${item ?? ''}`)
-      )
-    headers.push(`host: ${targetAuthority(entry.host, Number(entry.port))}`)
-    const prefix = Buffer.from(
-      `${request.method} ${target.pathname}${target.search} HTTP/1.1\r\n${headers.join('\r\n')}\r\n\r\n`
-    )
-    entry.bytesSent += prefix.length + head.length
-    upstream.write(prefix)
-    if (head.length) {
-      upstream.write(head)
-    }
-    wireBidirectionalStream(owner, connection, upstream, onEarlyClientError, false)
-  } catch (error) {
-    abortSocketConnection(owner, active, client, error, 'HTTP/1.1 502 Bad Gateway\r\n\r\n')
-  }
-}
+export { upgradeManagedWebSocket } from './network-websocket-forwarding'

@@ -3,9 +3,18 @@ import type { NetworkSettingsStore } from './network-settings-store'
 import type { ManagedConnection } from './network-forwarding'
 import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
 import { CAPTURE_CHANNELS, type CaptureChannel } from './capture-channels'
-import { openManagedProxyListeners } from './network-listeners'
-import type { ListenerOptions } from './network-listeners'
-import { closeManagedProxyServers } from './network-listeners'
+import {
+  closeManagedProxyServers,
+  openManagedProxyListeners,
+  withAccountListener,
+  type ListenerOptions
+} from './network-listeners'
+import { withShieldLaunch, type ShieldRequest } from '../../security/shield/shield-launch'
+import {
+  connectServiceConnection,
+  resolveServiceConnectionRoute,
+  type NetworkServiceConnectionsDeps
+} from './network-service-connections'
 import type {
   ManagedNetworkStatus,
   ManagedNetworkSettings
@@ -68,4 +77,26 @@ export async function closeNetworkServiceListeners(input: {
   await closeManagedProxyServers(input.listenerOptions.listeners.values())
   input.listenerOptions.listeners.clear()
   input.directory.clear()
+}
+
+export function runShieldSessionWithListener<T>(input: {
+  request: ShieldRequest
+  start: () => Promise<void>
+  listenerOptions: ListenerOptions
+  connectionsDeps: NetworkServiceConnectionsDeps
+  run: () => Promise<T>
+}): Promise<T> {
+  return withShieldLaunch(
+    input.request,
+    async (upstream, onStarted) => {
+      await input.start()
+      return withAccountListener(
+        input.listenerOptions,
+        (c) => connectServiceConnection(input.connectionsDeps, c, upstream),
+        onStarted,
+        (c) => resolveServiceConnectionRoute(input.connectionsDeps, c, upstream)
+      )
+    },
+    input.run
+  )
 }

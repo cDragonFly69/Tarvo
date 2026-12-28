@@ -36,7 +36,7 @@ export type ClaudeResidueCleanResult = {
   cleanedAt: number
 }
 
-export type ClaudeGuardAlertKind = 'direct-bypass' | 'same-ip-multi-account'
+export type ClaudeGuardAlertKind = 'direct-bypass' | 'same-ip-multi-account' | 'proxy-stalled'
 
 export type ClaudeGuardAlert = {
   kind: ClaudeGuardAlertKind

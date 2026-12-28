@@ -2397,3 +2397,25 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 严禁在 `prepareShieldLaunch` 等启动热路径发起同步或阻塞网络探测；出口时区只允许复用已有内存缓存或优雅兜底。
   - 任何 Shield 环境清洗改动不得剥离 `CLAUDE_CONFIG_DIR`、代理变量、`PATH`、开发工具链路径或 Claude 防遥测变量，且必须维持 P0 防封红线（`claudeOAuthUsageEnabled=false`、零伪造 `User-Agent`）。
   - 后续调整 Seatbelt 规则后必须在真实 macOS 上验证 `git`、`node`、`pnpm`、`python3`、`cargo`、`rustc` 与 `claude --version` 均可正常执行。
+
+---
+
+### BUG-123：Claude 使用期间代理断流/停住未及时硬拦截与切断活跃隧道，存在静默卡死或泄露风险
+
+2026-12-28 修复。对标 Muyu.app 的 `strictFailClosed` 与 `cutFailedRoute` 机制审计发现：当代理软件停止、端口关闭或端口仍监听但上游卡死/黑洞无流量时，Tavro 原先缺少运行期断流熔断与首字节停滞检测——已建立的 Claude 隧道不会即时切断，新请求仍会重复拨号等待 10 秒超时，且 `refreshAutoClaudeProxy` 异步完成时在手动代理模式下存在误触发 `onRouteChanged` 的竞态；界面也缺少面向普通用户的大白话拦截提示。
+
+- **根因**：
+  1. `network-transport.ts` 与 `network-forwarding.ts` 仅有初始 10 秒连接超时，对代理端口开着但 `CONNECT` 握手卡死或乐观返回 `200` 后上游零字节黑洞无响应的场景无停滞检测。
+  2. `NetworkService` 缺少 Claude 代理断流熔断器：代理端口关闭或活跃隧道因代理进程退出而被重置时，不会立即拉闸拦截后续请求或主动切断其他活跃外部 Claude 隧道。
+  3. `ManagedNetworkRouting.refreshAutoClaudeProxy` 未判断当前是否仍处于无手动地址的 `auto` 模式，后台探测返回后可能误断已切换为手动代理的连接。
+  4. 渲染层未订阅代理断流状态，用户无法在第一时间看到清晰的大白话拦截提醒。
+- **修复方案**：
+  - 新增 `src/main/network/managed/claude-proxy-liveness-probe.ts`、`claude-proxy-stall-guard.ts` 与 `claude-proxy-stall-guard-factory.ts`，实现零外部流量/零本地 DNS 解析的本地代理协议探活（HTTP `OPTIONS *` / SOCKS5 握手）、首字节停滞计时器（仅在收到首字节前生效，绝不误杀正常慢速流式思考或空闲连接）及断流熔断器。
+  - 在 `network-forwarding.ts`、`network-service-connections.ts`、`network-service.ts` 与 `network-transport.ts` 接入熔断与强制 Fail-Closed 校验：受保护 Claude 外部请求绝不回退直连或触发本地 DNS 解析；一旦检测到代理端口不可达、握手超时或首字节黑洞无流量，立即本地返回 `503` 拦截并切断全部活跃外部 Claude 隧道；代理恢复响应后自动解除拦截。
+  - 修复 `managed-network-routing.ts` 中 `refreshAutoClaudeProxy` 仅在 `mode === 'auto' && !url` 时触发 `onRouteChanged`。
+  - 通过 `network-settings-ipc.ts` 与 preload 广播 `settings:managed-network:claude-proxy-guard-changed`，新增 `ClaudeProxyBlockNoticeCard.tsx`（挂载于 `AppNotificationCards.tsx`）并同步更新 `NetworkClaudeGuardBanner.tsx`、`use-claude-guard-watchdog.ts` 与 `ClaudeLeakProtectionChip.tsx`，使用大白话文案并支持右上角 `×`、点击外部与 `Esc` 关闭。
+- **回归测试**：`src/main/network/managed/claude-proxy-stall-guard.test.ts`（含可控本地模拟代理「正常放行 → 黑洞无流量停滞 → 关闭端口 → 零直连与零 DNS 泄露 → 恢复后自动放行」全流程集成验证）、`src/renderer/src/components/notifications/ClaudeProxyBlockNoticeCard.test.tsx`、`src/main/network/managed/proxy-anti-leak.test.ts`、`src/main/network/managed/claude-leak-health.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx` 及隔离 Electron 实机截图验证。
+- **重构注意事项**：
+  - 首字节停滞计时器必须在收到上游任意首字节（`firstResponseAt`）后立即清除，严禁对已建立的正常慢速思考/流式响应或空闲长连接误触发断流拦截。
+  - 受保护 Claude 外部连接在 `connectServiceConnection` 中必须硬断言存在上游代理 URL，禁止任何异常分支回退直连或触发本机 DNS 解析。
+  - 面向用户的断流提示卡片与横幅严禁出现「Kill-Switch」「Seatbelt」「Fail-Closed」「出口漂移硬拦截」「Wave」等内部术语，且浮层必须保留右上角 `×`、点击外部与 `Esc` 关闭能力。

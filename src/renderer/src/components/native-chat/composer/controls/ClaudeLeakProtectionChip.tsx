@@ -182,13 +182,16 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
   }
 
   const isDirectMode = status?.settings.claudeProxy.mode === 'direct'
+  const proxyStalled = health?.proxyGuard?.blocked === true
   const label = isDirectMode
     ? '直连模式'
-    : proxyError
-      ? '代理离线'
-      : preset === 'strict'
-        ? '全局防泄漏'
-        : '防泄漏已开'
+    : proxyStalled
+      ? '已拦住请求'
+      : proxyError
+        ? '代理离线'
+        : preset === 'strict'
+          ? '全局防泄漏'
+          : '防泄漏已开'
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

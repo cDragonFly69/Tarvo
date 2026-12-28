@@ -1,0 +1,203 @@
+import type { Duplex } from 'node:stream'
+import type { ManagedNetworkSettings } from '../../../shared/network/managed-network'
+import type { CaptureChannel } from './capture-channels'
+import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
+import {
+  ClaudeProxyStallGuard,
+  isClaudeProxyProtectionEnabled,
+  isProtectedClaudeHost,
+  type ClaudeProxyStallGuardOptions
+} from './claude-proxy-stall-guard'
+import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
+import { ManagedNetworkRouting } from './managed-network-routing'
+import { NetworkCaptureController, type NetworkCaptureOptions } from './network-capture-controller'
+import type { ManagedConnectionTrafficRecorder } from './network-connection-traffic'
+import type { ManagedConnection } from './network-forwarding'
+import type { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
+import { NetworkLifecycleGate } from './network-lifecycle-guard'
+import type { NetworkMonitor, TrackedNetworkEntry } from './network-monitor'
+import {
+  finishServiceConnection,
+  type NetworkServiceConnectionsDeps
+} from './network-service-connections'
+
+export type NetworkServiceStallGuardOverrides = Partial<
+  Pick<
+    ClaudeProxyStallGuardOptions,
+    | 'probeProxy'
+    | 'connectHandshakeTimeoutMs'
+    | 'firstByteStallTimeoutMs'
+    | 'activeProbeIntervalMs'
+    | 'recoveryProbeIntervalMs'
+    | 'probeTimeoutMs'
+    | 'stallCooldownMs'
+    | 'now'
+  >
+>
+
+export function createNetworkServiceClaudeStallGuard(input: {
+  overrides?: NetworkServiceStallGuardOverrides
+  getSettings: () => ManagedNetworkSettings
+  getRouting: () => ManagedNetworkRouting
+  onTrip: () => void
+}): ClaudeProxyStallGuard {
+  return new ClaudeProxyStallGuard({
+    ...input.overrides,
+    isProtectionEnabled: () => isClaudeProxyProtectionEnabled(input.getSettings()),
+    resolveProxyEndpoint: async () => {
+      const settings = input.getSettings()
+      if (!isClaudeProxyProtectionEnabled(settings)) {
+        return null
+      }
+      try {
+        const routing = input.getRouting()
+        if (settings.claudeProxy.mode === 'auto' && !settings.claudeProxy.url) {
+          const resolved = await routing.refreshAutoClaudeProxy()
+          return resolved.url ?? (settings.strictProxy ? settings.proxyUrl || null : null)
+        }
+        return routing.proxyFor('claude', 'api.anthropic.com') ?? null
+      } catch {
+        return null
+      }
+    },
+    onTrip: input.onTrip
+  })
+}
+
+export function countProtectedClaudeConnections(
+  settings: ManagedNetworkSettings,
+  connections: Iterable<ManagedConnection>
+): number {
+  let count = 0
+  for (const connection of connections) {
+    if (isProtectedClaudeHost(settings, connection.entry.source, connection.entry.host)) {
+      count += 1
+    }
+  }
+  return count
+}
+
+export function createClaudeStallForwardingHooks(input: {
+  getSettings: () => ManagedNetworkSettings
+  getGuard: () => ClaudeProxyStallGuard
+}) {
+  return {
+    firstByteStallTimeoutMs: (connection: ManagedConnection) =>
+      isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
+        ? input.getGuard().firstByteStallTimeoutMs
+        : undefined,
+    onFirstByteStall: (connection: ManagedConnection) => {
+      if (
+        isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
+      ) {
+        connection.entry.route = 'blocked'
+        input.getGuard().reportFirstByteStall(connection.resolvedRoute?.proxy ?? null)
+      }
+    }
+  }
+}
+
+export function buildNetworkServiceConnectionsDeps(input: {
+  directory: CaptureEndpointDirectory
+  capture: NetworkCaptureController
+  monitor: NetworkMonitor
+  socketTracker: (socket: Duplex) => void
+  active: Map<string, ManagedConnection>
+  connectionTraffic: ManagedConnectionTrafficRecorder
+  getSettings: () => ManagedNetworkSettings
+  isClosed: () => boolean
+  lifecycleGate: NetworkLifecycleGate
+  claudeStallGuard: ClaudeProxyStallGuard
+  routing: ManagedNetworkRouting
+}): NetworkServiceConnectionsDeps {
+  return {
+    directory: input.directory,
+    capture: input.capture,
+    monitor: input.monitor,
+    socketTracker: input.socketTracker,
+    active: input.active,
+    rememberChannel: (client: Duplex, channel: CaptureChannel) =>
+      input.connectionTraffic.rememberChannel(client, channel),
+    reportTrafficEnd: (connection: ManagedConnection) =>
+      input.connectionTraffic.report(connection, true),
+    blockedHosts: () => {
+      const settings = input.getSettings()
+      return settings.claudeTelemetryBlock
+        ? [...settings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
+        : settings.blockedHosts
+    },
+    isClosed: input.isClosed,
+    waitUntilResumed: (signal: AbortSignal) => input.lifecycleGate.waitUntilResumed(signal),
+    isProtectedClaude: (host: string) => isProtectedClaudeHost(input.getSettings(), 'claude', host),
+    claudeProxyStallGuard: input.claudeStallGuard,
+    onActiveConnectionsChanged: () =>
+      input.claudeStallGuard.setActiveClaudeConnections(
+        countProtectedClaudeConnections(input.getSettings(), input.active.values())
+      ),
+    routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
+      input.routing.connectionRoute(entry, input.capture, pinnedProxy)
+  }
+}
+
+export function createNetworkServiceCore(input: {
+  options: NetworkCaptureOptions & { claudeProxyStallGuard?: NetworkServiceStallGuardOverrides }
+  directory: CaptureEndpointDirectory
+  monitor: NetworkMonitor
+  active: Map<string, ManagedConnection>
+  connectionTraffic: ManagedConnectionTrafficRecorder
+  httpKeepAlivePool: ManagedHttpKeepAlivePool
+  getSettings: () => ManagedNetworkSettings
+  isReady: () => boolean
+  isClosed: () => boolean
+  trackSocket: (socket: Duplex) => void
+}) {
+  let connectionsDeps!: NetworkServiceConnectionsDeps
+  let routing!: ManagedNetworkRouting
+  const lifecycleGate = new NetworkLifecycleGate({
+    active: input.active,
+    httpKeepAlivePool: input.httpKeepAlivePool,
+    finish: (c, err) => finishServiceConnection(connectionsDeps, c, err)
+  })
+  const claudeStallGuard = createNetworkServiceClaudeStallGuard({
+    overrides: input.options.claudeProxyStallGuard,
+    getSettings: input.getSettings,
+    getRouting: () => routing,
+    onTrip: () => {
+      input.httpKeepAlivePool.clear()
+      lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED')
+    }
+  })
+  const resetClaudeProxyRoute = () => {
+    input.httpKeepAlivePool.clear()
+    lifecycleGate.disconnectClaude('PROXY_ROUTE_CHANGED')
+    claudeStallGuard.onProxyConfigChanged()
+  }
+  const capture = new NetworkCaptureController({
+    ...input.options,
+    onProxyConfigChanged: () => {
+      resetClaudeProxyRoute()
+      input.options.onProxyConfigChanged?.()
+    }
+  })
+  routing = new ManagedNetworkRouting(
+    input.getSettings,
+    input.isReady,
+    input.isClosed,
+    () => input.directory.endpoints.values(),
+    resetClaudeProxyRoute
+  )
+  connectionsDeps = buildNetworkServiceConnectionsDeps({
+    directory: input.directory,
+    capture,
+    monitor: input.monitor,
+    socketTracker: input.trackSocket,
+    active: input.active,
+    connectionTraffic: input.connectionTraffic,
+    getSettings: input.getSettings,
+    isClosed: input.isClosed,
+    lifecycleGate,
+    claudeStallGuard,
+    routing
+  })
+  return { lifecycleGate, claudeStallGuard, capture, routing, connectionsDeps }
+}

@@ -2,37 +2,31 @@ import type { Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type {
   ClaudeLeakHealthReport,
+  ClaudeProxyGuardState,
   ManagedNetworkSettings,
   ManagedNetworkStatus,
   NetworkSource
 } from '../../../shared/network/managed-network'
-import { withShieldLaunch, type ShieldRequest } from '../../security/shield/shield-launch'
+import type { ShieldRequest } from '../../security/shield/shield-launch'
 import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { CaptureEndpointDirectory } from './capture-endpoint-directory'
-import type { CaptureChannel, CaptureChannelKey } from './capture-channels'
-import { ManagedNetworkRouting } from './managed-network-routing'
-import {
+import type { CaptureChannelKey } from './capture-channels'
+import type { ManagedNetworkRouting } from './managed-network-routing'
+import type {
   NetworkCaptureController,
-  type NetworkCaptureOptions,
-  type ResolvedHttpRoute
+  NetworkCaptureOptions,
+  ResolvedHttpRoute
 } from './network-capture-controller'
-import { NetworkMonitor, type TrackedNetworkEntry } from './network-monitor'
+import { NetworkMonitor } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
-import {
-  connectServiceConnection,
-  createServiceForwarding,
-  finishServiceConnection,
-  resolveServiceConnectionRoute
-} from './network-service-connections'
+import { createServiceForwarding, finishServiceConnection } from './network-service-connections'
 import {
   ManagedConnectionTrafficRecorder,
   type ManagedConnectionTrafficObserver
 } from './network-connection-traffic'
-import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
 import type { ManagedConnection } from './network-forwarding'
 import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import {
-  withAccountListener,
   withExecutorDownload,
   type ListenerOptions,
   type ManagedListenerKey,
@@ -41,9 +35,17 @@ import {
 import {
   closeNetworkServiceListeners,
   openNetworkServiceListeners,
+  runShieldSessionWithListener,
   saveManagedNetworkServiceSettings
 } from './network-service-lifecycle'
-import { NetworkLifecycleGate, type DisconnectExternalOptions } from './network-lifecycle-guard'
+import type { DisconnectExternalOptions, NetworkLifecycleGate } from './network-lifecycle-guard'
+import type { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
+import {
+  createClaudeStallForwardingHooks,
+  createNetworkServiceCore,
+  type NetworkServiceStallGuardOverrides
+} from './claude-proxy-stall-guard-factory'
+import type { NetworkServiceConnectionsDeps } from './network-service-connections'
 
 export type { ManagedNetworkSource, ResolvedHttpRoute }
 
@@ -54,6 +56,7 @@ export type {
 
 export type NetworkServiceOptions = NetworkCaptureOptions & {
   onConnectionTraffic?: ManagedConnectionTrafficObserver
+  claudeProxyStallGuard?: NetworkServiceStallGuardOverrides
 }
 
 export class NetworkService {
@@ -73,10 +76,16 @@ export class NetworkService {
   private readonly connectionTraffic = new ManagedConnectionTrafficRecorder()
   private readonly httpKeepAlivePool = new ManagedHttpKeepAlivePool()
   private readonly lifecycleGate: NetworkLifecycleGate
+  private readonly claudeStallGuard: ClaudeProxyStallGuard
+  private readonly connectionsDepsObj: NetworkServiceConnectionsDeps
   private readonly forwarding = createServiceForwarding({
-    deps: () => this.connectionsDeps(),
+    deps: () => this.connectionsDepsObj,
     onTraffic: (connection) => this.connectionTraffic.report(connection, false),
     blockClaudeTelemetry: () => this.activeSettings.claudeTelemetryBlock,
+    ...createClaudeStallForwardingHooks({
+      getSettings: () => this.activeSettings,
+      getGuard: () => this.claudeStallGuard
+    }),
     httpKeepAlivePool: this.httpKeepAlivePool
   })
   private readonly listenerOptions: ListenerOptions = {
@@ -92,30 +101,24 @@ export class NetworkService {
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
     this.startupProtectionActive = this.activeSettings.strictProxy
-    this.lifecycleGate = new NetworkLifecycleGate({
-      active: this.active,
-      httpKeepAlivePool: this.httpKeepAlivePool,
-      finish: (c, err) => finishServiceConnection(this.connectionsDeps(), c, err)
-    })
-    const resetClaudeProxyRoute = () => {
-      this.httpKeepAlivePool.clear()
-      this.disconnectClaudeConnections('PROXY_ROUTE_CHANGED')
-    }
-    this.capture = new NetworkCaptureController({
-      ...options,
-      onProxyConfigChanged: () => {
-        resetClaudeProxyRoute()
-        options.onProxyConfigChanged?.()
-      }
-    })
     this.connectionTraffic.setObserver(options.onConnectionTraffic)
-    this.routing = new ManagedNetworkRouting(
-      () => this.activeSettings,
-      () => this.ready,
-      () => this.closed,
-      () => this.directory.endpoints.values(),
-      resetClaudeProxyRoute
-    )
+    const core = createNetworkServiceCore({
+      options,
+      directory: this.directory,
+      monitor: this.monitor,
+      active: this.active,
+      connectionTraffic: this.connectionTraffic,
+      httpKeepAlivePool: this.httpKeepAlivePool,
+      getSettings: () => this.activeSettings,
+      isReady: () => this.ready,
+      isClosed: () => this.closed,
+      trackSocket: (socket) => this.track(socket)
+    })
+    this.lifecycleGate = core.lifecycleGate
+    this.claudeStallGuard = core.claudeStallGuard
+    this.capture = core.capture
+    this.routing = core.routing
+    this.connectionsDepsObj = core.connectionsDeps
   }
 
   async start(): Promise<void> {
@@ -166,15 +169,12 @@ export class NetworkService {
   ownsEndpoint(value: string): boolean {
     return this.directory.ownsEndpoint(value)
   }
-
   async captureRoutingSupported(): Promise<boolean> {
     return this.ready && !this.closed && this.capture.routingSupported()
   }
-
   captureUpstreamPolicies() {
     return this.capture.upstreamPolicies()
   }
-
   async resolveRouteForSource(source: NetworkSource, url: string): Promise<ResolvedHttpRoute> {
     if (!this.ready || this.closed) {
       return { kind: 'unresolved' }
@@ -191,45 +191,34 @@ export class NetworkService {
   get protectionActive(): boolean {
     return this.startupProtectionActive
   }
-
-  /** Live strict-proxy routing state: takes effect immediately on save without requiring restart. */
   get strictRoutingActive(): boolean {
     return this.activeSettings.strictProxy
   }
-
+  get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
+    return this.activeSettings.claudeProxy.mode
+  }
+  get claudeProcessGuard(): boolean {
+    return this.activeSettings.claudeProcessGuard
+  }
+  get claudeTelemetryBlock(): boolean {
+    return this.activeSettings.claudeTelemetryBlock
+  }
+  get isSuspended(): boolean {
+    return this.lifecycleGate.isSuspended
+  }
   async withExecutorDownload<T>(onDownload: () => void, run: (endpoint: string) => Promise<T>) {
     await this.start()
     return withExecutorDownload(this.listenerOptions, onDownload, run)
   }
-
-  get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
-    return this.activeSettings.claudeProxy.mode
-  }
-
-  get claudeProcessGuard(): boolean {
-    return this.activeSettings.claudeProcessGuard
-  }
-
-  get claudeTelemetryBlock(): boolean {
-    return this.activeSettings.claudeTelemetryBlock
-  }
-
-  get isSuspended(): boolean {
-    return this.lifecycleGate.isSuspended
-  }
-
   disconnectExternalConnections(reasonCode: string, options?: DisconnectExternalOptions): number {
     return this.lifecycleGate.disconnectExternal(reasonCode, options)
   }
-
   disconnectClaudeConnections(reasonCode = 'CLAUDE_ACCOUNT_SWITCHED'): number {
     return this.lifecycleGate.disconnectClaude(reasonCode)
   }
-
   handleSystemSuspend(): number {
     return this.lifecycleGate.handleSuspend()
   }
-
   handleSystemResume(reverifyEgress?: () => Promise<unknown>): Promise<void> {
     return this.lifecycleGate.handleResume(reverifyEgress)
   }
@@ -239,9 +228,17 @@ export class NetworkService {
     }
     return this.monitor.snapshot()
   }
-
   settingsSnapshot(): ManagedNetworkStatus {
     return { ...this.settings.snapshot(), protectionActive: this.protectionActive }
+  }
+  claudeProxyGuardState(): ClaudeProxyGuardState {
+    return this.claudeStallGuard.snapshot()
+  }
+  subscribeClaudeProxyGuard(listener: (state: ClaudeProxyGuardState) => void): () => void {
+    return this.claudeStallGuard.subscribe(listener)
+  }
+  recheckClaudeProxyGuard(): Promise<ClaudeProxyGuardState> {
+    return this.claudeStallGuard.checkRecoveryNow(true)
   }
 
   saveSettings(raw: unknown): Promise<ManagedNetworkStatus> {
@@ -253,10 +250,11 @@ export class NetworkService {
       endpoints: this.directory.endpoints.values(),
       start: () => this.start(),
       activeConnections: () => this.active.values(),
-      finish: (c, err) => finishServiceConnection(this.connectionsDeps(), c, err),
+      finish: (c, err) => finishServiceConnection(this.connectionsDepsObj, c, err),
       applyActiveSettings: (settings) => {
         this.activeSettings = settings
         this.httpKeepAlivePool.clear()
+        this.claudeStallGuard.onProxyConfigChanged()
       },
       snapshot: () => this.settingsSnapshot()
     })
@@ -264,6 +262,7 @@ export class NetworkService {
 
   async close(): Promise<void> {
     this.closed = true
+    this.claudeStallGuard.dispose()
     // A listener still binding must be settled before its handle can be retired.
     await this.startup?.catch(() => {})
     await this.closeListeners()
@@ -291,43 +290,16 @@ export class NetworkService {
   }
   /** Keep the account listener alive until the session callback settles. */
   withShieldSession<T>(request: ShieldRequest, run: () => Promise<T>) {
-    return withShieldLaunch(
+    return runShieldSessionWithListener({
       request,
-      async (upstream, start) => {
-        await this.start()
-        return withAccountListener(
-          this.listenerOptions,
-          (c) => connectServiceConnection(this.connectionsDeps(), c, upstream),
-          start,
-          (c) => resolveServiceConnectionRoute(this.connectionsDeps(), c, upstream)
-        )
-      },
+      start: () => this.start(),
+      listenerOptions: this.listenerOptions,
+      connectionsDeps: this.connectionsDepsObj,
       run
-    )
+    })
   }
 
   healthCheck(): Promise<ClaudeLeakHealthReport> {
-    return this.routing.healthCheck()
-  }
-  private connectionsDeps() {
-    return {
-      directory: this.directory,
-      capture: this.capture,
-      monitor: this.monitor,
-      socketTracker: (socket: Duplex) => this.track(socket),
-      active: this.active,
-      rememberChannel: (client: Duplex, channel: CaptureChannel) =>
-        this.connectionTraffic.rememberChannel(client, channel),
-      reportTrafficEnd: (connection: ManagedConnection) =>
-        this.connectionTraffic.report(connection, true),
-      blockedHosts: () =>
-        this.activeSettings.claudeTelemetryBlock
-          ? [...this.activeSettings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
-          : this.activeSettings.blockedHosts,
-      isClosed: () => this.closed,
-      waitUntilResumed: (signal: AbortSignal) => this.lifecycleGate.waitUntilResumed(signal),
-      routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
-        this.routing.connectionRoute(entry, this.capture, pinnedProxy)
-    }
+    return this.routing.healthCheck(this.claudeStallGuard.snapshot())
   }
 }
