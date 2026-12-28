@@ -61,19 +61,12 @@ describe('StartupChangelogCard', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
     expect(card.textContent).toContain('v1.4.217')
-    expect(card.textContent).toContain('2026-12-21')
+    expect(card.textContent).toContain(LOCAL_CHANGELOG_BATCHES[0].date)
     expect(card.textContent).not.toContain('854651f')
     expect(card.textContent).not.toMatch(/Wave\s*\d|WAVE\s*\d|BUG-\d+/)
-    expect(card.textContent).toContain('新增功能')
-    expect(card.textContent).toContain('问题修复')
-    expect(card.querySelectorAll('[data-changelog-batch]')).toHaveLength(
-      LOCAL_CHANGELOG_BATCHES.length
-    )
-    expect(card.querySelectorAll('[data-changelog-group="features"]')).toHaveLength(1)
-    expect(card.querySelectorAll('[data-changelog-group="fixes"]')).toHaveLength(1)
-    const expectedEntries = LOCAL_CHANGELOG_BATCHES.flatMap((batch) =>
-      batch.groups.flatMap((group) => group.entries)
-    )
+    const groups = LOCAL_CHANGELOG_BATCHES.flatMap((batch) => batch.groups)
+    expect(card.querySelectorAll('[data-changelog-group]')).toHaveLength(groups.length)
+    const expectedEntries = groups.flatMap((group) => group.entries)
     expect(card.querySelectorAll('[data-changelog-entry]')).toHaveLength(expectedEntries.length)
     expect(
       card
@@ -191,7 +184,9 @@ describe('StartupChangelogCard', () => {
     expect(batches[0]?.getAttribute('data-changelog-batch')).toBe('remote:1.4.217')
     expect(batches[0]?.textContent).toContain('Tavro v1.4.217')
     expect(batches[0]?.textContent).toContain('DeepSeek')
-    expect(batches[1]?.getAttribute('data-changelog-batch')).toBe('release-1.4.217')
+    expect(batches.slice(1).map((batch) => batch.getAttribute('data-changelog-batch'))).toEqual(
+      LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)
+    )
   })
 
   it('uses pending post-update notes when the release API is offline', async () => {

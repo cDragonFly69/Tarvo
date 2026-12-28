@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.240-model-picker-single-line',
+    date: '2026-12-26',
+    version: '1.4.240',
+    title: '近期更新',
+    summary:
+      '输入框底部的模型选择按钮恢复清爽单行样式，界面更紧凑省空间；鼠标移上去或点开列表依然能看到完整的服务商与账号信息。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '底部模型选择按钮恢复清爽单行显示',
+            text: '隐藏了按钮下方占位置的服务商与账号小字副行，让底部输入区更简洁利落；需要查看当前走的是哪家服务商或哪个账号时，把鼠标移到按钮上或点开选择器即可一眼看全。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.239-deepseek-provider-picker-fixes',
     date: '2026-12-25',
     version: '1.4.239',
@@ -253,26 +273,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '侧边栏长标题柔和渐变淡出与统一 Grok 图标',
             text: '左侧边栏过长的会话标题改用柔和渐变淡出，告别生硬的省略号截断；同时在侧边栏与状态栏统一换上全新 Grok 图标。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.230-deepseek-relay-in-model-picker',
-    date: '2026-12-24',
-    version: '1.4.230',
-    title: '近期更新',
-    summary:
-      '在 CC Switch 里给 DeepSeek 配的中转商和模型（例如 NBapi）现在会自动出现在 Tavro 的模型选择器里，DeepSeek 栏和提供商列表都能直接点选切换。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
-            text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
           }
         ]
       }

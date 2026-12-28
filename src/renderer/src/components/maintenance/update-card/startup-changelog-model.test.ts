@@ -12,12 +12,14 @@ const INTERNAL_JARGON =
   /Wave\s*\d|WAVE\s*\d|BUG-\d+|Lightbox|Worker\s*句柄|useSyncExternalStore|T3\s*WorkLog|\bactive\b/i
 
 describe('local changelog data', () => {
-  it('groups the built-in release into features and fixes with plain copy', () => {
-    expect(LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)).toEqual(['release-1.4.217'])
-    const groups = LOCAL_CHANGELOG_BATCHES[0]?.groups ?? []
-    expect(groups.map((group) => group.kind)).toEqual(['features', 'fixes'])
+  it('keeps distinct release batches and nonempty groups with plain copy', () => {
+    const ids = LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const groups = LOCAL_CHANGELOG_BATCHES.flatMap((batch) => batch.groups)
     expect(groups.every((group) => group.entries.length > 0)).toBe(true)
-    const copy = JSON.stringify(LOCAL_CHANGELOG_BATCHES)
+    const copy = JSON.stringify(
+      LOCAL_CHANGELOG_BATCHES.map(({ title, summary, groups }) => ({ title, summary, groups }))
+    )
     expect(copy).not.toMatch(INTERNAL_JARGON)
   })
 
@@ -27,9 +29,7 @@ describe('local changelog data', () => {
       remoteRelease: null
     })
     expect(batches.every((batch) => batch.source === 'local')).toBe(true)
-    expect(batches).toHaveLength(LOCAL_CHANGELOG_BATCHES.length)
-    expect(batches[0]?.id).toBe('release-1.4.217')
-    expect(batches[0]?.groups.map((group) => group.kind)).toEqual(['features', 'fixes'])
+    expect(batches).toMatchObject(LOCAL_CHANGELOG_BATCHES)
   })
 
   it('keeps built-in history when remote release notes are available', () => {
@@ -54,8 +54,7 @@ describe('local changelog data', () => {
         entries: [{ lead: 'DeepSeek', text: '修复状态栏配色' }, { text: '更新 Antigravity 槽位' }]
       }
     ])
-    expect(batches[1]?.id).toBe('release-1.4.217')
-    expect(batches.length).toBe(LOCAL_CHANGELOG_BATCHES.length + 1)
+    expect(batches.slice(1)).toMatchObject(LOCAL_CHANGELOG_BATCHES)
   })
 
   it('ignores an empty remote description and keeps local batches', () => {

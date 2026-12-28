@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.250-quick-chat-and-files',
+    date: '2026-12-28',
+    version: '1.4.250',
+    title: '近期更新',
+    summary: '新建聊天后就能直接打字，发出第一条消息前，可以在输入框下方换助手，写好的话还在。',
+    groups: [
+      {
+        kind: 'features',
+        title: '聊天和找文件更方便了',
+        entries: [
+          { text: '点铅笔就能打字，右键或点「⋯」看更多选项。' },
+          { text: '发出第一条消息前，可在输入框下方换助手，写好的话还在。' },
+          { text: '首页和机器人页面显示全部额度，单聊只看当前助手的额度。' },
+          { text: '设置搬到了左下角的头像菜单里，点头像就能找到。' },
+          { text: '右侧文件列表更紧凑，图标有了颜色。选「文件」搜文件名，选「内容」搜正文。' }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          { text: '修复了找不到某个外接工具时，DeepSeek Harness 等助手无法开始聊天的问题。' },
+          { text: '换助手时不会误改机器人的设置。在远程电脑上选的模型也不会影响本机的新聊天。' }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.249-right-sidebar-tabs-uniform',
     date: '2026-12-27',
     version: '1.4.249',
@@ -266,27 +294,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.240-model-picker-single-line',
-    date: '2026-12-26',
-    version: '1.4.240',
-    title: '近期更新',
-    summary:
-      '输入框底部的模型选择按钮恢复清爽单行样式，界面更紧凑省空间；鼠标移上去或点开列表依然能看到完整的服务商与账号信息。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '底部模型选择按钮恢复清爽单行显示',
-            text: '隐藏了按钮下方占位置的服务商与账号小字副行，让底部输入区更简洁利落；需要查看当前走的是哪家服务商或哪个账号时，把鼠标移到按钮上或点开选择器即可一眼看全。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.249'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.250'
