@@ -26,7 +26,7 @@ import {
 } from './bot-look-around-state'
 
 /** A tidy-up still going after this long awake is stopped and recorded as failed. */
-export const TIDY_UP_RUN_LIMIT_MS = 10 * 60 * 1000
+export const TIDY_UP_RUN_LIMIT_MS = 3 * 60 * 1000
 /** The index a tidy-up aims for; past it, it may move out more than a fifth. */
 export const TIDY_UP_TARGET_FACTS = 60
 /** New facts a tidy-up may add beyond the ones it merged away. */
@@ -34,9 +34,9 @@ export const TIDY_UP_MAX_NEW_FACTS = 6
 /** Lines a tidy-up may file into topic files in one run. */
 export const TIDY_UP_MAX_FILED = 20
 /** Chats read, newest first, and how much of each. */
-export const TIDY_UP_CHATS = { max: 20, chars: 4_000, total: 40_000 } as const
+export const TIDY_UP_CHATS = { max: 10, chars: 2_000, total: 12_000 } as const
 /** How much of the topic files and the archive the run reads. */
-export const TIDY_UP_MEMORY_FILES = { topic: 3_000, topics: 12_000, archive: 6_000 } as const
+export const TIDY_UP_MEMORY_FILES = { topic: 1_500, topics: 4_500, archive: 2_000 } as const
 /** Its chats are read back this far the first time. */
 export const TIDY_UP_FIRST_LOOKBACK_MS = 24 * 60 * 60 * 1000
 export const TIDY_UP_ARCHIVE = BOT_MEMORY_ARCHIVE_TOPIC

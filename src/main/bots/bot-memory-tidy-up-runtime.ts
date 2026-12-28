@@ -14,7 +14,7 @@ import { botChatReads } from './bot-chat-reads'
 import { tidyUpNoteBody } from '../../shared/bots/bot-tidy-up'
 import { noteInChat, writeInChat } from './bot-chat-status-line'
 import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
-import { LOOK_FAILURES_TO_TURN_OFF } from './bot-look-around-failures'
+import { TIDY_FAILURE_LIMIT } from './bot-memory-tidy-up-failures'
 import {
   chatsSpokenInSince,
   ownerChatLines,
@@ -97,7 +97,7 @@ async function memoryFiles(folder: string): Promise<TidyUpMemoryFile[]> {
 }
 
 const turnedOff = (lastError: string): string =>
-  `Tidy-up turned off: the last ${LOOK_FAILURES_TO_TURN_OFF} tidy-ups failed. ${lastError}`
+  `Tidy-up turned off: the last ${TIDY_FAILURE_LIMIT} tidy-ups failed. ${lastError}`
 
 export function runtimeTidyUpRunner(runtime: TavroRuntimeService): BotTidyUpRunner {
   const existing = runners.get(runtime)

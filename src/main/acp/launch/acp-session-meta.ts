@@ -1,3 +1,4 @@
+import type { AcpInstructionsLaunch } from './acp-instructions'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -7,6 +8,14 @@ function record(value: unknown): value is Record<string, unknown> {
 function appendedPrompt(antigravity: Record<string, unknown>): string | undefined {
   const prompt = antigravity.systemPrompt
   return record(prompt) && typeof prompt.append === 'string' ? prompt.append : undefined
+}
+
+/** A replacement after a failed resume is a new session too. */
+export function acpOpeningInstructions(
+  launch: Pick<AcpInstructionsLaunch, 'sessionMeta' | 'sessionMetaOnReopen'>,
+  reopening: boolean
+) {
+  return !reopening || launch.sessionMetaOnReopen ? launch.sessionMeta : undefined
 }
 
 /** Later layers win, but Antigravity takes one appended prompt, so every layer's text is kept. */

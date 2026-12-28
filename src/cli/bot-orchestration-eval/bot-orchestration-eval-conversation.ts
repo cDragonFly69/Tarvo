@@ -6,7 +6,11 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { runProcess } from '@tavro/process-host'
-import { BOT_FIRST_RUN_RULES, buildBotPreamble } from '../../main/bots/bot-preamble'
+import {
+  BOT_FIRST_RUN_RULES,
+  buildBotPreamble,
+  botOpeningMessage
+} from '../../main/bots/bot-preamble'
 import { parseClaude, parseCodex } from './bot-orchestration-eval-agent-stream'
 import { isBotCreatedKickoff } from '../../shared/bot-created-kickoff'
 import type { ConnectorVerdict } from '../bot-automation-eval/bot-automation-eval-connector'
@@ -165,8 +169,7 @@ export async function runBotThread(input: {
     const preamble = buildBotPreamble({
       name: botName,
       agent: input.agent,
-      soul: input.soul ?? null,
-      memory: input.memory ?? null
+      soul: input.soul ?? null
     })
     // As in the app: the rules ride each turn until the owner's first turn has run.
     let inFirstRun = input.firstRun === true
@@ -202,7 +205,13 @@ export async function runBotThread(input: {
       }
       const result = await runProcess({
         program: input.agent,
-        args: turnArgs(input.agent, preamble, message, home, sessionId),
+        args: turnArgs(
+          input.agent,
+          preamble,
+          sessionId ? message : botOpeningMessage(message, input.memory),
+          home,
+          sessionId
+        ),
         cwd: home,
         env: childEnv(input.standIn, home),
         stdio: ['ignore', 'pipe', 'pipe'],

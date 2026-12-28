@@ -18,6 +18,20 @@ import {
 import { statusOf } from './bot-items-rows'
 import type { BotItemEventRecord, BotItemRecord } from './bot-items-schema'
 
+export function passiveItemClose(
+  changes: readonly { event: Pick<BotItemEventRecord, 'kind' | 'data'> }[]
+): boolean {
+  return (
+    changes.length > 0 &&
+    changes.every(
+      ({ event }) =>
+        event.kind === 'status' &&
+        event.data.cause !== 'answer' &&
+        isClosed(statusOf(event.data.to))
+    )
+  )
+}
+
 const STATUS_WORDS: Record<BotItemStatus, string> = {
   planned: 'Planned',
   working: 'In progress',

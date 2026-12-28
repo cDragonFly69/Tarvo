@@ -1,3 +1,4 @@
+import { homeCompaction } from './bot-home-compaction'
 import type { TavroRuntimeService } from '../runtime/tavro-runtime'
 import {
   settleBotRequestFailure,
@@ -11,8 +12,7 @@ import {
   type BotActiveWorkSection,
   botIdleItemsNote,
   type BotTurnNoteRead,
-  joinedTurnSections,
-  type TurnSectionsMemo
+  joinedTurnSections
 } from './bot-active-work'
 import { readBotActiveWork } from './bot-active-work-read'
 import { BOT_WORK_NOTE_TIMEOUT_MS } from './bot-work-record'
@@ -77,6 +77,7 @@ function activeWorkSlot(
   )
 }
 
+const HOME_IDLE_DELAY_MS = 1_000
 export function botSessionHooks(runtime: TavroRuntimeService): BotSessionHooks {
   const isOwnerChat = createBotOwnerChatCheck({
     getOrchestrationDb: () => runtime.getOrchestrationDb(),
@@ -98,11 +99,24 @@ export function botSessionHooks(runtime: TavroRuntimeService): BotSessionHooks {
   const unansweredQuestionNote = createBotUnansweredQuestionNote(isOwnerChat, async (sessionId) =>
     (await (await requireStructuredHost(runtime)).journalReads(sessionId)).endedTurnCount()
   )
-  const sections: TurnSectionsMemo = new Map()
-  const idleSaid = new Map<string, Map<number, string>>()
-  const needsYouSaid = new Map<string, string>()
+  const compact = homeCompaction(runtime)
+  const { sections, idleSaid, needsYouSaid } = runtime.botTurnReceipts
   return {
-    turnEnded: (sessionId, turnId, ended) => botTurnEnded(runtime, sessionId, turnId, ended),
+    turnEnded: (sessionId, turnId, ended) => {
+      botTurnEnded(runtime, sessionId, turnId, ended)
+      if (
+        ended?.outcome === 'success' &&
+        runtime.bots.list().some((bot) => bot.chatSessionId === sessionId)
+      ) {
+        setTimeout(
+          () =>
+            void compact(sessionId, turnId).catch((error: unknown) =>
+              console.warn('[bots] home compaction failed', error)
+            ),
+          HOME_IDLE_DELAY_MS
+        ).unref()
+      }
+    },
     requestFailed: (failure) =>
       void settleBotRequestFailure(runtime, failure).catch((error: unknown) =>
         console.warn('[bots] could not settle a failed bot request', error)

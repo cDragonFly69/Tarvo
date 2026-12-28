@@ -11,7 +11,7 @@ import type { Bot } from '../../shared/bot-types'
 import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import type { LinearRun } from './bot-automation-eval-linear'
 import type { BotWorkPullRequest } from '../../shared/bots/bot-work-pull-request'
-import { buildBotPreamble } from '../../main/bots/bot-preamble'
+import { buildBotPreamble, botOpeningMessage } from '../../main/bots/bot-preamble'
 import { writeOwnerToolShims } from './bot-automation-eval-owner-tools'
 import type { StandInMessage } from '../bot-orchestration-eval/bot-orchestration-eval-mail'
 import type { StandInWorker } from '../bot-orchestration-eval/bot-orchestration-eval-workers'
@@ -327,12 +327,11 @@ export async function runBotTurn(input: {
     const preamble = buildBotPreamble({
       name: EVAL_BOT.name,
       agent: input.agent,
-      soul: null,
-      memory: input.memory ?? null
+      soul: null
     })
     const result = await runProcess({
       program: input.agent,
-      args: agentArgs(input.agent, preamble, input.message, home),
+      args: agentArgs(input.agent, preamble, botOpeningMessage(input.message, input.memory), home),
       cwd: home,
       env: childEnv(input.standIn, home),
       stdio: ['ignore', 'pipe', 'pipe'],

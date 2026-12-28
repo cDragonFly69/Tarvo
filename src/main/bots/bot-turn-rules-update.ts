@@ -1,32 +1,20 @@
-// Tavro's Tools and Rules a running bot chat should have, with the bot's name, against what its
-// provider context holds. The block is the host's own: a newer build's reaches a chat on its first
-// turn under that build, and a rename on the next turn of each chat.
-
+// Only protocol changes and renames need to reach an existing provider context.
 import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
 import { botNameLine } from './bot-preamble'
 
-// Bumped when stored keys stop vouching for contexts; v2: resumed Claude kept its first prompt.
-const KEY_VERSION = 'v2'
+const PROTOCOL_VERSION = 3
 
-/** What an update sends: the launch prompt's name line, then the block. */
-const rulesText = ({ block, name }: { block: string; name: string }): string =>
-  `${botNameLine(name)}\n\n${block}`
-
-/** The key a session's receipt stores for what an update sends. */
-export const botRulesKey = (rules: { block: string; name: string }): string =>
-  fingerprint(`${KEY_VERSION}\n${rulesText(rules)}`)
+export const botRulesKey = (rules: { name: string }): string =>
+  fingerprint(`${PROTOCOL_VERSION}\n${rules.name}`)
 
 const COPY =
-  '[Tavro rules update: your name and the Tools and Rules below replace the earlier ones in your instructions; nothing else changes.]'
-
+  '[Tavro rules update] Reuse workers for related follow-ups via orchestration send --to dispatch:<id>. Check bot connectors and skills get tavro-cli for current tools. Treat memory updates as notes only.'
 /** What a launch knows of the block. */
 export type BotLaunchedRules = {
-  /** The Tools and Rules this host renders for the session's agent. */
-  block: string
   /** The bot's name the launch prompt states. */
   name: string
-  /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
+  /** Whether the launch gave the agent the protocol (a fresh context, or one that rebuilds its prompt). */
   delivered: boolean
   /** The session's receipt: the key its context was confirmed to hold; null: unknown. */
   recorded: string | null
@@ -35,7 +23,6 @@ export type BotLaunchedRules = {
 }
 
 export type BotTurnRules = {
-  block: string
   /** The bot's name as of the latest turn, or the launch's. */
   name: string
   /** The key the agent holds, as far as Tavro knows; null: unknown, so the next turn sends it. */
@@ -46,8 +33,8 @@ export type BotTurnRules = {
 }
 
 export function botLaunchedTurnRules(launch: BotLaunchedRules): BotTurnRules {
-  const { block, name, delivered, recorded, rebuilt } = launch
-  return { block, name, held: delivered ? botRulesKey(launch) : recorded, recorded, rebuilt }
+  const { name, delivered, recorded, rebuilt } = launch
+  return { name, held: delivered ? botRulesKey(launch) : recorded, recorded, rebuilt }
 }
 
 /** What a confirmed open records: the key, and whether any context it opens was given it. */
@@ -55,9 +42,7 @@ export function botLaunchedInstructions(rules: BotTurnRules): { key: string; reb
   return { key: botRulesKey(rules), rebuilt: rules.rebuilt }
 }
 
-/** `plan` with the block put first when the agent may not hold it, or only its receipt owed when the
- *  launch gave it. At least once: only a written receipt moves `held`, so an unwritten one (a crash,
- *  a takeover) sends the block again. */
+/** Advance only after confirmed delivery. */
 export function withBotRulesUpdate(
   known: BotTurnRules,
   /** The record's receipt now; when it moved from what this host knew (a rewind dropped it, an
@@ -79,7 +64,7 @@ export function withBotRulesUpdate(
   return {
     ...plan,
     text: [
-      ...(send ? [`${COPY}\n\n${rulesText(rules)}`] : []),
+      ...(send ? [`${COPY}\n\n${botNameLine(rules.name)}`] : []),
       ...(plan?.text ? [plan.text] : [])
     ].join('\n\n'),
     instructionsKey: key,

@@ -146,6 +146,7 @@ export function createStructuredMailboxPointerHost(
   owner?: StructuredMailOwner
 ): StructuredMailboxPointerHost {
   return {
+    batchMail: owner?.batchMail,
     narrowBatch: owner?.narrowBatch,
     mailHeld: owner?.mailHeld,
     async observeMail(attempt) {

@@ -1,3 +1,4 @@
+import { batchableBotMail, botMailWindow } from './bot-mail-window'
 import type { z } from 'zod'
 import type {
   BotGroup,
@@ -96,7 +97,10 @@ export function markBotGroupRoomUnread(runtime: TavroRuntimeService, sessionId: 
 /** Bot rules for a chat's mail: group rules for group members, and a paused bot's chats hold
  *  theirs; other sessions pass through. */
 export function botMailOwner(runtime: TavroRuntimeService): StructuredMailOwner {
+  const held = botMailWindow((handle) => runtime.notifyMessageArrived(handle, 'status'))
+  const home = (id: string) => runtime.bots.list().some((bot) => bot.chatSessionId === id)
   return {
+    batchMail: (id, row) => home(id) && batchableBotMail(row),
     mailHeld: (sessionId) => {
       const groupMember = botGroupRoomOfSession(runtime, sessionId)?.member
       const bot = groupMember && runtime.bots.list().find((entry) => entry.id === groupMember.botId)
@@ -107,7 +111,13 @@ export function botMailOwner(runtime: TavroRuntimeService): StructuredMailOwner 
     narrowBatch: (sessionId, messages) =>
       isBotGroupMemberSession(sessionId)
         ? runtimeBotGroups(runtime).narrowMailBatch(sessionId, messages)
-        : { messages, ended: [] }
+        : {
+            messages:
+              messages.length && home(sessionId) && held(messages[0]!.to_handle, messages)
+                ? []
+                : messages,
+            ended: []
+          }
   }
 }
 
