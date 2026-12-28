@@ -9,6 +9,16 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-121：DeepSeek Harness（`dsh`）使用 `agentrouter` 等 Anthropic 协议 CC Switch 提供商报 `401 UNAUTHENTICATED`
+
+2026-12-28 修复。在 DeepSeek Harness 会话中选用 `agentrouter`（`api: "anthropic-messages"`、`baseURL: "https://agentrouter.org/v1"`）并发送消息后，约 2 秒失败并报错 `Internal error: turn failed: 401 UNAUTHENTICATED`。
+
+根因是 `dsh`（`@deepseek-ai/dsh-llm-pi-ai`）对发往 Anthropic 协议端点的请求强制覆盖 `User-Agent: deepseek-harness/...` 且其 `llm-pi-ai` schema 忽略自定义 `headers`，导致 `agentrouter.org` 以 `unauthorized_client_error`（`message: "UNAUTHENTICATED"`）返回 HTTP 401；同时 `dshCcSwitchLaunchEnv` 未走 `CcSwitchProtocolBridge`，而是直接把上游地址与明文密钥透传给 `dsh`。
+
+修复将 `dsh` 非内置 `anthropic` CC Switch 提供商接入 Tavro 本地 `CcSwitchProtocolBridge`（与 Claude/Codex/Antigravity 一致）：`nativeBridgeProtocol` 识别 `dsh` 的协议类型，`CcSwitchProtocolBridge` 对 `dsh` Anthropic 路由启用 `delegate` 模式，由 `buildBridgeUpstreamHeaders` 注入真实 `x-api-key`、保留显式 `customHeaders` 并将 `deepseek-harness/...` `User-Agent` 替换为兼容的 `claude-cli/2.1.74 (external, cli)`；同时 `acp-launch-invocation.ts` 为走本地桥接的 `dsh` 子进程补齐 `NO_PROXY=127.0.0.1,localhost`。回归测试覆盖 `src/main/cc-switch/cc-switch-dsh-api-key-env.test.ts`、`src/main/cc-switch/cc-switch-dsh-session-switch.test.ts` 与 `src/main/cc-switch/cc-switch-protocol-bridge.test.ts`。
+
+重构注意事项。后续若将 `dsh` Anthropic 路由迁回 Rust `native` 转发，必须在 `tavro-models::ccswitch_bridge` 同步保持「显式 `custom_headers` 优先于透传头」以及「对 `app == "dsh"` 的 Anthropic 路由替换 `deepseek-harness/...` `User-Agent`」，且不得把真实上游 API Key 写回 `dsh` 子进程环境或 `~/.dsh`。
+
 ### BUG-120：Antigravity 执行 /compact 后误报「30s 后失败」
 
 2026-12-28 修复。Bot 主会话的压缩轮次在 30.99 秒后记录了 `compactionUnconfirmed`。旧逻辑只认固定成功短句或配对的压缩事件，漏掉了正常结束且只有用量更新或摘要的回合。界面按失败结果显示经过的时间。

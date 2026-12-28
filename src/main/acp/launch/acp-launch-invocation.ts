@@ -12,6 +12,7 @@ import { acpLaunchSpecForAccount, resolveAcpLaunchCommand } from './acp-launch-c
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
 import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
 import { dshCcSwitchLaunchEnv } from '../../dsh/dsh-cc-switch-launch-env'
+import { withLoopbackNoProxy } from '../../cc-switch/cc-switch-cliproxy-gateway'
 import type { AcpLaunchInvocation, AcpLaunchInvocationDeps } from './acp-structured-launch-types'
 
 export async function readAcpLaunchInvocation(
@@ -60,6 +61,9 @@ export async function readAcpLaunchInvocation(
     }
   }
   Object.assign(env, managedEnv)
+  if (dshLaunch?.usesLoopbackBridge) {
+    Object.assign(env, withLoopbackNoProxy(env))
+  }
   assertStructuredAgentResolutionCurrent(deps.operation)
   const invocation = await resolveAcpLaunchCommand(spec, env, { ...deps, commandSettings })
   assertStructuredAgentResolutionCurrent(deps.operation)

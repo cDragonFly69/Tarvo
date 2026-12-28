@@ -146,9 +146,12 @@ export class CcSwitchProtocolBridge {
       route.protocol === 'gemini'
         ? route.provider.protocol === 'gemini'
         : route.protocol === route.provider.protocol
-    const network = native
-      ? resolveBridgeNetworkDecision(route.provider, this.http())
-      : ({ mode: 'delegate' } as const)
+    // DSH Anthropic routes delegate to Node so the bridge replaces `deepseek-harness` User-Agent and applies customHeaders.
+    const forceDelegate = route.provider.app === 'dsh' && route.provider.protocol === 'anthropic'
+    const network =
+      native && !forceDelegate
+        ? resolveBridgeNetworkDecision(route.provider, this.http())
+        : ({ mode: 'delegate' } as const)
     this.rust.registerRoute({
       id,
       token: route.token,

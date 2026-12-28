@@ -2,7 +2,11 @@ import { once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
 import { afterEach, expect, it } from 'vitest'
 import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
-import { buildBridgeUpstreamHeaders } from './cc-switch-protocol-headers'
+import {
+  buildBridgeUpstreamHeaders,
+  DSH_ANTHROPIC_COMPAT_USER_AGENT,
+  nativeBridgeProtocol
+} from './cc-switch-protocol-headers'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
 
 const servers: ReturnType<typeof createServer>[] = []
@@ -397,4 +401,100 @@ it('strips hop-by-hop provider custom headers while keeping Codex client headers
   expect(headers.host).toBeUndefined()
   expect(headers['content-length']).toBeUndefined()
   expect(headers['proxy-authorization']).toBeUndefined()
+})
+
+it('rewrites DSH deepseek-harness User-Agent for Anthropic gateways like agentrouter while honoring explicit customHeaders', async () => {
+  const baseProvider = {
+    authentication: 'api',
+    app: 'dsh',
+    providerId: 'ccs-agentrouter',
+    name: 'agentrouter',
+    baseURL: 'https://agentrouter.org',
+    model: 'agentrouter/deepseek-v4.1-flash',
+    protocol: 'anthropic',
+    key: 'real-agentrouter-key',
+    bearer: false,
+    identity: '3'.repeat(64),
+    endpointIdentity: '4'.repeat(64),
+    reasoningLevels: []
+  } satisfies ResolvedCcSwitchProvider
+
+  expect(nativeBridgeProtocol(baseProvider)).toBe('anthropic')
+
+  const defaultHeaders = buildBridgeUpstreamHeaders(baseProvider, 'anthropic', true, {
+    'user-agent':
+      'deepseek-harness/0.4.0-rc.1 (+https://github.com/deepseek-ai/deepseek-harness) dsh-profile/acp',
+    'anthropic-version': '2023-06-01'
+  })
+  expect(defaultHeaders['x-api-key']).toBe('real-agentrouter-key')
+  expect(defaultHeaders['user-agent']).toBe(DSH_ANTHROPIC_COMPAT_USER_AGENT)
+  expect(defaultHeaders['anthropic-version']).toBe('2023-06-01')
+
+  const customHeaders = buildBridgeUpstreamHeaders(
+    {
+      ...baseProvider,
+      customHeaders: { 'User-Agent': 'custom-gateway-agent/1.0' }
+    },
+    'anthropic',
+    true,
+    {
+      'user-agent':
+        'deepseek-harness/0.4.0-rc.1 (+https://github.com/deepseek-ai/deepseek-harness) dsh-profile/acp'
+    }
+  )
+  expect(customHeaders['User-Agent']).toBe('custom-gateway-agent/1.0')
+  expect(customHeaders['user-agent']).toBeUndefined()
+
+  let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  const upstream = createServer((request, response) => {
+    receivedHeaders = request.headers
+    let raw = ''
+    request.on('data', (chunk) => {
+      raw += String(chunk)
+    })
+    request.on('end', () => {
+      if (!String(request.headers['user-agent'] ?? '').startsWith('claude-cli/')) {
+        response.writeHead(401, { 'content-type': 'application/json' })
+        response.end(
+          JSON.stringify({
+            error: { message: 'unauthorized client detected' },
+            message: 'UNAUTHENTICATED',
+            success: false,
+            type: 'unauthorized_client_error'
+          })
+        )
+        return
+      }
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ id: 'msg_ok', type: 'message', echoBytes: raw.length }))
+    })
+  })
+  const upstreamURL = await listen(upstream)
+
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    ...baseProvider,
+    baseURL: upstreamURL
+  })
+
+  const reply = await fetch(`${endpoint.baseURL}/v1/messages?beta=true`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': endpoint.key,
+      'content-type': 'application/json',
+      'anthropic-version': '2023-06-01',
+      'user-agent':
+        'deepseek-harness/0.4.0-rc.1 (+https://github.com/deepseek-ai/deepseek-harness) dsh-profile/acp'
+    },
+    body: JSON.stringify({
+      model: 'deepseek-v4.1-flash',
+      max_tokens: 16,
+      messages: [{ role: 'user', content: '你好' }]
+    })
+  })
+  expect(reply.status).toBe(200)
+  expect(receivedHeaders['x-api-key']).toBe('real-agentrouter-key')
+  expect(receivedHeaders['user-agent']).toBe(DSH_ANTHROPIC_COMPAT_USER_AGENT)
 })

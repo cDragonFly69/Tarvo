@@ -3,6 +3,9 @@ import type { IncomingHttpHeaders } from 'node:http'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
 import type { ModelProtocol } from './protocol/model-protocol-types'
 
+// DSH hardcodes a `deepseek-harness/...` User-Agent that Anthropic gateways like AgentRouter reject with 401 UNAUTHENTICATED.
+export const DSH_ANTHROPIC_COMPAT_USER_AGENT = 'claude-cli/2.1.74 (external, cli)'
+
 const NATIVE_PASSTHROUGH_HEADERS: Readonly<Record<'anthropic' | 'responses', readonly string[]>> = {
   anthropic: ['user-agent', 'anthropic-beta', 'x-app', 'anthropic-version'],
   responses: [
@@ -42,11 +45,20 @@ function isForbiddenUpstreamHeader(name: string): boolean {
 }
 
 export function nativeBridgeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
-  return provider.app === 'claude'
-    ? 'anthropic'
-    : provider.app === 'antigravity'
-      ? 'gemini'
-      : 'responses'
+  if (provider.app === 'claude') {
+    return 'anthropic'
+  }
+  if (provider.app === 'antigravity') {
+    return 'gemini'
+  }
+  if (provider.app === 'dsh') {
+    return provider.protocol === 'anthropic'
+      ? 'anthropic'
+      : provider.protocol === 'gemini'
+        ? 'gemini'
+        : 'responses'
+  }
+  return 'responses'
 }
 
 export function bridgeApiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string {
@@ -76,6 +88,8 @@ export function buildBridgeUpstreamHeaders(
       ([name]) => !isForbiddenUpstreamHeader(name)
     )
   )
+  const customHeaderNames = new Set(Object.keys(customHeaders).map((name) => name.toLowerCase()))
+  const dshAnthropicCompat = provider.app === 'dsh' && routeProtocol === 'anthropic'
   const headers: Record<string, string> =
     provider.protocol === 'anthropic'
       ? {
@@ -93,7 +107,11 @@ export function buildBridgeUpstreamHeaders(
         : { ...customHeaders, Authorization: `Bearer ${provider.key}` }
   if (native && (routeProtocol === 'anthropic' || routeProtocol === 'responses')) {
     for (const name of NATIVE_PASSTHROUGH_HEADERS[routeProtocol]) {
-      if (isForbiddenUpstreamHeader(name)) {
+      if (
+        isForbiddenUpstreamHeader(name) ||
+        customHeaderNames.has(name) ||
+        (dshAnthropicCompat && name === 'user-agent')
+      ) {
         continue
       }
       const value = requestHeaders[name]
@@ -106,6 +124,7 @@ export function buildBridgeUpstreamHeaders(
         if (
           isResponsesPassthroughHeader(name) &&
           !isForbiddenUpstreamHeader(name) &&
+          !customHeaderNames.has(name.toLowerCase()) &&
           typeof value === 'string' &&
           value.trim()
         ) {
@@ -113,6 +132,9 @@ export function buildBridgeUpstreamHeaders(
         }
       }
     }
+  }
+  if (dshAnthropicCompat && !customHeaderNames.has('user-agent')) {
+    headers['user-agent'] = DSH_ANTHROPIC_COMPAT_USER_AGENT
   }
   return headers
 }

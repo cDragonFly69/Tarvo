@@ -82,32 +82,42 @@ describe('dsh CC Switch provider switching on existing sessions', () => {
       })
     ).toBe(true)
 
-    // Launch env + ephemeral --patch apply kernex credentials & baseURL
-    const kernexLaunch = await dshCcSwitchLaunchEnv(kernexBinding, async () => ({
-      authentication: 'api',
-      app: 'dsh',
-      providerId: kernexBinding.route.providerId,
-      name: 'kernex',
-      model: 'kernex/deepseek-flash',
-      identity: kernexBinding.endpointIdentity,
-      endpointIdentity: kernexBinding.endpointIdentity,
-      reasoningLevels: ['low', 'high'],
-      baseURL: 'http://192.168.0.103:9001',
-      protocol: 'anthropic',
-      key: 'sk-kernex-secret',
-      bearer: false,
-      apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
-      dshSourceId: 'kernex',
-      dshProviderPatchModels: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
-    }))
-    expect(kernexLaunch.env[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBe('sk-kernex-secret')
+    // Launch env + ephemeral --patch route Anthropic kernex through loopback bridge & bridge token
+    const kernexLaunch = await dshCcSwitchLaunchEnv(
+      kernexBinding,
+      async () => ({
+        authentication: 'api',
+        app: 'dsh',
+        providerId: kernexBinding.route.providerId,
+        name: 'kernex',
+        model: 'kernex/deepseek-flash',
+        identity: kernexBinding.endpointIdentity,
+        endpointIdentity: kernexBinding.endpointIdentity,
+        reasoningLevels: ['low', 'high'],
+        baseURL: 'http://192.168.0.103:9001',
+        protocol: 'anthropic',
+        key: 'sk-kernex-secret',
+        bearer: false,
+        apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+        dshSourceId: 'kernex',
+        dshProviderPatchModels: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
+      }),
+      async () => ({
+        baseURL: 'http://127.0.0.1:43123/bridge/kernex',
+        key: 'bridge-token-kernex'
+      })
+    )
+    expect(kernexLaunch.usesLoopbackBridge).toBe(true)
+    expect(kernexLaunch.env[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBe('bridge-token-kernex')
     const kernexPatch = await writeDshCcSwitchProviderPatch(kernexLaunch.providerPatch)
     try {
       expect(kernexPatch.args[0]).toBe('--patch')
       const content = JSON.parse(await readFile(kernexPatch.args[1]!, 'utf8')) as {
         config: { providers: Record<string, { baseURL: string; apiKeyEnv: string }> }
       }[]
-      expect(content[0]?.config.providers.kernex?.baseURL).toBe('http://192.168.0.103:9001')
+      expect(content[0]?.config.providers.kernex?.baseURL).toBe(
+        'http://127.0.0.1:43123/bridge/kernex'
+      )
       expect(content[0]?.config.providers.kernex?.apiKeyEnv).toBe(TAVRO_DSH_CC_SWITCH_API_KEY_ENV)
     } finally {
       await kernexPatch.release?.()
