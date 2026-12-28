@@ -33,6 +33,8 @@ export type AcpCompaction = {
   cancelledId?: string
   /** The agent restated context usage during the compaction. */
   usageReported?: true
+  summaryReported?: true
+  statusReported?: true
 }
 
 export type AcpCompactionFrame = {
@@ -46,11 +48,12 @@ export type AcpCompactionFrame = {
 export function readAcpCompactionUpdate(
   compaction: AcpCompaction,
   update: SessionUpdate,
-  dialect: Pick<AcpDialect, 'compactionUpdate'>
+  dialect: Pick<AcpDialect, 'compactionUpdate' | 'silentCompaction'>
 ): boolean {
   const report =
     update.sessionUpdate === 'compaction_update' ? update : dialect.compactionUpdate?.(update)
   if (report) {
+    compaction.statusReported = true
     if (report.status === 'in_progress') {
       compaction.startedId = report.compactionId
     }
@@ -69,6 +72,12 @@ export function readAcpCompactionUpdate(
     }
     return true
   }
+  if (dialect.silentCompaction && update.sessionUpdate === 'compaction_summary_chunk') {
+    if (update.content.type === 'text' && update.content.text.trim()) {
+      compaction.summaryReported = true
+    }
+    return true
+  }
   if (update.sessionUpdate === 'agent_message_chunk') {
     if (update.content.type === 'text') {
       compaction.reply += update.content.text
@@ -83,7 +92,7 @@ export function absorbAcpCompactionFrame(
   prompt: { compaction?: AcpCompaction; durationMs?: number },
   extension: AcpCompactionFrame | undefined,
   update: SessionUpdate | undefined,
-  dialect: Pick<AcpDialect, 'compactionUpdate'>
+  dialect: Pick<AcpDialect, 'compactionUpdate' | 'silentCompaction'>
 ): boolean {
   const { compaction } = prompt
   if (!compaction) {
@@ -165,7 +174,15 @@ export function acpCompactionEnd(
   // Settlement already merged its detail behind the first diagnostic the agent reported.
   const words = reply?.detail ?? (compaction.failure?.text || input.failureDetail)
   const detail = words === undefined ? undefined : providerDiagnostic(words, 'person')
+  // Explicit lifecycle reports still require a matching start and finish.
+  const silent =
+    input.dialect.silentCompaction &&
+    !compaction.statusReported &&
+    !compaction.reply.trim() &&
+    !input.failureDetail &&
+    (compaction.usageReported || compaction.summaryReported)
   const completed =
+    silent ||
     reply?.outcome === 'success' ||
     (compaction.completedId !== undefined && compaction.completedId === compaction.startedId)
   const verdict = structuredCompactionOutcome({
