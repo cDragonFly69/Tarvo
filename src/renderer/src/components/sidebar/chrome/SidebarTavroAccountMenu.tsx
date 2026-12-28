@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { Settings, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
@@ -20,13 +20,10 @@ import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
 
-/** Bottom-row identity trigger for the signed-in Tavro account (or signed-out sign-in entry). */
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
-  const [identityOpen, setIdentityOpen] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [popoverView, setPopoverView] = useState<'menu' | 'updates'>('menu')
-  const updateCenterState = useAgentCliUpdateCenterState(open && popoverView === 'updates', {
+  const [popoverView, setPopoverView] = useState<'menu' | 'updates' | null>(null)
+  const updateCenterState = useAgentCliUpdateCenterState(popoverView === 'updates', {
     forceCheckOnOpen: true
   })
   const [surface, setSurface] = useState<'environment' | 'about' | null>(null)
@@ -34,25 +31,23 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [signingOut, setSigningOut] = useState(false)
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-  const signedIn = useAppStore((state) => state.tavroProfileAuthStatus?.state === 'connected')
-  const cloud = useAppStore((state) => state.tavroProfileAuthStatus?.cloud)
+  const cloud = useAppStore((state) =>
+    state.tavroProfileAuthStatus?.state === 'connected'
+      ? state.tavroProfileAuthStatus.cloud
+      : undefined
+  )
   const fallbackName = t('auto.components.settings.tavroAccount.account', 'Tavro account')
   const account = useMemo(
-    () => (signedIn ? resolveTavroAccountIdentity(cloud, fallbackName) : null),
-    [signedIn, cloud, fallbackName]
+    () => (cloud ? resolveTavroAccountIdentity(cloud, fallbackName) : null),
+    [cloud, fallbackName]
   )
   const triggerLabel = account
     ? account.name
     : t('sidebar.accountMenu.signInToTavro', 'Sign in to Tavro')
+  const closeMenu = (): void => setPopoverView(null)
   const show = (next: typeof surface): void => {
-    setOpen(false)
+    closeMenu()
     setSurface(next)
-  }
-  const handleOpenChange = (nextOpen: boolean): void => {
-    setOpen(nextOpen)
-    if (!nextOpen) {
-      setPopoverView('menu')
-    }
   }
   const confirmSignOut = async (): Promise<void> => {
     if (signingOut) {
@@ -72,7 +67,10 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
     <>
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1.5">
-        <Popover open={identityOpen} onOpenChange={setIdentityOpen}>
+        <Popover
+          open={popoverView !== null}
+          onOpenChange={(open) => setPopoverView(open ? 'menu' : null)}
+        >
           <PopoverTrigger asChild>
             <button
               ref={triggerRef}
@@ -87,7 +85,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 <TavroProfileAvatar
                   name={account.name}
                   avatarUrl={account.avatarUrl}
-                  className="size-[26px] text-[11px]"
+                  className="size-[26px] text-2xs"
                 />
               ) : (
                 <span
@@ -106,38 +104,12 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               </span>
             </button>
           </PopoverTrigger>
-          <PopoverContent side="top" align="start" sideOffset={8} className="w-64">
-            <SidebarAccountMenuContent
-              section="identity"
-              onOpenTavroAccount={() => {
-                setIdentityOpen(false)
-                openTavroAccountSettings()
-              }}
-              onSignOut={() => {
-                setIdentityOpen(false)
-                setSignOutOpen(true)
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-        <Popover open={open} onOpenChange={handleOpenChange}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              data-sidebar-settings-button=""
-              title={t('sidebar.accountMenu.preferences', 'Preferences')}
-              aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
-              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Settings aria-hidden className="size-4" />
-            </button>
-          </PopoverTrigger>
           <PopoverContent
             side="top"
-            align="end"
+            align="start"
             sideOffset={8}
-            collisionPadding={popoverView === 'updates' ? 8 : undefined}
+            collisionPadding={8}
+            tone={popoverView === 'updates' ? 'source-picker' : 'menu'}
             role={popoverView === 'updates' ? 'region' : undefined}
             aria-label={
               popoverView === 'updates' ? t('agentCliUpdate.centerTitle', '更新中心') : undefined
@@ -145,37 +117,47 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             data-update-center-popover={popoverView === 'updates' ? '' : undefined}
             className={
               popoverView === 'updates'
-                ? 'w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl'
-                : 'w-64'
+                ? 'w-[360px] max-w-[calc(100vw-1rem)]'
+                : 'flex max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] flex-col'
             }
           >
             {popoverView === 'updates' ? (
               <UpdateCenterPanel
                 state={updateCenterState}
-                onBeforeOpenSettings={() => handleOpenChange(false)}
+                onBeforeOpenSettings={closeMenu}
                 onOpenChangelog={() => {
-                  handleOpenChange(false)
+                  closeMenu()
                   openStartupChangelogCard()
                 }}
               />
             ) : (
               <SidebarAccountMenuContent
-                section="settings"
+                account={account}
+                updateState={updateCenterState}
+                onOpenTavroAccount={() => {
+                  closeMenu()
+                  openTavroAccountSettings()
+                }}
+                onSignOut={() => {
+                  closeMenu()
+                  setSignOutOpen(true)
+                }}
                 onOpenSettings={() => {
-                  handleOpenChange(false)
+                  closeMenu()
                   openSettingsFromAccountMenu()
                 }}
                 onOpenEnvironment={() => show('environment')}
                 onOpenAbout={() => show('about')}
                 onOpenUpdates={() => setPopoverView('updates')}
                 onAddAccount={() => {
-                  handleOpenChange(false)
+                  closeMenu()
                   openProviderAccountsSettings()
                 }}
               />
             )}
           </PopoverContent>
         </Popover>
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
         <SidebarUpdateIconButton />
       </div>
       {surface === 'environment' ? (

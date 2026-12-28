@@ -1,5 +1,19 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="avatar-menu-merge"></a>
+
+## 2026-12-28 侧栏账号与设置统一入口
+
+对应 [R97](../requirements.md)。头像菜单接管原齿轮的六项操作，保留独立额度环和按需出现的更新状态。账号选择器直接读取已连接的云端资料，菜单和底栏共用同一份身份与更新数据。见[报告与三张截图](../reports/2026-12-28-avatar-menu-merge.md)。
+
+Node 24.24.0、pnpm 12.18.0 下，六个组件测试文件通过 54 项，耗时 4.21 秒。工作台冒烟通过 4 项，耗时 4.95 秒，覆盖 Bot 首页、文件夹、普通项目和代码视图。浅深主题共 18 组底栏布局、6 组账号显示和 6 组更新中心检查通过。
+
+`pnpm tc:web`、`pnpm tc:node`、`oxlint --deny-warnings` 和 `oxfmt --check` 通过。另跑 `pnpm check:changed --base=HEAD` 时，仓库的外链、定时器、三项翻译、测试收集、导入边界和 React Compiler 检查仍报错。例如 `scripts/install-macos-app-safely.test.mjs` 没有测试运行器，`chatTranslation.confirmRemove` 缺少英文翻译。这些问题不涉及本次菜单修改。
+
+使用 `VITE_EXPOSE_STORE=true pnpm build:electron-vite` 生成测试构建，通过 `--user-data-dir` 指定临时目录，开发版路径设为同一目录，传入 `--password-store=basic --use-mock-keychain`。启动后核验子进程 HOME 未变、窗口不可见、实际用户数据目录与指定路径一致。
+
+Playwright 在 1180 × 760 像素视口点击头像，登录菜单为 288 × 410.5 像素，未登录为 288 × 312 像素。两种状态下按钮均未裁切，滚动高度差和底栏横向溢出均为 0 像素。实点宠物开关后设置先关闭再开启，Electron 输入事件 `⌘,` 打开设置。页面异常、错误边界和 React #185 均为 0 次。
+
 ## 2026-12-22 侧栏额度微环
 
 对应 [R97](../requirements.md)。品牌微环替换底部额度胶囊，速览与切号面板跟随目标供应商置顶。见[验证结果与明暗截图](../reports/2026-12-22-sidebar-footer-plan-b-micro-rings.md)。

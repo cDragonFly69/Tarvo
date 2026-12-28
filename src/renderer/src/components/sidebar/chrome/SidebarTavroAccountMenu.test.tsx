@@ -36,14 +36,31 @@ function renderMenu() {
   return { ...utils, trigger }
 }
 
+function expectMenuActions(signedIn: boolean) {
+  const actions = ['add-account', 'settings', 'pet', 'environment', 'updates', 'about']
+  expect(
+    Array.from(document.querySelectorAll('[data-account-menu-item]'), (item) =>
+      item.getAttribute('data-account-menu-item')
+    )
+  ).toEqual(signedIn ? [...actions, 'sign-out'] : actions)
+  expect(screen.getByText('Add account')).toBeTruthy()
+  expect(screen.getByText('Preferences')).toBeTruthy()
+  expect(screen.getByRole('switch', { name: 'Hide Tavro Pet', checked: true })).toBeTruthy()
+  expect(screen.getByText('Environment check')).toBeTruthy()
+  expect(screen.getByText('Check for updates')).toBeTruthy()
+  expect(screen.getByText('About Tavro')).toBeTruthy()
+}
+
 afterEach(async () => {
   cleanup()
+  vi.restoreAllMocks()
   await setRendererUiLanguage('en')
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
 describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
-  it('shows the signed-in avatar and nickname, then only the account card and Sign out', async () => {
+  it('opens all account and settings actions from the signed-in avatar', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Macintosh')
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     const signOutCurrentTavroProfile = vi.fn().mockResolvedValue(true)
@@ -70,12 +87,9 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(document.querySelector('[data-sidebar-tavro-account-card]')?.textContent).toContain(
       'alex@example.com'
     )
-    expect(document.querySelector('[data-account-menu-manage]')).not.toBeNull()
-    expect(
-      Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
-        item.getAttribute('data-account-menu-item')
-      )
-    ).toEqual(['sign-out'])
+    expect(screen.getByText('Manage account')).toBeTruthy()
+    expectMenuActions(true)
+    expect(menu.querySelector('[data-account-menu-hint="settings"]')?.textContent).toBe('⌘,')
     expect(menu.querySelector('[data-account-menu-item="sign-out"]')?.textContent).toContain(
       'Sign out'
     )
@@ -118,15 +132,24 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     ).toContain('Not signed in to Tavro')
     expect(document.querySelector('[data-account-menu-sign-in]')?.textContent).toContain('Sign in')
     expect(document.querySelector('[data-account-menu-item="sign-out"]')).toBeNull()
-    expect(
-      Array.from(document.querySelectorAll('[data-account-menu-item]')).map((item) =>
-        item.getAttribute('data-account-menu-item')
-      )
-    ).toEqual([])
+    expect(document.querySelector('[data-sidebar-tavro-account-card]')).toBeNull()
+    expect(document.querySelector('[data-account-menu-manage]')).toBeNull()
+    expectMenuActions(false)
 
     fireEvent.click(document.querySelector('[data-account-menu-sign-in]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'tavro-account', repoId: null })
+  })
+
+  it('keeps all settings available without a profile and toggles the pet in place', () => {
+    const updateSettings = vi.fn().mockResolvedValue(undefined)
+    useAppStore.setState({ updateSettings })
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
+    expectMenuActions(false)
+    fireEvent.click(screen.getByRole('switch'))
+    expect(updateSettings).toHaveBeenCalledWith({ nativeChatPixelCompanion: false })
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
   it('opens AI provider accounts settings from the settings menu Add account row', () => {
@@ -137,8 +160,8 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       openSettingsPage,
       openSettingsTarget
     } as never)
-    renderMenu()
-    fireEvent.click(document.querySelector('[data-sidebar-settings-button]')!)
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
     fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
@@ -158,13 +181,10 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     const menu = document.querySelector('[data-sidebar-settings-menu]')!
     expect(menu.textContent).toContain('未登录 Tavro')
     expect(menu.querySelector('[data-account-menu-sign-in]')?.textContent).toContain('去登录')
-    fireEvent.click(trigger)
-    fireEvent.click(document.querySelector('[data-sidebar-settings-button]')!)
-    const settings = document.querySelector('[data-sidebar-settings-menu]')!
-    expect(settings.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
+    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
       '偏好设置'
     )
-    expect(settings.querySelector('[data-account-menu-item="settings"]')?.textContent).not.toMatch(
+    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).not.toMatch(
       /^设置/
     )
   })
@@ -234,7 +254,9 @@ describe('SidebarTavroAccountMenu mount stability', () => {
     await act(async () => {
       await Promise.resolve()
     })
-    const trigger = document.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')!
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-sidebar-tavro-account-button]'
+    )!
     fireEvent.click(trigger)
     await act(async () => {
       await Promise.resolve()

@@ -296,7 +296,7 @@ function SidebarAccountSwitcherInner({
         <PopoverAnchor asChild>
           <div
             ref={anchorRef}
-            className="sidebar-quota-rings flex max-w-[max(24px,calc(100%-9rem))] shrink-0 flex-wrap items-center justify-end gap-1.5"
+            className="sidebar-quota-rings flex max-w-[max(24px,calc(100%-7.5rem))] has-[~[data-sidebar-update-icon]]:max-w-[max(24px,calc(100%-10rem))] shrink-0 flex-wrap items-center justify-end gap-1.5"
           >
             {rings.map(({ provider, label, bars, percent }) => {
               const name = getProviderDisplayName(provider)

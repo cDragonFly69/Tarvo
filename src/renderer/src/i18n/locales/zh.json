@@ -25893,7 +25893,6 @@
       "preferences": "偏好设置",
       "signInToTavro": "登录 Tavro",
       "notSignedInTitle": "未登录 Tavro",
-      "notSignedInDescription": "登录后可使用 Artifacts、Tavro Relay 等云端功能。",
       "goToSignIn": "去登录",
       "manageAccount": "管理账号"
     },

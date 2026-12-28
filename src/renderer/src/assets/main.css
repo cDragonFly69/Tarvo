@@ -6092,7 +6092,7 @@ html[data-window-resizing] [data-sidebar-animated] {
   transition: opacity 180ms ease;
 }
 
-.sidebar-quota-rings:has(button:hover) button:not(:hover) {
+.sidebar-quota-rings:has(button:hover) [data-sidebar-account-switcher]:not(:hover) {
   opacity: 0.72;
 }
 

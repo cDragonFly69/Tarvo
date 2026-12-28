@@ -38,7 +38,7 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders one personal row with quota between identity and settings without a footer border', () => {
+  it('renders one personal row with quota beside the avatar without a footer border', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
@@ -56,22 +56,20 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     expect(screen.queryByRole('button', { name: 'Workspace board' })).toBeNull()
     expect(container.querySelector('[data-sidebar-update-banner]')).toBeNull()
 
-    const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
-    expect(settings).not.toBeNull()
-    expect(settings?.classList.contains('shrink-0')).toBe(true)
-    expect(row.classList.contains('gap-1.5')).toBe(true)
-    expect(switcher.nextElementSibling).toBe(settings)
-    const identity = container.querySelector('[data-sidebar-tavro-account-button]')
+    expect(container.querySelector('[data-sidebar-settings-button]')).toBeNull()
+    expect(switcher.nextElementSibling).toBeNull()
+    const identity = container.querySelector<HTMLButtonElement>(
+      '[data-sidebar-tavro-account-button]'
+    )
     expect(switcher.previousElementSibling).toBe(identity)
     expect(identity?.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-out')
     expect(identity?.getAttribute('aria-label')).toBe('Sign in to Tavro')
-    expect(settings?.getAttribute('aria-label')).toBe('Preferences')
 
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
     act(() => {
-      settings?.click()
+      identity?.click()
     })
     expect(document.querySelector('[data-sidebar-settings-menu]')).not.toBeNull()
     expect(document.querySelector('[data-sidebar-account-switch-view]')).toBeNull()

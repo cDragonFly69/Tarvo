@@ -12,6 +12,8 @@ const fixtures = [
   'footerExhaustedSignedIn',
   'footerUpdateSignedIn',
   'footerNormalSignedInMenu',
+  'footerLowSignedOutMenu',
+  'footerEnglishSignedInMenu',
   'footerEnglishLowSignedOut'
 ]
 const { url } = await ensureFixtureServer()
@@ -37,15 +39,9 @@ try {
         const frame = document.getElementById('component-fixture-frame')
         const shell = frame.querySelector('[data-sidebar-content-shell]')
         const toolbar = frame.querySelector('[data-sidebar-toolbar]')
-        const row = frame.querySelector('[data-sidebar-toolbar-row]')
-        const trigger = frame.querySelector('[data-sidebar-account-switcher]')
-        const avatar = trigger?.querySelector('[aria-hidden].rounded-full')
-        const name = trigger?.querySelector('[data-sidebar-account-name]')
-        const nameColumn = name?.parentElement
-        const barsRoot = trigger?.querySelector('[data-sidebar-quota-bars]')
-        const bars = Array.from(trigger?.querySelectorAll('[data-sidebar-quota-bar]') ?? [])
+        const rings = frame.querySelectorAll('[data-sidebar-account-switcher]')
         const settingsRow = frame.querySelector('[data-sidebar-settings-row]')
-        const settingsButton = frame.querySelector('[data-sidebar-settings-button]')
+        const settingsButton = frame.querySelector('[data-sidebar-tavro-account-button]')
         const settingsAvatar = settingsButton?.querySelector('.rounded-full')
         const settingsLabel = frame.querySelector('[data-sidebar-tavro-account-label]')
         const update = frame.querySelector('[data-sidebar-update-icon]')
@@ -65,31 +61,10 @@ try {
         }
         const textClipped = (element) =>
           element ? element.scrollWidth > element.clientWidth + 1 : false
-        const barDetails = bars.map((bar) => {
-          const label = bar.querySelector('[data-sidebar-quota-label]')
-          const track = bar.querySelector('[data-sidebar-quota-track]')
-          const percent = bar.querySelector('[data-sidebar-quota-percent]')
-          return {
-            window: bar.getAttribute('data-sidebar-quota-bar'),
-            row: box(bar),
-            track: box(track),
-            label: box(label),
-            percent: box(percent),
-            fontSize: label ? getComputedStyle(label).fontSize : null,
-            clipped: textClipped(label) || textClipped(percent)
-          }
-        })
-        const triggerStyle = trigger ? getComputedStyle(trigger) : null
         const settingsStyle = settingsButton ? getComputedStyle(settingsButton) : null
-        const nameStyle = name ? getComputedStyle(name) : null
         const settingsLabelStyle = settingsLabel ? getComputedStyle(settingsLabel) : null
-        const rowBox = box(row)
         const settingsRowBox = box(settingsRow)
-        const triggerBox = box(trigger)
         const settingsButtonBox = box(settingsButton)
-        const avatarBox = box(avatar)
-        const nameBox = box(name)
-        const barsBox = box(barsRoot)
         const settingsAvatarBox = box(settingsAvatar)
         const updateBox = box(update)
         const popover = document.querySelector(
@@ -100,7 +75,8 @@ try {
         const toolbarBox = box(toolbar)
         return {
           error: document.documentElement.dataset.fixtureError ?? null,
-          hasQuota: bars.length > 0,
+          rings: Array.from(rings, box),
+          gear: Boolean(frame.querySelector('[data-sidebar-settings-button]')),
           hasUpdate: Boolean(update),
           openMenu: Boolean(popover),
           shell: shellBox,
@@ -109,28 +85,6 @@ try {
             paddingTop: round(Number.parseFloat(getComputedStyle(toolbar).paddingTop)),
             paddingBottom: round(Number.parseFloat(getComputedStyle(toolbar).paddingBottom)),
             horizontalOverflow: toolbar.scrollWidth > toolbar.clientWidth + 1
-          },
-          account: {
-            box: triggerBox,
-            paddingLeft: round(Number.parseFloat(triggerStyle?.paddingLeft ?? '0')),
-            paddingTop: round(Number.parseFloat(triggerStyle?.paddingTop ?? '0')),
-            paddingBottom: round(Number.parseFloat(triggerStyle?.paddingBottom ?? '0')),
-            avatar: avatarBox,
-            name: nameBox,
-            nameFontSize: nameStyle?.fontSize ?? null,
-            nameLineHeight: nameStyle?.lineHeight ?? null,
-            nameClipped: textClipped(name),
-            bars: barsBox,
-            nameToBarsGap: nameBox && barsBox ? round(barsBox.y - nameBox.bottom) : null,
-            columnGap: nameColumn ? getComputedStyle(nameColumn).rowGap : null,
-            barsGap: getComputedStyle(barsRoot ?? trigger)?.rowGap ?? null,
-            barGapPx:
-              barDetails.length > 1 ? round(barDetails[1].row.y - barDetails[0].row.bottom) : null,
-            trackHeight: barDetails[0]?.track?.height ?? null,
-            quotaFontSize: barDetails[0]?.fontSize ?? null,
-            barClipped: barDetails.some((bar) => bar.clipped),
-            horizontalOverflow: trigger.scrollWidth > trigger.clientWidth + 1,
-            barDetails
           },
           settings: {
             rowBox: settingsRowBox,
@@ -151,11 +105,11 @@ try {
                       (settingsButtonBox.y + settingsButtonBox.height / 2)
                   ) <= 1.5
                 : null,
-            horizontalOverflow: settingsRow
-              ? settingsRow.scrollWidth > settingsRow.clientWidth + 1
-              : false
+            horizontalOverflow: Array.from(settingsRow.children).some((child) => {
+              const bounds = box(child)
+              return bounds.x < settingsRowBox.x || bounds.right > settingsRowBox.right
+            })
           },
-          blockGap: rowBox && settingsRowBox ? round(settingsRowBox.y - rowBox.bottom) : null,
           shellHorizontalOverflow: shell.scrollWidth > shell.clientWidth + 1,
           footerWithinShell:
             toolbarBox && shellBox
@@ -177,18 +131,19 @@ try {
         `${theme}/${fixture}: toolbar overflow`
       )
       assert.equal(metrics.shellHorizontalOverflow, false, `${theme}/${fixture}: shell overflow`)
-      assert.equal(
-        metrics.account.horizontalOverflow,
-        false,
-        `${theme}/${fixture}: account overflow`
-      )
+      assert.equal(metrics.gear, false)
+      assert.equal(metrics.openMenu, fixture.endsWith('Menu'))
+      for (const ring of metrics.rings) {
+        assert.equal(ring.width, 24)
+        assert.equal(ring.height, 24)
+        assert.ok(ring.x >= metrics.settings.buttonBox.right + 5)
+        assert.ok(ring.right <= (metrics.settings.update?.x ?? metrics.settings.rowBox.right))
+      }
       assert.equal(
         metrics.settings.horizontalOverflow,
         false,
         `${theme}/${fixture}: settings overflow`
       )
-      assert.equal(metrics.account.nameClipped, false, `${theme}/${fixture}: name clipped`)
-      assert.equal(metrics.account.barClipped, false, `${theme}/${fixture}: quota clipped`)
       assert.equal(
         metrics.settings.labelClipped,
         false,
@@ -203,7 +158,6 @@ try {
           `${theme}/${fixture}: popover outside viewport`
         )
       }
-      assert.ok(metrics.blockGap >= 8, `${theme}/${fixture}: block gap ${metrics.blockGap}`)
       assert.ok(metrics.settings.rowBox.height >= 38, `${theme}/${fixture}: settings row height`)
       assert.equal(
         metrics.settings.labelFontSize,
@@ -214,20 +168,6 @@ try {
         metrics.settings.avatar.width >= 24 && metrics.settings.avatar.width <= 26,
         `${theme}/${fixture}: settings avatar`
       )
-      assert.equal(metrics.account.nameFontSize, '13px', `${theme}/${fixture}: account name font`)
-      assert.ok(
-        metrics.account.avatar.width >= 26 && metrics.account.avatar.width <= 28,
-        `${theme}/${fixture}: account avatar`
-      )
-      if (metrics.hasQuota) {
-        assert.ok(metrics.account.nameToBarsGap >= 5.5, `${theme}/${fixture}: name-to-bars gap`)
-        assert.ok(metrics.account.barGapPx >= 5.5, `${theme}/${fixture}: bar gap`)
-        assert.ok(
-          metrics.account.trackHeight >= 4.5 && metrics.account.trackHeight <= 5,
-          `${theme}/${fixture}: track height`
-        )
-        assert.equal(metrics.account.quotaFontSize, '11px', `${theme}/${fixture}: quota font`)
-      }
       if (metrics.hasUpdate) {
         assert.equal(
           metrics.settings.updateCentered,

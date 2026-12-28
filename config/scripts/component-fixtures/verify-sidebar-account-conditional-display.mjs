@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core'
 import { ensureFixtureServer, stopFixtureServer } from './fixture-server-client.mjs'
 
 const dir = 'docs/reports/assets/2026-12-17-sidebar-account-card-conditional-display'
-const viewport = { width: 560, height: 420 }
+const viewport = { width: 560, height: 680 }
 const fixtures = {
   zero: 'sidebar/chrome/SidebarToolbar:accountCardZeroAccounts',
   withAccount: 'sidebar/chrome/SidebarToolbar:accountCardWithAccount',
@@ -58,22 +58,13 @@ try {
 
       if (kind === 'zero') {
         const metrics = await page.evaluate(() => {
-          const row = document.querySelector('[data-sidebar-toolbar-row]')
-          const settings = document.querySelector('[data-sidebar-settings-button]')
-          const rowStyle = row ? getComputedStyle(row) : null
-          const rowRect = row?.getBoundingClientRect()
+          const settings = document.querySelector('[data-sidebar-tavro-account-button]')
           return {
             switcherCount: document.querySelectorAll('[data-sidebar-account-switcher]').length,
-            toolbarRowDisplay: rowStyle?.display ?? null,
-            toolbarRowHeight: rowRect?.height ?? null,
-            toolbarRowEmpty: row ? row.childElementCount === 0 : null,
             settingsVisible: Boolean(settings && settings.getBoundingClientRect().height > 0)
           }
         })
         assert.equal(metrics.switcherCount, 0)
-        assert.equal(metrics.toolbarRowEmpty, true)
-        assert.equal(metrics.toolbarRowDisplay, 'none')
-        assert.equal(metrics.toolbarRowHeight, 0)
         assert.equal(metrics.settingsVisible, true)
 
         await page.locator('#component-fixture-frame').screenshot({
@@ -81,7 +72,7 @@ try {
           animations: 'disabled'
         })
 
-        await page.locator('[data-sidebar-settings-button]').click()
+        await page.locator('[data-sidebar-tavro-account-button]').click()
         await page.locator('[data-sidebar-settings-menu]').waitFor({ timeout: 5000 })
         const addRow = page.locator('[data-account-menu-item="add-account"]')
         await addRow.waitFor({ timeout: 5000 })
@@ -101,14 +92,14 @@ try {
           const trigger = document.querySelector('[data-sidebar-account-switcher]')
           return {
             switcherCount: document.querySelectorAll('[data-sidebar-account-switcher]').length,
-            triggerName: trigger?.querySelector('[data-sidebar-account-name]')?.textContent ?? null,
-            quotaBars: trigger?.querySelectorAll('[data-sidebar-quota-bar]').length ?? 0,
+            triggerName: trigger?.getAttribute('aria-label') ?? null,
+            quotaRings: trigger?.querySelectorAll('[data-sidebar-quota-ring]').length ?? 0,
             triggerHeight: trigger?.getBoundingClientRect().height ?? null
           }
         })
         assert.equal(metrics.switcherCount, 1)
         assert.ok(metrics.triggerName && metrics.triggerName.trim().length > 0)
-        assert.ok(metrics.quotaBars >= 1)
+        assert.ok(metrics.quotaRings >= 1)
         assert.ok(metrics.triggerHeight > 0)
 
         await page.locator('#component-fixture-frame').screenshot({
