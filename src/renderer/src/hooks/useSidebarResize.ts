@@ -1,66 +1,23 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  createSidebarResizeGestureState,
+  getRenderedSidebarWidthCssValue,
+  resolveSidebarResizeStep,
+  type UseSidebarResizeOptions,
+  type UseSidebarResizeResult
+} from './sidebar-resize-math'
+import { lockSidebarResizeDocument, unlockSidebarResizeDocument } from './sidebar-resize-overlay'
 
-type UseSidebarResizeOptions<T extends HTMLElement> = {
-  isOpen: boolean
-  width: number
-  minWidth: number
-  maxWidth: number
-  deltaSign: 1 | -1
-  renderedExtraWidth?: number
-  setWidth: (width: number) => void
-  onDraftWidthChange?: (width: number) => void
-  /** 'y' resizes a stacked section's height; `width` options then mean height. */
-  axis?: 'x' | 'y'
-  /** Content-sized sections start a drag from what is on screen, not the saved size. */
-  measureStartSize?: (container: T) => number
-  /** Read at drag start from live layout, so the limit never trails the space actually free. */
-  measureMaxSize?: (container: T) => number
-  applyRenderedSize?: (container: T, size: number) => void
-  /** Every drag's end, after the final size is applied and before `setWidth`: the size the drag
-   *  ended at, or null when it ended where it started. `setWidth` alone skips a drag that ends at the
-   *  current size. */
-  onResizeEnd?: (movedTo: number | null) => void
-  /** Dragging past `minWidth` down below this raw size cancels the drag and invokes `onCollapse`. */
-  collapseThreshold?: number
-  onCollapse?: () => void
-}
+export {
+  clampSidebarResizeWidth,
+  getNextSidebarResizeWidth,
+  getRenderedSidebarWidthCssValue,
+  resolveSidebarResizeStep,
+  type SidebarResizeStepInput,
+  type SidebarResizeStepResult
+} from './sidebar-resize-math'
 
-type UseSidebarResizeResult<T extends HTMLElement> = {
-  containerRef: React.RefObject<T | null>
-  isResizing: boolean
-  onResizeStart: (event: React.MouseEvent) => void
-}
-
-export function clampSidebarResizeWidth(width: number, minWidth: number, maxWidth: number): number {
-  return Math.min(maxWidth, Math.max(minWidth, width))
-}
-
-export function getRenderedSidebarWidthCssValue(
-  isOpen: boolean,
-  width: number,
-  renderedExtraWidth: number
-): string {
-  return isOpen ? `${width + renderedExtraWidth}px` : '0px'
-}
-
-export function getNextSidebarResizeWidth({
-  clientX,
-  startX,
-  startWidth,
-  deltaSign,
-  minWidth,
-  maxWidth
-}: {
-  clientX: number
-  startX: number
-  startWidth: number
-  deltaSign: 1 | -1
-  minWidth: number
-  maxWidth: number
-}): number {
-  const delta = (clientX - startX) * deltaSign
-  return clampSidebarResizeWidth(startWidth + delta, minWidth, maxWidth)
-}
+const SNAP_TRANSITION_DURATION_MS = 160
 
 export function useSidebarResize<T extends HTMLElement>({
   isOpen,
@@ -77,149 +34,226 @@ export function useSidebarResize<T extends HTMLElement>({
   applyRenderedSize,
   onResizeEnd,
   collapseThreshold,
-  onCollapse
+  expandThreshold,
+  onCollapse,
+  onExpand,
+  preserveWidthOnCollapsedExpand = false
 }: UseSidebarResizeOptions<T>): UseSidebarResizeResult<T> {
   const containerRef = useRef<T | null>(null)
-  const isResizingRef = useRef(false)
-  const startXRef = useRef(0)
-  const startWidthRef = useRef(width)
-  const draftWidthRef = useRef(width)
-  const measuredMaxWidthRef = useRef<number | null>(null)
-  const frameRef = useRef<number | null>(null)
-  const overlayRef = useRef<HTMLDivElement | null>(null)
+  const gestureRef = useRef(createSidebarResizeGestureState(isOpen, width))
   const [isResizing, setIsResizing] = useState(false)
+  const [isSnapTransitioning, setIsSnapTransitioning] = useState(false)
 
-  const removeDragOverlay = useCallback(() => {
-    const overlay = overlayRef.current
-    if (overlay && overlay.parentNode) {
-      overlay.parentNode.removeChild(overlay)
+  const cancelPendingFrame = useCallback(() => {
+    const g = gestureRef.current
+    if (g.frameId !== null) {
+      cancelAnimationFrame(g.frameId)
+      g.frameId = null
     }
-    overlayRef.current = null
+  }, [])
+
+  const clearSnapTransition = useCallback(() => {
+    const g = gestureRef.current
+    if (g.snapTimerId !== null) {
+      window.clearTimeout(g.snapTimerId)
+      g.snapTimerId = null
+    }
+    if (g.snapping) {
+      g.snapping = false
+      setIsSnapTransitioning(false)
+    }
+  }, [])
+
+  const triggerSnapTransition = useCallback(() => {
+    const g = gestureRef.current
+    if (g.snapTimerId !== null) {
+      window.clearTimeout(g.snapTimerId)
+    }
+    g.snapping = true
+    setIsSnapTransitioning(true)
+    g.snapTimerId = window.setTimeout(() => {
+      g.snapTimerId = null
+      g.snapping = false
+      setIsSnapTransitioning(false)
+    }, SNAP_TRANSITION_DURATION_MS)
   }, [])
 
   const resetDocumentStyles = useCallback(() => {
-    document.body.style.cursor = ''
-    document.body.style.userSelect = ''
-    removeDragOverlay()
-  }, [removeDragOverlay])
+    gestureRef.current.overlay = unlockSidebarResizeDocument(gestureRef.current.overlay)
+  }, [])
 
   const applyRenderedWidth = useCallback(
-    (nextWidth: number) => {
+    (nextWidth: number, open: boolean = isOpen) => {
       const container = containerRef.current
       if (!container) {
         return
       }
-
       if (applyRenderedSize) {
         applyRenderedSize(container, nextWidth)
         return
       }
       // Keep live drag width out of React props so unrelated renders cannot reset it to the persisted width.
-      container.style.width = getRenderedSidebarWidthCssValue(isOpen, nextWidth, renderedExtraWidth)
+      container.style.width = getRenderedSidebarWidthCssValue(open, nextWidth, renderedExtraWidth)
     },
     [applyRenderedSize, isOpen, renderedExtraWidth]
   )
 
   useLayoutEffect(() => {
-    if (isResizingRef.current) {
+    if (gestureRef.current.active) {
       return
     }
-
-    draftWidthRef.current = width
-    applyRenderedWidth(width)
+    gestureRef.current.draftWidth = width
+    applyRenderedWidth(width, isOpen)
     onDraftWidthChange?.(width)
-  }, [applyRenderedWidth, onDraftWidthChange, width])
+  }, [applyRenderedWidth, isOpen, onDraftWidthChange, width])
 
   const stopResize = useCallback(() => {
-    if (!isResizingRef.current) {
+    const g = gestureRef.current
+    if (!g.active) {
+      return
+    }
+    g.active = false
+    setIsResizing(false)
+    clearSnapTransition()
+    cancelPendingFrame()
+    resetDocumentStyles()
+
+    if (!g.open) {
+      applyRenderedWidth(0, false)
+      onResizeEnd?.(null)
       return
     }
 
-    isResizingRef.current = false
-    setIsResizing(false)
-
-    if (frameRef.current !== null) {
-      cancelAnimationFrame(frameRef.current)
-      frameRef.current = null
+    if (preserveWidthOnCollapsedExpand && !g.startedOpen && g.lastRawWidth <= minWidth) {
+      g.draftWidth = width
+      applyRenderedWidth(width, true)
+      onDraftWidthChange?.(width)
+      onResizeEnd?.(null)
+      return
     }
 
-    resetDocumentStyles()
-
     // A press without movement (or a double-click) must not save the measured start size.
-    const moved = draftWidthRef.current !== startWidthRef.current
-    const finalWidth = moved ? draftWidthRef.current : width
-    applyRenderedWidth(finalWidth)
+    const moved = !g.startedOpen || g.draftWidth !== g.startWidth
+    const finalWidth = moved ? g.draftWidth : width
+    applyRenderedWidth(finalWidth, true)
     onDraftWidthChange?.(finalWidth)
     onResizeEnd?.(moved ? finalWidth : null)
     if (finalWidth !== width) {
       setWidth(finalWidth)
     }
-  }, [applyRenderedWidth, onDraftWidthChange, onResizeEnd, resetDocumentStyles, setWidth, width])
+  }, [
+    applyRenderedWidth,
+    cancelPendingFrame,
+    clearSnapTransition,
+    minWidth,
+    onDraftWidthChange,
+    onResizeEnd,
+    preserveWidthOnCollapsedExpand,
+    resetDocumentStyles,
+    setWidth,
+    width
+  ])
 
   const handleMouseMove = useCallback(
     (event: MouseEvent) => {
-      if (!isResizingRef.current) {
+      const g = gestureRef.current
+      if (!g.active) {
         return
+      }
+
+      if (!g.overlay) {
+        g.overlay = lockSidebarResizeDocument(axis === 'y' ? 'row-resize' : 'col-resize', null)
       }
 
       const clientPos = axis === 'y' ? event.clientY : event.clientX
-      const rawWidth = startWidthRef.current + (clientPos - startXRef.current) * deltaSign
-      if (collapseThreshold !== undefined && onCollapse && rawWidth < collapseThreshold) {
-        isResizingRef.current = false
-        setIsResizing(false)
-        if (frameRef.current !== null) {
-          cancelAnimationFrame(frameRef.current)
-          frameRef.current = null
-        }
-        resetDocumentStyles()
-        draftWidthRef.current = startWidthRef.current
-        onCollapse()
-        return
-      }
+      const rawWidth = g.startWidth + (clientPos - g.startX) * deltaSign
+      g.lastRawWidth = rawWidth
 
-      const nextWidth = getNextSidebarResizeWidth({
-        clientX: clientPos,
-        startX: startXRef.current,
-        startWidth: startWidthRef.current,
-        deltaSign,
+      const step = resolveSidebarResizeStep({
+        rawWidth,
+        isCurrentlyOpen: g.open,
         minWidth,
-        maxWidth: measuredMaxWidthRef.current ?? maxWidth
+        maxWidth: g.measuredMaxWidth ?? maxWidth,
+        collapseThreshold: onCollapse ? collapseThreshold : undefined,
+        expandThreshold,
+        supportsSeamlessReexpand: Boolean(onExpand)
       })
-      if (nextWidth === draftWidthRef.current) {
+
+      if (step.terminateDrag) {
+        g.active = false
+        setIsResizing(false)
+        clearSnapTransition()
+        cancelPendingFrame()
+        resetDocumentStyles()
+        g.draftWidth = g.startWidth
+        onCollapse?.()
         return
       }
 
-      draftWidthRef.current = nextWidth
-      if (frameRef.current !== null) {
+      if (step.nextOpen !== g.open) {
+        g.open = step.nextOpen
+        cancelPendingFrame()
+        triggerSnapTransition()
+        if (step.nextOpen) {
+          g.draftWidth = step.nextWidth
+          applyRenderedWidth(step.nextWidth, true)
+          onDraftWidthChange?.(step.nextWidth)
+          onExpand?.()
+        } else {
+          applyRenderedWidth(0, false)
+          onCollapse?.()
+        }
         return
       }
 
-      frameRef.current = window.requestAnimationFrame(() => {
-        frameRef.current = null
-        applyRenderedWidth(draftWidthRef.current)
-        onDraftWidthChange?.(draftWidthRef.current)
+      if (!step.nextOpen) {
+        return
+      }
+      if (step.nextWidth > minWidth && g.snapping) {
+        clearSnapTransition()
+      }
+      if (step.nextWidth === g.draftWidth) {
+        return
+      }
+
+      g.draftWidth = step.nextWidth
+      if (g.frameId !== null) {
+        return
+      }
+      g.frameId = window.requestAnimationFrame(() => {
+        g.frameId = null
+        if (!g.open) {
+          return
+        }
+        applyRenderedWidth(g.draftWidth, true)
+        onDraftWidthChange?.(g.draftWidth)
       })
     },
     [
       applyRenderedWidth,
       axis,
+      cancelPendingFrame,
+      clearSnapTransition,
       collapseThreshold,
       deltaSign,
+      expandThreshold,
       maxWidth,
       minWidth,
       onCollapse,
       onDraftWidthChange,
-      resetDocumentStyles
+      onExpand,
+      resetDocumentStyles,
+      triggerSnapTransition
     ]
   )
 
-  // Stable listeners read the latest handlers, so a re-render mid-drag neither tears the gesture down nor leaves it on stale props.
   const dragHandlersRef = useRef({ move: handleMouseMove, stop: stopResize })
   useLayoutEffect(() => {
     dragHandlersRef.current = { move: handleMouseMove, stop: stopResize }
   })
 
   useEffect(() => {
+    const gesture = gestureRef.current
     const onWindowMouseMove = (event: MouseEvent): void => dragHandlersRef.current.move(event)
     const onWindowStop = (): void => dragHandlersRef.current.stop()
     window.addEventListener('mousemove', onWindowMouseMove)
@@ -230,47 +264,49 @@ export function useSidebarResize<T extends HTMLElement>({
       window.removeEventListener('mousemove', onWindowMouseMove)
       window.removeEventListener('mouseup', onWindowStop)
       window.removeEventListener('blur', onWindowStop)
-
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current)
-        frameRef.current = null
+      cancelPendingFrame()
+      if (gesture.snapTimerId !== null) {
+        window.clearTimeout(gesture.snapTimerId)
+        gesture.snapTimerId = null
       }
-
-      isResizingRef.current = false
+      gesture.active = false
+      gesture.snapping = false
       resetDocumentStyles()
     }
-  }, [resetDocumentStyles])
+  }, [cancelPendingFrame, resetDocumentStyles])
 
   const onResizeStart = useCallback(
     (event: React.MouseEvent) => {
+      if (event.button !== 0) {
+        return
+      }
       event.preventDefault()
       const container = containerRef.current
-      const startWidth = container && measureStartSize ? measureStartSize(container) : width
-      measuredMaxWidthRef.current = container && measureMaxSize ? measureMaxSize(container) : null
+      const startWidth = isOpen
+        ? container && measureStartSize
+          ? measureStartSize(container)
+          : width
+        : 0
       const cursor = axis === 'y' ? 'row-resize' : 'col-resize'
-      isResizingRef.current = true
+      const g = gestureRef.current
+      g.active = true
+      g.startedOpen = isOpen
+      g.open = isOpen
+      g.measuredMaxWidth = container && measureMaxSize ? measureMaxSize(container) : null
+      g.startX = axis === 'y' ? event.clientY : event.clientX
+      g.startWidth = startWidth
+      g.draftWidth = startWidth
+      g.lastRawWidth = startWidth
       setIsResizing(true)
-      startXRef.current = axis === 'y' ? event.clientY : event.clientX
-      startWidthRef.current = startWidth
-      draftWidthRef.current = startWidth
-      onDraftWidthChange?.(startWidth)
+      clearSnapTransition()
+      if (isOpen) {
+        onDraftWidthChange?.(startWidth)
+      }
       document.body.style.cursor = cursor
       document.body.style.userSelect = 'none'
-
-      // A viewport overlay captures mouseup over native plugins such as PDF embeds, preventing a stuck resize.
-      if (!overlayRef.current) {
-        const overlay = document.createElement('div')
-        overlay.style.position = 'fixed'
-        overlay.style.inset = '0'
-        overlay.style.zIndex = '2147483647'
-        overlay.style.cursor = cursor
-        overlay.style.background = 'transparent'
-        document.body.appendChild(overlay)
-        overlayRef.current = overlay
-      }
     },
-    [axis, measureMaxSize, measureStartSize, onDraftWidthChange, width]
+    [axis, clearSnapTransition, isOpen, measureMaxSize, measureStartSize, onDraftWidthChange, width]
   )
 
-  return { containerRef, isResizing, onResizeStart }
+  return { containerRef, isResizing, isSnapTransitioning, onResizeStart }
 }
