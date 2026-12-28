@@ -146,7 +146,7 @@ export function FileExplorerFilesTreePane({
     <ScrollArea
       className={cn(
         // Radix forces inline position:relative, so size by height to let the viewport overflow.
-        'h-full min-h-0',
+        'mx-1 h-full min-h-0',
         explorerView !== 'files' && 'pointer-events-none invisible',
         isRootDragOver &&
           explorerView === 'files' &&

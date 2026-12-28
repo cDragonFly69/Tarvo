@@ -16571,7 +16571,7 @@
             "1abfb25a66": "Type to search in files",
             "d56d140747": "Press Enter to search",
             "98c8435e36": "Select a workspace to search",
-            "dcc294f28d": "(results truncated)",
+            "dcc294f28d": "(showing some matches)",
             "resultsInFiles": "{{results}} in {{files}}",
             "resultCount_one": "{{count}} result",
             "resultCount_other": "{{count}} results",
@@ -16588,7 +16588,7 @@
             "6234a5ef85": "Use Regular Expression",
             "4567e6e0b6": "Match Whole Word",
             "464ae3974f": "Match Case",
-            "693cbeadd0": "Search"
+            "693cbeadd0": "Search file contents…"
           },
           "SearchQueryRow": {
             "queryLabel": "Search files",
@@ -17772,7 +17772,7 @@
             "7a9fb1e6aa": "Contents"
           },
           "FileExplorerViewSwitch": {
-            "c4e9a2b713": "Names",
+            "c4e9a2b713": "Files",
             "b3c8f1a902": "Filter files by name",
             "f8a2c4d1e0": "Explorer search mode"
           },
@@ -27273,6 +27273,8 @@
     }
   },
   "fileExplorer": {
+    "filterPlaceholder": "Filter file names…",
+    "partialResults": "Showing some matches. Try a more specific name.",
     "root": {
       "label": "Explorer root",
       "full": "Repository root",

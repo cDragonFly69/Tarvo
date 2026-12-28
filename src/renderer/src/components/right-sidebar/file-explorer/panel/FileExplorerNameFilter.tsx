@@ -1,5 +1,5 @@
 import React from 'react'
-import { ListFilter, Loader2, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -20,15 +20,11 @@ export function FileExplorerNameFilter({
 }: FileExplorerNameFilterProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div
-      className="flex h-8 items-center gap-1 rounded-md border border-border bg-input/50 px-2 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring"
-      data-ignore-file-explorer-keys="true"
-    >
-      <ListFilter className="size-3.5 shrink-0 text-muted-foreground" />
+    <div className="flex items-center gap-1">
       <input
         type="text"
         data-explorer-query-input="files"
-        className="min-w-0 flex-1 bg-transparent py-1 text-xs text-foreground outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 bg-transparent text-settings-detail text-foreground outline-none placeholder:text-muted-foreground"
         aria-label={t(
           'auto.components.right.sidebar.FileExplorerNameFilter.26fb73c6e3',
           'Find files'
@@ -36,7 +32,7 @@ export function FileExplorerNameFilter({
         placeholder={
           scopeLabel
             ? t('fileExplorer.root.findInFolder', 'Find in {{path}}', { path: scopeLabel })
-            : t('auto.components.right.sidebar.FileExplorerNameFilter.26fb73c6e3', 'Find files')
+            : t('fileExplorer.filterPlaceholder', 'Filter file names…')
         }
         value={query}
         onChange={(event) => onQueryChange(event.currentTarget.value)}
@@ -46,9 +42,9 @@ export function FileExplorerNameFilter({
       {query ? (
         <Button
           type="button"
-          variant="ghost"
+          variant="ghost-muted"
           size="icon-xs"
-          className="h-auto w-auto rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+          className="size-6 [--icon-control-target:1.5rem]"
           aria-label={t(
             'auto.components.right.sidebar.FileExplorerNameFilter.4d5a6b2a49',
             'Clear file filter'

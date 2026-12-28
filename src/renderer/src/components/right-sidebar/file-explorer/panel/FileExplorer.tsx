@@ -248,7 +248,7 @@ function FileExplorerFiles(): React.JSX.Element {
     setBgMenuOpen
   })
 
-  if (!worktreePath) {
+  if (!worktreePath || !displayRootPath) {
     return (
       <div className="flex h-full items-center justify-center text-[11px] text-muted-foreground px-4 text-center">
         {explorerView === 'search'
@@ -261,6 +261,8 @@ function FileExplorerFiles(): React.JSX.Element {
     )
   }
 
+  const isDragging =
+    Boolean(paneState.dragDrop.dragSourcePath) || paneState.dragDrop.isNativeDragOver
   return (
     <>
       <div
@@ -278,6 +280,8 @@ function FileExplorerFiles(): React.JSX.Element {
           workspaceId={activeWorktreeId}
           refresh={manualRefresh}
           canRefresh={isFilesViewActive}
+          canCreate={isFilesViewActive && !hasNameFilter}
+          onCreate={(type) => inlineInputState.startNew(type, displayRootPath, displayDepth)}
           canCollapseAll={canCollapseAll}
           onCollapseAll={handleCollapseAll}
           showGitIgnoredFilesToggle={activeRepoSupportsGit}
@@ -296,41 +300,43 @@ function FileExplorerFiles(): React.JSX.Element {
                     options: rootOptions,
                     value: rootChoice,
                     onValueChange: rootNavigation.selectRoot,
-                    disabled:
-                      Boolean(paneState.dragDrop.dragSourcePath) ||
-                      paneState.dragDrop.isNativeDragOver
+                    disabled: isDragging
                   }
                 : null
             }
             returnRoot={rootNavigation.returnRoot}
             onSelectRoot={rootNavigation.selectRoot}
-            disabled={
-              Boolean(paneState.dragDrop.dragSourcePath) || paneState.dragDrop.isNativeDragOver
-            }
+            disabled={isDragging}
             searching={!isFilesViewActive}
             sparse={!!activeWorktree?.isSparse}
           />
         )}
         <FileExplorerQueryStrip view={explorerView} onSelectView={setRightSidebarExplorerView}>
           {/* Keep query rows mounted to preserve input selection when switching modes. */}
-          <div className="relative min-h-8">
-            <div hidden={explorerView !== 'files'}>
-              <FileExplorerNameFilter
-                query={nameFilterQuery}
-                scopeLabel={rootOptions?.find((option) => option.value === rootChoice)?.label}
-                loading={nameFilterFiles.loading}
-                onQueryChange={setNameFilterQuery}
-                onClear={handleClearNameFilter}
-              />
-            </div>
-            <div hidden={explorerView !== 'search'}>
-              <SearchQueryRow {...searchPanel.queryRowProps} />
-            </div>
-            <div hidden={explorerView !== 'search'}>
-              <SearchFilters key={activeWorktreeId} {...searchPanel.filtersProps} />
-            </div>
+          <div hidden={explorerView !== 'files'}>
+            <FileExplorerNameFilter
+              query={nameFilterQuery}
+              scopeLabel={rootOptions?.find((option) => option.value === rootChoice)?.label}
+              loading={nameFilterFiles.loading}
+              onQueryChange={setNameFilterQuery}
+              onClear={handleClearNameFilter}
+            />
+          </div>
+          <div hidden={explorerView !== 'search'}>
+            <SearchQueryRow {...searchPanel.queryRowProps} />
           </div>
         </FileExplorerQueryStrip>
+        <div hidden={explorerView !== 'search'}>
+          <SearchFilters key={activeWorktreeId} {...searchPanel.filtersProps} />
+        </div>
+        {hasNameFilter && nameFilterFiles.truncated && !nameFilterFiles.loading && (
+          <div
+            role="status"
+            className="bg-status-warning-background px-2 py-1 text-2xs text-status-warning-foreground"
+          >
+            {t('fileExplorer.partialResults', 'Showing some matches. Try a more specific name.')}
+          </div>
+        )}
         {/* Layer Files/Contents in one body slot to retain heavy virtualized panes at full height. */}
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <FileExplorerFilesTreePane
@@ -384,7 +390,7 @@ function FileExplorerFiles(): React.JSX.Element {
         open={bgMenuOpen}
         onOpenChange={setBgMenuOpen}
         point={bgMenuPoint}
-        worktreePath={displayRootPath ?? worktreePath}
+        worktreePath={displayRootPath}
         displayDepth={displayDepth}
         onStartNew={inlineInputState.startNew}
       />

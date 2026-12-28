@@ -7,6 +7,7 @@ import type {
 } from '../../../../../../shared/file-search/code-search-types'
 import type { SearchRow } from './search-rows'
 import { FileResultRow, MatchResultRow } from './SearchResultItems'
+import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 
@@ -87,10 +88,18 @@ export function SearchResultsPane({
   return (
     <>
       {!error && results && (rows.length > 0 || results.truncated) && (
-        <div className="px-2 py-1 text-2xs text-muted-foreground border-b border-border">
+        <div
+          role="status"
+          className={cn(
+            'px-2 py-1 text-2xs',
+            results.truncated
+              ? 'bg-status-warning-background text-status-warning-foreground'
+              : 'text-muted-foreground'
+          )}
+        >
           {formatSearchResultSummary(results.totalMatches, results.files.length, t)}{' '}
           {results.truncated &&
-            t('auto.components.right.sidebar.Search.dcc294f28d', '(results truncated)')}
+            t('auto.components.right.sidebar.Search.dcc294f28d', '(showing some matches)')}
         </div>
       )}
 

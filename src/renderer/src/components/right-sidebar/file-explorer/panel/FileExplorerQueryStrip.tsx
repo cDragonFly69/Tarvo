@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import { Search } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { FileExplorerViewSwitch } from './FileExplorerViewSwitch'
 import type { RightSidebarExplorerView } from '../../../../../../shared/ui-chrome/ui-chrome-types'
@@ -34,7 +35,8 @@ export function FileExplorerQueryStrip({
   return (
     <div
       ref={stripRef}
-      className="border-b border-border px-2 py-2"
+      className="mx-2 mb-1 flex min-h-7 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background pl-2 pr-0.5 focus-within:border-ring"
+      data-ignore-file-explorer-keys="true"
       onPointerDownCapture={(event) => {
         if (
           event.button === 0 &&
@@ -46,10 +48,9 @@ export function FileExplorerQueryStrip({
         }
       }}
     >
-      <div className="flex flex-col gap-2">
-        <FileExplorerViewSwitch view={view} onSelectView={handleSelectView} />
-        {children}
-      </div>
+      <Search aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      <div className="min-w-0 flex-1">{children}</div>
+      <FileExplorerViewSwitch view={view} onSelectView={handleSelectView} />
     </div>
   )
 }

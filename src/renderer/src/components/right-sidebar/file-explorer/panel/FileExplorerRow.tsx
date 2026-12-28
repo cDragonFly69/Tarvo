@@ -2,7 +2,9 @@ import React from 'react'
 import { ChevronRight, CircleAlert, CircleSlash, Link, Loader2 } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { cn } from '@/lib/class-names'
-import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
+import { ExplorerFileIcon } from './ExplorerFileIcon'
+import { ExplorerIndent } from './ExplorerIndent'
+import { FolderIcon } from '@/components/icons/FileTypeIcon'
 import {
   encodeWorkspaceFilePaths,
   WORKSPACE_FILE_PATH_MIME,
@@ -141,14 +143,15 @@ export function FileExplorerRow({
       <ContextMenuTrigger asChild>
         <button
           data-file-explorer-row=""
+          aria-expanded={node.isDirectory ? isExpanded : undefined}
+          data-current={isSelected || undefined}
           data-selected={isSelected ? 'true' : undefined}
           className={cn(
-            'flex w-full items-center gap-1.5 rounded-sm px-2 py-1.5 text-left text-xs transition-colors',
+            'flex h-7 w-full items-center gap-1.5 overflow-hidden rounded-md px-2 text-left text-[13px] transition-colors motion-reduce:transition-none',
             !isSelected && 'hover:bg-accent hover:text-foreground',
             isSelected && 'text-accent-foreground',
             isFlashing && 'bg-amber-400/20 ring-1 ring-inset ring-amber-400/70'
           )}
-          style={{ paddingLeft: `${(node.depth - displayDepthOffset) * 16 + 8}px` }}
           ref={setRowDragNode}
           // The OS-drop owner reads the target folder here at drop time.
           data-file-explorer-drop-dir={rowDropDir}
@@ -192,53 +195,45 @@ export function FileExplorerRow({
           onClick={(e) => onClick(e)}
           onDoubleClick={onDoubleClick}
         >
+          <ExplorerIndent depth={node.depth - displayDepthOffset} />
           {node.isDirectory ? (
             <>
               <ChevronRight
                 className={cn(
-                  'size-3 shrink-0 text-muted-foreground transition-transform',
+                  '-mr-0.5 size-3 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
                   isExpanded && 'rotate-90'
                 )}
               />
               {isLoading ? (
-                <Loader2 className="size-3 shrink-0 animate-spin text-muted-foreground" />
+                <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
               ) : showLoadError ? (
-                <CircleAlert className="size-3 shrink-0 text-destructive" />
+                <CircleAlert className="size-4 shrink-0 text-destructive" />
               ) : (
                 <FolderIcon
                   folderPath={node.name}
                   open={isExpanded}
-                  className="size-3 shrink-0 text-muted-foreground"
+                  className="size-4 shrink-0 fill-current/20 text-[var(--file-lang-typescript)]"
                 />
               )}
             </>
           ) : (
             <>
-              <span className="size-3 shrink-0" />
+              <span className="-mr-0.5 size-3 shrink-0" />
               {node.isSymlink ? (
-                <Link className="size-3 shrink-0 text-muted-foreground" />
+                <Link className="size-4 shrink-0 text-muted-foreground" />
               ) : (
-                React.createElement(FileTypeIcon, {
-                  filePath: node.relativePath || node.name,
-                  className: 'size-3 shrink-0 text-muted-foreground'
-                })
+                <ExplorerFileIcon filePath={node.relativePath || node.name} />
               )}
             </>
           )}
           <span
             className={cn(
               'truncate',
-              isSelected && !nodeStatus && !isIgnored && 'text-accent-foreground',
+              node.isDirectory && !isSelected && 'text-foreground/80',
               // Reserve space for italic overhang so truncation does not clip the final letter.
               isIgnored && 'italic pr-0.5'
             )}
-            style={
-              nodeStatus
-                ? { color: statusColor ?? undefined }
-                : isIgnored
-                  ? { color: 'var(--git-decoration-ignored)' }
-                  : undefined
-            }
+            style={isIgnored ? { color: 'var(--git-decoration-ignored)' } : undefined}
           >
             {node.name}
           </span>
@@ -249,10 +244,16 @@ export function FileExplorerRow({
           ) : null}
           {nodeStatus ? (
             <span
-              className="ml-auto shrink-0 text-[10px] font-semibold tracking-wide mr-2"
+              className="ml-auto flex w-3 shrink-0 justify-center text-2xs font-semibold"
               style={{ color: statusColor ?? undefined }}
             >
-              {STATUS_LABELS[nodeStatus]}
+              {node.isDirectory ? (
+                <span className="size-1.5 rounded-full bg-current">
+                  <span className="sr-only">{STATUS_LABELS[nodeStatus]}</span>
+                </span>
+              ) : (
+                STATUS_LABELS[nodeStatus]
+              )}
             </span>
           ) : isIgnored ? (
             <CircleSlash
@@ -260,7 +261,7 @@ export function FileExplorerRow({
                 'auto.components.right.sidebar.FileExplorerRow.e26010014a',
                 'Ignored by .gitignore'
               )}
-              className="ml-auto size-3 shrink-0 mr-2"
+              className="ml-auto size-3 shrink-0"
               style={{ color: 'var(--git-decoration-ignored)' }}
             />
           ) : null}

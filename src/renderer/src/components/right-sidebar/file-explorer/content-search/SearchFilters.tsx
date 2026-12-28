@@ -1,5 +1,6 @@
 import React from 'react'
-import { Ellipsis } from 'lucide-react'
+import { ToggleButton } from './SearchResultItems'
+import { CaseSensitive, WholeWord, Regex, Ellipsis } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Input } from '@/components/ui/input'
@@ -7,6 +8,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useTranslate } from '@/i18n/use-translate'
 
 export type SearchFiltersProps = {
+  caseSensitive: boolean
+  wholeWord: boolean
+  useRegex: boolean
+  onToggleCaseSensitive: () => void
+  onToggleWholeWord: () => void
+  onToggleRegex: () => void
   includePattern: string
   excludePattern: string
   onIncludeChange: (value: string) => void
@@ -16,6 +23,12 @@ export type SearchFiltersProps = {
 }
 
 export function SearchFilters({
+  caseSensitive,
+  wholeWord,
+  useRegex,
+  onToggleCaseSensitive,
+  onToggleWholeWord,
+  onToggleRegex,
   includePattern,
   excludePattern,
   onIncludeChange,
@@ -30,10 +43,35 @@ export function SearchFilters({
   return (
     <Collapsible
       defaultOpen={activeCount > 0}
-      className="relative min-h-6"
+      className="mx-2 mb-1"
       data-ignore-file-explorer-keys="true"
     >
-      <div className="absolute right-0 top-0 z-10 flex h-6 items-center gap-1">
+      <div className="flex items-center gap-1">
+        <ToggleButton
+          active={caseSensitive}
+          onClick={onToggleCaseSensitive}
+          title={t('auto.components.right.sidebar.SearchHeader.464ae3974f', 'Match Case')}
+        >
+          <CaseSensitive className="size-3.5" />
+        </ToggleButton>
+        <ToggleButton
+          active={wholeWord}
+          onClick={onToggleWholeWord}
+          title={t('auto.components.right.sidebar.SearchHeader.4567e6e0b6', 'Match Whole Word')}
+        >
+          <WholeWord className="size-3.5" />
+        </ToggleButton>
+        <ToggleButton
+          active={useRegex}
+          onClick={onToggleRegex}
+          title={t(
+            'auto.components.right.sidebar.SearchHeader.6234a5ef85',
+            'Use Regular Expression'
+          )}
+        >
+          <Regex className="size-3.5" />
+        </ToggleButton>
+        <span className="flex-1" />
         {activeCount > 0 && (
           <span className="text-2xs tabular-nums text-muted-foreground">
             {t('fileSearch.filters.active', '{{count}} active', { count: activeCount })}
@@ -63,7 +101,7 @@ export function SearchFilters({
       <CollapsibleContent animation="height">
         <div className="space-y-2 pb-2 pt-1">
           <label className="flex flex-col gap-1">
-            <span className="pr-20 text-2xs text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               {t('auto.components.right.sidebar.SearchFilters.a69ee1bd0e', 'files to include')}
             </span>
             <Input
