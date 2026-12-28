@@ -22,7 +22,7 @@ export function FileExplorerViewSwitch({
   const options: ExplorerViewOption[] = [
     {
       view: 'files',
-      label: t('auto.components.right.sidebar.FileExplorerViewSwitch.c4e9a2b713', 'Names'),
+      label: t('auto.components.right.sidebar.FileExplorerViewSwitch.c4e9a2b713', 'Files'),
       ariaLabel: t(
         'auto.components.right.sidebar.FileExplorerViewSwitch.b3c8f1a902',
         'Filter files by name'
@@ -39,36 +39,29 @@ export function FileExplorerViewSwitch({
   ]
 
   return (
-    <div className="rounded-md bg-muted p-0.5">
-      <ToggleGroup
-        variant="segmented"
-        size="xs"
-        type="single"
-        spacing={1}
-        value={view}
-        onValueChange={(value) => {
-          if (value === 'files' || value === 'search') {
-            onSelectView(value)
-          }
-        }}
-        aria-label={t(
-          'auto.components.right.sidebar.FileExplorerViewSwitch.f8a2c4d1e0',
-          'Explorer search mode'
-        )}
-        className="h-6 w-full"
-        data-ignore-file-explorer-keys="true"
-      >
-        {options.map((option) => (
-          <ToggleGroupItem
-            key={option.view}
-            value={option.view}
-            aria-label={option.ariaLabel}
-            className="min-w-0 flex-1"
-          >
-            {option.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
+    <ToggleGroup
+      variant="segmented-pill"
+      size="xs"
+      type="single"
+      spacing={0.25}
+      density="compact"
+      value={view}
+      onValueChange={(value) => {
+        if (value === 'files' || value === 'search') {
+          onSelectView(value)
+        }
+      }}
+      aria-label={t(
+        'auto.components.right.sidebar.FileExplorerViewSwitch.f8a2c4d1e0',
+        'Explorer search mode'
+      )}
+      data-ignore-file-explorer-keys="true"
+    >
+      {options.map((option) => (
+        <ToggleGroupItem key={option.view} value={option.view} aria-label={option.ariaLabel}>
+          {option.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   )
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Ellipsis, ListCollapse, Loader2, RefreshCw } from 'lucide-react'
+import { Ellipsis, FilePlus, FolderPlus, ListCollapse, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,7 +12,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { WorktreeOpenInMenuItems } from '@/components/sidebar/workspace-actions/open/WorktreeOpenInMenu'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 
 type FileExplorerToolbarProps = {
   repoName: string
@@ -26,6 +25,8 @@ type FileExplorerToolbarProps = {
     showRefreshSpinner: boolean
     handleRefresh: () => void
   }
+  canCreate: boolean
+  onCreate: (type: 'file' | 'folder') => void
   canRefresh: boolean
   canCollapseAll: boolean
   onCollapseAll: () => void
@@ -56,6 +57,8 @@ export function FileExplorerToolbar({
   ownerUnresolved,
   workspaceId,
   refresh,
+  canCreate,
+  onCreate,
   canRefresh,
   canCollapseAll,
   onCollapseAll,
@@ -68,95 +71,75 @@ export function FileExplorerToolbar({
   onToggleExpandHiddenEntries
 }: FileExplorerToolbarProps): React.JSX.Element {
   const t = useTranslate()
+  const actions = [
+    {
+      label: t('auto.components.right.sidebar.FileExplorerBackgroundMenu.21fe46ed36', 'New File'),
+      icon: <FilePlus />,
+      enabled: canCreate,
+      run: () => onCreate('file')
+    },
+    {
+      label: t('auto.components.right.sidebar.FileExplorerBackgroundMenu.3b5e2dcb8d', 'New Folder'),
+      icon: <FolderPlus />,
+      enabled: canCreate,
+      run: () => onCreate('folder')
+    },
+    {
+      label: t('auto.components.right.sidebar.FileExplorerToolbar.6026b16950', 'Collapse All'),
+      icon: <ListCollapse />,
+      enabled: canCollapseAll,
+      run: onCollapseAll
+    },
+    {
+      label: t('auto.components.right.sidebar.FileExplorerToolbar.d95e30fe28', 'Refresh Explorer'),
+      icon: refresh.showRefreshSpinner ? <Loader2 className="animate-spin" /> : <RefreshCw />,
+      enabled: canRefresh && !refresh.isRefreshing,
+      run: refresh.handleRefresh
+    }
+  ]
   return (
-    <div className="flex min-h-10 items-center gap-2 border-b border-border px-2 py-1">
+    <div className="flex min-h-10 shrink-0 items-center gap-0.5 pl-3 pr-2 [--icon-control-target:1.75rem]">
       <span
-        className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
+        className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
         title={repoName}
       >
         {repoName}
       </span>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={cn(
-              'text-muted-foreground hover:text-foreground',
-              !canCollapseAll && 'cursor-not-allowed opacity-50'
-            )}
-            aria-label={t(
-              'auto.components.right.sidebar.FileExplorerToolbar.6026b16950',
-              'Collapse All'
-            )}
-            aria-disabled={!canCollapseAll}
-            // Native disabled buttons suppress Radix tooltip triggers in Chromium.
-            onClick={(event) => {
-              if (!canCollapseAll) {
-                event.preventDefault()
-                return
-              }
-              onCollapseAll()
-            }}
-          >
-            <ListCollapse className="size-3" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={4}>
-          {t('auto.components.right.sidebar.FileExplorerToolbar.6026b16950', 'Collapse All')}
-        </TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={cn(
-              'text-muted-foreground hover:text-foreground',
-              !canRefresh && 'cursor-not-allowed opacity-50'
-            )}
-            aria-label={t(
-              'auto.components.right.sidebar.FileExplorerToolbar.d95e30fe28',
-              'Refresh Explorer'
-            )}
-            aria-disabled={!canRefresh || refresh.isRefreshing}
-            disabled={refresh.isRefreshing}
-            onClick={(event) => {
-              if (!canRefresh) {
-                event.preventDefault()
-                return
-              }
-              refresh.handleRefresh()
-            }}
-          >
-            {refresh.showRefreshSpinner ? (
-              <Loader2 className="size-3 animate-spin" />
-            ) : (
-              <RefreshCw className="size-3" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={4}>
-          {t('auto.components.right.sidebar.FileExplorerToolbar.d95e30fe28', 'Refresh Explorer')}
-        </TooltipContent>
-      </Tooltip>
+      {actions.map(({ label, icon, enabled, run }) => (
+        <Tooltip key={label}>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost-muted"
+              size="icon-xs"
+              className="size-7"
+              aria-label={label}
+              aria-disabled={!enabled}
+              onClick={enabled ? run : undefined}
+            >
+              {icon}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {label}
+          </TooltipContent>
+        </Tooltip>
+      ))}
       <DropdownMenu>
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
+                variant="ghost-muted"
                 size="icon-xs"
-                className="text-muted-foreground hover:text-foreground"
+                className="size-7"
                 aria-label={t(
                   'auto.components.right.sidebar.FileExplorerToolbar.31b4c3195d',
                   'More Explorer Actions'
                 )}
               >
-                <Ellipsis className="size-3" />
+                <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

@@ -267,12 +267,14 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
       inputRef,
       query: fileSearchQuery,
       loading: fileSearchLoading,
+      onQueryChange: handleQueryChange,
+      onKeyDown: handleKeyDown,
+      onClearSearch: handleClearSearch
+    },
+    filtersProps: {
       caseSensitive: fileSearchCaseSensitive,
       wholeWord: fileSearchWholeWord,
       useRegex: fileSearchUseRegex,
-      onQueryChange: handleQueryChange,
-      onKeyDown: handleKeyDown,
-      onClearSearch: handleClearSearch,
       onToggleCaseSensitive: () => {
         updateActiveSearchState({ caseSensitive: !fileSearchCaseSensitive })
         rerunSearch()
@@ -284,9 +286,7 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
       onToggleRegex: () => {
         updateActiveSearchState({ useRegex: !fileSearchUseRegex })
         rerunSearch()
-      }
-    },
-    filtersProps: {
+      },
       includePattern: fileSearchIncludePattern,
       excludePattern: fileSearchExcludePattern,
       includeInputRef,

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { ChevronRight, Copy } from 'lucide-react'
 import { basename, dirname } from '@/lib/path'
 import { cn } from '@/lib/class-names'
-import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
+import { ExplorerFileIcon } from '../panel/ExplorerFileIcon'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import {
@@ -95,10 +95,7 @@ export function FileResultRow({
                       'motion-reduce:transition-none'
                     )}
                   />
-                  {React.createElement(FileTypeIcon, {
-                    filePath: fileResult.relativePath,
-                    className: 'size-3.5 flex-shrink-0 text-muted-foreground'
-                  })}
+                  <ExplorerFileIcon filePath={fileResult.relativePath} />
                   <div className="min-w-0 flex-1 text-xs">
                     <span className="min-w-0 block truncate">
                       <span className="text-foreground">{fileName}</span>

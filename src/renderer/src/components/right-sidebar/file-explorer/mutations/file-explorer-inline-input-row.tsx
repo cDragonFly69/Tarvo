@@ -1,4 +1,5 @@
 import React, { useCallback, useRef } from 'react'
+import { ExplorerIndent } from '../panel/ExplorerIndent'
 import { File } from 'lucide-react'
 import { FolderIcon } from '@/components/icons/FileTypeIcon'
 import {
@@ -133,20 +134,18 @@ export function InlineInputRow({
   )
 
   return (
-    <div
-      className="flex items-center w-full h-7 px-2 gap-1.5"
-      style={{ paddingLeft: `${depth * 16 + 8}px` }}
-    >
-      <span className="size-3 shrink-0" />
+    <div className="flex items-center w-full h-7 px-2 gap-1.5">
+      <ExplorerIndent depth={depth} />
+      <span className="-mr-0.5 size-3 shrink-0" />
       {inlineInput.type === 'folder' ? (
-        <FolderIcon open={false} className="size-3 shrink-0 text-muted-foreground" />
+        <FolderIcon open={false} className="size-4 shrink-0 text-muted-foreground" />
       ) : (
-        <File className="size-3 shrink-0 text-muted-foreground" />
+        <File className="size-4 shrink-0 text-muted-foreground" />
       )}
       <input
         key={inlineInputKey}
         ref={setInputRef}
-        className="flex-1 min-w-0 bg-transparent text-xs text-foreground outline-none border border-ring rounded-sm px-1"
+        className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground outline-none border border-ring rounded-sm px-1"
         defaultValue={inlineInput.type === 'rename' ? inlineInput.existingName : ''}
         onKeyDown={(e) => {
           // Leave composing keys, including the IME's Enter and Escape, to the input method.
