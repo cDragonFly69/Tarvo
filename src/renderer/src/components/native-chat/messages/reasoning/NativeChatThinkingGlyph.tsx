@@ -25,9 +25,12 @@ export function NativeChatThinkingGlyph({
   variant?: ThinkingOrbVariant
   sparkleClassName: string
 }): React.JSX.Element {
+  const visible = useContext(ThinkingVisibleContext)
   if (style === 'gemini') {
     if (live && phase === 'compacting') {
-      return <AgentCompactingGlyph agentStyle="gemini" className={sparkleClassName} />
+      return (
+        <AgentCompactingGlyph agentStyle="gemini" visible={visible} className={sparkleClassName} />
+      )
     }
     return <NativeChatSparkleGlyph className={sparkleClassName} />
   }

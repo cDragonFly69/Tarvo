@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, render } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NativeChatAgentContext } from '../../native-chat-agent-context'
 import { NativeChatRetryNoticeRow } from '../notices/NativeChatRetryNoticeRow'
+import { NativeChatThinkingGlyph, ThinkingVisibleContext } from './NativeChatThinkingGlyph'
 import { NativeChatTurnActivityLine } from './NativeChatTurnActivityLine'
 import {
   resolveNativeChatLiveLineLook,
@@ -287,5 +288,61 @@ describe('per-agent bespoke compacting animations & Codex retrying orb', () => {
       />
     )
     expect(container.querySelector('[data-thinking-orb-phase="retrying"]')).not.toBeNull()
+  })
+
+  it('pauses gemini compacting glyph when ThinkingVisibleContext or window visibility is hidden', () => {
+    const visibility = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+    try {
+      const { container, rerender } = render(
+        <ThinkingVisibleContext value={false}>
+          <NativeChatThinkingGlyph
+            style="gemini"
+            live
+            phase="compacting"
+            sparkleClassName="size-4.5"
+          />
+        </ThinkingVisibleContext>
+      )
+      const svg = container.querySelector('[data-compact-anim="antigravity"]')
+      expect(svg).not.toBeNull()
+      expect(svg?.getAttribute('data-paused')).toBe('true')
+
+      rerender(
+        <ThinkingVisibleContext value={true}>
+          <NativeChatThinkingGlyph
+            style="gemini"
+            live
+            phase="compacting"
+            sparkleClassName="size-4.5"
+          />
+        </ThinkingVisibleContext>
+      )
+      expect(svg?.getAttribute('data-paused')).toBeNull()
+
+      act(() => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          value: 'hidden'
+        })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(svg?.getAttribute('data-paused')).toBe('true')
+
+      act(() => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          value: 'visible'
+        })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(svg?.getAttribute('data-paused')).toBeNull()
+    } finally {
+      if (visibility) {
+        Object.defineProperty(document, 'visibilityState', visibility)
+      } else {
+        Reflect.deleteProperty(document, 'visibilityState')
+      }
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
   })
 })

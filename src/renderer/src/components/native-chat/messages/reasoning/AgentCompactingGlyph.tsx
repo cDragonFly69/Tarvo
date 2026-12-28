@@ -1,11 +1,6 @@
-import { useSyncExternalStore } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import { useWindowVisible } from '@/lib/window-activity/window-engagement'
-import {
-  getWindowParkVisible,
-  subscribeWindowParkVisibility
-} from '@/lib/window-activity/window-park-visibility'
 import { cn } from '@/lib/class-names'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
 
@@ -23,14 +18,9 @@ export function AgentCompactingGlyph({
   visible?: boolean
   className?: string
 }): React.JSX.Element {
-  const engaged = useWindowVisible()
+  const windowVisible = useWindowVisible()
   const reduced = usePrefersReducedMotion()
-  const windowVisible = useSyncExternalStore(
-    subscribeWindowParkVisibility,
-    getWindowParkVisible,
-    getWindowParkVisible
-  )
-  const paused = !visible || !engaged || !windowVisible || reduced || undefined
+  const paused = !visible || !windowVisible || reduced || undefined
 
   if (agentStyle === 'gemini') {
     return (
