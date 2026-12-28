@@ -27,7 +27,9 @@ export function passiveItemClose(
       ({ event }) =>
         event.kind === 'status' &&
         event.data.cause !== 'answer' &&
-        isClosed(statusOf(event.data.to))
+        (event.data.from === 'planned' || event.data.from === 'waiting') &&
+        statusOf(event.data.to) === 'done' &&
+        !(typeof event.data.note === 'string' && event.data.note.trim())
     )
   )
 }

@@ -97,9 +97,14 @@ export function markBotGroupRoomUnread(runtime: TavroRuntimeService, sessionId: 
 /** Bot rules for a chat's mail: group rules for group members, and a paused bot's chats hold
  *  theirs; other sessions pass through. */
 export function botMailOwner(runtime: TavroRuntimeService): StructuredMailOwner {
-  const held = botMailWindow((handle) => runtime.notifyMessageArrived(handle, 'status'))
+  const held = botMailWindow((handle) => runtime.notifyMessageArrived(handle))
   const home = (id: string) => runtime.bots.list().some((bot) => bot.chatSessionId === id)
   return {
+    dispose: held.dispose,
+    forgetSession: (id) => {
+      held.cancel(id)
+      runtime.botTurnReceipts.forgetSession(id)
+    },
     batchMail: (id, row) => home(id) && batchableBotMail(row),
     mailHeld: (sessionId) => {
       const groupMember = botGroupRoomOfSession(runtime, sessionId)?.member
@@ -113,7 +118,9 @@ export function botMailOwner(runtime: TavroRuntimeService): StructuredMailOwner 
         ? runtimeBotGroups(runtime).narrowMailBatch(sessionId, messages)
         : {
             messages:
-              messages.length && home(sessionId) && held(messages[0]!.to_handle, messages)
+              messages.length &&
+              home(sessionId) &&
+              held(messages[0]!.to_handle, messages, Date.now(), sessionId)
                 ? []
                 : messages,
             ended: []

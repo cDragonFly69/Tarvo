@@ -213,6 +213,7 @@ export async function installOnJournal(
     waitForRecovery: lifecycle.drain,
     stopBackgroundWork: () => {
       turnAttention?.stop()
+      deps.disposeMailWindow?.()
       stopTurnAttention?.()
       const namingStopped = providerNaming.stop()
       const projectionStopped = deps.disposeConversationProjection?.() ?? Promise.resolve()

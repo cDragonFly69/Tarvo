@@ -3,17 +3,17 @@ BUG-119 本地复核摘录，2026-12-28
 对照版本 73bfa2a4e，Scout / antigravity / soul=test / memory=test
 buildBotPreamble 字符数
 基线 29103
-无连接 3891
-仅 Slack 5672
-仅 Linear 4333
+无连接 3990
+仅 Slack 5771
+仅 Linear 4432
 仅 Google 4223
-仅 GitHub 9715
-仅 Composio 4099
+仅 GitHub 9814
+仅 Composio 4198
 规则版本从 legacy 升级，首次 267 字符，确认记录后 0 字符。
 
 Vitest 定向验证
-Test Files  16 passed (16)
-Tests  90 passed (90)
+Test Files  24 passed (24)
+Tests  146 passed (146)
 工作台真实渲染
 Test Files  1 passed (1)
 Tests  4 passed (4)

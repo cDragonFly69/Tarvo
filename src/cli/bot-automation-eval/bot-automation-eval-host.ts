@@ -11,7 +11,11 @@ import type { Bot } from '../../shared/bot-types'
 import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import type { LinearRun } from './bot-automation-eval-linear'
 import type { BotWorkPullRequest } from '../../shared/bots/bot-work-pull-request'
-import { buildBotPreamble, botOpeningMessage } from '../../main/bots/bot-preamble'
+import {
+  botAccountConnections,
+  buildBotPreamble,
+  botOpeningMessage
+} from '../../main/bots/bot-preamble'
 import { writeOwnerToolShims } from './bot-automation-eval-owner-tools'
 import type { StandInMessage } from '../bot-orchestration-eval/bot-orchestration-eval-mail'
 import type { StandInWorker } from '../bot-orchestration-eval/bot-orchestration-eval-workers'
@@ -324,7 +328,9 @@ export async function runBotTurn(input: {
     }
     await writeFile(join(evalFolder(home), 'state.json'), JSON.stringify(state))
     await writeFile(join(evalFolder(home), 'log.jsonl'), '')
+    const active = state.bots.find((bot) => bot.id === EVAL_BOT.id)
     const preamble = buildBotPreamble({
+      connections: active && botAccountConnections(active),
       name: EVAL_BOT.name,
       agent: input.agent,
       soul: null

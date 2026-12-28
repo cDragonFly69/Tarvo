@@ -1,6 +1,12 @@
 // Stable launch instructions. The memory index travels with the first accepted turn.
 import { join } from 'node:path'
-import { isBotAgent, type Bot, type BotAgent } from '../../shared/bot-types'
+import {
+  botSlackApps,
+  botLinearWorkspaces,
+  isBotAgent,
+  type Bot,
+  type BotAgent
+} from '../../shared/bot-types'
 import { BOT_MEMORY_INDEX_LINE_CAP, loadedBotMemoryLines } from '../../shared/bot-memory-lines'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
@@ -17,6 +23,16 @@ export const BOT_TAVRO_CLI =
 export type BotConnections = Partial<
   Record<'slack' | 'linear' | 'github' | 'google' | 'composio', boolean>
 >
+
+export function botAccountConnections(
+  bot: Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
+): BotConnections {
+  return {
+    slack: botSlackApps(bot).length > 0,
+    linear: botLinearWorkspaces(bot).length > 0,
+    github: !!bot.github
+  }
+}
 
 function botTools(connected: BotConnections): string[] {
   return [
@@ -48,7 +64,9 @@ function botTools(connected: BotConnections): string[] {
       ? [
           `- Google: when they ask to connect it, run \`${BOT_TAVRO_CLI} bot connectors --offer google\`; it uses the Google already set up on this computer. Only for a setup card, or when the offer says Google isn't set up here, read \`${BOT_TAVRO_CLI} skills get tavro-cli --reference google-setup\` first, every time.`
         ]
-      : []),
+      : [
+          `- When asked to connect Google, run \`${BOT_TAVRO_CLI} bot connectors --offer google\`.`
+        ]),
     ...(connected.composio
       ? [
           `- Apps through your owner's Composio account (a Composio setup card, an app Tavro doesn't connect itself, or an app's events): \`${BOT_TAVRO_CLI} skills get tavro-cli --reference composio\` first.`

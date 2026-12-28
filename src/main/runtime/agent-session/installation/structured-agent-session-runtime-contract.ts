@@ -119,6 +119,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   refreshConversationProjection?: StructuredAgentSessionHostDeps['refreshConversationProjection']
   /** Stop the resident projection process when the host tears down. */
   disposeConversationProjection?: () => Promise<void>
+  disposeMailWindow?: () => void
   resolveCodexAccountKind?: (home: string) => AgentSessionAccountKind | undefined
   /** Cached Codex quota reading for a `CODEX_HOME`, used to seed quota reserve protection on new sessions. */
   readCodexCachedQuotaSnapshot?: (codexHome: string) => CodexCachedQuotaSnapshot | null

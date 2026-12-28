@@ -1,6 +1,5 @@
 import { BOT_ROLL_CALLER } from './bot-home-compaction'
 import type { BotTurnReceipts } from './bot-turn-receipts'
-import { botSlackApps, botLinearWorkspaces } from '../../shared/bot-types'
 import { hostGoogleBotState } from './bot-google-access'
 import { composioServerOf } from '../composio/composio-bot-tool'
 import { readBotToolsFile } from './bot-tools-snapshot'
@@ -25,7 +24,7 @@ import { createBotTurnContext } from './bot-turn-context'
 import type { TurnEndedVerdict } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import type { BotChatJournal } from './bot-turn-rows'
 import type { BotRecentChatsSection } from './bot-recent-chats'
-import { BOT_FIRST_RUN_RULES } from './bot-preamble'
+import { BOT_FIRST_RUN_RULES, botAccountConnections } from './bot-preamble'
 import { linkBotOwnSkills } from './bot-own-skills'
 import { botSessionInstructions } from './bot-session-instructions'
 import { createBotSessionMentions } from './bot-session-mentions'
@@ -43,6 +42,11 @@ import {
 } from '../native-chat/native-chat-skill-roots'
 import type { Repo } from '../../shared/repository/repo-types'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
+
+export async function hasComposioTool(launchDirectory: string) {
+  const tools = await readBotToolsFile(launchDirectory).catch(() => null)
+  return !!tools && !!composioServerOf(tools.servers)
+}
 
 /** The agents that reload a watched skills folder mid-chat (checked on Claude 2.1.319, Codex 0.163). */
 const LIVE_SKILLS_PROVIDERS = new Set(['claude', 'codex'])
@@ -192,11 +196,9 @@ export function botStructuredSessionWiring(deps: {
         rollIds.delete(record.sessionId)
       }
       const connections = {
-        slack: botSlackApps(bot).length > 0,
-        linear: botLinearWorkspaces(bot).length > 0,
-        github: !!bot.github,
+        ...botAccountConnections(bot),
         google: bot.google === true && (await hostGoogleBotState(bot)).host === 'connected',
-        composio: !!composioServerOf((await readBotToolsFile(launchDirectory)).servers)
+        composio: await hasComposioTool(launchDirectory)
       }
       return botSessionInstructions(
         turnContext,

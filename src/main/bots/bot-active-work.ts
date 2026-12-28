@@ -44,8 +44,6 @@ type ItemRead = Pick<
 /** A Needs you item, with the chat that owns it and its row as that chat's note lists it. */
 export type BotNeedsYouItem = { number: number; key: string; chatId: string; line: string }
 
-const IDLE_MEMO_MAX = 500
-
 /** A note for a turn, and what to record once the turn has it. */
 export type BotTurnNote = { text: string; given: () => void }
 
@@ -66,7 +64,7 @@ export function withNoteGiven<A extends unknown[]>(
 /** The note on idle items this chat hasn't heard of in their current state; null when none. `memo`
  *  holds, per chat, each idle item's state last said, recorded only once the note is delivered. */
 export function botIdleItemsNote(
-  memo: Map<string, Map<number, string>>,
+  memo: TurnMemo<Map<number, string>>,
   sessionId: string,
   idle: readonly { number: number; key: string }[]
 ): BotTurnNote | null {
@@ -81,11 +79,7 @@ export function botIdleItemsNote(
       ? `[Tavro: Item ${fresh[0]} is In progress but nothing is running for it: ${fix}]`
       : `[Tavro: Items ${fresh.join(', ')} are In progress but nothing is running for them: ${fix}]`
   const given = (): void => {
-    memo.delete(sessionId)
     memo.set(sessionId, new Map(idle.map((item) => [item.number, item.key])))
-    if (memo.size > IDLE_MEMO_MAX) {
-      memo.delete(memo.keys().next().value ?? '')
-    }
   }
   return { text, given }
 }
@@ -271,10 +265,9 @@ function needsYouLine(item: ItemRead): string {
   return `#${item.number} ${title(item.title)}${ask ? ` asks: ${title(ask)}` : ''}`
 }
 
-const FEEDS_MEMO_MAX = 500
-
 /** What a turn's chat last got from each per-turn section, by chat. */
-export type TurnSectionsMemo = Map<string, (BotActiveWorkSection | null)[]>
+export type TurnMemo<T> = { get(id: string): T | undefined; set(id: string, value: T): unknown }
+export type TurnSectionsMemo = TurnMemo<(BotActiveWorkSection | null)[]>
 
 /**
  * A turn's sections as one, resent when any changed. A slot whose read timed out (undefined) keeps
@@ -290,11 +283,7 @@ export function joinedTurnSections(
   const slots = fresh.map((section, index) =>
     section === undefined ? (before[index] ?? null) : section
   )
-  memo.delete(sessionId)
   memo.set(sessionId, slots)
-  if (memo.size > FEEDS_MEMO_MAX) {
-    memo.delete(memo.keys().next().value ?? '')
-  }
   const said = slots.filter(
     (section, index): section is BotActiveWorkSection =>
       section !== null &&

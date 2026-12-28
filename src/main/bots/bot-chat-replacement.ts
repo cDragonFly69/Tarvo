@@ -19,6 +19,7 @@ export async function closeReplacedBotChat(
 ): Promise<Closed> {
   const closed = await close(sessionId, { runtime })
   if (closed.stopped) {
+    runtime.forgetStructuredSessionMail(sessionId)
     retireChatRuns(runtime, sessionId)
   }
   return closed

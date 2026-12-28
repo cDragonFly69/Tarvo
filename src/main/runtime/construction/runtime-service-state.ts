@@ -248,6 +248,7 @@ export abstract class TavroRuntimeWithStopRequestedPtyIds extends TavroRuntimeWi
     ...this.orchestrationPointerPty()
   })
 
+  protected readonly mailOwner = this.structuredMailOwner?.()
   protected readonly orchestrationStructuredMailboxPointerDelivery =
     new OrchestrationStructuredMailboxPointerDelivery<RuntimeMessageWaiter>({
       getDb: () => this._orchestrationDb,
@@ -263,7 +264,7 @@ export abstract class TavroRuntimeWithStopRequestedPtyIds extends TavroRuntimeWi
       senderSnapshotReader: () => this.orchestrationSenderNames.snapshotReader(),
       senderSnapshot: (party, reportedDispatchId, recorded) =>
         this.orchestrationSenderNames.snapshotOf(party, reportedDispatchId, recorded),
-      host: createStructuredMailboxPointerHost(this.structuredMailOwner?.())
+      host: createStructuredMailboxPointerHost(this.mailOwner)
     })
 
   readonly orchestrationSenderNames = new RuntimeOrchestrationSenderNames({

@@ -92,6 +92,7 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
       listConversationProjection: () => this.conversationProjectionRows(),
       refreshConversationProjection: () => this.refreshConversationProjection(),
       disposeConversationProjection: () => this.disposeConversationProjection(),
+      disposeMailWindow: this.mailOwner?.dispose,
       projectContext: this.projectContext(),
       readCodexCachedQuotaSnapshot: (codexHome: string) => {
         const rateLimits = this.accounts.usageRateLimits()

@@ -123,7 +123,7 @@ function leadActor(botId: string, changes: BotItemMail['changes']): BotItemActor
   )
 }
 
-/** Handles one owed item write: mails and wakes the chat unless every change is this bot's own sibling-chat echo, and appends the passive chat note. */
+/** Handles one owed item write: mails and wakes the chat except for self echoes and silent completions, and appends the passive chat note. */
 export async function sendBotItemMail(
   runtime: TavroRuntimeService,
   owed: BotItemMail

@@ -15,8 +15,22 @@ export function batchableBotMail(row: Mail) {
 
 // Leave rows in the durable mailbox. Redrives share the original deadline, including after restart.
 export function botMailWindow(wake: (id: string) => void) {
-  const pending = new Map<string, NodeJS.Timeout>()
-  return (id: string, mail: readonly Mail[], now = Date.now()) => {
+  const pending = new Map<string, { timer: NodeJS.Timeout; session: string }>()
+  const cancel = (id: string) => {
+    for (const [handle, item] of pending) {
+      if (item.session === id) {
+        clearTimeout(item.timer)
+        pending.delete(handle)
+      }
+    }
+  }
+  const dispose = () => {
+    for (const { timer } of pending.values()) {
+      clearTimeout(timer)
+    }
+    pending.clear()
+  }
+  const hold = (id: string, mail: readonly Mail[], now = Date.now(), session = id) => {
     if (!mail.length || !mail.every(batchableBotMail)) {
       return false
     }
@@ -26,14 +40,15 @@ export function botMailWindow(wake: (id: string) => void) {
       return false
     }
     if (!pending.has(id)) {
-      pending.set(
-        id,
-        setTimeout(() => {
+      pending.set(id, {
+        session,
+        timer: setTimeout(() => {
           pending.delete(id)
           wake(id)
         }, delay).unref()
-      )
+      })
     }
     return true
   }
+  return Object.assign(hold, { cancel, dispose })
 }

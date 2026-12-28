@@ -63,6 +63,7 @@ it('keeps memory edits out of launch instructions and appends only on new provid
 
 it('selects only connected services while retaining local delegation and owner controls', () => {
   const base = buildBotPreamble(bot)
+  expect(base).toContain('bot connectors --offer google')
   expect(base.length).toBeLessThan(6000)
   for (const part of [
     'NO_REPLY',
@@ -73,7 +74,7 @@ it('selects only connected services while retaining local delegation and owner c
   ]) {
     expect(base).toContain(part)
   }
-  for (const name of ['Slack', 'Linear', 'GitHub', 'Google', 'Composio']) {
+  for (const name of ['Slack', 'Linear', 'GitHub', 'Composio']) {
     expect(base).not.toContain(name)
     expect(buildBotPreamble({ ...bot, connections: { [name.toLowerCase()]: true } })).toContain(
       name
@@ -168,6 +169,11 @@ it('holds a burst in one mailbox window but never defers a question', () => {
     { ...row, type: 'escalation' as const },
     { ...row, from_handle: BOT_ITEM_MAIL_SENDER, type: 'status' as const }
   ]
+  hold('deleted', [row])
+  hold.cancel('deleted')
+  hold('shutdown', [row])
+  hold.dispose()
+  expect(vi.getTimerCount()).toBe(0)
   expect(hold('home', [row])).toBe(true)
   expect(hold('home', batch)).toBe(true)
   expect(hold('home', [{ ...row, type: 'question' }])).toBe(false)
@@ -177,11 +183,27 @@ it('holds a burst in one mailbox window but never defers a question', () => {
 })
 
 it('keeps answers and comments actionable even alongside a closure', () => {
-  const closed = { event: { kind: 'status', data: { to: 'done' } } }
+  const closed = { event: { kind: 'status', data: { from: 'planned', to: 'done' } } }
+  for (const data of [
+    { from: 'planned', to: 'canceled', note: 'stop' },
+    { from: 'waiting', to: 'canceled' },
+    { from: 'working', to: 'done' },
+    { from: 'needs_you', to: 'done' },
+    { from: 'planned', to: 'done', note: 'review' }
+  ]) {
+    expect(passiveItemClose([{ event: { kind: 'status', data } }])).toBe(false)
+  }
+  expect(
+    passiveItemClose([
+      { event: { kind: 'status', data: { from: 'waiting', to: 'done', note: ' ' } } }
+    ])
+  ).toBe(true)
   expect(passiveItemClose([closed])).toBe(true)
   expect(passiveItemClose([closed, { event: { kind: 'commented', data: {} } }])).toBe(false)
   expect(
-    passiveItemClose([{ event: { kind: 'status', data: { to: 'done', cause: 'answer' } } }])
+    passiveItemClose([
+      { event: { kind: 'status', data: { from: 'planned', to: 'done', cause: 'answer' } } }
+    ])
   ).toBe(false)
 })
 

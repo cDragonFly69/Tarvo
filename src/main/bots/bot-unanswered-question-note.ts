@@ -11,7 +11,7 @@ import {
 } from './bot-conversation-acts-for'
 import { BOT_TAVRO_CLI } from './bot-preamble'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
-import type { BotNeedsYouItem, BotTurnNote } from './bot-active-work'
+import type { BotNeedsYouItem, BotTurnNote, TurnMemo } from './bot-active-work'
 
 // From transcripts: 91% of the owner's replies come within 2 other turns of a question.
 export const UNANSWERED_QUESTION_NOTE_EVERY_TURNS = 5
@@ -71,13 +71,11 @@ export function createBotUnansweredQuestionNote(
   }
 }
 
-const NEEDS_YOU_MEMO_MAX = 500
-
 /** For an owner chat's turn: its own Needs you items, when one is new to it or changed since it last
  *  heard, so an answer the owner gives in chat clears the item. `memo` holds, per chat, the items
  *  last said, recorded only once the note is delivered. */
 export function botNeedsYouInChatNote(
-  memo: Map<string, string>,
+  memo: TurnMemo<string>,
   sessionId: string,
   needsYou: readonly BotNeedsYouItem[]
 ): BotTurnNote | null {
@@ -95,11 +93,7 @@ export function botNeedsYouInChatNote(
     `If your owner's message answers one, read it with ${BOT_TAVRO_CLI} bot item show <n>. If that question is still open, record the answer: ${BOT_TAVRO_CLI} bot item set <n> --expected-version <Version from show> --status in-progress --comment "You said in chat: <their answer>". Keep Needs you for asks still open.]`
   ].join('\n')
   const given = (): void => {
-    memo.delete(sessionId)
     memo.set(sessionId, key)
-    if (memo.size > NEEDS_YOU_MEMO_MAX) {
-      memo.delete(memo.keys().next().value ?? '')
-    }
   }
   return { text, given }
 }

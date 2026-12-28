@@ -8,6 +8,7 @@ import { isAbsolute, join } from 'node:path'
 import { runProcess } from '@tavro/process-host'
 import {
   BOT_FIRST_RUN_RULES,
+  botAccountConnections,
   buildBotPreamble,
   botOpeningMessage
 } from '../../main/bots/bot-preamble'
@@ -166,7 +167,9 @@ export async function runBotThread(input: {
     const readState = (): EvalHostState => JSON.parse(readFileSync(statePath, 'utf8'))
     const record = evalWorkRecord(readState, evalWorkStorePath(statePath))
     await seedEvalWork(record, state)
+    const active = state.bots.find((bot) => bot.id === EVAL_BOT.id)
     const preamble = buildBotPreamble({
+      connections: active && botAccountConnections(active),
       name: botName,
       agent: input.agent,
       soul: input.soul ?? null

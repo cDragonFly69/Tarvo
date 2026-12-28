@@ -1,7 +1,8 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { botMailOwner } from '../../../bots/bot-group-runtime'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { agentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { codexProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -270,6 +271,68 @@ async function createRig() {
     }
   }
 }
+
+it('redrives worker mail without restricting waiters to status', async () => {
+  const rig = await createRig()
+  vi.useFakeTimers()
+  try {
+    const to = `tavro_session_id:${HOME}`
+    const row = rig.mail.insertMessage({
+      from: 'term_worker',
+      to,
+      type: 'escalation',
+      subject: 'help',
+      body: 'blocked'
+    })
+    expect(botMailOwner(rig.runtime).narrowBatch(HOME, [row]).messages).toEqual([])
+    vi.advanceTimersByTime(15000)
+    expect(rig.wakes).toEqual([{ to, type: undefined }])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('delivers owner cancellation reasons and closures that need cleanup', async () => {
+  const rig = await createRig()
+  for (const status of ['planned', 'working', 'needs_you'] as const) {
+    const { uid } = rig.items.add(
+      {
+        ownerBotId: BOT_ID,
+        chatId: HOME,
+        source: { kind: 'home', title: null },
+        title: 'Ship',
+        status: status === 'needs_you' ? 'working' : status,
+        links: []
+      },
+      HOME_ACTOR
+    )
+    if (status === 'needs_you') {
+      rig.items.set(
+        uid,
+        {
+          status,
+          ask: { questions: [{ prompt: 'Ship?', options: [{ label: 'Yes' }, { label: 'No' }] }] }
+        },
+        HOME_ACTOR
+      )
+    }
+    rig.items.ownerStatus(
+      status === 'planned'
+        ? { uids: [uid], to: 'canceled', reason: 'Stop now' }
+        : { uids: [uid], to: 'done' },
+      OWNER_ACTOR
+    )
+    const [owed] = rig.items.owedMail(0).mails
+    expect(await sendBotItemMail(rig.runtime, owed!)).toBe(true)
+    const sent = rig.mail.getMessageById(botItemMailId(owed!.id))
+    expect(sent).toBeDefined()
+    if (status === 'planned') {
+      expect(sent?.body).toContain('Stop now')
+    }
+    rig.items.markMailSent(owed!.changes.map(({ event }) => event.id))
+  }
+  expect(rig.wakes).toHaveLength(3)
+})
 
 describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
   it('appends a passive botItemNote for same-bot sibling-chat updates without inserting orca:items mail or waking', async () => {
