@@ -3,10 +3,17 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
-import { WEEKLY_WINDOW_MINUTES } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderIcon } from './provider-usage-panel'
 export { countAvailableQuotaAccounts } from './provider-quota-account-availability'
+export {
+  isProviderQuotaFetchFailed,
+  selectDynamicProviderQuotaRingPair,
+  selectProviderQuotaRingPair,
+  type DynamicProviderQuotaRingPair,
+  type ProviderQuotaRingPair,
+  type ProviderQuotaRingWindow
+} from './provider-quota-ring-selection'
 import {
   buildBoundedArcDashArray,
   clampRemainingPercent,
@@ -14,75 +21,6 @@ import {
   resolveQuotaVisualTier,
   useAnimatedQuotaRemaining
 } from './quota-visual-spec'
-import { primarySections, type UsageSection } from './usage-headline-sections'
-
-const FIVE_HOUR_MINUTES = 300
-
-function isFiveHourSection(section: UsageSection): boolean {
-  const lower = section.label.toLowerCase()
-  return (
-    section.window.windowMinutes === FIVE_HOUR_MINUTES ||
-    lower.includes('5h') ||
-    lower.includes('five hour') ||
-    lower.includes('5-hour')
-  )
-}
-
-function isWeeklySection(section: UsageSection): boolean {
-  const lower = section.label.toLowerCase()
-  return (
-    section.window.windowMinutes >= WEEKLY_WINDOW_MINUTES ||
-    lower.includes('weekly') ||
-    lower.includes('7d')
-  )
-}
-
-export type ProviderQuotaRingPair = {
-  outerUsedPercent: number | null
-  innerUsedPercent: number | null
-  hasReading: boolean
-}
-
-/** Pick outer (primary/5h) and inner (secondary/weekly) ring fractions from a provider snapshot. */
-export function selectProviderQuotaRingPair(p: ProviderRateLimits): ProviderQuotaRingPair {
-  if (p.status === 'unavailable') {
-    return { outerUsedPercent: null, innerUsedPercent: null, hasReading: false }
-  }
-  const sections = primarySections(p)
-  if (sections.length === 0) {
-    return { outerUsedPercent: null, innerUsedPercent: null, hasReading: false }
-  }
-  if (p.provider === 'antigravity') {
-    // Only show Gemini 5h (outer) and weekly (inner) on the ring; other model groups live in the hover card.
-    const gemini = sections.filter((s) => s.label.toLowerCase().includes('gemini'))
-    const pool = gemini.length > 0 ? gemini : sections
-    const fiveHour =
-      pool.find(isFiveHourSection) ??
-      pool.find((s) => s.window.windowMinutes > 0 && s.window.windowMinutes < WEEKLY_WINDOW_MINUTES)
-    const weekly = pool.find(isWeeklySection)
-    if (fiveHour || weekly) {
-      return {
-        outerUsedPercent: fiveHour ? clampUsedPercent(fiveHour.window.usedPercent) : null,
-        innerUsedPercent: weekly ? clampUsedPercent(weekly.window.usedPercent) : null,
-        hasReading: true
-      }
-    }
-  }
-  const outer = clampUsedPercent(sections[0].window.usedPercent)
-  const inner = sections.length > 1 ? clampUsedPercent(sections[1].window.usedPercent) : null
-  return { outerUsedPercent: outer, innerUsedPercent: inner, hasReading: true }
-}
-
-/** True when a provider quota read failed or is unavailable with no cached windows to display. */
-export function isProviderQuotaFetchFailed(p: ProviderRateLimits): boolean {
-  if (p.status === 'unavailable') {
-    return true
-  }
-  if (p.status !== 'error') {
-    return false
-  }
-  return !selectProviderQuotaRingPair(p).hasReading
-}
 
 function renderQuotaRingLayer(opts: {
   keyPrefix: string

@@ -29,6 +29,7 @@ import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
+import { useActiveQuotaProviders } from '@/components/status-bar/usage/active-quota-providers'
 import { useTranslate } from '@/i18n/use-translate'
 import { filterProvidersWithAddedAccounts } from './sidebar-account-presence'
 import { selectSidebarQuotaBars } from './sidebar-account-weekly-quota'
@@ -79,6 +80,7 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
     accounts: sessionActiveAccounts
   } = useActiveSessionQuotaAccounts()
   const agent = useSidebarQuotaAgent(activeSessionId, activeAgent)
+  const activeProviders = useActiveQuotaProviders(now)
 
   const allProviders = controller?.accountProviders ?? EMPTY_PROVIDERS
   const hasAntigravitySnapshot = allProviders.some((item) => item.provider === 'antigravity')
@@ -283,6 +285,7 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
     sessionProvider,
     unmeteredAgent,
     activeProvider,
+    activeProviders,
     accountsByProvider,
     currentAccount,
     isRefreshing: controller?.isRefreshing ?? false,

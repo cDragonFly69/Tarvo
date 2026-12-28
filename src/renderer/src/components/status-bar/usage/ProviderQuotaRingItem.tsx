@@ -14,7 +14,7 @@ import {
 import {
   isProviderQuotaFetchFailed,
   ProviderQuotaRing,
-  selectProviderQuotaRingPair
+  selectDynamicProviderQuotaRingPair
 } from './ProviderQuotaRing'
 
 const HOVER_OPEN_DELAY_MS = 140
@@ -26,6 +26,7 @@ export function ProviderQuotaRingItem({
   side,
   ringSize,
   triggerSizeClass,
+  isActive = false,
   isRefreshing,
   isSwitchingAccount = false,
   onRefresh,
@@ -38,6 +39,7 @@ export function ProviderQuotaRingItem({
   side: 'right' | 'top'
   ringSize: number
   triggerSizeClass: string
+  isActive?: boolean
   isRefreshing: boolean
   isSwitchingAccount?: boolean
   onRefresh?: () => void
@@ -141,9 +143,22 @@ export function ProviderQuotaRingItem({
 
   const activeAccount = accounts.find((account) => account.isActive) ?? accounts[0]
   const displayedLimits = activeAccount?.rateLimits ?? provider
-  const pair = selectProviderQuotaRingPair(displayedLimits)
+  const pair = selectDynamicProviderQuotaRingPair(displayedLimits, isActive)
   const isFailed = isProviderQuotaFetchFailed(displayedLimits)
   const name = getProviderDisplayName(provider.provider)
+  const windowLabel =
+    pair.activeWindow === 'short'
+      ? t('sidebar.quotaCard.short', '5h limit')
+      : pair.activeWindow === 'weekly'
+        ? t('sidebar.quotaCard.weekly', 'Weekly limit')
+        : pair.activeWindow === 'monthly'
+          ? t('sidebar.quotaCard.monthly', 'Monthly limit')
+          : null
+  const ringTitle = windowLabel
+    ? isActive
+      ? `${name} · ${t('sidebar.quotaCard.ringShowingActive', 'Showing: {{window}} (in use)', { window: windowLabel })}`
+      : `${name} · ${t('sidebar.quotaCard.ringShowingIdle', 'Showing: {{window}} (idle)', { window: windowLabel })}`
+    : name
   const totalAccounts = accounts.length
   const availableAccountCount = countAvailableQuotaAccounts(accounts)
   const showAccountBadge = totalAccounts > 1 && hasAnySettledQuotaAccount(accounts)
@@ -184,7 +199,10 @@ export function ProviderQuotaRingItem({
         <button
           type="button"
           data-provider-quota-ring={provider.provider}
+          data-quota-window={pair.activeWindow ?? undefined}
+          data-quota-provider-active={isActive ? 'true' : undefined}
           data-pinned={pinned ? 'true' : undefined}
+          title={ringTitle}
           aria-label={`${name} — ${t('modelRoute.quotaRingAction', '查看或固定额度面板')}`}
           aria-expanded={open}
           onPointerEnter={handlePointerEnter}

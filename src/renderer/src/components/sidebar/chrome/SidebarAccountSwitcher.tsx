@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { Popover, PopoverContent, PopoverAnchor } from '@/components/ui/popover'
@@ -13,16 +12,18 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { SidebarAccountPopoverCard, splitAccountDisplay } from './SidebarAccountPopoverCard'
 import { SidebarAccountSummaryCard } from './SidebarAccountSummaryCard'
 import {
-  QuotaMicroRing,
-  quotaRingResetTitle,
-  SIDEBAR_QUOTA_CRITICAL_PERCENT,
   SIDEBAR_QUOTA_RING_ICON_SIZE,
   SIDEBAR_QUOTA_RING_SIZE,
-  sidebarQuotaRingColor
+  SidebarQuotaRingButton
 } from './SidebarQuotaMicroRing'
 import { usePinQuotaSummary } from './sidebar-quota-pin-storage'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
-import { selectSidebarQuotaBars, type SidebarQuotaBarWindow } from './sidebar-account-weekly-quota'
+import {
+  selectSidebarQuotaBars,
+  selectSidebarQuotaRingBar,
+  type SidebarQuotaBarWindow
+} from './sidebar-account-weekly-quota'
+import { EMPTY_ACTIVE_QUOTA_PROVIDERS } from '@/components/status-bar/usage/active-quota-providers'
 
 export type SidebarQuotaPopoverMode = 'closed' | 'summary' | 'switcher'
 
@@ -90,6 +91,7 @@ function SidebarAccountSwitcherInner({
     sessionProvider,
     unmeteredAgent,
     activeProvider,
+    activeProviders = EMPTY_ACTIVE_QUOTA_PROVIDERS,
     accountsByProvider,
     currentAccount,
     isRefreshing,
@@ -125,7 +127,16 @@ function SidebarAccountSwitcherInner({
     unmeteredAgent === 'dsh' ? t('modelRoute.quotaApiBadge', 'Pay-as-you-go') : null
   const rings = useMemo(() => {
     if (unmeteredAgent) {
-      return [{ provider: undefined, bars: [], percent: null, label: billingLabel }]
+      return [
+        {
+          provider: undefined,
+          bars: [],
+          selectedBar: null,
+          isActive: false,
+          percent: null,
+          label: billingLabel
+        }
+      ]
     }
     const visible = sessionProvider
       ? activeFirst.filter((item) => item.provider === sessionProvider)
@@ -138,12 +149,21 @@ function SidebarAccountSwitcherInner({
           ? currentAccount
           : (list?.find((entry) => entry.isActive) ?? list?.[0])
       const bars = selectSidebarQuotaBars(account?.rateLimits ?? item)
-      const percent = bars.length ? Math.min(...bars.map((bar) => bar.remainingPercent)) : null
-      return { provider, bars, percent, label: account?.label }
+      const isActive = activeProviders.has(provider)
+      const selectedBar = selectSidebarQuotaRingBar(bars, isActive)
+      return {
+        provider,
+        bars,
+        selectedBar,
+        isActive,
+        percent: selectedBar ? selectedBar.remainingPercent : null,
+        label: account?.label
+      }
     })
   }, [
     activeFirst,
     activeProvider,
+    activeProviders,
     accountsByProvider,
     currentAccount,
     sessionProvider,
@@ -246,6 +266,7 @@ function SidebarAccountSwitcherInner({
 
   const summaryProps = {
     activeProvider,
+    activeProviders,
     currentAccount,
     accountsByProvider,
     avatarUrl,
@@ -292,59 +313,28 @@ function SidebarAccountSwitcherInner({
             ref={anchorRef}
             className="sidebar-quota-rings flex min-w-6 flex-wrap items-center justify-end gap-1"
           >
-            {rings.map(({ provider, label, bars, percent }) => {
-              const name = provider ? getProviderDisplayName(provider) : agentLabel
-              const title = [
-                label && label !== name ? `${name} · ${label}` : name,
-                ...bars.map((bar) => {
-                  const reset = quotaRingResetTitle(bar, now, locale, t)
-                  return `${barLabels[bar.window]}: ${bar.remainingPercent}%${reset ? ` · ${reset}` : ''}`
-                })
-              ].join('\n')
-              return (
-                <button
-                  key={provider ?? unmeteredAgent}
-                  type="button"
-                  data-sidebar-account-switcher={provider ?? unmeteredAgent}
-                  data-critical={
-                    (percent !== null && percent < SIDEBAR_QUOTA_CRITICAL_PERCENT) || undefined
-                  }
-                  title={title}
-                  aria-label={percent === null ? title : `${name} · ${percent}%`}
-                  aria-haspopup="dialog"
-                  aria-expanded={isPopoverOpen && focus === provider}
-                  style={{ color: percent === null ? undefined : sidebarQuotaRingColor(percent) }}
-                  onMouseEnter={() => handleRingEnter(provider)}
-                  onMouseLeave={scheduleSummaryClose}
-                  onClick={() => handleRingClick(provider)}
-                  className="group/ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="relative block size-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/ring:-translate-y-px group-hover/ring:scale-[1.12] group-active/ring:scale-[0.94]!">
-                    {(percent !== null || sessionProvider || unmeteredAgent) && (
-                      <QuotaMicroRing percent={percent} />
-                    )}
-                    <span
-                      data-sidebar-quota-ring-icon=""
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center text-worktree-sidebar-foreground"
-                    >
-                      {provider ? (
-                        <ProviderIcon
-                          provider={provider}
-                          size={SIDEBAR_QUOTA_RING_ICON_SIZE}
-                          className="block shrink-0"
-                        />
-                      ) : (
-                        <AgentIcon
-                          agent={unmeteredAgent}
-                          size={SIDEBAR_QUOTA_RING_ICON_SIZE}
-                          className="block shrink-0"
-                        />
-                      )}
-                    </span>
-                  </span>
-                </button>
-              )
-            })}
+            {rings.map(({ provider, label, bars, selectedBar, isActive, percent }) => (
+              <SidebarQuotaRingButton
+                key={provider ?? unmeteredAgent}
+                provider={provider}
+                unmeteredAgent={unmeteredAgent}
+                name={provider ? getProviderDisplayName(provider) : agentLabel}
+                label={label}
+                bars={bars}
+                selectedBar={selectedBar}
+                isActive={isActive}
+                percent={percent}
+                showRing={percent !== null || Boolean(sessionProvider || unmeteredAgent)}
+                expanded={isPopoverOpen && focus === provider}
+                barLabels={barLabels}
+                now={now}
+                locale={locale}
+                t={t}
+                onMouseEnter={() => handleRingEnter(provider)}
+                onMouseLeave={scheduleSummaryClose}
+                onClick={() => handleRingClick(provider)}
+              />
+            ))}
           </div>
         </PopoverAnchor>
         <PopoverContent

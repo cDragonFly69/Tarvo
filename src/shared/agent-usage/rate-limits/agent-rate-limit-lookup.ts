@@ -90,6 +90,7 @@ export function isSessionPayAsYouGoSelection(args: {
 const AGENT_TO_PROVIDER: Readonly<Record<string, ProviderRateLimits['provider']>> = {
   codex: 'codex',
   claude: 'claude',
+  'claude-agent-teams': 'claude',
   antigravity: 'antigravity',
   grok: 'grok',
   opencode: 'opencode-go',

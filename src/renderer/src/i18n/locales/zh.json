@@ -25621,7 +25621,14 @@
       "today": "{{time}} 重置",
       "dated": "{{time}} 重置",
       "pin": "固定在左下角",
-      "unpin": "取消固定"
+      "unpin": "取消固定",
+      "ringShowingActive": "当前显示：{{window}}（使用中）",
+      "ringShowingIdle": "当前显示：{{window}}（空闲）",
+      "ringBadgeActiveShort": "使用中 · 5 小时",
+      "ringBadgeActive": "使用中",
+      "ringBadgeIdleWeekly": "空闲 · 每周",
+      "ringBadgeIdleMonthly": "空闲 · 每月",
+      "ringBadgeIdleShort": "空闲 · 5 小时"
     },
     "worktreeCardsIntroNotice": {
       "title": "试试新卡片",
