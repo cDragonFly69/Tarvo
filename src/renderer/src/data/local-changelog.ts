@@ -25,6 +25,29 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.256-compact-silent-and-thinking-orbs',
+    date: '2026-12-28',
+    version: '1.4.256',
+    title: '近期更新',
+    summary: '优化 /compact 上下文压缩的静默体验，并全面升级各智能体的对话状态与压缩动效。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化与升级',
+        entries: [
+          {
+            lead: '优化 /compact 上下文压缩体验',
+            text: '触发压缩时自动静默执行，不再刷出多余的 /compact 消息气泡和空白计时行，完成后只留简洁的「上下文已压缩」分隔线。'
+          },
+          {
+            lead: '全面升级对话状态动效',
+            text: '为 Codex 1:1 还原全套 ThinkingOrbs 像素级状态动效与压缩图标，并为 Antigravity、Claude、Grok、DeepSeek Harness 分别打造专属丝滑压缩动画（切到后台或滚出视野自动暂停省电）。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.255-chat-button-clock-dsh-claude-privacy',
     date: '2026-12-28',
     version: '1.4.255',
@@ -265,35 +288,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.246-claude-account-safety-and-stability',
-    date: '2026-12-27',
-    version: '1.4.246',
-    title: '近期更新',
-    summary:
-      '全面升级 Claude 账号稳号保护与长对话稳定体验：默认开启轻守护减少多余上报，支持一键锁定固定代理节点与电脑休眠后自动重检，并为多账号提供独立干净环境、本机残留一键备份清理和实时风险提醒。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与升级',
-        entries: [
-          {
-            lead: '默认开启账号轻守护，减少多余上报与频繁查额度',
-            text: '不再每隔一分钟在后台主动查一次额度，改为在正常聊天时顺带更新；开启托管代理时默认自动拦截多余的数据上报，并同步出口时区与语言，不用开重隔离也能稳用账号。'
-          },
-          {
-            lead: '支持一键锁定代理节点，电脑休眠唤醒与切号更稳',
-            text: '右侧「网络」面板可自动识别本机代理软件，一键把自动切换的线路固定在当前节点，减少聊到一半掉线；电脑合盖休眠、唤醒恢复或切换 Claude 账号时，会自动清理旧连接并重新核验出口线路。'
-          },
-          {
-            lead: '多账号独立干净环境、一键清理本机残留与实时风险提醒',
-            text: '每个 Claude 账号默认使用彼此隔离的干净配置目录，不会把本机旧账号痕迹混在一起；「网络」面板设置里新增本机残留体检，清理前先自动备份，同时在对话期间持续留意直连漏网和同线路多号并发并及时给出提醒。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.255'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.256'

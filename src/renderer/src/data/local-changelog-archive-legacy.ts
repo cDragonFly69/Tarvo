@@ -3,6 +3,48 @@ import { LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-model-selector-and-effort-slider',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复模型列表中部分模型无法点选的问题',
+            text: '当前服务商下的可选模型不再在运行或排队时被误锁置灰，可正常选择和切换，同时仍安全拦截运行中跨服务商切换。'
+          },
+          {
+            lead: '修复思考等级滑动条拖动时不实时显示档位的问题',
+            text: '左右拖动滑块时上方档位文字会即时跟随变化，松手后平滑生效。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.217-rust-gateway-lan-tls',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复局域网模型服务连接报 502 错误',
+            text: '局域网内自建模型服务现可自动绕开系统代理直接连接，并支持加载本机自定义信任证书，解决部分局域网提供商无法对话的问题。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-bottom-left-restart-and-shield-probe',
     date: '2026-12-22',
     version: '1.4.217',
@@ -241,25 +283,6 @@ export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatc
           {
             lead: '修复左侧额度只显示单一账号问题',
             text: '左下角额度微胶囊现自动跟随当前会话供应商，悬停或固定速览卡时同时展示全部已登录供应商的活跃账号额度与重置时间。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-app-restart-banner',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '应用更新后顶部一键重启提示',
-            text: '当本地应用文件完成覆盖更新时，顶部会自动显示温和提示并支持「立即重启」，避免旧窗口继续读取旧文件出现报错。'
           }
         ]
       }
