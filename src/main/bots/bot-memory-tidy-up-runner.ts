@@ -17,7 +17,6 @@ import {
   turnFailed,
   watchBackgroundRun
 } from './bot-background-run'
-import { failedLooksInARow, LOOK_FAILURES_TO_TURN_OFF } from './bot-look-around-failures'
 import { withoutBackgroundRun } from './bot-look-around-state'
 import type { BotMemoryHistoryRow } from '../../shared/bots/bot-memory-history'
 import {
@@ -34,7 +33,12 @@ import {
   tidyNowRefusal,
   tidyUpState
 } from './bot-memory-tidy-up'
-import { tidyUpFailureIsQuiet, tidyUpRunsSinceOn } from './bot-memory-tidy-up-failures'
+import {
+  tidyUpFailureIsQuiet,
+  tidyRetryAllowed,
+  TIDY_FAILURE_LIMIT,
+  tidyFailures
+} from './bot-memory-tidy-up-failures'
 import { memoryFitsOps, TIDY_UP_OPS_PILOT_FILE } from './bot-memory-ops-pilot'
 import { tidyUpFormat } from './bot-memory-tidy-up-format'
 import type { BotTidyUpRunnerDeps } from './bot-memory-tidy-up-runner-deps'
@@ -116,6 +120,7 @@ export class BotTidyUpRunner {
       (sessionId !== undefined || !this.running.has(bot.id)) &&
       botWorkingNow(bot, now) &&
       tidyUpOwed(bot, before, now) &&
+      tidyRetryAllowed(before, bot, now) &&
       this.idle(bot)
     )
   }
@@ -174,14 +179,10 @@ export class BotTidyUpRunner {
         console.warn('[bots] tidy-up could not read its chats', error)
         return null
       })
-      // Unread chats are never skipped: the watermark stays, and a scheduled run tries again on a
-      // later tick. Tidy now says why it stopped.
       if (chats === null) {
-        if (by === 'now') {
-          this.change(bot.id, (state) => beginTidyUp(state, sessionId, startedAt))
-          begun = true
-          ended = { error: TIDY_UP_FAILURES.unreadChats, alerted: false }
-        }
+        this.change(bot.id, (state) => beginTidyUp(state, sessionId, startedAt))
+        begun = true
+        ended = { error: TIDY_UP_FAILURES.unreadChats, alerted: false }
         return
       }
       if (chats.length === 0 && by === 'scheduled') {
@@ -209,7 +210,7 @@ export class BotTidyUpRunner {
       // Recorded before the session exists, so its launch already knows it gets no tools.
       this.change(bot.id, (state) => beginTidyUp((before = state), sessionId, startedAt))
       begun = true
-      // The ten minutes run from here, through the reply; the apply after is local and is never
+      // The awake budget runs from here, through the reply; the apply after is local and is never
       // cut off midway, though a sleep in it still makes the run missed.
       watch = watchBackgroundRun(this.deps.power, sessionId)
       // A failed name read never fails the run: then only the word "owner" counts.
@@ -257,6 +258,10 @@ export class BotTidyUpRunner {
       }
     } catch (error) {
       if (!gate.deferred()) {
+        if (!begun) {
+          this.change(bot.id, (state) => beginTidyUp(state, sessionId, startedAt))
+          begun = true
+        }
         console.warn('[bots] tidy-up could not run', error)
       }
       await stopIfKept(gate, this.deps, sessionId, start)
@@ -292,16 +297,19 @@ export class BotTidyUpRunner {
       }
       this.running.delete(bot.id)
       this.ownSessions.delete(sessionId)
-    }
-    const runs = tidyUpRunsSinceOn(tidyUpState(this.deps.store.get(bot.id)), this.current(bot))
-    if (
-      !gate.deferred() &&
-      'error' in ended &&
-      failedLooksInARow(runs) >= LOOK_FAILURES_TO_TURN_OFF
-    ) {
-      await this.deps.turnOff(bot, ended.error).catch((error: unknown) => {
-        console.warn('[bots] could not turn off a failing Tidy-up', error)
-      })
+      const current = this.current(bot)
+      if (begun && !deferred && 'error' in ended && botTidyUp(current).on) {
+        if (
+          tidyFailures(tidyUpState(this.deps.store.get(bot.id)), current).length >=
+          TIDY_FAILURE_LIMIT
+        ) {
+          await this.deps
+            .turnOff(current, ended.error)
+            .catch((error: unknown) =>
+              console.warn('[bots] could not turn off a failing Tidy-up', error)
+            )
+        }
+      }
     }
   }
 

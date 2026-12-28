@@ -1,4 +1,4 @@
-/** Chats queue whole mail one per turn behind work/questions; terminals keep the PTY pointer lane. */
+/** Bot homes coalesce compatible mail behind work/questions; terminals keep the PTY pointer lane. */
 
 import { StructuredMailPasses } from './structured-mail-passes'
 import type { MessageRow } from '../../db/orchestration-records'
@@ -8,14 +8,12 @@ import {
   shouldReleaseOrchestrationPointer,
   type OrchestrationMessageWaiter
 } from '../terminal-pointer/mailbox-pointer-eligibility'
-import { mintAgentSessionOperationId } from './structured-pointer-operation-id'
 import type {
   StructuredMailFollowUp,
   StructuredPointerDeliveryDependencies
 } from './structured-mailbox-pointer-host-contract'
 import { completionReportFollowUp } from '../../workers/reports/report-follow-up-action'
-import { structuredMailMessage } from '../structured-mail/structured-mail-source'
-import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
+import { renderMailBatch, reserveMailBatch } from '../structured-mail/structured-mail-batch'
 import type { QueuedMessageOwed } from '../../../../native-chat/agent-session-journal/queued-messages/queued-message-consume-error'
 import {
   orchestrationMailNotice,
@@ -210,7 +208,7 @@ export class OrchestrationStructuredMailboxPointerDelivery<
           continue
         }
         if (
-          (await this.admit(db, mailboxHandle, target, message, senderSnapshot, again)) === 'park'
+          (await this.admit(db, mailboxHandle, target, [message], senderSnapshot, again)) === 'park'
         ) {
           this.parking.park(mailboxHandle, target.sessionId, currentReservedTypes)
           return
@@ -235,17 +233,20 @@ export class OrchestrationStructuredMailboxPointerDelivery<
         return
       }
       const selectedFor = target.sessionId
-      for (const message of batch) {
+      const together =
+        batch.length > 1 && batch.every((row) => this.deps.host.batchMail?.(selectedFor, row))
+      for (const group of together ? [batch] : batch.map((row) => [row])) {
         // A takeover or release mid-batch skips the rest: the next pass selects it under the new owner's rules.
         target = this.deps.resolveStructuredTarget(mailboxHandle)
-        const key = `${message.id}:${target?.sessionId}`
-        if (target?.sessionId !== selectedFor || offered.has(key)) {
+        if (target?.sessionId !== selectedFor) {
           continue
         }
-        offered.add(key)
+        for (const row of group) {
+          offered.add(`${row.id}:${target.sessionId}`)
+        }
         // Parked first, so a send that throws is retried on this session's next journal edge.
         this.parking.park(mailboxHandle, target.sessionId, currentReservedTypes)
-        if ((await this.admit(db, mailboxHandle, target, message, senderSnapshot)) === 'park') {
+        if ((await this.admit(db, mailboxHandle, target, group, senderSnapshot)) === 'park') {
           // An edge during the send may have taken the entry; the refusal still waits for the next one.
           this.parking.park(mailboxHandle, target.sessionId, currentReservedTypes)
           return
@@ -261,41 +262,40 @@ export class OrchestrationStructuredMailboxPointerDelivery<
     db: OrchestrationDb,
     mailboxHandle: string,
     target: StructuredPointerTarget,
-    message: MessageRow,
+    group: MessageRow[],
     senderSnapshot: SenderSnapshotResolver,
     again?: mailCustody.StructuredMailResend
   ): Promise<AdmitStep> {
     const sessionId = target.sessionId
     // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
-    const reportItem = this.deps.reportItem
-      ? await this.deps.reportItem(db, message).catch(() => null)
-      : null
+    const body = await renderMailBatch(
+      {
+        db,
+        mailboxHandle,
+        ...target,
+        senderSnapshot,
+        cliCommand: this.deps.getCliCommand(),
+        conversationPlace: (from) => this.deps.conversationPlace?.(sessionId, from) ?? null
+      },
+      group,
+      this.replyFollowUp,
+      this.deps.reportItem
+    )
     const fence = this.deps.host.currentFence(sessionId)
     if (fence === null) {
       return 'park'
     }
-    const { body } = structuredMailMessage({
-      db,
-      mailboxHandle,
-      ...target,
-      message,
-      cliCommand: this.deps.getCliCommand(),
-      senderSnapshot,
-      followUp: this.replyFollowUp(db, message, sessionId),
-      reportItem,
-      conversationPlace: (from) => this.deps.conversationPlace?.(sessionId, from) ?? null
-    })
-    const attempt: StructuredMailSendRow = {
-      mailbox_handle: mailboxHandle,
-      message_id: message.id,
-      session_id: sessionId,
-      operation_id:
-        again && !again.renew ? again.row.operation_id : mintAgentSessionOperationId(Date.now()),
-      minted_at_ms: again && !again.renew ? again.row.minted_at_ms : Date.now()
+    if (!body) {
+      for (const message of group) {
+        if ((await this.admit(db, mailboxHandle, target, [message], senderSnapshot)) === 'park') {
+          return 'park'
+        }
+      }
+      return 'next'
     }
-    // Reserved before the send, with its delivered stamp, so a crash after it lands finds the card
-    // instead of sending twice. Only the pass whose reservation lands sends.
-    if (!db.reserveStructuredMailSend(attempt, again?.row.operation_id)) {
+    const ids = group.map((row) => row.id)
+    const rows = reserveMailBatch(db, mailboxHandle, sessionId, ids, again)
+    if (!rows) {
       return 'next'
     }
     // The host's last answer, set inside its own check: a holder, so the read after the send sees it.
@@ -303,17 +303,17 @@ export class OrchestrationStructuredMailboxPointerDelivery<
     const outcome = await this.deps.host.send({
       sessionId,
       dispatchId: target.dispatchId,
-      operationId: attempt.operation_id,
+      operationId: rows[0]!.operation_id,
       expectedRuntimeFence: fence,
       body,
       stillOwed: () => {
-        last.owed = this.authority.owedTo(sessionId, mailboxHandle, [message.id])
+        last.owed = this.authority.owedTo(sessionId, mailboxHandle, ids)
         return (
           last.owed === 'owed' &&
           !shouldReleaseOrchestrationPointer(
             this.deps.getDb(),
             mailboxHandle,
-            [message],
+            group,
             this.deps.getMessageWaiters(mailboxHandle)
           )
         )
@@ -322,27 +322,26 @@ export class OrchestrationStructuredMailboxPointerDelivery<
     switch (outcome.kind) {
       case 'unattached':
       case 'refused':
-        // Refused before admission (a full queue, a detached chat): retry on the session's next edge.
-        db.releaseStructuredMailSend(attempt)
-        return 'park'
       case 'obsolete':
-        db.releaseStructuredMailSend(attempt)
+        rows.forEach((row) => db.releaseStructuredMailSend(row))
         if (last.owed === 'stale') {
           // Custody moved during the send: its owner now, a terminal included, is told.
           queueMicrotask(() => this.redeliver(mailboxHandle))
         }
-        return last.owed === 'unavailable' ? 'park' : 'next'
+        return outcome.kind !== 'obsolete' || last.owed === 'unavailable' ? 'park' : 'next'
       case 'queued':
         return 'next'
       case 'sent':
         // In doubt, including a resend the host answered from an earlier admission: never again.
         if (outcome.state === 'accepted' || outcome.state === 'unknown') {
-          const observed = await mailCustody.observeStructuredMailAttempt(this.deps.host, attempt)
-          const settled = mailCustody.settleStructuredMailAttempt(db, attempt, observed, () =>
-            this.authority.owedTo(sessionId, mailboxHandle, [message.id])
-          )
-          if (settled.released) {
-            queueMicrotask(() => this.redeliver(mailboxHandle))
+          for (const row of rows) {
+            const observed = await mailCustody.observeStructuredMailAttempt(this.deps.host, row)
+            const settled = mailCustody.settleStructuredMailAttempt(db, row, observed, () =>
+              this.authority.owedTo(sessionId, mailboxHandle, [row.message_id])
+            )
+            if (settled.released) {
+              queueMicrotask(() => this.redeliver(mailboxHandle))
+            }
           }
         }
         // Pending or rejected: the record decides on a later pass.

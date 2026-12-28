@@ -24,6 +24,7 @@ import {
 import type { BotItemNoteBy } from '../../../../shared/bots/bot-item-note'
 import { appendBotItemNote, botItemNote } from '../../../bots/bot-item-chat-notes'
 import {
+  passiveItemClose,
   botItemChangeMail,
   botItemMailImages,
   botItemMailWithoutExpiredImages
@@ -138,9 +139,9 @@ export async function sendBotItemMail(
   if (!mail || !bot) {
     return true
   }
-  const selfEcho = isSameBotSelfEcho(bot.id, owed.changes)
+  const passive = isSameBotSelfEcho(bot.id, owed.changes) || passiveItemClose(owed.changes)
   let sessionId = await botMailSession(runtime, bot, owed.chatId)
-  if (!selfEcho) {
+  if (!passive) {
     const expired = new Set<string>()
     const comment = owed.changes.find(
       ({ event }) => ownerCommentAttachmentBody(event) !== null
@@ -234,11 +235,11 @@ export async function sendBotItemMail(
       links: views.get(change.item.uid)?.links
     }))
     const noted = await appendBotItemNote(sessionId, botItemNote(`m${owed.id}`, by, changes))
-    if (!noted && selfEcho) {
+    if (!noted && passive) {
       return false
     }
   }
-  if (selfEcho) {
+  if (passive) {
     let seen = notedSelfEchoes.get(db)
     if (!seen) {
       seen = new Set()

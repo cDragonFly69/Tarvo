@@ -1,3 +1,4 @@
+import { BotTurnReceipts } from '../bots/bot-turn-receipts'
 import type { BotSessionHooks } from '../bots/bot-turn-ended'
 import { UNSET_BOT_SESSION_HOOKS } from '../bots/bot-session-hooks-unset'
 import { sessionRepliesInSlack } from '../external-conversations/external-conversation-links'
@@ -176,6 +177,9 @@ export abstract class TavroRuntimeWithBots extends TavroRuntimeWithLinearCommand
     this.botJournal.catchUp()
   }
 
+  readonly botTurnReceipts = new BotTurnReceipts(() =>
+    join(getProfileUserDataPath(), 'bot-turn-receipts')
+  )
   /** Each bot's looks and Up next, on this host. */
   readonly lookAround = new BotLookAroundStore(
     lookAroundFileIo(() => lookAroundStoreFile(getProfileUserDataPath())),
@@ -259,6 +263,7 @@ export abstract class TavroRuntimeWithBots extends TavroRuntimeWithLinearCommand
       owedItemAttachmentUploads: (stateDirectory: string, root: string) =>
         this.botItems.owedCommentAttachmentUploads(stateDirectory, root),
       ...botStructuredSessionWiring({
+        receipts: this.botTurnReceipts,
         store,
         botsAtInstall: this.store?.getBots?.() ?? [],
         bots: this.bots,

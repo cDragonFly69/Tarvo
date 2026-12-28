@@ -166,7 +166,16 @@ export async function settleStructuredMailSends(input: {
   // Once per chat after the pass, however many of its cards the queue may now hand over.
   const wake = new Set<string>()
   let released = false
-  for (const row of db.getStructuredMailSends(mailboxHandle)) {
+  const rows = db.getStructuredMailSends(mailboxHandle)
+  const operations = new Set<string>()
+  const shared = new Set<string>()
+  for (const row of rows) {
+    if (operations.has(row.operation_id)) {
+      shared.add(row.operation_id)
+    }
+    operations.add(row.operation_id)
+  }
+  for (const row of rows) {
     let observation = await observeStructuredMailAttempt(host, row)
     if (
       input.owed(row.session_id, [row.message_id]) === 'stale' &&
@@ -182,7 +191,7 @@ export async function settleStructuredMailSends(input: {
       outstanding.add(row.message_id)
     }
     if (decision.resend) {
-      resend.push({ row, renew: decision.renew })
+      resend.push({ row, renew: decision.renew || shared.has(row.operation_id) })
     }
     if (decision.wake) {
       wake.add(row.session_id)

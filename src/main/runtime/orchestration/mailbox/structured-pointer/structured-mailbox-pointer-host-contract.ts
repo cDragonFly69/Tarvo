@@ -50,12 +50,14 @@ export type StructuredMailboxPointerHost = {
   watchJournal: (sessionId: string, onActivity: () => void) => () => void
   /** The session owner may narrow selected mail before it is sent, to mail one turn can carry;
    *  `ended` is mail it will never carry, retired so selection moves past it. */
+  batchMail?: StructuredMailOwner['batchMail']
   narrowBatch?: StructuredMailOwner['narrowBatch']
   mailHeld?: StructuredMailOwner['mailHeld']
 }
 
 /** A session owner's rules for the mail it receives: what one turn carries, and admitting it. */
 export type StructuredMailOwner = {
+  batchMail?: (sessionId: string, row: MessageRow) => boolean
   narrowBatch: (
     sessionId: string,
     messages: MessageRow[]

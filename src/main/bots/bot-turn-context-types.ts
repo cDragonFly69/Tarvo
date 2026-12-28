@@ -3,7 +3,7 @@ import type { BotHomeFiles } from './bot-preamble'
 import type { BotLaunchedRules } from './bot-turn-rules-update'
 
 export type BotTurnContext = StructuredAgentSessionTurnContext & {
-  /** The session's agent started; `delivered` when its instructions carried these files. */
+  /** The session's agent started; `delivered` when its instructions carried SOUL.md. */
   launched: (
     sessionId: string,
     botId: string,

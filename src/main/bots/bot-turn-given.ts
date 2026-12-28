@@ -1,6 +1,6 @@
-// What a bot chat's agent was given, as far as Tavro knows: per session, in memory.
+// What a bot chat's agent was given, as far as Tavro knows: per provider context.
 import type { BotMemoryTopics } from './bot-turn-memory-update'
-import { botMemoryKnown, botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
+import { botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
 import type { BotTurnSkills } from './bot-turn-linked-skills'
 import type { BotTurnMemorySnapshot } from './bot-turn-memory-receipt'
 import type { BotHomeFiles } from './bot-preamble'
@@ -35,7 +35,7 @@ export type BotTurnGiven = BotTurnSkills & {
   tavroRules: BotTurnRules
 }
 
-/** What a launch gave its agent: the files when `delivered`, and nothing yet of memory/ or turns. */
+/** A launch gives SOUL.md. The first accepted turn receives the memory index. */
 export function launchedBotTurnGiven(launch: {
   botId: string
   folder: string
@@ -50,8 +50,8 @@ export function launchedBotTurnGiven(launch: {
     botId: launch.botId,
     folder: launch.folder,
     soul: delivered ? fingerprint(files.soul) : null,
-    memory: delivered ? fingerprint(files.memory) : null,
-    memoryText: delivered ? botMemoryKnown(null, files.memory) : null,
+    memory: fingerprint(null),
+    memoryText: null,
     topics: null,
     topicsAtStart: null,
     recentChats: null,

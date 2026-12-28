@@ -127,7 +127,9 @@ function bot(memory: string) {
       /** A turn start the ride-along doesn't go with, such as a message with an attachment. */
       startedUncarried: async () => {
         context.handedOver?.(sessionId, said('see attached'))
-        ;(await context.launchUpdate?.(sessionId))?.given(TAKEN)
+        const plan = await context.launchUpdate?.(sessionId)
+        plan?.given(TAKEN)
+        return plan?.text
       },
       /** Rows of a turn still running. */
       running: show,
@@ -431,7 +433,7 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
   it("not after the bot's own shell append, from its first turn on", async () => {
     const { conversation, read, write } = bot(OLD)
     const chat = conversation('s1')
-    expect(await chat.started()).not.toContain('MEMORY.md')
+    expect(await chat.started()).toContain('owner fact')
     write(`${read()}${ADDED}\n`)
     await chat.ended(said('remember the Friday freeze'), shellAppend)
     expect(await chat.started()).toBeNull()
@@ -468,13 +470,13 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
     expect(await chat.started()).toContain(ADDED)
   })
 
-  it('after a hand edit between turns, though a turn that did not carry it ran a tool', async () => {
+  it('delivers a hand edit once on an attachment turn, even if a tool then runs', async () => {
     const { conversation, read, write } = bot(OLD)
     const chat = conversation('s1')
     await chat.started()
     await chat.ended(said('hi'))
     write(`${read()}${ADDED}\n`)
-    await chat.startedUncarried()
+    expect(await chat.startedUncarried()).toContain(ADDED)
     await chat.ended(said('see attached'), {
       kind: 'tool-call',
       name: 'Read',
@@ -482,7 +484,7 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
       state: 'completed'
     })
 
-    expect(await chat.started()).toContain(ADDED)
+    expect(await chat.started()).toBeNull()
   })
 
   it("after another chat's turn that ended during its own", async () => {

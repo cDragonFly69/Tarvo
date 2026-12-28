@@ -22,7 +22,7 @@ export async function claudeBotSessionOptions(
   },
   linked: readonly LinkedSkillProject[],
   tools: SessionMcpTools,
-  refused: { mcpConfig: boolean }
+  refused: { mcpConfig: boolean; resumesTranscript: boolean }
 ): Promise<
   Pick<ClaudeAgentSdkOptions, 'systemPrompt' | 'mcpServers' | 'mcpServersDelivery'> &
     ClaudeReadOnlyOptions
@@ -39,7 +39,7 @@ export async function claudeBotSessionOptions(
         .join('\n\n')
     : own
   return {
-    ...(instructions
+    ...(instructions && !refused.resumesTranscript
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }
       : {}),
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),

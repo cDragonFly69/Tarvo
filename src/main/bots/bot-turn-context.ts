@@ -1,5 +1,6 @@
-// A running bot chat hears of outside memory changes and receipts its own committed writes.
 import { join } from 'node:path'
+import type { BotTurnReceipts } from './bot-turn-receipts'
+// A running bot chat hears of outside memory changes and receipts its own committed writes.
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { botMemoryChange, isEmptyBotMemoryChange } from '../../shared/bot-memory-lines'
 import {
@@ -70,19 +71,22 @@ export function createBotTurnContext(
     botId: string,
     sessionId: string
   ) => Promise<BotRecentChatsSection | null> = async () => null,
-  /** Every fifth turn of an owner chat, whoever started it: questions the owner left unanswered; and
+  /** On owner messages only: questions the owner left unanswered and
    *  In progress items nothing runs for, each said once until it changes. */
   unansweredQuestionNote: BotTurnNoteRead = async () => null,
   /** Current metadata, so a rename also reaches an already-running chat. */
-  currentBotName: (botId: string) => string | null = () => null
+  currentBotName: (botId: string) => string | null = () => null,
+  receipts?: BotTurnReceipts,
+  rollId?: (id: string) => string | undefined
 ): BotTurnContext {
   const readTopics = (folder: string): Promise<BotMemoryTopics> => readBotMemoryTopics(fs, folder)
-  // Per session, in memory: after a host restart, `launched` says what the relaunched agent read.
   const given = new Map<string, Given>()
   const update = (sessionId: string, fields: Partial<Omit<Given, 'botId' | 'folder'>>): void => {
     const entry = given.get(sessionId)
     if (entry) {
-      given.set(sessionId, { ...entry, ...fields })
+      const next = { ...entry, ...fields }
+      given.set(sessionId, next)
+      receipts?.save(sessionId, next)
     }
   }
   /** A project linked or unlinked since launch makes the list the agent should have now. */
@@ -95,23 +99,100 @@ export function createBotTurnContext(
   }
   /** Tavro's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
   const withTavroRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
-    const known = { ...entry.tavroRules, name: currentBotName(entry.botId) ?? entry.tavroRules.name }
-    return withBotRulesUpdate(known, held, plan, (tavroRules) => update(sessionId, { tavroRules }))
+    const known = {
+      ...entry.tavroRules,
+      name: currentBotName(entry.botId) ?? entry.tavroRules.name
+    }
+    const rules = withBotRulesUpdate(known, held, plan, (tavroRules) =>
+      update(sessionId, { tavroRules })
+    )
+    return receipts ? receipts.withSummary(sessionId, rollId?.(sessionId), rules) : rules
+  }
+  const planTurn = async (
+    sessionId: string,
+    message: AgentJournalMessageItem | null,
+    held: Held,
+    delivery?: { context?: string | null; clientMessageId: string }
+  ): Promise<TurnPlan | null> => {
+    const stored = given.get(sessionId)
+    if (!stored) {
+      return null
+    }
+    const current = receipts?.forContext(sessionId, stored, delivery?.context) ?? stored
+    given.set(sessionId, current)
+    const receiptVersion = record.version(stored.botId)
+    const [entry, files, work, topics, recent, unanswered] = await Promise.all([
+      relinked(sessionId, current),
+      readBotHomeFiles(fs, stored.folder),
+      message ? workNote(sessionId, message).catch(() => null) : null,
+      readTopics(stored.folder),
+      message ? recentChats(stored.botId, sessionId).catch(() => null) : null,
+      message ? unansweredQuestionNote(sessionId, stored.botId).catch(() => null) : null
+    ])
+    const soul = message ? fingerprint(files.soul) : entry.soul
+    const memory = fingerprint(files.memory)
+    const memoryRecord = record.version(entry.botId)
+    update(sessionId, {
+      memoryAtStart: memory,
+      receiptAtStart: { memory: files.memory, topics, version: receiptVersion },
+      topicsAtStart: botMemoryTopicsKey(topics),
+      ...(entry.topics ? {} : { topics })
+    })
+    const skillsNow = skillsUpdate(entry)
+    const rules = firstRun.rules(entry.botId, sessionId)
+    const memoryNow =
+      memory !== entry.memory ? botMemoryUpdateText(entry.memoryText, files.memory) : null
+    const topicsNow =
+      message && entry.topics ? botMemoryTopicsUpdateText(entry.topics, topics) : null
+    const others = recent && recent.key !== entry.recentChats ? recent.text : null
+    const changed: BotContextChange[] = [
+      ...(soul !== entry.soul ? ['soul' as const] : []),
+      ...(memoryNow || topicsNow ? ['memory' as const] : [])
+    ]
+    if (changed.length === 0 && !work && !skillsNow && !rules && !others && !unanswered) {
+      return withTavroRules(sessionId, entry, held, null)
+    }
+    return withTavroRules(sessionId, entry, held, {
+      text: [
+        ...(rules ? [rules] : []),
+        ...(soul !== entry.soul ? [botSoulUpdateText(files.soul)] : []),
+        ...(memoryNow ? [memoryNow] : []),
+        ...(topicsNow ? [topicsNow] : []),
+        ...(skillsNow ? [skillsNow.text] : []),
+        ...(others ? [others] : []),
+        ...(work ? [work] : []),
+        ...(unanswered ? [unanswered.text] : [])
+      ].join('\n\n'),
+      ...(changed.length > 0 ? { note: botContextNoteBody({ botId: entry.botId, changed }) } : {}),
+      given: withNoteGiven(unanswered, () =>
+        update(sessionId, {
+          soul,
+          memory,
+          memoryText: botMemoryKnown(entry.memoryText, files.memory),
+          memoryRecord,
+          ...(message ? { topics } : {}),
+          ...(recent ? { recentChats: recent.key } : {}),
+          ...(skillsNow ? { skills: skillsNow.skills } : {})
+        })
+      )
+    })
   }
   return {
     launched: (sessionId, botId, folder, files, delivered, tavroRules) => {
       record.started(botId, files.memory)
+      const launch = launchedBotTurnGiven({
+        botId,
+        folder,
+        files,
+        delivered,
+        memoryRecord: record.version(botId),
+        skillProjects: linkedProjectsKey(linkedSkills.launchScanned(sessionId)),
+        tavroRules
+      })
       given.set(
         sessionId,
-        launchedBotTurnGiven({
-          botId,
-          folder,
-          files,
-          delivered,
-          memoryRecord: record.version(botId),
-          skillProjects: linkedProjectsKey(linkedSkills.launchScanned(sessionId)),
-          tavroRules
-        })
+        receipts?.restore(sessionId, launch, files.memory, delivered && !tavroRules.recorded) ??
+          launch
       )
       // What memory/ held at launch is what the agent can have read; a turn before this lands takes it.
       void readTopics(folder).then((topics) => {
@@ -121,103 +202,18 @@ export function createBotTurnContext(
       })
     },
     linkedSkillsLaunched: (sessionId, section, delivered) =>
-      update(sessionId, { skillsNow: section, skills: delivered ? fingerprint(section) : null }),
+      update(sessionId, {
+        skillsNow: section,
+        skills: delivered ? fingerprint(section) : (given.get(sessionId)?.skills ?? null)
+      }),
     // A worker's report or an attachment starts turns too; the skills replacement must not wait for
     // a person's words.
     launchedInstructions: (sessionId) => {
       const entry = given.get(sessionId)
       return entry ? botLaunchedInstructions(entry.tavroRules) : null
     },
-    launchUpdate: async (sessionId, held) => {
-      const stored = given.get(sessionId)
-      if (!stored) {
-        return null
-      }
-      const receiptVersion = record.version(stored.botId)
-      const [entry, memory, topics, unanswered] = await Promise.all([
-        relinked(sessionId, stored),
-        fs.readText(join(stored.folder, 'MEMORY.md')),
-        readTopics(stored.folder),
-        unansweredQuestionNote(sessionId, stored.botId).catch(() => null)
-      ])
-      update(sessionId, {
-        memoryAtStart: fingerprint(memory),
-        receiptAtStart: { memory, topics, version: receiptVersion },
-        topicsAtStart: botMemoryTopicsKey(topics),
-        ...(entry.topics ? {} : { topics })
-      })
-      const rules = firstRun.rules(stored.botId, sessionId)
-      const skillsNow = skillsUpdate(entry)
-      const text = [rules, skillsNow?.text, unanswered?.text].filter(Boolean)
-      const taken = withNoteGiven(unanswered, () =>
-        skillsNow ? update(sessionId, { skills: skillsNow.skills }) : undefined
-      )
-      const plan = text.length === 0 ? null : { text: text.join('\n\n'), given: taken }
-      return withTavroRules(sessionId, entry, held, plan)
-    },
-    plan: async (sessionId, message, held) => {
-      const stored = given.get(sessionId)
-      if (!stored) {
-        return null
-      }
-      const receiptVersion = record.version(stored.botId)
-      const [entry, files, work, topics, recent, unanswered] = await Promise.all([
-        relinked(sessionId, stored),
-        readBotHomeFiles(fs, stored.folder),
-        workNote(sessionId, message).catch(() => null),
-        readTopics(stored.folder),
-        recentChats(stored.botId, sessionId).catch(() => null),
-        unansweredQuestionNote(sessionId, stored.botId).catch(() => null)
-      ])
-      const soul = fingerprint(files.soul)
-      const memory = fingerprint(files.memory)
-      const memoryRecord = record.version(entry.botId)
-      update(sessionId, {
-        memoryAtStart: memory,
-        receiptAtStart: { memory: files.memory, topics, version: receiptVersion },
-        topicsAtStart: botMemoryTopicsKey(topics),
-        ...(entry.topics ? {} : { topics })
-      })
-      const skillsNow = skillsUpdate(entry)
-      const rules = firstRun.rules(entry.botId, sessionId)
-      const memoryNow =
-        memory !== entry.memory ? botMemoryUpdateText(entry.memoryText, files.memory) : null
-      const topicsNow = entry.topics ? botMemoryTopicsUpdateText(entry.topics, topics) : null
-      const others = recent && recent.key !== entry.recentChats ? recent.text : null
-      const changed: BotContextChange[] = [
-        ...(soul !== entry.soul ? ['soul' as const] : []),
-        ...(memoryNow || topicsNow ? ['memory' as const] : [])
-      ]
-      if (changed.length === 0 && !work && !skillsNow && !rules && !others && !unanswered) {
-        return withTavroRules(sessionId, entry, held, null)
-      }
-      return withTavroRules(sessionId, entry, held, {
-        text: [
-          ...(rules ? [rules] : []),
-          ...(soul !== entry.soul ? [botSoulUpdateText(files.soul)] : []),
-          ...(memoryNow ? [memoryNow] : []),
-          ...(topicsNow ? [topicsNow] : []),
-          ...(skillsNow ? [skillsNow.text] : []),
-          ...(others ? [others] : []),
-          ...(work ? [work] : []),
-          ...(unanswered ? [unanswered.text] : [])
-        ].join('\n\n'),
-        ...(changed.length > 0
-          ? { note: botContextNoteBody({ botId: entry.botId, changed }) }
-          : {}),
-        given: withNoteGiven(unanswered, () =>
-          update(sessionId, {
-            soul,
-            memory,
-            memoryText: botMemoryKnown(entry.memoryText, files.memory),
-            memoryRecord,
-            topics,
-            ...(recent ? { recentChats: recent.key } : {}),
-            ...(skillsNow ? { skills: skillsNow.skills } : {})
-          })
-        )
-      })
-    },
+    launchUpdate: (id, held, delivery) => planTurn(id, null, held, delivery),
+    plan: planTurn,
     handedOver: (sessionId) =>
       update(sessionId, { memoryAtStart: null, topicsAtStart: null, receiptAtStart: null }),
     // The bot's own SOUL.md or MEMORY.md edit is what its next turn already knows; any other change

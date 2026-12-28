@@ -1,0 +1,22 @@
+BUG-119 本地复核摘录，2026-12-28
+环境 Node 24.24，pnpm 12.18.0，TAVRO_BACKGROUND_LAUNCH=1
+对照版本 73bfa2a4e，Scout / antigravity / soul=test / memory=test
+buildBotPreamble 字符数
+基线 29103
+无连接 3891
+仅 Slack 5672
+仅 Linear 4333
+仅 Google 4223
+仅 GitHub 9715
+仅 Composio 4099
+规则版本从 legacy 升级，首次 267 字符，确认记录后 0 字符。
+
+Vitest 定向验证
+Test Files  16 passed (16)
+Tests  90 passed (90)
+工作台真实渲染
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+历史整理记录按失败类型汇总，未复制用户内容
+超时 8，未完成 10，启动失败 2，无草稿 1。

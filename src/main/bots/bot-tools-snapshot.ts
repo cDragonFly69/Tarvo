@@ -19,7 +19,9 @@ export type BotToolsSnapshot = {
   credentials: ReadonlyMap<string, unknown>
 }
 
-export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsSnapshot> {
+export async function readBotToolsFile(
+  folder: string
+): Promise<Pick<BotToolsSnapshot, 'text' | 'file' | 'servers'>> {
   let text: string | null
   try {
     text = await readFile(botToolsPath(folder), 'utf8')
@@ -48,12 +50,17 @@ export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsS
     throw new Error('The bot tools file is invalid. Repair it before editing tools.')
   }
   const servers = parsed.data.servers.map((server) => BotToolServerSchema.parse(server))
+  return { text, file: parsed.data, servers }
+}
+
+export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsSnapshot> {
+  const { text, file, servers } = await readBotToolsFile(folder)
   // Of the store as read now, opened only when asked: a switch or a list never needs them.
   const credentials = botToolCredentialFingerprints(folder, credentialsOf(servers))
   let version: string | undefined
   return {
     text,
-    file: parsed.data,
+    file,
     servers,
     // A header-only edit keeps the file and its credential id, so the saved values count too.
     get version() {
