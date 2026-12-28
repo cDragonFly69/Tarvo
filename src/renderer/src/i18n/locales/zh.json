@@ -33004,6 +33004,28 @@
     }
   },
   "statusBar": {
+    "clock": {
+      "ariaLabel": "当前时间 {{time}}，{{zone}}（{{offset}}）",
+      "tooltipComputerTime": "本机时间：{{time}}（{{offset}}）",
+      "tooltipHint": "点击切换显示时区",
+      "popoverTitle": "时间与时区",
+      "close": "关闭",
+      "computerTimeLabel": "本机",
+      "switchZoneHeading": "切换显示时区",
+      "sameAsComputer": "与本机时区一致",
+      "aheadOfComputer": "比本机快 {{hours}} 小时",
+      "behindComputer": "比本机慢 {{hours}} 小时",
+      "zones": {
+        "asiaShanghai": "北京 / 上海",
+        "system": "跟随电脑时区",
+        "asiaTokyo": "东京",
+        "asiaSingapore": "新加坡",
+        "americaLosAngeles": "洛杉矶",
+        "americaNewYork": "纽约",
+        "europeLondon": "伦敦",
+        "utc": "协调世界时 (UTC)"
+      }
+    },
     "quotaPopover": {
       "overview": "总览",
       "modelPools": "额度模型池",
