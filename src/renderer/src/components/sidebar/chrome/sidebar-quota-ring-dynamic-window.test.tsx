@@ -164,6 +164,50 @@ describe('collectActiveQuotaProviders', () => {
     const active = collectActiveQuotaProviders(statuses, NOW)
     expect(active.has('codex')).toBe(true)
   })
+
+  it('maps claude-agent-teams to claude so active team sessions trigger 5h window', () => {
+    const statuses = new Map<string, AgentStatusEntry>([
+      [
+        'pane-claude-teams',
+        makeStatusEntry({
+          paneKey: 'pane-claude-teams',
+          agentType: 'claude-agent-teams',
+          state: 'working',
+          updatedAt: NOW
+        })
+      ]
+    ])
+    const active = collectActiveQuotaProviders(statuses, NOW)
+    expect(active.has('claude')).toBe(true)
+  })
+
+  it('reuses the same Set reference across agentStatusEpoch bumps when active providers are unchanged', () => {
+    useAppStore.setState({
+      agentStatusByPaneKey: acceptedAgentStatuses([
+        [
+          'pane-claude-stable',
+          makeStatusEntry({
+            paneKey: 'pane-claude-stable',
+            agentType: 'claude',
+            state: 'working',
+            updatedAt: NOW
+          })
+        ]
+      ]),
+      agentStatusEpoch: 1
+    })
+    const seen: ReadonlySet<ProviderRateLimits['provider']>[] = []
+    function Probe() {
+      seen.push(useActiveQuotaProviders(NOW))
+      return null
+    }
+    render(<Probe />)
+    act(() => {
+      useAppStore.setState({ agentStatusEpoch: 2 })
+    })
+    expect(seen.length).toBeGreaterThanOrEqual(2)
+    expect(seen.at(-1)).toBe(seen[0])
+  })
 })
 
 describe('selectSidebarQuotaRingBar and selectDynamicProviderQuotaRingPair', () => {

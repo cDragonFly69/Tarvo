@@ -249,57 +249,62 @@ export function SidebarAccountSummaryCard({
               index > 0 && 'border-t border-border/50 pt-2'
             )}
           >
-            <div className="flex w-full min-w-0 items-center gap-1.5 text-xs leading-4 text-worktree-sidebar-foreground">
-              <ProviderIcon
-                provider={section.provider}
-                size={section.provider === 'codex' ? 16 : 15}
-              />
-              <span className="shrink-0 font-semibold">{section.providerName}</span>
-              {section.plan && (
-                <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">
-                  · {section.plan}
-                </span>
-              )}
-              {section.ringWindow && (
-                <SidebarQuotaRingWindowBadge
-                  ringWindow={section.ringWindow}
-                  isActive={section.isActive}
-                  t={t}
+            <div className="flex w-full min-w-0 flex-col gap-1 text-xs leading-4 text-worktree-sidebar-foreground">
+              <div className="flex w-full min-w-0 items-center gap-1.5">
+                <ProviderIcon
+                  provider={section.provider}
+                  size={section.provider === 'codex' ? 16 : 15}
+                  className="shrink-0"
                 />
-              )}
-              {index === 0 && (
-                <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        data-sidebar-quota-pin-button=""
-                        aria-label={pinLabel}
-                        aria-pressed={isPinned}
-                        title={pinLabel}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onTogglePin()
-                        }}
-                        className={cn(
-                          'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                          isPinned && 'bg-accent/80 text-foreground'
-                        )}
-                      >
-                        {isPinned ? (
-                          <PinOff className="size-3.5" aria-hidden />
-                        ) : (
-                          <Pin className="size-3.5" aria-hidden />
-                        )}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" sideOffset={4}>
-                      {pinLabel}
-                    </TooltipContent>
-                  </Tooltip>
-                  <ChevronRight
-                    aria-hidden
-                    className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
+                <span className="min-w-0 truncate font-semibold">{section.providerName}</span>
+                {section.plan && (
+                  <span className="min-w-0 truncate text-worktree-sidebar-foreground/65">
+                    · {section.plan}
+                  </span>
+                )}
+                {index === 0 && (
+                  <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          data-sidebar-quota-pin-button=""
+                          aria-label={pinLabel}
+                          aria-pressed={isPinned}
+                          title={pinLabel}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onTogglePin()
+                          }}
+                          className={cn(
+                            'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            isPinned && 'bg-accent/80 text-foreground'
+                          )}
+                        >
+                          {isPinned ? (
+                            <PinOff className="size-3.5" aria-hidden />
+                          ) : (
+                            <Pin className="size-3.5" aria-hidden />
+                          )}
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={4}>
+                        {pinLabel}
+                      </TooltipContent>
+                    </Tooltip>
+                    <ChevronRight
+                      aria-hidden
+                      className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
+                    />
+                  </div>
+                )}
+              </div>
+              {section.ringWindow && (
+                <div className="flex flex-wrap items-center gap-1">
+                  <SidebarQuotaRingWindowBadge
+                    ringWindow={section.ringWindow}
+                    isActive={section.isActive}
+                    t={t}
                   />
                 </div>
               )}

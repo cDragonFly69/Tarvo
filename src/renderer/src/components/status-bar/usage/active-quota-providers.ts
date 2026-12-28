@@ -55,15 +55,33 @@ export function collectActiveQuotaProviders(
 export function useActiveQuotaProviders(
   nowOverride?: number
 ): ReadonlySet<ProviderRateLimits['provider']> {
-  const clockNow = useNow(60_000)
+  const clockNow = useNow(60_000, nowOverride === undefined)
   const effectiveNow = nowOverride ?? clockNow
   const agentStatusByPaneKey = useAppStore((s) => s.agentStatusByPaneKey)
   const agentStatusEpoch = useAppStore((s) => s.agentStatusEpoch)
-  return useMemo(
+  // Serialize to a sorted primitive key so identical active sets reuse the exact same Set reference across epoch/clock ticks.
+  const activeKey = useMemo(
     () =>
-      recomputeOn([agentStatusEpoch], () =>
-        collectActiveQuotaProviders(agentStatusByPaneKey, effectiveNow)
-      ),
+      recomputeOn([agentStatusEpoch], () => {
+        const next = collectActiveQuotaProviders(agentStatusByPaneKey, effectiveNow)
+        if (next.size === 0) {
+          return ''
+        }
+        return [...next].sort().join(',')
+      }),
     [agentStatusByPaneKey, agentStatusEpoch, effectiveNow]
   )
+  return useMemo(() => {
+    if (!activeKey) {
+      return EMPTY_ACTIVE_QUOTA_PROVIDERS
+    }
+    const providers = new Set<ProviderRateLimits['provider']>()
+    for (const key of activeKey.split(',')) {
+      const provider = agentToRateLimitProvider(key)
+      if (provider) {
+        providers.add(provider)
+      }
+    }
+    return providers.size > 0 ? providers : EMPTY_ACTIVE_QUOTA_PROVIDERS
+  }, [activeKey])
 }
