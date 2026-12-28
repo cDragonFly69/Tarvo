@@ -1,0 +1,66 @@
+Thinking Orbs registry /r/orb.json SHA256 575cd95d006688f781a96b7117d0685125619b1dbba204603ecccd9c6fdaf633
+SVG samples 0..13000ms, every 100ms. Columns: state, variant, CSS pixels, circle count, mismatching frames.
+idle default 20 80 0
+idle default 64 256 0
+idle blink 20 80 0
+idle blink 64 256 0
+working default 20 80 0
+working default 64 256 0
+working gyro 20 80 0
+working gyro 64 256 0
+reasoning default 20 80 0
+reasoning default 64 256 0
+reasoning twins 20 80 0
+reasoning twins 64 256 0
+searching default 20 80 0
+searching default 64 256 0
+searching lighthouse 20 80 0
+searching lighthouse 64 256 0
+background default 20 20 0
+background default 64 64 0
+background spiral 20 105 0
+background spiral 64 206 0
+retrying default 20 80 0
+retrying default 64 256 0
+retrying surge 20 80 0
+retrying surge 64 256 0
+compacting default 20 80 0
+compacting default 64 256 0
+compacting squeeze 20 80 0
+compacting squeeze 64 256 0
+compacting fuse 20 80 0
+compacting fuse 64 256 0
+waiting default 20 80 0
+waiting default 64 256 0
+using default 20 1000 0
+using default 64 1000 0
+using tap 20 80 0
+using tap 64 256 0
+using scroll 20 80 0
+using scroll 64 256 0
+using type 20 1000 0
+using type 64 1000 0
+using zoom 20 80 0
+using zoom 64 256 0
+using snap 20 80 0
+using snap 64 256 0
+using record 20 80 0
+using record 64 256 0
+{ total: 6026, fail: 0 }
+foreground { changed: true, css: 'running', frameMs: 6.926666666666643 }
+reduced { changed: false, css: 'paused', frameMs: 6.956666666666691 }
+offscreen { changed: false, css: 'paused', frameMs: 6.963333333333321 }
+resumed { changed: true, css: 'running', frameMs: 6.94333333333337 }
+errors []
+/tmp/329target: Test Files  4 passed (4)
+/tmp/329target:      Tests  48 passed (48)
+/tmp/329final: Test Files  6 failed | 113 passed (119)
+/tmp/329final:      Tests  43 failed | 582 passed (625)
+/tmp/329baseout: Test Files  6 failed | 1 passed (7)
+/tmp/329baseout:      Tests  43 failed | 28 passed (71)
+ ❯ |bun| src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.test.tsx (10 tests | 5 failed) 169ms
+ ❯ |bun| src/renderer/src/components/native-chat/prompts/NativeChatStructuredQuestionCard.test.tsx (4 tests | 1 failed) 97ms
+ ❯ |bun| src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.test.tsx (6 tests | 2 failed) 64ms
+ ❯ |bun| src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.test.tsx (6 tests | 6 failed) 90ms
+ ❯ |bun| src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.stop-check.test.tsx (26 tests | 26 failed) 198ms
+ ❯ |bun-shared| src/renderer/src/components/native-chat/composer/shield/shield-panel-backend-adapter.test.ts (3 tests | 3 failed) 17ms

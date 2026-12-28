@@ -15,6 +15,7 @@ export function GrokBuildLiveActivity({
   label,
   labelId,
   live,
+  compacting = false,
   seconds,
   open,
   onOpenChange,
@@ -26,6 +27,7 @@ export function GrokBuildLiveActivity({
   label: string
   labelId: string
   live: boolean
+  compacting?: boolean
   seconds: number | null
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -58,7 +60,7 @@ export function GrokBuildLiveActivity({
         aria-atomic="true"
       >
         <span id={labelId} className="min-w-0">
-          <GrokBuildProgress live={live} label={label} seconds={seconds} />
+          <GrokBuildProgress live={live} compacting={compacting} label={label} seconds={seconds} />
         </span>
       </div>
       {body ? (

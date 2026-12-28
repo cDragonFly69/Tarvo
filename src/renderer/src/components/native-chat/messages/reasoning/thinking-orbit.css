@@ -8,10 +8,6 @@
   animation-name: thinking-orbit-undo;
 }
 
-[data-orbit-motion='compress'] {
-  animation: thinking-orbit-compress 1.7s ease-in-out infinite;
-}
-
 [data-orbit-motion='pulse'] {
   animation: thinking-orbit-pulse 1.5s ease-in-out var(--orbit-delay, 0s) infinite;
 }
@@ -29,12 +25,16 @@
 }
 
 [data-thinking-orbit][data-paused] [data-orbit-motion],
-[data-row-offscreen] [data-thinking-orbit] [data-orbit-motion] {
+[data-row-offscreen] [data-thinking-orbit] [data-orbit-motion],
+[data-compact-anim][data-paused] [data-compact-part],
+[data-compact-anim][data-animation-offscreen] [data-compact-part],
+[data-row-offscreen] [data-compact-anim] [data-compact-part] {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-thinking-orbit] [data-orbit-motion] {
+  [data-thinking-orbit] [data-orbit-motion],
+  [data-compact-anim] [data-compact-part] {
     animation-play-state: paused;
   }
 }
@@ -54,18 +54,6 @@
   }
   to {
     transform: rotate(calc(-1 * (var(--orbit-start) + var(--orbit-turn))));
-  }
-}
-
-@keyframes thinking-orbit-compress {
-  0%,
-  100% {
-    transform: translateX(17px) scale(1);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translateX(5.5px) scale(0.84);
-    opacity: 1;
   }
 }
 
@@ -116,6 +104,246 @@
   }
   25% {
     transform: translate(5.5px, -3.5px) scale(1.16);
+    opacity: 1;
+  }
+}
+
+/* Antigravity: silver-blue orbital fold & centripetal star gathering */
+[data-compact-part='ag-ring-outer'] {
+  animation: compact-ag-ring-outer 2.2s ease-in-out infinite;
+}
+
+[data-compact-part='ag-ring-inner'] {
+  animation: compact-ag-ring-inner 2.2s ease-in-out infinite;
+}
+
+[data-compact-part='ag-mote-a'] {
+  animation: compact-ag-mote 2.2s ease-in-out infinite;
+}
+
+[data-compact-part='ag-mote-b'] {
+  animation: compact-ag-mote 2.2s ease-in-out 0.35s infinite;
+}
+
+[data-compact-part='ag-star'] {
+  animation: compact-ag-star 2.2s ease-in-out infinite;
+}
+
+@keyframes compact-ag-ring-outer {
+  0%,
+  100% {
+    transform: rotate(-28deg) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: rotate(152deg) scale(0.62);
+    opacity: 1;
+  }
+}
+
+@keyframes compact-ag-ring-inner {
+  0%,
+  100% {
+    transform: rotate(32deg) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: rotate(-148deg) scale(0.56);
+    opacity: 0.98;
+  }
+}
+
+@keyframes compact-ag-mote {
+  0%,
+  100% {
+    transform: translateX(9.2px) scale(0.75);
+    opacity: 0.25;
+  }
+  48% {
+    transform: translateX(2.6px) scale(1.1);
+    opacity: 1;
+  }
+  72% {
+    transform: translateX(6px) scale(0.85);
+    opacity: 0.55;
+  }
+}
+
+@keyframes compact-ag-star {
+  0%,
+  100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.14) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+/* Claude: warm terracotta starburst inward convergence & organizing pulse */
+[data-compact-part='claude-wheel'] {
+  animation: compact-claude-spin 4.4s linear infinite;
+}
+
+[data-compact-part='claude-petal-even'] {
+  animation: compact-claude-petal 1.9s ease-in-out infinite;
+}
+
+[data-compact-part='claude-petal-odd'] {
+  animation: compact-claude-petal 1.9s ease-in-out 0.22s infinite;
+}
+
+[data-compact-part='claude-core'] {
+  animation: compact-claude-core 1.9s ease-in-out infinite;
+}
+
+@keyframes compact-claude-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes compact-claude-petal {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translateY(2.8px) scaleY(0.72);
+    opacity: 1;
+  }
+}
+
+@keyframes compact-claude-core {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+/* Grok: dual-ring counter-converging diagonal geometry */
+[data-compact-part='grok-arc-outer'] {
+  animation: compact-grok-outer 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+[data-compact-part='grok-arc-inner'] {
+  animation: compact-grok-inner 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+[data-compact-part='grok-slash'] {
+  animation: compact-grok-core 2s ease-in-out infinite;
+}
+
+@keyframes compact-grok-outer {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: rotate(180deg) scale(0.74);
+    opacity: 1;
+  }
+}
+
+@keyframes compact-grok-inner {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: rotate(-180deg) scale(0.7);
+    opacity: 1;
+  }
+}
+
+@keyframes compact-grok-core {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* DeepSeek Harness: ocean-blue concentric whale-wave inward convergence */
+[data-compact-part='ds-wave-1'] {
+  animation: compact-ds-wave 2.1s ease-in-out infinite;
+}
+
+[data-compact-part='ds-wave-2'] {
+  animation: compact-ds-wave 2.1s ease-in-out 0.7s infinite;
+}
+
+[data-compact-part='ds-wave-3'] {
+  animation: compact-ds-wave 2.1s ease-in-out 1.4s infinite;
+}
+
+[data-compact-part='ds-core'] {
+  animation: compact-ds-core 2.1s ease-in-out infinite;
+}
+
+@keyframes compact-ds-wave {
+  0% {
+    transform: scale(1.02);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    transform: scale(0.36);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(0.24);
+    opacity: 0;
+  }
+}
+
+@keyframes compact-ds-core {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* Default fallback: crisp inward-gathering ring */
+[data-compact-part='default-ring'] {
+  animation: compact-default-ring 2s ease-in-out infinite;
+}
+
+[data-compact-part='default-core'] {
+  animation: compact-claude-core 2s ease-in-out infinite;
+}
+
+@keyframes compact-default-ring {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: rotate(90deg) scale(0.68);
     opacity: 1;
   }
 }

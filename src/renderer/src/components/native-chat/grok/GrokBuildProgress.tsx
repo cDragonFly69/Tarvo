@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react'
-import { useSyncExternalStore } from 'react'
+import { useContext, useSyncExternalStore, type CSSProperties } from 'react'
 import { handleDotWaveAnimationStart } from '@/components/ui/shared-animation-clock'
 import { useIntlLocale } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -8,6 +7,8 @@ import {
   getWindowParkVisible,
   subscribeWindowParkVisibility
 } from '@/lib/window-activity/window-park-visibility'
+import { AgentCompactingGlyph } from '../messages/reasoning/AgentCompactingGlyph'
+import { ThinkingVisibleContext } from '../messages/reasoning/NativeChatThinkingGlyph'
 import { formatGrokBuildDuration } from './grok-build-duration'
 
 // Same diagonal wave as the worker chip, built once so a ticking clock allocates nothing.
@@ -38,17 +39,20 @@ export function GrokBuildDotGrid(): React.JSX.Element {
   )
 }
 
-/** Live Grok progress: dot grid, shimmering action, and a one-second clock. Settled rows stay still. */
+/** Live Grok progress: dot grid (or bespoke compacting glyph), shimmering action, and a one-second clock. Settled rows stay still. */
 export function GrokBuildProgress({
   live,
+  compacting = false,
   label,
   seconds
 }: {
   live: boolean
+  compacting?: boolean
   label: string
   seconds: number | null
 }): React.JSX.Element {
   const locale = useIntlLocale()
+  const visible = useContext(ThinkingVisibleContext)
   const duration = seconds == null ? null : formatGrokBuildDuration(seconds, locale)
   return (
     <span
@@ -56,7 +60,13 @@ export function GrokBuildProgress({
       data-grok-build-progress-state={live ? 'live' : 'settled'}
       className="inline-flex min-w-0 max-w-full items-center gap-2 align-bottom"
     >
-      {live ? <GrokBuildDotGrid /> : null}
+      {live ? (
+        compacting ? (
+          <AgentCompactingGlyph agentStyle="grok" visible={visible} />
+        ) : (
+          <GrokBuildDotGrid />
+        )
+      ) : null}
       <span
         className={cn('min-w-0 truncate', live && 'relative')}
         data-task-working-shimmer={live ? '' : undefined}
