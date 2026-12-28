@@ -98,32 +98,42 @@ test('resolves a DeepSeek launch key off the main thread and refuses a reserved 
   ).rejects.toThrow('usable key variable')
 })
 
-test('builds an ephemeral llm-pi-ai patch with Tavro-owned apiKeyEnv for anthropic-messages kernex', async () => {
+test('builds an ephemeral llm-pi-ai patch through the loopback bridge for anthropic-messages kernex and agentrouter', async () => {
+  const bridgeEndpoint = vi.fn(async (provider: { dshSourceId?: string }) => ({
+    baseURL: `http://127.0.0.1:43123/bridge/${provider.dshSourceId ?? 'route'}`,
+    key: `bridge-token-${provider.dshSourceId ?? 'route'}`
+  }))
   const binding = {
     route: { app: 'dsh' as const, providerId: 'kernex-id', model: 'kernex/deepseek-flash' },
     endpointIdentity: identity
   }
-  const launched = await dshCcSwitchLaunchEnv(binding, async () => ({
-    authentication: 'api',
-    app: 'dsh',
-    providerId: 'kernex-id',
-    name: 'kernex',
-    baseURL: 'http://192.168.0.103:9001',
-    model: 'kernex/deepseek-flash',
-    protocol: 'anthropic',
-    key: 'fixture-kernex-secret',
-    bearer: false,
-    identity,
-    endpointIdentity: identity,
-    reasoningLevels: [],
-    apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
-    dshSourceId: 'kernex',
-    dshBuiltinEndpoint: false,
-    dshProviderPatchModels: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
-  }))
+  const launched = await dshCcSwitchLaunchEnv(
+    binding,
+    async () => ({
+      authentication: 'api',
+      app: 'dsh',
+      providerId: 'kernex-id',
+      name: 'kernex',
+      baseURL: 'http://192.168.0.103:9001',
+      model: 'kernex/deepseek-flash',
+      protocol: 'anthropic',
+      key: 'fixture-kernex-secret',
+      bearer: false,
+      identity,
+      endpointIdentity: identity,
+      reasoningLevels: [],
+      apiKeyEnv: 'CC_SWITCH_DSH_KERNEX',
+      dshSourceId: 'kernex',
+      dshBuiltinEndpoint: false,
+      dshProviderPatchModels: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
+    }),
+    bridgeEndpoint
+  )
+  expect(bridgeEndpoint).toHaveBeenCalledTimes(1)
+  expect(launched.usesLoopbackBridge).toBe(true)
   expect(launched.env).toEqual({
-    CC_SWITCH_DSH_KERNEX: 'fixture-kernex-secret',
-    [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'fixture-kernex-secret'
+    CC_SWITCH_DSH_KERNEX: 'bridge-token-kernex',
+    [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'bridge-token-kernex'
   })
   expect(launched.extraShieldEnvKeys).toEqual([
     'CC_SWITCH_DSH_KERNEX',
@@ -137,7 +147,7 @@ test('builds an ephemeral llm-pi-ai patch with Tavro-owned apiKeyEnv for anthrop
           kernex: {
             api: 'anthropic-messages',
             displayName: 'kernex',
-            baseURL: 'http://192.168.0.103:9001',
+            baseURL: 'http://127.0.0.1:43123/bridge/kernex',
             apiKeyEnv: TAVRO_DSH_CC_SWITCH_API_KEY_ENV,
             models: [{ id: 'deepseek-flash', name: 'deepseek-flash' }]
           }
@@ -145,6 +155,73 @@ test('builds an ephemeral llm-pi-ai patch with Tavro-owned apiKeyEnv for anthrop
       }
     }
   ])
+
+  const parsedAgentRouter = parseDshSettings(
+    'agentrouter',
+    'agentrouter',
+    JSON.stringify({
+      api: 'anthropic-messages',
+      displayName: 'agentrouter',
+      baseURL: 'https://agentrouter.org/v1',
+      apiKeyEnv: 'CC_SWITCH_DSH_AGENTROUTER',
+      options: {
+        baseURL: 'https://agentrouter.org/v1',
+        apiKey: 'fixture-agentrouter-secret',
+        headers: {}
+      },
+      models: {
+        'deepseek-v4.1-flash': {
+          id: 'deepseek-v4.1-flash',
+          name: 'deepseek-v4.1-flash'
+        }
+      }
+    })
+  )
+  expect(parsedAgentRouter.ok).toBe(true)
+  if (parsedAgentRouter.ok) {
+    expect(parsedAgentRouter.configuration.baseURL).toBe('https://agentrouter.org')
+    expect(parsedAgentRouter.configuration.protocol).toBe('anthropic')
+    const arBinding = {
+      route: {
+        app: 'dsh' as const,
+        providerId: 'agentrouter-id',
+        model: 'agentrouter/deepseek-v4.1-flash'
+      },
+      endpointIdentity: identity
+    }
+    const arLaunch = await dshCcSwitchLaunchEnv(
+      arBinding,
+      async () => ({
+        authentication: 'api',
+        app: 'dsh',
+        providerId: 'agentrouter-id',
+        name: parsedAgentRouter.name,
+        baseURL: parsedAgentRouter.configuration.baseURL,
+        model: 'agentrouter/deepseek-v4.1-flash',
+        protocol: parsedAgentRouter.configuration.protocol,
+        key: parsedAgentRouter.configuration.key,
+        bearer: parsedAgentRouter.configuration.bearer,
+        identity,
+        endpointIdentity: identity,
+        reasoningLevels: [],
+        apiKeyEnv: parsedAgentRouter.configuration.apiKeyEnv,
+        dshSourceId: 'agentrouter',
+        dshBuiltinEndpoint: parsedAgentRouter.configuration.builtinEndpoint,
+        dshProviderPatchModels: parsedAgentRouter.patchModels
+      }),
+      bridgeEndpoint
+    )
+    expect(arLaunch.usesLoopbackBridge).toBe(true)
+    expect(arLaunch.env[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).toBe('bridge-token-agentrouter')
+    expect(arLaunch.env[TAVRO_DSH_CC_SWITCH_API_KEY_ENV]).not.toContain(
+      'fixture-agentrouter-secret'
+    )
+    expect(arLaunch.providerPatch?.[0]?.config.providers.agentrouter).toMatchObject({
+      api: 'anthropic-messages',
+      baseURL: 'http://127.0.0.1:43123/bridge/agentrouter',
+      apiKeyEnv: TAVRO_DSH_CC_SWITCH_API_KEY_ENV
+    })
+  }
 })
 
 test('prepareAcpShieldLaunch allows TAVRO_DSH_CC_SWITCH_API_KEY for dsh while rejecting arbitrary TAVRO_* user env names', async () => {
@@ -252,7 +329,14 @@ test('ccSwitchResolvedProviderSchema accepts dsh launch metadata and prepares ep
     route: { app: 'dsh' as const, providerId, model: 'kernex/deepseek-flash' },
     endpointIdentity: identity
   }
-  const launched = await dshCcSwitchLaunchEnv(binding, async () => parsed)
+  const launched = await dshCcSwitchLaunchEnv(
+    binding,
+    async () => parsed,
+    async () => ({
+      baseURL: 'http://127.0.0.1:43123/bridge/kernex',
+      key: 'fixture-bridge-token'
+    })
+  )
   const dshPatch = await writeDshCcSwitchProviderPatch(launched.providerPatch)
   try {
     const prepared = await prepareAcpStructuredLaunch(
@@ -303,7 +387,7 @@ test('ccSwitchResolvedProviderSchema accepts dsh launch metadata and prepares ep
     expect(patchContent[0]?.config.providers.kernex).toMatchObject({
       api: 'anthropic-messages',
       displayName: 'kernex',
-      baseURL: 'http://192.168.0.103:9001',
+      baseURL: 'http://127.0.0.1:43123/bridge/kernex',
       apiKeyEnv: TAVRO_DSH_CC_SWITCH_API_KEY_ENV,
       models: [
         {
