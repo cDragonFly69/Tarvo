@@ -327,6 +327,7 @@ export function BotGroupChat({
                           message={ownerRows.get(message.id)!}
                           expandSignal={false}
                           structuredAttachments
+                          showCompactCommand
                           runtimeContext={roomContext?.runtimeContext ?? null}
                           onScrollMessageToTop={follow.scrollMessageToTop}
                         />
@@ -338,6 +339,7 @@ export function BotGroupChat({
                           key={turn.operationId}
                           hostId={data.group.hostId}
                           turn={turn}
+                          ownerMessage={ownerRows.get(message.id)}
                           tabId={tabId}
                           isVisible={isVisible}
                           files={fileContexts.get(turn.botId) ?? null}

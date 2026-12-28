@@ -1,6 +1,7 @@
 import { parseAgentJournalItemKey } from '../journal/agent-session-journal-item-key'
 import { spelledProviderTimelineItemKey } from '../journal/provider-timeline-item-key'
 
+export const PROVIDER_COMPACTING_ACTIVITY = 'Compacting the conversation'
 export const AGENT_SESSION_COMPACTION_SKIPPED_PRESENTATION = 'compaction-skipped'
 
 /** Older OMP outcomes carried their meaning in the host's reserved item identity. */

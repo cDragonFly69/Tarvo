@@ -11,6 +11,7 @@ import type {
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { isNativeChatTavroCard } from '../../../../../../shared/native-chat/native-chat-tavro-card'
 import { isNativeChatAutoContinueMessage } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
+import { isNativeChatCompactCommandMessage } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import { nativeChatBotMessageCardOf } from '../../../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { nativeChatMessageBotCard } from '../../native-chat-bot-cards'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
@@ -95,6 +96,8 @@ export type MessageRowProps = {
   /** On a roster row: opens one of its subagents in its own view. */
   onOpenSubagent?: (agentId: string) => void
   structuredAttachments?: boolean
+  /** Keep `/compact`-prefixed user rows visible in surfaces where slash commands never execute (e.g. group rooms). */
+  showCompactCommand?: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
   /** On a user row: discards it and everything after it. */
   rewind?: NativeChatRewindSurface
@@ -162,6 +165,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   // Return after all hooks to preserve hook order when content disappears.
   if (
     isNativeChatAutoContinueMessage(message) ||
+    (!props.showCompactCommand && isNativeChatCompactCommandMessage(message)) ||
     (run === undefined && !rowHasContent(content) && !isNativeChatTavroCard(message))
   ) {
     return null

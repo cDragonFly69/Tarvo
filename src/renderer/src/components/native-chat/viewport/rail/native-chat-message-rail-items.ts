@@ -5,6 +5,7 @@ import {
   nativeChatUserMessagePreview
 } from '../../../../../../shared/agent-session/view/messages/agent-session-conversation-outline'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import { isNativeChatCompactCommandMessage } from '../../../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 
 /** The rail never draws more ticks than this; a longer thread is sampled, and past it with loaded rows, listed. */
@@ -97,7 +98,8 @@ export function buildNativeChatRailItems(
       slot.message.role !== 'user' ||
       slot.message.tavroNotice !== undefined ||
       slot.message.from !== undefined ||
-      slot.message.stoppedBeforeStart === true
+      slot.message.stoppedBeforeStart === true ||
+      isNativeChatCompactCommandMessage(slot.message)
     ) {
       continue
     }

@@ -1,0 +1,134 @@
+本轮修改的源码与测试
+src/main/native-chat/agent-session-wire/providers/provider-frame-activity.ts
+src/renderer/src/components/bots/BotGroupChat.tsx
+src/renderer/src/components/bots/BotGroupTurn.tsx
+src/renderer/src/components/native-chat/conversation/slots/native-chat-compact-turn-slots.test.tsx
+src/renderer/src/components/native-chat/conversation/slots/native-chat-quiet-turn-rows.ts
+src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts
+src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts
+src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
+src/renderer/src/components/native-chat/viewport/rail/native-chat-message-rail-items.ts
+src/shared/agent-session/conversation-context/agent-session-compaction.ts
+src/shared/agent-session/view/messages/agent-session-conversation-outline.ts
+src/shared/native-chat/transcript/notices/native-chat-model-selection-rows.ts
+src/shared/native-chat/transcript/turns/native-chat-compact-turn.test.ts
+src/shared/native-chat/transcript/turns/native-chat-compact-turn.ts
+
+本轮扩展单测失败文件，与 c13ca4cf1 复跑失败名称逐条相同
+ ❯ |bun| src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.test.tsx (10 tests | 5 failed) 185ms
+ ❯ |bun| src/renderer/src/components/native-chat/prompts/NativeChatStructuredQuestionCard.test.tsx (4 tests | 1 failed) 102ms
+ ❯ |bun| src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.test.tsx (6 tests | 2 failed) 57ms
+ ❯ |bun| src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.stop-check.test.tsx (26 tests | 26 failed) 173ms
+ ❯ |bun| src/renderer/src/components/native-chat/tools/tasks/NativeChatStructuredSessionStatus.test.tsx (6 tests | 6 failed) 81ms
+ ❯ |bun-shared| src/renderer/src/components/native-chat/composer/shield/shield-panel-backend-adapter.test.ts (3 tests | 3 failed) 5ms
+ ❯ |bun-shared| src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts (5 tests | 1 failed) 5ms
+两份失败清单分别提取以 FAIL 开头的 Vitest 用例行，按相同顺序排序后计算 SHA-256。
+8f903b5f5cfbb3495b2ab177779753f40aaa030517cf750ede430b4d6352e2a5  suite2-fails
+8f903b5f5cfbb3495b2ab177779753f40aaa030517cf750ede430b4d6352e2a5  baseline-fails
+
+增量门禁结果
+✓ format (0.0s)
+✓ oxlint (0.5s)
+✓ agent-status-map-ratchet (2.5s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (5.4s)
+✓ changed-code quality (5.5s)
+✗ direct-link-open-ratchet (0.5s)
+✗ daemon-blocking-call-ratchet (1.2s)
+✓ flaky-test-pattern-ratchet (4.2s)
+✓ bot-card-field-reader-ratchet (7.4s)
+✓ host-list-render-ratchet (0.4s)
+✓ focus-read-ratchet (4.4s)
+✓ layout-writer-ratchets (4.0s)
+✓ legacy-relay-fence-ratchet (5.0s)
+✗ main-sync-fs-ratchet (9.3s)
+✓ main-blocking-api-ratchet (14.4s)
+✓ max-lines-ratchet (3.8s)
+✓ memo-translate-subscription-ratchet (0.3s)
+✗ main-sync-spawn-ratchet (4.8s)
+✓ path-literal-ratchet (0.3s)
+✓ unit tests (32.3s)
+✗ recurring-timer-ratchet (2.5s)
+✓ repo-host-read-ratchet (1.7s)
+✓ render-path-translate-ratchet (2.3s)
+✓ tab-map-seam-ratchet (0.3s)
+✓ terminal-parking-ownership-ratchet (0.4s)
+✓ runtime-electron-ratchet (2.7s)
+✓ ts-nocheck-ratchet (3.6s)
+✓ unproven-pty-retirement-ratchet (2.2s)
+✓ workspace-record-read-ratchet (0.9s)
+✓ whole-hot-map-selector-ratchet (1.2s)
+✓ worktree-id-composer-ratchet (1.8s)
+✗ zod-prefer-lazy-ratchet (1.9s)
+✓ rpc params catalog (1.4s)
+✗ main-blocking-helper-ratchet (29.2s)
+✗ localization coverage (3.4s)
+✗ test file runners (4.6s)
+✗ localization catalogs (9.5s)
+✓ compiled :has() restyle scope (2.2s)
+✓ dead design-system classes (3.3s)
+✗ import boundaries (8.9s)
+✗ react-compiler-compat-ratchet (32.8s)
+✗ localization extraction (23.9s)
+
+Electron 45.4.1 / 780 x 340 / hidden / simulated
+light codex live 正在压缩对话上下文 · 0s
+light codex done 21:10 上下文已压缩
+light codex history 21:10 上下文已压缩
+light codex failed › 查看技术详情
+light codex autoLive 正在压缩对话上下文 · 0s
+light codex autoDone 21:10 上下文已压缩
+light antigravity live 21:10 正在压缩对话上下文· 0s
+light antigravity done 21:10 上下文已压缩
+light antigravity history 21:10 上下文已压缩
+light antigravity failed › 查看技术详情
+light antigravity autoLive 21:10 正在压缩对话上下文· 0s
+light antigravity autoDone 21:10 上下文已压缩
+light claude live 正在压缩对话上下文 · 0s
+light claude done 21:10 上下文已压缩
+light claude history 21:10 上下文已压缩
+light claude failed › 查看技术详情
+light claude autoLive 正在压缩对话上下文 · 0s
+light claude autoDone 21:10 上下文已压缩
+light grok live 正在压缩对话上下文 · 0秒
+light grok done 21:10 上下文已压缩
+light grok history 21:10 上下文已压缩
+light grok failed › 查看技术详情
+light grok autoLive 正在压缩对话上下文 · 0秒
+light grok autoDone 21:10 上下文已压缩
+light dsh live 正在压缩对话上下文，用时 0 秒 …
+light dsh done 21:10 上下文已压缩
+light dsh history 21:10 上下文已压缩
+light dsh failed › 查看技术详情
+light dsh autoLive 正在压缩对话上下文，用时 0 秒 …
+light dsh autoDone 21:10 上下文已压缩
+dark codex live 正在压缩对话上下文 · 0s
+dark codex done 21:10 上下文已压缩
+dark codex history 21:10 上下文已压缩
+dark codex failed › 查看技术详情
+dark codex autoLive 正在压缩对话上下文 · 0s
+dark codex autoDone 21:10 上下文已压缩
+dark antigravity live 21:10 正在压缩对话上下文· 0s
+dark antigravity done 21:10 上下文已压缩
+dark antigravity history 21:10 上下文已压缩
+dark antigravity failed › 查看技术详情
+dark antigravity autoLive 21:10 正在压缩对话上下文· 0s
+dark antigravity autoDone 21:10 上下文已压缩
+dark claude live 正在压缩对话上下文 · 0s
+dark claude done 21:10 上下文已压缩
+dark claude history 21:10 上下文已压缩
+dark claude failed › 查看技术详情
+dark claude autoLive 正在压缩对话上下文 · 0s
+dark claude autoDone 21:10 上下文已压缩
+dark grok live 正在压缩对话上下文 · 0秒
+dark grok done 21:10 上下文已压缩
+dark grok history 21:10 上下文已压缩
+dark grok failed › 查看技术详情
+dark grok autoLive 正在压缩对话上下文 · 0秒
+dark grok autoDone 21:10 上下文已压缩
+dark dsh live 正在压缩对话上下文，用时 0 秒 …
+dark dsh done 21:10 上下文已压缩
+dark dsh history 21:10 上下文已压缩
+dark dsh failed › 查看技术详情
+dark dsh autoLive 正在压缩对话上下文，用时 0 秒 …
+dark dsh autoDone 21:10 上下文已压缩
+{ errors: [], alerts: [] }
