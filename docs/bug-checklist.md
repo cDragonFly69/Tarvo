@@ -2554,3 +2554,14 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - 面向无受保护代码块/链接的纯文本分段，严禁在 prompt 中提及 `[[KEEP_N]]` 占位符语法，也严禁在 `values.length === 0` 时抛出 `TranslationPlaceholderError`。
   - 所有经过 Electron `ipcMain.handle` 抛回渲染层的自定义 `Error` 子类（如 `TranslationPlaceholderError`、`TranslationTransportError`），渲染层错误清洗必须匹配通用 `[A-Za-z_$][\w$]*Error:` 而非写死 `Error:`。
+
+---
+
+### BUG-135：Claude 账号在侧栏与账号弹窗中始终没有额度
+
+2026-12-29 修复。登录 Claude 并正常对话后，账号弹窗仍没有 5 小时和每周额度条，左下角图标也没有圆环。
+
+- **根因**：Tavro 默认关闭 `/api/oauth/usage` 轮询，只读 CLI 的 `rate_limit_event`。CLI 2.1.358 在额度充足（`status: allowed`）时不带顶层 `utilization`，两个窗口的百分比都在 `rate_limit_info.unifiedWindows` 里。解析器只认顶层字段，因此每条读数都被静默丢弃，缓存文件也从未生成。
+- **修复方案**：`src/main/rate-limits/providers/claude/claude-stream-json-rate-limit.ts` 从 `unifiedWindows` 读取 `five_hour` 与 `seven_day`，顶层字段存在时仍优先使用。
+- **回归测试**：`src/main/rate-limits/providers/claude/claude-anti-ban-p0.test.ts` 使用从真实 CLI 抓取的事件结构。
+- **重构注意事项**：不要为补额度重新默认开启 OAuth 轮询，也不要移除防护环境变量；升级 Claude CLI 后若额度再次消失，先抓一条真实事件核对字段。

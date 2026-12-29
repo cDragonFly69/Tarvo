@@ -17,6 +17,10 @@ function finiteNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function normalizeUsedPercent(info: Record<string, unknown>): number | undefined {
   const usedPct = finiteNumber(info.used_percentage)
   if (usedPct !== undefined) {
@@ -45,6 +49,21 @@ function readResetsAt(info: Record<string, unknown>): number | string | undefine
   return undefined
 }
 
+function readWindow(info: unknown): ClaudeStatusLineWindow | null {
+  if (!isRecord(info)) {
+    return null
+  }
+  const usedPercentage = normalizeUsedPercent(info)
+  if (usedPercentage === undefined) {
+    return null
+  }
+  const resetsAt = readResetsAt(info)
+  return {
+    used_percentage: usedPercentage,
+    ...(resetsAt !== undefined ? { resets_at: resetsAt } : {})
+  }
+}
+
 /** Translate a Claude CLI stream-json `rate_limit_event` into the passive live usage feed. */
 export function parseClaudeStreamJsonRateLimitEvent(
   message: Record<string, unknown>,
@@ -53,32 +72,19 @@ export function parseClaudeStreamJsonRateLimitEvent(
   if (message.type !== 'rate_limit_event') {
     return null
   }
-  const rawInfo = message.rate_limit_info
-  if (typeof rawInfo !== 'object' || rawInfo === null) {
+  const info = message.rate_limit_info
+  if (!isRecord(info)) {
     return null
   }
-  const info = rawInfo as Record<string, unknown>
-  const rateLimitType =
-    typeof info.rateLimitType === 'string'
-      ? info.rateLimitType
-      : typeof info.rate_limit_type === 'string'
-        ? info.rate_limit_type
-        : null
-  if (!rateLimitType) {
-    return null
-  }
-  const usedPercentage = normalizeUsedPercent(info)
-  if (usedPercentage === undefined) {
-    return null
-  }
-  const resetsAt = readResetsAt(info)
-  const window: ClaudeStatusLineWindow = {
-    used_percentage: usedPercentage,
-    ...(resetsAt !== undefined ? { resets_at: resetsAt } : {})
-  }
+  const rateLimitType = info.rateLimitType ?? info.rate_limit_type
+  const named = readWindow(info)
+  // Below the warning threshold the CLI reports usage only in unifiedWindows.
+  const unified = isRecord(info.unifiedWindows) ? info.unifiedWindows : {}
   const isFiveHour = rateLimitType === 'five_hour' || rateLimitType === 'session'
   const isSevenDay = rateLimitType === 'seven_day' || rateLimitType === 'weekly'
-  if (!isFiveHour && !isSevenDay) {
+  const fiveHour = (isFiveHour ? named : null) ?? readWindow(unified.five_hour)
+  const sevenDay = (isSevenDay ? named : null) ?? readWindow(unified.seven_day)
+  if (!fiveHour && !sevenDay) {
     return null
   }
   const sessionId =
@@ -89,8 +95,8 @@ export function parseClaudeStreamJsonRateLimitEvent(
     configDir: configDir?.trim() || null,
     paneKey: null,
     sessionId,
-    fiveHour: isFiveHour ? window : null,
-    sevenDay: isSevenDay ? window : null
+    fiveHour,
+    sevenDay
   }
 }
 

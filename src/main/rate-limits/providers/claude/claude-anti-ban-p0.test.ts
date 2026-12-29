@@ -103,4 +103,29 @@ describe('Claude anti-ban P0: OAuth usage polling & passive stream-json rate_lim
       }
     ])
   })
+
+  it('reads both windows from the allowed event Claude CLI 2.1.358 emits', () => {
+    // Captured from the CLI: no top-level utilization while usage is below the warning threshold.
+    const allowed = {
+      type: 'rate_limit_event',
+      session_id: 'sess-3',
+      rate_limit_info: {
+        status: 'allowed',
+        resetsAt: 1798552200,
+        rateLimitType: 'five_hour',
+        isUsingOverage: false,
+        unifiedWindows: {
+          five_hour: { utilization: 0.28, resetsAt: 1798552200, status: 'allowed' },
+          seven_day: { utilization: 0.02, resetsAt: 1799002800, status: 'allowed' }
+        }
+      }
+    }
+    expect(parseClaudeStreamJsonRateLimitEvent(allowed, '/Users/demo/.claude')).toEqual({
+      configDir: '/Users/demo/.claude',
+      paneKey: null,
+      sessionId: 'sess-3',
+      fiveHour: { used_percentage: 28, resets_at: 1798552200 },
+      sevenDay: { used_percentage: 2, resets_at: 1799002800 }
+    })
+  })
 })
