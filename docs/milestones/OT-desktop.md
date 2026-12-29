@@ -4,6 +4,10 @@
 
 对应 [R97](../requirements.md)。新增官方客户端、终端设置和系统时间检查，支持按账号指定代理、机房 IP 拦截和同 IP 切换提醒。实机操作与测试边界见[验证报告](../reports/2026-12-29-claude-stability-p1.md)。
 
+## 2026-12-29 Claude 跨国广播出口
+
+对应 [R97](../requirements.md)。同一 IP 的国家标注变化不再触发地区跳变，DNS 校验保留受限地区及无关国家拦截。见[回归报告](../reports/2026-12-29-claude-broadcast-egress.md)。
+
 ## 2026-12-29 右侧栏标签与实时网络波形
 
 对应 [R97](../requirements.md)。顶栏按宽度保留图标与文字，网络面板用共享动画帧滚动可见行。隐藏 Electron 中实测连续 120 帧均向左移动，明暗主题、窄栏与文件视图见[实机验证报告](../reports/2026-12-29-muyu-right-sidebar-network.md)。
