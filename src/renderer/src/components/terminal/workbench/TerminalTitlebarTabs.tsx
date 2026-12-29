@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { useAppStore } from '../../../store/index'
 import { selectActiveTabForWorktree } from '../../../store/slices/tabs/active-tab-selection'
+import { CompactWorkspaceTools } from '../../tab-bar/CompactWorkspaceTools'
+import { TabBarQuickCommandsButton } from '../../tab-bar/quick-commands/TabBarQuickCommandsButton'
 import TabBar from '../../tab-bar/TabBar'
 import type { TerminalController } from './use-terminal-controller'
 
@@ -12,7 +14,30 @@ function LiveTerminalTabBar(
   props: Omit<React.ComponentProps<typeof TabBar>, 'tabs'>
 ): React.JSX.Element {
   const tabs = useAppStore((state) => state.tabsByWorktree[props.worktreeId] ?? EMPTY_TERMINAL_TABS)
-  return <TabBar {...props} tabs={tabs} />
+  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
+  const groupId = useAppStore((s) => s.activeGroupIdByWorktree[props.worktreeId])
+  if (!compact) {
+    return <TabBar {...props} tabs={tabs} />
+  }
+  return (
+    <div className="@container/tab-strip flex min-w-0 flex-1 items-center gap-0.5 pr-1">
+      <TabBar {...props} compact tabs={tabs} />
+      <div
+        className="flex items-center gap-0.5"
+        style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+      >
+        {groupId && (
+          <TabBarQuickCommandsButton
+            compact
+            worktreeId={props.worktreeId}
+            groupId={groupId}
+            isFocused
+          />
+        )}
+        <CompactWorkspaceTools worktreeId={props.worktreeId} split={false} />
+      </div>
+    </div>
+  )
 }
 
 export function TerminalTitlebarTabs({

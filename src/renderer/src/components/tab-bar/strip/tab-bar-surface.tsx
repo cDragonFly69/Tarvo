@@ -1,4 +1,5 @@
 import React from 'react'
+import { CompactTabSwitcher } from './CompactTabSwitcher'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -143,112 +144,130 @@ export function renderTabBarSurface(
 
   return (
     <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
-      {pinnedCount > 0 ? (
-        <PinnedHomeTabSlot
-          sortableIds={strip.pinnedSortableIds}
-          singleTab={singleTab}
-          withStrip={strip.stripHasTabs}
-        >
-          {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}
-        </PinnedHomeTabSlot>
-      ) : null}
-      {tabStripOverflowState.hasOverflow ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="mx-0.5 my-auto @max-[260px]/tab-strip:hidden"
-              style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-              aria-label={t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
-              aria-disabled={!tabStripOverflowState.canScrollStart}
-              disabled={
-                !tabStripDragScroll.isTabDragActive && !tabStripOverflowState.canScrollStart
-              }
-              onClick={() => scrollTabStrip('start')}
-              onPointerEnter={tabStripDragScroll.onDragScrollStartEnter}
-              onPointerLeave={tabStripDragScroll.onDragScrollLeave}
+      {props.compact ? (
+        <CompactTabSwitcher
+          strip={strip}
+          activeId={activeVisibleTabId}
+          hostedId={activeClientHostedBrowserRowId}
+          actions={itemActions}
+          worktreeId={worktreeId}
+          groupId={resolvedGroupId}
+          groupActiveTabId={props.groupActiveTabId ?? null}
+          generated={runtime.generatedTabTitlesEnabled}
+          onCreate={() => setNewTabMenuOpen(true)}
+        />
+      ) : (
+        <>
+          {pinnedCount > 0 ? (
+            <PinnedHomeTabSlot
+              sortableIds={strip.pinnedSortableIds}
+              singleTab={singleTab}
+              withStrip={strip.stripHasTabs}
             >
-              <ChevronLeft className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6}>
-            {t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
-          </TooltipContent>
-        </Tooltip>
-      ) : null}
-      {/* Keep drag siblings anchored; only the insertion bar moves. */}
-      <WindowedTabStrip
-        stripRef={tabStripRef}
-        subscribeToStripResize={subscribeToStripResize}
-        sortableIds={sortableIds}
-        activeVisibleTabId={activeVisibleTabId}
-        renderStrip={(segments) => (
-          // Why no-drag: tab interactions must work inside the titlebar's drag region (outer container stays window-draggable).
-          <div
-            data-single-tab={singleTab ? '' : undefined}
-            // Why: tabs are the only drag source, so a narrow pane clips the "+" before the last tab sliver.
-            className={`group/tab-strip relative flex min-h-0 w-max max-w-full ${stripSizeClassName(strip)}`}
-            style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-          >
-            <div
-              ref={tabStripRef}
-              // Tab drags clip drop targets to this box (tab-drag-collision.ts).
-              data-tab-strip-scroller=""
-              data-active-tab-docked={activeTabDockSide ?? undefined}
-              // Why: only `border-r` here — a strip-level `border-l` would render a heavier L-corner than the first tab's own `border-l`.
-              className={[
-                'terminal-tab-strip flex h-full min-w-0 max-w-full flex-1 items-stretch gap-1 overflow-x-auto overflow-y-hidden px-1.5',
-                getTabStripScrollMaskClassName(tabStripOverflowState, activeTabDockSide)
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <TabStripTooltipProvider>
-                {renderItems(segments)}
-                {clientHostedBrowserRows.length > 0 ? (
-                  <ClientHostedBrowserTabRows
-                    rows={clientHostedBrowserRows}
-                    worktreeId={worktreeId}
-                    groupId={resolvedGroupId}
-                    groupActiveTabId={props.groupActiveTabId ?? null}
-                    includeTopTabBorder={includeTopTabBorder}
-                  />
-                ) : null}
-              </TabStripTooltipProvider>
-            </div>
-            <TabStripScrollIndicator
-              hasOverflow={tabStripOverflowState.hasOverflow}
-              scrollContainerRef={tabStripRef}
-              subscribeToStripResize={subscribeToStripResize}
-              disabled={tabStripDragScroll.isTabDragActive}
-            />
-          </div>
-        )}
-      />
-      {tabStripOverflowState.hasOverflow ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="mx-0.5 my-auto @max-[260px]/tab-strip:hidden"
-              style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-              aria-label={t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
-              aria-disabled={!tabStripOverflowState.canScrollEnd}
-              disabled={!tabStripDragScroll.isTabDragActive && !tabStripOverflowState.canScrollEnd}
-              onClick={() => scrollTabStrip('end')}
-              onPointerEnter={tabStripDragScroll.onDragScrollEndEnter}
-              onPointerLeave={tabStripDragScroll.onDragScrollLeave}
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6}>
-            {t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
-          </TooltipContent>
-        </Tooltip>
-      ) : null}
+              {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}
+            </PinnedHomeTabSlot>
+          ) : null}
+          {tabStripOverflowState.hasOverflow ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="mx-0.5 my-auto @max-[260px]/tab-strip:hidden"
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                  aria-label={t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
+                  aria-disabled={!tabStripOverflowState.canScrollStart}
+                  disabled={
+                    !tabStripDragScroll.isTabDragActive && !tabStripOverflowState.canScrollStart
+                  }
+                  onClick={() => scrollTabStrip('start')}
+                  onPointerEnter={tabStripDragScroll.onDragScrollStartEnter}
+                  onPointerLeave={tabStripDragScroll.onDragScrollLeave}
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
+              </TooltipContent>
+            </Tooltip>
+          ) : null}
+          {/* Keep drag siblings anchored; only the insertion bar moves. */}
+          <WindowedTabStrip
+            stripRef={tabStripRef}
+            subscribeToStripResize={subscribeToStripResize}
+            sortableIds={sortableIds}
+            activeVisibleTabId={activeVisibleTabId}
+            renderStrip={(segments) => (
+              // Why no-drag: tab interactions must work inside the titlebar's drag region (outer container stays window-draggable).
+              <div
+                data-single-tab={singleTab ? '' : undefined}
+                // Why: tabs are the only drag source, so a narrow pane clips the "+" before the last tab sliver.
+                className={`group/tab-strip relative flex min-h-0 w-max max-w-full ${stripSizeClassName(strip)}`}
+                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+              >
+                <div
+                  ref={tabStripRef}
+                  // Tab drags clip drop targets to this box (tab-drag-collision.ts).
+                  data-tab-strip-scroller=""
+                  data-active-tab-docked={activeTabDockSide ?? undefined}
+                  // Why: only `border-r` here — a strip-level `border-l` would render a heavier L-corner than the first tab's own `border-l`.
+                  className={[
+                    'terminal-tab-strip flex h-full min-w-0 max-w-full flex-1 items-stretch gap-1 overflow-x-auto overflow-y-hidden px-1.5',
+                    getTabStripScrollMaskClassName(tabStripOverflowState, activeTabDockSide)
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <TabStripTooltipProvider>
+                    {renderItems(segments)}
+                    {clientHostedBrowserRows.length > 0 ? (
+                      <ClientHostedBrowserTabRows
+                        rows={clientHostedBrowserRows}
+                        worktreeId={worktreeId}
+                        groupId={resolvedGroupId}
+                        groupActiveTabId={props.groupActiveTabId ?? null}
+                        includeTopTabBorder={includeTopTabBorder}
+                      />
+                    ) : null}
+                  </TabStripTooltipProvider>
+                </div>
+                <TabStripScrollIndicator
+                  hasOverflow={tabStripOverflowState.hasOverflow}
+                  scrollContainerRef={tabStripRef}
+                  subscribeToStripResize={subscribeToStripResize}
+                  disabled={tabStripDragScroll.isTabDragActive}
+                />
+              </div>
+            )}
+          />
+          {tabStripOverflowState.hasOverflow ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="mx-0.5 my-auto @max-[260px]/tab-strip:hidden"
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                  aria-label={t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
+                  aria-disabled={!tabStripOverflowState.canScrollEnd}
+                  disabled={
+                    !tabStripDragScroll.isTabDragActive && !tabStripOverflowState.canScrollEnd
+                  }
+                  onClick={() => scrollTabStrip('end')}
+                  onPointerEnter={tabStripDragScroll.onDragScrollEndEnter}
+                  onPointerLeave={tabStripDragScroll.onDragScrollLeave}
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
+              </TooltipContent>
+            </Tooltip>
+          ) : null}
+        </>
+      )}
       <DropdownMenu
         open={newTabMenuOpen}
         onOpenChange={setNewTabMenuOpen}

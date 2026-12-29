@@ -35,12 +35,14 @@ import { terminalQuickCommandMatchesWorkspaceProject } from '@/lib/terminal/quic
 type TabBarQuickCommandsButtonProps = {
   worktreeId: string
   groupId: string
+  compact?: boolean
   isFocused: boolean
 }
 
 export function TabBarQuickCommandsButton({
   worktreeId,
   groupId,
+  compact,
   isFocused
 }: TabBarQuickCommandsButtonProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -165,7 +167,7 @@ export function TabBarQuickCommandsButton({
     return null
   }
 
-  if (!hasAnyCommands && hosts.length === 1 && !remoteHostPending) {
+  if (!compact && !hasAnyCommands && hosts.length === 1 && !remoteHostPending) {
     return (
       <>
         <Tooltip>
@@ -208,6 +210,7 @@ export function TabBarQuickCommandsButton({
   return (
     <>
       <TabBarQuickCommandsMenu
+        compact={compact}
         isFocused={isFocused}
         repoCommands={repoCommands}
         globalCommands={globalCommands}

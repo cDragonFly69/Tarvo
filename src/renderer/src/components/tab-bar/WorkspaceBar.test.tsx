@@ -1,0 +1,127 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, it, expect, vi } from 'vitest'
+import { useAppStore } from '@/store'
+import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
+import { TooltipProvider } from '../ui/tooltip'
+import { TopBarStyleSetting } from '../settings/appearance/TopBarStyleSetting'
+import { workspace } from './WorkspaceBar.fixture'
+import { installWebPreloadApi } from '@/web/web-preload-api'
+import { I18nProvider } from '@/i18n/I18nProvider'
+
+const initial = useAppStore.getState()
+const openPath = vi.fn(async () => {})
+beforeEach(() => {
+  installWebPreloadApi()
+  Reflect.deleteProperty(window, '__TAVRO_WEB_CLIENT__')
+  window.api.shell.openPath = openPath
+  useAppStore.setState({ ...workspace.store, settings: getDefaultSettings('/home/fixture') })
+  workspace.setup?.()
+})
+afterEach(() => {
+  cleanup()
+  useAppStore.setState(initial, true)
+  vi.restoreAllMocks()
+})
+function mount() {
+  return render(
+    <I18nProvider>
+      <TooltipProvider>{workspace.render()}</TooltipProvider>
+    </I18nProvider>
+  )
+}
+it('switches and closes a group tab and hands off to the create menu', async () => {
+  const create = vi
+    .spyOn(useAppStore.getState(), 'openNewTerminalTabInActiveWorkspace')
+    .mockResolvedValue(undefined)
+  mount()
+  fireEvent.click(screen.getAllByTitle('Switch tabs')[0])
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(dialog).getByText('Search across workspaces'))
+  await waitFor(() =>
+    expect(screen.getAllByTitle('Switch tabs')[0].textContent).toContain('Search across workspaces')
+  )
+  fireEvent.click(screen.getByText('#6'))
+  fireEvent.click((await screen.findAllByLabelText('Close tab'))[5])
+  await screen.findByText('#5')
+  fireEvent.click(screen.getAllByTitle('Switch tabs')[0])
+  fireEvent.click(await screen.findByText('New chat or tab'))
+  const menu = await screen.findByRole('menu')
+  fireEvent.click(within(menu).getByLabelText('New Terminal'))
+  expect(create).toHaveBeenCalledWith('g')
+})
+it('opens commands, local folder, shortcuts and the right sidebar', async () => {
+  mount()
+  fireEvent.click(screen.getByLabelText('Open workspace folder'))
+  expect(openPath).toHaveBeenCalledWith('/repos/atlas', 'local')
+  fireEvent.click(screen.getByLabelText('Toggle right sidebar'))
+  expect(useAppStore.getState().rightSidebarOpen).toBe(true)
+  fireEvent.click(screen.getByLabelText('Keyboard shortcuts'))
+  expect(useAppStore.getState().settingsNavigationTarget?.pane).toBe('shortcuts')
+  expect(useAppStore.getState().activeView).toBe('settings')
+  fireEvent.keyDown(screen.getByLabelText('More quick commands'), { key: 'Enter' })
+  expect(await screen.findByRole('menu')).toBeTruthy()
+})
+it('switches appearance in both directions without losing tabs', async () => {
+  mount()
+  const settings = useAppStore.getState().settings!
+  const updateSettings = vi.fn((updates: Partial<typeof settings>) =>
+    useAppStore.setState({ settings: { ...settings, ...updates } })
+  )
+  function Setting() {
+    const current = useAppStore((s) => s.settings)
+    return current ? (
+      <TopBarStyleSetting settings={current} updateSettings={updateSettings} />
+    ) : null
+  }
+  render(
+    <I18nProvider>
+      <TooltipProvider>
+        <Setting />
+      </TooltipProvider>
+    </I18nProvider>
+  )
+  fireEvent.click(screen.getByText('Tab strip'))
+  expect(screen.queryByText('#6')).toBeNull()
+  fireEvent.click(screen.getByText('Compact (default)'))
+  expect(screen.getByText('#6')).toBeTruthy()
+})
+it.each([true, false])(
+  'dispatches the four actions on a workspace row (%s) or session',
+  async (single) => {
+    const state = useAppStore.getState()
+    const draft = vi.spyOn(state, 'beginPendingWorktreeCreation').mockImplementation(() => {})
+    const pin = vi.spyOn(state, 'setWorktreesPinnedAndReveal').mockImplementation(() => {})
+    const modal = vi.spyOn(state, 'openModal').mockImplementation(() => {})
+    const { container } = mount()
+    const rows = container.querySelectorAll<HTMLElement>('[data-workspace-agent-row]')
+    const row = within(rows[single ? rows.length - 1 : 0])
+    const branch = row.getByLabelText('Create a child branch workspace')
+    expect(branch.querySelector('svg')?.classList.contains('text-callout-important')).toBe(true)
+    fireEvent.click(branch)
+    expect(draft).toHaveBeenCalledWith(
+      expect.objectContaining({
+        codeMode: 'new-child-workspace',
+        request: expect.objectContaining({
+          parentWorktreeId: single ? 'repo-1::/repos/release' : 'repo-1::/repos/atlas'
+        })
+      })
+    )
+    fireEvent.click(row.getByLabelText('More actions'))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getByText('Add collaborator to workspace')).toBeTruthy()
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    fireEvent.click(row.getByLabelText('Pin'))
+    expect(pin).toHaveBeenCalledOnce()
+    fireEvent.click(row.getByLabelText(single ? 'Remove workspace…' : 'Close session'))
+    if (single) {
+      expect(modal).toHaveBeenCalledWith(
+        'delete-worktree',
+        expect.objectContaining({ worktreeId: 'repo-1::/repos/release' })
+      )
+    } else {
+      expect(modal).not.toHaveBeenCalled()
+      await screen.findByText('#5')
+    }
+  }
+)

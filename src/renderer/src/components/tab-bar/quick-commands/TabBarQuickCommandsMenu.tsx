@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Play } from 'lucide-react'
+import { ChevronDown, LayoutGrid } from 'lucide-react'
 import { Command, CommandInput } from '@/components/ui/command'
 import {
   DropdownMenu,
@@ -9,11 +9,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { TabBarQuickCommandsList } from './TabBarQuickCommandsList'
-import {
-  getTerminalQuickCommandBody,
-  isTerminalAgentQuickCommand
-} from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { RecentQuickCommandButton } from './RecentQuickCommandButton'
 import { TabBarQuickCommandItem } from './TabBarQuickCommandItem'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -29,6 +25,7 @@ import type {
   TerminalQuickCommandHost
 } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
 type TabBarQuickCommandsMenuProps = {
+  compact?: boolean
   isFocused: boolean
   repoCommands: readonly HostedTerminalQuickCommand[]
   globalCommands: readonly HostedTerminalQuickCommand[]
@@ -44,6 +41,7 @@ type TabBarQuickCommandsMenuProps = {
 }
 
 export function TabBarQuickCommandsMenu({
+  compact,
   isFocused,
   repoCommands,
   globalCommands,
@@ -216,62 +214,20 @@ export function TabBarQuickCommandsMenu({
     'auto.components.tab.bar.TabBarQuickCommandsButton.b82e237a4b',
     'More quick commands'
   )
-  const splitButtonClass =
-    'my-auto flex h-7 shrink-0 items-stretch overflow-hidden rounded-md border border-border/60 text-muted-foreground'
+  const splitButtonClass = compact
+    ? 'contents'
+    : 'my-auto flex h-7 shrink-0 items-stretch overflow-hidden rounded-md border border-border/60 text-muted-foreground'
   const innerButtonBase =
     'flex items-center bg-transparent leading-none text-muted-foreground hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
   return (
     <div className={splitButtonClass}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            onClick={() => mostRecent && runAndClose(mostRecent)}
-            disabled={!mostRecent}
-            className={cn(innerButtonBase, 'gap-1.5 rounded-l-md rounded-r-none px-1.5')}
-            aria-label={
-              mostRecent
-                ? t(
-                    'auto.components.tab.bar.TabBarQuickCommandsButton.b775303755',
-                    'Run quick command: {{value0}}',
-                    { value0: mostRecent.command.label }
-                  )
-                : t(
-                    'auto.components.tab.bar.TabBarQuickCommandsButton.85482c57bc',
-                    'Run quick command'
-                  )
-            }
-          >
-            <Play className="size-3 shrink-0" fill="currentColor" strokeWidth={0} />
-            {/* Why: keyed to the strip's width, not focus, so narrow split groups stay icon-only without reflowing. */}
-            <span className="max-w-[160px] truncate text-[12px] font-medium @max-[480px]/tab-strip:hidden">
-              {mostRecent?.command.label ??
-                t('auto.components.tab.bar.TabBarQuickCommandsButton.7b1c9d6ae1', 'Run')}
-            </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6}>
-          {mostRecent
-            ? isTerminalAgentQuickCommand(mostRecent.command)
-              ? t(
-                  'auto.components.tab.bar.TabBarQuickCommandsButton.77ac113df0',
-                  'Start {{value0}}: {{value1}}',
-                  {
-                    value0: getAgentLabel(mostRecent.command.agent),
-                    value1: getTerminalQuickCommandBody(mostRecent.command)
-                  }
-                )
-              : t(
-                  'auto.components.tab.bar.TabBarQuickCommandsButton.37e1bb90ce',
-                  'Run: {{value0}}',
-                  { value0: getTerminalQuickCommandBody(mostRecent.command) }
-                )
-            : t(
-                'auto.components.tab.bar.TabBarQuickCommandsButton.85482c57bc',
-                'Run quick command'
-              )}
-        </TooltipContent>
-      </Tooltip>
+      {!compact && (
+        <RecentQuickCommandButton
+          mostRecent={mostRecent}
+          innerButtonBase={innerButtonBase}
+          runAndClose={runAndClose}
+        />
+      )}
       <DropdownMenu modal={false} open={menuOpen} onOpenChange={handleOpenChange}>
         <Tooltip open={moreCommandsTooltipOpen} onOpenChange={handleMoreCommandsTooltipOpenChange}>
           <TooltipTrigger asChild>
@@ -281,13 +237,19 @@ export function TabBarQuickCommandsMenu({
                 type="button"
                 className={cn(
                   innerButtonBase,
-                  'justify-center rounded-l-none rounded-r-md border-l border-border/60 px-1'
+                  compact
+                    ? 'size-7 justify-center rounded-md'
+                    : 'justify-center rounded-l-none rounded-r-md border-l border-border/60 px-1'
                 )}
                 aria-label={moreCommandsLabel}
                 onPointerEnter={allowMoreCommandsTooltip}
                 onBlur={allowMoreCommandsTooltip}
               >
-                <ChevronDown className="size-3" strokeWidth={2.5} />
+                {compact ? (
+                  <LayoutGrid className="size-4" />
+                ) : (
+                  <ChevronDown className="size-3" strokeWidth={2.5} />
+                )}
               </button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

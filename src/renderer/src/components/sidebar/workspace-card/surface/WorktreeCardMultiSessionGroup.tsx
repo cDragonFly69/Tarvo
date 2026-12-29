@@ -8,16 +8,21 @@ import type { WorktreeCardController } from '../controller/use-worktree-card-con
  * without inserting an intermediate collapsible branch folder row.
  */
 export function WorktreeCardMultiSessionGroup({
-  card
+  card,
+  groupMeta
 }: {
   card: WorktreeCardController
-  rootCount: number
   groupMeta?: CompactAgentSessionMeta
 }): React.JSX.Element {
   const { worktree } = card
   return (
     <div data-worktree-multi-session-group="" className="flex min-w-0 flex-col space-y-0.5">
-      <WorktreeCardAgents worktreeId={worktree.id} executionHostId={worktree.hostId} sessionList />
+      <WorktreeCardAgents
+        worktreeId={worktree.id}
+        executionHostId={worktree.hostId}
+        sessionMeta={groupMeta}
+        sessionList
+      />
     </div>
   )
 }

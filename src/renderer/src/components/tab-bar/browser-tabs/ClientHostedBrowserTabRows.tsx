@@ -16,12 +16,14 @@ export default function ClientHostedBrowserTabRows({
   worktreeId,
   groupId,
   groupActiveTabId,
+  onSelectRow,
   includeTopTabBorder
 }: {
   rows: readonly ClientHostedBrowserRow[]
   worktreeId: string
   groupId: string
   groupActiveTabId: string | null
+  onSelectRow?: () => void
   includeTopTabBorder: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -30,6 +32,7 @@ export default function ClientHostedBrowserTabRows({
 
   const activate = useCallback(
     (browserPageId: string) => {
+      onSelectRow?.()
       focusGroup(worktreeId, groupId)
       selectClientHostedBrowserRow({
         worktreeId,
@@ -38,7 +41,7 @@ export default function ClientHostedBrowserTabRows({
         groupActiveTabIdAtSelection: groupActiveTabId
       })
     },
-    [focusGroup, groupActiveTabId, groupId, worktreeId]
+    [onSelectRow, focusGroup, groupActiveTabId, groupId, worktreeId]
   )
 
   if (rows.length === 0) {

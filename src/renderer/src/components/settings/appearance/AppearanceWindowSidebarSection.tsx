@@ -1,3 +1,4 @@
+import { TopBarStyleSetting } from './TopBarStyleSetting'
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -141,6 +142,7 @@ export function AppearanceWindowSidebarSection({
           />
         </SearchableSetting>
       )}
+      <TopBarStyleSetting settings={settings} updateSettings={updateSettings} />
       <SearchableSetting
         title={leftSidebarAppearanceEntry.title}
         description={leftSidebarAppearanceEntry.description}

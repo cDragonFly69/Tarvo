@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronLeft, Ellipsis, PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-close'
@@ -143,6 +144,7 @@ export function SubsessionClosedPill({
 }
 
 export type BotSubsessionUnifiedHeaderViewProps = {
+  compact?: boolean
   bot: Bot
   origin: BotReturnOrigin | null
   state: WorkerAutoCloseState | null
@@ -159,6 +161,7 @@ export type BotSubsessionUnifiedHeaderViewProps = {
 
 /** One in-flow 40px header: back navigation, lifecycle pill, and the pane's own tools. */
 export function BotSubsessionUnifiedHeaderView({
+  compact,
   bot,
   origin,
   state,
@@ -185,7 +188,7 @@ export function BotSubsessionUnifiedHeaderView({
     <>
       <div
         data-bot-subsession-header=""
-        className="@container relative h-10 shrink-0 overflow-hidden border-b border-subsession-header-border bg-subsession-header-background text-xs text-foreground"
+        className={`@container relative shrink-0 overflow-hidden text-xs text-foreground ${compact ? 'h-8 bg-tab-bar' : 'h-10 border-b border-subsession-header-border bg-subsession-header-background'}`}
       >
         <div className="flex h-full items-center gap-2 px-3 @max-[520px]:gap-1.5 @max-[520px]:px-2">
           <button
@@ -308,6 +311,7 @@ export function BotSubsessionUnifiedHeader({
   pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'sessionId' | 'target' | 'isVisible'>
   actions: ReactNode
 }): React.JSX.Element {
+  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
   const origin = useBotSubsessionReturnOrigin(worktreeId)
   const { state, nowMs, keepOpen, environmentId } = useNativeChatWorkerAutoClose({ pane })
   const tree = useBotChatTree(bot)
@@ -333,6 +337,7 @@ export function BotSubsessionUnifiedHeader({
     : undefined
   return (
     <BotSubsessionUnifiedHeaderView
+      compact={compact}
       bot={bot}
       origin={origin}
       state={state}
