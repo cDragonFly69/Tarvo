@@ -1,0 +1,1541 @@
+/*
+ * Pure SVG + CSS monochrome Circle Loaders for Claude live activity states.
+ * Adapted from Circle Loaders by Domi Kissi (https://circleloaders.dominikakissi.com/).
+ * All classes and keyframes are cl-prefixed to avoid collisions, and all internal
+ * SVG defs IDs are scoped per React mount via useId().
+ */
+
+[data-claude-circle-loader] {
+  --cl-paper: var(--chat-canvas, #fbfaf8);
+  --cl-lit: 0;
+  --cl-shade: 0.16;
+  --cl-blend: multiply;
+  --cl-rate: 1;
+  display: block;
+  flex-shrink: 0;
+}
+
+.dark [data-claude-circle-loader] {
+  --cl-paper: var(--chat-canvas, #0a0a0c);
+  --cl-lit: 0.26;
+  --cl-shade: 0.62;
+  --cl-blend: screen;
+}
+
+[data-claude-circle-loader][data-paused='true'],
+[data-claude-circle-loader][data-paused='true'] *,
+[data-claude-circle-loader][data-animation-offscreen],
+[data-claude-circle-loader][data-animation-offscreen] *,
+[data-row-offscreen] [data-claude-circle-loader],
+[data-row-offscreen] [data-claude-circle-loader] * {
+  animation-play-state: paused !important;
+}
+
+.cl-lat {
+  --dur: 2.4s;
+  --n: 7;
+}
+.cl-lat-ground {
+  fill: var(--cl-paper, #0a0a0c);
+}
+.cl-lat-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.08;
+}
+
+/* the sphere is lit from the top left and falls away bottom right; how
+   hard depends on the paper it is drawn on */
+.cl-lat-lit {
+  stop-opacity: var(--cl-lit, 0.26);
+}
+.cl-lat-shade {
+  stop-opacity: var(--cl-shade, 0.62);
+}
+
+.cl-lat-shell {
+  animation: cl-lat-breathe calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+}
+
+.cl-lat-band {
+  fill: currentColor;
+  opacity: 0.14;
+  animation: cl-lat-wave calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+  /* one period spread across the stack = a wave climbing it */
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+@keyframes cl-lat-wave {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  38% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes cl-lat-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-lat-shell {
+    animation: none;
+    opacity: 1;
+  }
+  .cl-lat-band {
+    animation: none;
+    opacity: calc(0.22 + var(--i) * 0.11);
+  }
+}
+
+.cl-scan-rule {
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.34;
+}
+
+/* every packet snaps to the rule grid, so it reads as one line of the
+   buffer being rewritten in place */
+.cl-scan-packet {
+  fill: currentColor;
+  opacity: 0;
+  animation: cl-scan-run calc(var(--dur) * var(--cl-rate, 1)) cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  animation-delay: calc(var(--delay) * var(--cl-rate, 1));
+}
+
+.cl-scan-glow {
+  animation: cl-scan-sweep calc(4.2s * var(--cl-rate, 1)) linear infinite;
+}
+
+@keyframes cl-scan-run {
+  0% {
+    transform: translateX(calc(var(--dir) * -35px));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(var(--dir) * 67px));
+    opacity: 0;
+  }
+}
+
+@keyframes cl-scan-sweep {
+  from {
+    transform: translateY(-22px);
+  }
+  to {
+    transform: translateY(22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-scan-packet {
+    animation: none;
+    opacity: 0.92;
+    transform: translateX(calc(var(--dir) * 14px));
+  }
+  .cl-scan-glow {
+    display: none;
+  }
+}
+
+.cl-wav {
+  --dur: 1.8s;
+}
+
+/* the bars shimmer on the beads' phase, so the wave carries through the
+   whole disc rather than only in the dots */
+.cl-wav-bar {
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.24;
+  animation: cl-wav-shimmer calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / -9);
+}
+
+.cl-wav-bead {
+  fill: currentColor;
+  animation: cl-wav-bob calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / -7);
+}
+
+@keyframes cl-wav-bob {
+  0%,
+  100% {
+    transform: translateY(-16px);
+  }
+  50% {
+    transform: translateY(16px);
+  }
+}
+@keyframes cl-wav-shimmer {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-wav-bar {
+    animation: none;
+    opacity: 0.3;
+  }
+  .cl-wav-bead {
+    animation: none;
+    transform: translateY(calc((var(--i) - 2) * 7px));
+  }
+}
+
+.cl-ap-halo {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.1;
+}
+
+.cl-ap-r1,
+.cl-ap-r2,
+.cl-ap-r3 {
+  stroke: currentColor;
+  stroke-linecap: round;
+  fill: none;
+  transform-box: view-box;
+  transform-origin: center;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.cl-ap-r1 {
+  stroke-width: 2;
+  stroke-dasharray: 34 14 9 43;
+  opacity: 0.95;
+  animation-name: cl-ap-cw;
+  animation-duration: calc(2.8s * var(--cl-rate, 1));
+}
+.cl-ap-r2 {
+  stroke-width: 2.4;
+  stroke-dasharray: 24 10 24 42;
+  opacity: 0.72;
+  animation-name: cl-ap-ccw;
+  animation-duration: calc(3.9s * var(--cl-rate, 1));
+}
+.cl-ap-r3 {
+  stroke-width: 2.8;
+  stroke-dasharray: 16 12 16 56;
+  opacity: 0.52;
+  animation-name: cl-ap-cw;
+  animation-duration: calc(2.1s * var(--cl-rate, 1));
+}
+
+.cl-ap-core {
+  fill: currentColor;
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-ap-core calc(2.1s * var(--cl-rate, 1)) ease-in-out infinite;
+}
+
+@keyframes cl-ap-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cl-ap-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes cl-ap-core {
+  0%,
+  100% {
+    transform: scale(0.55);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-ap-r1,
+  .cl-ap-r2,
+  .cl-ap-r3,
+  .cl-ap-core {
+    animation: none;
+  }
+  .cl-ap-r2 {
+    transform: rotate(42deg);
+  }
+  .cl-ap-r3 {
+    transform: rotate(-28deg);
+  }
+  .cl-ap-core {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cl-mer {
+  --dur: 3.6s;
+  --n: 6;
+}
+.cl-mer-limb {
+  stroke: currentColor;
+  stroke-width: 1.1;
+  opacity: 0.55;
+}
+.cl-mer-lat {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.22;
+}
+
+.cl-mer-line {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.5;
+  animation: cl-mer-turn calc(var(--dur) * var(--cl-rate, 1)) infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+.cl-mer-glint {
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 14 86;
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: 0.9;
+  animation: cl-mer-glint calc(var(--dur) * var(--cl-rate, 1) * 1.5) linear infinite;
+}
+
+/* rx follows |cos| - slow at the extremes, quickest through zero */
+@keyframes cl-mer-turn {
+  0% {
+    rx: 29px;
+    animation-timing-function: ease-in;
+  }
+  50% {
+    rx: 0px;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    rx: 29px;
+  }
+}
+
+@keyframes cl-mer-glint {
+  0% {
+    transform: rotate(-30deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: rotate(210deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-mer-line {
+    animation: none;
+    rx: var(--rx);
+  }
+  .cl-mer-glint {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.cl-ht {
+  --dur: 2.8s;
+}
+
+.cl-ht-base {
+  opacity: 0.26;
+}
+.cl-ht-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.14;
+}
+
+/* the ring is a mask, so it lights the dots it crosses instead of being
+   drawn on top of them */
+.cl-ht-wave {
+  animation: cl-ht-ripple calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-ht-late {
+  animation-delay: calc(-1.4s * var(--cl-rate, 1));
+}
+
+@keyframes cl-ht-ripple {
+  0% {
+    r: 0px;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    r: 38px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-ht-wave {
+    animation: none;
+    r: 17px;
+    opacity: 1;
+  }
+  .cl-ht-late {
+    display: none;
+  }
+}
+
+.cl-cor {
+  --dur: 2.2s;
+  --n: 24;
+}
+
+.cl-cor-spoke {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: rotate(var(--a));
+}
+
+/* one period spread around the ring = a single swell travelling the rim */
+.cl-cor-tip {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.26);
+  opacity: 0.24;
+  animation: cl-cor-swell calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+.cl-cor-hub {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.22;
+}
+
+@keyframes cl-cor-swell {
+  0%,
+  100% {
+    transform: scaleY(0.26);
+    opacity: 0.24;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-cor-tip {
+    animation: none;
+    transform: scaleY(var(--rest));
+    opacity: calc(0.22 + var(--rest) * 0.7);
+  }
+}
+
+.cl-moi {
+  --dur: 11s;
+  isolation: isolate;
+}
+
+.cl-moi-grate line {
+  stroke: currentColor;
+  stroke-width: 0.55;
+}
+.cl-moi-grate {
+  opacity: 0.78;
+}
+
+/* nothing animates but the rotation - every band you see is interference
+   between the two rulings */
+.cl-moi-turning {
+  mix-blend-mode: var(--cl-blend, screen);
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-moi-turn calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-moi-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.14;
+}
+
+@keyframes cl-moi-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-moi-turning {
+    animation: none;
+    transform: rotate(7deg);
+  }
+}
+
+.cl-lis {
+  --dur: 3.2s;
+}
+
+.cl-lis-rig {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-lis-drift calc(var(--dur) * var(--cl-rate, 1) * 5) linear infinite;
+}
+
+.cl-lis-track,
+.cl-lis-tail,
+.cl-lis-mid,
+.cl-lis-head {
+  stroke: currentColor;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.cl-lis-track {
+  stroke-width: 1;
+  opacity: 0.16;
+}
+
+.cl-lis-tail,
+.cl-lis-mid,
+.cl-lis-head {
+  animation-duration: calc(var(--dur) * var(--cl-rate, 1));
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* the three dashes sit end to end: head at p, mid at p-9, tail at p-29 */
+.cl-lis-head {
+  stroke-width: 2.2;
+  stroke-dasharray: 3 97;
+  stroke-dashoffset: 0;
+  animation-name: cl-lis-head;
+}
+.cl-lis-mid {
+  stroke-width: 1.8;
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 9;
+  opacity: 0.5;
+  animation-name: cl-lis-mid;
+}
+.cl-lis-tail {
+  stroke-width: 1.3;
+  stroke-dasharray: 20 80;
+  stroke-dashoffset: 29;
+  opacity: 0.22;
+  animation-name: cl-lis-tail;
+}
+
+@keyframes cl-lis-head {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes cl-lis-mid {
+  from {
+    stroke-dashoffset: 9;
+  }
+  to {
+    stroke-dashoffset: -91;
+  }
+}
+@keyframes cl-lis-tail {
+  from {
+    stroke-dashoffset: 29;
+  }
+  to {
+    stroke-dashoffset: -71;
+  }
+}
+@keyframes cl-lis-drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-lis-rig,
+  .cl-lis-head,
+  .cl-lis-mid,
+  .cl-lis-tail {
+    animation: none;
+  }
+}
+
+/* an ellipse is a circle under scaleY, so the plane is squashed and the
+   arm just rotates */
+.cl-orb-plane {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: rotate(var(--tilt)) scale(1, var(--k));
+}
+
+.cl-orb-track {
+  stroke: currentColor;
+  stroke-width: 0.9;
+  fill: none;
+  opacity: 0.2;
+}
+
+.cl-orb-arm {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-orb-arm calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+/* the bead counter-rotates and un-squashes about its own centre, which
+   cancels the distortion of the shape but keeps the position */
+.cl-orb-bead {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cl-orb-bead calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-orb-core {
+  fill: currentColor;
+  opacity: 0.3;
+}
+
+@keyframes cl-orb-arm {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(calc(var(--dir) * 360deg));
+  }
+}
+@keyframes cl-orb-bead {
+  from {
+    transform: rotate(0deg) scale(1, var(--inv));
+  }
+  to {
+    transform: rotate(calc(var(--dir) * -360deg)) scale(1, var(--inv));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-orb-arm {
+    animation: none;
+    transform: rotate(var(--rest));
+  }
+  .cl-orb-bead {
+    animation: none;
+    transform: rotate(calc(var(--rest) * -1)) scale(1, var(--inv));
+  }
+}
+
+.cl-iris {
+  --dur: 3s;
+}
+
+.cl-iris-assembly {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-iris-turn calc(var(--dur) * var(--cl-rate, 1) * 4) linear infinite;
+}
+
+.cl-iris-blade {
+  stroke: currentColor;
+  stroke-width: 1;
+  fill: currentColor;
+  fill-opacity: 0.05;
+  opacity: 0.62;
+  transform-box: view-box;
+  transform-origin: center;
+  transform: rotate(var(--a));
+  animation: cl-iris-stop calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+}
+
+.cl-iris-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.16;
+}
+
+/* sliding one circle along its own axis is the whole mechanism:
+   cy 6 closes the aperture, cy 24 opens it wide */
+@keyframes cl-iris-stop {
+  0%,
+  100% {
+    cy: 6px;
+  }
+  50% {
+    cy: 24px;
+  }
+}
+
+@keyframes cl-iris-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-iris-assembly {
+    animation: none;
+  }
+  .cl-iris-blade {
+    animation: none;
+    cy: 16px;
+  }
+}
+
+.cl-cas-slit {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.17;
+}
+
+/* the weight sits at the leading edge, so a drop reads as a head pulling
+   a trail rather than a block sliding past */
+.cl-cas-drop {
+  animation: cl-cas-fall calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+  animation-delay: calc(var(--delay) * var(--cl-rate, 1));
+}
+
+@keyframes cl-cas-fall {
+  0% {
+    transform: translateY(-35px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(64px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-cas-drop {
+    animation: none;
+    opacity: 1;
+    transform: translateY(calc(var(--rest) * 64px - 16px));
+  }
+}
+
+.cl-rad {
+  --dur: 2.8s;
+}
+
+.cl-rad-ring {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.16;
+}
+.cl-rad-cross {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.13;
+}
+
+/* SVG has no conic gradient, so the tail is graded wedges */
+.cl-rad-sweep {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-rad-sweep calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+/* each blip is delayed by its own bearing over 360, so it flares exactly
+   as the leading edge crosses it */
+.cl-rad-blip {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: cl-rad-blip calc(var(--dur) * var(--cl-rate, 1)) ease-out infinite;
+  animation-delay: calc(var(--bearing) / 360 * var(--dur) * var(--cl-rate, 1));
+}
+
+@keyframes cl-rad-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cl-rad-blip {
+  0% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  45% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-rad-sweep {
+    animation: none;
+    transform: rotate(214deg);
+  }
+  .cl-rad-blip {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+.cl-gyr-gimbal {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: rotate(var(--tilt));
+}
+
+/* a ring seen edge-on projects to width R|cos t|, so animating rx from R
+   to nothing and back is the spin itself */
+.cl-gyr-ring {
+  stroke: currentColor;
+  stroke-width: 1.1;
+  fill: none;
+  opacity: 0.72;
+  animation: cl-gyr-spin calc(var(--dur) * var(--cl-rate, 1)) infinite;
+}
+
+.cl-gyr-pip {
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+@keyframes cl-gyr-spin {
+  0% {
+    rx: 29px;
+    animation-timing-function: ease-in;
+  }
+  50% {
+    rx: 0px;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    rx: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-gyr-ring {
+    animation: none;
+    rx: calc(var(--rest) * 1px);
+  }
+}
+
+.cl-tide {
+  --dur: 2.6s;
+}
+
+/* the level breathes; the waves run across it */
+.cl-tide-swell {
+  animation: cl-tide-level calc(var(--dur) * var(--cl-rate, 1) * 2.6) ease-in-out infinite;
+}
+
+.cl-tide-back {
+  animation: cl-tide-run calc(var(--dur) * var(--cl-rate, 1) * 1.7) linear infinite;
+}
+.cl-tide-front {
+  animation: cl-tide-run calc(var(--dur) * var(--cl-rate, 1)) linear infinite reverse;
+}
+
+.cl-tide-body {
+  fill: currentColor;
+}
+.cl-tide-back .cl-tide-body {
+  opacity: 0.07;
+}
+.cl-tide-front .cl-tide-body {
+  opacity: 0.13;
+}
+
+.cl-tide-skin {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.cl-tide-back .cl-tide-skin {
+  opacity: 0.35;
+}
+.cl-tide-front .cl-tide-skin {
+  opacity: 1;
+}
+
+.cl-tide-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.14;
+}
+
+/* two identical periods span 128, so sliding 64 is a seamless loop */
+@keyframes cl-tide-run {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-64px);
+  }
+}
+@keyframes cl-tide-level {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-tide-swell {
+    animation: none;
+  }
+  .cl-tide-front {
+    animation: none;
+    transform: translateX(-12px);
+  }
+  .cl-tide-back {
+    animation: none;
+    transform: translateX(-22px);
+  }
+}
+
+.cl-goo-bound {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.14;
+}
+
+.cl-goo-arm {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-goo-swing calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-goo-core {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-goo-breathe calc(3.2s * var(--cl-rate, 1)) ease-in-out infinite;
+}
+
+@keyframes cl-goo-swing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(calc(var(--dir) * 360deg));
+  }
+}
+@keyframes cl-goo-breathe {
+  0%,
+  100% {
+    transform: scale(0.82);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-goo-arm {
+    animation: none;
+    transform: rotate(var(--rest));
+  }
+  .cl-goo-core {
+    animation: none;
+    transform: scale(1);
+  }
+}
+
+.cl-rot {
+  --dur: 7s;
+}
+
+.cl-rot-track {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.12;
+}
+
+.cl-rot-band {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-rot-turn calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-rot-legend {
+  fill: currentColor;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 6px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* a short arc the other way, so the two rates read separately */
+.cl-rot-marker {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 12 88;
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: 0.85;
+  animation: cl-rot-counter calc(var(--dur) * var(--cl-rate, 1) / 2.5) linear infinite;
+}
+
+.cl-rot-pip {
+  fill: currentColor;
+  animation: cl-rot-pip calc(2s * var(--cl-rate, 1)) ease-in-out infinite;
+}
+
+@keyframes cl-rot-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cl-rot-counter {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes cl-rot-pip {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-rot-band {
+    animation: none;
+  }
+  .cl-rot-marker {
+    animation: none;
+    transform: rotate(-42deg);
+  }
+  .cl-rot-pip {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+.cl-tun {
+  --dur: 3s;
+  --n: 6;
+}
+
+.cl-tun-hoop {
+  stroke: currentColor;
+  animation: cl-tun-out calc(var(--dur) * var(--cl-rate, 1)) cubic-bezier(0.55, 0, 0.85, 0.4)
+    infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+.cl-tun-eye {
+  fill: currentColor;
+  opacity: 0.5;
+}
+
+/* radius and weight grow together - a near hoop is larger and heavier */
+@keyframes cl-tun-out {
+  0% {
+    r: 1.5px;
+    stroke-width: 0.5;
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.5;
+  }
+  100% {
+    r: 31px;
+    stroke-width: 2.4;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-tun-hoop {
+    animation: none;
+    r: var(--rest);
+    stroke-width: 1;
+    opacity: calc(0.9 - var(--i) * 0.11);
+  }
+}
+
+.cl-cdd {
+  --dur: 2.6s;
+  --n: 44;
+}
+
+.cl-cdd-hoop {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.18;
+}
+
+.cl-cdd-web {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-cdd-turn calc(var(--dur) * var(--cl-rate, 1) * 6) linear infinite;
+}
+
+/* chord i joins point i to point 2i; the cardioid is the envelope those
+   straight lines leave behind - nothing ever draws the curve */
+.cl-cdd-chord {
+  stroke: currentColor;
+  stroke-width: 0.65;
+  opacity: 0.2;
+  animation: cl-cdd-light calc(var(--dur) * var(--cl-rate, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+@keyframes cl-cdd-light {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@keyframes cl-cdd-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-cdd-chord {
+    animation: none;
+    opacity: 0.42;
+  }
+  .cl-cdd-web {
+    animation: none;
+  }
+}
+
+.cl-con {
+  --dur: 2.4s;
+  --step: 0.2s;
+}
+
+.cl-con-bound {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.1;
+}
+
+/* delays come from hop count, so the pulse spreads through the graph
+   rather than sweeping across the picture */
+.cl-con-link {
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.16;
+  animation: cl-con-carry calc(var(--dur) * var(--cl-rate, 1)) ease-out infinite;
+  animation-delay: calc(var(--h) * var(--step) * var(--cl-rate, 1));
+}
+
+.cl-con-node {
+  fill: currentColor;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cl-con-fire calc(var(--dur) * var(--cl-rate, 1)) ease-out infinite;
+  animation-delay: calc(var(--h) * var(--step) * var(--cl-rate, 1));
+}
+
+.cl-con-seed {
+  opacity: 0.7;
+}
+
+@keyframes cl-con-carry {
+  0% {
+    opacity: 0.9;
+  }
+  30% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0.16;
+  }
+}
+@keyframes cl-con-fire {
+  0% {
+    opacity: 1;
+    transform: scale(1.45);
+  }
+  35% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-con-link {
+    animation: none;
+    opacity: 0.28;
+  }
+  .cl-con-node {
+    animation: none;
+    opacity: calc(0.85 - var(--h) * 0.12);
+  }
+}
+
+.cl-vol {
+  --dur: 3.4s;
+}
+
+.cl-vol-ghost,
+.cl-vol-line {
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+}
+.cl-vol-ghost {
+  stroke-width: 0.8;
+  opacity: 0.14;
+}
+
+.cl-vol-rig {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: cl-vol-turn calc(var(--dur) * var(--cl-rate, 1) * 2.4) linear infinite;
+}
+
+/* one dash as long as the path: run its offset past zero and the tail
+   eats exactly what the head drew */
+.cl-vol-line {
+  stroke-width: 1.9;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: cl-vol-draw calc(var(--dur) * var(--cl-rate, 1)) infinite;
+}
+
+@keyframes cl-vol-draw {
+  0% {
+    stroke-dashoffset: 100;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+  50% {
+    stroke-dashoffset: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes cl-vol-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-vol-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .cl-vol-rig {
+    animation: none;
+  }
+}
+
+.cl-esc {
+  --dur: 2s;
+  --swing: 38deg;
+}
+
+.cl-esc-arc {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  fill: none;
+  opacity: 0.14;
+}
+
+/* two ghosts run the same swing a beat behind the live arm, which is what
+   gives the turn at each extreme its weight */
+.cl-esc-arm {
+  transform-box: view-box;
+  transform-origin: 50% 12.5%;
+  animation: cl-esc-swing calc(var(--dur) * var(--cl-rate, 1)) cubic-bezier(0.42, 0, 0.58, 1)
+    infinite;
+}
+
+.cl-esc-ghost {
+  opacity: var(--fade);
+  animation-delay: calc(var(--lag) * var(--dur) * var(--cl-rate, 1) * -1);
+}
+
+.cl-esc-rod {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.cl-esc-bob {
+  fill: currentColor;
+}
+.cl-esc-pivot {
+  fill: currentColor;
+  opacity: 0.55;
+}
+
+@keyframes cl-esc-swing {
+  0%,
+  100% {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+  50% {
+    transform: rotate(var(--swing));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-esc-live {
+    animation: none;
+    transform: rotate(calc(var(--swing) * 0.55));
+  }
+  .cl-esc-ghost {
+    animation: none;
+    transform: rotate(calc(var(--swing) * 0.34));
+  }
+}
+
+.cl-ven {
+  --dur: 2.6s;
+  --n: 9;
+}
+
+/* a slat turning on its long axis projects to height H|cos t|, so it
+   genuinely goes edge-on and vanishes rather than fading out */
+.cl-ven-slat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cl-ven-turn calc(var(--dur) * var(--cl-rate, 1)) infinite;
+  animation-delay: calc(var(--i) * var(--dur) * var(--cl-rate, 1) / var(--n) * -1);
+}
+
+@keyframes cl-ven-turn {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: scaleY(0.02);
+    opacity: 0.5;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-ven-slat {
+    animation: none;
+    transform: scaleY(calc(0.15 + 0.85 * (1 - var(--i) / var(--n))));
+  }
+}
+
+.cl-hel {
+  --dur: 3.4s;
+}
+
+/* the path holds two identical periods, so sliding exactly one period
+   loops with no seam */
+.cl-hel-run {
+  animation: cl-hel-run calc(var(--dur) * var(--cl-rate, 1)) linear infinite;
+}
+
+.cl-hel-strand {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.cl-hel-front {
+  opacity: 1;
+}
+.cl-hel-back {
+  opacity: 0.42;
+  stroke-width: 1.1;
+}
+
+/* each rung is drawn at the strands' true separation, so the ladder
+   narrows to nothing at every crossing and opens again */
+.cl-hel-rung {
+  stroke: currentColor;
+  stroke-width: 0.9;
+  opacity: 0.26;
+}
+
+.cl-hel-rim {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.14;
+}
+
+@keyframes cl-hel-run {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-64px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-hel-run {
+    animation: none;
+    transform: translateX(-16px);
+  }
+}
+
+/* 20px inline legibility: gently boost sub-pixel hairlines and faint rims so all 24 loaders stay crisp at compact size. */
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-moi-grate line {
+  stroke-width: 1.05;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-cdd-chord {
+  stroke-width: 1.15;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-scan-rule {
+  stroke-width: 1.25;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-con-link {
+  stroke-width: 1.3;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-wav-bar {
+  stroke-width: 1.35;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-vol-ghost {
+  stroke-width: 1.3;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-orb-track,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-hel-rung {
+  stroke-width: 1.45;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-hel-strand {
+  stroke-width: 2.1;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-hel-back {
+  stroke-width: 1.65;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-mer-limb,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-mer-lat,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-mer-line,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-gyr-ring,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-iris-blade,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-rot-track,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-esc-rod,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-esc-arc,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-rad-ring,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-rad-cross,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-cas-slit,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-lis-track {
+  stroke-width: 1.5;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-rot-marker {
+  stroke-width: 3;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-rot-legend {
+  font-size: 7.4px;
+  font-weight: 600;
+}
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-ht-rim,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-moi-rim,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-iris-rim,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-hel-rim,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-tide-rim,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-goo-bound,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-con-bound,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-cdd-hoop,
+[data-claude-circle-loader][data-claude-loader-size='compact'] .cl-lat-rim {
+  stroke-width: 1.6;
+}
