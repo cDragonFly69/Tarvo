@@ -24,6 +24,13 @@ export const settingsApi = {
       ipcRenderer.invoke('settings:managed-network:claude-proxy-guard'),
     recheckClaudeProxyGuard: () =>
       ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-recheck'),
+    trustClaudeProxyEgress: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-trust-egress'),
+    switchClaudeProxyToSystem: (suggestedUrl?: string) =>
+      ipcRenderer.invoke(
+        'settings:managed-network:claude-proxy-guard-switch-system-proxy',
+        suggestedUrl
+      ),
     clearClaudeProxyBlockedLog: () =>
       ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-clear-log'),
     onClaudeProxyGuardChange: (callback: (state: ClaudeProxyGuardState) => void): (() => void) => {

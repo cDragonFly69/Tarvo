@@ -5,10 +5,13 @@ import type {
 } from '../../../shared/network/managed-network'
 import type { CaptureChannel } from './capture-channels'
 import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
+import { ClaudeEgressGuard, defaultProbeClaudeEgress } from './claude-egress-guard'
+import { createDefaultSuggestedSystemProxyDetector } from './claude-proxy-guard-helpers'
 import {
   ClaudeProxyStallGuard,
   isClaudeProxyProtectionEnabled,
   isProtectedClaudeHost,
+  probeProxyProtocolResponsive,
   type ClaudeProxyStallGuardOptions
 } from './claude-proxy-stall-guard'
 import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
@@ -18,16 +21,22 @@ import type { ManagedConnectionTrafficRecorder } from './network-connection-traf
 import type { ManagedConnection } from './network-forwarding'
 import type { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import { NetworkLifecycleGate } from './network-lifecycle-guard'
+import type { ListenerOptions, ManagedListenerKey } from './network-listeners'
 import type { NetworkMonitor, TrackedNetworkEntry } from './network-monitor'
 import {
+  createServiceForwarding,
   finishServiceConnection,
   type NetworkServiceConnectionsDeps
 } from './network-service-connections'
+import type { Server } from 'node:http'
 
 export type NetworkServiceStallGuardOverrides = Partial<
   Pick<
     ClaudeProxyStallGuardOptions,
     | 'probeProxy'
+    | 'egressGuard'
+    | 'probeEgress'
+    | 'detectSuggestedSystemProxy'
     | 'connectHandshakeTimeoutMs'
     | 'firstByteStallTimeoutMs'
     | 'activeProbeIntervalMs'
@@ -42,10 +51,36 @@ export function createNetworkServiceClaudeStallGuard(input: {
   overrides?: NetworkServiceStallGuardOverrides
   getSettings: () => ManagedNetworkSettings
   getRouting: () => ManagedNetworkRouting
+  getEndpoints?: () => Iterable<string>
   onTrip: (state: ClaudeProxyGuardState) => void
 }): ClaudeProxyStallGuard {
+  const probeProxy = input.overrides?.probeProxy ?? probeProxyProtocolResponsive
+  const egressGuard =
+    input.overrides?.egressGuard ??
+    new ClaudeEgressGuard({
+      probeEgress:
+        input.overrides?.probeEgress ??
+        (process.env.VITEST ? async () => null : defaultProbeClaudeEgress),
+      now: input.overrides?.now
+    })
+  const detectSuggestedSystemProxy =
+    input.overrides?.detectSuggestedSystemProxy ??
+    createDefaultSuggestedSystemProxyDetector({
+      getEndpoints: input.getEndpoints,
+      probeProxy
+    })
+
   return new ClaudeProxyStallGuard({
     ...input.overrides,
+    egressGuard,
+    getEgressPolicy: () => {
+      const settings = input.getSettings()
+      return {
+        claudeIpLockPolicy: settings.claudeIpLockPolicy ?? 'strict-ip',
+        claudeDnsConsistencyGuard: settings.claudeDnsConsistencyGuard !== false
+      }
+    },
+    detectSuggestedSystemProxy,
     isProtectionEnabled: () => isClaudeProxyProtectionEnabled(input.getSettings()),
     resolveProxyEndpoint: async () => {
       const settings = input.getSettings()
@@ -132,12 +167,9 @@ export function buildNetworkServiceConnectionsDeps(input: {
       input.connectionTraffic.rememberChannel(client, channel),
     reportTrafficEnd: (connection: ManagedConnection) =>
       input.connectionTraffic.report(connection, true),
-    blockedHosts: () => {
-      const settings = input.getSettings()
-      return settings.claudeTelemetryBlock
-        ? [...settings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
-        : settings.blockedHosts
-    },
+    blockedHosts: () => input.getSettings().blockedHosts,
+    claudeTelemetryBlockedHosts: () =>
+      input.getSettings().claudeTelemetryBlock ? CLAUDE_TELEMETRY_BLOCKED_HOSTS : [],
     isClosed: input.isClosed,
     waitUntilResumed: (signal: AbortSignal) => input.lifecycleGate.waitUntilResumed(signal),
     isProtectedClaude: (host: string) => isProtectedClaudeHost(input.getSettings(), 'claude', host),
@@ -156,6 +188,7 @@ export function createNetworkServiceCore(input: {
   directory: CaptureEndpointDirectory
   monitor: NetworkMonitor
   active: Map<string, ManagedConnection>
+  listeners: Map<ManagedListenerKey, Server>
   connectionTraffic: ManagedConnectionTrafficRecorder
   httpKeepAlivePool: ManagedHttpKeepAlivePool
   getSettings: () => ManagedNetworkSettings
@@ -174,6 +207,7 @@ export function createNetworkServiceCore(input: {
     overrides: input.options.claudeProxyStallGuard,
     getSettings: input.getSettings,
     getRouting: () => routing,
+    getEndpoints: () => input.directory.endpoints.values(),
     onTrip: (trippedState) => {
       input.httpKeepAlivePool.clear()
       lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED', {
@@ -222,5 +256,29 @@ export function createNetworkServiceCore(input: {
     claudeStallGuard,
     routing
   })
-  return { lifecycleGate, claudeStallGuard, capture, routing, connectionsDeps }
+  const forwarding = createServiceForwarding({
+    deps: () => connectionsDeps,
+    onTraffic: (connection) => input.connectionTraffic.report(connection, false),
+    blockClaudeTelemetry: () => input.getSettings().claudeTelemetryBlock,
+    ...createClaudeStallForwardingHooks({
+      getSettings: input.getSettings,
+      getGuard: () => claudeStallGuard
+    }),
+    httpKeepAlivePool: input.httpKeepAlivePool
+  })
+  const listenerOptions: ListenerOptions = {
+    forwarding,
+    trackSocket: input.trackSocket,
+    isClosed: input.isClosed,
+    listeners: input.listeners,
+    endpoints: input.directory.endpoints
+  }
+  return {
+    lifecycleGate,
+    claudeStallGuard,
+    capture,
+    routing,
+    connectionsDeps,
+    listenerOptions
+  }
 }

@@ -1,4 +1,4 @@
-import { AlertTriangle, ListFilter, RefreshCw, X } from 'lucide-react'
+import { AlertTriangle, ArrowRightLeft, CheckCircle2, ListFilter, RefreshCw, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ClaudeProxyGuardState } from '../../../../../../shared/network/managed-network'
 import type { ClaudeGuardAlert } from '../../../../../../shared/security/claude-guard-types'
@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { ClaudeProxyBlockedDetailsDialog } from '../../../notifications/ClaudeProxyBlockedDetailsDialog'
 import {
+  canTrustEgressState,
   getPlainBlockBannerText,
   resolveBlockedDisplayCount
 } from '../../../notifications/claude-proxy-guard-copy'
@@ -15,16 +16,24 @@ export function NetworkClaudeGuardBanner({
   proxyGuard = null,
   recheckingProxyGuard = false,
   clearingBlockedLog = false,
+  trustingEgress = false,
+  switchingSystemProxy = false,
   onRecheckProxyGuard,
   onClearBlockedLog,
+  onTrustEgress,
+  onSwitchToSystemProxy,
   onDismiss
 }: {
   alerts: readonly ClaudeGuardAlert[]
   proxyGuard?: ClaudeProxyGuardState | null
   recheckingProxyGuard?: boolean
   clearingBlockedLog?: boolean
+  trustingEgress?: boolean
+  switchingSystemProxy?: boolean
   onRecheckProxyGuard?: () => void
   onClearBlockedLog?: () => void
+  onTrustEgress?: () => void
+  onSwitchToSystemProxy?: () => void
   onDismiss: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -48,6 +57,10 @@ export function NetworkClaudeGuardBanner({
   }
 
   const hasProxyStalledAlert = alerts.some((alert) => alert.kind === 'proxy-stalled')
+  const showTrustEgress = Boolean(onTrustEgress && canTrustEgressState(proxyGuard))
+  const showSwitchSystemProxy = Boolean(
+    proxyGuard?.blocked && onSwitchToSystemProxy && proxyGuard?.suggestedSystemProxyUrl
+  )
   const blockedCount = resolveBlockedDisplayCount(proxyGuard)
   const detailsButtonLabel =
     blockedCount > 0
@@ -78,7 +91,7 @@ export function NetworkClaudeGuardBanner({
               {alerts.map((alert) => {
                 const text =
                   alert.kind === 'proxy-stalled'
-                    ? getPlainBlockBannerText(t, proxyGuard?.reason)
+                    ? getPlainBlockBannerText(t, proxyGuard?.reason, proxyGuard)
                     : alert.kind === 'direct-bypass'
                       ? t(
                           'components.rightSidebar.network.claudeGuardDirectBypass',
@@ -98,6 +111,40 @@ export function NetworkClaudeGuardBanner({
             </div>
             {hasProxyStalledAlert && (
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {showSwitchSystemProxy && (
+                  <button
+                    type="button"
+                    disabled={switchingSystemProxy}
+                    onClick={onSwitchToSystemProxy}
+                    data-claude-guard-switch-system-proxy=""
+                    className="inline-flex h-6 items-center gap-1 rounded-md border border-emerald-600/40 bg-emerald-500/20 px-2 text-[11px] font-medium text-emerald-950 transition-colors hover:bg-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:border-emerald-300/35 dark:bg-emerald-400/20 dark:text-emerald-100 dark:hover:bg-emerald-400/30"
+                  >
+                    <ArrowRightLeft size={12} aria-hidden className="shrink-0" />
+                    <span>
+                      {t(
+                        'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
+                        '一键切换到系统代理'
+                      )}
+                    </span>
+                  </button>
+                )}
+                {showTrustEgress && (
+                  <button
+                    type="button"
+                    disabled={trustingEgress}
+                    onClick={onTrustEgress}
+                    data-claude-guard-trust-egress=""
+                    className="inline-flex h-6 items-center gap-1 rounded-md border border-amber-700/45 bg-amber-500/25 px-2 text-[11px] font-medium text-amber-950 transition-colors hover:bg-amber-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:border-amber-300/45 dark:bg-amber-400/25 dark:text-amber-50 dark:hover:bg-amber-400/35"
+                  >
+                    <CheckCircle2 size={12} aria-hidden className="shrink-0" />
+                    <span>
+                      {t(
+                        'components.rightSidebar.network.claudeBlockTrustNewEgress',
+                        '确认并信任新出口'
+                      )}
+                    </span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setDetailsOpen(true)}
@@ -146,8 +193,12 @@ export function NetworkClaudeGuardBanner({
         guardState={proxyGuard}
         rechecking={recheckingProxyGuard}
         clearing={clearingBlockedLog}
+        trustingEgress={trustingEgress}
+        switchingSystemProxy={switchingSystemProxy}
         onRecheck={onRecheckProxyGuard}
         onClear={onClearBlockedLog}
+        onTrustEgress={onTrustEgress}
+        onSwitchToSystemProxy={onSwitchToSystemProxy}
       />
     </>
   )

@@ -51,6 +51,21 @@ export function registerManagedNetworkSettingsHandlers(): void {
     assertTrustedWindow(event)
     return getManagedNetwork().recheckClaudeProxyGuard()
   })
+  ipcMain.handle('settings:managed-network:claude-proxy-guard-trust-egress', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().trustClaudeProxyEgress()
+  })
+  ipcMain.handle(
+    'settings:managed-network:claude-proxy-guard-switch-system-proxy',
+    async (event, suggestedUrl?: unknown) => {
+      assertTrustedWindow(event)
+      const url = typeof suggestedUrl === 'string' ? suggestedUrl : undefined
+      const guardState = await getManagedNetwork().switchClaudeProxyToSystem(url)
+      syncMainProcessNetworkCapture()
+      void ensureElectronProxyFromEnvironment({ force: true }).catch(() => {})
+      return guardState
+    }
+  )
   ipcMain.handle('settings:managed-network:claude-proxy-guard-clear-log', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().clearClaudeProxyBlockedLog()

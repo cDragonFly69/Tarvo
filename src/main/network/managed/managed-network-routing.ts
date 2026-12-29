@@ -109,6 +109,13 @@ export class ManagedNetworkRouting {
     }
   }
 
+  seedAutoClaudeProxy(url: string | null): void {
+    const trimmed = url?.trim() || null
+    if (trimmed && !ownsManagedEndpoint(this.endpoints(), trimmed)) {
+      this.cachedAutoClaudeProxy = trimmed
+    }
+  }
+
   async refreshAutoClaudeProxy() {
     const resolved = await resolveClaudeAutoProxy({
       manualUrl: this.getSettings().claudeProxy.url,

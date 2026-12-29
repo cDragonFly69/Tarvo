@@ -304,8 +304,12 @@ export function NetworkMonitorPanel({
         proxyGuard={claudeGuard.proxyGuard}
         recheckingProxyGuard={claudeGuard.recheckingProxyGuard}
         clearingBlockedLog={claudeGuard.clearingBlockedLog}
+        trustingEgress={claudeGuard.trustingEgress}
+        switchingSystemProxy={claudeGuard.switchingSystemProxy}
         onRecheckProxyGuard={claudeGuard.recheckProxyGuard}
         onClearBlockedLog={claudeGuard.clearBlockedLog}
+        onTrustEgress={claudeGuard.trustEgress}
+        onSwitchToSystemProxy={claudeGuard.switchToSystemProxy}
         onDismiss={claudeGuard.dismiss}
       />
       <NetworkEgressCard

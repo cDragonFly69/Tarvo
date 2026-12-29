@@ -152,7 +152,9 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
           : ''
     },
     claudeProcessGuard: value.claudeProcessGuard,
-    claudeTelemetryBlock: value.claudeTelemetryBlock
+    claudeTelemetryBlock: value.claudeTelemetryBlock,
+    claudeIpLockPolicy: value.claudeIpLockPolicy,
+    claudeDnsConsistencyGuard: value.claudeDnsConsistencyGuard
   }
 }
 

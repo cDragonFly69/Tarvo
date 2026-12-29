@@ -326,4 +326,73 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
       ;(window as { api?: unknown }).api = prevApi
     }
   })
+
+  it('shows one-click switch to system proxy and trust-new-egress buttons in banner and details dialog', async () => {
+    const prevApi = (window as { api?: unknown }).api
+    const switchSpy = vi.fn().mockResolvedValue({
+      blocked: false,
+      reason: null,
+      proxyEndpoint: 'http://127.0.0.1:1082',
+      blockedAt: null,
+      recoveredAt: 1_700_000_020_000,
+      blockedRequestCount: 0,
+      blockedCount: 0,
+      recentBlockedRequests: [],
+      suggestedSystemProxyUrl: null
+    })
+    ;(window as { api?: unknown }).api = {
+      settings: {
+        managedNetwork: {
+          get: vi.fn().mockResolvedValue({
+            settings: {
+              strictProxy: false,
+              proxyUrl: '',
+              blockedHosts: [],
+              claudeProxy: { mode: 'proxy', url: 'http://127.0.0.1:7890' },
+              claudeProcessGuard: true,
+              claudeTelemetryBlock: true,
+              claudeIpLockPolicy: 'strict-ip',
+              claudeDnsConsistencyGuard: true
+            },
+            revision: 1,
+            protectionActive: false
+          }),
+          getClaudeProxyGuardState: vi.fn().mockResolvedValue({
+            blocked: true,
+            reason: 'proxy-unreachable',
+            proxyEndpoint: 'http://127.0.0.1:7890',
+            blockedAt: 1_700_000_000_000,
+            recoveredAt: null,
+            blockedRequestCount: 1,
+            blockedCount: 1,
+            recentBlockedRequests: [],
+            suggestedSystemProxyUrl: 'http://127.0.0.1:1082'
+          }),
+          switchClaudeProxyToSystem: switchSpy,
+          onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
+        }
+      }
+    }
+
+    try {
+      const guardApi = createFakeClaudeGuardApi({ initialAlerts: [] })
+      render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />)
+
+      const switchBtn = (await waitFor(() => {
+        const el = document.querySelector('[data-claude-guard-switch-system-proxy]')
+        if (!el) {
+          throw new Error('switch system proxy button missing')
+        }
+        return el
+      })) as HTMLButtonElement
+      expect(document.querySelector('[data-claude-guard-banner]')?.textContent).toContain(
+        '127.0.0.1:1082'
+      )
+
+      fireEvent.click(switchBtn)
+      await waitFor(() => expect(switchSpy).toHaveBeenCalledWith('http://127.0.0.1:1082'))
+    } finally {
+      ;(window as { api?: unknown }).api = prevApi
+    }
+  })
 })

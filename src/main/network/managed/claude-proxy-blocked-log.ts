@@ -1,10 +1,16 @@
 import type {
   ClaudeBlockedRequestEntry,
   ClaudeBlockedRequestKind,
+  ClaudeEgressAlertDetail,
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
-
+import { countryNameFromCode } from '../../security/network-monitor/network-egress-country'
+import type {
+  ClaudeEgressCheckPolicy,
+  ClaudeEgressGuard,
+  ClaudeEgressProbeResult
+} from './claude-egress-guard'
 import type { ProxyLivenessResult } from './claude-proxy-liveness-probe'
 
 export type ClaudeProxyStallGuardOptions = {
@@ -12,6 +18,10 @@ export type ClaudeProxyStallGuardOptions = {
   isProtectionEnabled: () => boolean
   onTrip: (state: ClaudeProxyGuardState) => void
   probeProxy?: (proxyUrl: string, timeoutMs: number) => Promise<ProxyLivenessResult>
+  egressGuard?: ClaudeEgressGuard
+  probeEgress?: (proxyUrl: string, scope: string) => Promise<ClaudeEgressProbeResult | null>
+  getEgressPolicy?: () => ClaudeEgressCheckPolicy
+  detectSuggestedSystemProxy?: (failedProxyUrl: string | null) => Promise<string | null>
   connectHandshakeTimeoutMs?: number
   firstByteStallTimeoutMs?: number
   activeProbeIntervalMs?: number
@@ -65,12 +75,35 @@ export function sanitizeProxyUrl(raw: string | null | undefined): string | null 
   }
 }
 
-export function plainBlockReasonMessage(reason: ClaudeProxyBlockReason): string {
+export function plainBlockReasonMessage(
+  reason: ClaudeProxyBlockReason,
+  detail?: ClaudeEgressAlertDetail | null
+): string {
   switch (reason) {
     case 'proxy-missing':
       return '未检测到可用代理'
     case 'proxy-stalled':
       return '代理长时间无数据返回'
+    case 'country-jump': {
+      const prev = detail?.previousCountry ? countryNameFromCode(detail.previousCountry) : null
+      const curr = detail?.currentCountry ? countryNameFromCode(detail.currentCountry) : null
+      if (prev && curr) {
+        return `出口地区从${prev}跳变为${curr}，已暂停 Claude 请求防触发风控`
+      }
+      return '出口地区发生跳变，已暂停 Claude 请求防触发风控'
+    }
+    case 'ip-change':
+      return '出口 IP 已变更，已暂停 Claude 请求，确认后再继续'
+    case 'dns-mismatch':
+      return '检测到 DNS 地区与代理出口地区不一致，已暂停 Claude 请求'
+    case 'restricted-region': {
+      const curr = detail?.currentCountry ? countryNameFromCode(detail.currentCountry) : null
+      return curr
+        ? `当前出口位于受限地区（${curr}），已暂停 Claude 请求`
+        : '当前出口位于受限地区，已暂停 Claude 请求'
+    }
+    case 'system-suspending':
+      return '电脑休眠中，已暂停 Claude 请求'
     case 'egress-anomaly':
       return '网络出口异常'
     case 'proxy-unreachable':
@@ -85,8 +118,9 @@ export function createBlockedRequestEntry(input: {
   reasonCode: ClaudeProxyBlockReason
   context: ClaudeBlockedRequestContext
   fallbackProxyEndpoint: string | null
+  egressDetail?: ClaudeEgressAlertDetail | null
 }): ClaudeBlockedRequestEntry {
-  const { id, timestamp, reasonCode, context, fallbackProxyEndpoint } = input
+  const { id, timestamp, reasonCode, context, fallbackProxyEndpoint, egressDetail } = input
   return {
     id,
     timestamp,
@@ -97,7 +131,7 @@ export function createBlockedRequestEntry(input: {
     kind: context.kind,
     ...(context.method ? { method: context.method } : {}),
     reasonCode,
-    reasonMessage: plainBlockReasonMessage(reasonCode),
+    reasonMessage: plainBlockReasonMessage(reasonCode, egressDetail),
     proxyUrl: sanitizeProxyUrl(context.proxyUrl ?? fallbackProxyEndpoint)
   }
 }
@@ -118,7 +152,9 @@ export function createInitialClaudeProxyGuardState(): ClaudeProxyGuardState {
     recoveredAt: null,
     blockedRequestCount: 0,
     blockedCount: 0,
-    recentBlockedRequests: []
+    recentBlockedRequests: [],
+    suggestedSystemProxyUrl: null,
+    egressDetail: null
   }
 }
 
@@ -129,11 +165,13 @@ export function applyBlockedRequestToGuardState(
     timestamp: number
     reasonCode: ClaudeProxyBlockReason
     context: ClaudeBlockedRequestContext
+    egressDetail?: ClaudeEgressAlertDetail | null
   }
 ): ClaudeProxyGuardState {
   const entry = createBlockedRequestEntry({
     ...input,
-    fallbackProxyEndpoint: state.proxyEndpoint
+    fallbackProxyEndpoint: state.proxyEndpoint,
+    egressDetail: input.egressDetail ?? state.egressDetail
   })
   return {
     ...state,
@@ -154,7 +192,9 @@ export function applyClearBlockToGuardState(
     proxyEndpoint: sanitizeProxyUrl(recoveredEndpoint) ?? state.proxyEndpoint,
     blockedAt: null,
     recoveredAt: now,
-    blockedRequestCount: 0
+    blockedRequestCount: 0,
+    suggestedSystemProxyUrl: null,
+    egressDetail: null
   }
 }
 
@@ -195,6 +235,7 @@ export function applyTripToGuardState(
     proxyEndpoint: string | null
     now: number
     wasBlocked: boolean
+    egressDetail?: ClaudeEgressAlertDetail | null
   }
 ): { state: ClaudeProxyGuardState; sanitizedEndpoint: string | null } {
   const sanitizedEndpoint = sanitizeProxyUrl(input.proxyEndpoint)
@@ -206,7 +247,8 @@ export function applyTripToGuardState(
       reason: input.reason,
       proxyEndpoint: sanitizedEndpoint ?? state.proxyEndpoint,
       blockedAt: input.wasBlocked ? state.blockedAt : input.now,
-      blockedRequestCount: state.blockedRequestCount + (input.wasBlocked ? 0 : 1)
+      blockedRequestCount: state.blockedRequestCount + (input.wasBlocked ? 0 : 1),
+      ...(input.egressDetail !== undefined ? { egressDetail: input.egressDetail } : {})
     }
   }
 }

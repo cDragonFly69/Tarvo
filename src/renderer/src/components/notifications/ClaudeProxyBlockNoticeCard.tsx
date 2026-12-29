@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ListFilter, RefreshCw, Settings2, ShieldAlert, X } from 'lucide-react'
+import {
+  ArrowRightLeft,
+  CheckCircle2,
+  ListFilter,
+  RefreshCw,
+  Settings2,
+  ShieldAlert,
+  X
+} from 'lucide-react'
 import type { ClaudeProxyGuardState } from '../../../../shared/network/managed-network'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
@@ -7,11 +15,17 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { ClaudeProxyBlockedDetailsDialog } from './ClaudeProxyBlockedDetailsDialog'
-import { getPlainBlockBannerText, resolveBlockedDisplayCount } from './claude-proxy-guard-copy'
+import {
+  canTrustEgressState,
+  getPlainBlockBannerText,
+  resolveBlockedDisplayCount
+} from './claude-proxy-guard-copy'
 
 export type ClaudeProxyBlockNoticeApi = {
   getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
   recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+  trustClaudeProxyEgress?: () => Promise<ClaudeProxyGuardState>
+  switchClaudeProxyToSystem?: (suggestedUrl?: string) => Promise<ClaudeProxyGuardState>
   clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
   onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
 }
@@ -38,6 +52,8 @@ export function ClaudeProxyBlockNoticeCard({
   const [dismissedBlockedAt, setDismissedBlockedAt] = useState<number | null>(null)
   const [rechecking, setRechecking] = useState(false)
   const [clearing, setClearing] = useState(false)
+  const [trustingEgress, setTrustingEgress] = useState(false)
+  const [switchingSystemProxy, setSwitchingSystemProxy] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
 
   useEffect(() => {
@@ -140,6 +156,53 @@ export function ClaudeProxyBlockNoticeCard({
       })
   }
 
+  const handleTrustEgress = (): void => {
+    if (!api?.trustClaudeProxyEgress || trustingEgress) {
+      return
+    }
+    setTrustingEgress(true)
+    void api
+      .trustClaudeProxyEgress()
+      .then((next) => {
+        if (next) {
+          setGuardState(next)
+          if (!next.blocked) {
+            setDismissedBlockedAt(null)
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setTrustingEgress(false)
+      })
+  }
+
+  const handleSwitchSystemProxy = (): void => {
+    if (!api?.switchClaudeProxyToSystem || switchingSystemProxy) {
+      return
+    }
+    setSwitchingSystemProxy(true)
+    void api
+      .switchClaudeProxyToSystem(guardState?.suggestedSystemProxyUrl ?? undefined)
+      .then((next) => {
+        if (next) {
+          setGuardState(next)
+          if (!next.blocked) {
+            setDismissedBlockedAt(null)
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setSwitchingSystemProxy(false)
+      })
+  }
+
+  const showTrustEgress = Boolean(api?.trustClaudeProxyEgress && canTrustEgressState(guardState))
+  const showSwitchSystemProxy = Boolean(
+    guardState?.blocked && api?.switchClaudeProxyToSystem && guardState?.suggestedSystemProxyUrl
+  )
+
   const handleOpenSettings = (): void => {
     dismiss()
     const { openSettingsPage, openSettingsTarget } = useAppStore.getState()
@@ -199,7 +262,7 @@ export function ClaudeProxyBlockNoticeCard({
           </CardHeader>
           <CardContent className="space-y-2.5 pt-0">
             <CardDescription className="text-xs leading-5 text-foreground/85">
-              {getPlainBlockBannerText(t, guardState.reason)}
+              {getPlainBlockBannerText(t, guardState.reason, guardState)}
             </CardDescription>
             {guardState.proxyEndpoint && (
               <p className="truncate font-mono text-[11px] text-muted-foreground">
@@ -208,6 +271,38 @@ export function ClaudeProxyBlockNoticeCard({
               </p>
             )}
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {showSwitchSystemProxy && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="xs"
+                  disabled={switchingSystemProxy}
+                  onClick={handleSwitchSystemProxy}
+                  data-claude-proxy-block-switch-system-proxy=""
+                >
+                  <ArrowRightLeft className="size-3" aria-hidden />
+                  {t(
+                    'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
+                    '一键切换到系统代理'
+                  )}
+                </Button>
+              )}
+              {showTrustEgress && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="xs"
+                  disabled={trustingEgress}
+                  onClick={handleTrustEgress}
+                  data-claude-proxy-block-trust-egress=""
+                >
+                  <CheckCircle2 className="size-3" aria-hidden />
+                  {t(
+                    'components.rightSidebar.network.claudeBlockTrustNewEgress',
+                    '确认并信任新出口'
+                  )}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="secondary"
@@ -249,8 +344,12 @@ export function ClaudeProxyBlockNoticeCard({
         guardState={guardState}
         rechecking={rechecking}
         clearing={clearing}
+        trustingEgress={trustingEgress}
+        switchingSystemProxy={switchingSystemProxy}
         onRecheck={api?.recheckClaudeProxyGuard ? handleRecheck : undefined}
         onClear={api?.clearClaudeProxyBlockedLog ? handleClear : undefined}
+        onTrustEgress={api?.trustClaudeProxyEgress ? handleTrustEgress : undefined}
+        onSwitchToSystemProxy={api?.switchClaudeProxyToSystem ? handleSwitchSystemProxy : undefined}
       />
     </>
   )
