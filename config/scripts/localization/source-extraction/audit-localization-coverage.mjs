@@ -74,6 +74,9 @@ const DEFAULT_SOURCE_ROOTS = [
   path.join('src', 'shared', 'composio')
 ]
 
+// Release notes are authored content in one language, not UI copy.
+const AUTHORED_CHANGELOG_FILE = /^src\/renderer\/src\/data\/local-changelog[\w-]*\.ts$/
+
 function normalizePath(root, filePath) {
   return path.relative(root, filePath).split(path.sep).join('/')
 }
@@ -83,6 +86,7 @@ export function isSkippedFile(root, filePath) {
   if (
     relative.endsWith('.d.ts') ||
     relative.includes('.generated.') ||
+    AUTHORED_CHANGELOG_FILE.test(relative) ||
     isTestOnlySourcePath(relative)
   ) {
     return true
