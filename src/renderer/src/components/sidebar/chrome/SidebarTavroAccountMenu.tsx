@@ -208,6 +208,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                   closeMenu()
                   openStartupChangelogCard()
                 }}
+                onClose={closeMenu}
               />
             ) : (
               <SidebarSettingsMenuContent

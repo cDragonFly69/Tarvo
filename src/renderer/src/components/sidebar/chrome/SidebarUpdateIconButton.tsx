@@ -5,8 +5,7 @@ import {
   ArrowDownToLine,
   ChevronDown,
   Loader2,
-  RotateCw,
-  X
+  RotateCw
 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -199,18 +198,8 @@ export function SidebarUpdateIconButton({
         role="region"
         aria-label={t('agentCliUpdate.centerTitle', '更新中心')}
         data-update-center-popover=""
-        className="relative w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl"
+        className="w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0 shadow-xl"
       >
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label={t('common.close', 'Close')}
-          title={t('common.close', 'Close')}
-          data-update-center-close=""
-          className="absolute top-2 right-2 z-10 grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="size-3.5" aria-hidden />
-        </button>
         <UpdateCenterPanel
           state={state}
           onBeforeOpenSettings={() => setOpen(false)}
@@ -218,6 +207,7 @@ export function SidebarUpdateIconButton({
             setOpen(false)
             openStartupChangelogCard()
           }}
+          onClose={() => setOpen(false)}
         />
       </PopoverContent>
     </Popover>

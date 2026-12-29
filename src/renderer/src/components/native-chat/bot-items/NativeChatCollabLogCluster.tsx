@@ -36,12 +36,12 @@ export function NativeChatCollabLogCluster({
   const isExpanded = expanded || expandSignal
   const summaryLabel = t(
     'components.native-chat.collabLog.summary',
-    '已完成 {{count}} 项后台协作更新',
+    'Completed {{count}} background updates',
     { count: notes.length }
   )
   const toggleLabel = isExpanded
-    ? t('components.native-chat.collabLog.collapse', '收起详情')
-    : t('components.native-chat.collabLog.expand', '展开详情')
+    ? t('components.native-chat.collabLog.collapse', 'Hide details')
+    : t('components.native-chat.collabLog.expand', 'Show details')
 
   return (
     <div data-collab-log-cluster="" data-collab-log-count={notes.length} className="flex flex-col">

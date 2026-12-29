@@ -175,6 +175,21 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
+  it('renders a top-right close button in the settings-gear updates popover and closes it on click', () => {
+    const { gear } = renderMenu()
+    fireEvent.click(gear)
+    fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
+
+    const popover = document.querySelector('[data-update-center-popover]')
+    expect(popover).not.toBeNull()
+    const closeButtons = popover!.querySelectorAll<HTMLButtonElement>('[data-update-center-close]')
+    expect(closeButtons).toHaveLength(1)
+    expect(closeButtons[0].getAttribute('aria-label')).toBe('Close')
+
+    fireEvent.click(closeButtons[0])
+    expect(document.querySelector('[data-update-center-popover]')).toBeNull()
+  })
+
   it('uses 偏好设置 and 去登录 in the Chinese locale without duplicating the trigger label', async () => {
     await act(async () => {
       await setRendererUiLanguage('zh')

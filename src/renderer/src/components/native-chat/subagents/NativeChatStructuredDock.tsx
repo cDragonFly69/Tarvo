@@ -13,15 +13,19 @@ import { BotDispatchContext } from '../../bots/dispatches/bot-dispatches-model'
  *  panel's strip), and its workers' open prompts whenever there are any, even with no strip. */
 export function NativeChatStructuredDock(props: {
   hasWork: boolean
+  hasLocalWork?: boolean
+  hasUnifiedHeaderTaskPill?: boolean
   strip: React.ReactNode
   target: RuntimeClientTarget
   party: string | null
   isVisible: boolean
 }) {
   const crew = useNativeChatCrew(useContext(NativeChatCrewContext))
-  const hasUnifiedHeaderTaskPill = useContext(BotDispatchContext) !== null
+  const botDispatches = useContext(BotDispatchContext)
+  const hasUnifiedHeaderTaskPill = Boolean(props.hasUnifiedHeaderTaskPill) && botDispatches !== null
   const approvals = useNativeChatPinnedWorkerApprovals(props.target, props.party)
-  const showStrip = !hasUnifiedHeaderTaskPill && (props.hasWork || Boolean(crew))
+  const suppressRedundantWorkerStrip = hasUnifiedHeaderTaskPill && !crew && !props.hasLocalWork
+  const showStrip = !suppressRedundantWorkerStrip && (props.hasWork || Boolean(crew))
   return showStrip || approvals.length ? (
     <NativeChatWorkerDockFrame>
       {showStrip ? props.strip : null}

@@ -12,19 +12,27 @@ import { NativeChatStructuredSubagentStop } from './NativeChatStructuredSubagent
 import { NativeChatSubagentSheetPromptSlot } from './NativeChatSubagentSheetLayer'
 import { nativeChatWorkerApprovalParty } from '../worker-approvals/NativeChatWorkerApprovals'
 import { NativeChatPairedServerAskStack } from '../paired-server-asks/NativeChatPairedServerAskStack'
+import { useNativeChatTabOwnerWorktreeId } from '../pane/ownership/use-native-chat-tab-owner'
+import { useBotHomeChatForPane } from '../pane/actions/NativeChatPaneHeader'
 
 /** A structured chat's agents strip and its subagent sheet, which share the strip's one Stop. */
 export function useStructuredNativeChatSubagents({
+  tabId,
+  groupId,
   sessionId,
   target,
   paneKey,
   isVisible,
+  contextMenuActions,
   controller
 }: {
+  tabId?: string
+  groupId?: string
   sessionId: string
   target: RuntimeClientTarget
   paneKey: string
   isVisible: boolean
+  contextMenuActions?: unknown
   controller: {
     subagentRoster?: StructuredAgentSubagentRoster
     backgroundTasks: StructuredSessionBackgroundTasksView
@@ -34,17 +42,20 @@ export function useStructuredNativeChatSubagents({
     contextClear: { clears: number }
   }
 }) {
+  const ownerWorktreeId = useNativeChatTabOwnerWorktreeId(tabId ?? '')
+  const { homeBot } = useBotHomeChatForPane(ownerWorktreeId, tabId ?? '', sessionId)
+  const hasUnifiedHeaderTaskPill = Boolean(
+    isVisible && tabId && ownerWorktreeId && groupId && !contextMenuActions && homeBot
+  )
   const openId = useNativeChatOpenSubagent(paneKey)?.agentId ?? null
   const stop = useStructuredSessionTaskStop(sessionId, controller)
   const prompt = controller.prompts[0]
   const background = controller.backgroundTasks
   useWorkerDockColdSeed(target, sessionId, isVisible, background.workerDock)
-  const hasWork = Boolean(
-    background.workerDock?.open ||
-    background.tasks.length ||
-    background.children?.length ||
-    background.incomplete
+  const hasLocalWork = Boolean(
+    background.tasks.length || background.children?.length || background.incomplete
   )
+  const hasWork = Boolean(background.workerDock?.open || hasLocalWork)
   const strip = (
     <NativeChatStructuredSessionStatus
       sessionId={sessionId}
@@ -82,6 +93,8 @@ export function useStructuredNativeChatSubagents({
     dock: isVisible ? (
       <NativeChatStructuredDock
         hasWork={hasWork}
+        hasLocalWork={hasLocalWork}
+        hasUnifiedHeaderTaskPill={hasUnifiedHeaderTaskPill}
         strip={strip}
         target={target}
         party={party}
