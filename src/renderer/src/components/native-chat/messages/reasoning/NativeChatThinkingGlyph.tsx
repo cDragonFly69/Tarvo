@@ -5,12 +5,10 @@ import './thinking-orbit.css'
 
 import { AgentCompactingGlyph } from './AgentCompactingGlyph'
 import { ClaudeCircleLoader } from './ClaudeCircleLoader'
+import { useRotatingClaudeCircleLoader } from './claude-circle-loader-rotation'
 import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
 import { ThinkingOrb } from './ThinkingOrb'
-import type {
-  NativeChatActivityActionHint,
-  NativeChatActivityPhase
-} from './native-chat-activity-phase'
+import type { NativeChatActivityPhase } from './native-chat-activity-phase'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
 import type { ThinkingOrbVariant } from './thinking-orbs-engine'
 
@@ -21,14 +19,12 @@ export function NativeChatThinkingGlyph({
   live,
   phase = 'reasoning',
   variant,
-  actionHint,
   sparkleClassName
 }: {
   style: NativeChatThinkingStyle
   live?: boolean
   phase?: NativeChatActivityPhase
   variant?: ThinkingOrbVariant
-  actionHint?: NativeChatActivityActionHint
   sparkleClassName: string
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
@@ -40,15 +36,7 @@ export function NativeChatThinkingGlyph({
     }
     return <NativeChatSparkleGlyph className={sparkleClassName} />
   }
-  return (
-    <ThinkingIcon
-      agentStyle={style}
-      phase={phase}
-      variant={variant}
-      actionHint={actionHint}
-      live={live === true}
-    />
-  )
+  return <ThinkingIcon agentStyle={style} phase={phase} variant={variant} live={live === true} />
 }
 
 // History can contain hundreds of rows. Keep it free of animation clocks and orb observers.
@@ -86,27 +74,22 @@ function StillThinkingIcon({ style }: { style: 'claude' | 'gpt' }): React.JSX.El
   )
 }
 
-function ClaudeCircleGlyph({
-  visible,
-  phase,
-  variant,
-  actionHint
-}: {
-  visible: boolean
-  phase: NativeChatActivityPhase
-  variant?: ThinkingOrbVariant
-  actionHint?: NativeChatActivityActionHint
-}): React.JSX.Element {
+function ClaudeCircleGlyph({ visible }: { visible: boolean }): React.JSX.Element {
   const windowVisible = useWindowVisible()
+  const paused = !visible || !windowVisible
+  const loader = useRotatingClaudeCircleLoader(paused)
   return (
-    <ClaudeCircleLoader
-      phase={phase}
-      variant={variant}
-      actionHint={actionHint}
-      size={20}
-      paused={!visible || !windowVisible}
-      className="size-5 shrink-0 text-chat-foreground"
-    />
+    <span
+      key={loader}
+      className="inline-flex size-5 shrink-0 animate-in fade-in duration-300 motion-reduce:animate-none"
+    >
+      <ClaudeCircleLoader
+        loader={loader}
+        size={20}
+        paused={paused}
+        className="size-5 shrink-0 text-chat-foreground"
+      />
+    </span>
   )
 }
 
@@ -143,27 +126,16 @@ export function ThinkingIcon({
   agentStyle,
   live = true,
   phase = 'reasoning',
-  variant,
-  actionHint
+  variant
 }: {
   agentStyle?: NativeChatThinkingStyle
   live?: boolean
   phase?: NativeChatActivityPhase
   variant?: ThinkingOrbVariant
-  actionHint?: NativeChatActivityActionHint
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
   if (agentStyle === 'claude') {
-    return live ? (
-      <ClaudeCircleGlyph
-        visible={visible}
-        phase={phase}
-        variant={variant}
-        actionHint={actionHint}
-      />
-    ) : (
-      <StillThinkingIcon style={agentStyle} />
-    )
+    return live ? <ClaudeCircleGlyph visible={visible} /> : <StillThinkingIcon style={agentStyle} />
   }
   if (agentStyle === 'gpt') {
     return live ? (

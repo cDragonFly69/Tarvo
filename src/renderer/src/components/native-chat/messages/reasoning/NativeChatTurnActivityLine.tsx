@@ -280,7 +280,6 @@ export function NativeChatTurnActivityLine({
                 live={!line.stopping && activityPhase !== null}
                 phase={activityPhase ?? 'reasoning'}
                 variant={activityLook?.variant}
-                actionHint={activityLook?.actionHint}
               />
             </span>
             <span id={labelId} className="min-w-0 truncate">

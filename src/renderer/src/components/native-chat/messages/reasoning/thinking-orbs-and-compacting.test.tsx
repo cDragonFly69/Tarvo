@@ -230,7 +230,7 @@ describe('per-agent bespoke compacting animations & Codex retrying orb', () => {
   it.each([
     ['codex', '[data-thinking-orb-phase="compacting"]'],
     ['antigravity', '[data-compact-anim="antigravity"]'],
-    ['claude', '[data-claude-circle-loader="aperture"]'],
+    ['claude', '[data-claude-circle-loader]'],
     ['grok-build', '[data-compact-anim="grok"]'],
     ['dsh', '[data-compact-anim="deepseek"]'],
     ['unknown-agent', '[data-compact-anim="default"]']

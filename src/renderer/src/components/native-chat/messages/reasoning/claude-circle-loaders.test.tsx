@@ -1,126 +1,45 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { NativeChatToolCallBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import { NativeChatAgentContext } from '../../native-chat-agent-context'
-import { NativeChatRetryNoticeRow } from '../notices/NativeChatRetryNoticeRow'
 import { ClaudeCircleLoader } from './ClaudeCircleLoader'
-import {
-  CLAUDE_CIRCLE_LOADER_IDS,
-  CLAUDE_CIRCLE_LOADER_REGISTRY,
-  resolveClaudeCircleLoaderId
-} from './claude-circle-loaders'
+import { CLAUDE_CIRCLE_LOADER_DWELL_MS } from './claude-circle-loader-rotation'
+import { CLAUDE_CIRCLE_LOADER_IDS } from './claude-circle-loaders'
 import { NativeChatThinkingGlyph, ThinkingVisibleContext } from './NativeChatThinkingGlyph'
-import { NativeChatTurnActivityLine } from './NativeChatTurnActivityLine'
-import {
-  resolveNativeChatLiveLineLook,
-  resolveNativeChatToolRunLook
-} from './native-chat-activity-phase'
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
-function toolCall(
-  name: string,
-  input: Record<string, unknown> = {},
-  extra?: Partial<NativeChatToolCallBlock>
-): NativeChatToolCallBlock {
-  return {
-    type: 'tool-call',
-    callId: `call-${name}`,
-    name,
-    state: 'running',
-    input,
-    ...extra
-  }
-}
+const shownLoader = (root: ParentNode) =>
+  root.querySelector('[data-claude-circle-loader]')?.getAttribute('data-claude-circle-loader')
 
-describe('Claude 24 Circle Loaders mapping', () => {
-  it('registers all 24 unique loader IDs and resolves every single one deterministically', () => {
-    expect(CLAUDE_CIRCLE_LOADER_IDS).toHaveLength(24)
-    expect(new Set(CLAUDE_CIRCLE_LOADER_IDS).size).toBe(24)
-    expect(CLAUDE_CIRCLE_LOADER_REGISTRY).toHaveLength(24)
+const liveGlyph = <NativeChatThinkingGlyph style="claude" live sparkleClassName="size-4.5" />
 
-    const resolved = CLAUDE_CIRCLE_LOADER_REGISTRY.map((entry) =>
-      resolveClaudeCircleLoaderId(entry.phase, entry.variant, entry.actionHint)
-    )
-    expect(resolved).toEqual([...CLAUDE_CIRCLE_LOADER_IDS])
-    expect(new Set(resolved).size).toBe(24)
+describe('Claude circle loader rotation', () => {
+  it('plays all 24 figures before repeating one', () => {
+    vi.useFakeTimers()
+    const { container } = render(liveGlyph)
+    const first = shownLoader(container)
+    const played = new Set([first])
+    for (let step = 1; step < 24; step++) {
+      act(() => void vi.advanceTimersByTime(CLAUDE_CIRCLE_LOADER_DWELL_MS))
+      played.add(shownLoader(container))
+    }
+    expect(played.size).toBe(24)
+    act(() => void vi.advanceTimersByTime(CLAUDE_CIRCLE_LOADER_DWELL_MS))
+    expect(shownLoader(container)).toBe(first)
   })
 
-  it('maps activity text and tool blocks to exact Circle Loader IDs', () => {
-    const editLine = resolveNativeChatLiveLineLook({ source: 'activity', text: 'Editing files' })
-    expect(editLine).toEqual({ phase: 'working', variant: 'default', actionHint: 'edit' })
-    expect(
-      resolveClaudeCircleLoaderId(editLine!.phase, editLine!.variant, editLine!.actionHint)
-    ).toBe('venetian')
-
-    const fileChangeLook = resolveNativeChatToolRunLook([
-      toolCall('Edit', { file_path: 'src/a.ts' })
-    ])
-    expect(fileChangeLook).toEqual({ phase: 'working', variant: 'default', actionHint: 'edit' })
-    expect(
-      resolveClaudeCircleLoaderId(
-        fileChangeLook.phase,
-        fileChangeLook.variant,
-        fileChangeLook.actionHint
-      )
-    ).toBe('venetian')
-
-    const shellLook = resolveNativeChatToolRunLook([toolCall('bash', { command: 'pnpm test' })])
-    expect(shellLook).toEqual({ phase: 'working', variant: 'default' })
-    expect(
-      resolveClaudeCircleLoaderId(shellLook.phase, shellLook.variant, shellLook.actionHint)
-    ).toBe('cascade')
-
-    const webLook = resolveNativeChatToolRunLook([toolCall('WebSearch', { query: 'tavro' })])
-    expect(resolveClaudeCircleLoaderId(webLook.phase, webLook.variant, webLook.actionHint)).toBe(
-      'radar'
-    )
-
-    const readLook = resolveNativeChatToolRunLook([toolCall('Read', { file_path: 'README.md' })])
-    expect(resolveClaudeCircleLoaderId(readLook.phase, readLook.variant, readLook.actionHint)).toBe(
-      'scanline'
-    )
-
-    const subagentLook = resolveNativeChatToolRunLook([toolCall('Task', {})])
-    expect(
-      resolveClaudeCircleLoaderId(subagentLook.phase, subagentLook.variant, subagentLook.actionHint)
-    ).toBe('constellation')
-
-    const mcpLook = resolveNativeChatToolRunLook([
-      toolCall(
-        'mcp__linear__list_issues',
-        {},
-        { mcpIdentity: { server: 'linear', tool: 'list_issues' } }
-      )
-    ])
-    expect(resolveClaudeCircleLoaderId(mcpLook.phase, mcpLook.variant, mcpLook.actionHint)).toBe(
-      'gyroscope'
-    )
-
-    // All 7 browser using:* variants
-    expect(resolveClaudeCircleLoaderId('using', 'default')).toBe('lissajous')
-    expect(resolveClaudeCircleLoaderId('using', 'tap')).toBe('halftone')
-    expect(resolveClaudeCircleLoaderId('using', 'scroll')).toBe('waveform')
-    expect(resolveClaudeCircleLoaderId('using', 'type')).toBe('rotor')
-    expect(resolveClaudeCircleLoaderId('using', 'zoom')).toBe('moire')
-    expect(resolveClaudeCircleLoaderId('using', 'snap')).toBe('cardioid')
-    expect(resolveClaudeCircleLoaderId('using', 'record')).toBe('helix')
-
-    // Compacting, retrying, waiting, idle, reasoning
-    expect(resolveClaudeCircleLoaderId('compacting', 'default')).toBe('aperture')
-    expect(resolveClaudeCircleLoaderId('compacting', 'squeeze')).toBe('iris')
-    expect(resolveClaudeCircleLoaderId('compacting', 'fuse')).toBe('gooey')
-    expect(resolveClaudeCircleLoaderId('retrying', 'default')).toBe('volute')
-    expect(resolveClaudeCircleLoaderId('retrying', 'surge')).toBe('tunnel')
-    expect(resolveClaudeCircleLoaderId('waiting', 'default')).toBe('escapement')
-    expect(resolveClaudeCircleLoaderId('idle', 'default')).toBe('tide')
-    expect(resolveClaudeCircleLoaderId('idle', 'blink')).toBe('corona')
-    expect(resolveClaudeCircleLoaderId('reasoning', 'default')).toBe('latitude')
-    expect(resolveClaudeCircleLoaderId('reasoning', 'twins')).toBe('meridian')
+  it('reaches all 24 figures through activities too short for a tick', () => {
+    const played = new Set<string | null | undefined>()
+    for (let step = 0; step < 24; step++) {
+      const { container, unmount } = render(liveGlyph)
+      played.add(shownLoader(container))
+      unmount()
+    }
+    expect(played.size).toBe(24)
   })
 })
 
@@ -128,20 +47,10 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
   it('assigns globally unique SVG internal IDs when rendering all 24 loaders twice simultaneously', () => {
     const { container } = render(
       <div>
-        {CLAUDE_CIRCLE_LOADER_REGISTRY.map((entry) => (
-          <div key={`a-${entry.id}`}>
-            <ClaudeCircleLoader
-              phase={entry.phase}
-              variant={entry.variant}
-              actionHint={entry.actionHint}
-              size={64}
-            />
-            <ClaudeCircleLoader
-              phase={entry.phase}
-              variant={entry.variant}
-              actionHint={entry.actionHint}
-              size={20}
-            />
+        {CLAUDE_CIRCLE_LOADER_IDS.map((id) => (
+          <div key={id}>
+            <ClaudeCircleLoader loader={id} size={64} />
+            <ClaudeCircleLoader loader={id} size={20} />
           </div>
         ))}
       </div>
@@ -161,31 +70,19 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
     try {
       const { container, rerender } = render(
         <ThinkingVisibleContext value={false}>
-          <NativeChatThinkingGlyph
-            style="claude"
-            live
-            phase="working"
-            actionHint="edit"
-            sparkleClassName="size-4.5"
-          />
+          <NativeChatThinkingGlyph style="claude" live sparkleClassName="size-4.5" />
         </ThinkingVisibleContext>
       )
-      const svg = container.querySelector('[data-claude-circle-loader="venetian"]')
-      expect(svg).not.toBeNull()
-      expect(svg?.getAttribute('data-paused')).toBe('true')
+      const paused = () =>
+        container.querySelector('[data-claude-circle-loader]')!.getAttribute('data-paused')
+      expect(paused()).toBe('true')
 
       rerender(
         <ThinkingVisibleContext value={true}>
-          <NativeChatThinkingGlyph
-            style="claude"
-            live
-            phase="working"
-            actionHint="edit"
-            sparkleClassName="size-4.5"
-          />
+          <NativeChatThinkingGlyph style="claude" live sparkleClassName="size-4.5" />
         </ThinkingVisibleContext>
       )
-      expect(svg?.getAttribute('data-paused')).toBeNull()
+      expect(paused()).toBeNull()
 
       act(() => {
         Object.defineProperty(document, 'visibilityState', {
@@ -194,7 +91,7 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
         })
         document.dispatchEvent(new Event('visibilitychange'))
       })
-      expect(svg?.getAttribute('data-paused')).toBe('true')
+      expect(paused()).toBe('true')
 
       act(() => {
         Object.defineProperty(document, 'visibilityState', {
@@ -203,7 +100,7 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
         })
         document.dispatchEvent(new Event('visibilitychange'))
       })
-      expect(svg?.getAttribute('data-paused')).toBeNull()
+      expect(paused()).toBeNull()
     } finally {
       if (visibility) {
         Object.defineProperty(document, 'visibilityState', visibility)
@@ -216,78 +113,10 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
 
   it('renders StillThinkingIcon with zero circle loader animations when live is false', () => {
     const { container } = render(
-      <NativeChatThinkingGlyph
-        style="claude"
-        live={false}
-        phase="working"
-        actionHint="edit"
-        sparkleClassName="size-4.5"
-      />
+      <NativeChatThinkingGlyph style="claude" live={false} sparkleClassName="size-4.5" />
     )
     expect(container.querySelector('[data-thinking-still="claude"]')).not.toBeNull()
     expect(container.querySelector('[data-claude-circle-loader]')).toBeNull()
-  })
-
-  it('resolves live tool looks for Claude inside NativeChatTurnActivityLine', () => {
-    const { container, rerender } = render(
-      <NativeChatAgentContext value="claude">
-        <NativeChatTurnActivityLine
-          line={{
-            thinking: false,
-            stopping: false,
-            activityText: null,
-            reasoning: null,
-            activeTool: {
-              block: toolCall('Edit', { file_path: 'src/app.ts' })
-            }
-          }}
-        />
-      </NativeChatAgentContext>
-    )
-    expect(container.querySelector('[data-claude-circle-loader="venetian"]')).not.toBeNull()
-
-    rerender(
-      <NativeChatAgentContext value="claude">
-        <NativeChatTurnActivityLine
-          line={{
-            thinking: false,
-            stopping: false,
-            activityText: null,
-            reasoning: null,
-            activeTool: {
-              block: toolCall('Read', { file_path: 'src/app.ts' })
-            }
-          }}
-        />
-      </NativeChatAgentContext>
-    )
-    expect(container.querySelector('[data-claude-circle-loader="scanline"]')).not.toBeNull()
-  })
-
-  it('renders volute for attempt 1 and tunnel for attempt >= 2 in NativeChatRetryNoticeRow for Claude', () => {
-    const { container, rerender } = render(
-      <NativeChatRetryNoticeRow
-        agentName="claude"
-        block={{
-          type: 'text',
-          text: 'Retrying',
-          failure: { kind: 'providerRetrying', retry: { attempt: 1, maxRetries: 5 } }
-        }}
-      />
-    )
-    expect(container.querySelector('[data-claude-circle-loader="volute"]')).not.toBeNull()
-
-    rerender(
-      <NativeChatRetryNoticeRow
-        agentName="claude"
-        block={{
-          type: 'text',
-          text: 'Retrying',
-          failure: { kind: 'providerRetrying', retry: { attempt: 2, maxRetries: 5 } }
-        }}
-      />
-    )
-    expect(container.querySelector('[data-claude-circle-loader="tunnel"]')).not.toBeNull()
   })
 
   it('registers with IntersectionObserver via observeOffscreenAnimation and toggles data-animation-offscreen', () => {
@@ -311,7 +140,7 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
     }
     vi.stubGlobal('IntersectionObserver', MockIO)
     try {
-      const { container, unmount } = render(<ClaudeCircleLoader phase="using" variant="zoom" />)
+      const { container, unmount } = render(<ClaudeCircleLoader loader="moire" />)
       const svg = container.querySelector('[data-claude-circle-loader="moire"]')
       expect(svg).not.toBeNull()
       expect(observed.has(svg!)).toBe(true)

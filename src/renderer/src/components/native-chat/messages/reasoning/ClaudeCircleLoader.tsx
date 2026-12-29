@@ -2,19 +2,11 @@ import { createElement, useId, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import './claude-circle-loaders.css'
-import { resolveClaudeCircleLoaderId, type ClaudeCircleLoaderId } from './claude-circle-loaders'
+import type { ClaudeCircleLoaderId } from './claude-circle-loaders'
 import { CLAUDE_CIRCLE_LOADER_SPECS, type CircleLoaderNode } from './claude-circle-loaders-geometry'
-import type {
-  NativeChatActivityActionHint,
-  NativeChatActivityPhase
-} from './native-chat-activity-phase'
-import type { ThinkingOrbVariant } from './thinking-orbs-engine'
 
 export type ClaudeCircleLoaderProps = {
-  loader?: ClaudeCircleLoaderId
-  phase?: NativeChatActivityPhase
-  variant?: ThinkingOrbVariant
-  actionHint?: NativeChatActivityActionHint
+  loader: ClaudeCircleLoaderId
   size?: number
   paused?: boolean
   className?: string
@@ -66,17 +58,13 @@ function renderCircleLoaderNode(node: CircleLoaderNode, uid: string, key: string
 
 export function ClaudeCircleLoader({
   loader,
-  phase = 'reasoning',
-  variant,
-  actionHint,
   size = 20,
   paused = false,
   className
 }: ClaudeCircleLoaderProps): React.JSX.Element {
   const rawId = useId()
   const uid = `cl-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
-  const loaderId = loader ?? resolveClaudeCircleLoaderId(phase, variant, actionHint)
-  const spec = CLAUDE_CIRCLE_LOADER_SPECS[loaderId]
+  const spec = CLAUDE_CIRCLE_LOADER_SPECS[loader]
 
   return (
     <svg
@@ -87,9 +75,7 @@ export function ClaudeCircleLoader({
       width={size}
       height={size}
       className={cn(spec.rootClass, 'shrink-0', className)}
-      data-claude-circle-loader={loaderId}
-      data-claude-loader-phase={phase}
-      data-claude-loader-variant={variant ?? 'default'}
+      data-claude-circle-loader={loader}
       data-paused={paused ? 'true' : undefined}
     >
       {spec.nodes.map((node, index) => renderCircleLoaderNode(node, uid, String(index)))}
