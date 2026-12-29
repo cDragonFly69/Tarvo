@@ -206,6 +206,10 @@ const emojiShortcodeDatasetResource = {
 const journalFileLockBuildDir = 'native/journal-file-lock/.build'
 const commonExtraResources = [
   {
+    from: 'native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm',
+    to: 'tavro-rust-inprocess.wasm'
+  },
+  {
     from: 'src/main/workbuddy',
     to: 'licenses/workbuddy-adapter',
     filter: ['LICENSE*', '*.ts', '!*.test.ts']

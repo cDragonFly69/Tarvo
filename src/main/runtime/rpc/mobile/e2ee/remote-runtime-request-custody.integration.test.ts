@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { E2EEChannel } from './e2ee-channel'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { readRuntimeRpcStagedReply } from '../../../../../shared/remote-runtime/requests/runtime-rpc-staged-reply-read'
@@ -14,6 +14,9 @@ import {
 import type { RuntimeRequestSelection } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { configureRemoteRuntimeE2EEV2HostLatch } from '../../../../../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
 import type { PairedRuntimeConnection } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { loadRustInprocessModule } from '../../../../rust-runtime/rust-inprocess-module'
+
+beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 type Host = {
   connection: PairedRuntimeConnection

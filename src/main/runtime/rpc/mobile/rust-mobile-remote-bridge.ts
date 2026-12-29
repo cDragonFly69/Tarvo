@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { runProcess, runProcessSync } from '@tavro/process-host'
+import { runProcess } from '@tavro/process-host'
+import { callRustInprocess } from '../../../rust-runtime/rust-inprocess-module'
 import { RustNdjsonWorker } from '../../../rust-runtime/rust-ndjson-worker'
 import {
   resolveRustRuntimePath,
@@ -33,44 +34,14 @@ export function resolveMobileRemoteRustExecutable(): string {
   }
 }
 
-export function invokeMobileRemoteSync<T>(
-  payload: Record<string, unknown>,
-  executable = resolveMobileRemoteRustExecutable()
-): T {
-  let result
+export function invokeMobileRemoteSync<T>(payload: Record<string, unknown>): T {
   try {
-    result = runProcessSync({
-      program: executable,
-      args: ['remote-mobile-bridge'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: MOBILE_REMOTE_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: MOBILE_REMOTE_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new RustMobileRemoteBridgeError(
-      `tavro-rust remote-mobile-bridge failed to launch (${executable}): ${detail}`
-    )
-  }
-
-  if (result.timedOut) {
-    throw new RustMobileRemoteBridgeError('tavro-rust remote-mobile-bridge timed out')
-  }
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new RustMobileRemoteBridgeError(
-      stderr || `tavro-rust remote-mobile-bridge exited with status ${String(result.code)}`
-    )
-  }
-  try {
+    const stdout = callRustInprocess('remote-mobile-bridge', `${JSON.stringify(payload)}\n`)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust tavro-remote protocol JSON matches T.
     return JSON.parse(stdout) as T
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
-    throw new RustMobileRemoteBridgeError(
-      `Invalid JSON from tavro-rust remote-mobile-bridge: ${detail}`
-    )
+    throw new RustMobileRemoteBridgeError(`tavro-rust remote-mobile-bridge failed: ${detail}`)
   }
 }
 
@@ -164,20 +135,16 @@ export function createMobileE2EEV2SessionViaRust(args: {
   expectedTransport: MobileE2EETransport
   expectedRelayHostId?: string
   desktopNonce: Uint8Array
-  executable?: string
 }): RustE2EEV2SessionCreated {
-  return invokeMobileRemoteSync<RustE2EEV2SessionCreated>(
-    {
-      op: 'e2ee_v2_session_create',
-      sessionId: args.sessionId,
-      hello: args.hello,
-      serverSecretKeyB64: Buffer.from(args.serverSecretKey).toString('base64'),
-      expectedTransport: args.expectedTransport,
-      expectedRelayHostId: args.expectedRelayHostId ?? null,
-      desktopNonceB64: Buffer.from(args.desktopNonce).toString('base64')
-    },
-    args.executable
-  )
+  return invokeMobileRemoteSync<RustE2EEV2SessionCreated>({
+    op: 'e2ee_v2_session_create',
+    sessionId: args.sessionId,
+    hello: args.hello,
+    serverSecretKeyB64: Buffer.from(args.serverSecretKey).toString('base64'),
+    expectedTransport: args.expectedTransport,
+    expectedRelayHostId: args.expectedRelayHostId ?? null,
+    desktopNonceB64: Buffer.from(args.desktopNonce).toString('base64')
+  })
 }
 
 export function openMobileE2EEV2FrameViaRust(args: {
@@ -187,20 +154,16 @@ export function openMobileE2EEV2FrameViaRust(args: {
   direction: 'mobile-to-desktop' | 'desktop-to-mobile'
   payloadKind: 'text' | 'binary'
   expectedCounter: bigint
-  executable?: string
 }): Uint8Array | null {
-  const res = invokeMobileRemoteSync<{ plaintextB64: string | null }>(
-    {
-      op: 'e2ee_v2_open_frame',
-      frameB64: Buffer.from(args.frame).toString('base64'),
-      keyB64: Buffer.from(args.key).toString('base64'),
-      sessionIdB64: Buffer.from(args.sessionId).toString('base64'),
-      direction: args.direction,
-      payloadKind: args.payloadKind,
-      expectedCounter: Number(args.expectedCounter)
-    },
-    args.executable
-  )
+  const res = invokeMobileRemoteSync<{ plaintextB64: string | null }>({
+    op: 'e2ee_v2_open_frame',
+    frameB64: Buffer.from(args.frame).toString('base64'),
+    keyB64: Buffer.from(args.key).toString('base64'),
+    sessionIdB64: Buffer.from(args.sessionId).toString('base64'),
+    direction: args.direction,
+    payloadKind: args.payloadKind,
+    expectedCounter: Number(args.expectedCounter)
+  })
   return res.plaintextB64 === null ? null : Buffer.from(res.plaintextB64, 'base64')
 }
 
@@ -211,19 +174,15 @@ export function sealMobileE2EEV2FrameViaRust(args: {
   direction: 'mobile-to-desktop' | 'desktop-to-mobile'
   payloadKind: 'text' | 'binary'
   counter: bigint
-  executable?: string
 }): Uint8Array {
-  const res = invokeMobileRemoteSync<{ frameB64: string }>(
-    {
-      op: 'e2ee_v2_seal_frame',
-      payloadB64: Buffer.from(args.payload).toString('base64'),
-      keyB64: Buffer.from(args.key).toString('base64'),
-      sessionIdB64: Buffer.from(args.sessionId).toString('base64'),
-      direction: args.direction,
-      payloadKind: args.payloadKind,
-      counter: Number(args.counter)
-    },
-    args.executable
-  )
+  const res = invokeMobileRemoteSync<{ frameB64: string }>({
+    op: 'e2ee_v2_seal_frame',
+    payloadB64: Buffer.from(args.payload).toString('base64'),
+    keyB64: Buffer.from(args.key).toString('base64'),
+    sessionIdB64: Buffer.from(args.sessionId).toString('base64'),
+    direction: args.direction,
+    payloadKind: args.payloadKind,
+    counter: Number(args.counter)
+  })
   return Buffer.from(res.frameB64, 'base64')
 }

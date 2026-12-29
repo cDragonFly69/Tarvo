@@ -1,3 +1,4 @@
+import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import {
   addOrUpdateEnvironmentFromPairingCode,
@@ -50,6 +51,7 @@ async function verifyPairingCode(
   pairingCode: string,
   allowLoopback: boolean | undefined
 ): Promise<VerifiedPairingCode | RemotePairingFailure> {
+  await loadRustInprocessModule()
   const parsed = parseHostAccessLinkViaRust(pairingCode)
   if (!parsed.ok) {
     return { ok: false, kind: 'access-link-invalid', message: parsed.message }

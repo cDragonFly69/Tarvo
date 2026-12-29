@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { runProcessSync } from '@tavro/process-host'
 import {
   encodeMobileE2EEV2Transcript,
@@ -32,6 +32,9 @@ import {
   RustMobileRemoteBridgeError
 } from './rust-mobile-remote-bridge'
 import { UnpairedDeviceAuthThrottle } from './unpaired-device-auth-throttle'
+import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
+
+beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 const REAL_BIN = resolveMobileRemoteRustExecutable()
 
@@ -267,7 +270,7 @@ describe('Domain 9.5 Rust remote mobile/web E2EE, pairing & relay closure', () =
           type: 'relay-hello',
           ok: true,
           credentialKind: 'invite',
-          leaseExpiresAt: Date.now() + 60_000
+          leaseExpiresAt: 4_102_444_800_000
         }
       })
       expect(helloRes.valid).toBe(true)
@@ -316,11 +319,58 @@ describe('Domain 9.5 Rust remote mobile/web E2EE, pairing & relay closure', () =
     expect(budget.evidence().queuedBytes).toBe(0)
   })
 
+  it('returns exactly what the tavro-rust binary returns when run in-process', async () => {
+    const b64 = (length: number, value: number): string =>
+      Buffer.alloc(length, value).toString('base64')
+    const seal = (length: number) => ({
+      op: 'e2ee_v2_seal_frame',
+      payloadB64: b64(length, 7),
+      keyB64: b64(32, 1),
+      sessionIdB64: b64(32, 2),
+      direction: 'desktop-to-mobile',
+      payloadKind: 'binary',
+      counter: 9
+    })
+    const { frameB64 } = invokeMobileRemoteSync<{ frameB64: string }>(seal(300_000))
+    const open = (frame: string) => ({
+      op: 'e2ee_v2_open_frame',
+      frameB64: frame,
+      keyB64: b64(32, 1),
+      sessionIdB64: b64(32, 2),
+      direction: 'desktop-to-mobile',
+      payloadKind: 'binary',
+      expectedCounter: 9
+    })
+    const tampered = Buffer.from(frameB64, 'base64')
+    tampered[tampered.length - 1] ^= 1
+    const budget = {
+      maxBufferedBytes: 100,
+      maxQueuedBytes: 100,
+      maxQueuedFrames: 2,
+      maxSocketSources: 2,
+      queuedBytes: 60,
+      queuedFrames: 1,
+      socketBuffered: {}
+    }
+    for (const payload of [
+      seal(1),
+      seal(300_000),
+      open(frameB64),
+      open(tampered.toString('base64')),
+      { op: 'pairing_classify_hostname', hostname: '100.77.88.99' },
+      { op: 'outbound_budget_claim', state: budget, bytes: 41 },
+      { op: 'outbound_budget_claim', state: budget, bytes: 40 }
+    ]) {
+      expect(invokeMobileRemoteSync(payload)).toEqual(await invokeMobileRemoteAsync(payload))
+    }
+    expect(invokeMobileRemoteSync(open(tampered.toString('base64')))).toEqual({
+      plaintextB64: null
+    })
+  })
+
   it('throws RustMobileRemoteBridgeError explicitly when tavro-rust binary is missing (no silent fallback)', async () => {
     const missingBin = join(process.cwd(), 'nonexistent-tavro-rust-binary-95')
-    expect(() =>
-      invokeMobileRemoteSync({ op: 'pairing_classify_hostname', hostname: '127.0.0.1' }, missingBin)
-    ).toThrow(RustMobileRemoteBridgeError)
+    expect(() => invokeMobileRemoteSync({ op: 'nope' })).toThrow(RustMobileRemoteBridgeError)
 
     await expect(
       invokeMobileRemoteAsync(

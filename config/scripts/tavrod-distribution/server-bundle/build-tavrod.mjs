@@ -37,7 +37,9 @@ import { stageTavrodWindowsCliLauncher } from './tavrod-windows-cli-launcher.mjs
 import { stageTavrodWindowsSecurity } from './tavrod-windows-security.mjs'
 import { stageTavrodLinearSdk } from './tavrod-linear-sdk-package.mjs'
 import { stageTavrodMobileWebBundle } from './tavrod-mobile-web-bundle.mjs'
+import { buildRustInprocessModule } from '../../native-build/build-rust-runtime.mjs'
 import {
+  RUST_INPROCESS_FILENAME,
   TAVROD_EMOJI_SHORTCODE_DATASET,
   TAVROD_CLI_ENTRY_FILENAME,
   TAVROD_CLI_PACKAGE_FILENAME,
@@ -208,6 +210,7 @@ copyFileSync(
   createRequire(import.meta.url).resolve('emojibase-data/en/shortcodes/emojibase.json'),
   emojiDatasetOutput
 )
+copyFileSync(buildRustInprocessModule({ root: ROOT }), join(OUT_DIR, RUST_INPROCESS_FILENAME))
 await stageTavrodLinearSdk(ROOT, OUT_DIR)
 // The desktop template omits it: ~10 MB per target, and tavrod already treats it as optional.
 if (existsSync(AGENT_BROWSER_SOURCE) && process.env.TAVROD_OMIT_AGENT_BROWSER !== '1') {

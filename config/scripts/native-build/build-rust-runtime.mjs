@@ -15,6 +15,7 @@ import {
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { RUST_INPROCESS_FILENAME } from '../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
 
 const RUST_TRIPLE_BY_TARGET = {
   'darwin-arm64': 'aarch64-apple-darwin',
@@ -103,6 +104,74 @@ export function rustRuntimeFingerprint(root, target) {
   return hash.digest('hex')
 }
 
+const INPROCESS_TRIPLE = 'wasm32-unknown-unknown'
+
+export function rustInprocessOutputPath(root) {
+  return join(root, 'native', 'tavro-rust', '.build', 'wasm', RUST_INPROCESS_FILENAME)
+}
+
+function ensureInprocessTarget(cargo, env) {
+  const beside = (name) => {
+    const local = join(dirname(cargo), process.platform === 'win32' ? `${name}.exe` : name)
+    return existsSync(local) ? local : name
+  }
+  const probe = spawnSync(
+    beside('rustc'),
+    ['--print', 'target-libdir', '--target', INPROCESS_TRIPLE],
+    { env, encoding: 'utf8' }
+  )
+  if (probe.status === 0 && existsSync(probe.stdout.trim())) {
+    return
+  }
+  const added = spawnSync(beside('rustup'), ['target', 'add', INPROCESS_TRIPLE], {
+    env,
+    stdio: 'inherit'
+  })
+  if (added.error || added.status !== 0) {
+    throw new Error(
+      `Rust target ${INPROCESS_TRIPLE} is missing. Run: rustup target add ${INPROCESS_TRIPLE}`
+    )
+  }
+}
+
+/** One WebAssembly file serves every platform, so it is built apart from the per-target binary. */
+export function buildRustInprocessModule({
+  root = resolve(import.meta.dirname, '../../..'),
+  force = false
+} = {}) {
+  const output = rustInprocessOutputPath(root)
+  const stamp = `${output}.sha256`
+  const fingerprint = rustRuntimeFingerprint(root, INPROCESS_TRIPLE)
+  if (
+    !force &&
+    existsSync(output) &&
+    existsSync(stamp) &&
+    readFileSync(stamp, 'utf8').trim() === fingerprint
+  ) {
+    return output
+  }
+  const crateRoot = join(root, 'native', 'tavro-rust')
+  const { command, env } = resolveCargoInvocation()
+  ensureInprocessTarget(command, env)
+  console.log('[rust-runtime] building the in-process WebAssembly module...')
+  const result = spawnSync(
+    command,
+    ['build', '--release', '--locked', '-p', 'tavro-inprocess', '--target', INPROCESS_TRIPLE],
+    { cwd: crateRoot, env, stdio: 'inherit' }
+  )
+  if (result.error) {
+    throw result.error
+  }
+  if (result.status !== 0) {
+    throw new Error(`cargo build failed for tavro-inprocess with exit ${result.status}`)
+  }
+  const targetDir = resolve(crateRoot, env.CARGO_TARGET_DIR ?? 'target')
+  mkdirSync(dirname(output), { recursive: true })
+  copyFileSync(join(targetDir, INPROCESS_TRIPLE, 'release', 'tavro_inprocess.wasm'), output)
+  writeFileSync(stamp, `${fingerprint}\n`, 'utf8')
+  return output
+}
+
 export function buildRustRuntime({
   root = resolve(import.meta.dirname, '../../..'),
   target = `${process.platform}-${process.arch}`,
@@ -183,6 +252,7 @@ export function buildRustRuntime({
 }
 
 export function ensureHostRustRuntime(root = resolve(import.meta.dirname, '../../..')) {
+  buildRustInprocessModule({ root })
   return buildRustRuntime({ root, target: `${process.platform}-${process.arch}` })
 }
 
@@ -194,6 +264,7 @@ function readArg(name) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const target = readArg('--target') ?? `${process.platform}-${process.arch}`
   const force = process.argv.includes('--force')
-  const out = buildRustRuntime({ target, force })
-  console.log(`[rust-runtime] ready: ${out}`)
+  for (const out of [buildRustRuntime({ target, force }), buildRustInprocessModule({ force })]) {
+    console.log(`[rust-runtime] ready: ${out}`)
+  }
 }

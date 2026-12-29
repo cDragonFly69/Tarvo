@@ -1899,6 +1899,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "tavro-inprocess"
+version = "0.1.0"
+dependencies = [
+ "tavro-remote",
+]
+
+[[package]]
 name = "tavro-knowledge"
 version = "0.1.0"
 dependencies = [

@@ -9,6 +9,7 @@ members = [
   "crates/tavro-tools",
   "crates/tavro-remote",
   "crates/tavro-desktop",
+  "crates/tavro-inprocess",
   "crates/tavro-cli"
 ]
 resolver = "2"

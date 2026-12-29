@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import type { WebSocket } from 'ws'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   encodeDeviceProofMessage,
   type DeviceProofPurpose
@@ -19,6 +19,9 @@ import {
   type MobileSocketTransport,
   type MobileSocketTransportMetadata
 } from './mobile-socket-wiring'
+import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
+
+beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 class FakeSocket {
   readonly OPEN = 1

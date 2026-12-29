@@ -38,6 +38,7 @@ import {
   ensureDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { errorMessage } from '../../../../shared/errors/error-message'
+import { loadRustInprocessModuleOrWarn } from '../../../rust-runtime/rust-inprocess-module'
 import {
   loadHostDescriptor,
   publishHostDescriptor
@@ -49,6 +50,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       return
     }
 
+    await loadRustInprocessModuleOrWarn('Phone connections')
     const transportMeta = createRuntimeTransportMetadata(
       this.userDataPath,
       this.pid,
@@ -90,7 +92,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
           reply(JSON.stringify(response))
         })
         .catch((error) => {
-          const message = errorMessage(error)
           // Recover request id best-effort so clients can correlate failure.
           let id = 'unknown'
           try {
@@ -99,7 +100,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
               id = parsed.id
             }
           } catch {}
-          reply(JSON.stringify(this.buildError(id, 'internal_error', message)))
+          reply(JSON.stringify(this.buildError(id, 'internal_error', errorMessage(error))))
         })
     })
 

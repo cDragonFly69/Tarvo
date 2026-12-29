@@ -14,6 +14,9 @@ export const TAVROD_PROVIDER_EXEC_FILENAME = 'bin/tavro-provider-exec'
 /** Its path in a POSIX prebuild slot, compiled by the slot's own toolchain at its libc floor. */
 export const TAVROD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/tavro-provider-exec'
 
+/** The pure Rust subcommands as WebAssembly; the same file on every platform. */
+export const RUST_INPROCESS_FILENAME = 'tavro-rust-inprocess.wasm'
+
 export function tavrodRustRuntimeFilename(target: string): string {
   return isWindowsTarget(target) ? 'bin/tavro-rust.exe' : 'bin/tavro-rust'
 }
@@ -297,6 +300,7 @@ export const TAVROD_ARTIFACTS: readonly TavrodArtifact[] = [
   { filename: TAVROD_PARCEL_WATCHER_ENTRY },
   { filename: TAVROD_PARCEL_WATCHER_NATIVE },
   { filename: TAVROD_EMOJI_SHORTCODE_DATASET },
+  { filename: RUST_INPROCESS_FILENAME },
   { filename: TAVROD_LINEAR_SDK_ENTRY },
   ...TAVROD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...TAVROD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
