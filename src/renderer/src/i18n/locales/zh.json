@@ -25672,7 +25672,8 @@
       "ringBadgeActive": "使用中",
       "ringBadgeIdleWeekly": "空闲 · 每周",
       "ringBadgeIdleMonthly": "空闲 · 每月",
-      "ringBadgeIdleShort": "空闲 · 5 小时"
+      "ringBadgeIdleShort": "空闲 · 5 小时",
+      "moreAccounts": "更多账号（{{count}}）"
     },
     "worktreeCardsIntroNotice": {
       "title": "试试新卡片",

@@ -84,7 +84,7 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
               data-update-quiet={open ? 'true' : undefined}
               aria-label={tooltip}
               className={cn(
-                'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'ml-auto inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 !open && !downloading && !needsRestart && state.failed && 'text-destructive'
               )}
             >

@@ -38,12 +38,18 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders one personal row with quota between identity and settings without a footer border', () => {
+  it('renders two-tier footer with quota/update status row above identity/settings row', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
-    const row = switcher.parentElement as HTMLElement
-    expect(row.hasAttribute('data-sidebar-settings-row')).toBe(true)
+    const statusRow = switcher.parentElement as HTMLElement
+    expect(statusRow.hasAttribute('data-sidebar-status-row')).toBe(true)
+    expect(statusRow.classList.contains('flex-nowrap')).toBe(true)
+    expect(statusRow.className).toContain('empty:hidden')
+
+    const settingsRow = container.querySelector<HTMLElement>('[data-sidebar-settings-row]')!
+    expect(settingsRow).not.toBeNull()
+    expect(settingsRow.classList.contains('flex-nowrap')).toBe(true)
 
     const toolbar = container.querySelector<HTMLElement>('[data-sidebar-toolbar]')
     expect(toolbar?.classList.contains('bg-worktree-sidebar')).toBe(true)
@@ -59,10 +65,13 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     const settings = container.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')
     expect(settings).not.toBeNull()
     expect(settings?.classList.contains('shrink-0')).toBe(true)
-    expect(row.lastElementChild).toBe(settings)
-    expect(switcher.nextElementSibling).toBe(settings)
+    expect(settingsRow.lastElementChild).toBe(settings)
     const identity = container.querySelector('[data-sidebar-tavro-account-button]')
-    expect(switcher.previousElementSibling).toBe(identity)
+    expect(settingsRow.firstElementChild).toBe(identity)
+    expect(identity?.className).toContain('min-w-0')
+    expect(container.querySelector('[data-sidebar-tavro-account-label]')?.className).toContain(
+      'truncate'
+    )
     expect(identity?.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-out')
     expect(identity?.getAttribute('aria-label')).toBe('Sign in to Tavro')
     expect(settings?.getAttribute('aria-label')).toBe('Preferences')
@@ -96,10 +105,8 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('available')
-    expect(getUpdateBtn()?.nextElementSibling).toBe(
-      container.querySelector('[data-sidebar-settings-button]')
-    )
-    expect(getUpdateBtn()?.closest('[data-sidebar-settings-row]')).not.toBeNull()
+    expect(getUpdateBtn()?.closest('[data-sidebar-status-row]')).not.toBeNull()
+    expect(getUpdateBtn()?.closest('[data-sidebar-settings-row]')).toBeNull()
     expect(getUpdateBtn()?.closest('[data-sidebar-toolbar-row]')).toBeNull()
     expect(getUpdateBtn()?.querySelector('[data-sidebar-update-dot]')).not.toBeNull()
     // Pure icon button: no circular ring/fill background.
@@ -180,6 +187,26 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     expect(quiet?.querySelector('[data-sidebar-update-percent]')).toBeNull()
     expect(quiet?.textContent).not.toContain('64%')
     expect(container.querySelector('[data-sidebar-update-percent]')).toBeNull()
+  })
+
+  it('places quota rings on the left and 35% update progress on the right in a single non-wrapping top row', () => {
+    const { container } = renderToolbar()
+    act(() => {
+      useAppStore.setState({
+        updateStatus: { state: 'downloading', version: '2.1.0', percent: 35 }
+      })
+    })
+    const statusRow = container.querySelector<HTMLElement>('[data-sidebar-status-row]')!
+    expect(statusRow.classList.contains('flex-nowrap')).toBe(true)
+    expect(statusRow.className).toContain('justify-between')
+    const switcher = screen.getByTestId('account-switcher')
+    const updateBtn = container.querySelector<HTMLElement>('[data-sidebar-update-icon]')!
+    expect(statusRow.firstElementChild).toBe(switcher)
+    expect(statusRow.lastElementChild).toBe(updateBtn)
+    expect(updateBtn.className).toContain('ml-auto')
+    expect(updateBtn.className).toContain('shrink-0')
+    expect(updateBtn.className).toContain('tabular-nums')
+    expect(updateBtn.textContent).toContain('35%')
   })
 
   it('defaults sidebarWidth to 256 with a hard 256px minimum while preserving custom widths', () => {
