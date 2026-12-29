@@ -28,6 +28,15 @@ export type ShieldLoopbackSyncStore = {
   recordBlockedReason: (reason: string) => void
 }
 
+type SnapshotBroadcastListener = (snapshot: ShieldSnapshot) => void
+let snapshotBroadcastListener: SnapshotBroadcastListener | null = null
+
+export function setShieldSnapshotBroadcastListener(
+  listener: SnapshotBroadcastListener | null
+): void {
+  snapshotBroadcastListener = listener
+}
+
 export async function syncLocalProxyFromManagedNetwork(
   store: ShieldLoopbackSyncStore,
   next: Pick<ManagedNetworkSettings, 'proxyUrl' | 'claudeProxy'>,
@@ -75,6 +84,9 @@ export async function syncLoopbackNodeById(
   await store.upsertNode(nextNode)
   store.clearCachedHealthAndBlockedState()
   invalidateSystemDnsCache()
+  if (snapshotBroadcastListener) {
+    snapshotBroadcastListener(await store.getSnapshot())
+  }
   return nextNode
 }
 
@@ -183,7 +195,7 @@ export async function resolveOrHealLoopbackNode(params: {
   }
   const err = new TavroShieldBlockedError(
     'SHIELD_PROXY_UNREACHABLE',
-    `本机代理 (${node.host}:${node.port}) 无法连接，请检查代理软件是否已启动，或在 Shield 面板点击「重新识别本机代理」`
+    `本机代理 (${node.host}:${node.port}) 无法连接，请检查代理软件是否已启动，或在「网络与隔离」面板点击「重新识别本机代理」`
   )
   store.recordBlockedReason(err.message)
   throw err

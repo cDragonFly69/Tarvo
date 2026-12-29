@@ -153,7 +153,7 @@ export async function prepareShieldLaunch(
     ).catch(() => undefined)
   }
 
-  const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
+  const requiresNetworkGuard = vm || settings.killSwitchEnabled || settings.blockOnExitDrift
   if (requiresNetworkGuard && !node) {
     const err = new TavroShieldBlockedError(
       'SHIELD_PROXY_NOT_CONFIGURED',
