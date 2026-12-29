@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
 import {
   autoConfigureShieldProxyViaApi,
   getShieldVmSetupProgressViaApi,
+  openShieldVmDownloadPage,
   openShieldVmInstallPageViaApi,
   readShieldApi,
   updateSettingsAndMaybeAutoDetectViaApi
@@ -52,8 +54,7 @@ export function useShieldAutoActions({
   const vmSetupPollGenRef = useRef(0)
   const launchingVmRef = useRef(false)
   const shownRunIdRef = useRef<string | null>(null)
-  const refreshPanelRef = useRef(refreshPanel)
-  refreshPanelRef.current = refreshPanel
+  const refreshLatestPanel = useLatestHandler(refreshPanel)
 
   const stopVmSetupPolling = useCallback(() => {
     vmSetupPollGenRef.current += 1
@@ -94,11 +95,11 @@ export function useShieldAutoActions({
         },
         stopPolling: stopVmSetupPolling,
         refreshPanel: () => {
-          void refreshPanelRef.current()
+          void refreshLatestPanel()
         }
       })
     },
-    [commitSnapshot, stopVmSetupPolling]
+    [commitSnapshot, refreshLatestPanel, stopVmSetupPolling]
   )
 
   const startVmSetupPolling = useCallback(
@@ -201,7 +202,7 @@ export function useShieldAutoActions({
       return
     }
     launchingVmRef.current = true
-    try {
+    await (async () => {
       await runMutation(async () => {
         setActionNotice(null)
         const shieldApi = readShieldApi()
@@ -222,7 +223,7 @@ export function useShieldAutoActions({
             setActionNotice,
             vmReprobeTimerRef,
             probeHealth,
-            refresh: () => refreshPanelRef.current(),
+            refresh: refreshLatestPanel,
             gen,
             isCurrent: (token) => mountedRef.current && token === vmSetupPollGenRef.current,
             startVmSetupPolling,
@@ -232,14 +233,15 @@ export function useShieldAutoActions({
           gen
         )
       }, setLaunchingVm)
-    } finally {
+    })().finally(() => {
       launchingVmRef.current = false
-    }
+    })
   }, [
     applyFrame,
     commitSnapshot,
     engine,
     probeHealth,
+    refreshLatestPanel,
     runMutation,
     snapshot,
     startVmSetupPolling,
@@ -255,9 +257,7 @@ export function useShieldAutoActions({
           await openShieldVmInstallPageViaApi(shieldApi)
           return
         }
-        if (typeof window !== 'undefined') {
-          window.open('https://orbstack.dev/download', '_blank', 'noopener,noreferrer')
-        }
+        openShieldVmDownloadPage()
       }),
     [runMutation]
   )
@@ -267,29 +267,31 @@ export function useShieldAutoActions({
       const shieldApi = readShieldApi()
       setTestingNodeId(nodeId)
       setError(null)
-      try {
-        const result: ShieldNodeTestResult = shieldApi
-          ? adaptSharedNodeTestResult(await shieldApi.testShieldNode(nodeId))
-          : { nodeId, ok: true, latencyMs: 42 }
-        commitSnapshot((prev) => ({
-          ...prev,
-          nodes: prev.nodes.map((item) =>
-            item.id === nodeId
-              ? { ...item, lastLatencyMs: result.latencyMs, lastTestOk: result.ok }
-              : item
-          )
-        }))
-        return result
-      } catch (cause: unknown) {
-        if (mountedRef.current) {
-          setError(toPlainShieldUiError(cause, '节点连通性测试没有完成，请稍后重试。'))
+      return (async () => {
+        try {
+          const result: ShieldNodeTestResult = shieldApi
+            ? adaptSharedNodeTestResult(await shieldApi.testShieldNode(nodeId))
+            : { nodeId, ok: true, latencyMs: 42 }
+          commitSnapshot((prev) => ({
+            ...prev,
+            nodes: prev.nodes.map((item) =>
+              item.id === nodeId
+                ? { ...item, lastLatencyMs: result.latencyMs, lastTestOk: result.ok }
+                : item
+            )
+          }))
+          return result
+        } catch (cause: unknown) {
+          if (mountedRef.current) {
+            setError(toPlainShieldUiError(cause, '节点连通性测试没有完成，请稍后重试。'))
+          }
+          return null
         }
-        return null
-      } finally {
+      })().finally(() => {
         if (mountedRef.current) {
           setTestingNodeId(null)
         }
-      }
+      })
     },
     [commitSnapshot, setError]
   )

@@ -3,6 +3,7 @@ import { GitBranch } from 'lucide-react'
 import type { GitPipelineSnapshot } from '../../../../../../shared/git/pipeline/git-pipeline-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { GitPipelinePopover } from './GitPipelinePopover'
 import { publishGitPipelineIntent, type GitPipelinePanelIntent } from './git-pipeline-panel-intent'
 
@@ -46,23 +47,25 @@ export function GitPipelineTrigger({
     const id = request.current + 1
     request.current = id
     setLoading(true)
-    try {
-      const next = await loadSnapshot(worktreePath)
-      if (request.current !== id) {
-        return
+    await (async () => {
+      try {
+        const next = await loadSnapshot(worktreePath)
+        if (request.current !== id) {
+          return
+        }
+        setSnapshot(next)
+        setError(null)
+      } catch (cause) {
+        if (request.current !== id) {
+          return
+        }
+        setError(sanitizePipelineError(cause, t))
       }
-      setSnapshot(next)
-      setError(null)
-    } catch (cause) {
-      if (request.current !== id) {
-        return
-      }
-      setError(sanitizePipelineError(cause, t))
-    } finally {
+    })().finally(() => {
       if (request.current === id) {
         setLoading(false)
       }
-    }
+    })
   }, [t, worktreePath])
 
   useEffect(() => {
@@ -119,8 +122,8 @@ export function GitPipelineTrigger({
         onPull={() => openPanel('pull')}
         onOpenPullRequest={() => {
           const url = snapshot?.pullRequest?.url
-          if (url && window.api?.shell?.openUrl) {
-            void window.api.shell.openUrl(url)
+          if (url) {
+            openAppHttpLink(url)
           }
         }}
       />

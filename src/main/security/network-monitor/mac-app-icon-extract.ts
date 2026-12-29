@@ -1,11 +1,9 @@
-import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { access, readdir, readFile, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 
-const execFileAsync = promisify(execFile)
 const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
 const MAX_PNG_DATA_URL_LENGTH = 200_000
 const STRICT_BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
@@ -42,10 +40,12 @@ async function readPlistIconFileName(appBundlePath: string): Promise<string | un
     }
   }
   for (const key of ['CFBundleIconFile', 'CFBundleIconName']) {
-    const out = await execFileAsync('/usr/bin/plutil', ['-extract', key, 'raw', plistPath], {
-      timeout: SIPS_TIMEOUT_MS
+    const out = await readCheckedProcessStdout({
+      program: '/usr/bin/plutil',
+      args: ['-extract', key, 'raw', plistPath],
+      timeoutMs: SIPS_TIMEOUT_MS
     })
-      .then((res) => res.stdout.trim())
+      .then((stdout) => stdout.trim())
       .catch(() => '')
     if (out) {
       return out
@@ -88,11 +88,11 @@ export async function findBundleIcnsPath(appBundlePath: string): Promise<string 
 async function convertIcnsToPngDataUrl(icnsPath: string): Promise<string | undefined> {
   const tmpPng = path.join(tmpdir(), `tavro-proxy-icon-${randomUUID()}.png`)
   try {
-    await execFileAsync(
-      '/usr/bin/sips',
-      ['-s', 'format', 'png', '-z', '64', '64', icnsPath, '--out', tmpPng],
-      { timeout: SIPS_TIMEOUT_MS }
-    )
+    await readCheckedProcessStdout({
+      program: '/usr/bin/sips',
+      args: ['-s', 'format', 'png', '-z', '64', '64', icnsPath, '--out', tmpPng],
+      timeoutMs: SIPS_TIMEOUT_MS
+    })
     const buffer = await readFile(tmpPng)
     if (buffer.length === 0) {
       return undefined

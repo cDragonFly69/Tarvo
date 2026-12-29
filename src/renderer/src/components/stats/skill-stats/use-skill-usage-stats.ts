@@ -41,23 +41,25 @@ export function useSkillUsageStats(): SkillUsageStatsData {
     }
     setError(null)
 
-    try {
-      const next = await getStats({ forceRefresh })
-      if (!mountedRef.current) {
-        return
+    await (async () => {
+      try {
+        const next = await getStats({ forceRefresh })
+        if (!mountedRef.current) {
+          return
+        }
+        setSnapshot(next)
+      } catch (err) {
+        if (!mountedRef.current) {
+          return
+        }
+        setError(err instanceof Error ? err.message : 'Failed to load skill usage statistics')
       }
-      setSnapshot(next)
-    } catch (err) {
-      if (!mountedRef.current) {
-        return
-      }
-      setError(err instanceof Error ? err.message : 'Failed to load skill usage statistics')
-    } finally {
+    })().finally(() => {
       if (mountedRef.current) {
         setLoading(false)
         setRefreshing(false)
       }
-    }
+    })
   }, [])
 
   useEffect(() => {

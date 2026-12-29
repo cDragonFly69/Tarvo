@@ -126,8 +126,7 @@ export function useQuotaSwitchState({
     })
   }, [
     accountsProp,
-    quotaContext?.accounts,
-    quotaContext?.agent,
+    quotaContext,
     rateLimits,
     settings,
     handleSelectCodexAccount,
@@ -150,15 +149,7 @@ export function useQuotaSwitchState({
       onSelectModel: quotaContext?.onSelectModel,
       t
     })
-  }, [
-    modelsProp,
-    quotaContext?.models,
-    quotaContext?.modelChoices,
-    quotaContext?.currentModel,
-    quotaContext?.onSelectModel,
-    rateLimits,
-    t
-  ])
+  }, [modelsProp, quotaContext, rateLimits, t])
 
   const { recommendedId, filteredAccounts, modelGroups, selectableItems, effectiveSelectedId } =
     useMemo(
@@ -178,8 +169,8 @@ export function useQuotaSwitchState({
       return
     }
     setRefreshing(true)
-    try {
-      const customRefresh = onRefreshQuotaProp ?? quotaContext?.onRefreshQuota
+    const customRefresh = onRefreshQuotaProp ?? quotaContext?.onRefreshQuota
+    await (async () => {
       await (customRefresh
         ? customRefresh()
         : refreshStoreQuotaLimits({
@@ -190,9 +181,7 @@ export function useQuotaSwitchState({
             fetchInactiveClaudeAccountUsage,
             fetchInactiveCodexAccountUsage
           }))
-    } finally {
-      setRefreshing(false)
-    }
+    })().finally(() => setRefreshing(false))
   }, [
     refreshing,
     onRefreshQuotaProp,
@@ -239,22 +228,24 @@ export function useQuotaSwitchState({
     }
     setSwitchError(null)
     setSubmitting(true)
-    try {
-      await item.onSelect()
-      if (autoRetry) {
-        retryHandler?.()
-      }
-      onClose()
-    } catch {
-      setSwitchError(
-        t(
-          'components.native-chat.quotaSwitch.switchFailed',
-          'Could not switch right now. Please try another account or model.'
+    await (async () => {
+      try {
+        await item.onSelect()
+        if (autoRetry) {
+          retryHandler?.()
+        }
+        onClose()
+      } catch {
+        setSwitchError(
+          t(
+            'components.native-chat.quotaSwitch.switchFailed',
+            'Could not switch right now. Please try another account or model.'
+          )
         )
-      )
-    } finally {
+      }
+    })().finally(() => {
       setSubmitting(false)
-    }
+    })
   }, [submitting, effectiveSelectedId, selectableItems, autoRetry, retryHandler, onClose, t])
 
   const handleKeyDown = useCallback(

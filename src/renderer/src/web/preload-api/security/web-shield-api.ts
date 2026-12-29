@@ -6,6 +6,7 @@ import {
   type ShieldSettings,
   type ShieldSnapshot
 } from '../../../../../shared/security/shield-types'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function createWebShieldApi(): ShieldApi {
   let settings: ShieldSettings = {
@@ -70,9 +71,7 @@ export function createWebShieldApi(): ShieldApi {
     getShieldVmSetupProgress: async () => null,
     openShieldVmInstallPage: async () => {
       const url = 'https://orbstack.dev/download'
-      if (typeof window !== 'undefined') {
-        window.open(url, '_blank', 'noopener,noreferrer')
-      }
+      openAppHttpLink(url)
       return { ok: true, url }
     },
     getShieldSnapshot: async () => snapshot(),

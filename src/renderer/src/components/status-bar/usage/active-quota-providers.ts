@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store/index'
-import { recomputeOn } from '@/lib/recompute-on'
 import { useNow } from '@/lib/window-activity/use-now'
 import { isAgentStatusFresh } from '../../../../../shared/agent-status/contracts/agent-status-freshness'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
@@ -52,24 +51,26 @@ export function collectActiveQuotaProviders(
   return active ?? EMPTY_ACTIVE_QUOTA_PROVIDERS
 }
 
+type AgentStatusMap = ReturnType<typeof useAppStore.getState>['agentStatusByPaneKey']
+
+let lastActiveKey: { map: AgentStatusMap; epoch: number; now: number; key: string } | null = null
+
+/** A primitive key, cached so unrelated store updates never rescan the fleet. */
+function readActiveQuotaProviderKey(map: AgentStatusMap, epoch: number, now: number): string {
+  if (lastActiveKey?.map !== map || lastActiveKey.epoch !== epoch || lastActiveKey.now !== now) {
+    const key = [...collectActiveQuotaProviders(map, now)].sort().join(',')
+    lastActiveKey = { map, epoch, now, key }
+  }
+  return lastActiveKey.key
+}
+
 export function useActiveQuotaProviders(
   nowOverride?: number
 ): ReadonlySet<ProviderRateLimits['provider']> {
   const clockNow = useNow(60_000, nowOverride === undefined)
   const effectiveNow = nowOverride ?? clockNow
-  const agentStatusByPaneKey = useAppStore((s) => s.agentStatusByPaneKey)
-  const agentStatusEpoch = useAppStore((s) => s.agentStatusEpoch)
-  // Serialize to a sorted primitive key so identical active sets reuse the exact same Set reference across epoch/clock ticks.
-  const activeKey = useMemo(
-    () =>
-      recomputeOn([agentStatusEpoch], () => {
-        const next = collectActiveQuotaProviders(agentStatusByPaneKey, effectiveNow)
-        if (next.size === 0) {
-          return ''
-        }
-        return [...next].sort().join(',')
-      }),
-    [agentStatusByPaneKey, agentStatusEpoch, effectiveNow]
+  const activeKey = useAppStore((s) =>
+    readActiveQuotaProviderKey(s.agentStatusByPaneKey, s.agentStatusEpoch, effectiveNow)
   )
   return useMemo(() => {
     if (!activeKey) {

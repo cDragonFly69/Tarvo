@@ -1,5 +1,6 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
+import { spawnProcess } from '@tavro/process-host'
 import type { LocalTranslationModelId } from '../../../shared/tavro-tools/chat-translation-contract'
 import {
   allocateLoopbackPort,
@@ -227,11 +228,8 @@ export class LocalTranslationRuntime {
     ]
     const child = (
       this.ports.spawnServer ??
-      ((bin, spawnArgs) =>
-        spawn(bin, spawnArgs, {
-          stdio: ['ignore', 'ignore', 'pipe'],
-          windowsHide: true
-        }))
+      ((program, spawnArgs) =>
+        spawnProcess({ program, args: spawnArgs, stdio: ['ignore', 'ignore', 'pipe'] }))
     )(options.binaryPath, args)
 
     this.process = child

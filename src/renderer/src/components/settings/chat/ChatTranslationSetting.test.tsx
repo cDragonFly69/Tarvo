@@ -173,7 +173,7 @@ describe('ChatTranslationSetting', () => {
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('64')
     expect(screen.getByText('64% · 18.2 MB/s')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(cancelLocalInstall).toHaveBeenCalled())
 
     // Simulate installed + sleeping state.

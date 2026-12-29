@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchShieldSnapshotViaApi,
   probeShieldHealthViaApi,
@@ -44,7 +44,9 @@ export function useTavroShieldPanel(
   }, [])
 
   const snapshotRef = useRef(snapshot)
-  snapshotRef.current = snapshot
+  useLayoutEffect(() => {
+    snapshotRef.current = snapshot
+  })
 
   const commitSnapshot = useCallback(
     (updater: ShieldSnapshot | ((prev: ShieldSnapshot) => ShieldSnapshot)) => {
@@ -62,17 +64,19 @@ export function useTavroShieldPanel(
     ): Promise<void> => {
       setBusy(true)
       setError(null)
-      try {
-        await task()
-      } catch (cause: unknown) {
-        if (mountedRef.current) {
-          setError(toPlainShieldUiError(cause, '操作未能完成，请稍后重试。'))
+      await (async () => {
+        try {
+          await task()
+        } catch (cause: unknown) {
+          if (mountedRef.current) {
+            setError(toPlainShieldUiError(cause, '操作未能完成，请稍后重试。'))
+          }
         }
-      } finally {
+      })().finally(() => {
         if (mountedRef.current) {
           setBusy(false)
         }
-      }
+      })
     },
     []
   )

@@ -4,6 +4,7 @@ import {
   useCcSwitchProviders,
   useResolvedCcSwitchProviders
 } from '@/hooks/use-cc-switch-providers'
+import { useLatestHandler } from '@/lib/use-latest-handler'
 import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
 import {
   getStructuredLaunchStateBySessionId,
@@ -53,8 +54,7 @@ export function useNativeChatCcSwitch(
     catalog,
     selection?.route?.providerId
   )
-  const providersRef = useRef(providers)
-  providersRef.current = providers
+  const hasProvider = useLatestHandler((id: string) => providers.some((row) => row.id === id))
   const refreshCatalog = catalog.refresh
   const refresh = useCallback(() => {
     refreshCurrent.current()
@@ -126,7 +126,7 @@ export function useNativeChatCcSwitch(
               refreshMissingProvider &&
               providerId &&
               !providerId.startsWith('antigravity-account:') &&
-              !providersRef.current.some((entry) => entry.id === providerId)
+              !hasProvider(providerId)
             ) {
               refreshCatalog()
             }
@@ -193,7 +193,7 @@ export function useNativeChatCcSwitch(
       unsubscribe()
       releaseStatus()
     }
-  }, [api, app, sessionId, refreshCatalog])
+  }, [api, app, sessionId, refreshCatalog, hasProvider])
 
   const select = (
     route: CcSwitchRoute | null,

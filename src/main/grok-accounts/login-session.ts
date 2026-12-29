@@ -1,7 +1,6 @@
-import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
+import { spawnProcess as spawnHostProcess } from '@tavro/process-host'
 import { withCliRuntimeOnPathAsync } from '../../shared/shell/command-resolution/node-cli-command-async-resolution'
-import { getSpawnArgsForWindows } from '../../shared/shell/launch/windows-batch-spawn'
 import { GROK_LOGIN_TIMEOUT_MS } from '../../shared/agent-accounts/grok/grok-managed-accounts'
 import { readGrokAuthFileIdentity } from './auth-file'
 import { assertRealGrokLoginHome } from './managed-home'
@@ -24,13 +23,18 @@ export type GrokLoginSessionDeps = {
   /** Resolves the executable; a missing program returns null. */
   resolveCommand: (command: string) => Promise<string | null>
   /** Spawns the process; injectable for tests. */
-  spawnProcess?: typeof spawn
-  /** Observes auth.json while waiting; used to detect a successful login even if the CLI lingers. */
+  spawnProcess?: (
+    command: string,
+    args: string[],
+    options: { env: NodeJS.ProcessEnv }
+  ) => ChildProcess
+  /** First auth.json check delay; later checks back off, and CLI output triggers one directly. */
   pollIntervalMs?: number
   timeoutMs?: number
 }
 
 const MAX_OUTPUT_CHARS = 4_000
+const MAX_AUTH_CHECK_DELAY_MS = 3_000
 const AUTH_URL_PATTERN = /https:\/\/[^\s"'<>]+/g
 
 /** Finds the first https URL the CLI prints, as its browser sign-in link. */
@@ -104,17 +108,18 @@ export async function runGrokLoginSession(
   if (cancelledNow()) {
     throw new GrokLoginCancelledError()
   }
-  const { spawnCmd, spawnArgs } = getSpawnArgsForWindows(command, ['login'])
 
   const initial = readGrokAuthFileIdentity(homeDir)
   const initialFresh = initial.kind === 'ok' && initial.identity.tokenFresh
 
-  const spawnProcess = deps.spawnProcess ?? spawn
-  child = spawnProcess(spawnCmd, spawnArgs, {
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true
-  })
+  child = deps.spawnProcess
+    ? deps.spawnProcess(command, ['login'], { env })
+    : spawnHostProcess({
+        program: command,
+        args: ['login'],
+        env,
+        stdio: ['ignore', 'pipe', 'pipe']
+      })
   child.on('error', () => {
     /* attached before the cancel check so a killed child cannot raise an unhandled error */
   })
@@ -138,7 +143,7 @@ export async function runGrokLoginSession(
 
     const cleanup = (): void => {
       clearTimeout(timeout)
-      clearInterval(poll)
+      clearTimeout(poll)
       activeChild.stdout?.removeAllListeners()
       activeChild.stderr?.removeAllListeners()
       activeChild.removeAllListeners()
@@ -179,6 +184,13 @@ export async function runGrokLoginSession(
       }
     }
 
+    const settleIfSignedIn = (): void => {
+      const auth = settled ? null : checkAuth()
+      if (auth) {
+        settle(() => resolvePromise(auth))
+      }
+    }
+
     const readStream = (chunk: Buffer): void => {
       output = `${output}${chunk.toString()}`.slice(-MAX_OUTPUT_CHARS)
       if (!publishedUrl) {
@@ -188,6 +200,7 @@ export async function runGrokLoginSession(
           callbacks.onAuthUrl?.(url)
         }
       }
+      settleIfSignedIn()
     }
     activeChild.stdout?.on('data', readStream)
     activeChild.stderr?.on('data', readStream)
@@ -196,12 +209,16 @@ export async function runGrokLoginSession(
       settle(() => rejectPromise(new Error('Grok sign-in took too long. Please try again.')))
     }, timeoutMs)
 
-    const poll = setInterval(() => {
-      const auth = checkAuth()
-      if (auth) {
-        settle(() => resolvePromise(auth))
-      }
-    }, pollIntervalMs)
+    let poll: ReturnType<typeof setTimeout> | undefined
+    const scheduleAuthCheck = (delayMs: number): void => {
+      poll = setTimeout(() => {
+        settleIfSignedIn()
+        if (!settled) {
+          scheduleAuthCheck(Math.min(delayMs * 1.5, MAX_AUTH_CHECK_DELAY_MS))
+        }
+      }, delayMs)
+    }
+    scheduleAuthCheck(pollIntervalMs)
 
     activeChild.on('error', (error: NodeJS.ErrnoException) => {
       settle(() =>

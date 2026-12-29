@@ -1,5 +1,4 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import type {
   ClaudeGuardAlert,
   ClaudeGuardWatchdogSnapshot
@@ -22,8 +21,6 @@ export {
   type SameIpConcurrencyFinding
 }
 
-const execFileAsync = promisify(execFile)
-
 export const CLAUDE_WATCHDOG_INTERVAL_MS = 25_000
 export const CLAUDE_WATCHDOG_LSOF_TIMEOUT_MS = 1_500
 
@@ -37,15 +34,12 @@ export type ClaudeRuntimeWatchdogDeps = {
 }
 
 async function defaultRunLsof(): Promise<string> {
-  const { stdout } = await execFileAsync(
-    'lsof',
-    ['-nP', '-c', 'claude', '-iTCP', '-sTCP:ESTABLISHED'],
-    {
-      timeout: CLAUDE_WATCHDOG_LSOF_TIMEOUT_MS,
-      maxBuffer: 256 * 1024
-    }
-  )
-  return stdout
+  return readCheckedProcessStdout({
+    program: 'lsof',
+    args: ['-nP', '-c', 'claude', '-iTCP', '-sTCP:ESTABLISHED'],
+    timeoutMs: CLAUDE_WATCHDOG_LSOF_TIMEOUT_MS,
+    maxOutputBytes: 256 * 1024
+  })
 }
 
 /**

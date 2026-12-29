@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {
   ClaudeGuardAlert,
   ClaudeGuardApi,
@@ -47,8 +47,8 @@ export function useClaudeGuardWatchdog(
   switchToSystemProxy: () => void
   dismiss: () => void
 } {
-  const apiRef = useRef(resolveClaudeGuardBridge())
-  const api = explicitApi ?? apiRef.current
+  const [bridgeApi] = useState(() => resolveClaudeGuardBridge())
+  const api = explicitApi ?? bridgeApi
   const [alerts, setAlerts] = useState<ClaudeGuardAlert[]>([])
   const [proxyGuard, setProxyGuard] = useState<ClaudeProxyGuardState | null>(null)
   const [recheckingProxyGuard, setRecheckingProxyGuard] = useState(false)

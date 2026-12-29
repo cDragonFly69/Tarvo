@@ -1,8 +1,6 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { windowsSystem32Binary } from '@tavro/process-host/windows-system-binary'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import type { LocalProxyCandidate } from '../shield/shield-auto-detect'
-
-const execFileAsync = promisify(execFile)
 
 type ProxyClientRule = { name: string; pattern: RegExp }
 
@@ -49,9 +47,10 @@ export async function listProxyClientProcessNames(
 ): Promise<string[]> {
   if (platform === 'win32') {
     try {
-      const { stdout } = await execFileAsync('tasklist', ['/FO', 'CSV', '/NH'], {
-        timeout: 2000,
-        windowsVerbatimArguments: false
+      const stdout = await readCheckedProcessStdout({
+        program: windowsSystem32Binary('tasklist.exe'),
+        args: ['/FO', 'CSV', '/NH'],
+        timeoutMs: 2000
       })
       return parseWindowsTasklistCsv(stdout)
     } catch {
@@ -62,7 +61,11 @@ export async function listProxyClientProcessNames(
     return []
   }
   try {
-    const { stdout } = await execFileAsync('ps', ['-axo', 'comm='], { timeout: 1500 })
+    const stdout = await readCheckedProcessStdout({
+      program: 'ps',
+      args: ['-axo', 'comm='],
+      timeoutMs: 1500
+    })
     return stdout
       .split(/\r?\n/)
       .map((line) => line.trim())

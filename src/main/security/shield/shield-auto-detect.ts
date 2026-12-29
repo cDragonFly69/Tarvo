@@ -1,12 +1,11 @@
-import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { connect } from 'node:net'
-import { promisify } from 'node:util'
 import type {
   ShieldAutoConfigureResult,
   ShieldProxyNode,
   ShieldProxyProtocol
 } from '../../../shared/security/shield-types'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { readManagedNetworkProxyFromDisk } from './shield-loopback-sync'
 import { parseLoopbackProxyUrl, resolveManagedNetworkLoopbackProxy } from './shield-node-url'
@@ -14,8 +13,6 @@ import type { ShieldSettingsStore } from './shield-settings-store'
 import { DEFAULT_ISOLATION_DEFAULT_VERSION } from './shield-settings-migration'
 
 export { launchLocalVmApp, type LaunchVmAppDeps } from './vm/shield-vm-app-launch'
-
-const execFileAsync = promisify(execFile)
 
 const DEFAULT_PROBE_TIMEOUT_MS = 250
 
@@ -76,8 +73,11 @@ export function probeLocalPort(
 }
 
 async function defaultReadScutilProxy(): Promise<string> {
-  const { stdout } = await execFileAsync('/usr/sbin/scutil', ['--proxy'], { timeout: 1500 })
-  return stdout
+  return readCheckedProcessStdout({
+    program: '/usr/sbin/scutil',
+    args: ['--proxy'],
+    timeoutMs: 1500
+  })
 }
 
 export function parseScutilProxyOutput(output: string): LocalProxyCandidate[] {

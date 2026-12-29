@@ -1,3 +1,4 @@
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type {
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
@@ -207,14 +208,16 @@ export async function launchShieldVmAppViaApi(
   return { ok: false, vmRuntime: prev.vmRuntime ?? null, message: '' }
 }
 
+export function openShieldVmDownloadPage(): void {
+  openAppHttpLink('https://orbstack.dev/download')
+}
+
 export async function openShieldVmInstallPageViaApi(api: AnyWindowShieldApi): Promise<void> {
   if ('openShieldVmInstallPage' in api && typeof api.openShieldVmInstallPage === 'function') {
     await api.openShieldVmInstallPage()
     return
   }
-  if (typeof window !== 'undefined') {
-    window.open('https://orbstack.dev/download', '_blank', 'noopener,noreferrer')
-  }
+  openShieldVmDownloadPage()
 }
 
 export async function probeShieldVmRuntimeViaApi(

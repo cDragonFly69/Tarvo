@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useWindowVisible } from '@/lib/window-activity/window-engagement'
 import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
 import { probeShieldVmRuntimeViaApi, readShieldApi } from './shield-panel-api-dispatch'
@@ -161,13 +162,15 @@ export function useShieldVmRuntimePolling({
     if (!shouldPoll) {
       return
     }
-    const timer = setInterval(() => {
-      if (mountedRef.current && readDocumentVisible()) {
-        void refreshVmRuntime()
-      }
-    }, VM_RUNTIME_POLL_INTERVAL_MS)
-    return () => {
-      clearInterval(timer)
-    }
+    return installWindowVisibilityInterval({
+      run: () => {
+        if (mountedRef.current && readDocumentVisible()) {
+          void refreshVmRuntime()
+        }
+      },
+      runOnInstall: false,
+      intervalMs: VM_RUNTIME_POLL_INTERVAL_MS,
+      pauseWhenUnfocused: false
+    })
   }, [open, visible, tier, vmAvailable, vmSetupProgress?.active, mountedRef, refreshVmRuntime])
 }

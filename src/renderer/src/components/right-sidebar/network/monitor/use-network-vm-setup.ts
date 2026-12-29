@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type {
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
@@ -13,6 +13,7 @@ import {
 } from '../../../native-chat/composer/shield/shield-vm-setup-progress'
 import { startVmSetupProgressPolling } from '../../../native-chat/composer/shield/shield-vm-setup-polling'
 import { vmRuntimeInstalled } from '../../../native-chat/composer/shield/shield-vm-setup-card-model'
+import { openShieldVmDownloadPage } from '../../../native-chat/composer/shield/shield-panel-api-dispatch'
 import { readIsolationBridge } from './NetworkIsolationBridge'
 
 /** vmRuntime from a shared health snapshot, or from an already adapted panel snapshot. */
@@ -41,14 +42,16 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
   const [progress, setProgress] = useState<ShieldVmSetupProgress | null>(null)
   const [actionNotice, setActionNotice] = useState<string | null>(null)
   const runtimeRef = useRef(runtime)
-  runtimeRef.current = runtime
   const progressRef = useRef(progress)
-  progressRef.current = progress
   const runningRef = useRef(false)
   const pollRef = useRef<{ clear: () => void } | null>(null)
   const genRef = useRef(0)
   const isolationEnabledRef = useRef(isolationEnabled)
-  isolationEnabledRef.current = isolationEnabled
+  useLayoutEffect(() => {
+    runtimeRef.current = runtime
+    progressRef.current = progress
+    isolationEnabledRef.current = isolationEnabled
+  })
 
   const stopPoll = useCallback(() => {
     pollRef.current?.clear()
@@ -141,39 +144,41 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
     setActionNotice(null)
     setProgress(pendingVmSetupProgress(runtimeRef.current, gen))
     watchProgress(api, gen)
-    try {
-      if (typeof api.setupShieldVmIsolation === 'function') {
-        const finalFrame = await api.setupShieldVmIsolation({})
-        if (gen === genRef.current && finalFrame) {
-          applyFrame(finalFrame)
-        }
-        return
-      }
-      if (typeof api.launchShieldVmApp === 'function') {
-        const launched = await api.launchShieldVmApp()
-        if (gen !== genRef.current) {
+    await (async () => {
+      try {
+        if (typeof api.setupShieldVmIsolation === 'function') {
+          const finalFrame = await api.setupShieldVmIsolation({})
+          if (gen === genRef.current && finalFrame) {
+            applyFrame(finalFrame)
+          }
           return
         }
-        if (!launched.ok) {
-          applyFrame(failedShieldVmSetupProgress(launched.message, `failed-${gen}`))
+        if (typeof api.launchShieldVmApp === 'function') {
+          const launched = await api.launchShieldVmApp()
+          if (gen !== genRef.current) {
+            return
+          }
+          if (!launched.ok) {
+            applyFrame(failedShieldVmSetupProgress(launched.message, `failed-${gen}`))
+            return
+          }
+          setRuntime(launched.vmRuntime)
+          setProgress(null)
+          stopPoll()
           return
         }
-        setRuntime(launched.vmRuntime)
-        setProgress(null)
-        stopPoll()
-        return
+        if (gen === genRef.current) {
+          setProgress(null)
+          stopPoll()
+        }
+      } catch (cause: unknown) {
+        if (gen === genRef.current) {
+          applyFrame(failedShieldVmSetupProgress(cause, `failed-${gen}`))
+        }
       }
-      if (gen === genRef.current) {
-        setProgress(null)
-        stopPoll()
-      }
-    } catch (cause: unknown) {
-      if (gen === genRef.current) {
-        applyFrame(failedShieldVmSetupProgress(cause, `failed-${gen}`))
-      }
-    } finally {
+    })().finally(() => {
       runningRef.current = false
-    }
+    })
   }, [applyFrame, stopPoll, watchProgress])
 
   const download = useCallback(async () => {
@@ -182,9 +187,7 @@ export function useNetworkVmSetup(isolationEnabled: boolean): {
       await api.openShieldVmInstallPage()
       return
     }
-    if (typeof window !== 'undefined') {
-      window.open('https://orbstack.dev/download', '_blank', 'noopener,noreferrer')
-    }
+    openShieldVmDownloadPage()
   }, [])
 
   const prepareAfterEnable = useCallback(async () => {

@@ -1,5 +1,6 @@
 import type { ShieldVmSetupProgress } from '../../../../../../shared/security/shield-types'
 import { getShieldVmSetupProgressViaApi } from './shield-panel-api-dispatch'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { AnyWindowShieldApi } from './shield-panel-backend-adapter'
 
 export type ShieldApiSource = AnyWindowShieldApi
@@ -11,7 +12,7 @@ export function startVmSetupProgressPolling(
   intervalMs = 350
 ): { clear: () => void } {
   let inFlight = false
-  const timer = setInterval(() => {
+  const poll = (): void => {
     if (inFlight) {
       return
     }
@@ -26,6 +27,14 @@ export function startVmSetupProgressPolling(
       .finally(() => {
         inFlight = false
       })
-  }, intervalMs)
-  return { clear: () => clearInterval(timer) }
+  }
+  return {
+    // An immediate first read could return the previous run's final frame and stop this one.
+    clear: installWindowVisibilityInterval({
+      run: poll,
+      runOnInstall: false,
+      intervalMs,
+      pauseWhenUnfocused: false
+    })
+  }
 }

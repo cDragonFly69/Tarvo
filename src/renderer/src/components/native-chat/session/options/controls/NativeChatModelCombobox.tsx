@@ -118,7 +118,7 @@ export function NativeChatModelCombobox({
       choice.brand ? [[choice.value, choice.brand] as const] : []
     )
   )
-  const openedBrand = useRef(brandBrowser?.initialBrand)
+  const [openedBrand] = useState(brandBrowser?.initialBrand)
   if (brandBrowser) {
     for (const choice of sourceChoices) {
       catalog.set(choice.value, {
@@ -168,8 +168,8 @@ export function NativeChatModelCombobox({
     !brandBrowser ||
     browsedBrand === undefined ||
     browsedBrand === 'all' ||
-    browsedBrand === openedBrand.current ||
-    brand === openedBrand.current
+    browsedBrand === openedBrand ||
+    brand === openedBrand
   const matchesListedBrand = (value: string) =>
     (Boolean(brandBrowser?.showAllChoices) && viewingOpenedBrand) || matchesBrand(value)
   const sourceCurrent = sourceChoices.some((choice) => choice.value === currentValue)

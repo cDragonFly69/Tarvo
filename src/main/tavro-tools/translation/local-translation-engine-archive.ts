@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process'
 import { chmod, lstat, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import { assertRegularToolFile, privateToolDirectory } from '../tavro-tool-files'
-
-const execFileAsync = promisify(execFile)
 
 async function findFilesRecursively(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true })
@@ -44,8 +41,10 @@ export async function extractLocalEngineArchive(
   const parentDir = await privateToolDirectory(dirname(engineDir))
   const stagingRoot = await mkdtemp(join(parentDir, '.llama-server-staging-'))
   try {
-    await execFileAsync('/usr/bin/ditto', ['-x', '-k', archivePath, stagingRoot], {
-      timeout: 60_000
+    await readCheckedProcessStdout({
+      program: '/usr/bin/ditto',
+      args: ['-x', '-k', archivePath, stagingRoot],
+      timeoutMs: 60_000
     })
     const files = await findFilesRecursively(stagingRoot)
     const serverFile = files.find((file) => file.endsWith(`/${binaryName}`))
@@ -54,8 +53,10 @@ export async function extractLocalEngineArchive(
     }
     const sourceBinDir = dirname(serverFile)
     await chmodExtractedExecutables(sourceBinDir, binaryName)
-    await execFileAsync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', sourceBinDir], {
-      timeout: 15_000
+    await readCheckedProcessStdout({
+      program: '/usr/bin/xattr',
+      args: ['-dr', 'com.apple.quarantine', sourceBinDir],
+      timeoutMs: 15_000
     }).catch(() => {})
 
     await assertRegularToolFile(join(sourceBinDir, binaryName))

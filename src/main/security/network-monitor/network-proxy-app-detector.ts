@@ -1,11 +1,8 @@
-import { execFile } from 'node:child_process'
 import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import { extractMacAppIconDataUrl } from './mac-app-icon-extract'
-
-const execFileAsync = promisify(execFile)
 
 export const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
 export const MAX_PNG_DATA_URL_LENGTH = 200_000
@@ -159,19 +156,19 @@ export function parsePsParentEntry(stdout: string): PsProcessEntry | null {
   return null
 }
 
-const defaultRunLsof = async (port: number): Promise<string> =>
-  (
-    await execFileAsync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-F', 'pcn'], {
-      timeout: DEFAULT_COMMAND_TIMEOUT_MS
-    })
-  ).stdout
+const defaultRunLsof = (port: number): Promise<string> =>
+  readCheckedProcessStdout({
+    program: 'lsof',
+    args: ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-F', 'pcn'],
+    timeoutMs: DEFAULT_COMMAND_TIMEOUT_MS
+  })
 
-const defaultRunPs = async (pid: number): Promise<string> =>
-  (
-    await execFileAsync('ps', ['-p', String(pid), '-o', 'ppid=,comm='], {
-      timeout: DEFAULT_COMMAND_TIMEOUT_MS
-    })
-  ).stdout
+const defaultRunPs = (pid: number): Promise<string> =>
+  readCheckedProcessStdout({
+    program: 'ps',
+    args: ['-p', String(pid), '-o', 'ppid=,comm='],
+    timeoutMs: DEFAULT_COMMAND_TIMEOUT_MS
+  })
 
 const defaultPathExists = async (targetPath: string): Promise<boolean> =>
   access(targetPath)

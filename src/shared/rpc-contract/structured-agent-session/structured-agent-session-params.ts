@@ -14,6 +14,7 @@ import {
   AGENT_SESSION_HISTORY_MAX_LIMIT
 } from '../../agent-session/agent-session-wire'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { CREATE_TAB_FIELDS } from './structured-agent-session-create-tab-params'
 import { isStructuredAgentId } from '../../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { normalizeExecutionHostId } from '../../execution-host/execution-host'
@@ -346,12 +347,14 @@ export const UnsubscribeParams = z
 /** Read-only owner classification retained for restart safety; mutation handoff is separate. */
 export const HandoffStatusParams = z.object({ sessionId: SessionId }).strict()
 
-export const PrewarmParams = z
-  .object({
-    sessionId: SessionId,
-    options: AgentSessionOptions.optional()
-  })
-  .strict()
+export const PrewarmParams = lazyZodSchema(() =>
+  z
+    .object({
+      sessionId: SessionId,
+      options: AgentSessionOptions.optional()
+    })
+    .strict()
+)
 
 export const RewindParams = z
   .object({

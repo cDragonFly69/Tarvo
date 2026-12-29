@@ -201,10 +201,11 @@ describe('collectActiveQuotaProviders', () => {
       seen.push(useActiveQuotaProviders(NOW))
       return null
     }
-    render(<Probe />)
+    const view = render(<Probe />)
     act(() => {
       useAppStore.setState({ agentStatusEpoch: 2 })
     })
+    view.rerender(<Probe />)
     expect(seen.length).toBeGreaterThanOrEqual(2)
     expect(seen.at(-1)).toBe(seen[0])
   })

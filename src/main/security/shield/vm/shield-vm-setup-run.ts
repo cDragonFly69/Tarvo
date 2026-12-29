@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { execFile } from 'node:child_process'
 import { access } from 'node:fs/promises'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../../process-output/checked-process-stdout'
 import type { ShieldVmSetupProgress } from '../../../../shared/security/shield-types'
 import { autoConfigureShieldProxy } from '../shield-auto-detect'
 import type { ShieldSettingsStore } from '../shield-settings-store'
@@ -18,8 +17,6 @@ import {
   resetShieldVmSetupProgressState,
   writeShieldVmSetupProgress
 } from './shield-vm-setup-progress-state'
-
-const execFileAsync = promisify(execFile)
 
 export type SetupVmIsolationDeps = {
   platform?: NodeJS.Platform
@@ -49,11 +46,20 @@ export function resetShieldVmSetupStateForTests(): void {
 }
 
 async function defaultRunOpenApp(appPath: string): Promise<void> {
-  await execFileAsync('/usr/bin/open', ['-a', appPath], { timeout: 5000 })
+  await readCheckedProcessStdout({
+    program: '/usr/bin/open',
+    args: ['-a', appPath],
+    timeoutMs: 5000
+  })
 }
 
 async function defaultRunOrbStart(cliPath: string): Promise<void> {
-  await execFileAsync(cliPath, ['start'], { timeout: 15000, env: buildHostEnv() })
+  await readCheckedProcessStdout({
+    program: cliPath,
+    args: ['start'],
+    timeoutMs: 15000,
+    env: buildHostEnv()
+  })
 }
 
 function defaultSleep(ms: number): Promise<void> {

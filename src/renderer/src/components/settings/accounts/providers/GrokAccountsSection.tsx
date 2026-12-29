@@ -48,25 +48,27 @@ export function GrokAccountsSection(): React.JSX.Element {
   const [removeTarget, setRemoveTarget] = useState<GrokManagedAccountSummary | null>(null)
 
   const loadStatus = useCallback(async (): Promise<void> => {
-    try {
-      const [nextStatus, nextAccounts] = await Promise.all([
-        window.api.grokAccounts.getStatus(),
-        window.api.grokAccounts.list()
-      ])
-      setStatus(nextStatus)
-      setAccountsState(nextAccounts)
-    } catch (loadError) {
-      console.error('Failed to load Grok account status:', loadError)
-      setStatus({
-        signedIn: false,
-        email: null,
-        teamId: null,
-        tokenFresh: false,
-        error: loadError instanceof Error ? loadError.message : 'Unable to read Grok sign-in'
-      })
-    } finally {
+    await (async () => {
+      try {
+        const [nextStatus, nextAccounts] = await Promise.all([
+          window.api.grokAccounts.getStatus(),
+          window.api.grokAccounts.list()
+        ])
+        setStatus(nextStatus)
+        setAccountsState(nextAccounts)
+      } catch (loadError) {
+        console.error('Failed to load Grok account status:', loadError)
+        setStatus({
+          signedIn: false,
+          email: null,
+          teamId: null,
+          tokenFresh: false,
+          error: loadError instanceof Error ? loadError.message : 'Unable to read Grok sign-in'
+        })
+      }
+    })().finally(() => {
       setLoading(false)
-    }
+    })
   }, [])
 
   // Usage refreshes can change sign-in state; reload status on arrival.
@@ -89,12 +91,12 @@ export function GrokAccountsSection(): React.JSX.Element {
 
   const handleRefresh = async (): Promise<void> => {
     setRefreshing(true)
-    try {
+    await (async () => {
       await refreshGrokRateLimits()
       await loadStatus()
-    } finally {
+    })().finally(() => {
       setRefreshing(false)
-    }
+    })
   }
 
   const handleAddAccount = async (): Promise<void> => {
@@ -105,31 +107,33 @@ export function GrokAccountsSection(): React.JSX.Element {
     setCliMissing(false)
     setLoginLink(null)
     setError(null)
-    try {
-      const result = await window.api.grokAccounts.add()
-      setAccountsState(result.state)
-      if (result.outcome === 'cliMissing') {
-        setCliMissing(true)
-      } else if (result.outcome === 'failed') {
-        setError(result.error)
-      } else if (result.outcome === 'added') {
-        await refreshGrokRateLimits()
-        await loadStatus()
+    await (async () => {
+      try {
+        const result = await window.api.grokAccounts.add()
+        setAccountsState(result.state)
+        if (result.outcome === 'cliMissing') {
+          setCliMissing(true)
+        } else if (result.outcome === 'failed') {
+          setError(result.error)
+        } else if (result.outcome === 'added') {
+          await refreshGrokRateLimits()
+          await loadStatus()
+        }
+      } catch (addError) {
+        setError(addError instanceof Error ? addError.message : 'Grok sign-in failed.')
       }
-    } catch (addError) {
-      setError(addError instanceof Error ? addError.message : 'Grok sign-in failed.')
-    } finally {
+    })().finally(() => {
       setAdding(false)
-    }
+    })
   }
 
   const handleCancelLogin = async (): Promise<void> => {
-    try {
+    await (async () => {
       await window.api.grokAccounts.cancelLogin()
-    } finally {
+    })().finally(() => {
       setAdding(false)
       setLoginLink(null)
-    }
+    })
   }
 
   const runAccountAction = async (
@@ -137,18 +141,20 @@ export function GrokAccountsSection(): React.JSX.Element {
     operation: () => Promise<GrokRateLimitAccountsState>
   ): Promise<void> => {
     setBusyAccountId(accountId)
-    try {
-      const next = await operation()
-      setAccountsState(next)
-      await refreshGrokRateLimits()
-      await loadStatus()
-    } catch (actionError) {
-      setError(
-        actionError instanceof Error ? actionError.message : 'Could not update Grok accounts.'
-      )
-    } finally {
+    await (async () => {
+      try {
+        const next = await operation()
+        setAccountsState(next)
+        await refreshGrokRateLimits()
+        await loadStatus()
+      } catch (actionError) {
+        setError(
+          actionError instanceof Error ? actionError.message : 'Could not update Grok accounts.'
+        )
+      }
+    })().finally(() => {
       setBusyAccountId(null)
-    }
+    })
   }
 
   const handleUseAccount = (account: GrokManagedAccountSummary): void => {

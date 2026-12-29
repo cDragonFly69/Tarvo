@@ -6,7 +6,7 @@ import {
   installSafely,
   isTavroProcessCommand,
   validateTimeoutMs
-} from './install-macos-app-safely.mjs'
+} from '../../../../scripts/install-macos-app-safely.mjs'
 
 describe('safe macOS app installer', () => {
   it('recognizes only Tavro main processes and excludes itself', () => {

@@ -1,6 +1,5 @@
-import { execFile } from 'node:child_process'
 import { access } from 'node:fs/promises'
-import { promisify } from 'node:util'
+import { readCheckedProcessStdout } from '../../../process-output/checked-process-stdout'
 import type { ShieldLaunchVmAppResult } from '../../../../shared/security/shield-types'
 import { buildHostEnv, detectVmInstallation, probeShieldVmRuntime } from './shield-vm-runtime-probe'
 import { markShieldVmLaunchedByTavro } from './shield-vm-lifecycle'
@@ -10,8 +9,6 @@ import {
 } from './shield-vm-setup-progress-state'
 
 export { noteShieldVmSetupProgress, settleShieldVmAutoUpdate }
-
-const execFileAsync = promisify(execFile)
 
 export type LaunchVmAppDeps = {
   platform?: NodeJS.Platform
@@ -23,11 +20,20 @@ export type LaunchVmAppDeps = {
 }
 
 async function defaultRunOpenApp(appPath: string): Promise<void> {
-  await execFileAsync('/usr/bin/open', ['-a', appPath], { timeout: 5000 })
+  await readCheckedProcessStdout({
+    program: '/usr/bin/open',
+    args: ['-a', appPath],
+    timeoutMs: 5000
+  })
 }
 
 async function defaultRunOrbStart(cliPath: string): Promise<void> {
-  await execFileAsync(cliPath, ['start'], { timeout: 15000, env: buildHostEnv() })
+  await readCheckedProcessStdout({
+    program: cliPath,
+    args: ['start'],
+    timeoutMs: 15000,
+    env: buildHostEnv()
+  })
 }
 
 function defaultSleep(ms: number): Promise<void> {

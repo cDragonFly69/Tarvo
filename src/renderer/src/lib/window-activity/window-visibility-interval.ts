@@ -24,6 +24,8 @@ export function installWindowVisibilityInterval(args: {
   run: () => void
   // Visibility transition is evidence-bearing for hidden signal-dropping callers; default it to run.
   runOnVisible?: () => void
+  // False waits one interval before the first run; becoming visible later still runs at once.
+  runOnInstall?: boolean
   intervalMs: number
   setIntervalFn?: (callback: () => void, intervalMs: number) => WindowVisibilityIntervalTimer
   clearIntervalFn?: (handle: WindowVisibilityIntervalTimer) => void
@@ -121,7 +123,7 @@ export function installWindowVisibilityInterval(args: {
 
   // Subscribe before the initial run so a state change cannot slip between install and scheduling.
   const unsubscribeEngagement = subscribeWindowEngaged(reconcile)
-  start(false, args.runOnVisible ?? args.run)
+  start(false, args.runOnInstall === false ? () => {} : (args.runOnVisible ?? args.run))
   const listensForFocus =
     args.slowWhileUnfocused === true &&
     typeof window !== 'undefined' &&
