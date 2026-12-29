@@ -25,6 +25,26 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.259-dedupe-account-entries',
+    date: '2026-12-29',
+    version: '1.4.259',
+    title: '近期更新',
+    summary:
+      '修复同一账号在模型来源与账号切换面板中重复显示的问题，自动合并重复的官方订阅条目，同时完整保留各中转服务商与其他工作区账号。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复模型来源与账号切换列表重复显示同一账号',
+            text: '当同一个 Codex 或 Claude 官方订阅账号同时出现在多处登录来源时，模型来源菜单、侧边栏账号切换与额度环现在会自动合并为一条显示，不再重复占位；同时完整保留你配置好的各第三方中转服务商以及其他工作区账号。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.258-right-panel-drag-ux',
     date: '2026-12-29',
     version: '1.4.258',
@@ -273,4 +293,4 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.258'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.259'
