@@ -116,15 +116,13 @@ export class ShieldSettingsStore {
     return `${agent ?? ''}:${accountKey ?? ''}`
   }
 
-  private freshTz(snap: ShieldHealthSnapshot | undefined, now: number): string | undefined {
-    return snap && now - snap.probedAt < snap.staleAfterMs ? snap.timezone : undefined
-  }
-
   getCachedTimezone(agent?: string, accountKey?: string): string | undefined {
     const now = Date.now()
+    const freshTz = (snap?: ShieldHealthSnapshot) =>
+      snap && now - snap.probedAt < snap.staleAfterMs ? snap.timezone : undefined
     const direct =
-      this.freshTz(this.healthCache.get(this.healthKey(agent, accountKey)), now) ??
-      this.freshTz(this.healthCache.get(this.healthKey()), now)
+      freshTz(this.healthCache.get(this.healthKey(agent, accountKey))) ??
+      freshTz(this.healthCache.get(this.healthKey()))
     if (direct) {
       return direct
     }
@@ -134,13 +132,18 @@ export class ShieldSettingsStore {
       const keyAgent = key.slice(0, Math.max(0, key.indexOf(':')))
       if (
         (keyAgent === targetAgent || keyAgent === '') &&
-        this.freshTz(snap, now) &&
+        freshTz(snap) &&
         (!latest || snap.probedAt > latest.probedAt)
       ) {
         latest = snap
       }
     }
     return latest?.timezone
+  }
+
+  clearCachedHealthAndBlockedState(): void {
+    this.healthCache.clear()
+    this.blockedEvents.length = 0
   }
 
   recordBlockedReason(reason: string): void {

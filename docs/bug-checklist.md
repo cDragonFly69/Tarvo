@@ -9,6 +9,16 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-122：设置 → 网络修改本机代理端口后 `shield-settings.json` 仍保留旧端口导致全量会话发送被 `SHIELD_PROXY_UNREACHABLE` 拦截
+
+2026-12-29 修复。用户切换本机代理软件（如从 FlClash `127.0.0.1:7890` 切换为 Shadowrocket `127.0.0.1:1082`）并在「设置 → 网络」更新代理地址后，开启「透明观测」或「完全隔离」时全部 Agent（Antigravity、Codex、Claude）发送消息均失败并抛出 `TavroShieldBlockedError: SHIELD_PROXY_UNREACHABLE`。
+
+根因是 Tavro 同时维护 `managed-network-settings.json`（`proxyUrl` / `claudeProxy.url`）与 `shield-settings.json`（`nodes` / `bindings`）两份独立的代理配置：保存网络设置时未同步更新 Shield 中的回环本地代理节点，且 `prepareShieldLaunch` 直接对旧端口 `7890` 做 TCP 探测失败即熔断，同时 `COMMON_LOCAL_PROXY_PORTS` 也缺少 Shadowrocket 默认端口 `1082`、自动识别也未优先采用受管网络已配置的回环代理。
+
+修复在三个位置闭环解决：1）`saveManagedNetworkSettings` 保存有效回环代理（优先 `proxyUrl`，其次 `claudeProxy.mode === 'proxy'` 的 `claudeProxy.url`）时同步更新 `ShieldSettingsStore` 中匹配的回环本地节点（保留 `id` 与 `bindings`、绝不覆盖非回环自定义节点、清空过期健康与拦截缓存），并在 `network-settings-ipc.ts` 广播 `shield:snapshotChanged`；2）`prepareShieldLaunch` 探测回环节点不可达时若受管网络配置的回环代理可达，则自动自愈并同步 `ShieldSettingsStore`，均不可达时仍严格 fail-closed 报错并提示检查代理软件或点击「重新识别本机代理」；3）`shield-auto-detect.ts` 将 `{ port: 1082, protocol: 'http' }` 加入 `COMMON_LOCAL_PROXY_PORTS`，并优先探测受管网络配置的回环代理。回归测试覆盖 `src/main/security/shield/__tests__/shield-managed-network-sync.test.ts` 与 `src/main/security/shield/__tests__/shield-auto-detect.test.ts`。
+
+重构注意事项。任何代理配置保存或迁移路径都必须保持 `ShieldProxyNode.id` 与 `bindings` 的引用稳定性，禁止静默覆盖非回环远程代理节点，且在双端均不可达时必须维持 `SHIELD_PROXY_UNREACHABLE` fail-closed 语义。
+
 ### BUG-121：DeepSeek Harness（`dsh`）使用 `agentrouter` 等 Anthropic 协议 CC Switch 提供商报 `401 UNAUTHENTICATED`
 
 2026-12-28 修复。在 DeepSeek Harness 会话中选用 `agentrouter`（`api: "anthropic-messages"`、`baseURL: "https://agentrouter.org/v1"`）并发送消息后，约 2 秒失败并报错 `Internal error: turn failed: 401 UNAUTHENTICATED`。

@@ -1,11 +1,13 @@
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
+import type { ManagedNetworkSettings } from '../../../shared/network/managed-network'
 import type { ShieldAccountBinding, ShieldProxyNode } from '../../../shared/security/shield-types'
 import type { StructuredProxyNode } from '../../../shared/network/structured-proxy-types'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from './shield-account-isolation'
 import { shieldContext } from './shield-context'
 import { resolveCachedShieldTimezone } from './shield-environment-scrubber'
+import { resolveOrHealLoopbackNode } from './shield-loopback-sync'
 import { getShieldSettingsStore } from './shield-settings-store'
 import { syncShieldVmCredentials } from './vm/shield-vm-credential-sync'
 import { mapHostPathToShieldContainer } from './vm/shield-vm-orchestrator'
@@ -51,17 +53,6 @@ function toShieldProvider(agent: string): ShieldProvider {
   return 'acp'
 }
 
-function toStructuredProxyNode(node: ShieldProxyNode): StructuredProxyNode {
-  return {
-    id: node.id,
-    protocol: node.protocol,
-    host: node.host,
-    port: node.port,
-    username: node.username ?? '',
-    password: node.password ?? ''
-  }
-}
-
 export function buildRouteFromStore(
   binding: ShieldAccountBinding | undefined,
   node: ShieldProxyNode | undefined,
@@ -70,7 +61,14 @@ export function buildRouteFromStore(
   if (!node) {
     return undefined
   }
-  const structuredNode = toStructuredProxyNode(node)
+  const structuredNode: StructuredProxyNode = {
+    id: node.id,
+    protocol: node.protocol,
+    host: node.host,
+    port: node.port,
+    username: node.username ?? '',
+    password: node.password ?? ''
+  }
   return {
     accountId: accountKey,
     accounts: [
@@ -136,7 +134,7 @@ export async function prepareShieldLaunch(
   const binding = settings.bindings.find(
     (b) => b.agent === input.agent && b.accountKey === accountKey
   )
-  const node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
+  let node = binding ? settings.nodes.find((n) => n.id === binding.nodeId) : settings.nodes[0]
 
   const rawAccountKey = input.accountKey?.trim()
   const credentialHome = rawAccountKey && isAbsolute(rawAccountKey) ? rawAccountKey : undefined
@@ -155,9 +153,8 @@ export async function prepareShieldLaunch(
     ).catch(() => undefined)
   }
 
-  const route = buildRouteFromStore(binding, node, accountKey)
   const requiresNetworkGuard = settings.killSwitchEnabled || settings.blockOnExitDrift
-  if (requiresNetworkGuard && !route) {
+  if (requiresNetworkGuard && !node) {
     const err = new TavroShieldBlockedError(
       'SHIELD_PROXY_NOT_CONFIGURED',
       '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点'
@@ -169,6 +166,23 @@ export async function prepareShieldLaunch(
     const err = new TavroShieldBlockedError(
       'SHIELD_PROXY_UNREACHABLE',
       '已开启断网熔断/防泄漏保护，但受管代理服务未就绪'
+    )
+    store.recordBlockedReason(err.message)
+    throw err
+  }
+
+  if (requiresNetworkGuard && network && node) {
+    const managedSettings =
+      (network as { getSettings?: () => ManagedNetworkSettings }).getSettings?.() ??
+      network.settingsSnapshot().settings
+    node = await resolveOrHealLoopbackNode({ node, managedSettings, store })
+  }
+
+  const route = buildRouteFromStore(binding, node, accountKey)
+  if (requiresNetworkGuard && !route) {
+    const err = new TavroShieldBlockedError(
+      'SHIELD_PROXY_NOT_CONFIGURED',
+      '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点'
     )
     store.recordBlockedReason(err.message)
     throw err

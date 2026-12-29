@@ -43,7 +43,7 @@ function withVmMemoryReclaim(snapshot: ShieldSnapshot): ShieldSnapshot {
   return { ...snapshot, vmMemoryReclaim: readVmMemoryReclaim() }
 }
 
-function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
+export function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
   const enriched = withVmMemoryReclaim(snapshot)
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
