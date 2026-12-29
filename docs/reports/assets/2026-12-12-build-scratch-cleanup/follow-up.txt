@@ -1,0 +1,11 @@
+Second pass on macOS. Relative paths are under the Tavro checkout.
+Available before and after the first batch, in KiB: 366925740 -> 371373876
+DELETE .dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/out
+DELETE .dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/cloud/node_modules
+DELETE .dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/mobile/node_modules
+DELETE /Applications/.Tavro-new.app
+Available before and after removing the duplicate, in KiB: 371391500 -> 371396376
+DELETE .dravion/workspace-board-icon-refinement/verified-1.4.214-local.1796267104588.c276d0b22a8a/Tavro.app
+KEEP .dravion/workspace-board-tab-clearance/previous-Tavro.app
+Duplicate check: zero differences in file SHA-256, file modes and symlink targets.
+Verified installed app, current delivery and rollback still exist.

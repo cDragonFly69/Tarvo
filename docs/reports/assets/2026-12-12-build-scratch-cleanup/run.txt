@@ -1,0 +1,32 @@
+# Historical cleanup on macOS
+# DELETE paths under .dravion are relative to the Tavro checkout.
+DELETE /private/tmp/t43pr.7XytFKgI/repo/node_modules
+DELETE /private/tmp/t26cm.7WXXd0EK/repo/node_modules
+DELETE /private/tmp/t43mi.ZxSDIWzo/repo/node_modules
+DELETE /private/tmp/t42bct.SZN9fHGB/repo/node_modules
+DELETE /private/tmp/t42bhm.vUs6Ya5d/repo/node_modules
+DELETE /private/tmp/t42bho.xtkWgE16/repo/node_modules
+DELETE /private/tmp/t26ags.L8a0BEZz/repo/node_modules
+DELETE /private/tmp/t43d.XgxJxOFs/repo/node_modules
+DELETE /private/tmp/t9rec.0nyztTND/repo/node_modules
+DELETE /private/tmp/t43s.6Kfa6XUe/repo/node_modules
+DELETE /private/tmp/t43m.xdtaP3ZM/repo/node_modules
+DELETE /private/tmp/t43r.w6wqarML/repo/node_modules
+DELETE .dravion/agent-addons/package/mac-arm64/Tavro.app
+DELETE .dravion/antigravity-quota-refresh/package/mac-arm64/Tavro.app
+DELETE .dravion/compact-picker-triggers/package/mac-arm64/Tavro.app
+DELETE .dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app
+DELETE .dravion/optical-chat/package/mac-arm64/Tavro.app
+DELETE .dravion/question-card-app-install/package/mac-arm64/Tavro.app
+DELETE .dravion/question-card-reference/package/mac-arm64/Tavro.app
+DELETE .dravion/question-input-alignment/package/mac-arm64/Tavro.app
+DELETE .dravion/translation-source-picker/package/mac-arm64/Tavro.app
+Targets: 21
+Filesystem   1024-blocks      Used Available Capacity iused      ifree %iused  Mounted on
+/dev/disk3s5   971350180 554617784 370155648    60% 8268900 3701556480    0%   /System/Volumes/Data
+
+# Scratch script smoke check
+PASS: preview, repo rejection, symlink rejection, active cwd rejection, scratch removal
+PASS: Node syntax check, oxfmt, oxlint
+# Repository gate
+BLOCKED BEFORE EXECUTION: local pnpm 12.18.0 launcher returned ENOEXEC.
