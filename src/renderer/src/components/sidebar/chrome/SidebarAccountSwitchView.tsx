@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Check, ChevronDown, Plus, RefreshCw } from 'lucide-react'
+import { Check, ChevronDown, Plus, RefreshCw, X } from 'lucide-react'
 import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -32,6 +32,7 @@ type SwitchProps = {
   onRefresh: () => void
   onSwitchAccount: (provider: ProviderRateLimits['provider'], accountId: string) => void
   onAddAccount: (provider: ProviderRateLimits['provider']) => void
+  onClose?: () => void
 }
 
 export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element {
@@ -91,6 +92,19 @@ export function SidebarAccountSwitchView(props: SwitchProps): React.JSX.Element 
               {refreshLabel}
             </TooltipContent>
           </Tooltip>
+          {props.onClose && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="size-6 shrink-0 px-0 text-muted-foreground hover:text-foreground"
+              aria-label={t('common.close', 'Close')}
+              data-sidebar-account-switch-close=""
+              onClick={props.onClose}
+            >
+              <X className="size-3.5" aria-hidden />
+            </Button>
+          )}
         </div>
       </div>
 

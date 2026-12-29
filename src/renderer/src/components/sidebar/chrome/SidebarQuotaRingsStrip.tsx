@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import type { Translate } from '@/i18n/use-translate'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -38,7 +38,10 @@ export function useSidebarRingContainerWidth(ref: React.RefObject<HTMLDivElement
       return
     }
     const updateWidth = (): void => {
-      const next = Math.round(el.getBoundingClientRect().width)
+      const style = getComputedStyle(el)
+      const paddingX =
+        (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
+      const next = Math.max(0, Math.round(el.getBoundingClientRect().width - paddingX))
       setAvailableWidth((prev) => (prev === next ? prev : next))
     }
     updateWidth()
@@ -105,7 +108,6 @@ export function SidebarQuotaOverflowButton({
 export function SidebarQuotaRingsStrip<P extends string>({
   anchorRef,
   rings,
-  availableWidth,
   agentLabel,
   getProviderName,
   unmeteredAgent,
@@ -124,7 +126,6 @@ export function SidebarQuotaRingsStrip<P extends string>({
   anchorRef: React.RefObject<HTMLDivElement | null>
   ref?: React.Ref<HTMLDivElement>
   rings: readonly SidebarQuotaRingItem<P>[]
-  availableWidth: number
   agentLabel: string | null
   getProviderName: (provider: P) => string
   unmeteredAgent: TerminalAgent | null | undefined
@@ -139,22 +140,27 @@ export function SidebarQuotaRingsStrip<P extends string>({
   onRingLeave: () => void
   onRingClick: (provider: P | undefined) => void
 }): React.JSX.Element {
+  const availableWidth = useSidebarRingContainerWidth(anchorRef)
   const { visible: visibleRings, overflow: overflowRings } = partitionSidebarQuotaRings(
     rings,
     availableWidth
   )
   const overflowTitle = buildSidebarQuotaOverflowTitle(overflowRings, getProviderName, agentLabel)
+  const setStripRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      anchorRef.current = node
+      if (typeof ref === 'function') {
+        ref(node)
+      } else if (ref) {
+        ref.current = node
+      }
+    },
+    [anchorRef, ref]
+  )
   return (
     <div
-      ref={(node) => {
-        anchorRef.current = node
-        if (typeof ref === 'function') {
-          ref(node)
-        } else if (ref) {
-          ref.current = node
-        }
-      }}
-      className="sidebar-quota-rings flex min-w-0 flex-1 flex-nowrap items-center justify-start gap-1 overflow-hidden"
+      ref={setStripRef}
+      className="sidebar-quota-rings flex min-w-0 flex-1 flex-nowrap items-center justify-start gap-1 overflow-x-clip overflow-y-visible py-1 -my-1 pl-1 -ml-1"
     >
       {visibleRings.map(({ provider, label, bars, selectedBar, isActive, percent }) => (
         <SidebarQuotaRingButton

@@ -12,11 +12,7 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { SidebarAccountPopoverCard, splitAccountDisplay } from './SidebarAccountPopoverCard'
 import { SidebarAccountSummaryCard } from './SidebarAccountSummaryCard'
 import { SIDEBAR_QUOTA_RING_ICON_SIZE, SIDEBAR_QUOTA_RING_SIZE } from './SidebarQuotaMicroRing'
-import {
-  type SidebarQuotaRingItem,
-  SidebarQuotaRingsStrip,
-  useSidebarRingContainerWidth
-} from './SidebarQuotaRingsStrip'
+import { type SidebarQuotaRingItem, SidebarQuotaRingsStrip } from './SidebarQuotaRingsStrip'
 import { usePinQuotaSummary } from './sidebar-quota-pin-storage'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
 import {
@@ -58,7 +54,6 @@ function SidebarAccountSwitcherInner({
   const [popoverMode, setPopoverMode] = useState<SidebarQuotaPopoverMode>('closed')
   const [focusedProvider, setFocusedProvider] = useState<Provider>()
   const anchorRef = useRef<HTMLDivElement>(null)
-  const availableWidth = useSidebarRingContainerWidth(anchorRef)
   const [pinQuotaSummary, setPinQuotaSummary] = usePinQuotaSummary()
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -314,7 +309,6 @@ function SidebarAccountSwitcherInner({
           <SidebarQuotaRingsStrip
             anchorRef={anchorRef}
             rings={rings}
-            availableWidth={availableWidth}
             agentLabel={agentLabel}
             getProviderName={getProviderDisplayName}
             unmeteredAgent={unmeteredAgent}
@@ -388,6 +382,7 @@ function SidebarAccountSwitcherInner({
               onRefresh={handleRefresh}
               onSwitchAccount={handleSwitchAccount}
               onAddAccount={openProviderAccounts}
+              onClose={closePopover}
             />
           )}
         </PopoverContent>
