@@ -33,6 +33,7 @@ export type ManagedConnection = {
   client: Duplex
   upstream?: Duplex
   abort: AbortController
+  method?: string
   resolvedRoute?: ResolvedManagedConnectionRoute
   /** Epoch ms when the remote endpoint returned its first byte or HTTP response headers. */
   firstResponseAt?: number
@@ -132,6 +133,7 @@ export async function tunnelManagedConnection(
       throw new Error('Invalid connection target.')
     }
     active = owner.begin(channel, target[1]!, Number(target[2]), 'CONNECT', client)
+    active.method = request.method || 'CONNECT'
     if (shouldBlockManagedConnection(active.entry, owner.blockClaudeTelemetry)) {
       client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
       owner.finish(active)
@@ -180,6 +182,7 @@ export async function forwardManagedHttp(
       'HTTP',
       request.socket
     )
+    active.method = request.method
     if (shouldBlockManagedConnection(active.entry, owner.blockClaudeTelemetry)) {
       response.writeHead(403).end()
       owner.finish(active)

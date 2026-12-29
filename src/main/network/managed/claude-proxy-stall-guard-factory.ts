@@ -1,5 +1,8 @@
 import type { Duplex } from 'node:stream'
-import type { ManagedNetworkSettings } from '../../../shared/network/managed-network'
+import type {
+  ClaudeProxyGuardState,
+  ManagedNetworkSettings
+} from '../../../shared/network/managed-network'
 import type { CaptureChannel } from './capture-channels'
 import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
 import {
@@ -39,7 +42,7 @@ export function createNetworkServiceClaudeStallGuard(input: {
   overrides?: NetworkServiceStallGuardOverrides
   getSettings: () => ManagedNetworkSettings
   getRouting: () => ManagedNetworkRouting
-  onTrip: () => void
+  onTrip: (state: ClaudeProxyGuardState) => void
 }): ClaudeProxyStallGuard {
   return new ClaudeProxyStallGuard({
     ...input.overrides,
@@ -93,7 +96,14 @@ export function createClaudeStallForwardingHooks(input: {
         isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
       ) {
         connection.entry.route = 'blocked'
-        input.getGuard().reportFirstByteStall(connection.resolvedRoute?.proxy ?? null)
+        const port = Number(connection.entry.port)
+        input.getGuard().reportFirstByteStall(connection.resolvedRoute?.proxy ?? null, {
+          host: connection.entry.host,
+          port: Number.isFinite(port) && port > 0 ? port : undefined,
+          kind: 'tunnel_cut',
+          method: connection.method,
+          proxyUrl: connection.resolvedRoute?.proxy ?? null
+        })
       }
     }
   }
@@ -164,9 +174,20 @@ export function createNetworkServiceCore(input: {
     overrides: input.options.claudeProxyStallGuard,
     getSettings: input.getSettings,
     getRouting: () => routing,
-    onTrip: () => {
+    onTrip: (trippedState) => {
       input.httpKeepAlivePool.clear()
-      lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED')
+      lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED', {
+        onDisconnect: (connection) => {
+          const port = Number(connection.entry.port)
+          claudeStallGuard.recordTunnelCut({
+            host: connection.entry.host,
+            port: Number.isFinite(port) && port > 0 ? port : undefined,
+            method: connection.method,
+            proxyUrl: connection.resolvedRoute?.proxy ?? trippedState.proxyEndpoint,
+            reasonCode: trippedState.reason ?? 'proxy-stalled'
+          })
+        }
+      })
     }
   })
   const resetClaudeProxyRoute = () => {

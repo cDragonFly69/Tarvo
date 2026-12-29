@@ -301,6 +301,11 @@ export function NetworkMonitorPanel({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-network-monitor-panel="">
       <NetworkClaudeGuardBanner
         alerts={claudeGuard.visibleAlerts}
+        proxyGuard={claudeGuard.proxyGuard}
+        recheckingProxyGuard={claudeGuard.recheckingProxyGuard}
+        clearingBlockedLog={claudeGuard.clearingBlockedLog}
+        onRecheckProxyGuard={claudeGuard.recheckProxyGuard}
+        onClearBlockedLog={claudeGuard.clearBlockedLog}
         onDismiss={claudeGuard.dismiss}
       />
       <NetworkEgressCard

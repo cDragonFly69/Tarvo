@@ -24,6 +24,8 @@ export const settingsApi = {
       ipcRenderer.invoke('settings:managed-network:claude-proxy-guard'),
     recheckClaudeProxyGuard: () =>
       ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-recheck'),
+    clearClaudeProxyBlockedLog: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-proxy-guard-clear-log'),
     onClaudeProxyGuardChange: (callback: (state: ClaudeProxyGuardState) => void): (() => void) => {
       const listener = (_event: Electron.IpcRendererEvent, state: ClaudeProxyGuardState): void =>
         callback(state)

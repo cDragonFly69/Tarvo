@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RefreshCw, Settings2, ShieldAlert, X } from 'lucide-react'
+import { ListFilter, RefreshCw, Settings2, ShieldAlert, X } from 'lucide-react'
 import type { ClaudeProxyGuardState } from '../../../../shared/network/managed-network'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
+import { useTranslate } from '@/i18n/use-translate'
+import { ClaudeProxyBlockedDetailsDialog } from './ClaudeProxyBlockedDetailsDialog'
+import { getPlainBlockBannerText, resolveBlockedDisplayCount } from './claude-proxy-guard-copy'
 
 export type ClaudeProxyBlockNoticeApi = {
   getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
   recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+  clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
   onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
 }
 
@@ -16,13 +20,6 @@ function resolveBridge(
   explicitApi?: ClaudeProxyBlockNoticeApi
 ): ClaudeProxyBlockNoticeApi | undefined {
   return explicitApi ?? window.api?.settings?.managedNetwork
-}
-
-function buildPlainDescription(state: ClaudeProxyGuardState): string {
-  if (state.reason === 'proxy-missing') {
-    return '当前未检测到可用代理，已自动拦住 Claude 请求以保护您的网络与隐私；开启代理后即可继续。'
-  }
-  return '代理已断开或无流量，已自动拦住 Claude 请求以保护您的网络与隐私；恢复代理后即可继续。'
 }
 
 /**
@@ -34,11 +31,14 @@ export function ClaudeProxyBlockNoticeCard({
 }: {
   api?: ClaudeProxyBlockNoticeApi
 } = {}): React.JSX.Element | null {
+  const t = useTranslate()
   const api = resolveBridge(explicitApi)
   const cardRef = useRef<HTMLDivElement>(null)
   const [guardState, setGuardState] = useState<ClaudeProxyGuardState | null>(null)
   const [dismissedBlockedAt, setDismissedBlockedAt] = useState<number | null>(null)
   const [rechecking, setRechecking] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   useEffect(() => {
     if (!api?.getClaudeProxyGuardState && !api?.onClaudeProxyGuardChange) {
@@ -75,11 +75,11 @@ export function ClaudeProxyBlockNoticeCard({
   }, [blockedAt])
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || detailsOpen) {
       return
     }
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         dismiss()
       }
     }
@@ -95,9 +95,9 @@ export function ClaudeProxyBlockNoticeCard({
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('pointerdown', onPointerDown, true)
     }
-  }, [visible, dismiss])
+  }, [visible, detailsOpen, dismiss])
 
-  if (!visible || !guardState) {
+  if (!visible && !detailsOpen) {
     return null
   }
 
@@ -122,6 +122,24 @@ export function ClaudeProxyBlockNoticeCard({
       })
   }
 
+  const handleClear = (): void => {
+    if (!api?.clearClaudeProxyBlockedLog || clearing) {
+      return
+    }
+    setClearing(true)
+    void api
+      .clearClaudeProxyBlockedLog()
+      .then((next) => {
+        if (next) {
+          setGuardState(next)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setClearing(false)
+      })
+  }
+
   const handleOpenSettings = (): void => {
     dismiss()
     const { openSettingsPage, openSettingsTarget } = useAppStore.getState()
@@ -129,72 +147,111 @@ export function ClaudeProxyBlockNoticeCard({
     openSettingsTarget({ pane: 'advanced', repoId: null, sectionId: 'managed-network' })
   }
 
+  const blockedCount = resolveBlockedDisplayCount(guardState)
+  const detailsButtonLabel =
+    blockedCount > 0
+      ? t(
+          'components.rightSidebar.network.claudeBlockViewDetailsCount',
+          '查看拦截明细 ({{count}})',
+          {
+            count: blockedCount
+          }
+        )
+      : t('components.rightSidebar.network.claudeBlockViewDetails', '查看拦截明细')
+
   return (
-    <Card
-      ref={cardRef}
-      role="alert"
-      data-claude-proxy-block-card=""
-      aria-labelledby="claude-proxy-block-notice-heading"
-      className="border-amber-500/40 bg-background/95 backdrop-blur-sm dark:border-amber-400/35"
-    >
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldAlert
-              className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
-              aria-hidden
-            />
-            <CardTitle id="claude-proxy-block-notice-heading" className="text-sm">
-              已自动拦住 Claude 请求
-            </CardTitle>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={dismiss}
-            data-claude-proxy-block-close=""
-            aria-label="关闭"
-            title="关闭"
-            className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-3.5" aria-hidden />
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-2.5 pt-0">
-        <CardDescription className="text-xs leading-5 text-foreground/85">
-          {buildPlainDescription(guardState)}
-        </CardDescription>
-        {guardState.proxyEndpoint && (
-          <p className="truncate font-mono text-[11px] text-muted-foreground">
-            当前代理：{guardState.proxyEndpoint}
-          </p>
-        )}
-        <div className="flex items-center gap-2 pt-0.5">
-          <Button
-            type="button"
-            variant="secondary"
-            size="xs"
-            disabled={rechecking}
-            onClick={handleRecheck}
-            data-claude-proxy-block-recheck=""
-          >
-            <RefreshCw className={cn('size-3', rechecking && 'animate-spin')} aria-hidden />
-            重新检测
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={handleOpenSettings}
-            data-claude-proxy-block-settings=""
-          >
-            <Settings2 className="size-3" aria-hidden />
-            网络设置
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <>
+      {visible && guardState && (
+        <Card
+          ref={cardRef}
+          role="alert"
+          data-claude-proxy-block-card=""
+          aria-labelledby="claude-proxy-block-notice-heading"
+          className="border-amber-500/40 bg-background/95 backdrop-blur-sm dark:border-amber-400/35"
+        >
+          <CardHeader className="pb-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldAlert
+                  className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden
+                />
+                <CardTitle id="claude-proxy-block-notice-heading" className="text-sm">
+                  {t(
+                    'components.rightSidebar.network.claudeBlockCardTitle',
+                    '已自动拦住 Claude 请求'
+                  )}
+                </CardTitle>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={dismiss}
+                data-claude-proxy-block-close=""
+                aria-label={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
+                title={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
+                className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3.5" aria-hidden />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2.5 pt-0">
+            <CardDescription className="text-xs leading-5 text-foreground/85">
+              {getPlainBlockBannerText(t, guardState.reason)}
+            </CardDescription>
+            {guardState.proxyEndpoint && (
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
+                {t('components.rightSidebar.network.claudeBlockCurrentProxyPrefix', '当前代理：')}
+                {guardState.proxyEndpoint}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                onClick={() => setDetailsOpen(true)}
+                data-claude-proxy-block-details=""
+              >
+                <ListFilter className="size-3" aria-hidden />
+                {detailsButtonLabel}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                disabled={rechecking}
+                onClick={handleRecheck}
+                data-claude-proxy-block-recheck=""
+              >
+                <RefreshCw className={cn('size-3', rechecking && 'animate-spin')} aria-hidden />
+                {t('components.rightSidebar.network.claudeBlockRecheck', '重新检测')}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={handleOpenSettings}
+                data-claude-proxy-block-settings=""
+              >
+                <Settings2 className="size-3" aria-hidden />
+                {t('components.rightSidebar.network.claudeBlockNetworkSettings', '网络设置')}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+      <ClaudeProxyBlockedDetailsDialog
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        guardState={guardState}
+        rechecking={rechecking}
+        clearing={clearing}
+        onRecheck={api?.recheckClaudeProxyGuard ? handleRecheck : undefined}
+        onClear={api?.clearClaudeProxyBlockedLog ? handleClear : undefined}
+      />
+    </>
   )
 }

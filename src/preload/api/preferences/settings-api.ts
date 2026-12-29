@@ -25,6 +25,7 @@ export type SettingsApi = {
     healthCheck: () => Promise<ClaudeLeakHealthReport>
     getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
     recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+    clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
     onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
     probeProxy: (input?: { candidateUrl?: string }) => Promise<ProxyProbeResult>
     connections: (scope: NetworkScope) => Promise<NetworkSnapshot>

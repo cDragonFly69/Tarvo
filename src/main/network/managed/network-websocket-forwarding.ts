@@ -44,6 +44,7 @@ export async function upgradeManagedWebSocket(
       throw new Error('Invalid WebSocket target.')
     }
     active = owner.begin(channel, target.hostname, Number(target.port || 80), 'WebSocket', client)
+    active.method = request.method
     if (shouldBlockManagedConnection(active.entry, owner.blockClaudeTelemetry)) {
       client.end('HTTP/1.1 403 Forbidden\r\n\r\n')
       owner.finish(active)

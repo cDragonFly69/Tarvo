@@ -240,6 +240,9 @@ export class NetworkService {
   recheckClaudeProxyGuard(): Promise<ClaudeProxyGuardState> {
     return this.claudeStallGuard.checkRecoveryNow(true)
   }
+  clearClaudeProxyBlockedLog(): ClaudeProxyGuardState {
+    return this.claudeStallGuard.clearBlockedLog()
+  }
 
   saveSettings(raw: unknown): Promise<ManagedNetworkStatus> {
     return saveManagedNetworkServiceSettings({

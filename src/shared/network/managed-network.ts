@@ -78,6 +78,20 @@ export type ClaudeProxyBlockReason =
   | 'proxy-missing'
   | 'egress-anomaly'
 
+export type ClaudeBlockedRequestKind = 'http' | 'connect' | 'websocket' | 'tunnel_cut'
+
+export type ClaudeBlockedRequestEntry = {
+  id: string
+  timestamp: number
+  host: string
+  port?: number
+  kind: ClaudeBlockedRequestKind
+  method?: string
+  reasonCode: ClaudeProxyBlockReason
+  reasonMessage: string
+  proxyUrl?: string | null
+}
+
 export type ClaudeProxyGuardState = {
   blocked: boolean
   reason: ClaudeProxyBlockReason | null
@@ -85,6 +99,8 @@ export type ClaudeProxyGuardState = {
   blockedAt: number | null
   recoveredAt: number | null
   blockedRequestCount: number
+  blockedCount: number
+  recentBlockedRequests: ClaudeBlockedRequestEntry[]
 }
 
 export type ClaudeLeakHealthCheckItem = {

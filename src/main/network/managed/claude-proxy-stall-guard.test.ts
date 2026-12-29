@@ -9,7 +9,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NetworkService } from './network-service'
-import { probeProxyProtocolResponsive } from './claude-proxy-stall-guard'
+import {
+  ClaudeProxyStallGuard,
+  MAX_RECENT_BLOCKED_REQUESTS,
+  probeProxyProtocolResponsive,
+  sanitizeProxyUrl
+} from './claude-proxy-stall-guard'
 
 type MockProxyMode = 'normal' | 'blackhole-connect' | 'blackhole-tunnel'
 
@@ -523,6 +528,10 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       expect(stalledResult.statusCode).toBe(503)
       await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
       expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
+      const stateAfterStall = network.claudeProxyGuardState()
+      expect(stateAfterStall.blockedCount).toBeGreaterThanOrEqual(1)
+      expect(stateAfterStall.recentBlockedRequests[0]?.host).toBe('api.anthropic.invalid')
+      expect(stateAfterStall.recentBlockedRequests[0]?.kind).toBe('tunnel_cut')
     } finally {
       await network.close()
       await mockProxy.stop()
@@ -532,5 +541,79 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       await new Promise<void>((r) => slowHttpOrigin.close(() => r()))
       await rm(dir, { recursive: true, force: true })
     }
+  })
+
+  it('records blocked requests and cut tunnels with 50-item cap, credential redaction, and clearBlockedLog', () => {
+    let clock = 1_700_000_000_000
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://alice:super-secret@127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      onTrip: () => {},
+      now: () => {
+        clock += 1_000
+        return clock
+      }
+    })
+
+    // Sanitize proxy URLs with embedded credentials
+    expect(sanitizeProxyUrl('http://alice:super-secret@127.0.0.1:7890')).toBe(
+      'http://127.0.0.1:7890'
+    )
+    expect(sanitizeProxyUrl('socks5://user:pass@127.0.0.1:1080')).toBe('socks5://127.0.0.1:1080')
+    expect(sanitizeProxyUrl('user:pass@127.0.0.1:7890')).toBe('127.0.0.1:7890')
+
+    // 1. Trip with an initial blocked request carrying credentials in proxyUrl
+    guard.trip('proxy-unreachable', 'http://alice:super-secret@127.0.0.1:7890', {
+      host: 'api.anthropic.com',
+      port: 443,
+      kind: 'connect',
+      method: 'CONNECT',
+      proxyUrl: 'http://alice:super-secret@127.0.0.1:7890'
+    })
+
+    // 2. Record an active tunnel cut
+    guard.recordTunnelCut({
+      host: 'claude.ai',
+      port: 443,
+      proxyUrl: 'http://alice:super-secret@127.0.0.1:7890'
+    })
+
+    // 3. Record 55 additional blocked requests via assertAllowed -> verify 50-entry ring buffer cap
+    for (let i = 1; i <= 55; i += 1) {
+      expect(() =>
+        guard.assertAllowed({
+          host: `req-${i}.anthropic.com`,
+          port: 443,
+          kind: i % 3 === 0 ? 'websocket' : i % 2 === 0 ? 'http' : 'connect',
+          method: i % 2 === 0 ? 'POST' : 'CONNECT',
+          proxyUrl: 'http://bob:hidden-pass@127.0.0.1:7890'
+        })
+      ).toThrow()
+    }
+
+    const snap = guard.snapshot()
+    expect(snap.proxyEndpoint).toBe('http://127.0.0.1:7890')
+    expect(snap.blockedCount).toBe(57)
+    expect(snap.recentBlockedRequests).toHaveLength(MAX_RECENT_BLOCKED_REQUESTS)
+    // Newest entry is first
+    expect(snap.recentBlockedRequests[0]?.host).toBe('req-55.anthropic.com')
+    expect(snap.recentBlockedRequests[49]?.host).toBe('req-6.anthropic.com')
+    // No credentials leaked anywhere
+    for (const item of snap.recentBlockedRequests) {
+      expect(item.proxyUrl).toBe('http://127.0.0.1:7890')
+      expect(item.proxyUrl).not.toMatch(/alice|bob|super-secret|hidden-pass/)
+      expect(item.reasonMessage).toBe('代理已断开或未响应')
+    }
+
+    // 4. Clearing blocked log resets list & count and notifies subscribers
+    const subscriber = vi.fn()
+    guard.subscribe(subscriber)
+    const cleared = guard.clearBlockedLog()
+    expect(cleared.blockedCount).toBe(0)
+    expect(cleared.recentBlockedRequests).toEqual([])
+    expect(subscriber).toHaveBeenCalledTimes(1)
+    expect(subscriber.mock.calls[0]?.[0].recentBlockedRequests).toEqual([])
+
+    guard.dispose()
   })
 })
