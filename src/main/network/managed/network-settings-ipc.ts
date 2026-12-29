@@ -51,6 +51,10 @@ export function registerManagedNetworkSettingsHandlers(): void {
     assertTrustedWindow(event)
     return getManagedNetwork().recheckClaudeProxyGuard()
   })
+  ipcMain.handle('settings:managed-network:claude-proxy-guard-clear-log', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().clearClaudeProxyBlockedLog()
+  })
   ipcMain.handle('settings:managed-network:probe-proxy', (event, input?: unknown) => {
     assertTrustedWindow(event)
     return probeConfiguredProxy(input)

@@ -37,6 +37,7 @@ export type InstallNetworkLifecycleGuardOptions = {
 export type DisconnectExternalOptions = {
   hostPredicate?: (host: string) => boolean
   sourcePredicate?: (source: NetworkSource) => boolean
+  onDisconnect?: (connection: ManagedConnection) => void
 }
 
 export class NetworkLifecycleGate {
@@ -57,7 +58,7 @@ export class NetworkLifecycleGate {
   }
 
   disconnectExternal(reasonCode: string, options?: DisconnectExternalOptions): number {
-    const { hostPredicate, sourcePredicate } = options ?? {}
+    const { hostPredicate, sourcePredicate, onDisconnect } = options ?? {}
     if (hostPredicate) {
       this.deps.httpKeepAlivePool.clearMatchingHosts(hostPredicate)
     } else {
@@ -74,6 +75,7 @@ export class NetworkLifecycleGate {
       if ((hostPredicate || sourcePredicate) && !matchesHost && !matchesSource) {
         continue
       }
+      onDisconnect?.(connection)
       connection.abort.abort()
       this.deps.finish(connection, { code: reasonCode })
       connection.client.destroy()
@@ -83,10 +85,14 @@ export class NetworkLifecycleGate {
     return disconnected
   }
 
-  disconnectClaude(reasonCode = 'CLAUDE_ACCOUNT_SWITCHED'): number {
+  disconnectClaude(
+    reasonCode = 'CLAUDE_ACCOUNT_SWITCHED',
+    options?: Pick<DisconnectExternalOptions, 'onDisconnect'>
+  ): number {
     return this.disconnectExternal(reasonCode, {
       hostPredicate: isClaudeOriginHost,
-      sourcePredicate: (source) => source === 'claude'
+      sourcePredicate: (source) => source === 'claude',
+      onDisconnect: options?.onDisconnect
     })
   }
 

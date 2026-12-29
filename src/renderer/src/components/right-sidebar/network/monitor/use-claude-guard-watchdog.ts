@@ -6,8 +6,21 @@ import type {
 } from '../../../../../../shared/security/claude-guard-types'
 import type { ClaudeProxyGuardState } from '../../../../../../shared/network/managed-network'
 
+export type ClaudeProxyGuardBridge = {
+  getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
+  recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+  clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
+  onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
+}
+
 function resolveClaudeGuardBridge(): ClaudeGuardApi | undefined {
   return (window as { api?: { claudeGuard?: ClaudeGuardApi } }).api?.claudeGuard
+}
+
+function resolveProxyGuardBridge(
+  explicit?: ClaudeProxyGuardBridge
+): ClaudeProxyGuardBridge | undefined {
+  return explicit ?? window.api?.settings?.managedNetwork
 }
 
 function guardAlertsSignature(alerts: readonly ClaudeGuardAlert[]): string {
@@ -16,23 +29,31 @@ function guardAlertsSignature(alerts: readonly ClaudeGuardAlert[]): string {
 
 export function useClaudeGuardWatchdog(
   visible: boolean,
-  explicitApi?: ClaudeGuardApi
+  explicitApi?: ClaudeGuardApi,
+  explicitProxyGuardApi?: ClaudeProxyGuardBridge
 ): {
   api: ClaudeGuardApi | undefined
   visibleAlerts: ClaudeGuardAlert[]
+  proxyGuard: ClaudeProxyGuardState | null
+  recheckingProxyGuard: boolean
+  clearingBlockedLog: boolean
+  recheckProxyGuard: () => void
+  clearBlockedLog: () => void
   dismiss: () => void
 } {
   const apiRef = useRef(resolveClaudeGuardBridge())
   const api = explicitApi ?? apiRef.current
   const [alerts, setAlerts] = useState<ClaudeGuardAlert[]>([])
   const [proxyGuard, setProxyGuard] = useState<ClaudeProxyGuardState | null>(null)
+  const [recheckingProxyGuard, setRecheckingProxyGuard] = useState(false)
+  const [clearingBlockedLog, setClearingBlockedLog] = useState(false)
   const [dismissedSignature, setDismissedSignature] = useState<string | null>(null)
 
   useEffect(() => {
     if (!visible) {
       return
     }
-    const managedNetwork = window.api?.settings?.managedNetwork
+    const managedNetwork = resolveProxyGuardBridge(explicitProxyGuardApi)
     if (!managedNetwork?.getClaudeProxyGuardState && !managedNetwork?.onClaudeProxyGuardChange) {
       return
     }
@@ -51,7 +72,45 @@ export function useClaudeGuardWatchdog(
       disposed = true
       unsubscribe?.()
     }
-  }, [visible])
+  }, [visible, explicitProxyGuardApi])
+
+  const recheckProxyGuard = useCallback(() => {
+    const managedNetwork = resolveProxyGuardBridge(explicitProxyGuardApi)
+    if (!managedNetwork?.recheckClaudeProxyGuard || recheckingProxyGuard) {
+      return
+    }
+    setRecheckingProxyGuard(true)
+    void managedNetwork
+      .recheckClaudeProxyGuard()
+      .then((next) => {
+        if (next) {
+          setProxyGuard(next)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setRecheckingProxyGuard(false)
+      })
+  }, [explicitProxyGuardApi, recheckingProxyGuard])
+
+  const clearBlockedLog = useCallback(() => {
+    const managedNetwork = resolveProxyGuardBridge(explicitProxyGuardApi)
+    if (!managedNetwork?.clearClaudeProxyBlockedLog || clearingBlockedLog) {
+      return
+    }
+    setClearingBlockedLog(true)
+    void managedNetwork
+      .clearClaudeProxyBlockedLog()
+      .then((next) => {
+        if (next) {
+          setProxyGuard(next)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setClearingBlockedLog(false)
+      })
+  }, [explicitProxyGuardApi, clearingBlockedLog])
 
   useEffect(() => {
     if (!visible || !api) {
@@ -119,5 +178,14 @@ export function useClaudeGuardWatchdog(
     setDismissedSignature(currentSignature)
   }, [currentSignature])
 
-  return { api, visibleAlerts, dismiss }
+  return {
+    api,
+    visibleAlerts,
+    proxyGuard,
+    recheckingProxyGuard,
+    clearingBlockedLog,
+    recheckProxyGuard,
+    clearBlockedLog,
+    dismiss
+  }
 }

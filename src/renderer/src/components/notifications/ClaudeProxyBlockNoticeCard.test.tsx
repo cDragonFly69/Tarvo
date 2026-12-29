@@ -13,7 +13,42 @@ const BLOCKED_STATE: ClaudeProxyGuardState = {
   proxyEndpoint: 'http://127.0.0.1:7890',
   blockedAt: 1_700_000_000_000,
   recoveredAt: null,
-  blockedRequestCount: 2
+  blockedRequestCount: 2,
+  blockedCount: 2,
+  recentBlockedRequests: [
+    {
+      id: 'blk-2',
+      timestamp: 1_700_000_005_000,
+      host: 'api.anthropic.com',
+      port: 443,
+      kind: 'connect',
+      method: 'CONNECT',
+      reasonCode: 'proxy-stalled',
+      reasonMessage: '代理长时间无数据返回',
+      proxyUrl: 'http://127.0.0.1:7890'
+    },
+    {
+      id: 'blk-1',
+      timestamp: 1_700_000_001_000,
+      host: 'claude.ai',
+      port: 443,
+      kind: 'tunnel_cut',
+      reasonCode: 'proxy-stalled',
+      reasonMessage: '代理长时间无数据返回',
+      proxyUrl: 'http://127.0.0.1:7890'
+    }
+  ]
+}
+
+const EMPTY_BLOCKED_STATE: ClaudeProxyGuardState = {
+  blocked: true,
+  reason: 'proxy-unreachable',
+  proxyEndpoint: 'http://127.0.0.1:7890',
+  blockedAt: 1_700_000_000_000,
+  recoveredAt: null,
+  blockedRequestCount: 1,
+  blockedCount: 0,
+  recentBlockedRequests: []
 }
 
 const HEALTHY_STATE: ClaudeProxyGuardState = {
@@ -22,7 +57,9 @@ const HEALTHY_STATE: ClaudeProxyGuardState = {
   proxyEndpoint: 'http://127.0.0.1:7890',
   blockedAt: null,
   recoveredAt: 1_700_000_010_000,
-  blockedRequestCount: 0
+  blockedRequestCount: 0,
+  blockedCount: 0,
+  recentBlockedRequests: []
 }
 
 afterEach(() => {
@@ -91,5 +128,68 @@ describe('ClaudeProxyBlockNoticeCard', () => {
     await screen.findByRole('alert')
     emit(HEALTHY_STATE)
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
+  it('opens blocked details dialog, renders items without jargon, clears log, and closes via × and Esc', async () => {
+    const clearSpy = vi.fn().mockResolvedValue(EMPTY_BLOCKED_STATE)
+    const recheckSpy = vi.fn().mockResolvedValue(BLOCKED_STATE)
+    const api: ClaudeProxyBlockNoticeApi = {
+      getClaudeProxyGuardState: vi.fn().mockResolvedValue(BLOCKED_STATE),
+      recheckClaudeProxyGuard: recheckSpy,
+      clearClaudeProxyBlockedLog: clearSpy,
+      onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
+    }
+
+    render(<ClaudeProxyBlockNoticeCard api={api} />)
+
+    const detailsTrigger = (await waitFor(() => {
+      const btn = document.querySelector('[data-claude-proxy-block-details]')
+      if (!btn) {
+        throw new Error('details trigger missing')
+      }
+      return btn
+    })) as HTMLButtonElement
+    expect(detailsTrigger.textContent).toContain('2')
+
+    fireEvent.click(detailsTrigger)
+
+    const dialog = await waitFor(() => {
+      const el = document.querySelector('[data-claude-blocked-details-dialog]')
+      if (!el) {
+        throw new Error('details dialog missing')
+      }
+      return el
+    })
+    expect(dialog.textContent).toContain('api.anthropic.com:443')
+    expect(dialog.textContent).toContain('claude.ai:443')
+    expect(dialog.textContent).not.toMatch(/Kill-Switch|Seatbelt|StallGuard|CONNECT|ECONNREFUSED/i)
+
+    // Clear log transitions to friendly empty state
+    fireEvent.click(
+      document.querySelector('[data-claude-blocked-details-clear]') as HTMLButtonElement
+    )
+    await waitFor(() => expect(clearSpy).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(document.querySelector('[data-claude-blocked-empty]')).toBeTruthy())
+
+    // Close via top-right × button
+    fireEvent.click(
+      document.querySelector('[data-claude-blocked-details-close]') as HTMLButtonElement
+    )
+    await waitFor(() =>
+      expect(document.querySelector('[data-claude-blocked-details-dialog]')).toBeNull()
+    )
+
+    // Re-open and close via Esc without dismissing the underlying alert card
+    fireEvent.click(
+      document.querySelector('[data-claude-proxy-block-details]') as HTMLButtonElement
+    )
+    await waitFor(() =>
+      expect(document.querySelector('[data-claude-blocked-details-dialog]')).toBeTruthy()
+    )
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await waitFor(() =>
+      expect(document.querySelector('[data-claude-blocked-details-dialog]')).toBeNull()
+    )
+    expect(screen.getByRole('alert')).toBeTruthy()
   })
 })

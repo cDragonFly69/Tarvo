@@ -192,4 +192,138 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
     expect(cardText).toContain('0 B')
     expect(cardText).not.toContain('1 B')
   })
+
+  it('shows blocked details entry on proxy-stalled banner, opens dialog, clears log, and closes cleanly', async () => {
+    const blockedState = {
+      blocked: true,
+      reason: 'proxy-stalled' as const,
+      proxyEndpoint: 'http://127.0.0.1:7890',
+      blockedAt: 1_700_000_000_000,
+      recoveredAt: null,
+      blockedRequestCount: 3,
+      blockedCount: 3,
+      recentBlockedRequests: [
+        {
+          id: 'blk-3',
+          timestamp: 1_700_000_009_000,
+          host: 'api.anthropic.com',
+          port: 443,
+          kind: 'connect' as const,
+          method: 'CONNECT',
+          reasonCode: 'proxy-stalled' as const,
+          reasonMessage: '代理长时间无数据返回',
+          proxyUrl: 'http://127.0.0.1:7890'
+        },
+        {
+          id: 'blk-2',
+          timestamp: 1_700_000_005_000,
+          host: 'claude.ai',
+          port: 443,
+          kind: 'tunnel_cut' as const,
+          reasonCode: 'proxy-stalled' as const,
+          reasonMessage: '代理长时间无数据返回',
+          proxyUrl: 'http://127.0.0.1:7890'
+        },
+        {
+          id: 'blk-1',
+          timestamp: 1_700_000_002_000,
+          host: 'api.anthropic.com',
+          port: 80,
+          kind: 'http' as const,
+          method: 'POST',
+          reasonCode: 'proxy-unreachable' as const,
+          reasonMessage: '代理已断开或未响应',
+          proxyUrl: 'http://127.0.0.1:7890'
+        }
+      ]
+    }
+    const clearedState = {
+      ...blockedState,
+      blockedRequestCount: 0,
+      blockedCount: 0,
+      recentBlockedRequests: []
+    }
+    const clearSpy = vi.fn().mockResolvedValue(clearedState)
+    const recheckSpy = vi.fn().mockResolvedValue(blockedState)
+
+    const prevApi = (window as { api?: unknown }).api
+    ;(window as { api?: unknown }).api = {
+      settings: {
+        managedNetwork: {
+          get: vi.fn().mockResolvedValue({
+            revision: 1,
+            protectionActive: false,
+            settings: {
+              strictProxy: false,
+              proxyUrl: '',
+              blockedHosts: [],
+              claudeProxy: { mode: 'auto', url: '' },
+              claudeProcessGuard: true,
+              claudeTelemetryBlock: true
+            }
+          }),
+          save: vi.fn(),
+          probeProxy: vi.fn(),
+          getClaudeProxyGuardState: vi.fn().mockResolvedValue(blockedState),
+          recheckClaudeProxyGuard: recheckSpy,
+          clearClaudeProxyBlockedLog: clearSpy,
+          onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
+        }
+      }
+    }
+
+    try {
+      const guardApi = createFakeClaudeGuardApi({ initialAlerts: [] })
+      render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />)
+
+      const detailsBtn = (await waitFor(() => {
+        const el = document.querySelector('[data-claude-guard-view-details]')
+        if (!el) {
+          throw new Error('view details entry missing')
+        }
+        return el
+      })) as HTMLButtonElement
+      expect(detailsBtn.textContent).toContain('3')
+
+      fireEvent.click(detailsBtn)
+
+      const dialog = await waitFor(() => {
+        const el = document.querySelector('[data-claude-blocked-details-dialog]')
+        if (!el) {
+          throw new Error('details dialog missing')
+        }
+        return el
+      })
+      expect(dialog.textContent).toContain('api.anthropic.com:443')
+      expect(dialog.textContent).toContain('claude.ai:443')
+      expect(dialog.textContent).not.toMatch(
+        /Kill-Switch|Seatbelt|StallGuard|CONNECT|ECONNREFUSED/i
+      )
+
+      fireEvent.click(
+        document.querySelector('[data-claude-blocked-details-recheck]') as HTMLButtonElement
+      )
+      await waitFor(() => expect(recheckSpy).toHaveBeenCalledTimes(1))
+
+      fireEvent.click(
+        document.querySelector('[data-claude-blocked-details-clear]') as HTMLButtonElement
+      )
+      await waitFor(() => expect(clearSpy).toHaveBeenCalledTimes(1))
+      await waitFor(() =>
+        expect(document.querySelector('[data-claude-blocked-empty]')).toBeTruthy()
+      )
+
+      // Close via top-right × button
+      fireEvent.click(
+        document.querySelector('[data-claude-blocked-details-close]') as HTMLButtonElement
+      )
+      await waitFor(() =>
+        expect(document.querySelector('[data-claude-blocked-details-dialog]')).toBeNull()
+      )
+      // Banner remains visible after closing dialog
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeTruthy()
+    } finally {
+      ;(window as { api?: unknown }).api = prevApi
+    }
+  })
 })

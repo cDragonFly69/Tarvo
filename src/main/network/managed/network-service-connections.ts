@@ -18,7 +18,33 @@ import {
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
-import type { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
+import type { ClaudeBlockedRequestContext, ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
+import type { ClaudeBlockedRequestKind } from '../../../shared/network/managed-network'
+
+function blockedKindFromProtocol(protocol: string): ClaudeBlockedRequestKind {
+  const normalized = protocol.toLowerCase()
+  if (normalized === 'connect') {
+    return 'connect'
+  }
+  if (normalized === 'websocket') {
+    return 'websocket'
+  }
+  return 'http'
+}
+
+function blockedContextFromConnection(
+  active: ManagedConnection,
+  proxyUrl?: string | null
+): ClaudeBlockedRequestContext {
+  const port = Number(active.entry.port)
+  return {
+    host: active.entry.host,
+    port: Number.isFinite(port) && port > 0 ? port : undefined,
+    kind: blockedKindFromProtocol(active.entry.protocol),
+    method: active.method,
+    proxyUrl: proxyUrl ?? active.resolvedRoute?.proxy ?? null
+  }
+}
 
 export type NetworkServiceConnectionsDeps = {
   directory: { endpoints: Map<unknown, string> }
@@ -103,7 +129,7 @@ export async function resolveServiceConnectionRoute(
     entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
   if (protectedClaude && deps.claudeProxyStallGuard) {
     try {
-      deps.claudeProxyStallGuard.assertAllowed()
+      deps.claudeProxyStallGuard.assertAllowed(blockedContextFromConnection(active))
     } catch (error) {
       entry.route = 'blocked'
       throw error
@@ -118,7 +144,11 @@ export async function resolveServiceConnectionRoute(
   } catch (error) {
     if (protectedClaude && deps.claudeProxyStallGuard) {
       entry.route = 'blocked'
-      deps.claudeProxyStallGuard.reportConnectionError(error, null)
+      deps.claudeProxyStallGuard.reportConnectionError(
+        error,
+        null,
+        blockedContextFromConnection(active, null)
+      )
     }
     throw error
   }
@@ -135,7 +165,11 @@ export async function resolveServiceConnectionRoute(
       'SHIELD_NO_PROXY_CONFIGURED',
       '代理已断开或未配置，已自动拦住 Claude 请求以保护您的网络与隐私。'
     )
-    deps.claudeProxyStallGuard?.reportConnectionError(error, null)
+    deps.claudeProxyStallGuard?.reportConnectionError(
+      error,
+      null,
+      blockedContextFromConnection(active, null)
+    )
     throw error
   }
   const route: 'direct' | 'proxy' = proxy ? 'proxy' : 'direct'
@@ -180,7 +214,9 @@ export async function connectServiceConnection(
     entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
   if (protectedClaude && deps.claudeProxyStallGuard) {
     try {
-      deps.claudeProxyStallGuard.assertAllowed()
+      deps.claudeProxyStallGuard.assertAllowed(
+        blockedContextFromConnection(active, resolved.proxy ?? null)
+      )
     } catch (error) {
       entry.route = 'blocked'
       throw error
@@ -199,7 +235,13 @@ export async function connectServiceConnection(
     )
   } catch (error) {
     if (protectedClaude && deps.claudeProxyStallGuard) {
-      if (deps.claudeProxyStallGuard.reportConnectionError(error, resolved.proxy ?? null)) {
+      if (
+        deps.claudeProxyStallGuard.reportConnectionError(
+          error,
+          resolved.proxy ?? null,
+          blockedContextFromConnection(active, resolved.proxy ?? null)
+        )
+      ) {
         entry.route = 'blocked'
       }
     }
