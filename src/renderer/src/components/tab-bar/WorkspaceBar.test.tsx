@@ -5,6 +5,9 @@ import { useAppStore } from '@/store'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import { TooltipProvider } from '../ui/tooltip'
 import { TopBarStyleSetting } from '../settings/appearance/TopBarStyleSetting'
+import { getTopBarStyleEntry } from '../settings/appearance/appearance-sidebar-search'
+import { getAppearancePaneSearchEntries } from '../settings/appearance/appearance-search'
+import { matchesSettingsSearch } from '../settings/search/settings-search'
 import { workspace } from './WorkspaceBar.fixture'
 import { installWebPreloadApi } from '@/web/web-preload-api'
 import { I18nProvider } from '@/i18n/I18nProvider'
@@ -30,6 +33,25 @@ function mount() {
     </I18nProvider>
   )
 }
+
+it('indexes the top bar and both styles in appearance search', () => {
+  const entry = getTopBarStyleEntry()
+  expect(getAppearancePaneSearchEntries()).toContain(entry)
+  for (const query of ['Top bar', 'Tab strip', 'Compact', 'tabs']) {
+    expect(matchesSettingsSearch(query, entry)).toBe(true)
+  }
+})
+
+it('toggles the switcher with the count button', async () => {
+  mount()
+  const count = screen.getByText('#6')
+  fireEvent.click(count)
+  await screen.findByRole('dialog')
+  fireEvent.pointerDown(count, { button: 0, pointerType: 'mouse' })
+  fireEvent.click(count)
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+})
+
 it('switches and closes a group tab and hands off to the create menu', async () => {
   const create = vi
     .spyOn(useAppStore.getState(), 'openNewTerminalTabInActiveWorkspace')
@@ -107,11 +129,17 @@ it.each([true, false])(
         })
       })
     )
-    fireEvent.click(row.getByLabelText('More actions'))
+    const more = row.getByLabelText('More actions')
+    fireEvent.click(more)
     const menu = await screen.findByRole('menu')
     expect(within(menu).getByText('Add collaborator to workspace')).toBeTruthy()
-    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(within(menu).queryByText('Rename workspace')).toBeNull()
+    fireEvent.click(more)
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    fireEvent.click(more)
+    await screen.findByRole('menu')
     fireEvent.click(row.getByLabelText('Pin'))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(pin).toHaveBeenCalledOnce()
     fireEvent.click(row.getByLabelText(single ? 'Remove workspace…' : 'Close session'))
     if (single) {

@@ -149,6 +149,7 @@ export function CompactTabSwitcher({
   ...group
 }: Props) {
   const t = useTranslate()
+  const countButtonRef = useRef<HTMLButtonElement>(null)
   const createAfterClose = useRef(false)
   const [open, setOpen] = useState(false)
   const { orderedItems, clientHostedBrowserRows } = strip
@@ -188,10 +189,11 @@ export function CompactTabSwitcher({
         <button
           type="button"
           title={label}
+          ref={countButtonRef}
           aria-expanded={open}
           className="inline-flex h-6 items-center gap-1 rounded-full bg-muted/60 px-2 text-xs tabular-nums text-muted-foreground hover:bg-accent"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-          onClick={() => setOpen(true)}
+          onClick={() => setOpen((previous) => !previous)}
         >
           <GitBranch className="size-3.5 text-callout-important" />#{count}
         </button>
@@ -199,6 +201,11 @@ export function CompactTabSwitcher({
       </div>
       <PopoverContent
         tone="menu"
+        onInteractOutside={(event) => {
+          if (event.target instanceof Node && countButtonRef.current?.contains(event.target)) {
+            event.preventDefault()
+          }
+        }}
         onCloseAutoFocus={(event) => {
           if (createAfterClose.current) {
             event.preventDefault()

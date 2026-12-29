@@ -14,7 +14,7 @@
 
 这次用无头 Chromium 运行真实桌面组件，未启动安装版。预览拦截了打开目录、固定状态写入和新建终端请求，核实了参数，未打开 Finder、启动终端或改写真实项目。移除操作停在确认入口。未实测远程主机、原生快捷键和重启恢复。
 
-增量门禁仍有三项主进程检查失败。对照干净基线 `62a6d9d51`，同步文件访问、同步启动进程和阻塞函数调用的 41 条诊断逐条一致，涉及 32 个未修改的文件。本次没有调整检查阈值。
+首轮增量门禁有三项主进程检查失败。对照干净基线 `62a6d9d51`，同步文件访问、同步启动进程和阻塞函数调用的 41 条诊断逐条一致，涉及 32 个未修改的文件。本次没有调整检查阈值。
 
 ## 证据
 
@@ -26,7 +26,9 @@
 | 更多操作           | [查看](assets/2026-12-29-kettu-topbar-sidebar-polish/actions-dark.png) | [查看](assets/2026-12-29-kettu-topbar-sidebar-polish/actions-light.png) |
 | 单会话移除入口     | [查看](assets/2026-12-29-kettu-topbar-sidebar-polish/single-dark.png)  | [查看](assets/2026-12-29-kettu-topbar-sidebar-polish/single-light.png)  |
 
-[交互测试](../../src/renderer/src/components/tab-bar/WorkspaceBar.test.tsx) 通过 5 项，[四视图渲染](../../src/renderer/src/app-shell/workbench-render-smoke.test.tsx) 通过 4 项，无错误边界、React #185 或未捕获错误。Node 和 Web 类型检查、本地化覆盖检查以及改动文件的严格 lint 和格式检查均通过。
+复测时，Chromium 中再次点击 `#6` 或行内更多按钮均能关闭菜单，点固定也会收起菜单并发出写入请求。完整工作区菜单保留“编辑详情”，去掉重复的重命名入口。外观分组与全局设置搜索共用顶栏条目，支持“顶栏”“多标签”“极简”和对应英文关键词。
+
+[交互和搜索测试](../../src/renderer/src/components/tab-bar/WorkspaceBar.test.tsx) 通过 7 项，[四视图渲染](../../src/renderer/src/app-shell/workbench-render-smoke.test.tsx) 通过 4 项，无错误边界、React #185 或未捕获错误。Node 和 Web 类型检查、本地化覆盖检查以及改动文件的严格 lint 和格式检查均通过。
 
 ## 复核
 

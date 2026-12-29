@@ -24,11 +24,7 @@ import {
   getZoomEntries
 } from './appearance-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
-import {
-  getSidebarEntries,
-  getLeftSidebarAppearanceEntry,
-  getWorkspaceCardLayoutEntry
-} from './appearance-sidebar-search'
+import { getWindowSidebarEntries, getWorkspaceCardLayoutEntry } from './appearance-sidebar-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getTerminalAppearanceSearchEntries } from '../terminal/terminal-search'
 import { TerminalAppearanceSection } from '../terminal/appearance/TerminalAppearanceSection'
@@ -129,10 +125,9 @@ export function AppearancePane({
       description: windowSidebarSummary
     },
     ...getStatusBarEntries(),
-    ...getSidebarEntries(),
+    ...getWindowSidebarEntries(),
     ...getLayoutEntries(),
     ...(tilingWindowModeEntry ? [tilingWindowModeEntry] : []),
-    getLeftSidebarAppearanceEntry(),
     ...(workspaceCardLayoutEntry ? [workspaceCardLayoutEntry] : [])
   ]
 

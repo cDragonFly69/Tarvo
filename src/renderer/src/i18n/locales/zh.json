@@ -1,5 +1,12 @@
 {
   "workspaceBar": {
+    "description": "只显示当前标签页，或始终显示所有标签页。",
+    "search": {
+      "topBar": "顶栏",
+      "compact": "极简",
+      "tabStrip": "多标签",
+      "tabs": "标签页"
+    },
     "style": "顶栏样式",
     "compact": "极简顶栏（默认）",
     "tabs": "多标签页栏",

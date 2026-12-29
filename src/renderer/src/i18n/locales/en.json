@@ -1,5 +1,12 @@
 {
   "workspaceBar": {
+    "description": "Show just the current tab or keep all tabs visible.",
+    "search": {
+      "topBar": "top bar",
+      "compact": "compact",
+      "tabStrip": "tab strip",
+      "tabs": "tabs"
+    },
     "style": "Top bar",
     "compact": "Compact (default)",
     "tabs": "Tab strip",

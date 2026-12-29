@@ -14,6 +14,7 @@ import { BotAvatar } from '@/components/bots/BotAvatar'
 
 export const RowActionsMenu = React.createContext<{
   activeId?: string
+  close: () => void
   open: (id: string, trigger: HTMLElement, items: React.ReactNode) => void
 } | null>(null)
 
@@ -114,6 +115,12 @@ export function CompactAgentRowQuickActions({
 }) {
   const t = useTranslate()
   const menu = React.useContext(RowActionsMenu)
+  const withMenuClose = (action?: () => void) => () => {
+    if (menu?.activeId === paneKey) {
+      menu.close()
+    }
+    action?.()
+  }
   const pinLabel = meta.isPinned
     ? t('sidebar.quickActions.unpin', 'Unpin')
     : t('sidebar.quickActions.pin', 'Pin')
@@ -125,7 +132,7 @@ export function CompactAgentRowQuickActions({
   const buttonClass = 'size-6 [--icon-control-target:1.5rem] [--icon-control-glyph:0.875rem]'
   const items = (
     <>
-      {meta.onStartRename && (
+      {!menu && meta.onStartRename && (
         <DropdownMenuItem onSelect={meta.onStartRename}>
           <Pencil className="size-3.5" />
           {t('workspaceBar.rename', 'Rename workspace')}
@@ -178,7 +185,7 @@ export function CompactAgentRowQuickActions({
           title={branch}
           aria-label={branch}
           className={buttonClass}
-          onClick={meta.onCreateChildWorktree}
+          onClick={withMenuClose(meta.onCreateChildWorktree)}
         >
           <GitBranch className="size-3.5 text-callout-important" />
         </Button>
@@ -203,7 +210,7 @@ export function CompactAgentRowQuickActions({
           aria-pressed={Boolean(meta.isPinned)}
           data-compact-row-pin=""
           className={buttonClass}
-          onClick={meta.onTogglePin}
+          onClick={withMenuClose(meta.onTogglePin)}
         >
           {meta.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
         </Button>
@@ -216,11 +223,11 @@ export function CompactAgentRowQuickActions({
           aria-label={archive}
           title={archive}
           className={buttonClass}
-          onClick={
+          onClick={withMenuClose(
             meta.onCloseSession
               ? () => meta.onCloseSession?.(tabId, paneKey)
               : meta.onRemoveWorkspace
-          }
+          )}
         >
           <Archive className="size-3.5" />
         </Button>
