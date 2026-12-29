@@ -80,14 +80,14 @@ export type MuyuBurstSummary = {
 
 export function summarizeBurstSamples(samples: MuyuIpSample[]): MuyuBurstSummary {
   const ips = new Set<string>()
-  const countries = new Set<string>()
+  const countries = new Map<string, string>()
   const families = new Set<MuyuIpFamily>()
   for (const sample of samples) {
     ips.add(sample.ip)
     families.add(sample.family)
     const country = normalizeExtendedCountryCode(sample.countryCode)
-    if (country) {
-      countries.add(country)
+    if (country && !countries.has(sample.ip)) {
+      countries.set(sample.ip, country)
     }
   }
   const ipList = [...ips]
@@ -95,7 +95,7 @@ export function summarizeBurstSamples(samples: MuyuIpSample[]): MuyuBurstSummary
     ipList.length >= 2 && ipList.slice(1).every((ip) => ipsShareSubnet(ipList[0]!, ip))
   return {
     distinctIps: ips.size,
-    distinctCountries: countries.size,
+    distinctCountries: new Set(countries.values()).size,
     dualStackFlap: families.size >= 2,
     sameSubnetOnly
   }

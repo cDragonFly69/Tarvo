@@ -80,7 +80,12 @@ export type ClaudeEgressDecision =
       allowed: false
       reason: Extract<
         ClaudeProxyBlockReason,
-        'country-jump' | 'ip-change' | 'dns-mismatch' | 'restricted-region' | 'datacenter-ip'
+        | 'frequent-ip-change'
+        | 'country-jump'
+        | 'ip-change'
+        | 'dns-mismatch'
+        | 'restricted-region'
+        | 'datacenter-ip'
       >
       detail: ClaudeEgressAlertDetail
       probe: ClaudeEgressProbeResult
@@ -93,6 +98,24 @@ export function normalizeEgressIp(value: string | null | undefined): string | nu
 
 export function normalizeEgressCountry(value: string | null | undefined): string | null {
   return normalizeTwoLetterCountry(value ?? undefined) ?? null
+}
+
+export function normalizeEgressProbe(
+  raw: ClaudeEgressProbeResult | null
+): ClaudeEgressProbeResult | null {
+  if (!raw) {
+    return null
+  }
+  const normalized: ClaudeEgressProbeResult = {
+    ip: normalizeEgressIp(raw.ip),
+    country: normalizeEgressCountry(raw.country),
+    ...(raw.dnsCountry !== undefined ? { dnsCountry: normalizeEgressCountry(raw.dnsCountry) } : {}),
+    ...(raw.exitKind !== undefined ? { exitKind: raw.exitKind } : {}),
+    ...(raw.serverTimeMs !== undefined ? { serverTimeMs: raw.serverTimeMs } : {})
+  }
+  return normalized.ip || normalized.country || normalized.dnsCountry || normalized.exitKind
+    ? normalized
+    : null
 }
 
 export function isRestrictedClaudeRegion(countryCode: string | null | undefined): boolean {
@@ -220,7 +243,14 @@ export function evaluateClaudeEgressPolicy(input: {
   }
 
   if (policy.claudeIpLockPolicy !== 'off' && baseline) {
-    if (baseline.country && probe.country && baseline.country !== probe.country) {
+    if (
+      baseline.ip &&
+      probe.ip &&
+      baseline.ip !== probe.ip &&
+      baseline.country &&
+      probe.country &&
+      baseline.country !== probe.country
+    ) {
       return { allowed: false, reason: 'country-jump', detail }
     }
     if (

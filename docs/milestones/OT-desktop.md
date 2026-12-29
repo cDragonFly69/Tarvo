@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-29 Claude 出口跳变与稳定恢复
+
+对应 [R97](../requirements.md)。完成出口跳变截断、稳定复测、手动恢复和环境体检轨迹。见[验证报告](../reports/2026-12-29-claude-jump-hard-cut.md)。
+
 ## 2026-12-29 Claude 联网防护与账号代理
 
 对应 [R97](../requirements.md)。新增官方客户端、终端设置和系统时间检查，支持按账号指定代理、机房 IP 拦截和同 IP 切换提醒。实机操作与测试边界见[验证报告](../reports/2026-12-29-claude-stability-p1.md)。

@@ -76,11 +76,22 @@ export function itemDetail(
       if (!stability) {
         return null
       }
-      return [
-        stability.currentIp,
-        stability.currentCountryCode,
-        `${stability.burstSamples.length} × IP · ${stability.verdict}`
-      ]
+      const since = stability.currentIpStableSince ?? stability.currentIpSince
+      const minutes =
+        since == null ? null : Math.max(0, Math.floor((stability.updatedAt - since) / 60_000))
+      const duration =
+        minutes == null
+          ? null
+          : minutes >= 60
+            ? t(
+                'muyu.environmentCheck.stableHours',
+                'Current IP stable for {{hours}} h {{minutes}} min',
+                { hours: Math.floor(minutes / 60), minutes: minutes % 60 }
+              )
+            : t('muyu.environmentCheck.stableMinutes', 'Current IP stable for {{minutes}} min', {
+                minutes
+              })
+      return [stability.currentIp, stability.currentCountryCode, duration]
         .filter(Boolean)
         .join(' · ')
     }

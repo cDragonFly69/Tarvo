@@ -216,7 +216,7 @@ export class NetworkService {
   recheckClaudeProxyGuard(): Promise<ClaudeProxyGuardState> {
     return this.claudeStallGuard.checkRecoveryNow(true)
   }
-  trustClaudeProxyEgress(): ClaudeProxyGuardState {
+  trustClaudeProxyEgress(): Promise<ClaudeProxyGuardState> {
     return this.claudeStallGuard.trustCurrentEgress()
   }
   switchClaudeProxyToSystem(suggestedUrl?: string): Promise<ClaudeProxyGuardState> {

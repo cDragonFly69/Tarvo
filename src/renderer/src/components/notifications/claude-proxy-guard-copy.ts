@@ -54,6 +54,7 @@ export function canTrustEgressState(state: ClaudeProxyGuardState | null | undefi
     return false
   }
   return (
+    state.reason === 'frequent-ip-change' ||
     state.reason === 'country-jump' ||
     state.reason === 'ip-change' ||
     state.reason === 'egress-anomaly'
@@ -96,6 +97,29 @@ export function getPlainBlockBannerText(
     if (suggestedNotice) {
       return suggestedNotice
     }
+  }
+  const detail = state?.egressDetail
+  if (
+    detail?.requiredStableMs != null &&
+    (reason === 'country-jump' || reason === 'frequent-ip-change')
+  ) {
+    const elapsed = detail.stableElapsedMs ?? 0
+    const progress =
+      detail.currentIpStableSince == null
+        ? t(
+            'components.rightSidebar.network.claudeWaitingVerification',
+            'Waiting for exit and DNS verification.'
+          )
+        : t(
+            'components.rightSidebar.network.claudeWaitingStability',
+            'Stable for {{minutes}} min. Claude resumes after {{total}} stable minutes ({{remaining}} min left).',
+            {
+              minutes: Math.floor(elapsed / 60_000),
+              total: Math.ceil(detail.requiredStableMs / 60_000),
+              remaining: Math.max(0, Math.ceil((detail.requiredStableMs - elapsed) / 60_000))
+            }
+          )
+    return [getPlainBlockReasonLabel(t, reason), progress].join(' · ')
   }
   if (reason === 'country-jump') {
     const prev = displayCountryLabel(state?.egressDetail?.previousCountry)
@@ -180,6 +204,8 @@ export function getPlainBlockReasonLabel(
       return t('components.rightSidebar.network.claudeBlockReasonMissing', '未检测到可用代理')
     case 'proxy-stalled':
       return t('components.rightSidebar.network.claudeBlockReasonStalled', '代理长时间无数据返回')
+    case 'frequent-ip-change':
+      return t('components.rightSidebar.network.claudeFrequentIp', 'Exit IP changed frequently')
     case 'country-jump':
       return t('components.rightSidebar.network.claudeBlockReasonCountryJump', '出口地区发生跳变')
     case 'ip-change':

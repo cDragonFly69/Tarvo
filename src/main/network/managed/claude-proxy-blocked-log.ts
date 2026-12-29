@@ -113,6 +113,8 @@ export function plainBlockReasonMessage(
       }
       return '出口地区发生跳变，已暂停 Claude 请求防触发风控'
     }
+    case 'frequent-ip-change':
+      return '出口 IP 频繁变化，已暂停 Claude 请求，等待节点稳定'
     case 'ip-change':
       return '出口 IP 已变更，已暂停 Claude 请求，确认后再继续'
     case 'dns-mismatch':

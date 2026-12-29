@@ -8,6 +8,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ClaudeEgressGuard } from './claude-egress-guard'
 import { NetworkService } from './network-service'
 import {
   ClaudeProxyStallGuard,
@@ -367,56 +368,96 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
     }
   }, 8_000)
 
-  it('immediately trips and cuts active tunnel when proxy port closes while Claude is active', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-port-close-'))
-    const settingsPath = join(dir, 'managed-network-settings.json')
-    const echoServer = createTcpServer((s) => s.pipe(s))
-    await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
-    const echoPort = (echoServer.address() as AddressInfo).port
-    const mockProxy = new ControllableMockProxy(echoPort)
-    const proxyUrl = await mockProxy.start()
+  it.each(['proxy-unreachable', 'frequent-ip-change', 'country-jump'])(
+    'cuts the active tunnel on %s',
+    async (reason) => {
+      let ip = '192.0.2.1'
+      let country = 'US'
+      const egressGuard = new ClaudeEgressGuard({
+        normalTtlMs: 0,
+        probeEgress: async () => ({ ip, country, dnsCountry: country })
+      })
+      const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-port-close-'))
+      const settingsPath = join(dir, 'managed-network-settings.json')
+      const echoServer = createTcpServer((s) => s.pipe(s))
+      await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
+      const echoPort = (echoServer.address() as AddressInfo).port
+      const mockProxy = new ControllableMockProxy(echoPort)
+      const proxyUrl = await mockProxy.start()
 
-    const network = new NetworkService(settingsPath, {
-      claudeProxyStallGuard: {
-        connectHandshakeTimeoutMs: 250,
-        firstByteStallTimeoutMs: 500,
-        activeProbeIntervalMs: 80,
-        recoveryProbeIntervalMs: 100,
-        probeTimeoutMs: 100
-      }
-    })
-
-    try {
-      await network.start()
-      await network.saveSettings({
-        revision: 0,
-        settings: {
-          strictProxy: false,
-          proxyUrl: '',
-          blockedHosts: [],
-          claudeProxy: { mode: 'proxy', url: proxyUrl },
-          claudeProcessGuard: true,
-          claudeTelemetryBlock: true
+      const network = new NetworkService(settingsPath, {
+        claudeProxyStallGuard: {
+          connectHandshakeTimeoutMs: 250,
+          firstByteStallTimeoutMs: 500,
+          egressGuard,
+          activeProbeIntervalMs: 80,
+          recoveryProbeIntervalMs: 100,
+          probeTimeoutMs: 100
         }
       })
 
-      const claudeEndpoint = network.channelProxyUrl('claude')!
-      const conn = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.invalid:443')
-      expect(conn.statusCode).toBe(200)
-      const closed = new Promise<void>((resolve) => conn.socket.once('close', () => resolve()))
+      try {
+        await network.start()
+        await network.saveSettings({
+          revision: 0,
+          settings: {
+            strictProxy: false,
+            proxyUrl: '',
+            blockedHosts: [],
+            claudeProxy: { mode: 'proxy', url: proxyUrl },
+            claudeProcessGuard: true,
+            claudeTelemetryBlock: true,
+            claudeIpLockPolicy: 'region-only'
+          }
+        })
 
-      // Abruptly stop proxy port while tunnel is open -> active probe detects & cuts tunnel!
-      await mockProxy.stop()
-      await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
-      expect(network.claudeProxyGuardState().reason).toBe('proxy-unreachable')
-      await closed
-    } finally {
-      await network.close()
-      await mockProxy.stop()
-      await new Promise<void>((r) => echoServer.close(() => r()))
-      await rm(dir, { recursive: true, force: true })
+        const claudeEndpoint = network.channelProxyUrl('claude')!
+        const conn = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.invalid:443')
+        expect(conn.statusCode).toBe(200)
+        const closed = new Promise<void>((resolve) => conn.socket.once('close', () => resolve()))
+
+        if (reason === 'proxy-unreachable') {
+          await mockProxy.stop()
+        } else {
+          if (reason === 'frequent-ip-change') {
+            ip = '192.0.2.2'
+            const second = await openConnectThroughLocalProxy(
+              claudeEndpoint,
+              'api.anthropic.invalid:443'
+            )
+            expect(second.statusCode).toBe(200)
+            second.socket.destroy()
+          } else {
+            country = 'SG'
+          }
+          ip = '192.0.2.3'
+        }
+        await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+        expect(network.claudeProxyGuardState().reason).toBe(reason)
+        if (reason !== 'proxy-unreachable') {
+          expect(network.claudeProxyGuardState().recentBlockedRequests).toContainEqual(
+            expect.objectContaining({ kind: 'tunnel_cut', reasonCode: reason })
+          )
+          const denied = await openConnectThroughLocalProxy(
+            claudeEndpoint,
+            'api.anthropic.invalid:443'
+          )
+          denied.socket.destroy()
+          expect(denied.statusCode).toBe(503)
+          expect(network.claudeProxyGuardState().recentBlockedRequests[0]).toMatchObject({
+            kind: 'connect',
+            reasonCode: reason
+          })
+        }
+        await closed
+      } finally {
+        await network.close()
+        await mockProxy.stop()
+        await new Promise<void>((r) => echoServer.close(() => r()))
+        await rm(dir, { recursive: true, force: true })
+      }
     }
-  })
+  )
 
   it('does not falsely trip on slow plain-HTTP thinking response when local proxy is responsive, and returns 503 when local proxy is truly stalled', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-slow-http-'))

@@ -56,6 +56,19 @@ describe('ip stability store', () => {
     expect(state.burstSampleCount).toBe(2)
   })
 
+  it('keeps the last eight IP runs and dates a returning address from its latest run', async () => {
+    const record = (ip: string, now: number) =>
+      recordIpObservation({ ip, now, scope: 'runs', source: 'monitor', countryCode: 'US' })
+    for (let i = 1; i <= 9; i++) {
+      await record(`192.0.2.${i}`, i)
+    }
+    await record('192.0.2.1', 10)
+    const state = await record('192.0.2.1', 11)
+    expect(state.currentIpStableSince).toBe(10)
+    expect(state.recentTransitions?.map((entry) => entry.at)).toEqual([3, 4, 5, 6, 7, 8, 9, 10])
+    expect((await record('192.0.2.2', 8 * 86400000)).recentTransitions).toHaveLength(1)
+  })
+
   it('drops history on reset', async () => {
     await recordIpObservation({
       ip: '203.0.113.10',

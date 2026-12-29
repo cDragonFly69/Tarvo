@@ -174,6 +174,8 @@ export type MuyuIpStabilityVerdict =
 export type MuyuIpStabilityMetrics = {
   currentIp: string | null
   currentIpSince: number | null
+  currentIpStableSince?: number | null
+  recentTransitions?: { at: number; ip: string; countryCode: string | null }[]
   updatedAt: number
   burstSampleCount: number
   burstDistinctIps: number

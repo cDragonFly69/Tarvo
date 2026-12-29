@@ -21479,7 +21479,10 @@
         "claudeProxyRestrictedRegionFallbackNotice": "当前出口位于受限地区，已暂停 Claude 请求以保护账号安全，请切换节点后重试。",
         "claudeProxySuspendingNotice": "电脑休眠中，已暂停 Claude 请求；唤醒并确认代理正常后会自动恢复。",
         "claudeBlockSwitchSystemProxy": "一键切换到系统代理",
-        "claudeBlockTrustNewEgress": "确认并信任新出口",
+        "claudeBlockTrustNewEgress": "已固定节点 · 重置并恢复",
+        "claudeFrequentIp": "出口 IP 频繁变化",
+        "claudeWaitingVerification": "已暂停 Claude，等待出口与 DNS 校验通过。",
+        "claudeWaitingStability": "等待节点稳定。当前已稳定 {{minutes}} 分钟，还需 {{remaining}} 分钟，满 {{total}} 分钟后自动恢复 Claude。",
         "claudeBlockCardTitle": "已自动拦住 Claude 请求",
         "claudeBlockCurrentProxyPrefix": "当前代理：",
         "claudeBlockNetworkSettings": "网络设置",
@@ -33189,6 +33192,9 @@
       "ready": "所选模型已通过真实回复验证。"
     },
     "environmentCheck": {
+      "stableHours": "当前 IP 已连续稳定 {{hours}} 小时 {{minutes}} 分钟",
+      "stableMinutes": "当前 IP 已连续稳定 {{minutes}} 分钟",
+      "resetStability": "重置稳定记录",
       "title": "环境检测",
       "description": "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。",
       "unavailableValue": "无法获取",

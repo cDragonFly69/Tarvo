@@ -22583,7 +22583,10 @@
         "claudeProxyRestrictedRegionFallbackNotice": "Current exit is in a restricted region. Claude requests are paused; switch to a supported region and retry.",
         "claudeProxySuspendingNotice": "Computer is going to sleep. Claude requests are paused and will resume after wake once the proxy responds.",
         "claudeBlockSwitchSystemProxy": "Switch to system proxy",
-        "claudeBlockTrustNewEgress": "Trust new exit",
+        "claudeBlockTrustNewEgress": "Node pinned · Reset and resume",
+        "claudeFrequentIp": "Exit IP changed frequently",
+        "claudeWaitingVerification": "Claude paused pending exit and DNS verification.",
+        "claudeWaitingStability": "Waiting for a stable exit. Stable for {{minutes}} min. Claude resumes after {{total}} stable minutes ({{remaining}} min left).",
         "claudeBlockCardTitle": "Claude requests paused",
         "claudeBlockCurrentProxyPrefix": "Current proxy: ",
         "claudeBlockNetworkSettings": "Network settings",
@@ -33702,6 +33705,9 @@
       "ready": "Test reply verified for the selected model."
     },
     "environmentCheck": {
+      "stableHours": "Current IP stable for {{hours}} h {{minutes}} min",
+      "stableMinutes": "Current IP stable for {{minutes}} min",
+      "resetStability": "Reset stability history",
       "title": "Environment check",
       "description": "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity.",
       "unavailableValue": "Unavailable",

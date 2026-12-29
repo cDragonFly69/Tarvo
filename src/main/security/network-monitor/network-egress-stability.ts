@@ -55,6 +55,7 @@ export class EgressStabilityTracker {
   private ip = ''
   private since = 0
   private stableCountry = ''
+  private regionChanged = false
   private storagePath?: string
 
   constructor(storagePath?: string) {
@@ -113,7 +114,8 @@ export class EgressStabilityTracker {
     const country = profile.countryCode.trim().toUpperCase()
     const ip = profile.ip.trim()
     let changed = false
-    if (ip !== this.ip) {
+    const ipChanged = ip !== this.ip
+    if (ipChanged) {
       this.ip = ip
       this.since = now
       changed = true
@@ -132,10 +134,12 @@ export class EgressStabilityTracker {
         stableSince: this.since
       })
     }
-    const jumped =
-      profile.status === 'region-changed' ||
-      Boolean(this.stableCountry && country && this.stableCountry !== country)
-    const status: NetworkEgressStatus = jumped
+    if (ipChanged) {
+      this.regionChanged =
+        profile.status === 'region-changed' ||
+        Boolean(this.stableCountry && country && this.stableCountry !== country)
+    }
+    const status: NetworkEgressStatus = this.regionChanged
       ? 'region-changed'
       : options.direct
         ? 'direct'

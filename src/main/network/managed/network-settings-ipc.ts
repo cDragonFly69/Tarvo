@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { resetIpStability } from '../../muyu/environment-check/ip-stability'
 import { broadcastShieldSnapshot } from '../../ipc/shield'
 import { isTrustedUIRenderer } from '../../ipc/ui'
 import { getShieldSettingsStore } from '../../security/shield/shield-settings-store'
@@ -68,9 +69,15 @@ export function registerManagedNetworkSettingsHandlers(): void {
     assertTrustedWindow(event)
     return getManagedNetwork().recheckClaudeProxyGuard()
   })
-  ipcMain.handle('settings:managed-network:claude-proxy-guard-trust-egress', (event) => {
+  ipcMain.handle('settings:managed-network:claude-proxy-guard-trust-egress', async (event) => {
     assertTrustedWindow(event)
-    return getManagedNetwork().trustClaudeProxyEgress()
+    const network = getManagedNetwork()
+    const wasBlocked = network.claudeProxyGuardState().blocked
+    const next = await network.trustClaudeProxyEgress()
+    if (wasBlocked && !next.blocked) {
+      await Promise.all([resetIpStability('default'), resetIpStability('claude-dedicated')])
+    }
+    return next
   })
   ipcMain.handle(
     'settings:managed-network:claude-proxy-guard-switch-system-proxy',

@@ -97,6 +97,7 @@ export type ClaudeProxyBlockReason =
   | 'proxy-missing'
   | 'egress-anomaly'
   | 'country-jump'
+  | 'frequent-ip-change'
   | 'ip-change'
   | 'dns-mismatch'
   | 'restricted-region'
@@ -111,6 +112,10 @@ export type ClaudeEgressAlertDetail = {
   dnsCountry?: string | null
   exitKind?: 'native-residential' | 'dual-isp' | 'datacenter' | 'unknown' | null
   baselineAt?: number | null
+  unstableSince?: number
+  currentIpStableSince?: number | null
+  stableElapsedMs?: number
+  requiredStableMs?: number
 }
 
 export type ClaudeBlockedRequestKind = 'http' | 'connect' | 'websocket' | 'tunnel_cut'

@@ -24,7 +24,7 @@ export type MuyuEnvironmentCheckState = {
   restoreFailures: MuyuEnvironmentRestoreFailure[]
   progress: number | null
   retrying?: MuyuEnvironmentCheckItemId
-  check: (id?: MuyuEnvironmentCheckItemId) => void
+  check: (id?: MuyuEnvironmentCheckItemId, resetStability?: boolean) => void
   fix: () => void
   restore: (id?: MuyuEnvironmentCheckItemId) => void
   dismissFixNotice: () => void
@@ -86,7 +86,7 @@ export function useMuyuEnvironmentCheck(
     }
   }, [])
 
-  const check = useCallback((id?: MuyuEnvironmentCheckItemId) => {
+  const check = useCallback((id?: MuyuEnvironmentCheckItemId, resetStability = false) => {
     const api = window.api?.environmentCheck
     if (!api) {
       return
@@ -97,8 +97,7 @@ export function useMuyuEnvironmentCheck(
     setFixResult(null)
     setRestoreFailures([])
     setError(null)
-    void api
-      .run(id)
+    void (resetStability ? api.resetIpStability().then(() => api.run(id)) : api.run(id))
       .then((next) => {
         if (mountedRef.current && token === requestRef.current) {
           setReport(next)
