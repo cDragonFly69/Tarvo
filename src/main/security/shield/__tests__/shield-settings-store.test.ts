@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  DEFAULT_SHIELD_SETTINGS,
   SHIELD_HEALTH_STALE_AFTER_MS,
-  SHIELD_REDACTED_PASSWORD_MASK,
-  SHIELD_VM_ISOLATION_NOTICE
+  SHIELD_ISOLATION_DEFAULT_VERSION,
+  SHIELD_REDACTED_PASSWORD_MASK
 } from '../../../../shared/security/shield-types'
 import * as health from '../../../network/managed/claude-leak-health'
 import * as tcpProbe from '../../../network/managed/tcp-proxy-probe'
@@ -18,7 +19,7 @@ import {
 } from '../shield-settings-store'
 import { shieldContext } from '../shield-context'
 import { prepareShieldLaunch } from '../shield-session-launch'
-import { TavroShieldBlockedError } from '../shield-types'
+import { syncShieldAccountCredentials } from '../shield-account-credentials'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from '../shield-account-isolation'
 
 const tempDirs: string[] = []
@@ -78,7 +79,112 @@ describe('shield-settings-store', () => {
     expect(afterDelete.settings.nodes).toHaveLength(0)
   })
 
-  it('manages account bindings, trusted exit lock/clear, and vm-isolation notice', async () => {
+  it('defaults to enabled lightweight host protection on fresh install', async () => {
+    const { store } = makeStore()
+    const loaded = await store.load()
+    expect(loaded).toEqual(DEFAULT_SHIELD_SETTINGS)
+    expect(loaded.enabled).toBe(true)
+    expect(loaded.isolationTier).toBe('seatbelt-standard')
+    expect(loaded.killSwitchEnabled).toBe(true)
+    expect(loaded.blockOnExitDrift).toBe(true)
+    expect(loaded.isolationDefaultVersion).toBe(SHIELD_ISOLATION_DEFAULT_VERSION)
+  })
+
+  it('migrates legacy vm-isolation and v1 default-off settings while preserving nodes/bindings and v2 opt-out', async () => {
+    // 1. Legacy vm-isolation + autoStopVmOnClose -> seatbelt-standard, stripping autoStopVmOnClose
+    const legacyVmDir = mkdtempSync(join(tmpdir(), 'shield-migrate-vm-'))
+    tempDirs.push(legacyVmDir)
+    writeFileSync(
+      join(legacyVmDir, 'shield-settings.json'),
+      JSON.stringify({
+        enabled: true,
+        isolationTier: 'vm-isolation',
+        killSwitchEnabled: false,
+        blockOnExitDrift: false,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        autoStopVmOnClose: false,
+        isolationDefaultVersion: 1,
+        nodes: [{ id: 'n1', name: 'JP', protocol: 'socks5', host: '127.0.0.1', port: 7890 }],
+        bindings: [{ agent: 'claude', accountKey: 'acct-1', nodeId: 'n1' }]
+      })
+    )
+    const vmStore = new ShieldSettingsStore(legacyVmDir)
+    const migratedVm = await vmStore.load()
+    expect(migratedVm.enabled).toBe(true)
+    expect(migratedVm.isolationTier).toBe('seatbelt-standard')
+    expect(migratedVm.killSwitchEnabled).toBe(true)
+    expect(migratedVm.blockOnExitDrift).toBe(true)
+    expect(migratedVm.isolationDefaultVersion).toBe(2)
+    expect(migratedVm.nodes).toHaveLength(1)
+    expect(migratedVm.bindings).toHaveLength(1)
+    expect('autoStopVmOnClose' in migratedVm).toBe(false)
+
+    // 2. Legacy v1 default-off -> upgraded to v2 default-on with nodes/bindings intact
+    const legacyOffDir = mkdtempSync(join(tmpdir(), 'shield-migrate-v1-off-'))
+    tempDirs.push(legacyOffDir)
+    writeFileSync(
+      join(legacyOffDir, 'shield-settings.json'),
+      JSON.stringify({
+        enabled: false,
+        isolationTier: 'off',
+        killSwitchEnabled: false,
+        blockOnExitDrift: false,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        isolationDefaultVersion: 1,
+        nodes: [{ id: 'n2', name: 'US', protocol: 'http', host: '127.0.0.1', port: 8080 }],
+        bindings: []
+      })
+    )
+    const offStore = new ShieldSettingsStore(legacyOffDir)
+    const migratedOff = await offStore.load()
+    expect(migratedOff.enabled).toBe(true)
+    expect(migratedOff.isolationTier).toBe('seatbelt-standard')
+    expect(migratedOff.isolationDefaultVersion).toBe(2)
+    expect(migratedOff.nodes[0]?.id).toBe('n2')
+
+    // 3. Explicit v2 user opt-out must be strictly respected
+    const v2OptOutDir = mkdtempSync(join(tmpdir(), 'shield-v2-optout-'))
+    tempDirs.push(v2OptOutDir)
+    writeFileSync(
+      join(v2OptOutDir, 'shield-settings.json'),
+      JSON.stringify({
+        enabled: false,
+        isolationTier: 'off',
+        killSwitchEnabled: true,
+        blockOnExitDrift: true,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        isolationDefaultVersion: 2,
+        nodes: [],
+        bindings: []
+      })
+    )
+    const optOutStore = new ShieldSettingsStore(v2OptOutDir)
+    const preserved = await optOutStore.load()
+    expect(preserved.enabled).toBe(false)
+    expect(preserved.isolationTier).toBe('off')
+    expect(preserved.isolationDefaultVersion).toBe(2)
+  })
+
+  it('syncs Grok credentials into writable profile dir without vm subsystem', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shield-grok-cred-'))
+    tempDirs.push(dir)
+    const sourceHome = join(dir, 'source-grok')
+    const profileDir = join(dir, 'profile-grok')
+    mkdirSync(sourceHome, { recursive: true })
+    mkdirSync(profileDir, { recursive: true })
+    writeFileSync(join(sourceHome, 'auth.json'), JSON.stringify({ token: 'secret-grok' }))
+    writeFileSync(join(sourceHome, 'config.json'), JSON.stringify({ model: 'grok-3' }))
+
+    const res = await syncShieldAccountCredentials('grok', profileDir, { sourceHome })
+    expect(res.copied.length).toBeGreaterThanOrEqual(3)
+    expect(readFileSync(join(profileDir, 'auth.json'), 'utf8')).toContain('secret-grok')
+    expect(readFileSync(join(profileDir, '.grok', 'auth.json'), 'utf8')).toContain('secret-grok')
+  })
+
+  it('manages account bindings and trusted exit lock/clear', async () => {
     const { store } = makeStore()
     await store.upsertNode({
       id: 'node-jp',
@@ -106,9 +212,6 @@ describe('shield-settings-store', () => {
     })
     expect(cleared.settings.bindings[0]?.trustedExitIp).toBeUndefined()
     expect(cleared.settings.bindings[0]?.trustedCountry).toBeUndefined()
-
-    const vmSnap = await store.updateSettings({ isolationTier: 'vm-isolation' })
-    expect(vmSnap.vmIsolationNotice).toBe(SHIELD_VM_ISOLATION_NOTICE)
   })
 
   it('caches health probes for 30 minutes and bypasses cache on forceRefresh', async () => {
@@ -274,27 +377,22 @@ describe('shield-settings-store', () => {
     ).toBe('socks5h://[::1]:1080')
   })
 
-  it('fails closed when killSwitchEnabled or blockOnExitDrift is on without proxy node, and passes through when off', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'shield-fail-closed-'))
+  it('allows launch with host privacy protection when default-on without proxy nodes, and passes through when off', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shield-no-proxy-'))
     tempDirs.push(dir)
     const store = configureShieldSettingsStore(dir)
 
-    await store.updateSettings({
-      enabled: true,
-      isolationTier: 'seatbelt-standard',
-      killSwitchEnabled: true,
-      blockOnExitDrift: true
-    })
-
-    await expect(
-      prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
-    ).rejects.toMatchObject({
-      name: 'TavroShieldBlockedError',
-      code: 'SHIELD_PROXY_NOT_CONFIGURED'
-    })
-    await expect(
-      prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
-    ).rejects.toBeInstanceOf(TavroShieldBlockedError)
+    // Default-on without any configured proxy node must NOT throw SHIELD_PROXY_NOT_CONFIGURED.
+    const defaultLaunch = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })
+    try {
+      expect(defaultLaunch.enabled).toBe(true)
+      const launchCtx = defaultLaunch.run(() => shieldContext.getStore())
+      expect(launchCtx?.policy.tier).toBe('privacy-shield')
+      expect(launchCtx?.policy.killSwitchEnabled).toBe(false)
+      expect(launchCtx?.policy.driftGuardEnabled).toBe(false)
+    } finally {
+      await defaultLaunch.dispose()
+    }
 
     await store.updateSettings({ isolationTier: 'off' })
     const offLaunch = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-1' })

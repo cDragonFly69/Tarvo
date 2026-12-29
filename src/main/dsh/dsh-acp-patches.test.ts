@@ -129,7 +129,6 @@ describe('acquireAcpStructuredSession launch.release cleanup on pre-connect erro
     }
     shieldLaunchMock.prepareShieldLaunch.mockResolvedValueOnce({
       enabled: false,
-      container: false,
       envOverlay: {},
       mapPath: (p: string) => p,
       run: <T>(fn: () => T) => fn(),

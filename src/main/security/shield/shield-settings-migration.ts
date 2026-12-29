@@ -31,53 +31,71 @@ export const shieldAccountBindingSchema = lazyZodSchema(() =>
   })
 )
 
+// Accepts legacy fields (`vm-isolation`, `autoStopVmOnClose`) and strips unknown keys so upgrades
+// never drop existing `nodes` or `bindings`.
 export const shieldSettingsSchema = lazyZodSchema(() =>
-  z
-    .object({
-      enabled: z.boolean(),
-      isolationTier: z.enum(['off', 'seatbelt-standard', 'vm-isolation']),
-      killSwitchEnabled: z.boolean(),
-      blockOnExitDrift: z.boolean(),
-      scrubEnvironment: z.boolean(),
-      blockPersonalPrivacyPaths: z.boolean(),
-      autoStopVmOnClose: z.boolean().optional(),
-      nodes: z.array(shieldProxyNodeSchema),
-      bindings: z.array(shieldAccountBindingSchema),
-      isolationDefaultVersion: z.number().int().nonnegative().optional()
-    })
-    .strict()
+  z.object({
+    enabled: z.boolean(),
+    isolationTier: z.enum(['off', 'seatbelt-standard', 'vm-isolation']),
+    killSwitchEnabled: z.boolean(),
+    blockOnExitDrift: z.boolean(),
+    scrubEnvironment: z.boolean(),
+    blockPersonalPrivacyPaths: z.boolean(),
+    autoStopVmOnClose: z.boolean().optional(),
+    nodes: z.array(shieldProxyNodeSchema),
+    bindings: z.array(shieldAccountBindingSchema),
+    isolationDefaultVersion: z.number().int().nonnegative().optional()
+  })
 )
 
 export const DEFAULT_ISOLATION_DEFAULT_VERSION = SHIELD_ISOLATION_DEFAULT_VERSION
 
 /**
- * One-time normalization for records written by builds that enabled blocking isolation by default.
- * Only unversioned records that still match the old default move to transparent observation; an
- * explicit user choice is preserved, and the version marker keeps later reads stable.
+ * Migrates legacy settings to v2 (default-on lightweight host protection, no VM isolation):
+ * - Strips deprecated fields such as `autoStopVmOnClose`.
+ * - Upgrades `vm-isolation` to `enabled: true, isolationTier: 'seatbelt-standard'`.
+ * - Upgrades pre-v2 records that were previously default-off (`enabled: false && isolationTier === 'off'`)
+ *   or `vm-isolation` to v2 default-on while preserving all `nodes` and `bindings`.
+ * - Strictly respects an explicit user opt-out recorded at `isolationDefaultVersion >= 2`.
  */
 export function migrateLegacyIsolationDefault(
-  settings: z.infer<typeof shieldSettingsSchema>
+  raw: z.infer<typeof shieldSettingsSchema>
 ): ShieldSettings {
-  const autoStopVmOnClose = settings.autoStopVmOnClose ?? true
-  if (settings.isolationDefaultVersion !== undefined) {
-    return { ...settings, autoStopVmOnClose }
+  const { autoStopVmOnClose: _deprecated, ...rest } = raw
+  const version = rest.isolationDefaultVersion ?? 0
+  const isLegacyVm = rest.isolationTier === 'vm-isolation'
+
+  if (version < DEFAULT_ISOLATION_DEFAULT_VERSION) {
+    const isLegacyOff = !rest.enabled && rest.isolationTier === 'off'
+    if (isLegacyOff || isLegacyVm) {
+      return {
+        ...rest,
+        enabled: true,
+        isolationTier: 'seatbelt-standard',
+        killSwitchEnabled: true,
+        blockOnExitDrift: true,
+        isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
+      }
+    }
+    return {
+      ...rest,
+      isolationTier: rest.isolationTier === 'off' ? 'off' : 'seatbelt-standard',
+      isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
+    }
   }
-  const isLegacyDefault =
-    settings.enabled &&
-    settings.isolationTier === 'seatbelt-standard' &&
-    settings.nodes.length === 0 &&
-    settings.bindings.length === 0
+
+  if (isLegacyVm) {
+    return {
+      ...rest,
+      enabled: true,
+      isolationTier: 'seatbelt-standard',
+      isolationDefaultVersion: version
+    }
+  }
+
   return {
-    ...settings,
-    autoStopVmOnClose,
-    isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION,
-    ...(isLegacyDefault
-      ? {
-          enabled: false,
-          isolationTier: 'off' as const,
-          killSwitchEnabled: false,
-          blockOnExitDrift: false
-        }
-      : {})
+    ...rest,
+    isolationTier: rest.isolationTier === 'off' ? 'off' : 'seatbelt-standard',
+    isolationDefaultVersion: version
   }
 }

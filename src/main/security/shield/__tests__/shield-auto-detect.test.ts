@@ -6,7 +6,6 @@ import {
   autoConfigureShieldProxy,
   COMMON_LOCAL_PROXY_PORTS,
   detectLocalProxyCandidates,
-  launchLocalVmApp,
   parseEnvProxyCandidates,
   parseScutilProxyOutput
 } from '../shield-auto-detect'
@@ -143,14 +142,6 @@ describe('shield-auto-detect', () => {
   it('autoConfigureShieldProxy saves a friendly node, binds account, probes health, and reuses existing node without duplicating', async () => {
     const store = await createTempStore()
     vi.spyOn(store, 'probeHealth').mockResolvedValue({
-      vmRuntime: {
-        available: false,
-        backend: 'none',
-        version: null,
-        vmName: null,
-        state: 'missing',
-        installHint: ''
-      },
       probedAt: Date.now(),
       staleAfterMs: 30 * 60 * 1000,
       exitIp: '198.51.100.2',
@@ -219,76 +210,5 @@ describe('shield-auto-detect', () => {
     expect(result.ok).toBe(false)
     expect(result.message).toContain('未检测到运行中的本机代理软件')
     expect(result.snapshot.settings.nodes).toHaveLength(0)
-  })
-
-  it('launchLocalVmApp prefers OrbStack when installed and invokes open -a safely', async () => {
-    const runOpenApp = vi.fn(async () => {})
-    const probeVmRuntime = vi.fn(async () => ({
-      available: false,
-      backend: 'orbstack' as const,
-      version: '1.0',
-      vmName: 'orbstack',
-      state: 'running' as const,
-      installHint: '',
-      installedAppName: 'OrbStack' as const
-    }))
-
-    const result = await launchLocalVmApp({
-      platform: 'darwin',
-      checkFileAccess: async (path) => {
-        if (path !== '/Applications/OrbStack.app') {
-          throw new Error('ENOENT')
-        }
-      },
-      runOpenApp,
-      probeVmRuntime,
-      sleep: async () => {}
-    })
-
-    expect(result.ok).toBe(true)
-    expect(result.appName).toBe('OrbStack')
-    expect(runOpenApp).toHaveBeenCalledWith('/Applications/OrbStack.app')
-  })
-
-  it('launchLocalVmApp falls back to Docker.app and handles missing apps gracefully', async () => {
-    const runOpenApp = vi.fn(async () => {})
-    const probeVmRuntime = vi.fn(async () => ({
-      available: false,
-      backend: 'container' as const,
-      version: null,
-      vmName: null,
-      state: 'stopped' as const,
-      installHint: '启动 Docker Desktop',
-      installedAppName: 'Docker' as const
-    }))
-
-    const dockerResult = await launchLocalVmApp({
-      platform: 'darwin',
-      checkFileAccess: async (path) => {
-        if (path !== '/Applications/Docker.app') {
-          throw new Error('ENOENT')
-        }
-      },
-      runOpenApp,
-      probeVmRuntime,
-      sleep: async () => {}
-    })
-
-    expect(dockerResult.ok).toBe(true)
-    expect(dockerResult.appName).toBe('Docker')
-    expect(runOpenApp).toHaveBeenCalledWith('/Applications/Docker.app')
-
-    const missingResult = await launchLocalVmApp({
-      platform: 'darwin',
-      checkFileAccess: async () => {
-        throw new Error('ENOENT')
-      },
-      runOpenApp,
-      probeVmRuntime,
-      sleep: async () => {}
-    })
-
-    expect(missingResult.ok).toBe(false)
-    expect(missingResult.message).toContain('未在本机找到 OrbStack 或 Docker')
   })
 })

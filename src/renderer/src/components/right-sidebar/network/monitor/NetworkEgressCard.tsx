@@ -89,10 +89,6 @@ function DurationText({
 export function NetworkEgressCard({
   snapshot,
   refreshing,
-  isolationEnabled,
-  isolationBusy,
-  isolationError,
-  isolationSetup,
   strictProxyEnabled,
   strictProxyUrl,
   strictProxyBusy,
@@ -103,17 +99,12 @@ export function NetworkEgressCard({
   proxyNodePinBar,
   residueCleaner,
   onRefresh,
-  onToggleIsolation,
   onToggleStrictProxy,
   onSaveStrictProxyUrl,
   onToggleClaudeGuard
 }: {
   snapshot: NetworkMonitorSnapshot
   refreshing: boolean
-  isolationEnabled: boolean
-  isolationBusy?: boolean
-  isolationError?: string | null
-  isolationSetup?: ReactNode
   strictProxyEnabled?: boolean
   strictProxyUrl?: string
   strictProxyBusy?: boolean
@@ -124,7 +115,6 @@ export function NetworkEgressCard({
   proxyNodePinBar?: ReactNode
   residueCleaner?: ReactNode
   onRefresh: () => void
-  onToggleIsolation: (enabled: boolean) => void
   onToggleStrictProxy?: (enabled: boolean) => void
   onSaveStrictProxyUrl?: (url: string) => void
   onToggleClaudeGuard?: (enabled: boolean) => void
@@ -163,22 +153,6 @@ export function NetworkEgressCard({
         name: proxyAppDisplayName
       })
     : t('components.rightSidebar.network.proxyAppDefaultTitle', 'Current proxy app')
-
-  const isolationLabel = t(
-    'components.rightSidebar.network.isolationFull',
-    'Full isolation (separate virtual environment)'
-  )
-  const isolationHint = isolationBusy
-    ? t('components.rightSidebar.network.isolationSaving', 'Saving…')
-    : isolationEnabled
-      ? t(
-          'components.rightSidebar.network.isolationOnHint',
-          'On. This chat and later ones run in a separate isolated environment.'
-        )
-      : t(
-          'components.rightSidebar.network.isolationOffHint',
-          'When on, chats run in a separate isolated environment.'
-        )
 
   return (
     <header
@@ -333,15 +307,8 @@ export function NetworkEgressCard({
         strictProxyError={strictProxyError}
         onToggleStrictProxy={onToggleStrictProxy}
         onSaveStrictProxyUrl={onSaveStrictProxyUrl}
-        isolationLabel={isolationLabel}
-        isolationHint={isolationHint}
-        isolationEnabled={isolationEnabled}
-        isolationBusy={isolationBusy}
-        isolationError={isolationError}
-        onToggleIsolation={onToggleIsolation}
         residueCleaner={residueCleaner}
       />
-      {isolationSetup}
     </header>
   )
 }

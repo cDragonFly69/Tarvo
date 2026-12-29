@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
-import { ShieldVmMemoryReclaimControls } from './ShieldVmMemoryReclaimControls'
 import { TavroShieldBlockedCard } from './TavroShieldBlockedCard'
 import { TavroShieldToggleGroup } from './TavroShieldToggleGroup'
 import { TavroShieldHealthCard } from './TavroShieldHealthCard'
 import { TavroShieldNodeManager } from './TavroShieldNodeManager'
 import { TavroShieldPopoverHeader } from './TavroShieldPopoverHeader'
-import type { ShieldTier } from './shield-panel-types'
 import type { UseTavroShieldPanelResult } from './use-tavro-shield-panel'
 
 type TavroShieldPopoverProps = {
@@ -25,14 +23,13 @@ export function TavroShieldPopover({ panel, onClose }: TavroShieldPopoverProps):
     probing,
     saving,
     autoConfiguring,
-    launchingVm,
-    vmSetupProgress,
     testingNodeId,
     error,
     actionNotice
   } = panel
   const [copied, setCopied] = useState(false)
   const [nodesExpanded, setNodesExpanded] = useState(false)
+  const isProtected = snapshot.settings.tier !== 'off'
 
   const handleCopyReport = async (): Promise<void> => {
     const report = await panel.exportReport()
@@ -44,18 +41,6 @@ export function TavroShieldPopover({ panel, onClose }: TavroShieldPopoverProps):
     setCopied(true)
     setTimeout(() => setCopied(false), 1_500)
   }
-
-  const tiers: readonly { id: ShieldTier; label: string }[] = [
-    { id: 'off', label: t('components.native-chat.composer.shield.tierOff', 'Off') },
-    {
-      id: 'standard',
-      label: t('components.native-chat.composer.shield.tierStandard', 'Standard')
-    },
-    {
-      id: 'container',
-      label: t('components.native-chat.composer.shield.tierContainer', 'Full isolation')
-    }
-  ]
 
   return (
     <div
@@ -91,88 +76,48 @@ export function TavroShieldPopover({ panel, onClose }: TavroShieldPopoverProps):
         snapshot={snapshot}
         probing={probing}
         saving={saving}
-        autoConfiguring={autoConfiguring}
-        launchingVm={launchingVm}
-        vmSetupProgress={vmSetupProgress}
         actionNotice={actionNotice}
-        onAutoConfigureProxy={panel.autoConfigureProxy}
-        onOpenManualAdd={() => setNodesExpanded(true)}
-        onLaunchVmApp={panel.launchVmApp}
-        onOpenVmInstallPage={panel.openVmInstallPage}
-        onFallbackToStandard={panel.switchToStandardAndAutoConfigure}
         onProbeHealth={panel.probeHealth}
         onTrustNewExit={panel.trustNewExit}
       />
 
       <section className="space-y-2.5">
-        <div
-          role="radiogroup"
-          aria-label={t('components.native-chat.composer.shield.tierGroup', 'Protection tier')}
-          className="grid grid-cols-3 gap-1 rounded-lg bg-muted/60 p-1"
-        >
-          {tiers.map((tier) => {
-            const active = snapshot.settings.tier === tier.id
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                disabled={saving}
-                data-testid={`shield-tier-${tier.id}`}
-                onClick={() => void panel.updateSettings({ tier: tier.id })}
-                className={cn(
-                  'cursor-pointer rounded-md px-1.5 py-1 text-center text-2xs font-medium transition-colors duration-150 disabled:opacity-50',
-                  active
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {tier.label}
-              </button>
-            )
-          })}
-        </div>
-
-        <p className="text-2xs text-muted-foreground" data-testid="shield-mode-description">
-          {snapshot.settings.tier === 'off'
-            ? t(
-                'components.native-chat.composer.shield.offHint',
-                'Use your usual network and file permissions.'
-              )
-            : snapshot.settings.tier === 'standard'
-              ? t(
-                  'components.native-chat.composer.shield.standardHint',
-                  'For everyday use. Hide personal files and private keys and keep traffic on the proxy.'
-                )
-              : t(
-                  'components.native-chat.composer.shield.containerHint',
-                  'Run in a separate environment with access to the current project and a private device identity.'
-                )}
-          {snapshot.settings.tier === 'container' &&
-            snapshot.vmRuntime &&
-            !snapshot.vmRuntime.available && (
-              <span className="block" data-testid="shield-vm-runtime-missing">
-                {snapshot.vmRuntime.state === 'running'
-                  ? t(
-                      'components.native-chat.composer.shield.vmInit',
-                      'Set up the isolated environment first.'
-                    )
-                  : t(
-                      'components.native-chat.composer.shield.vmMissing',
-                      'Start Docker or OrbStack on this computer first.'
-                    )}
-              </span>
+        <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2">
+          <span className="text-2xs font-medium text-foreground">
+            {t(
+              'components.native-chat.composer.shield.masterToggleLabel',
+              'Privacy & network protection'
             )}
-        </p>
-        <ShieldVmMemoryReclaimControls
-          idPrefix="shield-popover"
-          autoStop={snapshot.settings.autoStopVmOnClose !== false}
-          reclaim={snapshot.vmMemoryReclaim}
-          disabled={saving}
-          onToggle={(enabled) => void panel.updateSettings({ autoStopVmOnClose: enabled })}
-          onReclaimNow={() => void panel.reclaimVmMemory?.()}
-        />
+            <span
+              className="block font-normal text-muted-foreground"
+              data-testid="shield-mode-description"
+            >
+              {isProtected
+                ? t(
+                    'components.native-chat.composer.shield.standardHint',
+                    'Hide personal files and private keys, and guard exit stability once a proxy is configured.'
+                  )
+                : t(
+                    'components.native-chat.composer.shield.offHint',
+                    'Use your usual network and file permissions.'
+                  )}
+            </span>
+          </span>
+          <Switch
+            size="compact"
+            checked={isProtected}
+            disabled={saving}
+            data-testid="shield-master-toggle"
+            aria-label={t(
+              'components.native-chat.composer.shield.masterToggleLabel',
+              'Privacy & network protection'
+            )}
+            onCheckedChange={(checked) =>
+              void panel.updateSettings({ tier: checked ? 'standard' : 'off' })
+            }
+          />
+        </label>
+
         <TavroShieldToggleGroup panel={panel} />
       </section>
 

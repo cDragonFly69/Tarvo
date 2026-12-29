@@ -1,7 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { NetworkStrictProxyControl } from './NetworkStrictProxyControl'
 
 export function NetworkEgressSettingsDrawer({
@@ -16,12 +15,6 @@ export function NetworkEgressSettingsDrawer({
   strictProxyError,
   onToggleStrictProxy,
   onSaveStrictProxyUrl,
-  isolationLabel,
-  isolationHint,
-  isolationEnabled,
-  isolationBusy,
-  isolationError,
-  onToggleIsolation,
   residueCleaner
 }: {
   open: boolean
@@ -35,12 +28,6 @@ export function NetworkEgressSettingsDrawer({
   strictProxyError?: string | null
   onToggleStrictProxy?: (enabled: boolean) => void
   onSaveStrictProxyUrl?: (url: string) => void
-  isolationLabel: string
-  isolationHint: string
-  isolationEnabled: boolean
-  isolationBusy?: boolean
-  isolationError?: string | null
-  onToggleIsolation: (enabled: boolean) => void
   residueCleaner?: ReactNode
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -105,34 +92,6 @@ export function NetworkEgressSettingsDrawer({
           onToggle={onToggleStrictProxy}
           onSaveUrl={onSaveStrictProxyUrl}
         />
-      )}
-      <label
-        className={cn(
-          'flex items-center justify-between gap-2 text-xs text-foreground',
-          isolationBusy ? 'cursor-progress opacity-80' : 'cursor-pointer'
-        )}
-        data-network-isolation-row=""
-      >
-        <span className="flex min-w-0 flex-col">
-          <span>{isolationLabel}</span>
-          <span className="text-[11px] text-muted-foreground" data-network-isolation-hint="">
-            {isolationHint}
-          </span>
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          aria-label={isolationLabel}
-          className="size-4 shrink-0 accent-primary"
-          disabled={isolationBusy}
-          checked={isolationEnabled}
-          onChange={(event) => onToggleIsolation(event.currentTarget.checked)}
-        />
-      </label>
-      {isolationError && (
-        <span role="alert" className="text-[11px] text-destructive">
-          {isolationError}
-        </span>
       )}
       {residueCleaner}
     </div>

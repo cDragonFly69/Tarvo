@@ -2,16 +2,10 @@ import type {
   ManagedNetworkStatus,
   ClaudeLeakHealthReport
 } from '../../../../../../shared/network/managed-network'
-import type {
-  ShieldEnvironmentSwitchSummary,
-  ShieldVmMemoryReclaim,
-  ShieldVmRuntimeStatus,
-  ShieldVmSetupProgress
-} from '../../../../../../shared/security/shield-types'
 
 export type ShieldEngineId = 'claude' | 'codex' | 'antigravity' | 'deepseek' | 'grok'
 
-export type ShieldTier = 'off' | 'standard' | 'container'
+export type ShieldTier = 'off' | 'standard'
 
 export type ShieldNodeProtocol = 'socks5' | 'http' | 'https'
 
@@ -74,7 +68,6 @@ export type ShieldSettings = {
   killSwitchEnabled: boolean
   driftGuardEnabled: boolean
   privacySanitizeEnabled: boolean
-  autoStopVmOnClose?: boolean
 }
 
 export type ShieldSnapshot = {
@@ -88,10 +81,6 @@ export type ShieldSnapshot = {
   lastProbedAt: number | null
   checks: readonly ShieldCheckItem[]
   nodes: readonly ShieldNode[]
-  vmRuntime?: ShieldVmRuntimeStatus | null
-  vmIsolationNotice?: string
-  environmentSwitch?: ShieldEnvironmentSwitchSummary
-  vmMemoryReclaim?: ShieldVmMemoryReclaim
 }
 
 export type ShieldChipTone = 'protected' | 'stale' | 'blocked' | 'off'
@@ -122,20 +111,6 @@ export type TavroShieldApi = {
     engine: ShieldEngineId
     accountId?: string
   }) => Promise<{ ok: boolean; snapshot: ShieldSnapshot; message?: string }>
-  launchShieldVmApp?: () => Promise<{
-    ok: boolean
-    appName?: 'OrbStack' | 'Docker'
-    vmRuntime?: ShieldVmRuntimeStatus
-    message?: string
-  }>
-  setupShieldVmIsolation?: (params?: {
-    agent?: string
-    accountKey?: string
-  }) => Promise<ShieldVmSetupProgress>
-  getShieldVmSetupProgress?: () => Promise<ShieldVmSetupProgress | null>
-  probeShieldVmRuntime?: () => Promise<ShieldVmRuntimeStatus>
-  openShieldVmInstallPage?: () => Promise<{ ok: boolean; url?: string } | void>
-  reclaimShieldVmMemory?: () => Promise<ShieldSnapshot>
 }
 
 export type ManagedNetworkFallbackApi = {
@@ -151,8 +126,6 @@ export type UseTavroShieldPanelResult = {
   probing: boolean
   saving: boolean
   autoConfiguring: boolean
-  launchingVm: boolean
-  vmSetupProgress: ShieldVmSetupProgress | null
   testingNodeId: string | null
   error: string | null
   actionNotice: string | null
@@ -161,16 +134,10 @@ export type UseTavroShieldPanelResult = {
   probeHealth: () => Promise<void>
   updateSettings: (patch: Partial<ShieldSettings>) => Promise<boolean>
   autoConfigureProxy: () => Promise<void>
-  launchVmApp: () => Promise<void>
-  setupVmIsolation: () => Promise<void>
-  openVmInstallPage: () => Promise<void>
-  openOrbStackDownload: () => Promise<void>
-  switchToStandardAndAutoConfigure: () => Promise<void>
   upsertNode: (node: ShieldNodeInput) => Promise<void>
   deleteNode: (nodeId: string) => Promise<void>
   testNode: (nodeId: string) => Promise<ShieldNodeTestResult | null>
   bindAccount: (proxyNodeId: string | null) => Promise<void>
   trustNewExit: () => Promise<void>
   exportReport: () => Promise<string>
-  reclaimVmMemory?: () => Promise<void>
 }

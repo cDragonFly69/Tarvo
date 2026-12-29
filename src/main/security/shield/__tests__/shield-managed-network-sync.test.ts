@@ -13,7 +13,6 @@ import * as networkDesktop from '../../../network/managed/network-desktop'
 import { NetworkSettingsStore } from '../../../network/managed/network-settings-store'
 import * as tcpProbe from '../../../network/managed/tcp-proxy-probe'
 import * as exitProbe from '../shield-exit-probe'
-import { shieldContext } from '../shield-context'
 import { prepareShieldLaunch } from '../shield-session-launch'
 import {
   configureShieldSettingsStore,
@@ -151,7 +150,8 @@ describe('shield managed-network proxy sync', () => {
     const dir = makeTempDir()
     const shieldStore = configureShieldSettingsStore(dir)
 
-    // Empty nodes: saving managed network must not create nodes or force-enable Shield.
+    // Empty nodes: saving managed network must not create nodes or force-enable Shield when user turned it off.
+    await shieldStore.updateSettings({ enabled: false, isolationTier: 'off' })
     await saveManaged(dir, {
       ...DEFAULT_MANAGED_NETWORK_SETTINGS,
       proxyUrl: '',
@@ -302,79 +302,5 @@ describe('shield managed-network proxy sync', () => {
     ).rejects.toMatchObject({
       message: expect.stringContaining('重新识别本机代理')
     })
-  })
-
-  it('auto-heals stale dead loopback node in vm-isolation mode even when killSwitchEnabled and blockOnExitDrift are false', async () => {
-    const dir = makeTempDir()
-    const shieldStore = configureShieldSettingsStore(dir)
-    await shieldStore.upsertNode({
-      id: 'local-node-vm-heal',
-      name: '本机代理 (127.0.0.1:7890)',
-      protocol: 'socks5',
-      host: '127.0.0.1',
-      port: 7890
-    })
-    await shieldStore.bindAccount({
-      agent: 'claude',
-      accountKey: 'acct-vm-heal',
-      nodeId: 'local-node-vm-heal'
-    })
-    await shieldStore.updateSettings({
-      enabled: true,
-      isolationTier: 'vm-isolation',
-      killSwitchEnabled: false,
-      blockOnExitDrift: false
-    })
-
-    let capturedRoutePort: number | undefined
-    const fakeNetwork = {
-      settingsSnapshot: (): ManagedNetworkStatus => ({
-        settings: {
-          ...DEFAULT_MANAGED_NETWORK_SETTINGS,
-          proxyUrl: 'http://127.0.0.1:1082'
-        },
-        revision: 1,
-        protectionActive: true
-      }),
-      withShieldSession: vi.fn(
-        async (
-          req: { policy: unknown; route?: { config?: { defaultServer?: { port?: number } } } },
-          fn: () => Promise<void>
-        ) => {
-          capturedRoutePort = req.route?.config?.defaultServer?.port
-          await shieldContext.run(
-            {
-              policy: req.policy as never,
-              vm: { host: 'orbstack', name: 'tavro-vm', workspace: '/workspace', profile: dir }
-            },
-            fn
-          )
-        }
-      )
-    }
-    vi.spyOn(networkDesktop, 'getManagedNetworkIfConfigured').mockReturnValue(
-      fakeNetwork as unknown as ReturnType<typeof networkDesktop.getManagedNetworkIfConfigured>
-    )
-    vi.spyOn(tcpProbe, 'probeTcpProxyEndpoint').mockImplementation(async (endpoint) => {
-      if (endpoint.includes(':1082')) {
-        return { reachable: true, latencyMs: 3 }
-      }
-      return { reachable: false, latencyMs: null, error: 'ECONNREFUSED' }
-    })
-
-    const prepared = await prepareShieldLaunch({ agent: 'claude', accountKey: 'acct-vm-heal' })
-    try {
-      expect(capturedRoutePort).toBe(1082)
-      const reloaded = await shieldStore.load()
-      expect(reloaded.nodes[0]).toMatchObject({
-        id: 'local-node-vm-heal',
-        name: '本机代理 (127.0.0.1:1082)',
-        protocol: 'http',
-        host: '127.0.0.1',
-        port: 1082
-      })
-    } finally {
-      await prepared.dispose()
-    }
   })
 })

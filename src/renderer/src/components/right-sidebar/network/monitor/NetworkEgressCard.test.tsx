@@ -40,9 +40,7 @@ describe('NetworkEgressCard proxy app icon', () => {
           proxyAppIconDataUrl: VALID_PNG_DATA_URL
         })}
         refreshing={false}
-        isolationEnabled={false}
         onRefresh={vi.fn()}
-        onToggleIsolation={vi.fn()}
       />
     )
 
@@ -63,9 +61,7 @@ describe('NetworkEgressCard proxy app icon', () => {
           proxyAppIconDataUrl: undefined
         })}
         refreshing={false}
-        isolationEnabled={false}
         onRefresh={vi.fn()}
-        onToggleIsolation={vi.fn()}
       />
     )
 
@@ -82,9 +78,7 @@ describe('NetworkEgressCard proxy app icon', () => {
           proxyAppIconDataUrl: 'data:image/svg+xml;base64,PHN2Zz4='
         })}
         refreshing={false}
-        isolationEnabled={false}
         onRefresh={vi.fn()}
-        onToggleIsolation={vi.fn()}
       />
     )
 
@@ -102,9 +96,7 @@ describe('NetworkEgressCard proxy app icon', () => {
           proxyAppIconDataUrl: `data:image/png;base64,${'A'.repeat(200_000)}`
         })}
         refreshing={false}
-        isolationEnabled={false}
         onRefresh={vi.fn()}
-        onToggleIsolation={vi.fn()}
       />
     )
 
@@ -121,9 +113,7 @@ describe('NetworkEgressCard proxy app icon', () => {
           proxyAppIconDataUrl: 'data:image/png;base64,invalid base64!'
         })}
         refreshing={false}
-        isolationEnabled={false}
         onRefresh={vi.fn()}
-        onToggleIsolation={vi.fn()}
       />
     )
 
