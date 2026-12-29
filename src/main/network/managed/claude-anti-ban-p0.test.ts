@@ -171,7 +171,8 @@ describe('Claude anti-ban P0: managed proxy telemetry 403 blackhole', () => {
     }
   )
 
-  it('returns 403 on plain HTTP forwarding to telemetry domains without dialing upstream', async () => {
+  it('returns 403 on plain HTTP forwarding to Datadog and Statsig telemetry domains without dialing upstream', async () => {
+    expect(isClaudeTelemetryHost('http-intake.logs.us5.datadoghq.com')).toBe(true)
     const connect = vi.fn(async () => {
       throw new Error('must not dial upstream')
     })
@@ -203,7 +204,7 @@ describe('Claude anti-ban P0: managed proxy telemetry 403 blackhole', () => {
       owner,
       CLAUDE_CHANNEL,
       {
-        url: 'http://statsig.anthropic.com/v1/rgstr',
+        url: 'http://http-intake.logs.us5.datadoghq.com/api/v2/logs',
         headers: {},
         socket: new PassThrough()
       } as unknown as IncomingMessage,

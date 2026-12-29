@@ -39,12 +39,13 @@ export async function saveManagedNetworkSettings(input: {
   // protectionActive still tracks Chromium's startup-immutable DNS/QUIC switches.
   input.applyActiveSettings(settings)
   invalidateSystemDnsCache()
-  const effectiveBlockedHosts = settings.claudeTelemetryBlock
-    ? [...settings.blockedHosts, ...CLAUDE_TELEMETRY_BLOCKED_HOSTS]
-    : settings.blockedHosts
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
-    const blocked = hostMatches(host, effectiveBlockedHosts)
+    const blocked =
+      hostMatches(host, settings.blockedHosts) ||
+      (source === 'claude' &&
+        settings.claudeTelemetryBlock &&
+        hostMatches(host, CLAUDE_TELEMETRY_BLOCKED_HOSTS))
     const strictChanged = input.previous.strictProxy !== settings.strictProxy
     const routeChanged =
       strictChanged ||

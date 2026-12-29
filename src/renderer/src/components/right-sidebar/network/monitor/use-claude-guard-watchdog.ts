@@ -9,6 +9,8 @@ import type { ClaudeProxyGuardState } from '../../../../../../shared/network/man
 export type ClaudeProxyGuardBridge = {
   getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
   recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
+  trustClaudeProxyEgress?: () => Promise<ClaudeProxyGuardState>
+  switchClaudeProxyToSystem?: (suggestedUrl?: string) => Promise<ClaudeProxyGuardState>
   clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
   onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
 }
@@ -37,8 +39,12 @@ export function useClaudeGuardWatchdog(
   proxyGuard: ClaudeProxyGuardState | null
   recheckingProxyGuard: boolean
   clearingBlockedLog: boolean
+  trustingEgress: boolean
+  switchingSystemProxy: boolean
   recheckProxyGuard: () => void
   clearBlockedLog: () => void
+  trustEgress: () => void
+  switchToSystemProxy: () => void
   dismiss: () => void
 } {
   const apiRef = useRef(resolveClaudeGuardBridge())
@@ -47,6 +53,8 @@ export function useClaudeGuardWatchdog(
   const [proxyGuard, setProxyGuard] = useState<ClaudeProxyGuardState | null>(null)
   const [recheckingProxyGuard, setRecheckingProxyGuard] = useState(false)
   const [clearingBlockedLog, setClearingBlockedLog] = useState(false)
+  const [trustingEgress, setTrustingEgress] = useState(false)
+  const [switchingSystemProxy, setSwitchingSystemProxy] = useState(false)
   const [dismissedSignature, setDismissedSignature] = useState<string | null>(null)
 
   useEffect(() => {
@@ -111,6 +119,44 @@ export function useClaudeGuardWatchdog(
         setClearingBlockedLog(false)
       })
   }, [explicitProxyGuardApi, clearingBlockedLog])
+
+  const trustEgress = useCallback(() => {
+    const managedNetwork = resolveProxyGuardBridge(explicitProxyGuardApi)
+    if (!managedNetwork?.trustClaudeProxyEgress || trustingEgress) {
+      return
+    }
+    setTrustingEgress(true)
+    void managedNetwork
+      .trustClaudeProxyEgress()
+      .then((next) => {
+        if (next) {
+          setProxyGuard(next)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setTrustingEgress(false)
+      })
+  }, [explicitProxyGuardApi, trustingEgress])
+
+  const switchToSystemProxy = useCallback(() => {
+    const managedNetwork = resolveProxyGuardBridge(explicitProxyGuardApi)
+    if (!managedNetwork?.switchClaudeProxyToSystem || switchingSystemProxy) {
+      return
+    }
+    setSwitchingSystemProxy(true)
+    void managedNetwork
+      .switchClaudeProxyToSystem(proxyGuard?.suggestedSystemProxyUrl ?? undefined)
+      .then((next) => {
+        if (next) {
+          setProxyGuard(next)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setSwitchingSystemProxy(false)
+      })
+  }, [explicitProxyGuardApi, proxyGuard?.suggestedSystemProxyUrl, switchingSystemProxy])
 
   useEffect(() => {
     if (!visible || !api) {
@@ -184,8 +230,12 @@ export function useClaudeGuardWatchdog(
     proxyGuard,
     recheckingProxyGuard,
     clearingBlockedLog,
+    trustingEgress,
+    switchingSystemProxy,
     recheckProxyGuard,
     clearBlockedLog,
+    trustEgress,
+    switchToSystemProxy,
     dismiss
   }
 }

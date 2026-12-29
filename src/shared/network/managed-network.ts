@@ -5,6 +5,8 @@ export type NetworkSource = 'app' | 'browser' | 'claude' | 'executor' | 'system'
 export type NetworkScope = 'computer' | 'managed'
 export const NETWORK_NO_FIXED_REMOTE_HOST = '*'
 
+export type ClaudeIpLockPolicy = 'strict-ip' | 'region-only' | 'off'
+
 export const managedNetworkSettingsSchema = lazyZodSchema(() =>
   z.strictObject({
     strictProxy: z.boolean(),
@@ -15,7 +17,9 @@ export const managedNetworkSettingsSchema = lazyZodSchema(() =>
       url: z.string().max(2048)
     }),
     claudeProcessGuard: z.boolean().default(true),
-    claudeTelemetryBlock: z.boolean().default(true)
+    claudeTelemetryBlock: z.boolean().default(true),
+    claudeIpLockPolicy: z.enum(['strict-ip', 'region-only', 'off']).default('strict-ip'),
+    claudeDnsConsistencyGuard: z.boolean().default(true)
   })
 )
 export type ManagedNetworkSettings = z.infer<typeof managedNetworkSettingsSchema>
@@ -26,7 +30,9 @@ export const DEFAULT_MANAGED_NETWORK_SETTINGS: ManagedNetworkSettings = {
   blockedHosts: [],
   claudeProxy: { mode: 'auto', url: '' },
   claudeProcessGuard: true,
-  claudeTelemetryBlock: true
+  claudeTelemetryBlock: true,
+  claudeIpLockPolicy: 'strict-ip',
+  claudeDnsConsistencyGuard: true
 }
 
 export const managedNetworkStateSchema = lazyZodSchema(() =>
@@ -77,6 +83,20 @@ export type ClaudeProxyBlockReason =
   | 'proxy-stalled'
   | 'proxy-missing'
   | 'egress-anomaly'
+  | 'country-jump'
+  | 'ip-change'
+  | 'dns-mismatch'
+  | 'restricted-region'
+  | 'system-suspending'
+
+export type ClaudeEgressAlertDetail = {
+  previousIp?: string | null
+  currentIp?: string | null
+  previousCountry?: string | null
+  currentCountry?: string | null
+  dnsCountry?: string | null
+  baselineAt?: number | null
+}
 
 export type ClaudeBlockedRequestKind = 'http' | 'connect' | 'websocket' | 'tunnel_cut'
 
@@ -101,6 +121,8 @@ export type ClaudeProxyGuardState = {
   blockedRequestCount: number
   blockedCount: number
   recentBlockedRequests: ClaudeBlockedRequestEntry[]
+  suggestedSystemProxyUrl?: string | null
+  egressDetail?: ClaudeEgressAlertDetail | null
 }
 
 export type ClaudeLeakHealthCheckItem = {

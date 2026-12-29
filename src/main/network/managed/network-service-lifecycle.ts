@@ -20,6 +20,54 @@ import type {
   ManagedNetworkSettings
 } from '../../../shared/network/managed-network'
 import { saveManagedNetworkSettings } from './managed-network-settings-save'
+import {
+  installNetworkLifecycleGuard,
+  type InstallNetworkLifecycleGuardOptions
+} from './network-lifecycle-guard'
+
+import { detectSystemHttpProxy } from './system-proxy-probe'
+import type { ClaudeProxyGuardState } from '../../../shared/network/managed-network'
+import type { ManagedNetworkRouting } from './managed-network-routing'
+import type { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
+
+export type SystemPowerGuardController = {
+  dispose: () => void
+}
+
+/** Injectable suspend/resume lifecycle controller for Electron powerMonitor or test doubles. */
+export function createSystemPowerGuardController(
+  options: InstallNetworkLifecycleGuardOptions
+): SystemPowerGuardController {
+  const dispose = installNetworkLifecycleGuard(options)
+  return { dispose }
+}
+
+export async function switchManagedClaudeProxyToSystem(input: {
+  suggestedUrl?: string
+  settings: NetworkSettingsStore
+  routing: ManagedNetworkRouting
+  claudeStallGuard: ClaudeProxyStallGuard
+  saveSettings: (raw: unknown) => Promise<ManagedNetworkStatus>
+}): Promise<ClaudeProxyGuardState> {
+  const current = input.settings.snapshot()
+  const targetSystemUrl =
+    input.suggestedUrl?.trim() ||
+    input.claudeStallGuard.snapshot().suggestedSystemProxyUrl ||
+    (await detectSystemHttpProxy().catch(() => null)) ||
+    ''
+  if (targetSystemUrl) {
+    input.routing.seedAutoClaudeProxy(targetSystemUrl)
+  }
+  const nextSettings: ManagedNetworkSettings = {
+    ...current.settings,
+    ...(current.settings.strictProxy && targetSystemUrl ? { proxyUrl: targetSystemUrl } : {}),
+    claudeProxy: { mode: 'auto', url: '' }
+  }
+  await input.saveSettings({ revision: current.revision, settings: nextSettings })
+  await input.routing.refreshAutoClaudeProxy().catch(() => undefined)
+  input.claudeStallGuard.onProxyConfigChanged()
+  return input.claudeStallGuard.checkRecoveryNow(true)
+}
 
 export function saveManagedNetworkServiceSettings(input: {
   raw: unknown

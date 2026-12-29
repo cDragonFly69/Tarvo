@@ -1,4 +1,4 @@
-import { RefreshCw, ShieldAlert, Trash2, X } from 'lucide-react'
+import { ArrowRightLeft, CheckCircle2, RefreshCw, ShieldAlert, Trash2, X } from 'lucide-react'
 import type { ClaudeProxyGuardState } from '../../../../shared/network/managed-network'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,12 +11,15 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
+  canTrustEgressState,
   EMPTY_BLOCKED_REQUESTS,
   formatBlockedTarget,
   formatBlockedTimestamp,
   getPlainActionBadgeLabel,
+  getPlainBlockBannerText,
   getPlainBlockReasonLabel,
   getPlainRequestKindLabel,
+  getSuggestedSystemProxyNotice,
   resolveBlockedDisplayCount
 } from './claude-proxy-guard-copy'
 
@@ -26,8 +29,12 @@ export type ClaudeProxyBlockedDetailsDialogProps = {
   guardState: ClaudeProxyGuardState | null
   rechecking?: boolean
   clearing?: boolean
+  trustingEgress?: boolean
+  switchingSystemProxy?: boolean
   onRecheck?: () => void
   onClear?: () => void
+  onTrustEgress?: () => void
+  onSwitchToSystemProxy?: () => void
 }
 
 /**
@@ -40,13 +47,22 @@ export function ClaudeProxyBlockedDetailsDialog({
   guardState,
   rechecking = false,
   clearing = false,
+  trustingEgress = false,
+  switchingSystemProxy = false,
   onRecheck,
-  onClear
+  onClear,
+  onTrustEgress,
+  onSwitchToSystemProxy
 }: ClaudeProxyBlockedDetailsDialogProps): React.JSX.Element {
   const t = useTranslate()
   const items = guardState?.recentBlockedRequests ?? EMPTY_BLOCKED_REQUESTS
   const totalCount = resolveBlockedDisplayCount(guardState)
   const isBlocked = Boolean(guardState?.blocked)
+  const showTrustEgress = Boolean(onTrustEgress && canTrustEgressState(guardState))
+  const suggestedSystemNotice = isBlocked ? getSuggestedSystemProxyNotice(t, guardState) : null
+  const showSwitchSystemProxy = Boolean(
+    isBlocked && onSwitchToSystemProxy && guardState?.suggestedSystemProxyUrl
+  )
   const reasonLabel = isBlocked
     ? getPlainBlockReasonLabel(t, guardState?.reason)
     : t('components.rightSidebar.network.claudeBlockStatusRecovered', '代理已恢复正常')
@@ -81,10 +97,7 @@ export function ClaudeProxyBlockedDetailsDialog({
             </div>
             <DialogDescription className="text-xs leading-5 text-muted-foreground">
               {isBlocked
-                ? t(
-                    'components.rightSidebar.network.claudeBlockDetailsSubtitleBlocked',
-                    '代理异常期间，发往 Claude 的请求会自动拦在本机，避免走错网络；恢复代理后即可正常继续。'
-                  )
+                ? getPlainBlockBannerText(t, guardState?.reason, guardState)
                 : t(
                     'components.rightSidebar.network.claudeBlockDetailsSubtitleRecovered',
                     '代理已恢复正常，下方展示本次断流保护期间拦截到的历史记录。'
@@ -151,8 +164,49 @@ export function ClaudeProxyBlockedDetailsDialog({
               </div>
             </div>
 
-            {(onRecheck || onClear) && (
+            {suggestedSystemNotice && (
+              <div
+                data-claude-blocked-details-suggested-proxy=""
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-2 text-[11px] text-emerald-900 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200"
+              >
+                <span className="min-w-0 flex-1 break-words">{suggestedSystemNotice}</span>
+                {showSwitchSystemProxy && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="xs"
+                    disabled={switchingSystemProxy}
+                    onClick={onSwitchToSystemProxy}
+                    data-claude-blocked-details-switch-system-proxy=""
+                  >
+                    <ArrowRightLeft className="size-3" aria-hidden />
+                    {t(
+                      'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
+                      '一键切换到系统代理'
+                    )}
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {(onRecheck || onClear || showTrustEgress) && (
               <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-2.5">
+                {showTrustEgress && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="xs"
+                    disabled={trustingEgress}
+                    onClick={onTrustEgress}
+                    data-claude-blocked-details-trust-egress=""
+                  >
+                    <CheckCircle2 className="size-3" aria-hidden />
+                    {t(
+                      'components.rightSidebar.network.claudeBlockTrustNewEgress',
+                      '确认并信任新出口'
+                    )}
+                  </Button>
+                )}
                 {onRecheck && (
                   <Button
                     type="button"

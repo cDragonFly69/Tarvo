@@ -1,132 +1,95 @@
 import type {
+  ClaudeEgressAlertDetail,
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
-  applyBlockedRequestToGuardState,
-  applyClearBlockedLogToGuardState,
-  applyClearBlockToGuardState,
   applyTripToGuardState,
   CLAUDE_BLOCKED_USER_MESSAGE,
-  createInitialClaudeProxyGuardState,
-  DEFAULT_CLAUDE_ACTIVE_PROBE_INTERVAL_MS,
-  DEFAULT_CLAUDE_FIRST_BYTE_STALL_MS,
-  DEFAULT_CLAUDE_PROXY_CONNECT_TIMEOUT_MS,
-  DEFAULT_CLAUDE_RECOVERY_PROBE_INTERVAL_MS,
-  DEFAULT_CLAUDE_STALL_COOLDOWN_MS,
-  GuardPollTimers,
-  type ClaudeBlockedRequestContext,
-  type ClaudeProxyStallGuardOptions
+  plainBlockReasonMessage,
+  type ClaudeBlockedRequestContext
 } from './claude-proxy-blocked-log'
 import {
-  classifyProxyDialError,
-  DEFAULT_CLAUDE_PROXY_PROBE_TIMEOUT_MS,
-  probeProxyProtocolResponsive,
-  type ProxyLivenessResult
-} from './claude-proxy-liveness-probe'
+  canTrustEgressBlockReason,
+  isEgressBlockReason,
+  isProxyConnectivityBlockReason,
+  probeSuggestedSystemProxyUpdate,
+  runEgressAllowanceCheck,
+  runGuardRecoveryProbe,
+  runSingleProxyLivenessProbe,
+  runSystemResumeProbe
+} from './claude-proxy-guard-helpers'
+import { classifyProxyDialError } from './claude-proxy-liveness-probe'
+import { ClaudeProxyGuardStateBase } from './claude-proxy-stall-guard-core'
 
 export * from './claude-proxy-blocked-log'
 export * from './claude-proxy-liveness-probe'
 
 /** Fail-closed circuit breaker & stall watchdog for protected Claude proxy traffic. */
-export class ClaudeProxyStallGuard {
-  readonly connectHandshakeTimeoutMs: number
-  readonly firstByteStallTimeoutMs: number
-  private readonly activeProbeIntervalMs: number
-  private readonly recoveryProbeIntervalMs: number
-  private readonly probeTimeoutMs: number
-  private readonly stallCooldownMs: number
-  private readonly now: () => number
-  private readonly probeProxy: (proxyUrl: string, timeoutMs: number) => Promise<ProxyLivenessResult>
-
-  private state: ClaudeProxyGuardState = createInitialClaudeProxyGuardState()
-  private blockedEntrySeq = 0
-  private activeClaudeConnections = 0
-  private readonly timers = new GuardPollTimers()
-  private probeInFlight = false
-  private cooldownUntil = 0
-  private disposed = false
-  private readonly listeners = new Set<(state: ClaudeProxyGuardState) => void>()
-
-  constructor(private readonly options: ClaudeProxyStallGuardOptions) {
-    this.connectHandshakeTimeoutMs =
-      options.connectHandshakeTimeoutMs ?? DEFAULT_CLAUDE_PROXY_CONNECT_TIMEOUT_MS
-    this.firstByteStallTimeoutMs =
-      options.firstByteStallTimeoutMs ?? DEFAULT_CLAUDE_FIRST_BYTE_STALL_MS
-    this.activeProbeIntervalMs =
-      options.activeProbeIntervalMs ?? DEFAULT_CLAUDE_ACTIVE_PROBE_INTERVAL_MS
-    this.recoveryProbeIntervalMs =
-      options.recoveryProbeIntervalMs ?? DEFAULT_CLAUDE_RECOVERY_PROBE_INTERVAL_MS
-    this.probeTimeoutMs = options.probeTimeoutMs ?? DEFAULT_CLAUDE_PROXY_PROBE_TIMEOUT_MS
-    this.stallCooldownMs = options.stallCooldownMs ?? DEFAULT_CLAUDE_STALL_COOLDOWN_MS
-    this.now = options.now ?? (() => Date.now())
-    this.probeProxy = options.probeProxy ?? probeProxyProtocolResponsive
-  }
-
-  snapshot(): ClaudeProxyGuardState {
-    return { ...this.state, recentBlockedRequests: this.state.recentBlockedRequests.slice() }
-  }
-
-  isBlocked(): boolean {
-    return this.state.blocked
-  }
-
-  subscribe(listener: (state: ClaudeProxyGuardState) => void): () => void {
-    this.listeners.add(listener)
-    return () => this.listeners.delete(listener)
-  }
-
-  private emit(): void {
-    const snap = this.snapshot()
-    for (const listener of this.listeners) {
-      try {
-        listener(snap)
-      } catch {
-        // Never allow a listener error to break network guard transitions.
-      }
-    }
-  }
-
-  private appendBlockedEntry(
-    reasonCode: ClaudeProxyBlockReason,
-    context: ClaudeBlockedRequestContext
-  ): void {
-    const timestamp = this.now()
-    this.state = applyBlockedRequestToGuardState(this.state, {
-      id: `blk-${timestamp}-${++this.blockedEntrySeq}`,
-      timestamp,
-      reasonCode,
-      context
-    })
-  }
-
+export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
   assertAllowed(context?: ClaudeBlockedRequestContext): void {
-    if (!this.state.blocked) {
+    if (!this.state.blocked && !this.systemSuspending) {
       return
     }
+    const reason = this.systemSuspending
+      ? 'system-suspending'
+      : (this.state.reason ?? 'proxy-unreachable')
     this.state = { ...this.state, blockedRequestCount: this.state.blockedRequestCount + 1 }
     if (context) {
-      this.appendBlockedEntry(this.state.reason ?? 'proxy-unreachable', context)
+      this.appendBlockedEntry(reason, context)
     }
     this.emit()
-    throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', CLAUDE_BLOCKED_USER_MESSAGE)
+    const msg = isProxyConnectivityBlockReason(reason)
+      ? CLAUDE_BLOCKED_USER_MESSAGE
+      : plainBlockReasonMessage(reason, this.state.egressDetail)
+    throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', msg)
+  }
+
+  async assertEgressAllowed(
+    proxyEndpoint: string | null,
+    context?: ClaudeBlockedRequestContext
+  ): Promise<void> {
+    this.assertAllowed(context)
+    if (
+      this.disposed ||
+      !this.cfg.egressGuard ||
+      !proxyEndpoint ||
+      !this.options.isProtectionEnabled()
+    ) {
+      return
+    }
+    await runEgressAllowanceCheck({
+      egressGuard: this.cfg.egressGuard,
+      proxyEndpoint,
+      context,
+      getEgressPolicy: this.options.getEgressPolicy,
+      onTrip: (r, ep, ctx, detail) => this.trip(r, ep, ctx, { egressDetail: detail })
+    })
   }
 
   trip(
     reason: ClaudeProxyBlockReason,
     proxyEndpoint: string | null,
-    context?: ClaudeBlockedRequestContext
+    context?: ClaudeBlockedRequestContext,
+    extra?: { egressDetail?: ClaudeEgressAlertDetail | null }
   ): void {
     if (this.disposed || !this.options.isProtectionEnabled()) {
       return
     }
-    const now = this.now()
+    const now = this.cfg.now()
     const wasBlocked = this.state.blocked
     if (reason === 'proxy-stalled') {
-      this.cooldownUntil = Math.max(this.cooldownUntil, now + this.stallCooldownMs)
+      this.cooldownUntil = Math.max(this.cooldownUntil, now + this.cfg.cooldownMs)
     }
-    const tripped = applyTripToGuardState(this.state, { reason, proxyEndpoint, now, wasBlocked })
+    const egressReason = isEgressBlockReason(reason)
+    const tripped = applyTripToGuardState(this.state, {
+      reason,
+      proxyEndpoint,
+      now,
+      wasBlocked,
+      egressDetail: egressReason ? (extra?.egressDetail ?? this.state.egressDetail ?? null) : null
+    })
     this.state = tripped.state
     if (context) {
       this.appendBlockedEntry(reason, {
@@ -135,38 +98,93 @@ export class ClaudeProxyStallGuard {
       })
     }
     this.timers.stop('active')
-    this.timers.start('recovery', this.recoveryProbeIntervalMs, () => {
-      void this.checkRecoveryNow(false)
-    })
+    if (reason === 'system-suspending' || egressReason) {
+      this.timers.stop('recovery')
+    } else {
+      this.timers.start('recovery', this.cfg.recoveryMs, () => {
+        void this.checkRecoveryNow(false)
+      })
+      void this.refreshSuggestedSystemProxy(tripped.sanitizedEndpoint ?? this.state.proxyEndpoint)
+    }
     if (!wasBlocked) {
       this.options.onTrip(this.snapshot())
     }
     this.emit()
   }
 
-  recordTunnelCut(input: {
-    host: string
-    port?: number
-    method?: string
-    proxyUrl?: string | null
-    reasonCode?: ClaudeProxyBlockReason
-  }): void {
+  private async refreshSuggestedSystemProxy(failedEndpoint: string | null): Promise<void> {
+    if (
+      this.disposed ||
+      this.suggestedProxyProbeInFlight ||
+      !this.options.detectSuggestedSystemProxy ||
+      !this.state.blocked ||
+      !isProxyConnectivityBlockReason(this.state.reason)
+    ) {
+      return
+    }
+    this.suggestedProxyProbeInFlight = true
+    try {
+      await probeSuggestedSystemProxyUpdate({
+        failedEndpoint,
+        detectSuggestedSystemProxy: this.options.detectSuggestedSystemProxy,
+        state: () => this.state,
+        isDisposed: () => this.disposed,
+        applySuggested: (sanitized) => {
+          this.state = { ...this.state, suggestedSystemProxyUrl: sanitized }
+          this.emit()
+        }
+      })
+    } finally {
+      this.suggestedProxyProbeInFlight = false
+    }
+  }
+
+  trustCurrentEgress(): ClaudeProxyGuardState {
+    if (this.disposed) {
+      return this.snapshot()
+    }
+    this.cfg.egressGuard?.trustCurrentEgress('claude', {
+      ip: this.state.egressDetail?.currentIp,
+      country: this.state.egressDetail?.currentCountry,
+      proxyUrl: this.state.proxyEndpoint
+    })
+    if (
+      this.state.blocked &&
+      !this.systemSuspending &&
+      canTrustEgressBlockReason(this.state.reason)
+    ) {
+      this.clearBlockState(undefined, () => this.startActiveTimer())
+      return this.snapshot()
+    }
+    this.emit()
+    return this.snapshot()
+  }
+
+  handleSystemSuspend(): void {
     if (this.disposed) {
       return
     }
-    this.appendBlockedEntry(input.reasonCode ?? this.state.reason ?? 'proxy-stalled', {
-      host: input.host,
-      port: input.port,
-      kind: 'tunnel_cut',
-      method: input.method,
-      proxyUrl: input.proxyUrl ?? this.state.proxyEndpoint
-    })
-    this.emit()
+    this.systemSuspending = true
+    this.cfg.egressGuard?.invalidateCache()
+    this.timers.stopAll()
+    if (this.options.isProtectionEnabled()) {
+      this.trip('system-suspending', this.state.proxyEndpoint)
+    }
   }
 
-  clearBlockedLog(): ClaudeProxyGuardState {
-    this.state = applyClearBlockedLogToGuardState(this.state)
-    this.emit()
+  async handleSystemResume(): Promise<ClaudeProxyGuardState> {
+    await runSystemResumeProbe({
+      egressGuard: this.cfg.egressGuard,
+      isDisposed: () => this.disposed,
+      isProtectionEnabled: this.options.isProtectionEnabled,
+      resolveProxyEndpoint: this.options.resolveProxyEndpoint,
+      runProbe: (ep) => this.runProbe(ep),
+      clearSuspending: () => {
+        this.systemSuspending = false
+      },
+      clearBlock: (ep) => this.clearBlockState(ep, () => this.startActiveTimer()),
+      trip: (r, ep) => this.trip(r, ep)
+    })
     return this.snapshot()
   }
 
@@ -187,24 +205,12 @@ export class ClaudeProxyStallGuard {
     this.trip('proxy-stalled', proxyEndpoint, context)
   }
 
-  private runProbe(endpoint: string): Promise<ProxyLivenessResult> {
-    return this.probeProxy(endpoint, this.probeTimeoutMs).catch((): ProxyLivenessResult => ({
-      responsive: false,
-      error: 'PROBE_FAILED'
-    }))
-  }
-
   private startActiveTimer(): void {
-    this.timers.start('active', this.activeProbeIntervalMs, () => {
+    this.timers.start('active', this.cfg.activeMs, () => {
       if (this.activeClaudeConnections > 0) {
         void this.runSingleLivenessCheck()
       }
     })
-  }
-
-  async probeCurrentProxyResponsive(proxyEndpoint?: string | null): Promise<boolean> {
-    const endpoint = proxyEndpoint ?? (await this.options.resolveProxyEndpoint().catch(() => null))
-    return endpoint ? (await this.runProbe(endpoint)).responsive : false
   }
 
   setActiveClaudeConnections(count: number): void {
@@ -229,44 +235,58 @@ export class ClaudeProxyStallGuard {
 
   onProxyConfigChanged(): void {
     this.cooldownUntil = 0
+    this.cfg.egressGuard?.invalidateCache()
     if (!this.options.isProtectionEnabled()) {
-      this.clearBlock()
+      this.clearBlockState(undefined, () => this.startActiveTimer())
       return
     }
-    if (this.state.blocked) {
+    if (this.state.blocked && !this.systemSuspending) {
       void this.checkRecoveryNow(true)
     }
   }
 
   async checkRecoveryNow(ignoreCooldown = true): Promise<ClaudeProxyGuardState> {
-    if (this.disposed) {
+    if (this.disposed || this.systemSuspending) {
       return this.snapshot()
     }
     if (!this.options.isProtectionEnabled()) {
-      this.clearBlock()
+      this.clearBlockState(undefined, () => this.startActiveTimer())
       return this.snapshot()
+    }
+    if (this.recoveryInFlight) {
+      return this.recoveryInFlight
     }
     if (
       !this.state.blocked ||
-      (!ignoreCooldown && this.now() < this.cooldownUntil) ||
+      (!ignoreCooldown && this.cfg.now() < this.cooldownUntil) ||
       this.probeInFlight
     ) {
       return this.snapshot()
     }
     this.probeInFlight = true
-    try {
-      const endpoint = await this.options.resolveProxyEndpoint().catch(() => null)
-      if (this.disposed || !this.state.blocked || !endpoint) {
+    const run = (async (): Promise<ClaudeProxyGuardState> => {
+      try {
+        await runGuardRecoveryProbe({
+          resolveProxyEndpoint: this.options.resolveProxyEndpoint,
+          runProbe: (ep) => this.runProbe(ep),
+          egressGuard: this.cfg.egressGuard,
+          getEgressPolicy: this.options.getEgressPolicy,
+          currentReason: this.state.reason,
+          isStillBlocked: () => !this.disposed && this.state.blocked,
+          onNeedsSuggestedProxy: (f) => {
+            void this.refreshSuggestedSystemProxy(f ?? this.state.proxyEndpoint)
+          },
+          onEgressStillBlocked: (reason, detail) => this.setEgressBlockedDetail(reason, detail),
+          onRecovered: (ep) => this.clearBlockState(ep, () => this.startActiveTimer())
+        })
         return this.snapshot()
+      } finally {
+        this.probeInFlight = false
+        this.recoveryInFlight = null
       }
-      const probe = await this.runProbe(endpoint)
-      if (!this.disposed && this.state.blocked && probe.responsive) {
-        this.clearBlock(endpoint)
-      }
-      return this.snapshot()
-    } finally {
-      this.probeInFlight = false
-    }
+    })()
+    this.recoveryInFlight = run
+    return run
   }
 
   private async runSingleLivenessCheck(): Promise<void> {
@@ -280,39 +300,14 @@ export class ClaudeProxyStallGuard {
     }
     this.probeInFlight = true
     try {
-      const endpoint = await this.options.resolveProxyEndpoint().catch(() => null)
-      if (this.disposed || this.state.blocked) {
-        return
-      }
-      if (!endpoint) {
-        this.trip('proxy-missing', null)
-        return
-      }
-      const probe = await this.runProbe(endpoint)
-      if (!this.disposed && !this.state.blocked && !probe.responsive) {
-        this.trip(probe.error === 'ETIMEDOUT' ? 'proxy-stalled' : 'proxy-unreachable', endpoint)
-      }
+      await runSingleProxyLivenessProbe({
+        resolveProxyEndpoint: this.options.resolveProxyEndpoint,
+        runProbe: (ep) => this.runProbe(ep),
+        isStillOpen: () => !this.disposed && !this.state.blocked,
+        trip: (r, ep) => this.trip(r, ep)
+      })
     } finally {
       this.probeInFlight = false
     }
-  }
-
-  private clearBlock(recoveredEndpoint?: string): void {
-    this.timers.stop('recovery')
-    if (!this.state.blocked) {
-      return
-    }
-    this.cooldownUntil = 0
-    this.state = applyClearBlockToGuardState(this.state, this.now(), recoveredEndpoint)
-    if (this.activeClaudeConnections > 0 && this.options.isProtectionEnabled()) {
-      this.startActiveTimer()
-    }
-    this.emit()
-  }
-
-  dispose(): void {
-    this.disposed = true
-    this.timers.stopAll()
-    this.listeners.clear()
   }
 }

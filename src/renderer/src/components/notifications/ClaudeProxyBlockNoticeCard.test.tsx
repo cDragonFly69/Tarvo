@@ -192,4 +192,59 @@ describe('ClaudeProxyBlockNoticeCard', () => {
     )
     expect(screen.getByRole('alert')).toBeTruthy()
   })
+
+  it('offers one-click switch to live system proxy and trust-new-egress recovery in card and details dialog', async () => {
+    const switchSpy = vi.fn().mockResolvedValue(HEALTHY_STATE)
+    const trustSpy = vi.fn().mockResolvedValue(HEALTHY_STATE)
+    const suggestedState: ClaudeProxyGuardState = {
+      ...BLOCKED_STATE,
+      reason: 'proxy-unreachable',
+      suggestedSystemProxyUrl: 'http://127.0.0.1:1082'
+    }
+    const api: ClaudeProxyBlockNoticeApi = {
+      getClaudeProxyGuardState: vi.fn().mockResolvedValue(suggestedState),
+      switchClaudeProxyToSystem: switchSpy,
+      trustClaudeProxyEgress: trustSpy,
+      onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
+    }
+
+    const { unmount } = render(<ClaudeProxyBlockNoticeCard api={api} />)
+    const card = await screen.findByRole('alert')
+    expect(card.textContent).toContain('127.0.0.1:7890')
+    expect(card.textContent).toContain('127.0.0.1:1082')
+
+    const switchBtn = document.querySelector(
+      '[data-claude-proxy-block-switch-system-proxy]'
+    ) as HTMLButtonElement
+    expect(switchBtn).toBeTruthy()
+    fireEvent.click(switchBtn)
+    await waitFor(() => expect(switchSpy).toHaveBeenCalledWith('http://127.0.0.1:1082'))
+    unmount()
+
+    const countryJumpState: ClaudeProxyGuardState = {
+      ...BLOCKED_STATE,
+      reason: 'country-jump',
+      egressDetail: {
+        previousCountry: 'US',
+        currentCountry: 'SG',
+        previousIp: '198.51.100.1',
+        currentIp: '203.0.113.5'
+      }
+    }
+    const api2: ClaudeProxyBlockNoticeApi = {
+      getClaudeProxyGuardState: vi.fn().mockResolvedValue(countryJumpState),
+      trustClaudeProxyEgress: trustSpy,
+      onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
+    }
+    render(<ClaudeProxyBlockNoticeCard api={api2} />)
+    const card2 = await screen.findByRole('alert')
+    expect(card2.textContent).toContain('美国')
+    expect(card2.textContent).toContain('新加坡')
+    const trustBtn = document.querySelector(
+      '[data-claude-proxy-block-trust-egress]'
+    ) as HTMLButtonElement
+    expect(trustBtn).toBeTruthy()
+    fireEvent.click(trustBtn)
+    await waitFor(() => expect(trustSpy).toHaveBeenCalledTimes(1))
+  })
 })

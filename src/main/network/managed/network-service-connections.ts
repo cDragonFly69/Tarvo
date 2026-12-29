@@ -68,6 +68,7 @@ export type NetworkServiceConnectionsDeps = {
   rememberChannel: (client: Duplex, channel: CaptureChannel) => void
   reportTrafficEnd: (connection: ManagedConnection, error?: unknown) => void
   blockedHosts: () => readonly string[]
+  claudeTelemetryBlockedHosts?: () => readonly string[]
   isClosed: () => boolean
   waitUntilResumed?: (signal: AbortSignal) => Promise<void>
   isProtectedClaude?: (host: string) => boolean
@@ -112,7 +113,12 @@ export function beginServiceConnection(
   }
   client.once('close', abandon)
   active.detach = () => client.off('close', abandon)
-  if (hostMatches(entry.host, deps.blockedHosts())) {
+  const isBlockedHost =
+    hostMatches(entry.host, deps.blockedHosts()) ||
+    (channel.source === 'claude' &&
+      Boolean(deps.claudeTelemetryBlockedHosts) &&
+      hostMatches(entry.host, deps.claudeTelemetryBlockedHosts!()))
+  if (isBlockedHost) {
     entry.route = 'blocked'
     deps.monitor.finish(entry)
   }
@@ -214,7 +220,8 @@ export async function connectServiceConnection(
     entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
   if (protectedClaude && deps.claudeProxyStallGuard) {
     try {
-      deps.claudeProxyStallGuard.assertAllowed(
+      await deps.claudeProxyStallGuard.assertEgressAllowed(
+        resolved.proxy ?? null,
         blockedContextFromConnection(active, resolved.proxy ?? null)
       )
     } catch (error) {

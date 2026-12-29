@@ -1,0 +1,386 @@
+import { EventEmitter } from 'node:events'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  DEFAULT_MANAGED_NETWORK_SETTINGS,
+  managedNetworkSettingsSchema
+} from '../../../shared/network/managed-network'
+import {
+  CLAUDE_EGRESS_ANOMALY_TTL_MS,
+  CLAUDE_EGRESS_NORMAL_TTL_MS,
+  ClaudeEgressGuard,
+  isRestrictedClaudeRegion,
+  type ClaudeEgressProbeResult
+} from './claude-egress-guard'
+import { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
+import { isClaudeTelemetryHost, shouldBlockManagedConnection } from './claude-telemetry-blocklist'
+import { NetworkService } from './network-service'
+import { createSystemPowerGuardController } from './network-service-lifecycle'
+
+const cleanups: (() => Promise<void> | void)[] = []
+
+afterEach(async () => {
+  vi.restoreAllMocks()
+  while (cleanups.length > 0) {
+    await cleanups.pop()?.()
+  }
+})
+
+describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restricted region', () => {
+  it('defaults claudeIpLockPolicy to strict-ip and claudeDnsConsistencyGuard to true on legacy migration', () => {
+    expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeIpLockPolicy).toBe('strict-ip')
+    expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeDnsConsistencyGuard).toBe(true)
+
+    const migrated = managedNetworkSettingsSchema.parse({
+      strictProxy: false,
+      proxyUrl: '',
+      blockedHosts: [],
+      claudeProxy: { mode: 'auto', url: '' }
+    })
+    expect(migrated.claudeIpLockPolicy).toBe('strict-ip')
+    expect(migrated.claudeDnsConsistencyGuard).toBe(true)
+  })
+
+  it('enforces strict-ip, region-only, off, dns-mismatch, restricted-region, in-flight dedupe, and trust recovery', async () => {
+    let now = 1_700_000_000_000
+    let probeCalls = 0
+    let nextProbe: ClaudeEgressProbeResult = {
+      ip: '198.51.100.10',
+      country: 'US',
+      dnsCountry: 'US'
+    }
+    let releaseDeferred: (() => void) | undefined
+
+    const egressGuard = new ClaudeEgressGuard({
+      now: () => now,
+      probeEgress: async () => {
+        probeCalls += 1
+        if (releaseDeferred) {
+          await new Promise<void>((resolve) => {
+            const prev = releaseDeferred
+            releaseDeferred = () => {
+              prev?.()
+              resolve()
+            }
+          })
+        }
+        return { ...nextProbe }
+      }
+    })
+
+    // 1. Concurrent in-flight deduplication for same proxyUrl + scope
+    releaseDeferred = () => {}
+    const concurrent = [
+      egressGuard.check({
+        proxyUrl: 'http://127.0.0.1:7890',
+        scope: 'claude',
+        policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+      }),
+      egressGuard.check({
+        proxyUrl: 'http://127.0.0.1:7890',
+        scope: 'claude',
+        policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+      }),
+      egressGuard.check({
+        proxyUrl: 'http://127.0.0.1:7890',
+        scope: 'claude',
+        policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+      })
+    ]
+    await Promise.resolve()
+    releaseDeferred()
+    releaseDeferred = undefined
+    const results = await Promise.all(concurrent)
+    expect(probeCalls).toBe(1)
+    expect(results.every((r) => r.allowed)).toBe(true)
+    expect(egressGuard.getBaseline('claude')).toMatchObject({
+      ip: '198.51.100.10',
+      country: 'US'
+    })
+
+    // 2. Normal TTL cache (3 min) prevents extra probes
+    now += CLAUDE_EGRESS_NORMAL_TTL_MS - 1_000
+    const cached = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+    })
+    expect(cached.allowed).toBe(true)
+    expect(probeCalls).toBe(1)
+
+    // 3. After TTL expires, same-country IP change blocks under strict-ip but passes under region-only
+    now += 2_000
+    nextProbe = { ip: '198.51.100.22', country: 'US', dnsCountry: 'US' }
+    const strictIpChange = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+    })
+    expect(strictIpChange.allowed).toBe(false)
+    if (!strictIpChange.allowed) {
+      expect(strictIpChange.reason).toBe('ip-change')
+      expect(strictIpChange.detail.previousIp).toBe('198.51.100.10')
+      expect(strictIpChange.detail.currentIp).toBe('198.51.100.22')
+    }
+
+    const regionOnlySameCountry = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'region-only', claudeDnsConsistencyGuard: true }
+    })
+    expect(regionOnlySameCountry.allowed).toBe(true)
+
+    // 4. Cross-country jump blocks under both strict-ip and region-only
+    now += CLAUDE_EGRESS_NORMAL_TTL_MS + 1_000
+    nextProbe = { ip: '203.0.113.5', country: 'SG', dnsCountry: 'SG' }
+    const countryJump = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'region-only', claudeDnsConsistencyGuard: true }
+    })
+    expect(countryJump.allowed).toBe(false)
+    if (!countryJump.allowed) {
+      expect(countryJump.reason).toBe('country-jump')
+      expect(countryJump.detail.previousCountry).toBe('US')
+      expect(countryJump.detail.currentCountry).toBe('SG')
+    }
+
+    // 5. Trusting new egress updates baseline, invalidates cache, and restores pass-through
+    const trusted = egressGuard.trustCurrentEgress('claude')
+    expect(trusted).toMatchObject({ ip: '203.0.113.5', country: 'SG' })
+    const afterTrust = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }
+    })
+    expect(afterTrust.allowed).toBe(true)
+
+    // 6. DNS country mismatch blocks when claudeDnsConsistencyGuard is enabled
+    now += CLAUDE_EGRESS_NORMAL_TTL_MS + 1_000
+    nextProbe = { ip: '203.0.113.5', country: 'SG', dnsCountry: 'US' }
+    const dnsMismatch = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'off', claudeDnsConsistencyGuard: true }
+    })
+    expect(dnsMismatch.allowed).toBe(false)
+    if (!dnsMismatch.allowed) {
+      expect(dnsMismatch.reason).toBe('dns-mismatch')
+    }
+
+    // 7. Restricted regions (CN/HK/MO/RU/IR/KP) are blocked when claudeDnsConsistencyGuard is true
+    for (const code of ['CN', 'HK', 'MO', 'RU', 'IR', 'KP']) {
+      expect(isRestrictedClaudeRegion(code)).toBe(true)
+    }
+    now += CLAUDE_EGRESS_ANOMALY_TTL_MS + 1_000
+    nextProbe = { ip: '1.2.3.4', country: 'HK', dnsCountry: 'HK' }
+    const restricted = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'off', claudeDnsConsistencyGuard: true }
+    })
+    expect(restricted.allowed).toBe(false)
+    if (!restricted.allowed) {
+      expect(restricted.reason).toBe('restricted-region')
+    }
+
+    // 8. Policy off + DNS guard off skips blocking completely
+    const allOff = await egressGuard.check({
+      proxyUrl: 'http://127.0.0.1:7890',
+      scope: 'claude',
+      policy: { claudeIpLockPolicy: 'off', claudeDnsConsistencyGuard: false }
+    })
+    expect(allOff.allowed).toBe(true)
+  })
+
+  it('trips ClaudeProxyStallGuard on country jump, logs plain reason, and recovers after trustCurrentEgress', async () => {
+    let probe: ClaudeEgressProbeResult = { ip: '198.51.100.1', country: 'US', dnsCountry: 'US' }
+    const onTrip = vi.fn()
+    const egressGuard = new ClaudeEgressGuard({
+      probeEgress: async () => ({ ...probe })
+    })
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      probeProxy: async () => ({ responsive: true }),
+      egressGuard,
+      getEgressPolicy: () => ({ claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }),
+      onTrip
+    })
+    cleanups.push(() => guard.dispose())
+
+    await guard.assertEgressAllowed('http://127.0.0.1:7890', {
+      host: 'api.anthropic.com',
+      port: 443,
+      kind: 'connect'
+    })
+    expect(guard.isBlocked()).toBe(false)
+
+    egressGuard.invalidateCache()
+    probe = { ip: '203.0.113.9', country: 'SG', dnsCountry: 'SG' }
+    await expect(
+      guard.assertEgressAllowed('http://127.0.0.1:7890', {
+        host: 'api.anthropic.com',
+        port: 443,
+        kind: 'connect'
+      })
+    ).rejects.toThrow(/出口地区/)
+
+    expect(onTrip).toHaveBeenCalledTimes(1)
+    const snap = guard.snapshot()
+    expect(snap.blocked).toBe(true)
+    expect(snap.reason).toBe('country-jump')
+    expect(snap.egressDetail).toMatchObject({ previousCountry: 'US', currentCountry: 'SG' })
+    expect(snap.recentBlockedRequests[0]?.reasonMessage).toContain('美国')
+    expect(snap.recentBlockedRequests[0]?.reasonMessage).toContain('新加坡')
+
+    const afterTrust = guard.trustCurrentEgress()
+    expect(afterTrust.blocked).toBe(false)
+    await expect(
+      guard.assertEgressAllowed('http://127.0.0.1:7890', {
+        host: 'api.anthropic.com',
+        port: 443,
+        kind: 'connect'
+      })
+    ).resolves.toBeUndefined()
+  })
+})
+
+describe('Claude stability P0: sleep/resume anti-leak gate', () => {
+  it('blocks on suspend, stays blocked on resume when proxy probe fails, and recovers only when probe passes', async () => {
+    let proxyResponsive = false
+    const onTrip = vi.fn()
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      probeProxy: async () => ({
+        responsive: proxyResponsive,
+        ...(proxyResponsive ? {} : { error: 'ECONNREFUSED' })
+      }),
+      onTrip
+    })
+    cleanups.push(() => guard.dispose())
+
+    const powerMonitor = new EventEmitter()
+    let resumePromise: Promise<void> | undefined
+    const controller = createSystemPowerGuardController({
+      powerMonitor,
+      network: {
+        handleSystemSuspend: () => {
+          guard.handleSystemSuspend()
+          return 1
+        },
+        handleSystemResume: async () => {
+          resumePromise = guard.handleSystemResume().then(() => undefined)
+          await resumePromise
+        }
+      }
+    })
+    cleanups.push(() => controller.dispose())
+
+    // 1. Suspend immediately locks guard and blocks new Claude requests
+    powerMonitor.emit('suspend')
+    expect(guard.isSystemSuspending).toBe(true)
+    expect(guard.isBlocked()).toBe(true)
+    expect(guard.snapshot().reason).toBe('system-suspending')
+    expect(() =>
+      guard.assertAllowed({ host: 'api.anthropic.com', port: 443, kind: 'connect' })
+    ).toThrow(/电脑休眠中/)
+
+    // 2. Resume while proxy is still down -> transitions smoothly into proxy-unreachable, still blocked
+    powerMonitor.emit('resume')
+    await resumePromise
+    expect(guard.isSystemSuspending).toBe(false)
+    expect(guard.isBlocked()).toBe(true)
+    expect(guard.snapshot().reason).toBe('proxy-unreachable')
+    expect(() =>
+      guard.assertAllowed({ host: 'api.anthropic.com', port: 443, kind: 'connect' })
+    ).toThrow()
+
+    // 3. Proxy comes back -> recovery probe passes -> guard clears block
+    proxyResponsive = true
+    const recovered = await guard.checkRecoveryNow(true)
+    expect(recovered.blocked).toBe(false)
+    expect(() =>
+      guard.assertAllowed({ host: 'api.anthropic.com', port: 443, kind: 'connect' })
+    ).not.toThrow()
+  })
+})
+
+describe('Claude stability P0: Datadog telemetry domain blocking', () => {
+  it('blocks http-intake.logs.us5.datadoghq.com only for Claude traffic when enabled', () => {
+    expect(isClaudeTelemetryHost('datadoghq.com')).toBe(true)
+    expect(isClaudeTelemetryHost('http-intake.logs.us5.datadoghq.com')).toBe(true)
+    expect(isClaudeTelemetryHost('api.anthropic.com')).toBe(false)
+
+    const claudeEntry = {
+      id: 'dd-1',
+      host: 'http-intake.logs.us5.datadoghq.com',
+      port: '443',
+      protocol: 'CONNECT',
+      source: 'claude' as const,
+      state: 'open' as const,
+      route: null,
+      startedAt: Date.now(),
+      bytesSent: 0,
+      bytesReceived: 0
+    }
+    expect(shouldBlockManagedConnection(claudeEntry, () => true)).toBe(true)
+    expect(claudeEntry.route).toBe('blocked')
+
+    const claudeDisabledEntry = { ...claudeEntry, id: 'dd-2', route: null }
+    expect(shouldBlockManagedConnection(claudeDisabledEntry, () => false)).toBe(false)
+
+    const browserEntry = { ...claudeEntry, id: 'dd-3', source: 'browser' as const, route: null }
+    expect(shouldBlockManagedConnection(browserEntry, () => true)).toBe(false)
+  })
+})
+
+describe('Claude stability P0: dead proxy port + live system proxy one-click switch', () => {
+  it('exposes suggestedSystemProxyUrl and recovers via switchClaudeProxyToSystem', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-p0-switch-'))
+    cleanups.push(() => rm(dir, { recursive: true, force: true }))
+
+    let currentProxy = 'http://127.0.0.1:7890'
+    const service = new NetworkService(join(dir, 'managed-network-settings.json'), {
+      claudeProxyStallGuard: {
+        probeProxy: async (url) => ({
+          responsive: url === 'http://127.0.0.1:1082',
+          ...(url === 'http://127.0.0.1:1082' ? {} : { error: 'ECONNREFUSED' })
+        }),
+        detectSuggestedSystemProxy: async (failed) =>
+          failed === 'http://127.0.0.1:7890' ? 'http://127.0.0.1:1082' : null
+      }
+    })
+    cleanups.push(() => service.close())
+
+    await service.saveSettings({
+      revision: service.settingsSnapshot().revision,
+      settings: {
+        ...DEFAULT_MANAGED_NETWORK_SETTINGS,
+        claudeProxy: { mode: 'proxy', url: currentProxy }
+      }
+    })
+
+    // Trigger block on dead port 7890
+    const guard = (service as unknown as { claudeStallGuard: ClaudeProxyStallGuard })
+      .claudeStallGuard
+    guard.trip('proxy-unreachable', currentProxy, {
+      host: 'api.anthropic.com',
+      port: 443,
+      kind: 'connect'
+    })
+
+    // Wait for async suggested system proxy probe
+    await vi.waitFor(() => {
+      expect(service.claudeProxyGuardState().suggestedSystemProxyUrl).toBe('http://127.0.0.1:1082')
+    })
+
+    // Switch to system proxy and verify settings updated to auto
+    const switched = await service.switchClaudeProxyToSystem('http://127.0.0.1:1082')
+    expect(service.settingsSnapshot().settings.claudeProxy).toEqual({ mode: 'auto', url: '' })
+    expect(switched.suggestedSystemProxyUrl).toBeNull()
+  })
+})

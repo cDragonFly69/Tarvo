@@ -9,6 +9,14 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-122：Claude 代理出口跳变、休眠唤醒瞬间、Datadog 遥测上报与旧端口失活缺少闭环防护
+
+2026-12-29 加固修复。实际使用 Claude 时存在四类高风险缺口：（1）代理节点跨国跳变、IP 突变、DNS 出口国家与代理不一致或落入受限地区时未提前熔断并切断活跃隧道；（2）系统休眠/唤醒瞬间仅做固定超时等待而未在唤醒后主动做代理协议探活验证，导致代理未恢复前提前放行；（3）Claude Code 向 `http-intake.logs.us5.datadoghq.com` 等 Datadog 遥测域名上报日志未被黑洞拦截；（4）手动配置的旧代理端口关闭后，即使系统代理已切换至新可用端口，用户仍需手动翻设置修改。
+
+修复落地四项核心加固：（1）在 `ManagedNetworkSettings` 新增 `claudeIpLockPolicy`（`strict-ip` / `region-only` / `off`，默认 `strict-ip`）与 `claudeDnsConsistencyGuard`（默认 `true`），并在 `src/main/network/managed/claude-egress-guard.ts` 实现带并发去重与短 TTL 缓存（正常 3 分钟 / 异常 60 秒）的放行前校验器，联动 `ClaudeProxyStallGuard` 触发 `country-jump` / `ip-change` / `dns-mismatch` / `restricted-region` 硬熔断、切断活跃隧道并通过「确认并信任新出口」恢复；（2）将 Electron `powerMonitor` 的 `suspend`/`resume` 接入 `ClaudeProxyStallGuard`，休眠立即锁死并切断活跃连接，唤醒清零缓存并执行主动协议探活，探活通过才解除休眠锁，失败则平滑转入代理断流拦截态；（3）在 `claude-telemetry-blocklist.ts` 补齐 `datadoghq.com` / `datadoghq.eu` 仅针对 `claude` 源的 403 黑洞拦截；（4）代理不可达时异步探测系统代理并做协议探活，可用时通过 `suggestedSystemProxyUrl` 在顶部提醒条与拦截明细浮层提供「一键切换到系统代理」。回归测试覆盖 `src/main/network/managed/claude-stability-p0.test.ts`、`src/main/network/managed/claude-anti-ban-p0.test.ts`、`src/renderer/src/components/notifications/ClaudeProxyBlockNoticeCard.test.tsx` 与 `src/renderer/src/components/right-sidebar/network/monitor/NetworkMonitorPanel.claude-guard.test.tsx`。
+
+重构注意事项。后续向 Rust 迁移代理转发与防护状态机时，必须保留：（1）`claude-egress-guard` 的 `proxyUrl + scope` 缓存隔离与 in-flight 并发去重，避免高并发请求触发探针风暴；（2）休眠唤醒必须等协议探活通过后才清除休眠锁，禁止按固定时间盲目放行；（3）Datadog 遥测拦截仅作用于 `source === 'claude'`，避免误伤浏览器或其他业务；（4）面向用户的 UI 文案与浮层关闭入口（右上角 `×`、Esc、外部点击）严禁退化。
+
 ### BUG-121：DeepSeek Harness（`dsh`）使用 `agentrouter` 等 Anthropic 协议 CC Switch 提供商报 `401 UNAUTHENTICATED`
 
 2026-12-28 修复。在 DeepSeek Harness 会话中选用 `agentrouter`（`api: "anthropic-messages"`、`baseURL: "https://agentrouter.org/v1"`）并发送消息后，约 2 秒失败并报错 `Internal error: turn failed: 401 UNAUTHENTICATED`。
