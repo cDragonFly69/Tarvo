@@ -176,6 +176,7 @@ export function normalizeLoadedGlobalSettings(
     linuxTilingWindowMode: parsed.settings?.linuxTilingWindowMode === true,
     ...migratedPortugueseUiLanguage,
     nativeChatInheritShellEnvironment: parsed.settings?.nativeChatInheritShellEnvironment !== false,
+    topBarStyle: parsed.settings?.topBarStyle === 'tabs' ? 'tabs' : defaults.settings.topBarStyle,
     nativeChatShellEnvironmentVariables: normalizeNativeChatShellEnvironmentVariables(
       parsed.settings?.nativeChatShellEnvironmentVariables
     ),

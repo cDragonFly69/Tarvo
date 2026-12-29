@@ -1,4 +1,27 @@
 {
+  "workspaceBar": {
+    "description": "只显示当前标签页，或始终显示所有标签页。",
+    "search": {
+      "topBar": "顶栏",
+      "compact": "极简",
+      "tabStrip": "多标签",
+      "tabs": "标签页"
+    },
+    "style": "顶栏样式",
+    "compact": "极简顶栏（默认）",
+    "tabs": "多标签页栏",
+    "folder": "打开工作区文件夹",
+    "shortcuts": "键盘快捷键",
+    "switch": "切换标签页",
+    "close": "关闭标签页",
+    "dismiss": "关闭切换菜单",
+    "create": "新建对话或标签页",
+    "branch": "新建子分支工作区",
+    "more": "更多操作",
+    "closeSession": "关闭会话",
+    "remove": "移除工作区…",
+    "rename": "重命名工作区"
+  },
   "gitPipeline": {
     "dialog": "Git 分支状态",
     "branchUnknown": "分支",
@@ -25738,11 +25761,7 @@
     "quickActions": {
       "pin": "置顶",
       "unpin": "取消置顶",
-      "addAgent": "添加协作者或开子分支",
       "joinWorkspace": "加入此工作区协作",
-      "joinWorkspaceDesc": "共用当前代码和分支",
-      "childWorktree": "新建子工作区试另一方案",
-      "childWorktreeDesc": "独立分支，完成后待审查合并",
       "chooseTool": "以指定工具新建会话",
       "newSessionHint": "新建会话（右键可选择工具或新建隔离工作树）",
       "folderSessionHint": "新建会话（右键可选择工具）",

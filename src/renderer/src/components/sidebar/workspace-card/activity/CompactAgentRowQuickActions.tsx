@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { GitBranchPlus, Pin, PinOff, Plus, Users } from 'lucide-react'
+import { Archive, Ellipsis, GitBranch, Pencil, Pin, PinOff, Users } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,7 +12,15 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { BotAvatar } from '@/components/bots/BotAvatar'
 
+export const RowActionsMenu = React.createContext<{
+  activeId?: string
+  close: () => void
+  open: (id: string, trigger: HTMLElement, items: React.ReactNode) => void
+} | null>(null)
+
 export type CompactAgentSessionMeta = {
+  onRemoveWorkspace?: () => void
+  onCloseSession?: (tabId: string, paneKey: string) => void
   /** Non-default Git branch or isolated worktree label shown as a quiet secondary line. */
   branchSubtitle?: string | null
   /** Fallback readable workspace label when raw session title is empty or filtered. */
@@ -48,12 +56,18 @@ const stopEvent = (event: React.SyntheticEvent) => {
 
 export function CompactAgentRowHoverSlot({
   meta,
+  tabId,
+  paneKey,
   restingSlot
 }: {
   meta: CompactAgentSessionMeta
+  tabId: string
+  paneKey: string
   restingSlot: React.ReactNode
 }): React.JSX.Element {
-  const [quickMenuOpen, setQuickMenuOpen] = useState(false)
+  const [localOpen, setQuickMenuOpen] = useState(false)
+  const menu = React.useContext(RowActionsMenu)
+  const quickMenuOpen = localOpen || menu?.activeId === paneKey
   return (
     <span
       data-quick-actions-open={quickMenuOpen ? 'true' : undefined}
@@ -77,7 +91,12 @@ export function CompactAgentRowHoverSlot({
             : 'hidden can-hover:group-hover/compact-agent-row:inline-flex group-focus-within/compact-agent-row:inline-flex'
         )}
       >
-        <CompactAgentRowQuickActions meta={meta} onMenuOpenChange={setQuickMenuOpen} />
+        <CompactAgentRowQuickActions
+          tabId={tabId}
+          paneKey={paneKey}
+          meta={meta}
+          onMenuOpenChange={setQuickMenuOpen}
+        />
       </span>
     </span>
   )
@@ -85,103 +104,134 @@ export function CompactAgentRowHoverSlot({
 
 export function CompactAgentRowQuickActions({
   meta,
+  tabId,
+  paneKey,
   onMenuOpenChange
 }: {
   meta: CompactAgentSessionMeta
+  tabId: string
+  paneKey: string
   onMenuOpenChange?: (open: boolean) => void
-}): React.JSX.Element | null {
+}) {
   const t = useTranslate()
-  const hasCreateMenu = Boolean(meta.onJoinCollaborator || meta.onCreateChildWorktree)
-  if (!meta.onTogglePin && !hasCreateMenu) {
-    return null
+  const menu = React.useContext(RowActionsMenu)
+  const withMenuClose = (action?: () => void) => () => {
+    if (menu?.activeId === paneKey) {
+      menu.close()
+    }
+    action?.()
   }
   const pinLabel = meta.isPinned
     ? t('sidebar.quickActions.unpin', 'Unpin')
     : t('sidebar.quickActions.pin', 'Pin')
-
+  const branch = t('workspaceBar.branch', 'Create a child branch workspace')
+  const more = t('workspaceBar.more', 'More actions')
+  const archive = meta.onCloseSession
+    ? t('workspaceBar.closeSession', 'Close session')
+    : t('workspaceBar.remove', 'Remove workspace…')
+  const buttonClass = 'size-6 [--icon-control-target:1.5rem] [--icon-control-glyph:0.875rem]'
+  const items = (
+    <>
+      {!menu && meta.onStartRename && (
+        <DropdownMenuItem onSelect={meta.onStartRename}>
+          <Pencil className="size-3.5" />
+          {t('workspaceBar.rename', 'Rename workspace')}
+        </DropdownMenuItem>
+      )}
+      {meta.onJoinCollaborator && (
+        <DropdownMenuItem onSelect={meta.onJoinCollaborator}>
+          <Users className="size-3.5" />
+          {t('sidebar.quickActions.joinWorkspace', 'Add collaborator to workspace')}
+        </DropdownMenuItem>
+      )}
+      {meta.onCreateChildWorktree && (
+        <DropdownMenuItem onSelect={meta.onCreateChildWorktree}>
+          <GitBranch className="size-3.5 text-callout-important" />
+          {branch}
+        </DropdownMenuItem>
+      )}
+    </>
+  )
+  const trigger = (
+    <Button
+      type="button"
+      variant="muted-field-icon"
+      size="icon-xs"
+      title={more}
+      aria-label={more}
+      aria-haspopup="menu"
+      aria-expanded={menu ? menu.activeId === paneKey : undefined}
+      className={buttonClass}
+      onClick={menu ? (event) => menu.open(paneKey, event.currentTarget, items) : undefined}
+    >
+      <Ellipsis className="size-3.5" />
+    </Button>
+  )
   return (
     <span
       data-compact-row-quick-actions=""
       className="inline-flex items-center gap-0.5"
       onClick={stopEvent}
+      onDoubleClick={stopEvent}
+      onKeyDown={stopEvent}
       onMouseDown={stopEvent}
       onPointerDown={stopEvent}
     >
-      {meta.onTogglePin ? (
+      {meta.onCreateChildWorktree && (
         <Button
           type="button"
-          variant="ghost"
+          variant="muted-field-icon"
+          size="icon-xs"
+          title={branch}
+          aria-label={branch}
+          className={buttonClass}
+          onClick={withMenuClose(meta.onCreateChildWorktree)}
+        >
+          <GitBranch className="size-3.5 text-callout-important" />
+        </Button>
+      )}
+      {menu ? (
+        trigger
+      ) : (
+        <DropdownMenu modal={false} onOpenChange={onMenuOpenChange}>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {items}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {meta.onTogglePin && (
+        <Button
+          type="button"
+          variant={meta.isPinned ? 'secondary' : 'muted-field-icon'}
           size="icon-xs"
           aria-label={pinLabel}
           title={pinLabel}
+          aria-pressed={Boolean(meta.isPinned)}
           data-compact-row-pin=""
-          className="size-5 [--icon-control-target:1.25rem] [--icon-control-glyph:0.75rem] rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
-          onClick={(event) => {
-            event.stopPropagation()
-            meta.onTogglePin?.()
-          }}
+          className={buttonClass}
+          onClick={withMenuClose(meta.onTogglePin)}
         >
-          {meta.isPinned ? <PinOff className="size-3" /> : <Pin className="size-3" />}
+          {meta.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
         </Button>
-      ) : null}
-      {hasCreateMenu ? (
-        <DropdownMenu modal={false} onOpenChange={onMenuOpenChange}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t('sidebar.quickActions.addAgent', 'Add collaborator or branch')}
-              title={t('sidebar.quickActions.addAgent', 'Add collaborator or branch')}
-              data-compact-row-add=""
-              className="size-5 [--icon-control-target:1.25rem] [--icon-control-glyph:0.75rem] rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
-              onClick={stopEvent}
-            >
-              <Plus className="size-3" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom" className="w-56" onClick={stopEvent}>
-            {meta.onJoinCollaborator ? (
-              <DropdownMenuItem
-                data-quick-action="join-workspace"
-                onSelect={() => meta.onJoinCollaborator?.()}
-              >
-                <Users className="size-3.5 text-muted-foreground" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-xs font-medium text-foreground">
-                    {t('sidebar.quickActions.joinWorkspace', 'Add collaborator to workspace')}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {t('sidebar.quickActions.joinWorkspaceDesc', 'Share current code and branch')}
-                  </span>
-                </span>
-              </DropdownMenuItem>
-            ) : null}
-            {meta.onCreateChildWorktree ? (
-              <DropdownMenuItem
-                data-quick-action="child-worktree"
-                onSelect={() => meta.onCreateChildWorktree?.()}
-              >
-                <GitBranchPlus className="size-3.5 text-muted-foreground" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-xs font-medium text-foreground">
-                    {t(
-                      'sidebar.quickActions.childWorktree',
-                      'Try another approach in child branch'
-                    )}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {t(
-                      'sidebar.quickActions.childWorktreeDesc',
-                      'Isolated worktree, review and merge when ready'
-                    )}
-                  </span>
-                </span>
-              </DropdownMenuItem>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
+      )}
+      {(meta.onRemoveWorkspace || meta.onCloseSession) && (
+        <Button
+          type="button"
+          variant="muted-field-icon"
+          size="icon-xs"
+          aria-label={archive}
+          title={archive}
+          className={buttonClass}
+          onClick={withMenuClose(
+            meta.onCloseSession
+              ? () => meta.onCloseSession?.(tabId, paneKey)
+              : meta.onRemoveWorkspace
+          )}
+        >
+          <Archive className="size-3.5" />
+        </Button>
+      )}
     </span>
   )
 }

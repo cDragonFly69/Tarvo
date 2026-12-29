@@ -43,6 +43,7 @@ import type { FileExplorerSettings } from './file-explorer-settings'
 import type { ClaudeGuardSettings } from '../security/claude-guard-types'
 
 type DesktopWindowSettings = {
+  topBarStyle: 'compact' | 'tabs'
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
   minimizeToTrayOnClose?: boolean
   /** macOS: toggles the additive menu-bar entry (Tavro survives last-window close); doesn't change Dock behavior. */

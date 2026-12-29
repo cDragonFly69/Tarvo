@@ -8,7 +8,6 @@ import {
 } from '@/components/agent/status/AgentStateDot'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
-import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { sanitizeSidebarSessionTitle } from '../../../../../../shared/agent-status/presentation/sanitize-sidebar-session-title'
 import {
   CompactAgentBranchSubtitle,
@@ -76,24 +75,6 @@ export function getCompactAgentStatus(
       ? { lastAssistantMessage: lastAssistantMessageOverride }
       : {})
   })
-}
-
-export function getCompactAgentSecondary(
-  agent: DashboardAgentRowData,
-  now: number,
-  lastAssistantMessageOverride?: string,
-  presentation: ProgramStatusPresentation = resolveRowProgramStatus(agent).presentation,
-  t?: Translate
-): string {
-  const status = getCompactAgentStatus(agent, now, lastAssistantMessageOverride, presentation, t)
-  if (status) {
-    return status
-  }
-  // Why: child rows without descriptions use their role as primary text; repeating its formatted label adds no information.
-  if (agent.rowSource === 'subagent' && agent.entry.prompt?.trim() === agent.agentType.trim()) {
-    return ''
-  }
-  return formatAgentTypeLabel(agent.agentType)
 }
 
 /** When the row's short age counts from: when it finished, else when it started. */
@@ -288,18 +269,28 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     </SidebarSoftFadeText>
   )
 
-  const trailingSlot = hasChildDisclosure ? (
+  const disclosure = hasChildDisclosure ? (
     <DashboardAgentChildDisclosure
       childAgentCount={childAgentCount}
       childAgentsExpanded={childAgentsExpanded}
       onToggleChildAgents={onToggleChildAgents}
-      timestamp={statusTag}
+      timestamp={hasQuickActions ? null : statusTag}
     />
-  ) : hasQuickActions && sessionMeta ? (
-    <CompactAgentRowHoverSlot meta={sessionMeta} restingSlot={statusTag} />
-  ) : (
-    statusTag
-  )
+  ) : null
+  const trailingSlot =
+    hasQuickActions && sessionMeta ? (
+      <>
+        {disclosure}
+        <CompactAgentRowHoverSlot
+          meta={sessionMeta}
+          tabId={agent.tab.id}
+          paneKey={agent.paneKey}
+          restingSlot={statusTag}
+        />
+      </>
+    ) : (
+      (disclosure ?? statusTag)
+    )
 
   const rowBody = (
     <>
@@ -379,6 +370,14 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   return (
     <div
       draggable={false}
+      tabIndex={hasQuickActions ? 0 : undefined}
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          event.stopPropagation()
+          event.currentTarget.click()
+        }
+      }}
       className={cn(
         'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-md px-2 py-1 text-[13px] leading-5',
         'text-muted-foreground worktree-agent-row-hover',

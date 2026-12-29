@@ -28,6 +28,7 @@ export function createCodexAccountSettings(
     diffWordWrap: overrides.diffWordWrap ?? false,
     diffShowWhitespace: overrides.diffShowWhitespace ?? false,
     localWindowsRuntimeDefault: overrides.localWindowsRuntimeDefault ?? { kind: 'windows-host' },
+    topBarStyle: overrides.topBarStyle ?? 'compact',
     leftSidebarAppearanceMode: overrides.leftSidebarAppearanceMode ?? 'default',
     appFontFamily: overrides.appFontFamily ?? 'Geist',
     agentStatusHooksEnabled: overrides.agentStatusHooksEnabled ?? true,

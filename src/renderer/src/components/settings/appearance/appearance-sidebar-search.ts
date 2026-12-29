@@ -3,6 +3,20 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 
+export const getTopBarStyleEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('workspaceBar.style', 'Top bar'),
+  description: translate(
+    'workspaceBar.description',
+    'Show just the current tab or keep all tabs visible.'
+  ),
+  keywords: [
+    ...translateSearchKeyword('workspaceBar.search.topBar', 'top bar'),
+    ...translateSearchKeyword('workspaceBar.search.compact', 'compact'),
+    ...translateSearchKeyword('workspaceBar.search.tabStrip', 'tab strip'),
+    ...translateSearchKeyword('workspaceBar.search.tabs', 'tabs')
+  ]
+}))
+
 export const getLeftSidebarAppearanceEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
   title: translate(
     'auto.components.settings.appearance.search.leftSidebarAppearance.0a5d3677f0',
@@ -185,4 +199,9 @@ export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[
   },
   getLeftSidebarAppearanceEntry(),
   getShowPinnedWorktreesInGroupsEntry()
+])
+
+export const getWindowSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
+  getTopBarStyleEntry(),
+  ...getSidebarEntries()
 ])

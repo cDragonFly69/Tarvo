@@ -1,3 +1,4 @@
+import { TopBarStyleSetting } from './TopBarStyleSetting'
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -92,7 +93,6 @@ export function AppearanceWindowSidebarSection({
   const statusBarUsageFormatEntry = getStatusBarUsageFormatEntry()
   const statusBarUsageFormat = useAppStore((state) => state.statusBarUsageFormat)
   const setStatusBarUsageFormat = useAppStore((state) => state.setStatusBarUsageFormat)
-  const leftSidebarAppearanceEntry = getLeftSidebarAppearanceEntry()
   const sidebarEntries = getSidebarEntries()
   const layoutEntries = getLayoutEntries()
   const followSymlinkEntry = getFollowSymlinkedDirectoriesEntry(t)
@@ -141,10 +141,13 @@ export function AppearanceWindowSidebarSection({
           />
         </SearchableSetting>
       )}
+      <TopBarStyleSetting
+        settings={settings}
+        updateSettings={updateSettings}
+        forceVisible={forceVisiblePrimary}
+      />
       <SearchableSetting
-        title={leftSidebarAppearanceEntry.title}
-        description={leftSidebarAppearanceEntry.description}
-        keywords={leftSidebarAppearanceEntry.keywords}
+        {...getLeftSidebarAppearanceEntry()}
         className="space-y-2"
         forceVisible={forceVisiblePrimary}
       >

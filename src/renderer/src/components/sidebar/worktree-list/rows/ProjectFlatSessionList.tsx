@@ -1,3 +1,4 @@
+import { compactSessionActions } from '../../workspace-card/activity/compact-session-actions'
 import { useProjectSessionOwner } from './ProjectSessionOwner'
 import type { RenderRow } from '../listing/render-row'
 import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -110,8 +111,12 @@ function useProjectWorktreeRootSessions(
 const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
   item,
   now,
-  groupedOwner
+  groupedOwner,
+  repo,
+  workspaceRow
 }: {
+  repo: Repo
+  workspaceRow: boolean
   groupedOwner: boolean
   item: ProjectFlatSessionInput<DashboardAgentRow>
   now: number
@@ -133,16 +138,9 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
       // Flat project sessions are per-tab/pane rows, never highlight every sibling via worktree selection.
       isActiveWorktree: false,
       isChildWorktree: false,
-      isPinned: Boolean(worktree.isPinned),
-      onTogglePin: () =>
-        useAppStore
-          .getState()
-          .setWorktreesPinnedAndReveal(
-            [{ id: worktree.id, hostId: worktree.hostId }],
-            !worktree.isPinned
-          )
+      ...compactSessionActions(worktree, repo, workspaceRow)
     }),
-    [worktree, bot]
+    [worktree, bot, repo, workspaceRow]
   )
 
   return (
@@ -152,7 +150,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
         data-worktree-id={worktree.id}
         data-bot-owned={isBotOwned ? 'true' : undefined}
         data-bot-history={isBotHistory ? 'true' : undefined}
-        className="relative min-w-0"
+        className="group/flat-session relative min-w-0"
       >
         <CompactAgentRow
           agent={session}
@@ -174,7 +172,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
         {isBotHistory ? (
           <span
             data-bot-history-badge=""
-            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+            className="pointer-events-none group-hover/flat-session:hidden group-focus-within/flat-session:hidden group-has-[[data-quick-actions-open]]/flat-session:hidden absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
           >
             {t('sidebar.sessions.botHistoryBadge', 'Bot history')}
           </span>
@@ -239,7 +237,16 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
       className="flex min-w-0 flex-col gap-0.5 pl-2 pr-1.5 pb-1"
     >
       {projection.visibleSessions.map((item) => (
-        <ProjectFlatSessionItem groupedOwner={!!owner} key={item.paneKey} item={item} now={now} />
+        <ProjectFlatSessionItem
+          repo={row.repo}
+          workspaceRow={
+            !item.isBotHistory && sessionsByWorktreeId.get(item.worktree.id)?.length === 1
+          }
+          groupedOwner={!!owner}
+          key={item.paneKey}
+          item={item}
+          now={now}
+        />
       ))}
       {projection.hasMore ? (
         <button
