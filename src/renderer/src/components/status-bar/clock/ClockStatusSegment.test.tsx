@@ -8,6 +8,7 @@ import {
   DEFAULT_STATUS_BAR_TIME_ZONE,
   formatStatusBarClockDate,
   formatStatusBarClockTime,
+  formatStatusBarNumericDate,
   formatTimeZoneDifference,
   formatTimeZoneOffsetLabel,
   resolveEffectiveTimeZone,
@@ -57,6 +58,13 @@ afterEach(() => {
 })
 
 describe('status-bar-clock-format', () => {
+  it('keeps the calendar date in the selected zone across New Year', () => {
+    const instant = new Date('2026-12-31T15:00:00Z')
+    expect(formatStatusBarNumericDate(instant, 'Asia/Shanghai')).toBe('2026-12-31')
+    expect(formatStatusBarNumericDate(instant, 'Asia/Tokyo')).toBe('2027-01-01')
+    expect(formatStatusBarNumericDate(instant, 'America/Los_Angeles')).toBe('2026-12-31')
+  })
+
   it('formats 24-hour time, date, and UTC offsets across time zones', () => {
     const fixedDate = new Date(FIXED_UTC_MS)
 
@@ -111,17 +119,16 @@ describe('ClockStatusSegment', () => {
   })
 
   it('opens popover on click, switches and persists time zone, and closes via button/Esc/outside', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(FIXED_UTC_MS)
+    vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 31, 15, 15, 30))
 
     renderClock()
 
-    const trigger = screen.getByRole('button', { name: /17:15:30/ })
+    const trigger = screen.getByRole('button', { name: /2026-12-31 23:15:30/ })
     fireEvent.click(trigger)
 
     expect(document.querySelector('[data-status-bar-clock-popover]')).not.toBeNull()
     expect(screen.getByText('Time & Time Zone')).toBeTruthy()
 
-    // Switch to Tokyo (UTC+9 -> 18:15:30)
     const tokyoOption = document.querySelector<HTMLButtonElement>(
       '[data-status-bar-clock-option="Asia/Tokyo"]'
     )
@@ -129,7 +136,11 @@ describe('ClockStatusSegment', () => {
     fireEvent.click(tokyoOption!)
 
     expect(window.localStorage.getItem(STATUS_BAR_CLOCK_STORAGE_KEY)).toBe('Asia/Tokyo')
-    expect(trigger.querySelector('[data-status-bar-clock-time]')?.textContent).toBe('18:15:30')
+    expect(trigger.querySelector('[data-status-bar-clock-date]')?.textContent).toBe('2027-01-01')
+    expect(trigger.querySelector('[data-status-bar-clock-time]')?.textContent).toBe('00:15:30')
+    expect(document.querySelector('[data-status-bar-clock-popover]')?.textContent).toContain(
+      'Fri, Jan 1, 2027'
+    )
     expect(trigger.querySelector('[data-status-bar-clock-tz]')?.textContent).toBe('UTC+9')
 
     // 1) Close via top-right close (×) button
