@@ -10,4 +10,7 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+tavro-desktop = { path = "../tavro-desktop" }
 tavro-remote = { path = "../tavro-remote" }
+# The CLI build unifies this feature on; without it JSON key order would differ.
+serde_json = { workspace = true, features = ["preserve_order"] }

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { runProcessSync } from '@tavro/process-host'
 import {
   encodeMobileE2EEV2Transcript,
@@ -32,9 +32,6 @@ import {
   RustMobileRemoteBridgeError
 } from './rust-mobile-remote-bridge'
 import { UnpairedDeviceAuthThrottle } from './unpaired-device-auth-throttle'
-import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
-
-beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 const REAL_BIN = resolveMobileRemoteRustExecutable()
 

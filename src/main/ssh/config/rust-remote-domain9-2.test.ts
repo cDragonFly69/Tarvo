@@ -6,14 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { RustRemoteBridgeError } from './rust-remote-ssh-bridge'
 import {
-  decideHostKeyViaRust,
-  encodePosixPrintfRecordsViaRust,
-  expandIdentityFileTokensViaRust,
   expandSshConfigIncludesViaRust,
-  hostKeyFingerprintOfViaRust,
-  matchKnownHostsViaRust,
-  orderServerHostKeyAlgorithmsViaRust,
-  parseKnownHostsViaRust,
   wrapRemoteCommandForPosixShellViaRust
 } from './rust-remote-ssh-protocol-bridge'
 import { expandIdentityFileTokens } from './ssh-identity-file-tokens'
@@ -184,53 +177,5 @@ describe('9.2 tavro-remote SSH protocol real-binary E2E', () => {
         missing
       )
     ).toThrow(RustRemoteBridgeError)
-
-    expect(() =>
-      expandIdentityFileTokensViaRust('%d/id_ed25519', { home: '/tmp', env: {} }, missing)
-    ).toThrow(RustRemoteBridgeError)
-
-    expect(() => parseKnownHostsViaRust(`example.com ssh-ed25519 ${ED_A}`, missing)).toThrow(
-      RustRemoteBridgeError
-    )
-    expect(() => hostKeyFingerprintOfViaRust(Buffer.from(ED_A, 'base64'), missing)).toThrow(
-      RustRemoteBridgeError
-    )
-    expect(() =>
-      matchKnownHostsViaRust(
-        [],
-        { host: 'example.com', port: 22, keyType: 'ssh-ed25519', keyBase64: ED_A },
-        missing
-      )
-    ).toThrow(RustRemoteBridgeError)
-    expect(() =>
-      orderServerHostKeyAlgorithmsViaRust(
-        [],
-        'example.com',
-        22,
-        ['ssh-ed25519'],
-        [],
-        false,
-        missing
-      )
-    ).toThrow(RustRemoteBridgeError)
-    expect(() =>
-      decideHostKeyViaRust(
-        {
-          knownHostsOutcome: 'unknown',
-          storeOutcome: 'unknown',
-          strictHostKeyChecking: 'ask',
-          policy: { kind: 'standard' },
-          siteConfigSuppressed: false,
-          knownHostsUnreadable: false,
-          displayHost: 'example.com',
-          port: 22
-        },
-        missing
-      )
-    ).toThrow(RustRemoteBridgeError)
-    expect(() => encodePosixPrintfRecordsViaRust('echo hi', missing)).toThrow(RustRemoteBridgeError)
-    expect(() => wrapRemoteCommandForPosixShellViaRust('echo hi', true, missing)).toThrow(
-      RustRemoteBridgeError
-    )
   })
 })

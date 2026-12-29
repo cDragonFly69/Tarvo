@@ -1,29 +1,23 @@
 import { createHash } from 'node:crypto'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   rustClampWindowRectToDisplay,
   rustRectHasVisibleAreaOnAnyDisplay,
   rustResolveWindowBounds,
-  rustValidatePersistedWindowBounds,
-  WindowBoundsRustUnavailableError
+  rustValidatePersistedWindowBounds
 } from './rust-window-bounds-client'
 import {
   rustApplyEmergencyUpdateFloor,
   rustApplyReleaseDelay,
   rustCompareVersions,
-  rustReleaseSelectionPolicy,
-  UpdaterPolicyRustUnavailableError
+  rustReleaseSelectionPolicy
 } from '../../updater/rust-updater-policy-client'
 import {
   rustClassifyUpdateFailure,
   rustDecideUpdateCheckAction,
   rustGetPlatformManifestName,
   rustParseUpdateManifest,
-  rustResolveExpectedSha512,
-  rustVerifyFileSha512
+  rustResolveExpectedSha512
 } from '../../updater/rust-updater-manifest-client'
 
 describe('Domain 10.1 Rust real-binary regression', () => {
@@ -167,35 +161,6 @@ describe('Domain 10.1 Rust real-binary regression', () => {
     expect(manifest.assetNames).toEqual(['Tavro%20Setup%201.4.273.deb'])
     expect(rustResolveExpectedSha512(manifest.files, '/tmp/Tavro Setup 1.4.273.deb', 'deb')).toBe(
       digest
-    )
-
-    const dir = mkdtempSync(join(tmpdir(), 'tavro-desktop-sha512-'))
-    try {
-      const filePath = join(dir, 'Tavro Setup 1.4.273.deb')
-      writeFileSync(filePath, payload)
-      expect(rustVerifyFileSha512(filePath, digest)).toBe(true)
-      expect(
-        rustVerifyFileSha512(filePath, createHash('sha512').update('tampered').digest('base64'))
-      ).toBe(false)
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  })
-
-  it('throws explicit errors when tavro-rust binary is missing (no silent TS fallback)', () => {
-    const missingBinary = '/tmp/nonexistent-tavro-rust-binary-10-1'
-    expect(() =>
-      rustRectHasVisibleAreaOnAnyDisplay(
-        { x: 0, y: 0, width: 800, height: 600 },
-        100,
-        100,
-        [{ x: 0, y: 0, width: 1920, height: 1080 }],
-        missingBinary
-      )
-    ).toThrow(WindowBoundsRustUnavailableError)
-
-    expect(() => rustCompareVersions('1.0.0', '2.0.0', missingBinary)).toThrow(
-      UpdaterPolicyRustUnavailableError
     )
   })
 })

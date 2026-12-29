@@ -49,105 +49,72 @@ function serializeBuildArgsOptions(
 export function buildSystemSshArgsViaRust(
   target: SshTarget,
   options?: SystemSshBuildArgsOptions,
-  controlPath?: string | null,
-  executable?: string
+  controlPath?: string | null
 ): string[] {
-  const res = invokeRemoteSubcommandSync<{ args: string[] }>(
-    'remote-ssh-bridge',
-    {
-      op: 'build_system_ssh_args',
-      target: serializeTargetArgsInput(target),
-      options: serializeBuildArgsOptions(options),
-      controlPath: controlPath ?? null
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ args: string[] }>('remote-ssh-bridge', {
+    op: 'build_system_ssh_args',
+    target: serializeTargetArgsInput(target),
+    options: serializeBuildArgsOptions(options),
+    controlPath: controlPath ?? null
+  })
   return res.args
 }
 
 export function buildSshTargetDestinationArgsViaRust(
   target: SshTarget,
-  options?: Pick<
-    SystemSshBuildArgsOptions,
-    'aliasClaimedByConfig' | 'gssapiOnly' | 'loopbackRoute'
-  >,
-  executable?: string
+  options?: Pick<SystemSshBuildArgsOptions, 'aliasClaimedByConfig' | 'gssapiOnly' | 'loopbackRoute'>
 ): string[] {
-  const res = invokeRemoteSubcommandSync<{ args: string[] }>(
-    'remote-ssh-bridge',
-    {
-      op: 'build_ssh_destination_args',
-      target: serializeTargetArgsInput(target),
-      options: serializeBuildArgsOptions(options)
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ args: string[] }>('remote-ssh-bridge', {
+    op: 'build_ssh_destination_args',
+    target: serializeTargetArgsInput(target),
+    options: serializeBuildArgsOptions(options)
+  })
   return res.args
 }
 
 export function buildPlainSshTerminalArgsViaRust(
   target: SshTarget,
-  aliasClaimedByConfig?: boolean,
-  executable?: string
+  aliasClaimedByConfig?: boolean
 ): string[] {
-  const res = invokeRemoteSubcommandSync<{ args: string[] }>(
-    'remote-ssh-bridge',
-    {
-      op: 'build_plain_ssh_terminal_args',
-      target: serializeTargetArgsInput(target),
-      aliasClaimedByConfig
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ args: string[] }>('remote-ssh-bridge', {
+    op: 'build_plain_ssh_terminal_args',
+    target: serializeTargetArgsInput(target),
+    aliasClaimedByConfig
+  })
   return res.args
 }
 
 export function buildForwardProcessSshArgsViaRust(
   target: SshTarget,
-  options?: SystemSshBuildArgsOptions,
-  executable?: string
+  options?: SystemSshBuildArgsOptions
 ): string[] {
-  const res = invokeRemoteSubcommandSync<{ args: string[] }>(
-    'remote-ssh-bridge',
-    {
-      op: 'build_forward_process_ssh_args',
-      target: serializeTargetArgsInput(target),
-      options: serializeBuildArgsOptions(options)
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ args: string[] }>('remote-ssh-bridge', {
+    op: 'build_forward_process_ssh_args',
+    target: serializeTargetArgsInput(target),
+    options: serializeBuildArgsOptions(options)
+  })
   return res.args
 }
 
 export function shouldDisableControlMasterViaRust(
   target: SshTarget,
-  options?: SystemSshBuildArgsOptions,
-  executable?: string
+  options?: SystemSshBuildArgsOptions
 ): boolean {
-  const res = invokeRemoteSubcommandSync<{ disabled: boolean }>(
-    'remote-ssh-bridge',
-    {
-      op: 'should_disable_control_master',
-      target: serializeTargetArgsInput(target),
-      options: serializeBuildArgsOptions(options)
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ disabled: boolean }>('remote-ssh-bridge', {
+    op: 'should_disable_control_master',
+    target: serializeTargetArgsInput(target),
+    options: serializeBuildArgsOptions(options)
+  })
   return res.disabled
 }
 
 export function isOpenSshConfigBackedTargetViaRust(
-  target: Pick<SshTarget, 'source' | 'configHost' | 'host'>,
-  executable?: string
+  target: Pick<SshTarget, 'source' | 'configHost' | 'host'>
 ): boolean {
-  const res = invokeRemoteSubcommandSync<{ configBacked: boolean }>(
-    'remote-ssh-bridge',
-    {
-      op: 'is_open_ssh_config_backed_target',
-      target: serializeTargetArgsInput(target)
-    },
-    executable
-  )
+  const res = invokeRemoteSubcommandSync<{ configBacked: boolean }>('remote-ssh-bridge', {
+    op: 'is_open_ssh_config_backed_target',
+    target: serializeTargetArgsInput(target)
+  })
   return res.configBacked
 }
 
@@ -155,8 +122,7 @@ export function encodeBinaryFrameViaRust(
   frameType: number,
   id: number,
   ack: number,
-  payload: Buffer | Uint8Array,
-  executable?: string
+  payload: Buffer | Uint8Array
 ): Buffer {
   const payloadBase64 = Buffer.from(
     payload.buffer,
@@ -167,17 +133,13 @@ export function encodeBinaryFrameViaRust(
     encoded: boolean
     frameBase64?: string
     error?: string
-  }>(
-    'remote-ssh-bridge',
-    {
-      op: 'encode_frame',
-      frameType,
-      id,
-      ack,
-      payloadBase64
-    },
-    executable
-  )
+  }>('remote-ssh-bridge', {
+    op: 'encode_frame',
+    frameType,
+    id,
+    ack,
+    payloadBase64
+  })
   if (!res.encoded || typeof res.frameBase64 !== 'string') {
     throw new Error(res.error || 'Failed to encode binary frame')
   }
@@ -191,10 +153,7 @@ export type RustDecodedBinaryFrame = {
   payload: Buffer
 }
 
-export function decodeBinaryFramesViaRust(
-  buffer: Buffer | Uint8Array,
-  executable?: string
-): {
+export function decodeBinaryFramesViaRust(buffer: Buffer | Uint8Array): {
   frames: RustDecodedBinaryFrame[]
   errors: string[]
   remaining: Buffer
@@ -206,7 +165,7 @@ export function decodeBinaryFramesViaRust(
     frames: { type: number; id: number; ack: number; payloadBase64: string }[]
     errors: string[]
     remainingBase64: string
-  }>('remote-ssh-bridge', { op: 'decode_frames', bufferBase64 }, executable)
+  }>('remote-ssh-bridge', { op: 'decode_frames', bufferBase64 })
   return {
     frames: res.frames.map((frame) => ({
       type: frame.type,
@@ -219,7 +178,7 @@ export function decodeBinaryFramesViaRust(
   }
 }
 
-export function validateJsonRpcViaRust<T>(payload: Buffer | Uint8Array, executable?: string): T {
+export function validateJsonRpcViaRust<T>(payload: Buffer | Uint8Array): T {
   const payloadBase64 = Buffer.from(
     payload.buffer,
     payload.byteOffset,
@@ -229,7 +188,7 @@ export function validateJsonRpcViaRust<T>(payload: Buffer | Uint8Array, executab
     valid: boolean
     message?: T
     error?: string
-  }>('remote-ssh-bridge', { op: 'validate_json_rpc', payloadBase64 }, executable)
+  }>('remote-ssh-bridge', { op: 'validate_json_rpc', payloadBase64 })
   if (!res.valid || res.message === undefined) {
     throw new Error(res.error || 'Invalid JSON-RPC payload')
   }

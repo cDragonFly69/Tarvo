@@ -1,10 +1,5 @@
-import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
-import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
-import { readPrimedDesktopStartupHandshake } from '../rust-runtime/rust-desktop-startup-handshake-client'
-
-const MENU_TRAY_BRIDGE_TIMEOUT_MS = 5_000
-const MENU_TRAY_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
+import { callRustInprocess } from '../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type CheckForUpdatesModifiers = {
   triggeredByAccelerator?: boolean
@@ -96,24 +91,8 @@ export class MenuTrayRustUnavailableError extends Error {
   readonly code = 'MENU_TRAY_RUST_UNAVAILABLE'
 
   constructor(detail: string) {
-    super(`tavro-rust desktop-menu-tray is unavailable: ${detail}`)
+    super(`tavro-rust desktop-menu-tray failed: ${detail}`)
     this.name = 'MenuTrayRustUnavailableError'
-  }
-}
-
-export function resolveMenuTrayRustExecutable(executable?: string): string {
-  if (executable) {
-    return executable
-  }
-  try {
-    return resolveRustRuntimePath()
-  } catch {
-    return join(
-      process.cwd(),
-      'native/tavro-rust/.build',
-      `${process.platform}-${process.arch}`,
-      rustRuntimeBinaryName()
-    )
   }
 }
 
@@ -125,53 +104,15 @@ type MenuTrayResponse = {
   trayState?: TrayStateReduction
 }
 
-function invokeMenuTraySync(
-  payload: Record<string, unknown>,
-  executable?: string
-): MenuTrayResponse {
-  const primed = readPrimedDesktopStartupHandshake('menu-tray', payload)
-  if (primed) {
-    if (primed.ok === false) {
-      throw new MenuTrayRustUnavailableError(
-        typeof primed.error === 'string' ? primed.error : 'primed response failed'
-      )
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: primed response came from the same Rust desktop-menu-tray handler.
-    return primed as unknown as MenuTrayResponse
-  }
-  const binaryPath = resolveMenuTrayRustExecutable(executable)
-
-  let result
-  try {
-    result = runProcessSync({
-      program: binaryPath,
-      args: ['desktop-menu-tray'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: MENU_TRAY_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: MENU_TRAY_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new MenuTrayRustUnavailableError(`failed to launch (${binaryPath}): ${detail}`)
-  }
-
-  if (result.timedOut) {
-    throw new MenuTrayRustUnavailableError('process timed out')
-  }
-
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new MenuTrayRustUnavailableError(stderr || `exited with status ${String(result.code)}`)
-  }
-
+function invokeMenuTraySync(payload: Record<string, unknown>): MenuTrayResponse {
   let parsed: MenuTrayResponse
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust desktop-menu-tray emits MenuTrayResponse JSON.
-    parsed = JSON.parse(stdout) as MenuTrayResponse
+    parsed = JSON.parse(
+      callRustInprocess('desktop-menu-tray', `${JSON.stringify(payload)}\n`)
+    ) as MenuTrayResponse
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new MenuTrayRustUnavailableError(`invalid JSON response: ${detail}`)
+    throw new MenuTrayRustUnavailableError(errorMessage(error))
   }
 
   if (!parsed.ok) {
@@ -180,8 +121,8 @@ function invokeMenuTraySync(
   return parsed
 }
 
-export function rustEvaluateMenuState(input: MenuRuleInput, executable?: string): MenuRuleResult {
-  const res = invokeMenuTraySync({ op: 'evaluate_menu_state', input }, executable)
+export function rustEvaluateMenuState(input: MenuRuleInput): MenuRuleResult {
+  const res = invokeMenuTraySync({ op: 'evaluate_menu_state', input })
   if (!res.menuState) {
     throw new MenuTrayRustUnavailableError('missing menuState field in response')
   }
@@ -190,13 +131,9 @@ export function rustEvaluateMenuState(input: MenuRuleInput, executable?: string)
 
 export function rustDetectAcceleratorConflicts(
   platform: string,
-  entries: readonly MenuAcceleratorEntry[],
-  executable?: string
+  entries: readonly MenuAcceleratorEntry[]
 ): AcceleratorConflictResult {
-  const res = invokeMenuTraySync(
-    { op: 'detect_accelerator_conflicts', platform, entries },
-    executable
-  )
+  const res = invokeMenuTraySync({ op: 'detect_accelerator_conflicts', platform, entries })
   if (!res.acceleratorConflicts) {
     throw new MenuTrayRustUnavailableError('missing acceleratorConflicts field in response')
   }
@@ -211,26 +148,22 @@ export function rustEvaluateCheckForUpdatesClick(
     metaKey?: boolean
     ctrlKey?: boolean
     shiftKey?: boolean
-  },
-  executable?: string
+  }
 ): CheckForUpdatesAction {
-  const result = rustEvaluateMenuState(
-    {
-      platform,
-      appUpdatesEnabled: true,
-      publisherServicesEnabled: true,
-      hasQuitHandler: false,
-      hasQuitAndStopAllSessions: false,
-      checkForUpdatesModifiers: {
-        triggeredByAccelerator: Boolean(event.triggeredByAccelerator),
-        altKey: event.altKey === true,
-        metaKey: event.metaKey === true,
-        ctrlKey: event.ctrlKey === true,
-        shiftKey: event.shiftKey === true
-      }
-    },
-    executable
-  )
+  const result = rustEvaluateMenuState({
+    platform,
+    appUpdatesEnabled: true,
+    publisherServicesEnabled: true,
+    hasQuitHandler: false,
+    hasQuitAndStopAllSessions: false,
+    checkForUpdatesModifiers: {
+      triggeredByAccelerator: Boolean(event.triggeredByAccelerator),
+      altKey: event.altKey === true,
+      metaKey: event.metaKey === true,
+      ctrlKey: event.ctrlKey === true,
+      shiftKey: event.shiftKey === true
+    }
+  })
   return (
     result.checkForUpdatesAction ?? {
       includePrerelease: false,
@@ -240,28 +173,19 @@ export function rustEvaluateCheckForUpdatesClick(
   )
 }
 
-export function rustNextDefaultOnAppearanceValue(
-  current: boolean | undefined,
-  executable?: string
-): boolean {
-  return rustEvaluateMenuState(
-    {
-      platform: process.platform,
-      appUpdatesEnabled: false,
-      publisherServicesEnabled: false,
-      hasQuitHandler: false,
-      hasQuitAndStopAllSessions: false,
-      ...(current !== undefined ? { currentAppearanceDefaultOn: current } : {})
-    },
-    executable
-  ).nextDefaultOnAppearanceValue
+export function rustNextDefaultOnAppearanceValue(current: boolean | undefined): boolean {
+  return rustEvaluateMenuState({
+    platform: process.platform,
+    appUpdatesEnabled: false,
+    publisherServicesEnabled: false,
+    hasQuitHandler: false,
+    hasQuitAndStopAllSessions: false,
+    ...(current !== undefined ? { currentAppearanceDefaultOn: current } : {})
+  }).nextDefaultOnAppearanceValue
 }
 
-export function rustReduceTrayState(
-  input: TrayStateInput,
-  executable?: string
-): TrayStateReduction {
-  const res = invokeMenuTraySync({ op: 'reduce_tray_state', input }, executable)
+export function rustReduceTrayState(input: TrayStateInput): TrayStateReduction {
+  const res = invokeMenuTraySync({ op: 'reduce_tray_state', input })
   if (!res.trayState) {
     throw new MenuTrayRustUnavailableError('missing trayState field in response')
   }

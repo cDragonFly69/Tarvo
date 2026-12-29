@@ -243,9 +243,10 @@ pub fn resolve_expected_sha512(
     downloaded_file: &str,
     package_extension: &str,
 ) -> Option<String> {
-    let target_name = std::path::Path::new(downloaded_file)
-        .file_name()
-        .and_then(|n| n.to_str())?;
+    // Runs as WebAssembly on Windows too, where `Path` would not split on a backslash.
+    let target_name = downloaded_file
+        .rsplit(['/', '\\'])
+        .find(|part| !part.is_empty())?;
     let ext = if package_extension.starts_with('.') {
         package_extension.to_lowercase()
     } else {
@@ -713,6 +714,19 @@ pub fn serve_updater_policy<R: BufRead, W: Write>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolves_the_digest_for_a_windows_download_path() {
+        let digest = format!("{}==", "A".repeat(86));
+        let files: Vec<ManifestFileEntry> = serde_json::from_value(serde_json::json!([
+            { "url": "Tavro-windows-setup.exe", "sha512": digest }
+        ]))
+        .expect("manifest entry");
+        for path in [r"C:\Users\me\pending\Tavro-windows-setup.exe", "/tmp/Tavro-windows-setup.exe"] {
+            assert_eq!(resolve_expected_sha512(&files, path, "exe"), Some(digest.clone()), "{path}");
+        }
+        assert_eq!(resolve_expected_sha512(&files, r"C:\Users\me\other.exe", "exe"), None);
+    }
 
     #[test]
     fn parses_manifest_and_verifies_sha512() {

@@ -29,10 +29,8 @@ export type SshReconnectDecision = RustSshReconnectDecision
 export class SshReconnectLadder {
   private state: RustSshReconnectLadderState = createInitialLadderState()
 
-  constructor(private readonly executable?: string) {}
-
   next(nowMs: number): SshReconnectDecision {
-    const result = ladderNextViaRust(this.state, nowMs, this.executable)
+    const result = ladderNextViaRust(this.state, nowMs)
     this.state = result.state
     return result.decision
   }
@@ -42,14 +40,14 @@ export class SshReconnectLadder {
   }
 
   markConnected(nowMs: number): void {
-    this.state = ladderMarkConnectedViaRust(this.state, nowMs, this.executable)
+    this.state = ladderMarkConnectedViaRust(this.state, nowMs)
   }
 
   markAttemptFailed(): void {
-    this.state = ladderMarkAttemptFailedViaRust(this.state, this.executable)
+    this.state = ladderMarkAttemptFailedViaRust(this.state)
   }
 
   reset(): void {
-    this.state = ladderResetViaRust(this.executable)
+    this.state = ladderResetViaRust()
   }
 }

@@ -4,10 +4,15 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { loadavg, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { createBenchmarkDatabase } from './main-cold-start-fixture.ts'
-import { releaseBinaryPath as binary } from './main-cold-start-verify.ts'
 import { verifySpawnCounts } from './perf2-p1-async-session-recovery-benchmark-verify.ts'
 
 const root = resolve(import.meta.dirname, '../../../..')
+const binary = join(
+  root,
+  'native/tavro-rust/.build',
+  `${process.platform}-${process.arch}`,
+  process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+)
 const childPath = join(import.meta.dirname, 'perf2-p1-async-session-recovery-child.ts')
 const tsx = join(root, 'node_modules/.bin/tsx')
 const outIndex = process.argv.indexOf('--out')

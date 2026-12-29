@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { runProcessSync } from '@tavro/process-host'
+import { resolveRemoteRustExecutable } from '../ssh/config/rust-remote-ssh-bridge'
 import {
-  BrowserPolicyRustUnavailableError,
-  resolveBrowserPolicyRustExecutable,
   rustBuildSnapshotArgs,
   rustCheckTextArgumentBudget,
   rustCookieDomainInImportedScope,
@@ -15,7 +14,6 @@ import {
   rustToExternalAppUrl
 } from './rust-browser-policy-client'
 import {
-  PasswordVaultRustUnavailableError,
   rustDecideBrowserPasswordSave,
   rustMatchBrowserPasswordEntries,
   rustParseBrowserPasswordCsv,
@@ -24,13 +22,11 @@ import {
   rustValidateVaultIndex
 } from '../browser-passwords/rust-password-vault-client'
 import {
-  CodeWorkbenchRustUnavailableError,
   rustAcceptsCodeBridgeUpgrade,
   rustIsCodeWorkspaceNavigation,
   rustParseCodeAuthCookie,
   rustParseCodeServerCommand,
   rustParseCodeServerOpenRequest,
-  rustPathInsideCodeWorkspace,
   rustValidateCodeExtensionManifest,
   rustValidateCodeExtensionState,
   rustValidateCodeServerOrigin,
@@ -39,7 +35,7 @@ import {
 
 describe('Domain 10.3 Rust desktop browser, password vault, and code workbench boundaries', () => {
   it('registers all 10.1, 10.2, and 10.3 desktop capabilities in release binary', () => {
-    const bin = resolveBrowserPolicyRustExecutable()
+    const bin = resolveRemoteRustExecutable()
     const res = runProcessSync({
       program: bin,
       args: ['capabilities'],
@@ -232,8 +228,7 @@ describe('Domain 10.3 Rust desktop browser, password vault, and code workbench b
       })
     ).toMatchObject({ sessionId: 'sess-1', executionHostId: 'local' })
     expect(() => rustParseCodeServerCommand({ kind: 'openFile', path: '../etc/passwd' })).toThrow()
-    expect(rustPathInsideCodeWorkspace('/tmp/proj', '/tmp/proj/src/index.ts')).toBe(true)
-    expect(rustPathInsideCodeWorkspace('/tmp/proj', '/tmp/other')).toBe(false)
+    expect(() => rustParseCodeServerCommand({ kind: 'openFile', path: 'a\\..\\..\\x' })).toThrow()
     expect(
       rustIsCodeWorkspaceNavigation(
         'http://127.0.0.1:32100/?folder=/tmp/proj',
@@ -266,18 +261,5 @@ describe('Domain 10.3 Rust desktop browser, password vault, and code workbench b
       )
     ).toEqual({ valid: true, id: 'tavro.tavro-bridge', version: '1.0.0' })
     expect(rustValidateCodeExtensionManifest('{"name":"broken"}').valid).toBe(false)
-  })
-
-  it('throws explicit unavailable errors when tavro-rust binary is missing (zero silent fallback)', () => {
-    const missing = '/nonexistent/path/to/tavro-rust'
-    expect(() => rustEvaluateGuestNavigation('https://example.com', null, missing)).toThrow(
-      BrowserPolicyRustUnavailableError
-    )
-    expect(() => rustParseBrowserPasswordCsv('url,username,password', missing)).toThrow(
-      PasswordVaultRustUnavailableError
-    )
-    expect(() => rustValidateCodeServerOrigin('http://127.0.0.1:32100', missing)).toThrow(
-      CodeWorkbenchRustUnavailableError
-    )
   })
 })

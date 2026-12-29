@@ -16,13 +16,11 @@ export type RustManagedRouteDecision = {
 
 export function evaluateUnservedManagedResultViaRust(
   environmentId: string,
-  serving: TavrodManagedServing,
-  executable?: string
+  serving: TavrodManagedServing
 ): RustManagedRouteDecision | null {
   const res = invokeRemoteSubcommandSync<{ result: RustManagedRouteDecision | null }>(
     'remote-ssh-bridge',
-    { op: 'managed_unserved_result', environmentId, serving },
-    executable
+    { op: 'managed_unserved_result', environmentId, serving }
   )
   return res.result
 }
@@ -30,13 +28,11 @@ export function evaluateUnservedManagedResultViaRust(
 export function evaluateManagedResultAfterUpdateViaRust(
   environmentId: string,
   serving: TavrodManagedServing,
-  update: { note?: SshManagedServerUpdateNote; reason?: string; fenceBusy?: boolean },
-  executable?: string
+  update: { note?: SshManagedServerUpdateNote; reason?: string; fenceBusy?: boolean }
 ): RustManagedRouteDecision {
   const res = invokeRemoteSubcommandSync<{ result: RustManagedRouteDecision }>(
     'remote-ssh-bridge',
-    { op: 'managed_result_after_update', environmentId, serving, update },
-    executable
+    { op: 'managed_result_after_update', environmentId, serving, update }
   )
   return res.result
 }
@@ -56,23 +52,20 @@ export type RustSetupFailureClassification = {
 
 export function classifySetupFailureViaRust(
   chain: readonly RustSetupFailureCauseNode[],
-  fallbackDetail: string,
-  executable?: string
+  fallbackDetail: string
 ): RustSetupFailureClassification {
   const res = invokeRemoteSubcommandSync<{ failure: RustSetupFailureClassification }>(
     'remote-ssh-bridge',
-    { op: 'classify_setup_failure', chain: [...chain], fallbackDetail },
-    executable
+    { op: 'classify_setup_failure', chain: [...chain], fallbackDetail }
   )
   return res.failure
 }
 
-export function boundSetupFailureDetailViaRust(text: string, executable?: string): string {
-  const res = invokeRemoteSubcommandSync<{ detail: string }>(
-    'remote-ssh-bridge',
-    { op: 'bound_setup_failure_detail', text },
-    executable
-  )
+export function boundSetupFailureDetailViaRust(text: string): string {
+  const res = invokeRemoteSubcommandSync<{ detail: string }>('remote-ssh-bridge', {
+    op: 'bound_setup_failure_detail',
+    text
+  })
   return res.detail
 }
 
@@ -82,8 +75,7 @@ export type RustHostServerStatusEvaluation = {
 }
 
 export function evaluateHostServerStatusViaRust(
-  status: SshManagedServerStatus | undefined,
-  executable?: string
+  status: SshManagedServerStatus | undefined
 ): RustHostServerStatusEvaluation {
   const payloadStatus = status
     ? {
@@ -93,8 +85,7 @@ export function evaluateHostServerStatusViaRust(
     : null
   const res = invokeRemoteSubcommandSync<{ evaluation: RustHostServerStatusEvaluation }>(
     'remote-ssh-bridge',
-    { op: 'evaluate_host_server_status', status: payloadStatus },
-    executable
+    { op: 'evaluate_host_server_status', status: payloadStatus }
   )
   return res.evaluation
 }
@@ -107,13 +98,11 @@ export type RustRemoteRuntimeErrorClassification = {
 
 export function classifyRemoteRuntimeErrorViaRust(
   code: string | undefined,
-  message: string,
-  executable?: string
+  message: string
 ): RustRemoteRuntimeErrorClassification {
   const res = invokeRemoteSubcommandSync<{ classification: RustRemoteRuntimeErrorClassification }>(
     'remote-ssh-bridge',
-    { op: 'classify_remote_runtime_error', code, message },
-    executable
+    { op: 'classify_remote_runtime_error', code, message }
   )
   return res.classification
 }

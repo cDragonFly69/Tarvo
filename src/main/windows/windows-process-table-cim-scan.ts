@@ -1,5 +1,6 @@
 import { runProcess } from '@tavro/process-host'
 import { windowsPowerShellPath } from '@tavro/process-host/windows-system-binary'
+import { loadRustInprocessModule } from '../rust-runtime/rust-inprocess-module'
 import type { WindowsProcessRow } from './windows-process-table'
 import { rustParseWindowsCimProcessRows } from './rust-windows-metadata-client'
 
@@ -32,6 +33,7 @@ export async function readWindowsProcessRowsWithCim(): Promise<WindowsProcessRow
       `windows process table CIM scan failed (code=${result.code} timedOut=${result.timedOut})`
     )
   }
+  await loadRustInprocessModule()
   const rows = parseWindowsCimProcessRows(result.stdout)
   if (!rows || rows.length === 0) {
     throw new Error('windows process table CIM scan returned no rows')

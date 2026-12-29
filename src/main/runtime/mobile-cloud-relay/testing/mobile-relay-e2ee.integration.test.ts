@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import nacl from 'tweetnacl'
 import WebSocketClient, { WebSocketServer, type RawData, type WebSocket } from 'ws'
 import { DeviceRegistry } from '../../rpc/server/pairing/device-registry'
@@ -9,9 +9,6 @@ import { MobileSocketWiring } from '../../rpc/mobile/mobile-socket-wiring'
 import { CloudRelayTransport } from '../../rpc/transports/relay-transport'
 import { deriveRelayHostId } from '../director/relay-http-client'
 import { SimulatedMobileE2EEV2Peer } from './simulated-mobile-e2ee-v2-peer'
-import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
-
-beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 function deferred<T>() {
   let resolve!: (value: T) => void

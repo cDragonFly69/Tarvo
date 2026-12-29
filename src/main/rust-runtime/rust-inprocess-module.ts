@@ -19,24 +19,37 @@ export class RustInprocessError extends Error {
   }
 }
 
-let compiled: WebAssembly.Module | null = null
-let loading: Promise<void> | null = null
-let instance: InprocessExports | null = null
+type InprocessState = {
+  compiled: WebAssembly.Module | null
+  loading: Promise<void> | null
+  instance: InprocessExports | null
+}
+
+declare global {
+  var __tavroRustInprocess: InprocessState | undefined
+}
+
+// On globalThis so every bundled copy of this file shares what startup loaded.
+const state = (globalThis.__tavroRustInprocess ??= {
+  compiled: null,
+  loading: null,
+  instance: null
+})
 
 /** Call once before the first `callRustInprocess`; repeated calls share one load and a failure can be retried. */
 export async function loadRustInprocessModule(path?: string): Promise<void> {
-  if (compiled) {
+  if (state.compiled) {
     return
   }
-  loading ??= readFile(path ?? resolveRustInprocessModulePath())
+  state.loading ??= readFile(path ?? resolveRustInprocessModulePath())
     .then((bytes) => WebAssembly.compile(bytes))
     .then((module) => {
-      compiled = module
+      state.compiled = module
     })
     .finally(() => {
-      loading = null
+      state.loading = null
     })
-  await loading
+  await state.loading
 }
 
 /** For startup paths that must continue; later calls then fail with a clear error. */
@@ -49,12 +62,12 @@ export async function loadRustInprocessModuleOrWarn(affected: string): Promise<v
 }
 
 function currentInstance(): InprocessExports {
-  if (!compiled) {
+  if (!state.compiled) {
     throw new RustInprocessError('the in-process Rust module is not loaded')
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: crates/tavro-inprocess exports exactly these symbols.
-  instance ??= new WebAssembly.Instance(compiled).exports as unknown as InprocessExports
-  return instance
+  state.instance ??= new WebAssembly.Instance(state.compiled).exports as unknown as InprocessExports
+  return state.instance
 }
 
 /** Runs one pure `tavro-rust` subcommand on this thread and returns its stdout. */
@@ -76,13 +89,13 @@ export function callRustInprocess(command: string, input: string): string {
     wasm.tavro_free(responsePointer, responseLength)
   } catch (error) {
     // A trap can leave the heap half-written, so never reuse the instance.
-    instance = null
+    state.instance = null
     throw new RustInprocessError(errorMessage(error))
   } finally {
     request.fill(0)
   }
   if (wasm.memory.buffer.byteLength > MAX_RETAINED_MEMORY_BYTES) {
-    instance = null
+    state.instance = null
   }
   if (failed) {
     throw new RustInprocessError(text)

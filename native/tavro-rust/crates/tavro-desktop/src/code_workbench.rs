@@ -263,9 +263,10 @@ fn is_valid_workbench_relative_path(path: &str) -> bool {
     {
         return false;
     }
-    !Path::new(path)
-        .components()
-        .any(|c| matches!(c, Component::ParentDir | Component::RootDir | Component::Prefix(_)))
+    // Runs as WebAssembly on Windows too, so apply both platforms' path rules everywhere.
+    let bytes = path.as_bytes();
+    let has_drive = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
+    !has_drive && !path.split(['/', '\\']).any(|part| part == "..")
 }
 
 pub fn parse_code_server_command(value: &Value) -> Result<CodeServerCommand, String> {
@@ -647,6 +648,16 @@ pub fn serve_code_workbench<R: BufRead, W: Write>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn open_file_rejects_escapes_with_either_separator() {
+        for path in ["../x", "a/../../x", "..\\x", "a\\..\\..\\x", "C:x", "C:\\x", "\\x", "/x"] {
+            assert!(!is_valid_workbench_relative_path(path), "{path}");
+        }
+        for path in ["src/main.rs", "src\\main.rs", "a..b/c", "..hidden"] {
+            assert!(is_valid_workbench_relative_path(path), "{path}");
+        }
+    }
 
     #[test]
     fn validates_loopback_origin_and_auth_cookie() {

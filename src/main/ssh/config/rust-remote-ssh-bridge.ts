@@ -1,6 +1,8 @@
 import { join } from 'node:path'
-import { runProcess, runProcessSync } from '@tavro/process-host'
+import { runProcess } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../../rust-runtime/rust-runtime-path'
+import { callRustInprocess } from '../../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../../shared/errors/error-message'
 import type { SshConfigAliasClaims, SshConfigHost } from './ssh-config-parser'
 
 const REMOTE_BRIDGE_TIMEOUT_MS = 10_000
@@ -73,41 +75,13 @@ export function invokeRemoteSubcommandSync<T>(
     | 'remote-ssh-protocol'
     | 'remote-ssh-scheduler'
     | 'remote-ssh-bridge',
-  payload: Record<string, unknown>,
-  executable = resolveRemoteRustExecutable()
+  payload: Record<string, unknown>
 ): T {
-  let result
-  try {
-    result = runProcessSync({
-      program: executable,
-      args: [subcommand],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: REMOTE_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: REMOTE_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new RustRemoteBridgeError(
-      `tavro-rust ${subcommand} failed to launch (${executable}): ${detail}`
-    )
-  }
-
-  if (result.timedOut) {
-    throw new RustRemoteBridgeError(`tavro-rust ${subcommand} timed out`)
-  }
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new RustRemoteBridgeError(
-      stderr || `tavro-rust ${subcommand} exited with status ${String(result.code)}`
-    )
-  }
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust tavro-remote protocol JSON matches T.
-    return JSON.parse(stdout) as T
+    return JSON.parse(callRustInprocess(subcommand, `${JSON.stringify(payload)}\n`)) as T
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new RustRemoteBridgeError(`Invalid JSON from tavro-rust ${subcommand}: ${detail}`)
+    throw new RustRemoteBridgeError(`tavro-rust ${subcommand} failed: ${errorMessage(error)}`)
   }
 }
 
@@ -160,51 +134,34 @@ export function parseSshConfigViaRust(
   content: string,
   homeDir: string,
   programData: string | undefined = process.env.ProgramData,
-  platform: NodeJS.Platform = process.platform,
-  executable?: string
+  platform: NodeJS.Platform = process.platform
 ): SshConfigHost[] {
-  const response = invokeRemoteSubcommandSync<{ hosts: SshConfigHost[] }>(
-    'remote-ssh-config',
-    {
-      op: 'parse_config',
-      content,
-      homeDir,
-      programData: programData ?? null,
-      platform
-    },
-    executable
-  )
+  const response = invokeRemoteSubcommandSync<{ hosts: SshConfigHost[] }>('remote-ssh-config', {
+    op: 'parse_config',
+    content,
+    homeDir,
+    programData: programData ?? null,
+    platform
+  })
   return response.hosts
 }
 
-export function parseSshConfigAliasClaimsViaRust(
-  content: string,
-  executable?: string
-): SshConfigAliasClaims {
-  return invokeRemoteSubcommandSync<SshConfigAliasClaims>(
-    'remote-ssh-config',
-    {
-      op: 'parse_alias_claims',
-      content
-    },
-    executable
-  )
+export function parseSshConfigAliasClaimsViaRust(content: string): SshConfigAliasClaims {
+  return invokeRemoteSubcommandSync<SshConfigAliasClaims>('remote-ssh-config', {
+    op: 'parse_alias_claims',
+    content
+  })
 }
 
 export function sshConfigMayClaimAliasViaRust(
   alias: string,
-  claims: SshConfigAliasClaims | null,
-  executable?: string
+  claims: SshConfigAliasClaims | null
 ): boolean {
-  const response = invokeRemoteSubcommandSync<{ claimed: boolean }>(
-    'remote-ssh-config',
-    {
-      op: 'may_claim_alias',
-      alias,
-      claims
-    },
-    executable
-  )
+  const response = invokeRemoteSubcommandSync<{ claimed: boolean }>('remote-ssh-config', {
+    op: 'may_claim_alias',
+    alias,
+    claims
+  })
   return response.claimed
 }
 
@@ -212,53 +169,38 @@ export function resolveSshConfigHomePathViaRust(
   filepath: string,
   homeDir: string,
   programData: string | undefined = process.env.ProgramData,
-  platform: NodeJS.Platform = process.platform,
-  executable?: string
+  platform: NodeJS.Platform = process.platform
 ): string {
-  const response = invokeRemoteSubcommandSync<{ resolved: string }>(
-    'remote-ssh-config',
-    {
-      op: 'expand_home_path',
-      filepath,
-      homeDir,
-      programData: programData ?? null,
-      platform
-    },
-    executable
-  )
+  const response = invokeRemoteSubcommandSync<{ resolved: string }>('remote-ssh-config', {
+    op: 'expand_home_path',
+    filepath,
+    homeDir,
+    programData: programData ?? null,
+    platform
+  })
   return response.resolved
 }
 
 export function validateRemotePathViaRust(
   kind: 'segment' | 'home' | 'sftp_path' | 'sftp_quote',
   value: string,
-  pathFlavor: 'posix' | 'windows' = 'posix',
-  executable?: string
+  pathFlavor: 'posix' | 'windows' = 'posix'
 ): RustRemotePathValidationResult {
-  return invokeRemoteSubcommandSync<RustRemotePathValidationResult>(
-    'remote-ssh-config',
-    {
-      op: 'validate_remote_path',
-      kind,
-      value,
-      pathFlavor
-    },
-    executable
-  )
+  return invokeRemoteSubcommandSync<RustRemotePathValidationResult>('remote-ssh-config', {
+    op: 'validate_remote_path',
+    kind,
+    value,
+    pathFlavor
+  })
 }
 
 export function parseExecutionHostIdViaRust(
-  value: string | null | undefined,
-  executable?: string
+  value: string | null | undefined
 ): RustParseExecutionHostResult {
-  return invokeRemoteSubcommandSync<RustParseExecutionHostResult>(
-    'remote-routing',
-    {
-      op: 'parse_host_id',
-      value: value ?? null
-    },
-    executable
-  )
+  return invokeRemoteSubcommandSync<RustParseExecutionHostResult>('remote-routing', {
+    op: 'parse_host_id',
+    value: value ?? null
+  })
 }
 
 export function parseExecutionHostIdViaRustAsync(
@@ -278,19 +220,14 @@ export function parseExecutionHostIdViaRustAsync(
 export function resolveWorktreeExecutionHostViaRust(
   repos: readonly RustExecutionHostOwnerRow[],
   worktreeRepoId: string,
-  worktreeHostId?: string | null,
-  executable?: string
+  worktreeHostId?: string | null
 ): RustWorktreeExecutionHostResolution {
-  return invokeRemoteSubcommandSync<RustWorktreeExecutionHostResolution>(
-    'remote-routing',
-    {
-      op: 'resolve_worktree_host',
-      repos,
-      worktreeRepoId,
-      worktreeHostId: worktreeHostId ?? null
-    },
-    executable
-  )
+  return invokeRemoteSubcommandSync<RustWorktreeExecutionHostResolution>('remote-routing', {
+    op: 'resolve_worktree_host',
+    repos,
+    worktreeRepoId,
+    worktreeHostId: worktreeHostId ?? null
+  })
 }
 
 export function resolveWorktreeExecutionHostViaRustAsync(

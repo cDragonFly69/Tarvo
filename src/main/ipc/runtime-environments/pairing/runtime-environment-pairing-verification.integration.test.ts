@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { WebSocketServer } from 'ws'
-import { beforeAll, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
 import { E2EEChannel } from '../../../runtime/rpc/mobile/e2ee/e2ee-channel'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
@@ -17,9 +17,6 @@ import {
   verifyAndAddRuntimeEnvironmentFromPairingCode as add,
   verifyAndRepairRuntimeEnvironmentFromPairingCode as repair
 } from './runtime-environment-pairing-verification'
-import { loadRustInprocessModule } from '../../../rust-runtime/rust-inprocess-module'
-
-beforeAll(() => loadRustInprocessModule('native/tavro-rust/.build/wasm/tavro-rust-inprocess.wasm'))
 
 it('only persists a compatible runtime and keeps its identity across interrupted repairs and restarts', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'tavro-pair-'))

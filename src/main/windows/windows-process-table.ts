@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import type { WindowsJobObjectApi } from './windows-job-object'
 import { createProcessTableSnapshotReader } from '../../shared/process-observation/tables/process-table-snapshot-reader'
 import { TAVROD_WINDOWS_PROCESS_TREE_FILENAME } from '../../shared/remote-runtime/tavrod-distribution/tavrod-artifacts'
+import { loadRustInprocessModule } from '../rust-runtime/rust-inprocess-module'
 import { reportWindowsCommandLineRecoveryHealth } from './windows-command-line-recovery-health'
 import { readWindowsProcessRowsWithCim } from './windows-process-table-cim-scan'
 import { WindowsProcessTableTimeoutError } from './windows-process-table-timeout-error'
@@ -285,6 +286,7 @@ async function readIdentityRows(fresh: boolean): Promise<WindowsProcessIdentityR
   if (!detailed) {
     return fresh ? identityReader.getFreshSnapshot() : identityReader.getSnapshot()
   }
+  await loadRustInprocessModule()
   return projectIdentityRows(await detailed)
 }
 

@@ -1,13 +1,9 @@
-import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
-import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
+import { callRustInprocess } from '../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../shared/errors/error-message'
 import type {
   CodeServerCommand,
   CodeServerOpenRequest
 } from '../../shared/code-workbench/code-server-api'
-
-const CODE_WORKBENCH_BRIDGE_TIMEOUT_MS = 5_000
-const CODE_WORKBENCH_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
 
 export type RustCodeAuthCookie = {
   name: string
@@ -25,24 +21,8 @@ export class CodeWorkbenchRustUnavailableError extends Error {
   readonly code = 'CODE_WORKBENCH_RUST_UNAVAILABLE'
 
   constructor(detail: string) {
-    super(`tavro-rust desktop-code-workbench is unavailable: ${detail}`)
+    super(`tavro-rust desktop-code-workbench failed: ${detail}`)
     this.name = 'CodeWorkbenchRustUnavailableError'
-  }
-}
-
-export function resolveCodeWorkbenchRustExecutable(executable?: string): string {
-  if (executable) {
-    return executable
-  }
-  try {
-    return resolveRustRuntimePath()
-  } catch {
-    return join(
-      process.cwd(),
-      'native/tavro-rust/.build',
-      `${process.platform}-${process.arch}`,
-      rustRuntimeBinaryName()
-    )
   }
 }
 
@@ -52,42 +32,15 @@ type CodeWorkbenchResponse = {
   error?: string
 }
 
-function invokeCodeWorkbenchSync(payload: Record<string, unknown>, executable?: string): unknown {
-  const binaryPath = resolveCodeWorkbenchRustExecutable(executable)
-
-  let result
-  try {
-    result = runProcessSync({
-      program: binaryPath,
-      args: ['desktop-code-workbench'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: CODE_WORKBENCH_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: CODE_WORKBENCH_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new CodeWorkbenchRustUnavailableError(`failed to launch (${binaryPath}): ${detail}`)
-  }
-
-  if (result.timedOut) {
-    throw new CodeWorkbenchRustUnavailableError('process timed out')
-  }
-
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new CodeWorkbenchRustUnavailableError(
-      stderr || `exited with status ${String(result.code)}`
-    )
-  }
-
+function invokeCodeWorkbenchSync(payload: Record<string, unknown>): unknown {
   let parsed: CodeWorkbenchResponse
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust desktop-code-workbench emits CodeWorkbenchResponse JSON.
-    parsed = JSON.parse(stdout) as CodeWorkbenchResponse
+    parsed = JSON.parse(
+      callRustInprocess('desktop-code-workbench', `${JSON.stringify(payload)}\n`)
+    ) as CodeWorkbenchResponse
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new CodeWorkbenchRustUnavailableError(`invalid JSON response: ${detail}`)
+    throw new CodeWorkbenchRustUnavailableError(errorMessage(error))
   }
 
   if (!parsed.ok) {
@@ -96,9 +49,9 @@ function invokeCodeWorkbenchSync(payload: Record<string, unknown>, executable?: 
   return parsed.result
 }
 
-export function rustValidateCodeServerOrigin(origin: string, executable?: string): number {
+export function rustValidateCodeServerOrigin(origin: string): number {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust validate_origin returns { valid, port?, error? }.
-  const res = invokeCodeWorkbenchSync({ op: 'validate_origin', origin }, executable) as {
+  const res = invokeCodeWorkbenchSync({ op: 'validate_origin', origin }) as {
     valid: boolean
     port?: number
     error?: string
@@ -111,9 +64,9 @@ export function rustValidateCodeServerOrigin(origin: string, executable?: string
   return res.port
 }
 
-export function rustValidateCodeServerPortJson(contents: string, executable?: string): number {
+export function rustValidateCodeServerPortJson(contents: string): number {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust validate_port_json returns { valid, port?, error? }.
-  const res = invokeCodeWorkbenchSync({ op: 'validate_port_json', contents }, executable) as {
+  const res = invokeCodeWorkbenchSync({ op: 'validate_port_json', contents }) as {
     valid: boolean
     port?: number
     error?: string
@@ -124,15 +77,9 @@ export function rustValidateCodeServerPortJson(contents: string, executable?: st
   return res.port
 }
 
-export function rustParseCodeAuthCookie(
-  headers: readonly string[],
-  executable?: string
-): RustCodeAuthCookie {
+export function rustParseCodeAuthCookie(headers: readonly string[]): RustCodeAuthCookie {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust parse_auth_cookie returns { valid, cookie?, error? }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'parse_auth_cookie', headers: [...headers] },
-    executable
-  ) as {
+  const res = invokeCodeWorkbenchSync({ op: 'parse_auth_cookie', headers: [...headers] }) as {
     valid: boolean
     cookie?: RustCodeAuthCookie
     error?: string
@@ -148,23 +95,21 @@ export function rustParseCodeAuthCookie(
 export function rustAcceptsCodeBridgeUpgrade(
   url: string | undefined,
   origin: string | undefined,
-  token: string,
-  executable?: string
+  token: string
 ): boolean {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust accepts_bridge_upgrade returns { accepted: boolean }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'accepts_bridge_upgrade', url: url ?? null, origin: origin ?? null, token },
-    executable
-  ) as { accepted: boolean }
+  const res = invokeCodeWorkbenchSync({
+    op: 'accepts_bridge_upgrade',
+    url: url ?? null,
+    origin: origin ?? null,
+    token
+  }) as { accepted: boolean }
   return Boolean(res.accepted)
 }
 
-export function rustValidateCodeSessionId(value: unknown, executable?: string): string {
+export function rustValidateCodeSessionId(value: unknown): string {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust validate_session_id returns { valid, sessionId?, error? }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'validate_session_id', value: value ?? null },
-    executable
-  ) as {
+  const res = invokeCodeWorkbenchSync({ op: 'validate_session_id', value: value ?? null }) as {
     valid: boolean
     sessionId?: string
     error?: string
@@ -175,15 +120,9 @@ export function rustValidateCodeSessionId(value: unknown, executable?: string): 
   return res.sessionId
 }
 
-export function rustParseCodeServerOpenRequest(
-  value: unknown,
-  executable?: string
-): CodeServerOpenRequest {
+export function rustParseCodeServerOpenRequest(value: unknown): CodeServerOpenRequest {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust parse_open_request returns { valid, request?, error? }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'parse_open_request', value: value ?? null },
-    executable
-  ) as {
+  const res = invokeCodeWorkbenchSync({ op: 'parse_open_request', value: value ?? null }) as {
     valid: boolean
     request?: CodeServerOpenRequest
     error?: string
@@ -194,12 +133,9 @@ export function rustParseCodeServerOpenRequest(
   return res.request
 }
 
-export function rustParseCodeServerCommand(value: unknown, executable?: string): CodeServerCommand {
+export function rustParseCodeServerCommand(value: unknown): CodeServerCommand {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust parse_command returns { valid, command?, error? }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'parse_command', value: value ?? null },
-    executable
-  ) as {
+  const res = invokeCodeWorkbenchSync({ op: 'parse_command', value: value ?? null }) as {
     valid: boolean
     command?: CodeServerCommand
     error?: string
@@ -210,52 +146,32 @@ export function rustParseCodeServerCommand(value: unknown, executable?: string):
   return res.command
 }
 
-export function rustIsCodeWorkspaceNavigation(
-  url: string,
-  origin: string,
-  root: string,
-  executable?: string
-): boolean {
+export function rustIsCodeWorkspaceNavigation(url: string, origin: string, root: string): boolean {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust is_workspace_navigation returns { allowed: boolean }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'is_workspace_navigation', url, origin, root },
-    executable
-  ) as { allowed: boolean }
+  const res = invokeCodeWorkbenchSync({ op: 'is_workspace_navigation', url, origin, root }) as {
+    allowed: boolean
+  }
   return Boolean(res.allowed)
-}
-
-export function rustPathInsideCodeWorkspace(
-  root: string,
-  candidate: string,
-  executable?: string
-): boolean {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust path_inside_workspace returns { inside: boolean }.
-  const res = invokeCodeWorkbenchSync(
-    { op: 'path_inside_workspace', root, candidate },
-    executable
-  ) as { inside: boolean }
-  return Boolean(res.inside)
 }
 
 export function rustValidateCodeExtensionState(
   message: unknown,
-  expectedRoot: string,
-  executable?: string
+  expectedRoot: string
 ): { valid: boolean; ready?: boolean; error?: string } {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust validate_extension_state returns { valid, ready?, error? }.
-  return invokeCodeWorkbenchSync(
-    { op: 'validate_extension_state', message: message ?? null, expectedRoot },
-    executable
-  ) as { valid: boolean; ready?: boolean; error?: string }
+  return invokeCodeWorkbenchSync({
+    op: 'validate_extension_state',
+    message: message ?? null,
+    expectedRoot
+  }) as { valid: boolean; ready?: boolean; error?: string }
 }
 
 export function rustValidateCodeExtensionManifest(
-  rawJson: string,
-  executable?: string
+  rawJson: string
 ): RustCodeExtensionManifestSummary {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust validate_extension_manifest returns RustCodeExtensionManifestSummary.
-  return invokeCodeWorkbenchSync(
-    { op: 'validate_extension_manifest', rawJson },
-    executable
-  ) as RustCodeExtensionManifestSummary
+  return invokeCodeWorkbenchSync({
+    op: 'validate_extension_manifest',
+    rawJson
+  }) as RustCodeExtensionManifestSummary
 }

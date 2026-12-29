@@ -85,21 +85,19 @@ export type RustRemoteBrowseParseOutput = {
   exitCode?: number | null
 }
 
-export function buildPosixBrowseCommandSyncViaRust(dirPath: string, executable?: string): string {
-  const res = invokeRemoteSubcommandSync<{ command: string }>(
-    'remote-ssh-bridge',
-    { op: 'browse_build_posix_command', dirPath },
-    executable
-  )
+export function buildPosixBrowseCommandSyncViaRust(dirPath: string): string {
+  const res = invokeRemoteSubcommandSync<{ command: string }>('remote-ssh-bridge', {
+    op: 'browse_build_posix_command',
+    dirPath
+  })
   return res.command
 }
 
-export function buildWindowsBrowseScriptSyncViaRust(dirPath: string, executable?: string): string {
-  const res = invokeRemoteSubcommandSync<{ script: string }>(
-    'remote-ssh-bridge',
-    { op: 'browse_build_windows_script', dirPath },
-    executable
-  )
+export function buildWindowsBrowseScriptSyncViaRust(dirPath: string): string {
+  const res = invokeRemoteSubcommandSync<{ script: string }>('remote-ssh-bridge', {
+    op: 'browse_build_windows_script',
+    dirPath
+  })
   return res.script
 }
 
@@ -166,13 +164,11 @@ export type RustDirectoryTransferBudgetRecordResult = {
 export function transferBudgetRecordViaRust(
   state: RustDirectoryTransferBudgetState,
   paths: readonly string[],
-  depth: number,
-  executable?: string
+  depth: number
 ): RustDirectoryTransferBudgetRecordResult {
   const res = invokeRemoteSubcommandSync<{ result: RustDirectoryTransferBudgetRecordResult }>(
     'remote-ssh-bridge',
-    { op: 'transfer_budget_record', state, paths: [...paths], depth },
-    executable
+    { op: 'transfer_budget_record', state, paths: [...paths], depth }
   )
   return res.result
 }
@@ -180,13 +176,11 @@ export function transferBudgetRecordViaRust(
 export function transferBudgetReleaseViaRust(
   state: RustDirectoryTransferBudgetState,
   bytes: number,
-  entries: number,
-  executable?: string
+  entries: number
 ): RustDirectoryTransferBudgetState {
   const res = invokeRemoteSubcommandSync<{ state: RustDirectoryTransferBudgetState }>(
     'remote-ssh-bridge',
-    { op: 'transfer_budget_release', state, bytes, entries },
-    executable
+    { op: 'transfer_budget_release', state, bytes, entries }
   )
   return res.state
 }

@@ -1,3 +1,4 @@
+import { loadRustInprocessModuleOrWarn } from '../rust-runtime/rust-inprocess-module'
 import type { BackendServiceCleanup } from './service-composition'
 import type { createTavrodStartupTiming } from '../tavrod/diagnostics/tavrod-startup-timing'
 
@@ -6,6 +7,7 @@ export async function prepareBackendDaemon(
   timed: ReturnType<typeof createTavrodStartupTiming>['time'],
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ) {
+  await loadRustInprocessModuleOrWarn('SSH and phone connections')
   const { startTavrodDaemon, stopTavrodDaemon } =
     await import('../tavrod/daemon/tavrod-daemon-supervision')
   // The daemon and its PTYs inherit the adopted login env and nothing later startup writes, so it

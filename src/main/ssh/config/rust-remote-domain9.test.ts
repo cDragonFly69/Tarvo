@@ -11,12 +11,6 @@ import {
   type ExecutionHostOwnerRow
 } from '../../../shared/execution-host/worktree-execution-host-resolution'
 import {
-  foldWslUncPathCaseInsensitiveParts,
-  resolveWslRepoWorktreeBasePath,
-  uncRouteKey
-} from '../../../shared/file-access/wsl-paths'
-import {
-  RustRemoteBridgeError,
   parseExecutionHostIdViaRust,
   parseExecutionHostIdViaRustAsync,
   parseSshConfigViaRust,
@@ -28,18 +22,11 @@ import {
 import { parseSshConfig, parseSshConfigAliasClaims } from './ssh-config-parser'
 import { sshConfigMayClaimAlias } from './ssh-config-alias-claim'
 import {
-  RustWslPathBridgeError,
-  foldWslUncPathCaseViaRust,
-  isWslSharePathViaRust,
-  parseWslUncPathViaRust,
-  resolveWslRepoWorktreeBasePathViaRust,
-  uncRouteKeyViaRust,
-  wslUncDriveFsPathViaRust
-} from '../../wsl/filesystem/rust-remote-wsl-bridge'
-import {
   parseWindowsDriveMountPoints,
   withoutWindowsDriveMountDirs
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslSharePath } from '../../wsl/filesystem/wsl-share-path-resolution'
+import { wslUncDriveFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 
 describe('9.1 tavro-remote real-binary E2E & parity', () => {
   it('matches TS execution-host parsing, canonicalization, and routability invariants', async () => {
@@ -191,20 +178,8 @@ describe('9.1 tavro-remote real-binary E2E & parity', () => {
     expect(validateRemotePathViaRust('segment', 'COM\u00B2', 'windows').ok).toBe(false)
     expect(validateRemotePathViaRust('segment', 'safe-name.txt', 'windows').ok).toBe(true)
 
-    const repo = String.raw`\\wsl.localhost\Ubuntu\home\dev\repo`
-    expect(resolveWslRepoWorktreeBasePathViaRust(repo, '/home/dev/../../etc/wt')).toBe(
-      resolveWslRepoWorktreeBasePath(repo, '/home/dev/../../etc/wt')
-    )
-    expect(resolveWslRepoWorktreeBasePathViaRust(repo, '//server/share')).toBe('//server/share')
-
-    const unc = String.raw`\\wsl$\Ubuntu\mnt\C\Projects\App`
-    expect(foldWslUncPathCaseViaRust(unc)).toBe(foldWslUncPathCaseInsensitiveParts(unc))
-    expect(uncRouteKeyViaRust(unc)).toBe(uncRouteKey(unc))
-    expect(parseWslUncPathViaRust(unc)).toEqual({
-      distro: 'Ubuntu',
-      linuxPath: '/mnt/C/Projects/App'
-    })
-    expect(isWslSharePathViaRust(String.raw`\\?\UNC\wsl.localhost\Ubuntu\home\dev`)).toBe(true)
+    expect(isWslSharePath(String.raw`\\?\UNC\wsl.localhost\Ubuntu\home\dev`)).toBe(true)
+    expect(wslUncDriveFsPath(String.raw`\\wsl.localhost\Ubuntu\mnt\c\x`, 'win32')).toBe('C:\\x')
 
     const mounts = parseWindowsDriveMountPoints(
       '/dev/sdb / ext4 rw 0 0\nC:\\134 /mnt/c drvfs rw 0 0\ndrvfs /mnt/my\\040drive 9p rw 0 0\n'
@@ -216,16 +191,5 @@ describe('9.1 tavro-remote real-binary E2E & parity', () => {
         mounts
       )
     ).toBe('/usr/bin:/usr/local/bin')
-  })
-
-  it('fails explicitly when tavro-rust binary is missing (no silent fallback)', () => {
-    const missingBinary = '/nonexistent/path/to/tavro-rust-missing'
-    expect(() =>
-      parseSshConfigViaRust('Host a\n', '/home/dev', undefined, 'darwin', missingBinary)
-    ).toThrow(RustRemoteBridgeError)
-    expect(() => parseExecutionHostIdViaRust('local', missingBinary)).toThrow(RustRemoteBridgeError)
-    expect(() =>
-      wslUncDriveFsPathViaRust(String.raw`\\wsl.localhost\Ubuntu\mnt\c\x`, 'win32', missingBinary)
-    ).toThrow(RustWslPathBridgeError)
   })
 })

@@ -1,10 +1,6 @@
-import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
-import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
+import { callRustInprocess } from '../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../shared/errors/error-message'
 import type { WindowsProcessIdentityRow, WindowsProcessRow } from './windows-process-table'
-
-const WINDOWS_METADATA_BRIDGE_TIMEOUT_MS = 5_000
-const WINDOWS_METADATA_BRIDGE_MAX_OUTPUT_BYTES = 16 * 1024 * 1024
 
 export type CommandLineHealthRow = {
   pid: number
@@ -48,24 +44,8 @@ export class WindowsMetadataRustUnavailableError extends Error {
   readonly code = 'WINDOWS_METADATA_RUST_UNAVAILABLE'
 
   constructor(detail: string) {
-    super(`tavro-rust desktop-windows-metadata is unavailable: ${detail}`)
+    super(`tavro-rust desktop-windows-metadata failed: ${detail}`)
     this.name = 'WindowsMetadataRustUnavailableError'
-  }
-}
-
-export function resolveWindowsMetadataRustExecutable(executable?: string): string {
-  if (executable) {
-    return executable
-  }
-  try {
-    return resolveRustRuntimePath()
-  } catch {
-    return join(
-      process.cwd(),
-      'native/tavro-rust/.build',
-      `${process.platform}-${process.arch}`,
-      rustRuntimeBinaryName()
-    )
   }
 }
 
@@ -76,51 +56,20 @@ type WindowsMetadataResponse = {
   identityRows?: WindowsProcessIdentityRow[]
   truncated?: boolean
   cmdlineHealth?: CommandLineRecoveryHealth
-  resolvedPath?: string
   localStateKey?: DpapiLocalStateKeyResult
   dpapiBlob?: DpapiBlobMetadata
   dpapiUnprotect?: DpapiUnprotectClassification
 }
 
-function invokeWindowsMetadataSync(
-  payload: Record<string, unknown>,
-  executable?: string
-): WindowsMetadataResponse {
-  const binaryPath = resolveWindowsMetadataRustExecutable(executable)
-
-  let result
-  try {
-    result = runProcessSync({
-      program: binaryPath,
-      args: ['desktop-windows-metadata'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: WINDOWS_METADATA_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: WINDOWS_METADATA_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new WindowsMetadataRustUnavailableError(`failed to launch (${binaryPath}): ${detail}`)
-  }
-
-  if (result.timedOut) {
-    throw new WindowsMetadataRustUnavailableError('process timed out')
-  }
-
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new WindowsMetadataRustUnavailableError(
-      stderr || `exited with status ${String(result.code)}`
-    )
-  }
-
+function invokeWindowsMetadataSync(payload: Record<string, unknown>): WindowsMetadataResponse {
   let parsed: WindowsMetadataResponse
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust desktop-windows-metadata emits WindowsMetadataResponse JSON.
-    parsed = JSON.parse(stdout) as WindowsMetadataResponse
+    parsed = JSON.parse(
+      callRustInprocess('desktop-windows-metadata', `${JSON.stringify(payload)}\n`)
+    ) as WindowsMetadataResponse
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new WindowsMetadataRustUnavailableError(`invalid JSON response: ${detail}`)
+    throw new WindowsMetadataRustUnavailableError(errorMessage(error))
   }
 
   if (!parsed.ok) {
@@ -129,11 +78,8 @@ function invokeWindowsMetadataSync(
   return parsed
 }
 
-export function rustParseWindowsCimProcessRows(
-  stdout: string,
-  executable?: string
-): WindowsProcessRow[] | null {
-  const res = invokeWindowsMetadataSync({ op: 'parse_cim_rows', stdout }, executable)
+export function rustParseWindowsCimProcessRows(stdout: string): WindowsProcessRow[] | null {
+  const res = invokeWindowsMetadataSync({ op: 'parse_cim_rows', stdout })
   if (res.cimRows === undefined) {
     throw new WindowsMetadataRustUnavailableError('missing cimRows field in response')
   }
@@ -141,10 +87,9 @@ export function rustParseWindowsCimProcessRows(
 }
 
 export function rustProjectWindowsIdentityRows(
-  rows: readonly WindowsProcessRow[],
-  executable?: string
+  rows: readonly WindowsProcessRow[]
 ): WindowsProcessIdentityRow[] {
-  const res = invokeWindowsMetadataSync({ op: 'project_identity_rows', rows }, executable)
+  const res = invokeWindowsMetadataSync({ op: 'project_identity_rows', rows })
   if (!res.identityRows) {
     throw new WindowsMetadataRustUnavailableError('missing identityRows field in response')
   }
@@ -153,84 +98,46 @@ export function rustProjectWindowsIdentityRows(
 
 export function rustEvaluateCommandLineRecoveryHealth(
   selfPid: number,
-  rows: readonly CommandLineHealthRow[],
-  executable?: string
+  rows: readonly CommandLineHealthRow[]
 ): CommandLineRecoveryHealth {
-  const res = invokeWindowsMetadataSync(
-    { op: 'evaluate_cmdline_health', selfPid, rows },
-    executable
-  )
+  const res = invokeWindowsMetadataSync({ op: 'evaluate_cmdline_health', selfPid, rows })
   if (!res.cmdlineHealth) {
     throw new WindowsMetadataRustUnavailableError('missing cmdlineHealth field in response')
   }
   return res.cmdlineHealth
 }
 
-export function rustResolveSystem32ExePath(
-  exe: string,
-  systemRoot?: string,
-  windir?: string,
-  executable?: string
-): string {
-  const res = invokeWindowsMetadataSync(
-    {
-      op: 'resolve_system32_path',
-      exe,
-      ...(systemRoot !== undefined ? { systemRoot } : {}),
-      ...(windir !== undefined ? { windir } : {})
-    },
-    executable
-  )
-  if (typeof res.resolvedPath !== 'string') {
-    throw new WindowsMetadataRustUnavailableError('missing resolvedPath field in response')
-  }
-  return res.resolvedPath
-}
-
 export function rustParseChromiumLocalStateDpapiKey(
-  localStateJson: string,
-  executable?: string
+  localStateJson: string
 ): DpapiLocalStateKeyResult {
-  const res = invokeWindowsMetadataSync(
-    { op: 'parse_local_state_dpapi_key', localStateJson },
-    executable
-  )
+  const res = invokeWindowsMetadataSync({ op: 'parse_local_state_dpapi_key', localStateJson })
   if (!res.localStateKey) {
     throw new WindowsMetadataRustUnavailableError('missing localStateKey field in response')
   }
   return res.localStateKey
 }
 
-export function rustInspectDpapiBlobHeader(
-  blobBase64: string,
-  executable?: string
-): DpapiBlobMetadata {
-  const res = invokeWindowsMetadataSync({ op: 'inspect_dpapi_blob', blobBase64 }, executable)
+export function rustInspectDpapiBlobHeader(blobBase64: string): DpapiBlobMetadata {
+  const res = invokeWindowsMetadataSync({ op: 'inspect_dpapi_blob', blobBase64 })
   if (!res.dpapiBlob) {
     throw new WindowsMetadataRustUnavailableError('missing dpapiBlob field in response')
   }
   return res.dpapiBlob
 }
 
-export function rustClassifyDpapiUnprotectResult(
-  input: {
-    exitCode: number | null
-    timedOut: boolean
-    stderr: string
-    stdout: string
-  },
-  executable?: string
-): DpapiUnprotectClassification {
-  const res = invokeWindowsMetadataSync(
-    {
-      op: 'classify_dpapi_unprotect',
-      ...(input.exitCode !== null ? { exitCode: input.exitCode } : {}),
-      timedOut: input.timedOut,
-      stderr: input.stderr,
-      stdout: input.stdout
-    },
-    executable
-  )
+export function rustClassifyDpapiUnprotectResult(input: {
+  exitCode: number | null
+  timedOut: boolean
+  stderr: string
+  stdout: string
+}): DpapiUnprotectClassification {
+  const res = invokeWindowsMetadataSync({
+    op: 'classify_dpapi_unprotect',
+    ...(input.exitCode !== null ? { exitCode: input.exitCode } : {}),
+    timedOut: input.timedOut,
+    stderr: input.stderr,
+    stdout: input.stdout
+  })
   if (!res.dpapiUnprotect) {
     throw new WindowsMetadataRustUnavailableError('missing dpapiUnprotect field in response')
   }

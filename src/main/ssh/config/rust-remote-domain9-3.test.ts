@@ -35,16 +35,7 @@ import {
   type MultiplexerWriteSettlement
 } from '../protocol/ssh-multiplexer-transport-writer'
 import { HostKeyVerificationError } from '../host-keys/ssh-host-key-decision'
-import { RustRemoteBridgeError } from './rust-remote-ssh-bridge'
-import {
-  classifySshErrorViaRust,
-  createInitialLadderState,
-  createInitialMuxSchedulerState,
-  evaluateSshHostSleepHoldViaRust,
-  ladderNextViaRust,
-  muxEnqueueViaRust,
-  shouldRetryAfterNetworkReturnViaRust
-} from './rust-remote-ssh-scheduler-bridge'
+import { shouldRetryAfterNetworkReturnViaRust } from './rust-remote-ssh-scheduler-bridge'
 
 function resolveBuiltRustBinary(): string {
   try {
@@ -164,7 +155,7 @@ describe('9.3 tavro-remote reconnect, sleep-hold, and mux scheduler real-binary 
 
     const err = createSshHostAsleepError('dev-vm')
     expect(err.message).toBe('dev-vm is asleep. Open its workspace to wake it before connecting.')
-    expect(Reflect.get(err, 'code')).toBe(SSH_HOST_ASLEEP_ERROR_CODE)
+    expect(err).toMatchObject({ code: SSH_HOST_ASLEEP_ERROR_CODE })
 
     // Host sleep and post-wake suppression window transitions.
     recordSshHostSleep(10_000)
@@ -297,28 +288,5 @@ describe('9.3 tavro-remote reconnect, sleep-hold, and mux scheduler real-binary 
     expect(lines[3]).toEqual({ selectedId: 20, lane: 'liveness' })
     expect(lines[4]).toEqual({ clearedIds: [10] })
     expect(lines[5]).toEqual({ closed: true })
-  })
-
-  it('throws explicit RustRemoteBridgeError when tavro-rust binary is missing (no silent fallback)', () => {
-    const missingBinary = '/nonexistent/path/to/tavro-rust-missing'
-    expect(() => ladderNextViaRust(createInitialLadderState(), 1000, missingBinary)).toThrow(
-      RustRemoteBridgeError
-    )
-    expect(() => classifySshErrorViaRust({ message: 'ETIMEDOUT' }, missingBinary)).toThrow(
-      RustRemoteBridgeError
-    )
-    expect(() =>
-      evaluateSshHostSleepHoldViaRust('runtime-ssh-1', true, undefined, 1000, missingBinary)
-    ).toThrow(RustRemoteBridgeError)
-    expect(() =>
-      muxEnqueueViaRust(
-        createInitialMuxSchedulerState(),
-        1,
-        'ordinary',
-        16,
-        undefined,
-        missingBinary
-      )
-    ).toThrow(RustRemoteBridgeError)
   })
 })

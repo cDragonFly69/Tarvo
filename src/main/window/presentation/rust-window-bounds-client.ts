@@ -1,10 +1,5 @@
-import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
-import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../../rust-runtime/rust-runtime-path'
-import { readPrimedDesktopStartupHandshake } from '../../rust-runtime/rust-desktop-startup-handshake-client'
-
-const WINDOW_BOUNDS_BRIDGE_TIMEOUT_MS = 5_000
-const WINDOW_BOUNDS_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
+import { callRustInprocess } from '../../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type WindowRect = {
   x: number
@@ -42,24 +37,8 @@ export class WindowBoundsRustUnavailableError extends Error {
   readonly code = 'WINDOW_BOUNDS_RUST_UNAVAILABLE'
 
   constructor(detail: string) {
-    super(`tavro-rust desktop-window-bounds is unavailable: ${detail}`)
+    super(`tavro-rust desktop-window-bounds failed: ${detail}`)
     this.name = 'WindowBoundsRustUnavailableError'
-  }
-}
-
-export function resolveWindowBoundsRustExecutable(executable?: string): string {
-  if (executable) {
-    return executable
-  }
-  try {
-    return resolveRustRuntimePath()
-  } catch {
-    return join(
-      process.cwd(),
-      'native/tavro-rust/.build',
-      `${process.platform}-${process.arch}`,
-      rustRuntimeBinaryName()
-    )
   }
 }
 
@@ -73,55 +52,15 @@ type WindowBoundsResponse = {
   resolved?: ResolvedWindowBounds
 }
 
-export function invokeWindowBoundsSync(
-  payload: Record<string, unknown>,
-  executable?: string
-): WindowBoundsResponse {
-  const primed = readPrimedDesktopStartupHandshake('window-bounds', payload)
-  if (primed) {
-    if (primed.ok === false) {
-      throw new WindowBoundsRustUnavailableError(
-        typeof primed.error === 'string' ? primed.error : 'primed response failed'
-      )
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: primed response came from the same Rust desktop-window-bounds handler.
-    return primed as unknown as WindowBoundsResponse
-  }
-  const binaryPath = resolveWindowBoundsRustExecutable(executable)
-
-  let result
-  try {
-    result = runProcessSync({
-      program: binaryPath,
-      args: ['desktop-window-bounds'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: WINDOW_BOUNDS_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: WINDOW_BOUNDS_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new WindowBoundsRustUnavailableError(`failed to launch (${binaryPath}): ${detail}`)
-  }
-
-  if (result.timedOut) {
-    throw new WindowBoundsRustUnavailableError('process timed out')
-  }
-
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new WindowBoundsRustUnavailableError(
-      stderr || `exited with status ${String(result.code)}`
-    )
-  }
-
+export function invokeWindowBoundsSync(payload: Record<string, unknown>): WindowBoundsResponse {
   let parsed: WindowBoundsResponse
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust desktop-window-bounds emits WindowBoundsResponse JSON.
-    parsed = JSON.parse(stdout) as WindowBoundsResponse
+    parsed = JSON.parse(
+      callRustInprocess('desktop-window-bounds', `${JSON.stringify(payload)}\n`)
+    ) as WindowBoundsResponse
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new WindowBoundsRustUnavailableError(`invalid JSON response: ${detail}`)
+    throw new WindowBoundsRustUnavailableError(errorMessage(error))
   }
 
   if (!parsed.ok) {
@@ -134,19 +73,15 @@ export function rustRectHasVisibleAreaOnAnyDisplay(
   rect: WindowRect,
   minVisibleWidth: number,
   minVisibleHeight: number,
-  displays: readonly DisplayWorkArea[],
-  executable?: string
+  displays: readonly DisplayWorkArea[]
 ): boolean {
-  const res = invokeWindowBoundsSync(
-    {
-      op: 'has_visible_area',
-      rect,
-      minVisibleWidth,
-      minVisibleHeight,
-      displays
-    },
-    executable
-  )
+  const res = invokeWindowBoundsSync({
+    op: 'has_visible_area',
+    rect,
+    minVisibleWidth,
+    minVisibleHeight,
+    displays
+  })
   if (typeof res.visible !== 'boolean') {
     throw new WindowBoundsRustUnavailableError('missing visible field in response')
   }
@@ -157,19 +92,15 @@ export function rustClampWindowRectToDisplay(
   rect: WindowRect,
   minWidth: number,
   minHeight: number,
-  displays: readonly DisplayWorkArea[],
-  executable?: string
+  displays: readonly DisplayWorkArea[]
 ): { clampedRect: WindowRect; clamped: boolean } {
-  const res = invokeWindowBoundsSync(
-    {
-      op: 'clamp_rect',
-      rect,
-      minWidth,
-      minHeight,
-      displays
-    },
-    executable
-  )
+  const res = invokeWindowBoundsSync({
+    op: 'clamp_rect',
+    rect,
+    minWidth,
+    minHeight,
+    displays
+  })
   if (!res.clampedRect || typeof res.clamped !== 'boolean') {
     throw new WindowBoundsRustUnavailableError('missing clampedRect in response')
   }
@@ -180,52 +111,42 @@ export function rustValidatePersistedWindowBounds(
   bounds: WindowRect,
   minWidth: number,
   minHeight: number,
-  strictAboveMin = true,
-  executable?: string
+  strictAboveMin = true
 ): PersistedWindowBoundsDecision {
-  const res = invokeWindowBoundsSync(
-    {
-      op: 'validate_persisted',
-      bounds,
-      minWidth,
-      minHeight,
-      strictAboveMin
-    },
-    executable
-  )
+  const res = invokeWindowBoundsSync({
+    op: 'validate_persisted',
+    bounds,
+    minWidth,
+    minHeight,
+    strictAboveMin
+  })
   if (!res.persisted) {
     throw new WindowBoundsRustUnavailableError('missing persisted decision in response')
   }
   return res.persisted
 }
 
-export function rustResolveWindowBounds(
-  input: {
-    savedBounds: WindowRect | null | undefined
-    displays: readonly DisplayWorkArea[]
-    primaryWorkArea?: DisplayWorkArea | null
-    minWidth: number
-    minHeight: number
-    strictAboveMin?: boolean
-    defaultSize?: WindowSize | null
-    clampToDisplay?: boolean
-  },
-  executable?: string
-): ResolvedWindowBounds {
-  const res = invokeWindowBoundsSync(
-    {
-      op: 'resolve_bounds',
-      savedBounds: input.savedBounds ?? null,
-      displays: input.displays,
-      primaryWorkArea: input.primaryWorkArea ?? null,
-      minWidth: input.minWidth,
-      minHeight: input.minHeight,
-      strictAboveMin: input.strictAboveMin ?? true,
-      defaultSize: input.defaultSize ?? null,
-      clampToDisplay: input.clampToDisplay ?? false
-    },
-    executable
-  )
+export function rustResolveWindowBounds(input: {
+  savedBounds: WindowRect | null | undefined
+  displays: readonly DisplayWorkArea[]
+  primaryWorkArea?: DisplayWorkArea | null
+  minWidth: number
+  minHeight: number
+  strictAboveMin?: boolean
+  defaultSize?: WindowSize | null
+  clampToDisplay?: boolean
+}): ResolvedWindowBounds {
+  const res = invokeWindowBoundsSync({
+    op: 'resolve_bounds',
+    savedBounds: input.savedBounds ?? null,
+    displays: input.displays,
+    primaryWorkArea: input.primaryWorkArea ?? null,
+    minWidth: input.minWidth,
+    minHeight: input.minHeight,
+    strictAboveMin: input.strictAboveMin ?? true,
+    defaultSize: input.defaultSize ?? null,
+    clampToDisplay: input.clampToDisplay ?? false
+  })
   if (!res.resolved) {
     throw new WindowBoundsRustUnavailableError('missing resolved bounds in response')
   }

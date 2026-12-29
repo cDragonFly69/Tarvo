@@ -19,6 +19,7 @@ export const UNIT_SETUP_FILES = [
   'config/scripts/test-runtime/environment/vitest-bun-node-builtins.ts',
   'config/scripts/test-runtime/dom/vitest-dom-setup.ts',
   'config/scripts/test-runtime/environment/vitest-host-ports-setup.ts',
+  'config/scripts/test-runtime/environment/vitest-rust-inprocess-setup.ts',
   'config/scripts/test-runtime/environment/vitest-caller-identity-env-setup.ts',
   'config/scripts/test-runtime/environment/vitest-inherited-git-env-setup.ts',
   'config/scripts/test-runtime/environment/vitest-process-worker-setup.ts',

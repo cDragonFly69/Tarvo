@@ -4,14 +4,11 @@ import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { afterAll, describe, expect, it } from 'vitest'
 import {
-  MenuTrayRustUnavailableError,
-  resolveMenuTrayRustExecutable,
   rustDetectAcceleratorConflicts,
   rustEvaluateMenuState,
   rustReduceTrayState
 } from '../menu/rust-menu-tray-client'
 import {
-  NotificationPolicyRustUnavailableError,
   rustClassifyWindowsFocusAssist,
   rustComputeDesktopAway,
   rustEvaluateNotificationDelivery,
@@ -19,18 +16,17 @@ import {
   rustReserveNotificationCooldown
 } from './rust-notification-policy-client'
 import {
-  WindowsMetadataRustUnavailableError,
   rustClassifyDpapiUnprotectResult,
   rustEvaluateCommandLineRecoveryHealth,
   rustInspectDpapiBlobHeader,
   rustParseChromiumLocalStateDpapiKey,
   rustParseWindowsCimProcessRows,
-  rustProjectWindowsIdentityRows,
-  rustResolveSystem32ExePath
+  rustProjectWindowsIdentityRows
 } from '../windows/rust-windows-metadata-client'
+import { getSystem32ExePath } from '../windows/windows-command-paths'
+import { resolveRemoteRustExecutable } from '../ssh/config/rust-remote-ssh-bridge'
 import { readChromiumLocalStateDpapiKey } from '../windows-dpapi/chromium-local-state-key'
 
-const MISSING_BINARY = '/nonexistent/tavro-rust-domain10-2-missing-binary'
 const tempDirs: string[] = []
 
 afterAll(() => {
@@ -41,7 +37,7 @@ afterAll(() => {
 
 describe('domain 10.2 desktop system integration (real tavro-rust binary)', () => {
   it('registers all domain 10.1 and 10.2 desktop.* capabilities in release binary', () => {
-    const binary = resolveMenuTrayRustExecutable()
+    const binary = resolveRemoteRustExecutable()
     const res = runProcessSync({
       program: binary,
       args: ['capabilities'],
@@ -264,10 +260,10 @@ describe('domain 10.2 desktop system integration (real tavro-rust binary)', () =
     expect(refused.shouldWarn).toBe(true)
     expect(refused.withCommandLine).toBe(1)
 
-    expect(rustResolveSystem32ExePath('reg.exe', 'D:\\Win', 'E:\\Win')).toBe(
+    expect(getSystem32ExePath('reg.exe', { SystemRoot: 'D:\\Win', windir: 'E:\\Win' })).toBe(
       'D:\\Win\\System32\\reg.exe'
     )
-    expect(rustResolveSystem32ExePath('reg.exe', 'relative', '')).toBe(
+    expect(getSystem32ExePath('reg.exe', { SystemRoot: 'relative', windir: '' })).toBe(
       'C:\\Windows\\System32\\reg.exe'
     )
 
@@ -329,42 +325,5 @@ describe('domain 10.2 desktop system integration (real tavro-rust binary)', () =
     expect(timeout.status).toBe('error')
     expect(timeout.retryable).toBe(true)
     expect(timeout.errorKind).toBe('timeout')
-  })
-
-  it('throws explicit unavailable errors when tavro-rust binary is missing (zero silent fallback)', () => {
-    expect(() =>
-      rustEvaluateMenuState(
-        {
-          platform: 'darwin',
-          appUpdatesEnabled: true,
-          publisherServicesEnabled: true,
-          hasQuitHandler: true,
-          hasQuitAndStopAllSessions: true
-        },
-        MISSING_BINARY
-      )
-    ).toThrow(MenuTrayRustUnavailableError)
-
-    expect(() =>
-      rustEvaluateNotificationDelivery(
-        {
-          source: 'agent-task-complete',
-          nowMs: 1_000,
-          settings: {
-            enabled: true,
-            agentTaskComplete: true,
-            agentNeedsInput: true,
-            terminalBell: true,
-            suppressWhenFocused: false,
-            mutedNotificationSourceIds: []
-          }
-        },
-        MISSING_BINARY
-      )
-    ).toThrow(NotificationPolicyRustUnavailableError)
-
-    expect(() =>
-      rustResolveSystem32ExePath('cmd.exe', undefined, undefined, MISSING_BINARY)
-    ).toThrow(WindowsMetadataRustUnavailableError)
   })
 })

@@ -17,21 +17,12 @@ export function setSshHostAsleepCheck(check: ((targetId: string) => boolean) | n
   asleepCheck = check
 }
 
-export function recordSshHostSleep(nowMs = Date.now(), executable?: string): void {
-  hostSleepHoldState = transitionSshHostSleepViaRust(hostSleepHoldState, nowMs, executable)
+export function recordSshHostSleep(nowMs = Date.now()): void {
+  hostSleepHoldState = transitionSshHostSleepViaRust(hostSleepHoldState, nowMs)
 }
 
-export function recordSshHostWake(
-  nowMs = Date.now(),
-  suppressionWindowMs?: number,
-  executable?: string
-): void {
-  hostSleepHoldState = transitionSshHostWakeViaRust(
-    hostSleepHoldState,
-    nowMs,
-    suppressionWindowMs,
-    executable
-  )
+export function recordSshHostWake(nowMs = Date.now(), suppressionWindowMs?: number): void {
+  hostSleepHoldState = transitionSshHostWakeViaRust(hostSleepHoldState, nowMs, suppressionWindowMs)
 }
 
 export function resetSshHostSleepHoldState(): void {
@@ -40,8 +31,7 @@ export function resetSshHostSleepHoldState(): void {
 
 export function evaluateSshHostSleepHold(
   targetId: string,
-  nowMs = Date.now(),
-  executable?: string
+  nowMs = Date.now()
 ): RustSshHostSleepHoldEvaluation {
   let vmAsleep = false
   if (asleepCheck) {
@@ -52,13 +42,7 @@ export function evaluateSshHostSleepHold(
       vmAsleep = false
     }
   }
-  const evaluation = evaluateSshHostSleepHoldViaRust(
-    targetId,
-    vmAsleep,
-    hostSleepHoldState,
-    nowMs,
-    executable
-  )
+  const evaluation = evaluateSshHostSleepHoldViaRust(targetId, vmAsleep, hostSleepHoldState, nowMs)
   hostSleepHoldState = evaluation.state
   return evaluation
 }
@@ -72,7 +56,7 @@ export function isSshHostHeldAsleep(targetId: string): boolean {
 export const SSH_HOST_ASLEEP_ERROR_CODE = 'ssh_host_asleep'
 
 /** Not an auth or transient failure: callers neither ask for a sign-in nor retry it. */
-export function createSshHostAsleepError(label: string, executable?: string): Error {
-  const payload = formatSshHostAsleepErrorViaRust(label, executable)
+export function createSshHostAsleepError(label: string): Error {
+  const payload = formatSshHostAsleepErrorViaRust(label)
   return Object.assign(new Error(payload.message), { code: payload.code })
 }

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { loadRustInprocessModule } from '../rust-runtime/rust-inprocess-module'
 import { rustParseChromiumLocalStateDpapiKey } from '../windows/rust-windows-metadata-client'
 
 export type ChromiumLocalStateKeyRead =
@@ -17,6 +18,7 @@ export async function readChromiumLocalStateDpapiKey(
   } catch (err) {
     return isDefinitiveAbsence(err) ? { status: 'absent' } : { status: 'unreadable' }
   }
+  await loadRustInprocessModule()
   const parsed = rustParseChromiumLocalStateDpapiKey(rawJson)
   if (parsed.status === 'ok' && parsed.wrappedKey) {
     return { status: 'ok', wrappedKey: parsed.wrappedKey }

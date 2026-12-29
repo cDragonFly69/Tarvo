@@ -1,5 +1,6 @@
 import { runProcess } from '@tavro/process-host'
 import { windowsPowerShellPath } from '@tavro/process-host/windows-system-binary'
+import { loadRustInprocessModule } from '../rust-runtime/rust-inprocess-module'
 import { rustClassifyDpapiUnprotectResult } from '../windows/rust-windows-metadata-client'
 
 const UNPROTECT_SCRIPT = [
@@ -23,6 +24,7 @@ export async function unprotectWindowsDpapiCurrentUser(blobBase64: string): Prom
     timeoutMs: 10_000,
     input: blobBase64
   })
+  await loadRustInprocessModule()
   const classified = rustClassifyDpapiUnprotectResult({
     exitCode: result.code,
     timedOut: result.timedOut,

@@ -1,6 +1,5 @@
-import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
-import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
+import { callRustInprocess } from '../rust-runtime/rust-inprocess-module'
+import { errorMessage } from '../../shared/errors/error-message'
 import type { ReleaseChannel } from '../../shared/updater/release-channel'
 import type { UpdateCheckVariant } from './lifecycle/updater-types'
 import type { TeamUpdateApproval, TeamUpdatePolicy } from './releases/updater-release-policy'
@@ -9,31 +8,12 @@ import type {
   RustUpdateCheckAction
 } from './rust-updater-manifest-client'
 
-const UPDATER_POLICY_BRIDGE_TIMEOUT_MS = 5_000
-const UPDATER_POLICY_BRIDGE_MAX_OUTPUT_BYTES = 4 * 1024 * 1024
-
 export class UpdaterPolicyRustUnavailableError extends Error {
   readonly code = 'UPDATER_POLICY_RUST_UNAVAILABLE'
 
   constructor(detail: string) {
-    super(`tavro-rust desktop-updater-policy is unavailable: ${detail}`)
+    super(`tavro-rust desktop-updater-policy failed: ${detail}`)
     this.name = 'UpdaterPolicyRustUnavailableError'
-  }
-}
-
-export function resolveUpdaterPolicyRustExecutable(executable?: string): string {
-  if (executable) {
-    return executable
-  }
-  try {
-    return resolveRustRuntimePath()
-  } catch {
-    return join(
-      process.cwd(),
-      'native/tavro-rust/.build',
-      `${process.platform}-${process.arch}`,
-      rustRuntimeBinaryName()
-    )
   }
 }
 
@@ -80,45 +60,15 @@ type UpdaterPolicyResponse = {
   action?: RustUpdateCheckAction
 }
 
-export function invokeUpdaterPolicySync(
-  payload: Record<string, unknown>,
-  executable?: string
-): UpdaterPolicyResponse {
-  const binaryPath = resolveUpdaterPolicyRustExecutable(executable)
-
-  let result
-  try {
-    result = runProcessSync({
-      program: binaryPath,
-      args: ['desktop-updater-policy'],
-      input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: UPDATER_POLICY_BRIDGE_TIMEOUT_MS,
-      maxOutputBytes: UPDATER_POLICY_BRIDGE_MAX_OUTPUT_BYTES
-    })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new UpdaterPolicyRustUnavailableError(`failed to launch (${binaryPath}): ${detail}`)
-  }
-
-  if (result.timedOut) {
-    throw new UpdaterPolicyRustUnavailableError('process timed out')
-  }
-
-  const stdout = result.stdout.trim()
-  if (result.code !== 0 || !stdout) {
-    const stderr = result.stderr.trim()
-    throw new UpdaterPolicyRustUnavailableError(
-      stderr || `exited with status ${String(result.code)}`
-    )
-  }
-
+export function invokeUpdaterPolicySync(payload: Record<string, unknown>): UpdaterPolicyResponse {
   let parsed: UpdaterPolicyResponse
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust desktop-updater-policy emits UpdaterPolicyResponse JSON.
-    parsed = JSON.parse(stdout) as UpdaterPolicyResponse
+    parsed = JSON.parse(
+      callRustInprocess('desktop-updater-policy', `${JSON.stringify(payload)}\n`)
+    ) as UpdaterPolicyResponse
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new UpdaterPolicyRustUnavailableError(`invalid JSON response: ${detail}`)
+    throw new UpdaterPolicyRustUnavailableError(errorMessage(error))
   }
 
   if (!parsed.ok) {
@@ -127,24 +77,24 @@ export function invokeUpdaterPolicySync(
   return parsed
 }
 
-export function rustCompareVersions(left: string, right: string, executable?: string): number {
-  const res = invokeUpdaterPolicySync({ op: 'compare_versions', left, right }, executable)
+export function rustCompareVersions(left: string, right: string): number {
+  const res = invokeUpdaterPolicySync({ op: 'compare_versions', left, right })
   if (typeof res.comparison !== 'number') {
     throw new UpdaterPolicyRustUnavailableError('missing comparison in response')
   }
   return res.comparison
 }
 
-export function rustIsValidVersion(version: string, executable?: string): boolean {
-  const res = invokeUpdaterPolicySync({ op: 'is_valid_version', version }, executable)
+export function rustIsValidVersion(version: string): boolean {
+  const res = invokeUpdaterPolicySync({ op: 'is_valid_version', version })
   if (typeof res.valid !== 'boolean') {
     throw new UpdaterPolicyRustUnavailableError('missing valid in response')
   }
   return res.valid
 }
 
-export function rustIsPrereleaseVersion(version: string, executable?: string): boolean {
-  const res = invokeUpdaterPolicySync({ op: 'is_prerelease_version', version }, executable)
+export function rustIsPrereleaseVersion(version: string): boolean {
+  const res = invokeUpdaterPolicySync({ op: 'is_prerelease_version', version })
   if (typeof res.prerelease !== 'boolean') {
     throw new UpdaterPolicyRustUnavailableError('missing prerelease in response')
   }
@@ -154,38 +104,40 @@ export function rustIsPrereleaseVersion(version: string, executable?: string): b
 export function rustApplyEmergencyUpdateFloor(
   team: TeamUpdatePolicy | undefined,
   minimum: string | null,
-  currentVersion: string,
-  executable?: string
+  currentVersion: string
 ): TeamUpdatePolicy | undefined {
-  const res = invokeUpdaterPolicySync(
-    { op: 'apply_emergency_floor', team: team ?? null, minimum, currentVersion },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'apply_emergency_floor',
+    team: team ?? null,
+    minimum,
+    currentVersion
+  })
   return res.policy
 }
 
 export function rustRequiredMinimumVersion(
   policy: TeamUpdatePolicy | undefined,
-  currentVersion: string,
-  executable?: string
+  currentVersion: string
 ): string | undefined {
-  const res = invokeUpdaterPolicySync(
-    { op: 'required_minimum_version', policy: policy ?? null, currentVersion },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'required_minimum_version',
+    policy: policy ?? null,
+    currentVersion
+  })
   return res.minimumVersion
 }
 
 export function rustRequiresTeamRelease(
   policy: TeamUpdatePolicy | undefined,
   currentVersion: string,
-  version: string,
-  executable?: string
+  version: string
 ): boolean {
-  const res = invokeUpdaterPolicySync(
-    { op: 'requires_team_release', policy: policy ?? null, currentVersion, version },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'requires_team_release',
+    policy: policy ?? null,
+    currentVersion,
+    version
+  })
   if (typeof res.allowed !== 'boolean') {
     throw new UpdaterPolicyRustUnavailableError('missing allowed in response')
   }
@@ -196,55 +148,45 @@ export function rustTeamAllowsUpdate(
   policy: TeamUpdatePolicy | undefined,
   approval: TeamUpdateApproval | null,
   version: string,
-  routineRelease: boolean,
-  executable?: string
+  routineRelease: boolean
 ): boolean {
-  const res = invokeUpdaterPolicySync(
-    {
-      op: 'team_allows_update',
-      policy: policy ?? null,
-      approval,
-      version,
-      routineRelease
-    },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'team_allows_update',
+    policy: policy ?? null,
+    approval,
+    version,
+    routineRelease
+  })
   if (typeof res.allowed !== 'boolean') {
     throw new UpdaterPolicyRustUnavailableError('missing allowed in response')
   }
   return res.allowed
 }
 
-export function rustReleaseSelectionPolicy(
-  args: {
-    team: TeamUpdatePolicy | undefined
-    variant: UpdateCheckVariant
-    version: string
-    includePrerelease: boolean
-    memberChannel?: ReleaseChannel | null
-    ignoreDelay: boolean
-    memberDelayDays: number
-  },
-  executable?: string
-): {
+export function rustReleaseSelectionPolicy(args: {
+  team: TeamUpdatePolicy | undefined
+  variant: UpdateCheckVariant
+  version: string
+  includePrerelease: boolean
+  memberChannel?: ReleaseChannel | null
+  ignoreDelay: boolean
+  memberDelayDays: number
+}): {
   isPerfCheck: boolean
   includePrerelease: boolean
   delayDays: number
   minimumVersion?: string
 } {
-  const res = invokeUpdaterPolicySync(
-    {
-      op: 'release_selection_policy',
-      team: args.team ?? null,
-      variant: args.variant,
-      version: args.version,
-      includePrerelease: args.includePrerelease,
-      memberChannel: args.memberChannel ?? null,
-      ignoreDelay: args.ignoreDelay,
-      memberDelayDays: args.memberDelayDays
-    },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'release_selection_policy',
+    team: args.team ?? null,
+    variant: args.variant,
+    version: args.version,
+    includePrerelease: args.includePrerelease,
+    memberChannel: args.memberChannel ?? null,
+    ignoreDelay: args.ignoreDelay,
+    memberDelayDays: args.memberDelayDays
+  })
   if (!res.selection) {
     throw new UpdaterPolicyRustUnavailableError('missing selection in response')
   }
@@ -256,36 +198,28 @@ export function rustApplyReleaseDelay(
   allTags: readonly RustDatedReleaseTag[],
   currentVersion: string,
   minReleaseAgeMs: number,
-  now: number,
-  executable?: string
+  now: number
 ): {
   eligible: RustDatedReleaseTag[]
   heldRelease: RustDatedReleaseTag | null
   eligibleTags: string[]
 } {
-  const res = invokeUpdaterPolicySync(
-    {
-      op: 'apply_release_delay',
-      candidates,
-      allTags,
-      currentVersion,
-      minReleaseAgeMs,
-      now
-    },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'apply_release_delay',
+    candidates,
+    allTags,
+    currentVersion,
+    minReleaseAgeMs,
+    now
+  })
   if (!res.releaseDelay) {
     throw new UpdaterPolicyRustUnavailableError('missing releaseDelay in response')
   }
   return res.releaseDelay
 }
 
-export function rustIsReleaseOldEnough(
-  entry: RustDatedReleaseTag,
-  cutoff: number,
-  executable?: string
-): boolean {
-  const res = invokeUpdaterPolicySync({ op: 'is_release_old_enough', entry, cutoff }, executable)
+export function rustIsReleaseOldEnough(entry: RustDatedReleaseTag, cutoff: number): boolean {
+  const res = invokeUpdaterPolicySync({ op: 'is_release_old_enough', entry, cutoff })
   if (typeof res.oldEnough !== 'boolean') {
     throw new UpdaterPolicyRustUnavailableError('missing oldEnough in response')
   }

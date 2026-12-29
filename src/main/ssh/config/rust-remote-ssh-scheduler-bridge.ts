@@ -99,57 +99,47 @@ export function createInitialMuxSchedulerState(): RustMuxSchedulerState {
 
 export function ladderNextViaRust(
   state: RustSshReconnectLadderState,
-  nowMs: number,
-  executable?: string
+  nowMs: number
 ): { state: RustSshReconnectLadderState; decision: RustSshReconnectDecision } {
   return invokeRemoteSubcommandSync<{
     state: RustSshReconnectLadderState
     decision: RustSshReconnectDecision
-  }>('remote-ssh-scheduler', { op: 'ladder_next', state, nowMs }, executable)
+  }>('remote-ssh-scheduler', { op: 'ladder_next', state, nowMs })
 }
 
 export function ladderMarkConnectedViaRust(
   state: RustSshReconnectLadderState,
-  nowMs: number,
-  executable?: string
+  nowMs: number
 ): RustSshReconnectLadderState {
   const response = invokeRemoteSubcommandSync<{ state: RustSshReconnectLadderState }>(
     'remote-ssh-scheduler',
-    { op: 'ladder_mark_connected', state, nowMs },
-    executable
+    { op: 'ladder_mark_connected', state, nowMs }
   )
   return response.state
 }
 
 export function ladderMarkAttemptFailedViaRust(
-  state: RustSshReconnectLadderState,
-  executable?: string
+  state: RustSshReconnectLadderState
 ): RustSshReconnectLadderState {
   const response = invokeRemoteSubcommandSync<{ state: RustSshReconnectLadderState }>(
     'remote-ssh-scheduler',
-    { op: 'ladder_mark_attempt_failed', state },
-    executable
+    { op: 'ladder_mark_attempt_failed', state }
   )
   return response.state
 }
 
-export function ladderResetViaRust(executable?: string): RustSshReconnectLadderState {
+export function ladderResetViaRust(): RustSshReconnectLadderState {
   const response = invokeRemoteSubcommandSync<{ state: RustSshReconnectLadderState }>(
     'remote-ssh-scheduler',
-    { op: 'ladder_reset' },
-    executable
+    { op: 'ladder_reset' }
   )
   return response.state
 }
 
-export function classifySshErrorViaRust(
-  input: RustSshErrorInput,
-  executable?: string
-): RustSshErrorClassification {
+export function classifySshErrorViaRust(input: RustSshErrorInput): RustSshErrorClassification {
   const response = invokeRemoteSubcommandSync<{ classification: RustSshErrorClassification }>(
     'remote-ssh-scheduler',
-    { op: 'classify_error', input },
-    executable
+    { op: 'classify_error', input }
   )
   return response.classification
 }
@@ -158,25 +148,24 @@ export function evaluateSshHostSleepHoldViaRust(
   targetId: string,
   vmAsleep?: boolean,
   state?: RustSshHostSleepHoldState,
-  nowMs?: number,
-  executable?: string
+  nowMs?: number
 ): RustSshHostSleepHoldEvaluation {
-  return invokeRemoteSubcommandSync<RustSshHostSleepHoldEvaluation>(
-    'remote-ssh-scheduler',
-    { op: 'sleep_hold_evaluate', targetId, vmAsleep, state, nowMs },
-    executable
-  )
+  return invokeRemoteSubcommandSync<RustSshHostSleepHoldEvaluation>('remote-ssh-scheduler', {
+    op: 'sleep_hold_evaluate',
+    targetId,
+    vmAsleep,
+    state,
+    nowMs
+  })
 }
 
 export function transitionSshHostSleepViaRust(
   state: RustSshHostSleepHoldState,
-  nowMs: number,
-  executable?: string
+  nowMs: number
 ): RustSshHostSleepHoldState {
   const response = invokeRemoteSubcommandSync<{ state: RustSshHostSleepHoldState }>(
     'remote-ssh-scheduler',
-    { op: 'sleep_hold_sleep', state, nowMs },
-    executable
+    { op: 'sleep_hold_sleep', state, nowMs }
   )
   return response.state
 }
@@ -184,64 +173,50 @@ export function transitionSshHostSleepViaRust(
 export function transitionSshHostWakeViaRust(
   state: RustSshHostSleepHoldState,
   nowMs: number,
-  suppressionWindowMs?: number,
-  executable?: string
+  suppressionWindowMs?: number
 ): RustSshHostSleepHoldState {
   const response = invokeRemoteSubcommandSync<{ state: RustSshHostSleepHoldState }>(
     'remote-ssh-scheduler',
-    { op: 'sleep_hold_wake', state, nowMs, suppressionWindowMs },
-    executable
+    { op: 'sleep_hold_wake', state, nowMs, suppressionWindowMs }
   )
   return response.state
 }
 
-export function formatSshHostAsleepErrorViaRust(
-  label: string,
-  executable?: string
-): { code: string; message: string } {
-  return invokeRemoteSubcommandSync<{ code: string; message: string }>(
-    'remote-ssh-scheduler',
-    { op: 'sleep_hold_format_error', label },
-    executable
-  )
+export function formatSshHostAsleepErrorViaRust(label: string): { code: string; message: string } {
+  return invokeRemoteSubcommandSync<{ code: string; message: string }>('remote-ssh-scheduler', {
+    op: 'sleep_hold_format_error',
+    label
+  })
 }
 
-export function shouldRetryAfterNetworkReturnViaRust(
-  params: {
-    status: string
-    hasReconnectTimer: boolean
-    backgroundAttemptStartedAtMs: number | null
-    nowMs: number
-    mayRedial: boolean
-    awaitingCredential: boolean
-  },
-  executable?: string
-): boolean {
-  const response = invokeRemoteSubcommandSync<{ shouldRetry: boolean }>(
-    'remote-ssh-scheduler',
-    { op: 'retry_after_network_return', ...params },
-    executable
-  )
+export function shouldRetryAfterNetworkReturnViaRust(params: {
+  status: string
+  hasReconnectTimer: boolean
+  backgroundAttemptStartedAtMs: number | null
+  nowMs: number
+  mayRedial: boolean
+  awaitingCredential: boolean
+}): boolean {
+  const response = invokeRemoteSubcommandSync<{ shouldRetry: boolean }>('remote-ssh-scheduler', {
+    op: 'retry_after_network_return',
+    ...params
+  })
   return response.shouldRetry
 }
 
-export function checkMuxAdmissionViaRust(
-  params: {
-    lane: MultiplexerWriterLane
-    bytes: number
-    retainedOrdinaryBytes: number
-    retainedOrdinaryFrames: number
-    retainedControlBytes: number
-    retainedControlFrames: number
-    limits?: RustMuxLaneLimits
-  },
-  executable?: string
-): RustMuxAdmissionResult {
-  return invokeRemoteSubcommandSync<RustMuxAdmissionResult>(
-    'remote-ssh-scheduler',
-    { op: 'mux_check_admission', ...params },
-    executable
-  )
+export function checkMuxAdmissionViaRust(params: {
+  lane: MultiplexerWriterLane
+  bytes: number
+  retainedOrdinaryBytes: number
+  retainedOrdinaryFrames: number
+  retainedControlBytes: number
+  retainedControlFrames: number
+  limits?: RustMuxLaneLimits
+}): RustMuxAdmissionResult {
+  return invokeRemoteSubcommandSync<RustMuxAdmissionResult>('remote-ssh-scheduler', {
+    op: 'mux_check_admission',
+    ...params
+  })
 }
 
 export function muxEnqueueViaRust(
@@ -249,20 +224,18 @@ export function muxEnqueueViaRust(
   id: number,
   lane: MultiplexerWriterLane,
   bytes = 0,
-  limits?: RustMuxLaneLimits,
-  executable?: string
+  limits?: RustMuxLaneLimits
 ): { admitted: boolean; reason?: string; state: RustMuxSchedulerState } {
   return invokeRemoteSubcommandSync<{
     admitted: boolean
     reason?: string
     state: RustMuxSchedulerState
-  }>('remote-ssh-scheduler', { op: 'mux_enqueue', state, id, lane, bytes, limits }, executable)
+  }>('remote-ssh-scheduler', { op: 'mux_enqueue', state, id, lane, bytes, limits })
 }
 
 export function muxSelectViaRust(
   state: RustMuxSchedulerState,
-  limits?: RustMuxLaneLimits,
-  executable?: string
+  limits?: RustMuxLaneLimits
 ): {
   selectedId: number | null
   lane?: MultiplexerWriterLane
@@ -272,15 +245,15 @@ export function muxSelectViaRust(
     selectedId: number | null
     lane?: MultiplexerWriterLane
     state: RustMuxSchedulerState
-  }>('remote-ssh-scheduler', { op: 'mux_select', state, limits }, executable)
+  }>('remote-ssh-scheduler', { op: 'mux_select', state, limits })
 }
 
-export function muxClearViaRust(
-  state: RustMuxSchedulerState,
-  executable?: string
-): { clearedIds: number[]; state: RustMuxSchedulerState } {
+export function muxClearViaRust(state: RustMuxSchedulerState): {
+  clearedIds: number[]
+  state: RustMuxSchedulerState
+} {
   return invokeRemoteSubcommandSync<{
     clearedIds: number[]
     state: RustMuxSchedulerState
-  }>('remote-ssh-scheduler', { op: 'mux_clear', state }, executable)
+  }>('remote-ssh-scheduler', { op: 'mux_clear', state })
 }

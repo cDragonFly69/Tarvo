@@ -39,17 +39,10 @@ import {
   disposeRemoteBridgeWorker,
   isPosixCommandNotFoundViaRust,
   parseRemoteBrowseOutputViaRust,
-  transferBudgetRecordViaRust,
   validateSftpNamespaceMappingViaRust
 } from './rust-remote-ssh-files-bridge'
-import {
-  buildPlainSshTerminalArgsViaRust,
-  decodeBinaryFramesViaRust
-} from './rust-remote-ssh-terminal-bridge'
-import {
-  classifyRemoteRuntimeErrorViaRust,
-  classifySetupFailureViaRust
-} from './rust-remote-ssh-recovery-bridge'
+import { decodeBinaryFramesViaRust } from './rust-remote-ssh-terminal-bridge'
+import { classifyRemoteRuntimeErrorViaRust } from './rust-remote-ssh-recovery-bridge'
 
 function resolveBuiltRustBinary(): string {
   try {
@@ -340,23 +333,6 @@ describe('9.4 tavro-remote files, terminal bridge, and daemon recovery real-bina
 
   it('explicitly throws RustRemoteBridgeError when tavro-rust binary is missing (no silent fallback)', async () => {
     const missingBin = '/nonexistent/path/to/tavro-rust-missing-94'
-    const target: SshTarget = {
-      id: 't-missing',
-      label: 'missing',
-      source: 'manual',
-      host: '10.0.0.1',
-      port: 22,
-      username: 'root'
-    }
-
-    expect(() => buildPlainSshTerminalArgsViaRust(target, undefined, missingBin)).toThrow(
-      RustRemoteBridgeError
-    )
-    expect(() =>
-      transferBudgetRecordViaRust({ retainedBytes: 0, entries: 0 }, ['/a'], 1, missingBin)
-    ).toThrow(RustRemoteBridgeError)
-    expect(() => classifySetupFailureViaRust([], 'err', missingBin)).toThrow(RustRemoteBridgeError)
-
     await expect(buildPosixBrowseCommandViaRust('/tmp', missingBin)).rejects.toThrow(
       RustRemoteBridgeError
     )

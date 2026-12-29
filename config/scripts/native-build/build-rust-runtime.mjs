@@ -156,7 +156,19 @@ export function buildRustInprocessModule({
   console.log('[rust-runtime] building the in-process WebAssembly module...')
   const result = spawnSync(
     command,
-    ['build', '--release', '--locked', '-p', 'tavro-inprocess', '--target', INPROCESS_TRIPLE],
+    [
+      'build',
+      '--release',
+      '--locked',
+      '-p',
+      'tavro-inprocess',
+      '--target',
+      INPROCESS_TRIPLE,
+      '--config',
+      'profile.release.lto="fat"',
+      '--config',
+      'profile.release.strip=true'
+    ],
     { cwd: crateRoot, env, stdio: 'inherit' }
   )
   if (result.error) {

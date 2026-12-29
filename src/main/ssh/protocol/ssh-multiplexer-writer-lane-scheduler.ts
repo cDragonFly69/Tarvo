@@ -13,14 +13,11 @@ export class SshMultiplexerWriterLaneScheduler<T extends object> {
   private readonly entriesById = new Map<number, T>()
   private nextEntryId = 1
 
-  constructor(
-    private readonly limits?: RustMuxLaneLimits,
-    private readonly executable?: string
-  ) {}
+  constructor(private readonly limits?: RustMuxLaneLimits) {}
 
   enqueue(entry: T, lane: MultiplexerWriterLane, bytes = 0): void {
     const id = this.nextEntryId
-    const result = muxEnqueueViaRust(this.state, id, lane, bytes, this.limits, this.executable)
+    const result = muxEnqueueViaRust(this.state, id, lane, bytes, this.limits)
     if (!result.admitted) {
       throw new Error(
         result.reason ?? `Multiplexer ${lane} write queue exceeded its bounded capacity`
@@ -32,7 +29,7 @@ export class SshMultiplexerWriterLaneScheduler<T extends object> {
   }
 
   select(): T | undefined {
-    const result = muxSelectViaRust(this.state, this.limits, this.executable)
+    const result = muxSelectViaRust(this.state, this.limits)
     this.state = result.state
     if (result.selectedId === null) {
       return undefined
@@ -43,7 +40,7 @@ export class SshMultiplexerWriterLaneScheduler<T extends object> {
   }
 
   clear(): T[] {
-    const result = muxClearViaRust(this.state, this.executable)
+    const result = muxClearViaRust(this.state)
     this.state = result.state
     const cleared: T[] = []
     for (const id of result.clearedIds) {

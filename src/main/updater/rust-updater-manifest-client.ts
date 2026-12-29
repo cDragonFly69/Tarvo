@@ -27,31 +27,21 @@ export type RustUpdateCheckAction =
   | 'check-pinned'
   | 'check-feed'
 
-export function rustGetPlatformManifestName(
-  platform: string,
-  arch: string,
-  executable?: string
-): string {
-  const res = invokeUpdaterPolicySync(
-    { op: 'get_platform_manifest_name', platform, arch },
-    executable
-  )
+export function rustGetPlatformManifestName(platform: string, arch: string): string {
+  const res = invokeUpdaterPolicySync({ op: 'get_platform_manifest_name', platform, arch })
   if (!res.manifestName) {
     throw new UpdaterPolicyRustUnavailableError('missing manifestName in response')
   }
   return res.manifestName
 }
 
-export function rustClassifyUpdateFailure(
-  message: string,
-  executable?: string
-): {
+export function rustClassifyUpdateFailure(message: string): {
   missingManifest: boolean
   releaseTransition: boolean
   assetsPublishing: boolean
   benign: boolean
 } {
-  const res = invokeUpdaterPolicySync({ op: 'classify_failure', message }, executable)
+  const res = invokeUpdaterPolicySync({ op: 'classify_failure', message })
   return {
     missingManifest: Boolean(res.missingManifest),
     releaseTransition: Boolean(res.releaseTransition),
@@ -60,11 +50,8 @@ export function rustClassifyUpdateFailure(
   }
 }
 
-export function rustParseUpdateManifest(
-  manifestText: string,
-  executable?: string
-): RustParsedUpdateManifest {
-  const res = invokeUpdaterPolicySync({ op: 'parse_manifest', manifestText }, executable)
+export function rustParseUpdateManifest(manifestText: string): RustParsedUpdateManifest {
+  const res = invokeUpdaterPolicySync({ op: 'parse_manifest', manifestText })
   if (!res.manifest) {
     throw new UpdaterPolicyRustUnavailableError('missing manifest in response')
   }
@@ -74,50 +61,30 @@ export function rustParseUpdateManifest(
 export function rustResolveExpectedSha512(
   files: readonly RustManifestFileEntry[],
   downloadedFile: string,
-  packageExtension: string,
-  executable?: string
+  packageExtension: string
 ): string | null {
-  const res = invokeUpdaterPolicySync(
-    { op: 'resolve_expected_sha512', files, downloadedFile, packageExtension },
-    executable
-  )
+  const res = invokeUpdaterPolicySync({
+    op: 'resolve_expected_sha512',
+    files,
+    downloadedFile,
+    packageExtension
+  })
   return res.expectedSha512 ?? null
 }
 
-export function rustVerifyFileSha512(
-  path: string,
-  expectedBase64: string,
-  executable?: string
-): boolean {
-  const res = invokeUpdaterPolicySync(
-    { op: 'verify_file_sha512', path, expectedBase64 },
-    executable
-  )
-  if (typeof res.verified !== 'boolean') {
-    throw new UpdaterPolicyRustUnavailableError('missing verified in response')
-  }
-  return res.verified
-}
-
-export function rustDecideUpdateCheckAction(
-  args: {
-    updatesEnabled: boolean
-    isPackaged: boolean
-    hasLocalBuild: boolean
-    hasPinnedBuild: boolean
-  },
-  executable?: string
-): RustUpdateCheckAction {
-  const res = invokeUpdaterPolicySync(
-    {
-      op: 'decide_update_check_action',
-      updatesEnabled: args.updatesEnabled,
-      isPackaged: args.isPackaged,
-      hasLocalBuild: args.hasLocalBuild,
-      hasPinnedBuild: args.hasPinnedBuild
-    },
-    executable
-  )
+export function rustDecideUpdateCheckAction(args: {
+  updatesEnabled: boolean
+  isPackaged: boolean
+  hasLocalBuild: boolean
+  hasPinnedBuild: boolean
+}): RustUpdateCheckAction {
+  const res = invokeUpdaterPolicySync({
+    op: 'decide_update_check_action',
+    updatesEnabled: args.updatesEnabled,
+    isPackaged: args.isPackaged,
+    hasLocalBuild: args.hasLocalBuild,
+    hasPinnedBuild: args.hasPinnedBuild
+  })
   if (!res.action) {
     throw new UpdaterPolicyRustUnavailableError('missing action in response')
   }
