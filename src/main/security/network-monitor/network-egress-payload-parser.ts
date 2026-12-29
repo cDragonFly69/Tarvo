@@ -1,114 +1,18 @@
 import type { NetworkEgressNetworkType } from '../../../shared/security/network-monitor-types'
 import type { EgressSignals } from './network-egress-grade'
-
-const NETWORK_TYPES = new Set<NetworkEgressNetworkType>([
-  'isp',
-  'hosting',
-  'business',
-  'education',
-  'government',
-  'banking',
-  'unknown'
-])
-
-let englishCountryNameToCode: Map<string, string> | null = null
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
-
-function asNonEmptyString(value: unknown): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined
-  }
-  const trimmed = value.trim()
-  return trimmed ? trimmed : undefined
-}
-
-function countryCodeFromEnglishName(name: string | undefined): string | undefined {
-  const normalized = name?.trim().toLowerCase()
-  if (!normalized) {
-    return undefined
-  }
-  if (!englishCountryNameToCode) {
-    englishCountryNameToCode = new Map<string, string>()
-    try {
-      const display = new Intl.DisplayNames(['en'], { type: 'region' })
-      for (let i = 65; i <= 90; i++) {
-        for (let j = 65; j <= 90; j++) {
-          const code = String.fromCharCode(i, j)
-          const label = display.of(code)
-          if (label && label !== code) {
-            englishCountryNameToCode.set(label.toLowerCase(), code)
-          }
-        }
-      }
-    } catch {
-      // Ignore if Intl.DisplayNames is unavailable.
-    }
-    englishCountryNameToCode.set('united states', 'US')
-    englishCountryNameToCode.set('united states of america', 'US')
-    englishCountryNameToCode.set('united kingdom', 'GB')
-    englishCountryNameToCode.set('south korea', 'KR')
-    englishCountryNameToCode.set('russia', 'RU')
-    englishCountryNameToCode.set('taiwan', 'TW')
-    englishCountryNameToCode.set('hong kong', 'HK')
-    englishCountryNameToCode.set('macao', 'MO')
-  }
-  return englishCountryNameToCode.get(normalized)
-}
-
-function asCountryCode(value: unknown): string | undefined {
-  const raw = asNonEmptyString(value)
-  if (!raw) {
-    return undefined
-  }
-  if (/^[A-Za-z]{2}$/.test(raw)) {
-    return raw.toUpperCase()
-  }
-  return countryCodeFromEnglishName(raw)
-}
-
-function normalizeNetworkType(value: unknown): NetworkEgressNetworkType | undefined {
-  const raw = asNonEmptyString(value)?.toLowerCase()
-  if (!raw) {
-    return undefined
-  }
-  return NETWORK_TYPES.has(raw as NetworkEgressNetworkType)
-    ? (raw as NetworkEgressNetworkType)
-    : 'unknown'
-}
-
-function formatAsnValue(value: unknown): string | undefined {
-  if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
-    return `AS${value}`
-  }
-  const raw = asNonEmptyString(value)
-  if (!raw) {
-    return undefined
-  }
-  const match = /^(?:AS)?(\d+)\b/i.exec(raw)
-  return match ? `AS${match[1]}` : undefined
-}
-
-function collectAbuseList(payload: Record<string, unknown>): string[] {
-  const list: string[] = []
-  if (payload.is_abuser === true) {
-    list.push('abuser')
-  }
-  if (payload.is_tor === true) {
-    list.push('tor')
-  }
-  if (payload.is_bogon === true) {
-    list.push('bogon')
-  }
-  if (payload.is_crawler === true) {
-    list.push('crawler')
-  }
-  return list
-}
+import {
+  asCountryCode,
+  asNonEmptyString,
+  asRecord,
+  collectAbuseList,
+  formatAsnValue,
+  normalizeCarrierDomain,
+  normalizeNetworkType,
+  parseIpGuidePayload,
+  parseIpQueryPayload,
+  parseIpWhoIsPayload,
+  stripAsnPrefix
+} from './network-egress-source-parsers'
 
 function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | null {
   const ip = asNonEmptyString(payload.ip)
@@ -124,7 +28,7 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
   const region = asNonEmptyString(location?.state) ?? asNonEmptyString(location?.region)
   const timezone = asNonEmptyString(location?.timezone)
   const carrierName = asNonEmptyString(company?.name)
-  const carrierDomain = asNonEmptyString(company?.domain)
+  const carrierDomain = normalizeCarrierDomain(company?.domain)
   const networkType = normalizeNetworkType(company?.type ?? asnObj?.type)
   const asn = formatAsnValue(asnObj?.asn)
   const asnOrg = asNonEmptyString(asnObj?.org) ?? asNonEmptyString(asnObj?.descr)
@@ -175,8 +79,24 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
 }
 
 export function parseExitPayload(payload: Record<string, unknown>): EgressSignals | null {
-  if (payload.status === 'fail' || typeof payload.error === 'string') {
+  if (
+    !asRecord(payload) ||
+    payload.status === 'fail' ||
+    payload.success === false ||
+    payload.error === true ||
+    typeof payload.error === 'string' ||
+    asRecord(payload.error)
+  ) {
     return null
+  }
+  if (asRecord(payload.network)) {
+    return parseIpGuidePayload(payload)
+  }
+  if (asRecord(payload.connection)) {
+    return parseIpWhoIsPayload(payload)
+  }
+  if (asRecord(payload.risk) || asRecord(payload.isp)) {
+    return parseIpQueryPayload(payload)
   }
   if (asRecord(payload.location) || asRecord(payload.company) || asRecord(payload.asn)) {
     return parseIpApiIsPayload(payload)
@@ -189,13 +109,17 @@ export function parseExitPayload(payload: Record<string, unknown>): EgressSignal
   if (!rawIp || !countryCode) {
     return null
   }
-  const rawOrg = asNonEmptyString(payload.org) ?? asNonEmptyString(payload.company)
+  const rawOrg =
+    asNonEmptyString(payload.org) ??
+    asNonEmptyString(payload.organization) ??
+    asNonEmptyString(payload.company)
   const rawAs = asNonEmptyString(payload.as) ?? asNonEmptyString(payload.asn)
   const asnMatch = /^(AS\d+)\b(?:\s+(.+))?$/i.exec(rawAs ?? rawOrg ?? '')
-  const asn = asnMatch ? asnMatch[1]!.toUpperCase() : undefined
+  const asn = formatAsnValue(payload.asn) ?? (asnMatch ? asnMatch[1]!.toUpperCase() : undefined)
   // Strip leading "AS12345 " from ipinfo-style org strings when present.
-  const org = rawOrg ? rawOrg.replace(/^AS\d+\s+/i, '').trim() || rawOrg : undefined
-  const asnOrg = asnMatch?.[2]?.trim() || org
+  const org = stripAsnPrefix(rawOrg)
+  const asnOrg =
+    asnMatch?.[2]?.trim() || stripAsnPrefix(asNonEmptyString(payload.asn_organization)) || org
   const city = asNonEmptyString(payload.city)
   const region = asNonEmptyString(payload.regionName) ?? asNonEmptyString(payload.region)
   const isp = asNonEmptyString(payload.isp)
