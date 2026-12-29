@@ -8,7 +8,6 @@ import {
 import { useShieldExternalSnapshotSync } from './shield-snapshot-sync'
 import { useShieldAutoActions } from './use-shield-auto-actions'
 import { useShieldPanelMutations } from './use-shield-panel-mutations'
-import { useShieldVmRuntimePolling } from './use-shield-vm-runtime-polling'
 import type {
   ShieldEngineId,
   ShieldSnapshot,
@@ -134,68 +133,39 @@ export function useTavroShieldPanel(
 
   const {
     autoConfiguring,
-    launchingVm,
-    vmSetupProgress,
     testingNodeId,
     actionNotice,
     setActionNotice,
-    syncVmSetupProgress,
     autoConfigureProxy,
-    launchVmApp,
-    openVmInstallPage,
-    switchToStandardAndAutoConfigure,
     testNode
   } = useShieldAutoActions({
     engine,
     snapshot,
     commitSnapshot,
     runMutation,
-    setError,
-    probeHealth,
-    refreshPanel: loadSnapshot
+    setError
   })
 
-  useShieldVmRuntimePolling({
-    open,
-    tier: snapshot.settings.tier,
-    vmAvailable: Boolean(snapshot.vmRuntime?.available),
-    vmSetupProgress,
-    mountedRef,
-    commitSnapshot,
-    probeHealth,
-    syncVmSetupProgress
-  })
+  const { updateSettings, upsertNode, deleteNode, bindAccount, trustNewExit, exportReport } =
+    useShieldPanelMutations({
+      engine,
+      snapshot,
+      snapshotRef,
+      commitSnapshot,
+      runMutation,
+      setActionNotice
+    })
 
-  const {
-    updateSettings,
-    upsertNode,
-    deleteNode,
-    bindAccount,
-    trustNewExit,
-    exportReport,
-    reclaimVmMemory
-  } = useShieldPanelMutations({
-    engine,
-    snapshot,
-    snapshotRef,
-    mountedRef,
-    commitSnapshot,
-    runMutation,
-    setActionNotice
-  })
-
-  const chipState = useMemo(() => deriveShieldChipState(snapshot), [snapshot])
+  const { tone: chipTone, isStale } = useMemo(() => deriveShieldChipState(snapshot), [snapshot])
 
   return {
     snapshot,
-    chipTone: chipState.tone,
-    isStale: chipState.isStale,
+    chipTone,
+    isStale,
     loading,
     probing,
     saving,
     autoConfiguring,
-    launchingVm,
-    vmSetupProgress,
     testingNodeId,
     error,
     actionNotice,
@@ -204,17 +174,11 @@ export function useTavroShieldPanel(
     probeHealth,
     updateSettings,
     autoConfigureProxy,
-    launchVmApp,
-    setupVmIsolation: launchVmApp,
-    openVmInstallPage,
-    openOrbStackDownload: openVmInstallPage,
-    switchToStandardAndAutoConfigure,
     upsertNode,
     deleteNode,
     testNode,
     bindAccount,
     trustNewExit,
-    exportReport,
-    reclaimVmMemory
+    exportReport
   }
 }

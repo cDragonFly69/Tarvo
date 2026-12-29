@@ -65,12 +65,13 @@ export function deriveShieldChipState(
   snapshot: ShieldSnapshot,
   now = Date.now()
 ): { tone: ShieldChipTone; isStale: boolean } {
-  const isStale = isShieldProbeStale(snapshot.lastProbedAt, now)
+  const hasNodes = snapshot.nodes.length > 0
+  const isStale = hasNodes ? isShieldProbeStale(snapshot.lastProbedAt, now) : false
   if (snapshot.settings.tier === 'off') {
     return { tone: 'off', isStale }
   }
   const hasCheckError = snapshot.checks.some((item) => item.status === 'error')
-  if (snapshot.driftDetected || !snapshot.proxyConnected || hasCheckError) {
+  if (snapshot.driftDetected || (hasNodes && !snapshot.proxyConnected) || hasCheckError) {
     return { tone: 'blocked', isStale }
   }
   if (isStale) {
@@ -115,10 +116,8 @@ export function createFallbackShieldSnapshot(
   managedHealth?: ClaudeLeakHealthReport | null,
   now = Date.now()
 ): ShieldSnapshot {
-  const isDirect = managedNetwork?.settings.claudeProxy.mode === 'direct'
   const proxyItem = managedHealth?.items.find((item) => item.id === 'proxy')
-  const proxyConnected = !isDirect && proxyItem?.status !== 'error'
-  const tier = isDirect ? 'off' : 'standard'
+  const tier = 'standard' as const
   const killSwitchEnabled = managedNetwork?.settings.strictProxy ?? true
   const resolvedProxy =
     managedHealth?.resolvedProxy ||
@@ -156,6 +155,7 @@ export function createFallbackShieldSnapshot(
         }
       ]
     : []
+  const proxyConnected = nodes.length === 0 ? true : proxyItem?.status !== 'error'
 
   return {
     engine,

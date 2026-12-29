@@ -1,13 +1,11 @@
 import {
   DEFAULT_SHIELD_SETTINGS,
   SHIELD_HEALTH_STALE_AFTER_MS,
-  SHIELD_VM_ISOLATION_NOTICE,
   type ShieldApi,
   type ShieldSettings,
   type ShieldSnapshot
 } from '../../../../../shared/security/shield-types'
 import { translate } from '@/i18n/i18n'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function createWebShieldApi(): ShieldApi {
   let settings: ShieldSettings = {
@@ -23,10 +21,7 @@ export function createWebShieldApi(): ShieldApi {
       nodes: settings.nodes.map((n) => ({ ...n })),
       bindings: settings.bindings.map((b) => ({ ...b }))
     },
-    health: null,
-    ...(settings.isolationTier === 'vm-isolation'
-      ? { vmIsolationNotice: SHIELD_VM_ISOLATION_NOTICE }
-      : {})
+    health: null
   })
 
   const notify = (): ShieldSnapshot => {
@@ -37,17 +32,7 @@ export function createWebShieldApi(): ShieldApi {
     return next
   }
 
-  const vmRuntime = {
-    available: false,
-    backend: 'none',
-    version: null,
-    vmName: null,
-    state: 'missing',
-    installHint: '请使用 macOS 桌面端'
-  } as const
   return {
-    probeShieldVmRuntime: async () => ({ ...vmRuntime }),
-    bootstrapShieldVm: async () => ({ ...vmRuntime }),
     autoConfigureShieldProxy: async () => ({
       ok: false,
       snapshot: snapshot(),
@@ -56,37 +41,6 @@ export function createWebShieldApi(): ShieldApi {
         "The web client can't detect a local proxy."
       )
     }),
-    launchShieldVmApp: async () => ({
-      ok: false,
-      vmRuntime: { ...vmRuntime },
-      message: translate(
-        'components.native-chat.composer.shield.web.launchVmUnsupported',
-        'Use Tavro on macOS to start the virtual environment.'
-      )
-    }),
-    setupShieldVmIsolation: async () => ({
-      runId: 'web-unsupported',
-      active: false,
-      step: 'failed',
-      stepIndex: 1,
-      totalSteps: 3,
-      message: translate(
-        'components.native-chat.composer.shield.web.isolationUnsupported',
-        'Use Tavro on macOS to turn on full isolation.'
-      ),
-      error: translate(
-        'components.native-chat.composer.shield.web.isolationUnsupported',
-        'Use Tavro on macOS to turn on full isolation.'
-      ),
-      vmRuntime: { ...vmRuntime },
-      updatedAt: Date.now()
-    }),
-    getShieldVmSetupProgress: async () => null,
-    openShieldVmInstallPage: async () => {
-      const url = 'https://orbstack.dev/download'
-      openAppHttpLink(url)
-      return { ok: true, url }
-    },
     getShieldSnapshot: async () => snapshot(),
     updateShieldSettings: async (patch) => {
       settings = { ...settings, ...patch }
@@ -144,7 +98,6 @@ export function createWebShieldApi(): ShieldApi {
       return notify()
     },
     probeShieldHealth: async () => ({
-      vmRuntime: { ...vmRuntime },
       probedAt: Date.now(),
       staleAfterMs: SHIELD_HEALTH_STALE_AFTER_MS,
       dnsLeak: false,
@@ -152,16 +105,6 @@ export function createWebShieldApi(): ShieldApi {
       seatbeltAvailable: false,
       killSwitchReady: false,
       driftDetected: false
-    }),
-    reclaimShieldVmMemory: async () => ({
-      ...snapshot(),
-      vmMemoryReclaim: {
-        state: 'idle',
-        message: translate(
-          'components.native-chat.composer.shield.web.reclaimUnsupported',
-          'Use Tavro on macOS to release virtual environment memory.'
-        )
-      }
     }),
     exportRedactedShieldReport: async () => ({
       generatedAt: new Date().toISOString(),

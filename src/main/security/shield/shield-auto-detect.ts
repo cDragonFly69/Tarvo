@@ -12,8 +12,6 @@ import { parseLoopbackProxyUrl, resolveManagedNetworkLoopbackProxy } from './shi
 import type { ShieldSettingsStore } from './shield-settings-store'
 import { DEFAULT_ISOLATION_DEFAULT_VERSION } from './shield-settings-migration'
 
-export { launchLocalVmApp, type LaunchVmAppDeps } from './vm/shield-vm-app-launch'
-
 const DEFAULT_PROBE_TIMEOUT_MS = 250
 
 export const COMMON_LOCAL_PROXY_PORTS: readonly {

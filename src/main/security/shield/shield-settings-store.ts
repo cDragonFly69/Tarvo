@@ -4,7 +4,6 @@ import { dirname, join } from 'node:path'
 import {
   DEFAULT_SHIELD_SETTINGS,
   SHIELD_REDACTED_PASSWORD_MASK,
-  SHIELD_VM_ISOLATION_NOTICE,
   type ShieldAccountBinding,
   type ShieldAccountTarget,
   type ShieldHealthSnapshot,
@@ -26,6 +25,7 @@ import { isSeatbeltAvailable } from './shield-seatbelt-profile'
 import { redactShieldSettings } from './shield-node-url'
 import {
   DEFAULT_ISOLATION_DEFAULT_VERSION,
+  mergeShieldSettingsPatch,
   migrateLegacyIsolationDefault,
   shieldAccountBindingSchema,
   shieldProxyNodeSchema,
@@ -84,10 +84,12 @@ export class ShieldSettingsStore {
       const raw = await readFile(this.settingsPath, 'utf8')
       const parsed = shieldSettingsSchema.safeParse(JSON.parse(raw))
       if (parsed.success) {
+        const d = parsed.data
         const migrated =
-          parsed.data.isolationDefaultVersion === undefined ||
-          parsed.data.autoStopVmOnClose === undefined
-        this.settings = migrateLegacyIsolationDefault(parsed.data)
+          (d.isolationDefaultVersion ?? 0) < DEFAULT_ISOLATION_DEFAULT_VERSION ||
+          d.isolationTier === 'vm-isolation' ||
+          d.autoStopVmOnClose !== undefined
+        this.settings = migrateLegacyIsolationDefault(d)
         return { settings: this.settings, migrated }
       }
     } catch {
@@ -170,22 +172,12 @@ export class ShieldSettingsStore {
     return {
       settings: redactShieldSettings(settings),
       health: cached ? { ...cached } : null,
-      ...(settings.isolationTier === 'vm-isolation' && {
-        vmIsolationNotice: SHIELD_VM_ISOLATION_NOTICE
-      }),
       ...(profileRoot && { profileRoot })
     }
   }
 
   async updateSettings(patch: Partial<ShieldSettings>): Promise<ShieldSnapshot> {
-    const current = await this.load()
-    const merged: ShieldSettings = {
-      ...current,
-      ...patch,
-      nodes: patch.nodes ? patch.nodes.map((n) => ({ ...n })) : current.nodes,
-      bindings: patch.bindings ? patch.bindings.map((b) => ({ ...b })) : current.bindings
-    }
-    const validated = migrateLegacyIsolationDefault(shieldSettingsSchema.parse(merged))
+    const validated = mergeShieldSettingsPatch(await this.load(), patch)
     await this.persist(validated)
     invalidateSystemDnsCache()
     return this.getSnapshot()

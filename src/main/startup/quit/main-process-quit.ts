@@ -31,11 +31,6 @@ import {
   beginDesktopCoreShutdown,
   fenceDesktopCore
 } from '../../core-desktop/desktop-core-shutdown'
-import { getShieldSettingsStore } from '../../security/shield/shield-settings-store'
-import {
-  reclaimShieldVmOnQuit,
-  wasShieldVmLaunchedByTavro
-} from '../../security/shield/vm/shield-vm-lifecycle'
 
 // First will-quit pass awaits teardown; the re-fired pass must exit without starting writes again.
 let daemonDisconnectDone = false
@@ -146,8 +141,7 @@ function installWillQuitHandler(): void {
         ...coreTeardowns,
         { name: 'tavro-tools', promise: shutdownTavroTools() },
         { name: 'code-workbench', promise: shutdownCodeServers() },
-        { name: 'install-park', promise: pendingServeSupervisorQuitCommit() },
-        { name: 'shield-vm-reclaim', promise: reclaimShieldVmForQuit() }
+        { name: 'install-park', promise: pendingServeSupervisorQuitCommit() }
       ],
       deadlineMs: quitTeardownDeadlineMs(updateQuitInProgress),
       // After the teardown, so they save every write it accepted; each never rejects.
@@ -167,17 +161,6 @@ function installWillQuitHandler(): void {
       app.quit()
     })
   })
-}
-
-function reclaimShieldVmForQuit(): Promise<void> {
-  return (async () => {
-    const store = getShieldSettingsStore()
-    const settings = store ? await store.load().catch(() => null) : null
-    await reclaimShieldVmOnQuit({
-      autoStop: settings?.autoStopVmOnClose !== false,
-      launchedByTavro: wasShieldVmLaunchedByTavro()
-    })
-  })().catch(() => undefined)
 }
 
 export function installMainProcessQuitHandlers(): void {

@@ -2,19 +2,24 @@ import { useEffect, useState } from 'react'
 import { ChevronDown, RefreshCw } from 'lucide-react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
+import type { ShieldApi } from '../../../../../../shared/security/shield-types'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { readIsolationBridge } from './NetworkIsolationBridge'
 
 type LeakResult = 'checking' | 'failed' | { dnsLeak: boolean; ipv6Leak: boolean }
+
+function readProbeShieldHealth(): ShieldApi['probeShieldHealth'] | undefined {
+  return (window as { api?: { shield?: Pick<ShieldApi, 'probeShieldHealth'> } }).api?.shield
+    ?.probeShieldHealth
+}
 
 export function NetworkLeakCheck(): React.JSX.Element {
   const t = useTranslate()
   const [refresh, setRefresh] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const [result, setResult] = useState<LeakResult>('checking')
-  const probe = isPairedWebClientWindow() ? undefined : readIsolationBridge()?.probeShieldHealth
+  const probe = isPairedWebClientWindow() ? undefined : readProbeShieldHealth()
   const systemDns = getRendererAppPlatform() === 'darwin'
 
   useEffect(() => {

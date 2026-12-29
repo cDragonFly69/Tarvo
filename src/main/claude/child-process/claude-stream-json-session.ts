@@ -43,7 +43,7 @@ export async function startClaudeStreamJsonSession(
         prompt: inbox.messages,
         options: {
           ...resolved.options,
-          cwd: shield.container && launch.cwd ? shield.mapPath(launch.cwd) : launch.cwd,
+          cwd: launch.cwd,
           env: shield.enabled ? { ...resolved.env, ...shield.envOverlay } : resolved.env,
           pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
           spawnClaudeCodeProcess: spawner.spawn,

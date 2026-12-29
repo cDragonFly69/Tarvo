@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useBotForWorkspace, useBotGroupForWorkspace } from '@/components/bots/bot-workspace'
 import { useAppStore } from '@/store/index'
-import type { ShieldChipTone, ShieldEngineId, ShieldTier } from './shield-panel-types'
+import type { ShieldChipTone, ShieldEngineId } from './shield-panel-types'
 import { resolveShieldEngine } from './shield-panel-view-model'
 import { TavroShieldGuide } from './TavroShieldGuide'
 import { useTavroShieldPanel } from './use-tavro-shield-panel'
@@ -17,16 +16,10 @@ type TavroShieldChipProps = {
   panel?: ReturnType<typeof useTavroShieldPanel>
 }
 
-function chipLabel(
-  tone: ShieldChipTone,
-  tier: ShieldTier,
-  t: ReturnType<typeof useTranslate>
-): string {
+function chipLabel(tone: ShieldChipTone, t: ReturnType<typeof useTranslate>): string {
   switch (tone) {
     case 'protected':
-      return tier === 'container'
-        ? t('components.native-chat.composer.shield.chipProtected', 'Protected')
-        : t('components.native-chat.composer.shield.chipWatching', 'Watching')
+      return t('components.native-chat.composer.shield.chipProtected', 'Protected')
     case 'stale':
       return t('components.native-chat.composer.shield.chipStale', 'Check needed')
     case 'blocked':
@@ -59,15 +52,10 @@ function TavroShieldChipInner({
   const chipRef = useRef<HTMLButtonElement>(null)
   const setRightSidebarTab = useAppStore((state) => state.setRightSidebarTab)
   const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
-  const workspaceId = useAppStore((state) => state.activeWorkspaceKey ?? state.activeWorktreeId)
-  const hostBotWorkspace = useBotForWorkspace(workspaceId)
-  const hostBotGroup = useBotGroupForWorkspace(workspaceId)
-  const hostBot = hostBotWorkspace !== null || hostBotGroup !== null
   const internalPanel = useTavroShieldPanel(engine, open)
   const panel = externalPanel ?? internalPanel
   const { chipTone, snapshot } = panel
   const tier = snapshot.settings.tier
-  const isFullIsolationProtected = chipTone === 'protected' && tier === 'container'
   const openNetworkPanel = (): void => {
     setOpen(false)
     setRightSidebarTab('network')
@@ -77,7 +65,7 @@ function TavroShieldChipInner({
   const Icon =
     chipTone === 'blocked'
       ? ShieldAlert
-      : isFullIsolationProtected
+      : chipTone === 'protected'
         ? ShieldCheck
         : chipTone === 'off'
           ? ShieldOff
@@ -100,11 +88,8 @@ function TavroShieldChipInner({
           aria-haspopup="dialog"
           className={cn(
             'h-6 gap-1 rounded-md px-1.5 text-2xs font-medium transition-colors duration-150',
-            isFullIsolationProtected &&
-              'text-status-success hover:bg-status-success-background hover:text-status-success',
             chipTone === 'protected' &&
-              !isFullIsolationProtected &&
-              'text-muted-foreground hover:bg-accent hover:text-chat-foreground',
+              'text-status-success hover:bg-status-success-background hover:text-status-success',
             chipTone === 'stale' &&
               'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground',
             chipTone === 'off' &&
@@ -120,7 +105,7 @@ function TavroShieldChipInner({
                 className="size-1.5 rounded-full bg-status-warning"
               />
             )}
-            <span>{chipLabel(chipTone, tier, t)}</span>
+            <span>{chipLabel(chipTone, t)}</span>
           </span>
         </Button>
       </PopoverTrigger>
@@ -130,7 +115,10 @@ function TavroShieldChipInner({
         sideOffset={8}
         collisionPadding={8}
         role="dialog"
-        aria-label={t('components.native-chat.composer.shield.guideTitle', 'Network & isolation')}
+        aria-label={t(
+          'components.native-chat.composer.shield.guideTitle',
+          'Privacy & network protection'
+        )}
         className="w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-floating"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => {
@@ -141,7 +129,6 @@ function TavroShieldChipInner({
       >
         <TavroShieldGuide
           panel={panel}
-          hostBot={hostBot}
           onOpenNetworkPanel={openNetworkPanel}
           onClose={() => setOpen(false)}
         />
