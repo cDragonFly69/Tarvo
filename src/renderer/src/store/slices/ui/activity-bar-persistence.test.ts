@@ -2,6 +2,20 @@ import { expect, it, vi } from 'vitest'
 import { createUIStore, makePersistedUI } from './ui-slice-test-harness'
 import { persistedUIWriteFieldsToWireUpdate } from './persisted-ui-write-baseline'
 
+it('keeps sidebar selector references stable when another window sends the same arrangement', () => {
+  const store = createUIStore()
+  const arrangement = {
+    activityBarOrder: ['explorer', 'network'],
+    activityBarBotOrder: ['bot-activity'],
+    activityBarHidden: []
+  }
+  store.setState(arrangement)
+  store.getState().hydratePersistedUI(makePersistedUI(structuredClone(arrangement)), 'sync')
+  expect(store.getState().activityBarOrder).toBe(arrangement.activityBarOrder)
+  expect(store.getState().activityBarBotOrder).toBe(arrangement.activityBarBotOrder)
+  expect(store.getState().activityBarHidden).toBe(arrangement.activityBarHidden)
+})
+
 it('restores the saved activity order and hidden panels from the write payload', () => {
   vi.stubGlobal('window', { api: { ui: { set: vi.fn().mockResolvedValue(undefined) } } })
   try {

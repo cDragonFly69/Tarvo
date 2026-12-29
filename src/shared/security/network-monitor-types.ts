@@ -120,6 +120,8 @@ export type NetworkMonitorSnapshot = {
   recentConnections: NetworkRecentConnection[]
   /** Real-time aggregate download throughput in bytes/sec over the recent sliding window. */
   downloadBytesPerSec?: number
+  /** Wall clock used for the one-second activity buckets, independent of the last event. */
+  activitySampledAt?: number
   /** Latest real end-to-end exit probe latency in ms. */
   probeLatencyMs?: number | null
   updatedAt: number

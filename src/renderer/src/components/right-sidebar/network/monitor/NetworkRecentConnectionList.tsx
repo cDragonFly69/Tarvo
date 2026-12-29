@@ -8,7 +8,6 @@ import { NETWORK_AGENT_LABELS, NETWORK_ROUTE_LABELS } from './network-monitor-fo
 import { NetworkActivitySparkline } from './NetworkActivitySparkline'
 import { GitHubMark, NetworkAgentGlyph } from './NetworkAgentGlyph'
 import {
-  activityOf,
   connectionBadgeAgent,
   connectionNaturallyDirect,
   connectionOpenedBy,
@@ -26,14 +25,14 @@ export function NetworkRecentConnectionList({
 
   if (connections.length === 0) {
     return (
-      <p className="px-3 py-3 text-[11px] text-muted-foreground" data-network-recent-empty="">
+      <p className="px-3 py-3 text-2xs text-muted-foreground" data-network-recent-empty="">
         {t('components.rightSidebar.network.noConnections', 'No connections yet')}
       </p>
     )
   }
 
   return (
-    <ul className="flex flex-col border-t border-border pt-1 pb-3" data-network-recent-list="">
+    <ul className="flex flex-col px-1.5 pb-1" data-network-recent-list="">
       {connections.map((item) => {
         const key = `${item.domain}|${item.routeType}`
         const expanded = expandedKey === key
@@ -61,9 +60,9 @@ export function NetworkRecentConnectionList({
               aria-label={`${friendlyServiceName(item.domain)}，${NETWORK_AGENT_LABELS[item.agent]}，${subtitle}`}
               title={title}
               onClick={() => setExpandedKey((current) => (current === key ? null : key))}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="network-service-grid w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="relative flex size-5 shrink-0 items-center justify-center text-muted-foreground">
+              <span className="relative grid size-7 place-items-center rounded-md bg-muted text-muted-foreground">
                 {isGitHubService(item.domain) ? (
                   <GitHubMark size={16} />
                 ) : (
@@ -76,22 +75,26 @@ export function NetworkRecentConnectionList({
                 )}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-xs font-semibold leading-4 text-foreground">
+                <span className="truncate text-[13px] font-medium leading-[18px] text-foreground">
                   {friendlyServiceName(item.domain)}
                 </span>
-                <span className="truncate text-[11px] leading-4 text-muted-foreground">
+                <span className="truncate text-2xs leading-4 text-muted-foreground">
                   {subtitle}
                 </span>
               </span>
               <NetworkActivitySparkline
-                buckets={activityOf(item.activityBuckets)}
+                buckets={item.activityBuckets}
                 routeMode={routeMode}
                 label={t('components.rightSidebar.network.activity', '{{name}} activity', {
                   name: friendlyServiceName(item.domain)
                 })}
               />
-              <span className="w-14 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
-                {typeof item.latencyMs === 'number' ? `${item.latencyMs} ms` : ''}
+              <span className="justify-self-end whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                {typeof item.latencyMs === 'number'
+                  ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {
+                      value: item.latencyMs
+                    })
+                  : ''}
               </span>
             </button>
             <div

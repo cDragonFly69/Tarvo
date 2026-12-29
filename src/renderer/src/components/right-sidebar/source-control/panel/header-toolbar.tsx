@@ -140,7 +140,7 @@ export function SourceControlHeaderToolbar({
 
   // Folders without Git history have no file-list header, so their tools keep a header row.
   return (
-    <div className="border-b border-border px-3 pt-1.5 pb-1">
+    <div className="border-b border-border px-3.5 py-1.5 [--icon-control-target:1.75rem] [--icon-control-glyph:0.875rem] [&_button>svg]:size-3.5">
       <div
         className="flex min-w-0 items-center gap-1"
         data-filter-expanded={filterExpanded ? 'true' : 'false'}

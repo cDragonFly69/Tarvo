@@ -85,17 +85,14 @@ export function NetworkEgressSeenCard({
   }
 
   return (
-    <div
-      className="flex flex-col gap-1 rounded-lg border border-border/60 bg-muted/25 px-2.5 py-2 dark:bg-muted/20"
-      data-network-seen-card=""
-    >
+    <div className="flex flex-col gap-1 px-3.5 py-2.5" data-network-seen-card="">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] leading-4 text-muted-foreground">
+        <span className="text-xs leading-4 text-muted-foreground">
           {t('components.rightSidebar.network.seenBySites', 'Sites see')}
         </span>
         {egress?.ipTypeLabel && (
           <span
-            className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-3 text-muted-foreground"
+            className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-medium leading-3 text-muted-foreground"
             data-network-ip-type-badge=""
           >
             {egress.ipTypeLabel}
@@ -105,7 +102,7 @@ export function NetworkEgressSeenCard({
 
       <div className="flex items-center gap-1.5">
         <span
-          className="min-w-0 truncate font-mono text-[17px] font-semibold leading-6 tracking-tight text-foreground tabular-nums"
+          className="min-w-0 break-all text-lg font-semibold leading-6 text-foreground tabular-nums"
           data-network-egress-ip=""
         >
           {displayedIp || '--'}
@@ -127,11 +124,11 @@ export function NetworkEgressSeenCard({
                   : t('components.rightSidebar.network.copyIp', 'Copy IP')
               }
               className={cn(
-                'inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 ipCopied && 'text-emerald-600 dark:text-emerald-400'
               )}
             >
-              {ipCopied ? <Check size={12} aria-hidden /> : <Copy size={12} aria-hidden />}
+              {ipCopied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
             </button>
             <button
               type="button"
@@ -148,16 +145,16 @@ export function NetworkEgressSeenCard({
                   ? t('components.rightSidebar.network.showIp', 'Show IP')
                   : t('components.rightSidebar.network.hideIp', 'Hide IP')
               }
-              className="inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {ipMasked ? <EyeOff size={12} aria-hidden /> : <Eye size={12} aria-hidden />}
+              {ipMasked ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
             </button>
           </>
         )}
       </div>
 
       <div
-        className="truncate text-[11px] leading-4 text-muted-foreground"
+        className="truncate text-xs leading-4 text-muted-foreground"
         data-network-egress-location=""
       >
         {locationLine}
@@ -166,7 +163,7 @@ export function NetworkEgressSeenCard({
       {registeredCountryLabel && (
         <div
           className={cn(
-            'truncate text-[11px] leading-4',
+            'truncate text-xs leading-4',
             isBroadcastIp ? 'text-amber-600/90 dark:text-amber-400/90' : 'text-muted-foreground/85'
           )}
           data-network-egress-registered=""
@@ -186,24 +183,24 @@ export function NetworkEgressSeenCard({
         </div>
       )}
 
-      <div className="mt-0.5 flex items-center justify-between gap-2 pt-0.5">
+      <div className="mt-0.5 flex items-start justify-between gap-2 pt-0.5">
         <button
           type="button"
           aria-expanded={detailsOpen}
           data-network-details-toggle=""
           onClick={() => setDetailsOpen((open) => !open)}
-          className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>{t('components.rightSidebar.network.networkDetails', 'Network details')}</span>
           <ChevronRight
-            size={12}
+            size={14}
             aria-hidden
             className={cn('transition-transform duration-150', detailsOpen && 'rotate-90')}
           />
         </button>
         {!detailsOpen && carrierLabel && (
           <span
-            className="min-w-0 truncate text-right text-[11px] text-muted-foreground/80"
+            className="min-w-0 text-right text-xs text-muted-foreground/80 [overflow-wrap:anywhere]"
             data-network-egress-org=""
             title={carrierLabel}
           >

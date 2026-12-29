@@ -23,6 +23,8 @@ import type { ManagedNetworkBridge } from './NetworkStrictProxyBridge'
 import { useNetworkStrictProxy } from './use-network-strict-proxy'
 import { ShieldVmMemoryReclaimControls } from '../../../native-chat/composer/shield/ShieldVmMemoryReclaimControls'
 import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
+import { NetworkActivityTimeline } from './NetworkActivitySparkline'
+import { NetworkLeakCheck } from './NetworkLeakCheck'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
 import { NetworkClaudeGuardBanner } from './NetworkClaudeGuardBanner'
 import { NetworkClaudeResidueCard } from './NetworkClaudeResidueCard'
@@ -357,25 +359,28 @@ export function NetworkMonitorPanel({
         onToggleClaudeGuard={strictProxy.toggleClaudeGuard}
       />
       <div
-        className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
+        className="@container min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
         data-network-monitor-scroll=""
       >
+        {visible && <NetworkLeakCheck key={snapshot.egress?.ip} />}
         <div
-          className="flex items-center gap-2 px-3 pt-1 pb-1 text-[10px] font-medium text-muted-foreground/75"
+          className="network-service-grid border-t border-border px-3.5 pt-3 pb-1 text-2xs font-medium text-muted-foreground"
           data-network-list-header=""
         >
-          <span className="min-w-0 flex-1">
+          <span className="col-span-2">
             {t('components.rightSidebar.network.colService', 'Service')}
           </span>
-          <span className="w-[68px] shrink-0 text-center">
+          <span className="text-center">
             {t('components.rightSidebar.network.colLive', 'Live')}
           </span>
-          <span className="w-14 shrink-0 text-right">
+          <span className="text-right">
             {t('components.rightSidebar.network.colResponse', 'Latency')}
           </span>
         </div>
-        <NetworkAgentHealthList agents={panelAgents} />
-        <NetworkRecentConnectionList connections={groupedConnections} />
+        <NetworkActivityTimeline visible={visible} sampledAt={snapshot.activitySampledAt}>
+          <NetworkAgentHealthList agents={panelAgents} />
+          <NetworkRecentConnectionList connections={groupedConnections} />
+        </NetworkActivityTimeline>
         {footer}
       </div>
     </div>

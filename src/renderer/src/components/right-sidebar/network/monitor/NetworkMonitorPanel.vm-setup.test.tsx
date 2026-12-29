@@ -168,7 +168,7 @@ describe('NetworkMonitorPanel isolation setup hardening', () => {
       }
     })
     render(<NetworkMonitorPanel api={monitorApi()} visible />)
-    await screen.findByText('91.245.92.38')
+    await screen.findAllByText('91.245.92.38')
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     fireEvent.click(
       screen.getByRole('switch', { name: 'Full isolation (separate virtual environment)' })

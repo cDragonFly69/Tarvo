@@ -175,10 +175,7 @@ describe('NetworkMonitorPanel', () => {
     expect(screen.queryByText('Not online yet')).toBeNull()
     expect(screen.queryByText('Not connected yet')).toBeNull()
     expect(screen.queryByText('还没有联网')).toBeNull()
-    const ownIp = screen.getByText('Your own IP')
-    expect(ownIp.className).toContain('text-amber-600')
-    expect(ownIp.className).toContain('dark:text-amber-400')
-    expect(document.querySelector('[data-network-agent="tavro"] span.bg-neutral-900')).toBeTruthy()
+    expect(screen.getByText('Your own IP').closest('[data-network-agent="tavro"]')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="claude"]')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="codex"]')).toBeTruthy()
     expect(document.querySelector('[data-network-agent="antigravity"]')).toBeTruthy()
@@ -703,7 +700,7 @@ describe('NetworkMonitorPanel', () => {
       })
       expect((await screen.findByTestId('network-vm-error')).textContent).toContain('网络连接异常')
       const retry = screen.getByTestId('network-vm-setup-btn')
-      expect(retry.textContent).toContain('重试配置')
+      expect(retry.hasAttribute('disabled')).toBe(false)
       fireEvent.click(retry)
       await vi.waitFor(() => expect(setupShieldVmIsolation).toHaveBeenCalledTimes(2))
       resolveSetup({
@@ -758,8 +755,8 @@ describe('NetworkMonitorPanel', () => {
     })
     try {
       render(<NetworkMonitorPanel api={api} visible />)
-      expect((await screen.findByTestId('network-vm-setup-btn')).textContent).toContain(
-        '一键配置隔离环境'
+      expect((await screen.findByTestId('network-vm-setup-btn')).hasAttribute('disabled')).toBe(
+        false
       )
       expect(setupShieldVmIsolation).not.toHaveBeenCalled()
     } finally {

@@ -310,6 +310,7 @@ export class NetworkTelemetry {
       agents,
       recentConnections,
       downloadBytesPerSec: this.downloadRate.bytesPerSec(now),
+      activitySampledAt: now,
       probeLatencyMs: this.probeLatencyMs,
       updatedAt: this.updatedAt
     }

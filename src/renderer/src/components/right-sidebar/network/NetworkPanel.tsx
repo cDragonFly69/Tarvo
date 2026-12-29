@@ -27,7 +27,7 @@ export function NetworkPanelContent({
   const advancedRouting = (
     <details className="border-t border-border px-3 py-2" data-network-advanced-routing="">
       <summary className="cursor-pointer select-none text-2xs text-muted-foreground hover:text-foreground">
-        {t('components.rightSidebar.network.advancedRouting', '高级网络路由')}
+        {t('components.rightSidebar.network.advancedRouting', 'Advanced network routing')}
       </summary>
       <div className="mt-1.5">
         {getConnections ? (
@@ -51,7 +51,7 @@ export function NetworkPanelContent({
   return (
     <section
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-      aria-label={t('components.rightSidebar.network.tabTitle', '网络')}
+      aria-label={t('components.rightSidebar.network.tabTitle', 'Network')}
     >
       <NetworkMonitorPanel api={monitorApi} visible footer={advancedRouting} />
     </section>

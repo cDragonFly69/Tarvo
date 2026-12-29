@@ -7,12 +7,13 @@ import type {
 } from '../../../shared/security/network-monitor-types'
 import { isNaturallyDirectHost } from '../../../shared/security/network-direct-hosts'
 import {
+  activityBucketStart,
   IDLE_ACTIVITY_BUCKETS,
+  NETWORK_ACTIVITY_BUCKET_MS as ACTIVITY_BUCKET_MS,
   NETWORK_ACTIVITY_BUCKET_COUNT
 } from '../../../shared/security/network-activity-buckets'
 
 export const ACTIVITY_BUCKET_COUNT = NETWORK_ACTIVITY_BUCKET_COUNT
-export const ACTIVITY_BUCKET_MS = 5_000
 
 export { IDLE_ACTIVITY_BUCKETS }
 
@@ -41,31 +42,22 @@ export function activityBucketsFromSamples(
   now: number
 ): readonly number[] {
   const totals = Array.from({ length: ACTIVITY_BUCKET_COUNT }, () => 0)
-  const start = now - ACTIVITY_BUCKET_COUNT * ACTIVITY_BUCKET_MS
+  const start = activityBucketStart(now) - (ACTIVITY_BUCKET_COUNT - 1) * ACTIVITY_BUCKET_MS
   for (const sample of samples) {
     if (!Number.isFinite(sample.at) || sample.at < start || sample.at > now) {
       continue
     }
     const weight = Number.isFinite(sample.bytes) && sample.bytes > 0 ? sample.bytes : 1
-    let index = Math.floor((sample.at - start) / ACTIVITY_BUCKET_MS)
-    if (index >= ACTIVITY_BUCKET_COUNT) {
-      index = ACTIVITY_BUCKET_COUNT - 1
-    }
-    if (index < 0) {
-      continue
-    }
+    const index = Math.floor((sample.at - start) / ACTIVITY_BUCKET_MS)
     totals[index] += weight
   }
-  let peak = 0
-  for (const value of totals) {
-    if (value > peak) {
-      peak = value
-    }
-  }
-  if (peak <= 0) {
+  if (!totals.some((value) => value > 0)) {
     return IDLE_ACTIVITY_BUCKETS
   }
-  return totals.map((value) => (value <= 0 ? 0 : Math.min(1, value / peak)))
+  // Fixed logarithmic scale keeps past peaks stationary as new traffic arrives.
+  return totals.map((bytes) =>
+    bytes === 0 ? 0 : Math.min(1, 0.25 + 0.225 * Math.log10(1 + bytes / 200))
+  )
 }
 
 function routeModeFor(

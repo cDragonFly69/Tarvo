@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
-import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
@@ -94,13 +93,9 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     isBotPage
   })
 
-  const { order, botOrder, hidden } = useAppStore(
-    useShallow((s) => ({
-      order: s.activityBarOrder,
-      botOrder: s.activityBarBotOrder,
-      hidden: s.activityBarHidden
-    }))
-  )
+  const order = useAppStore((s) => s.activityBarOrder)
+  const botOrder = useAppStore((s) => s.activityBarBotOrder)
+  const hidden = useAppStore((s) => s.activityBarHidden)
   const setOrder = useAppStore((s) => s.setActivityBarOrder)
   const setBotOrder = useAppStore((s) => s.setActivityBarBotOrder)
   const orderedItems = useMemo(

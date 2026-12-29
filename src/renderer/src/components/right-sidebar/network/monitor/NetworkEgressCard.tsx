@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useNow } from '@/lib/window-activity/use-now'
 import type {
   NetworkEgressStatus,
   NetworkMonitorSnapshot
@@ -20,7 +21,7 @@ import { NetworkEgressSettingsDrawer } from './NetworkEgressSettingsDrawer'
 
 const STATUS_TITLE: Record<NetworkEgressStatus, string> = {
   'region-changed': 'text-amber-600 dark:text-amber-400',
-  normal: 'text-emerald-600 dark:text-emerald-400',
+  normal: 'text-status-success',
   direct: 'text-foreground',
   offline: 'text-foreground'
 }
@@ -140,7 +141,7 @@ export function NetworkEgressCard({
   const t = useTranslate()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [ipMasked, setIpMasked] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
+  const now = useNow(30_000)
   const settingsToggleRef = useRef<HTMLButtonElement | null>(null)
   const handleCloseSettings = useCallback(() => setSettingsOpen(false), [])
   const { egress } = snapshot
@@ -189,14 +190,12 @@ export function NetworkEgressCard({
           'When on, chats run in a separate isolated environment.'
         )
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000)
-    return () => clearInterval(timer)
-  }, [])
-
   return (
-    <header className="flex shrink-0 flex-col gap-2.5 px-3 pt-2.5 pb-2" data-network-egress-card="">
-      <div className="flex items-center justify-between gap-2">
+    <header
+      className="flex max-h-[65%] shrink-0 flex-col overflow-y-auto scrollbar-sleek [&>div]:shrink-0 [&>[data-network-proxy-node-pin-bar]]:mx-3.5 [&>[data-network-proxy-node-pin-bar]]:mb-2"
+      data-network-egress-card=""
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
         <button
           type="button"
           onClick={onRefresh}
@@ -204,15 +203,10 @@ export function NetworkEgressCard({
           aria-busy={refreshing}
           data-network-egress-status={status}
           title={t('components.rightSidebar.network.refreshEgress', 'Refresh exit check')}
-          className="flex min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+          className="flex h-10 min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
         >
           <span
-            className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-lg border',
-              hasRealProxyAppIcon
-                ? 'border-border/50 bg-muted/35 p-0.5 dark:bg-muted/30'
-                : 'border-border/60 bg-muted/50 dark:bg-muted/40'
-            )}
+            className="grid size-7 shrink-0 place-items-center rounded-md bg-muted"
             data-network-proxy-icon=""
             data-network-proxy-app-name={proxyAppDisplayName || undefined}
             title={proxyIconTitle}
@@ -221,7 +215,7 @@ export function NetworkEgressCard({
               <img
                 src={snapshot.proxyAppIconDataUrl}
                 alt={proxyIconTitle}
-                className="block size-8 shrink-0 rounded-md object-contain"
+                className="block size-7 shrink-0 rounded-md object-contain"
                 data-network-proxy-app-img=""
                 draggable={false}
               />
@@ -235,21 +229,24 @@ export function NetworkEgressCard({
           <span className="min-w-0">
             <span className="flex items-center gap-1.5">
               <span
-                className={cn('block text-[13px] font-semibold leading-4', STATUS_TITLE[status])}
+                className={cn(
+                  'block text-[13px] font-semibold leading-[18px]',
+                  STATUS_TITLE[status]
+                )}
               >
                 {title}
               </span>
               {strictProxyEnabled && (
                 <span
                   data-network-strict-proxy-badge=""
-                  className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium leading-none text-emerald-700 dark:text-emerald-300"
+                  className="rounded bg-status-success-background px-1.5 py-0.5 text-2xs font-medium leading-none text-status-success"
                 >
                   {t('components.rightSidebar.network.strictProxyBadge', 'Proxy locked')}
                 </span>
               )}
             </span>
             <span
-              className="mt-0.5 block truncate font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"
+              className="block truncate text-xs leading-4 text-muted-foreground tabular-nums"
               data-network-egress-line=""
             >
               {displayedIp || snapshot.proxyClientName}
@@ -264,7 +261,7 @@ export function NetworkEgressCard({
             aria-expanded={settingsOpen}
             data-network-settings-toggle=""
             onClick={() => setSettingsOpen((open) => !open)}
-            className="shrink-0 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded-md border border-border bg-card px-2 py-1 text-xs shadow-xs font-medium text-foreground/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('components.rightSidebar.network.settings', 'Settings')}
           </button>
@@ -273,37 +270,41 @@ export function NetworkEgressCard({
       </div>
 
       <div
-        className="grid grid-cols-3 divide-x divide-border/70 border-y border-border/70 py-1.5"
+        className="@container grid grid-cols-[0.9fr_1fr_1.25fr] divide-x divide-border border-b border-border [&>div]:py-2 [&>div]:pr-1 [&>div]:pl-3 [&>div:first-child]:pl-3.5"
         data-network-metrics-strip=""
       >
-        <div className="min-w-0 pr-2">
-          <div className="truncate text-[10px] leading-4 text-muted-foreground">
+        <div className="min-w-0">
+          <div className="truncate text-2xs leading-4 text-muted-foreground">
             {t('components.rightSidebar.network.metricResponse', 'Latency')}
           </div>
           <div
-            className="truncate font-mono text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
             data-network-metric-response=""
           >
-            {typeof responseMs === 'number' ? `${responseMs} ms` : '--'}
+            {typeof responseMs === 'number'
+              ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {
+                  value: responseMs
+                })
+              : '--'}
           </div>
         </div>
-        <div className="min-w-0 px-2">
-          <div className="truncate text-[10px] leading-4 text-muted-foreground">
+        <div className="min-w-0">
+          <div className="truncate text-2xs leading-4 text-muted-foreground">
             {t('components.rightSidebar.network.metricDownload', 'Download')}
           </div>
           <div
-            className="truncate font-mono text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
             data-network-metric-download=""
           >
             {downloadRate}
           </div>
         </div>
-        <div className="min-w-0 pl-2">
-          <div className="truncate text-[10px] leading-4 text-muted-foreground">
+        <div className="min-w-0">
+          <div className="truncate text-2xs leading-4 text-muted-foreground">
             {t('components.rightSidebar.network.ipUnchanged', 'IP unchanged')}
           </div>
           <div
-            className="truncate text-[12px] font-semibold leading-4 text-foreground tabular-nums"
+            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
             data-network-metric-stable=""
           >
             <DurationText duration={stableDuration(egress?.ipStableSince, effectiveNow)} t={t} />

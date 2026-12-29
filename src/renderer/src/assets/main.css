@@ -2682,6 +2682,41 @@ html.native-shell .app-layout {
   -webkit-app-region: no-drag;
 }
 
+.network-service-grid {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 82px 48px;
+  align-items: center;
+  gap: 10px;
+}
+
+@container (width < 19rem) {
+  .network-service-grid {
+    grid-template-columns: 28px minmax(0, 1fr) 56px 44px;
+    gap: 8px;
+  }
+}
+
+@container (width < 15rem) {
+  .network-service-grid {
+    grid-template-columns: 28px minmax(0, 1fr) 36px 48px;
+  }
+}
+
+.right-sidebar-activity-strip [data-activity-item-id] + [data-activity-item-id]::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 8px auto 8px -1.5px;
+  width: 1px;
+  background: var(--border);
+  transition: opacity 140ms;
+}
+
+.right-sidebar-activity-strip [data-activity-item-id]:is(:hover, [aria-current])::before,
+.right-sidebar-activity-strip :is(:hover, [aria-current]) + [data-activity-item-id]::before {
+  opacity: 0;
+}
+
 /* Reserve the fixed window-controls overlay width so the right-sidebar close button stays reachable. */
 .right-sidebar-header-inset {
   padding-right: var(--window-controls-width, 0px);

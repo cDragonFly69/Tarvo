@@ -1,46 +1,19 @@
 import type { ActiveRightSidebarTab } from '../../../../../shared/ui-chrome/ui-chrome-types'
 
-const TOP_ACTIVITY_BUTTON_WIDTH = 36
-const TOP_ACTIVITY_MORE_BUTTON_WIDTH = 32
-// A labeled tab: padding, icon, gap and the 2px gap after it; unmeasured, its title is about 7px a character.
-const LABELED_TAB_CHROME_WIDTH = 38
-const LABELED_TAB_CHAR_WIDTH = 7
-const LABELED_TAB_COUNT_WIDTH = 22
-// A compact top-bar tab drawn as its icon alone (w-8 = 32px), plus the 2px gap after it.
-const LABELED_TAB_COMPACT_WIDTH = 34
-// Room for one wide glyph (a W or a CJK character) and an ellipsis, so the open tab's title stays readable.
-const LABELED_TAB_MIN_TITLE_WIDTH = 24
+const ICON_SLOT = 30 // 28px button + 2px gap
+const MORE_WIDTH = 32
+const LABEL_CHROME = 32 // 14px icon, 4px gap, 12px padding, 2px between buttons
 
 type TopActivityItem = {
   id: ActiveRightSidebarTab
   title: string
-  labeledTab?: boolean
   count?: number
 }
 
-/** A title's drawn width in px, or null where it can't be measured. */
 export type MeasureTabTitle = (title: string) => number | null
 
 function estimateTitle(title: string): number {
-  return title.length * LABELED_TAB_CHAR_WIDTH
-}
-
-/**
- * Once every closed tab is an icon, the open tab is the only one left that can shrink, so any shortfall
- * comes out of its title alone. Hold a readable title for it, beyond its estimate. The strip's padding
- * is counted by each branch, not here. While closed tabs still show titles they shrink with it, and
- * the estimate is enough.
- */
-function openTitleReserve(
-  item: TopActivityItem | undefined,
-  titleWidth: (item: TopActivityItem) => number
-): number {
-  if (!item) {
-    return 0
-  }
-  return item.labeledTab
-    ? Math.max(0, LABELED_TAB_MIN_TITLE_WIDTH - titleWidth(item))
-    : Math.max(0, LABELED_TAB_MIN_TITLE_WIDTH)
+  return Array.from(title).reduce((width, char) => width + (char.charCodeAt(0) > 255 ? 12 : 7), 0)
 }
 
 export type TopActivityBarLayout<T> = {
@@ -50,13 +23,7 @@ export type TopActivityBarLayout<T> = {
   compactIds: ReadonlySet<ActiveRightSidebarTab>
 }
 
-/**
- * Which tabs fit beside the panel toggle. Labeled tabs keep every title while all of them fit; else
- * only the open tab keeps its title and the rest are icons. Tabs that still don't fit go under More;
- * the open tab always stays in the bar. `availableWidth` is the strip's border box; `stripPadding`
- * is its horizontal padding; `measureTitle` measures titles in the tab's font (estimated without it);
- * `reserveMore` holds room for a More button that holds tabs outside `items`.
- */
+// Reserve the open label and every icon before spending spare space on other labels.
 export function getTopActivityBarLayout<T extends TopActivityItem>(
   items: readonly T[],
   availableWidth: number | null,
@@ -65,63 +32,49 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   measureTitle: MeasureTabTitle = () => null,
   reserveMore = false
 ): TopActivityBarLayout<T> {
-  const titleWidth = (item: TopActivityItem): number =>
-    measureTitle(item.title) ?? estimateTitle(item.title)
-  const buttonWidth = (item: TopActivityItem, compact: boolean): number => {
-    const extraCount = item.count ? LABELED_TAB_COUNT_WIDTH : 0
-    if (!item.labeledTab) {
-      return item.id === activeId
-        ? LABELED_TAB_CHROME_WIDTH + titleWidth(item) + extraCount
-        : TOP_ACTIVITY_BUTTON_WIDTH
-    }
-    if (compact) {
-      return LABELED_TAB_COMPACT_WIDTH
-    }
-    return LABELED_TAB_CHROME_WIDTH + titleWidth(item) + extraCount
+  const measure = (text: string): number => measureTitle(text) ?? estimateTitle(text)
+  const labelCost = (item: T): number => {
+    const badge = item.count ? 4 + Math.max(16, measure(String(item.count)) + 8) : 0
+    return LABEL_CHROME + measure(item.title) + badge - ICON_SLOT
   }
-  const compactIds = new Set<ActiveRightSidebarTab>()
-  for (const item of items) {
-    if (item.labeledTab && item.id !== activeId) {
-      compactIds.add(item.id)
-    }
-  }
+  const compactIds = new Set(items.map((item) => item.id))
+  const active = items.find((item) => item.id === activeId)
   if (!availableWidth || !Number.isFinite(availableWidth)) {
+    compactIds.delete(activeId)
     return { visibleItems: [...items], overflowItems: [], compactIds }
   }
-  const moreWidth = reserveMore ? TOP_ACTIVITY_MORE_BUTTON_WIDTH : 0
-  const fittedWidth = (item: T): number => buttonWidth(item, compactIds.has(item.id))
-  const totalWidth = items.reduce((total, item) => total + fittedWidth(item), 0)
-  const activeItem = items.find((item) => item.id === activeId)
-  const reserve = openTitleReserve(activeItem, titleWidth)
-  if (stripPadding + totalWidth + moreWidth <= availableWidth) {
-    return { visibleItems: [...items], overflowItems: [], compactIds }
-  }
-
-  // Hold the strip's padding, room for More and the open tab before filling the rest in order, so
-  // pinning a titled open tab can't push the bar past its width, or squeeze its title to nothing.
+  const space = availableWidth - stripPadding
+  const activeCost = active ? labelCost(active) : 0
+  const needsMore = reserveMore || items.length * ICON_SLOT + activeCost > space
+  let remaining = space - (needsMore ? MORE_WIDTH : 0)
   const visibleIds = new Set<ActiveRightSidebarTab>()
-  let used = stripPadding + TOP_ACTIVITY_MORE_BUTTON_WIDTH
-  if (activeItem) {
-    visibleIds.add(activeItem.id)
-    used += fittedWidth(activeItem)
+  if (active) {
+    visibleIds.add(activeId)
+    remaining -= ICON_SLOT
+    if (activeCost <= remaining) {
+      compactIds.delete(activeId)
+      remaining -= activeCost
+    }
   }
   for (const item of items) {
-    if (item.id === activeId) {
+    if (item !== active && remaining >= ICON_SLOT) {
+      visibleIds.add(item.id)
+      remaining -= ICON_SLOT
+    }
+  }
+  const visibleItems = items.filter((item) => visibleIds.has(item.id))
+  for (const item of visibleItems) {
+    if (item === active) {
       continue
     }
-    used += fittedWidth(item)
-    // Reserve the title room of the open tab as if it came first, so its label never gets squeezed out.
-    if (used + reserve > availableWidth) {
-      break
+    const cost = labelCost(item)
+    if (cost <= remaining) {
+      compactIds.delete(item.id)
+      remaining -= cost
     }
-    visibleIds.add(item.id)
   }
-  if (visibleIds.size === 0 && items.length > 0) {
-    visibleIds.add(items[0].id)
-  }
-
   return {
-    visibleItems: items.filter((item) => visibleIds.has(item.id)),
+    visibleItems,
     overflowItems: items.filter((item) => !visibleIds.has(item.id)),
     compactIds
   }
