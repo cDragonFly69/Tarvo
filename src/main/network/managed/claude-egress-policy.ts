@@ -3,13 +3,30 @@ import type {
   ClaudeIpLockPolicy,
   ClaudeProxyBlockReason
 } from '../../../shared/network/managed-network'
-import { readCloudflareTrace } from '../../muyu/environment-check/ip-geo'
 import { normalizeTwoLetterCountry } from '../../security/network-monitor/network-egress-country'
 import { defaultFetchExitSignals } from '../../security/network-monitor/network-egress-probe'
 import type { LocalProxyCandidate } from '../../security/shield/shield-auto-detect'
 
-const CLAUDE_DOH_TRACE_URLS = ['https://cloudflare-dns.com/cdn-cgi/trace']
+const CLAUDE_DOH_TRACE_URL = 'https://cloudflare-dns.com/cdn-cgi/trace'
 const CLAUDE_DOH_TRACE_TIMEOUT_MS = 3_500
+
+async function fetchDohCountryTrace(
+  timeoutMs: number
+): Promise<{ countryCode: string | null } | null> {
+  try {
+    const response = await fetch(CLAUDE_DOH_TRACE_URL, {
+      signal: AbortSignal.timeout(timeoutMs)
+    })
+    if (!response.ok) {
+      return null
+    }
+    const text = await response.text()
+    const match = /^loc=([A-Za-z]{2})$/m.exec(text)
+    return match?.[1] ? { countryCode: match[1].toUpperCase() } : null
+  } catch {
+    return null
+  }
+}
 
 export const RESTRICTED_CLAUDE_REGION_CODES: ReadonlySet<string> = new Set([
   'CN',
@@ -111,8 +128,7 @@ export async function probeClaudeEgressWithDeps(
   }
   const fetchExitSignals = deps.fetchExitSignals ?? defaultFetchExitSignals
   const fetchDohTrace =
-    deps.fetchDohTrace ??
-    (() => readCloudflareTrace(CLAUDE_DOH_TRACE_URLS, CLAUDE_DOH_TRACE_TIMEOUT_MS))
+    deps.fetchDohTrace ?? (() => fetchDohCountryTrace(CLAUDE_DOH_TRACE_TIMEOUT_MS))
   try {
     const [signals, dohTrace] = await Promise.all([
       fetchExitSignals([candidate], { strictProxy: true }),
