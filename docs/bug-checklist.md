@@ -425,6 +425,20 @@ Bot 启动时按连接状态选择说明，重开沿用原前缀。记忆按投�
 
 ## 四、左侧栏与工作区 UI（Sidebar & Workspace UI）
 
+### BUG-127：右侧边栏切换标签页时宽度来回跳变（主页 / 网络 / 其余标签各用一套独立宽度）
+
+- **状态**：已修复
+- **分类**：右侧边栏布局 / 宽度状态统一
+- **现象**：用户在右侧边栏顶部切换不同标签页（如 Bot 主页 ↔ 连接器 ↔ 聊天 ↔ 文件 ↔ 网络）时，右侧边栏整体宽度会在 `368~420px`、`360px` 与 `300px` 之间来回跳变。
+- **根因**：`useRightSidebarPanelSizing` 对 `bot-activity`（局部状态 `botPanelWidth`，默认 `368~420px`）、`network`（局部状态 `networkPanelWidth`，默认 `360px`）与其余标签（Store `rightSidebarWidth`，默认 `300px`）维护了三套互不共享的宽度与默认值。
+- **修复方案**：
+  - 移除 `use-right-sidebar-panel-sizing.ts` 中的 `botPanelWidth`、`networkPanelWidth` 及按 `botPanel` / `effectiveTab === 'network'` 分支逻辑，所有标签页与页面类型统一读写 Store 的 `rightSidebarWidth` / `setRightSidebarWidth`。
+  - 将 `RIGHT_SIDEBAR_DEFAULT_WIDTH` 及 Store / 默认配置初始 `rightSidebarWidth` 统一设为 `360`（保持 `RIGHT_SIDEBAR_MIN_WIDTH = 300` 不变），移除无引用的 `getDefaultNetworkPanelWidth`，保留插件截图 `captureWidth` 临时覆盖与极窄窗口防溢出 clamp。
+  - 仅用户手动拖拽边缘可调整宽度并持久化跨标签共享，双击边缘统一重置回 `360px`。
+- **回归测试**：`src/renderer/src/components/right-sidebar/layout/right-sidebar-width.test.ts`、`src/renderer/src/components/right-sidebar/layout/use-right-sidebar-panel-sizing.test.tsx`、`src/renderer/src/hooks/useSidebarResize.test.tsx`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`
+- **重构注意事项**：
+  - 右侧边栏所有标签页必须共享唯一的 `rightSidebarWidth` 状态，禁止在 `useRightSidebarPanelSizing` 或各面板组件中按标签页或页面类型分支覆盖面板宽度。
+
 ### BUG-005：侧边栏账号弹窗与项目筛选器参数/字段不匹配导致运行期报错或类型隐患
 
 - **状态**：已修复（`434d43c80`、`c3663bdf8`）

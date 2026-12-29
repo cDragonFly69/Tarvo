@@ -119,6 +119,7 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
 }
 
 export const DEFAULT_LEFT_SIDEBAR_WIDTH = 256
+export const RIGHT_SIDEBAR_DEFAULT_WIDTH = 360
 export const LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH = 280
 export const MIN_LEFT_SIDEBAR_WIDTH = 256
 export const MAX_LEFT_SIDEBAR_WIDTH = 500
@@ -134,7 +135,7 @@ export function getDefaultUIState(): PersistedUIState {
     rightSidebarOpen: true,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
-    rightSidebarWidth: 350,
+    rightSidebarWidth: RIGHT_SIDEBAR_DEFAULT_WIDTH,
     activityBarPosition: 'top',
     markdownTocPanelWidth: 240,
     combinedDiffFileTreeWidth: 256,
