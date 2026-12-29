@@ -3,7 +3,7 @@ import type { NativeChatActivityOrbLook } from './native-chat-activity-phase'
 /** The 24 Circle Loaders by Domi Kissi (https://circleloaders.dominikakissi.com/), by what Claude
  *  is doing. Activities that run long hold several figures and move between them. */
 export const CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY = {
-  think: ['latitude', 'lissajous', 'cardioid'],
+  think: ['gooey', 'latitude', 'lissajous'],
   reply: ['rotor', 'waveform'],
   read: ['scanline'],
   search: ['radar'],
@@ -12,14 +12,14 @@ export const CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY = {
   write: ['tide'],
   test: ['corona'],
   check: ['moire'],
-  build: ['gooey'],
+  build: ['cardioid'],
   install: ['cascade'],
-  run: ['gyroscope'],
+  run: ['orbit'],
   versionControl: ['helix'],
   web: ['meridian'],
   view: ['aperture'],
   delegate: ['constellation'],
-  service: ['orbit'],
+  service: ['gyroscope'],
   wait: ['escapement'],
   compact: ['iris'],
   retry: ['volute'],
