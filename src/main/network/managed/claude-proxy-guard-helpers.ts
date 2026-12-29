@@ -15,6 +15,7 @@ import type { ProxyLivenessResult } from './claude-proxy-liveness-probe'
 
 export function isEgressBlockReason(reason: ClaudeProxyBlockReason | null | undefined): boolean {
   return (
+    reason === 'frequent-ip-change' ||
     reason === 'country-jump' ||
     reason === 'ip-change' ||
     reason === 'dns-mismatch' ||
@@ -32,7 +33,12 @@ export function isProxyConnectivityBlockReason(
 export function canTrustEgressBlockReason(
   reason: ClaudeProxyBlockReason | null | undefined
 ): boolean {
-  return reason === 'country-jump' || reason === 'ip-change' || reason === 'egress-anomaly'
+  return (
+    reason === 'frequent-ip-change' ||
+    reason === 'country-jump' ||
+    reason === 'ip-change' ||
+    reason === 'egress-anomaly'
+  )
 }
 
 export async function runEgressAllowanceCheck(input: {
@@ -140,6 +146,7 @@ export async function runGuardRecoveryProbe(input: {
   runProbe: (endpoint: string) => Promise<ProxyLivenessResult>
   egressGuard?: ClaudeEgressGuard
   getEgressPolicy?: () => ClaudeEgressCheckPolicy
+  confirmStable?: boolean
   currentReason: ClaudeProxyBlockReason | null
   isStillBlocked: () => boolean
   onNeedsSuggestedProxy: (failedEndpoint: string | null) => void
@@ -162,7 +169,7 @@ export async function runGuardRecoveryProbe(input: {
     input.onNeedsSuggestedProxy(endpoint)
     return
   }
-  if (input.egressGuard && isEgressBlockReason(input.currentReason)) {
+  if (input.egressGuard) {
     const policy = input.getEgressPolicy?.() ?? {
       claudeIpLockPolicy: 'strict-ip' as const,
       claudeDnsConsistencyGuard: true
@@ -171,10 +178,17 @@ export async function runGuardRecoveryProbe(input: {
       proxyUrl: endpoint,
       scope: 'claude',
       policy,
-      bypassCache: true
+      bypassCache: true,
+      confirmStable: input.confirmStable
     })
+    if (!input.isStillBlocked()) {
+      return
+    }
     if (!decision.allowed) {
       input.onEgressStillBlocked(decision.reason, decision.detail)
+      return
+    }
+    if (isEgressBlockReason(input.currentReason) && !decision.probe?.ip) {
       return
     }
   }
@@ -184,8 +198,14 @@ export async function runGuardRecoveryProbe(input: {
 export async function runSingleProxyLivenessProbe(input: {
   resolveProxyEndpoint: () => Promise<string | null>
   runProbe: (endpoint: string) => Promise<ProxyLivenessResult>
+  egressGuard?: ClaudeEgressGuard
+  getEgressPolicy?: () => ClaudeEgressCheckPolicy
   isStillOpen: () => boolean
-  trip: (reason: ClaudeProxyBlockReason, endpoint: string | null) => void
+  trip: (
+    reason: ClaudeProxyBlockReason,
+    endpoint: string | null,
+    detail?: ClaudeEgressAlertDetail
+  ) => void
 }): Promise<void> {
   const endpoint = await input.resolveProxyEndpoint().catch(() => null)
   if (!input.isStillOpen()) {
@@ -196,8 +216,24 @@ export async function runSingleProxyLivenessProbe(input: {
     return
   }
   const probe = await input.runProbe(endpoint)
-  if (input.isStillOpen() && !probe.responsive) {
+  if (!input.isStillOpen()) {
+    return
+  }
+  if (!probe.responsive) {
     input.trip(probe.error === 'ETIMEDOUT' ? 'proxy-stalled' : 'proxy-unreachable', endpoint)
+    return
+  }
+  if (input.egressGuard) {
+    const decision = await input.egressGuard.check({
+      proxyUrl: endpoint,
+      policy: input.getEgressPolicy?.() ?? {
+        claudeIpLockPolicy: 'strict-ip',
+        claudeDnsConsistencyGuard: true
+      }
+    })
+    if (!decision.allowed && input.isStillOpen()) {
+      input.trip(decision.reason, endpoint, decision.detail)
+    }
   }
 }
 

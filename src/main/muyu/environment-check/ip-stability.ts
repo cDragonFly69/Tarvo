@@ -21,6 +21,7 @@ import type {
 
 const DAY_MS = 24 * 60 * 60_000
 const MAX_OBSERVATIONS = 500
+const MAX_TRANSITIONS = 8
 
 type Observation = {
   ip: string
@@ -117,16 +118,12 @@ function metricsOf(state: PersistedState, now: number): MuyuIpStability {
   const distinctIps30d = new Set(
     observations.filter((entry) => entry.at >= monthAgo).map((entry) => entry.ip)
   ).size
-  const transitions24h = observations.filter((entry, index) => {
-    if (entry.at < dayAgo) {
-      return false
-    }
-    const previous = index > 0 ? observations[index - 1] : null
-    return previous ? previous.ip !== entry.ip : false
-  }).length
+  const runs = observations.filter((entry, index) => observations[index - 1]?.ip !== entry.ip)
+  const transitions24h = runs.slice(1).filter((entry) => entry.at >= dayAgo).length
+  const currentIpStableSince = runs.at(-1)?.at ?? null
   const countriesOf = (since: number): string[] => {
     const codes: string[] = []
-    for (const entry of observations) {
+    for (const entry of runs) {
       if (entry.at < since) {
         continue
       }
@@ -145,7 +142,9 @@ function metricsOf(state: PersistedState, now: number): MuyuIpStability {
   const burst = summarizeBurstSamples(state.burstSamples)
   const metrics = {
     currentIp: latest?.ip ?? null,
-    currentIpSince: latest ? firstAtFor(state, latest.ip, now) : null,
+    currentIpSince: currentIpStableSince,
+    currentIpStableSince,
+    recentTransitions: runs.filter((entry) => entry.at >= weekAgo).slice(-MAX_TRANSITIONS),
     currentCountryCode: latest?.countryCode
       ? normalizeExtendedCountryCode(latest.countryCode)
       : null,
@@ -161,18 +160,6 @@ function metricsOf(state: PersistedState, now: number): MuyuIpStability {
     burstSamples: state.burstSamples
   }
   return { ...metrics, verdict: classifyIpStabilityVerdict(metrics) }
-}
-
-function firstAtFor(state: PersistedState, ip: string, now: number): number {
-  let since = now
-  for (let index = state.observations.length - 1; index >= 0; index -= 1) {
-    const entry = state.observations[index]!
-    if (entry.ip !== ip) {
-      break
-    }
-    since = entry.at
-  }
-  return since
 }
 
 function warningFor(verdict: MuyuIpStability['verdict']): IpStabilityWarning | null {

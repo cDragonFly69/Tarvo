@@ -20,6 +20,7 @@ import {
   runSystemResumeProbe
 } from './claude-proxy-guard-helpers'
 import { classifyProxyDialError } from './claude-proxy-liveness-probe'
+import { CLAUDE_EGRESS_ANOMALY_TTL_MS } from './claude-egress-guard'
 import { ClaudeProxyGuardStateBase } from './claude-proxy-stall-guard-core'
 
 export * from './claude-proxy-blocked-log'
@@ -65,6 +66,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       getEgressPolicy: this.options.getEgressPolicy,
       onTrip: (r, ep, ctx, detail) => this.trip(r, ep, ctx, { egressDetail: detail })
     })
+    this.assertAllowed(context)
   }
 
   trip(
@@ -97,13 +99,13 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       })
     }
     this.timers.stop('active')
-    if (reason === 'system-suspending' || egressReason) {
+    if (reason === 'system-suspending') {
       this.timers.stop('recovery')
     } else {
-      this.timers.start('recovery', this.cfg.recoveryMs, () => {
-        void this.checkRecoveryNow(false)
-      })
-      void this.refreshSuggestedSystemProxy(tripped.sanitizedEndpoint ?? this.state.proxyEndpoint)
+      this.startRecoveryTimer(egressReason)
+      if (!egressReason) {
+        void this.refreshSuggestedSystemProxy(tripped.sanitizedEndpoint ?? this.state.proxyEndpoint)
+      }
     }
     if (!wasBlocked) {
       this.options.onTrip(this.snapshot())
@@ -111,25 +113,15 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     this.emit()
   }
 
-  trustCurrentEgress(): ClaudeProxyGuardState {
-    if (this.disposed) {
+  async trustCurrentEgress(): Promise<ClaudeProxyGuardState> {
+    if (this.recoveryInFlight) {
+      await this.recoveryInFlight
+    }
+    if (!this.cfg.egressGuard || !canTrustEgressBlockReason(this.state.reason)) {
       return this.snapshot()
     }
-    this.cfg.egressGuard?.trustCurrentEgress('claude', {
-      ip: this.state.egressDetail?.currentIp,
-      country: this.state.egressDetail?.currentCountry,
-      proxyUrl: this.state.proxyEndpoint
-    })
-    if (
-      this.state.blocked &&
-      !this.systemSuspending &&
-      canTrustEgressBlockReason(this.state.reason)
-    ) {
-      this.clearBlockState(undefined, () => this.startActiveTimer())
-      return this.snapshot()
-    }
-    this.emit()
-    return this.snapshot()
+    this.cfg.egressGuard.invalidateCache()
+    return this.checkRecoveryNow(true, true)
   }
 
   handleSystemSuspend(): void {
@@ -138,6 +130,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     }
     this.suspendEpoch += 1
     this.systemSuspending = true
+    this.cfg.egressGuard?.interruptObservation()
     this.cfg.egressGuard?.invalidateCache()
     this.timers.stopAll()
     if (this.options.isProtectionEnabled()) {
@@ -181,6 +174,15 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     this.trip('proxy-stalled', proxyEndpoint, context)
   }
 
+  private startRecoveryTimer(egressReason: boolean): void {
+    const ms = egressReason
+      ? (this.options.recoveryProbeIntervalMs ?? CLAUDE_EGRESS_ANOMALY_TTL_MS)
+      : this.cfg.recoveryMs
+    this.timers.start('recovery', ms, () => {
+      void this.checkRecoveryNow(false)
+    })
+  }
+
   private startActiveTimer(): void {
     this.timers.start('active', this.cfg.activeMs, () => {
       if (this.activeClaudeConnections > 0) {
@@ -221,7 +223,10 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     }
   }
 
-  async checkRecoveryNow(ignoreCooldown = true): Promise<ClaudeProxyGuardState> {
+  async checkRecoveryNow(
+    ignoreCooldown = true,
+    confirmStable = false
+  ): Promise<ClaudeProxyGuardState> {
     if (this.disposed || this.systemSuspending) {
       return this.snapshot()
     }
@@ -234,7 +239,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     }
     if (this.probeInFlight && ignoreCooldown && this.livenessProbePromise) {
       await this.livenessProbePromise
-      return this.checkRecoveryNow(ignoreCooldown)
+      return this.checkRecoveryNow(ignoreCooldown, confirmStable)
     }
     if (
       !this.state.blocked ||
@@ -251,12 +256,26 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
           runProbe: (ep) => this.runProbe(ep),
           egressGuard: this.cfg.egressGuard,
           getEgressPolicy: this.options.getEgressPolicy,
+          confirmStable,
           currentReason: this.state.reason,
-          isStillBlocked: () => !this.disposed && this.state.blocked,
+          isStillBlocked: () => !this.disposed && !this.systemSuspending && this.state.blocked,
           onNeedsSuggestedProxy: (f) => {
+            this.cfg.egressGuard?.interruptObservation()
+            const detail = this.state.egressDetail
+            if (this.state.reason && detail?.currentIpStableSince != null) {
+              this.setEgressBlockedDetail(this.state.reason, {
+                ...detail,
+                currentIpStableSince: null,
+                stableElapsedMs: 0
+              })
+            }
+            this.startRecoveryTimer(false)
             void this.refreshSuggestedSystemProxy(f ?? this.state.proxyEndpoint)
           },
-          onEgressStillBlocked: (reason, detail) => this.setEgressBlockedDetail(reason, detail),
+          onEgressStillBlocked: (reason, detail) => {
+            this.setEgressBlockedDetail(reason, detail)
+            this.startRecoveryTimer(isEgressBlockReason(reason))
+          },
           onRecovered: (ep) => this.clearBlockState(ep, () => this.startActiveTimer())
         })
         return this.snapshot()
@@ -282,8 +301,10 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     const run = runSingleProxyLivenessProbe({
       resolveProxyEndpoint: this.options.resolveProxyEndpoint,
       runProbe: (ep) => this.runProbe(ep),
+      egressGuard: this.cfg.egressGuard,
+      getEgressPolicy: this.options.getEgressPolicy,
       isStillOpen: () => !this.disposed && !this.state.blocked,
-      trip: (r, ep) => this.trip(r, ep)
+      trip: (r, ep, egressDetail) => this.trip(r, ep, undefined, { egressDetail })
     }).finally(() => {
       this.probeInFlight = false
       this.livenessProbePromise = null

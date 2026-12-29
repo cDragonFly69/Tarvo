@@ -113,6 +113,8 @@ export function plainBlockReasonMessage(
       }
       return '出口地区发生跳变，已暂停 Claude 请求防触发风控'
     }
+    case 'frequent-ip-change':
+      return '出口 IP 频繁变化，已暂停 Claude 请求，等待节点稳定'
     case 'ip-change':
       return '出口 IP 已变更，已暂停 Claude 请求，确认后再继续'
     case 'dns-mismatch':
@@ -224,12 +226,24 @@ export function applyClearBlockToGuardState(
 export class GuardPollTimers {
   private activeTimer: ReturnType<typeof setInterval> | null = null
   private recoveryTimer: ReturnType<typeof setInterval> | null = null
+  private activeIntervalMs: number | null = null
+  private recoveryIntervalMs: number | null = null
 
   start(kind: 'active' | 'recovery', intervalMs: number, fn: () => void): void {
-    if (kind === 'active' && !this.activeTimer) {
+    if (kind === 'active') {
+      if (this.activeTimer && this.activeIntervalMs === intervalMs) {
+        return
+      }
+      this.stop('active')
+      this.activeIntervalMs = intervalMs
       this.activeTimer = setInterval(fn, intervalMs)
       this.activeTimer.unref?.()
-    } else if (kind === 'recovery' && !this.recoveryTimer) {
+    } else if (kind === 'recovery') {
+      if (this.recoveryTimer && this.recoveryIntervalMs === intervalMs) {
+        return
+      }
+      this.stop('recovery')
+      this.recoveryIntervalMs = intervalMs
       this.recoveryTimer = setInterval(fn, intervalMs)
       this.recoveryTimer.unref?.()
     }
@@ -239,9 +253,11 @@ export class GuardPollTimers {
     if (kind === 'active' && this.activeTimer) {
       clearInterval(this.activeTimer)
       this.activeTimer = null
+      this.activeIntervalMs = null
     } else if (kind === 'recovery' && this.recoveryTimer) {
       clearInterval(this.recoveryTimer)
       this.recoveryTimer = null
+      this.recoveryIntervalMs = null
     }
   }
 

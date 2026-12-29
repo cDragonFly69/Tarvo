@@ -299,7 +299,7 @@ export function ClaudeProxyBlockNoticeCard({
                   <CheckCircle2 className="size-3" aria-hidden />
                   {t(
                     'components.rightSidebar.network.claudeBlockTrustNewEgress',
-                    '确认并信任新出口'
+                    '已固定节点 · 重置并恢复'
                   )}
                 </Button>
               )}

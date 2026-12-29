@@ -163,6 +163,28 @@ export function MuyuEnvironmentCheckPanel({
                     <p className="break-words text-muted-foreground">
                       {detail ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable')}
                     </p>
+                    {item.id === 'ip-stability' &&
+                    report?.ipStability?.recentTransitions?.length ? (
+                      <ol className="mt-2 space-y-1 rounded-md bg-muted px-2 py-1.5 font-mono tabular-nums">
+                        {report.ipStability.recentTransitions.map(
+                          ({ ip, at, countryCode }, index) => (
+                            <li className="flex gap-2" key={`${at}-${index}`}>
+                              <time className="shrink-0 text-muted-foreground">
+                                {new Date(at).toLocaleString(undefined, {
+                                  month: '2-digit',
+                                  day: '2-digit',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  hour12: false
+                                })}
+                              </time>
+                              <span className="min-w-0 flex-1 break-all">{ip}</span>
+                              <span>{countryCode ?? '—'}</span>
+                            </li>
+                          )
+                        )}
+                      </ol>
+                    ) : null}
                     {noteKey ? (
                       <p className="mt-1 text-status-warning-text">{t(noteKey, item.reason)}</p>
                     ) : null}
@@ -182,6 +204,19 @@ export function MuyuEnvironmentCheckPanel({
                     ) : null}
                   </details>
                   <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                    {item.id === 'ip-stability' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => {
+                          setCopy(null)
+                          check(item.id, true)
+                        }}
+                      >
+                        {t('muyu.environmentCheck.resetStability', 'Reset stability history')}
+                      </Button>
+                    )}
                     <StatusBadge item={item} />
                     {backup ? (
                       <RestoreItemButton

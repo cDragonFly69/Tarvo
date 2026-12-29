@@ -109,6 +109,54 @@ describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restrict
     expect(await check()).toMatchObject({ allowed: false, reason: 'ip-change' })
   })
 
+  it.each([
+    [1, 2],
+    [720, 720, 1]
+  ])(
+    'holds repeated changes until a verified uninterrupted half hour (%i min)',
+    async (...intervals: number[]) => {
+      let now = 0
+      let probe: ClaudeEgressProbeResult | null = {
+        ip: '192.0.2.1',
+        country: 'US',
+        dnsCountry: 'US'
+      }
+      const guard = new ClaudeEgressGuard({ now: () => now, probeEgress: async () => probe })
+      const check = () =>
+        guard.check({
+          proxyUrl: 'http://localhost:8080',
+          bypassCache: true,
+          policy: { claudeIpLockPolicy: 'region-only', claudeDnsConsistencyGuard: true }
+        })
+      expect((await check()).allowed).toBe(true)
+      probe = { ip: '192.0.2.1', country: 'ES', dnsCountry: 'ES' }
+      expect((await check()).allowed).toBe(true)
+      for (const [i, dt] of intervals.entries()) {
+        now += dt * 60_000
+        probe = { ip: `192.0.2.${i + 2}`, country: 'US', dnsCountry: 'US' }
+        expect((await check()).allowed).toBe(i < intervals.length - 1)
+      }
+      now += 29 * 60_000
+      expect(await check()).toMatchObject({
+        allowed: false,
+        reason: 'frequent-ip-change',
+        detail: { stableElapsedMs: 1740000, requiredStableMs: 1800000 }
+      })
+      probe = { ip: '192.0.2.8', country: 'US', dnsCountry: 'US' }
+      expect(await check()).toMatchObject({ allowed: false, detail: { stableElapsedMs: 0 } })
+      now += 1800000
+      probe = null
+      expect((await check()).allowed).toBe(false)
+      probe = { ip: '192.0.2.8', country: 'US', dnsCountry: 'CN' }
+      expect(await check()).toMatchObject({ allowed: false, reason: 'dns-mismatch' })
+      probe = { ip: '192.0.2.8', country: 'US', dnsCountry: 'US' }
+      expect((await check()).allowed).toBe(false)
+      now += 1799999
+      expect((await check()).allowed).toBe(false)
+      now++
+      expect(await check()).toMatchObject({ allowed: true, baseline: { ip: '192.0.2.8' } })
+    }
+  )
   it('defaults claudeIpLockPolicy to strict-ip and claudeDnsConsistencyGuard to true on legacy migration', () => {
     expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeIpLockPolicy).toBe('strict-ip')
     expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeDnsConsistencyGuard).toBe(true)
@@ -266,7 +314,16 @@ describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restrict
       expect(restricted.reason).toBe('restricted-region')
     }
 
-    // 8. Policy off + DNS guard off skips blocking completely
+    // Disabling checks cannot bypass an existing stability gate.
+    expect(
+      (
+        await egressGuard.check({
+          proxyUrl: 'http://127.0.0.1:7890',
+          policy: { claudeIpLockPolicy: 'off', claudeDnsConsistencyGuard: false }
+        })
+      ).allowed
+    ).toBe(false)
+    egressGuard.resetAll()
     const allOff = await egressGuard.check({
       proxyUrl: 'http://127.0.0.1:7890',
       scope: 'claude',
@@ -316,7 +373,9 @@ describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restrict
     expect(snap.recentBlockedRequests[0]?.reasonMessage).toContain('美国')
     expect(snap.recentBlockedRequests[0]?.reasonMessage).toContain('新加坡')
 
-    const afterTrust = guard.trustCurrentEgress()
+    probe = { ip: '192.0.2.77', country: 'JP', dnsCountry: 'JP' }
+    const afterTrust = await guard.trustCurrentEgress()
+    expect(egressGuard.getBaseline()?.ip).toBe('192.0.2.77')
     expect(afterTrust.blocked).toBe(false)
     await expect(
       guard.assertEgressAllowed('http://127.0.0.1:7890', {

@@ -660,6 +660,10 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
       expect(afterRestart?.ipStableSince).toBe(1_000_000)
       expect(afterRestart?.status).toBe('normal')
 
+      expect(
+        restarted.observe({ ...profile, countryCode: 'ES', status: 'region-changed' })
+      ).toMatchObject({ status: 'normal', ipStableSince: 1_000_000 })
+
       // Different IP in a different country resets ipStableSince and marks region-changed
       const moved = restarted.observe(
         { ...profile, ip: '203.0.113.10', countryCode: 'JP', countryName: '日本' },
