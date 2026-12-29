@@ -3,6 +3,54 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.241-deepseek-relay-call-and-label-fixes',
+    date: '2026-12-26',
+    version: '1.4.241',
+    title: '近期更新',
+    summary:
+      '修复切换 DeepSeek 第三方中转渠道后发送消息立即失败的问题，并让模型名称、切换提示以及开启安全防护时的连接体验都更加顺畅可靠。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换 DeepSeek 第三方中转渠道后发消息立即失败',
+            text: '在 CC Switch 里切换到自定义 DeepSeek 中转服务后，现在可以直接顺畅对话，不再刚发消息就立刻中断；开启安全防护模式时也会正确带上接口密钥，不再误报验证失败。'
+          },
+          {
+            lead: '修复模型名称与切换提示出现多余编码的问题',
+            text: '底部按钮、模型选择列表和对话中的模型切换提示，现在都会统一展示干净直观的模型名称，不再把带括号或带斜杠的原始标识直接露在界面上。'
+          },
+          {
+            lead: '启动中断时自动清理临时配置文件',
+            text: '切换服务商过程中若遇到启动失败或被安全防护拦截，临时生成的配置文件会立刻自动清除，不留多余残留。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.240-model-picker-single-line',
+    date: '2026-12-26',
+    version: '1.4.240',
+    title: '近期更新',
+    summary:
+      '输入框底部的模型选择按钮恢复清爽单行样式，界面更紧凑省空间；鼠标移上去或点开列表依然能看到完整的服务商与账号信息。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '底部模型选择按钮恢复清爽单行显示',
+            text: '隐藏了按钮下方占位置的服务商与账号小字副行，让底部输入区更简洁利落；需要查看当前走的是哪家服务商或哪个账号时，把鼠标移到按钮上或点开选择器即可一眼看全。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.239-deepseek-provider-picker-fixes',
     date: '2026-12-25',
     version: '1.4.239',
@@ -221,58 +269,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '精调左侧边栏长会话标题的悬浮与非悬浮渐隐效果',
             text: '精调左侧边栏长会话标题的柔和渐变淡出效果，区分鼠标悬浮与非悬浮状态——非悬浮时浅显自然淡出，悬浮出现快捷按钮时标题宽度实时收窄并在按钮左侧平滑衔接。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.231-network-inspector-git-pipeline-sidebar-polish',
-    date: '2026-12-25',
-    version: '1.4.231',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板焕新升级，新增「上下文组成透视」与「每次请求」追踪、底部「Git 5 节点流水线」浮层，并优化侧边栏长标题渐变淡出与 Grok 图标。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: '右侧「网络」面板焕新升级',
-            text: '一屏展示实时出口状态、地区跳变提示与出口稳定时长，并带来全量智能体与域名的 12 格实时脉冲波形和延迟表现；「完全隔离」与内存释放选项整齐收纳入右上角「设置」抽屉。'
-          },
-          {
-            lead: '新增「上下文组成透视」与「每次请求」追踪',
-            text: '由全新原生引擎实时解析，点开上下文圆环即可看清各类内容占比，并在右侧「每次请求」面板直观查看本会话与上次请求的缓存命中率及每轮工具调用耗时。'
-          },
-          {
-            lead: '新增底部「Git 5 节点流水线」浮层',
-            text: '由全新原生引擎实时统计，在底部栏一屏掌握未提交改动、未推送分支、待拉取更新、PR 状态与本地提交记录。'
-          },
-          {
-            lead: '侧边栏长标题柔和渐变淡出与统一 Grok 图标',
-            text: '左侧边栏过长的会话标题改用柔和渐变淡出，告别生硬的省略号截断；同时在侧边栏与状态栏统一换上全新 Grok 图标。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.230-deepseek-relay-in-model-picker',
-    date: '2026-12-24',
-    version: '1.4.230',
-    title: '近期更新',
-    summary:
-      '在 CC Switch 里给 DeepSeek 配的中转商和模型（例如 NBapi）现在会自动出现在 Tavro 的模型选择器里，DeepSeek 栏和提供商列表都能直接点选切换。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
-            text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
           }
         ]
       }

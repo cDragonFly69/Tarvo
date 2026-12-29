@@ -3,6 +3,39 @@ import { LOCAL_CHANGELOG_ORIGIN_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.219-network-monitor-and-dns-send-fix',
+    date: '2026-12-23',
+    version: '1.4.219',
+    title: '近期更新',
+    summary: '本次更新带来的新功能和问题修复。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '全新右侧「网络」实时观测面板',
+            text: '一眼查看当前使用的代理软件与出口 IP 质量评分，按 AI 智能体分别显示累计流量和 10 格健康条，还能查看最新连接的域名与出口地区。'
+          },
+          {
+            lead: '网络保护默认改为不打扰对话的透明观测',
+            text: '日常使用默认只观察网络状态、不再挡住 AI 对话；需要更强保护时，可在高级设置里按需开启完全隔离。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复标准防护偶尔误拦发送消息',
+            text: '当电脑网络里还有其它设备的提示时，只要连接已经走受保护的代理，就不会再被误判并挡住发消息。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.217-shield-full-isolation-network-fix',
     date: '2026-12-22',
     version: '1.4.217',

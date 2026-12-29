@@ -3,6 +3,41 @@ import { LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.221-shield-auth-sync-and-guide',
+    date: '2026-12-23',
+    version: '1.4.221',
+    title: '近期更新',
+    summary: '本次更新优化了「完全隔离」与网络引导体验。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '开启「完全隔离」后不再提示未登录',
+            text: '打开完全隔离时，会自动把当前已登录的账号同步进隔离环境，发消息时不用再重新登录，也不会再弹出「尚未登录」的提示。'
+          },
+          {
+            lead: '点击输入框盾牌即可快捷切换防护模式',
+            text: '恢复盾牌图标的快捷引导弹窗，可以一键在「透明观测」和「完全隔离」之间切换，也能直接打开右侧的网络面板查看实时连接。'
+          },
+          {
+            lead: '盾牌颜色与网络状况保持一致',
+            text: '盾牌图标只在网络真正异常时才亮起警示色，正常连接时不再误显示警告。'
+          },
+          {
+            lead: '「最新连接」列表更干净',
+            text: '列表会自动过滤掉程序内部探测用的小连接，只显示真正有意义的网络访问。'
+          },
+          {
+            lead: '「完全隔离」开关说明与实际生效时机一致',
+            text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.220-network-panel-polish',
     date: '2026-12-23',
     version: '1.4.220',
@@ -248,39 +283,6 @@ export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatc
           {
             lead: '修复开启「标准防护」后发消息仍被误拦的问题',
             text: '现在网络连接已交给受保护的代理时，不会再因为电脑网络里还有其它设备的提示而挡住发送消息。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.219-network-monitor-and-dns-send-fix',
-    date: '2026-12-23',
-    version: '1.4.219',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和问题修复。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '全新右侧「网络」实时观测面板',
-            text: '一眼查看当前使用的代理软件与出口 IP 质量评分，按 AI 智能体分别显示累计流量和 10 格健康条，还能查看最新连接的域名与出口地区。'
-          },
-          {
-            lead: '网络保护默认改为不打扰对话的透明观测',
-            text: '日常使用默认只观察网络状态、不再挡住 AI 对话；需要更强保护时，可在高级设置里按需开启完全隔离。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复标准防护偶尔误拦发送消息',
-            text: '当电脑网络里还有其它设备的提示时，只要连接已经走受保护的代理，就不会再被误判并挡住发消息。'
           }
         ]
       }

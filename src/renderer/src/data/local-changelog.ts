@@ -25,6 +25,30 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.262-claude-block-details-entry',
+    date: '2026-12-29',
+    version: '1.4.262',
+    title: '近期更新',
+    summary:
+      '代理断开或停流触发 Claude 隐私保护拦截时，顶部提醒新增「查看拦截明细」按钮与实时条数，点开弹窗即可查看每条被拦截连接的域名、时间与原因。',
+    groups: [
+      {
+        kind: 'features',
+        title: '隐私保护体验升级',
+        entries: [
+          {
+            lead: '顶部拦截提醒新增「查看拦截明细」入口',
+            text: '当代理断开或停流触发 Claude 隐私保护拦截时，顶部提醒新增「查看拦截明细」按钮并显示实时拦截条数。'
+          },
+          {
+            lead: '展开详情浮层清晰排查与快捷操作',
+            text: '点击可展开明细弹窗，清晰查看每一条被拦截或切断连接的域名、时间、动作与大白话原因，支持一键重新检测代理、清空记录，以及右上角关闭按钮、点击外部和 Esc 键快速关闭。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.261-right-sidebar-network-refresh',
     date: '2026-12-29',
     version: '1.4.261',
@@ -267,31 +291,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.251-gear-button-and-draft-switch',
-    date: '2026-12-28',
-    version: '1.4.251',
-    title: '近期更新',
-    summary:
-      '左下角恢复独立的设置齿轮按钮，账号卡片更清爽；新建空白对话后切换模型或服务商，对应助手也会自动同步切过去。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '体验优化与修复',
-        entries: [
-          {
-            lead: '恢复左下角独立的设置齿轮按钮',
-            text: '左下角最右侧重新放回独立的设置齿轮按钮，点开即可访问偏好设置、添加账号与检查更新；头像弹窗现在只保留账号信息、管理账号与退出登录，界面更干净顺手。'
-          },
-          {
-            lead: '修复新建空白对话切换模型或服务商不同步的问题',
-            text: '新建空白对话还没发消息前，在输入框下方切换不同品牌的模型或服务商时，现在会自动同步切换到对应的助手，标签页、左侧栏图标、模型选择器与左下角额度环都会实时跟着更新；已经聊起来的对话则继续留在当前助手里原地换模型。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.261'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.262'
