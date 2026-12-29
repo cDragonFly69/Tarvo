@@ -129,8 +129,6 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     handleResetWidth
   } = useRightSidebarPanelSizing({
     rightSidebarOpen,
-    effectiveTab,
-    isBotPage,
     activityBarSideWidth
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)

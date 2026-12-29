@@ -1,3 +1,4 @@
+import { RIGHT_SIDEBAR_DEFAULT_WIDTH } from '../../../../../shared/tavro-profiles/constants'
 import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
 import type {
   ActiveRightSidebarTab,
@@ -47,7 +48,7 @@ export type RightSidebarState = {
 export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightSidebarState {
   return {
     rightSidebarOpen: false,
-    rightSidebarWidth: 300,
+    rightSidebarWidth: RIGHT_SIDEBAR_DEFAULT_WIDTH,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarRouteRequestId: 0,
