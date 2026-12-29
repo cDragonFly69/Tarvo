@@ -157,12 +157,10 @@ export async function runShieldHealthProbe(
     ...(timezone ? { timezone } : {}),
     ...(hosting !== undefined ? { hosting } : {}),
     ...(proxy !== undefined ? { proxy } : {}),
-    dnsLeak: node
-      ? dns.status === 'error' || (dns.status === 'warn' && !killSwitchReady)
-      : dns.status === 'error',
+    dnsLeak: node ? dns.status === 'error' || (dns.status === 'warn' && !killSwitchReady) : false,
     ipv6Leak: node
       ? ipv6.status === 'error' || (ipv6.status === 'warn' && !killSwitchReady)
-      : ipv6.status === 'error',
+      : false,
     seatbeltAvailable,
     killSwitchReady,
     driftDetected,

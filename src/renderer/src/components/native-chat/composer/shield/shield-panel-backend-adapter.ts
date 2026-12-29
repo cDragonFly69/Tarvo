@@ -102,10 +102,10 @@ function buildShieldChecks(input: ShieldChecksInput): ShieldCheckItem[] {
         ? 'ok'
         : 'error'
   return [
-    { id: 'seatbelt', status: seatbeltOk ? 'ok' : 'error' },
+    { id: 'seatbelt', status: seatbeltOk ? 'ok' : 'warn' },
     { id: 'killSwitch', status: killSwitchStatus },
-    { id: 'dns', status: input.dnsLeak ? 'error' : 'ok' },
-    { id: 'ipv6', status: input.ipv6Leak ? 'error' : 'ok' }
+    { id: 'dns', status: !input.hasNodes ? 'ok' : input.dnsLeak ? 'error' : 'ok' },
+    { id: 'ipv6', status: !input.hasNodes ? 'ok' : input.ipv6Leak ? 'error' : 'ok' }
   ]
 }
 

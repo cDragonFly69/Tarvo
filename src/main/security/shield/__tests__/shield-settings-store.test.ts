@@ -144,7 +144,32 @@ describe('shield-settings-store', () => {
     expect(migratedOff.isolationDefaultVersion).toBe(2)
     expect(migratedOff.nodes[0]?.id).toBe('n2')
 
-    // 3. Explicit v2 user opt-out must be strictly respected
+    // 3. Legacy contradictory { enabled: true, isolationTier: 'off' } -> upgraded cleanly to v2 default-on
+    const legacyContradictDir = mkdtempSync(join(tmpdir(), 'shield-migrate-contradict-'))
+    tempDirs.push(legacyContradictDir)
+    writeFileSync(
+      join(legacyContradictDir, 'shield-settings.json'),
+      JSON.stringify({
+        enabled: true,
+        isolationTier: 'off',
+        killSwitchEnabled: false,
+        blockOnExitDrift: false,
+        scrubEnvironment: true,
+        blockPersonalPrivacyPaths: true,
+        isolationDefaultVersion: 1,
+        nodes: [],
+        bindings: []
+      })
+    )
+    const contradictStore = new ShieldSettingsStore(legacyContradictDir)
+    const migratedContradict = await contradictStore.load()
+    expect(migratedContradict.enabled).toBe(true)
+    expect(migratedContradict.isolationTier).toBe('seatbelt-standard')
+    expect(migratedContradict.killSwitchEnabled).toBe(true)
+    expect(migratedContradict.blockOnExitDrift).toBe(true)
+    expect(migratedContradict.isolationDefaultVersion).toBe(2)
+
+    // 4. Explicit v2 user opt-out must be strictly respected, and partial updates keep enabled/isolationTier paired
     const v2OptOutDir = mkdtempSync(join(tmpdir(), 'shield-v2-optout-'))
     tempDirs.push(v2OptOutDir)
     writeFileSync(
@@ -166,6 +191,39 @@ describe('shield-settings-store', () => {
     expect(preserved.enabled).toBe(false)
     expect(preserved.isolationTier).toBe('off')
     expect(preserved.isolationDefaultVersion).toBe(2)
+
+    const turnedOn = await optOutStore.updateSettings({ enabled: true })
+    expect(turnedOn.settings.enabled).toBe(true)
+    expect(turnedOn.settings.isolationTier).toBe('seatbelt-standard')
+
+    const turnedOff = await optOutStore.updateSettings({ enabled: false })
+    expect(turnedOff.settings.enabled).toBe(false)
+    expect(turnedOff.settings.isolationTier).toBe('off')
+
+    const tierOn = await optOutStore.updateSettings({ isolationTier: 'seatbelt-standard' })
+    expect(tierOn.settings.enabled).toBe(true)
+    expect(tierOn.settings.isolationTier).toBe('seatbelt-standard')
+
+    const tierOff = await optOutStore.updateSettings({ isolationTier: 'off' })
+    expect(tierOff.settings.enabled).toBe(false)
+    expect(tierOff.settings.isolationTier).toBe('off')
+  })
+
+  it('does not flag dnsLeak or ipv6Leak during probeHealth when no proxy nodes are configured', async () => {
+    const { store } = makeStore()
+    vi.spyOn(health, 'checkSystemDns').mockResolvedValue({
+      id: 'dns',
+      status: 'error',
+      summary: 'system dns'
+    })
+    vi.spyOn(health, 'checkGlobalIpv6').mockReturnValue({
+      id: 'ipv6',
+      status: 'error',
+      summary: 'public ipv6'
+    })
+    const probed = await store.probeHealth({ agent: 'claude', accountKey: 'acct-no-proxy' })
+    expect(probed.dnsLeak).toBe(false)
+    expect(probed.ipv6Leak).toBe(false)
   })
 
   it('syncs Grok credentials into writable profile dir without vm subsystem', async () => {

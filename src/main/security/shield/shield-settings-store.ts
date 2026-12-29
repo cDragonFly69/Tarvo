@@ -25,6 +25,7 @@ import { isSeatbeltAvailable } from './shield-seatbelt-profile'
 import { redactShieldSettings } from './shield-node-url'
 import {
   DEFAULT_ISOLATION_DEFAULT_VERSION,
+  mergeShieldSettingsPatch,
   migrateLegacyIsolationDefault,
   shieldAccountBindingSchema,
   shieldProxyNodeSchema,
@@ -176,16 +177,7 @@ export class ShieldSettingsStore {
   }
 
   async updateSettings(patch: Partial<ShieldSettings>): Promise<ShieldSnapshot> {
-    const current = await this.load()
-    const version = patch.isolationDefaultVersion ?? current.isolationDefaultVersion ?? 0
-    const merged: ShieldSettings = {
-      ...current,
-      ...patch,
-      isolationDefaultVersion: Math.max(version, DEFAULT_ISOLATION_DEFAULT_VERSION),
-      nodes: patch.nodes ? patch.nodes.map((n) => ({ ...n })) : current.nodes,
-      bindings: patch.bindings ? patch.bindings.map((b) => ({ ...b })) : current.bindings
-    }
-    const validated = migrateLegacyIsolationDefault(shieldSettingsSchema.parse(merged))
+    const validated = mergeShieldSettingsPatch(await this.load(), patch)
     await this.persist(validated)
     invalidateSystemDnsCache()
     return this.getSnapshot()

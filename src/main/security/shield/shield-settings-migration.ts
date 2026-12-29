@@ -50,13 +50,36 @@ export const shieldSettingsSchema = lazyZodSchema(() =>
 
 export const DEFAULT_ISOLATION_DEFAULT_VERSION = SHIELD_ISOLATION_DEFAULT_VERSION
 
+/** Auto-pairs `enabled` and `isolationTier` when a partial patch supplies only one of them, and merges into `current`. */
+export function mergeShieldSettingsPatch(
+  current: ShieldSettings,
+  patch: Partial<ShieldSettings>
+): ShieldSettings {
+  const normalized: Partial<ShieldSettings> =
+    patch.enabled !== undefined && patch.isolationTier === undefined
+      ? { ...patch, isolationTier: patch.enabled ? 'seatbelt-standard' : 'off' }
+      : patch.isolationTier !== undefined && patch.enabled === undefined
+        ? { ...patch, enabled: patch.isolationTier !== 'off' }
+        : patch
+  const version = normalized.isolationDefaultVersion ?? current.isolationDefaultVersion ?? 0
+  return migrateLegacyIsolationDefault(
+    shieldSettingsSchema.parse({
+      ...current,
+      ...normalized,
+      isolationDefaultVersion: Math.max(version, DEFAULT_ISOLATION_DEFAULT_VERSION),
+      nodes: normalized.nodes ? normalized.nodes.map((n) => ({ ...n })) : current.nodes,
+      bindings: normalized.bindings ? normalized.bindings.map((b) => ({ ...b })) : current.bindings
+    })
+  )
+}
+
 /**
  * Migrates legacy settings to v2 (default-on lightweight host protection, no VM isolation):
  * - Strips deprecated fields such as `autoStopVmOnClose`.
- * - Upgrades `vm-isolation` to `enabled: true, isolationTier: 'seatbelt-standard'`.
- * - Upgrades pre-v2 records that were previously default-off (`enabled: false && isolationTier === 'off'`)
- *   or `vm-isolation` to v2 default-on while preserving all `nodes` and `bindings`.
- * - Strictly respects an explicit user opt-out recorded at `isolationDefaultVersion >= 2`.
+ * - Upgrades pre-v2 records where `!enabled || isolationTier === 'off' || isolationTier === 'vm-isolation'`
+ *   to v2 default-on while preserving all `nodes` and `bindings`.
+ * - Enforces mutual consistency between `enabled` and `isolationTier` at `isolationDefaultVersion >= 2`
+ *   while strictly respecting an explicit user opt-out.
  */
 export function migrateLegacyIsolationDefault(
   raw: z.infer<typeof shieldSettingsSchema>
@@ -66,8 +89,7 @@ export function migrateLegacyIsolationDefault(
   const isLegacyVm = rest.isolationTier === 'vm-isolation'
 
   if (version < DEFAULT_ISOLATION_DEFAULT_VERSION) {
-    const isLegacyOff = !rest.enabled && rest.isolationTier === 'off'
-    if (isLegacyOff || isLegacyVm) {
+    if (!rest.enabled || rest.isolationTier === 'off' || isLegacyVm) {
       return {
         ...rest,
         enabled: true,
@@ -79,7 +101,8 @@ export function migrateLegacyIsolationDefault(
     }
     return {
       ...rest,
-      isolationTier: rest.isolationTier === 'off' ? 'off' : 'seatbelt-standard',
+      enabled: true,
+      isolationTier: 'seatbelt-standard',
       isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
     }
   }
@@ -93,9 +116,11 @@ export function migrateLegacyIsolationDefault(
     }
   }
 
+  const isOff = !rest.enabled || rest.isolationTier === 'off'
   return {
     ...rest,
-    isolationTier: rest.isolationTier === 'off' ? 'off' : 'seatbelt-standard',
+    enabled: !isOff,
+    isolationTier: isOff ? 'off' : 'seatbelt-standard',
     isolationDefaultVersion: version
   }
 }

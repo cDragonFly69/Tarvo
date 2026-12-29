@@ -29,41 +29,70 @@ describe('shield panel backend adapter', () => {
     expect(deriveShieldChipState(snapshot)).toEqual({ tone: 'protected', isStale: false })
   })
 
-  it('keeps no-proxy default-on protected even after a health probe with killSwitchReady=false', () => {
+  it('never enters blocked when no proxy is configured, even if seatbeltAvailable is false or dns/ipv6 report leaks', () => {
     const initial = adaptShieldSnapshot('claude', sharedSnapshot())
     const health: SharedShieldHealthSnapshot = {
       probedAt: Date.now(),
       staleAfterMs: 1000,
-      dnsLeak: false,
-      ipv6Leak: false,
-      seatbeltAvailable: true,
+      dnsLeak: true,
+      ipv6Leak: true,
+      seatbeltAvailable: false,
       killSwitchReady: false,
       driftDetected: false
     }
     const probed = adaptShieldHealthIntoSnapshot(initial, health)
     expect(probed.proxyConnected).toBe(true)
+    expect(probed.checks.find((check) => check.id === 'seatbelt')?.status).toBe('warn')
     expect(probed.checks.find((check) => check.id === 'killSwitch')?.status).toBe('ok')
+    expect(probed.checks.find((check) => check.id === 'dns')?.status).toBe('ok')
+    expect(probed.checks.find((check) => check.id === 'ipv6')?.status).toBe('ok')
     expect(deriveShieldChipState(probed)).toEqual({ tone: 'protected', isStale: false })
   })
 
-  it('reports blocked tone when proxy nodes exist but proxy is disconnected', () => {
-    const withNode = sharedSnapshot(
-      {
-        nodes: [{ id: 'n1', name: 'Local', protocol: 'socks5', host: '127.0.0.1', port: 7890 }]
-      },
-      {
-        probedAt: Date.now(),
-        staleAfterMs: 60_000,
-        dnsLeak: false,
-        ipv6Leak: false,
-        seatbeltAvailable: true,
-        killSwitchReady: false,
-        driftDetected: false
-      }
+  it('reports blocked tone when proxy nodes exist and proxy is disconnected or DNS/IPv6 leaks occur', () => {
+    const node = {
+      id: 'n1',
+      name: 'Local',
+      protocol: 'socks5' as const,
+      host: '127.0.0.1',
+      port: 7890
+    }
+    const disconnected = adaptShieldSnapshot(
+      'claude',
+      sharedSnapshot(
+        { nodes: [node] },
+        {
+          probedAt: Date.now(),
+          staleAfterMs: 60_000,
+          dnsLeak: false,
+          ipv6Leak: false,
+          seatbeltAvailable: true,
+          killSwitchReady: false,
+          driftDetected: false
+        }
+      )
     )
-    const snapshot = adaptShieldSnapshot('claude', withNode)
-    expect(snapshot.proxyConnected).toBe(false)
-    expect(snapshot.checks.find((check) => check.id === 'killSwitch')?.status).toBe('error')
-    expect(deriveShieldChipState(snapshot).tone).toBe('blocked')
+    expect(disconnected.proxyConnected).toBe(false)
+    expect(disconnected.checks.find((check) => check.id === 'killSwitch')?.status).toBe('error')
+    expect(deriveShieldChipState(disconnected).tone).toBe('blocked')
+
+    const leaked = adaptShieldSnapshot(
+      'claude',
+      sharedSnapshot(
+        { nodes: [node] },
+        {
+          probedAt: Date.now(),
+          staleAfterMs: 60_000,
+          dnsLeak: true,
+          ipv6Leak: true,
+          seatbeltAvailable: true,
+          killSwitchReady: true,
+          driftDetected: false
+        }
+      )
+    )
+    expect(leaked.checks.find((check) => check.id === 'dns')?.status).toBe('error')
+    expect(leaked.checks.find((check) => check.id === 'ipv6')?.status).toBe('error')
+    expect(deriveShieldChipState(leaked).tone).toBe('blocked')
   })
 })
