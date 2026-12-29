@@ -2535,7 +2535,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ---
 
-### BUG-129：聊天发送翻译对纯文本或带 `[Image #N]` 消息误报保留标记错误，且错误横幅透出原始 Electron IPC 与错误类名前缀
+### BUG-134：聊天发送翻译对纯文本或带 `[Image #N]` 消息误报保留标记错误，且错误横幅透出原始 Electron IPC 与错误类名前缀
 
 2026-12-29 修复。启用聊天发送翻译（尤其是本地 `llama-server` 小参数模型）后，用户发送普通纯文本（如 `现在你看看环境咋样`）或带图片附件前缀的消息（如 `[Image #1] 这个图片你无法访问查看么？`）时，输入框上方红色错误横幅弹出原始技术报错 `Error invoking remote method 'nativeChatTranslation:outgoing': TranslationPlaceholderError: 翻译时未能完整保留原文中的代码或链接，已保留原文。请重试翻译，或关闭翻译后直接发送原文。`。
 
@@ -2544,7 +2544,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   2. **`[Image #N]` 大小写漏匹配且未做边界隔离**：`chat-translation-text.ts` 中 `protectTranslation()` 的正则 `\[(?:image|file|attachment)[^\]\n]*\]` 区分大小写，未匹配大写开头的 `[Image #1]`；且 `chat-translation-blocks.ts` 仅隔离整行 `<attached-image .../>`，未隔离独立行或行首/行尾的 `[Image #N]` / `<attached-image .../>` 标记，使其被送入小模型翻译或占位符替换。
   3. **渲染层错误清洗正则仅匹配固定 `Error: `**：`nativeChatTranslationError()`（`src/renderer/src/components/native-chat/translation/native-chat-translation-state.ts`）仅剥离 `/^Error invoking remote method '[^']+': Error: /`，当主进程抛出自定义子类 `TranslationPlaceholderError`（`this.name = 'TranslationPlaceholderError'`）时匹配失败，导致整个 IPC 通道名和 JS 错误类名透出到用户可见横幅。
 - **修复方案**：
-  - `src/shared/tavro-tools/chat-translation-blocks.ts`：扩展独立附件行与段落首尾边界隔离，将独立行及行首/行尾的 `[Image #N]` / `[File #N]` / `[Attachment #N]` / `<attached-image|file .../>` 标记拆分为 `preserved` 段，完全不送入翻译模型。
+  - `src/shared/tavro-tools/chat-translation-blocks.ts`：扩展独立附件行与段落首尾边界隔离，将独立行及行首/行尾的 `[Image #N]` / `[File #N]` / `[Attachment #N]` / `<attached-image|file .../>` 标记拆分为 `preserved` 段，完全不送入翻译模型；`[Image #N](url)` 是 Markdown 链接，不拆分，整条仍由占位符保护。
   - `src/shared/tavro-tools/chat-translation-text.ts` 与 `src/main/tavro-tools/translation/translation-segment-executor.ts`：
     - `protectTranslation()` 兼容 `[Image ...]` / `[File ...]` / `[Attachment ...]` 大小写，保护句中附件标记；
     - `restoreTranslation()` 与 `restorePartialTranslation()` 在 `values.length === 0` 时直接返回译文，纯文本绝不触发 `TranslationPlaceholderError`；

@@ -32,7 +32,7 @@ function extractTrailingNewline(text: string): { body: string; newline: string }
 }
 
 const ATTACHMENT_MARKER_SOURCE =
-  '(?:<attached-(?:image|file)\\b[^>]*\\/\\s*>|\\[(?:image|file|attachment)\\s*#\\d+\\])'
+  '(?:<attached-(?:image|file)\\b[^>]*\\/\\s*>|\\[(?:image|file|attachment)\\s*#\\d+\\](?!\\())'
 const STANDALONE_ATTACHMENT_PATTERN = new RegExp(ATTACHMENT_MARKER_SOURCE, 'giu')
 const LEADING_ATTACHMENT_PATTERN = new RegExp(
   `^(\\s*(?:${ATTACHMENT_MARKER_SOURCE}(?:[ \\t]+(?=${ATTACHMENT_MARKER_SOURCE}))?)+)`,

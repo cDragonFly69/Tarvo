@@ -195,6 +195,12 @@ describe('protectTranslation and tolerant restoreTranslation', () => {
     )
   })
 
+  test('keeps a leading Markdown link labelled like an attachment protected as a whole', () => {
+    const input = '[Image #1](docs/a.png) 看这里'
+    expect(splitTranslationBlocks(input).map((segment) => segment.kind)).toEqual(['prose'])
+    expect(protectTranslation(input).values).toEqual(['[Image #1](docs/a.png)'])
+  })
+
   test('protects mid-sentence [Image #N] / [File #N] markers case-insensitively', () => {
     const input = '请对比 [Image #1] 和 [File #2] 的内容。'
     const { masked, values, tag } = protectTranslation(input)
