@@ -105,6 +105,7 @@ describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restrict
     expect(await check()).toMatchObject({ allowed: false, reason: 'country-jump' })
     probe = { ...probe, ip: '203.0.113.5' }
     expect(await check()).toMatchObject({ allowed: false, reason: 'country-jump' })
+    guard.trustCurrentEgress('claude', { ip, country: 'ES', proxyUrl })
     probe = { ...probe, country: 'ES', dnsCountry: 'ES' }
     expect(await check()).toMatchObject({ allowed: false, reason: 'ip-change' })
   })
