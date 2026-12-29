@@ -3,6 +3,7 @@ import { memo, useContext } from 'react'
 import { cn } from '@/lib/class-names'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { MessageRow, type NativeChatDeliveryNotice } from './NativeChatMessageRow'
+import { NativeChatCollabLogCluster } from '../../bot-items/NativeChatCollabLogCluster'
 import { NativeChatResolutionReceipt } from '../../prompts/NativeChatResolutionReceipt'
 import { NativeChatWorkingStatus } from '../../conversation/turns/NativeChatWorkingStatus'
 import { NativeChatQuietTurnLeave } from '../../conversation/turns/NativeChatQuietTurnLeave'
@@ -246,16 +247,11 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       {/* A turn with no user bubble carries its bar above its first row. */}
       {slot.statusAbove && turnSummary ? turnSummary : null}
       {!slot.drawsMessage ? null : itemNotes ? (
-        <div className="flex flex-col gap-1.5">
-          {itemNotes.map((note) => (
-            <MessageRow
-              key={note.id}
-              message={note}
-              expandSignal={context.expandSignal}
-              onScrollMessageToTop={context.onScrollMessageToTop}
-            />
-          ))}
-        </div>
+        <NativeChatCollabLogCluster
+          notes={itemNotes}
+          expandSignal={context.expandSignal}
+          onScrollMessageToTop={context.onScrollMessageToTop}
+        />
       ) : receipt ? (
         <NativeChatResolutionReceipt
           body={receipt}

@@ -4,7 +4,6 @@ import type {
   NetworkEgressStatus,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
-import type { ShieldVmMemoryReclaim } from '../../../../../../shared/security/shield-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { formatDownloadRate, maskIpAddress } from './network-monitor-format'
@@ -24,10 +23,6 @@ const STATUS_TITLE: Record<NetworkEgressStatus, string> = {
   normal: 'text-status-success',
   direct: 'text-foreground',
   offline: 'text-foreground'
-}
-
-function memoryNeedsNotice(reclaim: ShieldVmMemoryReclaim | undefined): boolean {
-  return Boolean(reclaim && (reclaim.state !== 'idle' || reclaim.reason))
 }
 
 const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
@@ -98,8 +93,6 @@ export function NetworkEgressCard({
   isolationBusy,
   isolationError,
   isolationSetup,
-  memoryReclaim,
-  memoryReclaimState,
   strictProxyEnabled,
   strictProxyUrl,
   strictProxyBusy,
@@ -121,8 +114,6 @@ export function NetworkEgressCard({
   isolationBusy?: boolean
   isolationError?: string | null
   isolationSetup?: ReactNode
-  memoryReclaim?: ReactNode
-  memoryReclaimState?: ShieldVmMemoryReclaim
   strictProxyEnabled?: boolean
   strictProxyUrl?: string
   strictProxyBusy?: boolean
@@ -160,7 +151,6 @@ export function NetworkEgressCard({
   const responseMs = summaryResponseLatencyMs(snapshot)
   const downloadRate = formatDownloadRate(snapshot.downloadBytesPerSec)
   const effectiveNow = Math.max(now, snapshot.updatedAt || 0, egress?.ipStableSince || 0)
-  const showMemory = settingsOpen || memoryNeedsNotice(memoryReclaimState)
   const hasRealProxyAppIcon = isSafeProxyAppIconDataUrl(snapshot.proxyAppIconDataUrl)
   const fallbackProxyClientName = snapshot.proxyClientName?.trim() ?? ''
   const proxyAppDisplayName =
@@ -352,7 +342,6 @@ export function NetworkEgressCard({
         residueCleaner={residueCleaner}
       />
       {isolationSetup}
-      {showMemory ? memoryReclaim : null}
     </header>
   )
 }

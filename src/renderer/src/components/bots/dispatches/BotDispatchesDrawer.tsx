@@ -12,8 +12,17 @@ import {
   type BotDispatchEntry
 } from './bot-dispatches-model'
 import { useState } from 'react'
-import { ArrowUpRight, ChevronRight, Folder, MessageSquareText, Search, X, Zap } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
+  Folder,
+  MessageSquareText,
+  Search,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
@@ -33,16 +42,39 @@ export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Ele
   const key = getBotDrawerKey(bot)
   const visible = useAppStore((s) => s.rightSidebarOpen && s.rightSidebarTab === 'bot-activity')
   const open = useBotDispatchesDrawerOpen(key) && visible
-  const count = `${grouped.active.length} / ${grouped.totalCount}`
+  const needsYouCount = grouped.needsYou.length
+  const runningCount = grouped.running.length
+  const activeCount = grouped.active.length
+  const label =
+    needsYouCount > 0
+      ? t('bots.dispatches.unifiedNeedsYou', '{{count}} awaiting approval', {
+          count: needsYouCount
+        })
+      : runningCount > 0
+        ? t('bots.dispatches.unifiedRunning', '{{count}} tasks running', {
+            count: runningCount
+          })
+        : activeCount > 0
+          ? t('bots.dispatches.unifiedRunning', '{{count}} tasks running', {
+              count: activeCount
+            })
+          : t('bots.dispatches.unifiedIdle', 'Background tasks ({{count}})', {
+              count: grouped.totalCount
+            })
+  const dotClass =
+    needsYouCount > 0
+      ? 'bg-agent-question motion-safe:animate-pulse'
+      : runningCount > 0 || activeCount > 0
+        ? 'bg-agent-working motion-safe:animate-pulse'
+        : 'bg-muted-foreground/55'
   return (
     <Button
       variant="outline"
       size="sm"
       data-bot-dispatches-trigger=""
+      data-unified-task-pill=""
       aria-expanded={open}
-      aria-label={t('bots.dispatches.triggerAria', 'Dispatched sessions ({{ratio}})', {
-        ratio: count
-      })}
+      aria-label={label}
       onClick={(event) => {
         event.stopPropagation()
         if (open) {
@@ -54,13 +86,17 @@ export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Ele
         state.setRightSidebarOpen(true)
         setBotDispatchesDrawerOpen(key)
       }}
-      className="mr-1"
+      className="mr-1 h-7 gap-1.5 rounded-full border-border/80 bg-background/80 px-2.5 text-xs font-medium shadow-none hover:bg-accent"
     >
-      <Zap aria-hidden />
-      <span className="hidden @min-[590px]/bot:inline">
-        {t('bots.dispatches.triggerLabel', 'Dispatched sessions')}
-      </span>
-      <span className="font-normal tabular-nums">{count}</span>
+      <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', dotClass)} />
+      <span className="tabular-nums">{label}</span>
+      <ChevronDown
+        aria-hidden
+        className={cn(
+          'size-3 shrink-0 text-muted-foreground transition-transform duration-150',
+          open && 'rotate-180'
+        )}
+      />
     </Button>
   )
 }

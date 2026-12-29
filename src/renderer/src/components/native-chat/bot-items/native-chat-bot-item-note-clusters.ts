@@ -16,18 +16,22 @@ import type {
 export const MAX_NATIVE_CHAT_ITEM_NOTE_CLUSTER = 8
 
 function quietNote(slot: NativeChatTranscriptSlot): slot is NativeChatMessageSlot {
-  const note = slot.kind === 'message' ? slot.message.botItemNote : undefined
-  return (
-    slot.kind === 'message' &&
-    note !== undefined &&
-    slot.drawsMessage &&
-    !slot.folded &&
-    slot.receipt === undefined &&
-    slot.status === undefined &&
-    slot.turnDiff === undefined &&
-    slot.turnTasks === undefined &&
-    botItemNoteIsQuiet(note)
-  )
+  if (
+    slot.kind !== 'message' ||
+    !slot.drawsMessage ||
+    slot.folded ||
+    slot.receipt !== undefined ||
+    slot.status !== undefined ||
+    slot.turnDiff !== undefined ||
+    slot.turnTasks !== undefined
+  ) {
+    return false
+  }
+  const note = slot.message.botItemNote
+  if (note !== undefined) {
+    return botItemNoteIsQuiet(note)
+  }
+  return Boolean(slot.message.agentStart)
 }
 
 function endsCluster(slot: NativeChatMessageSlot): boolean {

@@ -10,6 +10,7 @@ import {
   type BotDispatchEntry
 } from '../dispatches/bot-dispatches-model'
 import { BotHomeBanner } from './BotHomeBanner'
+import { BotDispatchesTriggerButton } from '../dispatches/BotDispatchesDrawer'
 
 const bot: Bot = {
   id: 'bot-1',
@@ -52,7 +53,10 @@ vi.mock('../BotAvatar', () => ({ BotAvatar: () => <span data-testid="avatar" /> 
 vi.mock('../lazy-bot-dialogs', () => ({ LazyNewBotDialog: () => null }))
 vi.mock('../dispatches/bot-dispatch-navigation', () => ({
   drillIntoBotDispatch: vi.fn(),
-  openBotDispatchItemDetail: vi.fn()
+  openBotDispatchItemDetail: vi.fn(),
+  getBotDrawerKey: (b: Bot) => `${b.hostId}:${b.id}`,
+  useBotDispatchesDrawerOpen: () => false,
+  setBotDispatchesDrawerOpen: vi.fn()
 }))
 
 function entry(id: string, bucket: BotDispatchEntry['bucket']): BotDispatchEntry {
@@ -91,55 +95,38 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
-describe('BotHomeBanner worker status', () => {
-  it('hides the badge when there is no pending or running work', () => {
-    show()
-    expect(document.querySelector('[data-bot-home-banner-dots]')).toBeNull()
-  })
-
-  it('shows the dispatch status with an accessible label', () => {
-    show([entry('run-1', 'running')])
-    const dots = document.querySelector<HTMLButtonElement>('[data-bot-home-banner-dots]')
-    expect(dots).not.toBeNull()
-    expect(dots?.getAttribute('aria-label')).toBe('Bot status')
-    expect(dots?.textContent).toContain('Workers 1')
-  })
-
-  it('includes needs-you items that are not tied to a dispatch', () => {
+describe('BotHomeBanner & unified task pill', () => {
+  it('omits the duplicate worker status badge from BotHomeBanner', () => {
+    nowState = { needsYou: 1, working: 2 }
     needsYouItems = 2
-    show()
-    const dots = document.querySelector<HTMLButtonElement>('[data-bot-home-banner-dots]')
-    expect(dots?.textContent).toContain('2 awaiting approval')
-    expect(dots?.getAttribute('aria-label')).toBe('Bot status')
-  })
-
-  it('merges ask counts with dispatch counts without double counting', () => {
-    nowState = { needsYou: 1, working: 1 }
-    needsYouItems = 1
-    show([entry('needs-1', 'needs-you'), entry('run-1', 'running')])
-    const dots = document.querySelector<HTMLButtonElement>('[data-bot-home-banner-dots]')
-    expect(dots?.textContent).toContain('1 awaiting approval')
-  })
-
-  it('shows running work reported by the bot now view', () => {
-    nowState = { needsYou: 0, working: 1 }
-    show()
-    const dots = document.querySelector<HTMLButtonElement>('[data-bot-home-banner-dots]')
-    expect(dots?.textContent).toContain('Workers 1')
-  })
-
-  it('hides the badge while paused even with cached work', () => {
-    nowState = { needsYou: 1, working: 1 }
-    needsYouItems = 1
-    show([entry('needs-1', 'needs-you'), entry('run-1', 'running')], true)
-    expect(document.querySelector('[data-bot-home-banner-dots]')).toBeNull()
-  })
-
-  it('hides the badge when the host is offline even with cached work', () => {
-    setHost('offline')
-    nowState = { needsYou: 1, working: 1 }
-    needsYouItems = 1
     show([entry('needs-1', 'needs-you'), entry('run-1', 'running')])
     expect(document.querySelector('[data-bot-home-banner-dots]')).toBeNull()
+    expect(document.querySelector('[data-bot-home-banner-name]')?.textContent).toBe('Release bot')
+  })
+
+  it('renders a single unified task pill in BotDispatchesTriggerButton for running, awaiting approval, and idle states', () => {
+    const { rerender } = render(
+      <BotDispatchContext value={groupBotDispatches([entry('run-1', 'running')])}>
+        <BotDispatchesTriggerButton bot={bot} />
+      </BotDispatchContext>
+    )
+    const pill = () => document.querySelector<HTMLButtonElement>('[data-unified-task-pill]')
+    expect(pill()?.textContent).toContain('1 tasks running')
+
+    rerender(
+      <BotDispatchContext
+        value={groupBotDispatches([entry('needs-1', 'needs-you'), entry('run-1', 'running')])}
+      >
+        <BotDispatchesTriggerButton bot={bot} />
+      </BotDispatchContext>
+    )
+    expect(pill()?.textContent).toContain('1 awaiting approval')
+
+    rerender(
+      <BotDispatchContext value={groupBotDispatches([])}>
+        <BotDispatchesTriggerButton bot={bot} />
+      </BotDispatchContext>
+    )
+    expect(pill()?.textContent).toContain('Background tasks (0)')
   })
 })

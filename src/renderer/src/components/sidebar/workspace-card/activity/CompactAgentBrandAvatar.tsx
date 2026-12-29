@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { CircleAlert, MessageCircleQuestion, PauseCircle, PenLine, ShieldAlert } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { agentStateLabel, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -60,9 +60,6 @@ function renderExecutionStatusGlyph({
   kind: CompactAgentStatusKind
   settling: boolean
 }): React.JSX.Element | null {
-  if (kind === 'idle') {
-    return null
-  }
   if (kind === 'working' || kind === 'monitoring') {
     return (
       <span
@@ -76,36 +73,15 @@ function renderExecutionStatusGlyph({
       </span>
     )
   }
-  if (kind === 'permission' || kind === 'input' || kind === 'unconfirmed') {
-    const Icon =
-      kind === 'permission' ? ShieldAlert : kind === 'input' ? MessageCircleQuestion : CircleAlert
+  if (kind === 'permission' || kind === 'input') {
     return (
       <span
+        aria-hidden="true"
         data-compact-status-icon={kind}
-        className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-500 motion-safe:animate-pulse"
-      >
-        <Icon aria-hidden="true" className="size-3 shrink-0" />
-      </span>
-    )
-  }
-  if (kind === 'done') {
-    return null
-  }
-  if (kind === 'failed') {
-    return (
-      <CircleAlert
-        aria-hidden="true"
-        data-compact-status-icon="failed"
-        className={cn('size-3.5 shrink-0 text-destructive', settling && 'sidebar-status-settle')}
-      />
-    )
-  }
-  if (kind === 'interrupted') {
-    return (
-      <PauseCircle
-        aria-hidden="true"
-        data-compact-status-icon="interrupted"
-        className="size-3.5 shrink-0 text-muted-foreground/75"
+        className={cn(
+          'size-2 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse',
+          settling && 'sidebar-status-settle'
+        )}
       />
     )
   }
@@ -161,16 +137,21 @@ export function CompactAgentStatusPill({
   const trimmedDraftPreview = draftPreview?.trim() || null
   const showDraft = Boolean(hasDraft || trimmedDraftPreview)
 
-  if (!showUnreadDot && !icon && !showDraft && !shortTime) {
+  // Keep each row to at most one quiet indicator beside the timestamp so icons never stack.
+  const showSingleUnreadDot = !icon && showUnreadDot
+  const showSingleDraft = !icon && !showSingleUnreadDot && showDraft
+
+  if (!showSingleUnreadDot && !icon && !showSingleDraft && !shortTime) {
     return null
   }
 
-  const unreadDot = showUnreadDot ? (
+  const unreadDot = showSingleUnreadDot ? (
     <span
       aria-label={t('sidebar.sessionStatus.unread', 'Unread')}
       data-compact-unread-dot=""
       className={cn(
-        'size-1.5 shrink-0 rounded-full bg-unread',
+        'size-1.5 shrink-0 rounded-full',
+        kind === 'failed' ? 'bg-destructive/80' : 'bg-unread',
         settling && 'sidebar-status-settle'
       )}
     />
@@ -180,7 +161,7 @@ export function CompactAgentStatusPill({
     .filter(Boolean)
     .join('\n')
 
-  const draftGlyph = showDraft ? (
+  const draftGlyph = showSingleDraft ? (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
@@ -200,23 +181,9 @@ export function CompactAgentStatusPill({
   return (
     <span
       data-compact-status-group={kind}
-      data-compact-unread={showUnreadDot ? 'true' : 'false'}
+      data-compact-unread={showSingleUnreadDot ? 'true' : 'false'}
       className="inline-flex shrink-0 items-center gap-1.5"
     >
-      {unreadDot && !icon ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex items-center justify-center" aria-label={statusText}>
-              {unreadDot}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={6} className="max-w-60 whitespace-pre-line">
-            {tooltipLines.join('\n')}
-          </TooltipContent>
-        </Tooltip>
-      ) : (
-        unreadDot
-      )}
       {icon ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -228,13 +195,25 @@ export function CompactAgentStatusPill({
             {tooltipLines.join('\n')}
           </TooltipContent>
         </Tooltip>
-      ) : null}
-      {draftGlyph}
+      ) : unreadDot ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex items-center justify-center" aria-label={statusText}>
+              {unreadDot}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={6} className="max-w-60 whitespace-pre-line">
+            {tooltipLines.join('\n')}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        draftGlyph
+      )}
       {shortTime ? (
         <span
           className={cn(
             'min-w-6 shrink-0 text-right text-xs tabular-nums',
-            showUnreadDot
+            showSingleUnreadDot
               ? 'font-medium text-blue-600 dark:text-blue-400'
               : highlighted
                 ? 'text-foreground/75'

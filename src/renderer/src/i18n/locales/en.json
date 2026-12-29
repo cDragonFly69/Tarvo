@@ -1170,7 +1170,9 @@
     "update": {
       "collapse": "Hide update details",
       "details": "View update details",
-      "downloadingPercent": "Downloading update ({{percent}}%)"
+      "downloadingPercent": "Downloading update ({{percent}}%)",
+      "downloadingShort": "Updating",
+      "restartPill": "Restart to update"
     }
   },
   "app": {
@@ -22479,7 +22481,9 @@
         "tabTitle": "Network",
         "leakTitle": "Leak check",
         "leakDns": "DNS · {{status}}",
+        "leakDnsCompact": "DNS {{status}}",
         "leakIpv6": "IPv6 · {{status}}",
+        "leakIpv6Compact": "IPv6 {{status}}",
         "milliseconds": "{{value}} ms",
         "advancedRouting": "Advanced network routing",
         "leakChecking": "Checking…",
@@ -22789,6 +22793,11 @@
       "useKnownId": "Use known user ID \"{{value0}}\""
     },
     "native-chat": {
+      "collabLog": {
+        "collapse": "Hide details",
+        "expand": "Show details",
+        "summary": "Completed {{count}} background updates"
+      },
       "deepSeek": {
         "analysis": "Analysis complete",
         "completed": "Completed",
@@ -29775,6 +29784,9 @@
       "subsessionLabel": "Subsession",
       "triggerAria": "Dispatched sessions ({{ratio}})",
       "triggerLabel": "Dispatched sessions",
+      "unifiedIdle": "Background tasks ({{count}})",
+      "unifiedNeedsYou": "{{count}} awaiting approval",
+      "unifiedRunning": "{{count}} tasks running",
       "viewSubsession": "View session",
       "workers_one": "Workers {{count}}",
       "workers_other": "Workers {{count}}",

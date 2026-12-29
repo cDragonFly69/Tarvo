@@ -7,19 +7,25 @@ import {
   NativeChatCrewContext,
   useNativeChatCrew
 } from '../../orchestration-crew/use-native-chat-crew'
+import { BotDispatchContext } from '../../bots/dispatches/bot-dispatches-model'
 
 /** The dock above the composer: the strip while the chat has work or a crew (the suspended crew
  *  panel's strip), and its workers' open prompts whenever there are any, even with no strip. */
 export function NativeChatStructuredDock(props: {
   hasWork: boolean
+  hasLocalWork?: boolean
+  hasUnifiedHeaderTaskPill?: boolean
   strip: React.ReactNode
   target: RuntimeClientTarget
   party: string | null
   isVisible: boolean
 }) {
   const crew = useNativeChatCrew(useContext(NativeChatCrewContext))
+  const botDispatches = useContext(BotDispatchContext)
+  const hasUnifiedHeaderTaskPill = Boolean(props.hasUnifiedHeaderTaskPill) && botDispatches !== null
   const approvals = useNativeChatPinnedWorkerApprovals(props.target, props.party)
-  const showStrip = props.hasWork || Boolean(crew)
+  const suppressRedundantWorkerStrip = hasUnifiedHeaderTaskPill && !crew && !props.hasLocalWork
+  const showStrip = !suppressRedundantWorkerStrip && (props.hasWork || Boolean(crew))
   return showStrip || approvals.length ? (
     <NativeChatWorkerDockFrame>
       {showStrip ? props.strip : null}

@@ -34,6 +34,35 @@ export type NativeChatPaneHeaderSubsession = {
   target: NativeChatStructuredViewProps['target']
 }
 
+export function useBotHomeChatForPane(
+  worktreeId: string | null,
+  tabId: string,
+  sessionId: string
+): { bot: Bot | null; homeBot: Bot | null } {
+  const tabHostId = useAppStore((state) =>
+    worktreeId
+      ? state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+          ?.executionHostId
+      : undefined
+  )
+  const bot = useBotForWorkspace(worktreeId, tabHostId)
+  const homeRule = useBotHomeRuleApplies(bot)
+  const hostedChat = useAppStore((state) => {
+    if (!worktreeId) {
+      return false
+    }
+    const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+    return Boolean(
+      state.workspaceSessionReady &&
+      tab &&
+      tab.entityId === sessionId &&
+      isHostedBotChatTab(tab, bot)
+    )
+  })
+  const homeBot = hostedChat && homeRule && bot?.chatSessionId === sessionId ? bot : null
+  return { bot, homeBot }
+}
+
 export function NativeChatPaneHeader({
   tabId,
   worktreeId,
@@ -57,23 +86,9 @@ export function NativeChatPaneHeader({
 }): React.JSX.Element {
   const t = useTranslate()
   const actions = useStructuredChatPaneActions(tabId, worktreeId, groupId)
-  const tabHostId = useAppStore(
-    (state) =>
-      state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)?.executionHostId
-  )
-  const bot = useBotForWorkspace(worktreeId, tabHostId)
+  const { bot, homeBot } = useBotHomeChatForPane(worktreeId, tabId, nativeChat.sessionId)
   // A bot's chats stay native chats.
   const onBotPage = bot !== null
-  const homeRule = useBotHomeRuleApplies(bot)
-  const hostedChat = useAppStore((state) => {
-    const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
-    return Boolean(
-      state.workspaceSessionReady &&
-      tab &&
-      tab.entityId === nativeChat.sessionId &&
-      isHostedBotChatTab(tab, bot)
-    )
-  })
   const documentDark = useDocumentDarkTheme()
   const light = colorScheme ? colorScheme === 'light' : !documentDark
   const split = t('components.native-chat.splitRight', 'Split Right')
@@ -82,7 +97,6 @@ export function NativeChatPaneHeader({
     'components.agentSessionContinuation.handOffToAnotherAgent',
     'Hand off to agent'
   )
-  const homeBot = hostedChat && homeRule && bot?.chatSessionId === nativeChat.sessionId ? bot : null
   const paneActions = (
     <>
       {homeBot ? <BotDispatchesTriggerButton bot={homeBot} /> : null}
