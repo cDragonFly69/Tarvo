@@ -6189,7 +6189,7 @@ html[data-window-resizing] [data-sidebar-animated] {
 
   [data-sidebar-quota-popover-mode='summary'][data-state='open'] {
     animation: sidebar-quota-rise 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform-origin: bottom right;
+    transform-origin: bottom left;
   }
 }
 

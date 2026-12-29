@@ -66,7 +66,14 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
-      <div data-sidebar-settings-row="" className="flex min-h-10 items-center gap-1">
+      <div
+        data-sidebar-status-row=""
+        className="flex h-8 flex-nowrap items-center justify-between gap-1.5 border-t border-worktree-sidebar-border/45 border-b border-b-worktree-sidebar-border/30 px-0.5 py-1 mb-0.5 empty:hidden"
+      >
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
+        <SidebarUpdateIconButton />
+      </div>
+      <div data-sidebar-settings-row="" className="flex h-10 flex-nowrap items-center gap-1">
         <Popover
           open={popoverView === 'account'}
           onOpenChange={(open) => setPopoverView(open ? 'account' : null)}
@@ -79,7 +86,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
               aria-label={triggerLabel}
               title={triggerLabel}
-              className="flex min-h-10 min-w-22 flex-1 items-center gap-1.5 rounded-xl px-1 py-1.5 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left text-sm font-medium text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-accent data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {account ? (
                 <TavroProfileAvatar
@@ -98,7 +105,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               )}
               <span
                 data-sidebar-tavro-account-label=""
-                className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[13px] font-medium leading-tight"
+                className="min-w-0 flex-1 truncate text-[13px] font-medium leading-tight"
               >
                 {triggerLabel}
               </span>
@@ -125,8 +132,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             />
           </PopoverContent>
         </Popover>
-        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-        <SidebarUpdateIconButton />
         <Popover
           open={popoverView === 'settings' || popoverView === 'updates'}
           onOpenChange={(open) => setPopoverView(open ? 'settings' : null)}

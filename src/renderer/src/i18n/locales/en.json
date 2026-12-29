@@ -836,7 +836,8 @@
       "ringBadgeActive": "In use",
       "ringBadgeIdleWeekly": "Idle · Weekly",
       "ringBadgeIdleMonthly": "Idle · Monthly",
-      "ringBadgeIdleShort": "Idle · 5h"
+      "ringBadgeIdleShort": "Idle · 5h",
+      "moreAccounts": "More accounts ({{count}})"
     },
     "botsSplit": {
       "resize": "Resize bots and projects"

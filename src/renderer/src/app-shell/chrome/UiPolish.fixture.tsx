@@ -118,8 +118,8 @@ function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'c
         throw new Error('Dictation separator remains')
       }
       const update = frame.querySelector<HTMLElement>('[data-sidebar-update-icon]')!
-      if (!update.closest('[data-sidebar-settings-row]')) {
-        throw new Error('Update is not in settings row')
+      if (!update.closest('[data-sidebar-status-row]')) {
+        throw new Error('Update is not in status row')
       }
       if (surface) {
         const selector = {
