@@ -55,7 +55,12 @@ export function ManagedClaudeLeakHealthCard({
                 )}
               />
               <div className="min-w-0 flex-1 break-words">
-                <p className="font-medium text-foreground">{item.summary}</p>
+                <p className="font-medium text-foreground">
+                  {item.id === 'proxy-node'
+                    ? t('settings.managedNetwork.claudeProxyNodePrefix', '代理自动切节点风险 · ')
+                    : ''}
+                  {item.summary}
+                </p>
                 {item.detail && (
                   <p className="mt-0.5 leading-4 text-muted-foreground">{item.detail}</p>
                 )}

@@ -11,6 +11,20 @@ import {
 } from './network-desktop'
 import { probeConfiguredProxy } from './proxy-probe-service'
 import { SystemNetworkMonitor } from './system-network'
+import { restoreClaudeNode } from './claude-controller'
+
+function checkControllerInput(revision: unknown, secret: unknown): string | undefined {
+  if (revision !== getManagedNetwork().settingsSnapshot().revision) {
+    throw new Error('网络设置已更新，请重新打开设置。')
+  }
+  if (secret === undefined) {
+    return undefined
+  }
+  if (typeof secret !== 'string' || !/^[ -~]{0,512}$/.test(secret)) {
+    throw new Error('请检查代理控制密钥。')
+  }
+  return secret
+}
 
 function assertTrustedWindow(event: IpcMainInvokeEvent): void {
   if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
@@ -57,10 +71,25 @@ export function registerManagedNetworkSettingsHandlers(): void {
     }
     return status
   })
-  ipcMain.handle('settings:managed-network:health-check', (event) => {
-    assertTrustedWindow(event)
-    return getManagedNetwork().healthCheck()
-  })
+  ipcMain.handle(
+    'settings:managed-network:health-check',
+    (event, revision?: unknown, secret?: unknown) => {
+      assertTrustedWindow(event)
+      return getManagedNetwork().healthCheck(
+        secret ? checkControllerInput(revision, secret) : undefined
+      )
+    }
+  )
+  ipcMain.handle(
+    'settings:managed-network:restore-claude-node',
+    (event, revision: unknown, secret?: unknown) => {
+      assertTrustedWindow(event)
+      return restoreClaudeNode(
+        getManagedNetwork().settingsSnapshot().settings,
+        checkControllerInput(revision, secret)
+      )
+    }
+  )
   ipcMain.handle('settings:managed-network:claude-proxy-guard', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().claudeProxyGuardState()

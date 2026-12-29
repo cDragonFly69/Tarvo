@@ -1,4 +1,5 @@
 import { isIP } from 'node:net'
+import { assertLoopbackControllerUrl } from '../../security/network-monitor/proxy-controller-protocol'
 import {
   managedNetworkSettingsSchema,
   type ManagedNetworkSettings
@@ -162,6 +163,21 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
   ) {
     throw new Error('Strict protection requires an enabled Claude proxy.')
   }
+  let controller: string | undefined
+  try {
+    if (value.claudeControllerUrl) {
+      controller = assertLoopbackControllerUrl(value.claudeControllerUrl).origin
+    }
+    if (
+      value.claudeNodeLock &&
+      assertLoopbackControllerUrl(value.claudeNodeLock.origin).origin !==
+        (controller ?? value.claudeNodeLock.origin)
+    ) {
+      throw new Error('地址不一致')
+    }
+  } catch {
+    throw new Error('代理控制地址只能填写本机地址，例如 http://127.0.0.1:9090。')
+  }
   const claudeAccountProxies: ManagedNetworkSettings['claudeAccountProxies'] = {}
   for (const [accountId, entry] of Object.entries(value.claudeAccountProxies ?? {})) {
     const key = accountId.trim()
@@ -203,6 +219,9 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
     claudeTelemetryBlock: value.claudeTelemetryBlock,
     claudeIpLockPolicy: value.claudeIpLockPolicy,
     claudeDnsConsistencyGuard: value.claudeDnsConsistencyGuard,
+    claudeEncryptedDnsFallback: value.claudeEncryptedDnsFallback !== false,
+    ...(controller ? { claudeControllerUrl: controller } : {}),
+    ...(value.claudeNodeLock ? { claudeNodeLock: value.claudeNodeLock } : {}),
     claudeDatacenterIpBlock: value.claudeDatacenterIpBlock === true,
     claudeAccountProxies
   }

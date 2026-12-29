@@ -178,6 +178,7 @@ export function buildNetworkServiceConnectionsDeps(input: {
     reportTrafficEnd: (connection: ManagedConnection) =>
       input.connectionTraffic.report(connection, true),
     blockedHosts: () => input.getSettings().blockedHosts,
+    encryptedDnsEnabled: () => input.getSettings().claudeEncryptedDnsFallback !== false,
     claudeTelemetryBlockedHosts: () =>
       input.getSettings().claudeTelemetryBlock ? CLAUDE_TELEMETRY_BLOCKED_HOSTS : [],
     isClosed: input.isClosed,

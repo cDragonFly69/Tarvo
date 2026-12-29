@@ -248,12 +248,15 @@ export class ProxyControllerClient {
     }
 
     const currentState = this.buildState(activeEndpoint, proxies, request.groupName)
-    if (!currentState.available || !currentState.groupName) {
+    const groupName = currentState.groupName
+    if (
+      !currentState.available ||
+      !groupName ||
+      (request.groupName && request.groupName !== groupName)
+    ) {
       return { state: currentState, changed: false }
     }
-    const groupName = currentState.groupName
     const pinKey = `${activeEndpoint.origin}\0${groupName}`
-
     if (request.restore) {
       const original = this.pinnedOriginals.get(pinKey)
       if (!original) {
@@ -286,10 +289,8 @@ export class ProxyControllerClient {
       throw new Error(`Node "${targetNode}" is not selectable in group "${groupName}".`)
     }
 
-    const existingOriginal = this.pinnedOriginals.get(pinKey)
-    const previousSelection =
-      existingOriginal?.previousSelection ?? currentState.selectedOption ?? targetNode
-    const changed = currentState.selectedOption !== targetNode
+    const prev = this.pinnedOriginals.get(pinKey)?.previousSelection
+    const previousSelection = prev ?? currentState.selectedOption ?? targetNode
     const res = await controllerRequest(
       activeEndpoint,
       'PUT',
@@ -306,7 +307,7 @@ export class ProxyControllerClient {
     const updated = await this.fetchProxies(activeEndpoint)
     return {
       state: updated ? this.buildState(activeEndpoint, updated, groupName) : currentState,
-      changed
+      changed: currentState.selectedOption !== targetNode
     }
   }
 
@@ -319,8 +320,7 @@ export class ProxyControllerClient {
 let sharedClient: ProxyControllerClient | null = null
 
 export function getProxyControllerClient(): ProxyControllerClient {
-  sharedClient ??= new ProxyControllerClient()
-  return sharedClient
+  return (sharedClient ??= new ProxyControllerClient())
 }
 
 export function resetProxyControllerClientForTests(): void {

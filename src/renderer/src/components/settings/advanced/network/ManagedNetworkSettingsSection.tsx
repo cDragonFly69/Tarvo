@@ -77,7 +77,41 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
   const [error, setError] = useState<string>()
   const [health, setHealth] = useState<ClaudeLeakHealthReport | null>(null)
   const [checkingHealth, setCheckingHealth] = useState(false)
+  const [secret, setSecret] = useState('')
+  const [healthCount, setHealthCount] = useState(0)
   const [claudeAccounts, setClaudeAccounts] = useState<{ id: string; label: string }[]>([])
+
+  const revision = status?.revision
+  const addressChanged =
+    (draft?.claudeControllerUrl ?? '') !== (status?.settings.claudeControllerUrl ?? '')
+  const activeSecret = addressChanged ? '' : secret
+  useEffect(() => {
+    if (revision === undefined) {
+      return
+    }
+    let current = true
+    setCheckingHealth(true)
+    const timer = setTimeout(
+      () => {
+        void api
+          .healthCheck(revision, activeSecret)
+          .then(
+            (report) => current && setHealth(report),
+            () =>
+              current &&
+              setError(
+                t('settings.managedNetwork.claudeHealthCheckFailed', '联网体检失败，请重新体检。')
+              )
+          )
+          .finally(() => current && setCheckingHealth(false))
+      },
+      activeSecret ? 400 : 0
+    )
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [api, revision, activeSecret, healthCount, t])
 
   useEffect(() => {
     let current = true
@@ -97,18 +131,7 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
         }
       }
     )
-    void api
-      .healthCheck()
-      .then((report) => {
-        if (current) {
-          setHealth(report)
-        }
-      })
-      .catch(() => {
-        if (current) {
-          setError('联网体检失败，请重新体检。')
-        }
-      })
+    setSecret('')
     void window.api?.claudeAccounts
       ?.list?.()
       .then((state) => {
@@ -286,7 +309,21 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
             />
           </div>
         )}
-        <ManagedClaudeProtectionFields draft={draft} onChange={change} />
+        <ManagedClaudeProtectionFields
+          draft={draft}
+          savedNodeLock={status.settings.claudeNodeLock}
+          addressChanged={addressChanged}
+          health={health}
+          checkingHealth={checkingHealth}
+          revision={status.revision}
+          activeSecret={activeSecret}
+          onChange={change}
+          secret={secret}
+          onSecret={setSecret}
+          restoreClaudeNode={api.restoreClaudeNode}
+          onError={setError}
+          onRecheck={() => setHealthCount((count) => count + 1)}
+        />
         <ManagedClaudeAccountProxiesCard
           claudeAccounts={claudeAccounts}
           accountProxies={draft.claudeAccountProxies}
@@ -295,19 +332,7 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
         <ManagedClaudeLeakHealthCard
           health={health}
           checking={checkingHealth}
-          onRecheck={() => {
-            setCheckingHealth(true)
-            void api
-              .healthCheck()
-              .then(
-                (report) => {
-                  setHealth(report)
-                  setError(undefined)
-                },
-                () => setError('联网体检失败，请重新体检。')
-              )
-              .finally(() => setCheckingHealth(false))
-          }}
+          onRecheck={() => setHealthCount((count) => count + 1)}
         />
         <div className="space-y-1.5">
           <Label htmlFor="managed-network-blocked">

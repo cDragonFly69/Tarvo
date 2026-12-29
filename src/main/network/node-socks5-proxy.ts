@@ -90,7 +90,15 @@ function socksReplyError(code: number): Error {
     7: 'command not supported',
     8: 'address type not supported'
   }
-  return new Error(`SOCKS5 proxy rejected the connection (${labels[code] ?? `code ${code}`}).`)
+  const error = new Error(
+    `SOCKS5 proxy rejected the connection (${labels[code] ?? `code ${code}`}).`
+  )
+  if (code === 4 || code === 8) {
+    return Object.assign(error, {
+      code: code === 4 ? 'SOCKS_HOST_UNREACHABLE' : 'SOCKS_ADDRESS_UNSUPPORTED'
+    })
+  }
+  return error
 }
 
 /** Runs a SOCKS5 CONNECT handshake over an already-connected Duplex stream (used for proxy chaining). */
