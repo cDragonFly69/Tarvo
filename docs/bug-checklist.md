@@ -9,6 +9,16 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-127：聊天翻译包含代码块、行内代码或链接时频繁误报「译文改变了代码或链接保留标记」
+
+2026-12-29 修复。用户在聊天气泡或输入框启用翻译时，若文本包含围栏代码块、行内代码、URL 或文件路径，频繁弹出报错「译文改变了代码或链接保留标记，未采用这份译文。请重试或发送原文」。
+
+根因有四点：1）`src/shared/tavro-tools/chat-translation-text.ts` 使用生僻 Unicode 双括号 `⟦DV_KEEP_0⟧`，大模型极易改写为全角括号、单括号、空格或小写；2）多行围栏代码块连同自然语言整段发给模型，模型容易误译或破坏代码占位符；3）`restoreTranslation` 仅做严格逐字相等校验，轻微括号/空格/大小写变形即整段拒绝；4）`ChatTranslationService` 失败时无静默重试，直接抛错给用户。
+
+修复落地三层防护：1）在 `chat-translation-text.ts` 新增 `splitTranslationBlocks`，将围栏代码块（` ```...``` ` / `~~~...~~~`）、`<pasted-text>` 块与独立附件行切分为保留块（永不发送给模型），仅翻译自然语言块并原样拼回；2）将行内占位符升级为模型友好的 `[[KEEP_N]]`（原文冲突时自动加盐为 `KEEP_1`/`KEEP_2`…，不再直接报错），并在 `restoreTranslation` / `restorePartialTranslation` 增加宽容规范化匹配（兼容 `[...]`、`【...】`、`【【...】】`、`⟦...⟧`、空格与大小写变化），同时严格拦截索引缺失、重复或越界；3）在 `ChatTranslationService` 对真正的占位符异常附带纠偏提示静默重试 1 次，两次均失败时返回通俗友好的回退提示并保留原文。回归测试覆盖 `src/shared/tavro-tools/chat-translation-text.test.ts` 与 `src/main/tavro-tools/translation/chat-translation-service.test.ts`。
+
+重构注意事项。任何翻译文本预处理或流式还原逻辑都必须保持「围栏代码块不进模型提示词」「冲突自动加盐」「宽容匹配仅在索引 `0..N-1` 一一对应时放行」与「最多静默重试 1 次且失败不写缓存」，防止损坏译文落库或阻断用户重试/发送原文。
+
 ### BUG-126：设置 → 网络修改本机代理端口后 `shield-settings.json` 仍保留旧端口导致全量会话发送被 `SHIELD_PROXY_UNREACHABLE` 拦截
 
 2026-12-29 修复。用户切换本机代理软件（如从 FlClash `127.0.0.1:7890` 切换为 Shadowrocket `127.0.0.1:1082`）并在「设置 → 网络」更新代理地址后，开启「透明观测」或「完全隔离」时全部 Agent（Antigravity、Codex、Claude）发送消息均失败并抛出 `TavroShieldBlockedError: SHIELD_PROXY_UNREACHABLE`。

@@ -10,21 +10,12 @@ import type {
   TranslationSource,
   TranslationState
 } from '../../../shared/tavro-tools/chat-translation-contract'
-import {
-  needsTranslation,
-  protectTranslation,
-  restorePartialTranslation,
-  restoreTranslation,
-  translationPrompt
-} from '../../../shared/tavro-tools/chat-translation-text'
+import { needsTranslation } from '../../../shared/tavro-tools/chat-translation-text'
+import { translateSegmentedText } from './translation-segment-executor'
 import type { MainHttpClient } from '../../network/http-client'
 import type { TranslationStore } from './translation-store'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
-import {
-  resolveTranslationProvider,
-  translateWithProvider,
-  type TranslationProviderConfig
-} from './translation-transport'
+import { resolveTranslationProvider, type TranslationProviderConfig } from './translation-transport'
 
 const TRANSLATION_TIMEOUT_MS = 180_000
 const MAX_ACTIVE_TRANSLATIONS = 3
@@ -217,9 +208,9 @@ export class ChatTranslationService {
       .update(
         JSON.stringify(
           mode === 'local'
-            ? [3, direction, text, cacheScope]
+            ? [4, direction, text, cacheScope]
             : [
-                3,
+                4,
                 direction,
                 text,
                 cacheScope,
@@ -238,22 +229,19 @@ export class ChatTranslationService {
     if (cached !== undefined) {
       return { state: 'translated', text: cached }
     }
-    const protectedSpans = protectTranslation(text).values
     if (mode === 'local') {
       this.ports.beginLocalRequest?.()
     }
     try {
-      const result = await translateWithProvider(
-        this.ports.fetch,
+      const translated = await translateSegmentedText({
+        text,
+        from,
+        to,
+        fetch: this.ports.fetch,
         config,
-        translationPrompt(text, from, to),
         signal,
-        (partial) => {
-          progress(restorePartialTranslation(partial, protectedSpans))
-        }
-      )
-      signal.throwIfAborted()
-      const translated = restoreTranslation(result, protectedSpans)
+        progress
+      })
       await this.storage.cache(cacheKey, translated)
       signal.throwIfAborted()
       return { state: 'translated', text: translated }
