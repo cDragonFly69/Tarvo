@@ -657,4 +657,60 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
 
     guard.dispose()
   })
+
+  it('switches recovery polling from 2s to 60s when transitioning from connectivity block to egress jump block, and back to 2s if proxy drops again', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1_700_000_000_000)
+    let proxyUp = true
+    let egress = { ip: '198.51.100.1', country: 'US', dnsCountry: 'US' }
+    const probeEgress = vi.fn(async () => ({ ...egress }))
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      onTrip: () => {},
+      now: () => Date.now(),
+      probeProxy: async () => ({ responsive: proxyUp }),
+      probeEgress
+    })
+
+    try {
+      // Establish baseline US exit.
+      await guard.assertEgressAllowed('http://127.0.0.1:7890')
+      expect(probeEgress).toHaveBeenCalledTimes(1)
+
+      // Trip connectivity block -> starts 2s recovery timer.
+      proxyUp = false
+      guard.trip('proxy-unreachable', 'http://127.0.0.1:7890')
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(probeEgress).toHaveBeenCalledTimes(1)
+
+      // Proxy recovers on a different country -> transitions to country-jump and switches timer to 60s.
+      proxyUp = true
+      egress = { ip: '203.0.113.2', country: 'JP', dnsCountry: 'JP' }
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(guard.snapshot().blocked).toBe(true)
+      expect(guard.snapshot().reason).toBe('country-jump')
+      expect(probeEgress).toHaveBeenCalledTimes(2)
+
+      // Must NOT poll every 2s during the 30-minute stability observation window.
+      await vi.advanceTimersByTimeAsync(30_000)
+      expect(probeEgress).toHaveBeenCalledTimes(2)
+
+      // Fires at the 60s interval.
+      await vi.advanceTimersByTimeAsync(30_000)
+      expect(probeEgress).toHaveBeenCalledTimes(3)
+
+      // If proxy drops again while blocked for egress, switches back to 2s connectivity polling.
+      proxyUp = false
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(probeEgress).toHaveBeenCalledTimes(3)
+
+      proxyUp = true
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(probeEgress).toHaveBeenCalledTimes(4)
+    } finally {
+      guard.dispose()
+      vi.useRealTimers()
+    }
+  })
 })

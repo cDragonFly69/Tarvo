@@ -102,15 +102,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     if (reason === 'system-suspending') {
       this.timers.stop('recovery')
     } else {
-      this.timers.start(
-        'recovery',
-        egressReason
-          ? (this.options.recoveryProbeIntervalMs ?? CLAUDE_EGRESS_ANOMALY_TTL_MS)
-          : this.cfg.recoveryMs,
-        () => {
-          void this.checkRecoveryNow(false)
-        }
-      )
+      this.startRecoveryTimer(egressReason)
       if (!egressReason) {
         void this.refreshSuggestedSystemProxy(tripped.sanitizedEndpoint ?? this.state.proxyEndpoint)
       }
@@ -180,6 +172,15 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
 
   reportFirstByteStall(proxyEndpoint: string | null, context?: ClaudeBlockedRequestContext): void {
     this.trip('proxy-stalled', proxyEndpoint, context)
+  }
+
+  private startRecoveryTimer(egressReason: boolean): void {
+    const ms = egressReason
+      ? (this.options.recoveryProbeIntervalMs ?? CLAUDE_EGRESS_ANOMALY_TTL_MS)
+      : this.cfg.recoveryMs
+    this.timers.start('recovery', ms, () => {
+      void this.checkRecoveryNow(false)
+    })
   }
 
   private startActiveTimer(): void {
@@ -268,9 +269,13 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
                 stableElapsedMs: 0
               })
             }
+            this.startRecoveryTimer(false)
             void this.refreshSuggestedSystemProxy(f ?? this.state.proxyEndpoint)
           },
-          onEgressStillBlocked: (reason, detail) => this.setEgressBlockedDetail(reason, detail),
+          onEgressStillBlocked: (reason, detail) => {
+            this.setEgressBlockedDetail(reason, detail)
+            this.startRecoveryTimer(isEgressBlockReason(reason))
+          },
           onRecovered: (ep) => this.clearBlockState(ep, () => this.startActiveTimer())
         })
         return this.snapshot()
