@@ -46,7 +46,6 @@ try {
         const accountButton = frame.querySelector('[data-sidebar-tavro-account-button]')
         const accountAvatar = accountButton?.querySelector('.rounded-full')
         const accountLabel = frame.querySelector('[data-sidebar-tavro-account-label]')
-        const update = frame.querySelector('[data-sidebar-update-icon]')
         const box = (element) => {
           if (!element) {
             return null
@@ -68,7 +67,6 @@ try {
         const settingsRowBox = box(settingsRow)
         const accountButtonBox = box(accountButton)
         const accountAvatarBox = box(accountAvatar)
-        const updateBox = box(update)
         const popover = document.querySelector(
           '[data-sidebar-settings-menu], [data-sidebar-account-menu]'
         )
@@ -80,7 +78,6 @@ try {
           rings: Array.from(rings, box),
           gear: box(frame.querySelector('[data-sidebar-settings-button]')),
           settingsMenu: Boolean(popover?.hasAttribute('data-sidebar-settings-menu')),
-          hasUpdate: Boolean(update),
           openMenu: Boolean(popover),
           shell: shellBox,
           toolbar: {
@@ -99,15 +96,6 @@ try {
             avatar: accountAvatarBox,
             labelFontSize: accountLabelStyle?.fontSize ?? null,
             labelClipped: textClipped(accountLabel),
-            update: updateBox,
-            updateCentered:
-              updateBox && accountButtonBox
-                ? Math.abs(
-                    updateBox.y +
-                      updateBox.height / 2 -
-                      (accountButtonBox.y + accountButtonBox.height / 2)
-                  ) <= 1.5
-                : null,
             horizontalOverflow: Array.from(settingsRow.children).some((child) => {
               const bounds = box(child)
               return bounds.x < settingsRowBox.x || bounds.right > settingsRowBox.right
@@ -174,14 +162,6 @@ try {
         metrics.settings.avatar.width >= 24 && metrics.settings.avatar.width <= 26,
         `${theme}/${fixture}: settings avatar`
       )
-      if (metrics.hasUpdate) {
-        assert.equal(
-          metrics.settings.updateCentered,
-          true,
-          `${theme}/${fixture}: update icon centered`
-        )
-        assert.ok(metrics.settings.update.width >= 28, `${theme}/${fixture}: update target size`)
-      }
       results.push({ theme, fixture, ...metrics })
     }
   }

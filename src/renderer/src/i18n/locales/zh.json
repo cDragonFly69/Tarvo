@@ -26004,16 +26004,13 @@
       "showMore": "展开显示 (+{{count}})"
     },
     "update": {
-      "downloadingShort": "更新中",
       "restartPill": "重启更新",
       "restartTitle": "重启并使用新版本？",
       "restartInterrupts": "{{running}} 个对话正在运行，重启会中断",
       "restartSafe": "没有检测到正在运行的对话",
       "restartAnyway": "仍要重启",
       "restartNow": "重启",
-      "later": "稍后",
-      "failed": "更新失败",
-      "available": "有可用更新"
+      "later": "稍后"
     }
   },
   "editor": {

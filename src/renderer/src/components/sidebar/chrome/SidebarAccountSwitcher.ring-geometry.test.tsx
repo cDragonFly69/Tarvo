@@ -56,7 +56,7 @@ afterEach(() => {
 })
 
 describe('status bar account quota ring geometry and provider icons', () => {
-  it('renders the first three quota providers with exact even ring center and centered 14px icon', () => {
+  it('renders the visible quota providers with exact even ring center and centered 14px icon', () => {
     const providers = ALL_QUOTA_PROVIDERS.map(makeReading)
     const accountsByProvider = Object.fromEntries(
       providers.map((reading) => [
@@ -95,7 +95,7 @@ describe('status bar account quota ring geometry and provider icons', () => {
     )
 
     const buttons = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(buttons).toHaveLength(3)
+    expect(buttons).toHaveLength(2)
 
     for (const button of buttons) {
       expect(button.className).toContain('size-6')

@@ -101,8 +101,10 @@ export function SidebarQuotaRingsStrip<P extends string>({
   onRingLeave: () => void
   onRingClick: (provider: P | undefined) => void
 }): React.JSX.Element {
-  const visibleRings = rings.slice(0, MAX_VISIBLE_RINGS)
-  const overflowRings = rings.slice(MAX_VISIBLE_RINGS)
+  // The +N pill takes a ring's place, so the strip never outgrows the maximum.
+  const visibleCount = rings.length > MAX_VISIBLE_RINGS ? MAX_VISIBLE_RINGS - 1 : rings.length
+  const visibleRings = rings.slice(0, visibleCount)
+  const overflowRings = rings.slice(visibleCount)
   const overflowTitle = buildSidebarQuotaOverflowTitle(overflowRings, getProviderName, agentLabel)
   const setStripRef = useCallback(
     (node: HTMLDivElement | null) => {

@@ -192,12 +192,6 @@ async function openUpdateCenterFromSettingsMenu(frame: HTMLElement): Promise<voi
   await waitForMs(450)
 }
 
-async function openUpdateCenterFromIcon(frame: HTMLElement): Promise<void> {
-  await waitForMs(250)
-  frame.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')?.click()
-  await waitForMs(450)
-}
-
 function toolbarStore(
   rateLimits: ProviderRateLimits,
   auth: TavroProfileAuthStatus,
@@ -422,9 +416,4 @@ const updateCenterFixture = {
 export const footerUpdateCenterPopover = defineFixture({
   ...updateCenterFixture,
   interact: openUpdateCenterFromSettingsMenu
-})
-
-export const footerUpdateCenterIconPopover = defineFixture({
-  ...updateCenterFixture,
-  interact: openUpdateCenterFromIcon
 })

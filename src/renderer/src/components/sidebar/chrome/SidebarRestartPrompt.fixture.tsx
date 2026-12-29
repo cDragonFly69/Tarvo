@@ -20,10 +20,11 @@ function reading(provider: ProviderRateLimits['provider'], weekly: number): Prov
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 function footer(args: {
-  providers?: readonly ('claude' | 'codex' | 'cursor')[]
+  providers?: readonly ('claude' | 'codex' | 'cursor' | 'grok')[]
   store?: Record<string, unknown>
   appUpdated?: boolean
-  open?: boolean
+  later?: boolean
+  menu?: boolean
   running?: number
 }) {
   const providers = args.providers ?? ['claude']
@@ -83,13 +84,22 @@ function footer(args: {
     },
     interact: async (frame) => {
       await wait(250)
-      if (args.open) {
-        frame.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')?.click()
+      if (args.later) {
+        document
+          .querySelector<HTMLButtonElement>('[data-sidebar-restart-confirm] button:last-of-type')
+          ?.click()
+        await wait(250)
+      }
+      if (args.menu) {
+        frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
         await wait(300)
       }
     },
     render: () => (
-      <div className="flex flex-col bg-worktree-sidebar" style={{ height: args.open ? 230 : 100 }}>
+      <div
+        className="flex flex-col bg-worktree-sidebar"
+        style={{ height: args.menu ? 460 : args.appUpdated && !args.later ? 200 : 90 }}
+      >
         <SidebarToolbar />
       </div>
     )
@@ -97,10 +107,8 @@ function footer(args: {
 }
 
 export const idle = footer({})
-export const idleSeveralAccounts = footer({ providers: ['claude', 'codex', 'cursor'] })
-export const downloading = footer({
-  store: { updateStatus: { state: 'downloading', version: '2.1.0', percent: 45 } }
-})
-export const ready = footer({ appUpdated: true })
-export const confirmWhenIdle = footer({ appUpdated: true, open: true })
-export const confirmWhileRunning = footer({ appUpdated: true, open: true, running: 2 })
+export const manyAccounts = footer({ providers: ['claude', 'codex', 'cursor', 'grok'] })
+export const popupWhileRunning = footer({ appUpdated: true, running: 2 })
+export const popupWhenIdle = footer({ appUpdated: true })
+export const afterLater = footer({ appUpdated: true, later: true })
+export const menuAfterLater = footer({ appUpdated: true, later: true, menu: true })

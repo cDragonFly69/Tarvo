@@ -76,7 +76,7 @@ function Preview(): React.JSX.Element {
   )
 }
 
-function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'context') {
+function fixture(code: boolean, surface?: 'settings' | 'account' | 'context') {
   return defineFixture({
     width: 1000,
     setup: () => {
@@ -121,7 +121,6 @@ function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'c
         const selector = {
           settings: '[data-sidebar-settings-button]',
           account: '[data-sidebar-account-switcher]',
-          update: '[data-sidebar-update-icon]',
           context: '[data-native-chat-context-usage]'
         }[surface]
         const trigger = frame.querySelector<HTMLButtonElement>(selector)
@@ -129,9 +128,6 @@ function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'c
           throw new Error(`Missing ${surface} trigger`)
         }
         trigger.click()
-        if (surface === 'update' && document.querySelector('[data-sidebar-settings-menu]')) {
-          throw new Error('Update opened settings')
-        }
         if (surface === 'account' && document.querySelector('[data-account-menu-item]')) {
           throw new Error('Account contains settings')
         }
@@ -144,5 +140,4 @@ export const conversation = fixture(false)
 export const code = fixture(true)
 export const settings = fixture(false, 'settings')
 export const accounts = fixture(false, 'account')
-export const updates = fixture(false, 'update')
 export const context = fixture(false, 'context')

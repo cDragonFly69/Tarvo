@@ -1181,16 +1181,13 @@
       "showMore": "Show more (+{{count}})"
     },
     "update": {
-      "downloadingShort": "Updating",
       "restartPill": "Restart to update",
       "restartTitle": "Restart to use the new version?",
       "restartInterrupts": "Chats still running: {{running}}. Restarting interrupts them.",
       "restartSafe": "No running chats detected.",
       "restartAnyway": "Restart anyway",
       "restartNow": "Restart",
-      "later": "Later",
-      "failed": "Update failed",
-      "available": "Updates available"
+      "later": "Later"
     }
   },
   "app": {

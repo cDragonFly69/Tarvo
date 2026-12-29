@@ -156,31 +156,6 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
-  it('opens the update row panel as a non-modal anchored popover without a duplicate title', async () => {
-    installUpdaterApi()
-    const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
-    useAppStore.setState({
-      updateStatus: { state: 'available', version: '2.1.0', changelog: null },
-      forceCheckAgentCliUpdates,
-      checkAgentCliUpdatesOnOpen: vi.fn().mockResolvedValue(undefined)
-    } as never)
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarToolbar />
-      </TooltipProvider>
-    )
-    const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')!
-    expect(trigger).not.toBeNull()
-    await act(async () => {
-      fireEvent.click(trigger)
-    })
-    await waitFor(() =>
-      expect(document.querySelector('[data-agent-cli-update-center]')).not.toBeNull()
-    )
-    expectAnchoredUpdateCenter()
-    expect(container.querySelector('[data-sidebar-settings-menu]')).toBeNull()
-  })
-
   it('opens the existing update list immediately when a cached CLI update marks the menu with 1', async () => {
     installUpdaterApi()
     const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)

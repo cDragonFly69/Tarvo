@@ -6,6 +6,7 @@ import {
   LogOut,
   Plus,
   RefreshCw,
+  RotateCw,
   Settings,
   ShieldCheck,
   Sparkles
@@ -150,6 +151,7 @@ export function SidebarSettingsMenuContent({
   onOpenEnvironment,
   onOpenAbout,
   onOpenUpdates,
+  onRestartToUpdate,
   onAddAccount
 }: {
   updateState: Pick<
@@ -160,6 +162,8 @@ export function SidebarSettingsMenuContent({
   onOpenEnvironment: () => void
   onOpenAbout: () => void
   onOpenUpdates: () => void
+  /** Present only while a newer installed build waits for a restart. */
+  onRestartToUpdate?: () => void
   onAddAccount: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -219,6 +223,14 @@ export function SidebarSettingsMenuContent({
           label={t('muyu.environmentCheck.title', 'Environment check')}
           onClick={onOpenEnvironment}
         />
+        {onRestartToUpdate ? (
+          <MenuRow
+            item="restart-to-update"
+            icon={<RotateCw className="size-4" aria-hidden />}
+            label={t('sidebar.update.restartPill', 'Restart to update')}
+            onClick={onRestartToUpdate}
+          />
+        ) : null}
         <MenuRow
           item="updates"
           icon={<RefreshCw className="size-4" aria-hidden />}

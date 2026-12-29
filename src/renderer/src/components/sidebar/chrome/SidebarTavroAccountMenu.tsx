@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Settings, UserRound } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { EnvironmentCheckDialog } from '@/components/muyu-environment-check/MuyuEnvironmentCheckPanel'
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
@@ -18,7 +18,8 @@ import {
 } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
-import { SidebarUpdateRow } from './SidebarUpdateRow'
+import { SidebarRestartConfirm } from './SidebarRestartConfirm'
+import { useAppBundleRestartPrompt } from './use-app-bundle-restart-prompt'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
@@ -30,31 +31,8 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
-  const [appBundleUpdated, setAppBundleUpdated] = useState(false)
+  const restartPrompt = useAppBundleRestartPrompt()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-
-  useEffect(() => {
-    const appApi = window.api?.app
-    if (!appApi?.onAppBundleUpdated || !appApi?.getAppBundleUpdatedState) {
-      return
-    }
-    let active = true
-    const markUpdated = (): void => {
-      if (active) {
-        setAppBundleUpdated(true)
-      }
-    }
-    const unsubscribe = appApi.onAppBundleUpdated(markUpdated)
-    void appApi.getAppBundleUpdatedState().then((updated) => {
-      if (updated) {
-        markUpdated()
-      }
-    })
-    return () => {
-      active = false
-      unsubscribe()
-    }
-  }, [])
 
   const cloud = useAppStore((state) =>
     state.tavroProfileAuthStatus?.state === 'connected'
@@ -91,7 +69,23 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
-      <SidebarUpdateRow appBundleUpdated={appBundleUpdated} />
+      <Popover open={restartPrompt.open} onOpenChange={restartPrompt.setOpen}>
+        <PopoverAnchor className="block h-0 w-full" />
+        <PopoverContent
+          side="top"
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          tone="menu"
+          role="status"
+          className="w-(--radix-popover-trigger-width)"
+          // It opens by itself, so it must not take focus or vanish on an unrelated click.
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => event.preventDefault()}
+        >
+          <SidebarRestartConfirm onClose={() => restartPrompt.setOpen(false)} />
+        </PopoverContent>
+      </Popover>
       <div data-sidebar-settings-row="" className="flex h-10 flex-nowrap items-center gap-1">
         <Popover
           open={popoverView === 'account'}
@@ -204,6 +198,14 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 onOpenEnvironment={() => show('environment')}
                 onOpenAbout={() => show('about')}
                 onOpenUpdates={() => setPopoverView('updates')}
+                onRestartToUpdate={
+                  restartPrompt.pending
+                    ? () => {
+                        closeMenu()
+                        restartPrompt.setOpen(true)
+                      }
+                    : undefined
+                }
                 onAddAccount={() => {
                   closeMenu()
                   openProviderAccountsSettings()

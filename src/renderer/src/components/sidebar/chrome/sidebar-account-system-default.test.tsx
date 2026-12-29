@@ -167,10 +167,10 @@ describe('sidebar account card with signed-in system default accounts', () => {
         button.getAttribute('data-sidebar-account-switcher')
       ).sort()
     const all = ['antigravity', 'claude', 'codex', 'grok', 'opencode-go']
-    const capped = ['claude', 'codex', 'grok']
+    const capped = ['claude', 'codex']
     await waitFor(() => expect(rings()).toEqual(capped))
     await waitFor(() =>
-      expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+2')
+      expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+3')
     )
 
     async function activate(

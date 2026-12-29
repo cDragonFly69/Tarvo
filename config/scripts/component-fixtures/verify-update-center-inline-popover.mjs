@@ -15,13 +15,6 @@ const cases = [
     viewport: { width: 1280, height: 900 }
   },
   {
-    fixture: 'sidebar/chrome/SidebarToolbar:footerUpdateCenterIconPopover',
-    name: 'sidebar-icon-update-popover',
-    kind: 'popover',
-    trigger: '[data-sidebar-update-icon]',
-    viewport: { width: 1280, height: 900 }
-  },
-  {
     fixture: 'settings/general/SettingsHomeTop:updateCenterInline',
     name: 'settings-inline-update-card',
     kind: 'inline',
