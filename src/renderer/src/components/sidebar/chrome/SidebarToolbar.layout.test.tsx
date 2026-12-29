@@ -120,8 +120,16 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('downloading')
+    expect(getUpdateBtn()?.getAttribute('data-sidebar-update-pill')).toBe('downloading')
     expect(getUpdateBtn()?.textContent).toContain('64%')
-    expect(getUpdateBtn()?.querySelector('.animate-spin')).not.toBeNull()
+    expect(
+      getUpdateBtn()?.querySelector<HTMLElement>('[data-sidebar-update-progress-fill]')?.style.width
+    ).toBe('64%')
+    expect(
+      container
+        .querySelector('[data-sidebar-status-row]')
+        ?.getAttribute('data-sidebar-footer-update-phase')
+    ).toBe('downloading')
 
     act(() => {
       useAppStore.setState({
@@ -129,7 +137,14 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('ready')
+    expect(getUpdateBtn()?.getAttribute('data-sidebar-update-pill')).toBe('ready')
+    expect(getUpdateBtn()?.querySelector('[data-sidebar-update-restart-label]')).not.toBeNull()
     expect(getUpdateBtn()?.querySelector('.lucide-rotate-cw')).not.toBeNull()
+    expect(
+      container
+        .querySelector('[data-sidebar-status-row]')
+        ?.getAttribute('data-sidebar-footer-update-phase')
+    ).toBe('ready')
   })
 
   it('shows the fine failed update icon when an update fails', () => {

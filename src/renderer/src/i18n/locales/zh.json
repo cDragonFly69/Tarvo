@@ -21357,7 +21357,9 @@
         "tabTitle": "网络",
         "leakTitle": "泄漏检测",
         "leakDns": "DNS · {{status}}",
+        "leakDnsCompact": "DNS {{status}}",
         "leakIpv6": "IPv6 · {{status}}",
+        "leakIpv6Compact": "IPv6 {{status}}",
         "milliseconds": "{{value}} ms",
         "advancedRouting": "高级网络路由",
         "leakChecking": "检测中…",
@@ -21533,6 +21535,11 @@
       }
     },
     "native-chat": {
+      "collabLog": {
+        "collapse": "收起详情",
+        "expand": "展开详情",
+        "summary": "已完成 {{count}} 项后台协作更新"
+      },
       "deepSeek": {
         "analysis": "已完成分析",
         "completed": "已完成",
@@ -26032,7 +26039,9 @@
     "update": {
       "collapse": "收起更新详情",
       "details": "查看更新详情",
-      "downloadingPercent": "正在下载更新 ({{percent}}%)"
+      "downloadingPercent": "正在下载更新 ({{percent}}%)",
+      "downloadingShort": "更新中",
+      "restartPill": "重启更新"
     }
   },
   "editor": {
@@ -29328,6 +29337,9 @@
       "subsessionLabel": "子会话",
       "triggerAria": "派发会话 ({{ratio}})",
       "triggerLabel": "派发会话",
+      "unifiedIdle": "后台任务 ({{count}})",
+      "unifiedNeedsYou": "{{count}} 项待确认",
+      "unifiedRunning": "{{count}} 个任务运行中",
       "viewSubsession": "查看子会话",
       "workers_other": "工作者 {{count}}"
     },

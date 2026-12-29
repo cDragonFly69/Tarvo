@@ -128,6 +128,7 @@ export function SidebarQuotaRingButton({
   percent,
   showRing,
   expanded,
+  stacked = false,
   barLabels,
   now,
   locale,
@@ -146,6 +147,7 @@ export function SidebarQuotaRingButton({
   percent: number | null
   showRing: boolean
   expanded: boolean
+  stacked?: boolean
   barLabels: Record<SidebarQuotaBarWindow, string>
   now: number
   locale: string
@@ -180,7 +182,11 @@ export function SidebarQuotaRingButton({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClick}
-      className="group/ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle transition-colors duration-300 ease-out focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        'group/ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle transition-[margin,transform,color,box-shadow] duration-200 ease-out focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring',
+        stacked &&
+          'bg-worktree-sidebar ring-2 ring-worktree-sidebar hover:z-20 dark:ring-worktree-sidebar'
+      )}
     >
       <span className="relative block size-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/ring:-translate-y-px group-hover/ring:scale-[1.12] group-active/ring:scale-[0.94]!">
         {showRing && <QuotaMicroRing percent={percent} />}

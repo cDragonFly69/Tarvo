@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Settings, UserRound } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -30,7 +30,40 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
+  const [appBundleUpdated, setAppBundleUpdated] = useState(false)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+
+  useEffect(() => {
+    const appApi = window.api?.app
+    if (!appApi?.onAppBundleUpdated || !appApi?.getAppBundleUpdatedState) {
+      return
+    }
+    let active = true
+    const markUpdated = (): void => {
+      if (active) {
+        setAppBundleUpdated(true)
+      }
+    }
+    const unsubscribe = appApi.onAppBundleUpdated(markUpdated)
+    void appApi.getAppBundleUpdatedState().then((updated) => {
+      if (updated) {
+        markUpdated()
+      }
+    })
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
+
+  const { updateStatus } = updateCenterState
+  const appDownloading = updateStatus.state === 'downloading'
+  const appInstalling = updateStatus.state === 'downloaded' && updateStatus.installing === true
+  const appDownloaded = updateStatus.state === 'downloaded' && !appInstalling
+  const updateReady =
+    appDownloaded || updateCenterState.restartRequiredAgents.length > 0 || appBundleUpdated
+  const updateDownloading = appDownloading || appInstalling || updateCenterState.cliBusy
+  const quotaRingsStacked = updateDownloading || updateReady
   const cloud = useAppStore((state) =>
     state.tavroProfileAuthStatus?.state === 'connected'
       ? state.tavroProfileAuthStatus.cloud
@@ -68,10 +101,13 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <div
         data-sidebar-status-row=""
+        data-sidebar-footer-update-phase={
+          updateDownloading ? 'downloading' : updateReady ? 'ready' : 'idle'
+        }
         className="flex h-8 flex-nowrap items-center justify-between gap-1.5 border-t border-worktree-sidebar-border/45 border-b border-b-worktree-sidebar-border/30 px-0.5 py-1 mb-0.5 empty:hidden"
       >
-        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-        <SidebarUpdateIconButton />
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} stacked={quotaRingsStacked} />
+        <SidebarUpdateIconButton appBundleUpdated={appBundleUpdated} />
       </div>
       <div data-sidebar-settings-row="" className="flex h-10 flex-nowrap items-center gap-1">
         <Popover

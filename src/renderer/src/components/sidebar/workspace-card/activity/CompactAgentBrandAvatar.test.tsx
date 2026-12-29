@@ -2,7 +2,8 @@
 
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { CompactAgentBrandAvatar } from './CompactAgentBrandAvatar'
+import { CompactAgentBrandAvatar, CompactAgentStatusPill } from './CompactAgentBrandAvatar'
+import { TooltipProvider } from '@/components/ui/tooltip'
 
 afterEach(cleanup)
 
@@ -48,5 +49,26 @@ describe('CompactAgentBrandAvatar', () => {
     expect(
       container.querySelector('[data-compact-agent-avatar]')?.getAttribute('data-avatar-state')
     ).toBe('idle')
+  })
+
+  it('keeps CompactAgentStatusPill to at most one indicator beside the timestamp without stacking exclamation badges', () => {
+    const { container, rerender } = render(
+      <TooltipProvider>
+        <CompactAgentStatusPill state="failed" unread hasDraft shortTime="5m" />
+      </TooltipProvider>
+    )
+    expect(container.querySelector('[data-compact-unread-dot]')).not.toBeNull()
+    expect(container.querySelector('[data-compact-status-icon]')).toBeNull()
+    expect(container.querySelector('[data-compact-draft-icon]')).toBeNull()
+    expect(container.textContent).toContain('5m')
+
+    rerender(
+      <TooltipProvider>
+        <CompactAgentStatusPill state="working" unread hasDraft shortTime="1m" />
+      </TooltipProvider>
+    )
+    expect(container.querySelector('[data-compact-status-icon="working"]')).not.toBeNull()
+    expect(container.querySelector('[data-compact-unread-dot]')).toBeNull()
+    expect(container.querySelector('[data-compact-draft-icon]')).toBeNull()
   })
 })
