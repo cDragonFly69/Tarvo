@@ -2,8 +2,12 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ClaudeCircleLoader } from './ClaudeCircleLoader'
-import { CLAUDE_CIRCLE_LOADER_DWELL_MS } from './claude-circle-loader-rotation'
-import { CLAUDE_CIRCLE_LOADER_IDS } from './claude-circle-loaders'
+import {
+  CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY,
+  claudeCircleLoaderActivity
+} from './claude-circle-loaders'
+import { CLAUDE_CIRCLE_LOADER_SPECS } from './claude-circle-loaders-geometry'
+import { resolveNativeChatToolRunLook } from './native-chat-activity-phase'
 import { NativeChatThinkingGlyph, ThinkingVisibleContext } from './NativeChatThinkingGlyph'
 
 afterEach(() => {
@@ -12,34 +16,46 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const shownLoader = (root: ParentNode) =>
-  root.querySelector('[data-claude-circle-loader]')?.getAttribute('data-claude-circle-loader')
+const figures = Object.values(CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY).flat()
 
-const liveGlyph = <NativeChatThinkingGlyph style="claude" live sparkleClassName="size-4.5" />
+const activityOf = (name: string, input: Record<string, unknown>) =>
+  claudeCircleLoaderActivity(
+    resolveNativeChatToolRunLook([
+      { type: 'tool-call', callId: 'call', name, state: 'running', input }
+    ])
+  )
 
-describe('Claude circle loader rotation', () => {
-  it('plays all 24 figures before repeating one', () => {
-    vi.useFakeTimers()
-    const { container } = render(liveGlyph)
-    const first = shownLoader(container)
-    const played = new Set([first])
-    for (let step = 1; step < 24; step++) {
-      act(() => void vi.advanceTimersByTime(CLAUDE_CIRCLE_LOADER_DWELL_MS))
-      played.add(shownLoader(container))
-    }
-    expect(played.size).toBe(24)
-    act(() => void vi.advanceTimersByTime(CLAUDE_CIRCLE_LOADER_DWELL_MS))
-    expect(shownLoader(container)).toBe(first)
+describe('Claude activity figures', () => {
+  it('gives each of the 24 figures exactly one activity', () => {
+    expect(figures.toSorted()).toEqual(Object.keys(CLAUDE_CIRCLE_LOADER_SPECS).toSorted())
+    expect(figures).toHaveLength(24)
   })
 
-  it('reaches all 24 figures through activities too short for a tick', () => {
-    const played = new Set<string | null | undefined>()
-    for (let step = 0; step < 24; step++) {
-      const { container, unmount } = render(liveGlyph)
-      played.add(shownLoader(container))
-      unmount()
-    }
-    expect(played.size).toBe(24)
+  it.each([
+    ['cd /repo && git status --short', 'versionControl'],
+    ['cat a.ts | grep -n foo | head -5', 'read'],
+    ['rg -n "test|build" src', 'search'],
+    ['ls -la; pwd', 'list'],
+    ['export A=1 PATH=/x:$PATH; timeout 900 pnpm test a.test.ts 2>&1 | tail -5', 'test'],
+    ['./node_modules/.bin/vitest run a.test.ts', 'test'],
+    ['cat log && pnpm tc:web', 'check'],
+    ['pnpm run build:desktop', 'build'],
+    ['pnpm install --frozen-lockfile', 'install'],
+    ['curl -sSL https://example.com -o x', 'web'],
+    ["python3 - <<'E'\ngit status\npnpm test\nE", 'run'],
+    ['git commit -m "fix: pnpm install; pnpm test"', 'versionControl'],
+    ['ssh host uptime', 'service'],
+    ['until [ -e done ]; do sleep 2; done', 'wait'],
+    ['', 'run']
+  ])('reads the purpose of %j as %s', (command, activity) => {
+    expect(activityOf('Bash', { command })).toBe(activity)
+  })
+
+  it('separates file tools that share one phase', () => {
+    expect(activityOf('Read', { file_path: 'a.ts' })).toBe('read')
+    expect(activityOf('Read', { file_path: 'shot.PNG' })).toBe('view')
+    expect(activityOf('Edit', { file_path: 'a.ts' })).toBe('edit')
+    expect(activityOf('Write', { file_path: 'a.ts' })).toBe('write')
   })
 })
 
@@ -47,7 +63,7 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
   it('assigns globally unique SVG internal IDs when rendering all 24 loaders twice simultaneously', () => {
     const { container } = render(
       <div>
-        {CLAUDE_CIRCLE_LOADER_IDS.map((id) => (
+        {figures.map((id) => (
           <div key={id}>
             <ClaudeCircleLoader loader={id} size={64} />
             <ClaudeCircleLoader loader={id} size={20} />

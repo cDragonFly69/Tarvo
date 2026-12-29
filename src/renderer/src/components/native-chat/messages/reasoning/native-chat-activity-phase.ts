@@ -6,13 +6,22 @@ import {
 import { selectActiveToolCall } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
 import { nativeChatToolCategory } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
 import type { NativeChatActiveTurnLabel } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { nativeChatFullCommand } from '../../../../../../shared/native-chat/tools/native-chat-tool-input-text'
+import {
+  classifyNativeChatCommand,
+  type NativeChatCommandAction
+} from './native-chat-command-action'
 import type { ThinkingOrbState, ThinkingOrbVariant } from './thinking-orbs-engine'
 
 export type NativeChatActivityPhase = ThinkingOrbState
 
+/** The running tool's purpose, where the phase alone is too coarse to tell two apart. */
+export type NativeChatActivityAction = NativeChatCommandAction | 'edit' | 'write' | 'view'
+
 export type NativeChatActivityOrbLook = {
   phase: NativeChatActivityPhase
   variant?: ThinkingOrbVariant
+  action?: NativeChatActivityAction
 }
 
 const WAITING_FOR_PREFIX = 'Waiting for '
@@ -31,8 +40,8 @@ const ACTIVITY_TEXT_LOOK: Readonly<Record<string, NativeChatActivityOrbLook>> = 
   Waiting: { phase: 'waiting', variant: 'default' },
   'Retrying…': { phase: 'retrying', variant: 'default' },
   Retrying: { phase: 'retrying', variant: 'default' },
-  'Running a command': { phase: 'working', variant: 'default' },
-  'Editing files': { phase: 'working', variant: 'default' },
+  'Running a command': { phase: 'working', variant: 'default', action: 'run' },
+  'Editing files': { phase: 'working', variant: 'default', action: 'edit' },
   'Using an external tool': { phase: 'working', variant: 'gyro' },
   'Drafting a response': { phase: 'working', variant: 'gyro' },
   'Inspecting an image': { phase: 'searching', variant: 'default' },
@@ -71,6 +80,34 @@ function browserToolVariant(call: NativeChatToolCallBlock): ThinkingOrbVariant<'
     return 'tap'
   }
   return 'default'
+}
+
+const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|bmp|heic|svg)$/i
+const WHOLE_FILE_TOOLS = new Set(['write', 'write_file', 'write_to_file'])
+const WAITING_TOOLS = new Set([
+  'askuserquestion',
+  'exitplanmode',
+  'monitor',
+  'taskoutput',
+  'bashoutput'
+])
+
+function readsImage(input: unknown): boolean {
+  const path =
+    input !== null && typeof input === 'object' && 'file_path' in input ? input.file_path : null
+  return typeof path === 'string' && IMAGE_PATH.test(path)
+}
+
+function commandAction(input: unknown): NativeChatCommandAction {
+  if (
+    input !== null &&
+    typeof input === 'object' &&
+    'run_in_background' in input &&
+    input.run_in_background === true
+  ) {
+    return 'service'
+  }
+  return classifyNativeChatCommand(nativeChatFullCommand(input) ?? '')
 }
 
 export function resolveNativeChatLiveLineLook(
@@ -123,9 +160,15 @@ export function resolveNativeChatToolRunLook(
     case 'webSearch':
       return { phase: 'searching', variant: 'lighthouse' }
     case 'search':
+      return { phase: 'searching', variant: 'default', action: 'search' }
     case 'read':
+      return {
+        phase: 'searching',
+        variant: 'default',
+        action: readsImage(activeCall.input) ? 'view' : 'read'
+      }
     case 'listFiles':
-      return { phase: 'searching', variant: 'default' }
+      return { phase: 'searching', variant: 'default', action: 'list' }
     case 'browser':
       return { phase: 'using', variant: browserToolVariant(activeCall) }
     case 'subAgentActivity':
@@ -135,11 +178,20 @@ export function resolveNativeChatToolRunLook(
     case 'mcpToolCall':
       return { phase: 'working', variant: 'gyro' }
     case 'fileChange':
-      return { phase: 'working', variant: 'default' }
+      return {
+        phase: 'working',
+        variant: 'default',
+        action: WHOLE_FILE_TOOLS.has(activeCall.name.toLowerCase()) ? 'write' : 'edit'
+      }
     case 'unknown':
+      return { phase: 'working', variant: 'default', action: commandAction(activeCall.input) }
     case 'other':
     case null:
-      return { phase: 'working', variant: 'default' }
+      return {
+        phase: 'working',
+        variant: 'default',
+        action: WAITING_TOOLS.has(activeCall.name.toLowerCase()) ? 'wait' : 'run'
+      }
   }
 }
 

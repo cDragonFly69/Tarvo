@@ -5,10 +5,17 @@ import './thinking-orbit.css'
 
 import { AgentCompactingGlyph } from './AgentCompactingGlyph'
 import { ClaudeCircleLoader } from './ClaudeCircleLoader'
-import { useRotatingClaudeCircleLoader } from './claude-circle-loader-rotation'
+import { useClaudeCircleLoader } from './claude-circle-loader-rotation'
+import {
+  claudeCircleLoaderActivity,
+  type ClaudeCircleLoaderActivity
+} from './claude-circle-loaders'
 import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
 import { ThinkingOrb } from './ThinkingOrb'
-import type { NativeChatActivityPhase } from './native-chat-activity-phase'
+import type {
+  NativeChatActivityAction,
+  NativeChatActivityPhase
+} from './native-chat-activity-phase'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
 import type { ThinkingOrbVariant } from './thinking-orbs-engine'
 
@@ -74,10 +81,16 @@ function StillThinkingIcon({ style }: { style: 'claude' | 'gpt' }): React.JSX.El
   )
 }
 
-function ClaudeCircleGlyph({ visible }: { visible: boolean }): React.JSX.Element {
+function ClaudeCircleGlyph({
+  visible,
+  activity
+}: {
+  visible: boolean
+  activity: ClaudeCircleLoaderActivity
+}): React.JSX.Element {
   const windowVisible = useWindowVisible()
   const paused = !visible || !windowVisible
-  const loader = useRotatingClaudeCircleLoader(paused)
+  const loader = useClaudeCircleLoader(activity, paused)
   return (
     <span
       key={loader}
@@ -126,16 +139,25 @@ export function ThinkingIcon({
   agentStyle,
   live = true,
   phase = 'reasoning',
-  variant
+  variant,
+  action
 }: {
   agentStyle?: NativeChatThinkingStyle
   live?: boolean
   phase?: NativeChatActivityPhase
   variant?: ThinkingOrbVariant
+  action?: NativeChatActivityAction
 }): React.JSX.Element {
   const visible = useContext(ThinkingVisibleContext)
   if (agentStyle === 'claude') {
-    return live ? <ClaudeCircleGlyph visible={visible} /> : <StillThinkingIcon style={agentStyle} />
+    return live ? (
+      <ClaudeCircleGlyph
+        visible={visible}
+        activity={claudeCircleLoaderActivity({ phase, variant, action })}
+      />
+    ) : (
+      <StillThinkingIcon style={agentStyle} />
+    )
   }
   if (agentStyle === 'gpt') {
     return live ? (

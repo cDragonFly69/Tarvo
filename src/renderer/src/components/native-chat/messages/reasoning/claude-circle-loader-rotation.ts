@@ -1,15 +1,21 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { CLAUDE_CIRCLE_LOADER_IDS, type ClaudeCircleLoaderId } from './claude-circle-loaders'
+import {
+  CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY,
+  type ClaudeCircleLoaderActivity,
+  type ClaudeCircleLoaderId
+} from './claude-circle-loaders'
 
-export const CLAUDE_CIRCLE_LOADER_DWELL_MS = 4000
+export const CLAUDE_CIRCLE_LOADER_TURN_MS = 4000
+/** Most commands finish in half a second; a figure needs longer than that to be seen. */
+export const CLAUDE_CIRCLE_LOADER_MIN_MS = 1200
 
 const listeners = new Set<() => void>()
 let position = 0
 let stopInterval: (() => void) | null = null
 
 function advance(): void {
-  position = (position + 1) % CLAUDE_CIRCLE_LOADER_IDS.length
+  position += 1
   for (const listener of listeners) {
     listener()
   }
@@ -20,23 +26,44 @@ function subscribe(listener: () => void): () => void {
   stopInterval ??= installWindowVisibilityInterval({
     run: advance,
     runOnInstall: false,
-    intervalMs: CLAUDE_CIRCLE_LOADER_DWELL_MS
+    intervalMs: CLAUDE_CIRCLE_LOADER_TURN_MS
   })
   return () => {
     listeners.delete(listener)
     if (listeners.size === 0) {
       stopInterval?.()
       stopInterval = null
-      // Short activities end before a tick, so each one still hands over to the next figure.
+      // A stretch shorter than one turn still hands the next one a different figure.
       advance()
     }
   }
 }
 
 const subscribeNothing = (): (() => void) => () => {}
-const readLoaderId = (): ClaudeCircleLoaderId => CLAUDE_CIRCLE_LOADER_IDS[position]
+const readPosition = (): number => position
 
-/** Every live glyph shares one position, so all 24 figures play before any repeats. */
-export function useRotatingClaudeCircleLoader(paused: boolean): ClaudeCircleLoaderId {
-  return useSyncExternalStore(paused ? subscribeNothing : subscribe, readLoaderId)
+export function useClaudeCircleLoader(
+  activity: ClaudeCircleLoaderActivity,
+  paused: boolean
+): ClaudeCircleLoaderId {
+  const figures: readonly ClaudeCircleLoaderId[] = CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY[activity]
+  const turn = useSyncExternalStore(
+    paused || figures.length === 1 ? subscribeNothing : subscribe,
+    readPosition
+  )
+  const due = figures[turn % figures.length]
+  const [shown, setShown] = useState(due)
+  const shownAt = useRef(0)
+  useEffect(() => {
+    shownAt.current = Date.now()
+  }, [shown])
+  useEffect(() => {
+    if (due === shown) {
+      return
+    }
+    const wait = Math.max(0, shownAt.current + CLAUDE_CIRCLE_LOADER_MIN_MS - Date.now())
+    const timer = setTimeout(() => setShown(due), wait)
+    return () => clearTimeout(timer)
+  }, [due, shown])
+  return shown
 }

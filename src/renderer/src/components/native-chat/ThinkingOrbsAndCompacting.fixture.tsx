@@ -7,7 +7,7 @@ import { NativeChatMessageList } from './NativeChatMessageList'
 import { NativeChatAgentContext } from './native-chat-agent-context'
 import { AgentCompactingGlyph } from './messages/reasoning/AgentCompactingGlyph'
 import { ClaudeCircleLoader } from './messages/reasoning/ClaudeCircleLoader'
-import { CLAUDE_CIRCLE_LOADER_IDS } from './messages/reasoning/claude-circle-loaders'
+import { CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY } from './messages/reasoning/claude-circle-loaders'
 import { NativeChatRetryNoticeRow } from './messages/notices/NativeChatRetryNoticeRow'
 import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
 import { ThinkingOrb } from './messages/reasoning/ThinkingOrb'
@@ -300,23 +300,24 @@ export const claudeAllCircleLoaders = defineFixture({
         data-claude-circle-loaders-showcase=""
       >
         <header className="flex items-baseline justify-between border-b border-border pb-2.5">
-          <h1 className="text-base font-semibold">
-            Claude 24 个圆形动画（所有状态共用，依次轮播）
-          </h1>
+          <h1 className="text-base font-semibold">Claude 24 个圆形动画（按正在做的事对应）</h1>
           <span className="text-xs text-chat-foreground-faint">
             64px 细节 + 20px 行内尺寸对照 · {theme === 'dark' ? '深色主题' : '浅色主题'}
           </span>
         </header>
         <div className="grid grid-cols-6 gap-3">
-          {CLAUDE_CIRCLE_LOADER_IDS.map((id) => (
-            <div key={id} className="flex flex-col items-center gap-1 py-2">
-              <div className="flex items-center gap-2 text-chat-foreground">
-                <ClaudeCircleLoader loader={id} size={64} />
-                <ClaudeCircleLoader loader={id} size={20} />
+          {Object.entries(CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY).flatMap(([activity, ids]) =>
+            ids.map((id) => (
+              <div key={id} className="flex flex-col items-center gap-1 py-2">
+                <div className="flex items-center gap-2 text-chat-foreground">
+                  <ClaudeCircleLoader loader={id} size={64} />
+                  <ClaudeCircleLoader loader={id} size={20} />
+                </div>
+                <span className="text-xs font-medium">{activity}</span>
+                <span className="text-2xs text-chat-foreground-faint">{id}</span>
               </div>
-              <span className="text-xs font-medium">{id}</span>
-            </div>
-          ))}
+            ))
+          )}
         </div>
         <section
           data-claude-live-preview=""
