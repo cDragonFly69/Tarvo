@@ -5,7 +5,9 @@ import {
   restorePartialTranslation,
   restoreTranslation,
   splitTranslationBlocks,
-  TranslationPlaceholderError
+  translationBlockPrompt,
+  TranslationPlaceholderError,
+  translationPrompt
 } from './chat-translation-text'
 
 describe('splitTranslationBlocks', () => {
@@ -88,6 +90,44 @@ describe('splitTranslationBlocks', () => {
     expect(needsTranslation(codeOnly, 'zh-CN', 'en')).toBe(false)
     expect(needsTranslation(codeOnly, 'en', 'zh-CN')).toBe(false)
   })
+
+  test('isolates standalone and boundary [Image #N] / attachment markers from prose', () => {
+    const leading = '[Image #1] 这个图片你无法访问查看么？'
+    const leadingSegments = splitTranslationBlocks(leading)
+    expect(leadingSegments).toEqual([
+      { kind: 'preserved', text: '[Image #1]' },
+      {
+        kind: 'prose',
+        text: ' 这个图片你无法访问查看么？',
+        leadingWhitespace: ' ',
+        core: '这个图片你无法访问查看么？',
+        trailingWhitespace: ''
+      }
+    ])
+    expect(leadingSegments.map((s) => s.text).join('')).toBe(leading)
+
+    const multipleLeading = '[Image #1] [Image #2] 看看这两张图'
+    const multipleSegments = splitTranslationBlocks(multipleLeading)
+    expect(multipleSegments.map((s) => s.kind)).toEqual(['preserved', 'prose'])
+    expect(multipleSegments[0]?.text).toBe('[Image #1] [Image #2]')
+    expect(multipleSegments.map((s) => s.text).join('')).toBe(multipleLeading)
+
+    const trailing = '看看这张图 [Image #1]'
+    const trailingSegments = splitTranslationBlocks(trailing)
+    expect(trailingSegments.map((s) => s.kind)).toEqual(['prose', 'preserved'])
+    expect(trailingSegments[1]?.text).toBe('[Image #1]')
+    expect(trailingSegments.map((s) => s.text).join('')).toBe(trailing)
+
+    const standalone = '[Image #1] [File #2]'
+    expect(splitTranslationBlocks(standalone)).toEqual([{ kind: 'preserved', text: standalone }])
+    expect(needsTranslation(standalone, 'zh-CN', 'en')).toBe(false)
+
+    const leadingXml = '<attached-image id="img-1" /> 看看这张图'
+    const leadingXmlSegments = splitTranslationBlocks(leadingXml)
+    expect(leadingXmlSegments.map((s) => s.kind)).toEqual(['preserved', 'prose'])
+    expect(leadingXmlSegments[0]?.text).toBe('<attached-image id="img-1" />')
+    expect(leadingXmlSegments.map((s) => s.text).join('')).toBe(leadingXml)
+  })
 })
 
 describe('protectTranslation and tolerant restoreTranslation', () => {
@@ -153,5 +193,40 @@ describe('protectTranslation and tolerant restoreTranslation', () => {
     expect(restorePartialTranslation('检查 【KEEP_0】 完成', values, tag)).toBe(
       '检查 `git status` 完成'
     )
+  })
+
+  test('protects mid-sentence [Image #N] / [File #N] markers case-insensitively', () => {
+    const input = '请对比 [Image #1] 和 [File #2] 的内容。'
+    const { masked, values, tag } = protectTranslation(input)
+    expect(values).toEqual(['[Image #1]', '[File #2]'])
+    expect(masked).toBe('请对比 [[KEEP_0]] 和 [[KEEP_1]] 的内容。')
+    expect(restoreTranslation('Please compare [[KEEP_0]] and [[KEEP_1]].', values, tag)).toBe(
+      'Please compare [Image #1] and [File #2].'
+    )
+  })
+
+  test('never throws TranslationPlaceholderError and omits placeholder prompt instructions for plain text', () => {
+    const plain = '现在你看看环境咋样'
+    const { masked, values, tag } = protectTranslation(plain)
+    expect(values).toEqual([])
+    expect(masked).toBe(plain)
+
+    const prompt = translationPrompt(plain, 'zh-CN', 'en')
+    expect(prompt).not.toContain('KEEP')
+    expect(translationBlockPrompt(masked, 'zh-CN', 'en', tag, undefined, false)).not.toContain(
+      'KEEP'
+    )
+    expect(
+      translationBlockPrompt('Check [[KEEP_0]]', 'en', 'zh-CN', tag, undefined, true)
+    ).toContain('[[KEEP_N]]')
+
+    // Even if a local model outputs brackets or keep-like text, plain prose with 0 protected tokens must not throw.
+    expect(restoreTranslation('Check how the environment looks [keep 1]', values, tag)).toBe(
+      'Check how the environment looks [keep 1]'
+    )
+    expect(restoreTranslation('Now check the environment [[KEEP_0]]', values, tag)).toBe(
+      'Now check the environment [[KEEP_0]]'
+    )
+    expect(restorePartialTranslation('Now check [', values, tag)).toBe('Now check [')
   })
 })

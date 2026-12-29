@@ -44,7 +44,7 @@ export async function translateSegmentedText(input: {
       const result = await translateWithProvider(
         fetch,
         config,
-        translationBlockPrompt(masked, from, to, tag, correction),
+        translationBlockPrompt(masked, from, to, tag, correction, values.length > 0),
         signal,
         (partial) =>
           emitProgress(

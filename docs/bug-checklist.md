@@ -2532,3 +2532,25 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 - **重构注意事项**：
   - `src/main/security/network-monitor/` 必须保持纯 Node / `daemon-entry` 兼容，严禁引入任何 `electron` 顶层导入。
   - 并发多源合并必须先按多数/权威 IP 过滤掉不一致的条目，防止切换代理节点瞬间混拼两个不同出口 IP 的字段。
+
+---
+
+### BUG-129：聊天发送翻译对纯文本或带 `[Image #N]` 消息误报保留标记错误，且错误横幅透出原始 Electron IPC 与错误类名前缀
+
+2026-12-29 修复。启用聊天发送翻译（尤其是本地 `llama-server` 小参数模型）后，用户发送普通纯文本（如 `现在你看看环境咋样`）或带图片附件前缀的消息（如 `[Image #1] 这个图片你无法访问查看么？`）时，输入框上方红色错误横幅弹出原始技术报错 `Error invoking remote method 'nativeChatTranslation:outgoing': TranslationPlaceholderError: 翻译时未能完整保留原文中的代码或链接，已保留原文。请重试翻译，或关闭翻译后直接发送原文。`。
+
+- **根因**：
+  1. **纯文本无占位符仍注入 `[[KEEP_N]]` 指令并执行占位符校验**：`translationBlockPrompt()` 在 `values.length === 0` 时依然向模型下发 `Preserve ... every [[KEEP_N]] placeholder verbatim` 提示词，本地小模型容易幻觉输出 `[[KEEP_0]]` / `[[KEEP_N]]` 或括号片段；同时 `restoreTranslation()` 未在 `values.length === 0` 时直接返回，导致纯文本误触发 `TranslationPlaceholderError`。
+  2. **`[Image #N]` 大小写漏匹配且未做边界隔离**：`chat-translation-text.ts` 中 `protectTranslation()` 的正则 `\[(?:image|file|attachment)[^\]\n]*\]` 区分大小写，未匹配大写开头的 `[Image #1]`；且 `chat-translation-blocks.ts` 仅隔离整行 `<attached-image .../>`，未隔离独立行或行首/行尾的 `[Image #N]` / `<attached-image .../>` 标记，使其被送入小模型翻译或占位符替换。
+  3. **渲染层错误清洗正则仅匹配固定 `Error: `**：`nativeChatTranslationError()`（`src/renderer/src/components/native-chat/translation/native-chat-translation-state.ts`）仅剥离 `/^Error invoking remote method '[^']+': Error: /`，当主进程抛出自定义子类 `TranslationPlaceholderError`（`this.name = 'TranslationPlaceholderError'`）时匹配失败，导致整个 IPC 通道名和 JS 错误类名透出到用户可见横幅。
+- **修复方案**：
+  - `src/shared/tavro-tools/chat-translation-blocks.ts`：扩展独立附件行与段落首尾边界隔离，将独立行及行首/行尾的 `[Image #N]` / `[File #N]` / `[Attachment #N]` / `<attached-image|file .../>` 标记拆分为 `preserved` 段，完全不送入翻译模型。
+  - `src/shared/tavro-tools/chat-translation-text.ts` 与 `src/main/tavro-tools/translation/translation-segment-executor.ts`：
+    - `protectTranslation()` 兼容 `[Image ...]` / `[File ...]` / `[Attachment ...]` 大小写，保护句中附件标记；
+    - `restoreTranslation()` 与 `restorePartialTranslation()` 在 `values.length === 0` 时直接返回译文，纯文本绝不触发 `TranslationPlaceholderError`；
+    - `translationBlockPrompt()` 增加 `hasPlaceholders` 开关，当当前分段无受保护占位符时省略 `[[KEEP_N]]` 提示指令。
+  - `src/renderer/src/components/native-chat/translation/native-chat-translation-state.ts`：升级 `nativeChatTranslationError()`，统一剥离 Electron IPC 包装前缀（含嵌套 `Error:`）与任意 `*Error:` 类名前缀，空消息兜底友好中文提示。
+- **回归测试**：`src/shared/tavro-tools/chat-translation-text.test.ts`、`src/main/tavro-tools/translation/chat-translation-service.test.ts`、`src/renderer/src/components/native-chat/translation/native-chat-translation-state.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx`。
+- **重构注意事项**：
+  - 面向无受保护代码块/链接的纯文本分段，严禁在 prompt 中提及 `[[KEEP_N]]` 占位符语法，也严禁在 `values.length === 0` 时抛出 `TranslationPlaceholderError`。
+  - 所有经过 Electron `ipcMain.handle` 抛回渲染层的自定义 `Error` 子类（如 `TranslationPlaceholderError`、`TranslationTransportError`），渲染层错误清洗必须匹配通用 `[A-Za-z_$][\w$]*Error:` 而非写死 `Error:`。

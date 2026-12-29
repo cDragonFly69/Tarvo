@@ -31,12 +31,50 @@ function extractTrailingNewline(text: string): { body: string; newline: string }
   return { body: text.slice(0, -match[1]!.length), newline: match[1]! }
 }
 
+const ATTACHMENT_MARKER_SOURCE =
+  '(?:<attached-(?:image|file)\\b[^>]*\\/\\s*>|\\[(?:image|file|attachment)\\s*#\\d+\\])'
+const STANDALONE_ATTACHMENT_PATTERN = new RegExp(ATTACHMENT_MARKER_SOURCE, 'giu')
+const LEADING_ATTACHMENT_PATTERN = new RegExp(
+  `^(\\s*(?:${ATTACHMENT_MARKER_SOURCE}(?:[ \\t]+(?=${ATTACHMENT_MARKER_SOURCE}))?)+)`,
+  'iu'
+)
+const TRAILING_ATTACHMENT_PATTERN = new RegExp(
+  `((?:${ATTACHMENT_MARKER_SOURCE}(?:[ \\t]+(?=${ATTACHMENT_MARKER_SOURCE}))?)+\\s*)$`,
+  'iu'
+)
+
 function isStandaloneAttachmentLine(line: string): boolean {
   const trimmed = line.trim()
   if (!trimmed) {
     return false
   }
-  return trimmed.replace(/<attached-(?:image|file)\b[^>]*\/\s*>/gu, '').trim().length === 0
+  return trimmed.replace(STANDALONE_ATTACHMENT_PATTERN, '').trim().length === 0
+}
+
+function splitProseAttachmentBoundaries(prose: string): TranslationSegment[] {
+  const result: TranslationSegment[] = []
+  let remaining = prose
+
+  const leadingMatch = LEADING_ATTACHMENT_PATTERN.exec(remaining)
+  if (leadingMatch && leadingMatch[1]!.length < remaining.length) {
+    result.push({ kind: 'preserved', text: leadingMatch[1]! })
+    remaining = remaining.slice(leadingMatch[1]!.length)
+  }
+
+  const trailingMatch = TRAILING_ATTACHMENT_PATTERN.exec(remaining)
+  let trailingPreserved: string | undefined
+  if (trailingMatch && trailingMatch[1]!.length < remaining.length) {
+    trailingPreserved = trailingMatch[1]!
+    remaining = remaining.slice(0, -trailingPreserved.length)
+  }
+
+  if (remaining.length > 0) {
+    result.push(toProseSegment(remaining))
+  }
+  if (trailingPreserved) {
+    result.push({ kind: 'preserved', text: trailingPreserved })
+  }
+  return result
 }
 
 /**
@@ -56,7 +94,7 @@ export function splitTranslationBlocks(text: string): TranslationSegment[] {
     const prose = proseBuffer.join('')
     proseBuffer = []
     if (prose.length > 0) {
-      segments.push(toProseSegment(prose))
+      segments.push(...splitProseAttachmentBoundaries(prose))
     }
   }
 

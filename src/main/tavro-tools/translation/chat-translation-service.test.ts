@@ -352,3 +352,64 @@ test('queued translation cancellation preserves earlier settings and shutdown dr
     await fixture.close()
   }
 })
+
+test('plain outgoing text and [Image #N] prefixed messages never send placeholder instructions or trigger false placeholder errors', async () => {
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const store = new TranslationStore(fixture.db)
+  const sentPrompts: string[] = []
+  const service = new ChatTranslationService(store, {
+    resolveCcSwitch: () => ({
+      key: 'fixture',
+      baseUrl: 'https://api.deepseek.com',
+      protocol: 'deepseek',
+      model: 'fixture'
+    }),
+    fetch: async (_url, init) => {
+      const prompt = String(JSON.parse(String(init?.body)).messages[0].content)
+      sentPrompts.push(prompt)
+      if (sentPrompts.length === 1) {
+        return response([
+          event('Now take a look at how the environment is doing.', 'stop'),
+          'data: [DONE]\n\n'
+        ])
+      }
+      return response([event("Can't you access and view this image?", 'stop'), 'data: [DONE]\n\n'])
+    }
+  })
+  try {
+    await store.setFlags({ outgoing: true, incoming: false })
+    await store.setSource({ kind: 'cc-switch', app: 'codex', id: 'fixture', model: 'fixture' })
+
+    await expect(
+      service.translate({
+        id: 'plain-outgoing',
+        text: '现在你看看环境咋样',
+        direction: 'outgoing',
+        progress: () => {}
+      })
+    ).resolves.toEqual({
+      state: 'translated',
+      text: 'Now take a look at how the environment is doing.'
+    })
+
+    await expect(
+      service.translate({
+        id: 'image-prefixed-outgoing',
+        text: '[Image #1] 这个图片你无法访问查看么？',
+        direction: 'outgoing',
+        progress: () => {}
+      })
+    ).resolves.toEqual({
+      state: 'translated',
+      text: "[Image #1] Can't you access and view this image?"
+    })
+
+    expect(sentPrompts).toHaveLength(2)
+    expect(sentPrompts[0]).not.toContain('KEEP')
+    expect(sentPrompts[1]).not.toContain('KEEP')
+    expect(sentPrompts[1]).not.toContain('[Image #1]')
+  } finally {
+    await service.shutdown()
+    await fixture.close()
+  }
+})

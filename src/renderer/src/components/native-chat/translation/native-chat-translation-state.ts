@@ -60,9 +60,15 @@ export function useNativeChatTranslationState(enabled = true): TranslationState 
   )
 }
 
+const ELECTRON_IPC_ERROR_PREFIX = /^(?:Error:\s*)?Error invoking remote method (?:'[^']+'|\S+):\s*/i
+const JS_ERROR_NAME_PREFIX = /^(?:(?:[A-Za-z_$][\w$]*)?Error:\s*)+/
+
 export function nativeChatTranslationError(error: unknown): string {
-  return (error instanceof Error ? error.message : String(error)).replace(
-    /^Error invoking remote method '[^']+': Error: /,
-    ''
-  )
+  const raw = error instanceof Error ? error.message : String(error)
+  const cleaned = raw
+    .trim()
+    .replace(ELECTRON_IPC_ERROR_PREFIX, '')
+    .replace(JS_ERROR_NAME_PREFIX, '')
+    .trim()
+  return cleaned || '翻译失败，请稍后重试。'
 }
