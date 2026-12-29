@@ -30,6 +30,85 @@ afterEach(async () => {
 })
 
 describe('Claude stability P0: IP lock, country jump, DNS mismatch, and restricted region', () => {
+  const strictPolicy = { claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true } as const
+  const proxyUrl = 'http://127.0.0.1:7890'
+  const ip = '80.174.61.71'
+
+  it('keeps a restricted DNS result when exit intelligence is unavailable', async () => {
+    const guard = new ClaudeEgressGuard({
+      probeEgress: () =>
+        probeClaudeEgressWithDeps(proxyUrl, {
+          fetchExitSignals: async () => null,
+          fetchDohTrace: async () => ({ countryCode: 'mo' })
+        })
+    })
+    expect(await guard.check({ proxyUrl, policy: strictPolicy })).toMatchObject({
+      allowed: false,
+      reason: 'dns-mismatch'
+    })
+  })
+
+  it.each([
+    ['US', 'ES'],
+    ['ES', 'US']
+  ])(
+    'accepts %s with registered DNS country %s through the probe cache',
+    async (country, registeredCountry) => {
+      const guard = new ClaudeEgressGuard({
+        probeEgress: () =>
+          probeClaudeEgressWithDeps(proxyUrl, {
+            fetchExitSignals: async () => ({
+              ip,
+              countryCode: country,
+              registeredCountryCode: registeredCountry.toLowerCase()
+            }),
+            fetchDohTrace: async () => ({ countryCode: registeredCountry })
+          })
+      })
+      const input = { proxyUrl, policy: strictPolicy }
+      expect(await guard.check(input)).toMatchObject({
+        allowed: true,
+        probe: { registeredCountry }
+      })
+      expect(await guard.check(input)).toMatchObject({
+        allowed: true,
+        probe: { registeredCountry }
+      })
+    }
+  )
+
+  it.each([
+    ['US', 'ES', 'CN'],
+    ['US', 'ES', 'JP'],
+    [null, 'HK', 'HK'],
+    ['US', 'RU', 'RU']
+  ])(
+    'blocks unrelated or restricted DNS for %s / %s / %s even on the same IP',
+    (country, registeredCountry, dnsCountry) => {
+      expect(
+        evaluateClaudeEgressPolicy({
+          probe: { ip, country, registeredCountry, dnsCountry },
+          baseline: { ip, country: 'ES', proxyUrl, recordedAt: 1 },
+          policy: strictPolicy
+        })
+      ).toMatchObject({ allowed: false, reason: 'dns-mismatch' })
+    }
+  )
+
+  it('ignores country relabeling only for the same known IP and preserves the trusted baseline', async () => {
+    let probe: ClaudeEgressProbeResult = { ip, country: 'US', dnsCountry: 'US' }
+    const guard = new ClaudeEgressGuard({ probeEgress: async () => probe })
+    guard.trustCurrentEgress('claude', { ip, country: 'ES', proxyUrl })
+    const check = () => guard.check({ proxyUrl, policy: strictPolicy, bypassCache: true })
+    expect(await check()).toMatchObject({ allowed: true, baseline: { country: 'ES' } })
+    probe = { ...probe, ip: null }
+    expect(await check()).toMatchObject({ allowed: false, reason: 'country-jump' })
+    probe = { ...probe, ip: '203.0.113.5' }
+    expect(await check()).toMatchObject({ allowed: false, reason: 'country-jump' })
+    probe = { ...probe, country: 'ES', dnsCountry: 'ES' }
+    expect(await check()).toMatchObject({ allowed: false, reason: 'ip-change' })
+  })
+
   it('defaults claudeIpLockPolicy to strict-ip and claudeDnsConsistencyGuard to true on legacy migration', () => {
     expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeIpLockPolicy).toBe('strict-ip')
     expect(DEFAULT_MANAGED_NETWORK_SETTINGS.claudeDnsConsistencyGuard).toBe(true)
@@ -324,7 +403,7 @@ describe('Claude stability P0: Datadog telemetry domain blocking', () => {
       source: 'claude' as const,
       state: 'open' as const,
       route: null,
-      startedAt: Date.now(),
+      startedAt: 1,
       bytesSent: 0,
       bytesReceived: 0
     }

@@ -43,6 +43,7 @@ export const RESTRICTED_CLAUDE_REGION_CODES: ReadonlySet<string> = new Set([
 export type ClaudeEgressProbeResult = {
   ip: string | null
   country: string | null
+  registeredCountry?: string | null
   dnsCountry?: string | null
 }
 
@@ -134,16 +135,20 @@ export async function probeClaudeEgressWithDeps(
       fetchExitSignals([candidate], { strictProxy: true }),
       fetchDohTrace().catch(() => null)
     ])
-    if (!signals) {
-      return null
-    }
-    const ip = normalizeEgressIp(signals.ip)
-    const country = normalizeEgressCountry(signals.countryCode)
+    const ip = normalizeEgressIp(signals?.ip)
+    const country = normalizeEgressCountry(signals?.countryCode)
     const dnsCountry = normalizeEgressCountry(dohTrace?.countryCode)
-    if (!ip && !country) {
-      return null
+    if (!signals || (!ip && !country)) {
+      return isRestrictedClaudeRegion(dnsCountry) ? { ip, country, dnsCountry } : null
     }
-    return { ip, country, dnsCountry }
+    const registeredCountry = [
+      signals.registeredCountryCode,
+      'registryCountryCode' in signals ? signals.registryCountryCode : undefined,
+      'broadcastCountryCode' in signals ? signals.broadcastCountryCode : undefined
+    ]
+      .map((value) => (typeof value === 'string' ? normalizeEgressCountry(value) : null))
+      .find((code) => code && code !== country && !isRestrictedClaudeRegion(code))
+    return { ip, country, dnsCountry, ...(registeredCountry ? { registeredCountry } : {}) }
   } catch {
     return null
   }
@@ -183,21 +188,26 @@ export function evaluateClaudeEgressPolicy(input: {
     if (isRestrictedClaudeRegion(probe.country)) {
       return { allowed: false, reason: 'restricted-region', detail }
     }
-    if (probe.dnsCountry && probe.country && probe.dnsCountry !== probe.country) {
+    const dnsCountry = normalizeEgressCountry(probe.dnsCountry)
+    const validCountries = new Set(
+      [probe.country, probe.registeredCountry]
+        .map(normalizeEgressCountry)
+        .filter((code): code is string => Boolean(code) && !isRestrictedClaudeRegion(code))
+    )
+    if (
+      isRestrictedClaudeRegion(dnsCountry) ||
+      (dnsCountry && validCountries.size > 0 && !validCountries.has(dnsCountry))
+    ) {
       return { allowed: false, reason: 'dns-mismatch', detail }
     }
   }
 
   if (policy.claudeIpLockPolicy !== 'off' && baseline) {
-    if (baseline.country && probe.country && baseline.country !== probe.country) {
+    const sameIp = Boolean(baseline.ip && probe.ip && baseline.ip === probe.ip)
+    if (!sameIp && baseline.country && probe.country && baseline.country !== probe.country) {
       return { allowed: false, reason: 'country-jump', detail }
     }
-    if (
-      policy.claudeIpLockPolicy === 'strict-ip' &&
-      baseline.ip &&
-      probe.ip &&
-      baseline.ip !== probe.ip
-    ) {
+    if (policy.claudeIpLockPolicy === 'strict-ip' && baseline.ip && probe.ip && !sameIp) {
       return { allowed: false, reason: 'ip-change', detail }
     }
   }

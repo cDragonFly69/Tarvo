@@ -1,5 +1,9 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-29 Claude 跨国广播出口
+
+对应 [R97](../requirements.md)。同一 IP 的国家标注变化不再触发地区跳变，DNS 校验保留受限地区及无关国家拦截。见[回归报告](../reports/2026-12-29-claude-broadcast-egress.md)。
+
 ## 2026-12-29 右侧栏标签与实时网络波形
 
 对应 [R97](../requirements.md)。顶栏按宽度保留图标与文字，网络面板用共享动画帧滚动可见行。隐藏 Electron 中实测连续 120 帧均向左移动，明暗主题、窄栏与文件视图见[实机验证报告](../reports/2026-12-29-muyu-right-sidebar-network.md)。

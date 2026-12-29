@@ -122,6 +122,9 @@ export class ClaudeEgressGuard {
         const normalized: ClaudeEgressProbeResult = {
           ip: normalizeEgressIp(raw.ip),
           country: normalizeEgressCountry(raw.country),
+          ...(raw.registeredCountry !== undefined
+            ? { registeredCountry: normalizeEgressCountry(raw.registeredCountry) }
+            : {}),
           ...(raw.dnsCountry !== undefined
             ? { dnsCountry: normalizeEgressCountry(raw.dnsCountry) }
             : {})
