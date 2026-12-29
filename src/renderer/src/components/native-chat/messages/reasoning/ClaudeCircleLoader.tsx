@@ -90,7 +90,6 @@ export function ClaudeCircleLoader({
       data-claude-circle-loader={loaderId}
       data-claude-loader-phase={phase}
       data-claude-loader-variant={variant ?? 'default'}
-      data-claude-loader-size={size <= 24 ? 'compact' : 'detail'}
       data-paused={paused ? 'true' : undefined}
     >
       {spec.nodes.map((node, index) => renderCircleLoaderNode(node, uid, String(index)))}

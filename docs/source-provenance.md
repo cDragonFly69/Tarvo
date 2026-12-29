@@ -2224,6 +2224,8 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 
 Claude 的内联 SVG 与 CSS 参考 [Circle Loaders 的 Orbit](https://circleloaders.dominikakissi.com/)，页面结构化数据标注 CC0 1.0。保留三条轨道的角度、压缩比、反向补偿与周期，针对小尺寸加粗，使用主题前景色。
 
+2026-12-29 起改为全部 24 个 Circle Loaders，几何与动画参数取自原稿，仅去掉轨迹线、外框和底色，扫描线的出发时间另作调整。见[交付报告](reports/2026-12-29-circle-loaders-bare.md)。
+
 Codex 使用 [Thinking Orbs](https://www.thinkingorbs.com/) 的官方 [orb.json](https://www.thinkingorbs.com/r/orb.json) SVG 移植实现（`thinking-orbs-engine.ts`、`ThinkingOrb.tsx`，覆盖全部 9 种状态与 23 种外观，并在离屏/隐藏窗口时暂停 `requestAnimationFrame`）。保留 [MIT 许可和署名](reports/assets/2026-12-18-agent-orbs/Thinking-Orbs-LICENSE.txt)。
 
 ## 2026-12-18 T3 Code 正文层级与行内文件芯片风格

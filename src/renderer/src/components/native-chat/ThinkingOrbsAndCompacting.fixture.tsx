@@ -315,7 +315,7 @@ export const claudeAllCircleLoaders = defineFixture({
               <section
                 key={state}
                 data-claude-state-card={state}
-                className={`flex flex-col gap-2 rounded-xl border border-border bg-card/60 p-3 ${
+                className={`flex flex-col gap-2 p-3 ${
                   state === 'using'
                     ? 'col-span-4'
                     : state === 'working' || state === 'compacting'
@@ -338,7 +338,7 @@ export const claudeAllCircleLoaders = defineFixture({
                       <div
                         key={item.id}
                         data-claude-showcase-card={item.id}
-                        className="flex flex-col items-center gap-1 rounded-lg bg-background/60 px-2.5 py-2"
+                        className="flex flex-col items-center gap-1 px-2.5 py-2"
                       >
                         <div className="flex items-center gap-2 text-chat-foreground">
                           <ClaudeCircleLoader {...p} size={64} />
