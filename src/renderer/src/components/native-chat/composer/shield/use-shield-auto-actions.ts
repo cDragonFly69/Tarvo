@@ -57,32 +57,34 @@ export function useShieldAutoActions({
     async (nodeId: string): Promise<ShieldNodeTestResult | null> => {
       setTestingNodeId(nodeId)
       setError(null)
-      try {
-        const shieldApi = readShieldApi()
-        if (!shieldApi) {
+      return (async () => {
+        try {
+          const shieldApi = readShieldApi()
+          if (!shieldApi) {
+            return null
+          }
+          const raw = await shieldApi.testShieldNode(nodeId)
+          const result = adaptSharedNodeTestResult(raw)
+          commitSnapshot((prev) => ({
+            ...prev,
+            nodes: prev.nodes.map((node) =>
+              node.id === nodeId
+                ? { ...node, lastLatencyMs: result.latencyMs, lastTestOk: result.ok }
+                : node
+            )
+          }))
+          return result
+        } catch (cause: unknown) {
+          if (mountedRef.current) {
+            setError(toPlainShieldUiError(cause, '节点检测失败，请稍后重试。'))
+          }
           return null
         }
-        const raw = await shieldApi.testShieldNode(nodeId)
-        const result = adaptSharedNodeTestResult(raw)
-        commitSnapshot((prev) => ({
-          ...prev,
-          nodes: prev.nodes.map((node) =>
-            node.id === nodeId
-              ? { ...node, lastLatencyMs: result.latencyMs, lastTestOk: result.ok }
-              : node
-          )
-        }))
-        return result
-      } catch (cause: unknown) {
-        if (mountedRef.current) {
-          setError(toPlainShieldUiError(cause, '节点检测失败，请稍后重试。'))
-        }
-        return null
-      } finally {
+      })().finally(() => {
         if (mountedRef.current) {
           setTestingNodeId(null)
         }
-      }
+      })
     },
     [commitSnapshot, setError]
   )

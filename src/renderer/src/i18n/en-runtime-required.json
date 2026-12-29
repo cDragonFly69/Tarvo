@@ -2752,12 +2752,7 @@
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
-        "placeholder": "Ask anything, @ to mention files, / for commands",
-        "shield": {
-          "reclaimActiveSessions": "Isolation sessions are still running, so the virtual environment stays on.",
-          "reclaimProbeUnavailable": "Could not confirm whether other containers are running, so the virtual environment stays on.",
-          "reclaimUnsupported": "This virtual environment cannot be paused safely, so it stays on to avoid affecting other software on this computer."
-        }
+        "placeholder": "Ask anything, @ to mention files, / for commands"
       },
       "composerErrors": {
         "commandTakesNoArguments": "Use /{{name}} without arguments.",
