@@ -26,6 +26,7 @@ function sharedSnapshot(
       ...DEFAULT_SHIELD_SETTINGS,
       enabled: true,
       isolationTier: 'vm-isolation',
+      killSwitchEnabled: true,
       ...settings
     },
     health: {

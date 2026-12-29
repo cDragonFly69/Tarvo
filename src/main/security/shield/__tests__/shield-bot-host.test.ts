@@ -87,7 +87,7 @@ describe('bot coordinator host exemption', () => {
     expect(isBotCoordinatorWorkspace([steward, join(root, 'other-bot')], root)).toBe(true)
   })
 
-  it('keeps a bot home on the host while a project workspace still asks for the container', async () => {
+  it('keeps a bot home on the host while a project workspace never launches without a protected route', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'shield-bot-store-'))
     tempDirs.push(dir)
     const store = configureShieldSettingsStore(dir)
@@ -110,6 +110,6 @@ describe('bot coordinator host exemption', () => {
         accountKey: 'acct-1',
         workspacePaths: [join(home, 'code', 'tavro')]
       })
-    ).rejects.toMatchObject({ code: 'SHIELD_VM_UNAVAILABLE' })
+    ).rejects.toMatchObject({ code: 'SHIELD_PROXY_NOT_CONFIGURED' })
   })
 })

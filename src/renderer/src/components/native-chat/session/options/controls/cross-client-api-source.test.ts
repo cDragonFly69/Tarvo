@@ -369,14 +369,14 @@ describe('cross-client API shared providers', () => {
     )
     await waitFor(() =>
       expect(
-        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeOfficial.id)
+        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeAccount.id)
       ).toBe(true)
     )
 
     let switched = true
     await act(async () => {
       switched = await result.current.selectSource(
-        { app: 'claude', providerId: claudeOfficial.id, brand: 'anthropic' },
+        { app: 'claude', providerId: claudeAccount.id, brand: 'anthropic' },
         routeFor
       )
     })
@@ -384,11 +384,11 @@ describe('cross-client API shared providers', () => {
     expect(result.current.selectedClient).toBe('claude')
 
     await act(async () => {
-      await result.current.startSelectedChat(CLAUDE_MODEL, claudeOfficial, routeFor)
+      await result.current.startSelectedChat(CLAUDE_MODEL, claudeAccount, routeFor)
     })
     expect(startChat).toHaveBeenCalledWith(
       'claude',
-      { app: 'claude', providerId: claudeOfficial.id, model: CLAUDE_MODEL },
+      { app: 'claude', providerId: claudeAccount.id, model: CLAUDE_MODEL },
       CLAUDE_MODEL,
       undefined,
       undefined
@@ -410,7 +410,7 @@ describe('cross-client API shared providers', () => {
     )
     await waitFor(() =>
       expect(
-        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeOfficial.id)
+        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeAccount.id)
       ).toBe(true)
     )
 
@@ -440,7 +440,7 @@ describe('cross-client API shared providers', () => {
     )
     await waitFor(() =>
       expect(
-        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeOfficial.id)
+        result.current.alternateCatalog.providers.some((entry) => entry.id === claudeAccount.id)
       ).toBe(true)
     )
 

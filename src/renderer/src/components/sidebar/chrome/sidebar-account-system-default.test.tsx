@@ -378,15 +378,15 @@ describe('sidebar account card with signed-in system default accounts', () => {
       </TooltipProvider>
     )
 
-    // No active session -> tightest remaining quota (Codex 18% < Claude 70% < Antigravity 90%).
+    // No active session -> tightest idle (weekly) quota (Codex 60% < Claude 80% < Antigravity 90%).
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-      expect(trigger.getAttribute('aria-label')).toContain('18%')
+      expect(trigger.getAttribute('aria-label')).toContain('60%')
       expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(3)
       expect(trigger.title).toContain('Codex · codex@example.com')
     })
 
-    // Switch active session to Claude -> pill follows Claude (70%).
+    // Switch active session to Claude -> pill follows Claude (80% weekly).
     act(() => {
       useAppStore.setState({
         activeWorktreeId: 'wt-1',
@@ -419,7 +419,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     })
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
-      expect(trigger.getAttribute('aria-label')).toContain('70%')
+      expect(trigger.getAttribute('aria-label')).toContain('80%')
       expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(1)
       expect(trigger.title).toContain('Claude · claude@example.com')
     })

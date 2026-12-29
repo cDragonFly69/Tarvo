@@ -416,7 +416,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       }
     }
     const getShieldSnapshot = vi.fn(async () => sharedSnapshot)
-    const probeShieldHealth = vi.fn(async () => missingSnapshot.health)
+    let health: typeof sharedSnapshot.health | typeof missingSnapshot.health = sharedSnapshot.health
+    const probeShieldHealth = vi.fn(async () => health)
+    const autoConfigured = { ok: true, snapshot: sharedSnapshot, message: 'ok' }
     ;(window as unknown as { api?: unknown }).api = {
       shield: {
         getShieldSnapshot,
@@ -426,13 +428,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         testShieldNode: vi.fn(async () => ({ ok: true, nodeId: 'n1', latencyMs: 12 })),
         bindShieldAccount: vi.fn(async () => sharedSnapshot),
         clearShieldTrustedExit: vi.fn(async () => sharedSnapshot),
-        probeShieldVmRuntime: vi.fn(async () => sharedSnapshot.health.vmRuntime),
+        probeShieldVmRuntime: vi.fn(async () => health.vmRuntime),
         bootstrapShieldVm: vi.fn(async () => sharedSnapshot.health.vmRuntime),
-        autoConfigureShieldProxy: vi.fn(async () => ({
-          ok: true,
-          snapshot: sharedSnapshot,
-          message: 'ok'
-        })),
+        autoConfigureShieldProxy: vi.fn(async () => autoConfigured),
         launchShieldVmApp: vi.fn(async () => ({
           ok: true,
           vmRuntime: sharedSnapshot.health.vmRuntime,
@@ -460,6 +458,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       'All traffic via proxy · dev-abc123'
     )
 
+    health = missingSnapshot.health
     fireEvent.click(screen.getByTestId('shield-refresh-btn'))
     await screen.findByTestId('shield-vm-runtime-missing')
     expect(screen.getByTestId('shield-vm-runtime-missing').textContent).toContain(
