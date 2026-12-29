@@ -1,5 +1,6 @@
 import { createElement, useId, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
+import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import './claude-circle-loaders.css'
 import { resolveClaudeCircleLoaderId, type ClaudeCircleLoaderId } from './claude-circle-loaders'
 import { CLAUDE_CIRCLE_LOADER_SPECS, type CircleLoaderNode } from './claude-circle-loaders-geometry'
@@ -79,6 +80,7 @@ export function ClaudeCircleLoader({
 
   return (
     <svg
+      ref={observeOffscreenAnimation}
       aria-hidden="true"
       viewBox="0 0 64 64"
       fill="none"

@@ -24,6 +24,8 @@
 
 [data-claude-circle-loader][data-paused='true'],
 [data-claude-circle-loader][data-paused='true'] *,
+[data-claude-circle-loader][data-animation-offscreen],
+[data-claude-circle-loader][data-animation-offscreen] *,
 [data-row-offscreen] [data-claude-circle-loader],
 [data-row-offscreen] [data-claude-circle-loader] * {
   animation-play-state: paused !important;
@@ -476,6 +478,7 @@
 
 .cl-moi {
   --dur: 11s;
+  isolation: isolate;
 }
 
 .cl-moi-grate line {

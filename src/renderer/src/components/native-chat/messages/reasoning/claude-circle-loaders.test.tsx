@@ -289,4 +289,45 @@ describe('ClaudeCircleLoader DOM & wiring invariants', () => {
     )
     expect(container.querySelector('[data-claude-circle-loader="tunnel"]')).not.toBeNull()
   })
+
+  it('registers with IntersectionObserver via observeOffscreenAnimation and toggles data-animation-offscreen', () => {
+    type OnIntersection = (entries: { target: Element; isIntersecting: boolean }[]) => void
+    let ioCallback!: OnIntersection
+    const observed = new Set<Element>()
+    const disconnectSpy = vi.fn()
+    class MockIO {
+      constructor(cb: OnIntersection) {
+        ioCallback = cb
+      }
+      observe(el: Element) {
+        observed.add(el)
+      }
+      unobserve(el: Element) {
+        observed.delete(el)
+      }
+      disconnect() {
+        disconnectSpy()
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', MockIO)
+    try {
+      const { container, unmount } = render(<ClaudeCircleLoader phase="using" variant="zoom" />)
+      const svg = container.querySelector('[data-claude-circle-loader="moire"]')
+      expect(svg).not.toBeNull()
+      expect(observed.has(svg!)).toBe(true)
+      expect(svg!.hasAttribute('data-animation-offscreen')).toBe(false)
+
+      ioCallback([{ target: svg!, isIntersecting: false }])
+      expect(svg!.hasAttribute('data-animation-offscreen')).toBe(true)
+
+      ioCallback([{ target: svg!, isIntersecting: true }])
+      expect(svg!.hasAttribute('data-animation-offscreen')).toBe(false)
+
+      unmount()
+      expect(observed.size).toBe(0)
+      expect(disconnectSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
