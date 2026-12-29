@@ -19,6 +19,18 @@ function toProseSegment(text: string): TranslationSegment {
   }
 }
 
+function stripLineEnding(line: string): string {
+  return line.replace(/\r?\n$/, '')
+}
+
+function extractTrailingNewline(text: string): { body: string; newline: string } {
+  const match = /(\r?\n)$/.exec(text)
+  if (!match) {
+    return { body: text, newline: '' }
+  }
+  return { body: text.slice(0, -match[1]!.length), newline: match[1]! }
+}
+
 function isStandaloneAttachmentLine(line: string): boolean {
   const trimmed = line.trim()
   if (!trimmed) {
@@ -50,21 +62,20 @@ export function splitTranslationBlocks(text: string): TranslationSegment[] {
 
   while (index < lines.length) {
     const line = lines[index]!
-    const lineWithoutNewline = line.endsWith('\n') ? line.slice(0, -1) : line
+    const lineWithoutNewline = stripLineEnding(line)
     const fenceMatch = /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/.exec(lineWithoutNewline)
     if (fenceMatch) {
       const fence = fenceMatch[1]!
       const fenceChar = fence[0]!
       const info = fenceMatch[2] ?? ''
-      const isSingleLineBacktickFence =
-        fenceChar === '`' && info.includes(fence) && info.trimEnd().endsWith(fence)
+      const isSingleLineBacktickFence = fenceChar === '`' && info.includes('`')
       if (!isSingleLineBacktickFence) {
         flushProse()
         const blockLines = [line]
         index++
         while (index < lines.length) {
           const nextLine = lines[index]!
-          const nextWithoutNewline = nextLine.endsWith('\n') ? nextLine.slice(0, -1) : nextLine
+          const nextWithoutNewline = stripLineEnding(nextLine)
           blockLines.push(nextLine)
           index++
           const closeMatch = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/.exec(nextWithoutNewline)
@@ -77,12 +88,11 @@ export function splitTranslationBlocks(text: string): TranslationSegment[] {
           }
         }
         // Keep trailing newline outside the preserved block so prose whitespace stays balanced.
-        let blockText = blockLines.join('')
-        if (blockText.endsWith('\n')) {
-          blockText = blockText.slice(0, -1)
-          proseBuffer.push('\n')
+        const { body, newline } = extractTrailingNewline(blockLines.join(''))
+        segments.push({ kind: 'preserved', text: body })
+        if (newline) {
+          proseBuffer.push(newline)
         }
-        segments.push({ kind: 'preserved', text: blockText })
         continue
       }
     }
@@ -93,7 +103,7 @@ export function splitTranslationBlocks(text: string): TranslationSegment[] {
       let scan = index + 1
       while (!closed && scan < lines.length) {
         const nextLine = lines[scan]!
-        const nextWithoutNewline = nextLine.endsWith('\n') ? nextLine.slice(0, -1) : nextLine
+        const nextWithoutNewline = stripLineEnding(nextLine)
         blockLines.push(nextLine)
         scan++
         if (/<\/pasted-text>[ \t]*$/u.test(nextWithoutNewline)) {
@@ -103,21 +113,21 @@ export function splitTranslationBlocks(text: string): TranslationSegment[] {
       if (closed) {
         flushProse()
         index = scan
-        let blockText = blockLines.join('')
-        if (blockText.endsWith('\n')) {
-          blockText = blockText.slice(0, -1)
-          proseBuffer.push('\n')
+        const { body, newline } = extractTrailingNewline(blockLines.join(''))
+        segments.push({ kind: 'preserved', text: body })
+        if (newline) {
+          proseBuffer.push(newline)
         }
-        segments.push({ kind: 'preserved', text: blockText })
         continue
       }
     }
 
     if (isStandaloneAttachmentLine(lineWithoutNewline)) {
       flushProse()
-      segments.push({ kind: 'preserved', text: lineWithoutNewline })
-      if (line.endsWith('\n')) {
-        proseBuffer.push('\n')
+      const { body, newline } = extractTrailingNewline(line)
+      segments.push({ kind: 'preserved', text: body })
+      if (newline) {
+        proseBuffer.push(newline)
       }
       index++
       continue

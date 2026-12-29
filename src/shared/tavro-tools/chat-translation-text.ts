@@ -47,7 +47,7 @@ function buildTolerantPlaceholderMatcher(tag: string): RegExp {
 function buildResidualFragmentMatcher(tag: string): RegExp {
   const tagPattern = buildTagPattern(tag)
   return new RegExp(
-    `(?:\\[\\[|\\[|【【|【|⟦)\\s*${tagPattern}(?:[\\s_-]*\\d*)?|${tagPattern}[\\s_-]*\\d+\\s*(?:\\]\\]|\\]|】】|】|⟧)`,
+    `(?:\\[\\[|【【|⟦)\\s*${tagPattern}(?:[\\s_-]*\\d*)?|(?:\\[|【)\\s*${tagPattern}(?:[_-]+\\d*|\\s*\\d+)|${tagPattern}(?:[_-]+\\d*|\\s*\\d+)\\s*(?:\\]|】)|${tagPattern}(?:[\\s_-]*\\d*)?\\s*(?:\\]\\]|】】|⟧)`,
     'iu'
   )
 }
@@ -195,7 +195,7 @@ export function formatTranslationRetryCorrection(
 export function restorePartialTranslation(text: string, values: string[], tag = 'KEEP'): string {
   const matcher = buildTolerantPlaceholderMatcher(tag)
   return text
-    .replace(/(?:[[【⟦]{1,2}\s*[A-Za-z0-9_-]*)$/u, '')
+    .replace(/(?:[[【⟦]{1,2}\s*[A-Za-z0-9_-]*\s*)$/u, '')
     .replace(matcher, (_, index: string) => values[Number(index)] ?? '')
 }
 
