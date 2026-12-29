@@ -25,6 +25,34 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.261-right-sidebar-network-refresh',
+    date: '2026-12-29',
+    version: '1.4.261',
+    title: '近期更新',
+    summary:
+      '右侧边栏顶栏全面焕新，网络面板视觉细节与实时波形曲线同步升级，切换更清晰、滚动更顺滑、后台更省资源。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化与升级',
+        entries: [
+          {
+            lead: '右侧边栏顶栏全面焕新',
+            text: '每个标签页展示清晰的图标与中文名称，搭配细腻竖向分隔线、明暗自适应圆角选中卡片与整合收起按钮，侧边栏拉窄时自动精简不换行不遮挡。'
+          },
+          {
+            lead: '网络面板视觉细节升级',
+            text: '统一服务列表圆角图标底框、三列核心指标排版与泄漏检测展示，整体层次更清爽利落。'
+          },
+          {
+            lead: '网络实时波形曲线全面提速',
+            text: '升级为满帧连续平滑滚动动效，彻底告别顿挫跳帧，切到后台或不可见时自动暂停省资源。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.260-statusbar-clock-date',
     date: '2026-12-29',
     version: '1.4.260',
@@ -263,35 +291,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.250-quick-chat-and-files',
-    date: '2026-12-28',
-    version: '1.4.250',
-    title: '近期更新',
-    summary: '新建聊天后就能直接打字，发出第一条消息前，可以在输入框下方换助手，写好的话还在。',
-    groups: [
-      {
-        kind: 'features',
-        title: '聊天和找文件更方便了',
-        entries: [
-          { text: '点铅笔就能打字，右键或点「⋯」看更多选项。' },
-          { text: '发出第一条消息前，可在输入框下方换助手，写好的话还在。' },
-          { text: '首页和机器人页面显示全部额度，单聊只看当前助手的额度。' },
-          { text: '设置搬到了左下角的头像菜单里，点头像就能找到。' },
-          { text: '右侧文件列表更紧凑，图标有了颜色。选「文件」搜文件名，选「内容」搜正文。' }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          { text: '修复了找不到某个外接工具时，DeepSeek Harness 等助手无法开始聊天的问题。' },
-          { text: '换助手时不会误改机器人的设置。在远程电脑上选的模型也不会影响本机的新聊天。' }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.260'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.261'

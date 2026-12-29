@@ -3,6 +3,30 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.239-deepseek-provider-picker-fixes',
+    date: '2026-12-25',
+    version: '1.4.239',
+    title: '近期更新',
+    summary:
+      '修复「选择提供商」弹窗顶部 DeepSeek 图标重复显示的问题，并解决部分 DeepSeek 中转渠道被误判为不可用而无法切换的情况。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复「选择提供商」顶部 DeepSeek 筛选图标重复',
+            text: '打开「选择提供商」弹窗时，顶部筛选栏现在只会显示一个 DeepSeek 图标，不再出现两个一模一样的图标并排占位置。'
+          },
+          {
+            lead: '修复部分 DeepSeek 第三方中转渠道被误判为不可用',
+            text: '在 CC Switch 里配好的 DeepSeek 第三方中转渠道（包括采用兼容接口的服务）现在能被正常识别并直接点选切换，不再误报不可用而挡住使用。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.238-network-proxy-app-icon',
     date: '2026-12-25',
     version: '1.4.238',
@@ -249,26 +273,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: 'DeepSeek 的中转商和模型自动同步到模型选择器',
             text: '在 CC Switch 里给 DeepSeek 配好的中转商和模型（例如 NBapi）会显示在模型选择器的 DeepSeek 栏和提供商列表中，可以直接点选切换。支持思考的模型会标出来，思考等级跟着所选模型走。这些条目只留在 DeepSeek，不会混进其他厂商。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.229-isolation-memory-reclaim',
-    date: '2026-12-24',
-    version: '1.4.229',
-    title: '近期更新',
-    summary:
-      '关闭「完全隔离」后，会自动清掉这次留下的隔离容器。如果没有其他容器在运行，大约 2 分钟后会暂停虚拟环境并释放内存。防护浮层和右侧网络面板可以开关这项功能，也可以马上释放。还有其他容器在跑时会自动留着。退出应用时也会一起清理并释放。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新功能',
-        entries: [
-          {
-            lead: '关闭「完全隔离」后自动清理，并释放虚拟环境占用的内存',
-            text: '关闭完全隔离后，系统会清掉残留的隔离容器。确认这台电脑上没有其他容器在运行时，默认大约 2 分钟后暂停虚拟环境，把内存还回来。防护浮层和右侧网络面板都有开关，也可以点「立即释放内存」。只要还有别的容器在运行，就会自动保留，不会误关。退出应用时也会顺手清理并释放。'
           }
         ]
       }

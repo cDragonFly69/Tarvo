@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.229-isolation-memory-reclaim',
+    date: '2026-12-24',
+    version: '1.4.229',
+    title: '近期更新',
+    summary:
+      '关闭「完全隔离」后，会自动清掉这次留下的隔离容器。如果没有其他容器在运行，大约 2 分钟后会暂停虚拟环境并释放内存。防护浮层和右侧网络面板可以开关这项功能，也可以马上释放。还有其他容器在跑时会自动留着。退出应用时也会一起清理并释放。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新功能',
+        entries: [
+          {
+            lead: '关闭「完全隔离」后自动清理，并释放虚拟环境占用的内存',
+            text: '关闭完全隔离后，系统会清掉残留的隔离容器。确认这台电脑上没有其他容器在运行时，默认大约 2 分钟后暂停虚拟环境，把内存还回来。防护浮层和右侧网络面板都有开关，也可以点「立即释放内存」。只要还有别的容器在运行，就会自动保留，不会误关。退出应用时也会顺手清理并释放。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.228-isolation-steward-and-grok-models',
     date: '2026-12-24',
     version: '1.4.228',
@@ -238,41 +258,6 @@ export const LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES: readonly LocalChangelogBa
           {
             lead: '「完全隔离」开关说明与实际生效时机一致',
             text: '开关下方的说明文字现在准确写明：改动会在下次对话开始时生效。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.220-network-panel-polish',
-    date: '2026-12-23',
-    version: '1.4.220',
-    title: '近期更新',
-    summary: '本次更新改进了右侧「网络」面板的使用体验。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '「完全隔离」开关点击后立刻生效',
-            text: '在「高级隔离设置」里打开或关闭「完全隔离」时，开关会马上跟着变，并提示是否已开启、下次对话生效；如果保存失败会自动恢复原样并提示重试。'
-          },
-          {
-            lead: '顶部标签只展开当前选中的一项',
-            text: '右侧栏顶部只有当前激活的标签显示「图标 + 名字」（例如「🌐 网络」），其余标签保持干净的纯图标，不再被挤成省略号，看起来更清爽。'
-          },
-          {
-            lead: '更准确地识别各家智能体的流量',
-            text: 'Antigravity 等智能体的请求会被归到对应的服务名下，不再混进「其他服务」里。'
-          },
-          {
-            lead: '最新连接的出口地区自动显示',
-            text: '通过代理的连接会自动带上当前出口地区，最新连接列表里不再大片显示「--」。'
-          },
-          {
-            lead: '连接统计更稳定',
-            text: '走同一个出口的连接，次数和流量会继续累计而不会被清零；代理切换时偶尔卡住的情况也一并修好了。'
           }
         ]
       }

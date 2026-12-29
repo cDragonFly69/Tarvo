@@ -3,6 +3,34 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.250-quick-chat-and-files',
+    date: '2026-12-28',
+    version: '1.4.250',
+    title: '近期更新',
+    summary: '新建聊天后就能直接打字，发出第一条消息前，可以在输入框下方换助手，写好的话还在。',
+    groups: [
+      {
+        kind: 'features',
+        title: '聊天和找文件更方便了',
+        entries: [
+          { text: '点铅笔就能打字，右键或点「⋯」看更多选项。' },
+          { text: '发出第一条消息前，可在输入框下方换助手，写好的话还在。' },
+          { text: '首页和机器人页面显示全部额度，单聊只看当前助手的额度。' },
+          { text: '设置搬到了左下角的头像菜单里，点头像就能找到。' },
+          { text: '右侧文件列表更紧凑，图标有了颜色。选「文件」搜文件名，选「内容」搜正文。' }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          { text: '修复了找不到某个外接工具时，DeepSeek Harness 等助手无法开始聊天的问题。' },
+          { text: '换助手时不会误改机器人的设置。在远程电脑上选的模型也不会影响本机的新聊天。' }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.249-right-sidebar-tabs-uniform',
     date: '2026-12-27',
     version: '1.4.249',
@@ -259,30 +287,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '底部模型选择按钮恢复清爽单行显示',
             text: '隐藏了按钮下方占位置的服务商与账号小字副行，让底部输入区更简洁利落；需要查看当前走的是哪家服务商或哪个账号时，把鼠标移到按钮上或点开选择器即可一眼看全。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.239-deepseek-provider-picker-fixes',
-    date: '2026-12-25',
-    version: '1.4.239',
-    title: '近期更新',
-    summary:
-      '修复「选择提供商」弹窗顶部 DeepSeek 图标重复显示的问题，并解决部分 DeepSeek 中转渠道被误判为不可用而无法切换的情况。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复「选择提供商」顶部 DeepSeek 筛选图标重复',
-            text: '打开「选择提供商」弹窗时，顶部筛选栏现在只会显示一个 DeepSeek 图标，不再出现两个一模一样的图标并排占位置。'
-          },
-          {
-            lead: '修复部分 DeepSeek 第三方中转渠道被误判为不可用',
-            text: '在 CC Switch 里配好的 DeepSeek 第三方中转渠道（包括采用兼容接口的服务）现在能被正常识别并直接点选切换，不再误报不可用而挡住使用。'
           }
         ]
       }
