@@ -1,0 +1,6 @@
+$ timeout 60 cargo test --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target --test id_roundtrip -- --test-threads=2
+error: cannot update the lock file /Users/dragonfly/codeproject/Tavro/native/tavro-rust/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+exitCode=101
+seconds=0.173

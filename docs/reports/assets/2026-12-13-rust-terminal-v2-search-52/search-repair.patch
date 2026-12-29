@@ -1,0 +1,390 @@
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts b/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts
+index 587ed9184..430dc087f 100644
+--- a/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts
+@@ -76,9 +76,8 @@ async function marker(path: string): Promise<void> {
+ 
+ it('5.2 packaged desktop uses its own parser and rg for a positive local search', async () => {
+   vi.resetModules()
+-  const { getAppEnvironment, setAppEnvironment } = await import(
+-    '../../../../shared/app-lifecycle/app-environment'
+-  )
++  const { getAppEnvironment, setAppEnvironment } =
++    await import('../../../../shared/app-lifecycle/app-environment')
+   const previous = getAppEnvironment()
+   const descriptor = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
+   const scratch = await mkdtemp(join(await realpath(tmpdir()), 'tavro-desktop-search-'))
+@@ -88,11 +87,11 @@ it('5.2 packaged desktop uses its own parser and rg for a positive local search'
+         ? join(scratch, 'Tavro.app', 'Contents', 'Resources')
+         : join(scratch, 'resources')
+     const suffix = process.platform === 'win32' ? '.exe' : ''
+-    const platform = process.platform + '-' + process.arch
++    const platform = `${process.platform}-${process.arch}`
+     const cliDir =
+       process.platform === 'darwin' ? join(resources, '..', 'MacOS') : join(resources, 'bin')
+-    const cli = join(cliDir, 'tavro-rust' + suffix)
+-    const rg = join(resources, 'ripgrep', platform, 'rg' + suffix)
++    const cli = join(cliDir, `tavro-rust${suffix}`)
++    const rg = join(resources, 'ripgrep', platform, `rg${suffix}`)
+     await marker(cli)
+     await marker(rg)
+     const rootPath = join(scratch, 'workspace')
+@@ -109,9 +108,8 @@ it('5.2 packaged desktop uses its own parser and rg for a positive local search'
+       isPackaged: () => true
+     })
+ 
+-    const { registerFilesystemContentSearchHandler } = await import(
+-      './filesystem-content-search-handler'
+-    )
++    const { registerFilesystemContentSearchHandler } =
++      await import('./filesystem-content-search-handler')
+     const activeTextSearches = new Map<string, ChildProcess>()
+     const store = { getSettings: () => ({ workspaceDir: rootPath }), getRepos: () => [] }
+     const context = { activeTextSearches, store }
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts b/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts
+index 1d39b5d54..2b53bd4d5 100644
+--- a/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts
+@@ -41,9 +41,9 @@ function observe(child: ChildProcess) {
+     started.resolve()
+   })
+   child.once('error', () => events.push('error'))
+-  child.once('exit', (code, signal) => events.push('exit:' + (signal ?? code)))
++  child.once('exit', (code, signal) => events.push(`exit:${signal ?? code}`))
+   child.once('close', (code, signal) => {
+-    events.push('close:' + (signal ?? code))
++    events.push(`close:${signal ?? code}`)
+     closed.resolve()
+   })
+   return { child, events, started: started.promise, closed: closed.promise }
+@@ -98,16 +98,16 @@ function register(rootPath: string) {
+ 
+ for (const mode of ['complete', 'cancel']) {
+   it.skipIf(process.platform !== 'linux' || Boolean(process.versions.bun))(
+-    '5.2 real search handoff: ' + mode,
++    `5.2 real search handoff: ${mode}`,
+     async (ctx) => {
+-      const platform = 'linux-' + process.arch
++      const platform = `linux-${process.arch}`
+       const cli = join(process.cwd(), 'native/tavro-rust/.build', platform, 'tavro-rust')
+       const rg = await realpath(
+         join(process.cwd(), BUNDLED_RIPGREP_PACKAGE_BIN_DIR, platform, 'rg')
+       )
+       expect(resolveRustRuntimePath()).toBe(cli)
+       expect(await realpath(cli)).toBe(cli)
+-      expect(rg.startsWith(join(process.cwd(), 'node_modules') + '/')).toBe(true)
++      expect(rg.startsWith(`${join(process.cwd(), 'node_modules')}/`)).toBe(true)
+       const root = await mkdtemp(join(await realpath(tmpdir()), 'tavro-r52-real-'))
+       const traces: ReturnType<typeof observe>[] = []
+       const entered = Promise.withResolvers<void>()
+@@ -161,7 +161,7 @@ for (const mode of ['complete', 'cancel']) {
+           return outcome
+         })
+         const owner = await bounded(launched.promise)
+-        const registered = ipc.activeTextSearches.get('52:' + root) === owner
++        const registered = ipc.activeTextSearches.get(`52:${root}`) === owner
+         await bounded(Promise.all(traces.map((entry) => entry.started)))
+         const bothStarted = traces.length === 2 && traces.every((t) => t.events.length === 1)
+         if (mode === 'cancel') {
+@@ -194,7 +194,7 @@ for (const mode of ['complete', 'cancel']) {
+           expect(child).toBeInstanceOf(ChildProcess)
+           expect(child.pid).toBeGreaterThan(0)
+           const status = child.signalCode ?? child.exitCode
+-          expect(events).toEqual(['spawn', 'exit:' + status, 'close:' + status])
++          expect(events).toEqual(['spawn', `exit:${status}`, `close:${status}`])
+         }
+         if (mode === 'complete') {
+           expect(closedAtReturn).toBe(true)
+diff --git a/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts b/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts
+index e125b8c86..3217369ca 100644
+--- a/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts
++++ b/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts
+@@ -16,7 +16,7 @@ const row = JSON.stringify({
+     submatches: [{ start: 0, end: 3 }]
+   }
+ })
+-const empty = { status: 'ok', files: [], totalMatches: 0, truncated: false }
++const empty = { status: 'ok' as const, files: [], totalMatches: 0, truncated: false }
+ const hit = {
+   ...empty,
+   files: [
+@@ -29,6 +29,8 @@ const hit = {
+   totalMatches: 1
+ }
+ 
++type SearchReply = typeof hit | { status: 'error'; kind: 'invalid_request'; message: string }
++
+ // Inspect bytes sent by the real command client. Both peers are inert; Rust tests parse the wire.
+ function fixture() {
+   const cli = Object.assign(new EventEmitter(), {
+@@ -61,7 +63,7 @@ function fixture() {
+     onSpawn: () => () => undefined
+   })
+   const settled = Promise.allSettled([request]).then(([outcome]) => outcome)
+-  async function reply(response: object) {
++  async function reply(response: SearchReply) {
+     const drained = once(cli.stdout, 'end')
+     cli.stdout.end(JSON.stringify(response))
+     cli.stderr.end()
+@@ -104,7 +106,7 @@ describe('5.2 host-managed text tail framing', () => {
+   ])('frames exactly once: $mode', async ({ mode, code, commit }) => {
+     const { rg, end, endOutput, expectWire, reply, settled } = fixture()
+     const prefix = mode === 'complete prefix'
+-    const bytes = prefix ? row + '\n' + row : row
++    const bytes = prefix ? `${row}\n${row}` : row
+     const received = once(rg.stdout, 'data')
+     rg.stdout.write(bytes)
+     await received
+@@ -126,13 +128,13 @@ describe('5.2 host-managed text tail framing', () => {
+       expect(end).not.toHaveBeenCalled()
+       rg.emit('close', code, null)
+     }
+-    await expectWire(commit ? bytes + '\n' : bytes)
++    await expectWire(commit ? `${bytes}\n` : bytes)
+     await reply(commit || prefix ? hit : empty)
+     if (mode === 'failure' || mode === 'signal') {
+       const label = mode === 'signal' ? 'SIGTERM' : '2'
+       expect(await settled).toMatchObject({
+         status: 'rejected',
+-        reason: { message: 'Search failed (' + label + ')' }
++        reason: { message: `Search failed (${label})` }
+       })
+     } else {
+       expect(await settled).toMatchObject({
+diff --git a/src/main/ipc/filesystem/search/rust-workspace-child.ts b/src/main/ipc/filesystem/search/rust-workspace-child.ts
+new file mode 100644
+index 000000000..b50dd1d4e
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/rust-workspace-child.ts
+@@ -0,0 +1,75 @@
++import type { ChildProcessByStdio } from 'node:child_process'
++import type { Readable, Writable } from 'node:stream'
++
++const MAX_STDERR_BYTES = 8 * 1024
++
++type WorkspaceChild = ChildProcessByStdio<Writable, Readable, Readable>
++
++export function observeRustWorkspaceChild(
++  child: WorkspaceChild,
++  command: { maxResponseBytes: number; onOversizeError: () => Error },
++  isStopped: () => boolean,
++  cancel: (error: Error) => void,
++  fail: (error: unknown) => void
++): {
++  response: () => Buffer
++  diagnostic: () => string
++  onStdinError: (error: unknown) => void
++} {
++  const stdout: Buffer[] = []
++  let bytes = 0
++  const stderr: Buffer[] = []
++  let remaining = MAX_STDERR_BYTES
++
++  function onStdinError(error: unknown): void {
++    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'EPIPE') {
++      return
++    }
++    fail(error)
++  }
++
++  child.stdout.on('error', fail)
++  child.stderr.on('error', fail)
++  child.stdout.on('data', (chunk: Buffer) => {
++    if (isStopped()) {
++      return
++    }
++    bytes += chunk.length
++    if (bytes > command.maxResponseBytes) {
++      cancel(command.onOversizeError())
++      return
++    }
++    stdout.push(chunk)
++  })
++  child.stderr.on('data', (chunk: Buffer) => {
++    if (remaining > 0) {
++      stderr.push(chunk.subarray(0, remaining))
++      remaining -= chunk.length
++    }
++  })
++  child.stdin.on('error', onStdinError)
++
++  return {
++    response: () => Buffer.concat(stdout, bytes),
++    diagnostic: () => Buffer.concat(stderr).toString('utf8').trim(),
++    onStdinError
++  }
++}
++
++export function terminateRustWorkspaceChild(child: WorkspaceChild | null): void {
++  if (!child) {
++    return
++  }
++  try {
++    child.stdin.destroy()
++  } catch {
++    /* ignore */
++  }
++  if (!child.killed && child.exitCode === null && child.signalCode === null) {
++    try {
++      child.kill('SIGKILL')
++    } catch {
++      /* ignore */
++    }
++  }
++}
+diff --git a/src/main/ipc/filesystem/search/rust-workspace-command-client.ts b/src/main/ipc/filesystem/search/rust-workspace-command-client.ts
+index edd3c1b33..6284ef494 100644
+--- a/src/main/ipc/filesystem/search/rust-workspace-command-client.ts
++++ b/src/main/ipc/filesystem/search/rust-workspace-command-client.ts
+@@ -1,7 +1,6 @@
+ import { spawnProcess } from '@tavro/process-host'
+ import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
+-import type { ChildProcess, ChildProcessByStdio } from 'node:child_process'
+-import type { Readable, Writable } from 'node:stream'
++import type { ChildProcess } from 'node:child_process'
+ import { bundledRipgrepCommandAsync } from '../../../ripgrep/bundled-ripgrep-path'
+ import { spawnResolvedRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
+ import { stopBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-stop'
+@@ -15,8 +14,8 @@ import {
+   ripgrepMissingCwdError,
+   RipgrepUnavailableError
+ } from '../../../../shared/ripgrep/ripgrep-process-availability'
++import { observeRustWorkspaceChild, terminateRustWorkspaceChild } from './rust-workspace-child'
+ 
+-const MAX_STDERR_BYTES = 8 * 1024
+ const CANCEL_GRACE_MS = 1_000
+ 
+ type WorkspaceProcess = {
+@@ -94,10 +93,6 @@ export async function runRustWorkspaceCommand<T>(
+     let textInputEnded = false
+     let cancellation: Error | undefined
+     let scanTimer: ReturnType<typeof setTimeout> | undefined
+-    const stdout: Buffer[] = []
+-    let bytes = 0
+-    const stderr: Buffer[] = []
+-    let remaining = MAX_STDERR_BYTES
+     let timer = setTimeout(() => cancel(command.onTimeoutError()), command.safetyTimeoutMs)
+ 
+     function cleanup(): void {
+@@ -145,17 +140,6 @@ export async function runRustWorkspaceCommand<T>(
+         cancel(command.onAbortError(signal))
+       }
+     }
+-    function onStdinError(error: unknown): void {
+-      if (
+-        typeof error === 'object' &&
+-        error !== null &&
+-        'code' in error &&
+-        error.code === 'EPIPE'
+-      ) {
+-        return
+-      }
+-      fail(error)
+-    }
+     function onOutputEnd(): void {
+       outputEnded = true
+       finishTextInput()
+@@ -186,7 +170,7 @@ export async function runRustWorkspaceCommand<T>(
+           child.stdin.end()
+         }
+       } catch (error) {
+-        onStdinError(error)
++        output.onStdinError(error)
+       }
+     }
+     function complete(): void {
+@@ -194,7 +178,7 @@ export async function runRustWorkspaceCommand<T>(
+         return
+       }
+       try {
+-        const result = command.parseResponse(Buffer.concat(stdout, bytes))
++        const result = command.parseResponse(output.response())
+         const value = rgExit
+           ? command.pipe.complete(result, rgExit.code, rgExit.signal, timedOut)
+           : result
+@@ -204,26 +188,13 @@ export async function runRustWorkspaceCommand<T>(
+         fail(error)
+       }
+     }
+-    child.stdout.on('error', fail)
+-    child.stderr.on('error', fail)
+-    child.stdout.on('data', (chunk: Buffer) => {
+-      if (done || cancellation) {
+-        return
+-      }
+-      bytes += chunk.length
+-      if (bytes > command.maxResponseBytes) {
+-        cancel(command.onOversizeError())
+-        return
+-      }
+-      stdout.push(chunk)
+-    })
+-    child.stderr.on('data', (chunk: Buffer) => {
+-      if (remaining > 0) {
+-        stderr.push(chunk.subarray(0, remaining))
+-        remaining -= chunk.length
+-      }
+-    })
+-    child.stdin.on('error', onStdinError)
++    const output = observeRustWorkspaceChild(
++      child,
++      command,
++      () => done || Boolean(cancellation),
++      cancel,
++      fail
++    )
+     child.on('error', (error) => fail(new Error(`${label} failed to start: ${error.message}`)))
+     child.once('close', (code, exitSignal) => {
+       closed = true
+@@ -235,13 +206,7 @@ export async function runRustWorkspaceCommand<T>(
+         return
+       }
+       if (exitSignal || code !== 0) {
+-        fail(
+-          new Error(
+-            `${label} exited with ${exitSignal ?? code}: ${Buffer.concat(stderr)
+-              .toString('utf8')
+-              .trim()}`
+-          )
+-        )
++        fail(new Error(`${label} exited with ${exitSignal ?? code}: ${output.diagnostic()}`))
+         return
+       }
+       if (rg && !rgExit && !rg.stdout?.readableEnded) {
+@@ -337,23 +302,3 @@ export async function runRustWorkspaceCommand<T>(
+     }
+   })
+ }
+-
+-function terminateRustWorkspaceChild(
+-  child: ChildProcessByStdio<Writable, Readable, Readable> | null
+-): void {
+-  if (!child) {
+-    return
+-  }
+-  try {
+-    child.stdin.destroy()
+-  } catch {
+-    /* ignore */
+-  }
+-  if (!child.killed && child.exitCode === null && child.signalCode === null) {
+-    try {
+-      child.kill('SIGKILL')
+-    } catch {
+-      /* ignore */
+-    }
+-  }
+-}
+diff --git a/src/main/ripgrep/standalone-tavrod-search-layout.test.ts b/src/main/ripgrep/standalone-tavrod-search-layout.test.ts
+index a5d5817e0..bc4b5c9d2 100644
+--- a/src/main/ripgrep/standalone-tavrod-search-layout.test.ts
++++ b/src/main/ripgrep/standalone-tavrod-search-layout.test.ts
+@@ -42,7 +42,7 @@ function matchingRg() {
+     }
+   }
+   stdout.once('end', () => child.emit('close', 0, null))
+-  queueMicrotask(() => stdout.end(JSON.stringify(row) + '\n'))
++  queueMicrotask(() => stdout.end(`${JSON.stringify(row)}\n`))
+   return child
+ }
+ 

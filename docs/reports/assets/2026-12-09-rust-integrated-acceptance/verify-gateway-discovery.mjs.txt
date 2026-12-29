@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, writeFile, readFile, rm, chmod, symlink } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, delimiter, resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { build } from 'esbuild'
+
+const repository = process.cwd()
+const evidence = join(repository, 'docs/reports/assets/2026-12-09-rust-integrated-acceptance')
+const directory = await mkdtemp(join(tmpdir(), 'tavro-gateway-discovery-'))
+const load = createRequire(import.meta.url)
+const binaryNames = process.platform === 'win32'
+  ? ['cli-proxy-api.exe', 'cliproxyapi.exe']
+  : ['cli-proxy-api', 'cliproxyapi']
+const records = []
+
+async function executable(path) {
+  await writeFile(path, 'synthetic executable fixture\n', { mode: 0o700 })
+  await chmod(path, 0o700)
+}
+
+try {
+  for (const [label, source] of [
+    ['before', join(evidence, 'baseline-sources/src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts.txt')],
+    ['after', join(repository, 'src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts')]
+  ]) {
+    await build({
+      stdin: { contents: await readFile(source, 'utf8'), loader: 'ts', resolveDir: join(repository, 'src/main/cc-switch') },
+      outfile: join(directory, `${label}.cjs`), bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent'
+    })
+  }
+  const before = load(join(directory, 'before.cjs')).findCliProxyApiBinary
+  const after = load(join(directory, 'after.cjs')).findCliProxyApiBinary
+  const fakeHome = join(directory, 'home')
+  const local = join(fakeHome, 'codeproject', 'CLIProxyAPI')
+  const first = join(directory, 'first')
+  const second = join(directory, 'second')
+  await Promise.all([local, first, second].map(path => mkdir(path, { recursive: true })))
+  const explicit = join(directory, binaryNames[0])
+  const localBinary = join(local, binaryNames[0])
+  const firstPrimary = join(first, binaryNames[0])
+  const firstAlias = join(first, binaryNames[1])
+  const secondPrimary = join(second, binaryNames[0])
+  const env = { PATH: [first, second].join(delimiter) }
+  const compare = async (label, input, expected) => {
+    assert.equal(before(input, fakeHome), expected, `${label}: baseline`)
+    assert.equal(await after(input, fakeHome), expected, `${label}: async`)
+    records.push(label)
+  }
+  await compare('missing candidates return null', env, null)
+  await executable(secondPrimary)
+  await compare('second PATH directory is discovered', env, secondPrimary)
+  await executable(firstAlias)
+  await compare('first PATH directory takes priority', env, firstAlias)
+  await executable(firstPrimary)
+  await compare('primary name precedes alias', env, firstPrimary)
+  await executable(localBinary)
+  await compare('local checkout precedes PATH', env, localBinary)
+  await executable(explicit)
+  await compare('explicit override precedes checkout', { ...env, TAVRO_CLIPROXY_API_BIN: ` ${explicit} ` }, explicit)
+  await compare('absent override retains existing lookup order', { ...env, TAVRO_CLIPROXY_API_BIN: join(directory, 'absent') }, localBinary)
+  await rm(localBinary)
+  await rm(firstPrimary)
+  await mkdir(firstPrimary)
+  assert.equal(await after(env, fakeHome), firstAlias)
+  records.push('directory cannot shadow runnable PATH alias')
+  if (process.platform !== 'win32') {
+    await rm(firstPrimary, { recursive: true })
+    await writeFile(firstPrimary, 'non executable placeholder', { mode: 0o600 })
+    assert.equal(await after(env, fakeHome), firstAlias)
+    records.push('non executable file cannot shadow runnable PATH alias')
+    await rm(firstPrimary)
+    await symlink(firstAlias, firstPrimary)
+    await compare('symlink to runnable executable is accepted', env, firstPrimary)
+  }
+  const result = { node: process.version, platform: process.platform, passed: records.length, checks: records, realTemporaryFilesystem: true }
+  await writeFile(resolve(evidence, 'gateway-discovery-results.json'), `${JSON.stringify(result, null, 2)}\n`)
+  console.log(JSON.stringify(result, null, 2))
+} finally {
+  await rm(directory, { recursive: true, force: true })
+}

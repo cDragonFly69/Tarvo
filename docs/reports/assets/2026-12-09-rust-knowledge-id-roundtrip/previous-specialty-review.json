@@ -1,0 +1,40 @@
+{
+  "tagCandidateRuntimeUnchanged": true,
+  "tagRuntimeSha256": "5a7121b0dcc531739f47d44dbb5c790fcc8bac765e9a0e751ad16d1a49ac4303",
+  "tagRuntimeSourceFingerprint": "b7fc07ec1e218b50c9dd1a31a0d13caf687a8c5a74a5fe233ca33bcb7c7a8b16",
+  "tagSummary": {
+    "records": 267,
+    "paths": {
+      "records": 50,
+      "equivalent": 44,
+      "intentionalRejections": 6
+    },
+    "yaml": {
+      "compared": 177,
+      "accepted": 138,
+      "bidirectionalWrites": 137,
+      "matchedRejections": 39,
+      "intentionalRejections": 3
+    },
+    "unicodeHostRejections": 6
+  },
+  "intentionalYamlRejections": [
+    "unicode-lone-surrogate-yaml-rejected",
+    "timestamp-key-rejected",
+    "binary-key-rejected"
+  ],
+  "newFixedExpectations": {
+    "total": 47,
+    "acceptedAndBidirectional": 37,
+    "matchedRejections": 10,
+    "baseline": "after-reviewed/yaml-baseline.json"
+  },
+  "changesAfterTagFreeze": [
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/card.rs",
+      "tagSha256": "4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f",
+      "idBatchSha256": "5d6bbdf7b274a5e080854b964babcfb5dcd7dd40678a119ffaf5810b2451e656"
+    }
+  ],
+  "note": "Only the new ID serializer changes the previously frozen tag source. All source changes are recorded separately; 267-classification runtime evidence is historical, not rerun after the ID fix."
+}

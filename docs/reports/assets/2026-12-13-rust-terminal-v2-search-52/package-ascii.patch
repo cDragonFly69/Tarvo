@@ -1,0 +1,114 @@
+diff --git a/src/main/codex/structured/threads/codex-resume-provider-configuration-missing.ts b/src/main/codex/structured/threads/codex-resume-provider-configuration-missing.ts
+index 5822a464..5968c3ee 100644
+--- a/src/main/codex/structured/threads/codex-resume-provider-configuration-missing.ts
++++ b/src/main/codex/structured/threads/codex-resume-provider-configuration-missing.ts
+@@ -4,7 +4,7 @@ import {
+ } from '../../app-server/codex-app-server-request-error'
+ 
+ const MISSING_PROVIDER_PATTERN =
+-  /(?:^|:\s+)This chat uses model provider [“"]([^”"]+)[”"], which is no longer configured\./u
++  /(?:^|:\s+)This chat uses model provider [\u201C"]([^\u201D"]+)[\u201D"], which is no longer configured\./u
+ 
+ function matchesMissingProvider(error: CodexAppServerRequestError): boolean {
+   const detail = error.providerDiagnostic?.text
+diff --git a/src/main/project-context/project-context-capture.ts b/src/main/project-context/project-context-capture.ts
+index 5de704e3..ed5a8bab 100644
+--- a/src/main/project-context/project-context-capture.ts
++++ b/src/main/project-context/project-context-capture.ts
+@@ -25,22 +25,38 @@ function summary(text: string): string {
+ }
+ 
+ function category(text: string): ProjectContextKind | null {
+-  if (/猜测|推测|怀疑|可能|也许|\b(maybe|suspect|hypothesis|likely)\b/i.test(text)) {
++  if (
++    /\u731C\u6D4B|\u63A8\u6D4B|\u6000\u7591|\u53EF\u80FD|\u4E5F\u8BB8|\b(maybe|suspect|hypothesis|likely)\b/i.test(
++      text
++    )
++  ) {
+     return 'hypothesis'
+   }
+-  if (/分工|负责|交给|\b(assign|delegate|assignment|responsible)\b/i.test(text)) {
++  if (
++    /\u5206\u5DE5|\u8D1F\u8D23|\u4EA4\u7ED9|\b(assign|delegate|assignment|responsible)\b/i.test(
++      text
++    )
++  ) {
+     return 'assignment'
+   }
+-  if (/不要|不能|禁止|不得|仅限|只允许|不允许|\b(never|must not|constraint)\b/i.test(text)) {
++  if (
++    /\u4E0D\u8981|\u4E0D\u80FD|\u7981\u6B62|\u4E0D\u5F97|\u4EC5\u9650|\u53EA\u5141\u8BB8|\u4E0D\u5141\u8BB8|\b(never|must not|constraint)\b/i.test(
++      text
++    )
++  ) {
+     return 'constraint'
+   }
+-  if (/必须|需要|要求|支持|\b(must|requirement|required|should)\b/i.test(text)) {
++  if (
++    /\u5FC5\u987B|\u9700\u8981|\u8981\u6C42|\u652F\u6301|\b(must|requirement|required|should)\b/i.test(
++      text
++    )
++  ) {
+     return 'requirement'
+   }
+-  if (/测试|验收|\b(tests?|passed|verified)\b/i.test(text)) {
++  if (/\u6D4B\u8BD5|\u9A8C\u6536|\b(tests?|passed|verified)\b/i.test(text)) {
+     return 'test'
+   }
+-  if (/修改|变更|修复|\b(implemented|changed|fixed)\b/i.test(text)) {
++  if (/\u4FEE\u6539|\u53D8\u66F4|\u4FEE\u590D|\b(implemented|changed|fixed)\b/i.test(text)) {
+     return 'change'
+   }
+   return null
+@@ -52,10 +68,10 @@ function messageStatements(text: string): string[] {
+     .slice(0, MAX_MESSAGE_CHARS)
+     .replace(/```[\s\S]*?(?:```|$)/g, '')
+     .replace(/<([a-zA-Z_][\w-]*)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+-    .split(/\n|(?<=[。！？.!?])\s+/)
++    .split(/\n|(?<=[\u3002\uFF01\uFF1F.!?])\s+/)
+     .map((line) => line.trim())
+-    .filter((line) => line.length > 3 && !/^[>“「"']/.test(line))
+-    .map((line) => line.replace(/^(?:[-*+]\s+|\d+[.)：]\s*)/, ''))
++    .filter((line) => line.length > 3 && !/^[>\u201C\u300C"']/.test(line))
++    .map((line) => line.replace(/^(?:[-*+]\s+|\d+[.)\uFF1A]\s*)/, ''))
+ }
+ 
+ export function captureProjectContextItem(
+@@ -153,7 +169,9 @@ export function captureProjectContextItem(
+       const explicit =
+         fromUser &&
+         ['requirement', 'constraint', 'assignment'].includes(kind) &&
+-        !/[？?]|假如|如果|例如|比如|\b(if|perhaps|example)\b/i.test(line)
++        !/[\uFF1F?]|\u5047\u5982|\u5982\u679C|\u4F8B\u5982|\u6BD4\u5982|\b(if|perhaps|example)\b/i.test(
++          line
++        )
+       return [
+         make(
+           `statement:${summary(line)}`,
+diff --git a/src/shared/agent-session/failures/agent-session-authentication-failure.ts b/src/shared/agent-session/failures/agent-session-authentication-failure.ts
+index 98758eee..339b71de 100644
+--- a/src/shared/agent-session/failures/agent-session-authentication-failure.ts
++++ b/src/shared/agent-session/failures/agent-session-authentication-failure.ts
+@@ -4,7 +4,8 @@ import { agentSessionFailureFact, type ProviderDiagnostic } from './agent-sessio
+ export type AgentSessionAuthenticationSource = 'api' | 'official'
+ 
+ // These are provider error bodies observed on API routes, never ordinary assistant prose.
+-const API_QUOTA_EXHAUSTED = /current user is in debt\b|insufficient user quota\b|该令牌额度已用尽/iu
++const API_QUOTA_EXHAUSTED =
++  /current user is in debt\b|insufficient user quota\b|\u8BE5\u4EE4\u724C\u989D\u5EA6\u5DF2\u7528\u5C3D/iu
+ 
+ /** Called only for a protocol authentication error or an HTTP 401/403 failure. */
+ export function agentSessionAuthenticationFailure(input: {
+diff --git a/src/shared/agent-session/failures/agent-session-failure-words.ts b/src/shared/agent-session/failures/agent-session-failure-words.ts
+index c831f4cd..028ef909 100644
+--- a/src/shared/agent-session/failures/agent-session-failure-words.ts
++++ b/src/shared/agent-session/failures/agent-session-failure-words.ts
+@@ -153,7 +153,7 @@ function couldNot(verb: 'couldNotStart' | 'couldNotRestart'): Sentence {
+     const providerDetail =
+       fact.detail?.audience === 'person' ? quotedProviderDetail(fact.detail.text) : ''
+     const describedFailure = providerDetail
+-      ? `${failed.replace(/[.!?。！？]+$/u, '')}: ${providerDetail}.`
++      ? `${failed.replace(/[.!?\u3002\uFF01\uFF1F]+$/u, '')}: ${providerDetail}.`
+       : failed
+     const code = fact.refusal?.code
+     return joinSentences(

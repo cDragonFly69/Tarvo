@@ -1,0 +1,33 @@
+$ timeout 60 cargo test --offline --manifest-path /private/tmp/tavro-knowledge-id-standalone/Cargo.toml --target-dir /private/tmp/tavro-knowledge-compat-target --test id_roundtrip -- --test-threads=2
+
+running 2 tests
+test existing_quoted_and_tagged_ids_keep_identity_and_original_revision_text ... FAILED
+test scalar_shaped_ids_remain_strings_across_create_reopen_and_edit ... FAILED
+
+failures:
+
+---- existing_quoted_and_tagged_ids_keep_identity_and_original_revision_text stdout ----
+
+thread 'existing_quoted_and_tagged_ids_keep_identity_and_original_revision_text' (162150026) panicked at tests/id_roundtrip.rs:106:37:
+edit '001': JSON 数据无效：invalid type: integer `1`, expected a string
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scalar_shaped_ids_remain_strings_across_create_reopen_and_edit stdout ----
+
+thread 'scalar_shaped_ids_remain_strings_across_create_reopen_and_edit' (162150027) panicked at tests/id_roundtrip.rs:40:37:
+create 0: JSON 数据无效：invalid type: integer `0`, expected a string
+
+
+failures:
+    existing_quoted_and_tagged_ids_keep_identity_and_original_revision_text
+    scalar_shaped_ids_remain_strings_across_create_reopen_and_edit
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling tavro-knowledge v0.1.0 (/private/tmp/tavro-knowledge-id-standalone)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.25s
+     Running tests/id_roundtrip.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/e21b140e6969bee3/out/id_roundtrip-e21b140e6969bee3)
+error: test failed, to rerun pass `--test id_roundtrip`
+
+exitCode=101
+seconds=4.674

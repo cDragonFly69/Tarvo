@@ -1,0 +1,78 @@
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=4a2272d478fb2c17203dcc7d359fdafb8f7e33ea --timeout=1
+check:changed: 2816 changed file(s) since 4a2272d478fb2c17203dcc7d359fdafb8f7e33ea (4a2272d478); running 54 check(s).
+✓ format (1.7s)
+✓ oxlint (1.7s)
+✓ agent-status-map-ratchet (3.5s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (9.1s)
+✓ daemon-blocking-call-ratchet (0.8s)
+✓ direct-link-open-ratchet (0.4s)
+✓ bot-card-field-reader-ratchet (5.1s)
+✓ e2e-typecheck-ratchet (2.2s)
+✓ focus-read-ratchet (2.8s)
+✓ host-list-render-ratchet (0.3s)
+✓ id-only-store-write-ratchet (0.1s)
+✓ layout-writer-ratchets (2.5s)
+
+✗ flaky-test-pattern-ratchet (7.3s)
+test-timeout-needs-reason:src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts: 2 flaky-test finding(s), baseline allows 0.
+Wait on the condition (expect.poll, vi.waitFor, locator assertions) instead of sleeping or
+polling, use fake timers or fixed timestamps instead of the wall clock, put
+`// quarantine: #<issue> <reason>` above a skip, and a reason comment above a timeout bump.
+A deliberate exception takes `// ast-grep-ignore: <rule-id> -- <reason>` above the line.
+✓ legacy-relay-fence-ratchet (3.5s)
+✓ changed-code quality (23.1s)
+
+✗ main-sync-fs-ratchet (6.1s)
+src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts: 3 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+✓ main-blocking-api-ratchet (10.0s)
+✓ max-lines-ratchet (1.1s)
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.2s)
+✓ main-sync-spawn-ratchet (3.3s)
+✓ recurring-timer-ratchet (1.1s)
+✓ render-path-translate-ratchet (1.3s)
+✓ repo-host-read-ratchet (1.0s)
+✓ runtime-electron-ratchet (1.6s)
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.2s)
+✓ ts-nocheck-ratchet (0.8s)
+✓ unproven-pty-retirement-ratchet (0.8s)
+✓ whole-hot-map-selector-ratchet (0.9s)
+✓ workspace-record-read-ratchet (0.6s)
+
+✗ main-blocking-helper-ratchet (19.5s)
+src/main/cc-switch/cc-switch-claude-launch.ts: 1 blocking helper reference(s), baseline allows 0. Uses: ensureAntigravityGatewayEndpoint (existsSync in src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts).
+src/main/cc-switch/cc-switch-cliproxy-gateway.ts: 3 blocking helper reference(s), baseline allows 0. Uses: ensureRunningGateway (existsSync in src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts), findCliProxyApiBinary (existsSync in src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts), startGateway (existsSync in src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts).
+src/main/cc-switch/cc-switch-codex-launch.ts: 1 blocking helper reference(s), baseline allows 0. Uses: ensureAntigravityGatewayEndpoint (existsSync in src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts).
+Each listed helper makes a synchronous fs, child_process or SQLite call, or calls one that does. Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+If a helper itself just became blocking, fix it there: every file that calls it is charged.
+Names match file-wide: a local or parameter that reuses an imported helper's name is counted; rename it.
+A one-shot startup or shutdown call may raise the file's row in config/main-blocking-helper-baseline.txt with reviewer sign-off and a trailing "# why" note.
+✓ worktree-id-composer-ratchet (0.9s)
+✓ zod-prefer-lazy-ratchet (1.3s)
+✓ acp protocol (0.0s)
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ rpc params catalog (1.1s)
+✓ localization coverage (2.8s)
+✓ startup and worktree localization coverage (0.3s)
+✓ mobile localization (3.0s)
+✓ mobile localization coverage (1.5s)
+✓ localization catalogs (8.2s)
+✓ reliability gates (0.1s)
+✓ node runtime pin (0.2s)
+✓ test file runners (4.0s)
+✓ mobile shared dependency versions (0.3s)
+✓ readme local links (0.1s)
+✓ compiled :has() restyle scope (1.6s)
+✓ react-compiler-compat-ratchet (27.4s)
+… 62.2s elapsed; running: unit tests 60.0s, localization extraction 9.6s, import boundaries 2.9s, dead design-system classes 1.8s
+✓ dead design-system classes (2.3s)
+✓ import boundaries (6.8s)
+✓ localization extraction (17.7s)
+✓ unit tests (88.8s)
+
+✗ 3 of 54 check(s) failed in 91.0s: flaky-test-pattern-ratchet, main-sync-fs-ratchet, main-blocking-helper-ratchet
+[ELIFECYCLE] Command failed with exit code 1.

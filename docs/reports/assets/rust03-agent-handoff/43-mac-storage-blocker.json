@@ -1,0 +1,25 @@
+{
+  "stageUTC": "2026-12-10T03:58:30.872824+00:00",
+  "testsExecuted": 0,
+  "candidate": "f3299d84f05dae3916d86ae70dbfddbdc44c01c3",
+  "tree": "95b027bd995b41597919aafb036cd1b101181bbf",
+  "patchSHA256": "08520fb4811e46bc4963c0a5ece4e8bc8fc53cb65aa284a9abb1cc92598de855",
+  "trackedOnlyFiles": 64671,
+  "unknownUntracked": 0,
+  "freeBytesBefore": 710262784,
+  "freeBytesAfter": 3253952512,
+  "checkUTC": "2026-12-10T04:00:10.942651+00:00",
+  "cleanedUTC": "2026-12-10T04:00:14.476531+00:00",
+  "cleanedExactDerivedDirectoryOnly": true,
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "sourceReferenceUntouched": true,
+  "originalFirstCheckoutFailureSHA256": "c7fad29ab3c8533f7bc1269c2380999285c5ff2a57287d4197c39cc243665077",
+  "firstFailure": "Git checkout ran out of available local disk space before test",
+  "retryReport": {
+    "witness": "gate operator and coordinator",
+    "availableBytesBeforeClone": 302125056,
+    "minimumBytes": 2147483648,
+    "checkoutOrTestStarted": false
+  },
+  "state": "Paused on Mac; no code tests were green or red. Authorized alternate Node-only environment will not qualify Mac native or desktop."
+}

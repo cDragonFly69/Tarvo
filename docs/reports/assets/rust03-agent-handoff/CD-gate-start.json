@@ -1,0 +1,60 @@
+{
+  "operator": "gate_resume / GPT-6.2 Astra Max",
+  "base": "fa56928d131c13db22831c57ecc067de6716c2b6",
+  "baseTree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "C_first_commit": "a50ea5c157934bae16fbd41ae0a8e7fc0d8f7429",
+  "C_only_commit": "ece2e0509ad3b0158c55426fe827faff6464d5b6",
+  "C_only_tree": "108d16f25cc89392b8b70b936a39a1d30b42939c",
+  "D_only_tree": "5a92b14d1eefdb6da0689f3a584e445da1700a01",
+  "CD_commit": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "CD_tree": "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6",
+  "redo_3_matched": [
+    "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6",
+    "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6",
+    "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6"
+  ],
+  "C_paths": [
+    "src/main/git/source-control/input-stamps/worktree-diff-stamp.ts",
+    "src/main/git/source-control/status/status-copy-line-stats.test.ts",
+    "src/main/git/source-control/status/status-index-stamp.test.ts",
+    "src/main/git/source-control/status/status-line-stats.ts",
+    "src/shared/git/status/git-status-line-stat-inputs.ts"
+  ],
+  "D_paths": [
+    "mobile/src/transport/connection/stable-logical-rpc-client-reconnect.test.ts",
+    "mobile/src/transport/connection/stable-logical-rpc-client.ts"
+  ],
+  "patchSHA256": "d8901d48be9a585ddf20086edd882e1a85c14a8c364443dd0ca6644e27b309dc",
+  "planChecks": 33,
+  "identityReceiptSHA256": "0624b2c86b55e80bba288b4d679d61e11cb44a9ace9a6f95844290f86c18e0e2",
+  "D_source_seal_SHA256": "43513c0afc3c463881d191e0669c860c4d3839e64c8d1933dd2b24417582e477",
+  "state": "focused tests green, main gate started",
+  "officialStartUTC": "2026-12-10T03:38:43.480506+00:00",
+  "focused": {
+    "C-exact-node": {
+      "startUTC": "2026-12-10T03:38:40.256033+00:00",
+      "endUTC": "2026-12-10T03:38:42.256030+00:00",
+      "exit": 0,
+      "passed": 3,
+      "skipped": 0,
+      "jsonSHA256": "e190821851814a87efa25e6aed04c8ac2ab46804849c7106fea8512d5316c50b"
+    },
+    "D-exact-mobile-node": {
+      "startUTC": "2026-12-10T03:38:42.256809+00:00",
+      "endUTC": "2026-12-10T03:38:42.915785+00:00",
+      "exit": 0,
+      "passed": 6,
+      "skipped": 0,
+      "jsonSHA256": "8a88a9d5f2fbe79d84bf477ee6351b7cfb23e69114c727d0c6255fc8bb3923c1"
+    },
+    "D-exact-mobile-bun": {
+      "startUTC": "2026-12-10T03:38:42.916460+00:00",
+      "endUTC": "2026-12-10T03:38:43.479903+00:00",
+      "exit": 0,
+      "passed": 6,
+      "skipped": 0,
+      "jsonSHA256": "59d908bf92556a781c5c5ea771e672ca226249a7f05f79bab48cadb4b3ec91ed"
+    }
+  },
+  "boundary": "No watcher, OpenCode, Rust Git, actual phone, network or shipment."
+}

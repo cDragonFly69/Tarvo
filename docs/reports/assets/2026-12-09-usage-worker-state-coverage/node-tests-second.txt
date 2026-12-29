@@ -1,0 +1,41 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts (2 tests | 1 failed) 450ms
+   ❯ 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery (2)
+     × preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion 312ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts > 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery > preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion
+AssertionError: expected null to match object { parsedBytes: 563, …(1) }
+
+- Expected:
+{
+  "parsedBytes": 563,
+  "previousTotals": {
+    "inputTokens": 200,
+    "outputTokens": 50,
+    "totalTokens": 250,
+  },
+}
+
++ Received:
+null
+
+ ❯ src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts:192:53
+    190|         expect(sources).toHaveLength(1)
+    191|       }
+    192|       expect(coldSources.codex[0].parseResumeState).toMatchObject({
+       |                                                     ^
+    193|         parsedBytes: (await readFile(corpus.codexFile)).byteLength,
+    194|         previousTotals: { inputTokens: 200, outputTokens: 50, totalTok…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:30:43
+   Duration  1.35s (transform 49%, tests 36%, import 10%, setup 4%, worker 1%)
+

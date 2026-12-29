@@ -1,0 +1,18 @@
+{
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "passed": 10,
+  "checks": [
+    "missing candidates return null",
+    "second PATH directory is discovered",
+    "first PATH directory takes priority",
+    "primary name precedes alias",
+    "local checkout precedes PATH",
+    "explicit override precedes checkout",
+    "absent override retains existing lookup order",
+    "directory cannot shadow runnable PATH alias",
+    "non executable file cannot shadow runnable PATH alias",
+    "symlink to runnable executable is accepted"
+  ],
+  "realTemporaryFilesystem": true
+}

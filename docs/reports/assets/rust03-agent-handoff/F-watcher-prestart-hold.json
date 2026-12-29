@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-10T03:47:51.821808+00:00",
+  "owner": "capsule_resume / GPT-6.2 Astra Max",
+  "identifier": "RUST-03 5.4 F: replacement coalescing + stale generation owner",
+  "actual_CD": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "qualified_exact_git_tree_only": "3771429a542fb05e0f35312c89ef414d6c1c415e",
+  "before_vitest": "private prepare script exited 1 at its local source-closure scope assertion before materializing any candidate file; not a test failure or managed-denied/rejected action",
+  "test_start_marker": null,
+  "vitest_exit": null,
+  "cases_executed": 0,
+  "planned": 8,
+  "static_diagnostics_only": {
+    "literal_runtime_closure_3_test_files_plus_config": 797,
+    "with_config_snapshot": 1830,
+    "not_an_executed_fix": true,
+    "guard_preserved": true
+  },
+  "needs": [
+    "wait for E final confirmed developer-branch remote exact commit/tree and a free shared gate slot",
+    "remeasure the two verified original Git patches with a fresh private target and confirmed preimages; do not use preliminary E tree",
+    "after root releases hold, use normal integrator and stock policy with exact synthetic Node24 test evidence; no prior run claimed and no scope guards weakened"
+  ],
+  "unchanged": [
+    "no shared worktree writes",
+    "no native Parcel or app",
+    "no package setup, compile, publish or performance"
+  ],
+  "previous_source_receipt_sha256": "73dbfb63342fe32d40415141ac9daf5caf37b763e7cdf19c2b552b59ff500537",
+  "originalReceiptSHA256": "eb59a1aa563c787baf721714fe60d7d7acc2193255b5129ac0fe4a791f6d82e0"
+}

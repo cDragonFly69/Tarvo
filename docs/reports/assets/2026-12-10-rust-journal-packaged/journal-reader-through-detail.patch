@@ -1,0 +1,570 @@
+diff --git a/src/main/native-chat/agent-session-journal/journal-domain-entity-read.ts b/src/main/native-chat/agent-session-journal/journal-domain-entity-read.ts
+index cb28aeb92..49e9e0454 100644
+--- a/src/main/native-chat/agent-session-journal/journal-domain-entity-read.ts
++++ b/src/main/native-chat/agent-session-journal/journal-domain-entity-read.ts
+@@ -1,5 +1,4 @@
+ import type {
+-  AgentJournalRenderItem,
+   AgentJournalSubmission,
+   AgentJournalAcceptanceReceipt
+ } from '../../../shared/agent-session/journal/agent-session-journal-types'
+@@ -13,6 +12,27 @@ import type { JournalLatestStop } from './context-epochs/journal-stop-turn-end'
+ import { providerTimelineKeyPart } from '../agent-session-timeline/provider-timeline-identity'
+ import { readJournalStoredItem } from './journal-stored-output-rows'
+ import { boundedStoredJson, boundedStoredJsonSql } from './journal-stored-json-bounds'
++import type { JournalStoredToolOutput } from './journal-stored-output'
++
++export function readJournalDomainPointItem(
++  { db, prefix }: JournalSqlScope,
++  itemId: string,
++  capture?: (output: JournalStoredToolOutput) => void
++) {
++  const row = db
++    .prepare(`SELECT ${boundedStoredJsonSql('payload_json', 'payload_json')} FROM journal_items
++    WHERE session_id=? AND epoch=? AND item_id=? AND hidden=0`)
++    .get(...prefix, itemId)
++  return row
++    ? readJournalStoredItem(
++        db,
++        prefix,
++        boundedStoredJson(row, 'payload_json'),
++        undefined,
++        capture && { itemId, accept: capture }
++      )
++    : null
++}
+ 
+ export type JournalDomainEntityRead = Extract<
+   JournalSqlPointRead['operation'],
+@@ -135,22 +155,12 @@ export function readJournalDomainEntity(
+       }
+     }
+     case 'item':
+-    case 'item-detail': {
+-      if (operation.kind === 'item-detail') {
+-        return {
+-          kind: operation.kind,
+-          item: readJournalDomainItemDetail(db, scope, operation.itemId)
+-        }
++      return { kind: operation.kind, item: readJournalDomainPointItem(scope, operation.itemId) }
++    case 'item-detail':
++      return {
++        kind: operation.kind,
++        item: readJournalDomainItemDetail(db, scope, operation.itemId)
+       }
+-      const row = db
+-        .prepare(`SELECT ${boundedStoredJsonSql('payload_json', 'payload_json')} FROM journal_items
+-        WHERE session_id=? AND epoch=? AND item_id=? AND hidden=0`)
+-        .get(...prefix, operation.itemId)
+-      const item: AgentJournalRenderItem | null = row
+-        ? readJournalStoredItem(db, prefix, boundedStoredJson(row, 'payload_json'))
+-        : null
+-      return { kind: operation.kind, item }
+-    }
+     case 'submission': {
+       const row = db
+         .prepare(`SELECT payload_json FROM journal_submission_attempts
+diff --git a/src/main/native-chat/agent-session-journal/journal-domain-item-presentation.ts b/src/main/native-chat/agent-session-journal/journal-domain-item-presentation.ts
+index 27b5fe6ec..9af041695 100644
+--- a/src/main/native-chat/agent-session-journal/journal-domain-item-presentation.ts
++++ b/src/main/native-chat/agent-session-journal/journal-domain-item-presentation.ts
+@@ -9,7 +9,11 @@ import {
+ } from '../agent-session-wire/publication/history/agent-session-item-wire-form'
+ import type { HistoryItemForm } from '../agent-session-wire/publication/history/agent-session-history-page-bounds'
+ import { journalDomainItemWire } from './journal-domain-item-wire'
+-import { hydrateJournalStoredItem, readJournalStoredItem } from './journal-stored-output-rows'
++import {
++  hydrateJournalStoredItem,
++  readJournalStoredItem,
++  type JournalStoredOutputCapture
++} from './journal-stored-output-rows'
+ import {
+   journalDomainDisplayTurnState,
+   readJournalDomainStopStates,
+@@ -106,7 +110,8 @@ const DETAIL_BYTES = `CASE WHEN wire_version=${AGENT_SESSION_ITEM_WIRE_VERSION}
+ export function readJournalDomainItemDetail(
+   db: Database.Database,
+   target: JournalDomainItemTarget,
+-  itemId: string
++  itemId: string,
++  capture?: JournalStoredOutputCapture
+ ): AgentJournalRenderItem | null {
+   const row = db
+     .prepare(`SELECT wire_version,${boundedStoredJsonSql(DETAIL_JSON, 'detail_json', { bytes: DETAIL_BYTES, shortenColumn: 'payload_json' })} FROM journal_items
+@@ -116,8 +121,15 @@ export function readJournalDomainItemDetail(
+     return null
+   }
+   const parsed: AgentJournalRenderItem = JSON.parse(String(boundedStoredJson(row, 'detail_json')))
+-  const item = hydrateJournalStoredItem(db, [target.sessionId, target.epoch], parsed)
+-  if (row.wire_version === AGENT_SESSION_ITEM_WIRE_VERSION) {
++  const current = row.wire_version === AGENT_SESSION_ITEM_WIRE_VERSION
++  const item = hydrateJournalStoredItem(
++    db,
++    [target.sessionId, target.epoch],
++    parsed,
++    undefined,
++    current ? capture : undefined
++  )
++  if (current) {
+     return item
+   }
+   const states = readJournalDomainStopStates(db, target, [itemId])
+diff --git a/src/main/native-chat/agent-session-journal/journal-rust-point-items.ts b/src/main/native-chat/agent-session-journal/journal-rust-point-items.ts
+new file mode 100644
+index 000000000..6f2356516
+--- /dev/null
++++ b/src/main/native-chat/agent-session-journal/journal-rust-point-items.ts
+@@ -0,0 +1,135 @@
++import { isAbsolute } from 'node:path'
++import { runProcess } from '@tavro/process-host'
++import { resolveBundledRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
++import { JournalReaderAdmission } from './journal-sql-reader-admission'
++import type { JournalSqlReaderResult } from './journal-sql-reader-protocol'
++import { isJournalItemPoint } from './journal-sql-point-read-types'
++import type { JournalSqlPointReadResult } from './journal-sql-point-read'
++import {
++  JOURNAL_RUST_TOOL_OUTPUT_LIMIT,
++  type JournalStoredToolOutput
++} from './journal-stored-output'
++
++const TIMEOUT_MS = 2000
++
++export function createJournalRustPointItems(): JournalRustPointItems | undefined {
++  return process.env.TAVRO_RUST_JOURNAL_POINT_ITEMS === 'strict'
++    ? new JournalRustPointItems(resolveBundledRustRuntimePath())
++    : undefined
++}
++
++class JournalRustPointItems {
++  readonly accepts = isJournalItemPoint
++  private readonly admission = new JournalReaderAdmission()
++  private readonly lifetime = new AbortController()
++  private readonly active = new Set<Promise<JournalSqlPointReadResult>>()
++
++  constructor(private readonly binary: string) {
++    if (!isAbsolute(binary)) {
++      throw nativeFailure('journal_native_unavailable', 'Journal Rust runtime path is not absolute')
++    }
++  }
++
++  async read(request: () => Promise<JournalSqlReaderResult>): Promise<JournalSqlPointReadResult> {
++    const task = this.readAdmitted(request)
++    this.active.add(task)
++    try {
++      return await task
++    } finally {
++      this.active.delete(task)
++    }
++  }
++
++  async close(): Promise<void> {
++    this.lifetime.abort(nativeFailure('journal_closed', 'journal SQL reader is closed'))
++    await Promise.allSettled(this.active)
++  }
++
++  private async readAdmitted(
++    request: () => Promise<JournalSqlReaderResult>
++  ): Promise<JournalSqlPointReadResult> {
++    const { signal } = this.lifetime
++    const ticket = await this.admission.admit(signal)
++    try {
++      signal.throwIfAborted()
++      const response = await request()
++      signal.throwIfAborted()
++      if (
++        response.type !== 'point' ||
++        (response.result.kind !== 'item' && response.result.kind !== 'item-detail')
++      ) {
++        throw new Error('journal reader returned no point item')
++      }
++      const { result, storedToolOutput } = response
++      if (storedToolOutput) {
++        const { item } = result
++        const body = item?.body
++        if (!item || body?.kind !== 'tool-call' || !body.output) {
++          throw nativeFailure('journal_native_projection_invalid', 'Missing captured tool output')
++        }
++        const { output } = body
++        const head = await this.validate(storedToolOutput, signal)
++        if (head !== output.head) {
++          throw nativeFailure('journal_native_projection_invalid', 'Captured tool output changed')
++        }
++        return {
++          kind: result.kind,
++          item: { ...item, body: { ...body, output: { ...output, head } } }
++        }
++      }
++      return result
++    } finally {
++      ticket.consumed()
++    }
++  }
++
++  private async validate(
++    { byteLength, digest, token }: JournalStoredToolOutput,
++    signal: AbortSignal
++  ): Promise<string> {
++    const input = Buffer.concat([
++      Buffer.from(`@stored-tool-output-v1 ${byteLength} ${digest}\n`),
++      token
++    ])
++    const response = await runProcess({
++      program: this.binary,
++      args: ['journal-tool-output'],
++      input,
++      env: process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot } : {},
++      timeoutMs: TIMEOUT_MS,
++      maxOutputBytes: JOURNAL_RUST_TOOL_OUTPUT_LIMIT,
++      killOnOutputLimit: true,
++      captureStdoutAsBytes: true,
++      signal
++    }).catch((error: unknown) => {
++      signal.throwIfAborted()
++      throw nativeFailure(
++        'journal_native_unavailable',
++        'Could not launch Journal Rust runtime',
++        error
++      )
++    })
++    signal.throwIfAborted()
++    if (response.outputTruncated) {
++      throw nativeFailure(
++        'journal_native_projection_invalid',
++        'Journal Rust output exceeded its budget'
++      )
++    }
++    if (response.timedOut || response.signal || response.code === null || response.code === 2) {
++      throw nativeFailure('journal_native_unavailable', 'Journal Rust runtime did not finish')
++    }
++    if (response.code !== 0 || !response.stdoutBytes?.equals(token)) {
++      throw nativeFailure(
++        'journal_native_projection_invalid',
++        'Journal Rust runtime rejected the captured output'
++      )
++    }
++    // Byte equality proves this is the already parsed token from the same snapshot.
++    return JSON.parse(response.stdoutBytes.toString('utf8'))
++  }
++}
++
++function nativeFailure(code: string, message: string, cause?: unknown): Error {
++  return Object.assign(new Error(message, { cause }), { code })
++}
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-point-read-types.ts b/src/main/native-chat/agent-session-journal/journal-sql-point-read-types.ts
+index b3f0ed62f..d04667aae 100644
+--- a/src/main/native-chat/agent-session-journal/journal-sql-point-read-types.ts
++++ b/src/main/native-chat/agent-session-journal/journal-sql-point-read-types.ts
+@@ -96,6 +96,12 @@ export type JournalSqlPointRead = {
+     | JournalRequestFailureRead
+ }
+ 
++export function isJournalItemPoint(
++  operation: JournalSqlPointRead['operation']
++): operation is Extract<JournalSqlPointRead['operation'], { kind: 'item' | 'item-detail' }> {
++  return operation.kind === 'item' || operation.kind === 'item-detail'
++}
++
+ export type JournalSqlPointReadResult =
+   | { kind: 'mail-observation'; observation: JournalMailObservation }
+   | { kind: 'rewind-cut'; cut: JournalRewindCut | null }
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-point-read.ts b/src/main/native-chat/agent-session-journal/journal-sql-point-read.ts
+index 653b84ee4..0ad2b8ce9 100644
+--- a/src/main/native-chat/agent-session-journal/journal-sql-point-read.ts
++++ b/src/main/native-chat/agent-session-journal/journal-sql-point-read.ts
+@@ -12,7 +12,9 @@ import { readJournalGeneration } from './journal-generation-read'
+ import { readJournalDomainAcceptedSendUnopened } from './journal-domain-accepted-unopened'
+ import { readJournalDomainSourceItems } from './journal-domain-source-items'
+ import { readJournalDomainPublication } from './journal-domain-publication-read'
+-import { readJournalDomainEntity } from './journal-domain-entity-read'
++import { readJournalDomainEntity, readJournalDomainPointItem } from './journal-domain-entity-read'
++import { readJournalDomainItemDetail } from './journal-domain-item-presentation'
++import type { JournalStoredToolOutput } from './journal-stored-output'
+ import { readJournalDomainLifecycle } from './journal-sql-lifecycle-reads'
+ import type Database from '../../sqlite/sync-database'
+ import { readJournalSqlObserver } from './journal-sql-observer-read'
+@@ -34,6 +36,7 @@ import {
+ 
+ export type { JournalSqlPointRead, JournalSqlPointReadResult } from './journal-sql-point-read-types'
+ import type { JournalSqlPointRead, JournalSqlPointReadResult } from './journal-sql-point-read-types'
++import { isJournalItemPoint } from './journal-sql-point-read-types'
+ 
+ /** Point procedures decode only the named entity and its captured incarnations. */
+ export function readJournalSqlPoint(
+@@ -43,6 +46,28 @@ export function readJournalSqlPoint(
+   return readJournalSqlProjection(db, request.sessionId, (scope) => read(scope, request.operation))
+ }
+ 
++export function readJournalSqlReaderPoint(
++  db: Database.Database,
++  request: JournalSqlPointRead,
++  captureToolOutput?: true
++): { result: JournalSqlPointReadResult; storedToolOutput?: JournalStoredToolOutput } {
++  const { operation, sessionId } = request
++  if (!captureToolOutput || !isJournalItemPoint(operation)) {
++    return { result: readJournalSqlPoint(db, request) }
++  }
++  let storedToolOutput: JournalStoredToolOutput | undefined
++  const accept = (output: JournalStoredToolOutput): void => {
++    storedToolOutput = output
++  }
++  const { kind, itemId } = operation
++  const item = readJournalSqlProjection(db, sessionId, (scope) =>
++    kind === 'item'
++      ? readJournalDomainPointItem(scope, itemId, accept)
++      : readJournalDomainItemDetail(db, scope, itemId, { itemId, accept })
++  )
++  return { result: { kind, item }, storedToolOutput }
++}
++
+ function read(
+   scope: JournalSqlScope,
+   operation: JournalSqlPointRead['operation']
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts
+index fb843cb75..82ebf7836 100644
+--- a/src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts
++++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts
+@@ -8,7 +8,7 @@ import { journalSqlFailure, journalSqlSourceFailure } from './journal-sql-failur
+ import type { JournalSqlReaderRequest, JournalSqlReaderReply } from './journal-sql-reader-protocol'
+ import { prepareJournalDomainImport, type JournalDomainImport } from './journal-domain-import'
+ import { readJournalSqlDatabase } from './journal-sql-database-read'
+-import { readJournalSqlPoint } from './journal-sql-point-read'
++import { readJournalSqlReaderPoint } from './journal-sql-point-read'
+ import { readJournalDomainHistoryFrame } from './journal-domain-history-page'
+ import { journalDomainImportState } from './journal-domain-import-rows'
+ import {
+@@ -172,7 +172,11 @@ async function handle(id: number, operation: JournalSqlReaderRequest['operation'
+         })
+         break
+       case 'point':
+-        reply({ type: 'point', id, result: readJournalSqlPoint(db, operation.request) })
++        reply({
++          type: 'point',
++          id,
++          ...readJournalSqlReaderPoint(db, operation.request, operation.captureToolOutput)
++        })
+         break
+       case 'database':
+         reply({ type: 'database', id, result: readJournalSqlDatabase(db, operation.operation) })
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
+index 01e7a693c..5bb59de1d 100644
+--- a/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
++++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
+@@ -29,6 +29,7 @@ import type {
+ } from './journal-domain-history-page'
+ import { JournalReaderAdmission } from './journal-sql-reader-admission'
+ import { JournalReaderReplyCredit } from './journal-sql-reader-reply-credit'
++import { createJournalRustPointItems } from './journal-rust-point-items'
+ import {
+   trackJournalReaderRetention,
+   type JournalReaderRetention
+@@ -62,6 +63,7 @@ export class JournalSqlReaderPool {
+   private forkSlot?: ReaderSlot
+   private forkRelease?: PromiseWithResolvers<void>
+   private readonly replyCredit = new JournalReaderReplyCredit()
++  private readonly rustPointItems = createJournalRustPointItems()
+   /** Lifetime totals of readers already replaced, so the pool's totals never go backwards. */
+   private readonly replaced = { receivedBytes: 0, consumedBytes: 0, creditWaitsExpired: 0 }
+ 
+@@ -188,10 +190,9 @@ export class JournalSqlReaderPool {
+   /** Conversions and the proof open the original, so they wait out a retirement's lease. */
+   private async conversionReader(): Promise<ReaderSlot> {
+     await this.releaseSourceLease()
+-    if (!this.conversionSlot || this.conversionSlot.failed) {
+-      this.conversionSlot = this.slot()
+-    }
+-    return this.conversionSlot
++    return this.conversionSlot && !this.conversionSlot.failed
++      ? this.conversionSlot
++      : (this.conversionSlot = this.slot())
+   }
+ 
+   async recycleSourceReaders(): Promise<AbortController | null> {
+@@ -259,6 +260,11 @@ export class JournalSqlReaderPool {
+   }
+ 
+   async point(request: JournalSqlPointRead): Promise<JournalSqlPointReadResult> {
++    if (this.rustPointItems?.accepts(request.operation)) {
++      return this.rustPointItems.read(() =>
++        this.slot().request({ kind: 'point', request, captureToolOutput: true })
++      )
++    }
+     const response = await this.slot().request({ kind: 'point', request })
+     if (response.type !== 'point') {
+       throw new Error('journal reader returned no point result')
+@@ -308,6 +314,7 @@ export class JournalSqlReaderPool {
+     this.closed = true
+     this.forkRelease?.resolve()
+     return (this.closing ??= Promise.all([
++      this.rustPointItems?.close(),
+       this.sourceRelease?.promise,
+       ...this.retiring,
+       ...this.slots.map((slot) => slot.close())
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-protocol.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-protocol.ts
+index 1ed3a0a3d..36e3fe301 100644
+--- a/src/main/native-chat/agent-session-journal/journal-sql-reader-protocol.ts
++++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-protocol.ts
+@@ -17,6 +17,7 @@ import type {
+   JournalDomainHistoryWork
+ } from './journal-domain-history-page'
+ import type { JournalDomainImportState } from './journal-domain-import-rows'
++import type { JournalStoredToolOutput } from './journal-stored-output'
+ 
+ /** A chat that can't be compared answers with its error. */
+ export type JournalLegacyChatComparison = { revision: string; held: boolean } | { error: string }
+@@ -32,7 +33,7 @@ export type JournalSqlReaderOperation =
+       work?: JournalDomainHistoryWork
+     }
+   | { kind: 'database'; operation: JournalSqlDatabaseRead }
+-  | { kind: 'point'; request: JournalSqlPointRead }
++  | { kind: 'point'; request: JournalSqlPointRead; captureToolOutput?: true }
+   | { kind: 'conversion-prepare'; sessionId: string }
+   | { kind: 'import-state'; sessionId: string }
+   | { kind: 'conversion-page'; conversionId: number }
+@@ -50,7 +51,12 @@ export type JournalSqlReaderReply = (
+   | { type: 'ready' }
+   | ({ type: 'page'; id: number } & JournalDomainHistoryFrame)
+   | { type: 'database'; id: number; result: JournalSqlDatabaseReadResult }
+-  | { type: 'point'; id: number; result: JournalSqlPointReadResult }
++  | {
++      type: 'point'
++      id: number
++      result: JournalSqlPointReadResult
++      storedToolOutput?: JournalStoredToolOutput
++    }
+   | { type: 'prepared'; id: number; conversion: JournalDomainImportHeader | null }
+   | { type: 'import-state'; id: number; state: JournalDomainImportState }
+   | { type: 'rows'; id: number; page: JournalDomainImportPage | null }
+diff --git a/src/main/native-chat/agent-session-journal/journal-stored-output-rows.ts b/src/main/native-chat/agent-session-journal/journal-stored-output-rows.ts
+index 3aca0b50b..3aa33c908 100644
+--- a/src/main/native-chat/agent-session-journal/journal-stored-output-rows.ts
++++ b/src/main/native-chat/agent-session-journal/journal-stored-output-rows.ts
+@@ -8,11 +8,16 @@ import {
+   journalItemOutputPreview,
+   journalStoredTextBytes,
+   JOURNAL_STORED_OUTPUT_WRITES,
+-  storeJournalItemOutput
++  storeJournalItemOutput,
++  type JournalStoredToolOutput
+ } from './journal-stored-output'
+ import { hydrateJournalTextTail } from './journal-text-tail'
+ 
+ type Prefix = readonly [sessionId: string, epoch: string]
++export type JournalStoredOutputCapture = {
++  itemId: string
++  accept: (output: JournalStoredToolOutput) => void
++}
+ 
+ const WIRE_BYTES = JOURNAL_DOMAIN_ITEM_COLUMNS.indexOf('wire_bytes')
+ 
+@@ -22,10 +27,11 @@ export function readJournalStoredItem<T extends AgentJournalRenderItem = AgentJo
+   prefix: Prefix,
+   json: unknown,
+   /** The row's `output_blob` when the read already selected it, saving a lookup per row. */
+-  blob?: unknown
++  blob?: unknown,
++  capture?: JournalStoredOutputCapture
+ ): T {
+   const item: T = JSON.parse(String(json))
+-  return hydrateJournalStoredItem(db, prefix, item, blob)
++  return hydrateJournalStoredItem(db, prefix, item, blob, capture)
+ }
+ 
+ /** A row that selected `payload_json` and, to save a lookup, `output_blob`. */
+@@ -60,8 +66,12 @@ export function hydrateJournalStoredItem<T extends AgentJournalRenderItem>(
+   db: Database.Database,
+   prefix: Prefix,
+   item: T,
+-  blob?: unknown
++  blob?: unknown,
++  capture?: JournalStoredOutputCapture
+ ): T {
++  if (capture && capture.itemId !== item.itemId) {
++    throw new Error('Journal point item does not match its storage key')
++  }
+   if (!hasJournalStoredOutput(item)) {
+     return hydrateJournalTextTail(db, prefix, item)
+   }
+@@ -73,7 +83,7 @@ export function hydrateJournalStoredItem<T extends AgentJournalRenderItem>(
+           )
+           .get(...prefix, item.itemId)?.output_blob
+       : blob
+-  return hydrateJournalItemOutput(item, held instanceof Uint8Array ? held : null)
++  return hydrateJournalItemOutput(item, held instanceof Uint8Array ? held : null, capture?.accept)
+ }
+ 
+ export type JournalStoredItemRow<V> = {
+diff --git a/src/main/native-chat/agent-session-journal/journal-stored-output.ts b/src/main/native-chat/agent-session-journal/journal-stored-output.ts
+index fd75cfb17..ff2a58776 100644
+--- a/src/main/native-chat/agent-session-journal/journal-stored-output.ts
++++ b/src/main/native-chat/agent-session-journal/journal-stored-output.ts
+@@ -23,6 +23,9 @@ const ZSTD_PARAMS = {
+ 
+ type StoredMarker = { truncated: boolean }
+ type StoredPayload = AgentJournalBoundedPayload & { stored: StoredMarker }
++export type JournalStoredToolOutput = { token: Uint8Array; byteLength: number; digest: string }
++
++export const JOURNAL_RUST_TOOL_OUTPUT_LIMIT = 4096
+ 
+ function bodyPayload(body: AgentJournalItemBody): AgentJournalBoundedPayload | undefined {
+   return body.kind === 'tool-call' ? body.output : body.kind === 'diff' ? body.patch : undefined
+@@ -124,7 +127,8 @@ export function journalItemOutputPreview<T extends AgentJournalRenderItem>(item:
+ /** Unreadable blobs keep the marker, so a rewrite keeps the blob rather than an empty head. */
+ export function hydrateJournalItemOutput<T extends AgentJournalRenderItem>(
+   item: T,
+-  blob: Uint8Array | null | undefined
++  blob: Uint8Array | null | undefined,
++  capture?: (output: JournalStoredToolOutput) => void
+ ): T {
+   const payload = bodyPayload(item.body)
+   const marker = storedMarker(payload)
+@@ -139,13 +143,32 @@ export function hydrateJournalItemOutput<T extends AgentJournalRenderItem>(
+     const json = zstdDecompressSync(blob.subarray(1), {
+       maxOutputLength: payload.byteLength * 6 + 64
+     })
+-    const text: unknown = JSON.parse(json.toString('utf8'))
++    const source = json.toString('utf8')
++    const text: unknown = JSON.parse(source)
+     if (
+       typeof text !== 'string' ||
+       (!marker.truncated && Buffer.byteLength(text, 'utf8') !== payload.byteLength)
+     ) {
+       throw new Error('stored output does not match its item')
+     }
++    if (
++      capture &&
++      item.body.kind === 'tool-call' &&
++      item.body.state === 'completed' &&
++      !marker.truncated &&
++      payload.byteLength >= MIN_STORED_TEXT_BYTES &&
++      json.byteLength <= JOURNAL_RUST_TOOL_OUTPUT_LIMIT &&
++      source.startsWith('"') &&
++      source.endsWith('"') &&
++      Buffer.from(source).equals(json) &&
++      /^[a-f0-9]{64}$/.test(payload.digest)
++    ) {
++      capture({
++        token: Uint8Array.from(json),
++        byteLength: payload.byteLength,
++        digest: payload.digest
++      })
++    }
+     return withPayload(item, {
+       head: text,
+       byteLength: payload.byteLength,
+diff --git a/src/main/rust-runtime/rust-runtime-path.ts b/src/main/rust-runtime/rust-runtime-path.ts
+index 12b6b7e37..200742fbb 100644
+--- a/src/main/rust-runtime/rust-runtime-path.ts
++++ b/src/main/rust-runtime/rust-runtime-path.ts
+@@ -10,6 +10,12 @@ export function resolveRustRuntimePath(platform: NodeJS.Platform = process.platf
+   if (override) {
+     return override
+   }
++  return resolveBundledRustRuntimePath(platform)
++}
++
++export function resolveBundledRustRuntimePath(
++  platform: NodeJS.Platform = process.platform
++): string {
+   const binary = rustRuntimeBinaryName(platform)
+   const app = getAppEnvironment()
+   if (!app.isPackaged()) {

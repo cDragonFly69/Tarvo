@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-09",
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "sources": {
+    "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts": "435bbe4069c97ca8f2ae29e98e9adafbbfb3345d7124c4fbb5eeb117d68a47d8",
+    "config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs": "e2f16b996ec4cccde23d1a61f3f0c3f7034ce5f69ee56036d9d3b9729c38bd75"
+  },
+  "runtimeSha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544"
+}

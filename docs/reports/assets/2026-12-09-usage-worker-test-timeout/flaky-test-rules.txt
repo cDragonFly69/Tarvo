@@ -1,0 +1,6 @@
+$ timeout 60 /Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node --input-type=module -e 'import assert from '"'"'node:assert/strict'"'"'; import { scanAstGrep } from '"'"'./config/scripts/static-analysis/structural-scan/ast-grep-scan.mjs'"'"'; const matches = scanAstGrep(process.cwd(), { filter: '"'"'^test-'"'"', paths: ['"'"'src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts'"'"'] }); console.log(JSON.stringify({ file: '"'"'src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts'"'"', filter: '"'"'^test-'"'"', matches }, null, 2)); assert.equal(matches.length, 0);'
+{
+  "file": "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+  "filter": "^test-",
+  "matches": []
+}

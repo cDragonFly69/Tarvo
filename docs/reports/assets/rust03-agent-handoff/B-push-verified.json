@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "executor": "evidence_resume / GPT-6.2 Astra Max",
+  "gateExecutor": "gate_resume / GPT-6.2 Astra Max",
+  "status": "pushed_to_development_and_read_back",
+  "remote": "cDragonFly69/Tarvo",
+  "branch": "refs/heads/tavro-main",
+  "mechanism": "one ordinary non-force Git push; --no-follow-tags and --recurse-submodules=no",
+  "before": {
+    "UTC": "2026-12-10T03:33:59.731761+00:00",
+    "development": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+    "main": "68013a0ba0762308da3918a12b701d856b0e5da7"
+  },
+  "after": {
+    "UTC": "2026-12-10T03:34:10.747120+00:00",
+    "development": "fa56928d131c13db22831c57ecc067de6716c2b6",
+    "main": "68013a0ba0762308da3918a12b701d856b0e5da7"
+  },
+  "pushExit": 0,
+  "defaultMainUnchanged": true,
+  "candidateTree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "scope": {
+    "groups": [
+      "Gemini translated SSE end-of-stream",
+      "Bot late completion receipt with fixed timestamps",
+      "Linux update listing architecture"
+    ],
+    "changedPaths": 9,
+    "exclusions": [
+      "5.5 Git copy",
+      "3.3 proof capsule",
+      "normal 243/244",
+      "user shared workspace / other branches",
+      "whole-repository CI, platform, live provider, performance, release"
+    ]
+  },
+  "evidence": {
+    "historicalFirstAttempt": "Focused exit=1 while package was not built; initial official changed gate 31/31 exit=0. Kept the original logs.",
+    "finalQualificationSHA256": "4534bb4f370e1d9897a557e60be6cc29253f0f346d9789034ce11e9b98b7cb28",
+    "focusedResultSHA256": "2b6f21f2b8b8a534cdc70fcb6bba0f70d087a96cd766768a8429c6aed461392a",
+    "focusedTests": "35/35; 7 files; zero failures/pending/todo",
+    "official": "31/31 on the final exact tree; exit 0",
+    "officialLogSHA256": "cc1c2b694ba6e86f9b5d3d3f8c1c43a5da990173114f30c5d641a167576be60a",
+    "independentStaticPreflightSHA256": "f27763b59f88ad030a055b4c91806ac7dbf0475681f41e29fff06dbcef8325a0",
+    "packagePrerequisiteChecked": "@tavro/process-host/dist: 104/104 exact file path+bytes against A, verified in distinct isolated checkouts."
+  }
+}

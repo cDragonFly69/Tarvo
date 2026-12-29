@@ -1,0 +1,5 @@
+$ timeout 60 cargo clippy --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target --all-targets -- -D warnings
+    Checking tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+
+exitCode=0

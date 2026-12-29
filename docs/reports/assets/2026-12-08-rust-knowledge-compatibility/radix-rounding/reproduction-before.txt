@@ -1,0 +1,57 @@
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:603
+  throw new Error(failure)
+        ^
+
+Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     mismatch: 'num-radix-rounding-0x10000000000000801: preserved fields after Rust write\n' +
++       '+ actual - expected\n' +
++       '... Skipped lines\n' +
++       '\n' +
++       '  {\n' +
++       "    body: '验证保留字段',\n" +
++       "    createdAt: '2026-12-09T04:24:42.315Z',\n" +
++       "    createdBy: 'user',\n" +
++       '    extra: [],\n' +
++       '...\n' +
++       '    personalMemory: {\n' +
++       '+     value: 18446744073709552000\n' +
++       '-     value: 18446744073709556000\n' +
++       '    },\n' +
++       '    revision: 2,\n' +
++       '    sources: [],\n' +
++       '    tags: [],\n' +
++       "    title: 'YAML compatibility edit',\n",
++     name: 'num-radix-rounding-0x10000000000000801'
++   },
++   {
++     mismatch: 'num-radix-rounding-0o2000000000000000004001: preserved fields after Rust write\n' +
++       '+ actual - expected\n' +
++       '... Skipped lines\n' +
++       '\n' +
++       '  {\n' +
++       "    body: '验证保留字段',\n" +
++       "    createdAt: '2026-12-09T04:24:42.315Z',\n" +
++       "    createdBy: 'user',\n" +
++       '    extra: [],\n' +
++       '...\n' +
++       '    personalMemory: {\n' +
++       '+     value: 18446744073709552000\n' +
++       '-     value: 18446744073709556000\n' +
++       '    },\n' +
++       '    revision: 2,\n' +
++       '    sources: [],\n' +
++       '    tags: [],\n' +
++       "    title: 'YAML compatibility edit',\n",
++     name: 'num-radix-rounding-0o2000000000000000004001'
++   }
++ ]
+- []
+
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:560:10
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:603:9
+
+Node.js v24.22.3

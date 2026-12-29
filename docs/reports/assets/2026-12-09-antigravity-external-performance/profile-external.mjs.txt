@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { build } from 'esbuild'
+import { runProcessSync } from '@tavro/process-host'
+import { bundleAntigravity } from '../../../../config/scripts/performance/rust-runtime/antigravity-usage-bundle.mjs'
+
+const root = process.cwd()
+const evidence = resolve(import.meta.dirname)
+const temporary = '/private/tmp/tavro-antigravity-external-performance'
+const runtime = join(temporary, 'tavro-rust-before')
+const sha = (value) => createHash('sha256').update(value).digest('hex')
+mkdirSync(temporary, { recursive: true })
+
+const generator = join(temporary, 'fixture-generator.cjs')
+const original = readFileSync(
+  join(
+    evidence,
+    'initial-sources/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs.txt'
+  ),
+  'utf8'
+)
+await build({
+  stdin: {
+    contents: `import { mkdirSync, utimesSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+${original.match(/^const fallbackMs = .*$/m)[0]}
+${original.match(/^const baseTsSec = .*$/m)[0]}
+${original.slice(original.indexOf('function encodeVarint('), original.indexOf('function createJournalFixture('))}
+export { createExternalFixture };`,
+    resolveDir: join(root, 'config/scripts/performance/rust-runtime'),
+    loader: 'js'
+  },
+  outfile: generator,
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  logLevel: 'silent'
+})
+const { createExternalFixture } = await import(pathToFileURL(generator).href)
+const inputs = [
+  { name: 'external-10k-steps-20-dbs', dbs: 20, rows: 500, noise: 0 },
+  { name: 'external-5k-steps-4kib-noise', dbs: 10, rows: 500, noise: 4096 }
+]
+const sourceHashes = {}
+for (const arm of ['baseline', 'before']) {
+  sourceHashes[arm] = await bundleAntigravity(join(temporary, `${arm}.cjs`), arm === 'baseline')
+}
+const codec = join(temporary, 'codec-before.cjs')
+await build({
+  entryPoints: [join(root, 'src/main/antigravity-usage/rust-antigravity-usage-codec.ts')],
+  outfile: codec,
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  logLevel: 'silent'
+})
+const { parseAntigravityExternalResponse } = await import(pathToFileURL(codec).href)
+const scenarios = []
+for (const input of inputs) {
+  const dirs = createExternalFixture(
+    join(temporary, input.name),
+    input.dbs,
+    input.rows,
+    input.noise
+  )
+  const databases = dirs.flatMap((dir) =>
+    readdirSync(dir)
+      .sort()
+      .map((name) => join(dir, name))
+  )
+  const requests = databases.map((path, index) => ({
+    op: 'readDb',
+    index,
+    root: dirname(path),
+    path,
+    sessionId: path.split('/').at(-1).slice(0, -3),
+    fallbackTimestamp: statSync(path).mtimeMs,
+    returnCacheData: true
+  }))
+  const requestPath = join(temporary, `${input.name}.ndjson`)
+  writeFileSync(requestPath, `${requests.map((r) => JSON.stringify(r)).join('\n')}\n`)
+  const samples = []
+  for (let round = 0; round < 2; round++) {
+    for (const returnCacheData of [true, false]) {
+      const requestText = `${requests.map((r) => JSON.stringify({ ...r, returnCacheData })).join('\n')}\n`
+      const start = performance.now()
+      const result = runProcessSync({
+        program: runtime,
+        args: ['antigravity-usage'],
+        input: requestText,
+        maxOutputBytes: 32 * 1024 * 1024
+      })
+      const runtimeAndPipeMs = performance.now() - start
+      assert.equal(result.code, 0, result.stderr)
+      assert.equal(result.outputTruncated, false)
+      const parseStart = performance.now()
+      const json = JSON.parse(result.stdout)
+      const jsonParseMs = performance.now() - parseStart
+      const decodeStart = performance.now()
+      const decoded = parseAntigravityExternalResponse(result.stdout)
+      const decodeIncludingJsonMs = performance.now() - decodeStart
+      assert.equal(decoded.files.length, input.dbs)
+      samples.push({
+        round,
+        returnCacheData,
+        runtimeAndPipeMs,
+        jsonParseMs,
+        decodeIncludingJsonMs,
+        outputBytes: Buffer.byteLength(result.stdout),
+        rawOutputSha256: sha(result.stdout),
+        candidates: json.readResults.reduce((n, r) => n + (r.data?.candidates.length ?? 0), 0),
+        records: decoded.files.reduce((n, f) => n + f.records.length, 0)
+      })
+      if (round === 0 && returnCacheData) {
+        writeFileSync(join(temporary, `${input.name}-before-response.json`), result.stdout)
+      }
+    }
+  }
+  scenarios.push({
+    ...input,
+    directories: dirs,
+    requestPath,
+    requestSha256: sha(readFileSync(requestPath)),
+    databases: databases.map((path) => ({ path, sha256: sha(readFileSync(path)) })),
+    samples
+  })
+}
+const result = {
+  nodeVersion: process.version,
+  runtime,
+  runtimeSha256: sha(readFileSync(runtime)),
+  method:
+    'Two diagnostic rounds only. Direct Rust invocation includes startup and stdout transfer; JSON parse and validated decode measured separately in one Node process. Cache-disabled case is diagnostic only, never acceptance.',
+  sourceHashes,
+  scenarios
+}
+writeFileSync(join(evidence, 'profile-before.json'), `${JSON.stringify(result, null, 2)}\n`)
+for (const scenario of scenarios) {
+  console.log(scenario.name, JSON.stringify(scenario.samples))
+}

@@ -1,0 +1,29 @@
+{
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "scope": "actual child with staged Contents; not signed package, Electron, install, platforms or performance",
+  "originalReceiptSHA256": "0e0ee30a31231360a87ea57ccc23c899683fe05d6c16bfda4ba5d76545731abb",
+  "identityReceiptSHA256": "2b1c5f66489b068814cbe75c86d3570477f2aa10b5b2548ea7b36d9865f25824",
+  "candidate": "3426dc4318a4cb7dfbee887b4b49939bc93999b4",
+  "tree": "af8b60f5674db0ee251170123b0b73f5ef321b4d",
+  "cliSHA256": "2361f8ce20944286e1584b71cb6ad99f20a4c881ea69477553f723ffabb2f75c",
+  "cliDerivedSourceStamp": "2e9f874166f75a67eaaab26973fa4063b28b0967cfe9e378141ae9aedab450dd",
+  "publicRgSHA256_matchesMacInstalled": "6ef40346bf31fcce79d9614c7745c198542925a0c7d4911e1ffe794c53392ac1",
+  "probeCaseResults": {
+    "healthy": {
+      "start": "2026-12-10T03:43:04.751515+00:00",
+      "end": "2026-12-10T03:43:05.316503+00:00",
+      "exit": 0,
+      "logSHA256": "f68402c67c9e8eb23fea0b11dd9698288a1ea4440428d96869b9bd53b5b576e6",
+      "matches": 1,
+      "expectedLine": 2
+    },
+    "missing": {
+      "start": "2026-12-10T03:43:05.317364+00:00",
+      "end": "2026-12-10T03:43:05.494738+00:00",
+      "exit": 0,
+      "logSHA256": "55cf2379d3b2d9e5ab91fbe9cc40c955a10174335c15da600a5b081bf9da574c",
+      "wireKind": "unavailable"
+    }
+  },
+  "passes": 2
+}

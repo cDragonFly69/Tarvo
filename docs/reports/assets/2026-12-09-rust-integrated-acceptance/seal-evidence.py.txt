@@ -1,0 +1,142 @@
+"""Seal completed checks and current pending sources; never rerun a check or benchmark."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+root = Path.cwd()
+evidence = root / 'docs/reports/assets/2026-12-09-rust-integrated-acceptance'
+
+
+def read_json(name):
+    return json.loads((evidence / name).read_text())
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=root)
+
+
+build = read_json('build-final-verification.json')
+gate = read_json('gate-final-candidate.json')
+preflight = read_json('final-preflight.json')
+head = git('rev-parse', 'HEAD').decode().strip()
+assert build['passed'] and not build['source_changes_during_build']
+assert gate['exit_code'] == 0 and not gate['source_changes_during_gate']
+assert head == build['head'] == gate['head'] == gate['head_after'] == preflight['head']
+assert gate['index_sha256_before'] == gate['index_sha256_after']
+gate_log = (evidence / 'gate-final.txt').read_text()
+gate_result = re.search(r'✓ (\d+) check\(s\) passed in ([\d.]+)s\.', gate_log)
+gate_selection = re.search(r'check:changed: (\d+) changed file\(s\).*running (\d+) check\(s\)', gate_log)
+assert gate_result and gate_selection
+assert gate_result[1] == gate_selection[2]
+index_path = Path(git('rev-parse', '--git-path', 'index').decode().strip())
+if not index_path.is_absolute():
+    index_path = root / index_path
+assert digest(index_path) == gate['index_sha256_after']
+
+build_sources = read_json(build['source_manifest'])
+current_paths = {
+    path for path in git('ls-files', '--cached', '--others', '--exclude-standard', '-z').decode().split('\0')
+    if path and not path.startswith('docs/reports/') and (root / path).is_file()
+}
+source_changes = [
+    path for path in sorted(set(build_sources) | current_paths)
+    if digest(root / path) != build_sources.get(path)
+]
+# Only the final milestone result is written after the checks complete.
+allowed_result_documents = {'docs/milestones/RUST-03.md'}
+unexpected_changes = [path for path in source_changes if path not in allowed_result_documents]
+assert not unexpected_changes, unexpected_changes
+gate_changes = [
+    path for path, expected in gate['source_sha256'].items()
+    if path not in allowed_result_documents and digest(root / path) != expected
+]
+assert not gate_changes, gate_changes
+
+runtime = root / preflight['runtime']['path']
+runtime_sha256 = digest(runtime)
+assert runtime_sha256 == preflight['runtime']['sha256']
+knowledge_path = root / 'docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/verification.json'
+knowledge = json.loads(knowledge_path.read_text())
+assert runtime_sha256 == knowledge['currentRuntime']['sha256']
+assert all(digest(root / path) == expected for path, expected in knowledge['sourceSha256'].items())
+
+pending = sorted({
+    path for path in git('ls-files', '--modified', '--others', '--exclude-standard', '-z').decode().split('\0')
+    if path.startswith(('src/', 'config/', 'native/')) and (root / path).is_file()
+})
+snapshots = {}
+tracked_pending = []
+for path in pending:
+    target = evidence / 'final-sources' / (path + '.txt')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes((root / path).read_bytes())
+    snapshots[path] = {'sha256': digest(target), 'snapshot': str(target.relative_to(evidence))}
+    tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', '--', path], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if tracked.returncode == 0:
+        tracked_pending.append(path)
+        baseline = evidence / 'baseline-sources' / (path + '.txt')
+        baseline.parent.mkdir(parents=True, exist_ok=True)
+        baseline.write_bytes(git('show', f'HEAD:{path}'))
+        snapshots[path]['baselineSha256'] = digest(baseline)
+        snapshots[path]['baselineSnapshot'] = str(baseline.relative_to(evidence))
+patch_path = evidence / 'candidate-source.patch.txt'
+patch_path.write_bytes(git('diff', '--no-ext-diff', '--binary', 'HEAD', '--', *tracked_pending))
+
+verification = {
+    'date': '2026-12-09',
+    'head': head,
+    'comparisonBase': gate['comparison_base'],
+    'toolchain': {'node': preflight['node'], 'pnpm': preflight['pnpm'], 'platform': 'darwin-arm64'},
+    'build': build,
+    'gate': {
+        'command': gate['command'], 'exitCode': gate['exit_code'],
+        'checksPassed': int(gate_result[1]), 'durationSeconds': float(gate_result[2]),
+        'selectedChangedPaths': int(gate_selection[1]),
+        'candidatePathCount': gate['candidate_path_count'],
+        'sourceFingerprintCount': len(gate['source_sha256']),
+        'sourceChangesDuringGate': gate['source_changes_during_gate'],
+        'realIndexUnchanged': True, 'log': 'gate-final.txt',
+        'metadata': 'gate-final-candidate.json',
+    },
+    'runtime': {'path': str(runtime.relative_to(root)), 'sha256': runtime_sha256, 'unchangedSincePreflight': True},
+    'sourceVerification': {
+        'buildInputCount': len(build_sources), 'currentPathCount': len(current_paths),
+        'resultDocumentsChangedAfterBuild': source_changes,
+        'unexpectedSourceChangesAfterBuild': unexpected_changes,
+        'unexpectedSourceChangesAfterGate': gate_changes,
+    },
+    'pendingSourceSnapshots': snapshots,
+    'pendingTrackedSourcePatch': patch_path.name,
+    'documentSha256': {
+        path: digest(root / path)
+        for path in [
+            'docs/milestones/RUST-03.md',
+            'docs/reports/2026-12-09-rust-integrated-acceptance.md',
+            'docs/reports/2026-12-09-claude-rollup-perf-closure.md',
+            'docs/reports/2026-12-09-antigravity-rust-usage.md',
+            'docs/reports/2026-12-09-rust-usage-domain2-closure.md',
+            'docs/reports/2026-12-09-codex-protocol-bridge-client-headers-fix.md',
+        ]
+    },
+    'limits': [
+        'This is a local macOS arm64 integration gate and build, not an installed-app or three-platform product acceptance.',
+        'Historical performance samples were reviewed without new benchmark runs; their original runtime and tooling limits remain.',
+        'Antigravity external-library performance, full usage-to-UI equivalence/RSS, and full knowledge compatibility remain open.',
+        'Other chats own their source changes; the integration gate covers them without attributing them to this chat.',
+    ],
+    'passed': True,
+}
+(evidence / 'verification.json').write_text(json.dumps(verification, ensure_ascii=False, indent=2) + '\n')
+artifacts = {
+    str(path.relative_to(evidence)): digest(path)
+    for path in sorted(evidence.rglob('*'))
+    if path.is_file() and path.name != 'artifact-sha256.json'
+}
+(evidence / 'artifact-sha256.json').write_text(json.dumps(artifacts, ensure_ascii=False, indent=2) + '\n')
+print(json.dumps({'passed': True, 'sourceSnapshots': len(snapshots), 'artifacts': len(artifacts), 'runtimeSha256': runtime_sha256}))

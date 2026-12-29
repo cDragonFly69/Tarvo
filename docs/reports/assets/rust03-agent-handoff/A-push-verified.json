@@ -1,0 +1,28 @@
+{
+  "state": "pushed to development branch and verified by a fresh Git ls-remote",
+  "recorded_utc": "2026-12-10T03:26:20.445456+00:00",
+  "executor": "evidence_resume / GPT-6.2 Astra Max",
+  "repository": "cDragonFly69/Tarvo",
+  "branch": "refs/heads/tavro-main",
+  "before_remote": "297b775aa700d1f7a84b95648b6fc283b725c5a5",
+  "after_remote": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+  "after_tree": "69fe2c5b20eaba6fcea40be10072be1668d5b086",
+  "push_exit": 0,
+  "ordinary_non_force_fast_forward": true,
+  "follow_tags": false,
+  "recurse_submodules": false,
+  "only_explicit_refspec": "a14d34ca1f440edafd97c906c3bdf6d30f98627d:refs/heads/tavro-main",
+  "push_cwd": "isolated existing private candidate; no tracked/shared writes",
+  "preflight_sha256": "337d0338fbdcdc8af5c3ec007ba05eb48f14e4d650e98473fb55e0e9a37b5423",
+  "tests_on_exact_source": {
+    "typecheckProjects": 5,
+    "changedPassed": 42,
+    "standardRustSmoke": 7,
+    "arm64BinarySHA256": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2"
+  },
+  "not_claimed": [
+    "Default main changed",
+    "Full remote CI or release",
+    "Any other migration accepted"
+  ]
+}

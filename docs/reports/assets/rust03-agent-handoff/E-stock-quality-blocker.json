@@ -1,0 +1,38 @@
+{
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "author": "cache_resume / GPT-6.2 Astra Max",
+  "parent": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "candidate": "ddf81c763e8cbb83dae4ae300ee0e58a582878ec",
+  "tree": "66a11f88804c99bf4b9f7fb515c801d1ab29987e",
+  "paths": [
+    "src/main/opencode-usage/opencode-database-discovery.ts",
+    "src/main/opencode-usage/opencode-rust-sqlite.test.ts",
+    "src/main/opencode-usage/scanner.ts",
+    "src/main/opencode-usage/types.ts"
+  ],
+  "identitySha256": "22c6531736f9282632a2360fceb7c144ee909f483d8178bb5acc32c5b45294f2",
+  "green": false,
+  "noPush": true,
+  "sourceReceiptSHA256": "3ae6f562330312b573b3c9c24540eb02d702d05521b1e023ee4d4de317c59571",
+  "official": {
+    "start": "2026-12-10T03:46:01.235201+00:00",
+    "end": "2026-12-10T03:46:46.962500+00:00",
+    "exit": 1,
+    "sha256": "9b13fd66ddbdd9714199b88eb4321dc33ab3f2207fb6277ca03ebc83c1e25b53",
+    "expected": 27,
+    "passed": 25,
+    "redChecks": ["oxlint", "changed-code quality"],
+    "underlyingFinding": "One test-only consistent-existence-index-check guard on the new fixture."
+  },
+  "targeted": {
+    "start": "2026-12-10T03:45:57.936404+00:00",
+    "end": "2026-12-10T03:46:01.234452+00:00",
+    "exit": 0,
+    "sha256": "7fe183191180ee759b27748537eb0e4a658f6feb5ece1ecff72a03401c056279",
+    "passed": 9,
+    "failed": 0,
+    "pending": 0,
+    "jsonSha256": "c66cc453e0232025186cf9f4193ba687fa3bb4360ece3b8fc86997f17f552085"
+  },
+  "state": "not releasable; corrected candidate must keep initial red and rerun exact gates"
+}

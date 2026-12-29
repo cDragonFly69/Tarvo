@@ -1,0 +1,30 @@
+{
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "author": "capsule_resume / GPT-6.2 Astra Max",
+  "base": "ec3d12816a973b2d7f8a1a61b4d26364f7097738",
+  "testOnlyControlTree": "e9070fd5803adbe18c16174b3a67300b6f917c68",
+  "candidate": "4189fb71b7a9b45a49d506d86e04a3c9f1a0dfe5",
+  "tree": "797957b8c75111dbf70fb6f970a3d9e56abbcec9",
+  "originalReceiptSHA256": "9931e28d0d89a0a663693b522477b9d716f470a5d12d8c66acfd51bd51b273b0",
+  "status": "only narrow local red-green against FG; no official gate or push, cannot carry to new J exact tree",
+  "H-red": {
+    "exit": 1,
+    "passed": 5,
+    "total": 6,
+    "skipped": 0,
+    "startUTC": "2026-12-10T04:27:07Z",
+    "endUTC": "2026-12-10T04:27:13Z",
+    "jsonSHA256": "4ca76f3a12f6008139aee96c67c5151eaf9a4a501eb560b6d1dc0dc7cc9a5397",
+    "logSHA256": "879197ff3410ad6bfff7e616b496572faf8c3cfa1dd6d1af9709765b47481ab4"
+  },
+  "H-green": {
+    "exit": 0,
+    "passed": 6,
+    "total": 6,
+    "skipped": 0,
+    "startUTC": "2026-12-10T04:27:36Z",
+    "endUTC": "2026-12-10T04:27:42Z",
+    "jsonSHA256": "7fec41305b37f3e3037047f5f6b2ddf888d35ef6ba8559f506fe5775a53d5c0d",
+    "logSHA256": "8ec3d4137075969d5c2fea633d325c56e0e333c1e98b105b8d3b18a8777f1e51"
+  }
+}

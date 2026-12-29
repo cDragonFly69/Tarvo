@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "CARGO_HOME": "/private/tmp/tavro-rust-toolchain/cargo",
+    "RUSTUP_HOME": "/private/tmp/tavro-rust-toolchain/rustup",
+    "CARGO_BUILD_JOBS": "2",
+    "CARGO_NET_OFFLINE": "true",
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "checks": [
+    {
+      "name": "knowledge-tests-after",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/private/tmp/tavro-knowledge-id-standalone/Cargo.toml",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--",
+        "--test-threads=2"
+      ],
+      "seconds": 6.658756249584258,
+      "exitCode": 0,
+      "log": "knowledge-tests-after.txt"
+    },
+    {
+      "name": "knowledge-clippy",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/private/tmp/tavro-knowledge-id-standalone/Cargo.toml",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "seconds": 1.791786041110754,
+      "exitCode": 0,
+      "log": "knowledge-clippy.txt"
+    }
+  ]
+}

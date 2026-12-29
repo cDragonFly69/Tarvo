@@ -1,0 +1,10 @@
+candidate=d7f326c95a6a174754bc8969c7e158a701fa3cca
+source_tree=db6e860fb9c5c8afdaeafe2785337b9dfdd69263
+base=82ae6e9bfba681384f26381e1a75c402459c527a
+1.4.217-local.1796911928024.d7f326c95a6a
+codesign --verify --deep --strict: PASS
+7e766324acad930a593cae180527a52a0b5e1ac4cae8dab12dd44ce6e555df27  app.asar
+dc3b072b4aff0171ca6f60cd90e26adedb73c22665e29f872e81f8ad9d52fd22  tavro-rust
+5d4e8a87c1215f1c425abd8d941f14e36e5147b010a36a690f9d45daf1a67e26  candidate-source.patch.txt
+[packaged-tavrod-template] skipped: this build ships no tavrod template
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY

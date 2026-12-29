@@ -1,0 +1,291 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "scope": "RUST-03 3.2 timestamp/binary JSON persistence compatibility",
+  "status": "scoped-verification-passed; complete knowledge acceptance pending",
+  "branch": "tavro-main",
+  "headAtBatchStart": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "headAtReviewedChecks": "45921ea1b5c01c02c7657ee806d1e25f23fae2d9",
+  "headAtEvidenceSealing": "98700fab8ca3a54c3d4667d9da42512f89f305ac",
+  "legacyBaseline": "972794430564d141f0a714001d9f06db35613d0b",
+  "toolchain": {
+    "node": "v24.22.3",
+    "projectPackageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
+    "dependencies": {
+      "yaml": "2.9.1",
+      "zod": "4.6.7",
+      "esbuild": "0.28.2"
+    },
+    "environment": {
+      "CARGO_HOME": "/private/tmp/tavro-rust-toolchain/cargo",
+      "RUSTUP_HOME": "/private/tmp/tavro-rust-toolchain/rustup",
+      "CARGO_BUILD_JOBS": "2",
+      "TAVRO_BACKGROUND_LAUNCH": "1",
+      "TAVRO_RUST_RUNTIME_PATH": "/private/tmp/tavro-knowledge-compat-target/debug/tavro-rust"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs",
+      "sha256": "a5afea9f401b845c33e830bbf6aa230d6bf4f3631d0ed4d3a304107b271edb58",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs.txt",
+      "beforeSnapshot": "before/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs.txt",
+      "beforeSha256": "04898eb14f8001c48a5c64ab86e152102815a789ae26c38e84f8d55c92b771ac"
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs",
+      "sha256": "86b00528adc1f4e93517fe890c0744c396ada6d523fcdefb43c6488254c49449",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs.txt",
+      "beforeSnapshot": null,
+      "beforeSha256": null
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/card.rs",
+      "sha256": "4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/card.rs.txt",
+      "beforeSnapshot": "before/native/tavro-rust/crates/tavro-knowledge/src/card.rs.txt",
+      "beforeSha256": "d48c4b574923a11cb9ab32e402b3727723208d24c2334b4ed08f43d8c2c6a64a"
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/lib.rs",
+      "sha256": "9a9a522440cbffa6eb66e4ae0b860e1e677e1b2849f63c35a7189e338cfa1b56",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/lib.rs.txt",
+      "beforeSnapshot": "before/native/tavro-rust/crates/tavro-knowledge/src/lib.rs.txt",
+      "beforeSha256": "9bd858241c4064168e73d7ce0abf071f19f0c1b53f7952be9823c56949df855a"
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs",
+      "sha256": "da581e48d82d64f4e9b270f81d4a3ceabb9bcbc4d627fdfbd62d8fb6495b76ab",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs.txt",
+      "beforeSnapshot": null,
+      "beforeSha256": null
+    },
+    {
+      "path": "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs",
+      "sha256": "587ca580e869f483bc9c3bfda6e8eeb4e47bdf65c29dea67b73a4f6d7bdd3e28",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs.txt",
+      "beforeSnapshot": "before/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs.txt",
+      "beforeSha256": "db8b199a6e9bbfd4858f29d6bb751cd9ed8fa92d1b39508f181925433e11ea2b"
+    },
+    {
+      "path": "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs",
+      "sha256": "ec2ed18dd60a2ffb3691ee5685647b79e3bd887a095cb0a7ef54ab4eba27f851",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs.txt",
+      "beforeSnapshot": "before/config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs.txt",
+      "beforeSha256": "4c2921adaccf0019bd35807ef92a282c17a000cdee47ac304fb87136b34a15a8"
+    },
+    {
+      "path": "config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs",
+      "sha256": "1b58fa448078300875c8246d834ade9943c83c5a99936d4eedb38cc41d485258",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs.txt",
+      "beforeSnapshot": null,
+      "beforeSha256": null
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md",
+      "sha256": "6c624ea8182f65146e546bfbf17c2b4445be75e0110635cfca195d75ca9cc518",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md.txt",
+      "beforeSnapshot": "before/native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md.txt",
+      "beforeSha256": "40a35f65cd984e96c0cfb9568fc0b7ca3650e203ae8ac80df92ae0d6abeaaa0a"
+    }
+  ],
+  "productionAndVerificationSourceCount": 8,
+  "buildInputs": {
+    "count": 73,
+    "before": "build-reviewed-inputs-before.json",
+    "after": "build-reviewed-inputs-after.json",
+    "unchangedDuringBuild": true
+  },
+  "comparisonInputs": {
+    "count": 102,
+    "evidence": "after-reviewed/knowledge-equivalence.json",
+    "unchangedDuringComparison": true
+  },
+  "runtime": {
+    "path": "../../../../private/tmp/tavro-knowledge-compat-target/debug/tavro-rust",
+    "sha256": "5a7121b0dcc531739f47d44dbb5c790fcc8bac765e9a0e751ad16d1a49ac4303",
+    "standardRuntime": false,
+    "sourceFingerprint": "b7fc07ec1e218b50c9dd1a31a0d13caf687a8c5a74a5fe233ca33bcb7c7a8b16",
+    "buildStamp": null
+  },
+  "standardRuntime": {
+    "initial": {
+      "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+      "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544",
+      "stamp": "8657ddd4c177dfb53b5e9e3968d20d13394878fd94444b3dad9e2457e20bd0e7"
+    },
+    "observation": "standard-runtime-observation.json",
+    "atEvidenceSealing": {
+      "sha256": "eb6c5147a95fbd8f88e1a1555f0b543ec1936876e327d31e1193b574a6043d1f",
+      "stamp": "196a8b4fadd53ddb8dc0e3778f269ce5df068ec379c6d9b432916cff542abf13"
+    },
+    "matchesFinalKnowledgeSource": false,
+    "reason": "pnpm test prerequisite rebuilt the standard runtime before the last source review; final checks used the isolated runtime. The integration coordinator will rebuild it."
+  },
+  "summary": {
+    "records": 267,
+    "paths": {
+      "records": 50,
+      "equivalent": 44,
+      "intentionalRejections": 6
+    },
+    "yaml": {
+      "compared": 177,
+      "accepted": 138,
+      "bidirectionalWrites": 137,
+      "matchedRejections": 39,
+      "intentionalRejections": 3
+    },
+    "unicodeHostRejections": 6
+  },
+  "newFixedExpectations": {
+    "total": 47,
+    "acceptedAndBidirectional": 37,
+    "matchedRejections": 10,
+    "baseline": "after-reviewed/yaml-baseline.json"
+  },
+  "intentionalYamlRejections": [
+    "unicode-lone-surrogate-yaml-rejected",
+    "timestamp-key-rejected",
+    "binary-key-rejected"
+  ],
+  "checks": [
+    {
+      "name": "knowledge-tests-reviewed",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-knowledge",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--",
+        "--test-threads=2"
+      ],
+      "exitCode": 0,
+      "seconds": 5.76,
+      "log": "knowledge-tests-reviewed.txt"
+    },
+    {
+      "name": "knowledge-clippy-reviewed",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-knowledge",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 0.744,
+      "log": "knowledge-clippy-reviewed.txt"
+    },
+    {
+      "name": "scripts-lint-reviewed",
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs",
+        "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs",
+        "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.356,
+      "log": "scripts-lint-reviewed.txt"
+    },
+    {
+      "name": "build-isolated-reviewed",
+      "command": [
+        "timeout",
+        "900",
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-rust",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target"
+      ],
+      "exitCode": 0,
+      "seconds": 2.706,
+      "log": "build-isolated-reviewed.txt",
+      "sourceInputsUnchanged": true,
+      "sourceInputCount": 73,
+      "runtimeSha256": "5a7121b0dcc531739f47d44dbb5c790fcc8bac765e9a0e751ad16d1a49ac4303"
+    },
+    {
+      "name": "equivalence-reviewed",
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--no-warnings",
+        "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs",
+        "/private/tmp/tavro-knowledge-compat-target/debug/tavro-rust",
+        "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-09-rust-knowledge-tag-json/after-reviewed"
+      ],
+      "exitCode": 0,
+      "seconds": 3.281,
+      "log": "equivalence-reviewed.txt"
+    },
+    {
+      "name": "node-integration-reviewed",
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "config/scripts/test-runtime/execution-policy/run-vitest.mjs",
+        "run",
+        "--config",
+        "config/vitest.config.ts",
+        "src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 0,
+      "seconds": 3.76,
+      "log": "node-integration-reviewed.txt"
+    }
+  ],
+  "failedEvidenceRetained": [
+    "reproduction-before.txt",
+    "before-runtime/yaml-baseline.json",
+    "invariant-before.txt",
+    "knowledge-clippy.txt"
+  ],
+  "sourceDiff": "source-changes.diff",
+  "sourceProvenance": "source-provenance.json",
+  "limits": [
+    "267 records are classified assertions, not 267 bidirectional equivalences.",
+    "Tagged mapping keys, isolated UTF-16, original path authorization constraints remain explicit rejections.",
+    "set/omap/pairs semantics are not fully accepted.",
+    "No complete desktop, real MCP client, Windows/Linux, remote or mobile acceptance was run for this batch.",
+    "Only this batch knowledge inputs are frozen; Antigravity changes after the reviewed run require a new integrated runtime."
+  ],
+  "syntheticDataOnly": true,
+  "fullRepositoryGateRunByThisBatch": false,
+  "freezeCheck": "freeze-check.txt",
+  "preservedEarlierEvidence": "prior-evidence-preservation.json"
+}

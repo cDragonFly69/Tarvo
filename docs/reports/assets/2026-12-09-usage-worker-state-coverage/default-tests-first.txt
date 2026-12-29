@@ -1,0 +1,27 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts --maxWorkers=2
+(node:17296) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts (2 tests | 1 failed) 227ms
+   ❯ 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery (2)
+     × preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion 108ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts > 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery > preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion
+Error: Usage fixture worker escaped its synthetic home
+ ❯ <anonymous> ../../../../private/tmp/ovddj/tavro-usage-e2e-kTIDyh/usage-scan-worker.cjs:1:120
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:37:22
+   Duration  511ms (tests 49%, transform 32%, import 13%, setup 3%, worker 3%)
+
+[ELIFECYCLE] Test failed. See above for more details.

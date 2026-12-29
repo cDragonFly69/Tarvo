@@ -1,0 +1,108 @@
+"""Freeze the confirmed Rust changes without including another chat's pending UI work."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--destination', required=True)
+parser.add_argument('--head', required=True)
+args = parser.parse_args()
+source = Path.cwd().resolve()
+destination = Path(args.destination).resolve()
+worktrees = Path('/Users/dragonfly/.codex/worktrees')
+if not destination.is_relative_to(worktrees) or destination.exists():
+    raise ValueError('Use a new directory under the configured Codex worktrees root')
+evidence_relative = Path('docs/reports/assets/2026-12-09-rust-followup-acceptance/isolated-final')
+excluded_exact = {
+    'src/main/cc-switch/cc-switch-session-change.test.ts',
+    'src/main/native-chat/agent-session-wire/delivery/structured-agent-session-outgrown-retirement.ts',
+    'src/main/native-chat/agent-session-wire/options/structured-agent-session-launch-change.ts',
+    'src/main/native-chat/agent-session-wire/termination/structured-agent-session-idle-sweep.ts',
+    'docs/reports/2026-12-09-bot-worker-provider-switch-unlock.md',
+}
+allowed_exact = {
+    'config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs',
+    'docs/source-provenance.md', 'docs/milestones/RUST-03.md',
+    'src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts',
+    'src/main/cc-switch/cc-switch-cliproxy-gateway.ts',
+}
+allowed_prefixes = (
+    'native/tavro-rust/', 'src/main/antigravity-usage/',
+    'src/main/usage/scan-worker/', 'config/scripts/performance/rust-runtime/',
+    'config/scripts/runtime-verification/rust-knowledge/', 'docs/reports/',
+)
+
+def git(*arguments, cwd=source):
+    return subprocess.check_output(['git', *arguments], cwd=cwd)
+
+def fingerprint(path):
+    if path.is_symlink():
+        return {'link': os.readlink(path)}
+    if not path.exists():
+        return None
+    return {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': path.stat().st_mode & 0o777}
+
+head = git('rev-parse', 'HEAD').decode().strip()
+if head != args.head:
+    raise RuntimeError('HEAD changed; inspect it before choosing the candidate')
+changed = set(git('diff', 'HEAD', '--name-only', '-z').decode().split('\0'))
+changed.update(git('ls-files', '--others', '--exclude-standard', '-z').decode().split('\0'))
+changed.discard('')
+excluded = sorted(p for p in changed if p in excluded_exact or p.startswith('src/renderer/'))
+selected = sorted(changed - set(excluded))
+unknown = [p for p in selected if p not in allowed_exact and not p.startswith(allowed_prefixes)]
+if unknown:
+    raise RuntimeError(f'Unclassified changes need review: {unknown}')
+before = {p: fingerprint(source / p) for p in selected}
+destination.parent.mkdir(parents=True, exist_ok=True)
+subprocess.run(['git', 'worktree', 'add', '--detach', str(destination), head], cwd=source, check=True)
+for name in selected:
+    src, dst = source / name, destination / name
+    if not src.exists() and not src.is_symlink():
+        dst.unlink(missing_ok=True)
+        continue
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if src.is_symlink():
+        dst.unlink(missing_ok=True)
+        dst.symlink_to(os.readlink(src))
+    else:
+        shutil.copy2(src, dst)
+after = {p: fingerprint(source / p) for p in selected}
+copied = {p: fingerprint(destination / p) for p in selected}
+if before != after or before != copied or git('rev-parse', 'HEAD').decode().strip() != head:
+    raise RuntimeError('Candidate copy drifted; retained the incomplete worktree for inspection')
+
+# APFS clones are independent writable files, unlike symlinks or hard links to live dependencies.
+clones = ['node_modules', '.dravion/orca-toolchain/node_modules', 'native/tavro-rust/target']
+for relative in clones:
+    src, dst = source / relative, destination / relative
+    if not src.is_dir() or src.is_symlink() or dst.exists():
+        raise RuntimeError(f'Cannot independently clone {relative}')
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    print(f'Cloning build dependencies: {relative}', flush=True)
+    subprocess.run(['/bin/cp', '-cRp', str(src), str(dst)], check=True)
+    probe = next((p for p in src.rglob('*') if p.is_file() and not p.is_symlink()), None)
+    if probe and probe.stat().st_ino == (dst / probe.relative_to(src)).stat().st_ino:
+        raise RuntimeError(f'Dependency clone is unexpectedly hard-linked: {relative}')
+
+paths = sorted(set(git('ls-files', '--cached', '--others', '--exclude-standard', '-z', cwd=destination).decode().split('\0')))
+manifest = {p: fingerprint(destination / p) for p in paths if p and not p.startswith('docs/reports/')}
+evidence = destination / evidence_relative
+evidence.mkdir(parents=True, exist_ok=True)
+record = {
+    'head': head, 'source': str(source), 'destination': str(destination),
+    'freeze_authority': 'User relayed confirmed executor exits and coordinator freeze on 2026-12-09; future 4.2b/5.2 changes remain in separate worktrees.',
+    'included_pending_files': before,
+    'excluded_active_chat_paths': {p: fingerprint(source / p) for p in excluded},
+    'source_unchanged_while_copied': before == after,
+    'independent_dependency_clones': clones,
+    'source_file_count': len(manifest),
+}
+(evidence / 'candidate-origin.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
+(evidence / 'candidate-source-sha256.json').write_text(json.dumps(manifest, indent=2) + '\n')
+(evidence / 'candidate-overlay.diff').write_bytes(git('diff', '--binary', 'HEAD', cwd=destination))
+print(json.dumps({'head': head, 'destination': str(destination), 'included': len(selected), 'excluded': len(excluded), 'source_files': len(manifest)}), flush=True)

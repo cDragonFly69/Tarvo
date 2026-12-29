@@ -1,0 +1,58 @@
+Linux ARM64 / 2026-12-13. build:linux exits 1,1. ensure:electron-runtime after unzip and shared libraries exit 0. electron-builder --linux dir --arm64 --publish never exit 1. Additional Vitest run exit 0.
+c2c637fab19d08017a2ed57ccdefdf0c8b6111b9
+e754bcc432da4157c32bd83a97cf9487b9b41267dfe9db61929830ae7d177308  /tmp/desktop
+6d202355c06adbc5ce1a899df461a567e76671f03bafe2d8a58370ab22ce5f84  /tmp/desktop2
+f8b0bdd48c371b5121ce39c69f359e60608bab91d20e33713e78b8980b216559  /tmp/el2
+87ae9cf11405b78db74ce2d547ade2ac4d3d12a2923c3cf0eae619704f284490  /tmp/packdesktop
+07ef52f81b9a636cc01b474bd7d297a2e1a5951966fea9b1bdda239e22dddb54  /tmp/more
+/tmp/desktop:Error: Code workbench dependencies are missing. Run npm ci --prefix src/code-workbench --ignore-scripts first.
+/tmp/desktop2:[verify-skills-cli-runtime] 1693 closure files and 5 commands passed
+/tmp/desktop2:[verify-mobile-web-app-bundle] OK — 221 asset(s), 16569260 total bytes, 11552332/11558912 eager bytes excluding the approved fonts, 480922/1048576 on-demand bytes, 3215118/4194304 bytes of language catalogs, reprod
+/tmp/desktop2:Error: spawnSync unzip ENOENT
+/tmp/packdesktop:  ⨯ Missing code-server runtime; run npm run setup:code-server-runtime -- --target linux-arm64  failedTask=build stackTrace=Error: Missing code-server runtime; run npm run setup:code-server-runtime -- --target l
+{
+  asset: 'code-server-4.146.0-linux-arm64.tar.gz',
+  archiveRoot: 'code-server-4.146.0-linux-arm64',
+  url: 'https://github.com/coder/code-server/releases/download/v4.146.0/code-server-4.146.0-linux-arm64.tar.gz',
+  sha256: '3df88f7f1feecce3583ab0109c5f6bf14f90ae3a44939b4257ccd9850ef37a6e',
+  size: 266539939
+}
+ ✓  node-shared  src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts > imports verified legacy cards atomically via Rust runtime and preserves source and revision after an edit 196ms
+ ✓  node-shared  src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts > auto-discovers legacy RelayNative workspace on empty Rust store and handles Unicode filenames 83ms
+ ✓  node-shared  src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts > rejects lone UTF-16 surrogates without terminating the persistent Rust runtime 33ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-generation-handover.test.ts > a retired same-path watcher cannot evict its replacement on a late terminal error 7ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-generation-handover.test.ts > a retired same-path watcher cannot evict its replacement on a late crash-fuse failure 2ms
+ ✓  node-shared  src/main/native-chat/transcript-history/codex/codex-local-history.test.ts > preserves an escaped Codex answer identity inside the compressed ancestor prefix 25ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-crash-fuse-rewatch.test.ts > local watcher after the crash fuse opens > rewatches the root after the cooldown and resyncs the renderer 5ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-crash-fuse-rewatch.test.ts > local watcher after the crash fuse opens > keeps waiting while the fuse stays open and resyncs once it closes 6ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an existing path removed after replacem… across native callbacks in one batch 2ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for a transient new path across native callbacks in one batch 1ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an existing path replaced once across native callbacks in one batch 1ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an existing path updated immediately af… across native callbacks in one batch 3ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an updated replacement removed within t… across native callbacks in one batch 2ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an ordinary update without replacement across native callbacks in one batch 2ms
+ ✓  node-shared  src/main/ipc/filesystem/watchers/filesystem-watcher-replacement-batch.test.ts > preserves the net change for an existing path replaced twice across native callbacks in one batch 1ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > reports the registered spelling when the parent folder differs only in case (useRelativePaths=false) 184ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > reports the registered spelling when the parent folder differs only in case (useRelativePaths=true) 150ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > adopts a absolute backlink only when it differs from the toplevel by case 9ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > adopts a relative backlink only when it differs from the toplevel by case 3ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > adopts a UNC relative backlink only when it differs from the toplevel by case 6ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > adopts a stale backlink only when it differs from the toplevel by case 6ms
+ ✓  node-shared  src/main/git/worktrees/catalog/created-worktree-path-identity.test.ts > adopts a empty backlink only when it differs from the toplevel by case 34ms
+ ✓  node-shared  src/main/filesystem/local-file-io/filesystem-create-path.test.ts > creates a new notebook as nbformat 4 JSON without clobbering an existing one 4ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > keeps an explicitly refused personal send as one manual card through repeat refusal and acceptance 419ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > restores one pre-upgrade explicit refusal on open and leaves superseded sends spent 395ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > recovers only pre-open unhanded admissions after restart and leaves handed-over sends uncertain 167ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > requeues a proven-unrun linked attempt but never requeues an uncertain handover 201ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > fronts current unlinked sends while preserving an explicit linked card and remains stable on reopen 208ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > keeps only admitted personal input or commands and never defaults an unknown source to personal 354ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > finishes recovery beyond the first keyset page without selecting settled history 859ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > preserves typed rejections, prior unknown reasons, and exact queued selectors 165ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > keeps the pending-recovery prefix and omits failed or unattempted payloads 165ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > rolls back a failed kept card with its rejection and still tries every other close obligation 123ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > preserves command handover when the running-turn write fails, then returns the committed turn on retry 145ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > commits command dispatch first and rolls back its whole result/turn settlement before retry 140ms
+ ✓  node-shared  src/main/native-chat/agent-session-journal/journal-domain-input-recovery.test.ts > makes an uncertain command turn unverifiable without manufacturing a failure result 147ms
+ Test Files  8 passed (8)
+      Tests  36 passed (36)
+   Duration  8.17s (transform 47%, tests 39%, import 11%, setup 2%, worker 1%)

@@ -1,0 +1,5 @@
+$ timeout 60 /Users/dragonfly/codeproject/Tavro/node_modules/.bin/oxfmt --check src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 5ms on 1 files using 14 threads.

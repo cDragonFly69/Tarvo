@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {
+      "path": "src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts",
+      "beforeSha256": "3252e7b0ac817c0e98b216e5edd852365053b19b7b2782c092224acb14aad57b",
+      "afterSha256": "f3af89ee9645bb6117f8329d5b3c669a1b804d48fa71ab5e1f66c13951f97448"
+    },
+    {
+      "path": "src/main/cc-switch/cc-switch-cliproxy-gateway.ts",
+      "beforeSha256": "bd75873c3f5bf39481fcae742f4bcb2444dc1e4898feab8474e7e589c11a580c",
+      "afterSha256": "cccdc72aeb398f1d549a26ca3b653177d03f42d4535464c6ae1b3a6e3ff54847"
+    }
+  ],
+  "reversePatchVerified": true
+}

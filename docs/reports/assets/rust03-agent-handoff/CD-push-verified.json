@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "executor": "evidence_resume / GPT-6.2 Astra Max",
+  "responsibleGate": "gate_resume / GPT-6.2 Astra Max",
+  "timeZone": "UTC",
+  "state": "pushed and read back",
+  "repository": "cDragonFly69/Tarvo",
+  "ref": "refs/heads/tavro-main",
+  "method": "single normal nonforce fast-forward with no tags or submodule push",
+  "before": {
+    "time": "2026-12-10T03:40:46.816350+00:00",
+    "dev": "fa56928d131c13db22831c57ecc067de6716c2b6",
+    "main": "68013a0ba0762308da3918a12b701d856b0e5da7"
+  },
+  "after": {
+    "time": "2026-12-10T03:40:50.325357+00:00",
+    "dev": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+    "main": "68013a0ba0762308da3918a12b701d856b0e5da7"
+  },
+  "exit": 0,
+  "defaultMainUnchanged": true,
+  "tree": "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6",
+  "paths": 7,
+  "subjects": [
+    "Git copy line statistics and index identity stamp",
+    "Mobile subscription ownership during reconnect"
+  ],
+  "evidence": {
+    "independentSource": "C only changes top-level src subtree to 55a8795662c1099ba971cc8968642622dade062a; D9 only changes mobile subtree to cc8d773823588146be476ba54d66d91a48ba721e; their calculated whole-tree hash equals the actual tip.",
+    "baselineB": "1/4 vs C-only 4/4 (synthetic Git fixture incl. external acceptance receiver, not shipped)",
+    "CNode": "3/3 on exact combined tree",
+    "D9Mobile": "Same 6 distinct cases: Node 6/6; Bun 6/6, not 12 distinct",
+    "official": "33/33, exit 0",
+    "finalQualificationSHA256": "cbe563b8f45eca27d2bf99cdfd132a6b398d0ecc7c52cfdbc649f3a511fa4e45",
+    "officialLogSHA256": "2a47bd121b8116c84a9822e7a9ae3ce79fe450f472cf27db7c95c6fa37460c5e",
+    "receiverSummarySHA256": "4bbbd8e6d9a5f6c333dd567f9b1643bfd9e2d1159fe1e9e0df3f904656bd6e73",
+    "D9SourceSealSHA256": "43513c0afc3c463881d191e0669c860c4d3839e64c8d1933dd2b24417582e477"
+  },
+  "notIncluded": "No WAL 2.6, 5.4, bottom-row color qualification, physical device or real accounts, CI rerun, default branch, packaging, performance or release."
+}

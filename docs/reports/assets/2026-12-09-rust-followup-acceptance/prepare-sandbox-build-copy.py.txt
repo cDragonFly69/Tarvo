@@ -1,0 +1,46 @@
+"""Create a sandbox-writable build copy of the already frozen worktree."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+origin = Path('/Users/dragonfly/.codex/worktrees/rust-acceptance-20261209/Tavro')
+destination = Path('/private/tmp/tavro-rust-acceptance-20261209')
+if destination.exists():
+    raise FileExistsError(destination)
+
+def capture(root):
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
+    return {p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+            for p in sorted(set(names)) if p and not p.startswith('docs/reports/') and (root / p).is_file()}
+
+before = capture(origin)
+subprocess.run(['/bin/cp', '-cRp', str(origin), str(destination)], check=True)
+# A private Git metadata directory keeps index writes inside the sandbox; objects are read-only alternates.
+git_file = destination / '.git'
+if not git_file.is_file() or not git_file.read_text().startswith('gitdir: '):
+    raise RuntimeError('Expected the frozen worktree metadata pointer')
+git_file.unlink()
+subprocess.run(['git', 'init', '-q', str(destination)], check=True)
+object_directory = Path(subprocess.check_output(['git', 'rev-parse', '--git-common-dir'], cwd=origin).decode().strip()).resolve() / 'objects'
+alternates = destination / '.git/objects/info/alternates'
+alternates.parent.mkdir(parents=True, exist_ok=True)
+alternates.write_text(str(object_directory) + '\n')
+head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=origin).decode().strip()
+subprocess.run(['git', 'update-ref', '--no-deref', 'HEAD', head], cwd=destination, check=True)
+subprocess.run(['git', 'read-tree', head], cwd=destination, check=True)
+after = capture(destination)
+if before != after or before != capture(origin):
+    raise RuntimeError('Sandbox build copy differs from the frozen candidate')
+evidence = destination / 'docs/reports/assets/2026-12-09-rust-followup-acceptance/isolated-final'
+record = {
+    'source': str(origin), 'destination': str(destination), 'head': head,
+    'source_count': len(before), 'source_bytes_match': True,
+    'copy_method': 'APFS clone with private Git index; read-only object alternate to original repository',
+    'reason': 'Escalated build approval service returned 429 before execution; sandbox build remains within approved writable paths.',
+    'release_blocker': 'User reported 4.2a real import drops a visible transcript and U+0085 ID suffix changes. This candidate cannot be released; independent history repair is in progress.',
+}
+(evidence / 'sandbox-build-copy.json').write_text(json.dumps(record, indent=2) + '\n')
+(evidence / 'sandbox-build-source-sha256.json').write_text(json.dumps(before, indent=2) + '\n')
+print(json.dumps(record, indent=2), flush=True)

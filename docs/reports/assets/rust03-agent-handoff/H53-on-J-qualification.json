@@ -1,0 +1,51 @@
+{
+  "base": "fe6fcc2bdaffd9d4d09a6c4b985944cdf8dbd8db",
+  "onOldFGSeparateRedGreenSHA256": "9931e28d0d89a0a663693b522477b9d716f470a5d12d8c66acfd51bd51b273b0",
+  "author": "capsule_resume / GPT-6.2 Astra Max",
+  "gate": "gate_resume / GPT-6.2 Astra Max",
+  "scope": "Same J parent, only mechanical formatting difference in one test from initial to corrected exact tree.",
+  "first": {
+    "commit": "26804613beda40cc46f7ce1f004c864f6316746e",
+    "tree": "55de01c2b0a30739457bb054f09c60668e9a39ab",
+    "focused": {
+      "failed": 0,
+      "host": 1,
+      "jsonSha256": "a44797a861baed9c6f9854a1771667de0cc5d97e95e3dd0c66b0f71d75960e39",
+      "passed": 6,
+      "renderer": 5,
+      "skipped": 0
+    },
+    "official": {
+      "passed": 40,
+      "total": 41,
+      "exit": 1,
+      "logSHA256": "6dcfa85888245e7e2b317579453a32a59f92d34982e0dbb35801c4eea6911ca5",
+      "startUTC": "2026-12-10T04:32:27Z",
+      "endUTC": "2026-12-10T04:33:17Z",
+      "failedSteps": ["format"]
+    },
+    "originalReceiptSHA256": "4aa790f1c5d546a86944376d5fbc72d3e4f9a2528411af78b4d92c6914c84076"
+  },
+  "corrected": {
+    "commit": "604aff7bdb2392cf5de7a1d0484a7b66978fddd4",
+    "tree": "42c6218db46cbab24965c49aabe15f77cecd3c52",
+    "focused": {
+      "failed": 0,
+      "host": 1,
+      "jsonSha256": "0c6010d027c7eb3bc64eef8b6e34a28c3d5145a6ad5150620bdbf027df29f850",
+      "passed": 6,
+      "renderer": 5,
+      "skipped": 0
+    },
+    "official": {
+      "passed": 41,
+      "total": 41,
+      "exit": 0,
+      "logSHA256": "9d71c10067795489478fb06e07f1b7231604a6e836508373b102394ba6a7b96e",
+      "startUTC": "2026-12-10T04:36:49Z",
+      "endUTC": "2026-12-10T04:37:40Z",
+      "failedSteps": []
+    },
+    "originalReceiptSHA256": "58d236b5075938c1b67f939cd30302af5c5fa0fc9c81fd9104616f44f82b0b7d"
+  }
+}

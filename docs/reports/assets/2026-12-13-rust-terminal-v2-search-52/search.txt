@@ -1,0 +1,128 @@
+Linux ARM64 / 2026-12-13 / 151c22dc0e50bf502a378ad489f94b6d10248589
+Patch, SHA-256, resulting Git tree
+R52-desktop-151-text-only.patch caa8cbbdb91c9370dfcca190324ce8a9ef491ae49750e73fd4a3336d06193399 8bd9f3515e99c3572adabc161e8477b82e3a1a65
+R52-desktop-151-text-only-QA.patch 03c5426c366b4a9679c5a96da8c0c1d0c02ea20bb7d1342b9734a84031487bb7 57e84fc340005dd0ee439ab66eb579402ca57730
+R52-151-v3-read-overlay.patch f2713e16099ad44c5ff4f69a456a5682a8ae22c8259b46b3ce82466a87e656e1 fc16187619859f25ed49791567e5667a38d15b82
+R52-151-v3-qa-overlay.patch 0b1cd4a088cea04eba6344828dcfdaab83dd3d9ddf0399137158dc7586768b61 c78ff1a58a1d588ecf3550b266201c1dc97df61f
+R52-151-v4-framed-text-overlay.patch e4fca7e67a4b4738f926af64f1b7afcabfc12b900dd726e58291d9ec33dff6d6 b7b113f906b7231be08d4bb350901092860f746b
+R52-151-v4-framed-text-QA-overlay.patch 064b0a7555617491c8e2c68b76ccedb9ffed97a192ec78fdfaf98778f1e3de00 425cff09bc820c137a90bf1e1c9e8b0fec80e2da
+R52-151-v4-capacity-overlay.patch add8f1be0e6a7ab1288ec6583c6e2e27f4324cbcb7185ec2d1a653450c3bcf1c 47550bd84c8a687eb250627eb62e8608d50082ea
+R52-151-v4-capacity-QA-overlay.patch f2efbfbe59a53e70c57537ab07c3f186589f9e19f6b71c8d3cfd6fc863a7f43a 4928de3d9a06327b78c51abf2aa4a5cf7a9cfdf4
+R52-151-v4-capacity-QA-owned-overlay.patch 6860ef149907980036f926c12f906bcf93a63bcbf32955974727bcdc1535d5d2 9003c7965292ba33b794963f7ec5d2f828f90ca0
+R52-151-desktop-layout-QA.patch f74b621d17eb9c960e08f4898339ab0b787c93397ba468ca06ba6adfdfc1d5d6 d5461cc7705db41ddb82fbe418389a673436425d
+R52-151-standalone-layout-QA.patch cb693d8b14a6dedfd5099e053b0e9ff341becb08c8900b96c5d57e1d00d8fabf ece0311a4b993afd44f210aadfd9b3af700055f2
+
+Usage on clean base, layout, capacity and 7-file search each exited 0. Original search gate exited 1. Selected output, ANSI removed.
+ece0311a4b993afd44f210aadfd9b3af700055f2
+ native/tavro-rust/Cargo.lock                       |   10 +
+ native/tavro-rust/Cargo.toml                       |    1 +
+ native/tavro-rust/crates/tavro-cli/Cargo.toml      |    1 +
+ native/tavro-rust/crates/tavro-cli/src/main.rs     |   10 +-
+ .../tavro-rust/crates/tavro-workspace/Cargo.toml   |   12 +
+ .../tavro-rust/crates/tavro-workspace/src/lib.rs   |   22 +
+ .../crates/tavro-workspace/src/path_policy.rs      |  480 ++++++++
+ .../tavro-workspace/src/text_search_runner.rs      | 1283 ++++++++++++++++++++
+ .../tavro-workspace/tests/workspace_text_search.rs |  309 +++++
+ .../search/filesystem-content-search-handler.ts    |   25 +-
+ .../filesystem-content-search-ownership.test.ts    |  164 +++
+ ...esystem-content-search-packaged-desktop.test.ts |  168 +++
+ ...ilesystem-content-search-real-ownership.test.ts |  251 ++++
+ .../search/filesystem-text-search-52.test.ts       |  124 ++
+ .../filesystem-text-search-framing-52.test.ts      |  174 +++
+ .../search/rust-workspace-command-client.ts        |  359 ++++++
+ src/main/ripgrep/bundled-ripgrep-path.ts           |   33 +-
+ src/main/ripgrep/bundled-ripgrep-spawn.ts          |   10 +-
+ .../rust-workspace-text-search-packaged.test.ts    |  162 +++
+ src/main/ripgrep/rust-workspace-text-search.ts     |  230 ++++
+ .../standalone-tavrod-search-layout.test.ts        |  120 ++
+ 21 files changed, 3940 insertions(+), 8 deletions(-)
+d754536603113af54935f6b7bdf215cc7f883b27c1cd046381b6854635f2b60a  /tmp/cap
+42f4fea2e8fd2865422396b4b28a4b6125e223d145ce530ff3d2f0437117e808  /tmp/searchall
+e71fc93daab547aeecbc6447329b1fca4cd2dfbd6b9a41cf5cac5e0c7d557983  /tmp/layout
+c4d65da194931d7b872ed80affe56e17739bf85c339b89ffc01c1d5e3fe8f81d  /tmp/gate52
+179d2b48abe83a6b67384db391ec53f40cedb14d43bfbe2c35833ab5357d0ace  /tmp/usage
+86d182447af2074505d25a024983857fcdb6c5ecb5036fd14eb59927aa115d97  native/tavro-rust/Cargo.lock
+3a885bcba5d36eca3f30eeecb92799c8c326519b8fc847c3d262b13d0e44c171  native/tavro-rust/.build/linux-arm64/tavro-rust
+e152ea689d6e8420357e592f0d8253b96476c164118ca3e6e13074fa1705ddda  node_modules/@vscode/ripgrep-universal/bin/linux-arm64/rg
+
+ RUN  v5.1.0 /repo
+
+ ✓  node-shared  src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts (2 tests) 905ms
+   ✓ 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery (2)
+     ✓ runs all five providers concurrently, matches cold vs incremental/warm scans, re-attributes on worktree rename, and isolates corrupt cache/input 729ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  11:47:28
+   Duration  2.25s (transform 44%, tests 42%, import 10%, setup 3%, worker 1%)
+
+
+ RUN  v5.1.0 /repo
+
+ ✓  node  src/main/ripgrep/standalone-tavrod-search-layout.test.ts > standalone tavrod searches through its local provider with only install-root rg 1644ms
+ ✓  node  src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts > 5.2 packaged desktop uses its own parser and rg for a positive local search 1687ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  11:47:50
+   Duration  1.92s (tests 93%, transform 5%, setup 1%)
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running tests/workspace_text_search.rs (target/release/build/tavro-workspace/21d9b7d28d370455/out/workspace_text_search-21d9b7d28d370455)
+
+running 10 tests
+test interrupted_read_retries_with_pending_bytes_and_honors_clean_eof ... ok
+test malformed_tail_after_a_would_be_final_hit_discards_only_that_record ... ok
+test match_cap_returns_partial_results_without_reading_again ... ok
+test only_missing_or_empty_submatches_use_the_first_character_fallback ... ok
+test only_framed_stdin_requires_a_final_line_feed ... ok
+test path_policy_helpers_match_posix_and_win32_rules ... ok
+test read_error_after_record_never_completes_the_search ... ok
+test read_error_before_any_record_is_not_an_empty_success ... ok
+test shuffled_submatches_skip_bad_offsets_without_spending_the_remaining_budget ... ok
+test text_search_decodes_utf8_base64_and_clamps_long_lines ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+ RUN  v5.1.0 /repo
+
+ ✓  node  src/main/ripgrep/rust-workspace-text-search-packaged.test.ts > desktop Rust rejects missing packaged rg without checkout or PATH fallback 194ms
+ ✓  node  src/main/ripgrep/rust-workspace-text-search-packaged.test.ts > desktop Rust preserves no-match from packaged rg 13ms
+ ✓  node  src/main/ripgrep/standalone-tavrod-search-layout.test.ts > standalone tavrod searches through its local provider with only install-root rg 1156ms
+ ✓  node  src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts > 5.2 packaged desktop uses its own parser and rg for a positive local search 1549ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > invalidates pending lookups, token present: true 6ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > invalidates pending lookups, token present: false 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > keeps pending lookups independent across sender and authorized root 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > matches ripgrep JSON results, clamps long lines, and reports invalid regex diagnostics 30ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > classifies missing cwd (hostManaged: true) 8ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > classifies missing cwd (hostManaged: false) 3ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: clean 2ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: close first 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: failure 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: complete prefix 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: signal 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: timeout 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > does not commit late output after the parser reaches the cap 0ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > does not finish a cancelled input after a late end or close 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > surfaces an old CLI rejecting the new tag without fallback 1ms
+stdout | src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: complete
+R52-real {"mode":"complete","parent":9228,"bothStarted":true,"closedAtReturn":true,"receipt":[{"pid":9258,"exe":"tavro-rust","killed":false,"events":["spawn","exit:0","close:0"]},{"pid":9259,"exe":"rg","killed":false,"events":["spawn","exit:0","close:0"]}]}
+
+stdout | src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: cancel
+R52-real {"mode":"cancel","parent":9228,"bothStarted":true,"closedAtReturn":false,"receipt":[{"pid":9262,"exe":"tavro-rust","killed":true,"events":["spawn","exit:SIGKILL","close:SIGKILL"]},{"pid":9263,"exe":"rg","killed":true,"events":["spawn","exit:SIGTERM","close:SIGTERM"]}]}
+
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: complete 16ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: cancel 6ms
+
+ Test Files  7 passed (7)
+      Tests  21 passed (21)
+   Start at  11:49:14
+   Duration  3.23s (tests 61%, transform 30%, import 5%, setup 3%, worker 1%)
+
+✗ format (0.2s)
+✗ oxlint (0.1s)
+Found 0 warnings and 16 errors.
+✗ changed-code quality (12.1s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (52.5s)
+✗ 3 of 28 check(s) failed in 147.4s: format, oxlint, changed-code quality

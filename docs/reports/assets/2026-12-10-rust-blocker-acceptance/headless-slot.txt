@@ -1,0 +1,83 @@
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[tavrod-prebuilds] compiling patched node-pty for darwin-arm64 against Node 24.22.3 headers, N-API 8 ...
+gyp info it worked if it ends with ok
+gyp info using node-gyp@12.4.0
+gyp info using node@24.22.3 | darwin | arm64
+gyp info find Python using Python version 3.12.10 found at "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+gyp info spawn /Library/Frameworks/Python.framework/Versions/3.12/bin/python3
+gyp info spawn args [
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/gyp/gyp_main.py',
+gyp info spawn args 'binding.gyp',
+gyp info spawn args '-I',
+gyp info spawn args '/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/prebuild-compile.gypi',
+gyp info spawn args '-f',
+gyp info spawn args 'make',
+gyp info spawn args '-I',
+gyp info spawn args '/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/node-pty/build/config.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/nodedir/node-v24.22.3/include/node/common.gypi',
+gyp info spawn args '-Dlibrary=shared_library',
+gyp info spawn args '-Dvisibility=default',
+gyp info spawn args '-Dnode_root_dir=/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/nodedir/node-v24.22.3',
+gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
+gyp info spawn args '-Dnode_lib_file=/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/nodedir/node-v24.22.3/$(Configuration)/node.lib',
+gyp info spawn args '-Dmodule_root_dir=/private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/node-pty',
+gyp info spawn args '-Dnode_engine=v8',
+gyp info spawn args '--depth=.',
+gyp info spawn args '--no-parallel',
+gyp info spawn args '--generator-output',
+gyp info spawn args 'build',
+gyp info spawn args '-Goutput_dir=.'
+gyp info spawn args ]
+gyp info spawn make
+gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+  TOUCH Release/obj.target/node_modules/node-addon-api/node_addon_api_except.stamp
+  CXX(target) Release/obj.target/pty/src/unix/pty.o
+In file included from ../src/unix/pty.cc:21:
+In file included from ../node_modules/node-addon-api/napi.h:13:
+In file included from /private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/nodedir/node-v24.22.3/include/node/node_api.h:12:
+In file included from /private/tmp/tavro-unified-acceptance.BsJ1hvsL/repo/out/tavrod-prebuild-work/darwin-arm64/nodedir/node-v24.22.3/include/node/js_native_api.h:5:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/stdbool.h:25:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+../src/unix/pty.cc:178:30: warning: missing field 'filter' initializer [-Wmissing-field-initializers]
+  178 |     struct kevent change = {0};
+      |                              ^
+../src/unix/pty.cc:198:31: warning: missing field 'filter' initializer [-Wmissing-field-initializers]
+  198 |       struct kevent event = {0};
+      |                               ^
+../src/unix/pty.cc:1424:29: warning: missing field 'filter' initializer [-Wmissing-field-initializers]
+ 1424 |     struct kevent event = {0};
+      |                             ^
+../src/unix/pty.cc:1450:28: warning: missing field 'filter' initializer [-Wmissing-field-initializers]
+ 1450 |   struct kevent change = {0};
+      |                            ^
+5 warnings generated.
+  SOLINK_MODULE(target) Release/pty.node
+  CXX(target) Release/obj.target/spawn-helper/src/unix/spawn-helper.o
+In file included from ../src/unix/spawn-helper.cc:1:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/errno.h:28:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+  LINK(target) Release/spawn-helper
+gyp info ok 
+[tavrod-prebuilds] stored darwin-arm64/journal-file-lock
+[tavrod-prebuilds] stored darwin-arm64/pty.node
+[tavrod-prebuilds] stored darwin-arm64/spawn-helper
+[tavrod-prebuilds] stored darwin-arm64/provider-exec/tavro-provider-exec
+[tavrod-prebuilds] manifest: node-pty 1.1.0, N-API 8, slots darwin-arm64
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs --require-slots darwin-arm64
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[tavrod-prebuilds] verified 1 slot(s): darwin-arm64
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs --smoke
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+tavro-prebuild-smoke-ok node=v24.22.3 napi=10
+[tavrod-prebuilds] darwin-arm64 loads and spawns under pinned Node 24.22.3

@@ -1,0 +1,29 @@
+{
+  "package": "yaml",
+  "version": "2.9.1",
+  "license": "ISC",
+  "upstreamUrl": "https://raw.githubusercontent.com/eemeli/yaml/v2.9.1/src/schema/yaml-1.1/timestamp.ts",
+  "sources": [
+    {
+      "source": "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js",
+      "saved": "sources/timestamp.js.txt",
+      "sha256": "b157c946dc1b8854aadc4e7994b268ec8afe6d916721cb3580e0752c7d15a5f7"
+    },
+    {
+      "source": "node_modules/yaml/dist/schema/yaml-1.1/binary.js",
+      "saved": "sources/binary.js.txt",
+      "sha256": "15d7b0b8516c8190b191ec9a0adaab16808d09751ef534d7829512944072011f"
+    },
+    {
+      "source": "node_modules/yaml/LICENSE",
+      "saved": "sources/LICENSE.txt",
+      "sha256": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869"
+    },
+    {
+      "source": "/private/tmp/tavro-yaml-timestamp-upstream.ts",
+      "saved": "sources/tavro-yaml-timestamp-upstream.ts.txt",
+      "sha256": "cb8e05c34fbd300fb0bc3faa07a1a7c443e4ca3508a016a17eb3c236d4122195"
+    }
+  ],
+  "nodeBinarySemantics": "Measured against project Node v24.22.3 Buffer.from; no Node C++ source copied."
+}

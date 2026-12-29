@@ -1,0 +1,20 @@
+{
+  "executor": "cache_resume / GPT-6.2 Astra Max",
+  "sourceCandidate": "ddf81c763e8cbb83dae4ae300ee0e58a582878ec",
+  "sourceTree": "66a11f88804c99bf4b9f7fb515c801d1ab29987e",
+  "newTree": "3c6207d7d8cdddaa82accff103350d7e4606158c",
+  "singleTestBlob": "5a8664ca5d7e2d159b2a1f74b0750575be8c2aaf",
+  "changed": "src/main/opencode-usage/opencode-rust-sqlite.test.ts",
+  "correctionPatchSHA256": "62909810935ad297984e6e136f3191157d3ffef922256ce4f4f3f9fe00501a2a",
+  "identityEvidenceSHA256": "9188af662057b5707eac83abe3bc4074a75007bf43cd5169a3455b3d0594c79e",
+  "oldRedReceiptSHA256": "3ae6f562330312b573b3c9c24540eb02d702d05521b1e023ee4d4de317c59571",
+  "scope": "test-only; production bytes unchanged; same rule narrow lint retest only, updated combined gate not yet run",
+  "before": {
+    "exit": 1,
+    "lintLogSHA256": "176039698cd9ed22c39eb3603149f111e033bf8e6185299744dff973bac9a2bf"
+  },
+  "after": {
+    "exit": 0,
+    "lintLogSHA256": "e66954b80569398557554a350ca9d5018ad205db95dcf2448b7fe5d2a312525f"
+  }
+}

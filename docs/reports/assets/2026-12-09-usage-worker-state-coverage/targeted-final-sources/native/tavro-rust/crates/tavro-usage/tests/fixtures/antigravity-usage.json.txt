@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-09",
+  "sourceHashes": {
+    "src/main/antigravity-usage/antigravity-usage-snapshot.ts": "7c711f503077f835a546c873875f22885c0b9d0e117d07958c38dea13307a528",
+    "src/main/antigravity-usage/antigravity-usage-scanner.ts": "ef15ad9a28eca570ed0f37d119abcf810a059c8214a12515bedc1ca068d40518",
+    "src/main/antigravity-usage/antigravity-usage-reader.ts": "568f701b59897cbf3bfa2da6cf2619be7449ca46cffea56783cc5fab8c70c5ba",
+    "src/main/antigravity-usage/antigravity-usage-cache.ts": "f406cb65a41ceab4d15e720a1640b7ed934a5d1a6758be469510a66efcbda155",
+    "src/main/antigravity-usage/journal-usage-scan.ts": "a2a90afc4f40216ade9d9452b14a3ff98ff252c85fe34cd1f469135b07690818",
+    "src/main/antigravity-usage/antigravity-database-reader.ts": "71afa6d10355a322b2fc9937577e7755f98ed4e3c191a4e6f6a0ddbffc3fe66b",
+    "src/main/antigravity-usage/journal-usage-event.ts": "b34881d5ad2778e3c4fa484c701538ed5a2766736fcde3cfe39689be149b3ce6",
+    "src/main/antigravity-usage/antigravity-usage-dedupe.ts": "f4cc7265ec43dc3dee5dfe1dc5c007ebe98e0d818b40d730a8de643ef1b28352",
+    "src/main/antigravity-usage/antigravity-model-ids.ts": "11f89688fd92a32740a3e5200c9e4bbd86acb60ff69c1f757741109345f68817",
+    "src/main/usage/rollups/estimated-usage-cost.ts": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad",
+    "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "d6b6784eb5c494eb9af92f0855ec374ac2106d815c6de32819270da435af4766",
+    "src/shared/agent-usage/analytics/usage-cost-details.ts": "709b583ff3ce5e07f0a7268d2837912e4e6e0592095d17ea61e37ef7cef57e0b",
+    "src/main/antigravity-usage/antigravity-protobuf-usage.ts": "8c7087f7e393486d85ace603d1d9bdf9d14a23cbb940aee5621180d9dd75853b",
+    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+    "src/main/usage/cache/usage-cache-snapshot-writer.ts": "3ec8f13882040e069e5411db7df8b1ae19b00f4d370bfc3a32a0b6ce5529a847",
+    "src/main/antigravity-usage/antigravity-model-pricing.ts": "008d8cbbf20005a40b16524ca449d86c619fb3e9347e2e39b6378a9e29a8d8dd",
+    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+    "src/main/filesystem/durable-file-write.ts": "d7aeab1409f7dc8605aceafbcc6ecf8f428129bb4805b53842c8ea44ab03f422",
+    "src/main/claude-usage/claude-model-pricing.ts": "c479af9927d2dd3c17abfefdcbd5bbb4183ea80f92bbe2a4e8018207326d3355",
+    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+    "src/shared/file-write/windows-retry-file-operations.ts": "e138b7f6675289a74c56b7835264a1368f9fd81d692ba4ed08467bf4d5c22033",
+    "src/main/filesystem/atomic-file-publication.ts": "2fadbd70333360c0d854e0a2c7d717150545745d14821b5df5f957bbb5a0abad",
+    "src/main/claude-usage/claude-billable-tokens.ts": "fa457df0ea5a48970684ba2cebc192a3d63a884b02729fa3ba21cd2f5636262d",
+    "src/main/filesystem/permission-errors.ts": "083da8764b7d6cde9e682a101be527dbb2efe8cfea1a225aeee42d7ca9e913f3",
+    "src/main/filesystem/concurrent-file-edit-guard.ts": "3d5f8f8abd35faa5a1ca2a8335cc647e28ba98e4ac31bbbc36d155f0ae8b7abc",
+    "src/shared/errors/definitive-filesystem-absence.ts": "5bc63b48cff51bf7be3b6ccc05ea0eae3df607a64c50288e80509ced5556954a",
+    "src/shared/file-content/node-file-content-equality.ts": "1e8b91fa8afdcd9f05bfe7cddfcd148e3400429bfae2fcf8d563524b2d0b01e2",
+    "src/main/filesystem/file-content-observation.ts": "e39d19c03410af375a4036af8c00f083368ce5faede60d5175ec2a0c8409bb51",
+    "src/main/filesystem/hard-link-unsupported-error.ts": "f12246a21f52c72cc9b1bfc42211cb52a9cfa9ba4324e5474f85eafb28991e8d",
+    "src/main/windows/windows-directory-acl.ts": "729b718109fa9b0b1db113756c5943b5ab4308ff7471bbf7dc425166421ad3ee",
+    "src/main/filesystem/file-identity-key.ts": "315c3abc479caa35c737b6c2e13b4bb5cf1acfcddea4150628c51887ae77650b",
+    "src/shared/secure-storage/windows-security-addon.ts": "73e62347556830bd7df30ddf59376ff0f7878b1728524c5b1de2efe1bbfc4566",
+    "src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts": "94ce842a11f9c7698adcbacece333d2f444f0e15dfe976c7f9af9b9f01dfa41a"
+  },
+  "fallbackMs": 1796551200000,
+  "externalBlobs": {
+    "db1": {
+      "genMetadata": [
+        {
+          "idx": 2,
+          "dataBase64": "Ch0YqUYiBwipRhAAGACaAQ5nZW1pbmktMy4xLXBybw=="
+        },
+        {
+          "idx": 1,
+          "dataBase64": "CqMBGKlGIikIqUYQyAEYMiAZKGRIKFAeWgxyZXEtc2hhcmVkLTFiCWFsdC1rZXktMUoOIgwIwJzV2AYQgMq17gGKARYSFAipRhAKGAU6C3JldHJ5LWtleS0xmgEcQ2xhdWRlIDQuNiBTb25uZXQgKFRoaW5raW5nKaoBGm1vZGVsX2ludGVybmFsX3BsYWNlaG9sZGVymQYBAgMEBQYHCKUGAQIDBA=="
+        }
+      ],
+      "trajectoryBlobs": ["EgYIsIDV2AY="],
+      "steps": [
+        {
+          "idx": 5,
+          "dataBase64": null
+        },
+        {
+          "idx": 3,
+          "dataBase64": "SgcIj04QTRgL"
+        },
+        {
+          "idx": 1,
+          "dataBase64": "CgsI2MbV2AYQgOWad0oYCKlGEPABGDwoUFoMcmVxLXNoYXJlZC0x4gEZEhcIgQwQeBgjSAxiDHN0ZXAtcmV0cnktMcIBEgipRkINbW9kZWxfaWdub3JlZA=="
+        }
+      ]
+    },
+    "db2": {
+      "steps": [
+        {
+          "idx": 0,
+          "dataBase64": "QgwIwJzV2AYQgMq17gFKJQipRhC0ARhfYglhbHQta2V5LTE6EHRyYW5zaXRpdmUta2V5LTI="
+        },
+        {
+          "idx": 1,
+          "dataBase64": "wgEaCKpGYhVHZW1pbmkgMy4xIFBybyAoSGlnaClKBwiqRhAPGAU="
+        },
+        {
+          "idx": 2,
+          "dataBase64": "wgEaCKtGYhVnZW1pbmktMy42LWZsYXNoLWhpZ2hKBwirRhAUGAo="
+        }
+      ]
+    },
+    "db3": {
+      "steps": [
+        {
+          "idx": 0,
+          "dataBase64": "wgEUCKpGYg9jbGF1ZGUtb3B1cy00LTZKBwiqRhAeGAo="
+        },
+        {
+          "idx": 1,
+          "dataBase64": "wgEZCKtGYhRnZW1pbmktMy42LWZsYXNoLWxvd0oHCKtGEBkYCA=="
+        },
+        {
+          "idx": 2,
+          "dataBase64": "ShYQKhgHOhB0cmFuc2l0aXZlLWtleS0y"
+        },
+        {
+          "idx": 3,
+          "dataBase64": "SgQQCxgD"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "db1Data": {
+      "candidates": [
+        {
+          "keys": ["antigravity:11:req-shared-1"],
+          "modelId": 9001,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:11:req-shared-1",
+            "model": "claude-sonnet-4-6-thinking",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796563800250,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 80,
+              "outputTokens": 60,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 240
+            }
+          },
+          "timestampQuality": 2
+        },
+        {
+          "keys": ["antigravity:12:step-retry-1"],
+          "modelId": 1537,
+          "modelQuality": 0,
+          "record": {
+            "dedupeKey": "antigravity:12:step-retry-1",
+            "model": "",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796563800250,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningTokens": 12,
+              "uncachedInputTokens": 120
+            }
+          },
+          "timestampQuality": 2
+        },
+        {
+          "keys": [],
+          "modelId": 9999,
+          "modelQuality": 0,
+          "record": {
+            "dedupeKey": "antigravity:session-alpha:step:1:0",
+            "model": "",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796554800000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 11,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 77
+            }
+          },
+          "timestampQuality": 1
+        },
+        {
+          "keys": ["antigravity:11:req-shared-1", "antigravity:12:alt-key-1"],
+          "modelId": 9001,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:11:req-shared-1",
+            "model": "claude-sonnet-4-6-thinking",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796558400500,
+            "totals": {
+              "cacheCreationTokens": 25,
+              "cachedInputTokens": 100,
+              "outputTokens": 70,
+              "reasoningTokens": 40,
+              "uncachedInputTokens": 200
+            }
+          },
+          "timestampQuality": 2
+        },
+        {
+          "keys": ["antigravity:7:retry-key-1"],
+          "modelId": 9001,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:7:retry-key-1",
+            "model": "claude-sonnet-4-6-thinking",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796558400500,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 5,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 10
+            }
+          },
+          "timestampQuality": 2
+        }
+      ],
+      "models": {
+        "9001": null
+      }
+    },
+    "db2Data": {
+      "candidates": [
+        {
+          "keys": ["antigravity:12:alt-key-1", "antigravity:7:transitive-key-2"],
+          "modelId": 9001,
+          "modelQuality": 0,
+          "record": {
+            "dedupeKey": "antigravity:12:alt-key-1",
+            "model": "",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-beta",
+            "speed": "standard",
+            "timestampMs": 1796558400500,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 95,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 180
+            }
+          },
+          "timestampQuality": 2
+        },
+        {
+          "keys": [],
+          "modelId": 9002,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:session-beta:step:1:0",
+            "model": "gemini-3.1-pro-high",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-beta",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 5,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 15
+            }
+          },
+          "timestampQuality": 0
+        },
+        {
+          "keys": [],
+          "modelId": 9003,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:session-beta:step:2:0",
+            "model": "gemini-3.6-flash-high",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-beta",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 10,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 20
+            }
+          },
+          "timestampQuality": 0
+        }
+      ],
+      "models": {
+        "9002": "gemini-3.1-pro-high",
+        "9003": "gemini-3.6-flash-high"
+      }
+    },
+    "db3Data": {
+      "candidates": [
+        {
+          "keys": [],
+          "modelId": 9002,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:session-gamma:step:0:0",
+            "model": "claude-opus-4-6",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 10,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 30
+            }
+          },
+          "timestampQuality": 0
+        },
+        {
+          "keys": [],
+          "modelId": 9003,
+          "modelQuality": 4,
+          "record": {
+            "dedupeKey": "antigravity:session-gamma:step:1:0",
+            "model": "gemini-3.6-flash-low",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 25
+            }
+          },
+          "timestampQuality": 0
+        },
+        {
+          "keys": ["antigravity:7:transitive-key-2"],
+          "modelId": 0,
+          "modelQuality": 0,
+          "record": {
+            "dedupeKey": "antigravity:7:transitive-key-2",
+            "model": "",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 42
+            }
+          },
+          "timestampQuality": 0
+        },
+        {
+          "keys": [],
+          "modelId": 0,
+          "modelQuality": 0,
+          "record": {
+            "dedupeKey": "antigravity:session-gamma:step:3:0",
+            "model": "",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 3,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 11
+            }
+          },
+          "timestampQuality": 0
+        }
+      ],
+      "models": {
+        "9002": "claude-opus-4-6",
+        "9003": "gemini-3.6-flash-low"
+      }
+    },
+    "db4Data": null,
+    "journalScanResult": {
+      "events": [
+        {
+          "cacheWriteTokens": 10,
+          "cachedInputTokens": 20,
+          "costUsd": null,
+          "id": "s-agy-1:turn-1",
+          "inputTokens": 100,
+          "model": "model-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "outputTokens": 5,
+          "provider": "antigravity",
+          "sessionId": "s-agy-1",
+          "timestamp": "2026-12-07T12:00:00.000Z",
+          "totalTokens": 135
+        },
+        {
+          "cacheWriteTokens": null,
+          "cachedInputTokens": null,
+          "costUsd": null,
+          "id": "s-agy-1:turn-missing-scope",
+          "inputTokens": null,
+          "model": "gemini-3.1-pro",
+          "outputTokens": null,
+          "provider": "antigravity",
+          "sessionId": "s-agy-1",
+          "timestamp": "2026-12-07T12:05:00.000Z",
+          "totalTokens": null
+        },
+        {
+          "cacheWriteTokens": null,
+          "cachedInputTokens": null,
+          "costUsd": null,
+          "id": "s-agy-1:turn-unverifiable",
+          "inputTokens": null,
+          "model": null,
+          "outputTokens": null,
+          "provider": "antigravity",
+          "sessionId": "s-agy-1",
+          "timestamp": "2026-12-07T12:10:00.000Z",
+          "totalTokens": null
+        },
+        {
+          "cacheWriteTokens": null,
+          "cachedInputTokens": null,
+          "costUsd": null,
+          "id": "s-agy-1:turn-negative-token",
+          "inputTokens": null,
+          "model": null,
+          "outputTokens": null,
+          "provider": "antigravity",
+          "sessionId": "s-agy-1",
+          "timestamp": "2026-12-07T12:17:00.000Z",
+          "totalTokens": null
+        }
+      ],
+      "reusedSessions": 0,
+      "scannedSessions": 1
+    },
+    "snapshotTavro": {
+      "daily": [
+        {
+          "cacheWriteInputTokens": 10,
+          "cachedInputTokens": 30,
+          "day": "2026-12-07",
+          "estimatedCostUsd": null,
+          "inputTokens": 130,
+          "outputTokens": 5,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 135
+        }
+      ],
+      "modelBreakdown": [
+        {
+          "cacheWriteInputTokens": 10,
+          "cachedInputTokens": 30,
+          "estimatedCostUsd": null,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 130,
+          "key": "model-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "label": "model-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "outputTokens": 5,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 135
+        }
+      ],
+      "projectBreakdown": [],
+      "recentSessions": [],
+      "scanState": {
+        "enabled": true,
+        "hasAnyAntigravityData": true,
+        "isScanning": false,
+        "lastScanCompletedAt": 0,
+        "lastScanError": null,
+        "lastScanStartedAt": 0
+      },
+      "summary": {
+        "cacheWriteInputTokens": 10,
+        "cachedInputTokens": 30,
+        "estimatedCostUsd": null,
+        "events": 4,
+        "hasAnyAntigravityData": true,
+        "hasUnpricedModels": true,
+        "inputTokens": 130,
+        "measuredUsageEvents": 1,
+        "missingUsageEvents": 3,
+        "outputTokens": 5,
+        "range": "all",
+        "reasoningOutputTokens": 0,
+        "scope": "tavro",
+        "sessions": 1,
+        "topModel": "model-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "topProject": null,
+        "totalTokens": 135
+      }
+    },
+    "snapshotAll": {
+      "daily": [
+        {
+          "cacheWriteInputTokens": 25,
+          "cachedInputTokens": 125,
+          "day": "2026-12-06",
+          "estimatedCostUsd": 0.00294025,
+          "inputTokens": 673,
+          "outputTokens": 182,
+          "reasoningOutputTokens": 52,
+          "totalTokens": 855
+        }
+      ],
+      "modelBreakdown": [
+        {
+          "cacheWriteInputTokens": 25,
+          "cachedInputTokens": 125,
+          "costDetails": {
+            "cacheSavingsUsd": 0.00027,
+            "categoryCostUsd": {
+              "cacheRead": 0.00003,
+              "cacheWrite": 0.00009375,
+              "input": 0.00075,
+              "output": 0.0015
+            }
+          },
+          "estimatedCostUsd": 0.00237375,
+          "events": 2,
+          "hasInferredPricing": false,
+          "inputTokens": 375,
+          "key": "claude-sonnet-4-6-thinking",
+          "label": "claude-sonnet-4-6-thinking",
+          "outputTokens": 100,
+          "reasoningOutputTokens": 40,
+          "sessions": 1,
+          "totalTokens": 475
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "estimatedCostUsd": null,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 120,
+          "key": "gemini-pro-orchestrator-neon",
+          "label": "gemini-pro-orchestrator-neon",
+          "outputTokens": 35,
+          "reasoningOutputTokens": 12,
+          "sessions": 1,
+          "totalTokens": 155
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "estimatedCostUsd": null,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 77,
+          "key": "antigravity-model-9999",
+          "label": "antigravity-model-9999",
+          "outputTokens": 11,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 88
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "costDetails": {
+            "cacheSavingsUsd": 0,
+            "categoryCostUsd": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.00015,
+              "output": 0.00025
+            }
+          },
+          "estimatedCostUsd": 0.00039999999999999996,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 30,
+          "key": "claude-opus-4-6",
+          "label": "claude-opus-4-6",
+          "outputTokens": 10,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 40
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "costDetails": {
+            "cacheSavingsUsd": 0,
+            "categoryCostUsd": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.0000125,
+              "output": 0.000024
+            }
+          },
+          "estimatedCostUsd": 0.0000365,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 25,
+          "key": "gemini-3.6-flash-low",
+          "label": "gemini-3.6-flash-low",
+          "outputTokens": 8,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 33
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "costDetails": {
+            "cacheSavingsUsd": 0,
+            "categoryCostUsd": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.00001,
+              "output": 0.00003
+            }
+          },
+          "estimatedCostUsd": 0.00004,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 20,
+          "key": "gemini-3.6-flash-high",
+          "label": "gemini-3.6-flash-high",
+          "outputTokens": 10,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 30
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "costDetails": {
+            "cacheSavingsUsd": 0,
+            "categoryCostUsd": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.00003,
+              "output": 0.00006
+            }
+          },
+          "estimatedCostUsd": 0.00009,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 15,
+          "key": "gemini-3.1-pro-high",
+          "label": "gemini-3.1-pro-high",
+          "outputTokens": 5,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 20
+        },
+        {
+          "cacheWriteInputTokens": 0,
+          "cachedInputTokens": 0,
+          "estimatedCostUsd": null,
+          "events": 1,
+          "hasInferredPricing": false,
+          "inputTokens": 11,
+          "key": "antigravity-unknown",
+          "label": "antigravity-unknown",
+          "outputTokens": 3,
+          "reasoningOutputTokens": 0,
+          "sessions": 1,
+          "totalTokens": 14
+        }
+      ],
+      "projectBreakdown": [],
+      "recentSessions": [],
+      "scanState": {
+        "enabled": true,
+        "hasAnyAntigravityData": true,
+        "isScanning": false,
+        "lastScanCompletedAt": 0,
+        "lastScanError": null,
+        "lastScanStartedAt": 0
+      },
+      "summary": {
+        "cacheWriteInputTokens": 25,
+        "cachedInputTokens": 125,
+        "costDetails": {
+          "cacheSavingsUsd": 0.00027,
+          "categoryCostUsd": {
+            "cacheRead": 0.00003,
+            "cacheWrite": 0.00009375,
+            "input": 0.0009525,
+            "output": 0.001864
+          }
+        },
+        "estimatedCostUsd": 0.00294025,
+        "events": 9,
+        "hasAnyAntigravityData": true,
+        "hasUnpricedModels": true,
+        "inputTokens": 673,
+        "measuredUsageEvents": 9,
+        "missingUsageEvents": 0,
+        "outputTokens": 182,
+        "range": "all",
+        "reasoningOutputTokens": 52,
+        "scope": "all",
+        "sessions": 3,
+        "topModel": "claude-sonnet-4-6-thinking",
+        "topProject": null,
+        "totalTokens": 855
+      }
+    },
+    "mergedFiles": [
+      {
+        "path": "<TMP>/convA/session-alpha.db",
+        "records": [
+          {
+            "dedupeKey": "antigravity:12:step-retry-1",
+            "model": "gemini-pro-orchestrator-neon",
+            "provider": "antigravity",
+            "rateModel": "gemini-4-neon",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796563800250,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningTokens": 12,
+              "uncachedInputTokens": 120
+            }
+          },
+          {
+            "dedupeKey": "antigravity:session-alpha:step:1:0",
+            "model": "antigravity-model-9999",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796554800000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 11,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 77
+            }
+          },
+          {
+            "dedupeKey": "antigravity:11:req-shared-1",
+            "model": "claude-sonnet-4-6-thinking",
+            "provider": "antigravity",
+            "rateModel": "claude-sonnet-4-6",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796558400500,
+            "totals": {
+              "cacheCreationTokens": 25,
+              "cachedInputTokens": 100,
+              "outputTokens": 95,
+              "reasoningTokens": 40,
+              "uncachedInputTokens": 240
+            }
+          },
+          {
+            "dedupeKey": "antigravity:7:retry-key-1",
+            "model": "claude-sonnet-4-6-thinking",
+            "provider": "antigravity",
+            "rateModel": "claude-sonnet-4-6",
+            "reportedCostUsd": null,
+            "sessionId": "session-alpha",
+            "speed": "standard",
+            "timestampMs": 1796558400500,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 5,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 10
+            }
+          }
+        ],
+        "root": "<TMP>/convA"
+      },
+      {
+        "path": "<TMP>/convB/session-beta.db",
+        "records": [
+          {
+            "dedupeKey": "antigravity:session-beta:step:1:0",
+            "model": "gemini-3.1-pro-high",
+            "provider": "antigravity",
+            "rateModel": "gemini-3.1-pro",
+            "reportedCostUsd": null,
+            "sessionId": "session-beta",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 5,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 15
+            }
+          },
+          {
+            "dedupeKey": "antigravity:session-beta:step:2:0",
+            "model": "gemini-3.6-flash-high",
+            "provider": "antigravity",
+            "rateModel": "gemini-3.6-flash",
+            "reportedCostUsd": null,
+            "sessionId": "session-beta",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 10,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 20
+            }
+          }
+        ],
+        "root": "<TMP>/convB"
+      },
+      {
+        "path": "<TMP>/convB/session-gamma.db",
+        "records": [
+          {
+            "dedupeKey": "antigravity:session-gamma:step:0:0",
+            "model": "claude-opus-4-6",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 10,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 30
+            }
+          },
+          {
+            "dedupeKey": "antigravity:session-gamma:step:1:0",
+            "model": "gemini-3.6-flash-low",
+            "provider": "antigravity",
+            "rateModel": "gemini-3.6-flash",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 25
+            }
+          },
+          {
+            "dedupeKey": "antigravity:session-gamma:step:3:0",
+            "model": "antigravity-unknown",
+            "provider": "antigravity",
+            "reportedCostUsd": null,
+            "sessionId": "session-gamma",
+            "speed": "standard",
+            "timestampMs": 1796551200000,
+            "totals": {
+              "cacheCreationTokens": 0,
+              "cachedInputTokens": 0,
+              "outputTokens": 3,
+              "reasoningTokens": 0,
+              "uncachedInputTokens": 11
+            }
+          }
+        ],
+        "root": "<TMP>/convB"
+      }
+    ]
+  }
+}

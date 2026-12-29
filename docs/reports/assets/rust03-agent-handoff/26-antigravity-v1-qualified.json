@@ -1,0 +1,18 @@
+{
+  "owner": "cache_resume / GPT-6.2 Astra Max",
+  "previousProduction": "972794430564d141f0a714001d9f06db35613d0b",
+  "target": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "threeProcessExitCodes": [0, 0, 0],
+  "warm": ["cachedDbStart", "cachedDbCandidates"],
+  "secondWarmRustLaunches": 0,
+  "cold": ["readDb"],
+  "entireV8OutputWarmAndColdSHA256": "d29260837533da0ffaf13f9998dd90131c872db2a4772776a6621bb5e5cba0de",
+  "sourceSidecarSHA256": "258cea72f2886cb7b96e56471fc855aeaf40d185c17661a53458099c08d75ff2",
+  "warmColdMetric": {
+    "Tavro": 0,
+    "all": 24
+  },
+  "originalReportSHA256": "d833da1bd563edc5855cb7212914a8da9dd14adcd4c8bc58e7f1ffbaa4e5219a",
+  "originalOfflineBundleSHA256": "25319fcee847b76e3a7cbcb815fee4458e7ec9b266b33dcb9b6dc65c2a1e77f0",
+  "scope": "Single healthy synthetic SQLite source, old v1 sidecar consumed on CD exact. Not G, live account, app, full 2.6 or performance."
+}

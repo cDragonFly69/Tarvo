@@ -1,0 +1,26 @@
+Knowledge tag JSON compatibility: final read-only sealing check
+time=2026-12-09T14:11:43.068052+08:00
+branch=tavro-main
+head=98700fab8ca3a54c3d4667d9da42512f89f305ac
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs sha256=a5afea9f401b845c33e830bbf6aa230d6bf4f3631d0ed4d3a304107b271edb58
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs sha256=86b00528adc1f4e93517fe890c0744c396ada6d523fcdefb43c6488254c49449
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/src/card.rs sha256=4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/src/lib.rs sha256=9a9a522440cbffa6eb66e4ae0b860e1e677e1b2849f63c35a7189e338cfa1b56
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs sha256=da581e48d82d64f4e9b270f81d4a3ceabb9bcbc4d627fdfbd62d8fb6495b76ab
+PASS source/snapshot config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs sha256=587ca580e869f483bc9c3bfda6e8eeb4e47bdf65c29dea67b73a4f6d7bdd3e28
+PASS source/snapshot config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs sha256=ec2ed18dd60a2ffb3691ee5685647b79e3bd887a095cb0a7ef54ab4eba27f851
+PASS source/snapshot config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs sha256=1b58fa448078300875c8246d834ade9943c83c5a99936d4eedb38cc41d485258
+PASS source/snapshot native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md sha256=6c624ea8182f65146e546bfbf17c2b4445be75e0110635cfca195d75ca9cc518
+PASS 102 verification inputs and runtime unchanged during the reviewed comparison
+PASS 73 build inputs unchanged during the reviewed build
+NOTE current shared-worktree drift after reviewed checks belongs to Antigravity/usage; no knowledge input drift: [{"path": "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs", "atReviewedChecks": "4ff51ce26f769d846c82fa3c68698d6a5f489d24c823207f127ac424420928b6", "atFreeze": "fbebfb8661c8b0203f0e52a6327e0ae180db0fa33911932c8b52f3b955d3e9e4"}, {"path": "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol/compact_output.rs", "atReviewedChecks": "d9413c710c61e561c15aa91fd71f8b3848a22ff86e8c2a4cb9f0c7bead7e5575", "atFreeze": "fe7f7dee5db40e82549b45670ed995fea1a09ca4f74fa726bcf2efe097a4467d"}, {"path": "native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs", "atReviewedChecks": "bc73272d5f4218494948d9824b19efc9fafbb9253ec06cc03233309dcef86bc4", "atFreeze": "433f71569ba78942e2258e9be10f7a0f98fc1c4a1442c0aeccd90eb72580153e"}]
+PASS isolated runtime SHA-256 5a7121b0dcc531739f47d44dbb5c790fcc8bac765e9a0e751ad16d1a49ac4303
+PASS standard runtime not rebuilt during final sealing; SHA-256 eb6c5147a95fbd8f88e1a1555f0b543ec1936876e327d31e1193b574a6043d1f
+PASS 109 previously sealed knowledge-semantics/radix evidence files unchanged during sealing
+PASS all 23 local report links resolve (including this generated freeze record)
+PASS scoped git diff --check (exit 0)
+PASS reviewed command records: six commands exited 0; no tests/build/gate rerun during sealing
+report sha256=056f06a49cbc65a1f34c8804cb423feac122d641baf20e74ad51dc6c4bbc3c99
+verification sha256=3cda0b1834794f629e79167547e568394dbba36af9d2027c78450f93ce46e92e
+sourceDiff sha256=7ef34271cc1a0690b57c4a47aa6ad8c0d2a827f6de9eaea4e43417f7aa509722
+FROZEN: eight knowledge source/scripts, crate provenance, report and evidence. Complete 3.2 / product / platform acceptance remains pending.

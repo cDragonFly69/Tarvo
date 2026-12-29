@@ -1,0 +1,21 @@
+$ copy /Applications/DeepSeek Harness.app to temp fixture; restore sealed app.asar; process.resourcesPath points at Tavro.app; apply twice
+fixture=/tmp/dsh-purge-refixture.aWnSI9
+FIRST_APPLY_OK=true
+target: /tmp/dsh-purge-refixture.aWnSI9/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai
+already=8 applied=52 missing_file=7 skipped=19
+markersWritten: true
+launcherExecutable: true
+asarMoved: true
+补丁已写入；下次 spawn 生效（Tavro 重开会话即可）。
+SECOND_APPLY_OK=true
+target: /tmp/dsh-purge-refixture.aWnSI9/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai
+already=59 missing_file=7 skipped=20
+markersWritten: true
+launcherExecutable: true
+asarMoved: true
+补丁已写入；下次 spawn 生效（Tavro 重开会话即可）。
+exit=0
+$ fixture resources after run
+drwxr-xr-x@  9 dragonfly  staff        288 Dec 20 15:54 app
+-rw-r--r--@  1 dragonfly  staff  245909818 Dec 14 15:51 app.asar.bak
+drwxr-xr-x@  4 dragonfly  staff        128 Dec 14 15:51 app.asar.unpacked

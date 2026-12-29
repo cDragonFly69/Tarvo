@@ -1,0 +1,30 @@
+{
+  "ref": "refs/heads/tavro-main",
+  "before": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "fe522480060e9fae4529988a035c85d74020863c"
+  },
+  "after": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "ec3d12816a973b2d7f8a1a61b4d26364f7097738"
+  },
+  "freshReadUTC": "2026-12-10T03:56:25.719+00:00",
+  "pushStartedUTC": "2026-12-10T03:56:25.720+00:00",
+  "pushEndUTC": "2026-12-10T03:56:32.131+00:00",
+  "pushAttempts": 1,
+  "pushExit": 0,
+  "verifiedUTC": "2026-12-10T03:56:35.554+00:00",
+  "tree": "5754db2a72987f2ecde1cebbf66e5edb65a1d0cf",
+  "mode": "ordinary-fast-forward-only; no force tags release or main push",
+  "finalSHA256": "4726f4687602b019ecbb41164cc5425b82dabb606b9bb82b36ea760bf2a324b4",
+  "repo": "cDragonFly69/Tarvo",
+  "operator": "evidence_resume / GPT-6.2 Astra Max",
+  "gateOperator": "gate_resume / GPT-6.2 Astra Max",
+  "originalPushReceiptSHA256": "cfc2e35862c1f98c3b8b643b28712e9a42e5dfa934ca83739544aa306c6518c8",
+  "scope": "Exactly five TypeScript paths covering F watcher ownership and G incomplete usage scan publication; no native, true package, real account, default branch, whole domain or release claim.",
+  "testCounts": {
+    "F-specific": 8,
+    "G-specific": 7,
+    "standard": 28
+  }
+}

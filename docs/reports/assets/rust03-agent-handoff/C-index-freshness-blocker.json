@@ -1,0 +1,38 @@
+{
+  "owner": "journal_resume / GPT-6.2 Astra / Max",
+  "origin_author": "runtime_domain6",
+  "atUtc": "2026-12-10T03:31:58.528+00:00",
+  "base": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+  "baseTree": "69fe2c5b20eaba6fcea40be10072be1668d5b086",
+  "candidateTree": "0c368e2ac1c003aa520d86a6a3594e7a4c950dde",
+  "applyReceiptSha256": "36493ca9649af13252d011424442676010ac0f37807c1d38f945cc196d21b25e",
+  "receiverFixtureSha256": "087381e2c712bfe2399e5186d82a69753c3fb74edbe422c1468ada2c53ad1c1b",
+  "publication": "no commit, no push, no worktree or production changes outside private exact projection",
+  "state": "held for an inherited receiver cache freshness failure",
+  "originalReceiptSHA256": "934509f3b2e488ac2803c7254a7b7b5cf5de0a1150c7088ff4890850970c9dec",
+  "A": {
+    "status": 1,
+    "counts": {
+      "numFailedTests": 2,
+      "numPassedTests": 0,
+      "numPendingTests": 0,
+      "numTotalTests": 2
+    },
+    "logSha256": "96940fa33b1ad36115a2b2eb344c8954ec013f6b8acf29e5e7c9e688bf521c93",
+    "vitestJsonSha256": "1e1e871c243221be4bca58e71582d338cd92280a424777439904cadc683936f3",
+    "receiverCheckpointSha256": "0a8ae07746d365974f0ded0c0d16ac4c1be3b61d1b9e49578c63438383f84010"
+  },
+  "C": {
+    "status": 1,
+    "counts": {
+      "numFailedTests": 1,
+      "numPassedTests": 1,
+      "numPendingTests": 0,
+      "numTotalTests": 2
+    },
+    "logSha256": "642b90a9e322ee983c61f011994190b46ae6b0ce83a9b6ce4c88723cd0ae9574",
+    "vitestJsonSha256": "d783f58b1151e0632b857c5eab5f79d05ada04a68deef80028e318bcebe71717",
+    "receiverCheckpointSha256": "0a8ae07746d365974f0ded0c0d16ac4c1be3b61d1b9e49578c63438383f84010"
+  },
+  "narrowFinding": "Copy line accounting corrected on C; both candidates still show stale cached diffs after a verified ordinary Git update in the receiver integration. Does not qualify C for push; test separately on current development HEAD."
+}

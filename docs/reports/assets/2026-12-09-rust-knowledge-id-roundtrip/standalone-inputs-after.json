@@ -1,0 +1,31 @@
+{
+  "source": "/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge",
+  "snapshot": "/private/tmp/tavro-knowledge-id-standalone",
+  "files": {
+    "Cargo.toml": "7ac5fb864eb0c609899fcf3c603b2a33e5b22de4261d498f88b218fed399a982",
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "LICENSE.yaml": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869",
+    "NOTICE": "010500de4b250c3780074501e860f2a10d454cc4cfb099cdd61087d6b37d67a0",
+    "README.md": "e86997090d576258ad0e50e3f8d5dce1cade59ac7cf36623514ae7bf0a244e56",
+    "SOURCE_PROVENANCE.md": "6c624ea8182f65146e546bfbf17c2b4445be75e0110635cfca195d75ca9cc518",
+    "src/card.rs": "5d6bbdf7b274a5e080854b964babcfb5dcd7dd40678a119ffaf5810b2451e656",
+    "src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+    "src/file_access.rs": "d50d34c7ff8f5a12bf392b52469573dbdf71fe65185c3befc72f2c77aa3d722c",
+    "src/legacy.rs": "b7b8b37722b4ef16fe4f9a15ec2972bf86b14e9f422349155d18ab2ab8785291",
+    "src/lib.rs": "9a9a522440cbffa6eb66e4ae0b860e1e677e1b2849f63c35a7189e338cfa1b56",
+    "src/query.rs": "10ccf442cb2d024e4e97ed35d06de25619219defcd39a2f35dc1d7c7b993dfec",
+    "src/redaction.rs": "9357c4553eee14aa16cb90b98f358053062c83ba890235d445c6c1f4c36e4352",
+    "src/store/read_snapshot_tests.rs": "10f0078c5528679b8b38411485df4158530e11fc49abe84f23216363d58ab8ef",
+    "src/store/search_cache_tests.rs": "94e9a5e64904ab5809ec11961181c2d7bbb15269751e622d90d128e54f54e21f",
+    "src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201",
+    "src/yaml_header.rs": "a5afea9f401b845c33e830bbf6aa230d6bf4f3631d0ed4d3a304107b271edb58",
+    "src/yaml_json_tags.rs": "86b00528adc1f4e93517fe890c0744c396ada6d523fcdefb43c6488254c49449",
+    "tests/credential_boundary.rs": "b1eb4a0bef0b9dd652287a25e406a35345f6c730774a158852bac9266a7f6ed4",
+    "tests/id_roundtrip.rs": "61348470a622da1bb0537a50362dab8fa13f46f58ff1438512302695776df5c8",
+    "tests/legacy_import.rs": "843ac962245590e45935d4db62642ccdbfa55ae27e62ac7211a4d01dea9e45da",
+    "tests/persistence.rs": "f0f944efe7824e030e16466e6ff3a0943e49131443a8cd7e0506e8ec430e48dc",
+    "tests/scoped_files.rs": "18d68ffd7448361bdd8d8bf58df44a78617f522dd67104ff289f1a91c375061c",
+    "tests/yaml_compatibility.rs": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+    "tests/yaml_json_tags.rs": "da581e48d82d64f4e9b270f81d4a3ceabb9bcbc4d627fdfbd62d8fb6495b76ab"
+  }
+}

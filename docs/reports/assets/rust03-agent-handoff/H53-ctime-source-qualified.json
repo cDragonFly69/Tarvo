@@ -1,0 +1,19 @@
+{
+  "owner": "capsule_resume / GPT-6.2 Astra Max",
+  "base": "ec3d12816a973b2d7f8a1a61b4d26364f7097738",
+  "candidate": "4189fb71b7a9b45a49d506d86e04a3c9f1a0dfe5",
+  "tree": "797957b8c75111dbf70fb6f970a3d9e56abbcec9",
+  "plannedRedControlTree": "e9070fd5803adbe18c16174b3a67300b6f917c68",
+  "changed_paths": [
+    "A\tsrc/main/ipc/filesystem/reads/filesystem-local-stat-ctime.test.ts",
+    "M\tsrc/main/ipc/filesystem/reads/filesystem-read-handlers.ts",
+    "M\tsrc/preload/api/filesystem/filesystem-api.ts",
+    "M\tsrc/preload/api/filesystem/fs-bridge.ts",
+    "M\tsrc/renderer/src/runtime/files/reads/runtime-paged-file-read.test.ts"
+  ],
+  "originalSourceReceiptSHA256": "d48a119f88cea1a4d818933bd01f018b9f8e4c1d1345ae48d8da01ef8f54f1dd",
+  "status": "only static seal; two tests not run, no observed red or green, no push",
+  "limitation": "Actual authorization policy untouched; optional ctime from the existing stat and two test files. Not 5.3 Rust migration, remote/WSL, install, or release.",
+  "patchSHA256": "c29d8c6e4fccf9c0f74e24ce3facabbf24279a6d609d91489f19213e0830342d",
+  "testOnlyPatchSHA256": "a243e0776529595103566154efbec32fbac377bd656791d357e37f7cff22ba89"
+}

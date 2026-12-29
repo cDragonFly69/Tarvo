@@ -1,0 +1,78 @@
+Linux ARM64 / 151c22dc0e50bf502a378ad489f94b6d10248589
+Intermediate gate exit 1. Final test and gate exit 0. Selected output, ANSI removed.
+7bead95e753cafed6678e86ceb7104bf9fd7bfdf
+59d85f96efd6990b1edcf71fdb53f763684c9f83e7d0f0d4904630dd81b8c35b  /tmp/finaltests
+8b1a0a19dd5dc91d16230e64be43eddfe885ff7278c2d5fb714068dcacae0320  /tmp/finalgate
+7a919f340d7a148fb214c6ebc95fa48881b4bc38c51d93eb3ebefff55e366ace  /tmp/repair.patch
+✗ oxlint (0.4s)
+  × anti-slop(no-object-parameters): Parameter `response` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.
+✗ 1 of 28 check(s) failed in 133.7s: oxlint
+
+ RUN  v5.1.0 /repo
+
+ ✓  node  src/main/ripgrep/rust-workspace-text-search-packaged.test.ts > desktop Rust rejects missing packaged rg without checkout or PATH fallback 165ms
+ ✓  node  src/main/ripgrep/rust-workspace-text-search-packaged.test.ts > desktop Rust preserves no-match from packaged rg 21ms
+ ✓  node  src/main/ripgrep/standalone-tavrod-search-layout.test.ts > standalone tavrod searches through its local provider with only install-root rg 1554ms
+ ✓  node  src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts > 5.2 packaged desktop uses its own parser and rg for a positive local search 1949ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > invalidates pending lookups, token present: true 8ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > invalidates pending lookups, token present: false 2ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts > 5.2 text search pending ownership > keeps pending lookups independent across sender and authorized root 3ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > matches ripgrep JSON results, clamps long lines, and reports invalid regex diagnostics 54ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > classifies missing cwd (hostManaged: true) 5ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts > 5.2 full-text content search (Rust workspace-search-text) > classifies missing cwd (hostManaged: false) 5ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: clean 2ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: close first 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: failure 2ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: complete prefix 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: signal 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > frames exactly once: timeout 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > does not commit late output after the parser reaches the cap 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > does not finish a cancelled input after a late end or close 1ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts > 5.2 host-managed text tail framing > surfaces an old CLI rejecting the new tag without fallback 1ms
+stdout | src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: complete
+R52-real {"mode":"complete","parent":12580,"bothStarted":true,"closedAtReturn":true,"receipt":[{"pid":12611,"exe":"tavro-rust","killed":false,"events":["spawn","exit:0","close:0"]},{"pid":12612,"exe":"rg","killed":false,"events":["spawn","exit:0","close:0"]}]}
+
+stdout | src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: cancel
+R52-real {"mode":"cancel","parent":12580,"bothStarted":true,"closedAtReturn":false,"receipt":[{"pid":12615,"exe":"tavro-rust","killed":true,"events":["spawn","exit:SIGKILL","close:SIGKILL"]},{"pid":12616,"exe":"rg","killed":true,"events":["spawn","exit:SIGTERM","close:SIGTERM"]}]}
+
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: complete 24ms
+ ✓  node-shared  src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts > 5.2 real search handoff: cancel 12ms
+
+ Test Files  7 passed (7)
+      Tests  21 passed (21)
+   Start at  11:56:37
+   Duration  4.06s (tests 62%, transform 29%, import 5%, setup 3%, worker 1%)
+
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --maxWorkers=1 --base=151c22dc0e50bf502a378ad489f94b6d10248589
+check:changed: 22 changed file(s) since 151c22dc0e50bf502a378ad489f94b6d10248589 (151c22dc0e); running 28 check(s).
+✓ unit tests (9.6s)
+✓ changed-code quality (9.8s)
+✓ format (0.1s)
+✓ oxlint (0.4s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (12.4s)
+✓ daemon-blocking-call-ratchet (2.4s)
+✓ direct-link-open-ratchet (0.5s)
+✓ layout-writer-ratchets (6.5s)
+✓ bot-card-field-reader-ratchet (10.5s)
+✓ legacy-relay-fence-ratchet (5.3s)
+✓ flaky-test-pattern-ratchet (26.3s)
+… 60.6s elapsed; running: main-blocking-api-ratchet 39.7s, main-blocking-helper-ratchet 35.4s, main-sync-fs-ratchet 21.1s
+✓ main-sync-fs-ratchet (32.4s)
+✓ main-blocking-api-ratchet (55.0s)
+✓ main-sync-spawn-ratchet (7.6s)
+✓ memo-translate-subscription-ratchet (0.4s)
+✓ path-literal-ratchet (0.5s)
+✓ max-lines-ratchet (4.5s)
+✓ repo-host-read-ratchet (1.3s)
+✓ recurring-timer-ratchet (2.2s)
+✓ ts-nocheck-ratchet (0.7s)
+✓ unproven-pty-retirement-ratchet (1.1s)
+✓ worktree-id-composer-ratchet (1.2s)
+✓ zod-prefer-lazy-ratchet (5.5s)
+✓ runtime-electron-ratchet (13.2s)
+✓ test file runners (11.0s)
+✓ main-blocking-helper-ratchet (85.8s)
+✓ localization extraction (24.7s)
+… 120.6s elapsed; running: import boundaries 14.8s
+✓ import boundaries (16.4s)
+✓ 28 check(s) passed in 122.2s.

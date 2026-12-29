@@ -1,0 +1,107 @@
+{
+  "external-10k-steps-20-dbs": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 46.5,
+      "p95Ms": 69.5,
+      "minMs": 44.4,
+      "maxMs": 69.5
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 52.1,
+      "p95Ms": 78.5,
+      "minMs": 44.1,
+      "maxMs": 78.5
+    },
+    "medianDeltaPct": 11.86,
+    "p95DeltaPct": 12.88,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 97132544,
+      "p95Bytes": 97452032,
+      "minBytes": 96731136,
+      "maxBytes": 97452032
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 99115008,
+      "p95Bytes": 99287040,
+      "minBytes": 98910208,
+      "maxBytes": 99287040
+    },
+    "outputSha256": "466b7f13f3fe43992759588772abd6a4b982118c7f346d6ca108caafa61446bf",
+    "fullStateSha256": "ba2275651c70f1e051e315bdbf6ffd6c9d7cfdf3606af454ae1c8acf1b5bafc6",
+    "allHashesMatch": true
+  },
+  "external-5k-steps-4kib-noise": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 35.6,
+      "p95Ms": 46.6,
+      "minMs": 33.7,
+      "maxMs": 46.6
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 34,
+      "p95Ms": 35.5,
+      "minMs": 33,
+      "maxMs": 35.5
+    },
+    "medianDeltaPct": -4.62,
+    "p95DeltaPct": -23.79,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 98451456,
+      "p95Bytes": 98828288,
+      "minBytes": 98091008,
+      "maxBytes": 98828288
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 83812352,
+      "p95Bytes": 84033536,
+      "minBytes": 83623936,
+      "maxBytes": 84033536
+    },
+    "outputSha256": "38fcdfd44fd3f265a60e6ee16ee82d39669a5d7c5052f2e67dda04324a57f2f8",
+    "fullStateSha256": "e3f1f0f745d11001450f14ad643ad36165f99eeb0460c805121c72b7042be952",
+    "allHashesMatch": true
+  },
+  "journal-10k-turns-500-sessions": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 333.3,
+      "p95Ms": 351,
+      "minMs": 306.8,
+      "maxMs": 351
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 314.3,
+      "p95Ms": 358.3,
+      "minMs": 286.5,
+      "maxMs": 358.3
+    },
+    "medianDeltaPct": -5.7,
+    "p95DeltaPct": 2.1,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 78954496,
+      "p95Bytes": 79200256,
+      "minBytes": 78856192,
+      "maxBytes": 79200256
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianBytes": 75374592,
+      "p95Bytes": 75497472,
+      "minBytes": 75218944,
+      "maxBytes": 75497472
+    },
+    "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+    "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b",
+    "allHashesMatch": true
+  }
+}

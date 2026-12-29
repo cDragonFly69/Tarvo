@@ -1,0 +1,37 @@
+{
+  "oldCommit": "972794430564d141f0a714001d9f06db35613d0b",
+  "oldTree": "a9684b4bb00f8d438b721ea1ac91b3bf54738741",
+  "currentCommit": "604aff7bdb2392cf5de7a1d0484a7b66978fddd4",
+  "currentTree": "42c6218db46cbab24965c49aabe15f77cecd3c52",
+  "nativeSha256": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2",
+  "nativeStamp": "c9bd8eb74c1e47359580e1196789e4c5a05164fd7d617af3a1f0f4017decbf06",
+  "owner": "cache_resume / GPT-6.2 Astra Max",
+  "originalVerificationSHA256": "167c3e8719e54088b14f008b39cce2bfd0fb22db129dd29029b4604be247414b",
+  "originalHandoffSHA256": "5af1fd8db1b8b1031a8a75aff3a930b4d98fb64705cd7cc661d945be3cb610bc",
+  "originalEvidenceBundleSHA256": "eae5659ae98f6aae50ce279ebb693ba3659446185bed500e7925a32861ab4de5",
+  "phaseResults": {
+    "oldExit": 0,
+    "upgradeExit": 0,
+    "freshExit": 0,
+    "terminalExit": 0,
+    "tavroTokensBeforeAfter": [0, 7],
+    "allTokensBeforeAfter": [7, 7],
+    "parentBytesBeforeAfter": [170, 338],
+    "childBytesUnchanged": 178
+  },
+  "priorPreparationOnly": {
+    "wrongDateBinaryExit": 127,
+    "wrongDateLogSHA256": "dcdd0912672ce88e97587220c3d51d848161c7201f97b0ddde2c42e24fbd5b37",
+    "sandboxCwdEpermExit": 1,
+    "cwdLogSHA256": "d9f6ba9e5de60822c7eb1ebf38a0b6d132bed304723a8586445fa382bfa561aa"
+  },
+  "scope": "Synthetic Muse v3 old writer to exact H stock Rust Worker; no real account, package, 2.6 signoff, production change, push, or performance claim.",
+  "actualEndUtc": "2026-12-10T04:41:10Z",
+  "schema": 3,
+  "publicSha256": "ce1920dffddcf95e8df95e4a63e8de6a24a03594e1a1e09de7d9c53aa0d895da",
+  "sidecarSha256": "a73214c5170cfad21041a8274f29a71c93c67936842e2c863d0e419fd2f19c9c",
+  "reportSha256": "0ff0523616849f162db22a5e60e8c4d5abe0504af77f3aa31d2cc4f6e1e7e6b1",
+  "traceSha256": "de0a1bc6ad75fc3f3a444efb224a7d0f6d68cfc0bf5cc2059b70a114d6f604fd",
+  "childExactAllThree": true,
+  "snapshotAndSidecarWarmColdMatch": true
+}

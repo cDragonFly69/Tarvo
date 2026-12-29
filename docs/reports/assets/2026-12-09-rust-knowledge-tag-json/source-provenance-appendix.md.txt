@@ -1,0 +1,3 @@
+### 2026-12-09 知识 YAML 日期与二进制 JSON 兼容
+
+`native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs` 改编已使用的 `yaml` 2.9.1（ISC／A 类）日期解析规则，来源为本机安装包及 GitHub `eemeli/yaml` 的 `v2.9.1` 标签。原文、版本和 SHA-256 见[来源清单](reports/assets/2026-12-09-rust-knowledge-tag-json/source-provenance.json)，完整版权继续保留在 crate 的 `LICENSE.yaml`。日期运算复用现有 chrono；二进制适配以项目 Node 的 Buffer 与旧卡片 JSON 写回结果为固定期望，没有引入新依赖、第三方运行时、用户数据或数据库。改动和兼容边界见[报告](reports/2026-12-09-rust-knowledge-tag-json.md)。

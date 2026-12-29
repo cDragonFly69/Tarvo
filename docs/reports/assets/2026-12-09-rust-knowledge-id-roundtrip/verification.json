@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-09",
+  "scope": "RUST-03 3.2 knowledge ID string persistence round trip",
+  "head": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "branch": "tavro-main",
+  "owner": {
+    "chatId": "01a254a1-6a0a-7b72-a5af-a70e956b0065",
+    "title": "Tavro Rust：知识与文本记忆兼容重构",
+    "configuredModel": "gpt-6-astra",
+    "reasoningEffort": "max",
+    "source": "mcp__codex_app__read_thread(includeTurns=false) observed 2026-12-09"
+  },
+  "sourceFiles": [
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/src/card.rs",
+      "sha256": "5d6bbdf7b274a5e080854b964babcfb5dcd7dd40678a119ffaf5810b2451e656",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/card.rs.txt"
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/tests/id_roundtrip.rs",
+      "sha256": "61348470a622da1bb0537a50362dab8fa13f46f58ff1438512302695776df5c8",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/tests/id_roundtrip.rs.txt"
+    },
+    {
+      "path": "native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs",
+      "sha256": "f0f944efe7824e030e16466e6ff3a0943e49131443a8cd7e0506e8ec430e48dc",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs.txt"
+    }
+  ],
+  "sourceInputCount": 25,
+  "allCrateSourcesMatchTestedSnapshot": true,
+  "sourceInputs": "standalone-inputs-after.json",
+  "checks": [
+    {
+      "name": "knowledge-tests-after",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/private/tmp/tavro-knowledge-id-standalone/Cargo.toml",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--",
+        "--test-threads=2"
+      ],
+      "seconds": 6.658756249584258,
+      "exitCode": 0,
+      "log": "knowledge-tests-after.txt"
+    },
+    {
+      "name": "knowledge-clippy",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/private/tmp/tavro-knowledge-id-standalone/Cargo.toml",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "seconds": 1.791786041110754,
+      "exitCode": 0,
+      "log": "knowledge-clippy.txt"
+    }
+  ],
+  "expectedBeforeFailure": {
+    "tests": 2,
+    "log": "invariant-before.txt"
+  },
+  "passedAfter": {
+    "knowledgeTests": 33,
+    "newInvariants": 2,
+    "createdIdCases": 17,
+    "existingIdSyntaxCases": 3,
+    "clippyWarnings": 0
+  },
+  "workspaceBuildLimit": {
+    "reason": "Shared manifest/lock mismatch before tests",
+    "log": "workspace-lock-blocked.txt",
+    "isolatedDependencyEvidence": "standalone-dependency-parity.json",
+    "notACompleteWorkspaceGate": true
+  },
+  "noStandardRuntimeRebuild": true,
+  "noCliOrCargoSourceChanges": true,
+  "syntheticDataOnly": true,
+  "sourceDiff": "source-changes.diff",
+  "report": "../../2026-12-09-rust-knowledge-id-roundtrip.md",
+  "previousTagEvidence": "../2026-12-09-rust-knowledge-tag-json/verification.json",
+  "freezeCheck": "freeze-check.txt",
+  "limits": [
+    "This ID change has not yet been built into the standard runtime or run through integrated gate.",
+    "The earlier 267 classification result belongs to the frozen tag candidate, not this subsequent ID writer change.",
+    "No real-client or cross-platform acceptance was rerun.",
+    "Legacy TypeScript writer has not been changed by this task."
+  ],
+  "testArtifactFingerprints": [
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/f298dfb67fc9baa7/out/tavro_knowledge-f298dfb67fc9baa7",
+      "sha256": "ab09ae9768629b244ac1ec5eab5d001d18462611fcef3eb05f27d61b8629b17d"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/977c06a968b0d163/out/credential_boundary-977c06a968b0d163",
+      "sha256": "6c41a814103baf7caaabd4156af02b24a55a195508483ee82aa38e94a6ac5cc8"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/e21b140e6969bee3/out/id_roundtrip-e21b140e6969bee3",
+      "sha256": "451e9e0b3ce0e47ad06e0ca43994283a6e03cbf66688ebc4415297d66f615050"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/e9a30a57a66d447b/out/legacy_import-e9a30a57a66d447b",
+      "sha256": "d8aa773e73a3d4feb88b3e608a21768da67eba85cf7fd1fba5d714f6a0a6c30f"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/371879e3e7b9e1ca/out/persistence-371879e3e7b9e1ca",
+      "sha256": "2c277099169dee285429ef0e9f393af94afb0556ec196e4ea4160e4a73d237ee"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/434aaaeef0ee64a5/out/scoped_files-434aaaeef0ee64a5",
+      "sha256": "893f4c7fb265d07979c0eb762d1d5d5eeb812d9585c17357de29f2eb89b7c893"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/3f951acb39986dc6/out/yaml_compatibility-3f951acb39986dc6",
+      "sha256": "f72f83b73a7a0150a28624f5d422073805394a76cc30570cbb1d40c15290dc0e"
+    },
+    {
+      "path": "/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/46bdbe95a25c6b3b/out/yaml_json_tags-46bdbe95a25c6b3b",
+      "sha256": "d2eecc03200991edee6e1371979a84ef86e78b0d8766e3c4eb24f0cd8a535c70"
+    }
+  ]
+}

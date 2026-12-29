@@ -1,0 +1,1 @@
+config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:628:68: error eslint(max-lines): File has too many lines (614). help: Maximum allowed is 600.

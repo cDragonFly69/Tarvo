@@ -1,0 +1,31 @@
+{
+  "executor": "capsule_resume / GPT-6.2 Astra Max",
+  "UTC": "2026-12-10T03:44:50.850165+00:00",
+  "sourceReceiptSHA256": "73dbfb63342fe32d40415141ac9daf5caf37b763e7cdf19c2b552b59ff500537",
+  "base": {
+    "commit": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+    "tree": "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6"
+  },
+  "orderedInput": [
+    {
+      "owner": "workspace54_watch / GPT-6.2 Astra Max",
+      "original_parent": "f119f0e20f75954ad34f5924c86ca9784c639315",
+      "original_commit": "1799ff52c47533c0fb28799f25d10b854a042078",
+      "patchSHA256": "23b6713c696f4cdd975f10a5788528b7c780e6dfe0a896c616f9adf8d870b5fd"
+    },
+    {
+      "owner": "runtime_domain6 / GPT-6.2 Astra Max",
+      "original_parent": "d93e4c9e8adbb023d617cf7aaeeaf47c4bb0a783",
+      "original_commit": "8820fa18b3f8a412409c482cd29050a4c0267d5c",
+      "patchSHA256": "4b28fa1c899ffeda867e8e7ed404dff9063d5fc13fbcd98599e4632606f982c1"
+    }
+  ],
+  "actualPrivateIndexTrees": [
+    "88d080d1dcd53c7a5475522967a50f3850bd47d6",
+    "3771429a542fb05e0f35312c89ef414d6c1c415e"
+  ],
+  "combinedPatchSHA256": "5304c08dbd05933f3be56afeadfd88d9f38b4482dbf62fde5c3b1a5cdd05c0a5",
+  "pathCount": 3,
+  "independentStaticSHA256": "38db3604818e7e4f392f7bc221abae5b56817005eec5913caf73c83fb8b82d8f",
+  "boundary": "Data-only replay. No test, native watcher, real volume, package, push, default, or signoff. Excludes separately frozen 244 unsupported-root test."
+}

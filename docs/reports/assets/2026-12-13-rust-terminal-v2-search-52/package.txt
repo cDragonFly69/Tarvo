@@ -1,0 +1,40 @@
+Linux ARM64 / 2026-12-13 / 151c22dc0e50bf502a378ad489f94b6d10248589
+tavrod build exits 1,1,1,0. Installed RPC exit 0. Combined gate exit 1. Clean baseline redbot and redquota exits 1,1.
+Isolated /tmp/r52-install, no tavro-rust found. IN_OPEN observed on ripgrep/linux-arm64/rg during smoke.
+35819dd45c339bde2cfc72adc37395bf16d0391a670f919f3007ac4bd06c5919  tavrod/tavrod-server.js
+eeb1c6d8ac3d46172a9cfa82aca3d610b7f81406c1cec96cb1a45ceba283aa87  tavrod/tavrod.js
+e152ea689d6e8420357e592f0d8253b96476c164118ca3e6e13074fa1705ddda  tavrod/ripgrep/linux-arm64/rg
+8f9c2a55879e9705cb285b6cdd649d95df642c6720f052cb30f300d2677da99f  packaged Node 24.22.3
+c2c637fab19d08017a2ed57ccdefdf0c8b6111b9
+4fcb64fcd4adfca66c146d46922c2a85efe6a55dfa326134d926b07fe1bc5f3d  /tmp/ascii.patch
+2ad3eec9818741315eb773e9c7a4a6196bc94c7fbd1a1bd5c9ee36639bdcbd36  /tmp/installed
+f0e26e9bd58358aa476cd85b41e71053588c84d9294f3efabba59c573a26cde1  /tmp/tavrod4
+e17dd1bc35ea97c097e97b5756364afe272c38c21b0f4aa758a704017c3b51ed  /tmp/packagegate
+57cac57ca932afc730a5a7207cdb7c03bed945e606b483f57a0d5ec9c0ce5534  /tmp/redbot
+2fec90b82a7fac92ae72d028947d76f9364d2da483589948a9005b27eeaf4ea4  /tmp/redquota
+/tmp/tavrod:Error: [verify-packaged-mobile-web-bundle] no bundle manifest at /repo/out/mobile-web/manifest.json (ENOENT). Run pnpm build:mobile-web (build:desktop and build:release already do).
+/tmp/tavrod2:Error: tavrod server bundle has a non-ASCII character at offset 2048644 (line 892, from node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js): ...ence==="person"?Ipe(r.detail.text):"",l=a?`${s.rep
+/tmp/tavrod3:Error: tavrod server bundle has a non-ASCII character at offset 5109710 (line 3446, from node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js): ...();rRy=/current user is in debt\b|insufficient us
+[verify-packaged-mobile-web-bundle] OK — buildId 4982c9dabb7c2f5053de594412ea720b31d4ba32b49f6ebb6d71896d71f3e3b1, 221 asset(s), 16569251 bytes
+[build-tavrod] ok — 0.1.0+89a1de397c81, 18.79 MB, 11863 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[serve-terminal-smoke] files.search matched README.md exactly once
+[serve-terminal-smoke] PASS
+check:changed: 26 changed file(s) since 151c22dc0e50bf502a378ad489f94b6d10248589 (151c22dc0e); running 31 check(s).
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (77.1s)
+✗ unit tests (129.5s)
+ FAIL   node-runtime  src/main/bots/bot-run-turn-watch.test.ts > a run whose Codex never started says why, not only that the turn didn't finish
+ FAIL   bun-shared  src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts > confirmed pause continuation > offers quota recovery only after a confirmed reserve pause
+✗ 1 of 31 check(s) failed in 190.1s: unit tests
+/tmp/redbot:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+/tmp/redbot: FAIL   node-shared  src/main/bots/bot-run-turn-watch.test.ts > a run whose Codex never started says why, not only that the turn didn't finish
+/tmp/redbot:Expected: "Codex couldn't start: failed to load configuration: url is not supported for stdio in `mcp_servers.notion`"
+/tmp/redbot:Received: "Codex couldn't start: failed to load configuration: url is not supported for stdio in `mcp_servers.notion`."
+/tmp/redbot:      Tests  1 failed | 3 passed (4)
+/tmp/redquota:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+/tmp/redquota: FAIL   bun-shared  src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts > confirmed pause continuation > offers quota recovery only after a confirmed reserve pause
+/tmp/redquota:- Expected:
+/tmp/redquota:+ Received:
+/tmp/redquota:  "reserve": true,
+/tmp/redquota:  "resetsAt": 100,
+/tmp/redquota:  "turnItemId": "turn-paused",
+/tmp/redquota:      Tests  1 failed | 4 passed (5)

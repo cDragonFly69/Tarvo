@@ -1,0 +1,14 @@
+{
+  "2026-12-09-antigravity-external-performance": {
+    "files": 9,
+    "changedAfterFreeze": [],
+    "evidenceChecked": 73,
+    "evidenceMismatches": []
+  },
+  "2026-12-09-rust-knowledge-tag-json": {
+    "files": 9,
+    "changedAfterFreeze": [
+      "native/tavro-rust/crates/tavro-knowledge/src/card.rs"
+    ]
+  }
+}

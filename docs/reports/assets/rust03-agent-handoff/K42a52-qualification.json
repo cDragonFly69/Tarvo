@@ -1,0 +1,57 @@
+{
+  "base": "604aff7bdb2392cf5de7a1d0484a7b66978fddd4",
+  "gate": "gate_resume / GPT-6.2 Astra Max",
+  "scope": "Both paths are new synthetic tests only. Codex stock TS compressed-parent import; packaged-like path/missing-ripgrep and no-match with outer spawn stub. No real package or Rust production migration.",
+  "standaloneCodex": {
+    "focusedPassed": 1,
+    "originalReceiptSHA256": "5ccb12baa003617a50c272b1ea76c4185b099852a12f0d3e1011444281f9dbb5"
+  },
+  "standaloneRg": {
+    "focusedPassed": 2,
+    "originalReceiptSHA256": "e12fd71073781641b6fec7da654daf7e270133e6cf0a6a3ce6d09c76cc13ba1f"
+  },
+  "first": {
+    "commit": "f6034c5e46bdb54263311cc68204fc50ae24b8be",
+    "tree": "e15ef339bec673477a9b043696f1d8534d637fdf",
+    "focused": {
+      "CodexPrefix": 1,
+      "failed": 0,
+      "jsonSha256": "17f8cb4578bcf22313ca3baaf8779c2b5f1b75c088f9592bb546fbb247fd6295",
+      "passed": 3,
+      "skipped": 0,
+      "stockPackagedSearch": 2
+    },
+    "official": {
+      "exit": 1,
+      "passed": 26,
+      "total": 27,
+      "startUTC": "2026-12-10T04:49:36Z",
+      "endUTC": "2026-12-10T04:50:44Z",
+      "rawSHA256": "e23ac187b861f2603fb9386ec22aa514bc0478e543af02f082349dd096641c80"
+    },
+    "originalReceiptSHA256": "85df50c20502f34949eb84046483065cab909c4abdb7fab6c7adf4601da492a1",
+    "onlyFailure": "anti-slop(no-object-parameters) on one new 4.2a fixture; no app functional failure"
+  },
+  "final": {
+    "commit": "204b88e7f949ab0487d7e095f818e50952fd2b9b",
+    "tree": "4f48202733a8de281afc30753b834d2534a317f4",
+    "focused": {
+      "CodexPrefix": 1,
+      "failed": 0,
+      "jsonSha256": "b2ea6572942c6dbe05ecb2ce91822d8a9d6e6771ae2573c3672852c27419654a",
+      "passed": 3,
+      "skipped": 0,
+      "stockPackagedSearch": 2
+    },
+    "official": {
+      "exit": 0,
+      "passed": 27,
+      "total": 27,
+      "startUTC": "2026-12-10T04:53:45Z",
+      "endUTC": "2026-12-10T04:54:53Z",
+      "rawSHA256": "a894282435fc55e13993ab1128dabe4ea0bd89f6587263a45428c33e8f7ef3b2"
+    },
+    "originalReceiptSHA256": "99e1b399ebece6f5cf152fb095f04ab41b43027fa4b2434b9d0a9c6f782717ec",
+    "onlyDifferenceVersusFirst": "a named fixture type, erased execution code byte-identical; 5.2 unchanged"
+  }
+}

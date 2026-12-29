@@ -1,0 +1,181 @@
+{
+  "scope": "Read-only arithmetic and recorded hash review; no new performance sampling or full-output execution.",
+  "rounding": "Calculate percentages from raw samples before display rounding.",
+  "p95": "nearest-rank; eight samples means the observed maximum",
+  "datasets": [
+    {
+      "source": "docs/reports/assets/2026-12-09-claude-rollup-perf-closure/benchmark-varied-final.json",
+      "sha256": "fd5f1459a8951599d270d31759ced7a061d277c01b2f4883172f8e3cd5578f72",
+      "node": "v24.22.3",
+      "samples": 48,
+      "scenarios": [
+        {
+          "scenario": "merge-retained",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 142.20322949999996,
+            "p95Ms": 149.13862499999996
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 64.41585449999997,
+            "p95Ms": 65.30895800000002
+          },
+          "medianDeltaPct": -54.701553033294516,
+          "p95DeltaPct": -56.2092261478205,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "merge-usage-only",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 38.28879199999999,
+            "p95Ms": 39.77812499999999
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 35.72939549999998,
+            "p95Ms": 37.85820799999999
+          },
+          "medianDeltaPct": -6.684453507961297,
+          "p95DeltaPct": -4.826564851912951,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "report-window",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 170.12879149999998,
+            "p95Ms": 173.512083
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 126.69847899999999,
+            "p95Ms": 139.25029199999997
+          },
+          "medianDeltaPct": -25.527902782992495,
+          "p95DeltaPct": -19.746054803572388,
+          "allRecordedOutputHashesMatch": true
+        }
+      ],
+      "currentSourceFingerprintsChecked": 45,
+      "currentSourceMismatches": []
+    },
+    {
+      "source": "docs/reports/assets/2026-12-09-claude-rollup-perf-closure/benchmark-fixed-final.json",
+      "sha256": "33949c0b0368311601bd7c0f6e09dfb96d7b8d750b958e2e6988795a705972c0",
+      "node": "v24.22.3",
+      "samples": 48,
+      "scenarios": [
+        {
+          "scenario": "merge-retained",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 141.10477050000003,
+            "p95Ms": 153.06141700000003
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 57.940229,
+            "p95Ms": 62.29449999999997
+          },
+          "medianDeltaPct": -58.93815014567492,
+          "p95DeltaPct": -59.300977855183476,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "merge-usage-only",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 37.508624999999995,
+            "p95Ms": 38.827916999999985
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 34.99891649999999,
+            "p95Ms": 36.96145799999999
+          },
+          "medianDeltaPct": -6.691017066074812,
+          "p95DeltaPct": -4.807002652241154,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "report-window",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 168.627271,
+            "p95Ms": 171.16737500000002
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 124.50387500000001,
+            "p95Ms": 244.479625
+          },
+          "medianDeltaPct": -26.166227881372762,
+          "p95DeltaPct": 42.83073804222328,
+          "allRecordedOutputHashesMatch": true
+        }
+      ],
+      "currentSourceFingerprintsChecked": 45,
+      "currentSourceMismatches": []
+    },
+    {
+      "source": "docs/reports/assets/2026-12-09-antigravity-rust-usage/benchmark-final.json",
+      "sha256": "7f96f356aee3e633ce2a241f5dbcf49aa48106b220af85beee176aa1e2e0e0df",
+      "node": "v24.22.3",
+      "samples": 48,
+      "scenarios": [
+        {
+          "scenario": "external-10k-steps-20-dbs",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 41.77281249999999,
+            "p95Ms": 42.156333
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 52.107957999999996,
+            "p95Ms": 54.522166999999996
+          },
+          "medianDeltaPct": 24.741320685553568,
+          "p95DeltaPct": 29.33327716146468,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "external-5k-steps-4kib-noise",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 34.0816665,
+            "p95Ms": 35.02075000000001
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 37.556479499999995,
+            "p95Ms": 38.12733300000001
+          },
+          "medianDeltaPct": 10.195548976456292,
+          "p95DeltaPct": 8.870692375234679,
+          "allRecordedOutputHashesMatch": true
+        },
+        {
+          "scenario": "journal-10k-turns-500-sessions",
+          "baseline": {
+            "samples": 8,
+            "medianMs": 301.4184995,
+            "p95Ms": 325.768208
+          },
+          "current": {
+            "samples": 8,
+            "medianMs": 285.663125,
+            "p95Ms": 306.090417
+          },
+          "medianDeltaPct": -5.227076150314391,
+          "p95DeltaPct": -6.040427063404541,
+          "allRecordedOutputHashesMatch": true
+        }
+      ],
+      "currentSourceFingerprintsChecked": 55,
+      "currentSourceMismatches": []
+    }
+  ]
+}

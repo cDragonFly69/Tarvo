@@ -1,0 +1,28 @@
+$ copy /Applications/DeepSeek Harness.app to fixture; restore sealed app.asar; apply twice then revert with community 1.8.16
+fixture=/private/tmp/dsh-purge-community-fixture.efDdGR
+[dsh-purge] profile snapshot before apply failed: error:无法定位当前 profile：无法唯一确定当前 profile；请传入 --profile，或设置 DSH_PROFILE / PURGE_PROFILE_DIR（可用 PURGE_PROFILE_DIR 指定）
+FIRST_APPLY_OK=true
+target: /private/tmp/dsh-purge-community-fixture.efDdGR/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai
+already=9 applied=52 disabled=2 missing_file=7 na=2 skipped=1
+markersWritten: true
+launcherExecutable: true
+asarMoved: true (pending)
+补丁已写入；下次 spawn 生效（Tavro 重开会话即可）。
+[dsh-purge] profile snapshot before apply failed: error:无法定位当前 profile：无法唯一确定当前 profile；请传入 --profile，或设置 DSH_PROFILE / PURGE_PROFILE_DIR（可用 PURGE_PROFILE_DIR 指定）
+SECOND_APPLY_OK=true
+target: /private/tmp/dsh-purge-community-fixture.efDdGR/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai
+already=61 disabled=2 missing_file=7 na=2 skipped=1
+markersWritten: true
+launcherExecutable: true
+asarMoved: true (pending)
+补丁已写入；下次 spawn 生效（Tavro 重开会话即可）。
+REVERT_OK=true
+target: /private/tmp/dsh-purge-community-fixture.efDdGR/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai
+reverted=47
+failed=0
+exit=0
+$ fixture resources after run
+drwxr-xr-x@  9 dragonfly  staff        288 Dec 20 16:12 app
+-rw-r--r--@  1 dragonfly  staff  245909818 Dec 14 15:51 app.asar.purge-dd035520-818f-45e1-8d32-25c40c4a7a5b.bak
+-rw-------@  1 dragonfly  staff        735 Dec 20 16:12 app.asar.purge-handoff.json
+drwxr-xr-x@  4 dragonfly  staff        128 Dec 14 15:51 app.asar.unpacked

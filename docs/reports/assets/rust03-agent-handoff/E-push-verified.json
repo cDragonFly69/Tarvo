@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "state": "normal non-force fast-forward succeeded and both remote refs were read back",
+  "repo": "cDragonFly69/Tarvo",
+  "ref": "refs/heads/tavro-main",
+  "owner": {
+    "production": "cache_resume",
+    "gate": "gate_resume",
+    "independentPush": "evidence_resume",
+    "modelEffort": "GPT-6.2 Astra Max"
+  },
+  "beforeUTC": "2026-12-10T03:51:29.817941+00:00",
+  "beforeDev": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "beforeMain": "68013a0ba0762308da3918a12b701d856b0e5da7",
+  "pushExit": 0,
+  "afterUTC": "2026-12-10T03:51:35.546462+00:00",
+  "afterDev": "fe522480060e9fae4529988a035c85d74020863c",
+  "afterMain": "68013a0ba0762308da3918a12b701d856b0e5da7",
+  "defaultMainUnchanged": true,
+  "candidateTree": "3c6207d7d8cdddaa82accff103350d7e4606158c",
+  "paths": [
+    "src/main/opencode-usage/opencode-database-discovery.ts",
+    "src/main/opencode-usage/opencode-rust-sqlite.test.ts",
+    "src/main/opencode-usage/scanner.ts",
+    "src/main/opencode-usage/types.ts"
+  ],
+  "tests": {
+    "legacyFailedCandidate": "ddf81c763e8cbb83dae4ae300ee0e58a582878ec (not in promoted ancestry)",
+    "legacyFailure": "25/27, one test style expression flagged by two checks",
+    "legacyFailureSHA256": "3ae6f562330312b573b3c9c24540eb02d702d05521b1e023ee4d4de317c59571",
+    "correctedScopeVersusFailure": "Exactly one equivalent test guard, >= 0 to !== -1. All three production files byte-identical.",
+    "finalFocused": "9/9, 0 failed, 0 pending/todo",
+    "finalFocusedJSON_SHA256": "0b5524b1c50ec9414a83a0bf993b947a272318dff32c5d2422cba3791fa60f98",
+    "finalOfficial": "27/27, exit 0",
+    "officialLogSHA256": "c665efe456099002805f5c6aad43eaf5342b90b4aaea9f965599af0b6e2be145",
+    "finalQualificationSHA256": "b79fb6531d3dfb39c5a5ef74a567a9c093ba23b5e4f6fdaa4a5b63bc63646d49"
+  },
+  "scope": "OpenCode WAL cache freshness; no other providers, Rust or package changes, actual account, production deploy, GitHub full CI, performance or whole-domain signoff."
+}

@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Changed benchmark: /Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs
++ actual - expected
+
++ 'b5ee4fbdafbb3cefa8e5ff87901c21de548452deff36714341bdfa5de699a4a1'
+- 'a3d9826ec5e8bbca31f7610430fc4b29d8fc420d31ba3d435d63f9e22cfb1043'
+
+    at compare (file:///Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs:388:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs:422:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'b5ee4fbdafbb3cefa8e5ff87901c21de548452deff36714341bdfa5de699a4a1',
+  expected: 'a3d9826ec5e8bbca31f7610430fc4b29d8fc420d31ba3d435d63f9e22cfb1043',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

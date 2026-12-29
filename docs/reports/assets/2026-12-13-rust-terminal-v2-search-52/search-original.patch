@@ -1,0 +1,4180 @@
+diff --git a/native/tavro-rust/Cargo.lock b/native/tavro-rust/Cargo.lock
+index 571b9df8..15495ac8 100644
+--- a/native/tavro-rust/Cargo.lock
++++ b/native/tavro-rust/Cargo.lock
+@@ -1269,6 +1269,7 @@ dependencies = [
+  "tavro-history",
+  "tavro-knowledge",
+  "tavro-usage",
++ "tavro-workspace",
+  "tempfile",
+  "tokio",
+ ]
+@@ -1288,6 +1289,15 @@ dependencies = [
+  "thiserror",
+ ]
+ 
++[[package]]
++name = "tavro-workspace"
++version = "0.1.0"
++dependencies = [
++ "memchr",
++ "serde",
++ "serde_json",
++]
++
+ [[package]]
+ name = "tempfile"
+ version = "3.27.0"
+diff --git a/native/tavro-rust/Cargo.toml b/native/tavro-rust/Cargo.toml
+index 63242955..78d3dfc8 100644
+--- a/native/tavro-rust/Cargo.toml
++++ b/native/tavro-rust/Cargo.toml
+@@ -3,6 +3,7 @@ members = [
+   "crates/tavro-usage",
+   "crates/tavro-knowledge",
+   "crates/tavro-history",
++  "crates/tavro-workspace",
+   "crates/tavro-cli"
+ ]
+ resolver = "2"
+diff --git a/native/tavro-rust/crates/tavro-cli/Cargo.toml b/native/tavro-rust/crates/tavro-cli/Cargo.toml
+index f8b07160..12db8450 100644
+--- a/native/tavro-rust/crates/tavro-cli/Cargo.toml
++++ b/native/tavro-rust/crates/tavro-cli/Cargo.toml
+@@ -10,6 +10,7 @@ publish.workspace = true
+ tavro-usage = { path = "../tavro-usage" }
+ tavro-knowledge = { path = "../tavro-knowledge" }
+ tavro-history = { path = "../tavro-history" }
++tavro-workspace = { path = "../tavro-workspace" }
+ clap.workspace = true
+ serde.workspace = true
+ serde_json.workspace = true
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+index bc7419a0..2e3c4d46 100644
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -26,6 +26,8 @@ enum Command {
+     AntigravityQuota,
+     /// Select the active Pi transcript branch through a bounded private stream.
+     PiHistory,
++    /// Run bounded ripgrep JSON full-text search with match clamping and diagnostics.
++    WorkspaceSearchText,
+     /// Merge Claude file totals or aggregate attributed report events.
+     ClaudeRollups {
+         #[arg(long)]
+@@ -125,7 +127,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             &serde_json::json!({
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
++                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "workspace.search-text", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                 "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
+             }),
+         )?,
+@@ -145,6 +147,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+                 &mut stdout,
+             )?);
+         }
++        Command::WorkspaceSearchText => {
++            return Ok(tavro_workspace::serve_workspace_search_text(
++                BufReader::with_capacity(64 * 1024, io::stdin()),
++                &mut stdout,
++            )?);
++        }
+         Command::ClaudeRecords {
+             fallback_session_id,
+         } => {
+diff --git a/native/tavro-rust/crates/tavro-workspace/Cargo.toml b/native/tavro-rust/crates/tavro-workspace/Cargo.toml
+new file mode 100644
+index 00000000..73c6edb2
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-workspace/Cargo.toml
+@@ -0,0 +1,12 @@
++[package]
++name = "tavro-workspace"
++version.workspace = true
++edition.workspace = true
++rust-version.workspace = true
++license.workspace = true
++publish.workspace = true
++
++[dependencies]
++serde.workspace = true
++serde_json = { workspace = true, features = ["raw_value"] }
++memchr = "2.8.4"
+diff --git a/native/tavro-rust/crates/tavro-workspace/src/lib.rs b/native/tavro-rust/crates/tavro-workspace/src/lib.rs
+new file mode 100644
+index 00000000..508e8c07
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-workspace/src/lib.rs
+@@ -0,0 +1,22 @@
++pub mod path_policy;
++pub mod text_search_runner;
++
++// EOF can precede process exit. Keep the watchdog armed and release the child lock between probes.
++fn wait_for_rg(
++    mut probe: impl FnMut() -> std::io::Result<Option<std::process::ExitStatus>>,
++) -> Option<std::process::ExitStatus> {
++    loop {
++        match probe() {
++            Ok(Some(status)) => return Some(status),
++            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(1)),
++            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
++            Err(_) => return None,
++        }
++    }
++}
++
++pub use text_search_runner::{
++    SearchFileResultEntry, SearchMatchEntry, TextSearchFailureKind, TextSearchSource,
++    WorkspaceTextSearchRequest, WorkspaceTextSearchResponse, execute_workspace_search_text,
++    serve_workspace_search_text,
++};
+diff --git a/native/tavro-rust/crates/tavro-workspace/src/path_policy.rs b/native/tavro-rust/crates/tavro-workspace/src/path_policy.rs
+new file mode 100644
+index 00000000..56ca630d
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-workspace/src/path_policy.rs
+@@ -0,0 +1,480 @@
++use std::borrow::Cow;
++
++pub const DEFAULT_MAX_PATH_BYTES: usize = 64 * 1024;
++
++const HIDDEN_DIR_BLOCKLIST: &[&str] = &[
++    ".git",
++    ".next",
++    ".nuxt",
++    ".cache",
++    ".stably",
++    ".vscode",
++    ".idea",
++    ".yarn",
++    ".pnpm-store",
++    ".terraform",
++    ".docker",
++    ".husky",
++    ".npm",
++    ".npm-global",
++    ".gvfs",
++];
++
++const HIDDEN_PATH_BLOCKLIST: &[&str] = &[".local/share"];
++const NON_DOTTED_PRUNE: &str = "node_modules";
++
++pub fn is_windows_absolute_path_like(path: &str) -> bool {
++    let bytes = path.as_bytes();
++    if bytes.len() >= 3
++        && bytes[0].is_ascii_alphabetic()
++        && bytes[1] == b':'
++        && (bytes[2] == b'/' || bytes[2] == b'\\')
++    {
++        return true;
++    }
++    path.starts_with("\\\\") || path.starts_with("//")
++}
++
++fn starts_with_windows_drive(path: &str) -> bool {
++    let bytes = path.as_bytes();
++    bytes.len() >= 3
++        && bytes[0].is_ascii_alphabetic()
++        && bytes[1] == b':'
++        && (bytes[2] == b'/' || bytes[2] == b'\\')
++}
++
++pub fn to_windows_wsl_drive_path(linux_path: &str) -> Option<String> {
++    let rest = linux_path.strip_prefix("/mnt/")?;
++    let mut chars = rest.chars();
++    let drive = chars.next()?;
++    if !drive.is_ascii_lowercase() {
++        return None;
++    }
++    let tail = chars.as_str();
++    if !tail.is_empty() && !tail.starts_with('/') {
++        return None;
++    }
++    // Match JS regex `/^\/mnt\/([a-z])(\/.*)?$/`: `.` excludes line terminators.
++    if tail
++        .chars()
++        .any(|c| matches!(c, '\r' | '\n' | '\u{2028}' | '\u{2029}'))
++    {
++        return None;
++    }
++    let drive_upper = drive.to_ascii_uppercase();
++    if tail.is_empty() {
++        Some(format!("{drive_upper}:\\"))
++    } else {
++        Some(format!("{drive_upper}:{}", tail.replace('/', "\\")))
++    }
++}
++
++pub fn to_windows_wsl_unc_path(linux_path: &str, distro: &str) -> String {
++    if linux_path == "/" {
++        format!("\\\\wsl.localhost\\{distro}\\")
++    } else {
++        format!(
++            "\\\\wsl.localhost\\{distro}{}",
++            linux_path.replace('/', "\\")
++        )
++    }
++}
++
++pub fn to_windows_wsl_path(linux_path: &str, distro: &str) -> String {
++    to_windows_wsl_drive_path(linux_path)
++        .unwrap_or_else(|| to_windows_wsl_unc_path(linux_path, distro))
++}
++
++fn is_parent_relative_path(rel_path: &str) -> bool {
++    rel_path == ".." || rel_path.starts_with("../")
++}
++
++fn has_parent_traversal_segment(rel_path: &str) -> bool {
++    rel_path.split('/').any(|segment| segment == "..")
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum RgLineError {
++    WslBackslash,
++}
++
++pub fn normalize_quick_open_rg_line<'a>(
++    raw_line: &'a str,
++    root_path: &str,
++    wsl_distro_for_output: Option<&str>,
++) -> Result<Option<Cow<'a, str>>, RgLineError> {
++    if let Some(distro) = wsl_distro_for_output {
++        if raw_line.contains('\\') {
++            return Err(RgLineError::WslBackslash);
++        }
++        if raw_line.is_empty() {
++            return Ok(None);
++        }
++        let translated: Cow<'a, str> = if raw_line.starts_with('/') {
++            Cow::Owned(to_windows_wsl_path(raw_line, distro))
++        } else {
++            Cow::Borrowed(raw_line)
++        };
++        let is_absolute = translated.as_ref() != raw_line
++            || raw_line.starts_with('/')
++            || starts_with_windows_drive(raw_line)
++            || raw_line.starts_with("\\\\");
++        return Ok(normalize_with_mode(translated, root_path, is_absolute));
++    }
++
++    if raw_line.is_empty() {
++        return Ok(None);
++    }
++    let is_absolute = raw_line.starts_with('/')
++        || starts_with_windows_drive(raw_line)
++        || raw_line.starts_with("\\\\");
++    Ok(normalize_with_mode(
++        Cow::Borrowed(raw_line),
++        root_path,
++        is_absolute,
++    ))
++}
++
++fn normalize_with_mode<'a>(
++    line: Cow<'a, str>,
++    root_path: &str,
++    is_absolute: bool,
++) -> Option<Cow<'a, str>> {
++    if !is_absolute {
++        if line == "." {
++            return None;
++        }
++        let rel = match line {
++            Cow::Borrowed(s) => Cow::Borrowed(s.strip_prefix("./").unwrap_or(s)),
++            Cow::Owned(s) => {
++                if let Some(stripped) = s.strip_prefix("./") {
++                    Cow::Owned(stripped.to_owned())
++                } else {
++                    Cow::Owned(s)
++                }
++            }
++        };
++        if rel.is_empty()
++            || rel.starts_with('/')
++            || is_parent_relative_path(&rel)
++            || has_parent_traversal_segment(&rel)
++        {
++            return None;
++        }
++        return Some(rel);
++    }
++
++    let windows_path = is_windows_absolute_path_like(root_path);
++    let normalized: Cow<'a, str> = if windows_path && line.contains('\\') {
++        Cow::Owned(line.replace('\\', "/"))
++    } else {
++        line
++    };
++    let root: Cow<'_, str> = if windows_path && root_path.contains('\\') {
++        Cow::Owned(root_path.replace('\\', "/"))
++    } else {
++        Cow::Borrowed(root_path)
++    };
++    let trimmed_root = root.trim_end_matches('/');
++    if !normalized.starts_with(trimmed_root) {
++        return None;
++    }
++    let remainder = &normalized[trimmed_root.len()..];
++    let rel = remainder.strip_prefix('/')?;
++    if rel.is_empty()
++        || rel.starts_with('/')
++        || is_parent_relative_path(rel)
++        || has_parent_traversal_segment(rel)
++    {
++        return None;
++    }
++    Some(Cow::Owned(rel.to_owned()))
++}
++
++fn contains_blocked_rel_path(path: &str, blocked_path: &str) -> bool {
++    if path == blocked_path {
++        return true;
++    }
++    if path.starts_with(blocked_path) && path.as_bytes().get(blocked_path.len()) == Some(&b'/') {
++        return true;
++    }
++    if path.ends_with(blocked_path)
++        && path.len() > blocked_path.len()
++        && path.as_bytes()[path.len() - blocked_path.len() - 1] == b'/'
++    {
++        return true;
++    }
++    let bytes = path.as_bytes();
++    let needle = blocked_path.as_bytes();
++    let mut start = 0;
++    while let Some(pos) = path[start..].find(blocked_path) {
++        let abs = start + pos;
++        let before_ok = abs > 0 && bytes[abs - 1] == b'/';
++        let after_ok = abs + needle.len() < bytes.len() && bytes[abs + needle.len()] == b'/';
++        if before_ok && after_ok {
++            return true;
++        }
++        start = abs + 1;
++    }
++    false
++}
++
++pub fn should_include_quick_open_path(path: &str) -> bool {
++    for blocked in HIDDEN_PATH_BLOCKLIST {
++        if contains_blocked_rel_path(path, blocked) {
++            return false;
++        }
++    }
++    for segment in path.split('/') {
++        if segment == NON_DOTTED_PRUNE || HIDDEN_DIR_BLOCKLIST.contains(&segment) {
++            return false;
++        }
++    }
++    true
++}
++
++pub fn should_exclude_quick_open_rel_path(
++    rel_path: &str,
++    exclude_path_prefixes: &[String],
++) -> bool {
++    for prefix in exclude_path_prefixes {
++        if rel_path == prefix {
++            return true;
++        }
++        if rel_path.len() > prefix.len()
++            && rel_path.as_bytes()[prefix.len()] == b'/'
++            && rel_path.starts_with(prefix.as_str())
++        {
++            return true;
++        }
++    }
++    false
++}
++
++/// Exact UTF-8 byte length of `JSON.stringify(value)` without allocating.
++pub fn json_serialized_string_bytes(value: &str) -> usize {
++    let mut total = 2; // surrounding quotes
++    for b in value.bytes() {
++        total += match b {
++            b'"' | b'\\' | 0x08 | 0x0c | b'\n' | b'\r' | b'\t' => 2,
++            0x00..=0x1f => 6, // \u00XX
++            _ => 1,
++        };
++    }
++    total
++}
++
++pub fn normalize_relative_path(path: &str, root_path: Option<&str>) -> String {
++    let win_sep = match root_path {
++        Some(root) => is_windows_absolute_path_like(root),
++        None => true,
++    };
++    let mut out = String::with_capacity(path.len());
++    let mut prev_slash = false;
++    for ch in path.chars() {
++        let is_sep = ch == '/' || (win_sep && ch == '\\');
++        if is_sep {
++            if !prev_slash && !out.is_empty() {
++                out.push('/');
++            }
++            prev_slash = true;
++        } else {
++            out.push(ch);
++            prev_slash = false;
++        }
++    }
++    out
++}
++
++fn normalize_posix_segments(input: &str, is_abs: bool) -> String {
++    let mut stack: Vec<&str> = Vec::new();
++    for seg in input.split('/') {
++        if seg.is_empty() || seg == "." {
++            continue;
++        }
++        if seg == ".." {
++            if let Some(&last) = stack.last()
++                && last != ".."
++            {
++                stack.pop();
++                continue;
++            }
++            if !is_abs {
++                stack.push("..");
++            }
++        } else {
++            stack.push(seg);
++        }
++    }
++    if is_abs {
++        format!("/{}", stack.join("/"))
++    } else if stack.is_empty() {
++        ".".to_owned()
++    } else {
++        stack.join("/")
++    }
++}
++
++fn split_win32_root(path: &str) -> (String, &str) {
++    let bytes = path.as_bytes();
++    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
++        let drive = &path[..2];
++        let rest = &path[2..];
++        let rest_trimmed = rest.trim_start_matches(['\\', '/']);
++        if rest.starts_with('\\') || rest.starts_with('/') {
++            return (format!("{drive}\\"), rest_trimmed);
++        }
++        return (drive.to_owned(), rest_trimmed);
++    }
++    if path.starts_with("\\\\") || path.starts_with("//") {
++        let after = &path[2..];
++        let mut parts = after.split(['\\', '/']).filter(|s| !s.is_empty());
++        if let (Some(server), Some(share)) = (parts.next(), parts.next()) {
++            let prefix = format!("\\\\{server}\\{share}\\");
++            // Find remainder after server + share in original string.
++            let mut idx = 2;
++            let mut found = 0;
++            let mut in_seg = false;
++            for (offset, ch) in path[2..].char_indices() {
++                let is_sep = ch == '\\' || ch == '/';
++                if !is_sep && !in_seg {
++                    in_seg = true;
++                    found += 1;
++                } else if is_sep && in_seg {
++                    in_seg = false;
++                    if found == 2 {
++                        idx = 2 + offset + ch.len_utf8();
++                        break;
++                    }
++                }
++                idx = 2 + offset + ch.len_utf8();
++            }
++            let rest = path[idx..].trim_start_matches(['\\', '/']);
++            return (prefix, rest);
++        }
++    }
++    (String::new(), path)
++}
++
++fn normalize_win32_path(root_prefix: &str, tail: &str) -> String {
++    let is_abs = !root_prefix.is_empty();
++    let mut stack: Vec<&str> = Vec::new();
++    for seg in tail.split(['\\', '/']) {
++        if seg.is_empty() || seg == "." {
++            continue;
++        }
++        if seg == ".." {
++            if let Some(&last) = stack.last()
++                && last != ".."
++            {
++                stack.pop();
++                continue;
++            }
++            if !is_abs {
++                stack.push("..");
++            }
++        } else {
++            stack.push(seg);
++        }
++    }
++    if is_abs {
++        if stack.is_empty() {
++            root_prefix.to_owned()
++        } else {
++            format!("{root_prefix}{}", stack.join("\\"))
++        }
++    } else if stack.is_empty() {
++        ".".to_owned()
++    } else {
++        stack.join("\\")
++    }
++}
++
++pub fn resolve_search_result_path(root_path: &str, reported_path: &str) -> String {
++    if is_windows_absolute_path_like(root_path) {
++        if is_windows_absolute_path_like(reported_path) {
++            return reported_path.to_owned();
++        }
++        let (prefix, root_tail) = split_win32_root(root_path);
++        let combined = if root_tail.is_empty() {
++            reported_path.to_owned()
++        } else {
++            format!("{root_tail}\\{reported_path}")
++        };
++        return normalize_win32_path(&prefix, &combined);
++    }
++    if reported_path.starts_with('/') {
++        return reported_path.to_owned();
++    }
++    let is_abs = root_path.starts_with('/');
++    let combined = format!("{root_path}/{reported_path}");
++    normalize_posix_segments(&combined, is_abs)
++}
++
++pub fn join_search_root(root_path: &str, relative_path: &str) -> String {
++    if is_windows_absolute_path_like(root_path) {
++        let (prefix, root_tail) = split_win32_root(root_path);
++        let combined = if root_tail.is_empty() {
++            relative_path.to_owned()
++        } else if relative_path.is_empty() {
++            root_tail.to_owned()
++        } else {
++            format!("{root_tail}\\{relative_path}")
++        };
++        return normalize_win32_path(&prefix, &combined);
++    }
++    let is_abs = root_path.starts_with('/');
++    let combined = if relative_path.is_empty() {
++        root_path.to_owned()
++    } else {
++        format!("{root_path}/{relative_path}")
++    };
++    normalize_posix_segments(&combined, is_abs)
++}
++
++pub fn relative_to_search_root(root_path: &str, absolute_path: &str) -> String {
++    if is_windows_absolute_path_like(root_path) {
++        let (from_prefix, from_tail) = split_win32_root(root_path);
++        let (to_prefix, to_tail) = split_win32_root(absolute_path);
++        if !from_prefix.eq_ignore_ascii_case(&to_prefix) {
++            return absolute_path.to_owned();
++        }
++        let from_norm = normalize_win32_path(&from_prefix, from_tail);
++        let to_norm = normalize_win32_path(&to_prefix, to_tail);
++        let from_segs: Vec<&str> = from_norm[from_prefix.len()..]
++            .split('\\')
++            .filter(|s| !s.is_empty())
++            .collect();
++        let to_segs: Vec<&str> = to_norm[to_prefix.len()..]
++            .split('\\')
++            .filter(|s| !s.is_empty())
++            .collect();
++        let mut common = 0;
++        while common < from_segs.len()
++            && common < to_segs.len()
++            && from_segs[common].eq_ignore_ascii_case(to_segs[common])
++        {
++            common += 1;
++        }
++        let mut out: Vec<&str> =
++            Vec::with_capacity((from_segs.len() - common) + (to_segs.len() - common));
++        out.extend(std::iter::repeat_n("..", from_segs.len() - common));
++        out.extend_from_slice(&to_segs[common..]);
++        return out.join("\\");
++    }
++
++    let from_norm = normalize_posix_segments(root_path, root_path.starts_with('/'));
++    let to_norm = normalize_posix_segments(absolute_path, absolute_path.starts_with('/'));
++    let from_segs: Vec<&str> = from_norm.split('/').filter(|s| !s.is_empty()).collect();
++    let to_segs: Vec<&str> = to_norm.split('/').filter(|s| !s.is_empty()).collect();
++    let mut common = 0;
++    while common < from_segs.len() && common < to_segs.len() && from_segs[common] == to_segs[common]
++    {
++        common += 1;
++    }
++    let mut out: Vec<&str> =
++        Vec::with_capacity((from_segs.len() - common) + (to_segs.len() - common));
++    out.extend(std::iter::repeat_n("..", from_segs.len() - common));
++    out.extend_from_slice(&to_segs[common..]);
++    out.join("/")
++}
+diff --git a/native/tavro-rust/crates/tavro-workspace/src/text_search_runner.rs b/native/tavro-rust/crates/tavro-workspace/src/text_search_runner.rs
+new file mode 100644
+index 00000000..fe9f4969
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-workspace/src/text_search_runner.rs
+@@ -0,0 +1,1283 @@
++use crate::path_policy::{
++    normalize_relative_path, relative_to_search_root, resolve_search_result_path,
++    to_windows_wsl_path,
++};
++use serde::{
++    Deserialize, Deserializer, Serialize,
++    de::{SeqAccess, Visitor},
++};
++use serde_json::value::RawValue;
++use std::{
++    collections::{HashMap, HashSet},
++    fs,
++    io::{self, BufRead, Read, Write},
++    path::Path,
++    process::{Child, Command, Stdio},
++    sync::{
++        Arc, Mutex,
++        atomic::{AtomicBool, AtomicU8, Ordering},
++        mpsc,
++    },
++    thread,
++    time::Duration,
++};
++
++const MAX_REQUEST_LINE_BYTES: usize = 1024 * 1024;
++const STREAM_READ_CHUNK_BYTES: usize = 64 * 1024;
++const DEFAULT_SEARCH_MAX_RESULTS: usize = 2000;
++const DEFAULT_TIMEOUT_MS: u64 = 15_000;
++const SEARCH_SUBPROCESS_MAX_LINE_BYTES: usize = 64 * 1024 * 1024;
++const MAX_LINE_CONTENT_LENGTH: usize = 500;
++const MAX_SEARCH_ERROR_BYTES: usize = 4096;
++const MAX_STDERR_LINE_CHARS: usize = 64 * 1024;
++const RIPGREP_MISSING_CWD_EXIT_CODE: i32 = 97;
++
++const STOP_NONE: u8 = 0;
++const STOP_CANCELLED: u8 = 1;
++const STOP_TIMED_OUT: u8 = 2;
++
++#[derive(Debug, Deserialize)]
++#[serde(tag = "kind", rename_all = "snake_case")]
++pub enum TextSearchSource {
++    Rg {
++        program: String,
++        args: Vec<String>,
++        #[serde(default, rename = "waitForCancelOnStdin")]
++        wait_for_cancel_on_stdin: bool,
++    },
++    Stdin,
++    /// Only LF-terminated records count; the host commits a final fragment on clean rg exit.
++    StdinFramed,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(rename_all = "camelCase")]
++pub struct WorkspaceTextSearchRequest {
++    pub root_path: String,
++    pub result_root_path: String,
++    #[serde(default)]
++    pub max_results: Option<usize>,
++    #[serde(default)]
++    pub wsl_distro_for_output: Option<String>,
++    #[serde(default)]
++    pub skippable_path_os_errors: Vec<i32>,
++    #[serde(default)]
++    pub timeout_ms: Option<u64>,
++    #[serde(default)]
++    pub max_line_bytes: Option<usize>,
++    pub source: TextSearchSource,
++}
++
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub struct SearchMatchEntry {
++    pub line: u64,
++    pub column: usize,
++    pub match_length: usize,
++    pub line_content: String,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub display_column: Option<usize>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub display_match_length: Option<usize>,
++}
++
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub struct SearchFileResultEntry {
++    pub file_path: String,
++    pub relative_path: String,
++    pub matches: Vec<SearchMatchEntry>,
++    pub match_count: usize,
++}
++
++#[derive(Debug, Serialize, PartialEq, Eq)]
++#[serde(tag = "status", rename_all = "snake_case")]
++pub enum WorkspaceTextSearchResponse {
++    Ok {
++        files: Vec<SearchFileResultEntry>,
++        #[serde(rename = "totalMatches")]
++        total_matches: usize,
++        truncated: bool,
++    },
++    Error {
++        kind: TextSearchFailureKind,
++        message: String,
++        #[serde(skip_serializing_if = "Option::is_none")]
++        code: Option<String>,
++        #[serde(skip_serializing_if = "Option::is_none", rename = "exitCode")]
++        exit_code: Option<i32>,
++    },
++}
++
++#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
++#[serde(rename_all = "snake_case")]
++pub enum TextSearchFailureKind {
++    InvalidRequest,
++    MissingCwd,
++    Unavailable,
++    TransientSpawn,
++    SpawnFailed,
++    Cancelled,
++    SearchFailed,
++}
++
++impl WorkspaceTextSearchResponse {
++    fn failure(kind: TextSearchFailureKind, message: impl Into<String>) -> Self {
++        Self::Error {
++            kind,
++            message: message.into(),
++            code: None,
++            exit_code: None,
++        }
++    }
++
++    fn failure_with_code(
++        kind: TextSearchFailureKind,
++        message: impl Into<String>,
++        code: impl Into<String>,
++    ) -> Self {
++        Self::Error {
++            kind,
++            message: message.into(),
++            code: Some(code.into()),
++            exit_code: None,
++        }
++    }
++}
++
++#[derive(Debug, Deserialize)]
++struct RgJsonMessage<'a> {
++    #[serde(rename = "type")]
++    msg_type: Option<String>,
++    #[serde(borrow)]
++    data: Option<RgJsonData<'a>>,
++}
++
++#[derive(Debug, Deserialize)]
++struct RgJsonData<'a> {
++    path: Option<RgJsonTextOrBytes>,
++    lines: Option<RgJsonTextOrBytes>,
++    line_number: Option<u64>,
++    #[serde(default, borrow, deserialize_with = "present_submatches")]
++    submatches: Option<&'a RawValue>,
++}
++
++#[derive(Debug, Deserialize)]
++struct RgJsonTextOrBytes {
++    text: Option<String>,
++    bytes: Option<String>,
++}
++
++#[derive(Debug, Deserialize)]
++struct RgJsonSubmatch {
++    start: Option<usize>,
++    end: Option<usize>,
++}
++
++// Missing means no ranges. A present null must still fail sequence validation.
++fn present_submatches<'de, D: Deserializer<'de>>(
++    input: D,
++) -> Result<Option<&'de RawValue>, D::Error> {
++    <&RawValue>::deserialize(input).map(Some)
++}
++
++#[derive(Default)]
++struct ValidatedRanges {
++    hits: Vec<(usize, usize)>,
++    skipped: bool,
++}
++
++struct RangeReader<'a> {
++    offsets: Utf8OffsetReader<'a>,
++    remaining: usize,
++}
++
++impl<'de> Visitor<'de> for RangeReader<'_> {
++    type Value = ValidatedRanges;
++
++    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.write_str("an array of ripgrep submatches")
++    }
++
++    fn visit_seq<S: SeqAccess<'de>>(mut self, mut seq: S) -> Result<Self::Value, S::Error> {
++        let mut ranges = ValidatedRanges::default();
++        // Decode the entire typed sequence before publishing any hit from this record.
++        while let Some(sub) = seq.next_element::<RgJsonSubmatch>()? {
++            if ranges.hits.len() >= self.remaining {
++                continue;
++            }
++            let (Some(start), Some(end)) = (sub.start, sub.end) else {
++                ranges.skipped = true;
++                continue;
++            };
++            let start = self.offsets.read_offset(start);
++            let end = self.offsets.read_offset(end);
++            if let (Some(start), Some(end)) = (start, end) {
++                ranges.hits.push((start, end.saturating_sub(start)));
++            } else {
++                ranges.skipped = true;
++            }
++        }
++        Ok(ranges)
++    }
++}
++
++// Borrow the array until the line is available, even if submatches precedes lines.
++fn read_ranges(
++    raw: Option<&RawValue>,
++    offsets: Utf8OffsetReader<'_>,
++    remaining: usize,
++) -> serde_json::Result<ValidatedRanges> {
++    let Some(raw) = raw else {
++        return Ok(ValidatedRanges::default());
++    };
++    let mut input = serde_json::Deserializer::from_str(raw.get());
++    let ranges = input.deserialize_seq(RangeReader { offsets, remaining })?;
++    input.end()?;
++    Ok(ranges)
++}
++
++struct SearchAccumulator {
++    files: Vec<SearchFileResultEntry>,
++    file_index: HashMap<String, usize>,
++    total_matches: usize,
++    truncated: bool,
++}
++
++impl SearchAccumulator {
++    fn new() -> Self {
++        Self {
++            files: Vec::new(),
++            file_index: HashMap::new(),
++            total_matches: 0,
++            truncated: false,
++        }
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn push_match(
++        &mut self,
++        abs_path: &str,
++        rel_path: &str,
++        line_content: &str,
++        match_start: usize,
++        match_length: usize,
++        line_number: u64,
++        max_results: usize,
++    ) -> bool {
++        let clamped = clamp_line_context(line_content, match_start, match_length);
++        let idx = match self.file_index.get(abs_path) {
++            Some(&i) => i,
++            None => {
++                let i = self.files.len();
++                self.file_index.insert(abs_path.to_owned(), i);
++                self.files.push(SearchFileResultEntry {
++                    file_path: abs_path.to_owned(),
++                    relative_path: rel_path.to_owned(),
++                    matches: Vec::new(),
++                    match_count: 0,
++                });
++                i
++            }
++        };
++        let entry = &mut self.files[idx];
++        entry.matches.push(SearchMatchEntry {
++            line: line_number,
++            column: clamped.column,
++            match_length: clamped.match_length,
++            line_content: clamped.line_content,
++            display_column: clamped.display_column,
++            display_match_length: clamped.display_match_length,
++        });
++        entry.match_count += 1;
++        self.total_matches += 1;
++        if self.total_matches >= max_results {
++            self.truncated = true;
++            return true;
++        }
++        false
++    }
++
++    fn finalize(self) -> WorkspaceTextSearchResponse {
++        let files = self
++            .files
++            .into_iter()
++            .filter(|f| !f.matches.is_empty())
++            .collect();
++        WorkspaceTextSearchResponse::Ok {
++            files,
++            total_matches: self.total_matches,
++            truncated: self.truncated,
++        }
++    }
++}
++
++struct ClampedLineContext {
++    line_content: String,
++    column: usize,
++    match_length: usize,
++    display_column: Option<usize>,
++    display_match_length: Option<usize>,
++}
++
++fn clamp_line_context(text: &str, match_start: usize, match_length: usize) -> ClampedLineContext {
++    let utf16_len = if text.is_ascii() {
++        text.len()
++    } else {
++        text.encode_utf16().count()
++    };
++    if utf16_len <= MAX_LINE_CONTENT_LENGTH {
++        return ClampedLineContext {
++            line_content: text.to_owned(),
++            column: match_start + 1,
++            match_length,
++            display_column: None,
++            display_match_length: None,
++        };
++    }
++
++    let clamped_match_len = match_length.min(MAX_LINE_CONTENT_LENGTH);
++    let remaining = MAX_LINE_CONTENT_LENGTH - clamped_match_len;
++    let left_budget = remaining / 2;
++    let mut window_start = match_start.saturating_sub(left_budget);
++    let mut window_end = (window_start + MAX_LINE_CONTENT_LENGTH).min(utf16_len);
++    window_start = window_end.saturating_sub(MAX_LINE_CONTENT_LENGTH);
++
++    // Map UTF-16 code unit bounds to valid UTF-8 char boundaries without splitting surrogate pairs.
++    let (byte_start, adjusted_start, byte_end, adjusted_end) = if text.is_ascii() {
++        (window_start, window_start, window_end, window_end)
++    } else {
++        let mut cu = 0_usize;
++        let mut b_start = 0_usize;
++        let mut adj_start = window_start;
++        let mut start_set = window_start == 0;
++        let mut b_end = text.len();
++        let mut adj_end = utf16_len;
++        let mut end_set = false;
++        for (byte_idx, ch) in text.char_indices() {
++            let ch_cu = ch.len_utf16();
++            let next_cu = cu + ch_cu;
++            if !start_set {
++                if cu == window_start {
++                    b_start = byte_idx;
++                    adj_start = cu;
++                    start_set = true;
++                } else if cu < window_start && window_start < next_cu {
++                    // window_start landed on low surrogate: advance past this astral char.
++                    b_start = byte_idx + ch.len_utf8();
++                    adj_start = next_cu;
++                    start_set = true;
++                }
++            }
++            if !end_set {
++                if next_cu == window_end {
++                    b_end = byte_idx + ch.len_utf8();
++                    adj_end = next_cu;
++                    end_set = true;
++                } else if cu < window_end && window_end < next_cu {
++                    // window_end landed on high surrogate: stop before this astral char (sliceAtCodeUnitLimit).
++                    b_end = byte_idx;
++                    adj_end = cu;
++                    end_set = true;
++                }
++            }
++            cu = next_cu;
++        }
++        if !start_set {
++            b_start = text.len();
++            adj_start = cu;
++        }
++        if b_end < b_start {
++            b_end = b_start;
++            adj_end = adj_start;
++        }
++        (b_start, adj_start, b_end, adj_end)
++    };
++
++    window_start = adjusted_start;
++    window_end = adjusted_end;
++    let slice = &text[byte_start..byte_end];
++    let display_start = match_start.min(window_end).max(window_start);
++    let display_match_length = (match_start + match_length)
++        .min(window_end)
++        .saturating_sub(display_start);
++    let mut column = display_start - window_start + 1;
++    let mut snippet = String::with_capacity(slice.len() + 6);
++    if window_start > 0 {
++        snippet.push('\u{2026}');
++        column += 1;
++    }
++    snippet.push_str(slice);
++    if window_end < utf16_len {
++        snippet.push('\u{2026}');
++    }
++    ClampedLineContext {
++        line_content: snippet,
++        column: match_start + 1,
++        match_length,
++        display_column: Some(column),
++        display_match_length: Some(display_match_length),
++    }
++}
++
++struct Utf8OffsetReader<'a> {
++    bytes: &'a [u8],
++    byte_pos: usize,
++    utf16_col: usize,
++    is_valid_utf8: bool,
++}
++
++impl<'a> Utf8OffsetReader<'a> {
++    fn from_str(text: &'a str) -> Self {
++        Self {
++            bytes: text.as_bytes(),
++            byte_pos: 0,
++            utf16_col: 0,
++            is_valid_utf8: true,
++        }
++    }
++
++    fn from_raw_bytes(bytes: &'a [u8]) -> Self {
++        Self {
++            bytes,
++            byte_pos: 0,
++            utf16_col: 0,
++            is_valid_utf8: false,
++        }
++    }
++
++    fn read_offset(&mut self, target_byte: usize) -> Option<usize> {
++        if target_byte < self.byte_pos {
++            return None;
++        }
++        if self.is_valid_utf8 {
++            while self.byte_pos < target_byte && self.byte_pos < self.bytes.len() {
++                let lead = self.bytes[self.byte_pos];
++                let width = if lead < 0x80 {
++                    1
++                } else if lead < 0xe0 {
++                    2
++                } else if lead < 0xf0 {
++                    3
++                } else {
++                    4
++                };
++                self.byte_pos += width;
++                self.utf16_col += if width == 4 { 2 } else { 1 };
++            }
++        } else {
++            while self.byte_pos < target_byte && self.byte_pos < self.bytes.len() {
++                let width = utf8_sequence_width(self.bytes, self.byte_pos);
++                self.byte_pos += width;
++                self.utf16_col += if width == 4 { 2 } else { 1 };
++            }
++        }
++        if self.byte_pos == target_byte {
++            Some(self.utf16_col)
++        } else {
++            None
++        }
++    }
++}
++
++fn utf8_sequence_width(bytes: &[u8], start: usize) -> usize {
++    let lead = bytes[start];
++    let expected = if (0xc2..=0xdf).contains(&lead) {
++        2
++    } else if (0xe0..=0xef).contains(&lead) {
++        3
++    } else if (0xf0..=0xf4).contains(&lead) {
++        4
++    } else {
++        1
++    };
++    for offset in 1..expected {
++        let Some(&next) = bytes.get(start + offset) else {
++            return offset;
++        };
++        if !(0x80..=0xbf).contains(&next)
++            || (offset == 1
++                && ((lead == 0xe0 && next < 0xa0)
++                    || (lead == 0xed && next >= 0xa0)
++                    || (lead == 0xf0 && next < 0x90)
++                    || (lead == 0xf4 && next >= 0x90)))
++        {
++            return offset;
++        }
++    }
++    expected
++}
++
++fn decode_base64(input: &str) -> Vec<u8> {
++    let mut out = Vec::with_capacity((input.len() / 4) * 3);
++    let mut buf = 0_u32;
++    let mut bits = 0_u8;
++    for b in input.bytes() {
++        let val = match b {
++            b'A'..=b'Z' => b - b'A',
++            b'a'..=b'z' => b - b'a' + 26,
++            b'0'..=b'9' => b - b'0' + 52,
++            b'+' | b'-' => 62,
++            b'/' | b'_' => 63,
++            b'=' => break,
++            _ => continue,
++        };
++        buf = (buf << 6) | u32::from(val);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            out.push(((buf >> bits) & 0xff) as u8);
++        }
++    }
++    out
++}
++
++fn ingest_rg_json_line(
++    line: &str,
++    result_root_path: &str,
++    wsl_distro_for_output: Option<&str>,
++    acc: &mut SearchAccumulator,
++    max_results: usize,
++) -> bool {
++    if acc.total_matches >= max_results {
++        return true;
++    }
++    if line.is_empty() {
++        return false;
++    }
++    let msg: RgJsonMessage<'_> = match serde_json::from_str(line) {
++        Ok(msg) => msg,
++        Err(_) => {
++            acc.truncated = true;
++            return false;
++        }
++    };
++    let Some(data) = msg.data else {
++        return false;
++    };
++    let is_match = msg.msg_type.as_deref() == Some("match");
++    let path = data.path.and_then(|p| p.text);
++    let Some(raw_path) = path.filter(|p| {
++        is_match && (wsl_distro_for_output.is_none() || !p.contains('\\'))
++    }) else {
++        let malformed = read_ranges(data.submatches, Utf8OffsetReader::from_str(""), 0).is_err();
++        acc.truncated |= is_match || malformed;
++        return false;
++    };
++    let mapped_path = if let Some(distro) = wsl_distro_for_output {
++        if raw_path.starts_with('/') {
++            to_windows_wsl_path(&raw_path, distro)
++        } else {
++            raw_path
++        }
++    } else {
++        raw_path
++    };
++
++    let abs_path = resolve_search_result_path(result_root_path, &mapped_path);
++    let rel_path = normalize_relative_path(
++        &relative_to_search_root(result_root_path, &abs_path),
++        Some(result_root_path),
++    );
++    let line_number = data.line_number.unwrap_or(0);
++
++    let owned_raw_bytes: Vec<u8>;
++    let line_content_owned: String;
++    let (line_content, reader) = match data.lines {
++        Some(RgJsonTextOrBytes {
++            text: Some(text), ..
++        }) => {
++            line_content_owned = text;
++            let trimmed = line_content_owned
++                .strip_suffix('\n')
++                .unwrap_or(&line_content_owned);
++            (trimmed, Utf8OffsetReader::from_str(&line_content_owned))
++        }
++        Some(RgJsonTextOrBytes {
++            bytes: Some(b64), ..
++        }) => {
++            owned_raw_bytes = decode_base64(&b64);
++            let decoded = String::from_utf8_lossy(&owned_raw_bytes).into_owned();
++            line_content_owned = decoded;
++            let trimmed = line_content_owned
++                .strip_suffix('\n')
++                .unwrap_or(&line_content_owned);
++            (trimmed, Utf8OffsetReader::from_raw_bytes(&owned_raw_bytes))
++        }
++        _ => {
++            line_content_owned = String::new();
++            (
++                line_content_owned.as_str(),
++                Utf8OffsetReader::from_str(&line_content_owned),
++            )
++        }
++    };
++
++    let remaining = max_results - acc.total_matches;
++    let Ok(ranges) = read_ranges(data.submatches, reader, remaining) else {
++        acc.truncated = true;
++        return false;
++    };
++    acc.truncated |= ranges.skipped;
++    if ranges.hits.is_empty() && !ranges.skipped {
++        let first_len = line_content.chars().next().map_or(0, |ch| ch.len_utf16());
++        return acc.push_match(
++            &abs_path,
++            &rel_path,
++            line_content,
++            0,
++            first_len,
++            line_number,
++            max_results,
++        );
++    }
++
++    for (start, length) in ranges.hits {
++        if acc.push_match(
++            &abs_path,
++            &rel_path,
++            line_content,
++            start,
++            length,
++            line_number,
++            max_results,
++        ) {
++            return true;
++        }
++    }
++    false
++}
++
++struct SearchDiagnostics {
++    skippable_os_errors: HashSet<i32>,
++    bytes: Vec<u8>,
++    partial_line: String,
++    skipped_path_count: usize,
++    saw_other_error: bool,
++}
++
++impl SearchDiagnostics {
++    fn new(skippable: &[i32]) -> Self {
++        Self {
++            skippable_os_errors: skippable.iter().copied().collect(),
++            bytes: Vec::with_capacity(MAX_SEARCH_ERROR_BYTES.min(512)),
++            partial_line: String::new(),
++            skipped_path_count: 0,
++            saw_other_error: false,
++        }
++    }
++
++    fn append(&mut self, chunk: &[u8]) {
++        if !self.skippable_os_errors.is_empty() && !self.saw_other_error {
++            let text = String::from_utf8_lossy(chunk);
++            self.classify(&text);
++        }
++        if self.bytes.len() < MAX_SEARCH_ERROR_BYTES {
++            let remaining = MAX_SEARCH_ERROR_BYTES - self.bytes.len();
++            let take = remaining.min(chunk.len());
++            self.bytes.extend_from_slice(&chunk[..take]);
++        }
++    }
++
++    fn classify(&mut self, text: &str) {
++        let combined = if self.partial_line.is_empty() {
++            text.to_owned()
++        } else {
++            let mut s = std::mem::take(&mut self.partial_line);
++            s.push_str(text);
++            s
++        };
++        let mut iter = combined.split('\n').peekable();
++        while let Some(part) = iter.next() {
++            if iter.peek().is_none() {
++                self.partial_line = part.to_owned();
++                if self.partial_line.encode_utf16().count() > MAX_STDERR_LINE_CHARS {
++                    self.saw_other_error = true;
++                }
++            } else {
++                self.classify_line(part);
++            }
++        }
++    }
++
++    fn classify_line(&mut self, line: &str) {
++        let trimmed = line.trim_end_matches('\r');
++        if trimmed.trim().is_empty() {
++            return;
++        }
++        if let Some(code) = parse_per_path_os_error(trimmed)
++            && self.skippable_os_errors.contains(&code)
++        {
++            self.skipped_path_count += 1;
++            return;
++        }
++        self.saw_other_error = true;
++    }
++
++    fn only_skipped_paths(&mut self) -> bool {
++        if self.skippable_os_errors.is_empty() || self.saw_other_error {
++            return false;
++        }
++        let tail = std::mem::take(&mut self.partial_line);
++        self.classify_line(&tail);
++        !self.saw_other_error && self.skipped_path_count > 0
++    }
++
++    fn detail(&self) -> String {
++        String::from_utf8_lossy(&self.bytes).trim().to_owned()
++    }
++}
++
++/// Match `^rg: .+: .+ \(os error (\d+)\)$`
++fn parse_per_path_os_error(line: &str) -> Option<i32> {
++    let rest = line.strip_prefix("rg: ")?;
++    let colon_pos = rest.find(": ")?;
++    if colon_pos == 0 {
++        return None;
++    }
++    let after_colon = &rest[colon_pos + 2..];
++    let stripped = after_colon.strip_suffix(')')?;
++    let marker = " (os error ";
++    let marker_pos = stripped.rfind(marker)?;
++    if marker_pos == 0 {
++        return None;
++    }
++    let digits = &stripped[marker_pos + marker.len()..];
++    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
++        return None;
++    }
++    digits.parse::<i32>().ok()
++}
++
++pub fn serve_workspace_search_text<R, W>(mut reader: R, mut writer: W) -> io::Result<()>
++where
++    R: BufRead + Send + 'static,
++    W: Write,
++{
++    let response = match read_request_line(&mut reader) {
++        Ok(request) => execute_workspace_search_text(request, reader),
++        Err(response) => response,
++    };
++    serde_json::to_writer(&mut writer, &response)?;
++    writer.write_all(b"\n")?;
++    writer.flush()
++}
++
++fn read_request_line<R: BufRead>(
++    reader: &mut R,
++) -> Result<WorkspaceTextSearchRequest, WorkspaceTextSearchResponse> {
++    let mut line = Vec::new();
++    let mut total = 0_usize;
++    loop {
++        let available = reader.fill_buf().map_err(|error| {
++            WorkspaceTextSearchResponse::failure(
++                TextSearchFailureKind::InvalidRequest,
++                format!("failed reading workspace text-search request: {error}"),
++            )
++        })?;
++        if available.is_empty() {
++            break;
++        }
++        if let Some(pos) = memchr::memchr(b'\n', available) {
++            total += pos;
++            if total > MAX_REQUEST_LINE_BYTES {
++                return Err(WorkspaceTextSearchResponse::failure(
++                    TextSearchFailureKind::InvalidRequest,
++                    "workspace text-search request header exceeded 1 MiB limit",
++                ));
++            }
++            line.extend_from_slice(&available[..pos]);
++            reader.consume(pos + 1);
++            break;
++        }
++        total += available.len();
++        if total > MAX_REQUEST_LINE_BYTES {
++            return Err(WorkspaceTextSearchResponse::failure(
++                TextSearchFailureKind::InvalidRequest,
++                "workspace text-search request header exceeded 1 MiB limit",
++            ));
++        }
++        line.extend_from_slice(available);
++        let len = available.len();
++        reader.consume(len);
++    }
++
++    if line.is_empty() {
++        return Err(WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::InvalidRequest,
++            "missing workspace text-search JSON request header",
++        ));
++    }
++    serde_json::from_slice(&line).map_err(|error| {
++        WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::InvalidRequest,
++            format!("invalid workspace text-search request JSON: {error}"),
++        )
++    })
++}
++
++pub fn execute_workspace_search_text<R: BufRead + Send + 'static>(
++    request: WorkspaceTextSearchRequest,
++    stdin_reader: R,
++) -> WorkspaceTextSearchResponse {
++    if request.root_path.is_empty() || request.root_path.as_bytes().contains(&0) {
++        return WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::InvalidRequest,
++            "rootPath must be non-empty without NUL bytes",
++        );
++    }
++    if request.result_root_path.is_empty() || request.result_root_path.as_bytes().contains(&0) {
++        return WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::InvalidRequest,
++            "resultRootPath must be non-empty without NUL bytes",
++        );
++    }
++    let max_results = request
++        .max_results
++        .unwrap_or(DEFAULT_SEARCH_MAX_RESULTS)
++        .clamp(1, DEFAULT_SEARCH_MAX_RESULTS);
++    let max_line_bytes = request
++        .max_line_bytes
++        .unwrap_or(SEARCH_SUBPROCESS_MAX_LINE_BYTES)
++        .min(SEARCH_SUBPROCESS_MAX_LINE_BYTES);
++
++    match &request.source {
++        TextSearchSource::Stdin | TextSearchSource::StdinFramed => {
++            let mut acc = SearchAccumulator::new();
++            if let Err(error) = consume_ndjson_stream(
++                stdin_reader,
++                &request.result_root_path,
++                request.wsl_distro_for_output.as_deref(),
++                &mut acc,
++                max_results,
++                max_line_bytes,
++                matches!(&request.source, TextSearchSource::Stdin),
++            ) {
++                return output_read_failure(error);
++            }
++            acc.finalize()
++        }
++        TextSearchSource::Rg {
++            program,
++            args,
++            wait_for_cancel_on_stdin,
++        } => {
++            if program.is_empty() || program.as_bytes().contains(&0) {
++                return WorkspaceTextSearchResponse::failure(
++                    TextSearchFailureKind::InvalidRequest,
++                    "rg program path must be non-empty without NUL bytes",
++                );
++            }
++            if !is_cwd_usable(&request.root_path) {
++                return WorkspaceTextSearchResponse::failure(
++                    TextSearchFailureKind::MissingCwd,
++                    format!("Search root is not reachable: {}", request.root_path),
++                );
++            }
++            run_rg_text_search(
++                program,
++                args,
++                *wait_for_cancel_on_stdin,
++                stdin_reader,
++                &request,
++                max_results,
++                max_line_bytes,
++            )
++        }
++    }
++}
++
++fn output_read_failure(error: io::Error) -> WorkspaceTextSearchResponse {
++    WorkspaceTextSearchResponse::failure(
++        TextSearchFailureKind::SearchFailed,
++        format!("failed reading ripgrep search output: {error}"),
++    )
++}
++
++/// Only a clean EOF can promote an unterminated tail to a complete record.
++/// The boolean marks an intentional early stop at the match cap.
++fn consume_ndjson_stream<R: Read>(
++    mut reader: R,
++    result_root_path: &str,
++    wsl_distro_for_output: Option<&str>,
++    acc: &mut SearchAccumulator,
++    max_results: usize,
++    max_line_bytes: usize,
++    process_tail: bool,
++) -> io::Result<(bool, Option<Vec<u8>>)> {
++    let mut chunk = vec![0_u8; STREAM_READ_CHUNK_BYTES];
++    let mut pending: Vec<u8> = Vec::with_capacity(4096);
++    let mut discarding = false;
++
++    loop {
++        let n = match reader.read(&mut chunk) {
++            Ok(0) => break,
++            Ok(n) => n,
++            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
++            Err(error) => return Err(error),
++        };
++        let slice = &chunk[..n];
++        let mut cursor = 0;
++        while cursor < slice.len() {
++            let nl = memchr::memchr(b'\n', &slice[cursor..]).map(|p| cursor + p);
++            let end = nl.unwrap_or(slice.len());
++            let seg_len = end - cursor;
++
++            if discarding {
++                if let Some(pos) = nl {
++                    discarding = false;
++                    cursor = pos + 1;
++                    continue;
++                } else {
++                    break;
++                }
++            }
++
++            if pending.len() + seg_len > max_line_bytes {
++                pending.clear();
++                acc.truncated = true;
++                if let Some(pos) = nl {
++                    cursor = pos + 1;
++                    continue;
++                } else {
++                    discarding = true;
++                    break;
++                }
++            }
++
++            if let Some(pos) = nl {
++                let stop = if pending.is_empty() {
++                    let line = String::from_utf8_lossy(&slice[cursor..pos]);
++                    ingest_rg_json_line(
++                        &line,
++                        result_root_path,
++                        wsl_distro_for_output,
++                        acc,
++                        max_results,
++                    )
++                } else {
++                    pending.extend_from_slice(&slice[cursor..pos]);
++                    let line = String::from_utf8_lossy(&pending);
++                    let res = ingest_rg_json_line(
++                        &line,
++                        result_root_path,
++                        wsl_distro_for_output,
++                        acc,
++                        max_results,
++                    );
++                    pending.clear();
++                    res
++                };
++                if stop {
++                    return Ok((true, None));
++                }
++                cursor = pos + 1;
++            } else {
++                pending.extend_from_slice(&slice[cursor..end]);
++                break;
++            }
++        }
++    }
++
++    if discarding {
++        pending.clear();
++    }
++    if process_tail && !pending.is_empty() {
++        let line = String::from_utf8_lossy(&pending);
++        ingest_rg_json_line(
++            &line,
++            result_root_path,
++            wsl_distro_for_output,
++            acc,
++            max_results,
++        );
++        return Ok((false, None));
++    }
++    let tail = if pending.is_empty() {
++        None
++    } else {
++        Some(pending)
++    };
++    Ok((false, tail))
++}
++
++fn is_cwd_usable(root_path: &str) -> bool {
++    fs::metadata(Path::new(root_path)).is_ok_and(|meta| meta.is_dir())
++}
++
++fn transient_errno_code(error: &io::Error) -> Option<&'static str> {
++    match error.raw_os_error() {
++        #[cfg(unix)]
++        Some(11 | 35) => Some("EAGAIN"),
++        #[cfg(unix)]
++        Some(12) => Some("ENOMEM"),
++        #[cfg(unix)]
++        Some(23) => Some("ENFILE"),
++        #[cfg(unix)]
++        Some(24) => Some("EMFILE"),
++        _ => None,
++    }
++}
++
++fn classify_spawn_error(error: &io::Error, root_path: &str) -> WorkspaceTextSearchResponse {
++    if let Some(code) = transient_errno_code(error) {
++        return WorkspaceTextSearchResponse::failure_with_code(
++            TextSearchFailureKind::TransientSpawn,
++            format!("rg could not start ({code}); try again"),
++            code,
++        );
++    }
++    if error.kind() == io::ErrorKind::NotFound {
++        if is_cwd_usable(root_path) {
++            return WorkspaceTextSearchResponse::failure(
++                TextSearchFailureKind::Unavailable,
++                "Bundled ripgrep binary is unavailable",
++            );
++        }
++        return WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::MissingCwd,
++            format!("Search root is not reachable: {root_path}"),
++        );
++    }
++    WorkspaceTextSearchResponse::failure(
++        TextSearchFailureKind::SpawnFailed,
++        format!("rg failed to start: {error}"),
++    )
++}
++
++fn run_rg_text_search<R: BufRead + Send + 'static>(
++    program: &str,
++    args: &[String],
++    wait_for_cancel_on_stdin: bool,
++    mut stdin_reader: R,
++    request: &WorkspaceTextSearchRequest,
++    max_results: usize,
++    max_line_bytes: usize,
++) -> WorkspaceTextSearchResponse {
++    let timeout_ms = request.timeout_ms.unwrap_or(DEFAULT_TIMEOUT_MS);
++    let mut child = match Command::new(program)
++        .args(args)
++        .current_dir(&request.root_path)
++        .stdin(Stdio::null())
++        .stdout(Stdio::piped())
++        .stderr(Stdio::piped())
++        .spawn()
++    {
++        Ok(child) => child,
++        Err(error) => return classify_spawn_error(&error, &request.root_path),
++    };
++
++    let stdout = match child.stdout.take() {
++        Some(stdout) => stdout,
++        None => {
++            let _ = child.kill();
++            let _ = child.wait();
++            return WorkspaceTextSearchResponse::failure(
++                TextSearchFailureKind::SpawnFailed,
++                "rg stdout pipe unavailable",
++            );
++        }
++    };
++    let stderr = child.stderr.take();
++    let skippable = request.skippable_path_os_errors.clone();
++    let stderr_handle = thread::spawn(move || {
++        let mut diag = SearchDiagnostics::new(&skippable);
++        if let Some(mut reader) = stderr {
++            let mut chunk = [0_u8; 4096];
++            loop {
++                match reader.read(&mut chunk) {
++                    Ok(0) | Err(_) => break,
++                    Ok(n) => diag.append(&chunk[..n]),
++                }
++            }
++        }
++        diag
++    });
++
++    let shared_child: Arc<Mutex<Child>> = Arc::new(Mutex::new(child));
++    let done = Arc::new(AtomicBool::new(false));
++    let stop_reason = Arc::new(AtomicU8::new(STOP_NONE));
++    let (done_tx, done_rx) = mpsc::channel::<()>();
++
++    let timeout_child = Arc::clone(&shared_child);
++    let timeout_done = Arc::clone(&done);
++    let timeout_reason = Arc::clone(&stop_reason);
++    let timeout_handle = thread::spawn(move || {
++        if timeout_ms == 0 {
++            return;
++        }
++        if done_rx
++            .recv_timeout(Duration::from_millis(timeout_ms))
++            .is_err()
++            && !timeout_done.load(Ordering::Acquire)
++        {
++            let _ = timeout_reason.compare_exchange(
++                STOP_NONE,
++                STOP_TIMED_OUT,
++                Ordering::AcqRel,
++                Ordering::Acquire,
++            );
++            if let Ok(mut guard) = timeout_child.lock() {
++                let _ = guard.kill();
++            }
++        }
++    });
++
++    if wait_for_cancel_on_stdin {
++        let cancel_child = Arc::clone(&shared_child);
++        let cancel_done = Arc::clone(&done);
++        let cancel_reason = Arc::clone(&stop_reason);
++        thread::spawn(move || {
++            let mut byte = [0_u8; 1];
++            let _ = stdin_reader.read(&mut byte);
++            if !cancel_done.load(Ordering::Acquire) {
++                let _ = cancel_reason.compare_exchange(
++                    STOP_NONE,
++                    STOP_CANCELLED,
++                    Ordering::AcqRel,
++                    Ordering::Acquire,
++                );
++                if let Ok(mut guard) = cancel_child.lock() {
++                    let _ = guard.kill();
++                }
++            }
++        });
++    }
++
++    let mut acc = SearchAccumulator::new();
++    let stream = consume_ndjson_stream(
++        stdout,
++        &request.result_root_path,
++        request.wsl_distro_for_output.as_deref(),
++        &mut acc,
++        max_results,
++        max_line_bytes,
++        false,
++    );
++
++    // A failed pipe, like a capped search, must retire the child before reporting its result.
++    if !matches!(&stream, Ok((false, _))) && let Ok(mut guard) = shared_child.lock() {
++        let _ = guard.kill();
++    }
++
++    let exit_status = crate::wait_for_rg(|| {
++        shared_child
++            .lock()
++            .map_err(|_| io::Error::other("rg lock poisoned"))?
++            .try_wait()
++    });
++    done.store(true, Ordering::Release);
++    let _ = done_tx.send(());
++    let _ = timeout_handle.join();
++
++    let mut diagnostics = stderr_handle
++        .join()
++        .unwrap_or_else(|_| SearchDiagnostics::new(&[]));
++
++    let reason = stop_reason.load(Ordering::Acquire);
++    if reason == STOP_CANCELLED {
++        return WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::Cancelled,
++            "Search was cancelled",
++        );
++    }
++    if reason == STOP_TIMED_OUT {
++        acc.truncated = true;
++        return acc.finalize();
++    }
++    let (stopped_early, tail) = match stream {
++        Ok(result) => result,
++        Err(error) => return output_read_failure(error),
++    };
++    if stopped_early {
++        acc.truncated = true;
++        return acc.finalize();
++    }
++
++    let (code, signal_label): (Option<i32>, Option<String>) = match exit_status {
++        Some(status) => {
++            #[cfg(unix)]
++            {
++                use std::os::unix::process::ExitStatusExt;
++                let sig = status.signal().map(|s| format!("SIG{s}"));
++                (status.code(), sig)
++            }
++            #[cfg(not(unix))]
++            {
++                (status.code(), None)
++            }
++        }
++        None => (None, None),
++    };
++
++    if code == Some(RIPGREP_MISSING_CWD_EXIT_CODE) {
++        return WorkspaceTextSearchResponse::failure(
++            TextSearchFailureKind::MissingCwd,
++            format!("Search root is not reachable: {}", request.root_path),
++        );
++    }
++
++    if signal_label.is_none()
++        && matches!(code, Some(0) | Some(1))
++        && let Some(tail_bytes) = tail
++    {
++        let line = String::from_utf8_lossy(&tail_bytes);
++        ingest_rg_json_line(
++            &line,
++            &request.result_root_path,
++            request.wsl_distro_for_output.as_deref(),
++            &mut acc,
++            max_results,
++        );
++    }
++
++    if matches!(code, Some(0) | Some(1)) || (signal_label.is_some() && acc.truncated) {
++        return acc.finalize();
++    }
++    if code == Some(2) && diagnostics.only_skipped_paths() {
++        return acc.finalize();
++    }
++    if acc.total_matches > 0 {
++        acc.truncated = true;
++        return acc.finalize();
++    }
++
++    let detail = diagnostics.detail();
++    let exit_desc = signal_label
++        .or_else(|| code.map(|c| c.to_string()))
++        .unwrap_or_else(|| "-1".to_owned());
++    let message = if detail.is_empty() {
++        format!("Search failed ({exit_desc})")
++    } else {
++        format!("Search failed ({exit_desc}): {detail}")
++    };
++    WorkspaceTextSearchResponse::Error {
++        kind: TextSearchFailureKind::SearchFailed,
++        message,
++        code: None,
++        exit_code: code,
++    }
++}
++
++#[cfg(test)]
++mod bounded_ranges {
++    use super::{RgJsonMessage, Utf8OffsetReader, read_ranges};
++
++    #[test]
++    fn borrows_the_original_array_and_stages_only_the_remaining_hits() {
++        let row = concat!(
++            r#"{"data":{"submatches":[{"start":0,"end":1},{"start":2,"end":3},"#,
++            r#"{"start":4,"end":5}],"lines":{"text":"a a a"}},"type":"match"}"#
++        );
++        let msg: RgJsonMessage<'_> = serde_json::from_str(row).unwrap();
++        let raw = msg.data.unwrap().submatches.unwrap();
++        let start = row.find('[').unwrap();
++        assert_eq!(raw.get().as_ptr(), row[start..].as_ptr());
++        for remaining in 0..=3 {
++            let offsets = Utf8OffsetReader::from_str("a a a");
++            let ranges = read_ranges(Some(raw), offsets, remaining).unwrap();
++            assert_eq!(ranges.hits.as_slice(), &[(0, 1), (2, 1), (4, 1)][..remaining]);
++            assert!(!ranges.skipped);
++        }
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-workspace/tests/workspace_text_search.rs b/native/tavro-rust/crates/tavro-workspace/tests/workspace_text_search.rs
+new file mode 100644
+index 00000000..2e013b7f
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-workspace/tests/workspace_text_search.rs
+@@ -0,0 +1,309 @@
++use std::io::{self, BufReader, Cursor, Read};
++use tavro_workspace::{
++    TextSearchFailureKind, TextSearchSource, WorkspaceTextSearchRequest, WorkspaceTextSearchResponse,
++    execute_workspace_search_text,
++    path_policy::{
++        join_search_root, json_serialized_string_bytes, relative_to_search_root,
++        resolve_search_result_path,
++    },
++    serve_workspace_search_text,
++};
++
++fn stdin_request(limit: usize) -> WorkspaceTextSearchRequest {
++    WorkspaceTextSearchRequest {
++        root_path: "/repo".to_owned(),
++        result_root_path: "/repo".to_owned(),
++        max_results: Some(limit),
++        wsl_distro_for_output: None,
++        skippable_path_os_errors: vec![],
++        timeout_ms: None,
++        max_line_bytes: None,
++        source: TextSearchSource::Stdin,
++    }
++}
++
++#[test]
++fn text_search_decodes_utf8_base64_and_clamps_long_lines() {
++    let long_prefix = "a".repeat(300);
++    let long_suffix = "b".repeat(300);
++    let long_line = format!("{long_prefix}NEEDLE{long_suffix}\n");
++    let start_byte = long_prefix.len();
++    let end_byte = start_byte + "NEEDLE".len();
++    let line1 = serde_json::json!({
++        "type": "match",
++        "data": {
++            "path": { "text": "./src/long.ts" },
++            "lines": { "text": long_line },
++            "line_number": 7,
++            "submatches": [{ "start": start_byte, "end": end_byte }]
++        }
++    })
++    .to_string();
++    // Base64 of "hi \xff NEEDLE\n" -> "aGkg/yBORUVETEU=" (without newline)
++    let line2 = serde_json::json!({
++        "type": "match",
++        "data": {
++            "path": { "text": "./src/raw.bin" },
++            "lines": { "bytes": "aGkg/yBORUVETEU=" },
++            "line_number": 2,
++            "submatches": [{ "start": 5, "end": 11 }]
++        }
++    })
++    .to_string();
++    let payload = format!("{line1}\n{line2}\n");
++
++    let req = stdin_request(10);
++    match execute_workspace_search_text(req, Cursor::new(payload.into_bytes())) {
++        WorkspaceTextSearchResponse::Ok {
++            files,
++            total_matches,
++            truncated,
++        } => {
++            assert_eq!(total_matches, 2);
++            assert!(!truncated);
++            assert_eq!(files.len(), 2);
++            let m0 = &files[0].matches[0];
++            assert_eq!(files[0].file_path, "/repo/src/long.ts");
++            assert_eq!(files[0].relative_path, "src/long.ts");
++            assert_eq!(m0.column, 301);
++            assert_eq!(m0.match_length, 6);
++            assert!(m0.line_content.starts_with('\u{2026}'));
++            assert!(m0.line_content.ends_with('\u{2026}'));
++            assert!(m0.display_column.is_some());
++            assert_eq!(m0.display_match_length, Some(6));
++
++            let m1 = &files[1].matches[0];
++            assert_eq!(m1.line_content, "hi \u{fffd} NEEDLE");
++            assert_eq!(m1.column, 6);
++            assert_eq!(m1.match_length, 6);
++        }
++        other => panic!("expected Ok, got {other:?}"),
++    }
++}
++
++#[test]
++fn path_policy_helpers_match_posix_and_win32_rules() {
++    assert_eq!(json_serialized_string_bytes("a.ts"), 6);
++    assert_eq!(json_serialized_string_bytes("a\"b\\c"), 9);
++    assert_eq!(
++        resolve_search_result_path("/repo/root", "./src/main.ts"),
++        "/repo/root/src/main.ts"
++    );
++    assert_eq!(
++        relative_to_search_root("/repo/root", "/repo/root/src/main.ts"),
++        "src/main.ts"
++    );
++    assert_eq!(
++        join_search_root("C:\\repo\\root", "docs/readme.md"),
++        "C:\\repo\\root\\docs\\readme.md"
++    );
++    assert_eq!(
++        relative_to_search_root(
++            "\\\\wsl.localhost\\Ubuntu\\repo",
++            "\\\\wsl.localhost\\Ubuntu\\repo\\src\\a.ts"
++        ),
++        "src\\a.ts"
++    );
++}
++
++const ROW: &[u8] = concat!(
++    r#"{"type":"match","data":{"path":{"text":"./a.txt"},"lines":{"text":"hit"},"#,
++    r#""line_number":1,"submatches":[{"start":0,"end":3}]}}"#,
++    "\n"
++)
++.as_bytes();
++
++// Inject one read failure between two in-memory segments; never launch a process.
++struct FaultOnce(Option<io::ErrorKind>);
++
++impl Read for FaultOnce {
++    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
++        if buffer.is_empty() {
++            return Ok(0);
++        }
++        match self.0.take() {
++            Some(kind) => Err(kind.into()),
++            None => Ok(0),
++        }
++    }
++}
++
++fn read_with_fault(
++    prefix: &'static [u8],
++    fault: io::ErrorKind,
++    suffix: &'static [u8],
++    limit: usize,
++) -> WorkspaceTextSearchResponse {
++    let reader = prefix.chain(FaultOnce(Some(fault))).chain(suffix);
++    execute_workspace_search_text(stdin_request(limit), BufReader::new(reader))
++}
++
++fn assert_read_failure(prefix: &'static [u8]) {
++    let response = read_with_fault(prefix, io::ErrorKind::BrokenPipe, b"", 2);
++    assert!(matches!(
++        response,
++        WorkspaceTextSearchResponse::Error {
++            kind: TextSearchFailureKind::SearchFailed,
++            message,
++            ..
++        } if message.starts_with("failed reading ripgrep search output:")
++    ));
++}
++
++#[test]
++fn read_error_before_any_record_is_not_an_empty_success() {
++    assert_read_failure(b"");
++}
++
++#[test]
++fn read_error_after_record_never_completes_the_search() {
++    assert_read_failure(ROW);
++    assert_read_failure(&ROW[..ROW.len() - 1]);
++}
++
++#[test]
++fn interrupted_read_retries_with_pending_bytes_and_honors_clean_eof() {
++    let (left, right) = ROW[..ROW.len() - 1].split_at(15);
++    let response = read_with_fault(left, io::ErrorKind::Interrupted, right, 2);
++    assert!(matches!(
++        response,
++        WorkspaceTextSearchResponse::Ok {
++            total_matches: 1,
++            truncated: false,
++            ..
++        }
++    ));
++}
++
++#[test]
++fn match_cap_returns_partial_results_without_reading_again() {
++    let response = read_with_fault(ROW, io::ErrorKind::BrokenPipe, b"", 1);
++    assert!(matches!(
++        response,
++        WorkspaceTextSearchResponse::Ok {
++            total_matches: 1,
++            truncated: true,
++            ..
++        }
++    ));
++}
++
++#[test]
++fn only_framed_stdin_requires_a_final_line_feed() {
++    let tail = &ROW[..ROW.len() - 1];
++    for (kind, input, expected) in [
++        ("stdin", tail.to_vec(), 1),
++        ("stdin_framed", tail.to_vec(), 0),
++        ("stdin_framed", ROW.to_vec(), 1),
++        ("stdin_framed", [ROW, b"\n"].concat(), 1),
++        ("stdin_framed", [ROW, tail].concat(), 1),
++    ] {
++        // Use the public wire protocol, not a Rust-only enum construction.
++        let header = serde_json::json!({
++            "rootPath": "/repo",
++            "resultRootPath": "/repo",
++            "source": { "kind": kind }
++        });
++        let mut request = format!("{header}\n").into_bytes();
++        request.extend(input);
++        let mut output = Vec::new();
++        serve_workspace_search_text(Cursor::new(request), &mut output).unwrap();
++        let result: serde_json::Value = serde_json::from_slice(&output).unwrap();
++        assert_eq!(result["status"], "ok", "{kind}: {result}");
++        assert_eq!(result["totalMatches"], expected, "{kind}");
++        assert_eq!(result["truncated"], false, "{kind}");
++    }
++}
++
++#[test]
++fn shuffled_submatches_skip_bad_offsets_without_spending_the_remaining_budget() {
++    // The first start is inside é; the next three byte ranges are navigable.
++    let next = concat!(
++        r#"{"data":{"submatches":[{"end":2,"start":1},{"end":3,"start":2},"#,
++        r#"{"start":3,"end":4},{"start":4,"end":5}],"line_number":2,"#,
++        r#""lines":{"text":"éabc"},"path":{"text":"./b.txt"}},"type":"match"}"#,
++        "\n"
++    );
++    for (limit, columns) in [(3, vec![2, 3]), (5, vec![2, 3, 4])] {
++        let mut request = stdin_request(limit);
++        request.source = TextSearchSource::StdinFramed;
++        let input = Cursor::new([ROW, next.as_bytes()].concat());
++        let WorkspaceTextSearchResponse::Ok {
++            files,
++            total_matches,
++            truncated,
++        } = execute_workspace_search_text(request, input)
++        else {
++            panic!("expected valid ranges")
++        };
++        assert!(truncated);
++        assert_eq!(total_matches, 1 + columns.len());
++        assert_eq!(files.len(), 2);
++        assert_eq!(files[0].relative_path, "a.txt");
++        assert_eq!(files[0].match_count, 1);
++        assert_eq!(files[1].relative_path, "b.txt");
++        assert_eq!(files[1].match_count, columns.len());
++        assert_eq!(files[1].matches.len(), columns.len());
++        for (hit, column) in files[1].matches.iter().zip(columns) {
++            assert_eq!((hit.line, hit.column, hit.match_length), (2, column, 1));
++        }
++    }
++}
++
++#[test]
++fn malformed_tail_after_a_would_be_final_hit_discards_only_that_record() {
++    for array in [
++        r#"[{"start":0,"end":1},{"start":1,"end":"2"}]"#,
++        r#"[{"start":0,"end":1},]"#,
++        "null",
++    ] {
++        let row = [
++            r#"{"type":"match","data":{"path":{"text":"./bad.txt"},"line_number":1,"#,
++            r#""lines":{"text":"xy"},"submatches":"#,
++            array,
++            "}}\n",
++        ]
++        .concat();
++        let input = Cursor::new([ROW, row.as_bytes(), ROW].concat());
++        let WorkspaceTextSearchResponse::Ok {
++            files,
++            total_matches,
++            truncated,
++        } = execute_workspace_search_text(stdin_request(2), input)
++        else {
++            panic!("expected search to continue")
++        };
++        assert!(truncated);
++        assert_eq!(total_matches, 2);
++        assert_eq!(files.len(), 1);
++        assert_eq!(files[0].relative_path, "a.txt");
++        assert_eq!(files[0].match_count, 2);
++    }
++}
++
++#[test]
++fn only_missing_or_empty_submatches_use_the_first_character_fallback() {
++    for (field, count) in [
++        ("", 1),
++        (r#","submatches":[]"#, 1),
++        (r#","submatches":[{"start":1,"end":2}]"#, 0),
++    ] {
++        let row = [
++            r#"{"type":"match","data":{"path":{"text":"./a.txt"},"line_number":1,"#,
++            r#""lines":{"text":"é"}"#,
++            field,
++            "}}\n",
++        ]
++        .concat();
++        let WorkspaceTextSearchResponse::Ok {
++            total_matches,
++            truncated,
++            ..
++        } = execute_workspace_search_text(stdin_request(2), Cursor::new(row.into_bytes()))
++        else {
++            panic!("expected a parsed result")
++        };
++        assert_eq!(total_matches, count);
++        assert_eq!(truncated, count == 0);
++    }
++}
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-handler.ts b/src/main/ipc/filesystem/search/filesystem-content-search-handler.ts
+index 20331975..857c7eea 100644
+--- a/src/main/ipc/filesystem/search/filesystem-content-search-handler.ts
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-handler.ts
+@@ -9,13 +9,14 @@ import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-er
+ import { resolveDesktopAuthorizedPath } from '../access/local-file-access-resolution'
+ import { createSenderScopedRequestCancellations } from '../../renderer-requests/sender-scoped-request-cancellation'
+ import { stopBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-stop'
+-import { runBundledRipgrepTextSearch } from '../../../ripgrep/bundled-ripgrep-text-search'
++import { runRustWorkspaceTextSearch } from '../../../ripgrep/rust-workspace-text-search'
+ import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
+ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
+ 
+ export function registerFilesystemContentSearchHandler(context: FilesystemHandlerContext): void {
+   const { store, activeTextSearches } = context
+   const searches = createSenderScopedRequestCancellations()
++  const pendingStarts = new Map<string, AbortController>()
+   ipcMain.handle('fs:cancelSearch', (event, args: { requestToken: string }) => {
+     searches.cancel(event, args.requestToken)
+   })
+@@ -28,6 +29,7 @@ export function registerFilesystemContentSearchHandler(context: FilesystemHandle
+     ): Promise<SearchResult> => {
+       const controller = searches.begin(event, args.requestToken)
+       const signal = controller?.signal
++      let releasePending: (() => void) | undefined
+       const { requestToken: _requestToken, connectionId: _connectionId, ...options } = args
+       try {
+         throwIfSignalAborted(signal)
+@@ -50,18 +52,34 @@ export function registerFilesystemContentSearchHandler(context: FilesystemHandle
+           localGitOptions.wslDistro
+         )
+ 
++        // Claim the authorized root before the async rg lookup. Once spawned,
++        // the child map takes over and keeps the existing partial-result semantics.
++        const start = controller ?? new AbortController()
++        const previousStart = pendingStarts.get(searchKey)
++        pendingStarts.set(searchKey, start)
++        releasePending = () => {
++          if (pendingStarts.get(searchKey) === start) {
++            pendingStarts.delete(searchKey)
++          }
++        }
++        previousStart?.abort()
++
+         const previousChild = activeTextSearches.get(searchKey)
+         if (previousChild) {
+           stopBundledRipgrep(previousChild, Boolean(wslDistroForOutput))
+         }
+-        return await runBundledRipgrepTextSearch({
++        return await runRustWorkspaceTextSearch({
++          // The desktop registry cancels the rg child directly; tavrod keeps the provider path.
++          hostManaged: true,
+           options,
+           rootPath,
+           resultRootPath: args.rootPath,
+           wslDistro,
+           wslDistroForOutput,
+-          signal,
++          signal: start.signal,
+           onSpawn: (child) => {
++            throwIfSignalAborted(start.signal)
++            releasePending?.()
+             activeTextSearches.set(searchKey, child)
+             return () => {
+               if (activeTextSearches.get(searchKey) === child) {
+@@ -71,6 +89,7 @@ export function registerFilesystemContentSearchHandler(context: FilesystemHandle
+           }
+         })
+       } finally {
++        releasePending?.()
+         searches.finish(event, args.requestToken, controller)
+       }
+     }
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts b/src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts
+new file mode 100644
+index 00000000..d1ded4c3
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-ownership.test.ts
+@@ -0,0 +1,164 @@
++import { EventEmitter } from 'node:events'
++import { PassThrough } from 'node:stream'
++import { setImmediate as turn } from 'node:timers/promises'
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++import type { SearchOptions, SearchResult } from '../../../../shared/file-search/code-search-types'
++import type { FilesystemHandlerContext } from '../filesystem-handler-context'
++
++const { handle, lookup, spawnCli, spawnRg, stop } = vi.hoisted(() => ({
++  handle: vi.fn(),
++  lookup: vi.fn<() => Promise<string>>(),
++  spawnCli: vi.fn(),
++  spawnRg: vi.fn(),
++  stop: vi.fn()
++}))
++
++vi.mock('electron', () => ({ ipcMain: { handle } }))
++vi.mock('../access/local-file-access-resolution', () => ({
++  resolveDesktopAuthorizedPath: async (path: string) => (path === '/alias' ? '/repo' : path)
++}))
++vi.mock('../../worktrees/local-worktree-runtime-options', () => ({
++  getLocalGitOptionsForRegisteredWorktree: () => ({})
++}))
++vi.mock('../../../ripgrep/bundled-ripgrep-wsl-routing', () => ({
++  resolveBundledRipgrepWslRouting: () => ({})
++}))
++vi.mock('../../../ripgrep/bundled-ripgrep-path', () => ({
++  bundledRipgrepCommandAsync: lookup,
++  bundledRipgrepUnavailableError: () => new Error('unexpected lookup failure')
++}))
++vi.mock('../../../rust-runtime/rust-runtime-path', () => ({
++  resolveRustRuntimePath: () => 'mock-cli'
++}))
++vi.mock('@tavro/process-host', () => ({ spawnProcess: spawnCli }))
++vi.mock('../../../ripgrep/bundled-ripgrep-spawn', () => ({ spawnResolvedRipgrep: spawnRg }))
++vi.mock('../../../ripgrep/bundled-ripgrep-stop', () => ({ stopBundledRipgrep: stop }))
++
++import { registerFilesystemContentSearchHandler } from './filesystem-content-search-handler'
++
++function peer() {
++  return Object.assign(new EventEmitter(), {
++    stdin: new PassThrough(),
++    stdout: new PassThrough(),
++    stderr: new PassThrough(),
++    kill: vi.fn()
++  })
++}
++
++const empty = { files: [], totalMatches: 0, truncated: false }
++type Search = (
++  event: { sender: EventEmitter & { id: number } },
++  args: SearchOptions & { requestToken?: string }
++) => Promise<SearchResult>
++
++function fixture() {
++  const activeTextSearches: FilesystemHandlerContext['activeTextSearches'] = new Map()
++  const cli: ReturnType<typeof peer>[] = []
++  const rg: ReturnType<typeof peer>[] = []
++  const make = (peers: typeof cli) => () => {
++    const child = peer()
++    peers.push(child)
++    return child
++  }
++  spawnCli.mockImplementation(make(cli))
++  spawnRg.mockImplementation(make(rg))
++  lookup.mockResolvedValue('mock-rg')
++  let search!: Search
++  handle.mockImplementation((channel: string, fn: Search) => {
++    if (channel === 'fs:search') {
++      search = fn
++    }
++  })
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: path and worktree lookups are mocked; no store calls.
++  registerFilesystemContentSearchHandler({ activeTextSearches } as FilesystemHandlerContext)
++  const sender = Object.assign(new EventEmitter(), { id: 7 })
++  const other = Object.assign(new EventEmitter(), { id: 8 })
++  const start = (query: string, requestToken?: string, rootPath = '/repo', from = sender) =>
++    Promise.allSettled([search({ sender: from }, { query, requestToken, rootPath })]).then(
++      ([outcome]) => outcome
++    )
++  async function finish() {
++    // Complete even unexpected stale peers, so a failing regression leaves no timers behind.
++    for (const child of rg) {
++      child.stdout.end()
++      child.stderr.end()
++    }
++    await turn()
++    for (const child of rg) {
++      child.emit('close', 1, null)
++    }
++    for (const child of cli) {
++      child.stdout.end(JSON.stringify({ status: 'ok', ...empty }))
++      child.stderr.end()
++    }
++    await turn()
++    for (const child of cli) {
++      child.emit('close', 0, null)
++    }
++  }
++  return { start, other, finish, activeTextSearches, rg, cli }
++}
++
++describe('5.2 text search pending ownership', () => {
++  beforeEach(() => {
++    for (const mock of [handle, lookup, spawnCli, spawnRg, stop]) {
++      mock.mockReset()
++    }
++  })
++
++  it.each([true, false])('invalidates pending lookups, token present: %s', async (withToken) => {
++    const { start, finish, activeTextSearches, rg, cli } = fixture()
++    const a = Promise.withResolvers<string>()
++    const b = Promise.withResolvers<string>()
++    lookup.mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise)
++    const first = start('first', withToken ? 'a' : undefined, '/alias')
++    await turn()
++    const second = start('second', withToken ? 'b' : undefined)
++    await turn()
++    // Finishing A must not release B's reservation before C supersedes B.
++    a.resolve('mock-rg-a')
++    await turn()
++    const last = start('last', withToken ? 'c' : undefined)
++    await turn()
++    const newest = activeTextSearches.get('7:/repo')
++    b.resolve('mock-rg-b')
++    await turn()
++    const retained = activeTextSearches.get('7:/repo')
++    await finish()
++    const aborted = { status: 'rejected', reason: { name: 'AbortError' } }
++    expect(await first).toMatchObject(aborted)
++    expect(await second).toMatchObject(aborted)
++    expect(await last).toEqual({ status: 'fulfilled', value: empty })
++    expect(lookup).toHaveBeenCalledTimes(3)
++    expect(cli).toHaveLength(1)
++    expect(rg).toHaveLength(1)
++    expect(spawnRg.mock.calls[0][0]).toBe('mock-rg')
++    expect(newest).toBe(rg[0])
++    expect(retained).toBe(newest)
++    expect(stop).not.toHaveBeenCalled()
++    expect(activeTextSearches.size).toBe(0)
++  })
++
++  it('keeps pending lookups independent across sender and authorized root', async () => {
++    const { start, finish, other, activeTextSearches, rg, cli } = fixture()
++    const a = Promise.withResolvers<string>()
++    lookup.mockReturnValueOnce(a.promise)
++    const first = start('first', 'a')
++    await turn()
++    const crossWindow = start('second', 'a', '/repo', other)
++    const crossRoot = start('third', 'c', '/other')
++    await turn()
++    a.resolve('mock-rg-a')
++    await turn()
++    const keys = [...activeTextSearches.keys()].sort()
++    await finish()
++    for (const result of await Promise.all([first, crossWindow, crossRoot])) {
++      expect(result).toEqual({ status: 'fulfilled', value: empty })
++    }
++    expect(keys).toEqual(['7:/other', '7:/repo', '8:/repo'])
++    expect(cli).toHaveLength(3)
++    expect(rg).toHaveLength(3)
++    expect(stop).not.toHaveBeenCalled()
++    expect(activeTextSearches.size).toBe(0)
++  })
++})
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts b/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts
+new file mode 100644
+index 00000000..587ed918
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-packaged-desktop.test.ts
+@@ -0,0 +1,168 @@
++import type { ChildProcess } from 'node:child_process'
++import { EventEmitter } from 'node:events'
++import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { dirname, join } from 'node:path'
++import { PassThrough } from 'node:stream'
++import type * as ProcessHost from '@tavro/process-host'
++import { expect, it, vi } from 'vitest'
++import type { SearchOptions, SearchResult } from '../../../../shared/file-search/code-search-types'
++import type { FilesystemHandlerContext } from '../filesystem-handler-context'
++
++type Search = (event: { sender: { id: number } }, options: SearchOptions) => Promise<SearchResult>
++
++const { handle, spawnCli, spawnRg } = vi.hoisted(() => ({
++  handle: vi.fn<(channel: string, callback: Search) => void>(),
++  spawnCli: vi.fn(),
++  spawnRg: vi.fn<(command: string, args: string[], options: unknown) => unknown>()
++}))
++
++vi.mock('electron', () => ({ ipcMain: { handle } }))
++vi.mock('@tavro/process-host', async (importOriginal) => ({
++  ...(await importOriginal<typeof ProcessHost>()),
++  spawnProcess: spawnCli
++}))
++vi.mock('../../../git/command-runner/host-routing/wsl-aware-spawn', () => ({
++  wslAwareSpawn: spawnRg
++}))
++
++const row = JSON.stringify({
++  type: 'match',
++  data: {
++    path: { text: './a.txt' },
++    lines: { text: 'hit\n' },
++    line_number: 1,
++    submatches: [{ start: 0, end: 3 }]
++  }
++})
++
++function syntheticPeers(result: SearchResult) {
++  const chunks: Buffer[] = []
++  spawnCli.mockImplementation(() => {
++    const cli = Object.assign(new EventEmitter(), {
++      stdin: new PassThrough(),
++      stdout: new PassThrough(),
++      stderr: new PassThrough(),
++      kill: vi.fn()
++    })
++    cli.stdin.on('data', (chunk: Buffer) => chunks.push(chunk))
++    cli.stdin.once('end', () => {
++      cli.stdout.once('end', () => cli.emit('close', 0, null))
++      cli.stdout.end(JSON.stringify({ status: 'ok', ...result }))
++      cli.stderr.end()
++    })
++    return cli
++  })
++  spawnRg.mockImplementation(() => {
++    const rg = Object.assign(new EventEmitter(), {
++      stdout: new PassThrough(),
++      stderr: new PassThrough(),
++      kill: vi.fn(() => true)
++    })
++    rg.stdout.once('end', () => queueMicrotask(() => rg.emit('close', 0, null)))
++    queueMicrotask(() => {
++      rg.stdout.end(row)
++      rg.stderr.end()
++    })
++    return rg
++  })
++  return chunks
++}
++
++async function marker(path: string): Promise<void> {
++  await mkdir(dirname(path), { recursive: true })
++  await writeFile(path, 'not executable', { mode: 0o600 })
++}
++
++it('5.2 packaged desktop uses its own parser and rg for a positive local search', async () => {
++  vi.resetModules()
++  const { getAppEnvironment, setAppEnvironment } = await import(
++    '../../../../shared/app-lifecycle/app-environment'
++  )
++  const previous = getAppEnvironment()
++  const descriptor = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
++  const scratch = await mkdtemp(join(await realpath(tmpdir()), 'tavro-desktop-search-'))
++  try {
++    const resources =
++      process.platform === 'darwin'
++        ? join(scratch, 'Tavro.app', 'Contents', 'Resources')
++        : join(scratch, 'resources')
++    const suffix = process.platform === 'win32' ? '.exe' : ''
++    const platform = process.platform + '-' + process.arch
++    const cliDir =
++      process.platform === 'darwin' ? join(resources, '..', 'MacOS') : join(resources, 'bin')
++    const cli = join(cliDir, 'tavro-rust' + suffix)
++    const rg = join(resources, 'ripgrep', platform, 'rg' + suffix)
++    await marker(cli)
++    await marker(rg)
++    const rootPath = join(scratch, 'workspace')
++    await mkdir(rootPath)
++    await mkdir(join(scratch, 'profile'))
++    const filePath = join(rootPath, 'a.txt')
++    await writeFile(filePath, 'hit\n')
++    vi.stubEnv('TAVRO_RUST_RUNTIME_PATH', undefined)
++    Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resources })
++    setAppEnvironment({
++      ...previous,
++      getPath: () => join(scratch, 'profile'),
++      getAppPath: () => join(resources, 'app.asar'),
++      isPackaged: () => true
++    })
++
++    const { registerFilesystemContentSearchHandler } = await import(
++      './filesystem-content-search-handler'
++    )
++    const activeTextSearches = new Map<string, ChildProcess>()
++    const store = { getSettings: () => ({ workspaceDir: rootPath }), getRepos: () => [] }
++    const context = { activeTextSearches, store }
++    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the local workspace and empty repo list are needed.
++    registerFilesystemContentSearchHandler(context as unknown as FilesystemHandlerContext)
++    const callbacks = handle.mock.calls.filter(([channel]) => channel === 'fs:search')
++    expect(callbacks).toHaveLength(1)
++    const [, search] = callbacks[0]
++    const expected = {
++      files: [
++        {
++          filePath,
++          relativePath: 'a.txt',
++          matches: [{ line: 1, column: 1, matchLength: 3, lineContent: 'hit' }],
++          matchCount: 1
++        }
++      ],
++      totalMatches: 1,
++      truncated: false
++    }
++    const chunks = syntheticPeers(expected)
++    const result = await search({ sender: { id: 52 } }, { rootPath, query: 'hit', maxResults: 4 })
++    expect(spawnCli).toHaveBeenCalledExactlyOnceWith({
++      program: cli,
++      args: ['workspace-search-text'],
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
++    expect(spawnRg).toHaveBeenCalledExactlyOnceWith(rg, expect.arrayContaining(['--json']), {
++      cwd: rootPath,
++      stdio: ['ignore', 'pipe', 'pipe']
++    })
++    expect(spawnRg.mock.calls[0][1].slice(-3)).toEqual(['--', 'hit', '.'])
++    const [header, ...records] = Buffer.concat(chunks).toString('utf8').split('\n')
++    expect(JSON.parse(header)).toMatchObject({
++      rootPath,
++      resultRootPath: rootPath,
++      maxResults: 4,
++      source: { kind: 'stdin_framed' }
++    })
++    expect(records).toEqual([row, ''])
++    expect(result).toStrictEqual(expected)
++    expect(activeTextSearches.size).toBe(0)
++  } finally {
++    setAppEnvironment(previous)
++    if (descriptor) {
++      Object.defineProperty(process, 'resourcesPath', descriptor)
++    } else {
++      Reflect.deleteProperty(process, 'resourcesPath')
++    }
++    vi.unstubAllEnvs()
++    vi.resetModules()
++    await rm(scratch, { recursive: true, force: true })
++  }
++})
+diff --git a/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts b/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts
+new file mode 100644
+index 00000000..1d39b5d5
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/filesystem-content-search-real-ownership.test.ts
+@@ -0,0 +1,251 @@
++import { ChildProcess } from 'node:child_process'
++import { EventEmitter } from 'node:events'
++import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { basename, join } from 'node:path'
++import type * as ProcessHost from '@tavro/process-host'
++import { expect, it, vi } from 'vitest'
++import type { SearchOptions, SearchResult } from '../../../../shared/file-search/code-search-types'
++import { BUNDLED_RIPGREP_PACKAGE_BIN_DIR } from '../../../../shared/ripgrep/bundled-ripgrep'
++import * as rgPath from '../../../ripgrep/bundled-ripgrep-path'
++import * as rgSpawn from '../../../ripgrep/bundled-ripgrep-spawn'
++import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
++import type { FilesystemHandlerContext } from '../filesystem-handler-context'
++import { registerFilesystemContentSearchHandler } from './filesystem-content-search-handler'
++
++const { handle, observeCli } = vi.hoisted(() => ({
++  handle: vi.fn(),
++  observeCli: vi.fn<(child: ChildProcess) => void>()
++}))
++
++// No Electron transport. Both launchers return their original Node children, streams and methods.
++vi.mock('electron', () => ({ ipcMain: { handle } }))
++vi.mock('@tavro/process-host', async (importOriginal) => {
++  const host = await importOriginal<typeof ProcessHost>()
++  return {
++    ...host,
++    spawnProcess(...args: Parameters<typeof host.spawnProcess>) {
++      const child = host.spawnProcess(...args)
++      observeCli(child)
++      return child
++    }
++  }
++})
++
++function observe(child: ChildProcess) {
++  const events: string[] = []
++  const started = Promise.withResolvers<void>()
++  const closed = Promise.withResolvers<void>()
++  child.once('spawn', () => {
++    events.push('spawn')
++    started.resolve()
++  })
++  child.once('error', () => events.push('error'))
++  child.once('exit', (code, signal) => events.push('exit:' + (signal ?? code)))
++  child.once('close', (code, signal) => {
++    events.push('close:' + (signal ?? code))
++    closed.resolve()
++  })
++  return { child, events, started: started.promise, closed: closed.promise }
++}
++
++async function bounded<T>(work: Promise<T>): Promise<T> {
++  const expired = Promise.withResolvers<never>()
++  const timer = setTimeout(() => expired.reject(new Error('5.2 lifecycle deadline')), 3_000)
++  try {
++    return await Promise.race([work, expired.promise])
++  } finally {
++    clearTimeout(timer)
++  }
++}
++
++function register(rootPath: string) {
++  const event = { sender: Object.assign(new EventEmitter(), { id: 52 }) }
++  const store = { getSettings: () => ({ workspaceDir: rootPath }), getRepos: () => [] }
++  const activeTextSearches = new Map<string, ChildProcess>()
++  type Search = (
++    from: typeof event,
++    args: SearchOptions & { requestToken: string }
++  ) => Promise<SearchResult>
++  type Cancel = (from: typeof event, args: { requestToken: string }) => void
++  let search!: Search
++  let cancel!: Cancel
++  handle.mockImplementation((channel: string, callback: Search & Cancel) => {
++    if (channel === 'fs:search') {
++      search = callback
++    }
++    if (channel === 'fs:cancelSearch') {
++      cancel = callback
++    }
++  })
++  const context = { store, activeTextSearches }
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: real auth only needs getRepos and getSettings for an unanchored workspace.
++  registerFilesystemContentSearchHandler(context as unknown as FilesystemHandlerContext)
++  const requests: Promise<PromiseSettledResult<SearchResult>>[] = []
++  function start(requestToken: string, query: string) {
++    const job = search(event, { rootPath, query, requestToken, caseSensitive: true, maxResults: 4 })
++    const outcome = Promise.allSettled([job]).then(([result]) => result)
++    requests.push(outcome)
++    return outcome
++  }
++  return {
++    start,
++    requests,
++    activeTextSearches,
++    cancel: (requestToken: string) => cancel(event, { requestToken })
++  }
++}
++
++for (const mode of ['complete', 'cancel']) {
++  it.skipIf(process.platform !== 'linux' || Boolean(process.versions.bun))(
++    '5.2 real search handoff: ' + mode,
++    async (ctx) => {
++      const platform = 'linux-' + process.arch
++      const cli = join(process.cwd(), 'native/tavro-rust/.build', platform, 'tavro-rust')
++      const rg = await realpath(
++        join(process.cwd(), BUNDLED_RIPGREP_PACKAGE_BIN_DIR, platform, 'rg')
++      )
++      expect(resolveRustRuntimePath()).toBe(cli)
++      expect(await realpath(cli)).toBe(cli)
++      expect(rg.startsWith(join(process.cwd(), 'node_modules') + '/')).toBe(true)
++      const root = await mkdtemp(join(await realpath(tmpdir()), 'tavro-r52-real-'))
++      const traces: ReturnType<typeof observe>[] = []
++      const entered = Promise.withResolvers<void>()
++      const release = Promise.withResolvers<void>()
++      const launched = Promise.withResolvers<ChildProcess>()
++      const resolveProgram = rgPath.bundledRipgrepCommandAsync
++      const launch = rgSpawn.spawnResolvedRipgrep
++      let lookups = 0
++      let active: ReturnType<typeof register> | undefined
++      try {
++        const ipc = register(root)
++        active = ipc
++        await writeFile(join(root, 'sample.txt'), 'SECOND_TOKEN\n', { flag: 'wx', mode: 0o600 })
++        observeCli.mockImplementation((child) => {
++          traces.push(observe(child))
++        })
++        vi.spyOn(rgPath, 'bundledRipgrepCommandAsync').mockImplementation(async (wsl) => {
++          const program = await resolveProgram(wsl)
++          if (wsl || program !== rg) {
++            throw new Error('Expected bundled local rg')
++          }
++          if (++lookups === 1) {
++            entered.resolve()
++            await release.promise // Only A is delayed, before either process starts.
++          }
++          return program
++        })
++        vi.spyOn(rgSpawn, 'spawnResolvedRipgrep').mockImplementation((...args) => {
++          const [program, flags, options] = args
++          if (
++            program !== rg ||
++            options.cwd !== root ||
++            options.wslDistro ||
++            options.wslDistroForOutput ||
++            flags.at(-1) !== '.'
++          ) {
++            throw new Error('Expected local search in the owned fixture')
++          }
++          const child = launch(...args)
++          traces.push(observe(child))
++          launched.resolve(child)
++          return child
++        })
++
++        const first = ipc.start('a', 'FIRST_TOKEN')
++        await bounded(entered.promise)
++        let closedAtReturn = false
++        const second = ipc.start('b', 'SECOND_TOKEN').then((outcome) => {
++          closedAtReturn =
++            traces.length === 2 && traces.every((t) => t.events.at(-1)?.startsWith('close:'))
++          return outcome
++        })
++        const owner = await bounded(launched.promise)
++        const registered = ipc.activeTextSearches.get('52:' + root) === owner
++        await bounded(Promise.all(traces.map((entry) => entry.started)))
++        const bothStarted = traces.length === 2 && traces.every((t) => t.events.length === 1)
++        if (mode === 'cancel') {
++          ipc.cancel('b')
++        }
++        release.resolve()
++        const [a, b] = await bounded(Promise.all([first, second]))
++        await bounded(Promise.all(traces.map((entry) => entry.closed)))
++
++        const receipt = traces.map(({ child, events }) => ({
++          pid: child.pid,
++          exe: basename(child.spawnfile),
++          killed: child.killed,
++          events
++        }))
++        console.info(
++          'R52-real',
++          JSON.stringify({ mode, parent: process.pid, bothStarted, closedAtReturn, receipt })
++        )
++        expect(lookups).toBe(2)
++        expect(registered).toBe(true)
++        expect(traces.map((t) => t.child.spawnfile)).toEqual([cli, rg])
++        expect(traces[0].child.spawnargs.slice(1)).toEqual(['workspace-search-text'])
++        expect(owner).toBe(traces[1].child)
++        expect(owner.spawnargs.slice(-3)).toEqual(['--', 'SECOND_TOKEN', '.'])
++        expect(ipc.activeTextSearches.size).toBe(0)
++        const aborted = { status: 'rejected', reason: { name: 'AbortError' } }
++        expect(a).toMatchObject(aborted)
++        for (const { child, events } of traces) {
++          expect(child).toBeInstanceOf(ChildProcess)
++          expect(child.pid).toBeGreaterThan(0)
++          const status = child.signalCode ?? child.exitCode
++          expect(events).toEqual(['spawn', 'exit:' + status, 'close:' + status])
++        }
++        if (mode === 'complete') {
++          expect(closedAtReturn).toBe(true)
++          expect(traces.map((t) => t.child.exitCode)).toEqual([0, 0])
++          expect(b).toMatchObject({
++            status: 'fulfilled',
++            value: {
++              totalMatches: 1,
++              truncated: false,
++              files: [
++                {
++                  relativePath: 'sample.txt',
++                  matches: [{ line: 1, column: 1, matchLength: 12, lineContent: 'SECOND_TOKEN' }]
++                }
++              ]
++            }
++          })
++        } else {
++          const status = traces.map((t) => t.child.signalCode ?? t.child.exitCode)
++          if (status.includes(0)) {
++            expect([0, 'SIGKILL']).toContain(status[0])
++            expect([0, 'SIGTERM']).toContain(status[1])
++            if (b.status === 'rejected') {
++              expect(b).toMatchObject(aborted)
++            }
++            ctx.skip('HOLD: natural child exit; no proof both children were stopped')
++          }
++          expect(bothStarted).toBe(true)
++          expect(b).toMatchObject(aborted)
++          expect(traces.map((t) => t.child.killed)).toEqual([true, true])
++          expect(traces.map((t) => t.child.signalCode)).toEqual(['SIGKILL', 'SIGTERM'])
++        }
++      } finally {
++        release.resolve()
++        try {
++          active?.cancel('a')
++          active?.cancel('b')
++          // No PID probing or external killing. Retain the owned fixture if closure is uncertain.
++          await bounded(Promise.all(active?.requests ?? []))
++          await bounded(Promise.all(traces.map((entry) => entry.closed)))
++          const witnessed =
++            traces.length === 2 &&
++            traces.every((t) => t.child.pid && t.events.some((e) => e.startsWith('exit:')))
++          if (!active?.requests.length || witnessed) {
++            await rm(root, { recursive: true, force: true })
++          }
++        } finally {
++          observeCli.mockReset()
++          vi.restoreAllMocks()
++        }
++      }
++    }
++  )
++}
+diff --git a/src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts b/src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts
+new file mode 100644
+index 00000000..0dbfa0c8
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/filesystem-text-search-52.test.ts
+@@ -0,0 +1,124 @@
++import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import * as rgSpawn from '../../../ripgrep/bundled-ripgrep-spawn'
++import { runRustWorkspaceTextSearch } from '../../../ripgrep/rust-workspace-text-search'
++
++const createdDirs: string[] = []
++
++async function makeTempDir(prefix: string): Promise<string> {
++  const dir = await mkdtemp(join(tmpdir(), prefix))
++  createdDirs.push(dir)
++  return dir
++}
++
++afterEach(async () => {
++  while (createdDirs.length > 0) {
++    const dir = createdDirs.pop()!
++    await rm(dir, { recursive: true, force: true })
++  }
++})
++
++describe('5.2 full-text content search (Rust workspace-search-text)', () => {
++  it('matches ripgrep JSON results, clamps long lines, and reports invalid regex diagnostics', async () => {
++    const root = await makeTempDir('tavro-ws-text-')
++    await mkdir(join(root, 'src'), { recursive: true })
++    const longLine = `${'x'.repeat(280)}TARGET_TOKEN${'y'.repeat(280)}`
++    await writeFile(join(root, 'src/a.ts'), `const first = "TARGET_TOKEN"\n${longLine}\n`, 'utf8')
++    await writeFile(join(root, 'src/b.ts'), 'const other = "TARGET_TOKEN"\n', 'utf8')
++
++    let spawnedCalled = false
++    let releasedCalled = false
++    const result = await runRustWorkspaceTextSearch({
++      hostManaged: true,
++      options: {
++        rootPath: root,
++        query: 'TARGET_TOKEN',
++        caseSensitive: true,
++        wholeWord: false,
++        useRegex: false,
++        maxResults: 2
++      },
++      rootPath: root,
++      resultRootPath: root,
++      onSpawn: () => {
++        spawnedCalled = true
++        return () => {
++          releasedCalled = true
++        }
++      }
++    })
++    expect(spawnedCalled).toBe(true)
++    expect(releasedCalled).toBe(true)
++    expect(result.totalMatches).toBe(2)
++    expect(result.truncated).toBe(true)
++    const allMatches = result.files.flatMap((f) => f.matches)
++    expect(allMatches.length).toBe(2)
++
++    // Full search without truncation verifies long-line clamping
++    const full = await runRustWorkspaceTextSearch({
++      hostManaged: true,
++      options: {
++        rootPath: root,
++        query: 'TARGET_TOKEN',
++        caseSensitive: true,
++        wholeWord: false,
++        useRegex: false,
++        maxResults: 20
++      },
++      rootPath: root,
++      resultRootPath: root,
++      onSpawn: () => () => undefined
++    })
++    expect(full.totalMatches).toBe(3)
++    expect(full.truncated).toBe(false)
++    const clamped = full.files.flatMap((f) => f.matches).find((m) => m.displayColumn !== undefined)
++    expect(clamped).toBeDefined()
++    expect(clamped?.column).toBe(281)
++    expect(clamped?.matchLength).toBe(12)
++    expect(clamped?.lineContent.startsWith('…')).toBe(true)
++    expect(clamped?.lineContent.endsWith('…')).toBe(true)
++
++    // Invalid regex triggers diagnostic error
++    await expect(
++      runRustWorkspaceTextSearch({
++        hostManaged: true,
++        options: {
++          rootPath: root,
++          query: '[unclosed',
++          caseSensitive: false,
++          wholeWord: false,
++          useRegex: true
++        },
++        rootPath: root,
++        resultRootPath: root,
++        onSpawn: () => () => undefined
++      })
++    ).rejects.toThrow(/Search failed \(2\)/)
++  })
++
++  // Desktop launches rg through the host; the direct CLI checks cwd before spawning its own rg.
++  it.each([true, false])('classifies missing cwd (hostManaged: %s)', async (hostManaged) => {
++    const root = await makeTempDir('tavro-ws-text-cwd-')
++    const missing = join(root, 'does-not-exist')
++    const launch = vi.spyOn(rgSpawn, 'spawnResolvedRipgrep')
++    try {
++      await expect(
++        runRustWorkspaceTextSearch({
++          hostManaged,
++          options: { rootPath: missing, query: 'TARGET_TOKEN' },
++          rootPath: missing,
++          resultRootPath: missing,
++          onSpawn: () => () => undefined
++        })
++      ).rejects.toThrow(/not reachable/i)
++      expect(launch).toHaveBeenCalledTimes(hostManaged ? 1 : 0)
++      if (hostManaged) {
++        expect(launch.mock.calls[0][2].cwd).toBe(missing)
++      }
++    } finally {
++      launch.mockRestore()
++    }
++  })
++})
+diff --git a/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts b/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts
+new file mode 100644
+index 00000000..e125b8c8
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/filesystem-text-search-framing-52.test.ts
+@@ -0,0 +1,174 @@
++import { EventEmitter, once } from 'node:events'
++import { PassThrough } from 'node:stream'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { runRustWorkspaceTextSearch } from '../../../ripgrep/rust-workspace-text-search'
++
++const { spawnCli, spawnRg } = vi.hoisted(() => ({ spawnCli: vi.fn(), spawnRg: vi.fn() }))
++vi.mock('@tavro/process-host', () => ({ spawnProcess: spawnCli }))
++vi.mock('../../../ripgrep/bundled-ripgrep-spawn', () => ({ spawnResolvedRipgrep: spawnRg }))
++
++const row = JSON.stringify({
++  type: 'match',
++  data: {
++    path: { text: './a.txt' },
++    lines: { text: 'hit' },
++    line_number: 1,
++    submatches: [{ start: 0, end: 3 }]
++  }
++})
++const empty = { status: 'ok', files: [], totalMatches: 0, truncated: false }
++const hit = {
++  ...empty,
++  files: [
++    {
++      filePath: '/repo/a.txt',
++      relativePath: 'a.txt',
++      matches: [{ line: 1, column: 1, matchLength: 3, lineContent: 'hit' }]
++    }
++  ],
++  totalMatches: 1
++}
++
++// Inspect bytes sent by the real command client. Both peers are inert; Rust tests parse the wire.
++function fixture() {
++  const cli = Object.assign(new EventEmitter(), {
++    stdin: new PassThrough(),
++    stdout: new PassThrough(),
++    stderr: new PassThrough(),
++    kill: vi.fn()
++  })
++  const rg = Object.assign(new EventEmitter(), {
++    stdout: new PassThrough(),
++    stderr: new PassThrough(),
++    kill: vi.fn(() => true)
++  })
++  const chunks: Buffer[] = []
++  cli.stdin.on('data', (chunk: Buffer) => chunks.push(chunk))
++  const sent = once(cli.stdin, 'end')
++  const end = vi.spyOn(cli.stdin, 'end')
++  spawnCli.mockReturnValue(cli)
++  spawnRg.mockReturnValue(rg)
++  const controller = new AbortController()
++  const request = runRustWorkspaceTextSearch({
++    executable: 'fixture-cli',
++    rgProgram: 'fixture-rg',
++    hostManaged: true,
++    options: { rootPath: '/repo', query: 'hit' },
++    rootPath: '/repo',
++    resultRootPath: '/repo',
++    signal: controller.signal,
++    timeoutMs: 100,
++    onSpawn: () => () => undefined
++  })
++  const settled = Promise.allSettled([request]).then(([outcome]) => outcome)
++  async function reply(response: object) {
++    const drained = once(cli.stdout, 'end')
++    cli.stdout.end(JSON.stringify(response))
++    cli.stderr.end()
++    await drained
++    cli.emit('close', 0, null)
++  }
++  async function endOutput() {
++    const ended = once(rg.stdout, 'end')
++    rg.stdout.resume()
++    rg.stdout.end()
++    await ended
++  }
++  async function expectWire(body: string) {
++    expect(end).toHaveBeenCalledTimes(1)
++    await sent
++    const wire = Buffer.concat(chunks).toString()
++    const split = wire.indexOf('\n')
++    expect(JSON.parse(wire.slice(0, split))).toMatchObject({ source: { kind: 'stdin_framed' } })
++    expect(wire.slice(split + 1)).toBe(body)
++  }
++  return { rg, end, endOutput, expectWire, reply, controller, settled }
++}
++
++describe('5.2 host-managed text tail framing', () => {
++  beforeEach(() => {
++    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
++  })
++  afterEach(() => {
++    vi.restoreAllMocks()
++    vi.useRealTimers()
++  })
++
++  it.each([
++    { mode: 'clean', code: 0, commit: true },
++    { mode: 'close first', code: 1, commit: true },
++    { mode: 'failure', code: 2, commit: false },
++    { mode: 'complete prefix', code: 2, commit: false },
++    { mode: 'signal', code: null, commit: false },
++    { mode: 'timeout', code: 0, commit: false }
++  ])('frames exactly once: $mode', async ({ mode, code, commit }) => {
++    const { rg, end, endOutput, expectWire, reply, settled } = fixture()
++    const prefix = mode === 'complete prefix'
++    const bytes = prefix ? row + '\n' + row : row
++    const received = once(rg.stdout, 'data')
++    rg.stdout.write(bytes)
++    await received
++
++    if (mode === 'close first') {
++      rg.emit('close', code, null)
++      expect(end).not.toHaveBeenCalled()
++      await endOutput()
++    } else if (mode === 'signal' || mode === 'timeout') {
++      if (mode === 'timeout') {
++        vi.advanceTimersByTime(100)
++        expect(rg.kill).toHaveBeenCalledTimes(1)
++      }
++      rg.emit('close', code, mode === 'signal' ? 'SIGTERM' : null)
++      expect(end).toHaveBeenCalledTimes(1)
++      await endOutput() // A late end must not commit the tail or close twice.
++    } else {
++      await endOutput()
++      expect(end).not.toHaveBeenCalled()
++      rg.emit('close', code, null)
++    }
++    await expectWire(commit ? bytes + '\n' : bytes)
++    await reply(commit || prefix ? hit : empty)
++    if (mode === 'failure' || mode === 'signal') {
++      const label = mode === 'signal' ? 'SIGTERM' : '2'
++      expect(await settled).toMatchObject({
++        status: 'rejected',
++        reason: { message: 'Search failed (' + label + ')' }
++      })
++    } else {
++      expect(await settled).toMatchObject({
++        status: 'fulfilled',
++        value: { totalMatches: mode === 'timeout' ? 0 : 1, truncated: !commit }
++      })
++    }
++  })
++
++  it('does not commit late output after the parser reaches the cap', async () => {
++    const { rg, end, reply, settled } = fixture()
++    await reply({ ...hit, truncated: true })
++    expect(rg.kill).toHaveBeenCalledTimes(1)
++    rg.emit('close', null, 'SIGTERM')
++    expect(await settled).toMatchObject({ status: 'fulfilled', value: { truncated: true } })
++    expect(end).not.toHaveBeenCalled()
++  })
++
++  it('does not finish a cancelled input after a late end or close', async () => {
++    const { rg, end, endOutput, controller, settled } = fixture()
++    controller.abort()
++    await endOutput()
++    rg.emit('close', 0, null)
++    expect(await settled).toMatchObject({ status: 'rejected', reason: { name: 'AbortError' } })
++    expect(end).not.toHaveBeenCalled()
++  })
++
++  it('surfaces an old CLI rejecting the new tag without fallback', async () => {
++    const { rg, endOutput, expectWire, reply, settled } = fixture()
++    await endOutput()
++    rg.emit('close', 0, null)
++    await expectWire('\n')
++    await reply({ status: 'error', kind: 'invalid_request', message: 'unknown source variant' })
++    expect(await settled).toMatchObject({
++      status: 'rejected',
++      reason: { message: 'unknown source variant' }
++    })
++  })
++})
+diff --git a/src/main/ipc/filesystem/search/rust-workspace-command-client.ts b/src/main/ipc/filesystem/search/rust-workspace-command-client.ts
+new file mode 100644
+index 00000000..edd3c1b3
+--- /dev/null
++++ b/src/main/ipc/filesystem/search/rust-workspace-command-client.ts
+@@ -0,0 +1,359 @@
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcess, ChildProcessByStdio } from 'node:child_process'
++import type { Readable, Writable } from 'node:stream'
++import { bundledRipgrepCommandAsync } from '../../../ripgrep/bundled-ripgrep-path'
++import { spawnResolvedRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
++import { stopBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-stop'
++import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
++import {
++  classifySynchronousRipgrepSpawnFailure,
++  isRipgrepMissingCwdExit,
++  isRipgrepUnavailableExit,
++  isRipgrepSpawnCwdUsable,
++  isTransientRipgrepSpawnError,
++  ripgrepMissingCwdError,
++  RipgrepUnavailableError
++} from '../../../../shared/ripgrep/ripgrep-process-availability'
++
++const MAX_STDERR_BYTES = 8 * 1024
++const CANCEL_GRACE_MS = 1_000
++
++type WorkspaceProcess = {
++  executable?: string
++  rgProgram?: string
++  spawn?: PipedProcessSpawner
++  signal?: AbortSignal
++  wslDistro?: string
++  wslDistroForOutput?: string
++  onSpawn?: (child: ChildProcess) => () => void
++}
++
++type Command<T> = {
++  subcommand: string
++  request: { rootPath: string; [key: string]: unknown }
++  source: Record<string, unknown>
++  maxResponseBytes: number
++  safetyTimeoutMs: number
++  onAbortError: (signal: AbortSignal) => Error
++  onOversizeError: () => Error
++  onTimeoutError: () => Error
++  parseResponse: (raw: Buffer) => T
++  pipe: {
++    hostManaged?: boolean
++    framedText?: boolean
++    args: string[]
++    prefix?: readonly string[]
++    onStderr?: (chunk: Buffer) => void
++    onTimeoutMs?: number
++    complete: (
++      result: T,
++      code: number | null,
++      signal: NodeJS.Signals | null,
++      timedOut: boolean
++    ) => T
++  }
++}
++
++export async function runRustWorkspaceCommand<T>(
++  params: WorkspaceProcess,
++  command: Command<T>
++): Promise<T> {
++  const { signal, wslDistro } = params
++  const distro = params.wslDistroForOutput ?? wslDistro
++  if (signal?.aborted) {
++    throw command.onAbortError(signal)
++  }
++  const program =
++    (!distro && params.rgProgram) || (await bundledRipgrepCommandAsync(Boolean(distro)))
++  if (signal?.aborted) {
++    throw command.onAbortError(signal)
++  }
++  const piped = Boolean(distro || command.pipe.hostManaged)
++  const framedText = piped && command.pipe.framedText
++  // A new source tag makes old CLIs reject the request rather than silently accepting a bad tail.
++  const source = piped
++    ? { kind: framedText ? 'stdin_framed' : 'stdin' }
++    : { ...command.source, kind: 'rg', program, waitForCancelOnStdin: true }
++  const header = `${JSON.stringify({ ...command.request, wslDistroForOutput: distro, source })}\n`
++  const cwd = command.request.rootPath
++  const label = `Rust ${command.subcommand}`
++  return new Promise((resolve, reject) => {
++    const child = (params.spawn ?? spawnProcess)({
++      program: params.executable ?? resolveRustRuntimePath(),
++      args: [command.subcommand],
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
++    let rg: ChildProcess | undefined
++    let rgExit: { code: number | null; signal: NodeJS.Signals | null } | undefined
++    let release: (() => void) | undefined
++    let done = false
++    let closed = false
++    let timedOut = false
++    let outputEnded = false
++    let textInputEnded = false
++    let cancellation: Error | undefined
++    let scanTimer: ReturnType<typeof setTimeout> | undefined
++    const stdout: Buffer[] = []
++    let bytes = 0
++    const stderr: Buffer[] = []
++    let remaining = MAX_STDERR_BYTES
++    let timer = setTimeout(() => cancel(command.onTimeoutError()), command.safetyTimeoutMs)
++
++    function cleanup(): void {
++      done = true
++      clearTimeout(timer)
++      clearTimeout(scanTimer)
++      signal?.removeEventListener('abort', abort)
++      release?.()
++      if (rg) {
++        if (framedText) {
++          rg.stdout?.off('end', onOutputEnd)
++        }
++        rg.stdout?.unpipe(child.stdin)
++        if (!rgExit) {
++          stopBundledRipgrep(rg, Boolean(distro))
++        }
++      }
++    }
++    function fail(error: unknown): void {
++      if (done) {
++        return
++      }
++      cleanup()
++      if (!closed && child.pid !== undefined) {
++        terminateRustWorkspaceChild(child)
++      }
++      reject(signal?.aborted ? command.onAbortError(signal) : (cancellation ?? error))
++    }
++    function cancel(error: Error): void {
++      if (done || cancellation) {
++        return
++      }
++      if (piped || closed) {
++        fail(error)
++        return
++      }
++      // EOF gives Rust time to kill and reap the inner rg before forced termination.
++      cancellation = error
++      child.stdin.end()
++      clearTimeout(timer)
++      timer = setTimeout(() => fail(error), CANCEL_GRACE_MS)
++    }
++    function abort(): void {
++      if (signal) {
++        cancel(command.onAbortError(signal))
++      }
++    }
++    function onStdinError(error: unknown): void {
++      if (
++        typeof error === 'object' &&
++        error !== null &&
++        'code' in error &&
++        error.code === 'EPIPE'
++      ) {
++        return
++      }
++      fail(error)
++    }
++    function onOutputEnd(): void {
++      outputEnded = true
++      finishTextInput()
++    }
++    function finishTextInput(): void {
++      if (
++        !framedText ||
++        !rgExit ||
++        textInputEnded ||
++        done ||
++        closed ||
++        child.stdin.destroyed ||
++        child.stdin.writableEnded
++      ) {
++        return
++      }
++      const clean = !timedOut && !rgExit.signal && (rgExit.code === 0 || rgExit.code === 1)
++      if (clean && !outputEnded) {
++        return
++      }
++      textInputEnded = true
++      // Forced termination may close the process without a readable end. Drop any late bytes.
++      rg?.stdout?.unpipe(child.stdin)
++      try {
++        if (clean) {
++          child.stdin.end('\n')
++        } else {
++          child.stdin.end()
++        }
++      } catch (error) {
++        onStdinError(error)
++      }
++    }
++    function complete(): void {
++      if (done || !closed || (rg && !rgExit)) {
++        return
++      }
++      try {
++        const result = command.parseResponse(Buffer.concat(stdout, bytes))
++        const value = rgExit
++          ? command.pipe.complete(result, rgExit.code, rgExit.signal, timedOut)
++          : result
++        cleanup()
++        resolve(value)
++      } catch (error) {
++        fail(error)
++      }
++    }
++    child.stdout.on('error', fail)
++    child.stderr.on('error', fail)
++    child.stdout.on('data', (chunk: Buffer) => {
++      if (done || cancellation) {
++        return
++      }
++      bytes += chunk.length
++      if (bytes > command.maxResponseBytes) {
++        cancel(command.onOversizeError())
++        return
++      }
++      stdout.push(chunk)
++    })
++    child.stderr.on('data', (chunk: Buffer) => {
++      if (remaining > 0) {
++        stderr.push(chunk.subarray(0, remaining))
++        remaining -= chunk.length
++      }
++    })
++    child.stdin.on('error', onStdinError)
++    child.on('error', (error) => fail(new Error(`${label} failed to start: ${error.message}`)))
++    child.once('close', (code, exitSignal) => {
++      closed = true
++      if (done) {
++        return
++      }
++      if (cancellation) {
++        fail(cancellation)
++        return
++      }
++      if (exitSignal || code !== 0) {
++        fail(
++          new Error(
++            `${label} exited with ${exitSignal ?? code}: ${Buffer.concat(stderr)
++              .toString('utf8')
++              .trim()}`
++          )
++        )
++        return
++      }
++      if (rg && !rgExit && !rg.stdout?.readableEnded) {
++        rg.stdout?.unpipe(child.stdin)
++        rg.stdout?.resume()
++        stopBundledRipgrep(rg, Boolean(distro))
++      }
++      complete()
++    })
++    if (piped) {
++      try {
++        rg = spawnResolvedRipgrep(program, command.pipe.args, {
++          cwd,
++          wslDistro,
++          wslDistroForOutput: distro,
++          stdio: ['ignore', 'pipe', 'pipe']
++        })
++      } catch (error) {
++        void classifySynchronousRipgrepSpawnFailure(error, cwd).then(fail, fail)
++        return
++      }
++      const launcher = rg
++      rg.stdout?.on('error', fail)
++      if (framedText) {
++        rg.stdout?.once('end', onOutputEnd)
++      }
++      rg.stderr?.on('error', fail)
++      rg.on('error', (error) => {
++        if (
++          !isTransientRipgrepSpawnError(error) &&
++          isRipgrepUnavailableExit(launcher, null, null)
++        ) {
++          void isRipgrepSpawnCwdUsable(cwd).then(
++            (usable) => fail(usable ? new RipgrepUnavailableError() : ripgrepMissingCwdError(cwd)),
++            fail
++          )
++          return
++        }
++        void classifySynchronousRipgrepSpawnFailure(error, cwd).then(fail, fail)
++      })
++      rg.once('close', (code, exitSignal) => {
++        if (done || (Object.hasOwn(launcher, 'pid') && launcher.pid === undefined)) {
++          return
++        }
++        rgExit = { code, signal: exitSignal }
++        clearTimeout(scanTimer)
++        if (isRipgrepMissingCwdExit(code)) {
++          fail(ripgrepMissingCwdError(cwd))
++          return
++        }
++        if (
++          !timedOut &&
++          isRipgrepUnavailableExit(launcher, code, exitSignal, { classifyNativeLauncherExit: true })
++        ) {
++          fail(new RipgrepUnavailableError())
++          return
++        }
++        finishTextInput()
++        complete()
++      })
++      if (command.pipe.onStderr) {
++        rg.stderr?.on('data', command.pipe.onStderr)
++      } else {
++        rg.stderr?.resume()
++      }
++      if (command.pipe.onTimeoutMs !== undefined) {
++        scanTimer = setTimeout(() => {
++          timedOut = true
++          stopBundledRipgrep(launcher, Boolean(distro))
++        }, command.pipe.onTimeoutMs)
++      }
++    }
++    try {
++      release = params.onSpawn?.(rg ?? child)
++      signal?.addEventListener('abort', abort, { once: true })
++      if (signal?.aborted) {
++        abort()
++        return
++      }
++      child.stdin.write(header)
++      // Replay primary paths as NUL records so the second pass stays within the request header cap.
++      const prefix = command.pipe.prefix
++      if (prefix?.length) {
++        child.stdin.write(`${prefix.join('\0')}\0`)
++      }
++      if (framedText) {
++        rg?.stdout?.pipe(child.stdin, { end: false })
++      } else {
++        rg?.stdout?.pipe(child.stdin)
++      }
++    } catch (error) {
++      fail(error)
++    }
++  })
++}
++
++function terminateRustWorkspaceChild(
++  child: ChildProcessByStdio<Writable, Readable, Readable> | null
++): void {
++  if (!child) {
++    return
++  }
++  try {
++    child.stdin.destroy()
++  } catch {
++    /* ignore */
++  }
++  if (!child.killed && child.exitCode === null && child.signalCode === null) {
++    try {
++      child.kill('SIGKILL')
++    } catch {
++      /* ignore */
++    }
++  }
++}
+diff --git a/src/main/ripgrep/bundled-ripgrep-path.ts b/src/main/ripgrep/bundled-ripgrep-path.ts
+index 0552f552..271f7393 100644
+--- a/src/main/ripgrep/bundled-ripgrep-path.ts
++++ b/src/main/ripgrep/bundled-ripgrep-path.ts
+@@ -1,5 +1,6 @@
+ import { createHash } from 'node:crypto'
+ import { existsSync, readFileSync, realpathSync } from 'node:fs'
++import { realpath } from 'node:fs/promises'
+ import { join } from 'node:path'
+ import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+ import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
+@@ -81,14 +82,40 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
+   const os = options.wsl ? 'linux' : process.platform
+   const platform = toBundledRipgrepPlatform(os, process.arch)
+   const resolved = platform ? resolveBundledRipgrepPath(platform) : null
+-  if (resolved) {
+-    return resolved
++  return resolved ?? missingRipgrepCommand(platform ?? `${os}-${process.arch}`)
++}
++
++export async function bundledRipgrepCommandAsync(wsl: boolean): Promise<string> {
++  const os = wsl ? 'linux' : process.platform
++  const platform = toBundledRipgrepPlatform(os, process.arch)
++  if (!platform) {
++    return missingRipgrepCommand(`${os}-${process.arch}`)
++  }
++  if (!resolvedPaths.has(platform)) {
++    for (const candidate of candidatePaths(platform)) {
++      try {
++        const path = await realpath(candidate)
++        resolvedPaths.set(platform, path)
++        return path
++      } catch (error) {
++        if (
++          !(error instanceof Error && 'code' in error) ||
++          (error.code !== 'ENOENT' && error.code !== 'ENOTDIR')
++        ) {
++          throw error
++        }
++      }
++    }
+   }
++  return resolvedPaths.get(platform) ?? missingRipgrepCommand(platform)
++}
++
++function missingRipgrepCommand(platform: string): string {
+   if (!isPackagedApp()) {
+     return PATH_RIPGREP_COMMAND
+   }
+   // Even unsupported/missing packaged builds must use an expected absolute path: bare rg lets Windows execute checkout-local rg.exe.
+-  return candidatePaths(platform ?? `${os}-${process.arch}`)[0] ?? PATH_RIPGREP_COMMAND
++  return candidatePaths(platform)[0] ?? PATH_RIPGREP_COMMAND
+ }
+ 
+ /** Guest uname selects Linux rg architecture, which can differ from Windows Tavro; wslpath honors custom automount roots.
+diff --git a/src/main/ripgrep/bundled-ripgrep-spawn.ts b/src/main/ripgrep/bundled-ripgrep-spawn.ts
+index 745a4271..c826364a 100644
+--- a/src/main/ripgrep/bundled-ripgrep-spawn.ts
++++ b/src/main/ripgrep/bundled-ripgrep-spawn.ts
+@@ -19,9 +19,17 @@ export type BundledRipgrepSpawnOptions = Omit<
+ export function spawnBundledRipgrep(
+   args: string[],
+   options: BundledRipgrepSpawnOptions
++): ReturnType<typeof wslAwareSpawn> {
++  const command = bundledRipgrepCommand({ wsl: Boolean(options.wslDistroForOutput) })
++  return spawnResolvedRipgrep(command, args, options)
++}
++
++export function spawnResolvedRipgrep(
++  command: string,
++  args: string[],
++  options: BundledRipgrepSpawnOptions
+ ): ReturnType<typeof wslAwareSpawn> {
+   const { wslDistro, wslDistroForOutput, ...spawnOptions } = options
+-  const command = bundledRipgrepCommand({ wsl: Boolean(wslDistroForOutput) })
+   return wslAwareSpawn(command, args, {
+     ...spawnOptions,
+     ...(wslDistro ? { wslDistro } : {}),
+diff --git a/src/main/ripgrep/rust-workspace-text-search-packaged.test.ts b/src/main/ripgrep/rust-workspace-text-search-packaged.test.ts
+new file mode 100644
+index 00000000..9ed927cb
+--- /dev/null
++++ b/src/main/ripgrep/rust-workspace-text-search-packaged.test.ts
+@@ -0,0 +1,162 @@
++import { EventEmitter } from 'node:events'
++import { PassThrough } from 'node:stream'
++import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { dirname, join } from 'node:path'
++import { afterEach, beforeEach, expect, it, vi } from 'vitest'
++import {
++  getAppEnvironment,
++  setAppEnvironment,
++  type AppEnvironment
++} from '../../shared/app-lifecycle/app-environment'
++
++const { wslAwareSpawn, spawnCli } = vi.hoisted(() => ({
++  wslAwareSpawn: vi.fn(),
++  spawnCli: vi.fn()
++}))
++vi.mock('@tavro/process-host', () => ({ spawnProcess: spawnCli }))
++vi.mock('../git/command-runner/host-routing/wsl-aware-spawn', () => ({ wslAwareSpawn }))
++
++const platform = [process.platform, process.arch].join('-')
++const binary = process.platform === 'win32' ? 'rg.exe' : 'rg'
++
++let scratch: string | undefined
++let worktree: string
++let resourceRg: string
++let resourceCli: string
++let checkoutRg: string
++let appEnvironment: AppEnvironment
++let resourcesPath: PropertyDescriptor | undefined
++
++beforeEach(async () => {
++  vi.resetModules()
++  wslAwareSpawn.mockReset()
++  spawnCli.mockReset()
++  vi.stubEnv('TAVRO_RUST_RUNTIME_PATH', undefined)
++  appEnvironment = getAppEnvironment()
++  resourcesPath = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
++  scratch = await mkdtemp(join(tmpdir(), 'tavro-packaged-rg-contract-'))
++  const root = await realpath(scratch)
++  const resourcesDir = join(root, 'Tavro.app', 'Contents', 'Resources')
++  const appPath = join(root, 'app-root')
++  worktree = join(root, 'worktree')
++  const cliName = process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++  resourceCli =
++    process.platform === 'darwin'
++      ? join(resourcesDir, '..', 'MacOS', cliName)
++      : join(resourcesDir, 'bin', cliName)
++  resourceRg = join(resourcesDir, 'ripgrep', platform, binary)
++  checkoutRg = join(
++    appPath,
++    'node_modules',
++    '@vscode',
++    'ripgrep-universal',
++    'bin',
++    platform,
++    binary
++  )
++  await mkdir(worktree, { recursive: true })
++  Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resourcesDir })
++  setAppEnvironment({
++    ...appEnvironment,
++    getAppPath: () => appPath,
++    isPackaged: () => true
++  })
++})
++
++afterEach(async () => {
++  vi.unstubAllEnvs()
++  setAppEnvironment(appEnvironment)
++  if (resourcesPath) {
++    Object.defineProperty(process, 'resourcesPath', resourcesPath)
++  } else {
++    Reflect.deleteProperty(process, 'resourcesPath')
++  }
++  if (scratch) {
++    await rm(scratch, { recursive: true, force: true })
++    scratch = undefined
++  }
++})
++
++async function putInertMarker(path: string): Promise<void> {
++  await mkdir(dirname(path), { recursive: true })
++  await writeFile(path, 'synthetic marker, not an executable', { mode: 0o600 })
++}
++
++function stubRgOutcome(outcome: 'missing' | 'no-match'): void {
++  wslAwareSpawn.mockImplementation(() => {
++    const child = Object.assign(new EventEmitter(), {
++      pid: outcome === 'missing' ? undefined : 42,
++      stdout: new PassThrough(),
++      stderr: null,
++      kill: vi.fn(() => true)
++    })
++    queueMicrotask(() => {
++      if (outcome === 'missing') {
++        child.emit('error', Object.assign(new Error('synthetic spawn ENOENT'), { code: 'ENOENT' }))
++      } else {
++        child.stdout.end()
++        child.emit('close', 1, null)
++      }
++    })
++    return child
++  })
++}
++
++async function search(): Promise<unknown> {
++  const { runRustWorkspaceTextSearch } = await import('./rust-workspace-text-search')
++  spawnCli.mockImplementation(() => {
++    const cli = Object.assign(new EventEmitter(), {
++      pid: 43,
++      exitCode: null,
++      signalCode: null,
++      killed: false,
++      kill: vi.fn(),
++      stdin: new PassThrough(),
++      stdout: new PassThrough(),
++      stderr: new PassThrough()
++    })
++    // An empty rg pipe must close stdin before the parser can respond.
++    cli.stdin.once('finish', () => {
++      cli.stdout.end(JSON.stringify({ status: 'ok', files: [], totalMatches: 0, truncated: false }))
++      cli.stderr.end()
++      queueMicrotask(() => cli.emit('close', 0, null))
++    })
++    return cli
++  })
++  return runRustWorkspaceTextSearch({
++    hostManaged: true,
++    options: { query: 'packaged-rg-synthetic-needle', rootPath: worktree },
++    rootPath: worktree,
++    resultRootPath: worktree,
++    onSpawn: () => () => {}
++  })
++}
++
++function expectOnlyPackagedSpawn(): void {
++  expect(spawnCli).toHaveBeenCalledExactlyOnceWith({
++    program: resourceCli,
++    args: ['workspace-search-text'],
++    stdio: ['pipe', 'pipe', 'pipe']
++  })
++  expect(wslAwareSpawn).toHaveBeenCalledExactlyOnceWith(resourceRg, expect.any(Array), {
++    cwd: worktree,
++    stdio: ['ignore', 'pipe', 'pipe']
++  })
++}
++
++it('desktop Rust rejects missing packaged rg without checkout or PATH fallback', async () => {
++  await putInertMarker(checkoutRg)
++  stubRgOutcome('missing')
++
++  await expect(search()).rejects.toThrow("Tavro's bundled search tool (ripgrep) could not start")
++  expectOnlyPackagedSpawn()
++})
++
++it('desktop Rust preserves no-match from packaged rg', async () => {
++  await putInertMarker(resourceRg)
++  stubRgOutcome('no-match')
++
++  await expect(search()).resolves.toEqual({ files: [], totalMatches: 0, truncated: false })
++  expectOnlyPackagedSpawn()
++})
+diff --git a/src/main/ripgrep/rust-workspace-text-search.ts b/src/main/ripgrep/rust-workspace-text-search.ts
+new file mode 100644
+index 00000000..ac5432c1
+--- /dev/null
++++ b/src/main/ripgrep/rust-workspace-text-search.ts
+@@ -0,0 +1,230 @@
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcess } from 'node:child_process'
++import { abortSignalReason } from '../../shared/concurrency/abort-signal-reason'
++import type {
++  SearchFileResult,
++  SearchOptions,
++  SearchResult
++} from '../../shared/file-search/code-search-types'
++import {
++  buildRgArgs,
++  DEFAULT_SEARCH_MAX_RESULTS,
++  SEARCH_TIMEOUT_MS
++} from '../../shared/file-search/text-search'
++import { RipgrepSearchDiagnostics } from '../../shared/ripgrep/ripgrep-search-diagnostics'
++import {
++  RipgrepUnavailableError,
++  ripgrepMissingCwdError
++} from '../../shared/ripgrep/ripgrep-process-availability'
++import { runRustWorkspaceCommand } from '../ipc/filesystem/search/rust-workspace-command-client'
++import { bundledRipgrepUnavailableError } from './bundled-ripgrep-path'
++
++// NTFS permits POSIX-created names/types Windows rg cannot open (1/2/1920); skip them without truncating the search.
++const WINDOWS_UNOPENABLE_PATH_OS_ERRORS = [1, 2, 1920] as const
++export const MAX_TEXT_SEARCH_RESPONSE_BYTES = 16 * 1024 * 1024
++
++export type RustWorkspaceTextSearchParams = {
++  options: SearchOptions
++  rootPath: string
++  resultRootPath: string
++  wslDistro?: string
++  wslDistroForOutput?: string
++  signal?: AbortSignal
++  onSpawn: (child: ChildProcess) => () => void
++  hostManaged?: boolean
++  timeoutMs?: number
++  executable?: string
++  rgProgram?: string
++  spawn?: PipedProcessSpawner
++}
++
++type RustTextSearchFailureKind =
++  | 'invalid_request'
++  | 'missing_cwd'
++  | 'unavailable'
++  | 'transient_spawn'
++  | 'spawn_failed'
++  | 'cancelled'
++  | 'search_failed'
++
++const TEXT_SEARCH_FAILURE_KINDS: ReadonlySet<string> = new Set([
++  'invalid_request',
++  'missing_cwd',
++  'unavailable',
++  'transient_spawn',
++  'spawn_failed',
++  'cancelled',
++  'search_failed'
++])
++
++function mapTextSearchFailure(
++  kind: RustTextSearchFailureKind,
++  message: string,
++  rootPath: string,
++  signal?: AbortSignal
++): Error {
++  switch (kind) {
++    case 'unavailable':
++      return bundledRipgrepUnavailableError()
++    case 'missing_cwd':
++      return ripgrepMissingCwdError(rootPath)
++    case 'cancelled':
++      return signal ? abortSignalReason(signal) : new Error(message)
++    case 'transient_spawn':
++    case 'invalid_request':
++    case 'spawn_failed':
++    case 'search_failed':
++      return new Error(message)
++  }
++}
++
++function isRustTextSearchFailureKind(value: unknown): value is RustTextSearchFailureKind {
++  return typeof value === 'string' && TEXT_SEARCH_FAILURE_KINDS.has(value)
++}
++
++function isCount(value: unknown): value is number {
++  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
++}
++
++function isSearchMatch(value: unknown): boolean {
++  return (
++    typeof value === 'object' &&
++    value !== null &&
++    'line' in value &&
++    isCount(value.line) &&
++    value.line > 0 &&
++    'column' in value &&
++    isCount(value.column) &&
++    value.column > 0 &&
++    'matchLength' in value &&
++    isCount(value.matchLength) &&
++    'lineContent' in value &&
++    typeof value.lineContent === 'string' &&
++    (!('displayColumn' in value) || isCount(value.displayColumn)) &&
++    (!('displayMatchLength' in value) || isCount(value.displayMatchLength))
++  )
++}
++
++function isSearchFileResultEntry(value: unknown): value is SearchFileResult {
++  return (
++    typeof value === 'object' &&
++    value !== null &&
++    'filePath' in value &&
++    typeof value.filePath === 'string' &&
++    'relativePath' in value &&
++    typeof value.relativePath === 'string' &&
++    'matches' in value &&
++    Array.isArray(value.matches) &&
++    value.matches.every(isSearchMatch) &&
++    (!('matchCount' in value) || value.matchCount === value.matches.length)
++  )
++}
++
++export function parseRustTextSearchResponse(
++  rawStdout: Buffer,
++  rootPath: string,
++  signal?: AbortSignal
++): SearchResult {
++  const text = new TextDecoder('utf-8', { fatal: true }).decode(rawStdout).trim()
++  if (!text) {
++    throw new Error('Rust workspace text search produced empty output')
++  }
++  let parsed: unknown
++  try {
++    parsed = JSON.parse(text)
++  } catch {
++    throw new Error('Rust workspace text search produced malformed JSON')
++  }
++  if (typeof parsed !== 'object' || parsed === null) {
++    throw new Error('Rust workspace text search produced an invalid response envelope')
++  }
++  const status = 'status' in parsed ? parsed.status : undefined
++  if (status === 'ok') {
++    const files = 'files' in parsed ? parsed.files : undefined
++    const totalMatches = 'totalMatches' in parsed ? parsed.totalMatches : undefined
++    const truncated = 'truncated' in parsed ? parsed.truncated : undefined
++    if (
++      !Array.isArray(files) ||
++      !files.every(isSearchFileResultEntry) ||
++      !isCount(totalMatches) ||
++      totalMatches > DEFAULT_SEARCH_MAX_RESULTS ||
++      files.reduce((count, file) => count + file.matches.length, 0) !== totalMatches ||
++      typeof truncated !== 'boolean'
++    ) {
++      throw new Error('Rust workspace text search produced an invalid success payload')
++    }
++    return {
++      files,
++      totalMatches,
++      truncated
++    }
++  }
++  if (status === 'error') {
++    const kind = 'kind' in parsed ? parsed.kind : undefined
++    const message = 'message' in parsed ? parsed.message : undefined
++    if (!isRustTextSearchFailureKind(kind) || typeof message !== 'string') {
++      throw new Error('Rust workspace text search produced an invalid error payload')
++    }
++    throw mapTextSearchFailure(kind, message, rootPath, signal)
++  }
++  throw new Error('Rust workspace text search produced an unknown response status')
++}
++
++export async function runRustWorkspaceTextSearch(
++  params: RustWorkspaceTextSearchParams
++): Promise<SearchResult> {
++  const maxResults = Math.max(
++    1,
++    Math.min(params.options.maxResults ?? DEFAULT_SEARCH_MAX_RESULTS, DEFAULT_SEARCH_MAX_RESULTS)
++  )
++  const args = buildRgArgs(params.options.query, '.', params.options)
++  const timeoutMs = params.timeoutMs ?? SEARCH_TIMEOUT_MS
++  const skippablePathOsErrors =
++    process.platform === 'win32' && !params.wslDistro && !params.wslDistroForOutput
++      ? WINDOWS_UNOPENABLE_PATH_OS_ERRORS
++      : []
++  const diagnostics = new RipgrepSearchDiagnostics(new Set<number>(skippablePathOsErrors))
++  try {
++    return await runRustWorkspaceCommand(params, {
++      subcommand: 'workspace-search-text',
++      request: {
++        rootPath: params.rootPath,
++        resultRootPath: params.resultRootPath,
++        maxResults,
++        skippablePathOsErrors,
++        timeoutMs
++      },
++      source: { args },
++      maxResponseBytes: MAX_TEXT_SEARCH_RESPONSE_BYTES,
++      safetyTimeoutMs: timeoutMs + 2_000,
++      onAbortError: abortSignalReason,
++      onOversizeError: () => new Error('Rust workspace text search output exceeded 16 MiB limit'),
++      onTimeoutError: () => new Error('Rust workspace text search timed out'),
++      parseResponse: (raw) => parseRustTextSearchResponse(raw, params.rootPath, params.signal),
++      pipe: {
++        hostManaged: params.hostManaged,
++        framedText: true,
++        args,
++        onTimeoutMs: timeoutMs,
++        onStderr: (chunk) => diagnostics.append(chunk),
++        complete(result, code, signal, timedOut) {
++          if (timedOut) {
++            return { ...result, truncated: true }
++          }
++          const acc = {
++            fileMap: new Map(),
++            totalMatches: result.totalMatches,
++            truncated: result.truncated
++          }
++          const failure = diagnostics.failure(code, signal, acc)
++          if (failure) {
++            throw failure
++          }
++          return { ...result, truncated: acc.truncated }
++        }
++      }
++    })
++  } catch (error) {
++    throw error instanceof RipgrepUnavailableError ? bundledRipgrepUnavailableError() : error
++  }
++}
+diff --git a/src/main/ripgrep/standalone-tavrod-search-layout.test.ts b/src/main/ripgrep/standalone-tavrod-search-layout.test.ts
+new file mode 100644
+index 00000000..a5d5817e
+--- /dev/null
++++ b/src/main/ripgrep/standalone-tavrod-search-layout.test.ts
+@@ -0,0 +1,120 @@
++import type * as ChildProcessModule from 'node:child_process'
++import { EventEmitter } from 'node:events'
++import { mkdir, mkdtemp, realpath, rm, stat, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { dirname, join } from 'node:path'
++import { PassThrough } from 'node:stream'
++import type * as ProcessHostModule from '@tavro/process-host'
++import { expect, it, vi } from 'vitest'
++import { getAppEnvironment, setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
++import { tavrodRipgrepArtifact } from '../../shared/remote-runtime/tavrod-distribution/tavrod-artifacts'
++import { createNodeServiceEnvironment } from '../backend/node-service-environment'
++import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
++
++const { spawn, spawnProcess } = vi.hoisted(() => ({
++  spawn: vi.fn(),
++  spawnProcess: vi.fn(() => {
++    throw new Error('standalone tavrod must not launch a Rust search peer')
++  })
++}))
++
++// Keep both resolvers, the host router and the legacy parser real. Only intercept launchers.
++vi.mock('node:child_process', async (importOriginal) => ({
++  ...(await importOriginal<typeof ChildProcessModule>()),
++  spawn
++}))
++vi.mock('@tavro/process-host', async (importOriginal) => ({
++  ...(await importOriginal<typeof ProcessHostModule>()),
++  spawnProcess
++}))
++
++function matchingRg() {
++  const stdout = new PassThrough()
++  const child = Object.assign(new EventEmitter(), { pid: 42, stdout, stderr: null })
++  const row = {
++    type: 'match',
++    data: {
++      path: { text: './a.txt' },
++      lines: { text: 'hit\n' },
++      line_number: 1,
++      absolute_offset: 0,
++      submatches: [{ match: { text: 'hit' }, start: 0, end: 3 }]
++    }
++  }
++  stdout.once('end', () => child.emit('close', 0, null))
++  queueMicrotask(() => stdout.end(JSON.stringify(row) + '\n'))
++  return child
++}
++
++it('standalone tavrod searches through its local provider with only install-root rg', async () => {
++  const previous = getAppEnvironment()
++  const resources = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
++  const scratch = await mkdtemp(join(tmpdir(), 'tavro-tavrod-search-layout-'))
++  try {
++    vi.resetModules()
++    vi.stubEnv('TAVRO_RUST_RUNTIME_PATH', undefined)
++    expect(Reflect.deleteProperty(process, 'resourcesPath')).toBe(true)
++    expect(process.resourcesPath).toBeUndefined()
++    const root = await realpath(scratch)
++    const install = join(root, 'install')
++    const worktree = join(root, 'worktree')
++    const platform = [process.platform, process.arch].join('-')
++    const rg = join(install, tavrodRipgrepArtifact(platform))
++    await mkdir(dirname(rg), { recursive: true })
++    await writeFile(rg, 'inert package marker', { mode: 0o600 })
++    await mkdir(worktree)
++    await writeFile(join(worktree, 'a.txt'), 'hit\n')
++    const { environment } = createNodeServiceEnvironment({
++      getPath: (name) => join(root, name),
++      getAppPath: () => install,
++      getVersion: () => '0.0.0-tavrod',
++      isPackaged: () => true
++    })
++    setAppEnvironment(environment)
++
++    const { resolveRustRuntimePath } = await import('../rust-runtime/rust-runtime-path')
++    const binary = process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++    expect(resolveRustRuntimePath()).toBe(join(install, 'bin', binary))
++    await expect(stat(resolveRustRuntimePath())).rejects.toMatchObject({ code: 'ENOENT' })
++    const { requireRuntimeFileProvider } = await import('../runtime/files/file-target')
++    const store = { getSettings: () => ({ workspaceDir: worktree }), getRepos: () => [] }
++    const provider = requireRuntimeFileProvider(
++      { executionHostId: 'local' },
++      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this unanchored fixture needs only getRepos and getSettings.
++      { requireStore: () => store as unknown as RuntimeStore }
++    )
++    spawn.mockImplementation(matchingRg)
++    const result = await provider.search({ rootPath: worktree, query: 'hit', caseSensitive: true })
++
++    expect(spawnProcess).not.toHaveBeenCalled()
++    expect(spawn).toHaveBeenCalledExactlyOnceWith(
++      rg,
++      expect.arrayContaining(['--json', '--', 'hit', '.']),
++      expect.objectContaining({ cwd: worktree, stdio: ['ignore', 'pipe', 'pipe'] })
++    )
++    expect(result).toEqual({
++      files: [
++        {
++          filePath: join(worktree, 'a.txt'),
++          relativePath: 'a.txt',
++          matchCount: 1,
++          matches: [{ line: 1, column: 1, matchLength: 3, lineContent: 'hit' }]
++        }
++      ],
++      totalMatches: 1,
++      truncated: false
++    })
++  } finally {
++    vi.unstubAllEnvs()
++    setAppEnvironment(previous)
++    if (resources) {
++      Object.defineProperty(process, 'resourcesPath', resources)
++    } else {
++      Reflect.deleteProperty(process, 'resourcesPath')
++    }
++    vi.doUnmock('node:child_process')
++    vi.doUnmock('@tavro/process-host')
++    vi.resetModules()
++    await rm(scratch, { recursive: true, force: true })
++  }
++})

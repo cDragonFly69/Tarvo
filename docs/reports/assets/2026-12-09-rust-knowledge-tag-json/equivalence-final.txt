@@ -1,0 +1,4 @@
+$ timeout 60 node --no-warnings config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs /private/tmp/tavro-knowledge-compat-target/debug/tavro-rust /Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-09-rust-knowledge-tag-json/after-final
+{"passed":true,"cases":267}
+
+exitCode=0

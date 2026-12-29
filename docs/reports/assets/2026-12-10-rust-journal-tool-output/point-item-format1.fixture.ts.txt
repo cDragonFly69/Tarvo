@@ -1,0 +1,112 @@
+// Qualification fixture only. Until explicitly enabled by a future private test there is no caller.
+import assert from 'node:assert/strict'
+import type Database from '../../sqlite/sync-database'
+import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
+import { journalPayload } from './item-lifecycle/journal-payload-bounds'
+import { messageFixture, target } from './journal-sql-message.test-fixture'
+import { MAX_STORED_TEXT_BYTES, storeJournalItemOutput } from './journal-stored-output'
+
+export const syntheticSession = target.sessionId
+const foreignSession = 'synthetic-point-42c-foreign-session'
+const retiredEpoch = 'synthetic-point-42c-retired-physical-epoch'
+const padding = 'SYNTHETIC-POINT-42C|'.repeat(96)
+export const syntheticHead = padding + 'fixture-core:边界🧭\n\u0000\uD800|end-core|' + padding
+const expectedOutputBytes = 3878
+const expectedDigest = 'f56048d203917186b0b36fbe6724183fcb017b9b88cf6d28c8ece1edbfe30386'
+
+export const pointItemCases = [
+  {
+    label: 'visible-storage-format-1',
+    placement: 'current',
+    id: 'tavro:synthetic-point-42c-stored'
+  },
+  { label: 'missing-row', placement: 'missing', id: 'tavro:synthetic-point-42c-missing' },
+  { label: 'hidden-row', placement: 'hidden', id: 'tavro:synthetic-point-42c-hidden' },
+  {
+    label: 'retired-physical-epoch',
+    placement: 'retired',
+    id: 'tavro:synthetic-point-42c-retired'
+  },
+  {
+    label: 'other-session-same-epoch',
+    placement: 'foreign',
+    id: 'tavro:synthetic-point-42c-foreign'
+  }
+] as const
+
+/** Call only with the disposable writer handle created by the private wrapper, never an app database. */
+export function seedPointItemFormat1Fixture(db: Database.Database): void {
+  const fixture = messageFixture(db)
+  const output = journalPayload(syntheticHead)
+  assert.equal(output.byteLength, expectedOutputBytes)
+  assert.equal(output.digest, expectedDigest)
+  assert.ok(output.byteLength <= MAX_STORED_TEXT_BYTES)
+  assert.equal(syntheticHead.charCodeAt(syntheticHead.indexOf('\u0000') + 1), 0xd800)
+
+  const otherHead = db
+    .prepare(
+      'INSERT INTO journal_chat_state(workspace_id,session_id,epoch,last_sequence,highest_fence) ' +
+        'SELECT workspace_id,?,epoch,last_sequence,highest_fence FROM journal_chat_state WHERE session_id=?'
+    )
+    .run(foreignSession, syntheticSession)
+  assert.equal(Number(otherHead.changes), 1)
+
+  const place = db.prepare(
+    'UPDATE journal_items SET session_id=?,epoch=?,hidden=?,output_blob=? ' +
+      'WHERE session_id=? AND epoch=? AND item_id=?'
+  )
+  const inspect = db.prepare(
+    'SELECT session_id,epoch,hidden,output_blob FROM journal_items WHERE item_id=?'
+  )
+
+  // Seed genuine, format-1 bodies even for exclusions, so null cannot be explained by a bad blob.
+  for (const [index, row] of pointItemCases.entries()) {
+    if (row.placement === 'missing') {
+      assert.equal(inspect.get(row.id), undefined)
+      continue
+    }
+    const full: AgentJournalRenderItem = {
+      itemId: row.id,
+      revision: 1,
+      observedAt: 100,
+      sequence: 2 + index,
+      body: {
+        kind: 'tool-call',
+        name: 'synthetic-point-42c',
+        state: 'completed',
+        input: { synthetic: true },
+        output
+      }
+    }
+    const saved = storeJournalItemOutput(full)
+    assert.ok(saved)
+    assert.equal(saved.blob[0], 1)
+    const preview = saved.item.body
+    assert.ok(preview.kind === 'tool-call' && preview.output)
+    assert.equal(preview.output.truncated, true)
+    assert.equal(preview.output.head.includes('fixture-core:'), false)
+    fixture.seedItem(saved.item)
+
+    const session = row.placement === 'foreign' ? foreignSession : syntheticSession
+    const epoch = row.placement === 'retired' ? retiredEpoch : target.epoch
+    const hidden = row.placement === 'hidden' ? 1 : 0
+    const changed = place.run(
+      session,
+      epoch,
+      hidden,
+      saved.blob,
+      syntheticSession,
+      target.epoch,
+      row.id
+    )
+    assert.equal(Number(changed.changes), 1)
+    const persisted = inspect.get(row.id)
+    assert.ok(persisted)
+    assert.equal(persisted.session_id, session)
+    assert.equal(persisted.epoch, epoch)
+    assert.equal(persisted.hidden, hidden)
+    const blob = persisted.output_blob
+    assert.ok(blob instanceof Uint8Array)
+    assert.ok(Buffer.from(blob).equals(saved.blob))
+  }
+}

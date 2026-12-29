@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tavro · Bot 聊天与任务面板草图</title>
+  <style>
+    @font-face {
+      font-family: Geist;
+      src: url('../../../../src/renderer/src/assets/fonts/Geist-Variable.woff2');
+      font-weight: 100 900;
+    }
+    :root {
+      --background: #fff;
+      --foreground: #0a0a0a;
+      --muted: #f5f5f5;
+      --muted-foreground: #696969;
+      --border: #e5e5e5;
+      --primary: #171717;
+      --primary-foreground: #fafafa;
+      --ring: #a1a1a1;
+      --working: oklch(79.5% 0.184 86.047);
+      --done: #16a34a;
+      --info: oklch(54.6% 0.245 262.881);
+      --warning: oklch(66.6% 0.179 58.318);
+      --canvas: color-mix(in srgb, var(--muted) 55%, var(--background));
+      --chat: color-mix(in srgb, var(--foreground) 88%, var(--background));
+      --text: var(--muted-foreground);
+      --tint: color-mix(in srgb, var(--info) 6%, var(--background));
+      --soft: color-mix(in srgb, var(--foreground) 5%, transparent);
+      --hairline: 1px solid var(--border);
+      --shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 5%, transparent);
+      font:
+        14px/1.5 Geist,
+        'PingFang SC',
+        'Microsoft YaHei',
+        sans-serif;
+      color: var(--foreground);
+      letter-spacing: 0;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(368px, 29vw, 420px);
+      height: 100dvh;
+      min-width: 990px;
+    }
+    main,
+    aside {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+    }
+    aside {
+      border-left: var(--hairline);
+      background: var(--canvas);
+    }
+    .row,
+    nav,
+    header,
+    footer,
+    summary,
+    .action,
+    .path {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    svg,
+    img,
+    .dot {
+      flex: none;
+      display: block;
+    }
+    img {
+      border-radius: 28%;
+    }
+    .grow {
+      flex: 1;
+    }
+    b,
+    strong {
+      font-weight: 600;
+    }
+    p,
+    h1,
+    h2 {
+      margin: 0;
+    }
+    small,
+    .sub,
+    time,
+    .path {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 400;
+    }
+    time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    nav,
+    header,
+    footer {
+      flex: none;
+    }
+    nav {
+      height: 48px;
+      background: var(--canvas);
+      border-bottom: var(--hairline);
+      padding: 0 16px 0 12px;
+      font-size: 13px;
+      color: var(--text);
+      gap: 3px;
+    }
+    .tab {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      position: relative;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab.on {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .tab.on:after {
+      position: absolute;
+      content: '';
+      height: 2px;
+      bottom: -1px;
+      border-radius: 3px;
+      left: 10px;
+      right: 10px;
+      background: var(--info);
+    }
+    main nav .tab {
+      min-width: 120px;
+      max-width: 222px;
+      flex: 1;
+    }
+    main nav .on {
+      flex: none;
+      width: 164px;
+      background: var(--background);
+      height: 38px;
+      align-self: flex-end;
+      border: var(--hairline);
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+    }
+    main .tab.on:after {
+      left: 0;
+      right: 0;
+    }
+    aside nav {
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 0;
+    }
+    aside .tab {
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .action {
+      width: 32px;
+      height: 32px;
+      justify-content: center;
+      color: var(--text);
+    }
+    .dash {
+      height: 16px;
+      width: 1px;
+      background: var(--border);
+      margin: 0 6px;
+    }
+    header {
+      height: 62px;
+      padding: 0 22px 0 26px;
+      border-bottom: 1px solid var(--soft);
+      gap: 4px;
+    }
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 2px 0 6px;
+    }
+    header .dot {
+      margin: 0 3px 0 12px;
+    }
+    .dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 50%;
+      background: var(--working);
+    }
+    .dispatch {
+      font-size: 13px;
+      font-weight: 500;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border: var(--hairline);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      margin-right: 6px;
+    }
+    .dispatch small {
+      font-size: 12px;
+    }
+    aside header {
+      padding: 0 14px 0 22px;
+    }
+    aside header h1 {
+      margin: 0;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:focus-visible {
+      outline: 2px solid var(--info);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    details[open] > summary > .lucide-chevron-right {
+      transform: rotate(90deg);
+    }
+    .flow {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 32px 40px 16px;
+      color: var(--chat);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .thread,
+    .compose {
+      width: min(100%, 864px);
+      margin: 0 auto;
+    }
+    .thread {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .user {
+      align-self: flex-end;
+      max-width: 82%;
+    }
+    .bubble {
+      background: var(--tint);
+      border-radius: 16px;
+      padding: 13px 18px;
+      line-height: 24px;
+    }
+    .meta {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: var(--text);
+      height: 26px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .meta time {
+      font-size: 12px;
+    }
+    .user .meta {
+      justify-content: flex-end;
+      margin-right: 4px;
+    }
+    .bot {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+    .bot-body {
+      flex: 1;
+      min-width: 0;
+      padding-right: 12px;
+    }
+    .name {
+      height: 28px;
+      margin-bottom: 9px;
+      font-size: 14px;
+      gap: 12px;
+      color: var(--foreground);
+    }
+    .name time {
+      font-size: 12px;
+    }
+    .points {
+      margin: 10px 0;
+      display: grid;
+      gap: 6px;
+      list-style: none;
+      padding: 0;
+    }
+    .points li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+    }
+    .points em {
+      font-style: normal;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    code,
+    pre {
+      font:
+        13px/1.6 'SF Mono',
+        Menlo,
+        monospace;
+    }
+    code {
+      background: var(--muted);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--soft);
+    }
+    .logs {
+      margin-top: 10px;
+      font-size: 13px;
+      min-width: 396px;
+      border-top: 1px solid color-mix(in srgb, var(--info) 12%, transparent);
+    }
+    .logs summary {
+      padding-top: 10px;
+      min-height: 35px;
+    }
+    .logs summary > svg:first-child {
+      color: var(--warning);
+    }
+    .logs b {
+      font-weight: 550;
+    }
+    .logs pre {
+      background: var(--background);
+      color: var(--chat);
+      white-space: pre-wrap;
+      padding: 12px;
+      margin: 10px 0 3px;
+      border-radius: 8px;
+    }
+    .live {
+      gap: 8px;
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .live svg:first-child {
+      color: var(--info);
+    }
+    .live time {
+      font-size: 13px;
+      margin-left: 4px;
+      color: var(--text);
+    }
+    .composeWrap {
+      padding: 10px 40px 0;
+    }
+    .editor {
+      border-radius: 18px;
+      background: var(--background);
+      border: 1px solid color-mix(in srgb, var(--foreground) 17%, var(--background));
+      padding: 16px 14px 11px;
+      box-shadow:
+        0 2px 6px var(--soft),
+        var(--shadow);
+    }
+    .entry {
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text);
+      margin: 0 4px 21px;
+    }
+    .bottom {
+      gap: 4px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .bottom .row {
+      gap: 6px;
+    }
+    .stop {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      margin-left: 4px;
+    }
+    .stop svg {
+      fill: currentColor;
+    }
+    .model {
+      margin-right: 6px;
+    }
+    .model b {
+      font-weight: 540;
+      color: var(--chat);
+      font-size: 14px;
+    }
+    .model img {
+      margin-right: 2px;
+      border-radius: 0;
+    }
+    footer {
+      height: 44px;
+      font-size: 12px;
+      gap: 16px;
+      color: var(--text);
+      padding: 0 6px;
+    }
+    footer .row {
+      gap: 6px;
+    }
+    aside footer {
+      border-top: var(--hairline);
+      height: 44px;
+      padding: 0 18px;
+    }
+    .rail {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 20px;
+    }
+    .rail details + details {
+      border-top: var(--hairline);
+      margin-top: 21px;
+      padding-top: 17px;
+    }
+    .rail summary {
+      gap: 7px;
+      min-height: 32px;
+      font-weight: 600;
+      color: var(--chat);
+      font-size: 14px;
+    }
+    .rail summary svg {
+      color: var(--text);
+    }
+    .count {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      background: var(--soft);
+      font-size: 12px;
+      border-radius: 10px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .focus {
+      margin-top: 9px;
+      padding: 16px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .focus .title {
+      display: flex;
+      align-items: flex-start;
+      font-size: 15px;
+      font-weight: 550;
+      line-height: 24px;
+      gap: 10px;
+    }
+    .title svg {
+      margin-top: 3px;
+      color: var(--working);
+    }
+    .title span {
+      text-wrap: balance;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .logs[open] .expand,
+    .logs:not([open]) .collapse {
+      display: none;
+    }
+    .focus .sub {
+      gap: 8px;
+      margin: 8px 0 0 28px;
+      font-size: 12px;
+    }
+    .focus .goto {
+      border-top: 1px solid var(--soft);
+      padding-top: 12px;
+      margin-top: 14px;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .goto .open {
+      font-weight: 500;
+      color: var(--chat);
+      gap: 5px;
+    }
+    .recent {
+      margin-top: 9px;
+    }
+    .hrow {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      padding: 10px 4px;
+      gap: 10px;
+      align-items: start;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--chat);
+    }
+    .hrow svg {
+      color: var(--done);
+      margin-top: 3px;
+    }
+    .hrow time {
+      font-size: 12px;
+    }
+    .more {
+      gap: 4px;
+      margin: 8px 0 0 30px;
+    }
+    .routine {
+      gap: 10px;
+      margin: 13px 5px;
+      align-items: flex-start;
+    }
+    .routine > svg {
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .routine p {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 5px;
+    }
+    @media (max-width: 1210px) {
+      .flow,
+      .composeWrap {
+        padding-inline: 28px;
+      }
+      main nav .tab:nth-of-type(4) {
+        display: none;
+      }
+      aside .tab {
+        padding: 0 7px;
+      }
+      .rail {
+        padding-inline: 16px;
+      }
+    }
+    @media (max-width: 1080px) {
+      main nav .tab:nth-of-type(3),
+      .cache {
+        display: none;
+      }
+      .flow,
+      .composeWrap {
+        padding-inline: 20px;
+      }
+    }
+    @media (max-height: 870px) {
+      .flow {
+        padding-top: 20px;
+      }
+      .thread {
+        gap: 18px;
+      }
+      .entry {
+        margin-bottom: 10px;
+      }
+      .rail {
+        padding-block: 10px;
+      }
+      .rail details + details {
+        margin-top: 14px;
+        padding-top: 10px;
+      }
+      .routine {
+        margin-block: 9px;
+      }
+      .hrow {
+        padding-block: 8px;
+      }
+    }
+  </style>
+  <body>
+    <main aria-label="Bot 聊天">
+      <nav aria-label="会话标签">
+        <div class="tab on">
+          <img
+            width="18"
+            height="18"
+            alt=""
+            src="../../../../src/shared/bot-mascots/A1.svg"
+          />主聊天<span class="grow"></span><i class="dot"></i>
+        </div>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >你好</span
+          >
+        </div>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >Tavro 工作区未提交变更</span
+          >
+        </div>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >Took over tavro-main</span
+          >
+        </div>
+        <span class="grow"></span
+        ><span class="action" title="新建标签页"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plus"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path></svg
+        ></span>
+      </nav>
+      <header>
+        <img width="32" height="32" alt="" src="../../../../src/shared/bot-mascots/A1.svg" />
+        <h1>rust 迁移</h1>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-chevron-down"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+        <i class="dot"></i><small>正在回复</small><span class="grow"></span>
+        <div class="dispatch row">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-zap"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+            ></path></svg
+          >派发会话<small>1 / 72</small>
+        </div>
+        <span class="action" title="新建聊天"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-message-square-plus"
+            aria-hidden="true"
+          >
+            <path
+              d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+            ></path>
+            <path d="M12 8v6"></path>
+            <path d="M9 11h6"></path></svg></span
+        ><span class="action" title="专注模式"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-scan-line"
+            aria-hidden="true"
+          >
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <path d="M7 12h10"></path></svg></span
+        ><span class="action" title="聊天设置"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-settings"
+            aria-hidden="true"
+          >
+            <path
+              d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+            ></path>
+            <circle cx="12" cy="12" r="3"></circle></svg
+        ></span>
+      </header>
+      <section class="flow">
+        <div class="thread">
+          <div class="user">
+            <div class="bubble">顶栏的标题离窗口按钮有点近，能把间距再拉开一点吗？</div>
+            <div class="meta"><time>15:49</time></div>
+          </div>
+          <div class="bot">
+            <img width="28" height="28" alt="" src="../../../../src/shared/bot-mascots/A1.svg" />
+            <div class="bot-body">
+              <div class="row name"><b>rust 迁移</b><time>15:50</time></div>
+              <p>可以。我会保留现有的拖动区域，主要调整两处间距。</p>
+              <ol class="points">
+                <li>
+                  <em>1.</em
+                  ><span><strong>窗口按钮</strong>和导航按钮之间多留一点空间，避免误点。</span>
+                </li>
+                <li>
+                  <em>2.</em
+                  ><span
+                    ><strong>标题左侧</strong>增加留白，让 <code>Tavro</code> 和
+                    <code>TCode</code> 在窄窗口下也能完整显示。</span
+                  >
+                </li>
+              </ol>
+              <p>改完后，我会检查全屏和普通窗口两种布局。</p>
+              <div class="meta">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-copy"
+                  aria-hidden="true"
+                >
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-corner-up-left"
+                  aria-hidden="true"
+                >
+                  <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                  <path d="M9 14 4 9l5-5"></path></svg
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-ellipsis"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="19" cy="12" r="1"></circle>
+                  <circle cx="5" cy="12" r="1"></circle></svg
+                ><span class="row"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-database"
+                    aria-hidden="true"
+                  >
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                    <path d="M3 12A9 3 0 0 0 21 12"></path></svg
+                  >1.3M tok</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="user">
+            <div class="bubble">
+              刚才 Codex 断开了，帮我看看这段报错。
+              <details class="logs">
+                <summary>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-triangle-alert"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+                    ></path>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 17h.01"></path></svg
+                  ><b>502 Bad Gateway</b><span class="sub">重连 5/5</span><span class="grow"></span
+                  ><span class="expand">查看原文</span><span class="collapse">收起原文</span
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-chevron-right"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </summary>
+                <pre>
+Codex is retrying: Reconnecting… 5/5
+unexpected status 502 Bad Gateway
+responseStreamDisconnected</pre>
+              </details>
+            </div>
+            <div class="meta"><time>15:51</time></div>
+          </div>
+          <div class="bot">
+            <img width="28" height="28" alt="" src="../../../../src/shared/bot-mascots/A1.svg" />
+            <div class="bot-body">
+              <div class="row name"><b>rust 迁移</b><time>15:51</time></div>
+              <p>
+                这次请求返回了 <code>502</code>。我先核对最后一次重连的记录，看看连接在哪一步中断。
+              </p>
+              <div class="row live">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-loader-circle"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg
+                >正在检查请求日志<time>9 秒</time
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-chevron-right"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="composeWrap">
+        <div class="compose">
+          <div class="editor">
+            <div class="entry">给 rust 迁移发消息…</div>
+            <div class="bottom row">
+              <span class="action" title="添加附件"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-plus"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5v14"></path></svg></span
+              ><span class="action" title="权限"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-shield-check"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                  ></path>
+                  <path d="m9 12 2 2 4-4"></path></svg
+              ></span>
+              <span class="row"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-languages"
+                  aria-hidden="true"
+                >
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path></svg
+                >翻译已关</span
+              ><span class="grow"></span>
+              <span class="model row"
+                ><img
+                  src="../../../../src/renderer/src/assets/connector-brands/gemini.svg"
+                  alt=""
+                  width="17"
+                  height="17" /><b>gemini-4-neon</b> Medium
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-chevron-down"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path></svg
+              ></span>
+              <div class="dash"></div>
+              <span class="action" title="语音输入"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-mic"
+                  aria-hidden="true"
+                >
+                  <path d="M12 19v3"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <rect x="9" y="2" width="6" height="13" rx="3"></rect></svg
+              ></span>
+              <span class="stop" title="停止生成"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-square"
+                  aria-hidden="true"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2"></rect></svg
+              ></span>
+            </div>
+          </div>
+          <footer>
+            <span class="row"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-laptop"
+                aria-hidden="true"
+              >
+                <path
+                  d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+                ></path>
+                <path d="M20.054 15.987H3.946"></path></svg
+              >MacBook Pro</span
+            >
+            <span class="row"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-folder"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                ></path></svg
+              >rust</span
+            ><span class="grow"></span>
+            <span class="row cache"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-database"
+                aria-hidden="true"
+              >
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                <path d="M3 12A9 3 0 0 0 21 12"></path></svg
+              >缓存 1.2M（94%）</span
+            >
+            <span class="row"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-zap"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+                ></path></svg
+              >28.0 tok/s</span
+            >
+          </footer>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="Bot 主页">
+      <nav aria-label="工作区工具">
+        <div class="tab on">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-house"
+            aria-hidden="true"
+          >
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+            <path
+              d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+            ></path></svg
+          >主页
+        </div>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plug"
+            aria-hidden="true"
+          >
+            <path d="M12 22v-5"></path>
+            <path d="M15 8V2"></path>
+            <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path>
+            <path d="M9 8V2"></path></svg
+          >连接器
+        </div>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-messages-square"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+            ></path>
+            <path
+              d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"
+            ></path></svg
+          >聊天
+        </div>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-files"
+            aria-hidden="true"
+          >
+            <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path>
+            <path
+              d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"
+            ></path>
+            <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"></path></svg
+          >文件
+        </div>
+        <div class="tab" title="浏览器">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-globe"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+          </svg>
+        </div>
+        <span class="action" title="收起面板"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-panel-right"
+            aria-hidden="true"
+          >
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M15 3v18"></path></svg
+        ></span>
+      </nav>
+      <header>
+        <h1>任务概览</h1>
+        <div class="grow"></div>
+        <span class="action" title="筛选任务"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-list-filter"
+            aria-hidden="true"
+          >
+            <path d="M2 5h20"></path>
+            <path d="M6 12h12"></path>
+            <path d="M9 19h6"></path></svg
+        ></span>
+        <span class="action" title="Bot 设置"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-settings"
+            aria-hidden="true"
+          >
+            <path
+              d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+            ></path>
+            <circle cx="12" cy="12" r="3"></circle></svg
+        ></span>
+        <span class="action" title="更多"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-ellipsis"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+            <circle cx="5" cy="12" r="1"></circle></svg
+        ></span>
+      </header>
+      <section class="rail">
+        <details class="work" open>
+          <summary>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-right"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6"></path></svg
+            >进行中 <span class="count">1</span>
+          </summary>
+          <div class="focus">
+            <div class="title">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-loader-circle"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg
+              ><span>调整 Tavro 顶栏布局，<wbr />增加窗口按钮与标题之间的留白</span>
+            </div>
+            <div class="row sub">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-folder"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                ></path>
+              </svg>
+              Tavro <span>·</span>已运行 1 分钟
+            </div>
+            <div class="row goto">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-network"
+                aria-hidden="true"
+              >
+                <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+                <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+                <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+                <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                <path d="M12 12V8"></path></svg
+              >1 个工作者<span class="grow"></span
+              ><span class="open row"
+                >查看子会话
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-up-right"
+                  aria-hidden="true"
+                >
+                  <path d="M7 7h10v10"></path>
+                  <path d="M7 17 17 7"></path></svg
+              ></span>
+            </div>
+          </div>
+        </details>
+        <details class="history" open>
+          <summary>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-right"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6"></path></svg
+            >已关闭 <span class="count">98</span>
+          </summary>
+          <div class="recent">
+            <div class="hrow">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-circle-check"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path></svg
+              ><span>合并第二批 6 项性能优化并回归测试</span><time>8 分钟前</time>
+            </div>
+            <div class="hrow">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-circle-check"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path></svg
+              ><span>调整 Tavro 双图标与 Bot 行状态动效</span><time>21 分钟前</time>
+            </div>
+            <div class="hrow">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-circle-check"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path></svg
+              ><span>减少隐藏会话的后台渲染</span><time>33 分钟前</time>
+            </div>
+            <div class="hrow">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-circle-check"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path></svg
+              ><span>优化文件搜索与长会话历史加载</span><time>57 分钟前</time>
+            </div>
+            <div class="hrow">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-circle-check"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path></svg
+              ><span>拆分启动耗时，检查首屏渲染</span><time>1 小时前</time>
+            </div>
+          </div>
+          <div class="more row sub">
+            再显示 93 项
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-down"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </details>
+        <details class="automation" open>
+          <summary>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-right"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6"></path></svg
+            >自动化<span class="grow"></span
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-plus"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="M12 5v14"></path>
+            </svg>
+          </summary>
+          <div class="row routine">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-moon"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+              ></path>
+            </svg>
+            <div>
+              <b>整理记忆</b>
+              <p>尚未设置触发条件</p>
+            </div>
+            <span class="grow"></span
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-right"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </div>
+        </details>
+      </section>
+      <footer>
+        <span class="row"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-coffee"
+            aria-hidden="true"
+          >
+            <path d="M10 2v2"></path>
+            <path d="M14 2v2"></path>
+            <path
+              d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+            ></path>
+            <path d="M6 2v2"></path>
+          </svg>
+          保持唤醒</span
+        ><span class="grow"></span
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-memory-stick"
+          aria-hidden="true"
+        >
+          <path d="M12 12v-2"></path>
+          <path d="M12 18v-2"></path>
+          <path d="M16 12v-2"></path>
+          <path d="M16 18v-2"></path>
+          <path d="M2 11h1.5"></path>
+          <path d="M20 18v-2"></path>
+          <path d="M20.5 11H22"></path>
+          <path d="M4 18v-2"></path>
+          <path d="M8 12v-2"></path>
+          <path d="M8 18v-2"></path>
+          <rect x="2" y="6" width="20" height="10" rx="2"></rect></svg
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-terminal"
+          aria-hidden="true"
+        >
+          <path d="M12 19h8"></path>
+          <path d="m4 17 6-6-6-6"></path></svg
+        ><span class="row"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plug"
+            aria-hidden="true"
+          >
+            <path d="M12 22v-5"></path>
+            <path d="M15 8V2"></path>
+            <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path>
+            <path d="M9 8V2"></path>
+          </svg>
+          4</span
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-server"
+          aria-hidden="true"
+        >
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect>
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect>
+          <line x1="6" x2="6.01" y1="6" y2="6"></line>
+          <line x1="6" x2="6.01" y1="18" y2="18"></line>
+        </svg>
+      </footer>
+    </aside>
+  </body>
+</html>

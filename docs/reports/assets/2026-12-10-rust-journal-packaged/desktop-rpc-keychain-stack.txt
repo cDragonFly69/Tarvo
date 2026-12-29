@@ -1,0 +1,8 @@
+Signed macOS arm64 app, two-second process sample before test-keychain flags.
+Main-thread frames (local paths, addresses and process id omitted):
+SecItemAdd  (in Security)
+SecKeychainItemCreateFromContent  (in Security)
+Security::KeychainCore::StorageManager::defaultKeychainUI(Security::KeychainCore::Item&)  (in Security)
+Security::KeychainCore::StorageManager::makeLoginAuthUI(Security::KeychainCore::Item const*, bool)  (in Security)
+AuthorizationCopyRights  (in Security)
+xpc_connection_send_message_with_reply_sync  (in libxpc.dylib)

@@ -1,0 +1,1 @@
+$ timeout 60 /Users/dragonfly/codeproject/Tavro/node_modules/.bin/oxlint src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts

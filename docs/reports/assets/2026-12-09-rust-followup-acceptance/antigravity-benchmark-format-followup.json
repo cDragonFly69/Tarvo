@@ -1,0 +1,10 @@
+{
+  "reason": "oxfmt normalized JSON layout before the gate; sample values are unchanged",
+  "originalSha256": "c0bc17c01d57b1fa6bca66d6e3521aecde051c15b4447c4594dcbd38e3b6cf3d",
+  "formattedSha256": "b79b75227b44d6a93caa8b2349de8ceadf2cdf24dc53011b172e481af6b245df",
+  "exactOriginalBytesReconstructed": true,
+  "parsedSamplesEqualNdjson": true,
+  "samples": 48,
+  "originalArtifact": "antigravity-benchmark-original.json.txt",
+  "formattedArtifact": "antigravity-benchmark-final.json"
+}

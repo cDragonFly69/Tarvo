@@ -1,0 +1,7 @@
+{
+  "chatId": "01a254a1-6a0a-7b72-a5af-a70e956b0065",
+  "title": "Tavro Rust：知识与文本记忆兼容重构",
+  "configuredModel": "gpt-6-astra",
+  "reasoningEffort": "max",
+  "source": "mcp__codex_app__read_thread(includeTurns=false) observed 2026-12-09"
+}

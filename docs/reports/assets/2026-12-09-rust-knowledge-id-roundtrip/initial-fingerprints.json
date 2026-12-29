@@ -1,0 +1,10 @@
+{
+  "head": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "branch": "tavro-main",
+  "files": {
+    "native/tavro-rust/crates/tavro-knowledge/src/card.rs": "4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f",
+    "native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs": "cfc7fb68406bcde264dbe74905ca8729f9a5f8de1f76233f92fe4361bc76084d",
+    "native/tavro-rust/crates/tavro-knowledge/src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+    "native/tavro-rust/crates/tavro-knowledge/src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201"
+  }
+}

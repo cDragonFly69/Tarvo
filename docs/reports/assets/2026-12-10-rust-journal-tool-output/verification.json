@@ -1,0 +1,44 @@
+{
+  "baseline": "d7f326c95a6a174754bc8969c7e158a701fa3cca",
+  "platform": "Darwin arm64",
+  "rustHistory": {
+    "passed": 13,
+    "codex": 6,
+    "pi": 5,
+    "journal": 2
+  },
+  "releaseBinarySha256": "31da9aed4bae9a39c7457d0685aba38bd6b8c7877ed9f2529391d6c669c63145",
+  "sqliteReader": {
+    "passed": 1,
+    "node": "v24.22.3",
+    "nativeCalls": 1,
+    "witnessed": [
+      {
+        "label": "visible-storage-format-1",
+        "result": "stored-tool-output",
+        "bytes": 4235
+      },
+      {
+        "label": "missing-row",
+        "result": "typed-null",
+        "bytes": 27
+      },
+      {
+        "label": "hidden-row",
+        "result": "typed-null",
+        "bytes": 27
+      },
+      {
+        "label": "retired-physical-epoch",
+        "result": "typed-null",
+        "bytes": 27
+      },
+      {
+        "label": "other-session-same-epoch",
+        "result": "typed-null",
+        "bytes": 27
+      }
+    ]
+  },
+  "goldenSha256": "1c8722f71da3c040db844f0bb4fdc566e765596b3ae9fa99f4fd26fcd6e01cf8"
+}

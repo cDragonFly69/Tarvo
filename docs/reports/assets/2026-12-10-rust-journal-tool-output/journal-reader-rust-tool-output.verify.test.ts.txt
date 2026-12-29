@@ -1,0 +1,120 @@
+import { createHash } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
+import { zstdDecompressSync } from 'node:zlib'
+import { expect, it } from 'vitest'
+import { openJournalDomainDatabase } from './database/journal-domain-database'
+import { journalDatabasePath, journalDomainDatabasePath } from './database/journal-host-database'
+import { JournalSqlReaderPool } from './journal-sql-reader-pool'
+import { journalSqlReads } from './journal-sql-reads'
+import { journalSqlReaderPath } from './journal-sql-worker-bundle.test-fixture'
+import {
+  pointItemCases,
+  seedPointItemFormat1Fixture,
+  syntheticHead,
+  syntheticSession
+} from './point-item-format1.fixture'
+
+it('qualifies one stored Journal tool output and denies out-of-scope point items', async () => {
+  const tmp = realpathSync(tmpdir())
+  expect(tmp).toBe(process.env.TAVRO_42C_SYNTHETIC_TMP)
+  expect(basename(tmp)).toBe('tmp')
+  expect(basename(dirname(tmp))).toMatch(/^t42cn\.[A-Za-z0-9_]+$/)
+  const runDir = mkdtempSync(join(tmp, 'point-'))
+  let opened: ReturnType<typeof openJournalDomainDatabase> | undefined
+  let pool: JournalSqlReaderPool | undefined
+  try {
+    expect(realpathSync(runDir)).toBe(runDir)
+    const domain = journalDomainDatabasePath(runDir)
+    const original = journalDatabasePath(runDir)
+    expect(dirname(domain)).toBe(runDir)
+    expect(dirname(original)).toBe(runDir)
+    expect(existsSync(domain)).toBe(false)
+    expect(existsSync(original)).toBe(false)
+
+    const golden = readFileSync(new URL('./point-item-format1.expected.ndjson', import.meta.url))
+    expect(createHash('sha256').update(golden).digest('hex')).toBe(
+      '1c8722f71da3c040db844f0bb4fdc566e765596b3ae9fa99f4fd26fcd6e01cf8'
+    )
+    const lines = golden.toString('utf8').split('\n')
+    expect(lines.pop()).toBe('')
+    expect(lines).toHaveLength(5)
+
+    opened = openJournalDomainDatabase(domain)
+    expect(opened.readOnly).toBe(false)
+    seedPointItemFormat1Fixture(opened.db)
+    pool = new JournalSqlReaderPool(domain, original, journalSqlReaderPath())
+    const reads = journalSqlReads(pool, syntheticSession)
+    let nativeCalls = 0
+    const witnessed: {
+      label: string
+      result: 'stored-tool-output' | 'typed-null'
+      bytes: number
+    }[] = []
+    for (const [index, row] of pointItemCases.entries()) {
+      const item = await reads.item(row.id)
+      const reply = { kind: 'item', item }
+      const line = lines[index]
+      if (line === undefined) throw new Error('missing sealed golden line')
+      expect(reply).toEqual(JSON.parse(line))
+      const bytes = Buffer.from(JSON.stringify(reply), 'utf8')
+      expect(bytes.equals(Buffer.from(line, 'utf8'))).toBe(true)
+      if (row.placement === 'current') {
+        if (item?.body.kind !== 'tool-call' || !item.body.output) {
+          throw new Error('expected a fully read completed tool output')
+        }
+        expect(item.body.output.truncated).toBe(false)
+        expect(item.body.output.head).toBe(syntheticHead)
+        expect(item.body.output.head.charCodeAt(syntheticHead.indexOf('\u0000') + 1)).toBe(0xd800)
+        const stored = opened.db
+          .prepare('SELECT output_blob FROM journal_items WHERE item_id=?')
+          .get(row.id)?.output_blob
+        expect(stored).toBeInstanceOf(Uint8Array)
+        if (!(stored instanceof Uint8Array) || stored[0] !== 1) throw new Error('expected format 1')
+        const token = zstdDecompressSync(stored.subarray(1), { maxOutputLength: 4096 })
+        expect(token).toEqual(Buffer.from(JSON.stringify(syntheticHead)))
+        const binary = process.env.TAVRO_42C_VERIFY_BINARY
+        if (!binary) throw new Error('missing built Rust runtime')
+        const { byteLength, digest } = item.body.output
+        const request = Buffer.concat([
+          Buffer.from(`@stored-tool-output-v1 ${byteLength} ${digest}\n`),
+          token
+        ])
+        nativeCalls++
+        const native = spawnSync(binary, ['journal-tool-output'], {
+          input: request,
+          timeout: 1000,
+          maxBuffer: 4096
+        })
+        expect(native.error).toBeUndefined()
+        expect(native.status, native.stderr?.toString()).toBe(0)
+        expect(native.stdout).toEqual(token)
+        expect(JSON.parse(native.stdout.toString())).toBe(item.body.output.head)
+        witnessed.push({ label: row.label, result: 'stored-tool-output', bytes: bytes.length })
+      } else {
+        expect(item).toBeNull()
+        witnessed.push({ label: row.label, result: 'typed-null', bytes: bytes.length })
+      }
+    }
+    expect(existsSync(original)).toBe(false)
+    expect(witnessed.filter((e) => e.result === 'stored-tool-output')).toHaveLength(1)
+    expect(witnessed.filter((e) => e.result === 'typed-null')).toHaveLength(4)
+    expect(nativeCalls).toBe(1)
+    console.log(
+      '[T42C_NATIVE_POINT_PROOF] ' +
+        JSON.stringify({ node: process.version, nativeCalls, witnessed })
+    )
+  } finally {
+    try {
+      await pool?.close()
+    } finally {
+      try {
+        opened?.db.close()
+      } finally {
+        rmSync(runDir, { recursive: true, force: true })
+      }
+    }
+  }
+})

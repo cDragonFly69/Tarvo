@@ -1,0 +1,32 @@
+{
+  "state": "inherited product behavior reproduced in both builds; isolated fix not yet verified",
+  "owner": "cache_resume / GPT-6.2 Astra Max",
+  "endUTC": "2026-12-10T03:31:43Z",
+  "comparisons": {
+    "old": {
+      "commit": "972794430564d141f0a714001d9f06db35613d0b",
+      "originalProofSHA256": "c229368d031e060406a41200ac982c4ed8bacd90c94a86c24892d629d27744d9",
+      "status": "STALE_ON_FORCED_REFRESH",
+      "mainDbUnchanged": true,
+      "walSizeBefore": 0,
+      "walSizeAfter": 8272,
+      "independentRead": 155,
+      "forceWarm": 120,
+      "coldWorker": 155,
+      "fixtureRunnerExit": 0
+    },
+    "current": {
+      "commit": "0e7ee86d4ac1ba0d06fd7f6899f192b8c56a66ab",
+      "originalProofSHA256": "2d1670872a19d5754f725de7eaedde3528d2e483875529d0a1af8462375d3721",
+      "status": "STALE_ON_FORCED_REFRESH",
+      "mainDbUnchanged": true,
+      "walSizeBefore": 0,
+      "walSizeAfter": 8272,
+      "independentRead": 155,
+      "forceWarm": 120,
+      "coldWorker": 155,
+      "fixtureRunnerExit": 0
+    }
+  },
+  "scope": "Synthetic SQLite fixture only. Runner exit 0 means the reproduction completed; the product result is stale. Earlier main/backup compatibility is a different green qualification."
+}

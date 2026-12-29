@@ -1,0 +1,17 @@
+Knowledge ID roundtrip final freeze check
+time=2026-12-09T15:13:00.462190+08:00
+head=c95f383c13f08baebd43e36edb75440d90a56351
+branch=tavro-main
+PASS frozen source native/tavro-rust/crates/tavro-knowledge/src/card.rs sha256=5d6bbdf7b274a5e080854b964babcfb5dcd7dd40678a119ffaf5810b2451e656
+PASS frozen source native/tavro-rust/crates/tavro-knowledge/tests/id_roundtrip.rs sha256=61348470a622da1bb0537a50362dab8fa13f46f58ff1438512302695776df5c8
+PASS frozen source native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs sha256=f0f944efe7824e030e16466e6ff3a0943e49131443a8cd7e0506e8ec430e48dc
+PASS 25 crate files match the exact standalone test inputs
+PASS all eight executed test binaries still match recorded fingerprints
+PASS 33 Rust tests and all-targets Clippy; 60-second hard timeout on each command
+NOTE workspace --locked attempt did not start tests; standalone dependency versions/checksums reviewed; integrated workspace build remains pending
+PASS 16 report links resolve
+PASS scoped git diff --check
+report sha256=fd9ec0fa59730b79c66d822272ae1b858ac87b20acf73942d0887c11e4c2fc1b
+verification sha256=7c4c4912e0dffcd1dd8cc6daabb08302a48abc6fd6de9f961d175b14b7ea270a
+sourceDiff sha256=1d0d7d319c5e0da506c95580d3d138da71a2f3dbcd9cb8415aced5dbfd01c695
+FROZEN: three Rust files plus this report/evidence; RUST-03 suggested entry provided for coordinator, no shared milestone edit made.

@@ -1,0 +1,42 @@
+{
+  "stage": "combination green, not yet separately focused or pushed at receipt time",
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "base": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+  "commit": "fa56928d131c13db22831c57ecc067de6716c2b6",
+  "tree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "pathCount": 9,
+  "treeAndTrackedCleanVerified": true,
+  "startReceiptSHA256": "6bf1be0f72ccedf3d5e078bccf467793730f2dfe725e42ea1dad90aa3e5ded57",
+  "originalGateReceiptSHA256": "f204f620e68afd68465e81385862dc131b289cf75655c2a8bae938a122838038",
+  "originalSourceMapSHA256": "42f03607464ce18d1e43ccf5de565cbb9edfb548c0a808abf2adbad1c54284dc",
+  "official": {
+    "start": "2026-12-10T03:30:09.280821+00:00",
+    "end": "2026-12-10T03:31:05.021096+00:00",
+    "exit": 0,
+    "sha256": "73348a9b454cbaf3a30aba49ce62369a060cfefa48955a391314cd7cb248b7a8",
+    "expected": 31
+  },
+  "checksPassed": 31,
+  "elapsedSeconds": 55.7,
+  "historicalInputs": {
+    "gemini": {
+      "original_parent": "69fe12c0fb5337f49ee0c1c100725227ae704f6c",
+      "original_tip": "9174ed59add87314a3968df05f8d5497e0d3e346",
+      "solo_result_tree": "278e6d555c448a1a290136ff61100189cb20d284"
+    },
+    "bot": {
+      "original_parent": "69fe12c0fb5337f49ee0c1c100725227ae704f6c",
+      "original_tip": "ca95bcfb5ca8e23e3fdc7463b7b36ae2fde6477b",
+      "solo_result_tree": "46a9ef7dd84926ef8d715f35885ae556a2be518b"
+    },
+    "linux": {
+      "original_parent": "9b18cc149030a5e52b998ebbeac7fff5bb35f3c8",
+      "original_tip": "828075c6682d4211791e8da1d664fb03ddb2e2d9",
+      "solo_result_tree": "262a3e54fec407ac636207fcec7fb777db080dc4"
+    }
+  },
+  "boundaries": [
+    "Independent focused attempt had no assertions; separate follow-up receipt expected",
+    "Not release, packaged install, real translation requests, or pushed state. Excludes Git copy lane C."
+  ]
+}

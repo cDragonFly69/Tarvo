@@ -1,0 +1,3302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tavro · 派发会话与任务详情 · 交互草图</title>
+  <style>
+    @font-face {
+      font-family: Geist;
+      src: url('../../../../src/renderer/src/assets/fonts/Geist-Variable.woff2');
+      font-weight: 100 900;
+    }
+    :root {
+      --background: #fff;
+      --foreground: #0a0a0a;
+      --muted: #f5f5f5;
+      --muted-foreground: #696969;
+      --border: #e5e5e5;
+      --primary: #171717;
+      --primary-foreground: #fafafa;
+      --ring: #a1a1a1;
+      --working: oklch(79.5% 0.184 86.047);
+      --done: #16a34a;
+      --info: oklch(54.6% 0.245 262.881);
+      --warning: oklch(66.6% 0.179 58.318);
+      --canvas: color-mix(in srgb, var(--muted) 55%, var(--background));
+      --chat: color-mix(in srgb, var(--foreground) 88%, var(--background));
+      --text: var(--muted-foreground);
+      --tint: color-mix(in srgb, var(--info) 6%, var(--background));
+      --soft: color-mix(in srgb, var(--foreground) 5%, transparent);
+      --hairline: 1px solid var(--border);
+      --shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 5%, transparent);
+      font:
+        14px/1.5 Geist,
+        'PingFang SC',
+        'Microsoft YaHei',
+        sans-serif;
+      color: var(--foreground);
+      letter-spacing: 0;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(376px, 31vw, 444px);
+      height: 100dvh;
+      min-width: 0;
+    }
+    main,
+    aside {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+    }
+    aside {
+      border-left: var(--hairline);
+      background: var(--canvas);
+    }
+    .row,
+    nav,
+    header,
+    footer,
+    summary,
+    .action,
+    .path {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    svg,
+    img,
+    .dot {
+      flex: none;
+      display: block;
+    }
+    img {
+      border-radius: 28%;
+    }
+    .grow {
+      flex: 1;
+    }
+    b,
+    strong {
+      font-weight: 600;
+    }
+    p,
+    h1,
+    h2 {
+      margin: 0;
+    }
+    small,
+    .sub,
+    time,
+    .path {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 400;
+    }
+    time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    nav,
+    header,
+    footer {
+      flex: none;
+    }
+    nav {
+      height: 48px;
+      background: var(--canvas);
+      border-bottom: var(--hairline);
+      padding: 0 16px 0 12px;
+      font-size: 13px;
+      color: var(--text);
+      gap: 3px;
+    }
+    .tab {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      position: relative;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab.on {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .tab.on:after {
+      position: absolute;
+      content: '';
+      height: 2px;
+      bottom: -1px;
+      border-radius: 3px;
+      left: 10px;
+      right: 10px;
+      background: var(--info);
+    }
+    main nav .tab {
+      min-width: 120px;
+      max-width: 222px;
+      flex: 1;
+    }
+    main nav .on {
+      flex: none;
+      width: 164px;
+      background: var(--background);
+      height: 38px;
+      align-self: flex-end;
+      border: var(--hairline);
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+    }
+    main .tab.on:after {
+      left: 0;
+      right: 0;
+    }
+    aside nav {
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 0;
+    }
+    aside .tab {
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .action {
+      width: 32px;
+      height: 32px;
+      justify-content: center;
+      color: var(--text);
+    }
+    .dash {
+      height: 16px;
+      width: 1px;
+      background: var(--border);
+      margin: 0 6px;
+    }
+    header {
+      height: 60px;
+      padding: 0 22px 0 26px;
+      border-bottom: 1px solid var(--soft);
+      gap: 4px;
+    }
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 2px 0 6px;
+    }
+    header .dot {
+      margin: 0 3px 0 12px;
+    }
+    .dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 50%;
+      background: var(--working);
+    }
+    .dispatch {
+      font-size: 13px;
+      font-weight: 500;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border: var(--hairline);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      margin-right: 6px;
+    }
+    .dispatch small {
+      font-size: 12px;
+    }
+    aside header {
+      padding: 0 14px 0 22px;
+    }
+    aside header h1 {
+      margin: 0;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:focus-visible {
+      outline: 2px solid var(--info);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    details[open] > summary > .lucide-chevron-right {
+      transform: rotate(90deg);
+    }
+    .flow {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 32px 40px 16px;
+      color: var(--chat);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .thread,
+    .compose {
+      width: min(100%, 864px);
+      margin: 0 auto;
+    }
+    .thread {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .user {
+      align-self: flex-end;
+      max-width: 82%;
+    }
+    .bubble {
+      background: var(--tint);
+      border-radius: 16px;
+      padding: 13px 18px;
+      line-height: 24px;
+    }
+    .meta {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: var(--text);
+      height: 26px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .meta time {
+      font-size: 12px;
+    }
+    .user .meta {
+      justify-content: flex-end;
+      margin-right: 4px;
+    }
+    .bot {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+    .bot-body {
+      flex: 1;
+      min-width: 0;
+      padding-right: 12px;
+    }
+    .name {
+      height: 28px;
+      margin-bottom: 9px;
+      font-size: 14px;
+      gap: 12px;
+      color: var(--foreground);
+    }
+    .name time {
+      font-size: 12px;
+    }
+    .points {
+      margin: 10px 0;
+      display: grid;
+      gap: 6px;
+      list-style: none;
+      padding: 0;
+    }
+    .points li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+    }
+    .points em {
+      font-style: normal;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    code,
+    pre {
+      font:
+        13px/1.6 'SF Mono',
+        Menlo,
+        monospace;
+    }
+    code {
+      background: var(--muted);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--soft);
+    }
+    .live {
+      gap: 8px;
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .live svg:first-child {
+      color: var(--info);
+    }
+    .live time {
+      font-size: 13px;
+      margin-left: 4px;
+      color: var(--text);
+    }
+    .composeWrap {
+      padding: 10px 40px 0;
+    }
+    .editor {
+      border-radius: 18px;
+      background: var(--background);
+      border: 1px solid color-mix(in srgb, var(--foreground) 17%, var(--background));
+      padding: 16px 14px 11px;
+      box-shadow:
+        0 2px 6px var(--soft),
+        var(--shadow);
+    }
+    .entry {
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text);
+      margin: 0 4px 21px;
+    }
+    .bottom {
+      gap: 4px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .bottom .row {
+      gap: 6px;
+    }
+    .stop {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      margin-left: 4px;
+    }
+    .stop svg {
+      fill: currentColor;
+    }
+    .model {
+      margin-right: 6px;
+    }
+    .model b {
+      font-weight: 540;
+      color: var(--chat);
+      font-size: 14px;
+    }
+    .model img {
+      margin-right: 2px;
+      border-radius: 0;
+    }
+    footer {
+      height: 44px;
+      font-size: 12px;
+      gap: 16px;
+      color: var(--text);
+      padding: 0 6px;
+    }
+    footer .row {
+      gap: 6px;
+    }
+    aside footer {
+      border-top: var(--hairline);
+      height: 44px;
+      padding: 0 18px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+    }
+    button {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      min-height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      text-align: inherit;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled),
+    summary:hover {
+      background: var(--soft);
+      color: var(--foreground);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--info);
+      outline-offset: 2px;
+    }
+    button:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+    button.link {
+      color: var(--info);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 7px;
+      gap: 5px;
+    }
+    button.link:hover {
+      color: var(--info);
+      background: var(--tint);
+    }
+    button.mute {
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 7px;
+    }
+    button.on {
+      background: var(--soft);
+      color: var(--foreground);
+    }
+    .box {
+      width: 32px;
+      height: 32px;
+      color: var(--text);
+      flex: none;
+    }
+    .row,
+    .grow {
+      min-width: 0;
+    }
+    .cut {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    small,
+    .small,
+    .status,
+    .sub {
+      font-size: 13px;
+    }
+    .blue {
+      color: var(--info);
+    }
+    .amber {
+      color: var(--warning);
+    }
+    .green {
+      color: var(--done);
+    }
+    .faint {
+      color: var(--text);
+    }
+    .navigation {
+      height: 60px;
+      padding: 0 20px;
+      gap: 4px;
+      border-bottom: none;
+    }
+    .nav-back {
+      font-size: 13px;
+      color: var(--text);
+      padding: 0 6px 0 0;
+    }
+    .navigation time {
+      margin-right: 6px;
+    }
+    nav .tab {
+      font-size: 13px;
+    }
+    main header {
+      padding-inline: 26px 20px;
+      border-bottom: 0;
+    }
+    header .dots {
+      padding: 0 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin-left: 5px;
+    }
+    header .dots .dot {
+      margin: 0;
+    }
+    header .dispatch {
+      height: 34px;
+      padding: 0 12px;
+    }
+    header .dispatch small {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+    header .dispatch[aria-expanded='true'] {
+      color: var(--info);
+      border-color: color-mix(in srgb, var(--info) 18%, var(--border));
+      background: var(--tint);
+    }
+    .ribbon {
+      padding: 0 26px 14px;
+      flex: none;
+      border-bottom: var(--hairline);
+    }
+    .strip {
+      min-height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      background: var(--canvas);
+      border: 1px solid var(--soft);
+      padding: 5px 8px;
+      gap: 8px;
+    }
+    .strip button.lead {
+      flex: 1;
+      justify-content: flex-start;
+      min-width: 0;
+      gap: 9px;
+      padding: 0 6px;
+    }
+    .strip .lead b {
+      font-weight: 550;
+      font-size: 14px;
+    }
+    .strip .lead .project {
+      font-size: 12px;
+      gap: 5px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .strip .lead .desc {
+      font-size: 13px;
+      color: var(--text);
+      margin-left: 5px;
+    }
+    .strip .lead .spacer,
+    .divider {
+      height: 13px;
+      width: 1px;
+      background: var(--border);
+      flex: none;
+    }
+    .inline-open .lead > .lucide-chevron-right {
+      transform: rotate(90deg);
+    }
+    .inline-open .strip {
+      border-radius: 8px 8px 0 0;
+    }
+    .extra {
+      border: 1px solid var(--border);
+      border-top: 0;
+      padding: 4px 8px;
+      border-radius: 0 0 8px 8px;
+    }
+    .extra .quick {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 2px 0;
+      gap: 8px;
+    }
+    .extra .quick + .quick {
+      border-top: 1px solid var(--soft);
+    }
+    .extra .quick button:first-child {
+      justify-content: flex-start;
+      flex: 1;
+      min-width: 0;
+      gap: 10px;
+      padding: 4px 8px;
+    }
+    .extra .quick button:first-child b {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .extra .quick small {
+      font-size: 12px;
+    }
+    .extra .quick .sub {
+      font-size: 12px;
+    }
+    .strip .back {
+      font-size: 13px;
+      padding: 0 6px;
+    }
+    .strip .return-title {
+      font-size: 14px;
+      margin-left: 5px;
+      font-weight: 550;
+    }
+    .flow {
+      padding-block: 34px 12px;
+      scrollbar-width: thin;
+    }
+    .thread,
+    .compose {
+      width: min(100%, 808px);
+    }
+    .thread {
+      gap: 28px;
+    }
+    .user {
+      max-width: min(85%, 590px);
+    }
+    .bubble {
+      padding: 13px 17px;
+      border-radius: 14px;
+    }
+    .bot-body {
+      max-width: 730px;
+    }
+    .bot-body p + p {
+      margin-top: 12px;
+    }
+    .live {
+      margin-top: 16px;
+      font-weight: 450;
+    }
+    .trace {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text);
+      gap: 7px;
+    }
+    .trace summary {
+      width: fit-content;
+      padding: 0 5px 0 0;
+      min-height: 32px;
+      border-radius: 6px;
+    }
+    .trace p {
+      padding: 8px 0 4px 21px;
+      color: var(--text);
+    }
+    .meta {
+      gap: 17px;
+    }
+    .entry {
+      display: block;
+      resize: none;
+      width: calc(100% - 8px);
+      margin-bottom: 16px;
+      height: 28px;
+      background: transparent;
+      border: none;
+      outline: 0 !important;
+      font-size: 15px;
+      padding: 0;
+      color: var(--chat);
+    }
+    .entry::placeholder,
+    .reply textarea::placeholder {
+      color: var(--text);
+    }
+    .editor:focus-within,
+    .reply:focus-within {
+      border-color: var(--ring);
+    }
+    .composeWrap {
+      padding-top: 16px;
+    }
+    #panel {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+    aside {
+      --inset: 24px;
+    }
+    .panelBody {
+      overflow: auto;
+      flex: 1;
+      padding: 0 var(--inset);
+      scrollbar-width: thin;
+      overscroll-behavior: contain;
+    }
+    .detailHead {
+      flex: none;
+      padding: 0 var(--inset) 18px;
+    }
+    .detailHead h2 {
+      font-size: 18px;
+      line-height: 1.5;
+      text-wrap: balance;
+      font-weight: 620;
+      overflow-wrap: anywhere;
+      color: var(--primary);
+    }
+    .detailHead .byline {
+      margin-top: 11px;
+      font-size: 13px;
+      gap: 10px;
+      color: var(--text);
+    }
+    .state {
+      height: 28px;
+      gap: 7px;
+      padding: 0 5px;
+      color: var(--chat);
+      margin-left: -4px;
+      font-weight: 500;
+    }
+    .origin {
+      padding: 0 3px;
+      gap: 4px;
+    }
+    .worker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 0;
+      margin: 0 0 10px;
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+    }
+    .worker .person {
+      flex: 1;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .worker .person > b {
+      font-weight: 540;
+    }
+    .worker .person small {
+      font-size: 12px;
+    }
+    .worker .open-worker {
+      color: var(--chat);
+      font-size: 13px;
+      padding: 0 6px;
+    }
+    .worker .stop-worker svg {
+      fill: currentColor;
+    }
+    .worker .stop-worker:hover {
+      color: #e40014;
+    }
+    .accept {
+      padding: 6px 0 16px;
+    }
+    .accept summary {
+      min-height: 38px;
+      gap: 8px;
+      font-weight: 580;
+      border-radius: 6px;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .accept summary svg,
+    .accept summary small {
+      color: var(--text);
+    }
+    .accept .desc {
+      color: var(--text);
+      line-height: 22px;
+      font-size: 13px;
+      margin: 3px 0 0 24px;
+    }
+    .criteria {
+      margin: 12px 0 0;
+      padding-left: 41px;
+      line-height: 22px;
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .criteria li::marker {
+      color: var(--text);
+      font-size: 13px;
+    }
+    .accept {
+      padding-bottom: 3px;
+    }
+    .brief {
+      margin: 0 0 18px 24px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .accept[open] + .brief {
+      display: none;
+    }
+    .accept[open] {
+      padding-bottom: 14px;
+    }
+    .event i svg,
+    .event i > span {
+      z-index: 1;
+      background: var(--canvas);
+    }
+    .worker .person small {
+      white-space: nowrap;
+    }
+    .strip .lead b {
+      flex: 0 1 auto;
+    }
+    nav button.tab {
+      justify-content: flex-start;
+      border-radius: 0;
+    }
+    .state.finished .dot {
+      background: var(--done);
+    }
+    .state.inactive .dot {
+      background: var(--ring);
+    }
+    #popup[hidden] {
+      display: none;
+    }
+    #thread .points {
+      margin-block: 12px;
+    }
+    .worker + .accept {
+      margin-top: 2px;
+    }
+    #panel > .panelBody {
+      min-height: 0;
+    }
+    .itemRow > span:first-child {
+      margin-top: 3px;
+    }
+    .itemRow .itemName {
+      white-space: normal;
+    }
+    .detailHead h2 {
+      text-wrap: balance;
+      word-break: keep-all;
+    }
+    .detailHead h2 span {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .strip .quick-count {
+      font-size: 13px;
+      font-weight: 550;
+    }
+    .strip .lead.opened {
+      gap: 8px;
+    }
+    .inline-open .extra {
+      padding: 2px 8px;
+    }
+    .inline-open .strip {
+      min-height: 39px;
+      padding: 2px 8px;
+    }
+    .detailHead .byline {
+      margin-top: 9px;
+    }
+    .detailHead {
+      padding-bottom: 14px;
+    }
+    main nav .tab.switched {
+      background: transparent;
+      border-color: transparent;
+      font-weight: 450;
+      color: var(--text);
+    }
+    main nav .tab.switched:after {
+      display: none;
+    }
+    main nav .tab.child {
+      overflow: hidden;
+      min-width: 98px;
+      max-width: 176px;
+    }
+    .sectionTabs {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      border-bottom: var(--hairline);
+    }
+    .sectionTabs button {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text);
+      padding: 0 1px;
+      height: 43px;
+      position: relative;
+      border-radius: 0;
+    }
+    .sectionTabs button:hover {
+      background: transparent;
+    }
+    .sectionTabs button[aria-selected='true'] {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .sectionTabs button[aria-selected='true']::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      inset-inline: 0;
+      background: var(--primary);
+    }
+    .number {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 450;
+    }
+
+    .events {
+      padding: 21px 0 12px;
+    }
+    .event {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 10px;
+      line-height: 22px;
+      padding: 0 0 20px;
+    }
+    .event:not(:last-child):before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      bottom: 0;
+      left: 9.5px;
+      width: 1px;
+      background: var(--border);
+    }
+    .event > i {
+      width: 20px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .event time,
+    .historyLine time {
+      color: var(--text);
+      font-size: 12px;
+    }
+    .event b {
+      font-weight: 530;
+    }
+    .event p {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 21px;
+      overflow-wrap: anywhere;
+      margin-top: 3px;
+    }
+    .event summary {
+      font-size: 13px;
+      gap: 4px;
+      color: var(--text);
+    }
+    .event .row {
+      gap: 6px;
+    }
+    .event .caption {
+      font-size: 13px;
+      color: var(--chat);
+    }
+    .replyWrap {
+      padding: 10px 16px 0;
+    }
+    .reply {
+      border: 1px solid color-mix(in srgb, var(--foreground) 15%, var(--background));
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--background);
+      box-shadow: var(--shadow);
+    }
+    .reply textarea {
+      width: 100%;
+      font-size: 14px;
+      resize: none;
+      background: none;
+      border: 0;
+      outline: none;
+      min-height: 39px;
+      padding: 2px 4px;
+    }
+    .reply .box {
+      height: 32px;
+    }
+    .send {
+      background: var(--primary);
+      color: var(--background);
+      border-radius: 50%;
+      height: 32px;
+      width: 32px;
+    }
+    .send:disabled {
+      color: var(--muted-foreground);
+      background: var(--muted);
+      opacity: 1;
+    }
+    .send:hover:not(:disabled) {
+      background: var(--chat);
+      color: var(--background);
+    }
+    .attachment {
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      text-align: left;
+      font-size: 12px;
+    }
+    .comment {
+      padding: 16px 0;
+      border-bottom: var(--hairline);
+    }
+    .comment p {
+      padding: 6px 0;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    .comment time {
+      font-size: 12px;
+    }
+    .empty {
+      color: var(--text);
+      font-size: 13px;
+      padding: 22px 0;
+    }
+    .floating,
+    dialog {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: 12px;
+      box-shadow:
+        0 10px 36px #0001,
+        0 4px 14px #0001;
+    }
+    .floating {
+      position: fixed;
+      z-index: 10;
+      min-width: 200px;
+      padding: 6px;
+    }
+    .floating button,
+    .floating .menuRow {
+      justify-content: flex-start;
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .floating .divider {
+      height: 1px;
+      width: auto;
+      margin: 4px 6px;
+    }
+    .floating .menuRow {
+      color: var(--text);
+      align-items: center;
+    }
+    .floating strong {
+      font-weight: 520;
+      color: var(--foreground);
+    }
+    .floating .box {
+      width: auto;
+    }
+    dialog {
+      padding: 22px;
+      width: min(380px, 90vw);
+      color: var(--foreground);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.18);
+    }
+    dialog h2 {
+      font-size: 16px;
+    }
+    dialog p {
+      margin: 10px 0 20px;
+      color: var(--text);
+    }
+    dialog button {
+      padding: 0 12px;
+    }
+    dialog button.confirm {
+      background: var(--primary);
+      color: var(--background);
+    }
+    dialog button.confirm:hover {
+      background: var(--chat);
+      color: var(--background);
+    }
+    dialog button.danger {
+      background: #e40014;
+      color: var(--background);
+    }
+    .notice {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: var(--background);
+      border-radius: 10px;
+      font-size: 13px;
+      padding: 10px 16px;
+      z-index: 20;
+    }
+    .headList {
+      font-size: 16px;
+      font-weight: 620;
+      padding-left: 4px;
+    }
+    .count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      padding: 1px 6px;
+      border-radius: 7px;
+      background: var(--soft);
+    }
+    .search {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0 11px;
+      height: 37px;
+      margin: 0 var(--inset) 10px;
+    }
+    .search input {
+      min-width: 0;
+      font-size: 13px;
+      background: transparent;
+      outline: none;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--chat);
+    }
+    .search:focus-within {
+      border-color: var(--ring);
+    }
+    .listGroup {
+      padding-top: 8px;
+      margin-bottom: 10px;
+    }
+    .listGroup > summary {
+      font-size: 13px;
+      font-weight: 600;
+      height: 38px;
+      gap: 7px;
+      border-radius: 6px;
+    }
+    .listGroup > summary svg {
+      color: var(--text);
+    }
+    .listGroup + .listGroup {
+      border-top: var(--hairline);
+    }
+    .listBody {
+      margin: 0 -10px;
+      padding-bottom: 4px;
+    }
+    .itemRow {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 13px 10px;
+      border-radius: 8px;
+      position: relative;
+    }
+    .itemRow + .itemRow {
+      border-top: 1px solid var(--soft);
+      border-radius: 0;
+    }
+    .itemRow:hover {
+      background: var(--muted);
+    }
+    .itemRow > svg {
+      margin-top: 3px;
+    }
+    .itemRow button.itemName {
+      display: block;
+      text-align: left;
+      min-height: 0;
+      white-space: normal;
+      font-weight: 550;
+      line-height: 22px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    .itemRow .itemName:hover {
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .itemRow .sub {
+      font-size: 12px;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .itemRow time {
+      font-size: 12px;
+      color: var(--text);
+    }
+    .itemRow p {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 22px;
+      margin-top: 4px;
+    }
+    .itemActions {
+      margin: 7px 0 -4px -6px;
+      gap: 8px;
+    }
+    .itemActions button {
+      font-size: 13px;
+      min-height: 30px;
+      padding: 0 6px;
+    }
+    .historyLine {
+      display: flex;
+      min-height: 43px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .historyLine .cut {
+      text-align: left;
+    }
+    .bundle {
+      font-size: 13px;
+      padding: 12px 0 4px;
+      font-weight: 500;
+    }
+    .backLink {
+      font-size: 13px;
+    }
+    .tiny {
+      font-size: 12px;
+    }
+    #stage .asideOpen {
+      display: none;
+    }
+    body.folded {
+      grid-template-columns: 1fr;
+    }
+    body.folded aside {
+      display: none;
+    }
+    body.folded #stage .asideOpen {
+      display: flex;
+    }
+    aside footer {
+      border-top: 0;
+    }
+    .needs {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 12px;
+      background: color-mix(in srgb, var(--working) 9%, var(--background));
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .needs button {
+      font-weight: 550;
+    }
+    @media (max-width: 1230px) {
+      aside {
+        --inset: 18px;
+      }
+      aside .tab {
+        padding: 0 7px;
+      }
+      .flow,
+      .composeWrap {
+        padding-inline: 26px;
+      }
+      .thread {
+        gap: 23px;
+      }
+      main nav .tab:nth-of-type(4),
+      .strip .lead .desc,
+      .strip .lead .spacer,
+      .wide {
+        display: none;
+      }
+      main header {
+        padding-inline: 16px;
+      }
+      .ribbon {
+        padding-inline: 16px;
+      }
+      .extra .quick .sub {
+        display: none;
+      }
+    }
+    @media (max-height: 850px) {
+      .navigation,
+      main header {
+        height: 52px;
+      }
+      .ribbon {
+        padding-bottom: 10px;
+      }
+      .flow {
+        padding-block: 20px 6px;
+      }
+      .thread {
+        gap: 18px;
+      }
+      .entry {
+        margin-bottom: 10px;
+      }
+      .composeWrap {
+        padding-top: 10px;
+      }
+      .detailHead {
+        padding-bottom: 11px;
+      }
+      .worker {
+        margin-bottom: 5px;
+        padding: 7px 0;
+      }
+      .accept {
+        padding-bottom: 3px;
+      }
+      .brief {
+        margin-bottom: 12px;
+      }
+      .event {
+        padding-bottom: 13px;
+      }
+      .reply textarea {
+        min-height: 31px;
+      }
+      .events {
+        padding-top: 13px;
+      }
+    }
+    @media (max-width: 1050px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(450px, 100vw);
+        box-shadow: -6px 0 30px #0001;
+        z-index: 3;
+      }
+      #stage .asideOpen {
+        display: flex;
+      }
+    }
+    @media (max-width: 710px) {
+      .flow,
+      .composeWrap {
+        padding-inline: 15px;
+      }
+      main nav .tab.switched {
+        width: 105px;
+        min-width: 95px;
+        padding-inline: 8px;
+      }
+      main nav .tab.child {
+        width: 140px;
+        min-width: 90px;
+        padding-inline: 8px;
+        flex: 1;
+      }
+      main .tab:not(.on):nth-child(n + 3),
+      .bottom .translate-label,
+      .cache,
+      .dots .workers-label,
+      .other,
+      .strip .lead .project,
+      .statusText,
+      .extra .quick small {
+        display: none !important;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      .navigation {
+        padding: 0 14px;
+      }
+      .ribbon,
+      main header {
+        padding-inline: 10px;
+      }
+      .strip .lead {
+        font-size: 13px;
+        gap: 5px;
+      }
+      .strip .lead b {
+        font-size: 13px;
+      }
+      main header .dispatch {
+        padding: 0 6px;
+        margin-right: 0;
+        font-size: 12px;
+      }
+      .name {
+        margin-bottom: 4px;
+      }
+      .user {
+        max-width: 93%;
+      }
+      .model b {
+        font-size: 12px;
+      }
+      .bottom {
+        gap: 0;
+      }
+      .action {
+        width: 28px;
+      }
+      .model {
+        margin-right: 0;
+      }
+      .extra .quick button {
+        font-size: 12px;
+      }
+      .editor {
+        padding-inline: 9px;
+      }
+      .bot {
+        gap: 9px;
+      }
+      .detailHead h2 {
+        font-size: 16px;
+      }
+    }
+    @media (max-width: 410px) {
+      .bottom .effort,
+      .dispatch svg,
+      .dots,
+      .speed,
+      aside .tab:nth-child(5) {
+        display: none !important;
+      }
+      aside {
+        --inset: 14px;
+      }
+      aside nav .tab {
+        padding: 0 5px;
+      }
+      .worker {
+        gap: 3px;
+      }
+      .worker .person {
+        gap: 6px;
+      }
+      .worker .open-worker {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <defs>
+        <g id="i-loader-circle"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></g>
+        <g id="i-circle-alert">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" x2="12" y1="8" y2="12"></line>
+          <line x1="12" x2="12.01" y1="16" y2="16"></line>
+        </g>
+        <g id="i-circle-check">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="m9 12 2 2 4-4"></path>
+        </g>
+        <g id="i-circle-stop">
+          <circle cx="12" cy="12" r="10"></circle>
+          <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+        </g>
+        <g id="i-chevron-right"><path d="m9 18 6-6-6-6"></path></g>
+        <g id="i-chevron-down"><path d="m6 9 6 6 6-6"></path></g>
+        <g id="i-chevron-up"><path d="m18 15-6-6-6 6"></path></g>
+        <g id="i-folder">
+          <path
+            d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+          ></path>
+        </g>
+        <g id="i-arrow-left">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </g>
+        <g id="i-arrow-up-right">
+          <path d="M7 7h10v10"></path>
+          <path d="M7 17 17 7"></path>
+        </g>
+        <g id="i-arrow-up">
+          <path d="m5 12 7-7 7 7"></path>
+          <path d="M12 19V5"></path>
+        </g>
+        <g id="i-panel-right">
+          <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+          <path d="M15 3v18"></path>
+        </g>
+        <g id="i-square-terminal">
+          <path d="m7 11 2-2-2-2"></path>
+          <path d="M11 13h4"></path>
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        </g>
+        <g id="i-database">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+          <path d="M3 12A9 3 0 0 0 21 12"></path>
+        </g>
+        <g id="i-copy">
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+        </g>
+        <g id="i-corner-up-left">
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+          <path d="M9 14 4 9l5-5"></path>
+        </g>
+        <g id="i-ellipsis">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="19" cy="12" r="1"></circle>
+          <circle cx="5" cy="12" r="1"></circle>
+        </g>
+        <g id="i-alarm-clock">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2 2"></path>
+          <path d="M5 3 2 6"></path>
+          <path d="m22 6-3-3"></path>
+          <path d="M6.38 18.7 4 21"></path>
+          <path d="M17.64 18.67 20 21"></path>
+        </g>
+        <g id="i-circle-dot">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="1"></circle>
+        </g>
+        <g id="i-notebook-pen">
+          <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path>
+          <path d="M2 6h4"></path>
+          <path d="M2 10h4"></path>
+          <path d="M2 14h4"></path>
+          <path d="M2 18h4"></path>
+          <path
+            d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"
+          ></path>
+        </g>
+        <g id="i-git-branch">
+          <path d="M15 6a9 9 0 0 0-9 9V3"></path>
+          <circle cx="18" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+        </g>
+        <g id="i-message-circle">
+          <path
+            d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+          ></path>
+        </g>
+        <g id="i-message-square-text">
+          <path
+            d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+          ></path>
+          <path d="M7 11h10"></path>
+          <path d="M7 15h6"></path>
+          <path d="M7 7h8"></path>
+        </g>
+        <g id="i-square"><rect width="18" height="18" x="3" y="3" rx="2"></rect></g>
+        <g id="i-plus">
+          <path d="M5 12h14"></path>
+          <path d="M12 5v14"></path>
+        </g>
+        <g id="i-mic">
+          <path d="M12 19v3"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <rect x="9" y="2" width="6" height="13" rx="3"></rect>
+        </g>
+        <g id="i-search">
+          <path d="m21 21-4.34-4.34"></path>
+          <circle cx="11" cy="11" r="8"></circle>
+        </g>
+        <g id="i-x">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </g>
+        <g id="i-zap">
+          <path
+            d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+          ></path>
+        </g>
+        <g id="i-panels-top-left">
+          <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+          <path d="M3 9h18"></path>
+          <path d="M9 21V9"></path>
+        </g>
+        <g id="i-list">
+          <path d="M3 5h.01"></path>
+          <path d="M3 12h.01"></path>
+          <path d="M3 19h.01"></path>
+          <path d="M8 5h13"></path>
+          <path d="M8 12h13"></path>
+          <path d="M8 19h13"></path>
+        </g>
+        <g id="i-check"><path d="M20 6 9 17l-5-5"></path></g>
+        <g id="i-moon">
+          <path
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          ></path>
+        </g>
+      </defs>
+    </svg>
+    <main id="stage" aria-label="Bot 聊天">
+      <nav aria-label="会话标签">
+        <button class="tab on" data-do="main">
+          <img
+            width="18"
+            height="18"
+            alt=""
+            src="../../../../src/shared/bot-mascots/A1.svg"
+          />主聊天<span class="grow"></span><i class="dot"></i>
+        </button>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >模型设置</span
+          >
+        </div>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >工作区变更</span
+          >
+        </div>
+        <div class="tab">
+          <img width="16" height="16" alt="" src="../../../../src/shared/bot-mascots/A1.svg" /><span
+            >启动性能分析</span
+          >
+        </div>
+        <span class="grow"></span
+        ><button
+          class="box asideOpen"
+          data-do="reopen"
+          aria-label="显示右侧面板"
+          title="显示右侧面板"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-panel-right-open"
+            aria-hidden="true"
+          >
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M15 3v18"></path>
+            <path d="m10 15-3-3 3-3"></path>
+          </svg></button
+        ><span class="action" title="新建标签页"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plus"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path></svg
+        ></span>
+      </nav>
+
+      <header>
+        <button data-do="switcher" aria-label="切换 Bot" title="切换 Bot">
+          <img src="../../../../src/shared/bot-mascots/A1.svg" width="30" height="30" alt="" />
+          <h1>rust 迁移</h1>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-chevron-down"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+        <button class="dots" data-do="workers" aria-label="工作者状态" title="工作者状态">
+          <i class="dot"></i><span id="workers"></span>
+        </button>
+        <div class="grow"></div>
+        <button
+          class="dispatch"
+          id="dispatch"
+          data-do="dispatch"
+          aria-expanded="false"
+          aria-controls="panel"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-zap"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+            ></path></svg
+          >派发会话 <small id="ratio"></small>
+        </button>
+        <span class="action other" title="移交给其他智能体"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-message-square-plus"
+            aria-hidden="true"
+          >
+            <path
+              d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+            ></path>
+            <path d="M12 8v6"></path>
+            <path d="M9 11h6"></path></svg
+        ></span>
+        <span class="action other" title="向右拆分"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-square-split-vertical"
+            aria-hidden="true"
+          >
+            <path d="M5 8V5c0-1 1-2 2-2h10c1 0 2 1 2 2v3"></path>
+            <path d="M19 16v3c0 1-1 2-2 2H7c-1 0-2-1-2-2v-3"></path>
+            <line x1="4" x2="20" y1="12" y2="12"></line></svg
+        ></span>
+        <span class="action" title="聊天设置"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-settings"
+            aria-hidden="true"
+          >
+            <path
+              d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+            ></path>
+            <circle cx="12" cy="12" r="3"></circle></svg
+        ></span>
+      </header>
+      <div class="ribbon" id="ribbon"></div>
+      <section class="flow"><div class="thread" id="thread"></div></section>
+      <div class="composeWrap">
+        <div class="compose">
+          <div id="need"></div>
+          <form class="editor" id="editor">
+            <textarea
+              id="message"
+              class="entry"
+              rows="1"
+              aria-label="聊天消息"
+              placeholder="给 rust 迁移发消息…"
+            ></textarea>
+            <div class="bottom row">
+              <span class="action" title="添加附件"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-plus"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5v14"></path></svg></span
+              ><span class="action" title="权限"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-shield-check"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                  ></path>
+                  <path d="m9 12 2 2 4-4"></path></svg
+              ></span>
+              <span class="row"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-languages"
+                  aria-hidden="true"
+                >
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path></svg
+                ><span class="translate-label">翻译已关</span></span
+              ><span class="grow"></span>
+              <span class="model row" id="model"
+                ><img
+                  src="../../../../src/renderer/src/assets/connector-brands/gemini.svg"
+                  alt=""
+                  width="17"
+                  height="17" /><b>gemini-4-neon</b> <span class="effort">Medium</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-chevron-down"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path></svg
+              ></span>
+              <div class="dash"></div>
+              <span class="action" title="语音输入"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-mic"
+                  aria-hidden="true"
+                >
+                  <path d="M12 19v3"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <rect x="9" y="2" width="6" height="13" rx="3"></rect></svg
+              ></span>
+
+              <button class="send" type="submit" title="在草图中发送" aria-label="在草图中发送">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-up"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 7-7 7 7"></path>
+                  <path d="M12 19V5"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+          <footer>
+            <span class="row"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-laptop"
+                aria-hidden="true"
+              >
+                <path
+                  d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+                ></path>
+                <path d="M20.054 15.987H3.946"></path></svg
+              >MacBook Pro</span
+            >
+            <span class="row"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-folder"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                ></path></svg
+              >rust</span
+            ><span class="grow"></span>
+            <span class="row cache"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-database"
+                aria-hidden="true"
+              >
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                <path d="M3 12A9 3 0 0 0 21 12"></path></svg
+              >缓存 1.2M（94%）</span
+            >
+            <span class="row speed"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-zap"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+                ></path></svg
+              >28.0 tok/s</span
+            >
+          </footer>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="任务面板">
+      <nav aria-label="工作区工具">
+        <button class="tab on" data-do="overview">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-house"
+            aria-hidden="true"
+          >
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+            <path
+              d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+            ></path></svg
+          >主页
+        </button>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plug"
+            aria-hidden="true"
+          >
+            <path d="M12 22v-5"></path>
+            <path d="M15 8V2"></path>
+            <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path>
+            <path d="M9 8V2"></path></svg
+          >连接器
+        </div>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-messages-square"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+            ></path>
+            <path
+              d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"
+            ></path></svg
+          >聊天
+        </div>
+        <div class="tab">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-files"
+            aria-hidden="true"
+          >
+            <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path>
+            <path
+              d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"
+            ></path>
+            <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"></path></svg
+          >文件
+        </div>
+        <div class="tab" title="浏览器">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-globe"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+          </svg>
+        </div>
+        <button class="box" data-do="hide" aria-label="收起面板" title="收起面板">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-panel-right"
+            aria-hidden="true"
+          >
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M15 3v18"></path>
+          </svg>
+        </button>
+      </nav>
+      <div id="panel"></div>
+      <footer>
+        <span class="row"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-coffee"
+            aria-hidden="true"
+          >
+            <path d="M10 2v2"></path>
+            <path d="M14 2v2"></path>
+            <path
+              d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+            ></path>
+            <path d="M6 2v2"></path></svg></span
+        ><span class="grow"></span
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-memory-stick"
+          aria-hidden="true"
+        >
+          <path d="M12 12v-2"></path>
+          <path d="M12 18v-2"></path>
+          <path d="M16 12v-2"></path>
+          <path d="M16 18v-2"></path>
+          <path d="M2 11h1.5"></path>
+          <path d="M20 18v-2"></path>
+          <path d="M20.5 11H22"></path>
+          <path d="M4 18v-2"></path>
+          <path d="M8 12v-2"></path>
+          <path d="M8 18v-2"></path>
+          <rect x="2" y="6" width="20" height="10" rx="2"></rect></svg
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-terminal"
+          aria-hidden="true"
+        >
+          <path d="M12 19h8"></path>
+          <path d="m4 17 6-6-6-6"></path></svg
+        ><span class="row"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plug"
+            aria-hidden="true"
+          >
+            <path d="M12 22v-5"></path>
+            <path d="M15 8V2"></path>
+            <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path>
+            <path d="M9 8V2"></path>
+          </svg>
+          3</span
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-server"
+          aria-hidden="true"
+        >
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect>
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect>
+          <line x1="6" x2="6.01" y1="6" y2="6"></line>
+          <line x1="6" x2="6.01" y1="18" y2="18"></line>
+        </svg>
+      </footer>
+    </aside>
+    <div class="floating" id="popup" hidden></div>
+    <dialog id="confirm">
+      <h2 id="question"></h2>
+      <p id="explain"></p>
+      <div class="row">
+        <span class="grow"></span><button data-do="cancel" autofocus>取消</button
+        ><button data-do="ok" class="confirm"></button>
+      </div>
+    </dialog>
+    <div class="notice" role="status" id="notice" hidden></div>
+
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const icon = (name, size = 16) =>
+        '<svg width="' +
+        size +
+        '" height="' +
+        size +
+        '" class="lucide lucide-' +
+        name +
+        '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-' +
+        name +
+        '"/></svg>'
+      const logo = (n = 28) =>
+        '<img alt="" src="../../../../src/shared/bot-mascots/A1.svg" width="' +
+        n +
+        '" height="' +
+        n +
+        '">'
+      const esc = (s) =>
+        String(s)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+      const button = (action, label, cls = '', tip = '', extra = '') =>
+        '<button type="button" data-do="' +
+        action +
+        '" class="' +
+        cls +
+        '" ' +
+        (tip ? 'title="' + tip + '" aria-label="' + tip + '" ' : '') +
+        extra +
+        '>' +
+        label +
+        '</button>'
+      const ib = (act, ico, tip, disable = false) =>
+        button(act, icon(ico, 17), 'box', tip, disable ? 'disabled' : '')
+      const grow = '<span class="grow"></span>'
+      const small = (s) => '<small>' + s + '</small>'
+      const time = (s) => '<time>' + s + '</time>'
+      const tasks = [
+        {
+          title: '修复会话右键菜单，排查 claude/kernex 自动跳转 Claude CLI 的原因',
+          short: '会话右键菜单与 CLI 跳转',
+          project: 'Tavro',
+          who: 'Codex',
+          since: '16:02',
+          elapsed: '2 分钟',
+          updated: '16:04',
+          state: '进行中',
+          mode: 'running',
+          now: '正在检查会话菜单的点击事件',
+          step: '对照两种菜单入口',
+          note: '正在对照普通项目和工作树的右键菜单，确认事件在哪一步中断。',
+          summary: '右键菜单可用，模型选择保持不变',
+          detail:
+            '部分项目里的会话右键无响应。选择 claude/kernex 后，检查当前会话是否意外切到 Claude CLI。',
+          criteria: [
+            '普通项目和工作树都能打开右键菜单。',
+            '选择 claude/kernex 后保留当前会话和模型来源。'
+          ],
+          msg: '我正在核对两种会话列表的菜单入口。接下来会复查选择模型后，界面和实际会话是否使用同一个来源。'
+        },
+        {
+          title: '核对工作区切换后的模型来源',
+          short: '工作区模型来源',
+          project: 'Tavro',
+          who: 'Gemini',
+          since: '16:01',
+          elapsed: '3 分钟',
+          updated: '16:03',
+          state: '进行中',
+          mode: 'running',
+          now: '正在比对工作区设置',
+          step: '比对工作区设置',
+          note: '正在对照两个工作区保存的模型来源。',
+          summary: '重新进入工作区时恢复原有选择',
+          detail: '分别切换项目和会话，检查模型来源是否随当前工作区恢复。',
+          criteria: ['切换工作区后显示对应的模型。', '返回原工作区后选择保持不变。'],
+          msg: '我会分别检查新建和已有会话的行为，记录切换前后的模型与来源。'
+        },
+        {
+          title: '调整 Tavro 顶栏标题与窗口按钮的间距',
+          short: '顶栏标题间距',
+          project: 'Tavro',
+          who: 'Codex',
+          since: '15:26',
+          elapsed: '8 分钟',
+          updated: '15:34',
+          state: '已完成',
+          mode: 'done',
+          now: '已检查普通窗口与全屏布局',
+          step: '核对窗口布局',
+          note: '已对比两种窗口尺寸。',
+          summary: '标题完整，窗口控制按钮可用',
+          detail: '检查标题与窗口按钮的留白。',
+          criteria: ['全屏下标题完整。', '普通窗口下按钮互不重叠。'],
+          msg: '两种宽度下标题都能完整显示，检查结果已经写入事项。'
+        }
+      ]
+      const closedTitles = [
+        '减少隐藏会话的后台渲染',
+        '整理模型选择器的来源分组',
+        '优化长会话的历史加载',
+        '检查项目搜索结果',
+        '核对启动阶段耗时',
+        '检查输入框附件布局',
+        '调整会话标签的间距',
+        '核对项目记忆检索',
+        '检查插件配置的保存行为',
+        '验证字体缩放后的排版'
+      ]
+      for (let i = 0; i < 70; i++) {
+        const n = i % closedTitles.length,
+          day = Math.floor(i / closedTitles.length) + 1
+        tasks.push({
+          ...tasks[2],
+          title: closedTitles[n],
+          short: closedTitles[n],
+          since: day + ' 天前',
+          updated: day + ' 天前',
+          summary: '已结束',
+          step: closedTitles[n],
+          note: '此条为历史派发示例。',
+          detail: '',
+          criteria: [],
+          msg: '该会话已结束。'
+        })
+      }
+      tasks.forEach((t, i) =>
+        Object.assign(t, {
+          id: i,
+          comments: [],
+          draft: '',
+          changes: [],
+          tab: 'activity',
+          expanded: false,
+          eventsOpen: false,
+          attachment: '',
+          snoozed: false
+        })
+      )
+      const inFlight = () =>
+        tasks
+          .filter((t) => t.mode === 'running' || t.mode === 'ask')
+          .sort((a, b) => Number(b.mode === 'ask') - Number(a.mode === 'ask'))
+      const state = {
+        view: 'detail',
+        item: 0,
+        session: -1,
+        lead: 0,
+        expanded: false,
+        query: '',
+        returnTo: 'overview',
+        beforeList: 'detail',
+        more: false,
+        need: false
+      }
+      let pending = null,
+        timer,
+        trigger = null
+      const drafts = new Map(),
+        sent = new Map(),
+        scroll = new Map()
+      const statusIcon = (t) =>
+        '<span class="' +
+        { running: 'amber', ask: 'amber', done: 'green', stopped: 'faint' }[t.mode] +
+        '">' +
+        icon(
+          {
+            running: 'loader-circle',
+            ask: 'circle-alert',
+            done: 'circle-check',
+            stopped: 'circle-stop'
+          }[t.mode],
+          16
+        ) +
+        '</span>'
+      const progress = (t) =>
+        ({ running: t.now, ask: '需要你确认模型来源', done: t.now, stopped: '工作者已停止' })[
+          t.mode
+        ]
+      function toast(msg) {
+        clearTimeout(timer)
+        $('#notice').textContent = msg
+        $('#notice').hidden = false
+        timer = setTimeout(() => ($('#notice').hidden = true), 2300)
+      }
+      function header() {
+        const active = inFlight()
+        const lead =
+          active.find((t) => t.id === state.lead) ||
+          active[0] ||
+          tasks.find((t) => t.mode === 'done')
+        state.lead = lead.id
+        $('#ratio').textContent = active.length + ' / ' + tasks.length
+        $('#dispatch').setAttribute(
+          'aria-expanded',
+          state.view === 'dispatch' && !document.body.classList.contains('folded')
+        )
+        $('#dispatch').title = active.length + ' 个活跃子会话，共 ' + tasks.length + ' 个派发会话'
+        $('#workers').textContent = active.some((t) => t.mode === 'ask')
+          ? '1 项需确认'
+          : active.length
+            ? '工作者 ' + active.length
+            : '空闲'
+        const el = $('#ribbon')
+        const home = $('#stage nav [data-do=main]')
+        home.classList.toggle('switched', state.session >= 0)
+        $('#stage nav .child')?.remove()
+        if (state.session >= 0)
+          home.insertAdjacentHTML(
+            'afterend',
+            '<div class="tab on child">' +
+              icon('square-terminal') +
+              '<span>' +
+              tasks[state.session].who +
+              ' 子会话</span></div>'
+          )
+        el.classList.toggle('inline-open', state.expanded && state.session === -1)
+        if (state.session >= 0) {
+          const t = tasks[state.session]
+          el.innerHTML =
+            '<div class="strip">' +
+            button('main', icon('arrow-left') + '返回主聊天', 'back') +
+            '<i class="divider"></i>' +
+            statusIcon(t) +
+            '<span class="return-title cut">' +
+            t.short +
+            '</span>' +
+            grow +
+            button('item:' + t.id, '事项详情' + icon('panel-right', 15), 'link') +
+            '</div>'
+        } else {
+          const label = button(
+            'expand',
+            icon('chevron-right', 15) +
+              statusIcon(lead) +
+              '<b class="cut">' +
+              progress(lead) +
+              '</b><span class="spacer"></span><span class="row project">' +
+              icon('folder', 14) +
+              lead.project +
+              '</span><span class="desc cut">' +
+              lead.who +
+              '</span>',
+            'lead',
+            state.expanded ? '收起活跃会话' : '展开活跃会话',
+            'aria-expanded="' + state.expanded + '"'
+          )
+          const extra = state.expanded
+            ? '<div class="extra">' +
+              (active.length ? active : [lead])
+                .map(
+                  (t) =>
+                    '<div class="quick">' +
+                    button(
+                      'select:' + t.id,
+                      statusIcon(t) +
+                        '<b class="cut">' +
+                        t.short +
+                        '</b>' +
+                        small(t.who) +
+                        (lead === t ? '<span class="blue">' + icon('check', 14) + '</span>' : ''),
+                      '',
+                      '切换到' + t.short
+                    ) +
+                    button('item:' + t.id, '活动与评论', 'mute sub') +
+                    button('session:' + t.id, '查看子会话' + icon('chevron-right', 14), 'link') +
+                    '</div>'
+                )
+                .join('') +
+              '</div>'
+            : ''
+          const title = state.expanded
+            ? button(
+                'expand',
+                icon('chevron-right', 15) +
+                  '<span class="quick-count">' +
+                  (active.length ? '活跃会话' : '最近会话') +
+                  '</span><span class="count">' +
+                  (active.length || 1) +
+                  '</span>',
+                'lead opened',
+                '收起活跃会话',
+                'aria-expanded="true"'
+              )
+            : label + button('session:' + lead.id, '查看子会话' + icon('chevron-right', 15), 'link')
+          el.innerHTML = '<div class="strip">' + title + '</div>' + extra
+        }
+        $('#need').innerHTML =
+          tasks[1].mode === 'ask' && state.session === -1
+            ? '<div class="needs"><span class="amber">' +
+              icon('circle-alert') +
+              '</span><b>需你确认</b><span class="cut">工作区模型来源</span>' +
+              grow +
+              button('session:1', '立即处理' + icon('chevron-right', 14)) +
+              '</div>'
+            : ''
+      }
+
+      const userBubble = (s, stamp) =>
+        '<div class="user"><div class="bubble">' +
+        s +
+        '</div><div class="meta">' +
+        time(stamp) +
+        '</div></div>'
+      const botBubble = (s, stamp, who = 'rust 迁移') =>
+        '<div class="bot">' +
+        (who === 'rust 迁移'
+          ? logo()
+          : '<span class="box row">' + icon('square-terminal', 21) + '</span>') +
+        '<div class="bot-body"><div class="row name"><b>' +
+        who +
+        '</b>' +
+        time(stamp) +
+        '</div>' +
+        s +
+        '</div></div>'
+      const meta =
+        '<div class="meta">' +
+        icon('copy', 15) +
+        icon('corner-up-left', 15) +
+        icon('ellipsis', 16) +
+        '<span class="row">' +
+        icon('database', 13) +
+        '1.3M tok</span></div>'
+      const content = [
+        userBubble(
+          '会话右键点了没反应。还有，选了 claude/kernex 后为什么会跳到 Claude CLI？',
+          '16:01'
+        ),
+        botBubble(
+          '<p>我会分开检查这两个问题。</p><ol class="points"><li><em>1.</em><span><b>右键菜单</b>，对照普通项目和工作树里的菜单触发方式。</span></li><li><em>2.</em><span><b>模型切换</b>，跟踪选择 <code>claude/kernex</code> 后实际使用的来源。</span></li></ol><p>先复现问题，确认原因再改。</p>' +
+            meta,
+          '16:02'
+        ),
+        userBubble('先查菜单。模型那边保留当前会话，不要自动新开。', '16:03'),
+        botBubble(
+          '<p>好，先查菜单。模型切换我会在原会话里验证。</p><details class="trace"><summary>' +
+            icon('chevron-right', 14) +
+            '已派发 2 个子会话</summary><p>会话右键菜单与 CLI 跳转 · Codex<br>工作区模型来源 · Gemini</p></details>',
+          '16:03'
+        )
+      ].join('')
+      const defaultModel = $('#model').innerHTML
+      function chat() {
+        const id = state.session,
+          t = tasks[id]
+        let body = content
+        if (t) {
+          const ask =
+            t.mode === 'ask'
+              ? '<div class="needs">继续使用当前模型来源？' +
+                grow +
+                button('resolve', '保留当前来源', 'link') +
+                '</div>'
+              : ''
+          body =
+            botBubble('<p>' + t.title + '</p>', t.since) +
+            botBubble(
+              '<p>' +
+                t.msg +
+                '</p><div class="trace row">' +
+                statusIcon(t) +
+                progress(t) +
+                '</div>' +
+                ask,
+              t.updated,
+              t.who
+            )
+        }
+        $('#thread').innerHTML =
+          body + (sent.get(id) || []).map((s) => userBubble(esc(s), '刚刚')).join('')
+        $('#message').value = drafts.get(id) || ''
+        $('#message').placeholder = t ? '给 ' + t.who + ' 子会话发消息…' : '给 rust 迁移发消息…'
+        $('#model').innerHTML = t
+          ? icon('square-terminal', 15) + '<b>' + t.who + '</b> 子会话'
+          : defaultModel
+        $('.flow').scrollTop = scroll.get(id) || 0
+      }
+      function switchSession(id) {
+        drafts.set(state.session, $('#message').value)
+        scroll.set(state.session, $('.flow').scrollTop)
+        state.session = id
+        state.expanded = false
+        if (innerWidth <= 1050) document.body.classList.add('folded')
+        header()
+        chat()
+        $('#message').focus({ preventScroll: true })
+      }
+      const eventRow = (symbol, body, stamp) =>
+        '<div class="event"><i>' + symbol + '</i><div>' + body + '</div>' + time(stamp) + '</div>'
+      function activity(t) {
+        const changed = t.changes.map((s) => eventRow(icon('circle-dot', 14), s, '刚刚')).join('')
+        const feedback = t.comments
+          .map((c) =>
+            eventRow(icon('message-circle', 14), '<b>你的评论</b><p>' + esc(c) + '</p>', '刚刚')
+          )
+          .join('')
+        const latest = eventRow(
+          statusIcon(t),
+          '<b>' + (t.mode === 'running' ? t.step : progress(t)) + '</b><p>' + t.note + '</p>',
+          t.updated
+        )
+        const notes = eventRow(
+          icon('notebook-pen', 15),
+          '<span class="caption">你补充了验收要求</span><p>保留当前会话，不要自动新开。</p>',
+          '16:03'
+        )
+        const setup = eventRow(
+          icon('git-branch', 15),
+          '<details data-field="eventsOpen" ' +
+            (t.eventsOpen ? 'open' : '') +
+            '><summary>' +
+            icon('chevron-right', 13) +
+            '启动记录 · 3 条</summary><p>rust 迁移 创建了事项<br>' +
+            t.who +
+            ' 工作者已启动<br>事项移至进行中</p></details>',
+          t.since
+        )
+        return (
+          '<div class="events">' +
+          changed +
+          feedback +
+          latest +
+          (t.id === 0 ? notes : '') +
+          setup +
+          '</div>'
+        )
+      }
+      function commentTab(t) {
+        return (
+          t.comments
+            .map(
+              (c) =>
+                '<div class="comment"><div class="row"><b>你</b>' +
+                grow +
+                time('刚刚') +
+                '</div><p>' +
+                esc(c) +
+                '</p></div>'
+            )
+            .join('') || '<p class="empty">还没有评论</p>'
+        )
+      }
+      function commentBox(t) {
+        return (
+          '<div class="replyWrap"><form class="reply" id="reply"><textarea aria-label="事项评论" placeholder="添加评论…" rows="1" id="comment">' +
+          esc(t.draft) +
+          '</textarea><div class="row">' +
+          ib('attach', 'plus', '添加附件') +
+          '<input id="file" type="file" hidden>' +
+          button(
+            'remove',
+            esc(t.attachment) + ' ×',
+            'attachment',
+            '移除附件',
+            t.attachment ? '' : 'hidden'
+          ) +
+          grow +
+          ib('mic', 'mic', '语音输入') +
+          '<button class="send" aria-label="添加评论" title="添加评论" ' +
+          (!t.draft.trim() && !t.attachment ? 'disabled' : '') +
+          '>' +
+          icon('arrow-up', 18) +
+          '</button></div></form></div>'
+        )
+      }
+      function detail(t) {
+        const back = button(
+          'back',
+          icon('arrow-left', 16) + (state.returnTo === 'dispatch' ? '派发会话' : '任务概览'),
+          'nav-back'
+        )
+        const rank =
+          t.id < 3
+            ? time(t.id + 1 + ' / 3') +
+              ib('prev', 'chevron-up', '上一项', !t.id) +
+              ib('next', 'chevron-down', '下一项', t.id === 2)
+            : ''
+        const nav =
+          '<header class="navigation">' +
+          back +
+          grow +
+          rank +
+          ib('more', 'ellipsis', '其他操作') +
+          '</header>'
+        const head =
+          '<div class="detailHead"><h2>' +
+          esc(t.title).replace(
+            '自动跳转 Claude CLI 的原因',
+            '<span>自动跳转 Claude CLI 的原因</span>'
+          ) +
+          '</h2><div class="row byline">' +
+          button(
+            'status',
+            '<i class="dot"></i>' + t.state + icon('chevron-down', 14),
+            'state ' + (t.state === '已完成' ? 'finished' : t.state === '进行中' ? '' : 'inactive'),
+            '更改事项状态'
+          ) +
+          '<span class="divider"></span>' +
+          button('main', '主聊天' + icon('arrow-up-right', 13), 'origin') +
+          '· ' +
+          time(t.since + ' 创建') +
+          '</div></div>'
+        const live = t.mode === 'running' || t.mode === 'ask'
+        const worker =
+          '<div class="worker"><div class="person row">' +
+          icon('square-terminal', 18) +
+          '<b>' +
+          t.who +
+          '</b>' +
+          small((live ? '已运行 ' : '用时 ') + t.elapsed) +
+          '</div>' +
+          button('session:' + t.id, '打开会话' + icon('arrow-up-right', 14), 'open-worker') +
+          (live
+            ? '<i class="divider"></i>' +
+              button('stop', icon('square', 12), 'box stop-worker', '停止工作者')
+            : '') +
+          '</div>'
+        const info = t.criteria.length
+          ? '<details class="accept" data-field="expanded" ' +
+            (t.expanded ? 'open' : '') +
+            '><summary>' +
+            icon('chevron-right', 16) +
+            '说明与验收' +
+            grow +
+            small('2 项') +
+            '</summary><div class="desc">' +
+            t.detail +
+            '</div><ol class="criteria">' +
+            t.criteria.map((c) => '<li>' + c + '</li>').join('') +
+            '</ol></details><p class="brief">' +
+            t.summary +
+            '</p>'
+          : ''
+        const tabs =
+          '<div class="sectionTabs" role="tablist">' +
+          button(
+            'activity',
+            '活动',
+            '',
+            '',
+            'role="tab" aria-selected="' + (t.tab === 'activity') + '"'
+          ) +
+          button(
+            'comments',
+            '评论 <span class="number">' + t.comments.length + '</span>',
+            '',
+            '',
+            'role="tab" aria-selected="' + (t.tab === 'comments') + '"'
+          ) +
+          '</div>'
+        return (
+          nav +
+          head +
+          '<div class="panelBody">' +
+          worker +
+          info +
+          tabs +
+          (t.tab === 'activity' ? activity(t) : commentTab(t)) +
+          '</div>' +
+          commentBox(t)
+        )
+      }
+
+      function dispatchRow(t) {
+        return (
+          '<div class="itemRow">' +
+          statusIcon(t) +
+          '<div class="grow">' +
+          button('item:' + t.id, t.short, 'itemName') +
+          '<div class="row sub">' +
+          icon('folder', 13) +
+          t.project +
+          ' · ' +
+          t.who +
+          grow +
+          time(t.elapsed) +
+          '</div><p>' +
+          progress(t) +
+          '</p><div class="row itemActions">' +
+          button('item:' + t.id, icon('message-square-text', 14) + '活动与评论', 'mute') +
+          button('session:' + t.id, '实时会话' + icon('arrow-up-right', 14), 'link') +
+          '</div></div></div>'
+        )
+      }
+      function group(label, items, dispatch = false) {
+        if (!items.length) return ''
+        const limit = state.more ? items.length : 5
+        const markup = items
+          .slice(0, limit)
+          .map((t) =>
+            dispatch
+              ? dispatchRow(t)
+              : button(
+                  'item:' + t.id,
+                  statusIcon(t) + '<span class="cut grow">' + t.short + '</span>' + time(t.updated),
+                  'historyLine'
+                )
+          )
+          .join('')
+        return (
+          '<details class="listGroup" open><summary>' +
+          icon('chevron-right', 15) +
+          label +
+          ' <span class="count">' +
+          items.length +
+          '</span></summary><div class="listBody">' +
+          markup +
+          (items.length > 5
+            ? button(
+                'moreRows',
+                state.more ? '收起' : '再显示 ' + (items.length - 5) + ' 项',
+                'mute'
+              )
+            : '') +
+          '</div></details>'
+        )
+      }
+      function records() {
+        const entries = tasks.filter((t) =>
+          (t.title + ' ' + t.project + ' ' + t.who)
+            .toLowerCase()
+            .includes(state.query.trim().toLowerCase())
+        )
+        if (!entries.length) return '<div class="empty">未找到匹配的会话</div>'
+        return (
+          group(
+            '需确认',
+            entries.filter((t) => t.mode === 'ask'),
+            true
+          ) +
+          group(
+            '运行中',
+            entries.filter((t) => t.mode === 'running'),
+            true
+          ) +
+          group(
+            '已停止',
+            entries.filter((t) => t.mode === 'stopped')
+          ) +
+          group(
+            '已完成',
+            entries.filter((t) => t.mode === 'done')
+          )
+        )
+      }
+      function list() {
+        return (
+          '<header class="navigation"><span class="headList">派发会话</span><span class="count">' +
+          tasks.length +
+          '</span>' +
+          grow +
+          button('overview', '任务概览', 'mute') +
+          ib('closeList', 'x', '关闭派发会话') +
+          '</header><label class="search row">' +
+          icon('search') +
+          '<input type="search" id="query" value="' +
+          esc(state.query) +
+          '" placeholder="搜索会话、项目或工作者" aria-label="搜索派发会话"></label><div class="panelBody">' +
+          records() +
+          '</div>'
+        )
+      }
+      function overview() {
+        const recent = tasks.slice(0, 3)
+        const sections = ['需要你', '进行中', '待办', '等待中', '已完成', '已取消']
+          .map((label) =>
+            group(
+              label,
+              recent.filter((t) => t.state === label)
+            )
+          )
+          .join('')
+        return (
+          '<header class="navigation"><span class="headList">任务概览</span>' +
+          grow +
+          button('dispatch', icon('zap', 14) + '派发会话', 'mute') +
+          ib('more', 'ellipsis', '其他操作') +
+          '</header><div class="panelBody">' +
+          sections +
+          '<details class="listGroup" open><summary>' +
+          icon('chevron-right', 15) +
+          '自动化' +
+          grow +
+          icon('plus') +
+          '</summary><div class="historyLine">' +
+          icon('moon') +
+          '整理记忆' +
+          grow +
+          icon('chevron-right', 14) +
+          '</div></details></div>'
+        )
+      }
+      function panel() {
+        const t = tasks[state.item]
+        $('#panel').innerHTML =
+          state.view === 'detail' ? detail(t) : state.view === 'overview' ? overview() : list()
+        header()
+      }
+      function show(view) {
+        if (view === 'dispatch') state.expanded = false
+        state.view = view
+        document.body.classList.remove('folded')
+        panel()
+      }
+      function toItem(id) {
+        if (state.view !== 'detail') state.returnTo = state.view
+        state.item = id
+        show('detail')
+      }
+      function hideMenu() {
+        $('#popup').hidden = true
+      }
+      function menu(el, items) {
+        const pop = $('#popup')
+        trigger = el
+        pop.innerHTML = items
+        pop.hidden = false
+        const r = el.getBoundingClientRect()
+        pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 10, r.left)) + 'px'
+        pop.style.top =
+          Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 6)) + 'px'
+        pop.querySelector('button')?.focus()
+      }
+      function ask(heading, body, label, action) {
+        pending = action
+        $('#question').textContent = heading
+        $('#explain').textContent = body
+        $('#confirm .confirm').textContent = label
+        $('#confirm .confirm').classList.toggle('danger', label === '停止工作者')
+        $('#confirm').showModal()
+      }
+      function askMenu(el, t) {
+        const items = ['待办', '进行中', '等待中', '需要你', '已完成', '已取消']
+          .map((label) =>
+            button('set:' + label, label + grow + (label === t.state ? icon('check', 15) : ''))
+          )
+          .join('')
+        menu(
+          el,
+          items +
+            '<div class="divider"></div>' +
+            button('snooze', icon('alarm-clock') + (t.snoozed ? '取消稍后提醒' : '1 小时后提醒'))
+        )
+      }
+      function openDispatch() {
+        if (state.view === 'dispatch' && !document.body.classList.contains('folded'))
+          return show(state.beforeList)
+        if (state.view !== 'dispatch') state.beforeList = state.view
+        show('dispatch')
+      }
+      function changeMode(mode) {
+        tasks[1].mode = mode
+        state.lead = mode === 'ask' ? 1 : 0
+        state.expanded = false
+        panel()
+        chat()
+      }
+      function handle(act, el) {
+        const [a, b] = act.split(':'),
+          t = tasks[state.item]
+        switch (a) {
+          case 'expand':
+            if (state.view === 'dispatch') show(state.beforeList)
+            state.expanded = !state.expanded
+            header()
+            break
+          case 'select':
+            state.lead = +b
+            state.expanded = false
+            header()
+            break
+          case 'session':
+            switchSession(+b)
+            break
+          case 'main':
+            switchSession(-1)
+            break
+          case 'overview':
+            show('overview')
+            break
+          case 'dispatch':
+            openDispatch()
+            break
+          case 'closeList':
+            show(state.beforeList)
+            break
+          case 'item':
+            toItem(+b)
+            break
+          case 'prev':
+          case 'next':
+            toItem(t.id + (a === 'next' ? 1 : -1))
+            break
+          case 'back':
+            show(state.returnTo)
+            break
+          case 'comments':
+          case 'activity':
+            t.tab = a
+            panel()
+            break
+          case 'moreRows':
+            state.more = !state.more
+            panel()
+            break
+          case 'hide':
+            document.body.classList.add('folded')
+            header()
+            break
+          case 'reopen':
+            show(state.view)
+            break
+          case 'switcher':
+            menu(
+              el,
+              button('main', logo(20) + 'rust 迁移' + grow + icon('check')) +
+                '<div class="divider"></div>' +
+                button('overview', icon('panels-top-left') + '任务概览') +
+                button('dispatch', icon('zap') + '派发会话')
+            )
+            break
+          case 'workers':
+            menu(
+              el,
+              '<div class="menuRow">运行中' +
+                grow +
+                '<strong>' +
+                tasks.filter((x) => x.mode === 'running').length +
+                '</strong></div><div class="menuRow">需确认' +
+                grow +
+                '<strong>' +
+                tasks.filter((x) => x.mode === 'ask').length +
+                '</strong></div><div class="divider"></div>' +
+                button('dispatch', icon('zap') + '查看全部派发会话')
+            )
+            break
+          case 'more':
+            menu(
+              el,
+              button('overview', icon('list') + '任务概览') +
+                button('dispatch', icon('zap') + '派发会话') +
+                '<div class="divider"></div>' +
+                button(
+                  'example',
+                  icon('circle-alert') +
+                    (tasks[1].mode === 'ask' ? '恢复运行示例' : '预览需要确认的状态')
+                )
+            )
+            break
+          case 'example':
+            switchSession(-1)
+            changeMode(tasks[1].mode === 'ask' ? 'running' : 'ask')
+            break
+          case 'resolve':
+            changeMode('running')
+            toast('草图已恢复运行示例')
+            break
+          case 'status':
+            askMenu(el, t)
+            break
+          case 'set':
+            if (b !== t.state) {
+              t.state = b
+              t.changes.unshift('事项移至' + b)
+              panel()
+            }
+            break
+          case 'snooze':
+            t.snoozed = !t.snoozed
+            t.changes.unshift(t.snoozed ? '已设置 1 小时后提醒' : '已取消提醒')
+            panel()
+            break
+          case 'stop':
+            ask(
+              '停止 ' + t.who + ' 工作者？',
+              '将停止“' + t.short + '”的子会话。主聊天和其他工作者不受影响。',
+              '停止工作者',
+              () => {
+                t.mode = 'stopped'
+                t.note = '会话记录仍可查看，事项状态保持不变。'
+                panel()
+                chat()
+                toast('已停止示例工作者')
+              }
+            )
+            break
+          case 'cancel':
+            pending = null
+            $('#confirm').close()
+            break
+          case 'ok':
+            $('#confirm').close()
+            pending?.()
+            pending = null
+            break
+          case 'mic':
+            toast('草图仅展示语音入口，未开启麦克风')
+            break
+          case 'attach':
+            $('#file').click()
+            break
+          case 'remove':
+            t.attachment = ''
+            panel()
+            break
+        }
+      }
+
+      document.addEventListener('click', (event) => {
+        const el = event.target.closest('[data-do]')
+        if (!event.target.closest('#popup') || el) hideMenu()
+        if (el) handle(el.dataset.do, el)
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !$('#confirm').open) {
+          if (!$('#popup').hidden) {
+            hideMenu()
+            trigger?.focus()
+          } else if (state.view === 'dispatch') show(state.beforeList)
+          else if (state.expanded) {
+            state.expanded = false
+            header()
+          }
+        }
+        if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          !event.isComposing &&
+          event.target.matches('textarea')
+        ) {
+          event.preventDefault()
+          event.target.form.requestSubmit()
+        }
+      })
+      document.addEventListener('input', (event) => {
+        const el = event.target,
+          t = tasks[state.item]
+        if (el.id === 'query') {
+          state.query = el.value
+          state.more = false
+          $('.panelBody').innerHTML = records()
+        }
+        if (el.id === 'comment') {
+          t.draft = el.value
+          $('#reply .send').disabled = !el.value.trim() && !t.attachment
+        }
+        if (el.id === 'message') drafts.set(state.session, el.value)
+      })
+      document.addEventListener('change', (event) => {
+        if (event.target.id === 'file' && event.target.files.length) {
+          tasks[state.item].attachment = event.target.files[0].name
+          panel()
+          toast('仅预览文件名，不上传文件')
+        }
+      })
+      document.addEventListener(
+        'toggle',
+        (event) => {
+          const key = event.target.dataset.field
+          if (key && event.target.isConnected) tasks[state.item][key] = event.target.open
+        },
+        true
+      )
+      document.addEventListener('submit', (event) => {
+        event.preventDefault()
+        if (event.target.id === 'reply') {
+          const t = tasks[state.item],
+            text = [t.draft.trim(), t.attachment].filter(Boolean).join(' · ')
+          if (!text) return
+          t.comments.unshift(text)
+          t.tab = 'comments'
+          t.draft = ''
+          t.attachment = ''
+          panel()
+          toast('已添加到草图，未发送到 Tavro')
+        } else {
+          const id = state.session,
+            s = $('#message').value.trim()
+          if (!s) return
+          sent.set(id, [...(sent.get(id) || []), s])
+          drafts.delete(id)
+          chat()
+          $('.flow').scrollTop = $('.flow').scrollHeight
+          toast('仅在草图中显示，未发送到 Tavro')
+        }
+      })
+      if (location.hash === '#list') {
+        state.view = 'dispatch'
+        state.expanded = false
+      }
+      if (location.hash === '#session') {
+        state.session = 0
+        tasks[0].expanded = true
+      }
+      if (location.hash === '#attention') {
+        tasks[1].mode = 'ask'
+        state.lead = 1
+        state.view = 'dispatch'
+      }
+      panel()
+      chat()
+    </script>
+  </body>
+</html>

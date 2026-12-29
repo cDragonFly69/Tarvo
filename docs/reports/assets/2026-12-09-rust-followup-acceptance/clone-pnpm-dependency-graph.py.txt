@@ -1,0 +1,91 @@
+"""Clone only the installed dependency graph, relocating links inside the build copy."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+source = Path('/Users/dragonfly/codeproject/Tavro')
+target = Path('/private/tmp/tavro-rust-acceptance-20261209')
+store = Path('/Users/dragonfly/Library/pnpm/store/v11/links')
+modules = target / 'node_modules'
+backup = target / 'node_modules-interrupted-install'
+if backup.exists():
+    raise FileExistsError(backup)
+for name in ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']:
+    if (source / name).read_bytes() != (target / name).read_bytes():
+        raise RuntimeError(f'Dependency input differs: {name}')
+modules.rename(backup)
+subprocess.run(['/bin/cp', '-cRp', str(source / 'node_modules'), str(modules)], check=True)
+private_store = modules / '.isolated-store/links'
+pending = []
+seen = set()
+link_count = 0
+
+def map_path(path):
+    if path.is_relative_to(store):
+        relative = path.relative_to(store)
+        parts = relative.parts
+        boundary = parts.index('node_modules')
+        variant = Path(*parts[:boundary])
+        if variant not in seen:
+            seen.add(variant)
+            pending.append(variant)
+        return private_store / relative
+    if path.is_relative_to(source):
+        return target / path.relative_to(source)
+    raise RuntimeError(f'Unexpected external dependency path: {path}')
+
+def relocate_tree(src, dst):
+    global link_count
+    for base, directories, files in os.walk(src, followlinks=False):
+        for name in [*directories, *files]:
+            original = Path(base) / name
+            if not original.is_symlink():
+                continue
+            copied = dst / original.relative_to(src)
+            final = map_path(original.resolve(strict=True))
+            copied.unlink()
+            copied.symlink_to(os.path.relpath(final, copied.parent))
+            link_count += 1
+
+relocate_tree(source / 'node_modules', modules)
+packages = {}
+while pending:
+    variant = pending.pop()
+    src, dst = store / variant, private_store / variant
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['/bin/cp', '-cRp', str(src), str(dst)], check=True)
+    relocate_tree(src, dst)
+    for manifest in dst.glob('node_modules/*/package.json'):
+        packages[str(manifest.relative_to(modules))] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    if len(seen) % 200 == 0:
+        print(f'Cloning dependency variants: {len(seen)}', flush=True)
+
+# pnpm's executable shims embed a NODE_PATH to its original global store.
+changed_shims = []
+for shim in (modules / '.bin').iterdir():
+    if not shim.is_file() or shim.is_symlink():
+        continue
+    data = shim.read_bytes()
+    updated = data.replace(str(store).encode(), str(private_store).encode()).replace(str(source).encode(), str(target).encode())
+    if data != updated:
+        shim.write_bytes(updated)
+        changed_shims.append(shim.name)
+remaining = []
+for base, directories, files in os.walk(modules, followlinks=False):
+    for name in [*directories, *files]:
+        path = Path(base) / name
+        if path.is_symlink():
+            resolved = path.resolve(strict=True)
+            if not resolved.is_relative_to(target):
+                remaining.append(str(path))
+if remaining:
+    raise RuntimeError(f'External mutable dependencies remain: {remaining[:10]}')
+evidence = target / 'docs/reports/assets/2026-12-09-rust-followup-acceptance/isolated-final'
+record = {'packageVariants': len(seen), 'relocatedLinks': link_count, 'shimChanges': changed_shims,
+          'externalDependencyLinks': remaining, 'packageManifestSha256': packages,
+          'pnpmEnvironment': {'PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN': 'false', 'NPM_CONFIG_VERIFY_DEPS_BEFORE_RUN': 'false'},
+          'reason': 'Use the installed dependency graph without implicit network installation; all writes stay in independent copies.'}
+(evidence / 'dependency-isolation.json').write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps({k:v for k,v in record.items() if k != 'packageManifestSha256'}, indent=2), flush=True)

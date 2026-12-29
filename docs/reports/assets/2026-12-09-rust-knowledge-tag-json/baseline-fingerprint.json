@@ -1,0 +1,32 @@
+{
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "branch": "tavro-main",
+  "sourceHashes": {
+    "native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs": "cfc7fb68406bcde264dbe74905ca8729f9a5f8de1f76233f92fe4361bc76084d",
+    "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+    "native/tavro-rust/crates/tavro-knowledge/tests/legacy_import.rs": "843ac962245590e45935d4db62642ccdbfa55ae27e62ac7211a4d01dea9e45da",
+    "native/tavro-rust/crates/tavro-knowledge/tests/credential_boundary.rs": "b1eb4a0bef0b9dd652287a25e406a35345f6c730774a158852bac9266a7f6ed4",
+    "native/tavro-rust/crates/tavro-knowledge/tests/scoped_files.rs": "18d68ffd7448361bdd8d8bf58df44a78617f522dd67104ff289f1a91c375061c",
+    "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": "04898eb14f8001c48a5c64ab86e152102815a789ae26c38e84f8d55c92b771ac",
+    "native/tavro-rust/crates/tavro-knowledge/src/legacy.rs": "b7b8b37722b4ef16fe4f9a15ec2972bf86b14e9f422349155d18ab2ab8785291",
+    "native/tavro-rust/crates/tavro-knowledge/src/lib.rs": "9bd858241c4064168e73d7ce0abf071f19f0c1b53f7952be9823c56949df855a",
+    "native/tavro-rust/crates/tavro-knowledge/src/query.rs": "10ccf442cb2d024e4e97ed35d06de25619219defcd39a2f35dc1d7c7b993dfec",
+    "native/tavro-rust/crates/tavro-knowledge/src/redaction.rs": "9357c4553eee14aa16cb90b98f358053062c83ba890235d445c6c1f4c36e4352",
+    "native/tavro-rust/crates/tavro-knowledge/src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201",
+    "native/tavro-rust/crates/tavro-knowledge/src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+    "native/tavro-rust/crates/tavro-knowledge/src/file_access.rs": "d50d34c7ff8f5a12bf392b52469573dbdf71fe65185c3befc72f2c77aa3d722c",
+    "native/tavro-rust/crates/tavro-knowledge/src/card.rs": "d48c4b574923a11cb9ab32e402b3727723208d24c2334b4ed08f43d8c2c6a64a",
+    "native/tavro-rust/crates/tavro-knowledge/src/store/search_cache_tests.rs": "94e9a5e64904ab5809ec11961181c2d7bbb15269751e622d90d128e54f54e21f",
+    "native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs": "10f0078c5528679b8b38411485df4158530e11fc49abe84f23216363d58ab8ef",
+    "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": "3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168",
+    "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "db8b199a6e9bbfd4858f29d6bb751cd9ed8fa92d1b39508f181925433e11ea2b",
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs": "4c2921adaccf0019bd35807ef92a282c17a000cdee47ac304fb87136b34a15a8",
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs": "7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29",
+    "native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md": "40a35f65cd984e96c0cfb9568fc0b7ca3650e203ae8ac80df92ae0d6abeaaa0a"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544",
+    "stamp": "8657ddd4c177dfb53b5e9e3968d20d13394878fd94444b3dad9e2457e20bd0e7"
+  }
+}

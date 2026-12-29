@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import { mkdir, mkdtemp } from 'node:fs/promises'
+import { join } from 'node:path'
+import { runProcess } from '../../../../src/packages/process-host/src/run-process.ts'
+import { setAppEnvironment } from '../../../../src/shared/app-lifecycle/app-environment.ts'
+import { CcSwitchProtocolBridge } from '../../../../src/main/cc-switch/cc-switch-protocol-bridge.ts'
+import { listCcSwitchProviders, resolveCcSwitchProvider } from '../../../../src/main/cc-switch/cc-switch-provider.ts'
+import { openCodexAppServerConnection } from '../../../../src/main/codex/app-server/codex-app-server-connection.ts'
+import { getMainHttpClient } from '../../../../src/main/network/http-client.ts'
+
+const [scratch, command, mode, confirm] = process.argv.slice(2)
+const direct = mode.endsWith('-direct')
+assert.ok(scratch && command && ['chat', 'exec', 'exec-direct', 'chat-direct'].includes(mode) && confirm === '--live-current')
+const model = 'gpt-6.3-astra'
+const current = listCcSwitchProviders('codex', undefined, 'client').find(p => p.current)
+assert.ok(current?.authentication === 'api' && current.models.some(m => m.id === model))
+const provider = resolveCcSwitchProvider({app:'codex',providerId: current.id,model})
+assert.ok(provider.protocol === 'responses' && new URL(provider.baseURL).protocol === 'https:')
+const cwd = await mkdtemp(join(scratch, 'live-'))
+const home = join(cwd, '.codex')
+await mkdir(home)
+setAppEnvironment({
+  getPath: () => cwd, getAppPath: () => process.cwd(), getVersion: () => 'check',
+  isPackaged: () => false, onWillQuit: () => {}, exit: () => {}, getAppMetrics: () => []
+})
+const statuses = []
+const http = getMainHttpClient()
+const bridge = new CcSwitchProtocolBridge(() => ({
+  ...http,
+  async fetch(url, init) {
+    assert.ok(!statuses.length, 'Only one upstream request per check')
+    statuses.push('pending')
+    const response = await http.fetch(url, { ...init, signal: AbortSignal.any([init.signal, AbortSignal.timeout(25000)]) })
+    statuses[0] = response.status
+    console.log(JSON.stringify({ upstreamStatus: response.status }))
+    return response
+  }
+}))
+const modelProvider = 'tavro_cc_switch'
+const prompt = 'Reply with exactly TAVRO_OK. Do not use tools or access files.'
+let received = false
+let restricted = false
+let completed = false
+const checkReply = text => text?.trim() === 'TAVRO_OK'
+const restriction = /only allows Codex official clients/i
+
+try {
+  if (!direct) await bridge.start()
+  const endpoint = direct ? provider : bridge.register(provider)
+  assert.ok(!direct || !provider.customHeaders)
+  const env = {
+    HOME: cwd, USERPROFILE: cwd, CODEX_HOME: home, PATH: process.env.PATH, TMPDIR: scratch,
+    TAVRO_BACKGROUND_LAUNCH: '1', TAVRO_CC_SWITCH_API_KEY: endpoint.key
+  }
+  const args = [
+    '-c', 'model_provider=' + JSON.stringify(modelProvider),
+    '-c', 'model_providers.' + modelProvider + '={ name="CC Switch", base_url=' +
+      JSON.stringify(endpoint.baseURL) + ', wire_api="responses", env_key="TAVRO_CC_SWITCH_API_KEY", requires_openai_auth=false, stream_max_retries=0, request_max_retries=0 }',
+    '-c', 'model=' + JSON.stringify(model), '-c', 'check_for_update_on_startup=false'
+  ]
+  if (mode.startsWith('exec')) {
+    const result = await runProcess({
+      program: command, cwd, env, timeoutMs: 35000, terminationBarrier: true,
+      args: [...args,'exec','--skip-git-repo-check','--ephemeral','--sandbox','read-only','--json',prompt]
+    })
+    restricted = restriction.test(result.stderr + result.stdout)
+    for (const line of result.stdout.trim().split('\n').filter(Boolean)) {
+      const event = JSON.parse(line)
+      if (event.type === 'item.completed' && event.item?.type === 'agent_message') received = checkReply(event.item.text)
+      if (event.type === 'turn.completed') completed = result.code === 0
+    }
+  } else {
+    const end = Promise.withResolvers()
+    const conn = await openCodexAppServerConnection({
+      command, cwd, args: [...args,'app-server'], env,
+      envToDelete: Object.keys(process.env).filter(k => !Object.hasOwn(env, k))
+    }, {
+      onNotification(method, params) {
+        if (method === 'error') restricted ||= restriction.test(params.error?.message)
+        if (method === 'item/completed' && params.item?.type === 'agentMessage') received = checkReply(params.item.text)
+        if (method === 'turn/completed') end.resolve(params.turn.status)
+      }
+    })
+    const timer = setTimeout(() => end.resolve('timeout'), 35000)
+    try {
+      const { thread } = await conn.request('thread/start', {
+        modelProvider, cwd, model, approvalPolicy: 'never', sandbox: 'read-only', ephemeral: true
+      })
+      await conn.request('turn/start', { threadId: thread.id, input: [{type:'text',text:prompt}] })
+      const status = await end.promise
+      completed = status === 'completed'
+      console.log(JSON.stringify({status, received, restricted, statuses}))
+    } finally {
+      clearTimeout(timer)
+      const deadline = setTimeout(() => { throw new Error('App server close timeout') }, 8000)
+      try {
+        assert.equal(await conn.close(), true)
+      } finally {
+        clearTimeout(deadline)
+      }
+    }
+  }
+} finally {
+  await bridge.close()
+  console.log(JSON.stringify({mode, model, statuses, restricted, completed, received}))
+}
+assert.ok((direct || statuses[0] === 200) && completed && received, 'No verified model reply')

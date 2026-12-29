@@ -1,0 +1,40 @@
+{
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "productionAuthor": "cache_resume / GPT-6.2 Astra Max",
+  "base": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "candidate": "fe522480060e9fae4529988a035c85d74020863c",
+  "tree": "3c6207d7d8cdddaa82accff103350d7e4606158c",
+  "identitySHA256": "516631aa765fac8f39c16453955165e10f8cd27ea2c3885461be2febd77e21ec",
+  "oldRedNotInNewAncestry": "ddf81c763e8cbb83dae4ae300ee0e58a582878ec",
+  "onlyTestBlobChangesVersusRed": true,
+  "proofRedSHA256": "3ae6f562330312b573b3c9c24540eb02d702d05521b1e023ee4d4de317c59571",
+  "fullPatchSHA256": "926d0b4825f7d080c2bf85191bf17c46bd1cebf2171e6bd9db03a751f5d33c7d",
+  "authorLintPatchSHA256": "62909810935ad297984e6e136f3191157d3ffef922256ce4f4f3f9fe00501a2a",
+  "sameProductionExactWorkerProofSHA256": "609a8a411207f0701545c0c3f08ab7ce586d9866250e4842c5ba77411ab3ad8e",
+  "nativeAsset": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2",
+  "sourceStamp": "c9bd8eb74c1e47359580e1196789e4c5a05164fd7d617af3a1f0f4017decbf06",
+  "green": true,
+  "noPush": true,
+  "pathsChanged": 4,
+  "originalFinalReceiptSHA256": "b79fb6531d3dfb39c5a5ef74a567a9c093ba23b5e4f6fdaa4a5b63bc63646d49",
+  "official": {
+    "start": "2026-12-10T03:49:44.392610+00:00",
+    "end": "2026-12-10T03:50:25.647296+00:00",
+    "exit": 0,
+    "logSHA256": "c665efe456099002805f5c6aad43eaf5342b90b4aaea9f965599af0b6e2be145",
+    "total": 27,
+    "passed": 27,
+    "seconds": 41.2
+  },
+  "focused": {
+    "start": "2026-12-10T03:49:40.599296+00:00",
+    "end": "2026-12-10T03:49:44.392003+00:00",
+    "exit": 0,
+    "logSHA256": "2ed665eaa165dd4ffd1fdc0a7a4b19d851e5801efca62c9778c89bf82441620f",
+    "total": 9,
+    "passed": 9,
+    "pending": 0,
+    "jsonSha256": "0b5524b1c50ec9414a83a0bf993b947a272318dff32c5d2422cba3791fa60f98"
+  },
+  "scope": "Only local exact candidate accepted; push and remote must be confirmed separately. Not product-wide 2.6, platform, package, or performance."
+}

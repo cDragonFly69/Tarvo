@@ -1,0 +1,33 @@
+{
+  "commit": "fe6fcc2bdaffd9d4d09a6c4b985944cdf8dbd8db",
+  "tree": "56e392a2663e49982930ccc18aaa6f44a4d7a977",
+  "parent": "ec3d12816a973b2d7f8a1a61b4d26364f7097738",
+  "testSha256": "789c949082dd4c441e92db787f3865f69e4b9e54894a003384df5be37765815e",
+  "focusedNodeCases": {
+    "failed": 0,
+    "fixture": "resumes a saved desktop history cursor through the registered IPC handler after reopening its journal workers",
+    "jsonSha256": "0198e30c034ea5a40e5726d019b4338330aafd3b67a617ef4402f0155eab824a",
+    "passed": 1,
+    "skipped": 0
+  },
+  "sourceSealV3Sha256": "9090eb74d3c3e04a41ffb00088157f61a32c732e32f1b0868b92c624e8a832d7",
+  "priorV2RedSeparateEvidenceSha256": "75dad0c4918905d28b2aef1e1cb7a7000dbf07782f43dceb5a413f3c8892c07a",
+  "sourceTrackedCleanAtEnd": true,
+  "originalReceiptSHA256": "c5f19c8f42ee50666d69d42a17c97abe3c883f8c13cc6ec4c142e6548df5fcb0",
+  "official": {
+    "startUTC": "2026-12-10T04:29:32Z",
+    "endUTC": "2026-12-10T04:30:47Z",
+    "exit": 0,
+    "total": 27,
+    "passed": 27,
+    "sha256": "c29a5f4ca31349e0dfc81e16743c48db2b7ba83b3f3f1a3f67aaaa0369d15555"
+  },
+  "scope": "One stock Node integration test using actual IPC handler with synthetic journal and private app mock, not packaged or full 4.3. Local receipt separate from push.",
+  "focusExitCodes": {
+    "node": 0,
+    "format": 0,
+    "lint": 0,
+    "type": 0,
+    "type-input": 0
+  }
+}

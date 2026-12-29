@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-09",
+  "requirement": "RUST-REQ-012",
+  "scope": "RUST-03 2.6 worker state coverage",
+  "head": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "headAfter": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "node": "v24.22.3",
+  "target": "darwin-arm64",
+  "runtimeBefore": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "2a597a8f32569b5d65c2498358f3470567d53037eaa80a5d377ffa8c9f413f17",
+    "standard": true,
+    "sourceFingerprint": "58c4c78e5fb6091a9927bddf92088c09b4b5054e75efb224559179f39986e718",
+    "buildStamp": "58c4c78e5fb6091a9927bddf92088c09b4b5054e75efb224559179f39986e718"
+  },
+  "runtimeAfter": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "2a597a8f32569b5d65c2498358f3470567d53037eaa80a5d377ffa8c9f413f17",
+    "standard": true,
+    "sourceFingerprint": "58c4c78e5fb6091a9927bddf92088c09b4b5054e75efb224559179f39986e718",
+    "buildStamp": "58c4c78e5fb6091a9927bddf92088c09b4b5054e75efb224559179f39986e718"
+  },
+  "inputCount": 420,
+  "sourceChanges": [],
+  "snapshotManifest": "targeted-final-before.json",
+  "checks": [
+    {
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "config/vitest.config.ts",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 0,
+      "seconds": 5.362,
+      "log": "targeted-final-node-tests.txt"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "test",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 0,
+      "seconds": 4.803,
+      "log": "targeted-final-default-tests.txt"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "exec",
+        "oxfmt",
+        "--check",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "src/main/usage/scan-worker/usage-scan-worker-fixture.ts",
+        "config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.137,
+      "log": "targeted-final-format.txt"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "exec",
+        "oxlint",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "src/main/usage/scan-worker/usage-scan-worker-fixture.ts",
+        "config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.142,
+      "log": "targeted-final-lint.txt"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--input-type=module",
+        "-e",
+        "import assert from 'node:assert/strict'; import {scanAstGrep} from './config/scripts/static-analysis/structural-scan/ast-grep-scan.mjs'; const paths=[\"src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts\", \"src/main/usage/scan-worker/usage-scan-worker-fixture.ts\"]; const matches=scanAstGrep(process.cwd(),{filter:'^test-',paths}); console.log(JSON.stringify({filter:'^test-',paths,matches},null,2)); assert.equal(matches.length,0);"
+      ],
+      "exitCode": 0,
+      "seconds": 0.094,
+      "log": "targeted-final-flaky-test-rules.txt"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "src/main/usage/scan-worker/usage-scan-worker-fixture.ts",
+        "config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.021,
+      "log": "targeted-final-diff.txt"
+    }
+  ],
+  "passed": true,
+  "limits": [
+    "Synthetic macOS arm64 worker coverage; no UI, old TS whole-chain comparison or process-tree RSS claim."
+  ]
+}

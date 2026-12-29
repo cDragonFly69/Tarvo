@@ -1,0 +1,26 @@
+# Tavro Rust 5.1 接入审查
+
+日期为 2026-12-10。Quick Open 的 Rust 排序、过滤和 CLI 可独立接入父候选。补丁从父候选的暂存树起算，共 12 个文件。父树的 5.2 文件列表、全文搜索和 Markdown 实现，以及受保护的 4.2a 历史实现均保持原样。
+
+| 元数据 | 值 |
+| --- | --- |
+| 父提交 | `82ae6e9bfba681384f26381e1a75c402459c527a` |
+| 父暂存树 | `787bb5ac6b5696002758f881000ceb59a5806cc2` |
+| 5.1 来源 | `c95f383c13f08baebd43e36edb75440d90a56351` |
+| 补丁后的树 | `017cc51931e97b7aa9ec0f34067445e53cb29bce` |
+| 补丁 SHA-256 | `6f3a5f430712b5465fc1b0088ccff68f8fa31ab59bc68a2c89345583475906e6` |
+
+父树的旧 Quick Open 入口与 c95 的冻结基线是同一个 Git blob（`3de9d165b099708f47c3041fa6f5278bf08aa553`）。父树与 c95 的前一提交在该入口和共享 Quick Open 源码中的比较为空。该冻结源已用于比较，未找到可单独解析的 `244` Git 引用。
+
+宿主继续使用原有授权根、忽略文件选项、跟随链接选项、字面排除前缀和路径段边界。父树的 Rust 路径策略保持原样，已包含 c95 的 Quick Open 策略和父树新增的 5.2 辅助函数。5.1 沿用 2 KiB 查询、64 KiB 单路径、调用者结果数及 10 秒搜索期限。私有传输沿用 c95 的 1 MiB 请求头和 8 MiB 响应限制。
+
+POSIX 本地使用父树的异步二进制解析和 Rust 子进程取消逻辑。Windows 原生和 WSL 使用父树的 ripgrep 宿主启动器，再以管道把路径送入 Rust。WSL 保留 distro 路由、路径转换、反斜杠拒绝和缺失 cwd 分类。退出码 2 的部分结果使用可解析路径数判断，即使匹配数为零。Rust 保持超时观察直到 ripgrep 退出，覆盖 ripgrep 提前关闭 stdout 的情况。
+
+- `git diff --cached --check <父暂存树>` 通过。用独立索引从父暂存树重放补丁，结果树与导出树一致。
+- `cargo metadata --locked --offline --format-version 1` 验证通过。锁文件仅把已锁定的 `unicode-normalization` 加入 `tavro-workspace` 的依赖列表。
+- Rust 专项测试通过 18 项，包括 7 项 Quick Open 和 11 项历史测试。Rust CLI release 构建通过。
+- Node 24 Vitest 专项通过 10 项，使用实际构建的 Rust CLI 验证 Quick Open 和 Codex 历史。五个改动的 TypeScript 文件通过 oxfmt 和 oxlint。
+- CLI 冒烟确认 5.2 三个命令及 Codex 无效指令在父构建与候选构建上的输出逐字节相等。另验证 5.1 退出码 2 的零匹配语义和提前关闭 stdout 后的超时。
+
+阻塞调用 ratchet实测 Quick Open 入口从 2 降到 1。整合时需统一 prune `config/main-blocking-helper-baseline.txt`，对应命令是 `pnpm check:main-blocking-helper-ratchet --prune`。补丁不含共享基线、报告或基准文件。
+

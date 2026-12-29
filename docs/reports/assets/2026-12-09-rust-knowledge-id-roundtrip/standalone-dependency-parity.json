@@ -1,0 +1,39 @@
+{
+  "reason": "Shared workspace manifest changed without matching lock. Standalone copy does not alter shared Cargo files.",
+  "beforePackages": 187,
+  "resolvedStandalonePackages": 97,
+  "newOrChangedVersionsAndChecksums": [],
+  "exactVersionsAndChecksumsPreserved": true,
+  "dependencyEdgesAdded": [],
+  "dependencyEdgesRemovedAfterWorkspaceFeaturePruning": [
+    {
+      "package": ["chrono", "0.4.45", "registry+https://github.com/rust-lang/crates.io-index"],
+      "removedEdges": [
+        ["serde", "1.0.229", "registry+https://github.com/rust-lang/crates.io-index"]
+      ]
+    },
+    {
+      "package": [
+        "futures-util",
+        "0.3.34",
+        "registry+https://github.com/rust-lang/crates.io-index"
+      ],
+      "removedEdges": [
+        ["futures-channel", "0.3.34", "registry+https://github.com/rust-lang/crates.io-index"],
+        ["futures-io", "0.3.34", "registry+https://github.com/rust-lang/crates.io-index"],
+        ["futures-macro", "0.3.34", "registry+https://github.com/rust-lang/crates.io-index"],
+        ["futures-sink", "0.3.34", "registry+https://github.com/rust-lang/crates.io-index"],
+        ["memchr", "2.8.4", "registry+https://github.com/rust-lang/crates.io-index"]
+      ]
+    },
+    {
+      "package": ["indexmap", "2.14.2", "registry+https://github.com/rust-lang/crates.io-index"],
+      "removedEdges": [
+        ["serde", "1.0.229", "registry+https://github.com/rust-lang/crates.io-index"],
+        ["serde_core", "1.0.229", "registry+https://github.com/rust-lang/crates.io-index"]
+      ]
+    }
+  ],
+  "removedUnusedWorkspacePackages": 90,
+  "completeWorkspaceBuildStillRequired": true
+}
