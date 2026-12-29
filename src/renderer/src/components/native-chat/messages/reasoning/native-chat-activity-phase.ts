@@ -10,9 +10,12 @@ import type { ThinkingOrbState, ThinkingOrbVariant } from './thinking-orbs-engin
 
 export type NativeChatActivityPhase = ThinkingOrbState
 
+export type NativeChatActivityActionHint = 'edit'
+
 export type NativeChatActivityOrbLook = {
   phase: NativeChatActivityPhase
   variant?: ThinkingOrbVariant
+  actionHint?: NativeChatActivityActionHint
 }
 
 const WAITING_FOR_PREFIX = 'Waiting for '
@@ -32,7 +35,7 @@ const ACTIVITY_TEXT_LOOK: Readonly<Record<string, NativeChatActivityOrbLook>> = 
   'Retrying…': { phase: 'retrying', variant: 'default' },
   Retrying: { phase: 'retrying', variant: 'default' },
   'Running a command': { phase: 'working', variant: 'default' },
-  'Editing files': { phase: 'working', variant: 'default' },
+  'Editing files': { phase: 'working', variant: 'default', actionHint: 'edit' },
   'Using an external tool': { phase: 'working', variant: 'gyro' },
   'Drafting a response': { phase: 'working', variant: 'gyro' },
   'Inspecting an image': { phase: 'searching', variant: 'default' },
@@ -135,6 +138,7 @@ export function resolveNativeChatToolRunLook(
     case 'mcpToolCall':
       return { phase: 'working', variant: 'gyro' }
     case 'fileChange':
+      return { phase: 'working', variant: 'default', actionHint: 'edit' }
     case 'unknown':
     case 'other':
     case null:

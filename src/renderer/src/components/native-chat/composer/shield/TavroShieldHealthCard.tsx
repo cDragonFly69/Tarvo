@@ -81,7 +81,7 @@ export function TavroShieldHealthCard({
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <Globe className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="truncate font-mono text-[11px] font-medium text-foreground">
+            <span className="truncate font-mono text-2xs font-medium text-foreground">
               {snapshot.exit
                 ? snapshot.exit.ip
                 : t(
@@ -101,26 +101,18 @@ export function TavroShieldHealthCard({
           )}
         </div>
         {snapshot.exit && (
-          <p className="truncate pl-5 text-[11px] text-muted-foreground">
+          <p className="truncate pl-5 text-2xs text-muted-foreground">
             {formatExitLine(snapshot.exit)}
           </p>
         )}
       </div>
 
-      {snapshot.settings.tier === 'container' && snapshot.vmRuntime?.available && (
-        <p data-testid="shield-vm-runtime-ready" className="text-2xs text-muted-foreground">
-          {t('components.native-chat.composer.shield.vmReady', 'Isolation ready')}
-          {snapshot.vmRuntime.networkMode === 'transparent-tun' &&
-            ` · ${t('components.native-chat.composer.shield.tunMode', 'All traffic via proxy')}`}
-          {snapshot.vmRuntime.identityHostname && ` · ${snapshot.vmRuntime.identityHostname}`}
-        </p>
-      )}
       {isStale && snapshot.settings.tier !== 'off' && (
         <button
           type="button"
           data-testid="shield-stale-hint"
           onClick={() => void onProbeHealth()}
-          className="flex w-full cursor-pointer items-center justify-between rounded bg-status-warning-background px-2 py-1 text-left text-[11px] text-status-warning-text transition-colors hover:opacity-90"
+          className="flex w-full cursor-pointer items-center justify-between rounded bg-status-warning-background px-2 py-1 text-left text-2xs text-status-warning-text transition-colors hover:opacity-90"
         >
           <span>
             {t('components.native-chat.composer.shield.staleHint', '30m+ ago · Click to re-probe')}
@@ -134,7 +126,7 @@ export function TavroShieldHealthCard({
           data-testid="shield-drift-banner"
           className="space-y-1.5 rounded-md border border-destructive/30 bg-destructive/10 p-2"
         >
-          <div className="flex items-start gap-1.5 text-[11px] text-destructive">
+          <div className="flex items-start gap-1.5 text-2xs text-destructive">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="font-medium">
@@ -144,7 +136,7 @@ export function TavroShieldHealthCard({
                 )}
               </p>
               {snapshot.trustedExit && snapshot.exit && (
-                <p className="text-[10px] opacity-90">
+                <p className="text-3xs opacity-90">
                   {snapshot.trustedExit.country} ({snapshot.trustedExit.asn}) →{' '}
                   {snapshot.exit.country} ({snapshot.exit.asn})
                 </p>
@@ -158,7 +150,7 @@ export function TavroShieldHealthCard({
             disabled={saving}
             data-testid="shield-trust-new-exit-btn"
             onClick={() => void onTrustNewExit()}
-            className="h-6 w-full border-destructive/40 bg-background/90 text-[11px] text-foreground hover:bg-background"
+            className="h-6 w-full border-destructive/40 bg-background/90 text-2xs text-foreground hover:bg-background"
           >
             {t('components.native-chat.composer.shield.trustNewExit', 'Trust new exit')}
           </Button>
@@ -177,7 +169,7 @@ export function TavroShieldHealthCard({
               aria-hidden
               className={cn('size-1.5 shrink-0 rounded-full', checkDotClass(item.status))}
             />
-            <span className="truncate text-[10px] font-medium text-foreground/90">
+            <span className="truncate text-3xs font-medium text-foreground">
               {checkLabel(item.id, t)}
             </span>
           </div>

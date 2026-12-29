@@ -38,7 +38,8 @@ export function NativeChatRetryNoticeRow({
         : t('components.native-chat.retryNotice.reconnecting', 'Reconnecting to {{provider}}…', {
             provider
           })
-  const isCodex = resolveNativeChatThinkingStyle({ agent: agentName }) === 'gpt'
+  const thinkingStyle = resolveNativeChatThinkingStyle({ agent: agentName })
+  const retryVariant = attempt !== undefined && attempt >= 2 ? 'surge' : 'default'
   return (
     <div
       data-native-chat-retry-row=""
@@ -46,8 +47,10 @@ export function NativeChatRetryNoticeRow({
       aria-live="polite"
       className="flex min-w-0 items-center gap-2 text-sm text-chat-foreground-faint"
     >
-      {isCodex ? (
+      {thinkingStyle === 'gpt' ? (
         <ThinkingIcon agentStyle="gpt" phase="retrying" live />
+      ) : thinkingStyle === 'claude' ? (
+        <ThinkingIcon agentStyle="claude" phase="retrying" variant={retryVariant} live />
       ) : (
         <RefreshCw aria-hidden="true" className="size-3.5 shrink-0 animate-spin" />
       )}

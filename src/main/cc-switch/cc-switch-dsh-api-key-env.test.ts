@@ -234,7 +234,6 @@ test('prepareAcpShieldLaunch allows TAVRO_DSH_CC_SWITCH_API_KEY for dsh while re
 
   const stubShield: PreparedShieldLaunch = {
     enabled: true,
-    container: false,
     envOverlay: {},
     mapPath: (p) => p,
     run: (fn) => fn(),

@@ -42,7 +42,7 @@ const DISCLOSURE_STORE = {
 }
 
 const RUNNING_ICON_SELECTORS = [
-  '[data-thinking-orbit]',
+  '[data-claude-circle-loader]',
   '[data-thinking-orb]',
   '[data-thinking-still]',
   '[data-deepseek-activity]'
@@ -196,7 +196,7 @@ describe('alternating history activity segments', () => {
       expect(liveHeader.textContent).toContain(liveDurationText(agent, 14))
       expect(liveRow.querySelector('.live-activity-focus')).not.toBeNull()
       if (agent === 'claude') {
-        expect(liveRow.querySelector('[data-thinking-orbit]')).not.toBeNull()
+        expect(liveRow.querySelector('[data-claude-circle-loader]')).not.toBeNull()
       } else if (agent === 'codex') {
         expect(liveRow.querySelector('[data-thinking-orb]')).not.toBeNull()
       } else {
@@ -284,7 +284,7 @@ describe('alternating history activity segments', () => {
       expect(liveHeader.textContent).toContain(liveDurationText(agent, 14))
       expect(liveRow.querySelector('.live-activity-focus')).not.toBeNull()
       if (agent === 'claude') {
-        expect(liveRow.querySelector('[data-thinking-orbit]')).not.toBeNull()
+        expect(liveRow.querySelector('[data-claude-circle-loader]')).not.toBeNull()
       } else if (agent === 'codex') {
         expect(liveRow.querySelector('[data-thinking-orb]')).not.toBeNull()
       } else {
@@ -488,7 +488,7 @@ describe('historical reasoning row liveness', () => {
       )
       expect(history).not.toBeNull()
       expect(history?.getAttribute('data-native-chat-reasoning-state')).toBe('settled')
-      expect(history?.querySelector('[data-thinking-orbit]')).toBeNull()
+      expect(history?.querySelector('[data-claude-circle-loader]')).toBeNull()
       expect(history?.querySelector('[data-thinking-orb]')).toBeNull()
       expect(history?.querySelector('[data-thinking-still]')).toBeNull()
       expect(history?.querySelector('[data-deepseek-activity]')).toBeNull()
@@ -498,7 +498,7 @@ describe('historical reasoning row liveness', () => {
       const liveLine = view.container.querySelector('[data-native-chat-turn-activity]')
       expect(liveLine).not.toBeNull()
       if (agent === 'claude') {
-        expect(liveLine?.querySelector('[data-thinking-orbit]')).not.toBeNull()
+        expect(liveLine?.querySelector('[data-claude-circle-loader]')).not.toBeNull()
       } else if (agent === 'codex') {
         expect(liveLine?.querySelector('[data-thinking-orb]')).not.toBeNull()
       } else if (agent === 'dsh') {

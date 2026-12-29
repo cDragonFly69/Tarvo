@@ -6,15 +6,8 @@ import type {
 } from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { groupConnectionsByRootDomain, presentNetworkAgents } from './network-monitor-presentation'
-import {
-  isSharedIsolationEnabled,
-  showShieldEnvironmentSwitchToast,
-  subscribeShieldSnapshotSync
-} from '../../../native-chat/composer/shield/shield-snapshot-sync'
-import { readIsolationBridge, writeIsolationEnabled } from './NetworkIsolationBridge'
 import type { ManagedNetworkBridge } from './NetworkStrictProxyBridge'
 import { useNetworkStrictProxy } from './use-network-strict-proxy'
-import { ShieldVmSetupCallout } from '../../../native-chat/composer/shield/ShieldVmSetupCallout'
 import { NetworkActivityTimeline } from './NetworkActivitySparkline'
 import { NetworkLeakCheck } from './NetworkLeakCheck'
 import { NetworkAgentHealthList } from './NetworkAgentHealthList'
@@ -24,7 +17,6 @@ import { NetworkEgressCard } from './NetworkEgressCard'
 import { NetworkProxyNodePinBar } from './NetworkProxyNodePinBar'
 import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
 import { useClaudeGuardWatchdog } from './use-claude-guard-watchdog'
-import { useNetworkVmSetup, vmRuntimeFromShieldSync } from './use-network-vm-setup'
 import { useProxyNodePin } from './use-proxy-node-pin'
 
 const EMPTY_SNAPSHOT: NetworkMonitorSnapshot = {
@@ -56,16 +48,9 @@ export function NetworkMonitorPanel({
   const t = useTranslate()
   const [snapshot, setSnapshot] = useState<NetworkMonitorSnapshot>(EMPTY_SNAPSHOT)
   const [refreshing, setRefreshing] = useState(false)
-  const [isolationEnabled, setIsolationEnabled] = useState(false)
-  const [isolationBusy, setIsolationBusy] = useState(false)
-  const [isolationError, setIsolationError] = useState<string | null>(null)
   const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
-  const vmSetup = useNetworkVmSetup(isolationEnabled)
-  const { prepareAfterEnable, applyRuntimeFromSnapshot } = vmSetup
   const monitorRef = useRef(resolveMonitorBridge())
   const claudeGuard = useClaudeGuardWatchdog(visible, claudeGuardApi)
-  // Bumped by every user toggle so a slow initial read can never roll back the click.
-  const isolationGeneration = useRef(0)
 
   const applySnapshot = useCallback((next: NetworkMonitorSnapshot | undefined) => {
     if (next) {
@@ -153,45 +138,6 @@ export function NetworkMonitorPanel({
     }
   }, [visible, api, applySnapshot, refreshProxyController])
 
-  useEffect(() => {
-    if (!visible) {
-      return
-    }
-    const isolation = readIsolationBridge()
-    if (!isolation) {
-      return
-    }
-    let cancelled = false
-    const generation = isolationGeneration.current
-    void isolation
-      .getShieldSnapshot()
-      .then((snap) => {
-        if (cancelled || isolationGeneration.current !== generation) {
-          return
-        }
-        setIsolationEnabled(isSharedIsolationEnabled(snap))
-      })
-      .catch(() => {})
-    const syncFromSnapshot = (snap: Parameters<typeof isSharedIsolationEnabled>[0]): void => {
-      if (cancelled) {
-        return
-      }
-      isolationGeneration.current += 1
-      setIsolationEnabled(isSharedIsolationEnabled(snap))
-      const vmRuntime = vmRuntimeFromShieldSync(snap)
-      if (vmRuntime) {
-        applyRuntimeFromSnapshot(vmRuntime)
-      }
-    }
-    const unsubLocal = subscribeShieldSnapshotSync(syncFromSnapshot)
-    const unsubIpc = isolation.onShieldSnapshotChange?.(syncFromSnapshot)
-    return () => {
-      cancelled = true
-      unsubLocal()
-      unsubIpc?.()
-    }
-  }, [applyRuntimeFromSnapshot, visible])
-
   const handleRefresh = useCallback(() => {
     const monitor = api ?? monitorRef.current
     if (!monitor) {
@@ -205,41 +151,6 @@ export function NetworkMonitorPanel({
       .catch(() => {})
       .finally(() => setRefreshing(false))
   }, [api, applySnapshot, refreshProxyController])
-
-  const handleToggleIsolation = useCallback(
-    (enabled: boolean) => {
-      const isolation = readIsolationBridge()
-      if (!isolation) {
-        return
-      }
-      isolationGeneration.current += 1
-      setIsolationBusy(true)
-      setIsolationError(null)
-      // Flip the switch immediately; the store's saved value settles it when the write answers.
-      setIsolationEnabled(enabled)
-      void writeIsolationEnabled(isolation, enabled)
-        .then((result) => {
-          setIsolationEnabled(result.enabled)
-          setIsolationError(result.ok ? null : '设置没有保存成功，请重试')
-          if (result.ok) {
-            showShieldEnvironmentSwitchToast({
-              prevTier: enabled ? 'off' : 'container',
-              nextTier: result.enabled ? 'container' : 'off',
-              environmentSwitch: result.snapshot?.environmentSwitch
-            })
-            if (result.enabled) {
-              void prepareAfterEnable()
-            }
-          }
-        })
-        .catch(() => {
-          setIsolationEnabled(!enabled)
-          setIsolationError('设置没有保存成功，请重试')
-        })
-        .finally(() => setIsolationBusy(false))
-    },
-    [prepareAfterEnable]
-  )
 
   // Derived here, not inside a store selector: filtering/grouping allocates a new array.
   const panelAgents = useMemo(
@@ -269,23 +180,6 @@ export function NetworkMonitorPanel({
       <NetworkEgressCard
         snapshot={snapshot}
         refreshing={refreshing}
-        isolationEnabled={isolationEnabled}
-        isolationBusy={isolationBusy}
-        isolationError={isolationError}
-        isolationSetup={
-          vmSetup.showCallout ? (
-            <ShieldVmSetupCallout
-              runtime={vmSetup.runtime}
-              progress={vmSetup.progress}
-              actionNotice={vmSetup.actionNotice}
-              onSetup={() => void vmSetup.setup()}
-              onLaunch={() => void vmSetup.launch()}
-              onDownload={() => void vmSetup.download()}
-              onRedetect={() => void vmSetup.redetect()}
-              testId="network-vm"
-            />
-          ) : null
-        }
         strictProxyEnabled={strictProxy.enabled}
         strictProxyUrl={strictProxy.proxyUrl}
         strictProxyBusy={strictProxy.busy}
@@ -305,7 +199,6 @@ export function NetworkMonitorPanel({
         }
         residueCleaner={claudeGuard.api ? <NetworkClaudeResidueCard api={claudeGuard.api} /> : null}
         onRefresh={handleRefresh}
-        onToggleIsolation={handleToggleIsolation}
         onToggleStrictProxy={strictProxy.toggle}
         onSaveStrictProxyUrl={strictProxy.saveUrl}
         onToggleClaudeGuard={strictProxy.toggleClaudeGuard}

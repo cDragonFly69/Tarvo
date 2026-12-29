@@ -20,22 +20,12 @@ export function shieldDaemonEnvironment(env?: Record<string, string>, deleted?: 
 function decodeLaunch(value: string): ShieldLaunch {
   const launch = z
     .strictObject({
-      provider: z.enum(['claude', 'codex', 'antigravity', 'dsh', 'acp']).optional(),
+      provider: z.enum(['claude', 'codex', 'antigravity', 'dsh', 'grok', 'acp']).optional(),
       endpoint: z.string().optional(),
       timezone: z.string().optional(),
       extraAllowedEnvKeys: z.array(z.string()).optional(),
-      vm: z
-        .strictObject({
-          host: z.string().startsWith('unix:///'),
-          name: z.string(),
-          workspace: z.string().min(1),
-          profile: z.string().min(1)
-        })
-        .optional(),
       policy: z.strictObject({
-        isolationTier: z.literal('vm-isolation').optional(),
-        vmProfile: z.string().optional(),
-        tier: z.enum(['standard', 'privacy-shield', 'container']),
+        tier: z.enum(['standard', 'privacy-shield']),
         killSwitchEnabled: z.boolean(),
         driftGuardEnabled: z.boolean(),
         scrubEnvironment: z.boolean().optional(),

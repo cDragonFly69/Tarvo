@@ -24,7 +24,7 @@ import type {
 export type AnyWindowShieldApi = TavroShieldApi | SharedShieldApi
 
 export function isSharedShieldApi(api: AnyWindowShieldApi): api is SharedShieldApi {
-  return 'probeShieldVmRuntime' in api
+  return 'onShieldSnapshotChange' in api
 }
 
 function isPanelSnapshot(raw: ShieldSnapshot | SharedShieldSnapshot): raw is ShieldSnapshot {
@@ -38,7 +38,7 @@ function mapIsolationTierToPanelTier(
   if (!enabled || isolationTier === 'off') {
     return 'off'
   }
-  return isolationTier === 'vm-isolation' ? 'container' : 'standard'
+  return 'standard'
 }
 
 function mapPanelTierToIsolationTier(tier: ShieldTier): {
@@ -47,9 +47,6 @@ function mapPanelTierToIsolationTier(tier: ShieldTier): {
 } {
   if (tier === 'off') {
     return { enabled: false, isolationTier: 'off' }
-  }
-  if (tier === 'container') {
-    return { enabled: true, isolationTier: 'vm-isolation' }
   }
   return { enabled: true, isolationTier: 'seatbelt-standard' }
 }
@@ -70,19 +67,17 @@ function buildExitFromHealth(health: SharedShieldHealthSnapshot | null): ShieldE
 
 type ShieldChecksInput = {
   tier: ShieldTier
+  hasNodes: boolean
   killSwitchEnabled: boolean
   seatbeltAvailable?: boolean
   killSwitchReady?: boolean
-  vmAvailable: boolean
   dnsLeak?: boolean
   ipv6Leak?: boolean
   probed: boolean
 }
 
-// Single source of truth for the initial load and the live health probe: a ready isolation
-// runtime (its own network namespace) satisfies the kill-switch check without the host flag.
 function buildShieldChecks(input: ShieldChecksInput): ShieldCheckItem[] {
-  if (input.tier === 'off' || !input.probed) {
+  if (input.tier === 'off') {
     return [
       { id: 'seatbelt', status: 'off' },
       { id: 'killSwitch', status: 'off' },
@@ -90,17 +85,27 @@ function buildShieldChecks(input: ShieldChecksInput): ShieldCheckItem[] {
       { id: 'ipv6', status: 'off' }
     ]
   }
-  const isolated = input.tier === 'container' && input.vmAvailable
-  const seatbeltOk = input.tier === 'container' ? isolated : (input.seatbeltAvailable ?? true)
-  const killSwitchOk = input.killSwitchEnabled && (isolated || Boolean(input.killSwitchReady))
+  if (!input.probed) {
+    return [
+      { id: 'seatbelt', status: 'ok' },
+      { id: 'killSwitch', status: input.hasNodes ? 'off' : 'ok' },
+      { id: 'dns', status: 'off' },
+      { id: 'ipv6', status: 'off' }
+    ]
+  }
+  const seatbeltOk = input.seatbeltAvailable ?? true
+  const killSwitchStatus = !input.hasNodes
+    ? 'ok'
+    : !input.killSwitchEnabled
+      ? 'warn'
+      : input.killSwitchReady
+        ? 'ok'
+        : 'error'
   return [
-    { id: 'seatbelt', status: seatbeltOk ? 'ok' : 'error' },
-    {
-      id: 'killSwitch',
-      status: !input.killSwitchEnabled ? 'warn' : killSwitchOk ? 'ok' : 'error'
-    },
-    { id: 'dns', status: input.dnsLeak ? 'error' : 'ok' },
-    { id: 'ipv6', status: input.ipv6Leak ? 'error' : 'ok' }
+    { id: 'seatbelt', status: seatbeltOk ? 'ok' : 'warn' },
+    { id: 'killSwitch', status: killSwitchStatus },
+    { id: 'dns', status: !input.hasNodes ? 'ok' : input.dnsLeak ? 'error' : 'ok' },
+    { id: 'ipv6', status: !input.hasNodes ? 'ok' : input.ipv6Leak ? 'error' : 'ok' }
   ]
 }
 
@@ -112,10 +117,10 @@ function isShieldProxyConnected(
   if (tier === 'off') {
     return false
   }
-  if (tier === 'container' && health?.vmRuntime?.available) {
+  if (settings.nodes.length === 0) {
     return true
   }
-  return health?.killSwitchReady ?? settings.nodes.length > 0
+  return health?.killSwitchReady ?? true
 }
 
 function buildChecksFromShared(
@@ -125,10 +130,10 @@ function buildChecksFromShared(
 ): ShieldCheckItem[] {
   return buildShieldChecks({
     tier,
+    hasNodes: settings.nodes.length > 0,
     killSwitchEnabled: settings.killSwitchEnabled,
     seatbeltAvailable: health?.seatbeltAvailable,
     killSwitchReady: health?.killSwitchReady,
-    vmAvailable: Boolean(health?.vmRuntime?.available),
     dnsLeak: health?.dnsLeak,
     ipv6Leak: health?.ipv6Leak,
     probed: Boolean(health?.probedAt)
@@ -181,8 +186,7 @@ export function adaptShieldSnapshot(
       tier,
       killSwitchEnabled: settings.killSwitchEnabled,
       driftGuardEnabled: settings.blockOnExitDrift,
-      privacySanitizeEnabled: settings.scrubEnvironment || settings.blockPersonalPrivacyPaths,
-      autoStopVmOnClose: settings.autoStopVmOnClose !== false
+      privacySanitizeEnabled: settings.scrubEnvironment || settings.blockPersonalPrivacyPaths
     },
     exit: buildExitFromHealth(health),
     trustedExit,
@@ -190,11 +194,7 @@ export function adaptShieldSnapshot(
     proxyConnected: isShieldProxyConnected(tier, settings, health),
     lastProbedAt: health?.probedAt ?? null,
     checks: buildChecksFromShared(tier, settings, health),
-    nodes: settings.nodes.map(mapSharedNodeToPanel),
-    vmRuntime: health?.vmRuntime ?? null,
-    vmIsolationNotice: raw.vmIsolationNotice,
-    ...(raw.environmentSwitch ? { environmentSwitch: raw.environmentSwitch } : {}),
-    ...(raw.vmMemoryReclaim ? { vmMemoryReclaim: raw.vmMemoryReclaim } : {})
+    nodes: settings.nodes.map(mapSharedNodeToPanel)
   }
 }
 
@@ -217,9 +217,6 @@ export function toSharedSettingsPatch(
     next.scrubEnvironment = patch.privacySanitizeEnabled
     next.blockPersonalPrivacyPaths = patch.privacySanitizeEnabled
   }
-  if (patch.autoStopVmOnClose !== undefined) {
-    next.autoStopVmOnClose = patch.autoStopVmOnClose
-  }
   return next
 }
 
@@ -241,18 +238,16 @@ export function adaptShieldHealthIntoSnapshot(
   prev: ShieldSnapshot,
   health: SharedShieldHealthSnapshot
 ): ShieldSnapshot {
-  // A ready isolation environment runs in its own network namespace, so the host-side
-  // kill-switch flag is not the health signal there; the sandbox being ready is.
-  const isolated = prev.settings.tier === 'container' && Boolean(health.vmRuntime?.available)
+  const hasNodes = prev.nodes.length > 0
   const checks =
     prev.settings.tier === 'off'
       ? prev.checks
       : buildShieldChecks({
           tier: prev.settings.tier,
+          hasNodes,
           killSwitchEnabled: prev.settings.killSwitchEnabled,
           seatbeltAvailable: health.seatbeltAvailable,
           killSwitchReady: health.killSwitchReady,
-          vmAvailable: Boolean(health.vmRuntime?.available),
           dnsLeak: health.dnsLeak,
           ipv6Leak: health.ipv6Leak,
           probed: true
@@ -261,10 +256,10 @@ export function adaptShieldHealthIntoSnapshot(
     ...prev,
     exit: buildExitFromHealth(health),
     driftDetected: health.driftDetected,
-    proxyConnected: prev.settings.tier === 'off' ? false : isolated ? true : health.killSwitchReady,
+    proxyConnected:
+      prev.settings.tier === 'off' ? false : !hasNodes ? true : health.killSwitchReady,
     lastProbedAt: health.probedAt,
-    checks,
-    vmRuntime: health.vmRuntime ?? prev.vmRuntime ?? null
+    checks
   }
 }
 

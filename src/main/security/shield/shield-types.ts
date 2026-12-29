@@ -12,9 +12,7 @@ export type ResolvedSeatbeltPaths = {
 }
 
 export type ShieldPolicy = {
-  isolationTier?: 'vm-isolation'
-  vmProfile?: string
-  tier: 'standard' | 'privacy-shield' | 'container'
+  tier: 'standard' | 'privacy-shield'
   killSwitchEnabled: boolean
   driftGuardEnabled: boolean
   scrubEnvironment?: boolean
@@ -34,20 +32,17 @@ export type ShieldAccountRoute = {
 export type ShieldProvider = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'grok' | 'acp'
 
 export type ShieldLaunch = {
-  vm?: { host: string; name: string; workspace: string; profile: string }
   policy: ShieldPolicy
   endpoint?: string
   provider?: ShieldProvider
   timezone?: string
   extraAllowedEnvKeys?: readonly string[]
-  /** Host account directory of the active Claude/Codex account; the VM sync copies only its auth. */
   credentialHome?: string
 }
 
 export class TavroShieldBlockedError extends Error {
   constructor(
     readonly code:
-      | 'SHIELD_VM_UNAVAILABLE'
       | 'SHIELD_PROXY_UNREACHABLE'
       | 'SHIELD_NO_PROXY_CONFIGURED'
       | 'SHIELD_PROXY_NOT_CONFIGURED'

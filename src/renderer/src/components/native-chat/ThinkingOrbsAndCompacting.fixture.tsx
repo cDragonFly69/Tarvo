@@ -6,6 +6,9 @@ import './antigravity/antigravity-chat-tokens.css'
 import { NativeChatMessageList } from './NativeChatMessageList'
 import { NativeChatAgentContext } from './native-chat-agent-context'
 import { AgentCompactingGlyph } from './messages/reasoning/AgentCompactingGlyph'
+import { ClaudeCircleLoader } from './messages/reasoning/ClaudeCircleLoader'
+import { CLAUDE_CIRCLE_LOADER_REGISTRY } from './messages/reasoning/claude-circle-loaders'
+import { NativeChatRetryNoticeRow } from './messages/notices/NativeChatRetryNoticeRow'
 import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
 import { ThinkingOrb } from './messages/reasoning/ThinkingOrb'
 import {
@@ -278,6 +281,124 @@ export const compactingChats = defineFixture({
             </div>
           </section>
         ))}
+      </div>
+    )
+  }
+})
+
+export const claudeAllCircleLoaders = defineFixture({
+  width: 1200,
+  store,
+  setup: () => setRendererUiLanguage('zh'),
+  render: () => {
+    const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    const states = Object.keys(THINKING_ORB_VARIANTS).filter(isThinkingOrbState)
+    const now = Date.now()
+    return (
+      <div
+        className="native-chat-appearance grid gap-3.5 bg-chat-canvas p-5 text-chat-foreground"
+        style={nativeChatAppearanceStyle({ theme })}
+        data-claude-circle-loaders-showcase=""
+      >
+        <header className="flex items-baseline justify-between border-b border-border pb-2.5">
+          <h1 className="text-base font-semibold">
+            Claude 24 Circle Loaders 全状态映射（9 阶段 · 24 种纯 SVG+CSS 动效）
+          </h1>
+          <span className="text-xs text-chat-foreground-faint">
+            64px 细节 + 20px 行内尺寸对照 · {theme === 'dark' ? '深色主题' : '浅色主题'}
+          </span>
+        </header>
+        <div className="grid grid-cols-4 gap-3">
+          {states.map((state) => {
+            const loaders = CLAUDE_CIRCLE_LOADER_REGISTRY.filter((item) => item.phase === state)
+            return (
+              <section
+                key={state}
+                data-claude-state-card={state}
+                className={`flex flex-col gap-2 rounded-xl border border-border bg-card/60 p-3 ${
+                  state === 'using'
+                    ? 'col-span-4'
+                    : state === 'working' || state === 'compacting'
+                      ? 'col-span-2'
+                      : ''
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold">{state}</span>
+                  <span className="text-xs text-chat-foreground-faint">{STATE_LABELS[state]}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {loaders.map((item) => {
+                    const p = {
+                      phase: item.phase,
+                      variant: item.variant,
+                      actionHint: item.actionHint
+                    }
+                    return (
+                      <div
+                        key={item.id}
+                        data-claude-showcase-card={item.id}
+                        className="flex flex-col items-center gap-1 rounded-lg bg-background/60 px-2.5 py-2"
+                      >
+                        <div className="flex items-center gap-2 text-chat-foreground">
+                          <ClaudeCircleLoader {...p} size={64} />
+                          <ClaudeCircleLoader {...p} size={20} />
+                        </div>
+                        <span className="text-xs font-medium text-chat-foreground">{item.id}</span>
+                        <span className="text-2xs text-chat-foreground-faint">{item.stateKey}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )
+          })}
+        </div>
+        <section
+          data-claude-live-preview=""
+          className="grid gap-2 rounded-xl border border-border bg-card/40 p-3.5"
+        >
+          <div className="text-xs font-medium text-chat-foreground-faint">
+            Claude 真实聊天活动行预览（20px 行内态）
+          </div>
+          <NativeChatAgentContext value="claude">
+            <div className="grid grid-cols-2 gap-2.5">
+              {(
+                [
+                  { text: 'Thinking through the request', thinking: true, offset: 3000 },
+                  { text: 'Editing files', thinking: false, offset: 2000 },
+                  { text: 'Searching the web', thinking: false, offset: 5000 },
+                  { text: 'Compacting the conversation', thinking: false, offset: 4000 }
+                ] as const
+              ).map((row) => (
+                <div
+                  key={row.text}
+                  className="rounded-lg border border-border/70 bg-background/70 px-3 py-2"
+                >
+                  <NativeChatTurnActivityLine
+                    startedAt={now - row.offset}
+                    line={{
+                      thinking: row.thinking,
+                      stopping: false,
+                      activityText: row.text,
+                      reasoning: null
+                    }}
+                  />
+                </div>
+              ))}
+              <div className="col-span-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2">
+                <NativeChatRetryNoticeRow
+                  agentName="claude"
+                  block={{
+                    type: 'text',
+                    text: 'Retrying',
+                    failure: { kind: 'providerRetrying', retry: { attempt: 2, maxRetries: 5 } }
+                  }}
+                />
+              </div>
+            </div>
+          </NativeChatAgentContext>
+        </section>
       </div>
     )
   }

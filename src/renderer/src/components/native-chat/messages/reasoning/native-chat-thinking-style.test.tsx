@@ -157,7 +157,7 @@ describe('activity', () => {
         />
       </NativeChatAgentContext>
     )
-    expect(container.querySelector('[data-orbit-phase="waiting"]')).not.toBeNull()
+    expect(container.querySelector('[data-claude-loader-phase="waiting"]')).not.toBeNull()
   })
 })
 

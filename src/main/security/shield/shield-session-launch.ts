@@ -4,14 +4,12 @@ import type { ManagedNetworkSettings } from '../../../shared/network/managed-net
 import type { ShieldAccountBinding, ShieldProxyNode } from '../../../shared/security/shield-types'
 import type { StructuredProxyNode } from '../../../shared/network/structured-proxy-types'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
+import { syncShieldAccountCredentials } from './shield-account-credentials'
 import { ensureShieldAccountProfileDir, shieldAccountHomeEnv } from './shield-account-isolation'
 import { shieldContext } from './shield-context'
 import { resolveCachedShieldTimezone } from './shield-environment-scrubber'
 import { resolveOrHealLoopbackNode } from './shield-loopback-sync'
 import { getShieldSettingsStore } from './shield-settings-store'
-import { syncShieldVmCredentials } from './vm/shield-vm-credential-sync'
-import { mapHostPathToShieldContainer } from './vm/shield-vm-orchestrator'
-import { isBotCoordinatorWorkspace } from './shield-bot-host'
 import {
   TavroShieldBlockedError,
   type ShieldAccountRoute,
@@ -31,10 +29,7 @@ export type ShieldSessionLaunchInput = {
 
 export type PreparedShieldLaunch = {
   enabled: boolean
-  /** True only while this launch is inside the full-isolation container. */
-  container: boolean
   envOverlay: Record<string, string>
-  /** Maps a host workspace/profile path into the active runtime path (e.g. `/workspace` in VM mode). */
   mapPath: (hostPath: string) => string
   run: <T>(fn: () => T) => T
   dispose: () => Promise<void>
@@ -101,7 +96,6 @@ export function buildRouteFromStore(
 
 const NOOP_PREPARED_LAUNCH: PreparedShieldLaunch = {
   enabled: false,
-  container: false,
   envOverlay: {},
   mapPath: (hostPath) => hostPath,
   run: (fn) => fn(),
@@ -119,16 +113,7 @@ export async function prepareShieldLaunch(
   if (!settings.enabled || settings.isolationTier === 'off') {
     return NOOP_PREPARED_LAUNCH
   }
-  const vm = settings.isolationTier === 'vm-isolation'
-  // The coordinator stays on this computer so it can call Tavro, see other repos, and run
-  // packaging. Project workspaces still enter the container below.
-  if (vm && isBotCoordinatorWorkspace(input.workspacePaths)) {
-    return NOOP_PREPARED_LAUNCH
-  }
 
-  if (vm && input.remote) {
-    throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE', '极限隔离仅支持本机工作区')
-  }
   const network = getManagedNetworkIfConfigured()
   const accountKey = input.accountKey?.trim() || 'default'
   const binding = settings.bindings.find(
@@ -139,29 +124,24 @@ export async function prepareShieldLaunch(
   const rawAccountKey = input.accountKey?.trim()
   const credentialHome = rawAccountKey && isAbsolute(rawAccountKey) ? rawAccountKey : undefined
   const profile =
-    vm || input.agent === 'grok' || Boolean(rawAccountKey)
+    input.agent === 'grok' || Boolean(rawAccountKey)
       ? await ensureShieldAccountProfileDir(store.getUserDataDir(), input.agent, accountKey)
       : undefined
   const envOverlay = profile ? shieldAccountHomeEnv(input.agent, profile) : {}
-  // In non-VM Seatbelt mode, Grok writes state/cache under GROK_HOME/XDG_*; copy its auth into the
+  // In Seatbelt mode, Grok writes state/cache under GROK_HOME/XDG_*; copy its auth into the
   // writable profile dir so it never fails with FS_PERMISSION_DENIED (os error 1).
-  if (!vm && profile && input.agent === 'grok') {
-    await syncShieldVmCredentials(
+  if (profile && input.agent === 'grok') {
+    await syncShieldAccountCredentials(
       'grok',
       profile,
       credentialHome ? { sourceHome: credentialHome } : undefined
     ).catch(() => undefined)
   }
 
-  const requiresNetworkGuard = vm || settings.killSwitchEnabled || settings.blockOnExitDrift
-  if (requiresNetworkGuard && !node) {
-    const err = new TavroShieldBlockedError(
-      'SHIELD_PROXY_NOT_CONFIGURED',
-      '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点'
-    )
-    store.recordBlockedReason(err.message)
-    throw err
-  }
+  // Only enforce proxy kill-switch & exit-drift guard when a proxy node is configured/bound.
+  // Without any configured proxy node, host privacy/env/account protection stays active without blocking launch.
+  const hasNode = Boolean(node)
+  const requiresNetworkGuard = hasNode && (settings.killSwitchEnabled || settings.blockOnExitDrift)
   if (requiresNetworkGuard && !network) {
     const err = new TavroShieldBlockedError(
       'SHIELD_PROXY_UNREACHABLE',
@@ -179,28 +159,18 @@ export async function prepareShieldLaunch(
   }
 
   const route = buildRouteFromStore(binding, node, accountKey)
-  if (requiresNetworkGuard && !route) {
-    const err = new TavroShieldBlockedError(
-      'SHIELD_PROXY_NOT_CONFIGURED',
-      '已开启断网熔断/防泄漏保护，但尚未配置或绑定代理节点'
-    )
-    store.recordBlockedReason(err.message)
-    throw err
-  }
-
   const grokHostHome =
-    !vm && input.agent === 'grok' ? (credentialHome ?? join(homedir(), '.grok')) : undefined
+    input.agent === 'grok' ? (credentialHome ?? join(homedir(), '.grok')) : undefined
   const allowedWorkspacePaths = [
     ...(input.workspacePaths ?? []),
-    ...(profile && !vm ? [profile] : []),
+    ...(profile ? [profile] : []),
     ...(grokHostHome ? [grokHostHome] : [])
   ].filter(Boolean)
 
   const policy: ShieldPolicy = {
-    ...(vm ? ({ isolationTier: 'vm-isolation', vmProfile: profile } as const) : {}),
     tier: 'privacy-shield',
-    killSwitchEnabled: settings.killSwitchEnabled,
-    driftGuardEnabled: settings.blockOnExitDrift,
+    killSwitchEnabled: hasNode && settings.killSwitchEnabled,
+    driftGuardEnabled: hasNode && settings.blockOnExitDrift,
     scrubEnvironment: settings.scrubEnvironment,
     blockPersonalPrivacyPaths: settings.blockPersonalPrivacyPaths,
     allowedWorkspacePaths,
@@ -215,13 +185,6 @@ export async function prepareShieldLaunch(
   })
 
   if (!network) {
-    if (vm) {
-      throw new TavroShieldBlockedError(
-        'SHIELD_VM_UNAVAILABLE',
-        '无法建立受管代理，极限隔离已阻止启动'
-      )
-    }
-    // Without NetworkService (e.g. headless/unit tests), still enforce filesystem & env isolation.
     const { prepareSeatbeltPolicy } = await import('./shield-seatbelt-profile.js')
     const preparedPolicy = await prepareSeatbeltPolicy({
       ...policy,
@@ -237,7 +200,6 @@ export async function prepareShieldLaunch(
     }
     return {
       enabled: true,
-      container: false,
       envOverlay,
       mapPath: (hostPath) => hostPath,
       run: (fn) => shieldContext.run(launch, fn),
@@ -262,7 +224,7 @@ export async function prepareShieldLaunch(
       {
         policy,
         provider: toShieldProvider(input.agent),
-        route: vm || policy.killSwitchEnabled || policy.driftGuardEnabled ? route : undefined,
+        route: requiresNetworkGuard ? route : undefined,
         timezone: launchTimezone,
         extraAllowedEnvKeys: input.extraAllowedEnvKeys,
         ...(credentialHome ? { credentialHome } : {}),
@@ -270,9 +232,6 @@ export async function prepareShieldLaunch(
       },
       async () => {
         capturedLaunch = shieldContext.getStore()
-        if (vm && !capturedLaunch?.vm) {
-          throw new TavroShieldBlockedError('SHIELD_VM_UNAVAILABLE')
-        }
         resolveReady()
         await sessionLifetime
       }
@@ -294,14 +253,10 @@ export async function prepareShieldLaunch(
   }
 
   let disposed = false
-  const vmTarget = capturedLaunch?.vm
   return {
     enabled: true,
-    container: Boolean(vmTarget),
     envOverlay,
-    mapPath: vmTarget
-      ? (hostPath) => mapHostPathToShieldContainer(hostPath, vmTarget)
-      : (hostPath) => hostPath,
+    mapPath: (hostPath) => hostPath,
     run: (fn) => (capturedLaunch ? shieldContext.run(capturedLaunch, fn) : fn()),
     dispose: async () => {
       if (disposed) {

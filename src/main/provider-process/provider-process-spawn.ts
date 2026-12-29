@@ -111,9 +111,7 @@ function shieldProvider(
     args: spec.supervised
       ? [...spec.args.slice(0, 6), wrapped.file, ...wrapped.args]
       : wrapped.args,
-    env: wrapped.env,
-    // docker runs on the host; the container workdir is `-w`, not this process cwd.
-    ...(launch.vm ? { cwd: undefined } : {})
+    env: wrapped.env
   }
 }
 

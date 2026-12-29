@@ -5,10 +5,10 @@ import {
   deleteShieldNodeViaApi,
   exportShieldReportViaApi,
   readShieldApi,
-  updateSettingsAndMaybeAutoDetectViaApi,
+  updateShieldSettingsViaApi,
   upsertShieldNodeViaApi
 } from './shield-panel-api-dispatch'
-import { notifyShieldSnapshotSync, showShieldEnvironmentSwitchToast } from './shield-snapshot-sync'
+import { notifyShieldSnapshotSync } from './shield-snapshot-sync'
 import {
   applyFallbackDeleteNode,
   applyFallbackSettings,
@@ -20,7 +20,6 @@ import type {
   ShieldSettings,
   ShieldSnapshot
 } from './shield-panel-types'
-import { adaptShieldSnapshot } from './shield-panel-backend-adapter'
 import { buildRedactedDiagnosticReport } from './shield-panel-view-model'
 
 type CommitSnapshot = (updater: ShieldSnapshot | ((prev: ShieldSnapshot) => ShieldSnapshot)) => void
@@ -29,18 +28,15 @@ type UseShieldPanelMutationsParams = {
   engine: ShieldEngineId
   snapshot: ShieldSnapshot
   snapshotRef: MutableRefObject<ShieldSnapshot>
-  mountedRef: MutableRefObject<boolean>
   commitSnapshot: CommitSnapshot
   runMutation: (task: () => Promise<void>) => Promise<void>
   setActionNotice: (notice: string | null) => void
 }
 
-/** Settings, node, and memory-reclaim writes for the shield panel. */
 export function useShieldPanelMutations({
   engine,
   snapshot,
   snapshotRef,
-  mountedRef,
   commitSnapshot,
   runMutation,
   setActionNotice
@@ -51,43 +47,23 @@ export function useShieldPanelMutations({
   bindAccount: (proxyNodeId: string | null) => Promise<void>
   trustNewExit: () => Promise<void>
   exportReport: () => Promise<string>
-  reclaimVmMemory: () => Promise<void>
 } {
   const updateSettings = useCallback(
     async (patch: Partial<ShieldSettings>): Promise<boolean> => {
-      let savedContainer = false
+      let enabled = false
       await runMutation(async () => {
         setActionNotice(null)
-        const prevTier = snapshotRef.current.settings.tier
-        const shouldAutoDetect =
-          prevTier === 'off' && patch.tier === 'standard' && snapshot.nodes.length === 0
         const shieldApi = readShieldApi()
-        const { snapshot: next, notice } = shieldApi
-          ? await updateSettingsAndMaybeAutoDetectViaApi(shieldApi, engine, patch, shouldAutoDetect)
-          : { snapshot: applyFallbackSettings(snapshotRef.current, patch), notice: undefined }
+        const next = shieldApi
+          ? await updateShieldSettingsViaApi(shieldApi, engine, patch)
+          : applyFallbackSettings(snapshotRef.current, patch)
         commitSnapshot(next)
         notifyShieldSnapshotSync(next)
-        showShieldEnvironmentSwitchToast({
-          prevTier,
-          nextTier: next.settings.tier,
-          environmentSwitch: next.environmentSwitch
-        })
-        if (notice && mountedRef.current) {
-          setActionNotice(notice)
-        }
-        savedContainer = next.settings.tier === 'container'
+        enabled = next.settings.tier !== 'off'
       })
-      return savedContainer
+      return enabled
     },
-    [
-      commitSnapshot,
-      engine,
-      mountedRef,
-      runMutation,
-      setActionNotice,
-      snapshot.nodes.length,
-      snapshotRef
-    ]
+    [commitSnapshot, engine, runMutation, setActionNotice, snapshotRef]
   )
 
   const upsertNode = useCallback(
@@ -168,27 +144,12 @@ export function useShieldPanelMutations({
     return buildRedactedDiagnosticReport(snapshot)
   }, [engine, snapshot])
 
-  const reclaimVmMemory = useCallback(
-    () =>
-      runMutation(async () => {
-        const shieldApi = readShieldApi()
-        if (!shieldApi?.reclaimShieldVmMemory) {
-          return
-        }
-        const raw = await shieldApi.reclaimShieldVmMemory()
-        commitSnapshot(adaptShieldSnapshot(engine, raw))
-        notifyShieldSnapshotSync(raw)
-      }),
-    [commitSnapshot, engine, runMutation]
-  )
-
   return {
     updateSettings,
     upsertNode,
     deleteNode,
     bindAccount,
     trustNewExit,
-    exportReport,
-    reclaimVmMemory
+    exportReport
   }
 }
