@@ -1884,6 +1884,23 @@ body[data-modal-overlay-open]
   min-height: 18px;
 }
 
+/* Keep all four docked controls reachable beside the clock at the sidebar minimum. */
+@media (pointer: fine) {
+  @container (width < 380px) {
+    [data-tavro-status-bar] [data-status-bar-controls] button {
+      min-width: 24px;
+      padding-inline: 2px;
+      gap: 2px;
+      justify-content: center;
+    }
+
+    [data-status-bar-controls] button > svg {
+      min-width: 14px;
+      min-height: 14px;
+    }
+  }
+}
+
 /* Bottom docked status bar: quiet micro-icons on the right sidebar canvas; hover lifts into a soft pill. */
 [data-tavro-status-bar][data-status-bar-placement='bottom']:not([data-status-bar-floating]) {
   border-top: 0;

@@ -88,6 +88,7 @@ describe('StatusBarSurface bottom placement', () => {
     assert.isNotNull(group)
     expect(group.classList.contains('justify-start')).toBe(true)
     expect(group.classList.contains('flex-wrap')).toBe(false)
+    expect(group.classList.contains('shrink-0')).toBe(true)
     expect(
       group.closest('[data-tavro-status-bar]')?.classList.contains('workspace-bottom-row')
     ).toBe(true)
@@ -99,6 +100,11 @@ describe('StatusBarSurface bottom placement', () => {
       remote
     ])
     expect(screen.getByText('Optional plugin').closest('.overflow-x-auto')).not.toBeNull()
+    const clockSlot = screen.getByRole('button', { name: 'Current time' }).parentElement
+    assert.isNotNull(clockSlot)
+    expect(clockSlot.classList.contains('@container/clock')).toBe(true)
+    expect(clockSlot.classList.contains('flex-1')).toBe(true)
+    expect(clockSlot.classList.contains('min-w-[10ch]')).toBe(true)
   })
 
   it('renders docked bottom status controls and opens the visibility menu on right-click', () => {

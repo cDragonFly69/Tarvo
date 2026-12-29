@@ -124,7 +124,10 @@ function StatusBarSurfaceContent({
       }}
     >
       {docked && (
-        <div className="flex min-w-0 max-w-full overflow-x-auto scrollbar-none items-center justify-start gap-x-1.5 empty:hidden [&>*]:shrink-0">
+        <div
+          data-status-bar-controls=""
+          className="flex shrink-0 max-w-[calc(100%-12ch)] overflow-x-auto scrollbar-none items-center justify-start gap-x-1.5 @max-[380px]:gap-0 empty:hidden [&>*]:shrink-0"
+        >
           {awake}
           {hostControls}
         </div>
@@ -133,7 +136,7 @@ function StatusBarSurfaceContent({
         ref={attachSidewaysWheel}
         className={cn(
           '-mx-1 flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none',
-          docked ? 'grow basis-12 has-[>div:empty]:hidden' : 'ml-auto'
+          docked ? 'has-[>div:empty]:hidden' : 'ml-auto'
         )}
         style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
@@ -151,7 +154,10 @@ function StatusBarSurfaceContent({
         </div>
       </div>
       <div
-        className={cn('shrink-0', docked ? 'ml-auto' : undefined)}
+        className={cn(
+          '@container/clock flex min-w-[10ch] flex-1 justify-end font-mono',
+          docked ? '@max-[380px]:text-[10.5px]' : 'max-w-[31ch]'
+        )}
         style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
         <ClockStatusSegment />

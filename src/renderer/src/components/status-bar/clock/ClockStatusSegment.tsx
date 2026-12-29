@@ -9,6 +9,7 @@ import {
   formatStatusBarClockDate,
   formatStatusBarClockShortTime,
   formatStatusBarClockTime,
+  formatStatusBarNumericDate,
   formatTimeZoneDifference,
   formatTimeZoneOffsetLabel,
   getSystemTimeZone,
@@ -91,6 +92,7 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
   const systemTimeZone = getSystemTimeZone()
   const effectiveTimeZone = resolveEffectiveTimeZone(selectedTimeZone, systemTimeZone)
   const dateText = formatStatusBarClockDate(date, locale, effectiveTimeZone)
+  const numericDate = formatStatusBarNumericDate(date, effectiveTimeZone)
   const timeText = formatStatusBarClockTime(date, locale, effectiveTimeZone)
   const offsetLabel = formatTimeZoneOffsetLabel(date, effectiveTimeZone)
   const activeZoneLabel =
@@ -98,6 +100,7 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
       ? getTimeZoneDisplayName(systemTimeZone, t, systemTimeZone)
       : getTimeZoneDisplayName(selectedTimeZone, t, systemTimeZone)
 
+  const systemDateText = formatStatusBarClockDate(date, locale, systemTimeZone)
   const systemTimeText = formatStatusBarClockTime(date, locale, systemTimeZone)
   const systemOffsetLabel = formatTimeZoneOffsetLabel(date, systemTimeZone)
   const systemZoneLabel = getTimeZoneDisplayName(systemTimeZone, t, systemTimeZone)
@@ -105,7 +108,7 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
   const isDifferentFromSystem = effectiveTimeZone !== systemTimeZone
 
   const ariaLabel = t('statusBar.clock.ariaLabel', 'Current time {{time}}, {{zone}} ({{offset}})', {
-    time: timeText,
+    time: `${numericDate} ${timeText}`,
     zone: activeZoneLabel,
     offset: offsetLabel
   })
@@ -133,16 +136,14 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
               data-status-bar-clock=""
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
               className={cn(
-                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground select-none',
+                'inline-flex shrink-0 cursor-pointer items-center gap-[0.5ch] rounded px-[0.5ch] py-0.5 tabular-nums text-muted-foreground opacity-100 transition-colors hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground select-none',
                 className
               )}
               aria-label={ariaLabel}
             >
-              <span
-                data-status-bar-clock-date=""
-                className="hidden @[430px]:inline tabular-nums text-muted-foreground"
-              >
-                {dateText}
+              <span data-status-bar-clock-date="" className="hidden @[16ch]/clock:inline">
+                <span className="hidden @[21ch]/clock:inline">{numericDate.slice(0, 5)}</span>
+                {numericDate.slice(5)}
               </span>
               <span
                 data-status-bar-clock-time=""
@@ -152,7 +153,10 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
               </span>
               <span
                 data-status-bar-clock-tz=""
-                className="hidden @[260px]:inline text-[10.5px] tabular-nums text-muted-foreground/80"
+                className={cn(
+                  'hidden text-[10.5px] text-muted-foreground/80',
+                  offsetLabel.length <= 5 ? '@[25.5ch]/clock:inline' : '@[30ch]/clock:inline'
+                )}
               >
                 {offsetLabel}
               </span>
@@ -170,7 +174,7 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
             {isDifferentFromSystem ? (
               <span className="text-muted-foreground">
                 {t('statusBar.clock.tooltipComputerTime', 'Computer: {{time}} ({{offset}})', {
-                  time: systemTimeText,
+                  time: `${systemDateText} ${systemTimeText}`,
                   offset: systemOffsetLabel
                 })}
               </span>
@@ -201,9 +205,9 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
             data-status-bar-clock-close=""
             onClick={() => setOpen(false)}
             aria-label={t('statusBar.clock.close', 'Close')}
-            className="inline-flex size-5 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex size-6 cursor-pointer items-center justify-center rounded bg-muted text-foreground transition-colors hover:bg-accent"
           >
-            <X className="size-3.5" aria-hidden />
+            <X className="size-4" aria-hidden />
           </button>
         </div>
 
@@ -224,17 +228,16 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
             <span className="truncate">{activeZoneLabel}</span>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-1.5 text-[11px]">
+          <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 rounded-md bg-muted/50 px-2 py-1.5 text-[11px]">
             <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <Globe className="size-3 shrink-0" aria-hidden />
               <span className="truncate">
                 {t('statusBar.clock.computerTimeLabel', 'Computer')} · {systemZoneLabel}
               </span>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <span className="font-mono tabular-nums text-foreground">{systemTimeText}</span>
-              <span className="text-muted-foreground">({systemOffsetLabel})</span>
-            </div>
+            <span className="text-right text-muted-foreground">{systemOffsetLabel}</span>
+            <span className="tabular-nums">{systemDateText}</span>
+            <span className="font-mono tabular-nums text-foreground">{systemTimeText}</span>
           </div>
           <div className="mt-1 text-right text-[11px] text-muted-foreground">{differenceLabel}</div>
         </div>

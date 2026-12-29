@@ -87,6 +87,15 @@ export function resolveEffectiveTimeZone(
   return isValidIanaTimeZone(selection) ? selection : DEFAULT_STATUS_BAR_TIME_ZONE
 }
 
+export function formatStatusBarNumericDate(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(date)
+}
+
 export function formatStatusBarClockDate(date: Date, locale: string, timeZone: string): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone,
