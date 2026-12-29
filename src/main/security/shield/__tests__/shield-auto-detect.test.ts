@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   autoConfigureShieldProxy,
+  COMMON_LOCAL_PROXY_PORTS,
   detectLocalProxyCandidates,
   launchLocalVmApp,
   parseEnvProxyCandidates,
@@ -95,6 +96,47 @@ describe('shield-auto-detect', () => {
       { protocol: 'socks5', host: '127.0.0.1', port: 7890, source: 'scutil' },
       { protocol: 'socks5', host: '127.0.0.1', port: 10808, source: 'env' },
       { protocol: 'http', host: '127.0.0.1', port: 6152, source: 'port-scan' }
+    ])
+  })
+
+  it('includes Shadowrocket default HTTP port 1082 and prioritizes reachable managedNetworkProxyUrl', async () => {
+    expect(COMMON_LOCAL_PROXY_PORTS).toContainEqual({ port: 1082, protocol: 'http' })
+
+    const candidates = await detectLocalProxyCandidates({
+      platform: 'darwin',
+      managedNetworkProxyUrl: 'http://127.0.0.1:1082',
+      readScutilProxy: async () => `
+        SOCKSEnable : 1
+        SOCKSPort : 7890
+        SOCKSProxy : 127.0.0.1
+      `,
+      env: {
+        ALL_PROXY: 'socks5://127.0.0.1:10808'
+      },
+      probePort: async (_host, port) => port === 1082 || port === 7890 || port === 10808
+    })
+
+    expect(candidates[0]).toEqual({
+      protocol: 'http',
+      host: '127.0.0.1',
+      port: 1082,
+      source: 'managed-network'
+    })
+
+    const fallbackCandidates = await detectLocalProxyCandidates({
+      platform: 'darwin',
+      managedNetworkProxyUrl: 'http://127.0.0.1:1082',
+      readScutilProxy: async () => `
+        SOCKSEnable : 1
+        SOCKSPort : 7890
+        SOCKSProxy : 127.0.0.1
+      `,
+      env: {},
+      probePort: async (_host, port) => port === 7890
+    })
+
+    expect(fallbackCandidates).toEqual([
+      { protocol: 'socks5', host: '127.0.0.1', port: 7890, source: 'scutil' }
     ])
   })
 

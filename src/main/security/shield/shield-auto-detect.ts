@@ -7,6 +7,9 @@ import type {
   ShieldProxyNode,
   ShieldProxyProtocol
 } from '../../../shared/security/shield-types'
+import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
+import { readManagedNetworkProxyFromDisk } from './shield-loopback-sync'
+import { parseLoopbackProxyUrl, resolveManagedNetworkLoopbackProxy } from './shield-node-url'
 import type { ShieldSettingsStore } from './shield-settings-store'
 import { DEFAULT_ISOLATION_DEFAULT_VERSION } from './shield-settings-migration'
 
@@ -28,6 +31,7 @@ export const COMMON_LOCAL_PROXY_PORTS: readonly {
   { port: 10808, protocol: 'socks5' },
   { port: 10809, protocol: 'http' },
   { port: 1080, protocol: 'socks5' },
+  { port: 1082, protocol: 'http' },
   { port: 2080, protocol: 'http' },
   { port: 8889, protocol: 'http' },
   { port: 1087, protocol: 'http' }
@@ -37,12 +41,13 @@ export type LocalProxyCandidate = {
   protocol: ShieldProxyProtocol
   host: string
   port: number
-  source: 'scutil' | 'env' | 'port-scan'
+  source: 'managed-network' | 'scutil' | 'env' | 'port-scan'
 }
 
 export type AutoDetectDeps = {
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
+  managedNetworkProxyUrl?: string | null
   readScutilProxy?: () => Promise<string>
   probePort?: (host: string, port: number, timeoutMs: number) => Promise<boolean>
 }
@@ -153,9 +158,10 @@ export function parseEnvProxyCandidates(env: NodeJS.ProcessEnv): LocalProxyCandi
 function deduplicateCandidates(candidates: readonly LocalProxyCandidate[]): LocalProxyCandidate[] {
   const byEndpoint = new Map<string, LocalProxyCandidate>()
   const sourceRank: Record<LocalProxyCandidate['source'], number> = {
-    scutil: 0,
-    env: 1,
-    'port-scan': 2
+    'managed-network': 0,
+    scutil: 1,
+    env: 2,
+    'port-scan': 3
   }
   const protocolRank: Record<ShieldProxyProtocol, number> = {
     socks5: 0,
@@ -205,6 +211,23 @@ export async function detectLocalProxyCandidates(
           .catch(() => [] as LocalProxyCandidate[])
       : Promise.resolve([] as LocalProxyCandidate[])
 
+  const managedProxy =
+    deps.managedNetworkProxyUrl !== undefined
+      ? parseLoopbackProxyUrl(deps.managedNetworkProxyUrl)
+      : resolveManagedNetworkLoopbackProxy(
+          getManagedNetworkIfConfigured()?.settingsSnapshot().settings
+        )
+  const managedCandidates: LocalProxyCandidate[] = managedProxy
+    ? [
+        {
+          protocol: managedProxy.protocol,
+          host: managedProxy.host,
+          port: managedProxy.port,
+          source: 'managed-network'
+        }
+      ]
+    : []
+
   const envCandidates = parseEnvProxyCandidates(env)
   const scutilCandidates = await scutilPromise
 
@@ -216,6 +239,7 @@ export async function detectLocalProxyCandidates(
   }))
 
   const uniqueToProbe = deduplicateCandidates([
+    ...managedCandidates,
     ...scutilCandidates,
     ...envCandidates,
     ...scanCandidates
@@ -238,7 +262,14 @@ export async function autoConfigureShieldProxy(
   params?: { agent?: string; accountKey?: string },
   deps: AutoDetectDeps = {}
 ): Promise<ShieldAutoConfigureResult> {
-  const candidates = await detectLocalProxyCandidates(deps)
+  const effectiveDeps: AutoDetectDeps =
+    deps.managedNetworkProxyUrl === undefined && !getManagedNetworkIfConfigured()
+      ? {
+          ...deps,
+          managedNetworkProxyUrl: await readManagedNetworkProxyFromDisk(store.getUserDataDir())
+        }
+      : deps
+  const candidates = await detectLocalProxyCandidates(effectiveDeps)
   if (candidates.length === 0) {
     return {
       ok: false,

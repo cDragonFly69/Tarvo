@@ -19,6 +19,7 @@ import {
   configureShieldSettingsStore,
   getShieldSettingsStore
 } from '../security/shield/shield-settings-store'
+import { setShieldSnapshotBroadcastListener } from '../security/shield/shield-loopback-sync'
 import {
   bumpShieldIsolationGeneration,
   currentShieldIsolationGeneration
@@ -43,7 +44,7 @@ function withVmMemoryReclaim(snapshot: ShieldSnapshot): ShieldSnapshot {
   return { ...snapshot, vmMemoryReclaim: readVmMemoryReclaim() }
 }
 
-function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
+export function broadcastShieldSnapshot(snapshot: ShieldSnapshot): ShieldSnapshot {
   const enriched = withVmMemoryReclaim(snapshot)
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
@@ -94,6 +95,9 @@ async function syncSessionsAndBroadcast(
 
 export function registerShieldHandlers(userDataDir?: string): void {
   const store = resolveStore(userDataDir)
+  setShieldSnapshotBroadcastListener((snapshot) => {
+    broadcastShieldSnapshot(snapshot)
+  })
   setShieldVmReclaimListener(() => {
     void store
       .getSnapshot()
