@@ -74,10 +74,7 @@ export function NativeChatTurnActivityLine({
   const plainThought = phasedThought || deepSeek
   const isGemini = thinkingStyle === 'gemini'
   const activityLook =
-    thinkingStyle === 'gpt' &&
-    line.activeTool &&
-    resolved.source === 'status' &&
-    resolved.key === 'working'
+    phasedThought && line.activeTool && resolved.source === 'status' && resolved.key === 'working'
       ? resolveNativeChatToolRunLook([line.activeTool.block], { activeTurnIsWorking: true })
       : resolveNativeChatLiveLineLook(resolved, { thinking: line.thinking })
   const activityPhase = activityLook?.phase ?? null
@@ -283,6 +280,7 @@ export function NativeChatTurnActivityLine({
                 live={!line.stopping && activityPhase !== null}
                 phase={activityPhase ?? 'reasoning'}
                 variant={activityLook?.variant}
+                actionHint={activityLook?.actionHint}
               />
             </span>
             <span id={labelId} className="min-w-0 truncate">

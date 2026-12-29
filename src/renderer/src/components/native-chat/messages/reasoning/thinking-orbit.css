@@ -1,31 +1,3 @@
-[data-orbit-motion] {
-  transform-origin: 0 0;
-  transform-box: view-box;
-  animation: thinking-orbit-spin var(--orbit-duration) linear infinite;
-}
-
-[data-orbit-motion='counter'] {
-  animation-name: thinking-orbit-undo;
-}
-
-[data-orbit-motion='pulse'] {
-  animation: thinking-orbit-pulse 1.5s ease-in-out var(--orbit-delay, 0s) infinite;
-}
-
-[data-orbit-motion='tap-top'] {
-  animation: thinking-orbit-tap-top 1.5s ease-in-out infinite;
-}
-
-[data-orbit-motion='tap-right'] {
-  animation: thinking-orbit-tap-right 1.5s ease-in-out 0.5s infinite;
-}
-
-[data-orbit-motion='tap-left'] {
-  animation: thinking-orbit-tap-left 1.5s ease-in-out 1s infinite;
-}
-
-[data-thinking-orbit][data-paused] [data-orbit-motion],
-[data-row-offscreen] [data-thinking-orbit] [data-orbit-motion],
 [data-compact-anim][data-paused] [data-compact-part],
 [data-compact-anim][data-animation-offscreen] [data-compact-part],
 [data-row-offscreen] [data-compact-anim] [data-compact-part] {
@@ -33,78 +5,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-thinking-orbit] [data-orbit-motion],
   [data-compact-anim] [data-compact-part] {
     animation-play-state: paused;
-  }
-}
-
-@keyframes thinking-orbit-spin {
-  from {
-    transform: rotate(var(--orbit-start));
-  }
-  to {
-    transform: rotate(calc(var(--orbit-start) + var(--orbit-turn)));
-  }
-}
-
-@keyframes thinking-orbit-undo {
-  from {
-    transform: rotate(calc(-1 * var(--orbit-start)));
-  }
-  to {
-    transform: rotate(calc(-1 * (var(--orbit-start) + var(--orbit-turn))));
-  }
-}
-
-@keyframes thinking-orbit-pulse {
-  0%,
-  100% {
-    transform: scale(0.74);
-    opacity: 0.34;
-  }
-  45% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
-}
-
-@keyframes thinking-orbit-tap-top {
-  0%,
-  55%,
-  100% {
-    transform: translate(0, 0) scale(0.88);
-    opacity: 0.52;
-  }
-  25% {
-    transform: translate(0, 6px) scale(1.16);
-    opacity: 1;
-  }
-}
-
-@keyframes thinking-orbit-tap-right {
-  0%,
-  55%,
-  100% {
-    transform: translate(0, 0) scale(0.88);
-    opacity: 0.52;
-  }
-  25% {
-    transform: translate(-5.5px, -3.5px) scale(1.16);
-    opacity: 1;
-  }
-}
-
-@keyframes thinking-orbit-tap-left {
-  0%,
-  55%,
-  100% {
-    transform: translate(0, 0) scale(0.88);
-    opacity: 0.52;
-  }
-  25% {
-    transform: translate(5.5px, -3.5px) scale(1.16);
-    opacity: 1;
   }
 }
 
