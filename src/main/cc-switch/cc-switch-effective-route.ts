@@ -11,6 +11,7 @@ import {
   projectSubscriptionProvidersViaRust,
   resolveSessionEffectiveRouteViaRust
 } from '../rate-limits/rust-account-projection-client'
+import { buildSubscriptionProvidersInput } from './cc-switch-subscription-input'
 import {
   accountSource,
   type CcSwitchAccountReaders,
@@ -19,7 +20,24 @@ import {
 import { listCcSwitchProvidersOffMain } from './cc-switch-route-worker-client'
 import { readNativeCliRoute } from './native-cli-route'
 import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 import { isNativeLocalLocation } from '../../shared/execution-host/execution-host'
+
+export function resolveFoldedAccountProviderId(
+  providerId: string | undefined,
+  providers: readonly Pick<CcSwitchProvider, 'id' | 'current' | 'subscription'>[]
+): string | undefined {
+  if (providerId !== 'account:system') {
+    return providerId
+  }
+  if (providers.some((entry) => entry.id === 'account:system')) {
+    return providerId
+  }
+  const folded = providers.find(
+    (entry) => entry.current && (entry.subscription === true || entry.id.startsWith('account:'))
+  )
+  return folded?.id ?? providerId
+}
 
 export type CcSwitchEffectiveRouteDeps = {
   settings?: RouteSettings
@@ -39,28 +57,9 @@ export async function listCcSwitchAppProviders(
             appName === 'codex'
               ? await deps.accountService.listAccounts()
               : deps.claudeAccounts.listAccounts()
-          const systemDefaultEmail =
-            'systemDefault' in state
-              ? (state.systemDefault?.email ?? null)
-              : 'systemDefaultEmail' in state
-                ? (state.systemDefaultEmail ?? null)
-                : null
-          return projectSubscriptionProvidersViaRust({
-            app: appName,
-            activeAccountId: state.activeAccountId,
-            systemDefaultEmail,
-            accounts: state.accounts.map((account) => ({
-              id: account.id,
-              email: account.email,
-              displayName: account.displayName ?? null,
-              managedRuntime:
-                'managedHomeRuntime' in account
-                  ? (account.managedHomeRuntime ?? null)
-                  : 'managedAuthRuntime' in account
-                    ? (account.managedAuthRuntime ?? null)
-                    : null
-            }))
-          })
+          return projectSubscriptionProvidersViaRust(
+            buildSubscriptionProvidersInput(appName, state)
+          )
         })()
   const [subs, apiProviders] = await Promise.allSettled([
     subscriptionPromise,
@@ -113,30 +112,46 @@ export async function attachSessionEffectiveRoute(
     deps.settings
       ? accountSource(record.provider, home, deps.settings)
       : undefined
+  const resolvedAccountProviderId = resolveFoldedAccountProviderId(account?.providerId, providers)
+  const resolvedNativeAccount =
+    selection.nativeAccount?.kind === 'account' &&
+    selection.nativeAccount.accountId === 'system' &&
+    resolvedAccountProviderId &&
+    resolvedAccountProviderId !== 'account:system'
+      ? {
+          ...selection.nativeAccount,
+          accountId:
+            subscriptionAccountId(resolvedAccountProviderId) ?? selection.nativeAccount.accountId
+        }
+      : selection.nativeAccount
   const effectiveRoute = await resolveSessionEffectiveRouteViaRust({
     agent: record.provider,
     route: selection.route,
     sessionOptions: { model: optionModel, effort: optionEffort },
     providers: providers
-      .filter((entry) => selection.route || entry.id === account?.providerId)
+      .filter((entry) => selection.route || entry.id === resolvedAccountProviderId)
       .map((entry) => ({
         id: entry.id,
         name: entry.name,
-        current: entry.id === account?.providerId,
+        current: entry.id === resolvedAccountProviderId,
         authentication: entry.authentication ?? null,
         subscription: entry.subscription ?? null
       })),
-    nativeAccount: selection.nativeAccount
+    nativeAccount: resolvedNativeAccount
       ? {
-          kind: selection.nativeAccount.kind,
-          accountId: selection.nativeAccount.accountId,
-          email: selection.nativeAccount.email ?? null,
-          displayName: selection.nativeAccount.displayName ?? null
+          kind: resolvedNativeAccount.kind,
+          accountId: resolvedNativeAccount.accountId,
+          email: resolvedNativeAccount.email ?? null,
+          displayName: resolvedNativeAccount.displayName ?? null
         }
       : null
   })
   const authentication = record.ccSwitch
     ? (record.ccSwitch.source ?? 'api')
     : providers.find((provider) => provider.id === effectiveRoute.providerId)?.authentication
-  return { ...selection, effectiveRoute: { ...effectiveRoute, authentication } }
+  return {
+    ...selection,
+    ...(resolvedNativeAccount ? { nativeAccount: resolvedNativeAccount } : {}),
+    effectiveRoute: { ...effectiveRoute, authentication }
+  }
 }

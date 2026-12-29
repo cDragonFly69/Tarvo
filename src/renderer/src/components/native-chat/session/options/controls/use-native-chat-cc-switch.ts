@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { publishCcSwitchSelection, useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
+import {
+  publishCcSwitchSelection,
+  useCcSwitchProviders,
+  useResolvedCcSwitchProviders
+} from '@/hooks/use-cc-switch-providers'
 import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
 import {
   getStructuredLaunchStateBySessionId,
@@ -43,10 +47,14 @@ export function useNativeChatCcSwitch(
   const writing = useRef(false)
   const revision = useRef(0)
   const refreshCurrent = useRef<() => void>(() => {})
-  const providersRef = useRef(catalog.providers)
-  useEffect(() => {
-    providersRef.current = catalog.providers
-  }, [catalog.providers])
+  const providers = useResolvedCcSwitchProviders(
+    app,
+    Boolean(api),
+    catalog,
+    selection?.route?.providerId
+  )
+  const providersRef = useRef(providers)
+  providersRef.current = providers
   const refreshCatalog = catalog.refresh
   const refresh = useCallback(() => {
     refreshCurrent.current()
@@ -261,10 +269,9 @@ export function useNativeChatCcSwitch(
     if (!sessionId || current.current !== sessionId) {
       throw new Error('当前会话暂时不能创建新的模型会话。')
     }
-    const hasApi = Boolean(api || window.api?.ccSwitch)
     await startNativeChatModelRoute({
       sessionId,
-      hasApi,
+      hasApi: Boolean(api || window.api?.ccSwitch),
       client,
       route,
       model,
@@ -279,7 +286,7 @@ export function useNativeChatCcSwitch(
     app,
     currentClientApp,
     available: Boolean(currentClientApp && window.api?.ccSwitch),
-    providers: api ? catalog.providers : [],
+    providers,
     selection,
     error: selectionError ?? catalog.error,
     busy,

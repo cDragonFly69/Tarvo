@@ -282,6 +282,46 @@ describe('Domain 7.3 Rust account projection (real tavro-rust binary)', () => {
       { id: 'account:m1', name: 'Work (work@example.test)', current: true }
     ])
 
+    // 1b. Strong-identity folding for same workspace vs preservation for distinct workspaces
+    const foldedCodex = await projectSubscriptionProvidersViaRust({
+      app: 'codex',
+      activeAccountId: 'team-1',
+      systemDefaultEmail: 'dup@example.test',
+      systemDefaultProviderAccountId: 'ws-team-1',
+      systemDefaultWorkspaceAccountId: 'ws-team-1',
+      accounts: [
+        {
+          id: 'team-1',
+          email: 'dup@example.test',
+          providerAccountId: 'ws-team-1',
+          workspaceAccountId: 'ws-team-1'
+        }
+      ]
+    })
+    expect(foldedCodex.map((p) => ({ id: p.id, current: p.current }))).toEqual([
+      { id: 'account:team-1', current: true }
+    ])
+
+    const distinctWorkspaces = await projectSubscriptionProvidersViaRust({
+      app: 'codex',
+      activeAccountId: 'team-1',
+      systemDefaultEmail: 'dup@example.test',
+      systemDefaultProviderAccountId: 'ws-personal',
+      systemDefaultWorkspaceAccountId: 'ws-personal',
+      accounts: [
+        {
+          id: 'team-1',
+          email: 'dup@example.test',
+          providerAccountId: 'ws-team-1',
+          workspaceAccountId: 'ws-team-1'
+        }
+      ]
+    })
+    expect(distinctWorkspaces.map((p) => ({ id: p.id, current: p.current }))).toEqual([
+      { id: 'account:system', current: false },
+      { id: 'account:team-1', current: true }
+    ])
+
     // 2. Antigravity account state projection (credentials stripped before Rust)
     const agState = await projectAntigravityAccountState(
       {

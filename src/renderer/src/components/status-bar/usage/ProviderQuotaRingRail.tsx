@@ -148,7 +148,8 @@ export function ProviderQuotaRingRail({
     antigravityAccounts,
     sessionActiveAccounts,
     systemDefaultLabel,
-    systemDefaultEmails: systemEmails.emails
+    systemDefaultEmails: systemEmails.emails,
+    systemDefaultIdentities: systemEmails.identities
   })
   const handleHoverOpen = (provider: ProviderRateLimits['provider']): void => {
     if (provider === 'codex') {

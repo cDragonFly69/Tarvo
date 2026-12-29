@@ -674,6 +674,12 @@ pub struct ManagedSubscriptionAccountInput {
     pub display_name: Option<String>,
     #[serde(default)]
     pub managed_runtime: Option<String>,
+    #[serde(default)]
+    pub provider_account_id: Option<String>,
+    #[serde(default)]
+    pub workspace_account_id: Option<String>,
+    #[serde(default)]
+    pub organization_uuid: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -684,6 +690,12 @@ pub struct SubscriptionProvidersInput {
     pub active_account_id: Option<String>,
     #[serde(default)]
     pub system_default_email: Option<String>,
+    #[serde(default)]
+    pub system_default_provider_account_id: Option<String>,
+    #[serde(default)]
+    pub system_default_workspace_account_id: Option<String>,
+    #[serde(default)]
+    pub system_default_organization_uuid: Option<String>,
     #[serde(default)]
     pub accounts: Vec<ManagedSubscriptionAccountInput>,
 }
@@ -716,6 +728,82 @@ fn managed_account_inline_label(email: &str, display_name: Option<&str>) -> Stri
     }
 }
 
+fn find_system_default_matching_managed_index(
+    input: &SubscriptionProvidersInput,
+    accounts: &[&ManagedSubscriptionAccountInput],
+) -> Option<usize> {
+    if accounts.is_empty() {
+        return None;
+    }
+    let sys_email = normalize_email(input.system_default_email.as_deref());
+    if input.app == "codex" {
+        let sys_provider = normalize_field(input.system_default_provider_account_id.as_deref());
+        let sys_workspace = normalize_field(input.system_default_workspace_account_id.as_deref());
+
+        if sys_provider.is_some() || sys_workspace.is_some() {
+            return accounts.iter().position(|account| {
+                let acc_provider = normalize_field(account.provider_account_id.as_deref());
+                let acc_workspace = normalize_field(account.workspace_account_id.as_deref());
+                if fields_conflict(sys_provider.as_deref(), acc_provider.as_deref())
+                    || fields_conflict(sys_workspace.as_deref(), acc_workspace.as_deref())
+                {
+                    return false;
+                }
+                fields_agree(sys_provider.as_deref(), acc_provider.as_deref())
+                    || fields_agree(sys_workspace.as_deref(), acc_workspace.as_deref())
+                    || (sys_workspace.is_none()
+                        && acc_provider.is_none()
+                        && fields_agree(sys_provider.as_deref(), acc_workspace.as_deref()))
+                    || (sys_provider.is_none()
+                        && acc_workspace.is_none()
+                        && fields_agree(sys_workspace.as_deref(), acc_provider.as_deref()))
+            });
+        }
+
+        if let Some(sys_email) = sys_email.as_deref() {
+            let mut matched: Option<usize> = None;
+            for (idx, account) in accounts.iter().enumerate() {
+                if normalize_email(Some(account.email.as_str())).as_deref() == Some(sys_email) {
+                    if matched.is_some() {
+                        return None;
+                    }
+                    matched = Some(idx);
+                }
+            }
+            return matched;
+        }
+        return None;
+    }
+
+    if input.app == "claude" {
+        let sys_org = normalize_field(input.system_default_organization_uuid.as_deref());
+        if sys_org.is_some() {
+            return accounts.iter().position(|account| {
+                let acc_org = normalize_field(account.organization_uuid.as_deref());
+                let acc_email = normalize_email(Some(account.email.as_str()));
+                !fields_conflict(sys_email.as_deref(), acc_email.as_deref())
+                    && fields_agree(sys_org.as_deref(), acc_org.as_deref())
+            });
+        }
+
+        if let Some(sys_email) = sys_email.as_deref() {
+            let mut matched: Option<usize> = None;
+            for (idx, account) in accounts.iter().enumerate() {
+                if normalize_email(Some(account.email.as_str())).as_deref() == Some(sys_email) {
+                    if matched.is_some() {
+                        return None;
+                    }
+                    matched = Some(idx);
+                }
+            }
+            return matched;
+        }
+        return None;
+    }
+
+    None
+}
+
 /// Projects non-WSL managed accounts into CC Switch subscription provider items.
 pub fn project_subscription_providers(
     input: &SubscriptionProvidersInput,
@@ -736,20 +824,8 @@ pub fn project_subscription_providers(
             }
         });
 
-    let mut out = Vec::with_capacity(input.accounts.len().min(MAX_ACCOUNT_PROJECTION_ACCOUNTS) + 1);
-    out.push(ProjectedProviderItem {
-        id: "account:system".to_string(),
-        name: system_name,
-        current: input.active_account_id.is_none(),
-        authentication: Some("official".to_string()),
-        models: Vec::new(),
-        subscription: Some(true),
-        unavailable_reason: None,
-        builtin_web_search_unavailable: None,
-        account_fingerprint: None,
-    });
-
     let mut seen_ids = HashSet::new();
+    let mut managed_accounts = Vec::with_capacity(input.accounts.len().min(MAX_ACCOUNT_PROJECTION_ACCOUNTS));
     for account in input.accounts.iter().take(MAX_ACCOUNT_PROJECTION_ACCOUNTS) {
         if account.managed_runtime.as_deref() == Some("wsl") {
             continue;
@@ -757,10 +833,34 @@ pub fn project_subscription_providers(
         if !seen_ids.insert(account.id.clone()) {
             continue;
         }
+        managed_accounts.push(account);
+    }
+
+    let matched_managed_idx =
+        find_system_default_matching_managed_index(input, &managed_accounts);
+
+    let mut out = Vec::with_capacity(managed_accounts.len() + usize::from(matched_managed_idx.is_none()));
+    if matched_managed_idx.is_none() {
+        out.push(ProjectedProviderItem {
+            id: "account:system".to_string(),
+            name: system_name,
+            current: input.active_account_id.is_none(),
+            authentication: Some("official".to_string()),
+            models: Vec::new(),
+            subscription: Some(true),
+            unavailable_reason: None,
+            builtin_web_search_unavailable: None,
+            account_fingerprint: None,
+        });
+    }
+
+    for (idx, account) in managed_accounts.iter().enumerate() {
+        let is_current = input.active_account_id.as_deref() == Some(account.id.as_str())
+            || (input.active_account_id.is_none() && matched_managed_idx == Some(idx));
         out.push(ProjectedProviderItem {
             id: format!("account:{}", account.id),
             name: managed_account_inline_label(&account.email, account.display_name.as_deref()),
-            current: input.active_account_id.as_deref() == Some(account.id.as_str()),
+            current: is_current,
             authentication: Some("official".to_string()),
             models: Vec::new(),
             subscription: Some(true),
@@ -1151,5 +1251,124 @@ mod tests {
             find_sensitive_metadata_key(&json!({ "email": "a@b.com", "planType": "Pro" })),
             None
         );
+    }
+
+    #[test]
+    fn subscription_projection_folds_system_default_when_codex_workspace_matches() {
+        let projected = project_subscription_providers(&SubscriptionProvidersInput {
+            app: "codex".to_string(),
+            active_account_id: Some("managed-team".to_string()),
+            system_default_email: Some("owner@example.com".to_string()),
+            system_default_provider_account_id: Some("acct-team-1".to_string()),
+            system_default_workspace_account_id: Some("acct-team-1".to_string()),
+            system_default_organization_uuid: None,
+            accounts: vec![ManagedSubscriptionAccountInput {
+                id: "managed-team".to_string(),
+                email: "owner@example.com".to_string(),
+                display_name: None,
+                managed_runtime: Some("host".to_string()),
+                provider_account_id: Some("acct-team-1".to_string()),
+                workspace_account_id: Some("acct-team-1".to_string()),
+                organization_uuid: None,
+            }],
+        });
+        assert_eq!(projected.len(), 1);
+        assert_eq!(projected[0].id, "account:managed-team");
+        assert!(projected[0].current);
+    }
+
+    #[test]
+    fn subscription_projection_inherits_current_when_folded_system_default_is_active() {
+        let projected = project_subscription_providers(&SubscriptionProvidersInput {
+            app: "codex".to_string(),
+            active_account_id: None,
+            system_default_email: Some("owner@example.com".to_string()),
+            system_default_provider_account_id: Some("acct-team-1".to_string()),
+            system_default_workspace_account_id: None,
+            system_default_organization_uuid: None,
+            accounts: vec![ManagedSubscriptionAccountInput {
+                id: "managed-team".to_string(),
+                email: "owner@example.com".to_string(),
+                display_name: Some("Team".to_string()),
+                managed_runtime: None,
+                provider_account_id: Some("acct-team-1".to_string()),
+                workspace_account_id: Some("acct-team-1".to_string()),
+                organization_uuid: None,
+            }],
+        });
+        assert_eq!(projected.len(), 1);
+        assert_eq!(projected[0].id, "account:managed-team");
+        assert!(projected[0].current);
+    }
+
+    #[test]
+    fn subscription_projection_preserves_distinct_workspaces_for_same_email() {
+        let projected = project_subscription_providers(&SubscriptionProvidersInput {
+            app: "codex".to_string(),
+            active_account_id: Some("managed-team".to_string()),
+            system_default_email: Some("owner@example.com".to_string()),
+            system_default_provider_account_id: Some("acct-personal".to_string()),
+            system_default_workspace_account_id: Some("acct-personal".to_string()),
+            system_default_organization_uuid: None,
+            accounts: vec![ManagedSubscriptionAccountInput {
+                id: "managed-team".to_string(),
+                email: "owner@example.com".to_string(),
+                display_name: Some("Team".to_string()),
+                managed_runtime: Some("host".to_string()),
+                provider_account_id: Some("acct-team".to_string()),
+                workspace_account_id: Some("acct-team".to_string()),
+                organization_uuid: None,
+            }],
+        });
+        assert_eq!(projected.len(), 2);
+        assert_eq!(projected[0].id, "account:system");
+        assert!(!projected[0].current);
+        assert_eq!(projected[1].id, "account:managed-team");
+        assert!(projected[1].current);
+    }
+
+    #[test]
+    fn subscription_projection_folds_or_preserves_claude_by_organization_uuid() {
+        let folded = project_subscription_providers(&SubscriptionProvidersInput {
+            app: "claude".to_string(),
+            active_account_id: None,
+            system_default_email: Some("dev@example.com".to_string()),
+            system_default_provider_account_id: None,
+            system_default_workspace_account_id: None,
+            system_default_organization_uuid: Some("org-same".to_string()),
+            accounts: vec![ManagedSubscriptionAccountInput {
+                id: "cl-1".to_string(),
+                email: "dev@example.com".to_string(),
+                display_name: None,
+                managed_runtime: Some("host".to_string()),
+                provider_account_id: None,
+                workspace_account_id: None,
+                organization_uuid: Some("org-same".to_string()),
+            }],
+        });
+        assert_eq!(folded.len(), 1);
+        assert_eq!(folded[0].id, "account:cl-1");
+        assert!(folded[0].current);
+
+        let distinct = project_subscription_providers(&SubscriptionProvidersInput {
+            app: "claude".to_string(),
+            active_account_id: Some("cl-1".to_string()),
+            system_default_email: Some("dev@example.com".to_string()),
+            system_default_provider_account_id: None,
+            system_default_workspace_account_id: None,
+            system_default_organization_uuid: Some("org-personal".to_string()),
+            accounts: vec![ManagedSubscriptionAccountInput {
+                id: "cl-1".to_string(),
+                email: "dev@example.com".to_string(),
+                display_name: None,
+                managed_runtime: Some("host".to_string()),
+                provider_account_id: None,
+                workspace_account_id: None,
+                organization_uuid: Some("org-team".to_string()),
+            }],
+        });
+        assert_eq!(distinct.len(), 2);
+        assert_eq!(distinct[0].id, "account:system");
+        assert_eq!(distinct[1].id, "account:cl-1");
     }
 }

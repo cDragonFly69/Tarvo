@@ -1,6 +1,5 @@
 import type { AntigravityAccountState } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
-import { getManagedAccountInlineLabel } from '../../../../../shared/agent-accounts/managed-account-display-names'
 import type {
   ProviderRateLimits,
   RateLimitState
@@ -8,7 +7,16 @@ import type {
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { selectProviderQuotaRingPair } from './ProviderQuotaRing'
 import { buildGrokAccountEntries } from './grok-provider-quota-accounts'
+import {
+  accountDisplayLabel,
+  findMatchingManagedAccountForSystemDefault,
+  placeholderQuotaReading as placeholderReading,
+  type QuotaManagedAccountIdentity,
+  type SystemDefaultQuotaIdentity
+} from './quota-system-default-identity'
 import type { SessionQuotaAccountMatch } from './use-active-session-quota-accounts'
+
+export type { SystemDefaultQuotaIdentity }
 
 function promoteSessionActiveAccount(
   entries: ProviderQuotaAccountEntry[],
@@ -53,40 +61,7 @@ export type ProviderQuotaAccountEntry = {
   rateLimits: ProviderRateLimits
 }
 
-type ManagedAccountIdentity = {
-  id: string
-  email: string
-  displayName?: string
-}
-
-function accountDisplayLabel(
-  account: ManagedAccountIdentity | undefined,
-  fallbackId: string,
-  systemDefaultLabel: string,
-  systemDefaultEmail?: string | null
-): string {
-  if (account) {
-    return getManagedAccountInlineLabel(account)
-  }
-  if (
-    fallbackId === HOST_SYSTEM_DEFAULT_USAGE_IDS.codex ||
-    fallbackId === HOST_SYSTEM_DEFAULT_USAGE_IDS.claude
-  ) {
-    return systemDefaultEmail?.trim() || systemDefaultLabel
-  }
-  return fallbackId
-}
-
-function placeholderReading(provider: ProviderRateLimits['provider']): ProviderRateLimits {
-  return {
-    provider,
-    session: null,
-    weekly: null,
-    updatedAt: 0,
-    error: null,
-    status: 'idle'
-  }
-}
+type ManagedAccountIdentity = QuotaManagedAccountIdentity
 
 function buildAntigravityAccountEntries(
   provider: ProviderRateLimits,
@@ -165,6 +140,7 @@ export function buildProviderQuotaAccountEntries(args: {
   sessionActiveAccount?: SessionQuotaAccountMatch | null
   systemDefaultLabel: string
   systemDefaultEmail?: string | null
+  systemDefaultIdentity?: SystemDefaultQuotaIdentity | null
 }): ProviderQuotaAccountEntry[] {
   const {
     provider,
@@ -173,7 +149,8 @@ export function buildProviderQuotaAccountEntries(args: {
     antigravityAccounts,
     sessionActiveAccount,
     systemDefaultLabel,
-    systemDefaultEmail
+    systemDefaultEmail,
+    systemDefaultIdentity
   } = args
   if (provider.provider === 'antigravity') {
     return promoteSessionActiveAccount(
@@ -202,14 +179,25 @@ export function buildProviderQuotaAccountEntries(args: {
   const accountById = new Map(managedAccounts.map((item) => [item.id, item]))
   const systemKey = HOST_SYSTEM_DEFAULT_USAGE_IDS[provider.provider]
   const resolvedSystemEmail =
+    systemDefaultIdentity?.email?.trim() ||
     systemDefaultEmail?.trim() ||
     (!sessionActiveAccount?.accountId || sessionActiveAccount.accountId === systemKey
       ? sessionActiveAccount?.email?.trim()
       : null) ||
     null
-  const activeKey = activeAccountId ?? systemKey
+  const matchedSystemManaged = findMatchingManagedAccountForSystemDefault(
+    provider.provider,
+    managedAccounts,
+    {
+      ...systemDefaultIdentity,
+      email: resolvedSystemEmail
+    }
+  )
+  const foldedActiveManaged =
+    activeAccountId === null && matchedSystemManaged ? matchedSystemManaged : undefined
+  const activeKey = foldedActiveManaged ? foldedActiveManaged.id : (activeAccountId ?? systemKey)
   const activeLabel = accountDisplayLabel(
-    activeAccountId ? accountById.get(activeAccountId) : undefined,
+    foldedActiveManaged ?? (activeAccountId ? accountById.get(activeAccountId) : undefined),
     activeKey,
     systemDefaultLabel,
     resolvedSystemEmail
@@ -224,6 +212,9 @@ export function buildProviderQuotaAccountEntries(args: {
     }
   ]
   const seen = new Set<string>([activeKey])
+  if (matchedSystemManaged) {
+    seen.add(systemKey)
+  }
 
   for (const inactive of inactiveList) {
     if (seen.has(inactive.accountId)) {
@@ -271,6 +262,7 @@ export function buildProviderQuotaAccountMap(args: {
   >
   systemDefaultLabel: string
   systemDefaultEmails?: Partial<Record<'codex' | 'claude', string | null>>
+  systemDefaultIdentities?: Partial<Record<'codex' | 'claude', SystemDefaultQuotaIdentity | null>>
 }): Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>> {
   const result: Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>> = {}
   for (const provider of args.providers) {
@@ -286,7 +278,9 @@ export function buildProviderQuotaAccountMap(args: {
           : null,
       systemDefaultLabel: args.systemDefaultLabel,
       systemDefaultEmail:
-        key === 'codex' || key === 'claude' ? args.systemDefaultEmails?.[key] : null
+        key === 'codex' || key === 'claude' ? args.systemDefaultEmails?.[key] : null,
+      systemDefaultIdentity:
+        key === 'codex' || key === 'claude' ? args.systemDefaultIdentities?.[key] : null
     })
   }
   return result

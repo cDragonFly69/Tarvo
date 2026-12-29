@@ -112,12 +112,18 @@ export type ManagedSubscriptionAccountInput = {
   email: string
   displayName?: string | null
   managedRuntime?: string | null
+  providerAccountId?: string | null
+  workspaceAccountId?: string | null
+  organizationUuid?: string | null
 }
 
 export type SubscriptionProvidersInput = {
   app: CcSwitchApp
   activeAccountId?: string | null
   systemDefaultEmail?: string | null
+  systemDefaultProviderAccountId?: string | null
+  systemDefaultWorkspaceAccountId?: string | null
+  systemDefaultOrganizationUuid?: string | null
   accounts: ManagedSubscriptionAccountInput[]
 }
 

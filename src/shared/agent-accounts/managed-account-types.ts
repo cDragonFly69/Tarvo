@@ -59,6 +59,7 @@ export type CodexSystemDefaultIdentity = {
   authKind: 'oauth' | 'api-key' | 'none'
   email: string | null
   providerAccountId: string | null
+  workspaceAccountId?: string | null
   workspaceLabel: string | null
 }
 

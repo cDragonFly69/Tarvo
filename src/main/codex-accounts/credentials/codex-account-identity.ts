@@ -244,6 +244,7 @@ export class CodexAccountIdentity {
       authKind: 'oauth',
       email: identity?.email ?? null,
       providerAccountId: identity?.providerAccountId ?? null,
+      workspaceAccountId: identity?.workspaceAccountId ?? null,
       workspaceLabel: identity?.workspaceLabel ?? null
     }
   }
@@ -257,6 +258,7 @@ export class CodexAccountIdentity {
       authKind,
       email: null,
       providerAccountId: null,
+      workspaceAccountId: null,
       workspaceLabel: null
     }
   }

@@ -153,15 +153,82 @@ export function useActiveSessionQuotaAccounts(): {
   return { activeSessionId, activeAgent, accounts }
 }
 
+import type { SystemDefaultQuotaIdentity } from './provider-quota-ring-accounts'
+
+function sameSystemDefaultIdentity(
+  left: SystemDefaultQuotaIdentity | null | undefined,
+  right: SystemDefaultQuotaIdentity | null | undefined
+): boolean {
+  if (!left && !right) {
+    return true
+  }
+  if (!left || !right) {
+    return false
+  }
+  return (
+    (left.email ?? null) === (right.email ?? null) &&
+    (left.providerAccountId ?? null) === (right.providerAccountId ?? null) &&
+    (left.workspaceAccountId ?? null) === (right.workspaceAccountId ?? null) &&
+    (left.organizationUuid ?? null) === (right.organizationUuid ?? null)
+  )
+}
+
 export function useSystemDefaultQuotaEmails(
   hasCodex: boolean,
   hasClaude: boolean
 ): {
   emails: Partial<Record<'codex' | 'claude', string | null>>
+  identities: Partial<Record<'codex' | 'claude', SystemDefaultQuotaIdentity | null>>
   refresh: (app: 'codex' | 'claude') => void
 } {
   const [emails, setEmails] = useState<Partial<Record<'codex' | 'claude', string | null>>>({})
+  const [identities, setIdentities] = useState<
+    Partial<Record<'codex' | 'claude', SystemDefaultQuotaIdentity | null>>
+  >({})
   const refresh = useCallback((app: 'codex' | 'claude'): void => {
+    const updateIdentity = (next: SystemDefaultQuotaIdentity | null): void => {
+      const email = next?.email?.trim() || null
+      setEmails((prev) => (prev[app] === email ? prev : { ...prev, [app]: email }))
+      setIdentities((prev) =>
+        sameSystemDefaultIdentity(prev[app], next) ? prev : { ...prev, [app]: next }
+      )
+    }
+
+    if (app === 'codex' && window.api?.codexAccounts?.list) {
+      void window.api.codexAccounts
+        .list()
+        .then((state) => {
+          const sys = state.systemDefault
+          updateIdentity(
+            sys
+              ? {
+                  email: sys.email ?? null,
+                  providerAccountId: sys.providerAccountId ?? null,
+                  workspaceAccountId: sys.workspaceAccountId ?? null
+                }
+              : null
+          )
+        })
+        .catch(() => {})
+      return
+    }
+    if (app === 'claude' && window.api?.claudeAccounts?.list) {
+      void window.api.claudeAccounts
+        .list()
+        .then((state) => {
+          updateIdentity(
+            state.systemDefaultEmail || state.systemDefaultOrganizationUuid
+              ? {
+                  email: state.systemDefaultEmail ?? null,
+                  organizationUuid: state.systemDefaultOrganizationUuid ?? null
+                }
+              : null
+          )
+        })
+        .catch(() => {})
+      return
+    }
+
     const api = window.api?.ccSwitch
     if (!api) {
       return
@@ -173,7 +240,7 @@ export function useSystemDefaultQuotaEmails(
         const rawName = system?.name?.trim() || null
         const genericFallback = app === 'codex' ? 'ChatGPT' : 'Claude'
         const email = rawName && rawName !== genericFallback ? rawName : null
-        setEmails((prev) => (prev[app] === email ? prev : { ...prev, [app]: email }))
+        updateIdentity(email ? { email } : null)
       })
       .catch(() => {})
   }, [])
@@ -187,5 +254,5 @@ export function useSystemDefaultQuotaEmails(
       refresh('claude')
     }
   }, [hasClaude, refresh])
-  return { emails, refresh }
+  return { emails, identities, refresh }
 }
