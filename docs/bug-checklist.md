@@ -2419,3 +2419,24 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 首字节停滞计时器必须在收到上游任意首字节（`firstResponseAt`）后立即清除，严禁对已建立的正常慢速思考/流式响应或空闲长连接误触发断流拦截。
   - 受保护 Claude 外部连接在 `connectServiceConnection` 中必须硬断言存在上游代理 URL，禁止任何异常分支回退直连或触发本机 DNS 解析。
   - 面向用户的断流提示卡片与横幅严禁出现「Kill-Switch」「Seatbelt」「Fail-Closed」「出口漂移硬拦截」「Wave」等内部术语，且浮层必须保留右上角 `×`、点击外部与 `Esc` 关闭能力。
+
+---
+
+### BUG-124：Codex/Claude 模型来源选择器与左下角额度环切换器中同一订阅账号跨源重复显示 3 条
+
+2026-12-29 修复。同一订阅账号（如同一 ChatGPT Team 工作区）在模型来源选择器（`NativeChatModelSources` / `NativeChatModelSourceList`）中重复出现 3 条订阅卡片（`account:system` + 托管账号 `account:<uuid>` + CC Switch DB `OpenAI Official (...)`），在左下角额度环切换器（`SidebarAccountSwitcher`）中也会同时出现托管账号与 `__system_default__` 两条同工作区记录。与 `BUG-009` 不同：`BUG-009` 仅隐藏了合成的「客户端当前配置」（`showNative`）占位行，未处理 `ccSwitch:accounts` 内部 `account:system` 与托管账号的同工作区重复，也未处理 `ccSwitch:list` 中 CC Switch `authentication: 'official'` 占位行与 `account:*` 的跨源重复。
+
+- **根因**：
+  1. `cc-switch-ipc.ts` 与 `cc-switch-effective-route.ts` 调用 `projectSubscriptionProvidersViaRust` 时未传递 `providerAccountId`、`workspaceAccountId`、`organizationUuid` 等强身份字段；Rust `project_subscription_providers` 无条件追加 `account:system` 且仅按 Tavro 内部 UUID 去重。
+  2. `use-cc-switch-providers.ts` 直接 `parts.flat()` 拼接 `ccSwitch:accounts` 与 `ccSwitch:list`，未在存在 `account:*` 订阅条目时过滤 CC Switch DB 中不持独立凭据的 `authentication: 'official'`（`ccs-*`）占位行。
+  3. `provider-quota-ring-accounts.ts`（`buildProviderQuotaAccountEntries`）仅按 `accountId` 去重，未按 `providerAccountId` / `workspaceAccountId` / `organizationUuid` 折叠同工作区的 `__system_default__` 记录。
+- **修复方案**：
+  - 在 `CodexSystemDefaultIdentity` 补齐 `workspaceAccountId`，并在 `cc-switch-ipc.ts`、`cc-switch-effective-route.ts` 与 `rust-account-projection-client.ts` 将 `systemDefault` 与托管账号的强身份字段（`providerAccountId`、`workspaceAccountId`、`organizationUuid`）传入 Rust `project_subscription_providers`。
+  - 在 `native/tavro-rust/crates/tavro-usage/src/account_projection.rs` 按强身份匹配折叠重复的 `account:system`（若 `activeAccountId === null` 则将 `current: true` 继承给匹配托管账号）；当同邮箱指向不同 `workspaceAccountId` / `providerAccountId` / `organizationUuid`（如 Personal vs Team）时严格保留 `account:system` 不误删。
+  - 在 `src/renderer/src/hooks/use-cc-switch-providers.ts` 新增纯函数 `filterDuplicateOfficialCcSwitchProviders`，当 `codex`/`claude` 存在 `account:*` 时过滤非 `account:*` 的 `authentication: 'official'` 占位行，同时绝不过滤 `authentication: 'api'` 提供商，并在 `use-native-chat-cc-switch.ts` 保留当前会话已显式选中的历史 `ccs-*` `official` 路由。
+  - 在 `provider-quota-ring-accounts.ts`、`use-active-session-quota-accounts.ts`、`use-sidebar-account-switcher.ts` 与 `ProviderQuotaRingRail.tsx` 同步引入基于强身份的系统默认折叠规则，保持左下角额度环切换器与模型来源选择器去重一致。
+- **回归测试**：`native/tavro-rust/crates/tavro-usage/src/account_projection.rs`（`cargo test`）、`src/main/rate-limits/rust-account-projection.test.ts`、`src/renderer/src/hooks/use-cc-switch-providers.test.ts`、`src/renderer/src/components/status-bar/usage/session-quota-accounts.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx` 及隔离 Electron 实机明暗主题截图验证。
+- **重构注意事项**：
+  - 去重必须以强身份（Codex `providerAccountId`/`workspaceAccountId`，Claude `organizationUuid`）为准，严禁仅按邮箱字符串折叠同邮箱下的 Personal 与 Team 不同工作区。
+  - 任何对 `ccSwitch:list` 的去重过滤必须严格限定于 `authentication === 'official'` 且非 `account:*` 的占位项，严禁过滤 `authentication === 'api'` 中转提供商，且需兼容历史会话已显式绑定的 `ccs-*` 路由。
+  - 修改 `native/tavro-rust` 后必须同步执行 `pnpm run build:rust-runtime` 重新生成本地 `tavro-rust` 二进制，确保 Vitest 与 Electron 加载最新原生产物。

@@ -11,6 +11,7 @@ import {
   projectSubscriptionProvidersViaRust,
   resolveSessionEffectiveRouteViaRust
 } from '../rate-limits/rust-account-projection-client'
+import { buildSubscriptionProvidersInput } from './cc-switch-subscription-input'
 import {
   accountSource,
   type CcSwitchAccountReaders,
@@ -39,28 +40,9 @@ export async function listCcSwitchAppProviders(
             appName === 'codex'
               ? await deps.accountService.listAccounts()
               : deps.claudeAccounts.listAccounts()
-          const systemDefaultEmail =
-            'systemDefault' in state
-              ? (state.systemDefault?.email ?? null)
-              : 'systemDefaultEmail' in state
-                ? (state.systemDefaultEmail ?? null)
-                : null
-          return projectSubscriptionProvidersViaRust({
-            app: appName,
-            activeAccountId: state.activeAccountId,
-            systemDefaultEmail,
-            accounts: state.accounts.map((account) => ({
-              id: account.id,
-              email: account.email,
-              displayName: account.displayName ?? null,
-              managedRuntime:
-                'managedHomeRuntime' in account
-                  ? (account.managedHomeRuntime ?? null)
-                  : 'managedAuthRuntime' in account
-                    ? (account.managedAuthRuntime ?? null)
-                    : null
-            }))
-          })
+          return projectSubscriptionProvidersViaRust(
+            buildSubscriptionProvidersInput(appName, state)
+          )
         })()
   const [subs, apiProviders] = await Promise.allSettled([
     subscriptionPromise,

@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type {
   CcSwitchApi,
   CcSwitchApp,
@@ -22,8 +22,63 @@ export function publishCcSwitchSelection(sessionId: string, selection: CcSwitchS
   }
 }
 
-type State = { providers: CcSwitchProvider[]; error: string | null; loading: boolean }
-const empty: State = { providers: [], error: null, loading: false }
+export function filterDuplicateOfficialCcSwitchProviders(
+  app: CcSwitchApp,
+  providers: readonly CcSwitchProvider[],
+  options?: { preserveProviderId?: string | null }
+): CcSwitchProvider[] {
+  if (app !== 'codex' && app !== 'claude') {
+    return [...providers]
+  }
+  const hasSubscriptionAccount = providers.some(
+    (entry) => entry.subscription === true || entry.id.startsWith('account:')
+  )
+  if (!hasSubscriptionAccount) {
+    return [...providers]
+  }
+  const preserveId = options?.preserveProviderId?.trim() || null
+  return providers.filter((entry) => {
+    if (entry.subscription === true || entry.id.startsWith('account:')) {
+      return true
+    }
+    if (entry.authentication !== 'official') {
+      return true
+    }
+    return preserveId !== null && entry.id === preserveId
+  })
+}
+
+export function resolveProvidersWithExplicitRoute(args: {
+  app: CcSwitchApp | undefined
+  hasApi: boolean
+  providers: CcSwitchProvider[]
+  rawProviders?: CcSwitchProvider[]
+  explicitRouteProviderId: string | null | undefined
+}): CcSwitchProvider[] {
+  const { app, hasApi, providers, rawProviders, explicitRouteProviderId } = args
+  if (!hasApi || !app) {
+    return empty.providers
+  }
+  const source = rawProviders ?? providers
+  if (
+    explicitRouteProviderId &&
+    !providers.some((entry) => entry.id === explicitRouteProviderId) &&
+    source.some((entry) => entry.id === explicitRouteProviderId)
+  ) {
+    return filterDuplicateOfficialCcSwitchProviders(app, source, {
+      preserveProviderId: explicitRouteProviderId
+    })
+  }
+  return providers
+}
+
+type State = {
+  providers: CcSwitchProvider[]
+  rawProviders: CcSwitchProvider[]
+  error: string | null
+  loading: boolean
+}
+const empty: State = { providers: [], rawProviders: [], error: null, loading: false }
 const disabled = { snapshot: () => empty, subscribe: () => () => {}, refresh: () => {} }
 
 function errorMessage(cause: unknown): string {
@@ -53,7 +108,12 @@ function createProviderList(api: CcSwitchApi, app: CcSwitchApp) {
       const rows = await load
       if (Array.isArray(rows)) {
         parts[index] = rows
-        publish({ ...state, providers: parts.flat() })
+        const rawProviders = parts.flat()
+        publish({
+          ...state,
+          rawProviders,
+          providers: filterDuplicateOfficialCcSwitchProviders(app, rawProviders)
+        })
       }
     }
     pending = Promise.allSettled([update(api.accounts(app), 0), update(api.list(app), 1)]).then(
@@ -113,4 +173,23 @@ export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
   const state = useSyncExternalStore(entry.subscribe, entry.snapshot, entry.snapshot)
   useEffect(() => entry.refresh(), [entry])
   return { ...state, refresh: entry.refresh }
+}
+
+export function useResolvedCcSwitchProviders(
+  app: CcSwitchApp | undefined,
+  hasApi: boolean,
+  catalog: { providers: CcSwitchProvider[]; rawProviders?: CcSwitchProvider[] },
+  explicitRouteProviderId: string | null | undefined
+): CcSwitchProvider[] {
+  return useMemo(
+    () =>
+      resolveProvidersWithExplicitRoute({
+        app,
+        hasApi,
+        providers: catalog.providers,
+        rawProviders: catalog.rawProviders,
+        explicitRouteProviderId
+      }),
+    [app, hasApi, catalog.providers, catalog.rawProviders, explicitRouteProviderId]
+  )
 }

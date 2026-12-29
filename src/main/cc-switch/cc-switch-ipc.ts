@@ -3,6 +3,7 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import { join } from 'node:path'
 import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import { projectSubscriptionProvidersViaRust } from '../rate-limits/rust-account-projection-client'
+import { buildSubscriptionProvidersInput } from './cc-switch-subscription-input'
 import { attachSessionEffectiveRoute } from './cc-switch-effective-route'
 import { subscriptionHomeForAccount } from './cc-switch-subscription-home'
 import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent-model-catalog-store'
@@ -82,28 +83,9 @@ export function registerCcSwitchHandlers(
     }
     const state =
       app === 'codex' ? await accountService.listAccounts() : claudeAccounts.listAccounts()
-    const systemDefaultEmail =
-      'systemDefault' in state
-        ? (state.systemDefault?.email ?? null)
-        : 'systemDefaultEmail' in state
-          ? (state.systemDefaultEmail ?? null)
-          : null
-    const providers = await projectSubscriptionProvidersViaRust({
-      app,
-      activeAccountId: state.activeAccountId,
-      systemDefaultEmail,
-      accounts: state.accounts.map((account) => ({
-        id: account.id,
-        email: account.email,
-        displayName: account.displayName ?? null,
-        managedRuntime:
-          'managedHomeRuntime' in account
-            ? (account.managedHomeRuntime ?? null)
-            : 'managedAuthRuntime' in account
-              ? (account.managedAuthRuntime ?? null)
-              : null
-      }))
-    })
+    const providers = await projectSubscriptionProvidersViaRust(
+      buildSubscriptionProvidersInput(app, state)
+    )
     const config = settings.getSettings()
     return Promise.all(
       providers.map(async (provider) => {

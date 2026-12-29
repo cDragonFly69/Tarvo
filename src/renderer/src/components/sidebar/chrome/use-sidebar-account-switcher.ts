@@ -239,7 +239,8 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
         antigravityAccounts,
         sessionActiveAccounts,
         systemDefaultLabel,
-        systemDefaultEmails: systemEmails.emails
+        systemDefaultEmails: systemEmails.emails,
+        systemDefaultIdentities: systemEmails.identities
       })
     : {}
   const routedSessionProvider = providers.find(
