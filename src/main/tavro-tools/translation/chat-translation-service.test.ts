@@ -10,7 +10,7 @@ import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
 
 const original = '请检查 `git status`、[文件](./README.md) 和 [Image](tavro-image:fixture-1)。'
 const translated = 'Check `git status`, [文件](./README.md) and [Image](tavro-image:fixture-1).'
-const protectedTranslation = 'Check ⟦DV_KEEP_0⟧, ⟦DV_KEEP_1⟧ and ⟦DV_KEEP_2⟧.'
+const protectedTranslation = 'Check [[KEEP_0]], [[KEEP_1]] and [[KEEP_2]].'
 
 function event(text: string, finish: string | null): string {
   return `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: text }, finish_reason: finish }] })}\n\n`
@@ -60,12 +60,19 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
         const body = JSON.parse(String(init?.body))
         expect(body.tool_choice).toBe('none')
         expect(body.messages[0].content).not.toContain('./README.md')
-        expect(body.messages[0].content).toContain('⟦DV_KEEP_2⟧')
+        expect(body.messages[0].content).toContain('[[KEEP_2]]')
         if (calls === 1) {
           return response([event(protectedTranslation, 'stop')])
         }
         if (calls === 2) {
-          return response([event('Check ⟦DV_KEEP_0⟧.', 'stop'), 'data: [DONE]\n\n'])
+          // First attempt drops placeholders -> triggers 1 silent retry
+          return response([event('Check [[KEEP_0]].', 'stop'), 'data: [DONE]\n\n'])
+        }
+        if (calls === 3) {
+          // Silent retry also drops placeholders -> fails cleanly without caching
+          expect(body.messages[0].content).toContain('Correction:')
+          expect(body.messages[0].content).toContain('[[KEEP_1]]')
+          return response([event('Check [[KEEP_0]].', 'stop'), 'data: [DONE]\n\n'])
         }
         return response([
           event(protectedTranslation.slice(0, 14), null),
@@ -81,7 +88,7 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
       progress: (text: string) => progress.push(text)
     }
     await expect(service.translate(request)).rejects.toThrow('提前结束')
-    await expect(service.translate(request)).rejects.toThrow('保留标记')
+    await expect(service.translate(request)).rejects.toThrow('未能完整保留原文中的代码或链接')
     await expect(service.translate(request)).resolves.toEqual({
       state: 'translated',
       text: translated
@@ -90,8 +97,8 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
       state: 'translated',
       text: translated
     })
-    expect(calls).toBe(3)
-    expect(progress.every((text) => !text.includes('⟦'))).toBe(true)
+    expect(calls).toBe(4)
+    expect(progress.every((text) => !text.includes('[[KEEP_') && !text.includes('⟦'))).toBe(true)
   } finally {
     await fixture.close()
   }
@@ -100,6 +107,7 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
 test('one manual reply preserves fenced code and links without enabling automatic translation', async () => {
   const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
   const store = new TranslationStore(fixture.db)
+  const sentPrompts: string[] = []
   const service = new ChatTranslationService(store, {
     resolveCcSwitch: () => ({
       key: 'fixture',
@@ -107,11 +115,14 @@ test('one manual reply preserves fenced code and links without enabling automati
       protocol: 'deepseek',
       model: 'fixture'
     }),
-    fetch: async () =>
-      response([
-        event('## 检查 ⟦DV_KEEP_0⟧\n\n⟦DV_KEEP_1⟧\n\n准备就绪。', 'stop'),
-        'data: [DONE]\n\n'
-      ])
+    fetch: async (_url, init) => {
+      const prompt = String(JSON.parse(String(init?.body)).messages[0].content)
+      sentPrompts.push(prompt)
+      if (sentPrompts.length === 1) {
+        return response([event('## 检查 [[KEEP_0]]', 'stop'), 'data: [DONE]\n\n'])
+      }
+      return response([event('准备就绪。', 'stop'), 'data: [DONE]\n\n'])
+    }
   })
   try {
     await store.setSource({ kind: 'cc-switch', app: 'codex', id: 'fixture', model: 'fixture' })
@@ -125,8 +136,50 @@ test('one manual reply preserves fenced code and links without enabling automati
       state: 'translated',
       text: '## 检查 [docs](./README.md)\n\n```js\nconst n = 1\n```\n\n准备就绪。'
     })
+    expect(sentPrompts).toHaveLength(2)
+    expect(sentPrompts.every((prompt) => !prompt.includes('const n = 1'))).toBe(true)
     expect(await store.flags()).toEqual({ outgoing: false, incoming: false })
     await expect(service.translate(reply)).resolves.toEqual({ state: 'skipped' })
+  } finally {
+    await service.shutdown()
+    await fixture.close()
+  }
+})
+
+test('silent retry recovers when first attempt drops a placeholder', async () => {
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const store = new TranslationStore(fixture.db)
+  const prompts: string[] = []
+  const service = new ChatTranslationService(store, {
+    resolveCcSwitch: () => ({
+      key: 'fixture',
+      baseUrl: 'https://api.deepseek.com',
+      protocol: 'deepseek',
+      model: 'fixture'
+    }),
+    fetch: async (_url, init) => {
+      prompts.push(String(JSON.parse(String(init?.body)).messages[0].content))
+      if (prompts.length === 1) {
+        return response([event('Check [[KEEP_0]].', 'stop'), 'data: [DONE]\n\n'])
+      }
+      return response([event('Check 【keep 0】 and [KEEP_1].', 'stop'), 'data: [DONE]\n\n'])
+    }
+  })
+  try {
+    await store.setFlags({ outgoing: true, incoming: false })
+    await store.setSource({ kind: 'cc-switch', app: 'codex', id: 'fixture', model: 'fixture' })
+    const result = await service.translate({
+      id: 'retry-recover',
+      direction: 'outgoing',
+      text: '请看 `pnpm test` 和 https://example.com/docs',
+      progress: () => {}
+    })
+    expect(result).toEqual({
+      state: 'translated',
+      text: 'Check `pnpm test` and https://example.com/docs.'
+    })
+    expect(prompts).toHaveLength(2)
+    expect(prompts[1]).toContain('missing [[KEEP_1]]')
   } finally {
     await service.shutdown()
     await fixture.close()
