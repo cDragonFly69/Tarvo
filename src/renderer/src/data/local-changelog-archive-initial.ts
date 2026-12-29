@@ -3,6 +3,67 @@ import { LOCAL_CHANGELOG_ORIGIN_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.217-shield-foolproof-autoconfig',
+    date: '2026-12-22',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的新功能。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '防泄漏盾牌一键自动配置与直白引导',
+            text: '开启「标准防护」时若尚未添加线路，会自动识别本机运行中的代理端口并完成配置与出口检测；遇到未就绪或保护熔断时，界面会直接说明具体原因并提供「一键自动识别本机代理」「一键启动本机虚拟环境」「先用标准防护」等傻瓜式快捷按钮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.217-shield-auto-setup',
+    date: '2026-12-23',
+    version: '1.4.217',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '优化「完全隔离」的安装与启动体验',
+            text: '现在能自动识别电脑上已装好的隔离环境，也能一键启动并完成配置；点过启动按钮后不再一闪就消失，弹窗会显示分步进度并自动刷新状态，失败时还能直接重试。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.218-shield-isolation-send-fix',
+    date: '2026-12-23',
+    version: '1.4.218',
+    title: '近期更新',
+    summary: '本次更新带来的问题修复。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复开启「完全隔离」后无法发送消息的问题',
+            text: '现在会自动升级隔离运行环境并补全常用 AI 工具，避免发消息被误拦；运行环境不完整时会自动重新准备，准备期间可在面板里查看实时进度。'
+          },
+          {
+            lead: '修复开启「标准防护」后发消息仍被误拦的问题',
+            text: '现在网络连接已交给受保护的代理时，不会再因为电脑网络里还有其它设备的提示而挡住发送消息。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.222-shield-popover-close',
     date: '2026-12-24',
     version: '1.4.222',
@@ -203,43 +264,6 @@ export const LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '应用更新后顶部一键重启提示',
             text: '当本地应用文件完成覆盖更新时，顶部会自动显示温和提示并支持「立即重启」，避免旧窗口继续读取旧文件出现报错。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-wave22',
-    date: '2026-12-21',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能和已修复的问题。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '更清爽的正文排版与文件链接',
-            text: '聊天里的文件引用改成无框彩色小图标和深青色可点击文件名，和普通代码片段一眼就能区分；正文行距、顶部滚动渐隐、悬浮磨砂“滚动到底部”按钮和大圆角输入框也更舒服，侧边栏换成柔和的冷灰紫色。'
-          },
-          {
-            lead: '左下角额度三层交互',
-            text: '鼠标轻停在左下角的小额度标记上，就能查看当前账号的 5 小时和每周额度及重置时间；可以一键固定速览，也可以顺手展开完整的切换账号面板。'
-          },
-          {
-            lead: '本地防泄漏保护',
-            text: '增加系统级文件和网络隔离保护，可绑定多个节点账号、拦截异常网络出口，并在断网时自动停止受保护的操作，减少本地敏感凭据外泄的风险。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '合并重复的思考过程',
-            text: '展开工作步骤时，连续结束的思考过程会合并成一行，并显示段数和第一句摘要；点击后仍可按顺序展开查看，不再刷屏。'
           }
         ]
       }

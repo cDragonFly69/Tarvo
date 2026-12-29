@@ -3,6 +3,35 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.254-compact-and-changelog-brand',
+    date: '2026-12-28',
+    version: '1.4.254',
+    title: '近期更新',
+    summary: '修复压缩对话上下文后偶尔误提示失败的问题，并同步更新左下角更新日志弹窗的品牌标志。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复压缩上下文后偶尔误提示「失败」',
+            text: '修复对话中执行 /compact 压缩上下文后偶尔误提示「失败」的问题，现在压缩完成后会正常显示「上下文已压缩」。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: '视觉细节',
+        entries: [
+          {
+            lead: '同步更新左下角更新日志弹窗的品牌标志',
+            text: '同步更新左下角更新日志弹窗的品牌标志，与应用图标保持一致。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.253-bot-usage',
     date: '2026-12-28',
     version: '1.4.253',
@@ -235,54 +264,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '连续请求复用连接，多账号与切换代理更安全',
             text: '开启托管网络通道时，连续对话可复用已建好的连接以减少重复等待；不同账号和不同代理线路之间完全隔离，更换代理设置后会立刻清理旧连接并准确更新右侧网络记录。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.244-faster-first-reply',
-    date: '2026-12-26',
-    version: '1.4.244',
-    title: '近期更新',
-    summary:
-      '大幅加快发消息后看到 AI 第一行字回复的速度，减少发消息前的多余等待与重复检测，整体对话响应更跟手。',
-    groups: [
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '发消息后更快看到第一行回复',
-            text: 'AI 一开始吐字就会立刻显示在对话里，不再先等一小会儿才一起出现，聊起来更即时顺滑。'
-          },
-          {
-            lead: '减少提问前的多余等待与重复读取',
-            text: '新开对话或连续发问时，省去不必要的重复设置确认和本地配置反复读取，发出消息后响应更快。'
-          },
-          {
-            lead: '代理通道回复更即时、网络检测更省时',
-            text: '开启网络保护与代理通道时，AI 回复会边收边显示，同时减少重复的网络环境检查；修改代理或防护设置后也会立刻重新核验。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.243-deepseek-provider-send-fix',
-    date: '2026-12-26',
-    version: '1.4.243',
-    title: '近期更新',
-    summary:
-      '修复切换 DeepSeek 第三方服务商后发送消息立即报错、无法对话的问题，现在选好服务商和模型就能直接正常聊天。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
-            text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
           }
         ]
       }

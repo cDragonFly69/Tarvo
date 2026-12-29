@@ -3,6 +3,54 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.244-faster-first-reply',
+    date: '2026-12-26',
+    version: '1.4.244',
+    title: '近期更新',
+    summary:
+      '大幅加快发消息后看到 AI 第一行字回复的速度，减少发消息前的多余等待与重复检测，整体对话响应更跟手。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          {
+            lead: '发消息后更快看到第一行回复',
+            text: 'AI 一开始吐字就会立刻显示在对话里，不再先等一小会儿才一起出现，聊起来更即时顺滑。'
+          },
+          {
+            lead: '减少提问前的多余等待与重复读取',
+            text: '新开对话或连续发问时，省去不必要的重复设置确认和本地配置反复读取，发出消息后响应更快。'
+          },
+          {
+            lead: '代理通道回复更即时、网络检测更省时',
+            text: '开启网络保护与代理通道时，AI 回复会边收边显示，同时减少重复的网络环境检查；修改代理或防护设置后也会立刻重新核验。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.243-deepseek-provider-send-fix',
+    date: '2026-12-26',
+    version: '1.4.243',
+    title: '近期更新',
+    summary:
+      '修复切换 DeepSeek 第三方服务商后发送消息立即报错、无法对话的问题，现在选好服务商和模型就能直接正常聊天。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
+            text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.242-model-and-provider-picker-fixes',
     date: '2026-12-26',
     version: '1.4.242',
@@ -213,60 +261,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '响应延迟与 IP 稳定时长更真实、重启不丢失',
             text: '响应时间改为测量真实端到端首包延迟，不再偏小失真；出口 IP 保持不变的累计时长现可跨重启持久保存，展开的域名详情行在实时刷新时也不会意外折叠。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.234-inspector-non-git-and-sidebar-soft-fade',
-    date: '2026-12-25',
-    version: '1.4.234',
-    title: '近期更新',
-    summary:
-      '修复 Antigravity 等原生对话点开「上下文」详情全部显示 0 的问题，隐藏普通文件夹与智能体管家工作区里会报错的「分支」按钮，并精调左侧边栏长会话标题的柔和渐隐效果。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复对话底栏「上下文」详情全部显示 0 的问题',
-            text: '在 Antigravity 等原生对话中点击底栏「上下文」查看占用明细时，现在会准确展示当前会话记录的各项占比、累计用量与实时缓存命中率，不再全部显示为 0。'
-          },
-          {
-            lead: '普通文件夹与智能体管家工作区不再显示会报错的「分支」按钮',
-            text: '在非 Git 文件夹和智能体管家工作区里，底栏会自动隐藏不适用的「分支」按钮；即使误触也不会弹出英文报错，而是给出清晰友好的提示。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '精调左侧边栏长会话标题的柔和渐隐效果',
-            text: '进一步打磨左侧边栏长会话标题右侧的羽化过渡：平时保持通透自然的渐隐收尾，鼠标移上去露出快捷操作按钮时，羽化范围随之柔和加宽，观感与 Codex 保持一致。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.233-network-hide-idle-agents',
-    date: '2026-12-25',
-    version: '1.4.233',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '右侧「网络」面板隐藏尚未联网的空行',
-            text: '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示，列表更清爽易读。'
           }
         ]
       }

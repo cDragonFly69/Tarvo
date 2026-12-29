@@ -3,6 +3,61 @@ import { LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.224-grok-accounts-network-and-commands',
+    date: '2026-12-24',
+    version: '1.4.224',
+    title: '近期更新',
+    summary:
+      '本次更新支持 Grok 多账号一键登录和模型选择，右侧网络面板会自动藏起还没联网的智能体，Antigravity 聊天里的执行指令也默认收起，更省空间。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: 'Grok 可以一键登录多个账号并切换模型',
+            text: '设置里可以添加、重命名、切换和移除多个 Grok 账号，登录一次就能来回使用。聊天时也可以直接挑选要用的 Grok 模型。'
+          },
+          {
+            lead: '右侧网络面板自动隐藏还没联网的智能体',
+            text: '还没有产生流量、请求或连接的智能体不再占着列表，只有真正连过网的才会显示。如果一个都还没连上，会看到一句说明。'
+          },
+          {
+            lead: 'Antigravity 聊天里的执行指令默认收起',
+            text: 'Antigravity 对话中执行过的指令默认只显示摘要和状态，点开才看完整内容。手动展开或收起后会记住，后面的更新不会把它重新撑开。'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.223-network-connection-detail',
+    date: '2026-12-24',
+    version: '1.4.223',
+    title: '近期更新',
+    summary: '本次更新让右侧网络面板可以点开最新连接看完整详情，地区也改成一眼能懂的中文名称。',
+    groups: [
+      {
+        kind: 'features',
+        title: '新增功能',
+        entries: [
+          {
+            lead: '点击最新连接即可展开完整详情',
+            text: '在右侧「网络」面板里，点一下「最新连接」中的任意一行，就能在原地看到完整域名、归属、是走代理还是直连、出口地区、请求次数、流量和最近连接时间。再点一次收起，点另一行会切到那一条。'
+          },
+          {
+            lead: '完整域名可以一键复制',
+            text: '展开后域名不再被截断，旁边有「复制域名」按钮。复制成功后，按钮会短暂显示「已复制」。'
+          },
+          {
+            lead: '地区显示改成直观的中文名称',
+            text: '连接行末尾不再显示两位字母代码，而改成「西班牙」这类中文地区名。认不出来的地区会显示「未知地区」。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.221-shield-auth-sync-and-guide',
     date: '2026-12-23',
     version: '1.4.221',
@@ -222,67 +277,6 @@ export const LOCAL_CHANGELOG_LEGACY_ARCHIVE_BATCHES: readonly LocalChangelogBatc
           {
             lead: '新版本重启提醒移至左下角',
             text: '从顶栏移回左侧边栏左下角悬浮轻卡（紧贴头像与额度微环上方），不打扰主聊天与顶栏空间。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-foolproof-autoconfig',
-    date: '2026-12-22',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的新功能。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增功能',
-        entries: [
-          {
-            lead: '防泄漏盾牌一键自动配置与直白引导',
-            text: '开启「标准防护」时若尚未添加线路，会自动识别本机运行中的代理端口并完成配置与出口检测；遇到未就绪或保护熔断时，界面会直接说明具体原因并提供「一键自动识别本机代理」「一键启动本机虚拟环境」「先用标准防护」等傻瓜式快捷按钮。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.217-shield-auto-setup',
-    date: '2026-12-23',
-    version: '1.4.217',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '优化「完全隔离」的安装与启动体验',
-            text: '现在能自动识别电脑上已装好的隔离环境，也能一键启动并完成配置；点过启动按钮后不再一闪就消失，弹窗会显示分步进度并自动刷新状态，失败时还能直接重试。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.218-shield-isolation-send-fix',
-    date: '2026-12-23',
-    version: '1.4.218',
-    title: '近期更新',
-    summary: '本次更新带来的问题修复。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复开启「完全隔离」后无法发送消息的问题',
-            text: '现在会自动升级隔离运行环境并补全常用 AI 工具，避免发消息被误拦；运行环境不完整时会自动重新准备，准备期间可在面板里查看实时进度。'
-          },
-          {
-            lead: '修复开启「标准防护」后发消息仍被误拦的问题',
-            text: '现在网络连接已交给受保护的代理时，不会再因为电脑网络里还有其它设备的提示而挡住发送消息。'
           }
         ]
       }

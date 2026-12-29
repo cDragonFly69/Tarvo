@@ -25,6 +25,36 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.264-chat-sidebar-network',
+    date: '2026-12-29',
+    version: '1.4.264',
+    title: '近期更新',
+    summary: '翻译时保留代码和链接，切换右侧标签时宽度不变，Claude 账号也能单独设置代理了。',
+    groups: [
+      {
+        kind: 'features',
+        title: '聊天、侧栏和网络',
+        entries: [
+          {
+            text: '聊天翻译会把长代码段和附件单独留好，原样放回。遇到代码或链接不再轻易误报「改变了保留标记」，有问题会在后台自动重试一次。'
+          },
+          {
+            text: '右侧网络面板查不到出口 IP 详情时，会同时向多家权威服务查询，互相核对并补齐地区、运营商、网段和跨国广播信息，减少「未知」。'
+          },
+          {
+            text: '右侧栏默认宽 360 像素。切换主页、连接器、聊天、文件或网络等标签时宽度保持不变，只有拖动或双击边缘才会调整。'
+          },
+          {
+            text: '在网络与代理设置里，可以给每个 Claude 账号单独指定网络出口或前置代理，也能开启机房 IP 自动拦截（默认关闭）。同一个 IP 下切换账号会有提醒，联网体检还会检查官方客户端、终端配置和系统时间。'
+          },
+          {
+            text: '住宅 IP 在多个国家广播时，登记地和使用地不同不再误报「DNS 地区不一致」。同一个 IP 的地区标注变了，也不会误报「地区跳变」。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.263-claude-guard-footer-and-proxy-sync',
     date: '2026-12-29',
     version: '1.4.263',
@@ -236,35 +266,6 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
           },
           {
             text: '加强 Claude 隐私与环境隔离防护，自动对齐代理出口时区与语言，防止本机系统信息泄露。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.254-compact-and-changelog-brand',
-    date: '2026-12-28',
-    version: '1.4.254',
-    title: '近期更新',
-    summary: '修复压缩对话上下文后偶尔误提示失败的问题，并同步更新左下角更新日志弹窗的品牌标志。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复压缩上下文后偶尔误提示「失败」',
-            text: '修复对话中执行 /compact 压缩上下文后偶尔误提示「失败」的问题，现在压缩完成后会正常显示「上下文已压缩」。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '视觉细节',
-        entries: [
-          {
-            lead: '同步更新左下角更新日志弹窗的品牌标志',
-            text: '同步更新左下角更新日志弹窗的品牌标志，与应用图标保持一致。'
           }
         ]
       }
