@@ -9,6 +9,14 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-127：Claude 切换账号后仍走共用代理，出口检查可能与实际连接不一致
+
+2026-12-29 修复。原先网络服务仅按全局配置选择代理，出口检查还会把代理地址拆成主机和端口，丢失登录信息。切换账号后无法保证新请求和体检使用同一条连接路径。
+
+现在按当前账号解析代理，切换时断开旧连接并清理缓存。出口和地区检查复用同一条代理链，校时使用已有加密响应的日期。检查结果只显示去掉凭据的地址。验证见[联网防护报告](reports/2026-12-29-claude-stability-p1.md)和 [Vitest 用例](../src/main/network/managed/claude-stability-p1.test.ts)。
+
+重构注意事项。保留代理链的顺序和认证信息，探测失败时不得直连或套用上一账号的 IP。时间偏差要以响应时刻为准。网络抓取测试需让服务端关闭长连接后再验证隧道结束。
+
 ### BUG-126：设置 → 网络修改本机代理端口后 `shield-settings.json` 仍保留旧端口导致全量会话发送被 `SHIELD_PROXY_UNREACHABLE` 拦截
 
 2026-12-29 修复。用户切换本机代理软件（如从 FlClash `127.0.0.1:7890` 切换为 Shadowrocket `127.0.0.1:1082`）并在「设置 → 网络」更新代理地址后，开启「透明观测」或「完全隔离」时全部 Agent（Antigravity、Codex、Claude）发送消息均失败并抛出 `TavroShieldBlockedError: SHIELD_PROXY_UNREACHABLE`。

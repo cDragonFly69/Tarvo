@@ -146,6 +146,29 @@ export async function closeNetworkServiceListeners(input: {
   input.directory.clear()
 }
 
+export async function openNetworkService(input: {
+  directory: CaptureEndpointDirectory
+  listenerOptions: ListenerOptions
+  onReady: () => void
+  isAutoClaude: boolean
+  refreshAutoClaudeProxy: () => Promise<unknown>
+  onOpenFailed: () => Promise<void>
+}): Promise<void> {
+  try {
+    await openNetworkServiceListeners({
+      directory: input.directory,
+      listenerOptions: input.listenerOptions,
+      onReady: input.onReady
+    })
+    if (input.isAutoClaude) {
+      void input.refreshAutoClaudeProxy()
+    }
+  } catch (error) {
+    await input.onOpenFailed()
+    throw error
+  }
+}
+
 export function runShieldSessionWithListener<T>(input: {
   request: ShieldRequest
   start: () => Promise<void>

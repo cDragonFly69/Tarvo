@@ -10,6 +10,7 @@ import type {
 import type { PreloadApi } from '../../api-types'
 import type {
   ClaudeProxyGuardState,
+  ClaudeSameIpSwitchAlert,
   ManagedNetworkState,
   NetworkScope
 } from '../../../shared/network/managed-network'
@@ -39,6 +40,21 @@ export const settingsApi = {
       ipcRenderer.on('settings:managed-network:claude-proxy-guard-changed', listener)
       return () =>
         ipcRenderer.removeListener('settings:managed-network:claude-proxy-guard-changed', listener)
+    },
+    getClaudeSameIpSwitchAlert: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-same-ip-switch-get'),
+    dismissClaudeSameIpSwitchAlert: () =>
+      ipcRenderer.invoke('settings:managed-network:claude-same-ip-switch-dismiss'),
+    onClaudeSameIpSwitch: (
+      callback: (alert: ClaudeSameIpSwitchAlert | null) => void
+    ): (() => void) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        alert: ClaudeSameIpSwitchAlert | null
+      ): void => callback(alert)
+      ipcRenderer.on('settings:managed-network:claude-same-ip-switch', listener)
+      return () =>
+        ipcRenderer.removeListener('settings:managed-network:claude-same-ip-switch', listener)
     },
     probeProxy: (input?: { candidateUrl?: string }) =>
       ipcRenderer.invoke('settings:managed-network:probe-proxy', input),

@@ -1,5 +1,5 @@
 import { reverse as dnsReverse } from 'node:dns/promises'
-import { nodeProxyFetch } from '../../network/node-proxy-fetch'
+import { nodeProxyFetch, type NodeProxyFetchOptions } from '../../network/node-proxy-fetch'
 import type { LocalProxyCandidate } from '../shield/shield-auto-detect'
 import type { EgressSignals } from './network-egress-grade'
 import { parseExitPayload } from './network-egress-payload-parser'
@@ -132,7 +132,8 @@ async function probeRegistrySupplement(
 async function probeOnce(
   url: string,
   proxyUrl: string | null,
-  family: 4 | 6
+  family: 4 | 6,
+  tunnel?: NodeProxyFetchOptions['tunnel']
 ): Promise<EgressSignals | null> {
   const startedAt = Date.now()
   try {
@@ -141,11 +142,15 @@ async function probeOnce(
       headers: { accept: 'application/json' }
     }
     const response = await nodeProxyFetch(url, init, proxyUrl ? proxyEnvFor(proxyUrl) : {}, {
-      family
+      family,
+      tunnel
     })
     if (!response.ok) {
       return null
     }
+    const dateHeader = proxyUrl && url.startsWith('https:') ? response.headers.get('date') : null
+    const parsedDate = dateHeader ? Date.parse(dateHeader) : Number.NaN
+    const serverTimeMs = Number.isFinite(parsedDate) ? parsedDate : undefined
     const payload = (await response.json()) as Record<string, unknown>
     const parsed = parseExitPayload(payload)
     if (!parsed) {
@@ -158,10 +163,10 @@ async function probeOnce(
       !parsed.asnCountryCode &&
       !parsed.companyCountryCode
     const [hostname, supplement] = await Promise.all([
-      parsed.hostname || !parsed.ip
+      tunnel || parsed.hostname || !parsed.ip
         ? Promise.resolve(parsed.hostname)
         : resolveReverseHostname(parsed.ip),
-      needsRegistrySupplement
+      needsRegistrySupplement && !tunnel
         ? probeRegistrySupplement(parsed.ip, proxyUrl, family)
         : Promise.resolve(null)
     ])
@@ -169,7 +174,8 @@ async function probeOnce(
     return {
       ...merged,
       ...(hostname !== undefined ? { hostname } : {}),
-      ...(Number.isFinite(latencyMs) && latencyMs >= 0 ? { latencyMs: Math.round(latencyMs) } : {})
+      ...(Number.isFinite(latencyMs) && latencyMs >= 0 ? { latencyMs: Math.round(latencyMs) } : {}),
+      ...(serverTimeMs !== undefined ? { serverTimeMs } : {})
     }
   } catch {
     return null
@@ -177,6 +183,7 @@ async function probeOnce(
 }
 
 export type EgressProbeOptions = {
+  tunnel?: NodeProxyFetchOptions['tunnel']
   /** When true, never fall back to a direct (non-proxied) probe if proxy candidates fail. */
   strictProxy?: boolean
   /** IP family used for outbound probe requests; defaults to IPv4-only (4) to avoid dual-stack jitter. */
@@ -206,7 +213,10 @@ export async function defaultFetchExitSignals(
       tried.add(proxyUrl)
     }
     for (const url of EXIT_PROBE_URLS) {
-      const signals = await probeOnce(url, proxyUrl, family)
+      if (options.tunnel && !url.startsWith('https:')) {
+        continue
+      }
+      const signals = await probeOnce(url, proxyUrl, family, options.tunnel)
       if (signals) {
         return signals
       }

@@ -1,8 +1,13 @@
 import { connect, isIP, Socket } from 'node:net'
-import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
-import { request as httpsRequest } from 'node:https'
+import { Agent as HttpAgent, request as httpRequest, type IncomingHttpHeaders } from 'node:http'
+import { Agent as HttpsAgent, request as httpsRequest } from 'node:https'
 import type { Duplex } from 'node:stream'
-import { openSocks5Tunnel, parseSocks5ProxyUrl } from '../node-socks5-proxy'
+import { connect as tlsConnect } from 'node:tls'
+import {
+  openSocks5Tunnel,
+  openSocks5TunnelOverSocket,
+  parseSocks5ProxyUrl
+} from '../node-socks5-proxy'
 import { loopbackHost, normalizeHost } from './network-policy'
 
 const CONNECT_TIMEOUT_MS = 10_000
@@ -52,15 +57,17 @@ export function withUnbufferedSseHeaders(
 }
 
 /** HTTP CONNECT transports TLS bytes without decrypting them. No upstream failure retries direct. */
-export function connectNetworkTarget(
+export async function connectNetworkTarget(
   host: string,
   port: number,
   proxy: string | undefined,
   signal: AbortSignal,
-  options?: { timeoutMs?: number }
-): Promise<Duplex> {
+  options?: { timeoutMs?: number; upstreamProxy?: string }
+): Promise<Socket> {
   const connectTimeoutMs = Math.max(200, options?.timeoutMs ?? CONNECT_TIMEOUT_MS)
-  if (!proxy) {
+  const upstreamProxy = options?.upstreamProxy?.trim() || undefined
+  const effectiveProxy = proxy?.trim() || upstreamProxy
+  if (!effectiveProxy) {
     return new Promise((resolve, reject) => {
       const dialHost = loopbackHost(host) && !isIP(host) ? '127.0.0.1' : host
       const family = resolveOutboundIpFamily(dialHost)
@@ -86,8 +93,40 @@ export function connectNetworkTarget(
       })
     })
   }
-  const endpoint = new URL(proxy)
-  const socks = parseSocks5ProxyUrl(proxy)
+  const endpoint = new URL(effectiveProxy)
+  const socks = parseSocks5ProxyUrl(effectiveProxy)
+  const hasChain = Boolean(proxy?.trim() && upstreamProxy && upstreamProxy !== effectiveProxy)
+  let agent: HttpAgent | false = false
+  if (hasChain && upstreamProxy) {
+    const hop2Host = normalizeHost(endpoint.hostname)
+    const hop2Port = Number(
+      endpoint.port || (socks ? 1080 : endpoint.protocol === 'https:' ? 443 : 80)
+    )
+    const tunnelSocket = await connectNetworkTarget(hop2Host, hop2Port, upstreamProxy, signal, {
+      timeoutMs: connectTimeoutMs
+    })
+    if (socks) {
+      return openSocks5TunnelOverSocket(
+        tunnelSocket,
+        socks,
+        host,
+        port,
+        AbortSignal.any([signal, AbortSignal.timeout(connectTimeoutMs)])
+      )
+    }
+    if (!['http:', 'https:'].includes(endpoint.protocol)) {
+      tunnelSocket.destroy()
+      throw new Error('Unsupported proxy protocol')
+    }
+    agent =
+      endpoint.protocol === 'https:'
+        ? new HttpsAgent({ keepAlive: false })
+        : new HttpAgent({ keepAlive: false })
+    agent.createConnection = () =>
+      endpoint.protocol === 'https:'
+        ? tlsConnect({ socket: tunnelSocket, servername: hop2Host, rejectUnauthorized: true })
+        : tunnelSocket
+  }
   if (socks) {
     return openSocks5Tunnel(
       socks,
@@ -116,7 +155,7 @@ export function connectNetworkTarget(
       method: 'CONNECT',
       path: targetAuthority(host, port),
       headers,
-      agent: false,
+      agent,
       signal,
       ...(family ? { family } : {}),
       ...(endpoint.protocol === 'https:' ? { rejectUnauthorized: true } : {})

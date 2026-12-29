@@ -5,7 +5,7 @@ import type {
 } from '../../../shared/network/managed-network'
 import type { CaptureChannel } from './capture-channels'
 import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
-import { ClaudeEgressGuard, defaultProbeClaudeEgress } from './claude-egress-guard'
+import { ClaudeEgressGuard, probeClaudeEgressWithDeps } from './claude-egress-guard'
 import { createDefaultSuggestedSystemProxyDetector } from './claude-proxy-guard-helpers'
 import {
   ClaudeProxyStallGuard,
@@ -54,13 +54,21 @@ export function createNetworkServiceClaudeStallGuard(input: {
   getEndpoints?: () => Iterable<string>
   onTrip: (state: ClaudeProxyGuardState) => void
 }): ClaudeProxyStallGuard {
-  const probeProxy = input.overrides?.probeProxy ?? probeProxyProtocolResponsive
+  const firstHop = (url: string) => {
+    const account = input.getRouting().activeAccountProxy()
+    return account?.proxyUrl === url ? account.upstreamProxyUrl : undefined
+  }
+  const probeProxy =
+    input.overrides?.probeProxy ??
+    ((url: string, timeout: number) => probeProxyProtocolResponsive(firstHop(url) ?? url, timeout))
   const egressGuard =
     input.overrides?.egressGuard ??
     new ClaudeEgressGuard({
       probeEgress:
         input.overrides?.probeEgress ??
-        (process.env.VITEST ? async () => null : defaultProbeClaudeEgress),
+        (process.env.VITEST
+          ? async () => null
+          : (url) => probeClaudeEgressWithDeps(url, { upstreamProxy: firstHop(url) })),
       now: input.overrides?.now
     })
   const detectSuggestedSystemProxy =
@@ -77,9 +85,11 @@ export function createNetworkServiceClaudeStallGuard(input: {
       const settings = input.getSettings()
       return {
         claudeIpLockPolicy: settings.claudeIpLockPolicy ?? 'strict-ip',
-        claudeDnsConsistencyGuard: settings.claudeDnsConsistencyGuard !== false
+        claudeDnsConsistencyGuard: settings.claudeDnsConsistencyGuard !== false,
+        claudeDatacenterIpBlock: settings.claudeDatacenterIpBlock === true
       }
     },
+    probeProxy,
     detectSuggestedSystemProxy,
     isProtectionEnabled: () => isClaudeProxyProtectionEnabled(input.getSettings()),
     resolveProxyEndpoint: async () => {
@@ -205,7 +215,7 @@ export function createNetworkServiceCore(input: {
   })
   const claudeStallGuard = createNetworkServiceClaudeStallGuard({
     overrides: input.options.claudeProxyStallGuard,
-    getSettings: input.getSettings,
+    getSettings: () => routing.effectiveSettings(),
     getRouting: () => routing,
     getEndpoints: () => input.directory.endpoints.values(),
     onTrip: (trippedState) => {
@@ -250,7 +260,7 @@ export function createNetworkServiceCore(input: {
     socketTracker: input.trackSocket,
     active: input.active,
     connectionTraffic: input.connectionTraffic,
-    getSettings: input.getSettings,
+    getSettings: () => routing.effectiveSettings(),
     isClosed: input.isClosed,
     lifecycleGate,
     claudeStallGuard,
@@ -261,7 +271,7 @@ export function createNetworkServiceCore(input: {
     onTraffic: (connection) => input.connectionTraffic.report(connection, false),
     blockClaudeTelemetry: () => input.getSettings().claudeTelemetryBlock,
     ...createClaudeStallForwardingHooks({
-      getSettings: input.getSettings,
+      getSettings: () => routing.effectiveSettings(),
       getGuard: () => claudeStallGuard
     }),
     httpKeepAlivePool: input.httpKeepAlivePool

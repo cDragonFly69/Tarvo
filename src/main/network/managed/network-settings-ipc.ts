@@ -26,8 +26,16 @@ export function registerManagedNetworkSettingsHandlers(): void {
       }
     }
   })
+  const unsubscribeSameIp = getManagedNetworkIfConfigured()?.subscribeSameIpSwitch((alert) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send('settings:managed-network:claude-same-ip-switch', alert)
+      }
+    }
+  })
   app.once('will-quit', () => {
     unsubscribeGuard?.()
+    unsubscribeSameIp?.()
     system.close()
   })
   ipcMain.handle('settings:managed-network:get', (event) => {
@@ -78,6 +86,14 @@ export function registerManagedNetworkSettingsHandlers(): void {
   ipcMain.handle('settings:managed-network:claude-proxy-guard-clear-log', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().clearClaudeProxyBlockedLog()
+  })
+  ipcMain.handle('settings:managed-network:claude-same-ip-switch-get', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().getSameIpSwitchAlert()
+  })
+  ipcMain.handle('settings:managed-network:claude-same-ip-switch-dismiss', (event) => {
+    assertTrustedWindow(event)
+    return getManagedNetwork().dismissSameIpSwitchAlert()
   })
   ipcMain.handle('settings:managed-network:probe-proxy', (event, input?: unknown) => {
     assertTrustedWindow(event)

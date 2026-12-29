@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import type { ClaudeAccountService } from '../../claude-accounts/service'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
+import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
 import { openAccountSignInLink } from './account-sign-in-link-opener'
 import type { ClaudeHostRunningSessionsMove } from '../../../shared/agent-accounts/managed-account-types'
 import type { ClaudeHostSelectionChange } from '../../../shared/agent-accounts/claude/claude-pane-account-folder'
@@ -16,6 +17,14 @@ export function registerClaudeAccountHandlers(
   moveUnheldSessions: MoveUnheldClaudeSessions
 ): void {
   claudeAccounts.setWslSignInLinkOpener((signInLink) => openAccountSignInLink('claude', signInLink))
+  const syncActiveClaudeAccountNetwork = (): void => {
+    const nextAccountId = claudeAccounts.listAccounts().activeAccountId ?? null
+    void getManagedNetworkIfConfigured()
+      ?.setActiveClaudeAccountId(nextAccountId)
+      .catch(() => console.warn('无法确认当前 Claude 账号的出口 IP'))
+  }
+  syncActiveClaudeAccountNetwork()
+  claudeAccounts.onSelectionApplied(syncActiveClaudeAccountNetwork)
   ipcMain.handle('claudeAccounts:list', () => claudeAccounts.listAccounts())
   ipcMain.handle(
     'claudeAccounts:add',

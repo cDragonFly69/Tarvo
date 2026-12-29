@@ -7,6 +7,15 @@ export const NETWORK_NO_FIXED_REMOTE_HOST = '*'
 
 export type ClaudeIpLockPolicy = 'strict-ip' | 'region-only' | 'off'
 
+export const claudeAccountProxyConfigSchema = lazyZodSchema(() =>
+  z.strictObject({
+    enabled: z.boolean().default(true),
+    proxyUrl: z.string().max(2048).default(''),
+    upstreamProxyUrl: z.string().max(2048).default('')
+  })
+)
+export type ClaudeAccountProxyConfig = z.infer<typeof claudeAccountProxyConfigSchema>
+
 export const managedNetworkSettingsSchema = lazyZodSchema(() =>
   z.strictObject({
     strictProxy: z.boolean(),
@@ -19,7 +28,9 @@ export const managedNetworkSettingsSchema = lazyZodSchema(() =>
     claudeProcessGuard: z.boolean().default(true),
     claudeTelemetryBlock: z.boolean().default(true),
     claudeIpLockPolicy: z.enum(['strict-ip', 'region-only', 'off']).default('strict-ip'),
-    claudeDnsConsistencyGuard: z.boolean().default(true)
+    claudeDnsConsistencyGuard: z.boolean().default(true),
+    claudeDatacenterIpBlock: z.boolean().default(false),
+    claudeAccountProxies: z.record(z.string().max(128), claudeAccountProxyConfigSchema).default({})
   })
 )
 export type ManagedNetworkSettings = z.infer<typeof managedNetworkSettingsSchema>
@@ -32,7 +43,9 @@ export const DEFAULT_MANAGED_NETWORK_SETTINGS: ManagedNetworkSettings = {
   claudeProcessGuard: true,
   claudeTelemetryBlock: true,
   claudeIpLockPolicy: 'strict-ip',
-  claudeDnsConsistencyGuard: true
+  claudeDnsConsistencyGuard: true,
+  claudeDatacenterIpBlock: false,
+  claudeAccountProxies: {}
 }
 
 export const managedNetworkStateSchema = lazyZodSchema(() =>
@@ -87,6 +100,7 @@ export type ClaudeProxyBlockReason =
   | 'ip-change'
   | 'dns-mismatch'
   | 'restricted-region'
+  | 'datacenter-ip'
   | 'system-suspending'
 
 export type ClaudeEgressAlertDetail = {
@@ -95,6 +109,7 @@ export type ClaudeEgressAlertDetail = {
   previousCountry?: string | null
   currentCountry?: string | null
   dnsCountry?: string | null
+  exitKind?: 'native-residential' | 'dual-isp' | 'datacenter' | 'unknown' | null
   baselineAt?: number | null
 }
 
@@ -126,11 +141,19 @@ export type ClaudeProxyGuardState = {
 }
 
 export type ClaudeLeakHealthCheckItem = {
-  id: 'proxy' | 'tun' | 'dns' | 'ipv6'
+  id: 'proxy' | 'tun' | 'dns' | 'ipv6' | 'external-claude' | 'shell-config' | 'clock-skew'
   status: 'ok' | 'warn' | 'error'
   summary: string
   detail?: string
   fixCommand?: string
+}
+
+export type ClaudeSameIpSwitchAlert = {
+  id: string
+  accountId: string
+  otherAccountId: string
+  exitIp: string
+  detectedAt: number
 }
 
 export type ClaudeLeakHealthReport = {

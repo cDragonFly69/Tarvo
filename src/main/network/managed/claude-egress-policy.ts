@@ -4,19 +4,28 @@ import type {
   ClaudeProxyBlockReason
 } from '../../../shared/network/managed-network'
 import { normalizeTwoLetterCountry } from '../../security/network-monitor/network-egress-country'
+import { classifyExitKind } from '../../security/network-monitor/network-egress-grade'
 import { defaultFetchExitSignals } from '../../security/network-monitor/network-egress-probe'
+import { nodeProxyFetch, type NodeProxyFetchOptions } from '../node-proxy-fetch'
+import { connectNetworkTarget } from './network-transport'
 import type { LocalProxyCandidate } from '../../security/shield/shield-auto-detect'
 
 const CLAUDE_DOH_TRACE_URL = 'https://cloudflare-dns.com/cdn-cgi/trace'
 const CLAUDE_DOH_TRACE_TIMEOUT_MS = 3_500
 
 async function fetchDohCountryTrace(
-  timeoutMs: number
+  timeoutMs: number,
+  tunnel: NodeProxyFetchOptions['tunnel']
 ): Promise<{ countryCode: string | null } | null> {
   try {
-    const response = await fetch(CLAUDE_DOH_TRACE_URL, {
-      signal: AbortSignal.timeout(timeoutMs)
-    })
+    const response = await nodeProxyFetch(
+      CLAUDE_DOH_TRACE_URL,
+      {
+        signal: AbortSignal.timeout(timeoutMs)
+      },
+      {},
+      { tunnel }
+    )
     if (!response.ok) {
       return null
     }
@@ -44,6 +53,8 @@ export type ClaudeEgressProbeResult = {
   ip: string | null
   country: string | null
   dnsCountry?: string | null
+  exitKind?: 'native-residential' | 'dual-isp' | 'datacenter' | 'unknown' | null
+  serverTimeMs?: number | null
 }
 
 export type ClaudeEgressBaseline = {
@@ -56,6 +67,7 @@ export type ClaudeEgressBaseline = {
 export type ClaudeEgressCheckPolicy = {
   claudeIpLockPolicy: ClaudeIpLockPolicy
   claudeDnsConsistencyGuard: boolean
+  claudeDatacenterIpBlock?: boolean
 }
 
 export type ClaudeEgressDecision =
@@ -68,7 +80,7 @@ export type ClaudeEgressDecision =
       allowed: false
       reason: Extract<
         ClaudeProxyBlockReason,
-        'country-jump' | 'ip-change' | 'dns-mismatch' | 'restricted-region'
+        'country-jump' | 'ip-change' | 'dns-mismatch' | 'restricted-region' | 'datacenter-ip'
       >
       detail: ClaudeEgressAlertDetail
       probe: ClaudeEgressProbeResult
@@ -114,6 +126,7 @@ function proxyUrlToCandidate(proxyUrl: string): LocalProxyCandidate | null {
 }
 
 export type DefaultClaudeEgressProbeDeps = {
+  upstreamProxy?: string
   fetchExitSignals?: typeof defaultFetchExitSignals
   fetchDohTrace?: () => Promise<{ countryCode?: string | null } | null>
 }
@@ -126,12 +139,14 @@ export async function probeClaudeEgressWithDeps(
   if (!candidate) {
     return null
   }
+  const tunnel = (host: string, port: number, signal: AbortSignal) =>
+    connectNetworkTarget(host, port, proxyUrl, signal, { upstreamProxy: deps.upstreamProxy })
   const fetchExitSignals = deps.fetchExitSignals ?? defaultFetchExitSignals
   const fetchDohTrace =
-    deps.fetchDohTrace ?? (() => fetchDohCountryTrace(CLAUDE_DOH_TRACE_TIMEOUT_MS))
+    deps.fetchDohTrace ?? (() => fetchDohCountryTrace(CLAUDE_DOH_TRACE_TIMEOUT_MS, tunnel))
   try {
     const [signals, dohTrace] = await Promise.all([
-      fetchExitSignals([candidate], { strictProxy: true }),
+      fetchExitSignals([candidate], { strictProxy: true, tunnel }),
       fetchDohTrace().catch(() => null)
     ])
     if (!signals) {
@@ -140,10 +155,21 @@ export async function probeClaudeEgressWithDeps(
     const ip = normalizeEgressIp(signals.ip)
     const country = normalizeEgressCountry(signals.countryCode)
     const dnsCountry = normalizeEgressCountry(dohTrace?.countryCode)
+    const exitKind = classifyExitKind(signals)
+    const serverTimeMs =
+      typeof signals.serverTimeMs === 'number' && Number.isFinite(signals.serverTimeMs)
+        ? signals.serverTimeMs
+        : undefined
     if (!ip && !country) {
       return null
     }
-    return { ip, country, dnsCountry }
+    return {
+      ip,
+      country,
+      dnsCountry,
+      ...(exitKind !== 'unknown' ? { exitKind } : {}),
+      ...(serverTimeMs !== undefined ? { serverTimeMs } : {})
+    }
   } catch {
     return null
   }
@@ -165,7 +191,7 @@ export function evaluateClaudeEgressPolicy(input: {
       allowed: false
       reason: Extract<
         ClaudeProxyBlockReason,
-        'country-jump' | 'ip-change' | 'dns-mismatch' | 'restricted-region'
+        'country-jump' | 'ip-change' | 'dns-mismatch' | 'restricted-region' | 'datacenter-ip'
       >
       detail: ClaudeEgressAlertDetail
     } {
@@ -176,7 +202,12 @@ export function evaluateClaudeEgressPolicy(input: {
     previousCountry: baseline?.country ?? null,
     currentCountry: probe.country,
     dnsCountry: probe.dnsCountry ?? null,
+    exitKind: probe.exitKind ?? null,
     baselineAt: baseline?.recordedAt ?? null
+  }
+
+  if (policy.claudeDatacenterIpBlock && probe.exitKind === 'datacenter') {
+    return { allowed: false, reason: 'datacenter-ip', detail }
   }
 
   if (policy.claudeDnsConsistencyGuard) {

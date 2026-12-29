@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import {
   managedNetworkStateSchema,
   type ManagedNetworkSettings,
@@ -26,13 +27,23 @@ export async function saveManagedNetworkSettings(input: {
 }): Promise<ManagedNetworkStatus> {
   const raw = managedNetworkStateSchema.parse(input.raw)
   const candidate = validateNetworkSettings(raw.settings)
-  if (candidate.strictProxy || candidate.claudeProxy.mode !== 'inherit') {
+  if (
+    candidate.strictProxy ||
+    candidate.claudeProxy.mode !== 'inherit' ||
+    Object.keys(candidate.claudeAccountProxies).length > 0
+  ) {
     await input.start()
   }
+  const endpoints = [...input.endpoints]
   if (
-    [candidate.proxyUrl, candidate.claudeProxy.url].some((url) =>
-      ownsManagedEndpoint(input.endpoints, url)
-    )
+    [
+      candidate.proxyUrl,
+      candidate.claudeProxy.url,
+      ...Object.values(candidate.claudeAccountProxies).flatMap((entry) => [
+        entry.proxyUrl,
+        entry.upstreamProxyUrl
+      ])
+    ].some((url) => url && ownsManagedEndpoint(endpoints, url))
   ) {
     throw new Error('The upstream proxy cannot be a Tavro monitoring port.')
   }
@@ -45,6 +56,10 @@ export async function saveManagedNetworkSettings(input: {
   if (shieldStore) {
     await syncLocalProxyFromManagedNetwork(shieldStore, settings, input.previous)
   }
+  const accountRoutesChanged = !isDeepStrictEqual(
+    settings.claudeAccountProxies,
+    input.previous.claudeAccountProxies
+  )
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
     const blocked =
@@ -56,7 +71,8 @@ export async function saveManagedNetworkSettings(input: {
     const routeChanged =
       strictChanged ||
       (source === 'claude'
-        ? input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
+        ? accountRoutesChanged ||
+          input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
           input.previous.claudeProxy.url !== settings.claudeProxy.url
         : input.previous.proxyUrl !== settings.proxyUrl)
     if (!blocked && (!routeChanged || loopbackHost(host))) {

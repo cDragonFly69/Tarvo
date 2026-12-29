@@ -1,5 +1,6 @@
 // Per-request proxy-capable fetch for Node update traffic; never changes Node's global dispatcher.
 
+import type { Socket } from 'node:net'
 import * as nodeHttp from 'node:http'
 import * as nodeHttps from 'node:https'
 import { hostBypassesNoProxy, noProxyRules, proxyUrlForTarget } from './node-proxy-bypass-rules'
@@ -20,6 +21,7 @@ export function stripRedirectHeaders(headers: Headers, previousUrl: URL, nextUrl
 
 export type NodeProxyFetchOptions = {
   family?: 4 | 6
+  tunnel?: (host: string, port: number, signal: AbortSignal) => Promise<Socket>
 }
 
 async function requestOnce(
@@ -29,24 +31,27 @@ async function requestOnce(
   payload: string | Buffer | null,
   signal: AbortSignal | null | undefined,
   proxyEnv: nodeHttp.ProxyEnv,
-  family?: 4 | 6
+  options?: NodeProxyFetchOptions
 ): Promise<Response> {
+  const { family, tunnel } = options ?? {}
   if (signal?.aborted) {
     throw abortReason(signal)
   }
   const https = url.protocol === 'https:'
   const selectedProxy = proxyUrlForTarget(proxyEnv, https ? 'https:' : 'http:')
   const socksProxy = selectedProxy ? parseSocks5ProxyUrl(selectedProxy) : null
-  if (socksProxy) {
+  if (socksProxy || tunnel) {
     const port = Number(url.port || (https ? 443 : 80))
     const targetHost = url.hostname.replace(/^\[|\]$/g, '')
-    if (hostBypassesNoProxy(targetHost, port, noProxyRules(proxyEnv))) {
+    if (!tunnel && hostBypassesNoProxy(targetHost, port, noProxyRules(proxyEnv))) {
       const agent = https
         ? new nodeHttps.Agent({ keepAlive: false })
         : new nodeHttp.Agent({ keepAlive: false })
       return sendRequest(url, method, headers, payload, signal, agent, undefined, family)
     }
-    const rawSocket = await openSocks5Tunnel(socksProxy, targetHost, port, signal ?? undefined)
+    const rawSocket = tunnel
+      ? await tunnel(targetHost, port, signal ?? new AbortController().signal)
+      : await openSocks5Tunnel(socksProxy!, targetHost, port, signal ?? undefined)
     try {
       const socket = https
         ? await connectTlsOverSocket(rawSocket, targetHost, signal ?? undefined)
@@ -109,7 +114,7 @@ export async function nodeProxyFetch(
       payload,
       signal,
       proxyEnv,
-      options?.family
+      options
     )
     if (!REDIRECT_STATUSES.has(response.status)) {
       return response

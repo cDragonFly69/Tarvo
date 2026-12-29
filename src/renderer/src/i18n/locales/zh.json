@@ -891,6 +891,25 @@
       }
     },
     "managedNetwork": {
+      "claudeAccountProxiesTitle": "为 Claude 账号单独设置代理",
+      "claudeAccountProxiesDetail": "未绑定的账号使用上方设置。填写前置代理后，连接会先经过它，再到达独立出口。",
+      "chooseAccount": "选择 Claude 账号添加绑定…",
+      "accountId": "输入已有账号标识",
+      "addBinding": "添加绑定",
+      "enableBinding": "启用 {{name}} 独立代理",
+      "removeBinding": "移除 {{name}} 代理绑定",
+      "accountExit": "独立出口代理",
+      "proxySample": "http://127.0.0.1:7897 或 socks5://...",
+      "firstHop": "前置代理（可选）",
+      "hopSample": "先经此代理再连出口（如 http://127.0.0.1:7890）",
+      "noBinding": "暂未绑定账号专属代理，所有 Claude 账号当前共用上方代理设置。",
+      "healthTitle": "Claude 联网体检",
+      "healthHelp": "检查虚拟网卡、系统 DNS、公网 IPv6、外部 Claude 客户端、终端代理配置与系统时钟偏差。",
+      "healthRecheck": "重新体检",
+      "claudeDatacenterIpBlock": "机房 IP 自动拦截",
+      "claudeDatacenterIpBlockDetail": "使用数据中心或云主机的 IP 时，自动暂停 Claude 连接。关闭后只提醒。",
+      "claudeUrlOptional": "指定 Claude 代理（可选）",
+      "autoProxyExample": "留空时自动使用系统代理，例如 http://127.0.0.1:7890",
       "panelTitle": "网络",
       "routeUnknownShort": "未知",
       "routeCache": "缓存",
@@ -21323,6 +21342,13 @@
     }
   },
   "components": {
+    "notifications": {
+      "closeClaudeSwitchNotice": "关闭",
+      "claudeSameIpSwitchTitle": "同 IP 切号提醒",
+      "claudeSameIpSwitchBody": "当前出口 IP 与另一个 Claude 账号相同，频繁同 IP 切号可能增加风控风险，建议为不同账号绑定独立代理节点",
+      "claudeSameIpSwitchBind": "去绑定独立代理",
+      "claudeSameIpSwitchIgnore": "本次忽略"
+    },
     "rightSidebar": {
       "network": {
         "noAgentActivity": "当前还没有智能体产生联网活动，开始对话后会自动显示",
@@ -21440,6 +21466,8 @@
         "claudeGuardDismiss": "关闭提醒",
         "claudeProxyBlockedNotice": "代理已断开或无流量，已自动拦住 Claude 请求以保护您的网络与隐私；恢复代理后即可继续。",
         "claudeProxyMissingNotice": "当前未检测到可用代理，已自动拦住 Claude 请求以保护您的网络与隐私；开启代理后即可继续。",
+        "claudeProxyDatacenterIpNotice": "当前出口为机房 IP，已按设置暂停 Claude 连接，请切换住宅节点后继续",
+        "claudeBlockReasonDatacenter": "当前出口是机房 IP",
         "claudeProxySuggestedSwitchNotice": "当前配置的 {{current}} 已关闭，检测到系统代理 {{suggested}} 正常可用。",
         "claudeProxySuggestedOnlyNotice": "当前代理不可用，检测到系统代理 {{suggested}} 正常可用，可一键切换。",
         "claudeProxyCountryJumpNotice": "出口地区从{{prev}}跳变为{{curr}}，已暂停 Claude 请求防触发风控。",
