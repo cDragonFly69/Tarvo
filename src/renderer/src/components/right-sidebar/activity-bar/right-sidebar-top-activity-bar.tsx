@@ -48,6 +48,36 @@ export function RightSidebarTopActivityBar({
   onChangeActivityBarPosition: (pos: ActivityBarPosition) => void
 }): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
+  const tabRow = React.useRef<HTMLDivElement>(null)
+  const previous = React.useRef<{ id: ActiveRightSidebarTab; left: number; width: number } | null>(
+    null
+  )
+  React.useLayoutEffect(() => {
+    const active = tabRow.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    const from = previous.current
+    if (!active) {
+      previous.current = null
+      return
+    }
+    const { offsetLeft: left, offsetWidth: width } = active
+    previous.current = { id: effectiveTab, left, width }
+    if (
+      !from ||
+      from.id === effectiveTab ||
+      !width ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+    const animation = active.animate?.(
+      [
+        { transform: `translateX(${from.left - left}px) scaleX(${from.width / width})` },
+        { transform: 'none' }
+      ],
+      { pseudoElement: '::after', duration: 200, easing: 'cubic-bezier(.33,1,.68,1)' }
+    )
+    return () => animation?.cancel()
+  }, [effectiveTab, topActivityLayout])
   const pillGap = 'gap-0.5'
   const tabs = (
     <SortableContext
@@ -100,7 +130,12 @@ export function RightSidebarTopActivityBar({
               >
                 <div className={cn('flex min-w-0 shrink', RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME)}>
                   {/* Use More for overflow because this narrow titlebar also holds close/window controls. */}
-                  <div className={cn('flex min-w-0 shrink items-center', pillGap)}>{tabs}</div>
+                  <div
+                    ref={tabRow}
+                    className={cn('relative flex min-w-0 shrink items-center', pillGap)}
+                  >
+                    {tabs}
+                  </div>
                   {overflowMenu}
                 </div>
               </div>
@@ -140,7 +175,12 @@ export function RightSidebarTopActivityBar({
               className={RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME}
             >
               {/* Keep navigation in the body so custom desktop titlebars remain visually native and uncrowded. */}
-              <div className={cn('flex min-w-0 flex-1 shrink items-center', pillGap)}>{tabs}</div>
+              <div
+                ref={tabRow}
+                className={cn('relative flex min-w-0 flex-1 shrink items-center', pillGap)}
+              >
+                {tabs}
+              </div>
               {overflowMenu}
             </div>
           </ContextMenuTrigger>

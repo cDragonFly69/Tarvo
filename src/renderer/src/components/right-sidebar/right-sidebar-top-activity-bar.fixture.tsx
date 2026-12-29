@@ -18,18 +18,16 @@ const BOT_PAGE_ITEMS: ActivityBarItem[] = [
     icon: Activity,
     title: 'Activity',
     shortcut: '',
-    botOnly: true,
-    labeledTab: true
+    botOnly: true
   },
   {
     id: 'bot-connectors',
     icon: Plug,
     title: 'Connectors',
     shortcut: '',
-    botPageOnly: true,
-    labeledTab: true
+    botPageOnly: true
   },
-  { id: 'explorer', icon: Files, title: 'Files', shortcut: '', onBotPage: true, labeledTab: true }
+  { id: 'explorer', icon: Files, title: 'Files', shortcut: '', onBotPage: true }
 ]
 
 // Measures its strip and opens the tab you pick, as the sidebar does, so More can be used.
@@ -127,7 +125,7 @@ const BOT_PAGE_ITEMS_WITH_PLUGIN = getVisibleRightSidebarActivityItems(
         pluginKey: 'samples.notes',
         pluginName: 'Notes'
       }
-    ]).map((item) => ({ ...item, labeledTab: true }))
+    ])
   ],
   { isFolder: true, isFolderWorkspace: true, hasRemoteHost: false, isBot: true }
 )
@@ -193,7 +191,7 @@ const BOT_PAGE_ITEMS_WITH_SEVEN_PLUGINS = getVisibleRightSidebarActivityItems(
         pluginKey: 'samples.notes',
         pluginName: 'Notes'
       }))
-    ).map((item) => ({ ...item, labeledTab: true }))
+    )
   ],
   { isFolder: true, isFolderWorkspace: true, hasRemoteHost: false, isBot: true }
 )

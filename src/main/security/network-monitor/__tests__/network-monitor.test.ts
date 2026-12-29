@@ -15,6 +15,7 @@ import { EgressStabilityTracker } from '../network-egress-stability'
 import { identifyProxyClient, resolveProxyClientName } from '../proxy-client-detect'
 import { NetworkTelemetry, isBareAddressDomain } from '../network-telemetry'
 import { NetworkMonitorService } from '../network-monitor-service'
+import { activityBucketsFromSamples } from '../network-activity'
 import {
   getOrCreateNetworkMonitorService,
   resetNetworkMonitorTapForTests
@@ -467,6 +468,16 @@ describe('recent connection country inheritance', () => {
 })
 
 describe('exit stability, latency and activity', () => {
+  it('keeps pulse heights and second boundaries stable when a larger request arrives', () => {
+    const first = { at: 1999, bytes: 1800 }
+    const samples = [first, { at: 2000, bytes: 10_000_000 }]
+    expect(activityBucketsFromSamples(samples, 1999).at(-1)).toBeCloseTo(0.475)
+    const next = activityBucketsFromSamples(samples, 2999)
+    expect(next.at(-2)).toBeCloseTo(0.475)
+    expect(next.at(-1)).toBe(1)
+    expect(activityBucketsFromSamples(samples, 14000).some(Boolean)).toBe(false)
+  })
+
   const profile = (countryCode: string, ip = '91.245.92.38') => ({
     ip,
     countryName: countryCode,

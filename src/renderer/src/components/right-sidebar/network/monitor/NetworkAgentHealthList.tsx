@@ -3,15 +3,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatTrafficBytes, NETWORK_AGENT_LABELS } from './network-monitor-format'
 import { NetworkActivitySparkline } from './NetworkActivitySparkline'
 import { NetworkAgentGlyph } from './NetworkAgentGlyph'
-import { activityOf, agentRouteMode, agentSubtitleKind } from './network-monitor-presentation'
-
-function Latency({ value }: { value: number | null | undefined }): React.JSX.Element {
-  return (
-    <span className="w-14 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
-      {typeof value === 'number' ? `${value} ms` : ''}
-    </span>
-  )
-}
+import { agentRouteMode, agentSubtitleKind } from './network-monitor-presentation'
 
 export function NetworkAgentHealthList({
   agents
@@ -23,7 +15,7 @@ export function NetworkAgentHealthList({
     return null
   }
   return (
-    <ul className="flex flex-col" data-network-agent-list="">
+    <ul className="flex flex-col px-1.5" data-network-agent-list="">
       {agents.map((entry) => {
         const routeMode = agentRouteMode(entry)
         const subtitleKind = agentSubtitleKind(entry)
@@ -39,21 +31,21 @@ export function NetworkAgentHealthList({
             key={entry.agent}
             data-network-agent={entry.agent}
             data-route-mode={routeMode}
-            className="flex items-center gap-2 px-3 py-1.5"
+            className="network-service-grid px-2 py-1.5"
           >
-            <span className="flex size-5 shrink-0 items-center justify-center">
+            <span className="grid size-7 place-items-center rounded-md bg-muted">
               <NetworkAgentGlyph agent={entry.agent} size={18} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-xs font-semibold leading-4 text-foreground">
+              <span className="text-[13px] font-medium leading-[18px] text-foreground [overflow-wrap:anywhere]">
                 {label}
               </span>
               {subtitle && (
                 <span
                   className={
                     routeMode === 'self-ip'
-                      ? 'truncate text-[11px] leading-4 text-amber-600 tabular-nums dark:text-amber-400'
-                      : 'truncate text-[11px] leading-4 text-muted-foreground tabular-nums'
+                      ? 'truncate text-2xs leading-4 text-status-warning-text tabular-nums'
+                      : 'truncate text-2xs leading-4 text-muted-foreground tabular-nums'
                   }
                 >
                   {subtitle}
@@ -61,13 +53,19 @@ export function NetworkAgentHealthList({
               )}
             </span>
             <NetworkActivitySparkline
-              buckets={activityOf(entry.activityBuckets)}
+              buckets={entry.activityBuckets}
               routeMode={routeMode}
               label={t('components.rightSidebar.network.activity', '{{name}} activity', {
                 name: label
               })}
             />
-            <Latency value={entry.latencyMs} />
+            <span className="justify-self-end whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+              {typeof entry.latencyMs === 'number'
+                ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {
+                    value: entry.latencyMs
+                  })
+                : ''}
+            </span>
           </li>
         )
       })}

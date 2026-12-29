@@ -14,7 +14,7 @@ it('holds room for a More button that carries a hidden active tab', () => {
   expect(reserved.overflowItems.map((item) => item.id)).toEqual(['vault'])
 })
 
-it('keeps the More slot for a hidden active tab in a six-icon 228px strip', () => {
+it('keeps the More slot for a hidden active tab in a six-icon 219px strip', () => {
   const items = [
     { id: 'explorer' as const, title: 'Explorer' },
     { id: 'vault' as const, title: 'Agents' },
@@ -23,9 +23,9 @@ it('keeps the More slot for a hidden active tab in a six-icon 228px strip', () =
     { id: 'source-control' as const, title: 'Source Control' },
     { id: 'checks' as const, title: 'Checks' }
   ]
-  const allFit = getTopActivityBarLayout(items, 228, 'plugin:test/panel', 8)
+  const allFit = getTopActivityBarLayout(items, 219, 'plugin:test/panel', 8)
   expect(allFit.visibleItems.map((item) => item.id)).toHaveLength(6)
-  const withMore = getTopActivityBarLayout(items, 228, 'plugin:test/panel', 8, undefined, true)
+  const withMore = getTopActivityBarLayout(items, 219, 'plugin:test/panel', 8, undefined, true)
   expect(withMore.visibleItems.map((item) => item.id)).toEqual([
     'explorer',
     'vault',
@@ -45,10 +45,10 @@ const FIVE_ICONS = [
 ]
 
 it('reserves the strip padding with More when a hidden active tab forces it at the boundary', () => {
-  // Five 36px icons + 32px More + 8px padding need 220px.
+  // Five 30px slots + 32px More + 8px padding need 190px.
   const fitsWithMore = getTopActivityBarLayout(
     FIVE_ICONS,
-    220,
+    190,
     'plugin:test/panel',
     8,
     undefined,
@@ -58,7 +58,7 @@ it('reserves the strip padding with More when a hidden active tab forces it at t
   expect(fitsWithMore.overflowItems).toEqual([])
   const tooNarrow = getTopActivityBarLayout(
     FIVE_ICONS,
-    215,
+    189,
     'plugin:test/panel',
     8,
     undefined,
@@ -69,12 +69,20 @@ it('reserves the strip padding with More when a hidden active tab forces it at t
 })
 
 it('reserves the strip padding and the open tab title in the ordinary overflow allocation', () => {
-  // Six icons + 8px padding need 224px, plus the open tab's title room in the ordinary allocation.
   const six = [...FIVE_ICONS, { id: 'checks' as const, title: 'Checks' }]
-  const tight = getTopActivityBarLayout(six, 263, 'explorer', 8)
+  const tight = getTopActivityBarLayout(six, 217, 'explorer', 8)
   expect(tight.visibleItems.length).toBe(3)
   expect(tight.overflowItems.length).toBe(3)
-  const fourFit = getTopActivityBarLayout(six, 266, 'explorer', 8)
+  const fourFit = getTopActivityBarLayout(six, 218, 'explorer', 8)
   expect(fourFit.visibleItems.length).toBe(4)
   expect(fourFit.overflowItems.map((item) => item.id)).toEqual(['source-control', 'checks'])
+})
+
+it('fits five two-character labels on a normal strip and prioritizes the selected one at 300px', () => {
+  const items = FIVE_ICONS.map((item) => ({ ...item, title: '文件' }))
+  expect(getTopActivityBarLayout(items, 310, 'checks', 8).compactIds.size).toBe(0)
+  const narrow = getTopActivityBarLayout(items, 260, 'source-control', 8)
+  expect(narrow.visibleItems).toHaveLength(5)
+  expect(narrow.compactIds.has('source-control')).toBe(false)
+  expect(narrow.compactIds.size).toBe(2)
 })

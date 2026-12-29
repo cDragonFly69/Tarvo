@@ -98,7 +98,7 @@ export function FileExplorerToolbar({
     }
   ]
   return (
-    <div className="flex min-h-10 shrink-0 items-center gap-0.5 pl-3 pr-2 [--icon-control-target:1.75rem]">
+    <div className="flex min-h-10 shrink-0 items-center gap-0.5 border-b border-border pl-3.5 pr-2 [--icon-control-target:1.75rem] [--icon-control-glyph:0.875rem] [&_button>svg]:size-3.5">
       <span
         className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
         title={repoName}

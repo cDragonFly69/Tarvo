@@ -77,11 +77,11 @@ export function NetworkEgressSettingsDrawer({
   return (
     <div
       ref={drawerRef}
-      className="flex flex-col gap-2.5 border-t border-border pt-2"
+      className="flex flex-col gap-2.5 border-t border-border px-3.5 py-2"
       data-network-settings-panel=""
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-muted-foreground">
+        <span className="text-xs font-medium text-muted-foreground">
           {t('components.rightSidebar.network.settings', 'Settings')}
         </span>
         <button
@@ -89,9 +89,9 @@ export function NetworkEgressSettingsDrawer({
           onClick={onClose}
           data-network-settings-close=""
           aria-label={t('components.rightSidebar.network.closeSettings', 'Close settings')}
-          className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <X size={13} aria-hidden />
+          <X size={14} aria-hidden />
         </button>
       </div>
       {claudeGuardControl}

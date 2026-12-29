@@ -51,8 +51,6 @@ export type ActivityBarItem = {
   count?: number
   /** What the count means, for its label; "{{count}} new" when absent. */
   countLabel?: string
-  /** In the top bar, a pill with its icon, title and count (shown even while open), as on a bot's page. */
-  labeledTab?: boolean
 }
 
 const STATUS_DOT_COLOR: Record<CheckStatus, string> = {
@@ -251,6 +249,7 @@ export function ActivityBarButton({
   onClick,
   layout,
   statusIndicator,
+  compact,
   buttonProps
 }: {
   item: ActivityBarItem
@@ -258,7 +257,6 @@ export function ActivityBarButton({
   onClick: (fromKeyboard: boolean) => void
   layout: 'top' | 'side'
   statusIndicator?: CheckStatus | null
-  /** Kept for caller compatibility; inactive top-bar tabs always render icon-only. */
   compact?: boolean
   buttonProps?: React.ComponentPropsWithRef<'button'>
 }): React.JSX.Element {
@@ -272,8 +270,7 @@ export function ActivityBarButton({
   const Icon = item.icon
   const isTop = layout === 'top'
   const effectiveStatus = item.statusIndicator ?? statusIndicator
-  // Only the open top-bar tab names itself in a pill; every inactive tab stays a uniform icon with a tooltip.
-  const showLabel = isTop && active
+  const showLabel = isTop && !compact
 
   const button = (
     <button
@@ -284,17 +281,18 @@ export function ActivityBarButton({
         openKeyboardContextMenu(event)
       }}
       className={cn(
-        'icon-control relative flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        'relative flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME,
         isTop
           ? cn(
-              'h-9 rounded-md text-xs font-medium',
-              showLabel
-                ? 'min-w-0 shrink gap-1.5 bg-foreground/10 px-2 text-foreground'
-                : 'w-8 shrink-0 text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
+              'h-7 shrink-0 rounded-md text-xs font-medium whitespace-nowrap',
+              showLabel ? 'gap-1 px-1.5' : 'w-7',
+              active
+                ? 'isolate text-card-foreground after:absolute after:inset-0 after:-z-10 after:origin-left after:rounded-md after:bg-card after:shadow-xs after:ring-1 after:ring-border dark:after:bg-accent forced-colors:outline'
+                : 'text-muted-foreground hover:bg-accent hover:text-foreground'
             )
           : cn(
-              'size-10 shrink-0 hover:bg-accent [&>svg]:transition-opacity',
+              'icon-control size-10 shrink-0 hover:bg-accent [&>svg]:transition-opacity',
               active
                 ? 'text-foreground'
                 : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
@@ -311,12 +309,12 @@ export function ActivityBarButton({
     >
       {showLabel ? (
         <>
-          <Icon size={16} className="size-4 shrink-0" />
-          <span className="min-w-0 truncate">{item.title}</span>
+          <Icon size={14} className="size-3.5 shrink-0" />
+          <span>{item.title}</span>
           {item.count ? <ActivityCount count={item.count} /> : null}
         </>
       ) : (
-        <Icon size={isTop ? 16 : 20} className={isTop ? 'size-4 shrink-0' : undefined} />
+        <Icon size={isTop ? 14 : 20} className={isTop ? 'size-3.5 shrink-0' : undefined} />
       )}
 
       {effectiveStatus && effectiveStatus !== 'neutral' && (
@@ -348,16 +346,15 @@ export function ActivityBarButton({
     </button>
   )
 
-  // A visible title names the tab; only icon-only tabs need a tooltip.
-  if (showLabel) {
-    return button
-  }
+  // Keep the same focus and drag target when the title appears or disappears.
   return (
-    <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
+    <Tooltip open={!showLabel && tooltipOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side={isTop ? 'bottom' : 'left'} sideOffset={6}>
-        {activityItemTooltip(item)}
-      </TooltipContent>
+      {!showLabel && (
+        <TooltipContent side={isTop ? 'bottom' : 'left'} sideOffset={6}>
+          {activityItemTooltip(item)}
+        </TooltipContent>
+      )}
     </Tooltip>
   )
 }
