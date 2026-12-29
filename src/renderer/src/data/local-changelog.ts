@@ -25,6 +25,27 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.260-statusbar-clock-date',
+    date: '2026-12-29',
+    version: '1.4.260',
+    title: '近期更新',
+    summary:
+      '右侧边栏底栏时钟新增完整「年-月-日」日期显示，随所选时区实时跨日联动，并在侧边栏拉窄时自动分级精简保持单行清爽。',
+    groups: [
+      {
+        kind: 'features',
+        title: '体验优化',
+        entries: [
+          { text: '右侧边栏底栏时钟新增完整「年-月-日」日期显示，与当前所选时区实时跨日联动。' },
+          {
+            text: '侧边栏拉窄时时钟自动分级精简（先隐藏时区偏移，再隐藏年份与月日），保持单行不遮挡左侧图标。'
+          },
+          { text: '时区切换浮层与悬停提示同步展示完整的本机与所选时区日期对比。' }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.259-dedupe-account-entries',
     date: '2026-12-29',
     version: '1.4.259',
@@ -270,27 +291,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.249-right-sidebar-tabs-uniform',
-    date: '2026-12-27',
-    version: '1.4.249',
-    title: '近期更新',
-    summary:
-      '统一右侧边栏顶部「主页 / 连接器 / 聊天 / 文件 / 网络」五个标签的外观与图标大小，去掉多余的黑色底线，切换起来更整齐顺眼。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '界面优化',
-        entries: [
-          {
-            lead: '右侧栏顶部五个标签样式完全统一',
-            text: '无论是普通项目还是机器人界面，点选右侧边栏顶部的「主页」「连接器」「聊天」「文件」「网络」时，当前标签都会统一显示柔和的浅色圆角底块与文字，未选中的标签保持干净的纯图标，去掉了「网络」下方多余的黑色横线，五个图标的大小和深浅也调成一致，视觉更清爽整齐。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.259'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.260'

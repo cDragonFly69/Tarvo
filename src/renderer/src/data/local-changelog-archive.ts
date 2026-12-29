@@ -3,6 +3,26 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.249-right-sidebar-tabs-uniform',
+    date: '2026-12-27',
+    version: '1.4.249',
+    title: '近期更新',
+    summary:
+      '统一右侧边栏顶部「主页 / 连接器 / 聊天 / 文件 / 网络」五个标签的外观与图标大小，去掉多余的黑色底线，切换起来更整齐顺眼。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '界面优化',
+        entries: [
+          {
+            lead: '右侧栏顶部五个标签样式完全统一',
+            text: '无论是普通项目还是机器人界面，点选右侧边栏顶部的「主页」「连接器」「聊天」「文件」「网络」时，当前标签都会统一显示柔和的浅色圆角底块与文字，未选中的标签保持干净的纯图标，去掉了「网络」下方多余的黑色横线，五个图标的大小和深浅也调成一致，视觉更清爽整齐。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.248-all-agents-quota-limits',
     date: '2026-12-27',
     version: '1.4.248',
@@ -263,26 +283,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '修复部分 DeepSeek 第三方中转渠道被误判为不可用',
             text: '在 CC Switch 里配好的 DeepSeek 第三方中转渠道（包括采用兼容接口的服务）现在能被正常识别并直接点选切换，不再误报不可用而挡住使用。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.238-network-proxy-app-icon',
-    date: '2026-12-25',
-    version: '1.4.238',
-    title: '近期更新',
-    summary:
-      '右侧「网络」面板顶部现在会自动认出你正在用的代理软件并显示它的真实应用图标，一眼就能看清当前走的是哪款代理工具。',
-    groups: [
-      {
-        kind: 'features',
-        title: '新增与升级',
-        entries: [
-          {
-            lead: '右侧「网络」面板自动显示当前代理软件真实图标',
-            text: '连接本机代理时，面板左上角会自动识别并换上当前代理软件（如 FlClash、Clash Verge、Surge、Shadowrocket 等）的真实图标，鼠标移上去即可看到对应的软件名称；未开启代理或切换直连时自动恢复默认图标。'
           }
         ]
       }
