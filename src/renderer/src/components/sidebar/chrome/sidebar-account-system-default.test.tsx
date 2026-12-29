@@ -169,7 +169,9 @@ describe('sidebar account card with signed-in system default accounts', () => {
     const all = ['antigravity', 'claude', 'codex', 'grok', 'opencode-go']
     const capped = ['claude', 'codex', 'grok']
     await waitFor(() => expect(rings()).toEqual(capped))
-    expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+2')
+    await waitFor(() =>
+      expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+2')
+    )
 
     async function activate(
       workspace: string,
