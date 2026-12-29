@@ -58,3 +58,61 @@ test('system API credentials do not claim a ChatGPT subscription identity', asyn
   })
   expect(identity).toEqual({ kind: 'api-key', source: 'next-turn' })
 })
+
+test('system default home resolves to folded managed accountId when workspace matches', async () => {
+  const managed: CodexManagedAccount = {
+    ...account('managed-team', '/accounts/managed-team'),
+    email: 'owner@example.test',
+    providerAccountId: 'ws-team-1',
+    workspaceAccountId: 'ws-team-1'
+  }
+  const identity = await readCcSwitchNativeAccount(getSystemCodexHomePath(), 'next-turn', {
+    getSettings: () => ({ codexManagedAccounts: [managed] }),
+    readCodexAccounts: async () => ({
+      accounts: [],
+      activeAccountId: null,
+      systemDefault: {
+        hasAuth: true,
+        authKind: 'oauth',
+        email: 'owner@example.test',
+        providerAccountId: 'ws-team-1',
+        workspaceAccountId: 'ws-team-1',
+        workspaceLabel: 'Team'
+      }
+    })
+  })
+  expect(identity).toMatchObject({
+    kind: 'account',
+    accountId: 'managed-team',
+    email: 'owner@example.test'
+  })
+})
+
+test('system default home stays system when same email belongs to a distinct workspace', async () => {
+  const managed: CodexManagedAccount = {
+    ...account('managed-team', '/accounts/managed-team'),
+    email: 'owner@example.test',
+    providerAccountId: 'ws-team-1',
+    workspaceAccountId: 'ws-team-1'
+  }
+  const identity = await readCcSwitchNativeAccount(getSystemCodexHomePath(), 'next-turn', {
+    getSettings: () => ({ codexManagedAccounts: [managed] }),
+    readCodexAccounts: async () => ({
+      accounts: [],
+      activeAccountId: null,
+      systemDefault: {
+        hasAuth: true,
+        authKind: 'oauth',
+        email: 'owner@example.test',
+        providerAccountId: 'ws-personal',
+        workspaceAccountId: 'ws-personal',
+        workspaceLabel: 'Personal'
+      }
+    })
+  })
+  expect(identity).toMatchObject({
+    kind: 'account',
+    accountId: 'system',
+    email: 'owner@example.test'
+  })
+})

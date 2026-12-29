@@ -52,6 +52,23 @@ export function isProviderApiAuth(provider: ProviderAuthShape | undefined | null
   return Boolean(provider && !isProviderAccountAuth(provider) && provider.authentication === 'api')
 }
 
+function resolveFoldedSystemDisplayProviderId(
+  candidateId: string | undefined,
+  providers: readonly ProviderAuthShape[]
+): string | undefined {
+  if (
+    candidateId !== 'account:system' ||
+    providers.some((provider) => provider.id === 'account:system')
+  ) {
+    return candidateId
+  }
+  const folded = providers.find(
+    (provider) =>
+      provider.current && (provider.subscription === true || provider.id.startsWith('account:'))
+  )
+  return folded?.id ?? candidateId
+}
+
 /** Catalogs arrive independently. Never borrow the other auth mode's default while loading. */
 export function selectSessionDisplayProviderId(args: {
   explicitRouteProviderId?: string
@@ -75,12 +92,12 @@ export function selectSessionDisplayProviderId(args: {
     return providers.find((provider) => provider.current && isProviderApiAuth(provider))?.id
   }
   if (nativeAccountKind === 'account' && args.nativeAccountId) {
-    return `account:${args.nativeAccountId}`
+    return resolveFoldedSystemDisplayProviderId(`account:${args.nativeAccountId}`, providers)
   }
   if (nativeAccountKind === 'account' && isProviderApiAuth(effective)) {
     return providers.find((provider) => provider.current && isProviderAccountAuth(provider))?.id
   }
-  return effectiveProviderId
+  return resolveFoldedSystemDisplayProviderId(effectiveProviderId, providers)
 }
 
 export function resolveSessionProviderDisplay(args: {

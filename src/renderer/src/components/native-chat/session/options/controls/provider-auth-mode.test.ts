@@ -141,6 +141,30 @@ describe('provider-auth-mode', () => {
     ).toBe(api.id)
   })
 
+  it('resolves folded account:system to the current managed account in selectSessionDisplayProviderId', () => {
+    const managed = {
+      id: 'account:managed-team',
+      authentication: 'official' as const,
+      subscription: true as const,
+      current: true
+    }
+    const api = { id: `ccs-${'d'.repeat(64)}`, authentication: 'api' as const, current: false }
+    expect(
+      selectSessionDisplayProviderId({
+        effectiveProviderId: 'account:system',
+        providers: [managed, api],
+        nativeAccountKind: 'account',
+        nativeAccountId: 'system'
+      })
+    ).toBe('account:managed-team')
+    expect(
+      selectSessionDisplayProviderId({
+        effectiveProviderId: 'account:system',
+        providers: [managed, api]
+      })
+    ).toBe('account:managed-team')
+  })
+
   it('names a direct Grok or DeepSeek browse instead of the open chat provider', () => {
     expect(
       browsedSourceLabel({
