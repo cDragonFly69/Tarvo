@@ -67,26 +67,33 @@ export async function runEgressAllowanceCheck(input: {
 
 export async function runSystemResumeProbe(input: {
   egressGuard?: ClaudeEgressGuard
+  getEgressPolicy?: () => ClaudeEgressCheckPolicy
   isDisposed: () => boolean
+  isStale?: () => boolean
   isProtectionEnabled: () => boolean
   resolveProxyEndpoint: () => Promise<string | null>
   runProbe: (endpoint: string) => Promise<ProxyLivenessResult>
   clearSuspending: () => void
   clearBlock: (endpoint?: string) => void
-  trip: (reason: ClaudeProxyBlockReason, endpoint: string | null) => void
+  trip: (
+    reason: ClaudeProxyBlockReason,
+    endpoint: string | null,
+    extra?: { egressDetail?: ClaudeEgressAlertDetail | null }
+  ) => void
 }): Promise<void> {
+  const isAborted = (): boolean => input.isDisposed() || Boolean(input.isStale?.())
   input.egressGuard?.invalidateCache()
   invalidateSystemDnsCache()
-  if (input.isDisposed() || !input.isProtectionEnabled()) {
+  if (isAborted()) {
+    return
+  }
+  if (!input.isProtectionEnabled()) {
     input.clearSuspending()
-    if (!input.isDisposed()) {
-      input.clearBlock()
-    }
+    input.clearBlock()
     return
   }
   const endpoint = await input.resolveProxyEndpoint().catch(() => null)
-  if (input.isDisposed()) {
-    input.clearSuspending()
+  if (isAborted()) {
     return
   }
   if (!endpoint) {
@@ -95,15 +102,35 @@ export async function runSystemResumeProbe(input: {
     return
   }
   const probe = await input.runProbe(endpoint)
-  input.clearSuspending()
-  if (input.isDisposed()) {
+  if (isAborted()) {
     return
   }
-  if (probe.responsive) {
-    input.clearBlock(endpoint)
-  } else {
+  if (!probe.responsive) {
+    input.clearSuspending()
     input.trip(probe.error === 'ETIMEDOUT' ? 'proxy-stalled' : 'proxy-unreachable', endpoint)
+    return
   }
+  if (input.egressGuard) {
+    const policy = input.getEgressPolicy?.() ?? {
+      claudeIpLockPolicy: 'strict-ip' as const,
+      claudeDnsConsistencyGuard: true
+    }
+    const decision = await input.egressGuard.check({
+      proxyUrl: endpoint,
+      scope: 'claude',
+      policy
+    })
+    if (isAborted()) {
+      return
+    }
+    if (!decision.allowed) {
+      input.clearSuspending()
+      input.trip(decision.reason, endpoint, { egressDetail: decision.detail })
+      return
+    }
+  }
+  input.clearSuspending()
+  input.clearBlock(endpoint)
 }
 
 export async function runGuardRecoveryProbe(input: {

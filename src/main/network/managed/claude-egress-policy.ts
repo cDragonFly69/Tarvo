@@ -3,9 +3,13 @@ import type {
   ClaudeIpLockPolicy,
   ClaudeProxyBlockReason
 } from '../../../shared/network/managed-network'
+import { readCloudflareTrace } from '../../muyu/environment-check/ip-geo'
 import { normalizeTwoLetterCountry } from '../../security/network-monitor/network-egress-country'
 import { defaultFetchExitSignals } from '../../security/network-monitor/network-egress-probe'
 import type { LocalProxyCandidate } from '../../security/shield/shield-auto-detect'
+
+const CLAUDE_DOH_TRACE_URLS = ['https://cloudflare-dns.com/cdn-cgi/trace']
+const CLAUDE_DOH_TRACE_TIMEOUT_MS = 3_500
 
 export const RESTRICTED_CLAUDE_REGION_CODES: ReadonlySet<string> = new Set([
   'CN',
@@ -92,27 +96,47 @@ function proxyUrlToCandidate(proxyUrl: string): LocalProxyCandidate | null {
   }
 }
 
-export async function defaultProbeClaudeEgress(
-  proxyUrl: string
+export type DefaultClaudeEgressProbeDeps = {
+  fetchExitSignals?: typeof defaultFetchExitSignals
+  fetchDohTrace?: () => Promise<{ countryCode?: string | null } | null>
+}
+
+export async function probeClaudeEgressWithDeps(
+  proxyUrl: string,
+  deps: DefaultClaudeEgressProbeDeps = {}
 ): Promise<ClaudeEgressProbeResult | null> {
   const candidate = proxyUrlToCandidate(proxyUrl)
   if (!candidate) {
     return null
   }
+  const fetchExitSignals = deps.fetchExitSignals ?? defaultFetchExitSignals
+  const fetchDohTrace =
+    deps.fetchDohTrace ??
+    (() => readCloudflareTrace(CLAUDE_DOH_TRACE_URLS, CLAUDE_DOH_TRACE_TIMEOUT_MS))
   try {
-    const signals = await defaultFetchExitSignals([candidate], { strictProxy: true })
+    const [signals, dohTrace] = await Promise.all([
+      fetchExitSignals([candidate], { strictProxy: true }),
+      fetchDohTrace().catch(() => null)
+    ])
     if (!signals) {
       return null
     }
     const ip = normalizeEgressIp(signals.ip)
     const country = normalizeEgressCountry(signals.countryCode)
+    const dnsCountry = normalizeEgressCountry(dohTrace?.countryCode)
     if (!ip && !country) {
       return null
     }
-    return { ip, country }
+    return { ip, country, dnsCountry }
   } catch {
     return null
   }
+}
+
+export async function defaultProbeClaudeEgress(
+  proxyUrl: string
+): Promise<ClaudeEgressProbeResult | null> {
+  return probeClaudeEgressWithDeps(proxyUrl)
 }
 
 export function evaluateClaudeEgressPolicy(input: {

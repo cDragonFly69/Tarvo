@@ -14,6 +14,7 @@ import {
   isRestrictedClaudeRegion,
   type ClaudeEgressProbeResult
 } from './claude-egress-guard'
+import { probeClaudeEgressWithDeps, evaluateClaudeEgressPolicy } from './claude-egress-policy'
 import { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
 import { isClaudeTelemetryHost, shouldBlockManagedConnection } from './claude-telemetry-blocklist'
 import { NetworkService } from './network-service'
@@ -382,5 +383,143 @@ describe('Claude stability P0: dead proxy port + live system proxy one-click swi
     const switched = await service.switchClaudeProxyToSystem('http://127.0.0.1:1082')
     expect(service.settingsSnapshot().settings.claudeProxy).toEqual({ mode: 'auto', url: '' })
     expect(switched.suggestedSystemProxyUrl).toBeNull()
+  })
+
+  it('normalizes localhost to 127.0.0.1 in switchClaudeProxyToSystem when strictProxy is enabled', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'tavro-claude-p0-localhost-'))
+    cleanups.push(() => rm(dir, { recursive: true, force: true }))
+
+    const service = new NetworkService(join(dir, 'managed-network-settings.json'), {
+      claudeProxyStallGuard: {
+        probeProxy: async () => ({ responsive: true })
+      }
+    })
+    cleanups.push(() => service.close())
+
+    await service.saveSettings({
+      revision: service.settingsSnapshot().revision,
+      settings: {
+        ...DEFAULT_MANAGED_NETWORK_SETTINGS,
+        strictProxy: true,
+        proxyUrl: 'http://127.0.0.1:7890',
+        claudeProxy: { mode: 'proxy', url: 'http://127.0.0.1:7890' }
+      }
+    })
+
+    await expect(service.switchClaudeProxyToSystem('http://localhost:1082')).resolves.toMatchObject(
+      {
+        blocked: false
+      }
+    )
+    expect(service.settingsSnapshot().settings.proxyUrl).toBe('http://127.0.0.1:1082')
+    expect(service.settingsSnapshot().settings.claudeProxy).toEqual({ mode: 'auto', url: '' })
+  })
+})
+
+describe('Claude stability P0: review regressions', () => {
+  it('populates dnsCountry in defaultProbeClaudeEgress and triggers dns-mismatch when it differs from exit country', async () => {
+    const probe = await probeClaudeEgressWithDeps('http://127.0.0.1:7890', {
+      fetchExitSignals: async () => ({ ip: '198.51.100.1', countryCode: 'JP' }),
+      fetchDohTrace: async () => ({ countryCode: 'US' })
+    })
+    expect(probe).toEqual({ ip: '198.51.100.1', country: 'JP', dnsCountry: 'US' })
+
+    const decision = evaluateClaudeEgressPolicy({
+      probe: probe!,
+      baseline: null,
+      policy: { claudeIpLockPolicy: 'off', claudeDnsConsistencyGuard: true }
+    })
+    expect(decision.allowed).toBe(false)
+    if (!decision.allowed) {
+      expect(decision.reason).toBe('dns-mismatch')
+      expect(decision.detail.dnsCountry).toBe('US')
+      expect(decision.detail.currentCountry).toBe('JP')
+    }
+  })
+
+  it('prevents stale handleSystemResume from unlocking after a second suspend and checks egressGuard on resume', async () => {
+    let releaseProbe!: () => void
+    let probeCallCount = 0
+    let egressProbe: ClaudeEgressProbeResult = {
+      ip: '198.51.100.1',
+      country: 'US',
+      dnsCountry: 'US'
+    }
+    const egressGuard = new ClaudeEgressGuard({
+      probeEgress: async () => ({ ...egressProbe })
+    })
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      probeProxy: async () => {
+        probeCallCount += 1
+        if (probeCallCount === 1) {
+          await new Promise<void>((resolve) => {
+            releaseProbe = resolve
+          })
+        }
+        return { responsive: true }
+      },
+      egressGuard,
+      getEgressPolicy: () => ({ claudeIpLockPolicy: 'strict-ip', claudeDnsConsistencyGuard: true }),
+      onTrip: vi.fn()
+    })
+    cleanups.push(() => guard.dispose())
+
+    // Establish US baseline
+    await guard.assertEgressAllowed('http://127.0.0.1:7890')
+
+    // First suspend -> resume (in-flight probe) -> second suspend before probe finishes
+    guard.handleSystemSuspend()
+    const staleResume = guard.handleSystemResume()
+    await vi.waitFor(() => expect(probeCallCount).toBe(1))
+    guard.handleSystemSuspend()
+    releaseProbe()
+    await staleResume
+
+    expect(guard.isSystemSuspending).toBe(true)
+    expect(guard.isBlocked()).toBe(true)
+    expect(guard.snapshot().reason).toBe('system-suspending')
+
+    // Second resume runs egressGuard.check() and catches country-jump instead of clearing block
+    egressProbe = { ip: '203.0.113.5', country: 'SG', dnsCountry: 'SG' }
+    const resumed = await guard.handleSystemResume()
+    expect(guard.isSystemSuspending).toBe(false)
+    expect(resumed.blocked).toBe(true)
+    expect(resumed.reason).toBe('country-jump')
+  })
+
+  it('awaits in-flight livenessProbePromise and runs a fresh recovery check on checkRecoveryNow(true)', async () => {
+    let releaseLiveness!: () => void
+    let probeCallCount = 0
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => 'http://127.0.0.1:7890',
+      isProtectionEnabled: () => true,
+      probeProxy: async () => {
+        probeCallCount += 1
+        if (probeCallCount === 1) {
+          await new Promise<void>((resolve) => {
+            releaseLiveness = resolve
+          })
+          return { responsive: false, error: 'ECONNREFUSED' }
+        }
+        return { responsive: true }
+      },
+      onTrip: vi.fn()
+    })
+    cleanups.push(() => guard.dispose())
+
+    // Start an in-flight liveness check by transitioning active connections from 1 -> 0
+    guard.setActiveClaudeConnections(1)
+    guard.setActiveClaudeConnections(0)
+    await vi.waitFor(() => expect(probeCallCount).toBe(1))
+
+    // Call checkRecoveryNow(true) while liveness check is still in flight
+    const recoveryPromise = guard.checkRecoveryNow(true)
+    releaseLiveness()
+    const state = await recoveryPromise
+
+    expect(probeCallCount).toBe(2)
+    expect(state.blocked).toBe(false)
   })
 })

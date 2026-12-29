@@ -42,6 +42,22 @@ export function createSystemPowerGuardController(
   return { dispose }
 }
 
+function normalizeStrictProxySystemUrl(rawUrl: string): string {
+  if (!rawUrl) {
+    return rawUrl
+  }
+  try {
+    const parsed = new URL(rawUrl)
+    if (parsed.hostname.toLowerCase() === 'localhost') {
+      parsed.hostname = '127.0.0.1'
+      return `${parsed.protocol}//${parsed.host}`
+    }
+    return rawUrl
+  } catch {
+    return rawUrl
+  }
+}
+
 export async function switchManagedClaudeProxyToSystem(input: {
   suggestedUrl?: string
   settings: NetworkSettingsStore
@@ -50,11 +66,14 @@ export async function switchManagedClaudeProxyToSystem(input: {
   saveSettings: (raw: unknown) => Promise<ManagedNetworkStatus>
 }): Promise<ClaudeProxyGuardState> {
   const current = input.settings.snapshot()
-  const targetSystemUrl =
+  const rawSystemUrl =
     input.suggestedUrl?.trim() ||
     input.claudeStallGuard.snapshot().suggestedSystemProxyUrl ||
     (await detectSystemHttpProxy().catch(() => null)) ||
     ''
+  const targetSystemUrl = current.settings.strictProxy
+    ? normalizeStrictProxySystemUrl(rawSystemUrl)
+    : rawSystemUrl
   if (targetSystemUrl) {
     input.routing.seedAutoClaudeProxy(targetSystemUrl)
   }

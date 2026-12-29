@@ -3,7 +3,10 @@ import type {
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
-import { ClaudeEgressGuard } from './claude-egress-guard'
+import {
+  isProxyConnectivityBlockReason,
+  probeSuggestedSystemProxyUpdate
+} from './claude-proxy-guard-helpers'
 import {
   applyBlockedRequestToGuardState,
   applyClearBlockedLogToGuardState,
@@ -23,6 +26,8 @@ import {
   probeProxyProtocolResponsive,
   type ProxyLivenessResult
 } from './claude-proxy-liveness-probe'
+
+import { ClaudeEgressGuard } from './claude-egress-guard'
 
 export type ResolvedGuardConfig = {
   activeMs: number
@@ -44,9 +49,11 @@ export class ClaudeProxyGuardStateBase {
   protected activeClaudeConnections = 0
   protected readonly timers = new GuardPollTimers()
   protected probeInFlight = false
+  protected livenessProbePromise: Promise<void> | null = null
   protected recoveryInFlight: Promise<ClaudeProxyGuardState> | null = null
   protected suggestedProxyProbeInFlight = false
   protected systemSuspending = false
+  protected suspendEpoch = 0
   protected cooldownUntil = 0
   protected disposed = false
   protected readonly listeners = new Set<(state: ClaudeProxyGuardState) => void>()
@@ -171,6 +178,33 @@ export class ClaudeProxyGuardStateBase {
   ): void {
     this.state = { ...this.state, reason, egressDetail }
     this.emit()
+  }
+
+  protected async refreshSuggestedSystemProxy(failedEndpoint: string | null): Promise<void> {
+    if (
+      this.disposed ||
+      this.suggestedProxyProbeInFlight ||
+      !this.options.detectSuggestedSystemProxy ||
+      !this.state.blocked ||
+      !isProxyConnectivityBlockReason(this.state.reason)
+    ) {
+      return
+    }
+    this.suggestedProxyProbeInFlight = true
+    try {
+      await probeSuggestedSystemProxyUpdate({
+        failedEndpoint,
+        detectSuggestedSystemProxy: this.options.detectSuggestedSystemProxy,
+        state: () => this.state,
+        isDisposed: () => this.disposed,
+        applySuggested: (sanitized) => {
+          this.state = { ...this.state, suggestedSystemProxyUrl: sanitized }
+          this.emit()
+        }
+      })
+    } finally {
+      this.suggestedProxyProbeInFlight = false
+    }
   }
 
   dispose(): void {
